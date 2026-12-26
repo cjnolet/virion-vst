@@ -293,9 +293,9 @@ returns to green about three quarters of a second after its last event.
   16, 32, or 64 voices. An Unison 8 note uses eight voices, so those budgets
   allow up to 2, 4, or 8 notes before other patch penalties.
   The workers share the stereo effects bus and the same reported latency.
-  Mono, Hold, arpeggiated, gliding, and voice-modulated global effects use
-  one bank so they keep a shared note history. Switching into or out of this
-  mode releases the currently held notes. The project stores the selection.
+  Mono, Hold, arpeggiated, and gliding patches use one bank to keep a shared
+  note history. Switching into or out of that mode releases the currently
+  held notes. The project stores the worker selection.
 - **NEON Voice Batching** batches compatible polyphonic filter calculations
   on ARM64. The scalar path handles incompatible filters and other platforms.
   It can run with either engine-thread setting.
