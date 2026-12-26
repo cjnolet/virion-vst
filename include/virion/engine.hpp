@@ -3190,9 +3190,16 @@ private:
             lane.dt3 = frequency * sourcePitch3;
             lane.preparedPitch.fill(ti2::unpreparedOscillatorPitch);lane.rawPitchReady=false;
             const std::array<bool,2> preparedSources{{nativeWavePhase(0,patch_.oscillator1)||(patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw),(nativeWavePhase(1,patch_.oscillator2)||(patch_.ti2HyperSaw[1]&&patch_.oscillator2==Waveform::saw))&&patch_.ti2FineRaw==0&&std::abs(c[detune])<1e-12}};
-            const bool fineMode=nativeWavePhase(1,patch_.oscillator2)||(patch_.ti2HyperSaw[1]&&patch_.oscillator2==Waveform::saw);
-            const bool highFineMode=(patch_.ti2HyperSaw[1]&&patch_.oscillator2==Waveform::saw)||(nativeWavePhase(1,patch_.oscillator2)&&!patch_.ti2WavePWM[1]&&!patch_.ti2GrainMode[1]);
-            const bool fineCandidate=((ti2HighFinePitch_&&highFineMode)||(ti2FineBase_&&fineMode))&&ti2ClassicKeyfollow_&&sampleRate_==48000&&count==1&&!patch_.ti2ClassicCoupled&&!patch_.oscillatorSync&&patch_.fmMode==FmMode::off&&c[fmDepth]==0;
+            const bool hyperSaw2=patch_.ti2HyperSaw[1] && patch_.oscillator2==Waveform::saw;
+            const bool fineMode=nativeWavePhase(1,patch_.oscillator2) || hyperSaw2;
+            const bool highFineMode=hyperSaw2 ||
+                (nativeWavePhase(1,patch_.oscillator2) && !patch_.ti2WavePWM[1] && !patch_.ti2GrainMode[1]);
+            const bool nativeHyperFine=hyperSaw2 && patch_.ti2FineRaw;
+            const bool explicitFineProfile=ti2ClassicKeyfollow_ &&
+                ((ti2HighFinePitch_ && highFineMode) || (ti2FineBase_ && fineMode));
+            const bool fineCandidate=(nativeHyperFine || explicitFineProfile) && sampleRate_==48000 &&
+                count==1 && !patch_.ti2ClassicCoupled && !patch_.oscillatorSync &&
+                patch_.fmMode==FmMode::off && c[fmDepth]==0;
             bool rawSecondPitchApplied=false;
             if(patch_.ti2PitchControls&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasRawPitch&&(preparedSources[0]||preparedSources[1]||fineCandidate)) {
                 ti2::RawPitchInputs input;input.note=unsigned(voice.note);input.allocationWord=lane.allocationPhase;input.transposeWord=ti2::rawTransposeWord(patch_.ti2TransposeRaw);input.unisonIndex=ti2::rawUnisonIndex(unsigned(count),unsigned(index));input.unisonDetune=patch_.ti2UnisonDetuneRaw;
@@ -3211,7 +3218,8 @@ private:
                         ti2::HighFineGuards guards;guards.fineRaw=patch_.ti2FineRaw;guards.nativeDetune=c[detune];
                         guards.rate=unsigned(sampleRate_);guards.lanes=unsigned(count);guards.fmRaw=patch_.ti2WaveFmAmount;guards.syncRaw=patch_.oscillatorSync;
                         ti2::RawPitchFrame next;
-                        const bool prepared=ti2FineBase_?ti2::prepareRawFinePitchWithD(ti2Oscillators_,input,guards,0,next):
+                        const bool prepared=(ti2FineBase_ || nativeHyperFine)?
+                            ti2::prepareRawFinePitchWithD(ti2Oscillators_,input,guards,0,next):
                             ti2::prepareHighFine(ti2Oscillators_,input,guards,next);
                         if(prepared){frame=next;finePrepared=true;}
                     }
@@ -3225,13 +3233,11 @@ private:
                     lane.rawPitchReady=effective[0]||effective[1];
                 }
             }
-            // HyperSaw's Fine control uses the same static pitch supplier as
-            // Classic. Replace just the generic fine interval, leaving the
-            // existing voice's unison, modulation and HyperSaw sync clocks in
-            // place. The lower-coefficient phase drift is separately owned.
-            if (!rawSecondPitchApplied && patch_.ti2PitchControls &&
-                patch_.ti2HyperSaw[1] && patch_.oscillator2==Waveform::saw &&
-                patch_.ti2FineRaw && ti2OscillatorsLoaded_ && ti2Oscillators_.hasRawPitch && sampleRate_==48000) {
+            // Outside the exact static pitch preparation, use its relative
+            // Fine interval while retaining the current unison and pitch
+            // modulation. The evolving lower-Fine supplier is separate.
+            if (!rawSecondPitchApplied && nativeHyperFine && patch_.ti2PitchControls &&
+                ti2OscillatorsLoaded_ && ti2Oscillators_.hasRawPitch && sampleRate_==48000) {
                 ti2::RawPitchInputs fine;
                 fine.note=unsigned(voice.note);
                 fine.transposeWord=ti2::rawTransposeWord(patch_.ti2TransposeRaw);
