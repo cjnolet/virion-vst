@@ -680,7 +680,8 @@ void testWorkerVoiceBudget(int workers, float workerSetting) {
           "all worker voice budgets can fill without stealing or losing audio");
     check(waitFor([&] {
         return instance.parameterDisplay(kVoiceLimitIndex)=="Voice limit "+std::to_string(expectedVoices) &&
-            instance.parameterDisplay(kPatchNoteLimitIndex)=="Note limit "+std::to_string(expectedNotes);
+            instance.parameterDisplay(kPatchNoteLimitIndex)=="Usable notes "+std::to_string(expectedNotes)+
+                " / "+std::to_string(expectedVoices);
     }),"Settings reports the aggregate synthesis voice and note limits");
 
     render({{32,0x90,static_cast<unsigned char>(48+expectedNotes),100}});
@@ -765,7 +766,7 @@ void testAggregateVoiceStealPriority() {
     render();
     check(waitFor([&] {
         return instance.parameterDisplay(kVoiceLimitIndex)=="Voice limit 16 (32 selected)" &&
-            instance.parameterDisplay(kPatchNoteLimitIndex)=="Note limit 1";
+            instance.parameterDisplay(kPatchNoteLimitIndex)=="Usable notes 1 / 16";
     }),"Settings exposes a one-bank fallback when the patch is monophonic");
 }
 

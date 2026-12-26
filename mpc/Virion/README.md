@@ -23,8 +23,8 @@ required. To remove it, remove its plugin folder while it is not loaded.
 
 ### 0.1.24 combined voice limit and stealing
 
-Settings lists the total synthesis voice limit and the patch-adjusted note
-limit across active workers. Notes can use available slots in any bank. Once
+Settings lists the total synthesis voice limit and shows usable notes out of
+that total across active workers. Notes can use available slots in any bank. Once
 the combined pool fills, stealing considers quiet releases and note age across
 all banks.
 
@@ -316,8 +316,9 @@ returns to green about three quarters of a second after its last event.
   Settings shows reciprocal complexity, estimated reference capacity and a
   separate global FX count. **Voice limit** totals the synthesis budget across
   active workers. It also shows the selected budget when it differs.
-  **Note limit** totals the notes the active workers can admit after patch
-  penalties. The complexity estimate describes the patch's cost per note.
+  **Usable notes** totals the notes the active workers can admit after patch
+  penalties and shows that count out of the active synthesis voice budget.
+  The complexity estimate describes the patch's cost per note.
 
 See the [unison and voice budget benchmark](../../docs/research/virion-unison-budget-benchmark.md) for measured CPU time and silent callback counts.
 

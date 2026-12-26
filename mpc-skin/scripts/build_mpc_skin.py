@@ -1112,7 +1112,7 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
             if complexity_fill>0:d.rectangle((513,474,513+round(700*complexity_fill),494),fill='#ff304a')
             d.text((512,523),f'{capacity:.1f}% reference capacity',font=font(16),fill=WHITE,anchor='lm')
             d.text((928,523),'Voice limit 16',font=font(16),fill=WHITE,anchor='lm')
-            d.text((512,553),f'Note limit {note_limit}',font=font(16),fill=WHITE,anchor='lm')
+            d.text((512,553),f'Usable notes {note_limit} / 16',font=font(16),fill=WHITE,anchor='lm')
             d.text((928,553),f'Global FX: {effects} enabled',font=font(16),fill=WHITE,anchor='lm')
         if 'navigation_button_x' in page:
             nav_x=page['navigation_button_x']

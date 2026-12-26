@@ -50,8 +50,9 @@ admission. The compatibility API `activeVoices()` counts notes. The occupancy AP
 `activePolyphonicNotes()`, `unisonVoicesPerNote()` and `activeSynthesisVoices()`.
 
 Settings displays the combined **Voice limit** of the running banks and the
-selected limit when it differs. **Note limit** sums the per-bank patch-adjusted
-limits. New notes use spare slots across all active banks before stealing. When
+selected limit when it differs. **Usable notes** sums the per-bank patch-adjusted
+limits and shows that sum out of the combined synthesis voice budget. New notes
+use spare slots across all active banks before stealing. When
 all banks are full, Virion replaces the quietest releasing note across the pool,
 or the oldest note if none is releasing. Matching note-offs release one surviving
 copy at a time even when a repeated pitch spans banks.

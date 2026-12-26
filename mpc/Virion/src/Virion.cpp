@@ -1213,7 +1213,11 @@ public:
         if(index==kPatchComplexityIndex) {char text[32];std::snprintf(text,sizeof(text),"x%.2f",double(plain));out=text;return true;}
         if(index==kPatchCapacityIndex) {char text[40];std::snprintf(text,sizeof(text),"%.1f%% reference capacity",double(plain));out=text;return true;}
         if(index==kPatchFxIndex) {out="Global FX: "+std::to_string(int(std::lround(plain)))+" enabled";return true;}
-        if(index==kPatchNoteLimitIndex) {out="Note limit "+std::to_string(int(std::lround(plain)));return true;}
+        if(index==kPatchNoteLimitIndex) {
+            out="Usable notes "+std::to_string(int(std::lround(plain)))+" / "+
+                std::to_string(usableNoteReferenceVoices_.load(std::memory_order_acquire));
+            return true;
+        }
         if(index==kVoiceLimitIndex) {
             const int state=int(param(index).toPlain(hostParameterValue(index)));
             if(state==0)out="Voice limit off";
@@ -3078,6 +3082,7 @@ private:
         constexpr auto healthHold=std::chrono::milliseconds(750);
         auto engineLateUntil=Clock::time_point{},voiceStolenUntil=Clock::time_point{};
         unsigned displayedHealth=0;
+        unsigned notifiedUsableNoteReference=0;
         int observedPresetHeader=-1,filterLayer=0;
         int observedProgram=currentProgram();
         uint64_t observedPresetRevision=presetVisualRevision_.load(std::memory_order_acquire);
@@ -3278,19 +3283,21 @@ private:
                 filterLayer=previewFrame?(visibleFilterLayer()==1?2:1):0;
                 workGraphs=graphs;
                 if(frameEpoch==visualEpoch_.load(std::memory_order_acquire) && !choiceRestoreInProgress()) {
-                    const auto stage=[&](size_t value,float plain) {
+                    const auto stage=[&](size_t value,float plain,bool refreshText=false) {
                         const int index=parameterFor(value);
                         const float normal=param(index).toNormalised(plain);
                         const bool changed=(value==voiceLimitValue?hostParameterValue(index):getNormalised(index))!=normal;
                         writeVisual(index,normal);
                         if(host_ && effect_ && hostParameter(index)>=0 &&
-                           ((!filterFrame && changed) || notified[value]!=normal))queue[count++]=int(value);
+                           (refreshText || (!filterFrame && changed) || notified[value]!=normal))queue[count++]=int(value);
                     };
                     stage(firstComplexityValue,float(complexity.relativeCost));
                     stage(firstComplexityValue+1,float(complexity.capacityPercent));
                     stage(firstComplexityValue+2,float(complexity.globalEffects));
                     const auto banks=voiceBanksActive_.load(std::memory_order_acquire);
-                    stage(firstComplexityValue+3,float(complexity.noteLimit*banks));
+                    const auto totalVoices=unsigned(virion::Engine::synthesisVoiceBudget*banks);
+                    usableNoteReferenceVoices_.store(totalVoices,std::memory_order_release);
+                    stage(firstComplexityValue+3,float(complexity.noteLimit*banks),notifiedUsableNoteReference!=totalVoices);
                     // Zero is off. The other states encode the active and selected
                     // worker counts together so either change refreshes the label.
                     const int activeChoice=banks==4?2:(banks==2?1:0);
@@ -3360,7 +3367,11 @@ private:
                     if(frameSwitch)writeVisual(index,sent);
                     const int published=hostParameter(index);
                     if(published>=0) {
-                        if(host_ && effect_)host_(effect_,audioMasterAutomate,published,0,nullptr,sent);
+                        if(host_ && effect_) {
+                            if(index==kPatchNoteLimitIndex)
+                                notifiedUsableNoteReference=usableNoteReferenceVoices_.load(std::memory_order_relaxed);
+                            host_(effect_,audioMasterAutomate,published,0,nullptr,sent);
+                        }
                         --budget;
                     }
                     notified[value]=sent;
@@ -4088,6 +4099,7 @@ private:
     std::atomic<bool> ready_{false};
     static_assert(std::atomic<unsigned>::is_always_lock_free,"audio health events must remain lock-free");
     std::atomic<unsigned> audioHealthEvents_{0},voiceBanksActive_{1};
+    std::atomic<unsigned> usableNoteReferenceVoices_{virion::Engine::synthesisVoiceBudget};
     bool wasPlaying_=false;
     bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false;
     inline static constexpr auto kFactoryTransientParameters=[] {
