@@ -3169,6 +3169,7 @@ private:
             const bool fineMode=nativeWavePhase(1,patch_.oscillator2)||(patch_.ti2HyperSaw[1]&&patch_.oscillator2==Waveform::saw);
             const bool highFineMode=(patch_.ti2HyperSaw[1]&&patch_.oscillator2==Waveform::saw)||(nativeWavePhase(1,patch_.oscillator2)&&!patch_.ti2WavePWM[1]&&!patch_.ti2GrainMode[1]);
             const bool fineCandidate=((ti2HighFinePitch_&&highFineMode)||(ti2FineBase_&&fineMode))&&ti2ClassicKeyfollow_&&sampleRate_==48000&&count==1&&!patch_.ti2ClassicCoupled&&!patch_.oscillatorSync&&patch_.fmMode==FmMode::off&&c[fmDepth]==0;
+            bool rawSecondPitchApplied=false;
             if(patch_.ti2PitchControls&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasRawPitch&&(preparedSources[0]||preparedSources[1]||fineCandidate)) {
                 ti2::RawPitchInputs input;input.note=unsigned(voice.note);input.allocationWord=lane.allocationPhase;input.transposeWord=ti2::rawTransposeWord(patch_.ti2TransposeRaw);input.unisonIndex=ti2::rawUnisonIndex(unsigned(count),unsigned(index));input.unisonDetune=patch_.ti2UnisonDetuneRaw;
                 for(unsigned i=0;i<2;++i){input.coarse[i]=patch_.ti2CoarseRaw[i];input.keyfollow[i]=patch_.ti2KeyfollowRaw[i];}
@@ -3193,7 +3194,10 @@ private:
                     const std::array<bool,2> effective{{preparedSources[0],preparedSources[1]||finePrepared}};
                     for(unsigned i=0;i<2;++i)if(effective[i] && pitchOffsets[i] == 0.)lane.preparedPitch[i]=frame.advanced[i];
                     if(effective[0])lane.dt1=ti2::oscillatorPitch(ti2Oscillators_,frame.advanced[0],ti2Oscillators_.rateOffset)/16777216.0;
-                    if(effective[1])lane.dt2=ti2::oscillatorPitch(ti2Oscillators_,frame.advanced[1],ti2Oscillators_.rateOffset)/16777216.0;
+                    if(effective[1]) {
+                        lane.dt2=ti2::oscillatorPitch(ti2Oscillators_,frame.advanced[1],ti2Oscillators_.rateOffset)/16777216.0;
+                        rawSecondPitchApplied=true;
+                    }
                     lane.rawPitchReady=effective[0]||effective[1];
                 }
             }
@@ -3201,8 +3205,8 @@ private:
             // Classic. Replace just the generic fine interval, leaving the
             // existing voice's unison, modulation and HyperSaw sync clocks in
             // place. The lower-coefficient phase drift is separately owned.
-            if (lane.preparedPitch[1]==ti2::unpreparedOscillatorPitch &&
-                patch_.ti2PitchControls && patch_.ti2HyperSaw[1] && patch_.oscillator2==Waveform::saw &&
+            if (!rawSecondPitchApplied && patch_.ti2PitchControls &&
+                patch_.ti2HyperSaw[1] && patch_.oscillator2==Waveform::saw &&
                 patch_.ti2FineRaw && ti2OscillatorsLoaded_ && ti2Oscillators_.hasRawPitch && sampleRate_==48000) {
                 ti2::RawPitchInputs fine;
                 fine.note=unsigned(voice.note);
