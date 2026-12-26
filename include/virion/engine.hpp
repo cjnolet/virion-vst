@@ -1006,9 +1006,13 @@ private:
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
         const bool originalMix=patch_.ti2OscillatorMix&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasMix;
         const bool recoveredRingMix=originalMix&&ti2FiltersLoaded_&&independentTI2RingMix(patch_);
+        const bool recoveredClassicAux = recoveredRingMix && ti2TablesLoaded_ &&
+            patch_.ti2ClassicSourceGain && ti2Oscillators_.hasClassic && !patch_.ti2ClassicCoupled &&
+            !patch_.ti2HyperSaw[0] && !patch_.ti2HyperSaw[1];
         const bool nativeHyperSub=ti2OscillatorsLoaded_&&ti2Oscillators_.hasSubMix&&patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw;
         const auto subWave=patch_.subWaveform==SubWaveform::square?Waveform::pulse:
             patch_.subWaveform==SubWaveform::triangle?Waveform::triangle:Waveform::sine;
+        const double subSourceScale = subWave == Waveform::triangle ? 8.0 / 3.0 : 2.0 / 3.0;
         const auto count=static_cast<std::size_t>(patch_.unison);
         // Keep render reads local; restore a persisted admitted vector once.
         // Every Engine target/reset/coefficient writer still invalidates it;
@@ -1022,6 +1026,7 @@ private:
         bool mixWeightsReady=false;
         int32_t mixWeightsCoordinate=0;
         std::array<double,2> mixWeights{};
+        ti2::OscillatorAuxiliaryGainMemo subGainMemo, ringGainMemo;
         const bool internalArp=!externalArpClock && patch_.arpeggiator.mode!=ArpMode::off;
         for (std::size_t i = 0; i < frames; ++i) {
             if(i || !firstPhaseAdvanced)advanceBankFreePhase();
@@ -1130,6 +1135,12 @@ private:
                     const auto filterGain = std::clamp(1. + mod.filterGain, 0., 2.);
                     const auto wave1 = modulatedWaveform(patch_.oscillator1,0,mod);
                     const auto wave2 = modulatedWaveform(patch_.oscillator2,1,mod);
+                    const bool recoveredAux = recoveredClassicAux &&
+                        wave1 != Waveform::wavetable && wave2 != Waveform::wavetable;
+                    const auto subGain = recoveredAux && subVoice != 0. && subWave != Waveform::sine ?
+                        subSourceScale * subGainMemo.gain(ti2Tables_, subVoice) : subVoice;
+                    const auto ringGain = recoveredAux && ringVoice != 0. ?
+                        3. * ringGainMemo.gain(ti2Tables_, ringVoice) : ringVoice;
                     // The gain mapping follows this voice's modulation, but
                     // does not depend on any lane's pitch or sample phase.
                     std::array<ClassicShapeFrame,3> classicShape;
@@ -1270,15 +1281,21 @@ private:
                         if (independentRing || (recoveredRingMix && ringVoice != 0.)) {
                             // On TI2 the ring product enters after oscillator section gain.
                             const double dry = ti2SectionGain_?
-                                c[sourceSectionLevel]*(mainVoice*oscillatorInput+subVoice*sub)+
+                                c[sourceSectionLevel]*(mainVoice*oscillatorInput+subGain*sub)+
                                     c[sectionLevel]*thirdVoice*audibleThird:
-                                c[sectionLevel]*(mainVoice*oscillatorInput+subVoice*sub+thirdVoice*audibleThird);
-                            mixed=dry+ringVoice*a*b+noiseVoice*noiseSample;
+                                c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird);
+                            // The Classic sub belongs to oscillator 1's ring input,
+                            // before the independent dry section gain.
+                            const double ringSource = subVoice != 0. && subWave != Waveform::sine ?
+                                audibleA + subGain * sub : audibleA;
+                            const double ring = recoveredAux && ringVoice != 0. ?
+                                ringGain * ringSource * audibleB : ringVoice * a * b;
+                            mixed=dry+ring+noiseVoice*noiseSample;
                         } else {
                             mixed = ti2SectionGain_?
-                                c[sourceSectionLevel]*(mainVoice*oscillatorInput+subVoice*sub)+
+                                c[sourceSectionLevel]*(mainVoice*oscillatorInput+subGain*sub)+
                                     c[sectionLevel]*thirdVoice*audibleThird+c[sectionLevel]*ringVoice*a*b+noiseVoice*noiseSample:
-                                c[sectionLevel]*(mainVoice*oscillatorInput+subVoice*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseVoice*noiseSample;
+                                c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseVoice*noiseSample;
                         }
                         const double input=mixed*dryReciprocal*filterGain;
                         if (sharedFilter) {
@@ -1381,9 +1398,13 @@ private:
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
         const bool originalMix=patch_.ti2OscillatorMix&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasMix;
         const bool recoveredRingMix=originalMix&&ti2FiltersLoaded_&&independentTI2RingMix(patch_);
+        const bool recoveredClassicAux = recoveredRingMix && ti2TablesLoaded_ &&
+            patch_.ti2ClassicSourceGain && ti2Oscillators_.hasClassic && !patch_.ti2ClassicCoupled &&
+            !patch_.ti2HyperSaw[0] && !patch_.ti2HyperSaw[1];
         const bool nativeHyperSub=ti2OscillatorsLoaded_&&ti2Oscillators_.hasSubMix&&patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw;
         const auto subWave=patch_.subWaveform==SubWaveform::square?Waveform::pulse:
             patch_.subWaveform==SubWaveform::triangle?Waveform::triangle:Waveform::sine;
+        const double subSourceScale = subWave == Waveform::triangle ? 8.0 / 3.0 : 2.0 / 3.0;
         const auto count=AcrossNotes ? std::size_t{1} : static_cast<std::size_t>(patch_.unison);
         // Keep render reads local; restore a persisted admitted vector once.
         // Every Engine target/reset/coefficient writer still invalidates it;
@@ -1397,6 +1418,7 @@ private:
         bool mixWeightsReady=false;
         int32_t mixWeightsCoordinate=0;
         std::array<double,2> mixWeights{};
+        ti2::OscillatorAuxiliaryGainMemo subGainMemo, ringGainMemo;
         const bool internalArp=!externalArpClock && patch_.arpeggiator.mode!=ArpMode::off;
         for (std::size_t i = 0; i < frames; ++i) {
             if(i || !firstPhaseAdvanced)advanceBankFreePhase();
@@ -1547,6 +1569,12 @@ private:
                     const auto filterGain = std::clamp(1. + mod.filterGain, 0., 2.);
                     const auto wave1 = modulatedWaveform(patch_.oscillator1,0,mod);
                     const auto wave2 = modulatedWaveform(patch_.oscillator2,1,mod);
+                    const bool recoveredAux = recoveredClassicAux &&
+                        wave1 != Waveform::wavetable && wave2 != Waveform::wavetable;
+                    const auto subGain = recoveredAux && subVoice != 0. && subWave != Waveform::sine ?
+                        subSourceScale * subGainMemo.gain(ti2Tables_, subVoice) : subVoice;
+                    const auto ringGain = recoveredAux && ringVoice != 0. ?
+                        3. * ringGainMemo.gain(ti2Tables_, ringVoice) : ringVoice;
                     // The gain mapping follows this voice's modulation, but
                     // does not depend on any lane's pitch or sample phase.
                     std::array<ClassicShapeFrame,3> classicShape;
@@ -1643,15 +1671,20 @@ private:
                         if (independentRing || (recoveredRingMix && ringVoice != 0.)) {
                             // On TI2 the ring product enters after oscillator section gain.
                             const double dry = ti2SectionGain_?
-                                c[sourceSectionLevel]*(mainVoice*oscillatorInput+subVoice*sub)+
+                                c[sourceSectionLevel]*(mainVoice*oscillatorInput+subGain*sub)+
                                     c[sectionLevel]*thirdVoice*audibleThird:
-                                c[sectionLevel]*(mainVoice*oscillatorInput+subVoice*sub+thirdVoice*audibleThird);
-                            mixed=dry+ringVoice*a*b+noiseVoice*noiseSample;
+                                c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird);
+                            // Match the scalar Classic sub/ring topology.
+                            const double ringSource = subVoice != 0. && subWave != Waveform::sine ?
+                                audibleA + subGain * sub : audibleA;
+                            const double ring = recoveredAux && ringVoice != 0. ?
+                                ringGain * ringSource * audibleB : ringVoice * a * b;
+                            mixed=dry+ring+noiseVoice*noiseSample;
                         } else {
                             mixed = ti2SectionGain_?
-                                c[sourceSectionLevel]*(mainVoice*oscillatorInput+subVoice*sub)+
+                                c[sourceSectionLevel]*(mainVoice*oscillatorInput+subGain*sub)+
                                     c[sectionLevel]*thirdVoice*audibleThird+c[sectionLevel]*ringVoice*a*b+noiseVoice*noiseSample:
-                                c[sectionLevel]*(mainVoice*oscillatorInput+subVoice*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseVoice*noiseSample;
+                                c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseVoice*noiseSample;
                         }
                         const double input=mixed*dryReciprocal*filterGain;
                         if(recovered){filterInputs[index]=input;continue;}
