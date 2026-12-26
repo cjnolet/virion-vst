@@ -99,8 +99,64 @@ int main(){
  mixTables.balanceCurve.back()=8388607;
  mixTables.parallelProfile={1048576,2097152,0,2097152,-1048576,0};
  check(ti2::filterBalanceCoordinate(mixTables,64<<16)==0,"balance center survives endpoint expansion");
+ check(ti2::filterSignedOffset(31<<16)==-0x220000 && ti2::filterSignedOffset(64<<16)==0,
+       "signed cutoff-link offset preserves the nonlinear center and raw 31 word");
+ check(ti2::filterVelocityWord(40)==2642080 &&
+       ti2::filterDepthVelocity(mixTables,64<<16,ti2::filterVelocityWord(40))==0x7f0000 &&
+       ti2::filterDepthVelocity(mixTables,0,ti2::filterVelocityWord(40))==0x7f0000-2642080,
+       "velocity depth uses the original neutral anchor and negative amount law");
  const auto centerWeights=ti2::parallelMixWeights(mixTables,64<<16);
  check(centerWeights==std::array<double,2>{.5,.5},"parallel mixer retains neutral calibration");
+ const auto splitCenter=ti2::splitMixWeights(mixTables,64<<16);
+ const auto splitLeft=ti2::splitMixWeights(mixTables,0);
+ const auto splitRight=ti2::splitMixWeights(mixTables,127<<16);
+ check(splitCenter[0]==splitCenter[1] && std::abs(splitCenter[0]-.707)<1e-6 &&
+       splitLeft[0]>.999 && splitLeft[1]==0 && splitRight[0]<1e-6 && splitRight[1]>.999,
+       "Split balance retains the recovered center and endpoint gains");
+ {
+  const auto renderSplit=[](const Patch& p,bool shared,unsigned blocks) {
+   auto engine=std::make_unique<Engine>();
+   check(engine->setSharedUnisonFilter(shared) && engine->setPatch(p),"Split patch configures");
+   engine->prepare(48000);
+   engine->noteOn(69,100);
+   std::array<float,2048> left{},right{};
+   allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+   for(unsigned frame=0;frame<left.size();frame+=blocks) {
+    const auto count=std::min<std::size_t>(blocks,left.size()-frame);
+    engine->render(left.data()+frame,right.data()+frame,count);
+   }
+   allocation_probe::trackAllocations=false;
+   check(allocation_probe::allocations==0,"Split rendering allocates nothing");
+   return std::make_pair(left,right);
+  };
+  const auto energy=[](const auto& channel) {
+   double out=0;
+   for(float sample:channel)out+=sample*sample;
+   return out;
+  };
+  Patch split;
+  split.filterRouting=FilterRouting::split;
+  split.filter2Mode=FilterMode::lowpass12;
+  split.oscillator1=split.oscillator2=Waveform::sine;
+  split.oscillatorMix=0;
+  split.cutoffHz=split.cutoff2Hz=16000;
+  const auto first=renderSplit(split,false,256);
+  check(energy(first.first)>energy(first.second) && energy(first.second)>0,"OSC1 Split output favors left");
+  split.cutoff2Hz=40;
+  check(first==renderSplit(split,false,37),"Filter 2 cutoff is independent of OSC1 across callback partitions");
+  split.cutoffHz=40;
+  check(first!=renderSplit(split,false,37),"Filter 1 cutoff changes the OSC1 Split output");
+  split.oscillatorMix=1;
+  split.cutoffHz=split.cutoff2Hz=16000;
+  const auto second=renderSplit(split,false,256);
+  check(energy(second.second)>energy(second.first) && energy(second.first)>0,"OSC2 Split output favors right");
+  split.cutoffHz=40;
+  check(second==renderSplit(split,false,37),"Filter 1 cutoff is independent of OSC2");
+  split.cutoff2Hz=40;
+  check(second!=renderSplit(split,false,37),"Filter 2 cutoff changes the OSC2 Split output");
+  split.unison=UnisonCount::two;
+  check(renderSplit(split,false,256)==renderSplit(split,true,37),"shared filter preference preserves Split lane histories");
+ }
  Engine routedA,routedB,legacyMix;
  check(routedA.setTI2FilterTables(mixTables)&&routedB.setTI2FilterTables(mixTables)&&
        legacyMix.setTI2FilterTables(tables),"private V3 mix resources install independently");

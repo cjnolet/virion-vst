@@ -183,8 +183,13 @@ inline bool independentTI2ParallelFilter2(const Patch& patch) noexcept {
         patch.filterRouting==FilterRouting::parallel &&
         patch.filter1Mode<=FilterMode::notch && patch.filter2Mode<=FilterMode::notch;
 }
+inline bool independentSplitFilters(const Patch& patch) noexcept {
+    return patch.filterRouting==FilterRouting::split && patch.filterSaturation==0 &&
+        !analogFilterMode(patch.filter1Mode) && !analogFilterMode(patch.filter2Mode);
+}
 inline bool recoveredTI2Filter(const Patch& patch,unsigned which) noexcept {
-    return patch.ti2ClassicFilters || (which==1 && independentTI2ParallelFilter2(patch));
+    return patch.ti2ClassicFilters || (which==1 && independentTI2ParallelFilter2(patch)) ||
+        (independentSplitFilters(patch) && patch.ti2OscillatorMix && patch.tiModulation.enabled);
 }
 inline double filterCutoffMaximum(const Patch& patch,double sampleRate,unsigned which) {
     const bool recovered=recoveredTI2Filter(patch,which) || analogFilterMode(which?patch.filter2Mode:patch.filter1Mode);

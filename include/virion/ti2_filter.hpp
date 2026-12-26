@@ -48,17 +48,43 @@ inline int64_t filterFloor(int64_t value,int64_t divisor) {
 inline int32_t filterWord(int64_t accumulator) {
     return int32_t(std::clamp(dsp_lab::sign_extend(uint64_t(accumulator)>>24,40),int64_t{-8388608},int64_t{8388607}));
 }
-// Original port of helper $1BD/$1C7 and parallel profile control at $9C3-$9CE.
-// A1 transfer limits expanded raw127 to signed Q23 before lookup interpolation.
-inline int32_t filterBalanceCoordinate(const FilterTables& tables,int32_t rawQ23) {
+// Helper $1BD, shared by the cutoff link, depth and balance controls.
+inline int64_t expandedFilterControl(int32_t rawQ23) {
     int64_t expanded=std::clamp(rawQ23,0,0x7f0000);
     if(expanded>=0x7e0000)expanded=2*expanded-0x7e0000;
-    expanded=std::min(expanded,int64_t{0x7fffff});
-    const int64_t coordinate=expanded*16;
+    return std::min(expanded,int64_t{0x7fffff});
+}
+template<std::size_t N>
+inline int64_t filterControlInterpolation(const std::array<int32_t,N>& table,int64_t coordinate) {
     const unsigned index=unsigned(coordinate>>24);
     const int64_t fraction=coordinate&0xffffff;
-    return filterWord(int64_t(tables.balanceCurve[index])*(int64_t{1}<<24)+
-        fraction*(tables.balanceCurve[index+1]-tables.balanceCurve[index]));
+    return int64_t(table[index])*(int64_t{1}<<24)+fraction*(table[index+1]-table[index]);
+}
+// Original port of helper $1BD/$1C7 and parallel profile control at $9C3-$9CE.
+inline int32_t filterBalanceCoordinate(const FilterTables& tables,int32_t rawQ23) {
+    return filterWord(filterControlInterpolation(tables.balanceCurve,expandedFilterControl(rawQ23)*16));
+}
+// Helper $1C2 uses the signed curve at $4847D. Its ordinates are exact
+// signed units of 1/16, with the positive endpoint limited to a word.
+inline int32_t filterSignedOffset(int32_t rawQ23) {
+    constexpr int32_t unit=0x80000;
+    constexpr std::array<int32_t,9> curve{{-16*unit,-8*unit,-4*unit,-unit,0,
+                                         unit,4*unit,8*unit,0x7fffff}};
+    return filterWord(filterControlInterpolation(curve,expandedFilterControl(rawQ23)*16));
+}
+inline int32_t filterDepthControl(const FilterTables& tables,int32_t rawQ23,bool positive) {
+    // $1D1 addresses the positive half of the $48486 curve. The setter
+    // adds one high-word unit before applying the stored polarity.
+    constexpr int64_t word=int64_t{1}<<24;
+    const auto depth=filterControlInterpolation(tables.balanceCurve,4*word+expandedFilterControl(rawQ23)*8)+word;
+    return filterWord(positive?depth:-depth);
+}
+inline int32_t filterVelocityWord(unsigned velocity) {
+    return int32_t(std::min(velocity,127u)*66052u);
+}
+inline int32_t filterDepthVelocity(const FilterTables& tables,int32_t rawDepthVelocity,int32_t velocityWord) {
+    const auto coefficient=filterBalanceCoordinate(tables,rawDepthVelocity);
+    return int32_t(0x7f0000-std::max(coefficient,0)+filterFloor(int64_t(coefficient)*velocityWord,8388608));
 }
 inline std::array<int32_t,2> parallelMixControls(const FilterTables& tables,int32_t balanceQ23) {
     const auto& p=tables.parallelProfile;
@@ -76,6 +102,16 @@ inline std::array<double,2> parallelMixWeights(const FilterTables& tables,int32_
     const double center=2.0*tables.parallelProfile[0]+tables.parallelProfile[1];
     if(center<=0)return {0,0};
     return {2.0*controls[0]/center,controls[1]/center};
+}
+// The Split profile at X/Y:$B40..$B42 uses the same balance coordinate as
+// Parallel, with independent gains for the two filter inputs/outputs.
+inline std::array<double,2> splitMixWeights(const FilterTables& tables,int32_t rawQ23) {
+    constexpr int32_t center=0x5a7efa, outsideSlope=0x800000-center;
+    constexpr int64_t word=int64_t{1}<<24;
+    const int32_t balance=filterBalanceCoordinate(tables,rawQ23);
+    const int32_t left=filterWord(center*word-2*int64_t(balance)*(balance<0?outsideSlope:center));
+    const int32_t right=filterWord(center*word+2*int64_t(balance)*(balance<0?center:outsideSlope));
+    return {std::max(left,0)/8388608.0,std::max(right,0)/8388608.0};
 }
 inline int32_t filterGain(const FilterTables& tables,FilterShape shape,int32_t resonance,bool cascade) {
     const unsigned which=shape==FilterShape::bandpass?(cascade?3:1):shape==FilterShape::notch?2:0;

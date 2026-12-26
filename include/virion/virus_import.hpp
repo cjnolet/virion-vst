@@ -202,7 +202,8 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     patch.ti2ParallelMix=routing==2 && source.parameters[51]<4 && source.parameters[52]<4;
     patch.filterRouting = routing==3?FilterRouting::split:routing==2?FilterRouting::parallel:routing==1?FilterRouting::serial6:FilterRouting::serial;
     patch.filterBalance = normal(get(48));
-    if (routing == 3) warn("Split routing is approximated by parallel filters without oscillator/channel separation.");
+    if (routing == 3 && !independentSplitFilters(patch))
+        warn("Split routing with analog filters or voice saturation retains the parallel approximation.");
     if (routing > 3) warn("Unknown filter routing; using parallel fallback.");
     patch.analogDriveRaw=static_cast<std::uint8_t>(get(36));
     const auto filter = [&](unsigned mode, bool first) {
