@@ -7,7 +7,12 @@
 namespace virion {
 // Original stereo algorithmic effects, not a model of Virus effects.
 class Effects : public EffectWork {
+    static constexpr std::array<unsigned, 31> matrixDestinations_{{
+        62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 78, 81, 92, 95, 96,
+        102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 117, 118, 119, 127
+    }};
 public:
+    using TIMatrixValues = std::array<double, matrixDestinations_.size()>;
     // Instance-only research profile. New whole-chain models remain opt-in
     // while their full-preset fidelity and stage placement are investigated.
     void setTI2ResearchModels(bool enabled) {
@@ -107,15 +112,28 @@ public:
     // Called at control rate; modulated settings are derived from the preset
     // each time, so an offset never feeds back into its own base value.
     void setTIMatrixModulation(const std::array<double, 128>& offsets) {
+        applyTIMatrixValues([&](std::size_t slot) { return offsets[matrixDestinations_[slot]]; });
+    }
+    static void copyTIMatrixValues(const std::array<double, 128>& offsets,TIMatrixValues& values) noexcept {
+        for(std::size_t slot=0;slot<values.size();++slot)values[slot]=offsets[matrixDestinations_[slot]];
+    }
+    void setTIMatrixValues(const TIMatrixValues& values) {
+        applyTIMatrixValues([&](std::size_t slot) { return values[slot]; });
+    }
+private:
+    template<class ValueAt>
+    void applyTIMatrixValues(ValueAt valueAt) {
         bool changed = false;
-        for (const auto id : matrixDestinations_) {
-            const double value = bounded(offsets[id], -1.0, 1.0, 0.0);
+        for (std::size_t slot=0;slot<matrixDestinations_.size();++slot) {
+            const auto id=matrixDestinations_[slot];
+            const double value = bounded(valueAt(slot), -1.0, 1.0, 0.0);
             changed |= matrixOffsets_[id] != value && supportsTIMatrixDestination(id, expanded_, legacyModules_);
             matrixOffsets_[id] = value;
         }
         if (!changed) return;
         applyMatrixModulation(false);
     }
+public:
     void setPresets(const ti2::EffectPresets& value) { extended_.setPresets(value); }
     void setTI2SendCurve(const std::array<std::int32_t,33>* sustain,
                          bool legacy = true, bool expanded = true){
@@ -351,10 +369,6 @@ private:
     static constexpr unsigned eqModule = 1, filterBankModule = 2, phaserModule = 4,
         chorusModule = 8, delayModule = 16, reverbModule = 32;
     unsigned legacyModules_ = 0;
-    static constexpr std::array<unsigned, 31> matrixDestinations_{{
-        62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 78, 81, 92, 95, 96,
-        102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 117, 118, 119, 127
-    }};
     Stereo processTIDistortion(Stereo input, double drive, double mix) {
         const auto wet = tiDistortion_.process({input.left, input.right}, drive);
         if (mix == 0.0) return input;

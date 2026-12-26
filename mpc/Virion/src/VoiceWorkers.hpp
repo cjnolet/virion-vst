@@ -20,6 +20,7 @@ public:
             helpers_[i-1].engine=std::make_unique<virion::Engine>(primary);
             banks_[i]=helpers_[i-1].engine.get();
         }
+        for(size_t i=0;i<count_;++i)effectTracks_[i]=effectFrames_[i].data();
     }
     void start() {
         for(size_t i=1;i<count_;++i)
@@ -44,7 +45,7 @@ public:
         for(size_t offset=0;offset<frames;) {
             const auto count=std::min(maxFrames,frames-offset);
             if(preferInline(count)) {
-                for(size_t i=0;i<count_;++i)banks_[i]->renderVoiceBank(buffers_[i].data(),count);
+                for(size_t i=0;i<count_;++i)renderBank(i,count);
 #ifdef VIRION_ADAPTER_TEST
                 ++inlineSpans_;
 #endif
@@ -56,7 +57,7 @@ public:
                     ++generation_;
                 }
                 work_.notify_all();
-                banks_[0]->renderVoiceBank(buffers_[0].data(),count);
+                renderBank(0,count);
                 {
                     std::unique_lock<std::mutex> lock(mutex_);
                     done_.wait(lock,[this]{return remaining_==0;});
@@ -67,12 +68,18 @@ public:
                     buffers_[0][frame].left+=buffers_[i][frame].left;
                     buffers_[0][frame].right+=buffers_[i][frame].right;
                 }
-            banks_[0]->renderEffectsBus(buffers_[0].data(),left+offset,right+offset,count);
+            banks_[0]->renderEffectsBus(buffers_[0].data(),left+offset,right+offset,count,
+                banks_[0]->hasSharedEffectModulation()?effectTracks_.data():nullptr,count_);
             offset+=count;
         }
     }
 
 private:
+    void renderBank(size_t index,size_t frames) {
+        auto& bank=*banks_[index];
+        bank.renderVoiceBank(buffers_[index].data(),frames,
+            bank.hasSharedEffectModulation()?effectFrames_[index].data():nullptr);
+    }
     bool preferInline(size_t frames) const {
         // The four-bank 32-sample workload is small enough for the
         // coordinator to render without a helper wake-and-join cycle.
@@ -94,7 +101,7 @@ private:
             seen=generation_;
             const auto frames=frames_;
             lock.unlock();
-            banks_[bankIndex]->renderVoiceBank(buffers_[bankIndex].data(),frames);
+            renderBank(bankIndex,frames);
             lock.lock();
             if(--remaining_==0)done_.notify_one();
         }
@@ -108,6 +115,8 @@ private:
     std::array<Helper,maxBanks-1> helpers_;
     std::array<virion::Engine*,maxBanks> banks_{};
     std::array<std::array<virion::Stereo,maxFrames>,maxBanks> buffers_{};
+    std::array<std::array<virion::Engine::BankEffectFrame,maxFrames>,maxBanks> effectFrames_{};
+    std::array<const virion::Engine::BankEffectFrame*,maxBanks> effectTracks_{};
     std::mutex mutex_;
     std::condition_variable work_,done_;
     size_t frames_=0,remaining_=0,generation_=0;

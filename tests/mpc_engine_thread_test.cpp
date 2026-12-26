@@ -741,6 +741,105 @@ void testWorkerVoiceBudget(int workers, float workerSetting) {
     }),"audio resume applies the recalculated limit and clears the preview");
 }
 
+void testDisplayedCapacityWaitsForRender() {
+    Instance instance;
+    instance.loadTone(virion::UnisonCount::eight);
+    auto& plugin=instance.virion();
+    plugin.set(kAdaptivePolyphonyIndex,1.f);
+    plugin.set(kEngineWorkerCountIndex,0.f);
+    instance.start(48000,256,true);
+    for(int block=0;block<3;++block) {
+        instance.process(256);
+        instance.waitForWorker();
+    }
+    check(waitFor([&] {
+        return instance.parameterDisplay(kPatchNoteLimitIndex)=="Usable notes 2 / 16";
+    }),"Settings starts with the renderer's confirmed two-note capacity");
+
+    plugin.pauseEngineWorkerForTest(true);
+    check(waitFor([&] {return plugin.engineWorkerPausedForTest();}),
+          "the capacity regression pauses before consuming a queued patch edit");
+    instance.setUnison(1);
+    instance.process(256);
+    check(plugin.noteLimitPerBankForTest()==2 && waitFor([&] {
+        return instance.parameterDisplay(kPatchNoteLimitIndex)=="Usable notes 2 / 16 -> 16/16";
+    }),"a queued UI edit previews sixteen notes while confirmed capacity stays at two");
+    plugin.pauseEngineWorkerForTest(false);
+    instance.waitForWorker();
+    instance.process(256);
+    instance.waitForWorker();
+    check(plugin.noteLimitPerBankForTest()==16 && waitFor([&] {
+        return instance.parameterDisplay(kPatchNoteLimitIndex)=="Usable notes 16 / 16";
+    }),"Settings publishes the new sixteen-note capacity only after rendering accepts it");
+}
+
+void testFactoryMwaveVoiceBudget() {
+    Instance instance;
+    auto& plugin=instance.virion();
+    instance.dispatch(effSetProgram,0,11);
+    std::array<char,256> name{};
+    instance.dispatch(effGetProgramName,0,0,name.data());
+    check(std::string(name.data()).find("MwaveLd BB")!=std::string::npos,
+          "the regression selects the original MwaveLd BB factory program");
+    plugin.set(kEngineWorkerCountIndex,2.f);
+    plugin.set(kAdaptivePolyphonyIndex,1.f);
+    instance.start(48000,256,true);
+    const auto render=[&](std::initializer_list<Midi> midi={}) {
+        const auto audio=instance.process(256,midi);
+        instance.waitForWorker();
+        return audio;
+    };
+    for(int block=0;block<3;++block)render();
+    check(plugin.nativeOscillatorsReady() && plugin.getInt(kResourceStatusIndex)==0,
+          "the factory regression uses the complete original resource cohort");
+    const auto& patch=plugin.audiblePatch();
+    check(patch.unison==virion::UnisonCount::three &&
+          patch.filter1Mode==virion::FilterMode::analog2 && patch.oscillator3Level>0 &&
+          patch.keyMode==virion::KeyMode::poly && patch.arpeggiator.mode==virion::ArpMode::off &&
+          patch.tiModulation.portamento==0 && patch.tiModulation.slots[2].source==3 &&
+          patch.tiModulation.slots[2].destinations[0]==102 &&
+          patch.tiModulation.slots[2].amounts[0]==35,
+          "MwaveLd retains its authored three-lane, Analog, OSC3 and wheel-to-phaser controls");
+    check(plugin.engineWorkerCountRequested()==4 && plugin.activeVoiceBanksForTest()==4 &&
+          plugin.noteLimitPerBankForTest()==2,
+          "shared FX modulation lets MwaveLd use all four selected two-note banks");
+    check(waitFor([&] {
+        return instance.parameterDisplay(kPatchNoteLimitIndex)=="Usable notes 8 / 64";
+    }),"Settings reports the eight-note combined MwaveLd capacity");
+
+    // Admit the chord quickly so the factory's zero sustain does not turn a
+    // short decaying note into an accidental free-slot control.
+    for(unsigned char note=48;note<56;note+=2)
+        render({{0,0x90,note,100},{1,0x90,static_cast<unsigned char>(note+1),100}});
+    const auto full=plugin.engineThreadDiagnosticsForTest();
+    check(plugin.activeVoices()==8 && full.finalActiveNotes==8 &&
+          full.requestsWithVoiceSteals==0 && full.missingFrames==0,
+          "all eight MwaveLd notes fit before any voice is stolen");
+    for(int note=48;note<56;++note)
+        check(plugin.heldRenderNoteForTest(note),"every MwaveLd chord note retains its own held slot");
+
+    render({{0,0xb0,1,100}});
+    for(int block=0;block<3;++block)render();
+    check(plugin.activeVoiceBanksForTest()==4 &&
+          plugin.engineThreadDiagnosticsForTest().requestsWithVoiceSteals==0,
+          "a nonzero mod wheel preserves the authored phaser route without collapsing the banks");
+    render({{0,0x90,56,100}});
+    const auto overflow=plugin.engineThreadDiagnosticsForTest();
+    check(plugin.activeVoices()==8 && overflow.requestsWithVoiceSteals==1 &&
+          overflow.missingFrames==0 && !plugin.heldRenderNoteForTest(48) &&
+          plugin.heldRenderNoteForTest(56),
+          "MwaveLd steals its globally oldest held note only when the ninth note arrives");
+
+    render({{0,0xb0,1,0}});
+    for(unsigned char note=48;note<56;note+=2)
+        render({{0,0x80,note,0},{1,0x80,static_cast<unsigned char>(note+1),0}});
+    render({{0,0x80,56,0}});
+    for(int block=0;block<2000 && plugin.activeVoices();++block)render();
+    check(plugin.activeVoices()==0 && plugin.activeVoiceBanksForTest()==4 &&
+          plugin.engineThreadDiagnosticsForTest().requestsWithVoiceSteals==1,
+          "wheel reset and note releases finish every factory voice without extra steals");
+}
+
 void testAggregateVoiceStealPriority() {
     Instance instance;
     instance.loadTone(virion::UnisonCount::eight);
@@ -867,6 +966,8 @@ int main(int argc, char** argv) {
     testWorkerVoiceBudget(1,0.f);
     testWorkerVoiceBudget(2,.5f);
     testWorkerVoiceBudget(4,1.f);
+    testDisplayedCapacityWaitsForRender();
+    if(requireNative)testFactoryMwaveVoiceBudget();
     testAggregateVoiceStealPriority();
     testDefaultVoiceBudgetWithoutResume();
     testShortFourBankSpans();

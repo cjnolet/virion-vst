@@ -513,8 +513,7 @@ public:
         threadedAudio_->stop.store(true,std::memory_order_release);
         if(threadedAudio_->worker.joinable())threadedAudio_->worker.join();
         threadedAudio_.reset();
-        if(voiceBanksActive_.exchange(1,std::memory_order_acq_rel)!=1)
-            visualDirty_.store(true,std::memory_order_release);
+        publishRenderNoteBudget(renderNoteBudget_.load(std::memory_order_acquire).parallelEligible);
         // Recalculate latency if the host processes again without a resume.
         internalSetBlockSize(maxBlockSize());
     }
@@ -554,7 +553,7 @@ public:
         return threadedAudio_?threadedAudio_->rescuedBlocks:0;
     }
     size_t noteLimitPerBankForTest() const {return engine_.polyphonicNoteLimit();}
-    size_t activeVoiceBanksForTest() const {return voiceBanksActive_.load(std::memory_order_acquire);}
+    size_t activeVoiceBanksForTest() const {return renderNoteBudget_.load(std::memory_order_acquire).banks;}
     bool heldRenderNoteForTest(int note) const {
         if(!threadedAudio_ || !threadedAudio_->parallel)return engine_.oldestBankKeyOrder(note).has_value();
         auto& workers=*threadedAudio_->voices;
@@ -583,7 +582,7 @@ public:
         const double engineRate=oscillatorsReady_?48000:rate;
         engine_.prepare(engineRate);
         engine_.setAdaptivePolyphony(adaptivePolyphony_);
-        adaptivePolicyActive_.store(adaptivePolyphony_,std::memory_order_release);
+        publishRenderNoteBudget(renderNoteBudget_.load(std::memory_order_acquire).parallelEligible);
         voiceBankBlockSupported_.store(maxFrames>0 && maxFrames<=maxThreadedBlockFrames,std::memory_order_release);
         outputRate_.prepare(rate,oscillatorsReady_);
         if(threadedAudio_) {
@@ -3232,7 +3231,8 @@ private:
                 }
                 const double rate=visualRate_.load(),tempo=visualTempo_.load();
                 const auto patch=virion_filter_ui::settled(makePatch(values,envelopeReady_),rate,filtersReady_);
-                const bool voiceBudget=adaptivePolicyActive_.load(std::memory_order_acquire);
+                const auto renderBudget=renderNoteBudget_.load(std::memory_order_acquire);
+                const bool voiceBudget=renderBudget.enabled;
                 const auto complexity=virion_patch_complexity::estimate(patch,voiceBudget,false,
                     envelopeReady_?&envelopeVisualTables_:nullptr,rate);
                 if(graphs) {
@@ -3298,15 +3298,15 @@ private:
                     stage(firstComplexityValue,float(complexity.relativeCost));
                     stage(firstComplexityValue+1,float(complexity.capacityPercent));
                     stage(firstComplexityValue+2,float(complexity.globalEffects));
-                    const auto banks=voiceBanksActive_.load(std::memory_order_acquire);
+                    const auto banks=renderBudget.banks;
                     const auto selectedWorkers=engineWorkerCountRequested();
                     const auto nextBanks=engineThreadRequested() &&
                         voiceBankBlockSupported_.load(std::memory_order_acquire) &&
-                        parallelVoiceBanksEligible_.load(std::memory_order_acquire) ? selectedWorkers : 1;
+                        renderBudget.parallelEligible ? selectedWorkers : 1;
                     const bool nextBudget=getBool(kAdaptivePolyphonyIndex);
                     const auto nextLimit=nextBudget==voiceBudget?complexity.noteLimit:
                         virion_patch_complexity::noteLimit(patch.keyMode,virion::estimatePolyphonyBudget(patch),nextBudget);
-                    const UsableNotesReadout usable{uint8_t(complexity.noteLimit*banks),
+                    const UsableNotesReadout usable{uint8_t(renderBudget.notesPerBank*banks),
                         uint8_t(virion::Engine::synthesisVoiceBudget*banks),uint8_t(nextLimit*nextBanks),
                         uint8_t(virion::Engine::synthesisVoiceBudget*nextBanks)};
                     usableNoteReadout_.store(usable,std::memory_order_release);
@@ -3623,6 +3623,16 @@ private:
         renderTempo_=-1;
         ready_.store(false,std::memory_order_release);
     }
+    void publishRenderNoteBudget(bool parallelEligible) {
+        const auto* audio=threadedAudio_.get();
+        const auto banks=audio && audio->parallel?audio->voices->count():1;
+        const auto notes=virion::monophonic(engine_.patch().keyMode)?1:engine_.polyphonicNoteLimit();
+        const RenderNoteBudget budget{uint8_t(notes),uint8_t(banks),parallelEligible,adaptivePolyphony_};
+        if(renderNoteBudget_.load(std::memory_order_relaxed)!=budget) {
+            renderNoteBudget_.store(budget,std::memory_order_release);
+            visualDirty_.store(true,std::memory_order_release);
+        }
+    }
     void applyRenderSettings(const AudioSettings& settings,const virion::Patch* patch,bool reset,double resetWidth) {
         if(reset)resetRenderState(resetWidth);
         if(patch) {
@@ -3635,8 +3645,6 @@ private:
             if(!nextReady && status==0)status=5;
             resourceStatus_.store(status,std::memory_order_release);
             const bool eligible=nextReady && engine_.supportsParallelVoiceBanks();
-            if(parallelVoiceBanksEligible_.exchange(eligible,std::memory_order_acq_rel)!=eligible)
-                visualDirty_.store(true,std::memory_order_release);
             if(threadedAudio_ && threadedAudio_->voices) {
                 auto& audio=*threadedAudio_;
                 const bool parallel=eligible;
@@ -3646,8 +3654,6 @@ private:
                     releaseRenderBanks();
                     for(size_t i=1;i<audio.voices->count();++i)audio.voices->bank(i).resetVoiceAssignment();
                     audio.parallel=parallel;
-                    voiceBanksActive_.store(parallel?unsigned(audio.voices->count()):1u,std::memory_order_release);
-                    visualDirty_.store(true,std::memory_order_release);
                 }
             }
             if(!nextReady || !ready_.load(std::memory_order_relaxed)) {
@@ -3656,6 +3662,7 @@ private:
                 outputRate_.reset();
             }
             ready_.store(nextReady,std::memory_order_release);
+            publishRenderNoteBudget(eligible);
         }
         for(size_t i=0;i<settings.pendingControllers.size();++i)
             if(settings.pendingControllers[i]>=0)applySoftController(i,settings.pendingControllers[i]);
@@ -4114,7 +4121,17 @@ private:
     int masterSetting_=kMasterVolumeUnity;
     std::atomic<bool> ready_{false};
     static_assert(std::atomic<unsigned>::is_always_lock_free,"audio health events must remain lock-free");
-    std::atomic<unsigned> audioHealthEvents_{0},voiceBanksActive_{1};
+    std::atomic<unsigned> audioHealthEvents_{0};
+    struct RenderNoteBudget {
+        uint8_t notesPerBank=virion::Engine::maxPolyphonicNotes,banks=1;
+        bool parallelEligible=false,enabled=true;
+        bool operator!=(const RenderNoteBudget& other) const noexcept {
+            return notesPerBank!=other.notesPerBank || banks!=other.banks ||
+                parallelEligible!=other.parallelEligible || enabled!=other.enabled;
+        }
+    };
+    static_assert(std::atomic<RenderNoteBudget>::is_always_lock_free,"voice budget must remain lock-free");
+    std::atomic<RenderNoteBudget> renderNoteBudget_{RenderNoteBudget{}};
     struct UsableNotesReadout {
         uint8_t notes=virion::Engine::maxPolyphonicNotes,voices=virion::Engine::synthesisVoiceBudget;
         uint8_t nextNotes=virion::Engine::maxPolyphonicNotes,nextVoices=virion::Engine::synthesisVoiceBudget;
@@ -4124,7 +4141,7 @@ private:
     };
     static_assert(std::atomic<UsableNotesReadout>::is_always_lock_free,"Settings readout must remain lock-free");
     std::atomic<UsableNotesReadout> usableNoteReadout_{UsableNotesReadout{}};
-    std::atomic<bool> parallelVoiceBanksEligible_{false},voiceBankBlockSupported_{false};
+    std::atomic<bool> voiceBankBlockSupported_{false};
     bool wasPlaying_=false;
     bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false;
     inline static constexpr auto kFactoryTransientParameters=[] {
@@ -4309,7 +4326,7 @@ private:
     std::array<std::atomic<uint64_t>,2> visualFilterConfigurations_{};
     void (*parameterObserver_)(int)=nullptr;
 #endif
-    std::atomic<bool> stopVisuals_{false},visualDirty_{true},adaptivePolicyActive_{false};
+    std::atomic<bool> stopVisuals_{false},visualDirty_{true};
     std::atomic<double> visualRate_{48000};
     std::vector<int> canonicalHostParameters_,projectedHostParameters_;
     std::atomic<int> matrixChoiceOwner_{-1},sharedChoiceOwner_{-1};

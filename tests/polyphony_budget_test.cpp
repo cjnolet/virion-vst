@@ -23,6 +23,69 @@ static Patch simplePatch() {
     return patch;
 }
 
+static void testSharedEffectModulation() {
+    auto patch=simplePatch();
+    patch.tiModulation.enabled=true;
+    patch.tiModulation.slots[0].source=3;
+    patch.tiModulation.slots[0].destinations[0]=102;
+    patch.tiModulation.slots[0].amounts[0]=48;
+    auto direct=std::make_unique<Engine>();
+    auto bus=std::make_unique<Engine>();
+    auto secondary=std::make_unique<Engine>();
+    auto unmodulated=std::make_unique<Engine>();
+    for (auto* engine:{direct.get(),bus.get(),secondary.get(),unmodulated.get()}) {
+        check(engine->setPatch(patch) && engine->supportsParallelVoiceBanks() && engine->hasSharedEffectModulation(),
+              "admit a polyphonic patch with a shared phaser modulation route");
+    }
+    direct->noteOn(60,100);
+    secondary->noteOnInVoiceBank(60,100,1);
+    unmodulated->noteOn(60,100);
+    constexpr std::size_t frames=73;
+    using Output=std::array<std::array<float,frames>,2>;
+    Output reference{},candidate{},noWheel{};
+    std::array<Stereo,frames> dry{},silent{};
+    std::array<Engine::BankEffectFrame,frames> inactive{},trace{};
+    const Engine::BankEffectFrame* traces[]{inactive.data(),trace.data()};
+    bool changed=false;
+    for (const auto wheel:{0.,.8,.25,0.}) {
+        for (auto* engine:{direct.get(),bus.get(),secondary.get()})engine->modWheel(wheel);
+        for (int span=0;span<8;++span) {
+            direct->render(reference[0].data(),reference[1].data(),frames);
+            unmodulated->render(noWheel[0].data(),noWheel[1].data(),frames);
+            secondary->renderVoiceBank(dry.data(),frames,trace.data());
+            bus->renderVoiceBank(silent.data(),frames,inactive.data());
+            bus->renderEffectsBus(dry.data(),candidate[0].data(),candidate[1].data(),frames,traces,2);
+            check(candidate==reference,"a note in the secondary bank drives the shared phaser at the original sample offsets");
+            changed|=reference!=noWheel;
+        }
+    }
+    check(changed,"the modulation control measurably changes audio");
+
+    check(bus->setPatch(patch) && direct->setPatch(patch),"retain the phaser route for the ownership control");
+    bus->panic();direct->panic();
+    std::array<Engine::BankEffectFrame,frames> newer{},oracle{};
+    std::array<double,128> offsets{};
+    for (std::size_t i=0;i<frames;++i) {
+        dry[i]={.12*std::sin(i*.16),.09*std::sin(i*.13)};
+        trace[i].order=1;
+        trace[i].active=true;
+        trace[i].update=true;
+        offsets[102]=.9;
+        Effects::copyTIMatrixValues(offsets,trace[i].values);
+        newer[i].order=2;
+        newer[i].active=i<frames/2;
+        newer[i].update=i==0;
+        offsets[102]=.2;
+        Effects::copyTIMatrixValues(offsets,newer[i].values);
+        oracle[i]=i<frames/2?newer[i]:trace[i];
+    }
+    const Engine::BankEffectFrame* ownership[]{trace.data(),newer.data()};
+    const Engine::BankEffectFrame* expected[]{oracle.data()};
+    bus->renderEffectsBus(dry.data(),candidate[0].data(),candidate[1].data(),frames,ownership,2);
+    direct->renderEffectsBus(dry.data(),reference[0].data(),reference[1].data(),frames,expected,1);
+    check(candidate==reference,"an older bank waits for the newer note to release before updating shared effects");
+}
+
 int main() {
     static_assert(Engine::maxPolyphonicNotes==16);
     static_assert(Engine::maxUnisonVoicesPerNote==8);
@@ -156,5 +219,6 @@ int main() {
     engine->panic();
     allocation_probe::trackAllocations=false;
     check(allocation_probe::allocations==0,"budgeted note events, render and panic allocate no memory");
+    testSharedEffectModulation();
     std::cout<<"PASS: inverse-capacity score, note/Unison accounting and voice-steal events\n";
 }

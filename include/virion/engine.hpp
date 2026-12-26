@@ -762,13 +762,13 @@ public:
     }
     // Overwrite separate L/R float buffers. No allocation, locks or file I/O.
     void render(float* left,float* right,std::size_t frames) {
-        renderOutput(left,right,frames,nullptr);
+        renderOutput(left,right,frames,nullptr,nullptr);
     }
     // Voice banks share one effects bus. Globally coupled patches stay on the
     // original render path so they retain their note and modulation ordering.
     bool supportsParallelVoiceBanks() const noexcept {
         return patch_.keyMode==KeyMode::poly && patch_.arpeggiator.mode==ArpMode::off &&
-            patch_.tiModulation.portamento==0 && !tiPortamento_ && !tiEffectRoutes_ && !ti2FineDrift_;
+            patch_.tiModulation.portamento==0 && !tiPortamento_ && !ti2FineDrift_;
     }
     struct BankVoicePriority {
         bool releasing;
@@ -795,19 +795,40 @@ public:
             (!oldest || voice.bankOrder<*oldest))oldest=voice.bankOrder;
         return oldest;
     }
-    void renderVoiceBank(Stereo* output,std::size_t frames) {
-        renderOutput(nullptr,nullptr,frames,output);
+    // Report the newest sounding voice even between control ticks. An older
+    // bank must never update the shared effects while that voice owns them.
+    struct BankEffectFrame {
+        std::uint64_t order=0;
+        bool active=false,update=false;
+        Effects::TIMatrixValues values{};
+    };
+    bool hasSharedEffectModulation() const noexcept {return tiEffectRoutes_;}
+    void renderVoiceBank(Stereo* output,std::size_t frames,BankEffectFrame* sharedEffects=nullptr) {
+        renderOutput(nullptr,nullptr,frames,output,sharedEffects);
     }
-    void renderEffectsBus(const Stereo* input,float* left,float* right,std::size_t frames) {
+    void renderEffectsBus(const Stereo* input,float* left,float* right,std::size_t frames,
+                          const BankEffectFrame* const* sharedEffects=nullptr,std::size_t banks=0) {
         if(frames)effectsProcessed_=true;
-        for(std::size_t i=0;i<frames;++i)writeOutput(processEffects(input[i]),left[i],right[i]);
+        if(!sharedEffects) {
+            for(std::size_t i=0;i<frames;++i)writeOutput(processEffects(input[i]),left[i],right[i]);
+            return;
+        }
+        for(std::size_t i=0;i<frames;++i) {
+            const BankEffectFrame* newest=nullptr;
+            for(std::size_t bank=0;bank<banks;++bank) {
+                const auto& candidate=sharedEffects[bank][i];
+                if(candidate.active && (!newest || candidate.order>newest->order))newest=&candidate;
+            }
+            if(newest && newest->update)effects_.setTIMatrixValues(newest->values);
+            writeOutput(processEffects(input[i]),left[i],right[i]);
+        }
     }
 private:
     static void writeOutput(Stereo output,float& left,float& right) {
         left=static_cast<float>(std::clamp(output.left,-1.0,1.0));
         right=static_cast<float>(std::clamp(output.right,-1.0,1.0));
     }
-    void renderOutput(float* left,float* right,std::size_t frames,Stereo* dry) {
+    void renderOutput(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects) {
 #if defined(__aarch64__) && defined(__ARM_NEON)
         // Only ordinary recovered filters can use the shared integer kernel.
         const bool eligible=!useSharedUnisonFilter(patch_) && (pairedFilterProcessing_ || neonVoiceBatching_) &&
@@ -818,11 +839,11 @@ private:
             const auto count = unsigned(patch_.unison);
             // Keep the established threshold for pairing Unison lanes.
             if (count >= 4) {
-                renderPaired<false>(left,right,frames,dry);
+                renderPaired<false>(left,right,frames,dry,sharedEffects);
                 return;
             }
             if (neonVoiceBatching_ && count == 1 && activeVoices() > 1) {
-                renderPaired<true>(left,right,frames,dry);
+                renderPaired<true>(left,right,frames,dry,sharedEffects);
                 return;
             }
         }
@@ -832,8 +853,8 @@ private:
         const bool portableClassic24=!ti2FiltersLoaded_ && !ti2OscillatorsLoaded_ &&
             patch_.oscillator1==Waveform::classic && patch_.oscillator2==Waveform::classic &&
             patch_.filter1Mode==FilterMode::lowpass24 && patch_.filter2Mode==FilterMode::lowpass24;
-        if(portableClassic24)renderScalar<true>(left,right,frames,dry);
-        else renderScalar<false>(left,right,frames,dry);
+        if(portableClassic24)renderScalar<true>(left,right,frames,dry,sharedEffects);
+        else renderScalar<false>(left,right,frames,dry,sharedEffects);
     }
     Stereo processEffects(Stereo ingress) {
         const auto highpass=[this](Stereo signal) {
@@ -859,7 +880,7 @@ private:
         adaptiveNoteLimit_=adaptiveNoteLimit(estimatePolyphonyBudget(patch_));
     }
     template<bool PortableClassic24>
-    void renderScalar(float* left,float* right,std::size_t frames,Stereo* dry) {
+    void renderScalar(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects) {
         if(frames && !dry)effectsProcessed_=true;
         // A releasing voice can still own shared effects or arpeggiator modulation.
         const bool retireQuietAmpRelease = !tiEffectRoutes_ && !tiArpRoutes_;
@@ -1210,17 +1231,13 @@ private:
                 if(waveWarmupFrames_[id]<64)++waveWarmupFrames_[id];
             }
             const Stereo ingress{sum.left*c[gain]*c[channelGain],sum.right*c[gain]*c[channelGain]};
-            if (globalTick && newestGlobalVoice) {
-                const auto& offsets = newestGlobalVoice->tiOffsets;
-                if (tiEffectRoutes_) effects_.setTIMatrixModulation(offsets);
-                if (tiArpRoutes_) arpeggiator_.setTIMatrixModulation(offsets[114], offsets[115], offsets[116]);
-            }
+            publishGlobalModulation(newestGlobalVoice,globalTick,sharedEffects?&sharedEffects[i]:nullptr);
             if(dry)dry[i]=ingress;
             else writeOutput(processEffects(ingress),left[i],right[i]);
         }
     }
     template<bool AcrossNotes>
-    void renderPaired(float* left,float* right,std::size_t frames,Stereo* dry) {
+    void renderPaired(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects) {
         if(frames && !dry)effectsProcessed_=true;
         // Routing may change between event segments, never within this call.
         const bool retireQuietAmpRelease = !tiEffectRoutes_ && !tiArpRoutes_;
@@ -1626,11 +1643,7 @@ private:
                 if(waveWarmupFrames_[id]<64)++waveWarmupFrames_[id];
             }
             const Stereo ingress{sum.left*c[gain]*c[channelGain],sum.right*c[gain]*c[channelGain]};
-            if (globalTick && newestGlobalVoice) {
-                const auto& offsets = newestGlobalVoice->tiOffsets;
-                if (tiEffectRoutes_) effects_.setTIMatrixModulation(offsets);
-                if (tiArpRoutes_) arpeggiator_.setTIMatrixModulation(offsets[114], offsets[115], offsets[116]);
-            }
+            publishGlobalModulation(newestGlobalVoice,globalTick,sharedEffects?&sharedEffects[i]:nullptr);
             if(dry)dry[i]=ingress;
             else writeOutput(processEffects(ingress),left[i],right[i]);
         }
@@ -1724,6 +1737,18 @@ private:
     struct Voice : VoiceState {
         std::array<Lane, maxUnisonVoicesPerNote> lanes{};
     };
+    void publishGlobalModulation(const Voice* newest,bool tick,BankEffectFrame* shared) {
+        if(shared) {
+            shared->active=newest!=nullptr;
+            shared->order=newest?newest->bankOrder:0;
+            shared->update=newest && tick;
+            if(shared->update)Effects::copyTIMatrixValues(newest->tiOffsets,shared->values);
+        }
+        if(!newest || !tick)return;
+        const auto& offsets=newest->tiOffsets;
+        if(tiEffectRoutes_ && !shared)effects_.setTIMatrixModulation(offsets);
+        if(tiArpRoutes_)arpeggiator_.setTIMatrixModulation(offsets[114],offsets[115],offsets[116]);
+    }
     static BankVoicePriority bankVoicePriority(const Voice& voice) noexcept {
         return {voice.envelope.releasing(),voice.envelope.level(),voice.bankOrder};
     }
