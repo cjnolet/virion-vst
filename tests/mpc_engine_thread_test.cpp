@@ -675,7 +675,7 @@ void testParallelVoiceBanks(int workers) {
     check(plugin.activeVoiceBanksForTest()==1,"audio restart applies the new worker count");
 }
 
-void testWorkerVoiceBudget(int workers, float workerSetting) {
+void testWorkerVoiceBudget(int workers, float workerSetting,bool adaptive=true) {
     Instance instance;
     instance.loadTone(virion::UnisonCount::eight);
     auto& plugin=instance.virion();
@@ -685,6 +685,7 @@ void testWorkerVoiceBudget(int workers, float workerSetting) {
           "the worker selector is on the host parameter surface");
     instance.effect->setParameter(instance.effect,workerParameter,workerSetting);
     check(plugin.getBool(kAdaptivePolyphonyIndex),"the voice budget is on by default");
+    if(!adaptive)plugin.set(kAdaptivePolyphonyIndex,0);
     instance.start(48000,256,true);
 
     const auto render=[&](std::initializer_list<Midi> midi={}) {
@@ -702,6 +703,9 @@ void testWorkerVoiceBudget(int workers, float workerSetting) {
     check(full.finalActiveNotes==uint64_t(expectedNotes) && full.finalSynthesisVoices==expectedVoices &&
           full.requestsWithVoiceSteals==0 && full.missingFrames==0 && !render().silent(),
           "all worker voice budgets can fill without stealing or losing audio");
+    const auto lanes=plugin.activeLanesPerBankForTest();
+    for(size_t bank=0;bank<lanes.size();++bank)
+        check(lanes[bank]==(bank<size_t(workers)?16u:0u),"each active bank renders exactly sixteen lanes");
     check(waitFor([&] {
         return instance.parameterDisplay(kVoiceLimitIndex)=="Voice limit "+std::to_string(expectedVoices) &&
             instance.parameterDisplay(kPatchNoteLimitIndex)=="Usable notes "+std::to_string(expectedNotes)+
@@ -1226,8 +1230,9 @@ void testDefaultVoiceBudgetWithoutResume() {
     optedOut.virion().set(kAdaptivePolyphonyIndex,0.f);
     optedOut.dispatch(effSetBlockSize,0,256);
     for(unsigned char note=60;note<63;++note)optedOut.process(256,{{0,0x90,note,100}});
-    check(optedOut.virion().noteLimitPerBankForTest()==16 && optedOut.virion().activeVoices()==3,
-          "lazy host prepare also honors an explicit Voice Budget opt-out");
+    check(optedOut.virion().noteLimitPerBankForTest()==2 && optedOut.virion().activeVoices()==2 &&
+          optedOut.virion().activeLanesPerBankForTest()[0]==16,
+          "lazy host prepare enforces sixteen synthesis lanes even when Voice Budget is off");
 }
 
 void testShortFourBankSpans() {
@@ -1256,8 +1261,74 @@ void testShortFourBankSpans() {
     instance.waitForWorker();
     check(plugin.inlineVoiceSpansForTest()==inlineSpans,"short spans above the voice budget retain helper dispatch");
     const auto diagnostic=plugin.engineThreadDiagnosticsForTest();
-    check(diagnostic.finalActiveNotes==16 && diagnostic.finalSynthesisVoices==128 && diagnostic.missingCallbacks==0,
-          "switching dispatch preserves voices and complete output");
+    check(diagnostic.finalActiveNotes==8 && diagnostic.finalSynthesisVoices==64 &&
+          diagnostic.requestsWithVoiceSteals==1 && diagnostic.missingCallbacks==0,
+          "live Unison trims each bank to sixteen lanes before rendering with Voice Budget off");
+}
+
+void testDenseFactoryVoiceBanks(double rate,bool adaptive=true) {
+    Instance instance;
+    auto& plugin=instance.virion();
+    instance.dispatch(effSetProgram,0,62);
+    std::array<char,256> name{};
+    instance.dispatch(effGetProgramName,0,0,name.data());
+    check(std::string(name.data()).find("Kiss Me KS")!=std::string::npos,
+          "the dense bank fixture selects original Kiss Me KS");
+    plugin.set(kEngineWorkerCountIndex,2.f);
+    plugin.set(kAdaptivePolyphonyIndex,adaptive?1.f:0.f);
+    instance.start(rate,32,true);
+    const auto render=[&](std::initializer_list<Midi> midi={}) {
+        instance.process(32,midi);
+        instance.waitForWorker();
+    };
+    render();
+    const unsigned notesPerBank=adaptive?12:16;
+    const auto capacity=notesPerBank*4;
+    check(plugin.nativeOscillatorsReady() && plugin.getInt(kResourceStatusIndex)==0 &&
+          plugin.activeVoiceBanksForTest()==4 && plugin.noteLimitPerBankForTest()==notesPerBank,
+          "Kiss Me KS enables all four banks with the selected patch budget");
+    for(unsigned char note=36;note<52;++note)render({{0,0x90,note,100}});
+    const auto light=plugin.engineThreadDiagnosticsForTest();
+    check(light.finalSynthesisVoices==16 && light.requestsWithVoiceSteals==0,
+          "the light chord occupies sixteen synthesis lanes");
+    const auto helpers=plugin.helperVoiceSpansForTest();
+    const auto inlineSpans=plugin.inlineVoiceSpansForTest();
+    if(rate==48000) {
+        check(inlineSpans>0 && helpers==decltype(helpers){},
+              "light native requests stay on the coordinator");
+    }
+    render({{0,0x90,52,100}});
+    const auto denseHelpers=plugin.helperVoiceSpansForTest();
+    for(size_t i=0;i<helpers.size();++i)
+        check(denseHelpers[i]==helpers[i]+1,"every helper renders its bank on the dense request");
+    check(plugin.inlineVoiceSpansForTest()==inlineSpans,"the dense request does not render inline");
+    constexpr unsigned firstNote=36;
+    for(unsigned note=53;note<firstNote+capacity;++note)
+        render({{0,0x90,static_cast<unsigned char>(note),100}});
+    const auto full=plugin.engineThreadDiagnosticsForTest();
+    check(full.finalSynthesisVoices==capacity && full.requestsWithVoiceSteals==0,
+          "the dense route fills the combined budget before stealing");
+    for(const auto lanes:plugin.activeLanesPerBankForTest())
+        check(lanes==notesPerBank,"the factory chord spreads evenly across all four banks");
+    const auto fullHelpers=plugin.helperVoiceSpansForTest();
+    for(size_t i=0;i<helpers.size();++i)
+        check(fullHelpers[i]==denseHelpers[i]+capacity-17,"each dense request advances every helper bank");
+    render({{16,0xb0,1,0}});
+    const auto splitHelpers=plugin.helperVoiceSpansForTest();
+    for(size_t i=0;i<helpers.size();++i)
+        check(splitHelpers[i]==fullHelpers[i]+2,"dense MIDI-split spans keep every helper bank running");
+    check(plugin.inlineVoiceSpansForTest()==inlineSpans,"dense split spans do not render inline");
+    render({{0,0x90,static_cast<unsigned char>(firstNote+capacity),100}});
+    const auto overflow=plugin.engineThreadDiagnosticsForTest();
+    check(overflow.missingFrames==0 && overflow.finalSynthesisVoices==capacity &&
+          overflow.requestsWithVoiceSteals==1 && !plugin.heldRenderNoteForTest(firstNote),
+          "the first note beyond the combined limit replaces the oldest note");
+    const auto resetInlineSpans=plugin.inlineVoiceSpansForTest();
+    render({{0,0xb0,120,0}});
+    check(plugin.activeVoices()==0,"a reset clears every rendered bank");
+    if(rate==48000)
+        check(plugin.inlineVoiceSpansForTest()==resetInlineSpans+1,
+              "the empty native render returns to the coordinator");
 }
 
 void testUnpacedHost() {
@@ -1276,6 +1347,13 @@ void testUnpacedHost() {
 } // namespace
 
 int main(int argc, char** argv) {
+    if(argc==2 && std::strcmp(argv[1],"--dense-factory-banks")==0) {
+        testDenseFactoryVoiceBanks(48000);
+        testDenseFactoryVoiceBanks(44100);
+        testDenseFactoryVoiceBanks(48000,false);
+        std::cout<<"PASS: stock Kiss Me KS dense helper dispatch, capacity, and MIDI-split spans\n";
+        return 0;
+    }
     if(argc==3 && std::strcmp(argv[1],"--factory-happy")==0) {
         check(std::strcmp(argv[2],"1")==0 || std::strcmp(argv[2],"4")==0,
               "HappyLd factory worker count is one or four");
@@ -1322,6 +1400,7 @@ int main(int argc, char** argv) {
     testWorkerVoiceBudget(1,0.f);
     testWorkerVoiceBudget(2,.5f);
     testWorkerVoiceBudget(4,1.f);
+    testWorkerVoiceBudget(4,1.f,false);
     testDisplayedCapacityWaitsForRender();
     if(requireNative) {
         testFactoryMwaveVoiceBudget();
@@ -1337,6 +1416,9 @@ int main(int argc, char** argv) {
             testFactoryMwaveHostLifecycle(lifecycle);
         testFactoryHappyVoiceBudget(1);
         testFactoryHappyVoiceBudget(4);
+        testDenseFactoryVoiceBanks(48000);
+        testDenseFactoryVoiceBanks(44100);
+        testDenseFactoryVoiceBanks(48000,false);
     }
     testAggregateVoiceStealPriority();
     testDefaultVoiceBudgetWithoutResume();

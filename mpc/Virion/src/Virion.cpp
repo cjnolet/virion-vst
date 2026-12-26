@@ -611,6 +611,19 @@ public:
         const auto* voices=threadedAudio_?threadedAudio_->voices.get():nullptr;
         return voices?voices->inlineSpansForTest():0;
     }
+    auto helperVoiceSpansForTest() const {
+        const auto* voices=threadedAudio_?threadedAudio_->voices.get():nullptr;
+        return voices?voices->helperSpansForTest():std::array<size_t,VirionVoiceWorkers::maxBanks-1>{};
+    }
+    auto activeLanesPerBankForTest() const {
+        std::array<size_t,VirionVoiceWorkers::maxBanks> lanes{};
+        const auto* audio=threadedAudio_.get();
+        if(audio && audio->parallel) {
+            for(size_t i=0;i<audio->voices->count();++i)
+                lanes[i]=audio->voices->bank(i).activeSynthesisVoices();
+        } else lanes[0]=engine_.activeSynthesisVoices();
+        return lanes;
+    }
     bool engineWorkerIdleForTest() const {
         return !threadedAudio_ || threadedAudio_->submitted.load(std::memory_order_acquire)==threadedAudio_->completed.load(std::memory_order_acquire);
     }
@@ -1292,13 +1305,10 @@ public:
         }
         if(index==kVoiceLimitIndex) {
             const auto running=renderNoteBudget_.load(std::memory_order_acquire);
-            if(!running.enabled)out="Voice limit off";
-            else {
-                const auto active=virion::Engine::synthesisVoiceBudget*running.banks;
-                const auto selected=virion::Engine::synthesisVoiceBudget*engineWorkerCountRequested();
-                out="Voice limit "+std::to_string(active);
-                if(active!=selected)out+=" ("+std::to_string(selected)+" selected)";
-            }
+            const auto active=virion::Engine::synthesisVoiceBudget*running.banks;
+            const auto selected=virion::Engine::synthesisVoiceBudget*engineWorkerCountRequested();
+            out="Voice limit "+std::to_string(active);
+            if(active!=selected)out+=" ("+std::to_string(selected)+" selected)";
             return true;
         }
         if(index==kMasterVolumeIndex) {
@@ -3332,7 +3342,7 @@ private:
                 const double rate=visualRate_.load(),tempo=visualTempo_.load();
                 const auto patch=virion_filter_ui::settled(makePatch(values,envelopeReady_),rate,filtersReady_);
                 const auto renderBudget=renderNoteBudget_.load(std::memory_order_acquire);
-                const bool voiceBudget=renderBudget.enabled;
+                const bool voiceBudget=renderBudget.adaptive;
                 const auto complexity=virion_patch_complexity::estimate(patch,voiceBudget,false,
                     envelopeReady_?&envelopeVisualTables_:nullptr,rate);
                 if(graphs) {
@@ -3411,11 +3421,11 @@ private:
                         uint8_t(virion::Engine::synthesisVoiceBudget*nextBanks)};
                     usableNoteReadout_.store(usable,std::memory_order_release);
                     stage(firstComplexityValue+3,float(usable.notes),notifiedUsableNotes!=usable);
-                    // Zero is off. The other states encode the active and selected
-                    // worker counts together so either change refreshes the label.
+                    // Encode active and selected worker counts so either change
+                    // refreshes the label. The hard limit applies in both modes.
                     const int activeChoice=banks==4?2:(banks==2?1:0);
                     const int selectedChoice=std::clamp(getInt(kEngineWorkerCountIndex),0,2);
-                    stage(voiceLimitValue,voiceBudget?float(1+3*activeChoice+selectedChoice):0.f);
+                    stage(voiceLimitValue,float(1+3*activeChoice+selectedChoice));
                     if(filterFrame) {
                         const auto& preview=virion_native_graph::nativeFilterPreviewPoints;
                         const auto& detail=virion_native_graph::nativeFilterPoints;
@@ -4319,7 +4329,7 @@ private:
     std::unique_ptr<const virion::ti2::OscillatorTables> oscillatorVisualTables_;
     virion::ti2::EnvelopeTables envelopeVisualTables_{};
     virion::ArpPatternLibrary arp_;
-    virion::Engine engine_;
+    virion::Engine engine_{48000,virion::Engine::VoiceLimit::perBank};
     virion::NativeOutputRate outputRate_;
     bool oscillatorsReady_=false,denseTablePaths_=false,factoryPresetFiles_=false;
     std::array<bool,100> nativeWaveAvailable_{};
@@ -4342,10 +4352,10 @@ private:
     std::atomic<bool> voiceOccupancyRequested_{false};
     struct RenderNoteBudget {
         uint8_t notesPerBank=virion::Engine::maxPolyphonicNotes,banks=1;
-        bool parallelEligible=false,enabled=true;
+        bool parallelEligible=false,adaptive=true;
         bool operator!=(const RenderNoteBudget& other) const noexcept {
             return notesPerBank!=other.notesPerBank || banks!=other.banks ||
-                parallelEligible!=other.parallelEligible || enabled!=other.enabled;
+                parallelEligible!=other.parallelEligible || adaptive!=other.adaptive;
         }
     };
     static_assert(std::atomic<RenderNoteBudget>::is_always_lock_free,"voice budget must remain lock-free");

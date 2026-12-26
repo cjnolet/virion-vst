@@ -17,6 +17,7 @@
 namespace {
 using DeadlineClock = dsp_lab::benchmark::CallbackCadence::Clock;
 using DeadlineStats = Virion::EngineThreadDiagnostics;
+constexpr int maxChordNotes=64;
 struct DeadlineRow {
     uint64_t ordinal=0,frame=0,wall=0,cpu=0;
     int64_t scheduled=0,wake=0,entry=0,finish=0,deadline=0;
@@ -33,11 +34,11 @@ int canonical(Virion& plugin,const char* id) {
     throw std::runtime_error(std::string("No canonical parameter: ")+id);
 }
 void sendDeadlineChord(Instance& instance,int notes,bool down) {
-    std::array<VstMidiEvent,16> midi{};
+    std::array<VstMidiEvent,maxChordNotes> midi{};
     // VstEvents declares two trailing pointers. Use an ABI-compatible expanded
     // payload instead of indexing that declared array beyond its C++ bounds.
-    struct Events16 {VstInt32 numEvents=0;VstIntPtr reserved=0;VstEvent* events[16]{};} events;
-    static_assert(offsetof(Events16,events)==offsetof(VstEvents,events),"VST event pointer ABI");
+    struct ChordEvents {VstInt32 numEvents=0;VstIntPtr reserved=0;VstEvent* events[maxChordNotes]{};} events;
+    static_assert(offsetof(ChordEvents,events)==offsetof(VstEvents,events),"VST event pointer ABI");
     events.numEvents=notes;
     for(int i=0;i<notes;++i) {
         auto& m=midi[size_t(i)];m.type=kVstMidiType;m.byteSize=sizeof(m);
@@ -96,6 +97,8 @@ void printDeadlineStats(const DeadlineStats& s) {
 }
 
 int main(int argc,char** argv)try {
+    if(argc>=2 && std::strcmp(argv[1],"--adapter-test")==0)
+        return virion_existing_engine_thread_test_main(argc-1,argv+1);
     if(argc!=15)throw std::runtime_error("usage: probe scenario rate delivered configured unison notes callbacks warmup adaptive workers paced|qualify held|retrigger|live rows.csv audio.f32");
     const std::string scenario=argv[1],mode=argv[11],pattern=argv[12];
     const int rate=std::stoi(argv[2]),frames=std::stoi(argv[3]),configured=std::stoi(argv[4]);
@@ -103,7 +106,7 @@ int main(int argc,char** argv)try {
     const int adaptive=std::stoi(argv[9]),workers=std::stoi(argv[10]);
     check((rate==44100||rate==48000) && (frames==32||frames==128) &&
           (configured==32||configured==128) && frames<=configured,"declared geometry");
-    check(unison>=1 && unison<=8 && notes>=1 && notes<=16 && callbacks>0 && callbacks<=50000 &&
+    check(unison>=1 && unison<=8 && notes>=1 && notes<=maxChordNotes && callbacks>0 && callbacks<=50000 &&
           warmup>=0 && warmup<=5000 && (adaptive==0||adaptive==1) && (workers==1||workers==2||workers==4),"declared workload bounds");
     check(mode=="paced"||mode=="qualify","mode is paced or untimed lockstep qualification");
     check(pattern=="held"||pattern=="retrigger"||pattern=="live","declared MIDI/control pattern");

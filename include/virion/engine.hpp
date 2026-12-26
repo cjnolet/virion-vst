@@ -51,7 +51,9 @@ public:
                   "the voice budget must accommodate at least one note");
     // Compatibility name: existing callers used voiceCount for note slots.
     static constexpr std::size_t voiceCount = maxPolyphonicNotes;
-    explicit Engine(double sampleRate = 48000.0) { prepare(sampleRate); }
+    enum class VoiceLimit { adaptiveOnly, perBank };
+    explicit Engine(double sampleRate = 48000.0, VoiceLimit voiceLimit = VoiceLimit::adaptiveOnly)
+        : voiceLimit_(voiceLimit) { prepare(sampleRate); }
     // Experimental portable-table lookup profile. Configuration survives
     // prepare/panic, is not a Patch field, and never selects native TI2 kernels.
     bool setWavetableBackend(WavetableBackend backend) noexcept {
@@ -395,7 +397,8 @@ public:
             resetVoiceAssignment();
         }
         else if (arpChanged) allNotesOff();
-        if (addedUnisonLanes && adaptivePolyphony_) trimSynthesisVoiceBudget();
+        if (addedUnisonLanes && (adaptivePolyphony_ || voiceLimit_ == VoiceLimit::perBank))
+            trimSynthesisVoiceBudget();
         if(refreshRouting)for (auto& voice : voices_) {
             voice.tick = 0;
             if (addedUnisonLanes && voice.envelope.active())
@@ -531,7 +534,8 @@ private:
             }
         }
         Voice* selected = mono ? &voices_[0] : nullptr;
-        if (!selected && (!adaptivePolyphony_ || activeVoices() < adaptiveVoiceLimit())) {
+        const auto limit=polyphonicNoteLimit();
+        if (!selected && (limit==maxPolyphonicNotes || activeVoices()<limit)) {
             for (auto& voice : voices_) if (!voice.envelope.active()) { selected = &voice; break; }
         }
         if (!selected) selected = &voices_[voiceStealIndex(bankOrder!=0)];
@@ -742,8 +746,12 @@ public:
     static std::size_t adaptiveNoteLimit(const PolyphonyBudget& budget) noexcept {
         return std::min(maxPolyphonicNotes, budget.noteLimit(synthesisVoiceBudget));
     }
+    static std::size_t hardSynthesisNoteLimit(std::size_t unison) noexcept {
+        return synthesisVoiceBudget / std::clamp<std::size_t>(unison,1,maxUnisonVoicesPerNote);
+    }
     std::size_t polyphonicNoteLimit() const noexcept {
-        return adaptivePolyphony_?adaptiveVoiceLimit():maxPolyphonicNotes;
+        if(adaptivePolyphony_)return adaptiveVoiceLimit();
+        return voiceLimit_==VoiceLimit::perBank?hardSynthesisNoteLimit(unisonVoicesPerNote()):maxPolyphonicNotes;
     }
     std::size_t activePolyphonicNotes() const {
         std::size_t count = 0;
@@ -788,7 +796,7 @@ public:
     // Read only setup-time resources. They remain immutable for the lifetime
     // of the MPC engine. The control worker never copies the live voice state.
     std::unique_ptr<Engine> prepareVoiceBank(double rate,bool adaptive,bool sharedFilter,bool neon) const {
-        auto bank=std::make_unique<Engine>(rate);
+        auto bank=std::make_unique<Engine>(rate,voiceLimit_);
         if(!bank->setWavetables(wavetables_) || !bank->setClassicWaveforms(classicWaves_) ||
            (arpPatterns_ && !bank->setArpPatterns(arpPatterns_)) ||
            (ti2FiltersLoaded_ && !bank->setTI2FilterTables(ti2FilterTables_)) ||
@@ -1830,7 +1838,7 @@ private:
         voiceStealPending_=std::max(voiceStealPending_,kind);
     }
     void trimSynthesisVoiceBudget() noexcept {
-        const auto noteLimit = synthesisVoiceBudget / unisonVoicesPerNote();
+        const auto noteLimit = hardSynthesisNoteLimit(unisonVoicesPerNote());
         for (auto active = activePolyphonicNotes(); active > noteLimit; --active) {
             auto& voice = voices_[voiceStealIndex()];
             // The held sample fades through the existing mix without running
@@ -3306,6 +3314,7 @@ private:
     bool pairedFilterProcessing_=false;
     bool neonVoiceBatching_=false;
     bool sharedUnisonFilter_=false,adaptivePolyphony_=false;
+    VoiceLimit voiceLimit_=VoiceLimit::adaptiveOnly;
     unsigned patchComplexity_=1;
     std::size_t adaptiveNoteLimit_=maxPolyphonicNotes;
 };

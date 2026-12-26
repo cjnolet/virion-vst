@@ -67,7 +67,8 @@ inline unsigned globalEffectCount(const virion::Patch& patch,bool researchModels
 inline unsigned noteLimit(virion::KeyMode keyMode,const virion::PolyphonyBudget& capacity,
                           bool adaptivePolyphony) noexcept {
     return virion::monophonic(keyMode)?1u:
-        unsigned(adaptivePolyphony?virion::Engine::adaptiveNoteLimit(capacity):virion::Engine::maxPolyphonicNotes);
+        unsigned(adaptivePolyphony?virion::Engine::adaptiveNoteLimit(capacity):
+            virion::Engine::hardSynthesisNoteLimit(capacity.unisonVoicesPerNote));
 }
 
 // Requires a sanitized patch. Global FX admission remains a separate fact;

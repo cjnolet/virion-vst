@@ -1895,8 +1895,8 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
           "a settled meter adds no recurring idle notifications");
     plugin->set(kAdaptivePolyphonyIndex,0);plugin->resumeAudio();
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
-    check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchNoteLimitIndex)==16;}) &&
-          plugin->get(kPatchComplexityIndex)==longScore,"Adaptive Off restores the hard note maximum with the same occupancy estimate");
+    check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchNoteLimitIndex)==4;}) &&
+          plugin->get(kPatchComplexityIndex)==longScore,"Adaptive Off keeps the hard synthesis limit and occupancy estimate");
     std::cout<<"PASS: readonly Settings release-aware complexity, actual adaptive policy and idle notification gating\n";
 }
 void testPatchComplexityReadbacks() {

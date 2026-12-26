@@ -44,6 +44,7 @@ public:
     virion::Engine& bank(size_t i) {return *banks_[i];}
 #ifdef VIRION_ADAPTER_TEST
     size_t inlineSpansForTest() const {return inlineSpans_;}
+    std::array<size_t,maxBanks-1> helperSpansForTest() const {return helperSpans_;}
 #endif
 
     void advanceFreePhaseForArpEvent() {
@@ -93,16 +94,16 @@ private:
             bank.hasSharedEffectModulation()?effectFrames_[index].data():nullptr,externalArpClock,firstPhaseAdvanced);
     }
     bool preferInline(size_t frames) const {
-        // The four-bank 32-sample workload is small enough for the
-        // coordinator to render without a helper wake-and-join cycle.
-        constexpr size_t maxInlineFrames=32,maxInlineSynthesisVoices=64;
+        constexpr size_t maxInlineFrames=32;
         if(count_!=maxBanks || frames>maxInlineFrames)return false;
-        size_t capacity=0;
+        // Inline only when the coordinator can render all banks within its
+        // own lane limit. Releasing notes still use their synthesis lanes.
+        size_t active=0;
         for(size_t i=0;i<count_;++i) {
-            const auto* bank=banks_[i];
-            capacity+=bank->polyphonicNoteLimit()*bank->unisonVoicesPerNote();
+            active+=banks_[i]->activeSynthesisVoices();
+            if(active>virion::Engine::synthesisVoiceBudget)return false;
         }
-        return capacity<=maxInlineSynthesisVoices;
+        return true;
     }
 
     void run(size_t bankIndex) {
@@ -118,6 +119,9 @@ private:
             lock.unlock();
             renderBank(bankIndex,frames,externalArpClock,phaseAdvanced);
             lock.lock();
+#ifdef VIRION_ADAPTER_TEST
+            ++helperSpans_[bankIndex-1];
+#endif
             if(--remaining_==0)done_.notify_one();
         }
     }
@@ -140,5 +144,6 @@ private:
     bool stop_=false;
 #ifdef VIRION_ADAPTER_TEST
     size_t inlineSpans_=0;
+    std::array<size_t,maxBanks-1> helperSpans_{};
 #endif
 };

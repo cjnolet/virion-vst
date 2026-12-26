@@ -219,6 +219,7 @@ int main() {
         patch.unison=UnisonCount(test[0]);
         const auto budget=estimatePolyphonyBudget(patch);
         check(budget.noteLimit(16)==test[1],"Unison divides the reference note budget");
+        check(Engine::hardSynthesisNoteLimit(test[0])==test[1],"the hard cap admits whole Unison notes");
         check(budget.relativeComplexity()==test[0],"complexity reciprocates unrounded capacity");
         check(std::abs(budget.relativeComplexity()*budget.remainingFraction()-1)<1e-12,
               "score and capacity describe the same estimate");
@@ -253,7 +254,7 @@ int main() {
     const auto display=virion_patch_complexity::estimate(patch,true);
     check(display.noteLimit==dense.noteLimit(16) && display.relativeCost==dense.relativeComplexity() &&
           display.capacityPercent==100*dense.remainingFraction(),"display and allocator share one capacity model");
-    check(virion_patch_complexity::estimate(patch,false).noteLimit==16,"disabled adaptive policy retains the sixteen-note hard maximum");
+    check(virion_patch_complexity::estimate(patch,false).noteLimit==4,"disabled adaptive policy retains the sixteen-lane hard limit");
     auto releasePatch=simplePatch();
     releasePatch.amplitude.release=2.;
     const auto longRelease=virion_patch_complexity::estimate(releasePatch,true);
@@ -344,6 +345,22 @@ int main() {
     engine->panic();
     allocation_probe::trackAllocations=false;
     check(allocation_probe::allocations==0,"budgeted note events, render and panic allocate no memory");
+    auto primary=std::make_unique<Engine>(48000,Engine::VoiceLimit::perBank);
+    auto eager=std::make_unique<Engine>(*primary);
+    auto lazy=primary->prepareVoiceBank(48000,false,false,false);
+    check(bool(lazy),"an idle bank can be provisioned with its parent's lane limit");
+    for(auto* bank:{primary.get(),eager.get(),lazy.get()}) {
+        auto triplets=simplePatch();
+        triplets.unison=UnisonCount::three;
+        check(bank->setPatch(triplets) && bank->polyphonicNoteLimit()==5,
+              "each bank admits five whole Unison-3 notes with no adaptive penalties");
+        for(int note=60;note<65;++note)bank->noteOn(note,100);
+        check(bank->activeSynthesisVoices()==15 && !bank->consumeVoiceSteal(),
+              "available slots fill without stealing across all construction paths");
+        bank->noteOn(65,100);
+        check(bank->activeSynthesisVoices()==15 && bank->consumeVoiceSteal(),
+              "the sixth Unison-3 note replaces one note within the hard lane limit");
+    }
     testSharedEffectModulation();
     testExternalArpeggiatorPCM();
     testCoupledArpeggiatorStaysOnOneBank();

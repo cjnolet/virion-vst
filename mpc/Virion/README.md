@@ -323,9 +323,9 @@ returns to green about three quarters of a second after its last event.
   16, 32, or 64 voices. An Unison 8 note uses eight voices, so those budgets
   allow up to 2, 4, or 8 notes before other patch penalties.
   The workers share the stereo effects bus and the same reported latency.
-  Mono, Hold, arpeggiated, and gliding patches use one bank to keep a shared
-  note history. Switching into or out of that mode releases the currently
-  held notes. The project stores the worker selection.
+  Mono, Hold, gliding and coupled arpeggiator paths use one bank to keep a
+  shared note history. Switching into or out of that mode releases the
+  currently held notes. The project stores the worker selection.
 - **NEON Voice Batching** batches compatible polyphonic filter calculations
   on ARM64. The scalar path handles incompatible filters and other platforms.
   It can run with either engine-thread setting.
@@ -340,9 +340,11 @@ returns to green about three quarters of a second after its last event.
   Wavetable PWM/Complex Grain or Formant each halve it, and OSC3 reduces it
   by a quarter. Virion multiplies these factors once per patch, then rounds
   down once; this combination is an approximation, not TI2's unpublished
-  allocator. It limits admission per voice bank. Each bank can host up to
-  16 notes with up to eight Unison synthesis voices per note. New notes and
-  retriggers can use space in any active bank. At the combined limit, the
+  allocator. MPC enforces 16 synthesis voices per worker even when Voice
+  Budget is Off. A note uses its Unison count in voices, so each worker can
+  admit at most `floor(16 / Unison)` notes. New notes and retriggers use
+  available space across active banks. Spans with more than 16 active voices
+  render on multiple threads. At the combined limit, the
   quietest releasing note across all banks is stolen, or the oldest note if
   none is releasing.
   A live Unison increase immediately retires excess notes to keep each bank

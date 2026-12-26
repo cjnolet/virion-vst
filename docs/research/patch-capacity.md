@@ -1,9 +1,9 @@
 # Patch complexity and note capacity
 
-Virion has **16 polyphonic note slots per active engine bank**. Compatible
-polyphonic patches can use 1, 2, or 4 banks with Engine Thread enabled. Each
-additional bank contributes 16 slots before Voice Budget applies the patch's
-penalties. A synthesis voice is one Unison lane. A note uses one to eight lanes,
+Virion on MPC has a **hard cap of 16 synthesis voices per engine bank**.
+Compatible polyphonic patches can use 1, 2, or 4 banks with Engine Thread
+enabled. Each additional bank contributes 16 synthesis voices.
+A synthesis voice is one Unison lane. A note uses one to eight lanes,
 and each lane can contain several oscillators or HyperSaw partials. TI2's 16
 multitimbral Parts are a separate concept.
 
@@ -40,7 +40,7 @@ Voice Budget defaults to On. The allocator floors `16 × remaining resource capa
 once per bank and admits at least one note per bank. For example, with Unison 8
 and no other penalties, 1, 2, or 4 workers allow 2, 4, or 8 notes respectively,
 using 16, 32, or 64 synthesis voices. With Voice Budget disabled, each bank
-allows up to 16 notes regardless of Unison. Patches with coupled note histories
+admits up to `floor(16 / Unison)` notes. Patches with coupled note histories
 use a single bank. A mono patch reuses one note slot. Worker-count changes apply
 when an eligible threaded renderer is idle. Voice Budget changes apply when
 host audio next resumes. If a live Unison increase exceeds the hard
@@ -60,6 +60,12 @@ use spare slots across all active banks before stealing. When
 all banks are full, Virion replaces the quietest releasing note across the pool,
 or the oldest note if none is releasing. Matching note-offs release one surviving
 copy at a time even when a repeated pitch spans banks.
+
+The render coordinator can process short spans inline when they contain up to
+16 active synthesis voices in total. Above that count, each bank renders on
+its own thread, including spans split by MIDI, arpeggiator events, or output
+rate conversion. Mix and shared effects run on the coordinator after the
+banks finish.
 
 Eligible polyphonic arpeggiators schedule generated notes on one clock at
 the synthesis sample rate. Those notes use the same allocation and release
