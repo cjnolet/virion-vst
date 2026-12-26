@@ -471,6 +471,7 @@ public:
     // Only called by the host dispatcher while processing is stopped. The SDK
     // can also call prepare() lazily from process(), so it must never start a thread.
     void resumeAudio() {
+        preparingHostAudio_=true;
         stopEngineThread();
         const auto requested=engineWorkerCountRequested();
         const bool engineThread=engineThreadRequested();
@@ -494,24 +495,29 @@ public:
         hostAudioResumed_=true;
         resumedWorkerCount_=requested;
         resumedEngineThread_=engineThread;
-        if(!threadedAudio_)return;
-        try {
-            auto& audio=*threadedAudio_;
-            if(requested>1) {
-                try {
-                    audio.voices=std::make_unique<VirionVoiceWorkers>(engine_,requested);
-                    audio.voices->start();
-                } catch(const std::bad_alloc&) {
-                    audio.voices.reset();
-                } catch(const std::system_error&) {
-                    audio.voices.reset();
+        if(threadedAudio_) {
+            try {
+                auto& audio=*threadedAudio_;
+                if(requested>1) {
+                    try {
+                        audio.voices=std::make_unique<VirionVoiceWorkers>(engine_,requested);
+                        audio.voices->start();
+                    } catch(const std::bad_alloc&) {
+                        audio.voices.reset();
+                    } catch(const std::system_error&) {
+                        audio.voices.reset();
+                    }
                 }
+                audio.worker=std::thread([this,&audio]{runEngineThread(audio);});
+            } catch(const std::system_error&) {
+                stopEngineThread();
+                internalResume();
             }
-            audio.worker=std::thread([this,&audio]{runEngineThread(audio);});
-        } catch(const std::system_error&) {
-            stopEngineThread();
-            internalResume();
         }
+        preparingHostAudio_=false;
+        // The host may synchronously send a new block-size hint in response.
+        // Notify only after the worker is owned by the finished configuration.
+        publishHostLatency();
     }
     void startHostAudio() {
         // The MPC can restore project options between mains-on and start.
@@ -533,6 +539,10 @@ public:
         internalSetSampleRate(rate);
         internalSetBlockSize(blockSize);
         if(hostAudioResumed_)resumeAudio();
+    }
+    void publishHostLatency() {
+        const int latency=outputRate_.latency()+(threadedAudio_?threadedAudio_->latency:0);
+        if(info().latencySamples!=latency)setLatency(latency);
     }
     void stopEngineThread() {
         if(!threadedAudio_)return;
@@ -634,7 +644,7 @@ public:
             audio.playbackDelay=unsigned(audio.latency);
 #endif
         }
-        setLatency(outputRate_.latency()+(threadedAudio_?threadedAudio_->latency:0));
+        if(!preparingHostAudio_)publishHostLatency();
         visualRate_.store(engineRate);visualDirty_.store(true);
         widthDecay_=std::exp(-1.0/(.01*rate));
         masterSetting_=getInt(kMasterVolumeIndex);
@@ -4156,7 +4166,7 @@ private:
     AudioSettings audioSettings_{};
     virion::Patch audioPatch_{};
     bool audioPatchPending_=false,audioPatchKnown_=false,audioResetPending_=false,adaptivePolyphony_=false;
-    bool hostAudioResumed_=false,resumedEngineThread_=false;
+    bool hostAudioResumed_=false,resumedEngineThread_=false,preparingHostAudio_=false;
     size_t resumedWorkerCount_=1;
     int resumedBlockSize_=0;
     double resetWidth_=1,renderTempo_=-1,lastTempo_=-1,width_=1,widthDecay_=0,hostRate_=48000;
