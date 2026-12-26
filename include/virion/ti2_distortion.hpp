@@ -23,6 +23,8 @@ public:
         rateNodes_[22] = 65.0 / 128.0;
         for (auto& delay : wetDelay_) delay.prepare(static_cast<unsigned>(std::ceil(13.2 * rate / 48000.0)) + 3);
         configureHighCut(highCutHz_);
+        configureMintFilters();
+        (void)mintCurve();
         (void)curveBank();
         (void)gainBank();
         reset();
@@ -30,7 +32,7 @@ public:
 
     void configure(unsigned type, double highCutHz) {
         const auto next = (type >= 1 && type <= 5) || (type >= 7 && type <= 12) ||
-            type == 16 ? type : 0;
+            type == 16 || type == 20 ? type : 0;
         const bool changedType = next != type_;
         if (changedType) reset();
         type_ = next;
@@ -39,7 +41,7 @@ public:
 
     bool enabled() const { return type_ != 0; }
     bool oldRateReducer() const { return type_ == 9; }
-    bool volumeFollowsShaper() const noexcept { return type_ == 4 || type_ == 16; }
+    bool volumeFollowsShaper() const noexcept { return type_ == 4 || modern(); }
 
     static double mixWeight(double mix) {
         // Original raw127 expands to 128. Interpolate the last interval
@@ -52,6 +54,7 @@ public:
         previousInput_ = {};
         previousOutput_ = {};
         cutState_ = {};
+        mintState_ = {};
         held_ = {};
         phase_ = 0;
         for (auto& delay : wetDelay_) delay.reset();
@@ -77,17 +80,8 @@ public:
         for (unsigned channel = 0; channel < out.size(); ++channel) {
             auto value = input[channel];
             if (!std::isfinite(value)) value = 0.0;
-            if (type_ == 16) {
-                const auto inputWord = std::clamp(value * modernBusScale_, -1.0, 1.0);
-                const auto position = 1.0 + inputWord * preGain_;
-                const auto wrapped = position - 4.0 * std::floor(position * .25);
-                const auto wet = postGain_ * (1.0 - std::abs(wrapped - 2.0));
-                out[channel] = value + shapeAmount_ * (wet - value);
-                if (cutActive_) {
-                    auto& state = cutState_[channel];
-                    out[channel] = dsp_lab::runtime::biquadTransposed(out[channel],
-                        cutB0_,2.0*cutB0_,cutB0_,cutA1_,cutA2_,state[0],state[1],1e-30);
-                }
+            if (modern()) {
+                out[channel] = processModern(value, channel);
             } else if (type_ <= 4) {
                 const auto& curve = curveBank()[type_ - 1][value < 0.0 ? 0 : 1];
                 const double coordinate = std::min(std::abs(value * preGain_), 256.0);
@@ -122,11 +116,80 @@ public:
     }
 
 private:
+    bool modern() const noexcept { return type_ == 16 || type_ == 20; }
+
+    static const std::array<double,65>& mintCurve() {
+        static const auto curve = [] {
+            std::array<double,65> nodes{};
+            for (unsigned i=0;i<nodes.size();++i) {
+                const auto t=i/64.0;
+                const auto tail=1.0-t;
+                // Rational approximation of the bounded odd Mint curve.
+                nodes[i]=1.0-tail*tail/(1.0+t*(5.99195+t*(11.17847+t*2.96565)));
+            }
+            return nodes;
+        }();
+        return curve;
+    }
+
+    struct FirstOrder {
+        double currentInput, previousInput, feedback;
+    };
+
+    void configureMintFilters() {
+        // Reference discrete sections at the oscillator engine's native 48 kHz.
+        mintFilters_ = {{{3.3951975,-3.3587136,.8680552},
+                         {.26451992988586426,.26451992988586426,.4709596633911133},
+                         {.19002102,.19002102,.61995796},
+                         {.99680238,-.99680238,.99360476}}};
+        if (rate_==48000.0) return;
+        constexpr double maxAngle=3.14159265358979323846*.49;
+        for (auto& filter : mintFilters_) {
+            const auto low=(filter.currentInput+filter.previousInput)/(1.0-filter.feedback);
+            const auto high=(filter.currentInput-filter.previousInput)/(1.0+filter.feedback);
+            const auto warped=(1.0-filter.feedback)/(1.0+filter.feedback);
+            const auto g=std::tan(std::min(maxAngle,std::atan(warped)*48000.0/rate_));
+            filter = {(low*g+high)/(1.0+g),(low*g-high)/(1.0+g),(1.0-g)/(1.0+g)};
+        }
+    }
+
+    double mintFilter(double value,unsigned channel,unsigned stage) {
+        const auto& coefficients=mintFilters_[stage];
+        auto& state=mintState_[channel][stage];
+        const auto next=std::clamp(coefficients.currentInput*value+
+            coefficients.previousInput*state[0]+coefficients.feedback*state[1],-1.0,1.0);
+        state={value,std::abs(next)<1e-30 ? 0.0 : next};
+        return next;
+    }
+
+    double processModern(double value,unsigned channel) {
+        const auto inputWord=std::clamp(value*modernBusScale_,-1.0,1.0);
+        double wet;
+        if (type_==16) {
+            const auto position=1.0+inputWord*preGain_;
+            const auto wrapped=position-4.0*std::floor(position*.25);
+            wet=postGain_*(1.0-std::abs(wrapped-2.0));
+            wet=value+shapeAmount_*(wet-value);
+        } else {
+            const auto input=mintFilter(mintFilter(inputWord,channel,0),channel,1);
+            const auto coordinate=std::min(64.0,std::abs(input*preGain_));
+            const auto bottom=std::min(63u,static_cast<unsigned>(coordinate));
+            const auto& curve=mintCurve();
+            const auto magnitude=curve[bottom]+(coordinate-bottom)*(curve[bottom+1]-curve[bottom]);
+            const auto normalized=std::copysign(postGain_*magnitude,input);
+            wet=mintFilter(mintFilter(normalized,channel,2),channel,3)/modernBusScale_;
+        }
+        if (!cutActive_) return wet;
+        auto& state=cutState_[channel];
+        return dsp_lab::runtime::biquadTransposed(wet,cutB0_,2.0*cutB0_,cutB0_,
+            cutA1_,cutA2_,state[0],state[1],1e-30);
+    }
+
     void configureHighCut(double hz) {
         highCutHz_ = hz;
         const auto position = hz >= 20000.0 ? 127.0 :
             std::clamp(12.7 * std::log2(hz / 20.0), 0.0, 127.0);
-        if (type_ == 16) {
+        if (modern()) {
             // The modern graph places a two-pole Butterworth low pass
             // after the shaper. High Cut increases as its corner falls.
             constexpr auto pi = 3.14159265358979323846;
@@ -199,7 +262,7 @@ private:
 
     void update(double raw) {
         const double q = raw / 128.0;
-        if (type_ == 16) {
+        if (modern()) {
             // Continuous form of the original powers-of-two gain setup.
             // Convert the input to the fold coordinate where four units
             // span one period and convert the output to the effect bus.
@@ -207,8 +270,10 @@ private:
             const auto a = std::max(0.0, .328125 - k);
             const auto compensation = a > .375 ? a - .1875 : (4.0 / 3.0) * a * a;
             preGain_ = std::exp2((64.0 / 3.0) * k + 41.0 / 24.0);
-            postGain_ = std::min(1.0, std::exp2((64.0 / 3.0) * (compensation - .140625) - 41.0 / 24.0))
-                / modernBusScale_;
+            // Mint uses one-quarter of the pre-gain word and 64 signed nodes.
+            if (type_ == 20) preGain_ = (k == -.080078125 ? 31.0 : std::floor(32.0 * preGain_)) * .25;
+            postGain_ = std::min(1.0,std::exp2((64.0 / 3.0) * (compensation - .140625) - 41.0 / 24.0));
+            if (type_ == 16) postGain_ /= modernBusScale_;
             shapeAmount_ = std::clamp(raw,0.0,1.0);
             return;
         }
@@ -271,6 +336,8 @@ private:
     std::array<double, 23> rateNodes_{};
     std::array<double, 2> previousInput_{}, previousOutput_{}, held_{};
     std::array<std::array<double,2>,2> cutState_{};
+    std::array<FirstOrder,4> mintFilters_{};
+    std::array<std::array<std::array<double,2>,4>,2> mintState_{};
     std::array<dsp_lab::runtime::DelayLine<double>, 2> wetDelay_;
     static constexpr std::uint32_t cycle_ = 1u << 23;
     // Measured at raw Patch Volume 123 from the TI2 shaper input bus.

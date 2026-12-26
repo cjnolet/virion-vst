@@ -77,7 +77,7 @@ void verifyLegacyTIDistortion() {
     check(observed.left==0.0 && observed.right==0.0,
           "effect reset clears the reducer history");
 
-    for (unsigned type : {1u,2u,3u,4u,5u,7u,8u,9u,10u,11u,12u}) {
+    for (unsigned type : {1u,2u,3u,4u,5u,7u,8u,9u,10u,11u,12u,16u,20u}) {
         settings.distortionType = static_cast<std::uint8_t>(type);
         settings.distortionMix = 1.0;
         settings.drive = 20.0;
@@ -137,6 +137,32 @@ void verifyTriangleFold() {
           "Triangle Fold High Cut follows the measured two-pole low pass");
 }
 
+void verifyMintOverdrive() {
+    ti2::LegacyDistortion mint;
+    mint.prepare(48000);
+    mint.configure(20,20.0);
+    constexpr auto rate=48000,frequency=264;
+    double power=0.0,sine=0.0,cosine=0.0;
+    for (unsigned i=0;i<rate*2;++i) {
+        const double phase=2*pi*frequency*i/rate;
+        const double value=.1*std::sin(phase);
+        const auto wet=mint.process({value,0},1.0);
+        check(wet[1]==0,"Mint keeps stereo channels independent");
+        if (i>=rate) {
+            power+=wet[0]*wet[0];
+            sine+=wet[0]*std::sin(phase);
+            cosine+=wet[0]*std::cos(phase);
+        }
+    }
+    check(power>.0031*rate && power<.0033*rate &&
+          std::abs(std::atan2(cosine,sine)-62*pi/180)<.035,
+          "Mint retains the measured Drive-zero filter gain and phase");
+    const auto previous=mint.process({0,0},1.0);
+    mint.reset();
+    check(previous[0]!=0.0 && mint.process({0,0},1.0)[0]==0.0,
+          "Mint reset clears its filter histories");
+}
+
 void verifyDeferredDistortionPatchVolume() {
     constexpr std::size_t frames=256;
     auto direct=std::make_unique<Engine>();
@@ -145,7 +171,7 @@ void verifyDeferredDistortionPatchVolume() {
     std::array<float,frames> left{},right{},bankLeft{},bankRight{},quietLeft{},quietRight{};
     std::array<Stereo,frames> signal{};
     std::array<double,frames> patchVolumes{};
-    for (const auto type : {4u,16u}) {
+    for (const auto type : {4u,16u,20u}) {
         for (auto* engine : {direct.get(),bank.get(),quiet.get()}) {
             engine->panic();
             Patch patch;
@@ -477,6 +503,7 @@ int main(){
     verifyTIMatrixEffects();
     verifyLegacyTIDistortion();
     verifyTriangleFold();
+    verifyMintOverdrive();
     verifyDeferredDistortionPatchVolume();
     verifySelectiveTIModules();
     verifySelectiveTITailModules();
