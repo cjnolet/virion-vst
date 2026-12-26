@@ -64,6 +64,12 @@ inline unsigned globalEffectCount(const virion::Patch& patch,bool researchModels
     return count;
 }
 
+inline unsigned noteLimit(virion::KeyMode keyMode,const virion::PolyphonyBudget& capacity,
+                          bool adaptivePolyphony) noexcept {
+    return virion::monophonic(keyMode)?1u:
+        unsigned(adaptivePolyphony?virion::Engine::adaptiveNoteLimit(capacity):virion::Engine::maxPolyphonicNotes);
+}
+
 // Requires a sanitized patch. Global FX admission remains a separate fact;
 // Access does not publish numeric per-effect capacity penalties to apply here.
 inline Estimate estimate(const virion::Patch& patch,bool adaptivePolyphony,
@@ -75,10 +81,7 @@ inline Estimate estimate(const virion::Patch& patch,bool adaptivePolyphony,
     constexpr double referenceNoteSeconds=1.;
     const double release=virion::monophonic(patch.keyMode)?0.:ampReleaseSeconds(patch,tables,sampleRate);
     const double score=std::min(128.,capacity.relativeComplexity()*(1.+release/referenceNoteSeconds));
-    const auto limit=virion::monophonic(patch.keyMode)?1u:
-        unsigned(adaptivePolyphony?virion::Engine::adaptiveNoteLimit(capacity):
-                                  virion::Engine::maxPolyphonicNotes);
-    return {score,100/score,limit,
+    return {score,100/score,noteLimit(patch.keyMode,capacity,adaptivePolyphony),
             globalEffectCount(patch,researchModels)};
 }
 

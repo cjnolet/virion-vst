@@ -127,6 +127,9 @@ public:
         if (held_.none()) running_ = false;
     }
     double matrixValue() const { return matrix_; }
+    bool idle() const noexcept {
+        return held_.none() && !playingCount_ && !scheduledCount_;
+    }
     bool healthy() const { return !overflow_; }
     // The offset is applied to the next unscheduled step. Already queued hits
     // and playing note release timestamps retain their original timing.

@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <memory>
+#include <vector>
 
 using namespace virion;
 
@@ -21,6 +22,191 @@ static Patch simplePatch() {
     patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
     patch.amplitude={0,0,1,.02};patch.gain=.05;
     return patch;
+}
+
+static void testSharedEffectModulation() {
+    auto patch=simplePatch();
+    patch.tiModulation.enabled=true;
+    patch.tiModulation.slots[0].source=3;
+    patch.tiModulation.slots[0].destinations[0]=102;
+    patch.tiModulation.slots[0].amounts[0]=48;
+    auto direct=std::make_unique<Engine>();
+    auto bus=std::make_unique<Engine>();
+    auto secondary=std::make_unique<Engine>();
+    auto unmodulated=std::make_unique<Engine>();
+    for (auto* engine:{direct.get(),bus.get(),secondary.get(),unmodulated.get()}) {
+        check(engine->setPatch(patch) && engine->supportsParallelVoiceBanks() && engine->hasSharedEffectModulation(),
+              "admit a polyphonic patch with a shared phaser modulation route");
+    }
+    direct->noteOn(60,100);
+    secondary->noteOnInVoiceBank(60,100,1);
+    unmodulated->noteOn(60,100);
+    constexpr std::size_t frames=73;
+    using Output=std::array<std::array<float,frames>,2>;
+    Output reference{},candidate{},noWheel{};
+    std::array<Stereo,frames> dry{},silent{};
+    std::array<Engine::BankEffectFrame,frames> inactive{},trace{};
+    const Engine::BankEffectFrame* traces[]{inactive.data(),trace.data()};
+    bool changed=false;
+    for (const auto wheel:{0.,.8,.25,0.}) {
+        for (auto* engine:{direct.get(),bus.get(),secondary.get()})engine->modWheel(wheel);
+        for (int span=0;span<8;++span) {
+            direct->render(reference[0].data(),reference[1].data(),frames);
+            unmodulated->render(noWheel[0].data(),noWheel[1].data(),frames);
+            secondary->renderVoiceBank(dry.data(),frames,trace.data());
+            bus->renderVoiceBank(silent.data(),frames,inactive.data());
+            bus->renderEffectsBus(dry.data(),candidate[0].data(),candidate[1].data(),frames,traces,2);
+            check(candidate==reference,"a note in the secondary bank drives the shared phaser at the original sample offsets");
+            changed|=reference!=noWheel;
+        }
+    }
+    check(changed,"the modulation control measurably changes audio");
+
+    check(bus->setPatch(patch) && direct->setPatch(patch),"retain the phaser route for the ownership control");
+    bus->panic();direct->panic();
+    std::array<Engine::BankEffectFrame,frames> newer{},oracle{};
+    std::array<double,128> offsets{};
+    for (std::size_t i=0;i<frames;++i) {
+        dry[i]={.12*std::sin(i*.16),.09*std::sin(i*.13)};
+        trace[i].order=1;
+        trace[i].active=true;
+        trace[i].update=true;
+        offsets[102]=.9;
+        Effects::copyTIMatrixValues(offsets,trace[i].values);
+        newer[i].order=2;
+        newer[i].active=i<frames/2;
+        newer[i].update=i==0;
+        offsets[102]=.2;
+        Effects::copyTIMatrixValues(offsets,newer[i].values);
+        oracle[i]=i<frames/2?newer[i]:trace[i];
+    }
+    const Engine::BankEffectFrame* ownership[]{trace.data(),newer.data()};
+    const Engine::BankEffectFrame* expected[]{oracle.data()};
+    bus->renderEffectsBus(dry.data(),candidate[0].data(),candidate[1].data(),frames,ownership,2);
+    direct->renderEffectsBus(dry.data(),reference[0].data(),reference[1].data(),frames,expected,1);
+    check(candidate==reference,"an older bank waits for the newer note to release before updating shared effects");
+}
+
+static void testExternalArpeggiatorPCM() {
+    struct Input {std::size_t frame;int note,velocity;bool on;};
+    constexpr std::array<Input,10> input{{
+        {13,60,87,true},{19,64,103,true},{37,67,118,true},{4201,64,0,false},
+        {7013,72,95,true},{13001,60,0,false},{17009,67,0,false},
+        {20003,60,109,true},{23013,72,0,false},{26021,60,0,false}}};
+    constexpr std::size_t totalFrames=48000,maxSpan=511;
+    bool phaseControlDiffers=false;
+    for(const auto block:{std::size_t{1},std::size_t{37},maxSpan})
+        for(const bool classic:{false,true}) {
+            auto patch=simplePatch();
+            patch.oscillator1=patch.oscillator2=classic?Waveform::classic:Waveform::sine;
+            patch.classicShapes={{.5,.72,.5}};
+            patch.ti2PitchControls=false;patch.ti2OscInitPhase=0;
+            patch.amplitude={.001,.002,.75,.007};
+            patch.arpeggiator.mode=ArpMode::chord;patch.arpeggiator.pattern=0;
+            patch.arpeggiator.userLength=4;patch.arpeggiator.clock=2;
+            patch.arpeggiator.noteLength=70;patch.arpeggiator.swing=17;
+            patch.arpeggiator.steps[0].enabled=classic;
+            patch.arpeggiator.steps[1].velocity=83;
+            patch.arpeggiator.steps[2].length=41;
+            patch.effects.delayMix=.12;patch.effects.delaySeconds=.011;patch.effects.delayFeedback=.2;
+            auto direct=std::make_unique<Engine>();
+            auto external=std::make_unique<Engine>();
+            auto unprimed=classic && block==37?std::make_unique<Engine>():nullptr;
+            for(auto* engine:{direct.get(),external.get(),unprimed.get()})if(engine)
+                check(engine->setAdaptivePolyphony(false) && engine->setPatch(patch) &&
+                      engine->supportsParallelVoiceBanks(),"configure an externally schedulable one-bank Chord patch");
+            std::array<std::vector<float>,2> reference,candidate,negative;
+            for(auto* stream:{&reference,&candidate,&negative})
+                for(auto& channel:*stream)channel.resize(totalFrames);
+            std::array<Stereo,maxSpan> dry{};
+            std::uint64_t order=0,negativeOrder=0;
+            const auto renderExternal=[&](Engine& engine,float* left,float* right,std::size_t frames,
+                                          std::uint64_t& nextOrder,bool primePhase) {
+                std::size_t begin=0;bool phaseAdvanced=false;
+                const auto span=[&](std::size_t first,std::size_t count) {
+                    if(!count)return;
+                    engine.renderVoiceBank(dry.data(),count,nullptr,true,phaseAdvanced);
+                    engine.renderEffectsBus(dry.data(),left+first,right+first,count);
+                };
+                for(std::size_t frame=0;frame<frames;++frame)
+                    engine.tickBankArpeggiator([&](bool on,int note,int velocity) {
+                        if(frame!=begin) {
+                            span(begin,frame-begin);begin=frame;phaseAdvanced=false;
+                        }
+                        if(primePhase && !phaseAdvanced) {
+                            engine.advanceBankFreePhase();phaseAdvanced=true;
+                        }
+                        if(on)engine.noteOnInVoiceBank(note,velocity,++nextOrder);
+                        else engine.noteOffInVoiceBank(note,velocity);
+                    });
+                span(begin,frames-begin);
+            };
+            std::size_t position=0,event=0;
+            allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+            while(position<totalFrames) {
+                while(event<input.size() && input[event].frame==position) {
+                    const auto& message=input[event++];
+                    if(message.on)direct->noteOn(message.note,message.velocity);
+                    else direct->noteOff(message.note);
+                    for(auto* engine:{external.get(),unprimed.get()})if(engine) {
+                        if(message.on)engine->holdArpeggiatorKey(message.note,message.velocity);
+                        else engine->releaseArpeggiatorKey(message.note);
+                    }
+                }
+                auto frames=std::min(block,totalFrames-position);
+                if(event<input.size())frames=std::min(frames,input[event].frame-position);
+                direct->render(reference[0].data()+position,reference[1].data()+position,frames);
+                renderExternal(*external,candidate[0].data()+position,candidate[1].data()+position,
+                               frames,order,true);
+                if(unprimed)renderExternal(*unprimed,negative[0].data()+position,negative[1].data()+position,
+                                           frames,negativeOrder,false);
+                position+=frames;
+            }
+            allocation_probe::trackAllocations=false;
+            check(allocation_probe::allocations==0,"one-bank external scheduling and all source events allocate no memory");
+            if(reference!=candidate) {
+                for(std::size_t frame=0;frame<totalFrames;++frame)
+                    if(reference[0][frame]!=candidate[0][frame] || reference[1][frame]!=candidate[1][frame]) {
+                        std::cerr<<"External ARP first difference: block="<<block<<" classic="<<classic
+                                 <<" frame="<<frame<<'\n';break;
+                    }
+                check(false,"external one-bank Chord scheduling preserves exact unfitted stereo PCM");
+            }
+            check(order>3 && !direct->consumeVoiceSteal() && !external->consumeVoiceSteal(),
+                  "the one-bank oracle covers repeated generated hits without capacity or RNG-order differences");
+            check(direct->activeVoices()==0 && external->activeVoices()==0 &&
+                  direct->arpeggiatorIdle() && external->arpeggiatorIdle(),
+                  "source releases finish the generated notes and scheduler under every block split");
+            if(unprimed)phaseControlDiffers=reference!=negative;
+        }
+    check(phaseControlDiffers,"the Classic negative control detects advancing free phase after generated onset");
+    std::cout<<"PASS: six exact one-bank external Chord PCM cases, source offsets, releases and phase-order control\n";
+}
+
+static void testCoupledArpeggiatorStaysOnOneBank() {
+    auto engine=std::make_unique<Engine>();
+    auto patch=simplePatch();
+    patch.arpeggiator.pattern=0;
+    patch.arpeggiator.mode=ArpMode::matrix;
+    check(engine->setPatch(patch) && !engine->supportsParallelVoiceBanks(),
+          "matrix arp uses the original single-bank render");
+    patch.arpeggiator.mode=ArpMode::chord;
+    patch.modulation[0]={ModSource::arpeggiator,ModDestination::pitch,.2};
+    check(engine->setPatch(patch) && !engine->supportsParallelVoiceBanks(),
+          "a portable arp modulation source stays on one bank");
+    patch.modulation[0]={};
+    patch.tiModulation.enabled=true;
+    patch.tiModulation.slots[0].source=28;
+    patch.tiModulation.slots[0].destinations[0]=20;
+    check(engine->setPatch(patch) && !engine->supportsParallelVoiceBanks(),
+          "a TI arp modulation source stays on one bank");
+    patch.tiModulation.slots[0].source=24;
+    patch.tiModulation.slots[0].destinations[0]=114;
+    check(engine->setPatch(patch) && !engine->supportsParallelVoiceBanks(),
+          "a TI route to arp length stays on one bank");
+    patch.tiModulation.slots[0]={};
+    check(engine->setPatch(patch) && engine->supportsParallelVoiceBanks(),
+          "removing scheduler coupling restores banked Chord eligibility");
 }
 
 int main() {
@@ -116,13 +302,15 @@ int main() {
     check(!engine->consumeVoiceSteal(),"note-off and sustain do not report capacity replacements");
     engine->noteOn(60,100);
     check(engine->activePolyphonicNotes()==4,"new sustained notes steal before exceeding the note budget");
-    check(engine->consumeVoiceSteal(),"replacing a sustained note reports a capacity replacement");
+    check(engine->consumeVoiceStealKind()==Engine::VoiceSteal::heldOrSustained,
+          "replacing a sustain-held note reports an interrupted note");
     engine->render(left.data(),right.data(),left.size());
     engine->noteOff(60);engine->sustain(false);
     engine->render(left.data(),right.data(),left.size());
     check(engine->activePolyphonicNotes()==4 && !engine->consumeVoiceSteal(),"sounding releases continue to occupy capacity");
     engine->noteOn(61,100);
-    check(engine->activePolyphonicNotes()==4 && engine->consumeVoiceSteal(),"replacing a sounding release reports a capacity replacement");
+    check(engine->activePolyphonicNotes()==4 && engine->consumeVoiceStealKind()==Engine::VoiceSteal::releaseTail,
+          "replacing a sounding release reports release-tail reuse");
     engine->noteOff(61);
     for(int block=0;block<750;++block)engine->render(left.data(),right.data(),left.size());
     check(engine->activePolyphonicNotes()==0 && engine->activeSynthesisVoices()==0,
@@ -156,5 +344,8 @@ int main() {
     engine->panic();
     allocation_probe::trackAllocations=false;
     check(allocation_probe::allocations==0,"budgeted note events, render and panic allocate no memory");
+    testSharedEffectModulation();
+    testExternalArpeggiatorPCM();
+    testCoupledArpeggiatorStaysOnOneBank();
     std::cout<<"PASS: inverse-capacity score, note/Unison accounting and voice-steal events\n";
 }

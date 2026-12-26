@@ -143,6 +143,9 @@ def project(ui, tui, qlinks, parameters):
              *(get(row, 'Q-Links') for row in get(get(qlinks, 'Screen Mode Q-Links'), 'map'))]
     link_indices = {index for mapping in links for _, index in mapping if index >= 0}
     used = bindings(tabs) | bindings(definitions) | link_indices
+    # Preserve the existing read-only diagnostic slot. The Settings lamps
+    # use the older combined health handle for native visibility.
+    used.add(physical['visual.settings.voiceSteal'])
 
     canonical = {physical: index for index, physical in aliases.items()}
     sound = {aliases.get(index, index) for index, parameter in enumerate(parameters)

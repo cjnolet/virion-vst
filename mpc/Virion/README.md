@@ -8,7 +8,7 @@ of the latest build, including the filter frame update, is pending.
 
 ## Install
 
-Unzip `virion-0.1.23-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.29-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -20,6 +20,50 @@ This instrument does **not** run on the MPC Sample.
 
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
+
+### 0.1.29 arpeggiator voice allocation
+
+Eligible polyphonic arpeggiators run one clock and distribute their generated
+notes across active workers. Stock Pacific KS can use four workers and admit
+12 notes with Voice Budget enabled. Matrix arp, modulation into or from the
+arp, mono and glide patches retain their single-bank rendering path.
+
+### 0.1.28 live worker selection
+
+With Engine Thread running, eligible polyphonic patches apply a worker-count
+change once their voices and fades are idle. Additional banks are prepared
+outside audio processing. **Voice limit** shows the running budget and the
+selected budget while the change is pending. **Usable notes** uses the
+running allocator's patch-adjusted count.
+
+### 0.1.27 active notes and voices
+
+Settings shows sounding notes and the Unison synthesis voices allocated to
+them. Notes in their AMP release stage still count. Settings refreshes the
+counter five times per second. **Release tail reused** appears when a
+new note takes a releasing slot. The red **Voice Steal** lamp indicates an
+interrupted held or sustained note.
+
+### 0.1.26 worker startup and capacity reporting
+
+Reissuing the same sample-rate and block-size settings preserves the running
+workers and held notes. The renderer reapplies the selected configuration on
+host processing start after project restoration. The Settings repair restores
+separate Usable notes and Voice limit rows and the native health light bindings.
+
+### 0.1.25 parallel voices with shared FX modulation
+
+Polyphonic presets can now use multiple voice banks while the modulation
+matrix controls the shared effects. The most recent active note supplies the
+effect offsets at its normal control ticks. Settings shows the note limit
+applied by the render engine alongside the preview for pending changes.
+
+### 0.1.24 combined voice limit and stealing
+
+Settings lists the total synthesis voice limit and shows usable notes out of
+that total across active workers. Notes can use available slots in any bank. Once
+the combined pool fills, stealing considers quiet releases and note age across
+all banks.
 
 ### 0.1.23 synthesis voice budget
 
@@ -279,9 +323,9 @@ returns to green about three quarters of a second after its last event.
   16, 32, or 64 voices. An Unison 8 note uses eight voices, so those budgets
   allow up to 2, 4, or 8 notes before other patch penalties.
   The workers share the stereo effects bus and the same reported latency.
-  Mono, Hold, arpeggiated, gliding, and voice-modulated global effects use
-  one bank so they keep a shared note history. Switching into or out of this
-  mode releases the currently held notes. The project stores the selection.
+  Mono, Hold, arpeggiated, and gliding patches use one bank to keep a shared
+  note history. Switching into or out of that mode releases the currently
+  held notes. The project stores the worker selection.
 - **NEON Voice Batching** batches compatible polyphonic filter calculations
   on ARM64. The scalar path handles incompatible filters and other platforms.
   It can run with either engine-thread setting.
@@ -297,16 +341,22 @@ returns to green about three quarters of a second after its last event.
   by a quarter. Virion multiplies these factors once per patch, then rounds
   down once; this combination is an approximation, not TI2's unpublished
   allocator. It limits admission per voice bank. Each bank can host up to
-  16 notes with up to eight Unison synthesis voices per note. Once all banks
-  reach their budget, a new note uses the selected bank’s voice-stealing order.
+  16 notes with up to eight Unison synthesis voices per note. New notes and
+  retriggers can use space in any active bank. At the combined limit, the
+  quietest releasing note across all banks is stolen, or the oldest note if
+  none is releasing.
   A live Unison increase immediately retires excess notes to keep each bank
   within 16 synthesis voices. Retired voices fade from their last sample.
   Other patch edits can lower the estimate while held notes finish within the
   hard voice cap. Voice Budget also spreads periodic control updates across
   notes after their initial update.
-  Settings shows reciprocal complexity (Unison 3 is ×3), unrounded reference
-  capacity, the effective note budget and a separate global FX count. These
-  estimates do not measure available CPU or guarantee a buffer deadline.
+  Settings shows reciprocal complexity, estimated reference capacity and a
+  separate global FX count. **Voice limit** shows the total synthesis voice
+  budget across active workers. **Usable notes** shows the notes those workers
+  can admit after patch penalties out of that budget.
+  Changing the worker selection updates the estimate after the arrow. Audio
+  resume applies that setting for compatible patches. The complexity estimate
+  describes the patch's cost per note.
 
 See the [unison and voice budget benchmark](../../docs/research/virion-unison-budget-benchmark.md) for measured CPU time and silent callback counts.
 
@@ -535,7 +585,7 @@ setup. The local native adapter test needs a C++17 compiler.
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.23-mpc.zip` — candidate installable package.
+- `dist/virion-0.1.29-mpc.zip` — candidate installable package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 

@@ -41,13 +41,40 @@ once per bank and admits at least one note per bank. For example, with Unison 8
 and no other penalties, 1, 2, or 4 workers allow 2, 4, or 8 notes respectively,
 using 16, 32, or 64 synthesis voices. With Voice Budget disabled, each bank
 allows up to 16 notes regardless of Unison. Patches with coupled note histories
-use a single bank. A mono patch reuses one note slot. Worker and Voice Budget settings
-apply when host audio next resumes. If a live Unison increase exceeds the hard
+use a single bank. A mono patch reuses one note slot. Worker-count changes apply
+when an eligible threaded renderer is idle. Voice Budget changes apply when
+host audio next resumes. If a live Unison increase exceeds the hard
 lane limit, excess notes retire immediately in the established stealing order.
 Each retired note fades from its last stereo sample without processing more
 synthesis lanes. Changes to the other patch penalties only affect new note
 admission. The compatibility API `activeVoices()` counts notes. The occupancy APIs are
 `activePolyphonicNotes()`, `unisonVoicesPerNote()` and `activeSynthesisVoices()`.
+
+Settings shows **Usable notes** and **Voice limit** in separate rows. The Usable
+notes row sums the per-bank patch-adjusted limits reported by the render engine
+and shows that sum out of the combined
+synthesis voice budget. Held notes and AMP release tails both occupy slots. A pending
+worker selection shows a second count after the arrow for the selected pool.
+Patches that require one bank show the one-bank calculation. New notes
+use spare slots across all active banks before stealing. When
+all banks are full, Virion replaces the quietest releasing note across the pool,
+or the oldest note if none is releasing. Matching note-offs release one surviving
+copy at a time even when a repeated pitch spans banks.
+
+Eligible polyphonic arpeggiators schedule generated notes on one clock at
+the synthesis sample rate. Those notes use the same allocation and release
+rules across the active banks. Matrix arp and patches with modulation into
+or from the arp keep one bank because their modulation and scheduler timing
+depend on the same voice render.
+
+The **Active** readout samples occupied note slots and their Unison voices
+from the renderer five times per second. It includes held, sustained, and
+releasing notes. Reusing a release slot appears as **Release tail reused**.
+The red **Voice Steal** light indicates a held or sustained note was replaced.
+
+Polyphonic patches with effect modulation can share the effects bus across
+banks. The bus takes matrix offsets from the latest active note, using its
+global allocation order and updating only on that note's control ticks.
 
 The release estimate uses the recovered AMP coefficient and nominal quiet
 level when envelope tables are available. Portable envelopes use their stored

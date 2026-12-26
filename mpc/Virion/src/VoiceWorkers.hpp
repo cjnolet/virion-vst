@@ -2,6 +2,7 @@
 
 #include "../../../include/virion/engine.hpp"
 #include "mpc_plugin.h"
+#include <atomic>
 #include <condition_variable>
 #include <memory>
 #include <mutex>
@@ -14,16 +15,19 @@ public:
     static constexpr size_t maxBanks=4;
     static constexpr size_t maxFrames=256;
 
-    VirionVoiceWorkers(virion::Engine& primary,size_t count):count_(count) {
+    explicit VirionVoiceWorkers(virion::Engine& primary) {
         banks_[0]=&primary;
-        for(size_t i=1;i<count_;++i) {
-            helpers_[i-1].engine=std::make_unique<virion::Engine>(primary);
-            banks_[i]=helpers_[i-1].engine.get();
-        }
+        for(size_t i=0;i<maxBanks;++i)effectTracks_[i]=effectFrames_[i].data();
     }
-    void start() {
-        for(size_t i=1;i<count_;++i)
-            helpers_[i-1].thread=std::thread([this,i]{run(i);});
+    // Provisioning runs on a control thread. A helper cannot contribute to
+    // a job until its engine and thread have both been published.
+    void addBank(std::unique_ptr<virion::Engine> engine) {
+        const auto i=preparedCount();
+        auto& helper=helpers_[i-1];
+        helper.engine=std::move(engine);
+        banks_[i]=helper.engine.get();
+        helper.thread=std::thread([this,i]{run(i);});
+        prepared_.store(i+1,std::memory_order_release);
     }
     ~VirionVoiceWorkers() {
         {
@@ -35,16 +39,22 @@ public:
     }
 
     size_t count() const {return count_;}
+    size_t preparedCount() const {return prepared_.load(std::memory_order_acquire);}
+    void setCount(size_t count) {count_=count;}
     virion::Engine& bank(size_t i) {return *banks_[i];}
 #ifdef VIRION_ADAPTER_TEST
     size_t inlineSpansForTest() const {return inlineSpans_;}
 #endif
 
-    void render(float* left,float* right,size_t frames) {
+    void advanceFreePhaseForArpEvent() {
+        for(size_t i=0;i<count_;++i)banks_[i]->advanceBankFreePhase();
+    }
+    void render(float* left,float* right,size_t frames,bool externalArpClock=false,bool firstPhaseAdvanced=false) {
         for(size_t offset=0;offset<frames;) {
             const auto count=std::min(maxFrames,frames-offset);
+            const bool phaseAdvanced=firstPhaseAdvanced && offset==0;
             if(preferInline(count)) {
-                for(size_t i=0;i<count_;++i)banks_[i]->renderVoiceBank(buffers_[i].data(),count);
+                for(size_t i=0;i<count_;++i)renderBank(i,count,externalArpClock,phaseAdvanced);
 #ifdef VIRION_ADAPTER_TEST
                 ++inlineSpans_;
 #endif
@@ -52,11 +62,14 @@ public:
                 {
                     std::lock_guard<std::mutex> lock(mutex_);
                     frames_=count;
+                    jobBanks_=count_;
+                    jobExternalArpClock_=externalArpClock;
+                    jobPhaseAdvanced_=phaseAdvanced;
                     remaining_=count_-1;
                     ++generation_;
                 }
                 work_.notify_all();
-                banks_[0]->renderVoiceBank(buffers_[0].data(),count);
+                renderBank(0,count,externalArpClock,phaseAdvanced);
                 {
                     std::unique_lock<std::mutex> lock(mutex_);
                     done_.wait(lock,[this]{return remaining_==0;});
@@ -67,20 +80,28 @@ public:
                     buffers_[0][frame].left+=buffers_[i][frame].left;
                     buffers_[0][frame].right+=buffers_[i][frame].right;
                 }
-            banks_[0]->renderEffectsBus(buffers_[0].data(),left+offset,right+offset,count);
+            banks_[0]->renderEffectsBus(buffers_[0].data(),left+offset,right+offset,count,
+                banks_[0]->hasSharedEffectModulation()?effectTracks_.data():nullptr,count_);
             offset+=count;
         }
     }
 
 private:
+    void renderBank(size_t index,size_t frames,bool externalArpClock,bool firstPhaseAdvanced) {
+        auto& bank=*banks_[index];
+        bank.renderVoiceBank(buffers_[index].data(),frames,
+            bank.hasSharedEffectModulation()?effectFrames_[index].data():nullptr,externalArpClock,firstPhaseAdvanced);
+    }
     bool preferInline(size_t frames) const {
         // The four-bank 32-sample workload is small enough for the
         // coordinator to render without a helper wake-and-join cycle.
         constexpr size_t maxInlineFrames=32,maxInlineSynthesisVoices=64;
         if(count_!=maxBanks || frames>maxInlineFrames)return false;
         size_t capacity=0;
-        for(const auto* bank:banks_)
+        for(size_t i=0;i<count_;++i) {
+            const auto* bank=banks_[i];
             capacity+=bank->polyphonicNoteLimit()*bank->unisonVoicesPerNote();
+        }
         return capacity<=maxInlineSynthesisVoices;
     }
 
@@ -89,12 +110,13 @@ private:
         size_t seen=0;
         std::unique_lock<std::mutex> lock(mutex_);
         for(;;) {
-            work_.wait(lock,[&]{return stop_ || generation_!=seen;});
+            work_.wait(lock,[&]{return stop_ || (generation_!=seen && bankIndex<jobBanks_);});
             if(stop_)return;
             seen=generation_;
             const auto frames=frames_;
+            const bool externalArpClock=jobExternalArpClock_,phaseAdvanced=jobPhaseAdvanced_;
             lock.unlock();
-            banks_[bankIndex]->renderVoiceBank(buffers_[bankIndex].data(),frames);
+            renderBank(bankIndex,frames,externalArpClock,phaseAdvanced);
             lock.lock();
             if(--remaining_==0)done_.notify_one();
         }
@@ -104,13 +126,17 @@ private:
         std::unique_ptr<virion::Engine> engine;
         std::thread thread;
     };
-    const size_t count_;
+    std::atomic<size_t> prepared_{1};
+    size_t count_=1;
     std::array<Helper,maxBanks-1> helpers_;
     std::array<virion::Engine*,maxBanks> banks_{};
     std::array<std::array<virion::Stereo,maxFrames>,maxBanks> buffers_{};
+    std::array<std::array<virion::Engine::BankEffectFrame,maxFrames>,maxBanks> effectFrames_{};
+    std::array<const virion::Engine::BankEffectFrame*,maxBanks> effectTracks_{};
     std::mutex mutex_;
     std::condition_variable work_,done_;
-    size_t frames_=0,remaining_=0,generation_=0;
+    size_t frames_=0,remaining_=0,generation_=0,jobBanks_=1;
+    bool jobExternalArpClock_=false,jobPhaseAdvanced_=false;
     bool stop_=false;
 #ifdef VIRION_ADAPTER_TEST
     size_t inlineSpans_=0;

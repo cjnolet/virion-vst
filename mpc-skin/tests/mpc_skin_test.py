@@ -1563,6 +1563,9 @@ class MpcSkinTests(unittest.TestCase):
         names={'visual.patchComplexity':'Patch complexity level',
                'visual.patchCapacity':'Patch reference capacity',
                'visual.patchNoteLimit':'Patch note limit',
+               'visual.settings.voiceLimit':'Settings voice limit',
+               'visual.settings.activeVoices':'Settings active voices',
+               'visual.settings.noteAllocation':'Voice allocation status',
                'visual.patchFx':'Patch global effects'}
         targets=set(self._native_screen_qlinks(native_tab).values())
         for identity,name in names.items():
@@ -1572,6 +1575,7 @@ class MpcSkinTests(unittest.TestCase):
             self.assertNotIn(index,targets)
             node=by_name[name]
             self.assertEqual(node['componentData']['data']['type'],'Value')
+            self.assertEqual(node['componentData']['data']['handleName'],'Data')
             self.assertEqual(node['handle remapping']['map'],[
                 {'key':'Data','value':f'Parameter {self.native_aliases.get(index,index)}'}])
             self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
@@ -2401,6 +2405,8 @@ class MpcSkinTests(unittest.TestCase):
         published={self.params[index]['id'] for index in mapping if index>=0}
         self.assertTrue({'project.neonVoiceBatching','project.sharedUnisonFilter'}.isdisjoint(published))
         self.assertIn('project.engineWorkerCount',published)
+        self.assertIn('visual.settings.voiceLimit',published)
+        self.assertIn('visual.settings.voiceSteal',published)
         health,=[slot for slot,index in enumerate(mapping)
                  if index>=0 and self.params[index]['id']=='visual.settings.health']
         settings=next(tab for tab in page['tabs'] if tab['tabName']=='SETTINGS')
