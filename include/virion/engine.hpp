@@ -999,6 +999,8 @@ private:
         const bool sharedFilter = !HardVoiceSaturation && useSharedUnisonFilter(patch_);
         int32_t hardPostGain=0;
         if constexpr(HardVoiceSaturation)hardPostGain=hardVoiceDrive(patch_).post;
+        const bool hardSerialBalance=HardVoiceSaturation && patch_.filterRouting==FilterRouting::serial &&
+            ti2FilterTables_.hasParallelMix;
 #if defined(__aarch64__) && defined(__ARM_NEON)
         const bool pairedSharedFilter = sharedFilter && (pairedFilterProcessing_ || neonVoiceBatching_) &&
             ti2FiltersLoaded_ && patch_.ti2ClassicFilters &&
@@ -1190,6 +1192,8 @@ private:
                     }();
                     const auto firstLane=std::size_t(&voice-voices_.data())*voice.lanes.size();
                     auto* hyperSawCoefficients=hyperSawCoefficients_.empty()?nullptr:hyperSawCoefficients_.data()+firstLane;
+                    const auto hardBalanceQ23=hardSerialBalance?ti2::filterBalanceCoordinate(ti2FilterTables_,
+                        int32_t(std::llround(balanceVoice*127.0*65536))):0;
                     const auto filterLane = [&](Lane& lane, double input) {
                         double first,second;
                         if constexpr(HardVoiceSaturation) {
@@ -1197,6 +1201,21 @@ private:
                             const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
                             const auto shaped=ti2::hardVoiceSaturation(ti2FilterTables_,firstWord,hardPostGain);
                             first=shaped/1048576.0;
+                            if(hardSerialBalance) {
+                                constexpr int32_t unity=0x800000;
+                                if(hardBalanceQ23==-unity) {
+                                    // Continue the native F2 history while the output is F1-only.
+                                    (void)lane.filter2.processWord(shaped,patch_.filter2Mode);
+                                    return first;
+                                }
+                                // Up to center, the original blends the F1 tap against the
+                                // cascade. Past center, it introduces the raw input into F2.
+                                const auto direct=std::max(hardBalanceQ23,0);
+                                const auto through=unity-std::abs(hardBalanceQ23);
+                                const auto word2=ti2::filterWord(2*(int64_t(shaped)*through+int64_t(word)*direct));
+                                second=lane.filter2.processWord(word2,patch_.filter2Mode)/1048576.0;
+                                return second+first*(-std::min(hardBalanceQ23,0)/double(unity));
+                            }
                             second=lane.filter2.processWord(shaped,patch_.filter2Mode)/1048576.0;
                         } else if constexpr(PortableClassic24) {
                             first=lane.filter1.processGenericLowpass24(input);
