@@ -143,6 +143,7 @@ public:
     void setTI2ClassicChorusRateCurve(const std::array<std::int32_t, 37>& decay) {
         classicChorusRateCurve_ = decay;
         classicChorusRateCurveLoaded_ = true;
+        if (importedTI_ && !expanded_) setLegacyControls(modulatedSettings(), false);
     }
     void setTI2SendCurve(const std::array<std::int32_t,33>* sustain,
                          bool legacy = true, bool expanded = true){
@@ -176,6 +177,7 @@ private:
         const bool classicChorus = classicChorusRateCurveLoaded_ && importedTI_ && !expanded_ &&
             !researchModels_ && settings.chorusType == 1 && settings.chorusWaveform == 0;
         if (classicChorus != recoveredClassicChorus_) {
+            extended_.resetModule(EffectModule::chorus);
             resetChorus();
             recoveredClassicChorus_ = classicChorus;
         }

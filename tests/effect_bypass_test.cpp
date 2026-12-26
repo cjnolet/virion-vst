@@ -257,6 +257,24 @@ void importedClassicChorusContracts() {
           "Classic Chorus depth is relative to base delay with opposite-channel LFO polarity");
     check(std::abs(depth[514].left - .125 * (-46.0 / 64.0) * (125.0 / 128.0)) < 1e-12,
           "Classic Chorus feedback keeps negative polarity");
+
+    Effects lateResource;
+    lateResource.prepare(48000);
+    auto settings = dry(false);
+    settings.chorusType = 1;
+    settings.chorusWaveform = 0;
+    settings.chorusMix = 1.0;
+    settings.chorusDelayMs = .05;
+    lateResource.setSettings(settings, 120, true, true);
+    lateResource.setTI2ClassicChorusRateCurve(fixedPhase);
+    check(lateResource.process({.125, -.0625}).left == 0. &&
+          lateResource.process({}).left == .125, "late rate resource activates the configured Classic model");
+    lateResource.process({.25, -.125});
+    settings.chorusWaveform = 1;
+    lateResource.setSettings(settings, 120, true, true);
+    settings.chorusWaveform = 0;
+    lateResource.setSettings(settings, 120, true, true);
+    check(lateResource.process({}).left == 0.0, "switching Classic waveform models drops stale histories");
 }
 }
 int main(){sleepContracts();typeContracts();smoothContracts();topologyContracts();persistenceContracts();characterControlContracts();selectiveResetContracts();algorithmRoutingContracts();defaultAdmissionContracts();importedClassicChorusContracts();std::cout<<"PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, Classic Chorus, research routing and persistence\n";}
