@@ -19226,24 +19226,6 @@
           337,
           44
         ]
-      },
-      {
-        "text": "ENGINE \u00b7 ON AUDIO RESTART",
-        "xy": [
-          510,
-          296
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 17,
-        "bold": true,
-        "ink_bbox": [
-          510,
-          300,
-          787,
-          312
-        ]
       }
     ],
     "static_shapes": [

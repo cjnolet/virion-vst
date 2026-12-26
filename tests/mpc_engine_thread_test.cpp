@@ -93,6 +93,14 @@ struct Instance {
         return int(virion().param(kSettingsHealthIndex).toPlain(effect->getParameter(effect,index)));
     }
 
+    std::string parameterDisplay(int canonical) const {
+        const int index=virion().hostParameter(canonical);
+        check(index>=0 && index<effect->numParams,"the display is on the host parameter surface");
+        std::array<char,32> value{};
+        dispatch(effGetParamDisplay,index,0,value.data());
+        return value.data();
+    }
+
     void waitForDisplay() const {
         const auto tick = virion().visualWorkerTick();
         check(waitFor([&] { return virion().visualWorkerTick() >= tick+2; }),"display worker publishes its next edges");
@@ -670,6 +678,10 @@ void testWorkerVoiceBudget(int workers, float workerSetting) {
     check(full.finalActiveNotes==uint64_t(expectedNotes) && full.finalSynthesisVoices==expectedVoices &&
           full.requestsWithVoiceSteals==0 && full.missingFrames==0 && !render().silent(),
           "all worker voice budgets can fill without stealing or losing audio");
+    check(waitFor([&] {
+        return instance.parameterDisplay(kVoiceLimitIndex)=="Voice limit "+std::to_string(expectedVoices) &&
+            instance.parameterDisplay(kPatchNoteLimitIndex)=="Note limit "+std::to_string(expectedNotes);
+    }),"Settings reports the aggregate synthesis voice and note limits");
 
     render({{32,0x90,static_cast<unsigned char>(48+expectedNotes),100}});
     const auto overflow=plugin.engineThreadDiagnosticsForTest();
@@ -695,6 +707,66 @@ void testWorkerVoiceBudget(int workers, float workerSetting) {
         render({{0,0x80,static_cast<unsigned char>(32+note),0}});
     for(int block=0;block<50;++block)render();
     check(plugin.activeVoices()==0,"note-offs clear the surviving keys after a budget trim");
+
+    for(int note=0;note<expectedNotes;++note)render({{0,0x90,60,100}});
+    const auto repeated=plugin.engineThreadDiagnosticsForTest();
+    check(repeated.finalActiveNotes==uint64_t(expectedNotes) &&
+          repeated.requestsWithVoiceSteals==afterEdit.requestsWithVoiceSteals,
+          "repeated pitches can fill every worker without an early steal");
+    for(int note=0;note<expectedNotes-1;++note)render({{0,0x80,60,0}});
+    for(int block=0;block<50;++block)render();
+    check(plugin.activeVoices()==1,"cross-bank note-offs leave one live copy of a repeated key");
+    render({{0,0x90,60,0}});
+    for(int block=0;block<50;++block)render();
+    check(plugin.activeVoices()==0,"velocity zero releases the last cross-bank copy");
+
+    const auto selectedLimit=workers==4?16:64;
+    instance.effect->setParameter(instance.effect,workerParameter,workers==4?0.f:1.f);
+    check(waitFor([&] {
+        return instance.parameterDisplay(kVoiceLimitIndex)=="Voice limit "+std::to_string(expectedVoices)+
+            " ("+std::to_string(selectedLimit)+" selected)";
+    }),"changing the selector updates the readout before audio resumes");
+    check(plugin.getInt(kVoiceLimitIndex)==1,"live voice limits do not enter the stored project field");
+}
+
+void testAggregateVoiceStealPriority() {
+    Instance instance;
+    instance.loadTone(virion::UnisonCount::eight);
+    auto& plugin=instance.virion();
+    plugin.set(kAmpParameters[3],0.f);
+    plugin.set(kEngineWorkerCountIndex,1);
+    instance.start(48000,256,true);
+    const auto render=[&](std::initializer_list<Midi> midi={}) {
+        instance.process(256,midi);
+        instance.waitForWorker();
+    };
+    const auto fill=[&] {
+        for(unsigned char note=60;note<64;++note)render({{0,0x90,note,100}});
+    };
+    fill();
+    render({{0,0x80,61,0},{0,0x90,64,100}});
+    check(plugin.heldRenderNoteForTest(60) && plugin.heldRenderNoteForTest(62) &&
+          plugin.heldRenderNoteForTest(63) && plugin.heldRenderNoteForTest(64),
+          "a releasing note in another bank is stolen before any held note");
+
+    render({{0,0xb0,120,0}});
+    fill();
+    render({{0,0x80,62,0}});
+    for(int block=0;block<50;++block)render();
+    check(plugin.activeVoices()==3,"one bank has room after the release settles");
+    render({{0,0x90,64,100}});
+    check(plugin.activeVoices()==4 && plugin.heldRenderNoteForTest(60),
+          "the free bank admits a new note without stealing");
+    render({{0,0x90,65,100}});
+    check(!plugin.heldRenderNoteForTest(60) && plugin.heldRenderNoteForTest(61) &&
+          plugin.heldRenderNoteForTest(65),"overflow steals the globally oldest note regardless of the next bank");
+
+    plugin.set(kKeyModeIndex,float(virion::KeyMode::mono3));
+    render();
+    check(waitFor([&] {
+        return instance.parameterDisplay(kVoiceLimitIndex)=="Voice limit 16 (32 selected)" &&
+            instance.parameterDisplay(kPatchNoteLimitIndex)=="Note limit 1";
+    }),"Settings exposes a one-bank fallback when the patch is monophonic");
 }
 
 void testDefaultVoiceBudgetWithoutResume() {
@@ -783,6 +855,7 @@ int main(int argc, char** argv) {
     testWorkerVoiceBudget(1,0.f);
     testWorkerVoiceBudget(2,.5f);
     testWorkerVoiceBudget(4,1.f);
+    testAggregateVoiceStealPriority();
     testDefaultVoiceBudgetWithoutResume();
     testShortFourBankSpans();
     std::cout << "PASS: Virion single-instance 2/4-worker capacity, note routing and project settings\n";

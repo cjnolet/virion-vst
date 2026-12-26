@@ -49,6 +49,13 @@ synthesis lanes. Changes to the other patch penalties only affect new note
 admission. The compatibility API `activeVoices()` counts notes. The occupancy APIs are
 `activePolyphonicNotes()`, `unisonVoicesPerNote()` and `activeSynthesisVoices()`.
 
+Settings displays the combined **Voice limit** of the running banks and the
+selected limit when it differs. **Note limit** sums the per-bank patch-adjusted
+limits. New notes use spare slots across all active banks before stealing. When
+all banks are full, Virion replaces the quietest releasing note across the pool,
+or the oldest note if none is releasing. Matching note-offs release one surviving
+copy at a time even when a repeated pitch spans banks.
+
 The release estimate uses the recovered AMP coefficient and nominal quiet
 level when envelope tables are available. Portable envelopes use their stored
 time in seconds. The estimate assumes a full-level note-off and settled

@@ -78524,5 +78524,16 @@
     "scale": 1,
     "unit": "",
     "readonly": true
+  },
+  {
+    "id": "visual.settings.voiceLimit",
+    "name": "Voice Limit",
+    "kind": "int",
+    "min": 0,
+    "max": 9,
+    "default": 1,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
   }
 ]

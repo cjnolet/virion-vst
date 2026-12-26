@@ -24,6 +24,7 @@
 #include "ti2_output_highpass.hpp"
 #include <cstring>
 #include <new>
+#include <optional>
 #include <type_traits>
 #include <stdexcept>
 #include <utility>
@@ -505,14 +506,14 @@ private:
             voice.punchFrames = 0;
         }
     }
-    void startVoice(int note, int velocity) {
+    void startVoice(int note, int velocity, std::uint64_t bankOrder=0) {
         if (note < 0 || note > 127 || velocity < 0 || velocity > 127) return;
         if (velocity == 0) { stopVoice(note); return; }
         const bool connected = !heldKeys_.empty();
         const bool mono = monophonic(patch_.keyMode);
         if (patch_.keyMode == KeyMode::hold && !connected)
             for (auto& voice : voices_) { voice.held = false; release(voice); }
-        heldKeys_.press(note,velocity);
+        if(!bankOrder)heldKeys_.press(note,velocity);
         if (mono && connected && singleTrigger(patch_.keyMode)) {
             retargetMono(note,velocity,false); return;
         }
@@ -532,7 +533,7 @@ private:
         if (!selected && (!adaptivePolyphony_ || activeVoices() < adaptiveVoiceLimit())) {
             for (auto& voice : voices_) if (!voice.envelope.active()) { selected = &voice; break; }
         }
-        if (!selected) selected = voiceStealCandidate();
+        if (!selected) selected = &voices_[voiceStealIndex(bankOrder!=0)];
         if (!mono && selected->envelope.active()) voiceStealPending_=true;
         const Stereo tail = selected->last;
         // Only lanes admitted by the old note can contain oscillator or
@@ -561,6 +562,7 @@ private:
         setVoiceStealTail(*selected, tail);
         selected->note = note; selected->velocity = velocity / 127.0;
         selected->held = true; selected->serial = ++serial_;
+        selected->bankOrder = bankOrder;
         if (previousPitch >= 0. && (!legatoGlide(patch_.keyMode) || connected) &&
             (patch_.tiModulation.portamento != 0 || tiPortamento_))
             selected->tiGlide = previousPitch - note;
@@ -613,6 +615,9 @@ private:
             if (!sustain_) release(voice);
             return;
         }
+        releasePolyphonicKey(note,releaseVelocity);
+    }
+    void releasePolyphonicKey(int note,int releaseVelocity) {
         Voice* selected = nullptr;
         for (auto& voice : voices_) if (voice.held && voice.note == note &&
             (!selected || voice.serial < selected->serial)) selected = &voice;
@@ -764,6 +769,31 @@ public:
     bool supportsParallelVoiceBanks() const noexcept {
         return patch_.keyMode==KeyMode::poly && patch_.arpeggiator.mode==ArpMode::off &&
             patch_.tiModulation.portamento==0 && !tiPortamento_ && !tiEffectRoutes_ && !ti2FineDrift_;
+    }
+    struct BankVoicePriority {
+        bool releasing;
+        double level;
+        std::uint64_t order;
+        bool precedes(const BankVoicePriority& other) const noexcept {
+            if(releasing!=other.releasing)return releasing;
+            if(releasing && level!=other.level)return level<other.level;
+            return order<other.order;
+        }
+    };
+    // The coordinator owns held-key counts for parallel polyphonic rendering.
+    // The shared order ranks victims across banks without changing local RNG seeds.
+    void noteOnInVoiceBank(int note,int velocity,std::uint64_t order) {startVoice(note,velocity,order);}
+    void noteOffInVoiceBank(int note,int velocity) {releasePolyphonicKey(note,velocity);}
+    std::optional<BankVoicePriority> bankVoiceStealPriority() const noexcept {
+        const auto index=voiceStealIndex(true);
+        if(index==voices_.size())return std::nullopt;
+        return bankVoicePriority(voices_[index]);
+    }
+    std::optional<std::uint64_t> oldestBankKeyOrder(int note) const noexcept {
+        std::optional<std::uint64_t> oldest;
+        for(const auto& voice:voices_)if(voice.held && voice.note==note &&
+            (!oldest || voice.bankOrder<*oldest))oldest=voice.bankOrder;
+        return oldest;
     }
     void renderVoiceBank(Stereo* output,std::size_t frames) {
         renderOutput(nullptr,nullptr,frames,output);
@@ -1677,7 +1707,7 @@ private:
         Stereo tail{}, last{};
         unsigned tick = 0, controlPhase = 0, ti2VelocityDepth=128;
         double ti2VelocityGain=1.0;
-        std::uint64_t serial = 0;
+        std::uint64_t serial = 0, bankOrder = 0;
         double releaseVelocity = 0, tiRandom = 0;
         std::array<Lfo, 3> tiLfo{};
         std::array<double, 3> lfoOutput{{0., 0., 0.}};
@@ -1694,12 +1724,23 @@ private:
     struct Voice : VoiceState {
         std::array<Lane, maxUnisonVoicesPerNote> lanes{};
     };
-    Voice* voiceStealCandidate() noexcept {
-        Voice* selected = nullptr;
-        for (auto& voice : voices_) if (voice.envelope.releasing() &&
-            (!selected || voice.envelope.level() < selected->envelope.level())) selected = &voice;
-        if (!selected) for (auto& voice : voices_) if (voice.envelope.active() &&
-            (!selected || voice.serial < selected->serial)) selected = &voice;
+    static BankVoicePriority bankVoicePriority(const Voice& voice) noexcept {
+        return {voice.envelope.releasing(),voice.envelope.level(),voice.bankOrder};
+    }
+    std::size_t voiceStealIndex(bool banked=false) const noexcept {
+        const auto none=voices_.size();
+        auto selected=none;
+        for(std::size_t i=0;i<none;++i) {
+            const auto& voice=voices_[i];
+            if(!voice.envelope.active())continue;
+            if(selected==none) {selected=i;continue;}
+            const auto& incumbent=voices_[selected];
+            if(banked) {
+                if(bankVoicePriority(voice).precedes(bankVoicePriority(incumbent)))selected=i;
+            } else if(voice.envelope.releasing()) {
+                if(!incumbent.envelope.releasing() || voice.envelope.level()<incumbent.envelope.level())selected=i;
+            } else if(!incumbent.envelope.releasing() && voice.serial<incumbent.serial)selected=i;
+        }
         return selected;
     }
     static void setVoiceStealTail(Voice& voice, Stereo tail) noexcept {
@@ -1709,7 +1750,7 @@ private:
     void trimSynthesisVoiceBudget() noexcept {
         const auto noteLimit = synthesisVoiceBudget / unisonVoicesPerNote();
         for (auto active = activePolyphonicNotes(); active > noteLimit; --active) {
-            auto& voice = *voiceStealCandidate();
+            auto& voice = voices_[voiceStealIndex()];
             // The held sample fades through the existing mix without running
             // any lanes. Keep physical key history for subsequent note-offs.
             setVoiceStealTail(voice, voice.last);

@@ -39,7 +39,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=123;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=124;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -145,7 +145,7 @@ private:
     }
 public:
     bool handleNativeGraphParameter(int index,float normal) {
-        if(index==kSettingsHealthIndex)return true;
+        if(index==kSettingsHealthIndex || index==kVoiceLimitIndex)return true;
         if(!nativeTabs_ || index<0 || index>=kParamCount)return false;
         if(index==kPatchComplexityIndex || index==kPatchCapacityIndex || index==kPatchFxIndex || index==kPatchNoteLimitIndex)return true;
         if(index==kNativeFilterFrameIndex)return true;
@@ -179,9 +179,10 @@ public:
         publishParameter(kMonoSwitchIndex,mono?1.f:0.f);
     }
     void parameterChanged(int index,float plain) override {
-        if(index==kSettingsHealthIndex) {
+        if(index==kSettingsHealthIndex || index==kVoiceLimitIndex) {
             // The live status is published separately from the SDK chunk.
-            values_[size_t(index)]->store(0.f,std::memory_order_relaxed);
+            const auto& parameter=param(index);
+            values_[size_t(index)]->store(parameter.toNormalised(parameter.def),std::memory_order_relaxed);
 #ifdef VIRION_ADAPTER_TEST
             if(parameterObserver_)parameterObserver_(index);
 #endif
@@ -461,6 +462,7 @@ public:
             visualRevision_.fetch_add(1,std::memory_order_acq_rel);
             visualDirty_.store(true,std::memory_order_release);
         }
+        if(changed && index==kEngineWorkerCountIndex)visualDirty_.store(true,std::memory_order_release);
 #ifdef VIRION_ADAPTER_TEST
         if(parameterObserver_)parameterObserver_(index);
 #endif
@@ -510,7 +512,8 @@ public:
         threadedAudio_->stop.store(true,std::memory_order_release);
         if(threadedAudio_->worker.joinable())threadedAudio_->worker.join();
         threadedAudio_.reset();
-        voiceBanksActive_.store(1,std::memory_order_release);
+        if(voiceBanksActive_.exchange(1,std::memory_order_acq_rel)!=1)
+            visualDirty_.store(true,std::memory_order_release);
         // Recalculate latency if the host processes again without a resume.
         internalSetBlockSize(maxBlockSize());
     }
@@ -551,6 +554,12 @@ public:
     }
     size_t noteLimitPerBankForTest() const {return engine_.polyphonicNoteLimit();}
     size_t activeVoiceBanksForTest() const {return voiceBanksActive_.load(std::memory_order_acquire);}
+    bool heldRenderNoteForTest(int note) const {
+        if(!threadedAudio_ || !threadedAudio_->parallel)return engine_.oldestBankKeyOrder(note).has_value();
+        auto& workers=*threadedAudio_->voices;
+        for(size_t i=0;i<workers.count();++i)if(workers.bank(i).oldestBankKeyOrder(note))return true;
+        return false;
+    }
     size_t inlineVoiceSpansForTest() const {
         const auto* voices=threadedAudio_?threadedAudio_->voices.get():nullptr;
         return voices?voices->inlineSpansForTest():0;
@@ -843,7 +852,8 @@ public:
         return true;
     }
     float hostParameterValue(int index) const {
-        if(index==kSettingsHealthIndex)return visualObserved_[size_t(index)].load(std::memory_order_acquire);
+        if(index==kSettingsHealthIndex || index==kVoiceLimitIndex)
+            return visualObserved_[size_t(index)].load(std::memory_order_acquire);
         const int matrix=matrixQLinkSlot(index);
         if(matrix>=0)return getNormalised(matrixQLinkTarget(size_t(matrix)));
         const int step=arpVelocityKnobStep(index);
@@ -1203,8 +1213,18 @@ public:
         if(index==kPatchComplexityIndex) {char text[32];std::snprintf(text,sizeof(text),"x%.2f",double(plain));out=text;return true;}
         if(index==kPatchCapacityIndex) {char text[40];std::snprintf(text,sizeof(text),"%.1f%% reference capacity",double(plain));out=text;return true;}
         if(index==kPatchFxIndex) {out="Global FX: "+std::to_string(int(std::lround(plain)))+" enabled";return true;}
-        if(index==kPatchNoteLimitIndex) {out="Note limit: "+std::to_string(int(std::lround(plain)))+" / "+
-            std::to_string(virion::Engine::maxPolyphonicNotes*voiceBanksActive_.load(std::memory_order_acquire));return true;}
+        if(index==kPatchNoteLimitIndex) {out="Note limit "+std::to_string(int(std::lround(plain)));return true;}
+        if(index==kVoiceLimitIndex) {
+            const int state=int(param(index).toPlain(hostParameterValue(index)));
+            if(state==0)out="Voice limit off";
+            else {
+                const auto active=virion::Engine::synthesisVoiceBudget<<((state-1)/3);
+                const auto selected=virion::Engine::synthesisVoiceBudget<<((state-1)%3);
+                out="Voice limit "+std::to_string(active);
+                if(active!=selected)out+=" ("+std::to_string(selected)+" selected)";
+            }
+            return true;
+        }
         if(index==kMasterVolumeIndex) {
             const int setting=int(std::lround(plain));
             if(setting==0)out="-inf";
@@ -1290,7 +1310,7 @@ public:
             }
             return true;
         }
-        if(index==kVisualFrameIndex){out="0.1.23";return true;}
+        if(index==kVisualFrameIndex){out="0.1.24";return true;}
         const auto& id=param(index).id;
         for(const int follow:kClassicKeyFollowParameters)if(index==follow) {
             const double displayed=plain;
@@ -3042,7 +3062,8 @@ private:
         constexpr size_t tableSize=(kNativeTableLayers+1)*kNativeTablePoints;
         constexpr size_t tableStride=tableSize+4;
         constexpr size_t firstComplexityValue=firstTableValue+3*tableStride;
-        constexpr size_t valueCount=firstComplexityValue+4;
+        constexpr size_t voiceLimitValue=firstComplexityValue+4;
+        constexpr size_t valueCount=voiceLimitValue+1;
         std::array<float,valueCount> notified{};notified.fill(std::numeric_limits<float>::quiet_NaN());
         std::array<int,valueCount> queue{};
         std::array<virion_native_graph::Inputs,virion_native_graph::graphCount> cachedInputs{};
@@ -3071,6 +3092,7 @@ private:
             if(value==firstComplexityValue+1)return kPatchCapacityIndex;
             if(value==firstComplexityValue+2)return kPatchFxIndex;
             if(value==firstComplexityValue+3)return kPatchNoteLimitIndex;
+            if(value==voiceLimitValue)return kVoiceLimitIndex;
             if(value>=firstTableValue) {
                 const size_t source=(value-firstTableValue)/tableStride,point=(value-firstTableValue)%tableStride;
                 if(point==tableSize)return kNativeTableSingleParameters[source];
@@ -3085,7 +3107,7 @@ private:
         // complete hidden layer before switching the visible frame.
         const auto writeVisual=[&](int index,float normal) {
             visualObserved_[size_t(index)].store(normal,std::memory_order_release);
-            values_[size_t(index)]->store(normal,std::memory_order_relaxed);
+            if(index!=kVoiceLimitIndex)values_[size_t(index)]->store(normal,std::memory_order_relaxed);
         };
         const auto visibleFilterLayer=[&] {
             const float normal=visualObserved_[kNativeFilterFrameIndex].load(std::memory_order_acquire);
@@ -3201,8 +3223,8 @@ private:
                 }
                 const double rate=visualRate_.load(),tempo=visualTempo_.load();
                 const auto patch=virion_filter_ui::settled(makePatch(values,envelopeReady_),rate,filtersReady_);
-                const auto complexity=virion_patch_complexity::estimate(patch,
-                    adaptivePolicyActive_.load(std::memory_order_acquire),false,
+                const bool voiceBudget=adaptivePolicyActive_.load(std::memory_order_acquire);
+                const auto complexity=virion_patch_complexity::estimate(patch,voiceBudget,false,
                     envelopeReady_?&envelopeVisualTables_:nullptr,rate);
                 if(graphs) {
                     unsigned recalculate=graphs;
@@ -3259,7 +3281,7 @@ private:
                     const auto stage=[&](size_t value,float plain) {
                         const int index=parameterFor(value);
                         const float normal=param(index).toNormalised(plain);
-                        const bool changed=getNormalised(index)!=normal;
+                        const bool changed=(value==voiceLimitValue?hostParameterValue(index):getNormalised(index))!=normal;
                         writeVisual(index,normal);
                         if(host_ && effect_ && hostParameter(index)>=0 &&
                            ((!filterFrame && changed) || notified[value]!=normal))queue[count++]=int(value);
@@ -3267,7 +3289,13 @@ private:
                     stage(firstComplexityValue,float(complexity.relativeCost));
                     stage(firstComplexityValue+1,float(complexity.capacityPercent));
                     stage(firstComplexityValue+2,float(complexity.globalEffects));
-                    stage(firstComplexityValue+3,float(complexity.noteLimit*voiceBanksActive_.load(std::memory_order_acquire)));
+                    const auto banks=voiceBanksActive_.load(std::memory_order_acquire);
+                    stage(firstComplexityValue+3,float(complexity.noteLimit*banks));
+                    // Zero is off. The other states encode the active and selected
+                    // worker counts together so either change refreshes the label.
+                    const int activeChoice=banks==4?2:(banks==2?1:0);
+                    const int selectedChoice=std::clamp(getInt(kEngineWorkerCountIndex),0,2);
+                    stage(voiceLimitValue,voiceBudget?float(1+3*activeChoice+selectedChoice):0.f);
                     if(filterFrame) {
                         const auto& preview=virion_native_graph::nativeFilterPreviewPoints;
                         const auto& detail=virion_native_graph::nativeFilterPoints;
@@ -3327,7 +3355,8 @@ private:
                     if(frameSwitch && !previewFrame && visualRevision_.load(std::memory_order_acquire)!=frameRevision)break;
                     ++cursor;
                     const int index=parameterFor(value);
-                    const float sent=frameSwitch?param(index).toNormalised(float(filterLayer)):getNormalised(index);
+                    const float sent=frameSwitch?param(index).toNormalised(float(filterLayer)):
+                        (value==voiceLimitValue?hostParameterValue(index):getNormalised(index));
                     if(frameSwitch)writeVisual(index,sent);
                     const int published=hostParameter(index);
                     if(published>=0) {
@@ -3451,8 +3480,9 @@ private:
         std::atomic<bool> stop{false};
         std::thread worker;
         std::unique_ptr<VirionVoiceWorkers> voices;
-        struct RoutedKey {uint32_t held=0;size_t bank=0;};
+        struct RoutedKey {uint32_t held=0;uint8_t bank=0,banks=0;};
         std::array<RoutedKey,128> keys{};
+        uint64_t noteOrder=0;
         size_t nextBank=0;
         bool parallel=false;
         uint64_t nextFrame=0; // Callback only, in host-rate frames.
@@ -3496,6 +3526,7 @@ private:
     void panicRenderBanks() {
         forEachRenderBank([](virion::Engine& bank){bank.panic();});
         clearRoutedNotes();
+        if(threadedAudio_)threadedAudio_->noteOrder=0;
     }
     void releaseRenderBanks() {
         forEachRenderBank([](virion::Engine& bank){bank.allNotesOff();});
@@ -3506,23 +3537,39 @@ private:
         auto* audio=threadedAudio_.get();
         if(!audio || !audio->parallel) {engine_.noteOn(note,velocity);return;}
         auto& key=audio->keys[size_t(note)];
-        if(!key.held) {
-            const auto count=audio->voices->count();
+        auto& workers=*audio->voices;
+        const auto count=workers.count();
+        size_t selected=key.bank;
+        // Preserve the preferred bank for retriggers while it has room.
+        if(!key.held || workers.bank(selected).activePolyphonicNotes()>=workers.bank(selected).polyphonicNoteLimit()) {
             size_t best=virion::Engine::maxPolyphonicNotes+1;
+            selected=count;
             for(size_t offset=0;offset<count;++offset) {
                 const size_t i=(audio->nextBank+offset)%count;
-                auto& bank=audio->voices->bank(i);
+                auto& bank=workers.bank(i);
                 const auto active=bank.activePolyphonicNotes();
                 if(active<best && active<bank.polyphonicNoteLimit()) {
                     best=active;
-                    key.bank=i;
+                    selected=i;
                 }
             }
-            if(best>virion::Engine::maxPolyphonicNotes)key.bank=audio->nextBank;
-            audio->nextBank=(key.bank+1)%count;
+            if(selected==count) {
+                std::optional<virion::Engine::BankVoicePriority> victim;
+                for(size_t i=0;i<count;++i) {
+                    const auto candidate=workers.bank(i).bankVoiceStealPriority();
+                    if(candidate && (!victim || candidate->precedes(*victim))) {
+                        victim=candidate;
+                        selected=i;
+                    }
+                }
+                if(selected==count)return;
+            }
+            audio->nextBank=(selected+1)%count;
         }
         if(key.held!=std::numeric_limits<uint32_t>::max())++key.held;
-        audio->voices->bank(key.bank).noteOn(note,velocity);
+        key.bank=uint8_t(selected);
+        key.banks|=uint8_t(1u<<selected);
+        workers.bank(selected).noteOnInVoiceBank(note,velocity,++audio->noteOrder);
     }
     void noteOffRender(int note,int velocity) {
         if(note<0 || note>127)return;
@@ -3530,8 +3577,19 @@ private:
         if(!audio || !audio->parallel) {engine_.noteOff(note,velocity);return;}
         auto& key=audio->keys[size_t(note)];
         if(!key.held)return;
+        auto& workers=*audio->voices;
+        size_t selected=key.bank;
+        if(key.banks!=(1u<<selected)) {
+            std::optional<uint64_t> oldest;
+            selected=workers.count();
+            for(size_t i=0;i<workers.count();++i)if(key.banks&(1u<<i)) {
+                const auto order=workers.bank(i).oldestBankKeyOrder(note);
+                if(order && (!oldest || *order<*oldest)) {oldest=order;selected=i;}
+            }
+        }
         --key.held;
-        audio->voices->bank(key.bank).noteOff(note,velocity);
+        if(!key.held)key.banks=0;
+        if(selected<workers.count())workers.bank(selected).noteOffInVoiceBank(note,velocity);
     }
     void resetRenderState(double width) {
         panicRenderBanks();
@@ -4040,6 +4098,7 @@ private:
         for(const int index:kNativeCurveEndParameters)result[size_t(index)]=true;
         result[kVisualFrameIndex]=true;result[kNativeCurveTimeIndex]=true;
         result[kSettingsHealthIndex]=true;
+        result[kVoiceLimitIndex]=true;
         result[kNativeFilterPreviewIndex]=true;result[kNativeFilterFrameIndex]=true;
         for(const auto& bank:kAllNativeFilterPreviewParameters)for(const int index:bank)result[size_t(index)]=true;
         for(const auto& source:kNativeTableParameters)for(const int index:source)result[size_t(index)]=true;

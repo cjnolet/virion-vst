@@ -540,7 +540,6 @@ def build(sdk, *, native_tabs=False):
                     children.append(lamp)
             for x,y,w,h in ((24,92,1232,164),(24,278,440,298),(488,278,768,298)):
                 d.rounded_rectangle((x,y,x+w,y+h),radius=8,fill=PANEL,outline=EDGE)
-            d.text((510,296),'ENGINE · ON AUDIO RESTART',font=font(17,True),fill=WHITE)
             for q,(key,x,y,w,h,style,title) in enumerate((
                     ('keyMode',48,149,624,72,'voice','KEY MODE / LEGATO'),
                     ('tiModulation.portamento',816,114,288,124,'mixerMain','PORTAMENTO / GLIDE')),13):
@@ -560,7 +559,7 @@ def build(sdk, *, native_tabs=False):
                 slots.append(dict(index=byid[identity],x=x,y=y,w=224,h=64,style='engineSetting',
                                   caption=title))
             index=byid['project.engineWorkerCount']
-            children.append(label('Worker count title','ENGINE WORKERS','992 345 224 26',17,'fff4f3ef'))
+            children.append(label('Worker count title','WORKERS · ON RESUME','992 345 224 26',17,'fff4f3ef'))
             for choice,workers in enumerate((1,2,4)):
                 x=992+74*choice
                 for enabled in (False,True):
@@ -576,7 +575,8 @@ def build(sdk, *, native_tabs=False):
                                   '512 432 520 28',16,'fff4f3ef'))
             for identity,name,area in [
                     ('visual.patchComplexity','Patch complexity level','1096 432 118 28'),
-                    ('visual.patchCapacity','Patch reference capacity','512 510 702 26'),
+                    ('visual.patchCapacity','Patch reference capacity','512 510 390 26'),
+                    ('visual.settings.voiceLimit','Settings voice limit','928 510 286 26'),
                     ('visual.patchNoteLimit','Patch note limit','512 540 390 26'),
                     ('visual.patchFx','Patch global effects','928 540 286 26')]:
                 node=label(name,None,area,16,'fff4f3ef',kind='Value',align='right verticallyCentred'
@@ -1098,7 +1098,7 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
                 d.rectangle((x+1,29,x+14,42),fill='#'+colour[2:])
                 d.text((x+24,36),title,font=font(15),fill=WHITE,anchor='lm')
             selected=round(params[byid['project.engineWorkerCount']]['default'])
-            d.text((992,358),'ENGINE WORKERS',font=font(17),fill=WHITE,anchor='lm')
+            d.text((992,358),'WORKERS · ON RESUME',font=font(17),fill=WHITE,anchor='lm')
             for choice,workers in enumerate((1,2,4)):
                 paste(im,f'engine-workers-{workers}-{int(choice==selected)}.png',992+74*choice,373)
             score=params[byid['visual.patchComplexity']]['default']
@@ -1111,7 +1111,8 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
             d.rectangle((512,473,1214,495),fill='#393b40',outline='#62666e')
             if complexity_fill>0:d.rectangle((513,474,513+round(700*complexity_fill),494),fill='#ff304a')
             d.text((512,523),f'{capacity:.1f}% reference capacity',font=font(16),fill=WHITE,anchor='lm')
-            d.text((512,553),f'Note limit: {note_limit} / 16',font=font(16),fill=WHITE,anchor='lm')
+            d.text((928,523),'Voice limit 16',font=font(16),fill=WHITE,anchor='lm')
+            d.text((512,553),f'Note limit {note_limit}',font=font(16),fill=WHITE,anchor='lm')
             d.text((928,553),f'Global FX: {effects} enabled',font=font(16),fill=WHITE,anchor='lm')
         if 'navigation_button_x' in page:
             nav_x=page['navigation_button_x']

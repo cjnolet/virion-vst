@@ -8,7 +8,7 @@ of the latest build, including the filter frame update, is pending.
 
 ## Install
 
-Unzip `virion-0.1.23-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.24-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -20,6 +20,13 @@ This instrument does **not** run on the MPC Sample.
 
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
+
+### 0.1.24 combined voice limit and stealing
+
+Settings lists the total synthesis voice limit and the patch-adjusted note
+limit across active workers. Notes can use available slots in any bank. Once
+the combined pool fills, stealing considers quiet releases and note age across
+all banks.
 
 ### 0.1.23 synthesis voice budget
 
@@ -297,16 +304,20 @@ returns to green about three quarters of a second after its last event.
   by a quarter. Virion multiplies these factors once per patch, then rounds
   down once; this combination is an approximation, not TI2's unpublished
   allocator. It limits admission per voice bank. Each bank can host up to
-  16 notes with up to eight Unison synthesis voices per note. Once all banks
-  reach their budget, a new note uses the selected bank’s voice-stealing order.
+  16 notes with up to eight Unison synthesis voices per note. New notes and
+  retriggers can use space in any active bank. At the combined limit, the
+  quietest releasing note across all banks is stolen, or the oldest note if
+  none is releasing.
   A live Unison increase immediately retires excess notes to keep each bank
   within 16 synthesis voices. Retired voices fade from their last sample.
   Other patch edits can lower the estimate while held notes finish within the
   hard voice cap. Voice Budget also spreads periodic control updates across
   notes after their initial update.
-  Settings shows reciprocal complexity (Unison 3 is ×3), unrounded reference
-  capacity, the effective note budget and a separate global FX count. These
-  estimates do not measure available CPU or guarantee a buffer deadline.
+  Settings shows reciprocal complexity, estimated reference capacity and a
+  separate global FX count. **Voice limit** totals the synthesis budget across
+  active workers. It also shows the selected budget when it differs.
+  **Note limit** totals the notes the active workers can admit after patch
+  penalties. The complexity estimate describes the patch's cost per note.
 
 See the [unison and voice budget benchmark](../../docs/research/virion-unison-budget-benchmark.md) for measured CPU time and silent callback counts.
 
@@ -535,7 +546,7 @@ setup. The local native adapter test needs a C++17 compiler.
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.23-mpc.zip` — candidate installable package.
+- `dist/virion-0.1.24-mpc.zip` — candidate installable package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 
