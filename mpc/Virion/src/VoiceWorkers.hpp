@@ -53,8 +53,9 @@ public:
         for(size_t offset=0;offset<frames;) {
             const auto count=std::min(maxFrames,frames-offset);
             const bool phaseAdvanced=firstPhaseAdvanced && offset==0;
+            const bool deferPatchVolume=banks_[0]->effectsUseDeferredPatchVolume();
             if(preferInline(count)) {
-                for(size_t i=0;i<count_;++i)renderBank(i,count,externalArpClock,phaseAdvanced);
+                for(size_t i=0;i<count_;++i)renderBank(i,count,externalArpClock,phaseAdvanced,deferPatchVolume);
 #ifdef VIRION_ADAPTER_TEST
                 ++inlineSpans_;
 #endif
@@ -65,11 +66,12 @@ public:
                     jobBanks_=count_;
                     jobExternalArpClock_=externalArpClock;
                     jobPhaseAdvanced_=phaseAdvanced;
+                    jobDeferPatchVolume_=deferPatchVolume;
                     remaining_=count_-1;
                     ++generation_;
                 }
                 work_.notify_all();
-                renderBank(0,count,externalArpClock,phaseAdvanced);
+                renderBank(0,count,externalArpClock,phaseAdvanced,deferPatchVolume);
                 {
                     std::unique_lock<std::mutex> lock(mutex_);
                     done_.wait(lock,[this]{return remaining_==0;});
@@ -81,16 +83,18 @@ public:
                     buffers_[0][frame].right+=buffers_[i][frame].right;
                 }
             banks_[0]->renderEffectsBus(buffers_[0].data(),left+offset,right+offset,count,
-                banks_[0]->hasSharedEffectModulation()?effectTracks_.data():nullptr,count_);
+                banks_[0]->hasSharedEffectModulation()?effectTracks_.data():nullptr,count_,
+                deferPatchVolume ? postDistortionGains_.data() : nullptr);
             offset+=count;
         }
     }
 
 private:
-    void renderBank(size_t index,size_t frames,bool externalArpClock,bool firstPhaseAdvanced) {
+    void renderBank(size_t index,size_t frames,bool externalArpClock,bool firstPhaseAdvanced,bool deferPatchVolume) {
         auto& bank=*banks_[index];
         bank.renderVoiceBank(buffers_[index].data(),frames,
-            bank.hasSharedEffectModulation()?effectFrames_[index].data():nullptr,externalArpClock,firstPhaseAdvanced);
+            bank.hasSharedEffectModulation()?effectFrames_[index].data():nullptr,externalArpClock,firstPhaseAdvanced,
+            deferPatchVolume,deferPatchVolume && index==0 ? postDistortionGains_.data() : nullptr);
     }
     bool preferInline(size_t frames) const {
         // The four-bank 32-sample workload is small enough for the
@@ -115,8 +119,9 @@ private:
             seen=generation_;
             const auto frames=frames_;
             const bool externalArpClock=jobExternalArpClock_,phaseAdvanced=jobPhaseAdvanced_;
+            const bool deferPatchVolume=jobDeferPatchVolume_;
             lock.unlock();
-            renderBank(bankIndex,frames,externalArpClock,phaseAdvanced);
+            renderBank(bankIndex,frames,externalArpClock,phaseAdvanced,deferPatchVolume);
             lock.lock();
             if(--remaining_==0)done_.notify_one();
         }
@@ -133,10 +138,11 @@ private:
     std::array<std::array<virion::Stereo,maxFrames>,maxBanks> buffers_{};
     std::array<std::array<virion::Engine::BankEffectFrame,maxFrames>,maxBanks> effectFrames_{};
     std::array<const virion::Engine::BankEffectFrame*,maxBanks> effectTracks_{};
+    std::array<double,maxFrames> postDistortionGains_{};
     std::mutex mutex_;
     std::condition_variable work_,done_;
     size_t frames_=0,remaining_=0,generation_=0,jobBanks_=1;
-    bool jobExternalArpClock_=false,jobPhaseAdvanced_=false;
+    bool jobExternalArpClock_=false,jobPhaseAdvanced_=false,jobDeferPatchVolume_=false;
     bool stop_=false;
 #ifdef VIRION_ADAPTER_TEST
     size_t inlineSpans_=0;

@@ -1,8 +1,10 @@
+#include "virion/engine.hpp"
 #include "virion/effects.hpp"
 #include "virion/preset_io.hpp"
 #include "allocation_probe.hpp"
 #include <cstdlib>
 #include <iostream>
+#include <memory>
 #include <set>
 #include <sstream>
 
@@ -105,6 +107,81 @@ void verifyLegacyTIDistortion() {
     check(difference(render(fx),render(dryReference))==0,
           "expanded effects retain the same imported/native processing");
 }
+void verifyTriangleFold() {
+    ti2::LegacyDistortion fold;
+    fold.prepare(48000);
+    fold.configure(16,20.0);
+    check(fold.process({.15,-.15},1.0)==std::array<double,2>{{.15,-.15}},
+          "Triangle Fold Drive zero bypasses its transfer");
+    const auto linearRange=fold.process({.125,-.125},1.0+19.0*30.0/127.0);
+    check(std::abs(linearRange[0]-.15197)<1e-4 &&
+          std::abs(linearRange[0]+linearRange[1])<1e-12,
+          "Triangle Fold Drive 30 follows the measured low-signal gain symmetrically");
+    const auto drive=1.0+19.0*64.0/127.0;
+    const auto low=fold.process({.02,0.0},drive);
+    const auto folded=fold.process({.10,0.0},drive);
+    check(low[0]>.07 && folded[0]<0.0 && folded[1]==0.0,
+          "Triangle Fold reverses its slope beyond a peak and keeps stereo independent");
+    fold.configure(16,20000.0);
+    double passPower=0.0, stopPower=0.0;
+    for (unsigned i=0;i<12000;++i) {
+        const auto lowTone=.02*std::sin(2*pi*264*i/48000);
+        const auto highTone=.02*std::sin(2*pi*6600*i/48000);
+        const auto value=fold.process({lowTone,highTone},1.0);
+        if (i>=6000) {
+            passPower+=value[0]*value[0];
+            stopPower+=value[1]*value[1];
+        }
+    }
+    check(passPower>1.1 && stopPower<passPower/2000.0,
+          "Triangle Fold High Cut follows the measured two-pole low pass");
+}
+
+void verifyDeferredDistortionPatchVolume() {
+    constexpr std::size_t frames=256;
+    auto direct=std::make_unique<Engine>();
+    auto bank=std::make_unique<Engine>();
+    auto quiet=std::make_unique<Engine>();
+    std::array<float,frames> left{},right{},bankLeft{},bankRight{},quietLeft{},quietRight{};
+    std::array<Stereo,frames> signal{};
+    std::array<double,frames> patchVolumes{};
+    for (const auto type : {4u,16u}) {
+        for (auto* engine : {direct.get(),bank.get(),quiet.get()}) {
+            engine->panic();
+            Patch patch;
+            patch.effects=dry();
+            patch.effects.expanded=false;
+            patch.effects.distortionType=static_cast<std::uint8_t>(type);
+            patch.effects.distortionMix=.8;
+            patch.effects.distortionHighCutHz=5500;
+            patch.effects.drive=12;
+            patch.tiModulation.enabled=true;
+            patch.gain=engine==quiet.get() ? 0.0 : virusPatchVolume(123);
+            check(engine->setPatch(patch),"prepare the imported insert test patch");
+            engine->prepare(48000);
+            engine->noteOn(60,127);
+            check(engine->effectsUseDeferredPatchVolume(),"supported insert defers Patch Volume");
+        }
+        for (unsigned span=0;span<16;++span) {
+            direct->render(left.data(),right.data(),frames);
+            bank->renderVoiceBank(signal.data(),frames,nullptr,false,false,bank->effectsUseDeferredPatchVolume(),patchVolumes.data());
+            bank->renderEffectsBus(signal.data(),bankLeft.data(),bankRight.data(),frames,nullptr,0,patchVolumes.data());
+            quiet->render(quietLeft.data(),quietRight.data(),frames);
+            check(left==bankLeft && right==bankRight,
+                  "serial and banked rendering apply the same Patch Volume after distortion");
+            for (std::size_t i=0;i<frames;++i)
+                check(quietLeft[i]==0.0f && quietRight[i]==0.0f,"Patch Volume zero mutes both channels");
+
+            if (span==3 || span==7) {
+                auto patch=direct->patch();
+                patch.gain=span==3 ? .12 : 0.0;
+                direct->setPatch(patch);
+                bank->setPatch(patch);
+            }
+        }
+    }
+}
+
 void verifyTIMatrixEffects() {
     for (const bool expanded : {false, true}) {
         Effects base, modulated;
@@ -399,6 +476,8 @@ int main(){
     for(double rate:{8000.,44100.,48000.,96000.,192000.}){fx.prepare(rate);all.filterBankType=3;all.filterBankResonanceQ=20;all.phaserFeedback=.95;all.chorusFeedback=.95;all.delayFeedback=.95;all.reverbFeedback=.95;all.reverbSize=1;fx.setSettings(all);for(unsigned i=0;i<12000;++i){auto v=fx.process({i==0?1.:0,0});check(std::isfinite(v.left)&&std::isfinite(v.right),"extreme rate and feedback finite");}}
     verifyTIMatrixEffects();
     verifyLegacyTIDistortion();
+    verifyTriangleFold();
+    verifyDeferredDistortionPatchVolume();
     verifySelectiveTIModules();
     verifySelectiveTITailModules();
     std::cout<<"PASS: "<<variants<<" native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations\n";

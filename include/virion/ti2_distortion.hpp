@@ -22,21 +22,24 @@ public:
         rateNodes_[21] = std::sqrt(.125);
         rateNodes_[22] = 65.0 / 128.0;
         for (auto& delay : wetDelay_) delay.prepare(static_cast<unsigned>(std::ceil(13.2 * rate / 48000.0)) + 3);
-        setHighCutDelay(highCutHz_);
+        configureHighCut(highCutHz_);
         (void)curveBank();
         (void)gainBank();
         reset();
     }
 
     void configure(unsigned type, double highCutHz) {
-        const auto next = (type >= 1 && type <= 5) || (type >= 7 && type <= 12) ? type : 0;
-        if (next != type_) reset();
+        const auto next = (type >= 1 && type <= 5) || (type >= 7 && type <= 12) ||
+            type == 16 ? type : 0;
+        const bool changedType = next != type_;
+        if (changedType) reset();
         type_ = next;
-        if (highCutHz != highCutHz_) setHighCutDelay(highCutHz);
+        if (highCutHz != highCutHz_ || changedType) configureHighCut(highCutHz);
     }
 
     bool enabled() const { return type_ != 0; }
     bool oldRateReducer() const { return type_ == 9; }
+    bool volumeFollowsShaper() const noexcept { return type_ == 4 || type_ == 16; }
 
     static double mixWeight(double mix) {
         // Original raw127 expands to 128. Interpolate the last interval
@@ -48,6 +51,7 @@ public:
     void reset() {
         previousInput_ = {};
         previousOutput_ = {};
+        cutState_ = {};
         held_ = {};
         phase_ = 0;
         for (auto& delay : wetDelay_) delay.reset();
@@ -73,7 +77,18 @@ public:
         for (unsigned channel = 0; channel < out.size(); ++channel) {
             auto value = input[channel];
             if (!std::isfinite(value)) value = 0.0;
-            if (type_ <= 4) {
+            if (type_ == 16) {
+                const auto inputWord = std::clamp(value * modernBusScale_, -1.0, 1.0);
+                const auto position = 1.0 + inputWord * preGain_;
+                const auto wrapped = position - 4.0 * std::floor(position * .25);
+                const auto wet = postGain_ * (1.0 - std::abs(wrapped - 2.0));
+                out[channel] = value + shapeAmount_ * (wet - value);
+                if (cutActive_) {
+                    auto& state = cutState_[channel];
+                    out[channel] = dsp_lab::runtime::biquadTransposed(out[channel],
+                        cutB0_,2.0*cutB0_,cutB0_,cutA1_,cutA2_,state[0],state[1],1e-30);
+                }
+            } else if (type_ <= 4) {
                 const auto& curve = curveBank()[type_ - 1][value < 0.0 ? 0 : 1];
                 const double coordinate = std::min(std::abs(value * preGain_), 256.0);
                 const auto bottom = std::min(255u, unsigned(coordinate));
@@ -107,15 +122,32 @@ public:
     }
 
 private:
-    void setHighCutDelay(double hz) {
+    void configureHighCut(double hz) {
         highCutHz_ = hz;
+        const auto position = hz >= 20000.0 ? 127.0 :
+            std::clamp(12.7 * std::log2(hz / 20.0), 0.0, 127.0);
+        if (type_ == 16) {
+            // The modern graph places a two-pole Butterworth low pass
+            // after the shaper. High Cut increases as its corner falls.
+            constexpr auto pi = 3.14159265358979323846;
+            const auto corner = 33400.0 * std::exp2(-position / 24.0);
+            cutActive_ = position >= 12.0 && corner < rate_ * .5;
+            if (cutActive_) {
+                const auto g = std::tan(pi * corner / rate_);
+                const auto g2 = g * g;
+                const auto k = std::sqrt(2.0) * g;
+                const auto normalize = 1.0 / (1.0 + k + g2);
+                cutB0_ = g2 * normalize;
+                cutA1_ = 2.0 * (g2 - 1.0) * normalize;
+                cutA2_ = (1.0 - k + g2) * normalize;
+            } else cutState_ = {};
+            return;
+        }
         // Interpolate the measured wet group delay at the control points.
         // High Cut zero bypasses this stage. This models the delay component
         // of High Cut.
         constexpr std::array<double, 7> raw{{0, 1, 16, 40, 64, 96, 127}};
         constexpr std::array<double, 7> delay{{0, .01, .14, .86, 1.98, 5.22, 13.2}};
-        const auto position = hz >= 20000.0 ? 127.0 :
-            std::clamp(12.7 * std::log2(hz / 20.0), 0.0, 127.0);
         const auto next = std::upper_bound(raw.begin() + 1, raw.end() - 1, position);
         const auto i = static_cast<unsigned>(next - raw.begin() - 1);
         const auto fraction = (position - raw[i]) / (raw[i + 1] - raw[i]);
@@ -167,6 +199,19 @@ private:
 
     void update(double raw) {
         const double q = raw / 128.0;
+        if (type_ == 16) {
+            // Continuous form of the original powers-of-two gain setup.
+            // Convert the input to the fold coordinate where four units
+            // span one period and convert the output to the effect bus.
+            const auto k = std::max(-.080078125, .625 * q - .09375);
+            const auto a = std::max(0.0, .328125 - k);
+            const auto compensation = a > .375 ? a - .1875 : (4.0 / 3.0) * a * a;
+            preGain_ = std::exp2((64.0 / 3.0) * k + 41.0 / 24.0);
+            postGain_ = std::min(1.0, std::exp2((64.0 / 3.0) * (compensation - .140625) - 41.0 / 24.0))
+                / modernBusScale_;
+            shapeAmount_ = std::clamp(raw,0.0,1.0);
+            return;
+        }
         if (type_ <= 5 || type_ == 8) {
             const double position = 8.0 * q;
             const auto node = std::min(7u, unsigned(position));
@@ -225,14 +270,19 @@ private:
     std::array<double, 32> low_{};
     std::array<double, 23> rateNodes_{};
     std::array<double, 2> previousInput_{}, previousOutput_{}, held_{};
+    std::array<std::array<double,2>,2> cutState_{};
     std::array<dsp_lab::runtime::DelayLine<double>, 2> wetDelay_;
     static constexpr std::uint32_t cycle_ = 1u << 23;
+    // Measured at raw Patch Volume 123 from the TI2 shaper input bus.
+    static constexpr double modernBusScale_ = .30545;
     static constexpr double digitalInputScale_ = .28;
     static constexpr double bitReducerInputScale_ = 2.0 * digitalInputScale_;
     std::uint32_t phase_ = 0, step_ = cycle_;
     unsigned type_ = 0;
     double rate_ = 48000.0, highCutHz_ = 20.0, shaperDelay_ = 0.0, rectifierLow_ = 1.0, rectifierHigh_ = 1.0;
     double lastDrive_ = -1.0, b0_ = 0.0, b1_ = 0.0, a1_ = 0.0;
-    double preGain_ = 1.0, postGain_ = 1.0;
+    double preGain_ = 1.0, postGain_ = 1.0, shapeAmount_ = 1.0;
+    bool cutActive_ = false;
+    double cutB0_ = 0.0, cutA1_ = 0.0, cutA2_ = 0.0;
 };
 } // namespace virion::ti2

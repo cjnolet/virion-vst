@@ -69,6 +69,10 @@ public:
         extended_.setSettings(effective, tempo);
         setLegacyControls(effective, immediate);
     }
+    bool distortionBeforePatchVolume(bool hasMatrixEffectRoutes) const noexcept {
+        return baseSettings_.distortionEnabled && tiDistortion_.volumeFollowsShaper() &&
+            (hasMatrixEffectRoutes || !controls_[distortionMix].settledAt(0.0));
+    }
     static constexpr unsigned tiLegacyModuleForMatrixDestination(unsigned id) {
         if (id == 65 || id == 66) return chorusModule;
         if (id == 70 || id == 71 || id == 92) return delayModule;
@@ -251,7 +255,7 @@ public:
         return process(input, [](Stereo signal) { return signal; });
     }
     template <typename BusHighpass>
-    Stereo process(Stereo input, BusHighpass busHighpass) {
+    Stereo process(Stereo input, BusHighpass busHighpass, double postDistortionGain = 1.0) {
         if (expanded_) return extended_.process(busHighpass(input));
         std::array<double, controlCount> c{};
         for (std::size_t i = 0; i < c.size(); ++i) c[i] = controls_[i].next();
@@ -276,6 +280,10 @@ public:
             const double normal=normalization_;
             result.left = blend(result.left, std::tanh(c[drive] * result.left) / normal, c[distortionMix]);
             result.right = blend(result.right, std::tanh(c[drive] * result.right) / normal, c[distortionMix]);
+        }
+        if (postDistortionGain != 1.0) {
+            result.left *= postDistortionGain;
+            result.right *= postDistortionGain;
         }
         if(researchModels_ || (legacyModules_ & filterBankModule))result=extended_.processTIFilterBank(result);
         const bool chorus=admit(EffectModule::chorus,baseSettings_.chorusEnabled&&baseSettings_.chorusType&&c[chorusMix]>0);

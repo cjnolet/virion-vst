@@ -2,6 +2,7 @@
 #include "classic_shape.hpp"
 #include "ti2_high_fine_pitch.hpp"
 #include "effects.hpp"
+#include "virus_calibration.hpp"
 #include "patch_equal.hpp"
 #include "polyphony_budget.hpp"
 #include "arpeggiator.hpp"
@@ -874,15 +875,23 @@ public:
         Effects::TIMatrixValues values{};
     };
     bool hasSharedEffectModulation() const noexcept {return tiEffectRoutes_;}
+    bool effectsUseDeferredPatchVolume() const noexcept {return effects_.distortionBeforePatchVolume(tiEffectRoutes_);}
     void renderVoiceBank(Stereo* output,std::size_t frames,BankEffectFrame* sharedEffects=nullptr,
-                         bool externalArpClock=false,bool firstPhaseAdvanced=false) {
-        renderOutput(nullptr,nullptr,frames,output,sharedEffects,externalArpClock,firstPhaseAdvanced);
+                         bool externalArpClock=false,bool firstPhaseAdvanced=false,
+                         bool deferPatchVolume=false,double* postDistortionGains=nullptr) {
+        renderOutput(nullptr,nullptr,frames,output,sharedEffects,externalArpClock,firstPhaseAdvanced,
+            deferPatchVolume,postDistortionGains);
     }
     void renderEffectsBus(const Stereo* input,float* left,float* right,std::size_t frames,
-                          const BankEffectFrame* const* sharedEffects=nullptr,std::size_t banks=0) {
+                          const BankEffectFrame* const* sharedEffects=nullptr,std::size_t banks=0,
+                          const double* postDistortionGains=nullptr) {
         if(frames)effectsProcessed_=true;
         if(!sharedEffects) {
-            for(std::size_t i=0;i<frames;++i)writeOutput(processEffects(input[i]),left[i],right[i]);
+            if(!postDistortionGains) {
+                for(std::size_t i=0;i<frames;++i)writeOutput(processEffects(input[i]),left[i],right[i]);
+            } else {
+                for(std::size_t i=0;i<frames;++i)writeOutput(processEffects(input[i],postDistortionGains[i]),left[i],right[i]);
+            }
             return;
         }
         for(std::size_t i=0;i<frames;++i) {
@@ -892,7 +901,8 @@ public:
                 if(candidate.active && (!newest || candidate.order>newest->order))newest=&candidate;
             }
             if(newest && newest->update)effects_.setTIMatrixValues(newest->values);
-            writeOutput(processEffects(input[i]),left[i],right[i]);
+            const double postGain=postDistortionGains ? postDistortionGains[i] : 1.0;
+            writeOutput(processEffects(input[i],postGain),left[i],right[i]);
         }
     }
 private:
@@ -901,9 +911,13 @@ private:
         right=static_cast<float>(std::clamp(output.right,-1.0,1.0));
     }
     void renderOutput(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects,
-                      bool externalArpClock=false,bool firstPhaseAdvanced=false) {
+                      bool externalArpClock=false,bool firstPhaseAdvanced=false,
+                      bool deferBankPatchVolume=false,double* postDistortionGains=nullptr) {
+        const bool deferPatchVolume=dry ? deferBankPatchVolume : effectsUseDeferredPatchVolume();
+        // Use the same input level at which the native inserts were calibrated.
+        const double insertReferenceLevel=deferPatchVolume ? virusPatchVolume(123) : 0.0;
         if(useHardVoiceSaturation(patch_)) {
-            renderScalar<false,true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced);
+            renderScalar<false,true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains);
             return;
         }
 #if defined(__aarch64__) && defined(__ARM_NEON)
@@ -916,11 +930,11 @@ private:
             const auto count = unsigned(patch_.unison);
             // Keep the established threshold for pairing Unison lanes.
             if (count >= 4) {
-                renderPaired<false>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced);
+                renderPaired<false>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains);
                 return;
             }
             if (neonVoiceBatching_ && count == 1 && activeVoices() > 1) {
-                renderPaired<true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced);
+                renderPaired<true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains);
                 return;
             }
         }
@@ -930,10 +944,10 @@ private:
         const bool portableClassic24=!ti2FiltersLoaded_ && !ti2OscillatorsLoaded_ && !independentSplitFilters(patch_) &&
             patch_.oscillator1==Waveform::classic && patch_.oscillator2==Waveform::classic &&
             patch_.filter1Mode==FilterMode::lowpass24 && patch_.filter2Mode==FilterMode::lowpass24;
-        if(portableClassic24)renderScalar<true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced);
-        else renderScalar<false>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced);
+        if(portableClassic24)renderScalar<true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains);
+        else renderScalar<false>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains);
     }
-    Stereo processEffects(Stereo ingress) {
+    Stereo processEffects(Stereo ingress,double postDistortionGain=1.0) {
         const auto highpass=[this](Stereo signal) {
             if (!patch_.ti2OutputHighpass || !ti2OscillatorsLoaded_ || !ti2Oscillators_.hasOutputHighpass)
                 return signal;
@@ -946,7 +960,7 @@ private:
         };
         // Effects owns the selector-specific ordering. In particular, Old
         // Rate Reducer precedes this bus only when the EQ path is inactive.
-        return effects_.process(ingress,highpass);
+        return effects_.process(ingress,highpass,postDistortionGain);
     }
     bool useHardVoiceSaturation(const Patch& patch) const noexcept {
         return ti2FiltersLoaded_ && ti2FilterTables_.hasHardVoiceSaturation &&
@@ -975,7 +989,8 @@ private:
     }
     template<bool PortableClassic24,bool HardVoiceSaturation=false>
     void renderScalar(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects,
-                      bool externalArpClock,bool firstPhaseAdvanced) {
+                      bool externalArpClock,bool firstPhaseAdvanced,
+                      double insertReferenceLevel,double* postDistortionGains) {
         if(frames && !dry)effectsProcessed_=true;
         // A releasing voice can still own shared effects or arpeggiator modulation.
         const bool retireQuietAmpRelease = !tiEffectRoutes_ && !tiArpRoutes_;
@@ -1370,15 +1385,20 @@ private:
                 const auto id=wavePending_[j];waveReadThisFrame_[id]=false;
                 if(waveWarmupFrames_[id]<64)++waveWarmupFrames_[id];
             }
-            const Stereo ingress{sum.left*c[gain]*c[channelGain],sum.right*c[gain]*c[channelGain]};
+            const double inputLevel=insertReferenceLevel ? insertReferenceLevel : c[gain];
+            const Stereo ingress{sum.left*inputLevel*c[channelGain],sum.right*inputLevel*c[channelGain]};
             publishGlobalModulation(newestGlobalVoice,globalTick,sharedEffects?&sharedEffects[i]:nullptr);
-            if(dry)dry[i]=ingress;
-            else writeOutput(processEffects(ingress),left[i],right[i]);
+            const double postGain=insertReferenceLevel ? c[gain]/insertReferenceLevel : 1.0;
+            if(dry) {
+                dry[i]=ingress;
+                if(postDistortionGains)postDistortionGains[i]=postGain;
+            } else writeOutput(processEffects(ingress,postGain),left[i],right[i]);
         }
     }
     template<bool AcrossNotes>
     void renderPaired(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects,
-                      bool externalArpClock,bool firstPhaseAdvanced) {
+                      bool externalArpClock,bool firstPhaseAdvanced,
+                      double insertReferenceLevel,double* postDistortionGains) {
         if(frames && !dry)effectsProcessed_=true;
         // Routing may change between event segments, never within this call.
         const bool retireQuietAmpRelease = !tiEffectRoutes_ && !tiArpRoutes_;
@@ -1797,10 +1817,14 @@ private:
                 const auto id=wavePending_[j];waveReadThisFrame_[id]=false;
                 if(waveWarmupFrames_[id]<64)++waveWarmupFrames_[id];
             }
-            const Stereo ingress{sum.left*c[gain]*c[channelGain],sum.right*c[gain]*c[channelGain]};
+            const double inputLevel=insertReferenceLevel ? insertReferenceLevel : c[gain];
+            const Stereo ingress{sum.left*inputLevel*c[channelGain],sum.right*inputLevel*c[channelGain]};
             publishGlobalModulation(newestGlobalVoice,globalTick,sharedEffects?&sharedEffects[i]:nullptr);
-            if(dry)dry[i]=ingress;
-            else writeOutput(processEffects(ingress),left[i],right[i]);
+            const double postGain=insertReferenceLevel ? c[gain]/insertReferenceLevel : 1.0;
+            if(dry) {
+                dry[i]=ingress;
+                if(postDistortionGains)postDistortionGains[i]=postGain;
+            } else writeOutput(processEffects(ingress,postGain),left[i],right[i]);
         }
     }
 public:
