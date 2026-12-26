@@ -12,6 +12,21 @@ inline double virusEqGainDb(unsigned raw) {
     raw=std::min(raw,127u);
     return .25*(static_cast<int>(raw==127?128:raw)-64);
 }
+// Nominal TI2 Low EQ frequencies (Hz), one value per pair of raw steps.
+// The original gain-dependent shelf shape is separate from this import unit conversion.
+inline double virusEqLowFrequencyHz(unsigned raw) {
+    constexpr std::array<unsigned, 64> frequency{{
+        32, 33, 35, 36, 38, 40, 41, 43,
+        45, 47, 49, 51, 53, 56, 58, 61,
+        63, 66, 69, 72, 75, 78, 82, 85,
+        89, 93, 97, 101, 105, 110, 114, 119,
+        124, 130, 135, 141, 147, 153, 160, 167,
+        174, 182, 189, 198, 206, 215, 224, 234,
+        244, 254, 265, 277, 288, 301, 314, 327,
+        341, 356, 371, 387, 404, 421, 439, 458
+    }};
+    return frequency[std::min(raw, 127u) / 2];
+}
 inline bool usesLegacyTIParameterLayout(const VirusSingle& source) {
     return source.parameterCount==512 && (source.parameters[0]==9 || source.parameters[0]==10);
 }
@@ -456,7 +471,8 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     fx.phaserStages=static_cast<std::uint8_t>(std::min(get(212),5u)+1);fx.phaserMix=normal(get(213));
     fx.phaserRateHz=.01*std::pow(2000.,normal(get(214)));fx.phaserDepth=normal(get(215));
     fx.phaserFrequencyHz=cutoff(get(216));fx.phaserFeedback=.95*bipolar(get(217));fx.phaserSpread=normal(get(218));
-    fx.eqLowFrequencyHz=20*std::pow(100.,normal(get(173)));fx.eqHighFrequencyHz=1000*std::pow(20.,normal(get(174)));
+    fx.eqLowFrequencyHz=source.parameterCount==512?virusEqLowFrequencyHz(get(173)):20*std::pow(100.,normal(get(173)));
+    fx.eqHighFrequencyHz=1000*std::pow(20.,normal(get(174)));
     fx.eqMidGainDb=virusEqGainDb(get(220));fx.eqMidFrequencyHz=cutoff(get(221));fx.eqMidQ=.1*std::pow(120.,normal(get(222)));
     fx.eqLowGainDb=virusEqGainDb(get(223));fx.eqHighGainDb=virusEqGainDb(get(224));
     fx.characterAmount=normal(get(225));fx.characterTuneHz=20*std::pow(50.,normal(get(226)));
