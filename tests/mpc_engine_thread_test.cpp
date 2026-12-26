@@ -1285,7 +1285,8 @@ void testSharedDistortionPatchVolume() {
     VirionVoiceWorkers workers(*primary);
     for(std::size_t i=1;i<workers.maxBanks;++i) {
         auto helper=primary->prepareVoiceBank(48000,false,false,false);
-        check(bool(helper),"prepare a shared effects voice bank");
+        check(helper && helper->syncIdleVoiceBankFrom(*primary),
+              "admit a synchronized helper with the primary's patch and controls");
         workers.addBank(std::move(helper));
     }
     workers.setCount(workers.maxBanks);
