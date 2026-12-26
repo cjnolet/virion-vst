@@ -55,6 +55,7 @@ public:
     bool active() const { return ti2Enabled_?ti2Envelope_.active():stage_ != Stage::idle; }
     bool releasing() const { return ti2Enabled_?ti2Envelope_.releasing():stage_ == Stage::release; }
     double level() const { return ti2Enabled_?ti2Envelope_.level():level_; }
+    double controlLevel() const { return ti2Enabled_ ? ti2Envelope_.controlLevel() : level_; }
 private:
     // Both entry points share the same stage transitions and retirement rule.
     double processStage(const EnvelopeSettings& settings,double sampleRate,const EnvelopeRates* rates,

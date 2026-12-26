@@ -3146,8 +3146,12 @@ private:
         const double q1=resonance(ti2Controls1,c[Engine::q1],c[filterVelQ1],mod.ti(26));
         const double q2=resonance(ti2Controls2,c[Engine::q2],c[filterVelQ2],mod.ti(27));
         const auto voiceIndex=std::size_t(&voice-voices_.data());
-        const double hz1 = std::clamp(c[cutoff1] * filterCutoffRatio(voiceIndex,0,std::clamp(common + env1*filterEnv+c[filterKey1]*key + mod.cutoff1, -16.0, 16.0)), 20.0, cutoffMaximum(0));
-        const double hz2 = std::clamp(c[cutoff2] * filterCutoffRatio(voiceIndex,1,std::clamp(common + env2*filterEnv+c[filterKey2]*key + mod.cutoff2, -16.0, 16.0)), 20.0, cutoffMaximum(1));
+        const double cutoffEnvelope = ti2Controls1 || ti2Controls2 ?
+            voice.filterEnvelope.controlLevel() : filterEnv;
+        const double envSample1 = ti2Controls1 ? cutoffEnvelope : filterEnv;
+        const double envSample2 = ti2Controls2 ? cutoffEnvelope : filterEnv;
+        const double hz1 = std::clamp(c[cutoff1] * filterCutoffRatio(voiceIndex,0,std::clamp(common + env1*envSample1+c[filterKey1]*key + mod.cutoff1, -16.0, 16.0)), 20.0, cutoffMaximum(0));
+        const double hz2 = std::clamp(c[cutoff2] * filterCutoffRatio(voiceIndex,1,std::clamp(common + env2*envSample2+c[filterKey2]*key + mod.cutoff2, -16.0, 16.0)), 20.0, cutoffMaximum(1));
         const auto count = static_cast<std::size_t>(patch_.unison);
         const bool splitFiltersForVoice = independentSplitFilters(patch_);
         const auto lanePosition=[count](size_t index) {
