@@ -318,7 +318,9 @@ returns to green about three quarters of a second after its last event.
   active workers. It also shows the selected budget when it differs.
   **Usable notes** totals the notes the active workers can admit after patch
   penalties and shows that count out of the active synthesis voice budget.
-  The complexity estimate describes the patch's cost per note.
+  Changing the worker selection updates the estimate after the arrow. Audio
+  resume applies that setting for compatible patches. The complexity estimate
+  describes the patch's cost per note.
 
 See the [unison and voice budget benchmark](../../docs/research/virion-unison-budget-benchmark.md) for measured CPU time and silent callback counts.
 

@@ -722,12 +722,23 @@ void testWorkerVoiceBudget(int workers, float workerSetting) {
     check(plugin.activeVoices()==0,"velocity zero releases the last cross-bank copy");
 
     const auto selectedLimit=workers==4?16:64;
+    const auto selectedNotes=selectedLimit/8;
     instance.effect->setParameter(instance.effect,workerParameter,workers==4?0.f:1.f);
     check(waitFor([&] {
         return instance.parameterDisplay(kVoiceLimitIndex)=="Voice limit "+std::to_string(expectedVoices)+
-            " ("+std::to_string(selectedLimit)+" selected)";
-    }),"changing the selector updates the readout before audio resumes");
+            " ("+std::to_string(selectedLimit)+" selected)" &&
+            instance.parameterDisplay(kPatchNoteLimitIndex)=="Usable notes "+std::to_string(expectedNotes)+
+                " / "+std::to_string(expectedVoices)+" -> "+std::to_string(selectedNotes)+"/"+std::to_string(selectedLimit);
+    }),"changing the selector recalculates usable notes before audio resumes");
     check(plugin.getInt(kVoiceLimitIndex)==1,"live voice limits do not enter the stored project field");
+    instance.dispatch(effMainsChanged);
+    instance.dispatch(effMainsChanged,0,1);
+    render();
+    check(waitFor([&] {
+        return instance.parameterDisplay(kVoiceLimitIndex)=="Voice limit "+std::to_string(selectedLimit) &&
+            instance.parameterDisplay(kPatchNoteLimitIndex)=="Usable notes "+std::to_string(selectedNotes)+
+                " / "+std::to_string(selectedLimit);
+    }),"audio resume applies the recalculated limit and clears the preview");
 }
 
 void testAggregateVoiceStealPriority() {
