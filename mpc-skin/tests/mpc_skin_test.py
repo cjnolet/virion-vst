@@ -2407,6 +2407,8 @@ class MpcSkinTests(unittest.TestCase):
         self.assertIn('visual.settings.voiceLimit',published)
         health,=[slot for slot,index in enumerate(mapping)
                  if index>=0 and self.params[index]['id']=='visual.settings.health']
+        steal,=[slot for slot,index in enumerate(mapping)
+                if index>=0 and self.params[index]['id']=='visual.settings.voiceSteal']
         settings=next(tab for tab in page['tabs'] if tab['tabName']=='SETTINGS')
         lamps=[node for node in settings['componentDefinition']['componentsData']
                if node['componentData']['name'].startswith('Settings health light ')]
@@ -2414,7 +2416,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual({lamp['componentData']['type'] for lamp in lamps},
                          {'VirionPanelFillff64d594','VirionPanelFillfff45365'})
         self.assertEqual([gate for lamp in lamps for gate in lamp['bounds'].get('additionalInvalidatingHandles',[])],
-                         [f'RangedEnabling/1/2/4/Parameter {health}',f'RangedEnabling/2/3/4/Parameter {health}'])
+                         [f'RangedEnabling/1/2/4/Parameter {health}',f'NonZero/Parameter {steal}'])
         self.assertNotIn('browser.command',published)
         self.assertNotIn('ui.graphRequest.lfos',published)
         for channel in range(2):
