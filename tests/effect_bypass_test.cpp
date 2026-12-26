@@ -218,5 +218,45 @@ void defaultAdmissionContracts(){
     fx.setTI2ResearchModels(true);process(fx,128,{.125,-.0625});
     check(fx.wetWorkCounts()[unsigned(EffectModule::character)]>0,"explicit research selection remains available separately");
 }
+void importedClassicChorusContracts() {
+    const std::array<std::int32_t, 37> fixedPhase{};
+    const auto probe = [&](unsigned rawMix, unsigned rawDelay, unsigned rawDepth, unsigned rawFeedback) {
+        Effects fx;
+        fx.prepare(48000);
+        fx.setTI2ClassicChorusRateCurve(fixedPhase);
+        auto s = dry(false);
+        s.chorusType = 1;
+        s.chorusWaveform = 0;
+        s.chorusMix = rawMix / 127.0;
+        s.chorusDelayMs = .05 + 39.95 * rawDelay / 127.0;
+        s.chorusDepthMs = 8.0 * rawDepth / 127.0;
+        s.chorusFeedback = .95 * (double(rawFeedback) - 64.) / 64.;
+        fx.setSettings(s, 120, true, true);
+        std::array<Stereo, 1152> output{};
+        allocation_probe::allocations = 0;
+        allocation_probe::trackAllocations = true;
+        output[0] = fx.process({.125, -.0625});
+        for (std::size_t i = 1; i < output.size(); ++i) output[i] = fx.process({});
+        allocation_probe::trackAllocations = false;
+        check(allocation_probe::allocations == 0, "Classic Chorus feedback and delay allocate nothing");
+        return output;
+    };
+    constexpr double center = 0x5a7efa / 8388608.0;
+    const auto dryOutput = probe(0, 64, 127, 102);
+    check(dryOutput[0].left == .125 && dryOutput[513].left == 0.0, "Classic Chorus Mix zero is dry");
+    const auto centerOutput = probe(64, 64, 0, 102);
+    check(centerOutput[0].left == .125 * center && centerOutput[513].left == .125 * center,
+          "Classic Chorus center uses equal dry and wet gain");
+    check(std::abs(centerOutput[1026].left - .125 * center * (38.0 / 64.0) * (125.0 / 128.0)) < 1e-12,
+          "Classic Chorus returns the observed positive feedback coefficient");
+    const auto minimum = probe(127, 0, 127, 64);
+    check(minimum[0].left == 0.0 && minimum[1].left == .125 && minimum[1].right == -.0625,
+          "Classic Chorus Delay zero uses one-sample reads and has no modulation span");
+    const auto depth = probe(127, 32, 64, 18);
+    check(depth[257].left == .125 && depth[129].right == -.0625 && depth[256].left == 0.0,
+          "Classic Chorus depth is relative to base delay with opposite-channel LFO polarity");
+    check(std::abs(depth[514].left - .125 * (-46.0 / 64.0) * (125.0 / 128.0)) < 1e-12,
+          "Classic Chorus feedback keeps negative polarity");
 }
-int main(){sleepContracts();typeContracts();smoothContracts();topologyContracts();persistenceContracts();characterControlContracts();selectiveResetContracts();algorithmRoutingContracts();defaultAdmissionContracts();std::cout<<"PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, research routing and persistence\n";}
+}
+int main(){sleepContracts();typeContracts();smoothContracts();topologyContracts();persistenceContracts();characterControlContracts();selectiveResetContracts();algorithmRoutingContracts();defaultAdmissionContracts();importedClassicChorusContracts();std::cout<<"PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, Classic Chorus, research routing and persistence\n";}

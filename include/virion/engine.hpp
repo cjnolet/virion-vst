@@ -101,6 +101,7 @@ public:
         // Nonzero coefficients are required to leave attack/release stages.
         if(tables.attack.back()==0 || tables.decay[32]==0)return false;
         ti2Tables_=tables;ti2TablesLoaded_=true;refreshTI2Envelope();
+        effects_.setTI2ClassicChorusRateCurve(tables.decay);
         refreshTI2EffectSends();
         if(ti2SectionGain_ || patch_.ti2OscillatorMix)setTargets(false);
         return true;
