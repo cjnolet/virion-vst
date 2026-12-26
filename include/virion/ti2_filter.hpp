@@ -148,6 +148,14 @@ inline std::array<double,2> splitMixWeights(const FilterTables& tables,int32_t r
     const int32_t right=filterWord(center*word+2*int64_t(balance)*(balance<0?center:outsideSlope));
     return {std::max(left,0)/8388608.0,std::max(right,0)/8388608.0};
 }
+// P:$9E2-$9FF, recovered ordinary serial near-cutoff resonance damping.
+inline int32_t serialResonance(unsigned cutoff1,int32_t resonance1,unsigned cutoff2,int32_t resonance2) {
+    const auto separation=std::abs(int(cutoff1)-int(cutoff2))-128;
+    if(separation>=0)return resonance2;
+    const auto tilt=separation*24576;
+    const auto reduction=filterWord(2*int64_t(resonance2)*tilt);
+    return filterWord(int64_t(resonance2)*16777216+2*int64_t(reduction)*resonance1);
+}
 inline int32_t filterGain(const FilterTables& tables,FilterShape shape,int32_t resonance,bool cascade,
                           int32_t ingressGain=0x7fffff) {
     const unsigned which=shape==FilterShape::bandpass?(cascade?3:1):shape==FilterShape::notch?2:0;
@@ -199,8 +207,8 @@ inline unsigned filterCutoff(int32_t rawQ23,int32_t rateOffset) {
     return unsigned(256+filterFloor(input*0x1e00,8388608));
 }
 inline std::array<int32_t,10> filterCoefficients(const FilterTables& tables,unsigned cutoff,
-    int32_t resonance,FilterShape shape,bool cascade,int32_t ingressGain=0x7fffff) {
-    const auto gain=filterGain(tables,shape,resonance,cascade,ingressGain);
+    int32_t resonance,FilterShape shape,bool cascade,int32_t ingressGain=0x7fffff,int32_t gainResonance=-1) {
+    const auto gain=filterGain(tables,shape,gainResonance>=0?gainResonance:resonance,cascade,ingressGain);
     const auto effective=cascade?filterWord(2*int64_t(resonance)*0x500000):resonance;
     const auto c=filterSection(tables,cutoff,effective,cascade?(shape==FilterShape::bandpass?0x080000:0x7fffff):gain,shape);
     std::array<int32_t,10> result{};

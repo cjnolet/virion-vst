@@ -3020,18 +3020,21 @@ private:
         int32_t ingressGain=0x7fffff;
         bool serial6=false,recovered=false;
         std::uint64_t generation=0;
+        TI2FilterCoordinates preceding{};
         bool sameDesignContext(const FilterDesignKey& other) const noexcept {
             return rate==other.rate && mode==other.mode && drive==other.drive && ingressGain==other.ingressGain && serial6==other.serial6 &&
                 recovered==other.recovered && generation==other.generation;
         }
         bool equals(const FilterDesignKey& other) const noexcept {
-            return hz==other.hz && q==other.q && sameDesignContext(other);
+            return hz==other.hz && q==other.q && preceding.cutoff==other.preceding.cutoff &&
+                preceding.resonance==other.preceding.resonance && sameDesignContext(other);
         }
     };
     struct FilterDesignEntry {
         FilterDesignKey key{};
         Filter model{};
         TI2FilterCoordinates coordinates{};
+        int32_t gainResonance=-1;
         std::uint64_t version=0;
         bool ready=false;
     };
@@ -3069,10 +3072,11 @@ private:
         }
         return filterExponentRatios_[voice][filter];
     }
-    const FilterDesignEntry& filterDesign(std::size_t slot,double hz,double q,FilterMode mode,bool serial6) {
+    const FilterDesignEntry& filterDesign(std::size_t slot,double hz,double q,FilterMode mode,bool serial6,
+                                          TI2FilterCoordinates preceding={}) {
         const auto ingressGain=slot%2==0 && useHardVoiceSaturation(patch_)?hardVoiceDrive(patch_).pre:0x7fffff;
         const FilterDesignKey key{hz,q,sampleRate_,mode,patch_.analogDriveRaw,ingressGain,serial6,
-            useRecoveredFilter(patch_,unsigned(slot%2)),filterTableGeneration_};
+            useRecoveredFilter(patch_,unsigned(slot%2)),filterTableGeneration_,preceding};
         const auto filterSlot=slot%2;
         const auto lastIndex=filterDesignLastIndices_[filterSlot];
         if(lastIndex<filterDesignCache_.size()) {
@@ -3083,15 +3087,22 @@ private:
         if(!entry.ready || !entry.key.equals(key)) {
             bool redesigned=true;
             if(analogFilterMode(mode)||key.recovered) {
-                const auto coordinates=ti2FilterCoordinates(hz,q,sampleRate_);
+                auto coordinates=ti2FilterCoordinates(hz,q,sampleRate_);
+                const auto gainResonance=preceding.cutoff?coordinates.resonance:-1;
+                // Serial interaction reduces filter feedback while keeping the
+                // authored resonance as the feedforward gain lookup control.
+                if(preceding.cutoff!=0)
+                    coordinates.resonance=ti2::serialResonance(preceding.cutoff,preceding.resonance,
+                                                              coordinates.cutoff,coordinates.resonance);
                 // A changed Hz/Q can still resolve to the same recovered
                 // coordinates. Keep the version used by lane copy stamps.
                 redesigned=!entry.ready || !entry.key.sameDesignContext(key) ||
                     coordinates.cutoff!=entry.coordinates.cutoff ||
-                    coordinates.resonance!=entry.coordinates.resonance;
+                    coordinates.resonance!=entry.coordinates.resonance || gainResonance!=entry.gainResonance;
                 if(redesigned) {
-                    configureTI2FilterModelAtCoordinates(entry.model,ti2FilterTables_,coordinates,mode,serial6,patch_.analogDriveRaw,0,ingressGain);
+                    configureTI2FilterModelAtCoordinates(entry.model,ti2FilterTables_,coordinates,mode,serial6,patch_.analogDriveRaw,0,ingressGain,gainResonance);
                     entry.coordinates=coordinates;
+                    entry.gainResonance=gainResonance;
                 }
             } else entry.model.configure(hz,q,sampleRate_,serial6);
             // Identity includes the physical entry and its version. An
@@ -3154,9 +3165,13 @@ private:
         // Shared stereo needs two filter histories regardless of lane count.
         const auto filterCount = useSharedUnisonFilter(patch_) ? 2 : count;
         const auto cacheBase=voiceIndex*2;
-        const std::array<const FilterDesignEntry*,2> filterTemplates{{
-            &filterDesign(cacheBase,hz1,q1,patch_.filter1Mode,patch_.ti2Serial6 || patch_.filterRouting==FilterRouting::serial6),
-            &filterDesign(cacheBase+1,hz2,q2,patch_.filter2Mode,false)}};
+        const auto& firstFilter=filterDesign(cacheBase,hz1,q1,patch_.filter1Mode,
+                                             patch_.ti2Serial6 || patch_.filterRouting==FilterRouting::serial6);
+        const bool coupleResonance=useHardVoiceSaturation(patch_) && patch_.filterRouting==FilterRouting::serial &&
+            !patch_.ti2Serial6 && patch_.filter1Mode==FilterMode::lowpass12 && patch_.filter2Mode==FilterMode::lowpass12;
+        const std::array<const FilterDesignEntry*,2> filterTemplates{{&firstFilter,
+            &filterDesign(cacheBase+1,hz2,q2,patch_.filter2Mode,false,
+                          coupleResonance?firstFilter.coordinates:TI2FilterCoordinates{})}};
         auto& stamp=filterCopyStamps_[voiceIndex];
         const std::array<std::uint8_t,2> designIndices{{
             static_cast<std::uint8_t>(filterTemplates[0]-filterDesignCache_.data()),
