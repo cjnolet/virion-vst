@@ -1260,6 +1260,62 @@ void testShortFourBankSpans() {
           "switching dispatch preserves voices and complete output");
 }
 
+void testSharedDistortionPatchVolume() {
+    using namespace virion;
+    Patch patch;
+    patch.oscillator1=patch.oscillator2=Waveform::sine;
+    patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+    patch.amplitude={0,0,1,.02};
+    patch.gain=virusPatchVolume(94);
+    patch.effects.distortionType=16;
+    patch.effects.distortionMix=0;
+    patch.effects.drive=12;
+    patch.tiModulation.enabled=true;
+    auto& slot=patch.tiModulation.slots[0];
+    slot.source=3;
+    slot.destinations[0]=127;
+    slot.amounts[0]=63;
+
+    auto direct=std::make_unique<Engine>();
+    auto primary=std::make_unique<Engine>();
+    for(auto* engine:{direct.get(),primary.get()}) {
+        check(engine->setPatch(patch),"the wheel-to-distortion patch configures");
+        engine->prepare(48000);
+    }
+    VirionVoiceWorkers workers(*primary);
+    for(std::size_t i=1;i<workers.maxBanks;++i) {
+        auto helper=primary->prepareVoiceBank(48000,false,false,false);
+        check(bool(helper),"prepare a shared effects voice bank");
+        workers.addBank(std::move(helper));
+    }
+    workers.setCount(workers.maxBanks);
+    direct->noteOn(60,100);
+    workers.bank(1).noteOnInVoiceBank(60,100,1);
+
+    Block reference, actual;
+    bool hasAudio=false;
+    for(int span=0;span<24;++span) {
+        if(span==4 || span==12) {
+            patch.gain=span==4 ? virusPatchVolume(120) : 0.0;
+            const auto wheel=span==4 ? .9 : .25;
+            check(direct->setPatch(patch),"automate the direct Patch Volume");
+            direct->modWheel(wheel);
+            for(std::size_t bank=0;bank<workers.count();++bank) {
+                check(workers.bank(bank).setPatch(patch),"automate the matching bank Patch Volume");
+                workers.bank(bank).modWheel(wheel);
+            }
+        }
+        const std::size_t count=span%2 ? 512 : 32;
+        direct->render(reference.left.data(),reference.right.data(),count);
+        workers.render(actual.left.data(),actual.right.data(),count);
+        check(std::equal(reference.left.begin(),reference.left.begin()+count,actual.left.begin()) &&
+              std::equal(reference.right.begin(),reference.right.begin()+count,actual.right.begin()),
+              "shared insert and Patch Volume remain exact across helper dispatch and short inline blocks");
+        hasAudio |= !actual.silent();
+    }
+    check(hasAudio,"the shared insert test renders a sounding voice in a helper bank");
+}
+
 void testUnpacedHost() {
     Instance instance,direct;
     instance.loadTone();
@@ -1341,6 +1397,7 @@ int main(int argc, char** argv) {
     testAggregateVoiceStealPriority();
     testDefaultVoiceBudgetWithoutResume();
     testShortFourBankSpans();
+    testSharedDistortionPatchVolume();
     std::cout << "PASS: Virion single-instance 2/4-worker capacity, note routing and project settings\n";
     std::cout << "PASS: Settings health detects delivery misses and voice steals, then clears on the visual worker\n";
     std::cout << "PASS: MPC Engine Thread latency, exact stereo PCM, lifecycle and bounded overflow recovery\n";
