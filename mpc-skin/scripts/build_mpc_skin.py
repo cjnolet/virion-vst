@@ -538,7 +538,12 @@ def build(sdk, *, native_tabs=False):
                     if state=='warning':
                         mpc_extra_panels.when(lamp,f'RangedEnabling/{first}/{last}/4/{handle}',ui)
                     children.append(lamp)
-            for x,y,w,h in ((24,92,1232,164),(24,278,440,298),(488,278,768,298)):
+            steal_status=label('Voice allocation status',None,'1108 46 150 21',14,'ffb8bac0',kind='Value')
+            status_remap=mpc_navigation.get(mpc_navigation.get(steal_status,'handle remapping'),'map')
+            status_remap.append(ui.obj(('key','Data'),('value',f'Parameter {byid["visual.settings.noteAllocation"]}')))
+            children.append(steal_status)
+            d.rounded_rectangle((24,92,1256,256),radius=8,fill=PANEL)
+            for x,y,w,h in ((24,278,440,298),(488,278,768,298)):
                 d.rounded_rectangle((x,y,x+w,y+h),radius=8,fill=PANEL,outline=EDGE)
             for q,(key,x,y,w,h,style,title) in enumerate((
                     ('keyMode',48,149,624,72,'voice','KEY MODE / LEGATO'),
@@ -559,7 +564,7 @@ def build(sdk, *, native_tabs=False):
                 slots.append(dict(index=byid[identity],x=x,y=y,w=224,h=64,style='engineSetting',
                                   caption=title))
             index=byid['project.engineWorkerCount']
-            children.append(label('Worker count title','WORKERS · ON RESUME','992 345 224 26',17,'fff4f3ef'))
+            children.append(label('Worker count title','WORKERS · WHEN IDLE','992 345 224 26',17,'fff4f3ef'))
             for choice,workers in enumerate((1,2,4)):
                 x=992+74*choice
                 for enabled in (False,True):
@@ -577,8 +582,9 @@ def build(sdk, *, native_tabs=False):
                     ('visual.patchComplexity','Patch complexity level','1096 432 118 28'),
                     ('visual.patchCapacity','Patch reference capacity','512 510 390 26'),
                     ('visual.settings.voiceLimit','Settings voice limit','928 510 286 26'),
-                    ('visual.patchNoteLimit','Patch note limit','512 540 390 26'),
-                    ('visual.patchFx','Patch global effects','928 540 286 26')]:
+                    ('visual.patchNoteLimit','Patch note limit','512 533 390 22'),
+                    ('visual.settings.activeVoices','Settings active voices','928 533 286 22'),
+                    ('visual.patchFx','Patch global effects','512 555 390 20')]:
                 node=label(name,None,area,16,'fff4f3ef',kind='Value',align='right verticallyCentred'
                            if identity=='visual.patchComplexity' else 'left verticallyCentred')
                 ui_map=mpc_navigation.get(mpc_navigation.get(node,'handle remapping'),'map')

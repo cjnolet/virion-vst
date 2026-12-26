@@ -78546,5 +78546,27 @@
     "scale": 1,
     "unit": "",
     "readonly": true
+  },
+  {
+    "id": "visual.settings.activeVoices",
+    "name": "Active Voices",
+    "kind": "int",
+    "min": 0,
+    "max": 33344,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.settings.noteAllocation",
+    "name": "Note Allocation",
+    "kind": "int",
+    "min": 0,
+    "max": 2,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
   }
 ]

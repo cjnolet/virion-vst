@@ -8,7 +8,7 @@ of the latest build, including the filter frame update, is pending.
 
 ## Install
 
-Unzip `virion-0.1.26-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.29-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -20,6 +20,29 @@ This instrument does **not** run on the MPC Sample.
 
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
+
+### 0.1.29 arpeggiator voice allocation
+
+Eligible polyphonic arpeggiators run one clock and distribute their generated
+notes across active workers. Stock Pacific KS can use four workers and admit
+12 notes with Voice Budget enabled. Matrix arp, modulation into or from the
+arp, mono and glide patches retain their single-bank rendering path.
+
+### 0.1.28 live worker selection
+
+With Engine Thread running, eligible polyphonic patches apply a worker-count
+change once their voices and fades are idle. Additional banks are prepared
+outside audio processing. **Voice limit** shows the running budget and the
+selected budget while the change is pending. **Usable notes** uses the
+running allocator's patch-adjusted count.
+
+### 0.1.27 active notes and voices
+
+Settings shows sounding notes and the Unison synthesis voices allocated to
+them. Notes in their AMP release stage still count. Settings refreshes the
+counter five times per second. **Release tail reused** appears when a
+new note takes a releasing slot. The red **Voice Steal** lamp indicates an
+interrupted held or sustained note.
 
 ### 0.1.26 worker startup and capacity reporting
 
@@ -562,7 +585,7 @@ setup. The local native adapter test needs a C++17 compiler.
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.26-mpc.zip` — candidate installable package.
+- `dist/virion-0.1.29-mpc.zip` — candidate installable package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 

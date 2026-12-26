@@ -177,24 +177,27 @@ struct Instance {
         return {bytes, bytes + length};
     }
 
-    Block process(int frames, std::initializer_list<Midi> midi = {}) {
-        check(frames > 0 && frames <= maxFrames && midi.size() <= 2, "test block fits its host buffers");
-        Block block;
-        if (midi.size()) {
-            std::array<VstMidiEvent, 2> bytes{};
-            VstEvents events{};
-            for (const auto& message : midi) {
-                auto& event = bytes[size_t(events.numEvents)];
-                event.type = kVstMidiType;
-                event.byteSize = sizeof(event);
-                event.deltaFrames = message.offset;
-                event.midiData[0] = char(message.status);
-                event.midiData[1] = char(message.data1);
-                event.midiData[2] = char(message.data2);
-                events.events[events.numEvents++] = reinterpret_cast<VstEvent*>(&event);
-            }
-            dispatch(effProcessEvents, 0, 0, &events);
+    void queueMidi(std::initializer_list<Midi> midi) {
+        check(midi.size() <= 2,"test event batch fits the VST event structure");
+        std::array<VstMidiEvent, 2> bytes{};
+        VstEvents events{};
+        for (const auto& message : midi) {
+            auto& event = bytes[size_t(events.numEvents)];
+            event.type = kVstMidiType;
+            event.byteSize = sizeof(event);
+            event.deltaFrames = message.offset;
+            event.midiData[0] = char(message.status);
+            event.midiData[1] = char(message.data1);
+            event.midiData[2] = char(message.data2);
+            events.events[events.numEvents++] = reinterpret_cast<VstEvent*>(&event);
         }
+        dispatch(effProcessEvents, 0, 0, &events);
+    }
+
+    Block process(int frames, std::initializer_list<Midi> midi = {}) {
+        check(frames > 0 && frames <= maxFrames, "test block fits its host buffers");
+        Block block;
+        if(midi.size())queueMidi(midi);
         float* outputs[]{block.left.data(), block.right.data()};
         allocation_probe::allocations = 0;
         allocation_probe::trackAllocations = true;
@@ -559,6 +562,8 @@ void testSettingsVoiceHealth(bool threaded) {
     if(threaded)instance.waitForWorker();
     check(waitFor([&] { return instance.health()==3 && instance.healthUpdates==1; }),
           "replacing a note turns only the voice steal light red");
+    check(instance.parameterDisplay(kSettingsNoteAllocationIndex)=="Note stolen",
+          "the separate allocation readout identifies the held note replacement");
     const int index=instance.virion().hostParameter(kSettingsHealthIndex);
     instance.effect->setParameter(instance.effect,index,1.f);
     check(instance.health()==3 && instance.virion().getInt(kSettingsHealthIndex)==0 &&
@@ -663,7 +668,7 @@ void testParallelVoiceBanks(int workers) {
     check(restored.virion().engineWorkerCountRequested()==size_t(workers),"worker count persists in projects");
     instance.effect->setParameter(instance.effect,workerSetting,0.f);
     render();
-    check(plugin.activeVoiceBanksForTest()==size_t(workers),"live edits wait until audio restarts");
+    check(plugin.activeVoiceBanksForTest()==size_t(workers),"live edits keep the existing bank count while notes are held");
     instance.dispatch(effMainsChanged);
     instance.dispatch(effMainsChanged,0,1);
     render();
@@ -861,6 +866,176 @@ void testFactoryMwaveVoiceBudget() {
           "wheel reset and note releases finish every factory voice without extra steals");
 }
 
+void testFactoryMwaveSequentialPlayback(int activeBanks) {
+    Instance instance;
+    auto& plugin=instance.virion();
+    instance.dispatch(effSetProgram,0,11);
+    plugin.set(kEngineWorkerCountIndex,activeBanks==4?2.f:0.f);
+    instance.start(48000,256,true);
+    const auto render=[&](std::initializer_list<Midi> midi={}) {
+        instance.process(256,midi);
+        instance.waitForWorker();
+    };
+    for(int block=0;block<3;++block)render();
+    check(plugin.nativeOscillatorsReady() && plugin.getInt(kResourceStatusIndex)==0 &&
+          plugin.activeVoiceBanksForTest()==size_t(activeBanks) && plugin.noteLimitPerBankForTest()==2,
+          "sequential regression loads MwaveLd with the active two-note banks");
+    check(waitFor([&] {
+        return instance.parameterDisplay(kVoiceLimitIndex)==
+            (activeBanks==4?"Voice limit 64":"Voice limit 16") &&
+            instance.parameterDisplay(kPatchNoteLimitIndex)==
+            (activeBanks==4?"Usable notes 8 / 64":"Usable notes 2 / 16");
+    }),"worker selection does not overstate the current allocator capacity");
+
+    const auto notes=2*activeBanks;
+    for(int i=0;i<=notes;++i) {
+        const auto pitch=static_cast<unsigned char>(48+i);
+        render({{0,0x90,pitch,100}});
+        check(plugin.heldRenderNoteForTest(pitch),"the current key sounds throughout sequential playback");
+        for(int earlier=48;earlier<pitch;++earlier)
+            check(!plugin.heldRenderNoteForTest(earlier),"each previous key has already been released");
+        if(i==0) {
+            plugin.requestVoiceOccupancyForTest();
+            render();
+            check(waitFor([&] {
+                return instance.parameterDisplay(kSettingsActiveVoicesIndex)=="Active 1 note / 3 voices";
+            }),"the live counter samples the one-note three-lane MwaveLd allocation");
+        }
+        if(i<notes) {
+            check(plugin.engineThreadDiagnosticsForTest().requestsWithVoiceSteals==0,
+                  "new notes use free slots before a release is replaced");
+            render({{0,0x80,pitch,0}});
+        }
+    }
+    check(plugin.engineThreadDiagnosticsForTest().requestsWithVoiceSteals==1 &&
+          waitFor([&] {return instance.parameterDisplay(kSettingsNoteAllocationIndex)=="Release tail reused";}),
+          "a full bank still counts release-tail reuse and the Settings text identifies the victim");
+    check(instance.health()==0,"reusing a release with only one held key does not warn of an interrupted note");
+    plugin.requestVoiceOccupancyForTest();
+    render();
+    const auto expected="Active "+std::to_string(notes)+" notes / "+std::to_string(3*notes)+" voices";
+    check(waitFor([&] {return instance.parameterDisplay(kSettingsActiveVoicesIndex)==expected;}),
+          "active occupancy includes releasing notes across the actual worker banks");
+    plugin.requestVoiceOccupancyForTest();
+    render({{0,0xb0,120,0}});
+    check(waitFor([&] {return instance.parameterDisplay(kSettingsActiveVoicesIndex)=="Active 0 notes / 0 voices";}),
+          "All Sound Off clears the live occupancy");
+}
+
+void testFactoryMwaveLiveWorkerSelection() {
+    Instance instance;
+    auto& plugin=instance.virion();
+    instance.dispatch(effSetProgram,0,11);
+    instance.start(48000,256,true);
+    const auto render=[&](std::initializer_list<Midi> midi={}) {
+        instance.process(256,midi);
+        instance.waitForWorker();
+    };
+    for(int block=0;block<3;++block)render();
+    check(plugin.activeVoiceBanksForTest()==1 && plugin.noteLimitPerBankForTest()==2,
+          "MwaveLd starts on one bank with two note slots");
+    render({{0,0x90,48,100}});
+    const auto workerSetting=plugin.hostParameter(kEngineWorkerCountIndex);
+    instance.effect->setParameter(instance.effect,workerSetting,1.f);
+    render();
+    check(plugin.heldRenderNoteForTest(48) && plugin.activeVoiceBanksForTest()==1 &&
+          instance.parameterDisplay(kVoiceLimitIndex)=="Voice limit 16 (64 selected)" &&
+          instance.parameterDisplay(kPatchNoteLimitIndex).find("Usable notes 2 / 16")==0,
+          "the pending increase reports the running budget and preserves a sounding note");
+    render({{0,0x80,48,0}});
+    check(!plugin.heldRenderNoteForTest(48),"a note started before the selection still receives its note-off");
+    render({{0,0xb0,120,0}});
+    check(waitFor([&] {render();return plugin.activeVoiceBanksForTest()==4;}),
+          "the idle renderer activates all four banks without restarting host audio");
+    check(instance.parameterDisplay(kVoiceLimitIndex)=="Voice limit 64" &&
+          instance.parameterDisplay(kPatchNoteLimitIndex).find("Usable notes 8 / 64")==0,
+          "the live Settings rows reflect the newly active capacity");
+
+    for(unsigned char note=48;note<56;++note)render({{0,0x90,note,100}});
+    check(plugin.activeVoices()==8 && plugin.engineThreadDiagnosticsForTest().requestsWithVoiceSteals==0,
+          "the live worker increase admits all eight distinct notes without stealing");
+    render({{0,0x90,56,100}});
+    check(plugin.activeVoices()==8 && plugin.engineThreadDiagnosticsForTest().requestsWithVoiceSteals==1 &&
+          !plugin.heldRenderNoteForTest(48) && plugin.heldRenderNoteForTest(56),
+          "the ninth note is the first real steal with four live banks");
+    instance.effect->setParameter(instance.effect,workerSetting,.5f);
+    render();
+    check(plugin.activeVoiceBanksForTest()==4 && plugin.heldRenderNoteForTest(56),
+          "a pending reduction does not retire any sounding notes");
+    render({{0,0xb0,120,0}});
+    check(waitFor([&] {render();return plugin.activeVoiceBanksForTest()==2;}),
+          "after release the same running renderer adopts the smaller pool");
+    instance.effect->setParameter(instance.effect,workerSetting,0.f);
+    render();
+    check(plugin.activeVoiceBanksForTest()==1 && plugin.engineThreadDiagnosticsForTest().missingFrames==0,
+          "the initialized pool can return to one worker without losing callbacks");
+}
+
+void testFactoryPacificSharedArp(double hostRate,int workers) {
+    Instance instance;
+    auto& plugin=instance.virion();
+    instance.dispatch(effSetProgram,0,18);
+    std::array<char,256> name{};
+    instance.dispatch(effGetProgramName,0,0,name.data());
+    check(std::string(name.data()).find("Pacific KS")!=std::string::npos,
+          "the shared scheduler regression uses stock Pacific KS");
+    plugin.set(kEngineWorkerCountIndex,workers==4?2.f:1.f);
+    instance.start(hostRate,256,true);
+    const auto render=[&](std::initializer_list<Midi> midi={}) {
+        instance.process(256,midi);
+        instance.waitForWorker();
+    };
+    for(int block=0;block<3;++block)render();
+    check(plugin.nativeOscillatorsReady() && plugin.getInt(kResourceStatusIndex)==0 &&
+          plugin.audiblePatch().arpeggiator.mode==virion::ArpMode::chord &&
+          plugin.activeVoiceBanksForTest()==size_t(workers) && plugin.noteLimitPerBankForTest()==3,
+          "stock Chord mode admits three notes on each active bank");
+    const auto capacity=3*workers;
+    const auto extraPitch=static_cast<unsigned char>(48+capacity);
+    const auto queueChord=[&] {
+        for(unsigned char note=48;note<extraPitch;note+=2)
+            instance.queueMidi({{0,0x90,note,100},{0,0x90,static_cast<unsigned char>(note+1),100}});
+    };
+    queueChord();
+    render();
+    for(int block=0;block<300 && plugin.activeVoices()<size_t(capacity);++block)render();
+    const auto full=plugin.engineThreadDiagnosticsForTest();
+    std::cout<<"Pacific chord rate="<<hostRate<<" notes="<<full.finalActiveNotes
+             <<" voices="<<full.finalSynthesisVoices<<" swaps="<<full.requestsWithVoiceSteals
+             <<" missing="<<full.missingFrames<<'\n'<<std::flush;
+    check(full.finalActiveNotes==uint64_t(capacity) && full.finalSynthesisVoices==uint64_t(2*capacity) &&
+          full.requestsWithVoiceSteals==0 && full.missingFrames==0,
+          "a single arp chord fills all banks without stealing");
+    const auto voiceLimit=std::to_string(16*workers);
+    check(instance.parameterDisplay(kVoiceLimitIndex)=="Voice limit "+voiceLimit &&
+          instance.parameterDisplay(kPatchNoteLimitIndex)=="Usable notes "+std::to_string(capacity)+" / "+voiceLimit,
+          "Settings reads the shared arpeggiator's running capacity");
+    for(unsigned char note=48;note<extraPitch;++note)
+        check(plugin.heldRenderNoteForTest(note),"one scheduler retains every generated pitch");
+    // Reset the chord clock so the additional pitch follows its initial step
+    // by one sample, before a short gate can leave tails in the pool.
+    render({{0,0xb0,120,0}});
+    queueChord();
+    render({{1,0x90,extraPitch,100}});
+    for(int block=0;block<300 && plugin.engineThreadDiagnosticsForTest().requestsWithVoiceSteals==0;++block)render();
+    check(plugin.activeVoices()==size_t(capacity) &&
+          plugin.engineThreadDiagnosticsForTest().requestsWithVoiceSteals==1 &&
+          waitFor([&] {return instance.parameterDisplay(kSettingsNoteAllocationIndex)=="Note stolen";}),
+          "the next generated pitch after filling every bank causes the first replacement");
+
+    render({{0,0xb0,120,0}});
+    for(int block=0;block<12;++block)render();
+    check(plugin.activeVoices()==0,"All Sound Off clears both the scheduler and every bank");
+    render({{23,0x90,67,100}});
+    check(plugin.activeVoices()==1 && plugin.heldRenderNoteForTest(67),
+          "the cleared scheduler produces one note across all banks");
+    render({{255,0x80,67,0}});
+    for(int block=0;block<400 && plugin.activeVoices();++block)render();
+    check(plugin.activeVoices()==0,"generated gate release and physical key-up retire all voices");
+    std::cout<<"PASS: stock Pacific KS shared Chord arp, "<<capacity<<"-note capacity and MIDI release at "
+             <<hostRate<<" Hz with "<<workers<<" workers\n";
+}
+
 enum class MwaveHostLifecycle { redundantHints, changedBlock, lateProjectRestore, reentrantIoChanged };
 
 void testFactoryMwaveHostLifecycle(MwaveHostLifecycle lifecycle) {
@@ -911,6 +1086,9 @@ void testFactoryMwaveHostLifecycle(MwaveHostLifecycle lifecycle) {
     }
     instance.dispatch(effStartProcess);
     for(int block=0;block<3;++block)render();
+    if(lifecycle==MwaveHostLifecycle::lateProjectRestore)
+        check(waitFor([&] {render();return plugin.activeVoiceBanksForTest()==4;}),
+              "late project restore provisions and activates the selected banks");
     if(lifecycle==MwaveHostLifecycle::redundantHints)
         check(plugin.heldRenderNoteForTest(48),"redundant rate/block hints and StartProcess preserve a held factory note");
     check(plugin.engineWorkerCountRequested()==4 && plugin.activeVoiceBanksForTest()==4 &&
@@ -1147,6 +1325,13 @@ int main(int argc, char** argv) {
     testDisplayedCapacityWaitsForRender();
     if(requireNative) {
         testFactoryMwaveVoiceBudget();
+        testFactoryMwaveSequentialPlayback(1);
+        testFactoryMwaveSequentialPlayback(4);
+        testFactoryMwaveLiveWorkerSelection();
+        for(int workers:{2,4}) {
+            testFactoryPacificSharedArp(48000,workers);
+            testFactoryPacificSharedArp(44100,workers);
+        }
         for(auto lifecycle:{MwaveHostLifecycle::redundantHints,MwaveHostLifecycle::changedBlock,
                            MwaveHostLifecycle::lateProjectRestore,MwaveHostLifecycle::reentrantIoChanged})
             testFactoryMwaveHostLifecycle(lifecycle);

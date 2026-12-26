@@ -23,6 +23,7 @@
 #include "ti2_section_gain.hpp"
 #include "ti2_output_highpass.hpp"
 #include <cstring>
+#include <memory>
 #include <new>
 #include <optional>
 #include <type_traits>
@@ -71,7 +72,7 @@ public:
         sampleRate_ = requested;
         effects_.prepare(sampleRate_);
         effectsProcessed_=false;
-        voiceStealPending_=false;
+        voiceStealPending_=VoiceSteal::none;
         for (auto& control : controls_) control.prepare(sampleRate_);
         tailDecay_ = std::exp(-1.0 / (0.003 * sampleRate_));
         patch_ = sanitized(patch_, sampleRate_);
@@ -534,7 +535,7 @@ private:
             for (auto& voice : voices_) if (!voice.envelope.active()) { selected = &voice; break; }
         }
         if (!selected) selected = &voices_[voiceStealIndex(bankOrder!=0)];
-        if (!mono && selected->envelope.active()) voiceStealPending_=true;
+        if (!mono && selected->envelope.active()) recordVoiceSteal(*selected);
         const Stereo tail = selected->last;
         // Only lanes admitted by the old note can contain oscillator or
         // filter histories. Every lane still receives the new phase, noise
@@ -753,13 +754,12 @@ public:
     std::size_t activeSynthesisVoices() const { return activePolyphonicNotes() * unisonVoicesPerNote(); }
     // Compatibility accessor: this counts active/releasing notes, not Unison lanes.
     std::size_t activeVoices() const { return activePolyphonicNotes(); }
-    // Render-owner readout. One event covers all capacity replacements since
-    // the previous read (or prepare), including a release replaced by a new note.
-    bool consumeVoiceSteal() noexcept {
-        if (!voiceStealPending_) return false;
-        voiceStealPending_ = false;
-        return true;
+    enum class VoiceSteal : uint8_t { none, releaseTail, heldOrSustained };
+    // Report the most consequential replacement since the previous read.
+    VoiceSteal consumeVoiceStealKind() noexcept {
+        return std::exchange(voiceStealPending_,VoiceSteal::none);
     }
+    bool consumeVoiceSteal() noexcept {return consumeVoiceStealKind()!=VoiceSteal::none;}
     // Overwrite separate L/R float buffers. No allocation, locks or file I/O.
     void render(float* left,float* right,std::size_t frames) {
         renderOutput(left,right,frames,nullptr,nullptr);
@@ -767,8 +767,61 @@ public:
     // Voice banks share one effects bus. Globally coupled patches stay on the
     // original render path so they retain their note and modulation ordering.
     bool supportsParallelVoiceBanks() const noexcept {
-        return patch_.keyMode==KeyMode::poly && patch_.arpeggiator.mode==ArpMode::off &&
+        const auto arp=patch_.arpeggiator.mode;
+        const bool schedulable=arp==ArpMode::off ||
+            (arp!=ArpMode::matrix && !arpMatrixSourceUsed_ && !tiArpRoutes_);
+        return patch_.keyMode==KeyMode::poly && schedulable &&
             patch_.tiModulation.portamento==0 && !tiPortamento_ && !ti2FineDrift_;
+    }
+    bool arpeggiatorIdle() const noexcept {return arpeggiator_.idle();}
+    void holdArpeggiatorKey(int note,int velocity) {arpeggiator_.noteOn(note,velocity);}
+    void releaseArpeggiatorKey(int note) {arpeggiator_.noteOff(note);}
+    template<class Emit> void tickBankArpeggiator(Emit&& emit) {
+        arpeggiator_.tick(sampleRate_,tempo_,std::forward<Emit>(emit));
+    }
+    void advanceBankFreePhase() noexcept {
+        for(size_t osc=0;osc<3;++osc) {
+            classicFreePhase_[osc]+=classicFreeFrequency_[osc]/sampleRate_;
+            classicFreePhase_[osc]-=std::floor(classicFreePhase_[osc]);
+        }
+    }
+    // Read only setup-time resources. They remain immutable for the lifetime
+    // of the MPC engine. The control worker never copies the live voice state.
+    std::unique_ptr<Engine> prepareVoiceBank(double rate,bool adaptive,bool sharedFilter,bool neon) const {
+        auto bank=std::make_unique<Engine>(rate);
+        if(!bank->setWavetables(wavetables_) || !bank->setClassicWaveforms(classicWaves_) ||
+           (arpPatterns_ && !bank->setArpPatterns(arpPatterns_)) ||
+           (ti2FiltersLoaded_ && !bank->setTI2FilterTables(ti2FilterTables_)) ||
+           (ti2TablesLoaded_ && !bank->setTI2EnvelopeTables(ti2Tables_)) ||
+           (ti2WavesLoaded_ && !bank->setTI2Waves(ti2Waves_)) ||
+           (ti2OscillatorsLoaded_ && !bank->setTI2OscillatorTables(ti2Oscillators_)))return {};
+        bank->setAdaptivePolyphony(adaptive);
+        bank->setSharedUnisonFilter(sharedFilter);
+        bank->setNeonVoiceBatching(neon);
+        return bank;
+    }
+    bool voiceBankIdle() const noexcept {
+        return std::none_of(voices_.begin(),voices_.end(),[](const auto& voice) {
+            return voice.envelope.active() || voice.fade>0;
+        });
+    }
+    // Render owner only, before admitting notes into a newly enabled bank.
+    // Preserve the primary's control cadence, free-running phases and pedal
+    // state. Existing effects histories remain on the primary.
+    bool syncIdleVoiceBankFrom(const Engine& primary) {
+        if(!setPatch(primary.patch_))return false;
+        setTempo(primary.tempo_);
+        setSourcePhaseRoutingMask(primary.sourcePhaseRoutingMask_);
+        controls_=primary.controls_;
+        controlsSettled_=primary.controlsSettled_;
+        settledControls_=primary.settledControls_;
+        tiControllers_=primary.tiControllers_;
+        midiBendValue_=primary.midiBendValue_;
+        sustain_=primary.sustain_;
+        lfos_=primary.lfos_;
+        classicFreePhase_=primary.classicFreePhase_;
+        classicFreeFrequency_=primary.classicFreeFrequency_;
+        return true;
     }
     struct BankVoicePriority {
         bool releasing;
@@ -803,8 +856,9 @@ public:
         Effects::TIMatrixValues values{};
     };
     bool hasSharedEffectModulation() const noexcept {return tiEffectRoutes_;}
-    void renderVoiceBank(Stereo* output,std::size_t frames,BankEffectFrame* sharedEffects=nullptr) {
-        renderOutput(nullptr,nullptr,frames,output,sharedEffects);
+    void renderVoiceBank(Stereo* output,std::size_t frames,BankEffectFrame* sharedEffects=nullptr,
+                         bool externalArpClock=false,bool firstPhaseAdvanced=false) {
+        renderOutput(nullptr,nullptr,frames,output,sharedEffects,externalArpClock,firstPhaseAdvanced);
     }
     void renderEffectsBus(const Stereo* input,float* left,float* right,std::size_t frames,
                           const BankEffectFrame* const* sharedEffects=nullptr,std::size_t banks=0) {
@@ -828,7 +882,8 @@ private:
         left=static_cast<float>(std::clamp(output.left,-1.0,1.0));
         right=static_cast<float>(std::clamp(output.right,-1.0,1.0));
     }
-    void renderOutput(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects) {
+    void renderOutput(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects,
+                      bool externalArpClock=false,bool firstPhaseAdvanced=false) {
 #if defined(__aarch64__) && defined(__ARM_NEON)
         // Only ordinary recovered filters can use the shared integer kernel.
         const bool eligible=!useSharedUnisonFilter(patch_) && (pairedFilterProcessing_ || neonVoiceBatching_) &&
@@ -839,11 +894,11 @@ private:
             const auto count = unsigned(patch_.unison);
             // Keep the established threshold for pairing Unison lanes.
             if (count >= 4) {
-                renderPaired<false>(left,right,frames,dry,sharedEffects);
+                renderPaired<false>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced);
                 return;
             }
             if (neonVoiceBatching_ && count == 1 && activeVoices() > 1) {
-                renderPaired<true>(left,right,frames,dry,sharedEffects);
+                renderPaired<true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced);
                 return;
             }
         }
@@ -853,8 +908,8 @@ private:
         const bool portableClassic24=!ti2FiltersLoaded_ && !ti2OscillatorsLoaded_ &&
             patch_.oscillator1==Waveform::classic && patch_.oscillator2==Waveform::classic &&
             patch_.filter1Mode==FilterMode::lowpass24 && patch_.filter2Mode==FilterMode::lowpass24;
-        if(portableClassic24)renderScalar<true>(left,right,frames,dry,sharedEffects);
-        else renderScalar<false>(left,right,frames,dry,sharedEffects);
+        if(portableClassic24)renderScalar<true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced);
+        else renderScalar<false>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced);
     }
     Stereo processEffects(Stereo ingress) {
         const auto highpass=[this](Stereo signal) {
@@ -880,7 +935,8 @@ private:
         adaptiveNoteLimit_=adaptiveNoteLimit(estimatePolyphonyBudget(patch_));
     }
     template<bool PortableClassic24>
-    void renderScalar(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects) {
+    void renderScalar(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects,
+                      bool externalArpClock,bool firstPhaseAdvanced) {
         if(frames && !dry)effectsProcessed_=true;
         // A releasing voice can still own shared effects or arpeggiator modulation.
         const bool retireQuietAmpRelease = !tiEffectRoutes_ && !tiArpRoutes_;
@@ -924,13 +980,11 @@ private:
         bool mixWeightsReady=false;
         int32_t mixWeightsCoordinate=0;
         std::array<double,2> mixWeights{};
+        const bool internalArp=!externalArpClock && patch_.arpeggiator.mode!=ArpMode::off;
         for (std::size_t i = 0; i < frames; ++i) {
-            for(size_t osc=0;osc<3;++osc) {
-                classicFreePhase_[osc]+=classicFreeFrequency_[osc]/sampleRate_;
-                classicFreePhase_[osc]-=std::floor(classicFreePhase_[osc]);
-            }
+            if(i || !firstPhaseAdvanced)advanceBankFreePhase();
             wavePendingCount_=0;
-            if (patch_.arpeggiator.mode != ArpMode::off)
+            if(internalArp)
                 arpeggiator_.tick(sampleRate_, tempo_, [this](bool on, int note, int velocity) {
                     if (on) startVoice(note, velocity); else stopVoice(note);
                 });
@@ -1237,7 +1291,8 @@ private:
         }
     }
     template<bool AcrossNotes>
-    void renderPaired(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects) {
+    void renderPaired(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects,
+                      bool externalArpClock,bool firstPhaseAdvanced) {
         if(frames && !dry)effectsProcessed_=true;
         // Routing may change between event segments, never within this call.
         const bool retireQuietAmpRelease = !tiEffectRoutes_ && !tiArpRoutes_;
@@ -1273,13 +1328,11 @@ private:
         bool mixWeightsReady=false;
         int32_t mixWeightsCoordinate=0;
         std::array<double,2> mixWeights{};
+        const bool internalArp=!externalArpClock && patch_.arpeggiator.mode!=ArpMode::off;
         for (std::size_t i = 0; i < frames; ++i) {
-            for(size_t osc=0;osc<3;++osc) {
-                classicFreePhase_[osc]+=classicFreeFrequency_[osc]/sampleRate_;
-                classicFreePhase_[osc]-=std::floor(classicFreePhase_[osc]);
-            }
+            if(i || !firstPhaseAdvanced)advanceBankFreePhase();
             wavePendingCount_=0;
-            if (patch_.arpeggiator.mode != ArpMode::off)
+            if(internalArp)
                 arpeggiator_.tick(sampleRate_, tempo_, [this](bool on, int note, int velocity) {
                     if (on) startVoice(note, velocity); else stopVoice(note);
                 });
@@ -1772,6 +1825,10 @@ private:
         voice.tail = tail;
         voice.fade = std::max(std::abs(tail.left), std::abs(tail.right)) > 1e-12 ? 1.0 : 0.0;
     }
+    void recordVoiceSteal(const Voice& voice) noexcept {
+        const auto kind=voice.envelope.releasing()?VoiceSteal::releaseTail:VoiceSteal::heldOrSustained;
+        voiceStealPending_=std::max(voiceStealPending_,kind);
+    }
     void trimSynthesisVoiceBudget() noexcept {
         const auto noteLimit = synthesisVoiceBudget / unisonVoicesPerNote();
         for (auto active = activePolyphonicNotes(); active > noteLimit; --active) {
@@ -1779,9 +1836,9 @@ private:
             // The held sample fades through the existing mix without running
             // any lanes. Keep physical key history for subsequent note-offs.
             setVoiceStealTail(voice, voice.last);
+            recordVoiceSteal(voice);
             voice.envelope = {};
             voice.held = false;
-            voiceStealPending_ = true;
         }
     }
     struct Modulation { double glide = 0.0, pitch = 0.0, cutoff1 = 0.0, cutoff2 = 0.0, pulseWidth = 0.0,
@@ -2368,8 +2425,10 @@ private:
         // Derive only value admission; all existing routes, clocks and RNG
         // advances remain unchanged, including control-only destinations.
         lfoOutputNeeded_.fill(false);
+        arpMatrixSourceUsed_=false;
         for (std::size_t route=0; route<modulationCount_; ++route) {
             const auto source=modulationRoutes_[route].source;
+            arpMatrixSourceUsed_|=source==ModSource::arpeggiator;
             if (source==ModSource::lfo1) lfoOutputNeeded_[0]=true;
             if (source==ModSource::lfo2) lfoOutputNeeded_[1]=true;
         }
@@ -2432,6 +2491,7 @@ private:
                 // A zero base amount can receive a contribution from another
                 // slot. Prepare the leg so those edits can bring it in.
                 tiMatrixRoutes_[tiMatrixRouteCount_++] = 3 * row + leg;
+                arpMatrixSourceUsed_|=slot.source==28;
                 if (slot.source >= 21 && slot.source <= 23) tiLfoNeeded_[slot.source - 21] = true;
                 if (slot.source >= 29 && slot.source <= 31) tiLfoNeeded_[slot.source - 29] = true;
                 destination(id);
@@ -3179,7 +3239,7 @@ private:
     std::array<bool, 3> tiLfoNeeded_{}, tiLfoRateModulated_{};
     std::array<std::uint8_t, 18> tiMatrixRoutes_{};
     unsigned tiMatrixRouteCount_ = 0, tiLegacyEffectModules_ = 0;
-    bool tiRoutingActive_ = false, tiEffectRoutes_ = false, tiArpRoutes_ = false;
+    bool tiRoutingActive_ = false, tiEffectRoutes_ = false, tiArpRoutes_ = false, arpMatrixSourceUsed_=false;
     bool tiAmpTargets_ = false, tiFilterEnvTargets_ = false, tiPortamento_ = false, tiNoiseColor_ = false;
     bool tiPunch_ = false, tiFmDepths_ = false;
     HeldKeys heldKeys_;
@@ -3238,7 +3298,8 @@ private:
     std::size_t modulationCount_ = 0, modulationAudioCount_ = 0;
     Patch patch_;
     double sampleRate_ = 48000.0, tempo_ = 120.0, tailDecay_ = 0.99;
-    bool sustain_ = false, voiceStealPending_ = false;
+    bool sustain_ = false;
+    VoiceSteal voiceStealPending_ = VoiceSteal::none;
     std::uint64_t serial_ = 0;
     // Experimental: enable explicitly at setup after qualifying the workload.
     // Keep the shipping policy scalar while callback extremes remain mixed.

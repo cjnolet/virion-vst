@@ -350736,106 +350736,6 @@
                 "componentData": {
                   "version": 1,
                   "name": "Native panel shape 4",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 1
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "24 92 1233 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 5",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 1
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "24 256 1233 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 6",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "24 92 1 165"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 7",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1256 92 1 165"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 8",
                   "type": "VirionPanelFillff212225",
                   "data": {
                     "version": 1,
@@ -350864,7 +350764,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Native panel shape 9",
+                  "name": "Native panel shape 5",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -350889,7 +350789,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Native panel shape 10",
+                  "name": "Native panel shape 6",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -350914,7 +350814,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Native panel shape 11",
+                  "name": "Native panel shape 7",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -350939,7 +350839,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Native panel shape 12",
+                  "name": "Native panel shape 8",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -350964,7 +350864,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Native panel shape 13",
+                  "name": "Native panel shape 9",
                   "type": "VirionPanelFillff212225",
                   "data": {
                     "version": 1,
@@ -350993,7 +350893,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Native panel shape 14",
+                  "name": "Native panel shape 10",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -351018,7 +350918,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Native panel shape 15",
+                  "name": "Native panel shape 11",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -351043,7 +350943,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Native panel shape 16",
+                  "name": "Native panel shape 12",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -351068,7 +350968,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Native panel shape 17",
+                  "name": "Native panel shape 13",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -351124,7 +351024,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "26 12 162 50"
+                  "bounds": "25 11 142 50"
                 }
               },
               {
@@ -351162,7 +351062,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "226 21.5 138 30"
+                  "bounds": "226 21.5 123 30"
                 }
               }
             ]
@@ -415488,6 +415388,48 @@
               "version": 2,
               "componentData": {
                 "version": 1,
+                "name": "Voice allocation status",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Regular",
+                      "height": 14.0
+                    },
+                    "colour": "ffb8bac0",
+                    "justification": "left",
+                    "case": "Original"
+                  },
+                  "type": "Value",
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 4028"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1108 46 150 21"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
                 "name": "Wheel selector: KEY MODE / LEGATO",
                 "type": "WheelSelector124",
                 "data": {
@@ -415680,7 +415622,7 @@
                   },
                   "type": "Text",
                   "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                  "text": "WORKERS · ON RESUME"
+                  "text": "WORKERS · WHEN IDLE"
                 }
               },
               "handle remapping": {
@@ -416001,7 +415943,49 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "512 540 390 26"
+                "bounds": "512 533 390 22"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Settings active voices",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Regular",
+                      "height": 16.0
+                    },
+                    "colour": "fff4f3ef",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Value",
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 4027"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "928 533 286 22"
               }
             },
             {
@@ -416043,7 +416027,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "928 540 286 26"
+                "bounds": "512 555 390 20"
               }
             },
             {

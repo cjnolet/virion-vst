@@ -1564,6 +1564,8 @@ class MpcSkinTests(unittest.TestCase):
                'visual.patchCapacity':'Patch reference capacity',
                'visual.patchNoteLimit':'Patch note limit',
                'visual.settings.voiceLimit':'Settings voice limit',
+               'visual.settings.activeVoices':'Settings active voices',
+               'visual.settings.noteAllocation':'Voice allocation status',
                'visual.patchFx':'Patch global effects'}
         targets=set(self._native_screen_qlinks(native_tab).values())
         for identity,name in names.items():
