@@ -1563,9 +1563,8 @@ class MpcSkinTests(unittest.TestCase):
         names={'visual.patchComplexity':'Patch complexity level',
                'visual.patchCapacity':'Patch reference capacity',
                'visual.patchNoteLimit':'Patch note limit',
+               'visual.settings.voiceLimit':'Settings voice limit',
                'visual.patchFx':'Patch global effects'}
-        self.assertNotIn('Settings voice limit',by_name)
-        self.assertEqual(by_name['Patch note limit']['componentData']['data']['handleName'],'WithSuffix[ voices]/Data')
         targets=set(self._native_screen_qlinks(native_tab).values())
         for identity,name in names.items():
             index=next(i for i,p in enumerate(self.params) if p['id']==identity)
@@ -1574,6 +1573,7 @@ class MpcSkinTests(unittest.TestCase):
             self.assertNotIn(index,targets)
             node=by_name[name]
             self.assertEqual(node['componentData']['data']['type'],'Value')
+            self.assertEqual(node['componentData']['data']['handleName'],'Data')
             self.assertEqual(node['handle remapping']['map'],[
                 {'key':'Data','value':f'Parameter {self.native_aliases.get(index,index)}'}])
             self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
@@ -1590,21 +1590,16 @@ class MpcSkinTests(unittest.TestCase):
         page=next(page for page in self.layout if page['kind']=='settings')
         tab=self._page_tab(page)
         index=next(i for i,p in enumerate(self.params) if p['id']=='visual.settings.health')
-        steal_index=next(i for i,p in enumerate(self.params) if p['id']=='visual.settings.voiceSteal')
         parameter=self.params[index]
         self.assertTrue(parameter['readonly'])
-        self.assertTrue(self.params[steal_index]['readonly'])
-        self.assertEqual((self.params[steal_index]['kind'],self.params[steal_index]['default']),('bool',0))
         self.assertEqual((parameter['kind'],parameter['min'],parameter['max'],parameter['default']),('int',0,3,0))
         self.assertNotIn(index,self._native_screen_qlinks(tab).values())
-        self.assertNotIn(steal_index,self._native_screen_qlinks(tab).values())
         self.assertEqual([row['value'] for row in self.tui['replacementStrings']
                           if row['key']==f'Parameter {index}'],
                          [['Healthy','Audio missed','Audio missed and voice stolen','Voice stolen']])
         children=tab['componentDefinition']['componentsData']
         nodes={node['componentData']['name']:node for node in children}
-        for title,gate in (('AUDIO ENGINE',f'RangedEnabling/1/2/4/Parameter {index}'),
-                           ('VOICE STEAL',f'NonZero/Parameter {steal_index}')):
+        for title,red_states in (('AUDIO ENGINE',{1,2}),('VOICE STEAL',{2,3})):
             label=nodes[title+' status']
             self.assertEqual(label['componentData']['data']['text'],title)
             green=nodes[f'Settings health light {title} ok']
@@ -1612,7 +1607,11 @@ class MpcSkinTests(unittest.TestCase):
             self.assertLess(children.index(green),children.index(red))
             self.assertEqual(green['bounds']['bounds'],red['bounds']['bounds'])
             self.assertNotIn('additionalInvalidatingHandles',green['bounds'])
-            self.assertEqual(red['bounds']['additionalInvalidatingHandles'],[gate])
+            gate,=red['bounds']['additionalInvalidatingHandles']
+            matched=re.fullmatch(rf'RangedEnabling/(\d+)/(\d+)/4/Parameter {index}',gate)
+            self.assertIsNotNone(matched)
+            first,last=map(int,matched.groups())
+            self.assertEqual({state for state in range(4) if first<=state<=last},red_states)
             for lamp,colour in ((green,'ff64d594'),(red,'fff45365')):
                 with self.subTest(indicator=title,colour=colour):
                     bounds=lamp['bounds']
@@ -1621,7 +1620,7 @@ class MpcSkinTests(unittest.TestCase):
                     self.assertEqual((w,h),(14,14))
                     self.assertEqual(bounds['acceptsHWFocus'],'No')
                     self.assertEqual(bounds['whenVisible'],'Always')
-                    self.assertEqual(bounds['showWhenDataModelInvalid'],'Hide' if lamp is red else 'Show')
+                    self.assertEqual(bounds['showWhenDataModelInvalid'],'Show')
                     self.assertEqual(lamp['handle remapping']['map'],[{'key':'Data','value':'Parameter 0'}])
                     component=lamp['componentData']
                     self.assertEqual(component['type'],f'VirionPanelFill{colour}')
@@ -2405,10 +2404,9 @@ class MpcSkinTests(unittest.TestCase):
         self.assertTrue({'project.neonVoiceBatching','project.sharedUnisonFilter'}.isdisjoint(published))
         self.assertIn('project.engineWorkerCount',published)
         self.assertIn('visual.settings.voiceLimit',published)
+        self.assertIn('visual.settings.voiceSteal',published)
         health,=[slot for slot,index in enumerate(mapping)
                  if index>=0 and self.params[index]['id']=='visual.settings.health']
-        steal,=[slot for slot,index in enumerate(mapping)
-                if index>=0 and self.params[index]['id']=='visual.settings.voiceSteal']
         settings=next(tab for tab in page['tabs'] if tab['tabName']=='SETTINGS')
         lamps=[node for node in settings['componentDefinition']['componentsData']
                if node['componentData']['name'].startswith('Settings health light ')]
@@ -2416,7 +2414,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual({lamp['componentData']['type'] for lamp in lamps},
                          {'VirionPanelFillff64d594','VirionPanelFillfff45365'})
         self.assertEqual([gate for lamp in lamps for gate in lamp['bounds'].get('additionalInvalidatingHandles',[])],
-                         [f'RangedEnabling/1/2/4/Parameter {health}',f'NonZero/Parameter {steal}'])
+                         [f'RangedEnabling/1/2/4/Parameter {health}',f'RangedEnabling/2/3/4/Parameter {health}'])
         self.assertNotIn('browser.command',published)
         self.assertNotIn('ui.graphRequest.lfos',published)
         for channel in range(2):

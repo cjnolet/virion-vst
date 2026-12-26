@@ -53,8 +53,7 @@ ENGINE_SETTINGS=(('project.engineThread','EngineThread','ENGINE THREAD','On audi
                  ('project.adaptivePolyphony','AdaptivePolyphony','VOICE BUDGET','On audio restart',581,150))
 VOICE_SETTINGS=('keyMode','tiModulation.portamento')
 AMP_SETTINGS=('amplitudeVelocityAmount','ti2Amplitude3')
-SETTINGS_HEALTH_LIGHTS=(('AUDIO ENGINE',878,'visual.settings.health',(1,2)),
-                        ('VOICE STEAL',1084,'visual.settings.voiceSteal',(1,1)))
+SETTINGS_HEALTH_LIGHTS=(('AUDIO ENGINE',878,(1,2)),('VOICE STEAL',1084,(2,3)))
 SETTINGS_HEALTH_COLOURS=(('ok','ff64d594'),('warning','fff45365'))
 SETTINGS_HEALTH_CHOICES=('Healthy','Audio missed','Audio missed and voice stolen','Voice stolen')
 LEGACY_ENVELOPE_FIELDS=('ti2Amplitude','ti2FilterEnvelope',
@@ -527,8 +526,8 @@ def build(sdk, *, native_tabs=False):
         elif page['kind']=='reserved':
             pass
         elif page['kind']=='settings':
-            for title,x,identity,(first,last) in SETTINGS_HEALTH_LIGHTS:
-                handle=f'Parameter {byid[identity]}'
+            handle=f'Parameter {byid["visual.settings.health"]}'
+            for title,x,(first,last) in SETTINGS_HEALTH_LIGHTS:
                 children.append(label(title+' status',title,f'{x+24} 24 146 24',15,'fff4f3ef',
                                       align='left verticallyCentred'))
                 for state,colour in SETTINGS_HEALTH_COLOURS:
@@ -537,9 +536,7 @@ def build(sdk, *, native_tabs=False):
                     mpc_navigation.put(mpc_navigation.get(lamp,'componentData'),'name',
                                        f'Settings health light {title} {state}')
                     if state=='warning':
-                        gate=f'NonZero/{handle}' if first==last else f'RangedEnabling/{first}/{last}/4/{handle}'
-                        mpc_extra_panels.when(lamp,gate,ui)
-                        mpc_navigation.put(mpc_navigation.get(lamp,'bounds'),'showWhenDataModelInvalid','Hide')
+                        mpc_extra_panels.when(lamp,f'RangedEnabling/{first}/{last}/4/{handle}',ui)
                     children.append(lamp)
             for x,y,w,h in ((24,92,1232,164),(24,278,440,298),(488,278,768,298)):
                 d.rounded_rectangle((x,y,x+w,y+h),radius=8,fill=PANEL,outline=EDGE)
@@ -579,11 +576,11 @@ def build(sdk, *, native_tabs=False):
             for identity,name,area in [
                     ('visual.patchComplexity','Patch complexity level','1096 432 118 28'),
                     ('visual.patchCapacity','Patch reference capacity','512 510 390 26'),
-                    ('visual.patchNoteLimit','Patch note limit','512 540 702 26'),
-                    ('visual.patchFx','Patch global effects','928 510 286 26')]:
+                    ('visual.settings.voiceLimit','Settings voice limit','928 510 286 26'),
+                    ('visual.patchNoteLimit','Patch note limit','512 540 390 26'),
+                    ('visual.patchFx','Patch global effects','928 540 286 26')]:
                 node=label(name,None,area,16,'fff4f3ef',kind='Value',align='right verticallyCentred'
-                           if identity=='visual.patchComplexity' else 'left verticallyCentred',
-                           unit='voices' if identity=='visual.patchNoteLimit' else '')
+                           if identity=='visual.patchComplexity' else 'left verticallyCentred')
                 ui_map=mpc_navigation.get(mpc_navigation.get(node,'handle remapping'),'map')
                 ui_map.append(ui.obj(('key','Data'),('value',f'Parameter {byid[identity]}')))
                 children.append(node)
@@ -818,7 +815,7 @@ def build(sdk, *, native_tabs=False):
     replacements=[
         ui.obj(('key',f'Parameter {i}'),('value',p.get('menuChoices',p.get('choices',['Off','On']))))
         for i,p in enumerate(params)
-        if p['id'] not in ('visual.frame','visual.filter.preview','visual.filter.frame')
+        if p['id'] not in ('visual.frame','visual.filter.preview','visual.filter.frame','visual.settings.voiceSteal')
         and (p['kind'] in ('choice','bool') or p.get('menuChoices'))]
     if native_tabs:
         if not params[byid['visual.settings.health']].get('menuChoices'):
@@ -1095,8 +1092,8 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
         else:mpc_extra_panels.render(context)
         mpc_control_theme.render(SimpleNamespace(page=page,draw=d,params=params,paste=paste,image=im,font=font,value=value,actual=actual,skins=skins))
         if page['kind']=='settings':
-            for title,x,identity,(first,last) in SETTINGS_HEALTH_LIGHTS:
-                health=round(params[byid[identity]]['default'])
+            health=round(params[byid['visual.settings.health']]['default'])
+            for title,x,(first,last) in SETTINGS_HEALTH_LIGHTS:
                 _,colour=SETTINGS_HEALTH_COLOURS[first<=health<=last]
                 d.rectangle((x+1,29,x+14,42),fill='#'+colour[2:])
                 d.text((x+24,36),title,font=font(15),fill=WHITE,anchor='lm')
@@ -1114,8 +1111,9 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
             d.rectangle((512,473,1214,495),fill='#393b40',outline='#62666e')
             if complexity_fill>0:d.rectangle((513,474,513+round(700*complexity_fill),494),fill='#ff304a')
             d.text((512,523),f'{capacity:.1f}% reference capacity',font=font(16),fill=WHITE,anchor='lm')
-            d.text((512,553),f'Usable notes {note_limit} / 16 voices',font=font(16),fill=WHITE,anchor='lm')
-            d.text((928,523),f'Global FX: {effects} enabled',font=font(16),fill=WHITE,anchor='lm')
+            d.text((928,523),'Voice limit 16',font=font(16),fill=WHITE,anchor='lm')
+            d.text((512,553),f'Usable notes {note_limit} / 16',font=font(16),fill=WHITE,anchor='lm')
+            d.text((928,553),f'Global FX: {effects} enabled',font=font(16),fill=WHITE,anchor='lm')
         if 'navigation_button_x' in page:
             nav_x=page['navigation_button_x']
             d.rectangle((nav_x,12,nav_x+149,59),outline='#62666e',width=2)

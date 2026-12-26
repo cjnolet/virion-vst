@@ -25,9 +25,8 @@ required. To remove it, remove its plugin folder while it is not loaded.
 
 Reissuing the same sample-rate and block-size settings preserves the running
 workers and held notes. The renderer reapplies the selected configuration on
-host processing start after project restoration. Settings shows usable notes
-and the active synthesis voice budget together. The Voice Steal light uses
-its own allocator event signal.
+host processing start after project restoration. The Settings repair restores
+separate Usable notes and Voice limit rows and the native health light bindings.
 
 ### 0.1.25 parallel voices with shared FX modulation
 
@@ -329,8 +328,9 @@ returns to green about three quarters of a second after its last event.
   hard voice cap. Voice Budget also spreads periodic control updates across
   notes after their initial update.
   Settings shows reciprocal complexity, estimated reference capacity and a
-  separate global FX count. **Usable notes** shows the notes the active workers
-  can admit after patch penalties alongside their total synthesis voice budget.
+  separate global FX count. **Voice limit** shows the total synthesis voice
+  budget across active workers. **Usable notes** shows the notes those workers
+  can admit after patch penalties out of that budget.
   Changing the worker selection updates the estimate after the arrow. Audio
   resume applies that setting for compatible patches. The complexity estimate
   describes the patch's cost per note.
