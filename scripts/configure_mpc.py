@@ -367,6 +367,7 @@ def generate_header(parameters):
            f'constexpr int kPatchNoteLimitIndex={byid["visual.patchNoteLimit"]};',
            f'constexpr int kVoiceLimitIndex={byid["visual.settings.voiceLimit"]};',
            f'constexpr int kSettingsHealthIndex={byid["visual.settings.health"]};',
+           f'constexpr int kSettingsVoiceStealIndex={byid["visual.settings.voiceSteal"]};',
            'constexpr int kMacroStart=1;', 'inline void declareParameters(mpc::Plugin& plugin) {']
     for p in parameters:
         args=[json.dumps(p['id']),json.dumps(p['name'])]
@@ -959,7 +960,8 @@ def main():
             ('visual.patchFx','Active Global Effects','int',0,16,0,'FX'),
             ('visual.patchNoteLimit','Polyphonic Note Limit','int',1,64,16,'notes'),
             ('visual.settings.health','Engine Health','int',0,3,0,''),
-            ('visual.settings.voiceLimit','Voice Limit','int',0,9,1,'')]:
+            ('visual.settings.voiceLimit','Voice Limit','int',0,9,1,''),
+            ('visual.settings.voiceSteal','Voice Steal','bool',0,1,0,'')]:
         if not any(p['id']==identity for p in parameters):
             parameters.append(dict(id=identity,name=name,kind=kind,min=minimum,max=maximum,
                                    default=default,scale=1,unit=unit,readonly=True))

@@ -145,7 +145,7 @@ private:
     }
 public:
     bool handleNativeGraphParameter(int index,float normal) {
-        if(index==kSettingsHealthIndex || index==kVoiceLimitIndex)return true;
+        if(index==kSettingsHealthIndex || index==kSettingsVoiceStealIndex || index==kVoiceLimitIndex)return true;
         if(!nativeTabs_ || index<0 || index>=kParamCount)return false;
         if(index==kPatchComplexityIndex || index==kPatchCapacityIndex || index==kPatchFxIndex || index==kPatchNoteLimitIndex)return true;
         if(index==kNativeFilterFrameIndex)return true;
@@ -179,7 +179,7 @@ public:
         publishParameter(kMonoSwitchIndex,mono?1.f:0.f);
     }
     void parameterChanged(int index,float plain) override {
-        if(index==kSettingsHealthIndex || index==kVoiceLimitIndex) {
+        if(index==kSettingsHealthIndex || index==kSettingsVoiceStealIndex || index==kVoiceLimitIndex) {
             // The live status is published separately from the SDK chunk.
             const auto& parameter=param(index);
             values_[size_t(index)]->store(parameter.toNormalised(parameter.def),std::memory_order_relaxed);
@@ -472,6 +472,8 @@ public:
     // can also call prepare() lazily from process(), so it must never start a thread.
     void resumeAudio() {
         stopEngineThread();
+        const auto requested=engineWorkerCountRequested();
+        const bool engineThread=engineThreadRequested();
         const bool adaptivePolyphony = getBool(kAdaptivePolyphonyIndex);
         if(adaptivePolyphony_!=adaptivePolyphony) {
             adaptivePolyphony_=adaptivePolyphony;
@@ -479,7 +481,7 @@ public:
         }
         // The SDK's offline correctness test runs callbacks without pacing.
         const bool offlineHostTest = std::getenv("VIRION_SYNC_HOST_TEST") != nullptr;
-        if(engineThreadRequested() && !offlineHostTest && maxBlockSize()<=maxThreadedBlockFrames) {
+        if(engineThread && !offlineHostTest && maxBlockSize()<=maxThreadedBlockFrames) {
             try {
                 threadedAudio_=std::make_unique<ThreadedAudio>();
                 internalSetBlockSize(maxBlockSize());
@@ -487,11 +489,14 @@ public:
                 // A failed optional allocation leaves the normal render path active.
             }
         }
+        resumedBlockSize_=maxBlockSize();
         internalResume();
+        hostAudioResumed_=true;
+        resumedWorkerCount_=requested;
+        resumedEngineThread_=engineThread;
         if(!threadedAudio_)return;
         try {
             auto& audio=*threadedAudio_;
-            const auto requested=engineWorkerCountRequested();
             if(requested>1) {
                 try {
                     audio.voices=std::make_unique<VirionVoiceWorkers>(engine_,requested);
@@ -507,6 +512,27 @@ public:
             stopEngineThread();
             internalResume();
         }
+    }
+    void startHostAudio() {
+        // The MPC can restore project options between mains-on and start.
+        // Repeated start messages leave the running engine and held notes alone.
+        if(!hostAudioResumed_ || resumedWorkerCount_!=engineWorkerCountRequested() ||
+           resumedEngineThread_!=engineThreadRequested() || adaptivePolyphony_!=getBool(kAdaptivePolyphonyIndex))
+            resumeAudio();
+    }
+    void suspendHostAudio() {
+        hostAudioResumed_=false;
+        stopEngineThread();
+        internalSuspend();
+    }
+    void configureHostAudio(double rate,int blockSize) {
+        // The SDK invalidates prepare even for an identical host hint.
+        if(rate==sampleRate() && blockSize==maxBlockSize() &&
+           (!hostAudioResumed_ || blockSize==resumedBlockSize_))return;
+        stopEngineThread();
+        internalSetSampleRate(rate);
+        internalSetBlockSize(blockSize);
+        if(hostAudioResumed_)resumeAudio();
     }
     void stopEngineThread() {
         if(!threadedAudio_)return;
@@ -853,7 +879,7 @@ public:
         return true;
     }
     float hostParameterValue(int index) const {
-        if(index==kSettingsHealthIndex || index==kVoiceLimitIndex)
+        if(index==kSettingsHealthIndex || index==kSettingsVoiceStealIndex || index==kVoiceLimitIndex)
             return visualObserved_[size_t(index)].load(std::memory_order_acquire);
         const int matrix=matrixQLinkSlot(index);
         if(matrix>=0)return getNormalised(matrixQLinkTarget(size_t(matrix)));
@@ -1209,6 +1235,10 @@ public:
         if(index==kSettingsHealthIndex) {
             constexpr std::array<const char*,4> labels{{"Ready","Engine late","Engine late / Voice stolen","Voice stolen"}};
             out=labels[size_t(param(index).toPlain(hostParameterValue(index)))];
+            return true;
+        }
+        if(index==kSettingsVoiceStealIndex) {
+            out=hostParameterValue(index)>0.5f?"Voice stolen":"Ready";
             return true;
         }
         if(index==kPatchComplexityIndex) {char text[32];std::snprintf(text,sizeof(text),"x%.2f",double(plain));out=text;return true;}
@@ -3085,6 +3115,7 @@ private:
         constexpr auto healthHold=std::chrono::milliseconds(750);
         auto engineLateUntil=Clock::time_point{},voiceStolenUntil=Clock::time_point{};
         unsigned displayedHealth=0;
+        bool displayedVoiceSteal=false;
         UsableNotesReadout notifiedUsableNotes{};
         int observedPresetHeader=-1,filterLayer=0;
         int observedProgram=currentProgram();
@@ -3171,16 +3202,25 @@ private:
                 }
                 const unsigned health=(now<engineLateUntil?engineLateHealth:0u) |
                     (now<voiceStolenUntil?voiceStealHealth:0u);
-                if(health!=displayedHealth && budget && hostReady_.load(std::memory_order_acquire) && !choiceRestoreInProgress()) {
-                    displayedHealth=health;
-                    // Contiguous red ranges for the two native light overlays.
-                    const unsigned state=health^(health>>1);
-                    const float normal=param(kSettingsHealthIndex).toNormalised(float(state));
-                    visualObserved_[size_t(kSettingsHealthIndex)].store(normal,std::memory_order_release);
-                    const int published=hostParameter(kSettingsHealthIndex);
-                    if(host_ && effect_ && published>=0) {
-                        host_(effect_,audioMasterAutomate,published,0,nullptr,normal);
-                        --budget;
+                if(hostReady_.load(std::memory_order_acquire) && !choiceRestoreInProgress()) {
+                    const auto publishStatus=[&](int index,float normal) {
+                        visualObserved_[size_t(index)].store(normal,std::memory_order_release);
+                        const int published=hostParameter(index);
+                        if(host_ && effect_ && published>=0) {
+                            host_(effect_,audioMasterAutomate,published,0,nullptr,normal);
+                            --budget;
+                        }
+                    };
+                    const bool voiceStolen=(health&voiceStealHealth)!=0;
+                    if(voiceStolen!=displayedVoiceSteal && budget) {
+                        displayedVoiceSteal=voiceStolen;
+                        publishStatus(kSettingsVoiceStealIndex,voiceStolen?1.f:0.f);
+                    }
+                    if(health!=displayedHealth && budget) {
+                        displayedHealth=health;
+                        // Keep the original combined host status and its engine-late range.
+                        const unsigned state=health^(health>>1);
+                        publishStatus(kSettingsHealthIndex,param(kSettingsHealthIndex).toNormalised(float(state)));
                     }
                 }
             }
@@ -4116,6 +4156,9 @@ private:
     AudioSettings audioSettings_{};
     virion::Patch audioPatch_{};
     bool audioPatchPending_=false,audioPatchKnown_=false,audioResetPending_=false,adaptivePolyphony_=false;
+    bool hostAudioResumed_=false,resumedEngineThread_=false;
+    size_t resumedWorkerCount_=1;
+    int resumedBlockSize_=0;
     double resetWidth_=1,renderTempo_=-1,lastTempo_=-1,width_=1,widthDecay_=0,hostRate_=48000;
     double masterGain_=1,masterTarget_=1;
     int masterSetting_=kMasterVolumeUnity;
@@ -4152,6 +4195,7 @@ private:
         for(const int index:kNativeCurveEndParameters)result[size_t(index)]=true;
         result[kVisualFrameIndex]=true;result[kNativeCurveTimeIndex]=true;
         result[kSettingsHealthIndex]=true;
+        result[kSettingsVoiceStealIndex]=true;
         result[kVoiceLimitIndex]=true;
         result[kNativeFilterPreviewIndex]=true;result[kNativeFilterFrameIndex]=true;
         for(const auto& bank:kAllNativeFilterPreviewParameters)for(const int index:bank)result[size_t(index)]=true;
@@ -4386,11 +4430,22 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
     }
     if(effect && effect->object) {
         auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
-        if(opcode==effMainsChanged && value!=0) {
-            plugin.resumeAudio();
-            return 0;
+        switch(opcode) {
+            case effMainsChanged:
+                if(value)plugin.resumeAudio();
+                else plugin.suspendHostAudio();
+                return 0;
+            case effStartProcess:
+                plugin.startHostAudio();
+                return 0;
+            case effSetSampleRate:
+                plugin.configureHostAudio(double(opt),plugin.maxBlockSize());
+                return 0;
+            case effSetBlockSize:
+                plugin.configureHostAudio(plugin.sampleRate(),int(value));
+                return 0;
+            default:break;
         }
-        if(opcode==effMainsChanged || opcode==effSetSampleRate || opcode==effSetBlockSize)plugin.stopEngineThread();
     }
     if(opcode==effSetProgram && effect && effect->object) {
         auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));

@@ -49,9 +49,8 @@ synthesis lanes. Changes to the other patch penalties only affect new note
 admission. The compatibility API `activeVoices()` counts notes. The occupancy APIs are
 `activePolyphonicNotes()`, `unisonVoicesPerNote()` and `activeSynthesisVoices()`.
 
-Settings displays the combined **Voice limit** of the running banks and the
-selected limit when it differs. **Usable notes** sums the per-bank patch-adjusted
-limits reported by the render engine and shows that sum out of the combined
+Settings shows **Usable notes** and the voice limit together. It sums the per-bank
+patch-adjusted limits reported by the render engine and shows that sum out of the combined
 synthesis voice budget. Held notes and AMP release tails both occupy slots. A pending
 worker selection recalculates a second count after the arrow for the next audio
 resume. Patches that require one bank show the one-bank calculation. New notes
