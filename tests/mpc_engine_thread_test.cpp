@@ -56,6 +56,8 @@ struct Instance {
     AEffect* effect = createVirionEffect(&callback);
     VstTimeInfo clock{};
     std::atomic<unsigned> healthUpdates{0}, healthUpdatesFromAudio{0};
+    std::atomic<int> resizeOnIoChanged{0};
+    std::atomic<unsigned> reentrantBlockChanges{0};
     inline static thread_local bool inAudioCallback = false;
 
     Instance() {
@@ -76,6 +78,16 @@ struct Instance {
             return 2400;
         if (opcode == audioMasterGetTime && effect && effect->user)
             return reinterpret_cast<VstIntPtr>(&static_cast<Instance*>(effect->user)->clock);
+        if (opcode == audioMasterIOChanged && effect && effect->user) {
+            auto& instance = *static_cast<Instance*>(effect->user);
+            const int blockSize=instance.resizeOnIoChanged.exchange(0,std::memory_order_acq_rel);
+            if(blockSize>0) {
+                instance.reentrantBlockChanges.fetch_add(1,std::memory_order_relaxed);
+                instance.dispatch(effSetBlockSize,0,blockSize);
+                instance.dispatch(effStartProcess);
+            }
+            return 1;
+        }
         if (opcode == audioMasterAutomate && effect && effect->user) {
             auto& instance = *static_cast<Instance*>(effect->user);
             if (instance.virion().canonicalHostParameter(index) == kSettingsHealthIndex) {
@@ -91,6 +103,13 @@ struct Instance {
         check(index >= 0 && index < kNativeMpcParameterLimit && index < effect->numParams,
               "Settings health has an addressable native handle");
         return int(virion().param(kSettingsHealthIndex).toPlain(effect->getParameter(effect,index)));
+    }
+
+    bool voiceStealLight() const {
+        const int index=virion().hostParameter(kSettingsVoiceStealIndex);
+        check(index>=0 && index<kNativeMpcParameterLimit && index<effect->numParams,
+              "the independent voice-steal light has an addressable native handle");
+        return effect->getParameter(effect,index)>=.5f;
     }
 
     std::string parameterDisplay(int canonical) const {
@@ -815,6 +834,8 @@ void testFactoryMwaveVoiceBudget() {
     check(plugin.activeVoices()==8 && full.finalActiveNotes==8 &&
           full.requestsWithVoiceSteals==0 && full.missingFrames==0,
           "all eight MwaveLd notes fit before any voice is stolen");
+    instance.waitForDisplay();
+    check(!instance.voiceStealLight(),"the native MwaveLd voice-steal light stays off for the first eight notes");
     for(int note=48;note<56;++note)
         check(plugin.heldRenderNoteForTest(note),"every MwaveLd chord note retains its own held slot");
 
@@ -827,7 +848,7 @@ void testFactoryMwaveVoiceBudget() {
     const auto overflow=plugin.engineThreadDiagnosticsForTest();
     check(plugin.activeVoices()==8 && overflow.requestsWithVoiceSteals==1 &&
           overflow.missingFrames==0 && !plugin.heldRenderNoteForTest(48) &&
-          plugin.heldRenderNoteForTest(56),
+          plugin.heldRenderNoteForTest(56) && waitFor([&] {return instance.voiceStealLight();}),
           "MwaveLd steals its globally oldest held note only when the ninth note arrives");
 
     render({{0,0xb0,1,0}});
@@ -838,6 +859,139 @@ void testFactoryMwaveVoiceBudget() {
     check(plugin.activeVoices()==0 && plugin.activeVoiceBanksForTest()==4 &&
           plugin.engineThreadDiagnosticsForTest().requestsWithVoiceSteals==1,
           "wheel reset and note releases finish every factory voice without extra steals");
+}
+
+enum class MwaveHostLifecycle { redundantHints, changedBlock, lateProjectRestore, reentrantIoChanged };
+
+void testFactoryMwaveHostLifecycle(MwaveHostLifecycle lifecycle) {
+    Instance instance;
+    auto& plugin=instance.virion();
+    instance.dispatch(effSetProgram,0,11);
+    plugin.set(kAdaptivePolyphonyIndex,1.f);
+    plugin.set(kEngineWorkerCountIndex,lifecycle==MwaveHostLifecycle::lateProjectRestore?0.f:2.f);
+    if(lifecycle==MwaveHostLifecycle::reentrantIoChanged)instance.resizeOnIoChanged.store(512);
+    instance.start(48000,256,true);
+    int frames=lifecycle==MwaveHostLifecycle::reentrantIoChanged?512:256;
+    const auto render=[&](std::initializer_list<Midi> midi={}) {
+        const auto audio=instance.process(frames,midi);
+        instance.waitForWorker();
+        return audio;
+    };
+    for(int block=0;block<3;++block)render();
+    check(plugin.nativeOscillatorsReady() && plugin.getInt(kResourceStatusIndex)==0 &&
+          plugin.noteLimitPerBankForTest()==2,
+          "host-lifecycle regression loads original MwaveLd resources and its two-note bank budget");
+
+    if(lifecycle==MwaveHostLifecycle::redundantHints) {
+        render({{0,0x90,48,100}});
+        check(plugin.heldRenderNoteForTest(48),"a factory note is sounding before duplicate configuration hints");
+        instance.dispatch(effSetBlockSize,0,256);
+        instance.dispatch(effSetSampleRate,0,0,nullptr,48000.f);
+    } else if(lifecycle==MwaveHostLifecycle::changedBlock) {
+        frames=512;
+        instance.dispatch(effSetBlockSize,0,frames);
+    } else if(lifecycle==MwaveHostLifecycle::lateProjectRestore) {
+        check(plugin.activeVoiceBanksForTest()==1,"the late-restore fixture initially has one worker");
+        Instance saved;
+        saved.dispatch(effSetProgram,0,11);
+        saved.virion().set(kAdaptivePolyphonyIndex,1.f);
+        saved.virion().set(kEngineWorkerCountIndex,2.f);
+        saved.requestThread(true);
+        void* bytes=nullptr;
+        const auto length=saved.dispatch(effGetChunk,0,0,&bytes);
+        check(length>0 && bytes,"save the four-worker factory project for a post-mains restore");
+        std::vector<uint8_t> chunk(static_cast<const uint8_t*>(bytes),static_cast<const uint8_t*>(bytes)+length);
+        check(instance.dispatch(effSetChunk,0,length,chunk.data())!=0 &&
+              plugin.engineWorkerCountRequested()==4,
+              "a project restored after mains requests four workers before StartProcess");
+    } else {
+        check(instance.reentrantBlockChanges.load()==1 && plugin.maxBlockSize()==512,
+              "IOChanged synchronously resizes and restarts the running host exactly once");
+    }
+    instance.dispatch(effStartProcess);
+    for(int block=0;block<3;++block)render();
+    std::cout<<"Mwave lifecycle mode="<<int(lifecycle)<<" requested="<<plugin.engineWorkerCountRequested()
+             <<" active="<<plugin.activeVoiceBanksForTest()<<" per-bank="<<plugin.noteLimitPerBankForTest()
+             <<" status="<<instance.parameterDisplay(kVoiceLimitIndex)
+             <<" notes="<<instance.parameterDisplay(kPatchNoteLimitIndex)<<'\n'<<std::flush;
+    if(lifecycle==MwaveHostLifecycle::redundantHints)
+        check(plugin.heldRenderNoteForTest(48),"redundant rate/block hints and StartProcess preserve a held factory note");
+    check(plugin.engineWorkerCountRequested()==4 && plugin.activeVoiceBanksForTest()==4 &&
+          plugin.noteLimitPerBankForTest()==2,
+          "StartProcess activates four requested banks after configuration or late restore");
+    check(waitFor([&] {
+        return instance.parameterDisplay(kVoiceLimitIndex)=="Voice limit 64" &&
+            instance.parameterDisplay(kPatchNoteLimitIndex)=="Usable notes 8 / 64";
+    }),"Settings reports the active four-worker mode after each host lifecycle ordering");
+    if(lifecycle!=MwaveHostLifecycle::redundantHints)render({{0,0x90,48,100}});
+    instance.dispatch(effStartProcess);
+    render();
+    check(plugin.heldRenderNoteForTest(48),"repeated StartProcess is idempotent for a sounding factory note");
+    for(unsigned char note=49;note<56;++note)render({{0,0x90,note,100}});
+    const auto full=plugin.engineThreadDiagnosticsForTest();
+    check(plugin.activeVoices()==8 && full.finalActiveNotes==8 &&
+          full.requestsWithVoiceSteals==0 && full.missingFrames==0,
+          "all host lifecycle orderings admit eight factory notes before any steal");
+    for(int note=48;note<56;++note)
+        check(plugin.heldRenderNoteForTest(note),"host lifecycle changes retain every admitted factory note");
+    instance.waitForDisplay();
+    check(instance.health()==0 && !instance.voiceStealLight(),
+          "neither Settings warning lights before the ninth factory note");
+    render({{0,0x90,56,100}});
+    check(plugin.activeVoices()==8 && plugin.engineThreadDiagnosticsForTest().requestsWithVoiceSteals==1 &&
+          waitFor([&] {return instance.health()==3 && instance.voiceStealLight();}),
+          "the ninth factory note raises the first voice-steal event after every host ordering");
+    render({{0,0xb0,120,0}});
+    check(plugin.activeVoices()==0,"all-sound-off clears every lifecycle regression bank");
+}
+
+void testFactoryHappyVoiceBudget(int workers) {
+    Instance instance;
+    auto& plugin=instance.virion();
+    instance.dispatch(effSetProgram,0,15);
+    std::array<char,256> name{};
+    instance.dispatch(effGetProgramName,0,0,name.data());
+    check(std::string(name.data()).find("HappyLd BB")!=std::string::npos,
+          "the second factory regression selects original HappyLd BB");
+    plugin.set(kEngineWorkerCountIndex,workers==4?2.f:0.f);
+    plugin.set(kAdaptivePolyphonyIndex,1.f);
+    instance.start(48000,256,true);
+    const auto render=[&](std::initializer_list<Midi> midi={}) {
+        instance.process(256,midi);
+        instance.waitForWorker();
+    };
+    for(int block=0;block<3;++block)render();
+    const auto& patch=plugin.audiblePatch();
+    check(plugin.nativeOscillatorsReady() && plugin.getInt(kResourceStatusIndex)==0 &&
+          patch.unison==virion::UnisonCount::two && patch.oscillator3Level>0 &&
+          !virion::analogFilterMode(patch.filter1Mode) && !virion::analogFilterMode(patch.filter2Mode),
+          "HappyLd retains its authored two-lane OSC3 patch and ordinary filters");
+    const int capacity=6*workers,voices=16*workers;
+    check(plugin.activeVoiceBanksForTest()==size_t(workers) && plugin.noteLimitPerBankForTest()==6,
+          "HappyLd contributes six usable notes per active worker");
+    check(waitFor([&] {
+        return instance.parameterDisplay(kVoiceLimitIndex)=="Voice limit "+std::to_string(voices) &&
+            instance.parameterDisplay(kPatchNoteLimitIndex)=="Usable notes "+std::to_string(capacity)+
+                " / "+std::to_string(voices);
+    }),"HappyLd Settings distinguishes synthesis voices from six notes per worker");
+    for(int note=48;note<48+capacity;note+=2)
+        render({{0,0x90,static_cast<unsigned char>(note),100},
+                {1,0x90,static_cast<unsigned char>(note+1),100}});
+    const auto full=plugin.engineThreadDiagnosticsForTest();
+    check(plugin.activeVoices()==size_t(capacity) && full.finalActiveNotes==uint64_t(capacity) &&
+          full.requestsWithVoiceSteals==0 && full.missingFrames==0,
+          "HappyLd fills its combined note capacity without any premature steal");
+    for(int note=48;note<48+capacity;++note)
+        check(plugin.heldRenderNoteForTest(note),"every HappyLd factory note retains its own held slot");
+    instance.waitForDisplay();
+    check(!instance.voiceStealLight(),"the HappyLd native light stays off until its note capacity is exceeded");
+    render({{0,0x90,static_cast<unsigned char>(48+capacity),100}});
+    check(plugin.activeVoices()==size_t(capacity) &&
+          plugin.engineThreadDiagnosticsForTest().requestsWithVoiceSteals==1 &&
+          waitFor([&] {return instance.voiceStealLight();}),
+          "the seventh or twenty-fifth HappyLd note raises the first actual voice-steal light");
+    render({{0,0xb0,120,0}});
+    check(plugin.activeVoices()==0,"all-sound-off clears every HappyLd worker");
 }
 
 void testAggregateVoiceStealPriority() {
@@ -943,6 +1097,29 @@ void testUnpacedHost() {
 } // namespace
 
 int main(int argc, char** argv) {
+    if(argc==3 && std::strcmp(argv[1],"--factory-happy")==0) {
+        check(std::strcmp(argv[2],"1")==0 || std::strcmp(argv[2],"4")==0,
+              "HappyLd factory worker count is one or four");
+        testFactoryHappyVoiceBudget(std::strcmp(argv[2],"4")==0?4:1);
+        std::cout<<"PASS: actual HappyLd factory capacity and native voice-steal light\n";
+        return 0;
+    }
+    if(argc==3 && std::strcmp(argv[1],"--factory-lifecycle")==0) {
+        if(std::strcmp(argv[2],"normal")==0) {
+            testFactoryMwaveVoiceBudget();
+            std::cout<<"PASS: actual factory compact-host capacity with normal setup ordering\n";
+            return 0;
+        }
+        MwaveHostLifecycle lifecycle=MwaveHostLifecycle::redundantHints;
+        if(std::strcmp(argv[2],"changed-block")==0)lifecycle=MwaveHostLifecycle::changedBlock;
+        else if(std::strcmp(argv[2],"late-restore")==0)lifecycle=MwaveHostLifecycle::lateProjectRestore;
+        else if(std::strcmp(argv[2],"reentrant-iochanged")==0)lifecycle=MwaveHostLifecycle::reentrantIoChanged;
+        else check(std::strcmp(argv[2],"redundant-hints")==0,
+                   "factory lifecycle mode is redundant-hints, changed-block, late-restore or reentrant-iochanged");
+        testFactoryMwaveHostLifecycle(lifecycle);
+        std::cout<<"PASS: actual factory compact-host lifecycle and aggregate note capacity\n";
+        return 0;
+    }
     if (argc == 2 && std::strcmp(argv[1], "--unpaced-host") == 0) {
         testUnpacedHost();
         std::cout << "PASS: synchronous playback for the SDK's unpaced host test\n";
@@ -967,7 +1144,14 @@ int main(int argc, char** argv) {
     testWorkerVoiceBudget(2,.5f);
     testWorkerVoiceBudget(4,1.f);
     testDisplayedCapacityWaitsForRender();
-    if(requireNative)testFactoryMwaveVoiceBudget();
+    if(requireNative) {
+        testFactoryMwaveVoiceBudget();
+        for(auto lifecycle:{MwaveHostLifecycle::redundantHints,MwaveHostLifecycle::changedBlock,
+                           MwaveHostLifecycle::lateProjectRestore,MwaveHostLifecycle::reentrantIoChanged})
+            testFactoryMwaveHostLifecycle(lifecycle);
+        testFactoryHappyVoiceBudget(1);
+        testFactoryHappyVoiceBudget(4);
+    }
     testAggregateVoiceStealPriority();
     testDefaultVoiceBudgetWithoutResume();
     testShortFourBankSpans();
