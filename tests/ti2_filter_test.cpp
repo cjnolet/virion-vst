@@ -187,5 +187,45 @@ int main(){
  check(ti2::loadFilterTables(v3Input,loaded)&&loaded.hasAnalog&&loaded.hasParallelMix,"V3 resource parses");
  const auto intact=loaded.parallelProfile;std::istringstream brokenV3(v3.substr(0,v3.size()-8));
  check(!ti2::loadFilterTables(brokenV3,loaded)&&loaded.parallelProfile==intact,"truncated V3 mixer data fails atomically");
+
+ // Synthetic Hard resource verifies both the coefficient gain and saturating
+ // voice path without distributing an extracted firmware table.
+ std::string v4=v3;v4.replace(0,std::string("VirionFilterTables 3").size(),"VirionFilterTables 4");
+ std::ostringstream hard;
+ hard<<"\nhardInputGain\n";for(int i=0;i<9;++i)hard<<1048576+262144*i<<' ';
+ hard<<"\nhardOutputGain\n";for(int i=0;i<9;++i)hard<<8388607-131072*i<<' ';
+ hard<<"\nhardCurve\n";for(int i=-256;i<=257;++i)hard<<131072*std::clamp(i,-4,4)<<' ';
+ v4+=hard.str();std::istringstream hardInput(v4);
+ check(ti2::loadFilterTables(hardInput,loaded)&&loaded.hasHardVoiceSaturation,"Hard V4 resource parses");
+ check(ti2::hardVoiceSaturationDrive(loaded,0).pre==1048576 &&
+       ti2::hardVoiceSaturationDrive(loaded,64).pre==1048576 &&
+       ti2::hardVoiceSaturationDrive(loaded,68).pre==1179648 &&
+       ti2::hardVoiceSaturationDrive(loaded,127).pre==3112960,"Hard drive control holds below unity and interpolates above");
+ check(ti2::hardVoiceSaturation(loaded,-8388608,4194304)==-262144 &&
+       ti2::hardVoiceSaturation(loaded,0,4194304)==0 &&
+       ti2::hardVoiceSaturation(loaded,16384,4194304)==32768 &&
+       ti2::hardVoiceSaturation(loaded,8388607,4194304)==262144,"Hard lookup preserves signed endpoints and interpolation");
+ auto hardPatch=Patch{};
+ hardPatch.tiModulation.enabled=true;
+ hardPatch.ti2ClassicFilters=false; // Legacy imported Hard metadata.
+ hardPatch.filterSaturation=4;
+ hardPatch.oscillator1=hardPatch.oscillator2=Waveform::sine;
+ hardPatch.filter1Mode=hardPatch.filter2Mode=FilterMode::lowpass12;
+ hardPatch.cutoffHz=3000;hardPatch.cutoff2Hz=6000;
+ hardPatch.filterBalance=0;
+ hardPatch.unison=UnisonCount::two;
+ a.panic();b.panic();a.prepare(48000);b.prepare(48000);
+ check(a.setTI2FilterTables(loaded)&&b.setTI2FilterTables(loaded),"Hard resource installs in both engines");
+ check(b.setSharedUnisonFilter(true),"Hard test requests shared filtering on one engine");
+ check(a.setPatch(hardPatch)&&b.setPatch(hardPatch),"imported Hard activates in the serial backend");
+ a.noteOn(69,100);b.noteOn(69,100);
+ allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+ a.render(al.data(),ar.data(),al.size());
+ for(unsigned i=0;i<bl.size();){const auto n=std::min<std::size_t>(37,bl.size()-i);b.render(bl.data()+i,br.data()+i,n);i+=unsigned(n);}
+ allocation_probe::trackAllocations=false;
+ check(al==bl&&ar==br&&allocation_probe::allocations==0,"Hard stays per lane, block independent and allocation free");
+ b.panic();check(b.setSharedUnisonFilter(false)&&b.setTI2FilterTables(tables)&&b.setPatch(hardPatch),"V1–V3 keep the former Hard fallback");
+ b.noteOn(69,100);b.render(bl.data(),br.data(),bl.size());
+ check(al!=bl,"Hard selector affects audio with V4 installed");
  std::cout<<"PASS: recovered filter impulse, engine audio, resources, metadata, blocks, allocation and rates\n";
 }

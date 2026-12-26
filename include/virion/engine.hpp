@@ -212,9 +212,15 @@ public:
         } else if(analogFilterMode(patch_.filter1Mode)||analogFilterMode(patch_.filter2Mode))return false;
         if(tables.hasParallelMix && (!valid(tables.balanceCurve)||!valid(tables.parallelProfile)||
             int64_t(tables.parallelProfile[0])*2+tables.parallelProfile[1]<=0))return false;
+        if(tables.hasHardVoiceSaturation && (!valid(tables.hardCurve)||!valid(tables.hardInputGain)||
+            !valid(tables.hardOutputGain)||tables.hardCurve[256]!=0||
+            tables.hardInputGain.front()<=0||tables.hardOutputGain.back()<=0||
+            !std::is_sorted(tables.hardInputGain.begin(),tables.hardInputGain.end())||
+            !std::is_sorted(tables.hardOutputGain.rbegin(),tables.hardOutputGain.rend())))return false;
         ti2FilterTables_=tables;ti2FiltersLoaded_=true;
         ++filterTableGeneration_;invalidateFilterDesignCache();
         for(auto& voice:voices_)for(auto& lane:voice.lanes){lane.filter1={};lane.filter2={};}
+        refreshPatchComplexity();
         setTargets(false);
         return true;
     }
@@ -222,9 +228,10 @@ public:
     // configuration function as the audio path, without advancing voice dither.
     bool configureStaticFilter(Filter& filter,const Patch& patch,int which,double rate) const {
         const auto mode=which?patch.filter2Mode:patch.filter1Mode;
-        if(!(analogFilterMode(mode)||(ti2FiltersLoaded_ && recoveredTI2Filter(patch,unsigned(which)))))return false;
+        if(!(analogFilterMode(mode)||useRecoveredFilter(patch,unsigned(which))))return false;
         if(!ti2FiltersLoaded_ || (analogFilterMode(mode)&&!ti2FilterTables_.hasAnalog))return false;
-        configureTI2FilterModel(filter,ti2FilterTables_,which?patch.cutoff2Hz:patch.cutoffHz,which?patch.resonance2Q:patch.resonanceQ,mode,which==0&&(patch.ti2Serial6||patch.filterRouting==FilterRouting::serial6),rate,patch.analogDriveRaw);
+        const auto ingressGain=!which&&useHardVoiceSaturation(patch)?hardVoiceDrive(patch).pre:0x7fffff;
+        configureTI2FilterModel(filter,ti2FilterTables_,which?patch.cutoff2Hz:patch.cutoffHz,which?patch.resonance2Q:patch.resonanceQ,mode,which==0&&(patch.ti2Serial6||patch.filterRouting==FilterRouting::serial6),rate,patch.analogDriveRaw,0,ingressGain);
         return true;
     }
     // Setup only. Copy the resource so host lifetime cannot affect rendering.
@@ -265,7 +272,16 @@ public:
             (!ti2FiltersLoaded_||!ti2FilterTables_.hasAnalog))return false;
         for (auto identity : patch.wavetableIds) if (identity > 99) return false;
         for (auto identity : patch.classicWaveIds) if (identity > 63) return false;
+        const bool hard=useHardVoiceSaturation(patch);
+        const auto cutoff1=patch.cutoffHz,cutoff2=patch.cutoff2Hz;
         patch = sanitized(patch, sampleRate_);
+        if(hard) {
+            // Keep the full imported cutoff coordinate for the ordinary
+            // TI2 filter design when the Hard resource unlocks that backend.
+            const auto maximum=std::max(20480.0,sampleRate_*.45);
+            patch.cutoffHz=bounded(cutoff1,20.,maximum,1000.);
+            patch.cutoff2Hz=bounded(cutoff2,20.,maximum,1200.);
+        }
         // Unison pan/taper uses retained raw controls and static arithmetic,
         // not the optional oscillator/pitch lookup resources.
         if(patch.ti2UnisonMix&&!patch.ti2PitchControls)return false;
@@ -314,12 +330,13 @@ public:
         const bool addedUnisonLanes = unsigned(patch.unison) > unsigned(patch_.unison);
         const bool topologyChanged=useSharedUnisonFilter(patch)!=useSharedUnisonFilter(patch_) ||
             patch.filterRouting!=patch_.filterRouting ||
-            independentSplitFilters(patch)!=independentSplitFilters(patch_);
+            independentSplitFilters(patch)!=independentSplitFilters(patch_) ||
+            useHardVoiceSaturation(patch)!=useHardVoiceSaturation(patch_);
         std::array<bool,2> filterModesChanged{{
             topologyChanged || patch.filter1Mode!=patch_.filter1Mode ||
-                recoveredTI2Filter(patch,0)!=recoveredTI2Filter(patch_,0) || patch.ti2Serial6!=patch_.ti2Serial6,
+                useRecoveredFilter(patch,0)!=useRecoveredFilter(patch_,0) || patch.ti2Serial6!=patch_.ti2Serial6,
             topologyChanged || patch.filter2Mode!=patch_.filter2Mode ||
-                recoveredTI2Filter(patch,1)!=recoveredTI2Filter(patch_,1)}};
+                useRecoveredFilter(patch,1)!=useRecoveredFilter(patch_,1)}};
         // Preserve F2 history only for the proven imported TI saturation-only
         // backend transition. All other edits retain historical global resets.
         const bool independentSaturationBackendEdit=
@@ -779,6 +796,10 @@ private:
         right=static_cast<float>(std::clamp(output.right,-1.0,1.0));
     }
     void renderOutput(float* left,float* right,std::size_t frames,Stereo* dry) {
+        if(useHardVoiceSaturation(patch_)) {
+            renderScalar<false,true>(left,right,frames,dry);
+            return;
+        }
 #if defined(__aarch64__) && defined(__ARM_NEON)
         // Only ordinary recovered filters can use the shared integer kernel.
         const bool eligible=!useSharedUnisonFilter(patch_) && !independentSplitFilters(patch_) && (pairedFilterProcessing_ || neonVoiceBatching_) &&
@@ -821,8 +842,20 @@ private:
         // Rate Reducer precedes this bus only when the EQ path is inactive.
         return effects_.process(ingress,highpass);
     }
+    bool useHardVoiceSaturation(const Patch& patch) const noexcept {
+        return ti2FiltersLoaded_ && ti2FilterTables_.hasHardVoiceSaturation &&
+            usesTI2HardVoiceSaturation(patch);
+    }
+    bool useRecoveredFilter(const Patch& patch,unsigned which) const noexcept {
+        return ti2FiltersLoaded_ && (recoveredTI2Filter(patch,which)||useHardVoiceSaturation(patch));
+    }
+    ti2::HardVoiceSaturationDrive hardVoiceDrive(const Patch& patch) const noexcept {
+        const auto raw=unsigned(std::llround(bounded(patch.oscillatorSectionGain,0.,127./64,1.)*64));
+        return ti2::hardVoiceSaturationDrive(ti2FilterTables_,raw);
+    }
     bool useSharedUnisonFilter(const Patch& patch) const noexcept {
-        return sharedUnisonFilter_ && !independentSplitFilters(patch) && patch.unison != UnisonCount::one &&
+        return sharedUnisonFilter_ && patch.unison != UnisonCount::one &&
+            !independentSplitFilters(patch) && !useHardVoiceSaturation(patch) &&
             (patch.filter1Mode != FilterMode::bypass || patch.filter2Mode != FilterMode::bypass);
     }
     bool useTI2FilterControls(unsigned which) const noexcept {
@@ -831,16 +864,18 @@ private:
             mode!=FilterMode::bypass && (analogFilterMode(mode) || recoveredTI2Filter(patch_,which));
     }
     void refreshPatchComplexity() noexcept {
-        patchComplexity_=estimatePatchComplexity(patch_,sharedUnisonFilter_);
+        patchComplexity_=estimatePatchComplexity(patch_,useSharedUnisonFilter(patch_));
         adaptiveNoteLimit_=adaptiveNoteLimit(estimatePolyphonyBudget(patch_));
     }
-    template<bool PortableClassic24>
+    template<bool PortableClassic24,bool HardVoiceSaturation=false>
     void renderScalar(float* left,float* right,std::size_t frames,Stereo* dry) {
         if(frames && !dry)effectsProcessed_=true;
         // A releasing voice can still own shared effects or arpeggiator modulation.
         const bool retireQuietAmpRelease = !tiEffectRoutes_ && !tiArpRoutes_;
-        const bool splitFilters = independentSplitFilters(patch_);
-        const bool sharedFilter = useSharedUnisonFilter(patch_);
+        const bool splitFilters = !HardVoiceSaturation && independentSplitFilters(patch_);
+        const bool sharedFilter = !HardVoiceSaturation && useSharedUnisonFilter(patch_);
+        int32_t hardPostGain=0;
+        if constexpr(HardVoiceSaturation)hardPostGain=hardVoiceDrive(patch_).post;
 #if defined(__aarch64__) && defined(__ARM_NEON)
         const bool pairedSharedFilter = sharedFilter && (pairedFilterProcessing_ || neonVoiceBatching_) &&
             ti2FiltersLoaded_ && patch_.ti2ClassicFilters &&
@@ -1025,7 +1060,13 @@ private:
                     auto* hyperSawCoefficients=hyperSawCoefficients_.empty()?nullptr:hyperSawCoefficients_.data()+firstLane;
                     const auto filterLane = [&](Lane& lane, double input) {
                         double first,second;
-                        if constexpr(PortableClassic24) {
+                        if constexpr(HardVoiceSaturation) {
+                            const auto word=Filter::inputWord(input);
+                            const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
+                            const auto shaped=ti2::hardVoiceSaturation(ti2FilterTables_,firstWord,hardPostGain);
+                            first=shaped/1048576.0;
+                            second=lane.filter2.processWord(shaped,patch_.filter2Mode)/1048576.0;
+                        } else if constexpr(PortableClassic24) {
                             first=lane.filter1.processGenericLowpass24(input);
                             second=lane.filter2.processGenericLowpass24(parallelFilters?input:first);
                         } else if(lane.filter1.wordKernel(patch_.filter1Mode)&&lane.filter2.wordKernel(patch_.filter2Mode)) {
@@ -2668,6 +2709,7 @@ private:
         prepared = true;
     }
     double cutoffMaximum(unsigned which) const {
+        if(useHardVoiceSaturation(patch_))return std::max(20480.0,sampleRate_*.45);
         return ti2FiltersLoaded_?filterCutoffMaximum(patch_,sampleRate_,which):sampleRate_*.45;
     }
     void setTargets(bool immediate) {
@@ -2772,10 +2814,11 @@ private:
         double hz=0,q=0,rate=0;
         FilterMode mode=FilterMode::bypass;
         unsigned drive=0;
+        int32_t ingressGain=0x7fffff;
         bool serial6=false,recovered=false;
         std::uint64_t generation=0;
         bool sameDesignContext(const FilterDesignKey& other) const noexcept {
-            return rate==other.rate && mode==other.mode && drive==other.drive && serial6==other.serial6 &&
+            return rate==other.rate && mode==other.mode && drive==other.drive && ingressGain==other.ingressGain && serial6==other.serial6 &&
                 recovered==other.recovered && generation==other.generation;
         }
         bool equals(const FilterDesignKey& other) const noexcept {
@@ -2824,8 +2867,9 @@ private:
         return filterExponentRatios_[voice][filter];
     }
     const FilterDesignEntry& filterDesign(std::size_t slot,double hz,double q,FilterMode mode,bool serial6) {
-        const FilterDesignKey key{hz,q,sampleRate_,mode,patch_.analogDriveRaw,serial6,
-            ti2FiltersLoaded_ && recoveredTI2Filter(patch_,unsigned(slot%2)),filterTableGeneration_};
+        const auto ingressGain=slot%2==0 && useHardVoiceSaturation(patch_)?hardVoiceDrive(patch_).pre:0x7fffff;
+        const FilterDesignKey key{hz,q,sampleRate_,mode,patch_.analogDriveRaw,ingressGain,serial6,
+            useRecoveredFilter(patch_,unsigned(slot%2)),filterTableGeneration_};
         const auto filterSlot=slot%2;
         const auto lastIndex=filterDesignLastIndices_[filterSlot];
         if(lastIndex<filterDesignCache_.size()) {
@@ -2843,7 +2887,7 @@ private:
                     coordinates.cutoff!=entry.coordinates.cutoff ||
                     coordinates.resonance!=entry.coordinates.resonance;
                 if(redesigned) {
-                    configureTI2FilterModelAtCoordinates(entry.model,ti2FilterTables_,coordinates,mode,serial6,patch_.analogDriveRaw);
+                    configureTI2FilterModelAtCoordinates(entry.model,ti2FilterTables_,coordinates,mode,serial6,patch_.analogDriveRaw,0,ingressGain);
                     entry.coordinates=coordinates;
                 }
             } else entry.model.configure(hz,q,sampleRate_,serial6);
@@ -3103,7 +3147,7 @@ private:
                     if(copy)target.configureAnalog(model.analogCoefficients(),analogDither_.next());
                     else target.injectAnalogNoise(analogDither_.next());
                 } else if(copy) {
-                    if(ti2FiltersLoaded_ && recoveredTI2Filter(patch_,which)) {
+                    if(useRecoveredFilter(patch_,which)) {
                         std::array<int32_t,10> coefficients{};
                         (void)model.recoveredCoefficients(coefficients);
                         target.configureTI2(coefficients);

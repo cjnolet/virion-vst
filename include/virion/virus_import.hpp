@@ -240,11 +240,6 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     // Firmware relocates the old Ring Mod field. Enable it where the
     // independent wet mixer has a supported filter path.
     patch.ringModLevel = normal(get(legacyLayout && independentTI2RingMix(patch) ? 38 : 50));
-    if(patch.filterSaturation) {
-        if(analogSaturationBypass && patch.ti2ClassicFilters)
-            warn("Analog filters bypass the separate voice-saturation selector; their own ladder drive remains active.");
-        else warn("Voice saturation selection is retained but not implemented by the native filter path.");
-    }
     warn("Per-filter envelope, keyfollow and velocity controls use native musical approximations, not calibrated TI transfer laws.");
 
     constexpr std::array<double, 22> beats{{0, 0.0625, 0.125, 0.25, 0.5, 1, 2, 0.1875,
@@ -273,6 +268,13 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     auto& ti = patch.tiModulation;
     ti.portamento = get(5);
     ti.enabled = source.parameterCount == 512;
+    if(patch.filterSaturation) {
+        if(analogSaturationBypass && patch.ti2ClassicFilters)
+            warn("Analog filters bypass the separate voice-saturation selector; their own ladder drive remains active.");
+        else if (usesTI2HardVoiceSaturation(patch))
+            warn("Serial Hard voice saturation uses the private version 4 filter tables when installed.");
+        else warn("Voice saturation selection is retained but not implemented by the native filter path.");
+    }
     if (ti.enabled) {
         ti.noiseColor = get(39); ti.bendUp = get(154); ti.bendDown = get(155);
         ti.classicFmSource = std::min(get(162),6u);
@@ -485,7 +487,6 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         "Native wavetable FM requires original TI2 wave/oscillator resources; source mixing and upstream modulation remain under validation.":
         "Classic FM uses a native depth approximation for internal sources on the TI modulation path.");
     if (source.parameters[94] > 5) warn("Unknown key mode; using Hold.");
-    if (source.parameters[49]) warn("Per-filter saturation is retained but not synthesized.");
     for (std::size_t i = 240; i < 250; ++i) mapped[i] = true;
     for (std::size_t i = 0; i < std::min(source.parameterCount, source.parameters.size()); ++i)
         if (!mapped[i]) result.unmappedParameters.push_back(i);

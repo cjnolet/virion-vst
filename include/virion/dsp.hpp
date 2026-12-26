@@ -280,7 +280,7 @@ inline TI2FilterCoordinates ti2FilterCoordinates(double hz,double q,double rate)
 }
 inline void configureTI2FilterModelAtCoordinates(Filter& filter,const ti2::FilterTables& tables,
                                                 TI2FilterCoordinates coordinates,FilterMode mode,
-                                                bool serial6,unsigned drive,int32_t noise=0) {
+                                                bool serial6,unsigned drive,int32_t noise=0,int32_t ingressGain=0x7fffff) {
     auto shape=ti2::FilterShape::lowpass;
     if(mode==FilterMode::highpass12 || mode==FilterMode::highpass24)shape=ti2::FilterShape::highpass;
     else if(mode==FilterMode::bandpass)shape=ti2::FilterShape::bandpass;
@@ -290,11 +290,11 @@ inline void configureTI2FilterModelAtCoordinates(Filter& filter,const ti2::Filte
         filter.configureAnalog(ti2::analogCoefficients(tables,coordinates.cutoff,coordinates.resonance,drive),noise);
         return;
     }
-    filter.configureTI2(ti2::filterCoefficients(tables,coordinates.cutoff,coordinates.resonance,shape,cascade));
+    filter.configureTI2(ti2::filterCoefficients(tables,coordinates.cutoff,coordinates.resonance,shape,cascade,ingressGain));
 }
 inline void configureTI2FilterModel(Filter& filter,const ti2::FilterTables& tables,double hz,double q,
-                                   FilterMode mode,bool serial6,double rate,unsigned drive,int32_t noise=0) {
-    configureTI2FilterModelAtCoordinates(filter,tables,ti2FilterCoordinates(hz,q,rate),mode,serial6,drive,noise);
+                                   FilterMode mode,bool serial6,double rate,unsigned drive,int32_t noise=0,int32_t ingressGain=0x7fffff) {
+    configureTI2FilterModelAtCoordinates(filter,tables,ti2FilterCoordinates(hz,q,rate),mode,serial6,drive,noise,ingressGain);
 }
 using Lowpass = Filter;
 
