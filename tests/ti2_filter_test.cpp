@@ -113,6 +113,12 @@ int main(){
  check(splitCenter[0]==splitCenter[1] && std::abs(splitCenter[0]-.707)<1e-6 &&
        splitLeft[0]>.999 && splitLeft[1]==0 && splitRight[0]<1e-6 && splitRight[1]>.999,
        "Split balance retains the recovered center and endpoint gains");
+ check(ti2::serialResonance(1710,0x400000,1710,0x400000)==3407872 &&
+       ti2::serialResonance(1710,0x200000,1710,0x400000)==3801088 &&
+       ti2::serialResonance(1710,0x600000,1710,0x400000)==3014656,
+       "coincident serial low-pass cutoffs damp Filter 2 in the recovered feedback coordinate");
+ check(ti2::serialResonance(1710,0x400000,1838,0x400000)==0x400000,
+       "the serial feedback correction ends at the original cutoff separation");
  {
   const auto renderSplit=[](const Patch& p,bool shared,unsigned blocks) {
    auto engine=std::make_unique<Engine>();
