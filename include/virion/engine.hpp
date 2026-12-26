@@ -967,7 +967,7 @@ private:
     bool useTI2FilterControls(unsigned which) const noexcept {
         const auto mode=which ? patch_.filter2Mode : patch_.filter1Mode;
         return ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix && patch_.tiModulation.enabled &&
-            mode!=FilterMode::bypass && (analogFilterMode(mode) || recoveredTI2Filter(patch_,which));
+            mode!=FilterMode::bypass && (analogFilterMode(mode) || useRecoveredFilter(patch_,which));
     }
     void refreshPatchComplexity() noexcept {
         patchComplexity_=estimatePatchComplexity(patch_,useSharedUnisonFilter(patch_));
