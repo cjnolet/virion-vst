@@ -905,15 +905,12 @@ void testFactoryMwaveHostLifecycle(MwaveHostLifecycle lifecycle) {
               plugin.engineWorkerCountRequested()==4,
               "a project restored after mains requests four workers before StartProcess");
     } else {
-        check(instance.reentrantBlockChanges.load()==1 && plugin.maxBlockSize()==512,
-              "IOChanged synchronously resizes and restarts the running host exactly once");
+        check(instance.reentrantBlockChanges.load()==1 && plugin.maxBlockSize()==512 &&
+              plugin.activeVoiceBanksForTest()==4,
+              "IOChanged synchronously rebuilds all four banks before any later StartProcess");
     }
     instance.dispatch(effStartProcess);
     for(int block=0;block<3;++block)render();
-    std::cout<<"Mwave lifecycle mode="<<int(lifecycle)<<" requested="<<plugin.engineWorkerCountRequested()
-             <<" active="<<plugin.activeVoiceBanksForTest()<<" per-bank="<<plugin.noteLimitPerBankForTest()
-             <<" status="<<instance.parameterDisplay(kVoiceLimitIndex)
-             <<" notes="<<instance.parameterDisplay(kPatchNoteLimitIndex)<<'\n'<<std::flush;
     if(lifecycle==MwaveHostLifecycle::redundantHints)
         check(plugin.heldRenderNoteForTest(48),"redundant rate/block hints and StartProcess preserve a held factory note");
     check(plugin.engineWorkerCountRequested()==4 && plugin.activeVoiceBanksForTest()==4 &&
@@ -923,6 +920,10 @@ void testFactoryMwaveHostLifecycle(MwaveHostLifecycle lifecycle) {
         return instance.parameterDisplay(kVoiceLimitIndex)=="Voice limit 64" &&
             instance.parameterDisplay(kPatchNoteLimitIndex)=="Usable notes 8 / 64";
     }),"Settings reports the active four-worker mode after each host lifecycle ordering");
+    std::cout<<"Mwave lifecycle mode="<<int(lifecycle)<<" requested="<<plugin.engineWorkerCountRequested()
+             <<" active="<<plugin.activeVoiceBanksForTest()<<" per-bank="<<plugin.noteLimitPerBankForTest()
+             <<" status="<<instance.parameterDisplay(kVoiceLimitIndex)
+             <<" notes="<<instance.parameterDisplay(kPatchNoteLimitIndex)<<'\n'<<std::flush;
     if(lifecycle!=MwaveHostLifecycle::redundantHints)render({{0,0x90,48,100}});
     instance.dispatch(effStartProcess);
     render();
