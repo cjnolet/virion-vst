@@ -535,10 +535,13 @@ def build(sdk, *, native_tabs=False):
                     if state=='warning':
                         mpc_extra_panels.when(lamp,f'RangedEnabling/{first}/{last}/4/{handle}',ui)
                     children.append(lamp)
-            steal_status=label('Voice allocation status',None,'1108 46 150 21',14,'ffb8bac0',kind='Value')
-            status_remap=mpc_navigation.get(mpc_navigation.get(steal_status,'handle remapping'),'map')
-            status_remap.append(ui.obj(('key','Data'),('value',f'Parameter {byid["visual.settings.noteAllocation"]}')))
-            children.append(steal_status)
+            for name,identity,bounds in (
+                    ('Audio engine status','visual.settings.audioIssue','902 46 170 21'),
+                    ('Voice allocation status','visual.settings.noteAllocation','1108 46 150 21')):
+                status=label(name,None,bounds,14,'ffb8bac0',kind='Value')
+                status_remap=mpc_navigation.get(mpc_navigation.get(status,'handle remapping'),'map')
+                status_remap.append(ui.obj(('key','Data'),('value',f'Parameter {byid[identity]}')))
+                children.append(status)
             d.rounded_rectangle((24,92,1256,256),radius=8,fill=PANEL)
             for x,y,w,h in ((24,278,440,298),(488,278,768,298)):
                 d.rounded_rectangle((x,y,x+w,y+h),radius=8,fill=PANEL,outline=EDGE)

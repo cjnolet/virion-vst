@@ -307,11 +307,14 @@ Workers** starts at 1. Changes to these settings take effect when the host
 next restarts plugin audio. Compatible NEON batching and
 the shared unison filter run automatically.
 
-Two lights in the **SETTINGS** header show recent playback events. **Audio
-Engine** turns red when the engine worker misses a block deadline and Virion
-fills the missing frames with silence. **Voice Steal** turns red when a new
-note replaces an active or releasing note at the polyphony limit. Each light
-returns to green about three quarters of a second after its last event.
+The **Audio Engine** light shows **Buffer underrun** when Virion fills missing
+worker audio with silence and **Late callback** when the plugin callback
+takes longer than the delivered buffer's duration. **Underrun + late** means
+both occurred within the indicator's 750 ms hold. The callback budget uses
+the frame count and sample rate supplied by the MPC SDK.
+**Voice Steal** turns red when a new note replaces a held or sustained note.
+Each light returns to green about three quarters of a second after its last
+event.
 
 - **Engine Thread** moves synthesis to a dedicated worker. With configured
   blocks of 128 frames or less, the host reports a two-block engine delay.

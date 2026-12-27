@@ -437,6 +437,7 @@ void testMatrixArpAlignedPlayback(double rate) {
 
 void testStalledWorker() {
     Instance instance;
+    instance.virion().setHostCallbackDurationForTest(std::chrono::nanoseconds(0));
     instance.loadTone();
     instance.start(48000, 256, true);
     check(instance.process(256, {{0, 0x90, 60, 100}}).silent(),
@@ -487,11 +488,64 @@ void testStalledWorker() {
           "nonblocking starvation records missing output, rejected work and stale responses");
     check(delivery.peakActiveNotes>=1 && delivery.submitted==delivery.completed,
           "worker telemetry observes actual admitted voices and completed work");
-    check(waitFor([&] { return instance.health()==1 && instance.healthUpdates==1; }),
-          "missing post-latency output turns only the engine light red");
-    check(waitFor([&] { return instance.health()==0 && instance.healthUpdates==2; }),
-          "the engine warning expires and publishes its green edge");
+    check(waitFor([&] { return instance.health()==1 && instance.healthUpdates==1 &&
+                              instance.parameterDisplay(kSettingsAudioIssueIndex)=="Buffer underrun"; }),
+          "missing post-latency output turns only the engine light red and identifies the gap");
+    check(waitFor([&] { return instance.health()==0 && instance.healthUpdates==2 &&
+                              instance.parameterDisplay(kSettingsAudioIssueIndex)=="Ready"; }),
+          "the engine warning and gap reason expire together");
     check(instance.healthUpdatesFromAudio==0,"worker starvation sends no health notification from audio");
+}
+
+void testCallbackOverrunHealth() {
+    using namespace std::chrono_literals;
+    Instance instance;
+    auto& plugin=instance.virion();
+    instance.loadTone();
+    plugin.setHostCallbackDurationForTest(0ns);
+    instance.start(44100,256,true);
+    instance.process(256,{{0,0x90,60,100}});
+    instance.waitForWorker();
+    for(int block=0;block<3;++block) {
+        instance.process(256);
+        instance.waitForWorker();
+    }
+
+    // The host configured 256 frames, but this callback delivers 32.
+    // At 44.1 kHz its available period is between 725 and 726 us.
+    plugin.setHostCallbackDurationForTest(725us);
+    check(!instance.process(32).silent(),"on-budget callback delivers the held note");
+    instance.waitForWorker();
+    instance.waitForDisplay();
+    check(instance.health()==0 && instance.parameterDisplay(kSettingsAudioIssueIndex)=="Ready",
+          "an on-budget callback leaves the Audio Engine light green");
+
+    plugin.setHostCallbackDurationForTest(726us);
+    check(!instance.process(32).silent(),"over-budget callback still delivers audio");
+    instance.waitForWorker();
+    check(plugin.engineThreadDiagnosticsForTest().missingFrames==0,"the worker delivered every expected sample");
+    check(waitFor([&] { return instance.health()==1 &&
+                              instance.parameterDisplay(kSettingsAudioIssueIndex)=="Late callback"; }),
+          "an overrun without a gap turns only the Audio Engine light red");
+    const int index=plugin.hostParameter(kSettingsAudioIssueIndex);
+    instance.effect->setParameter(instance.effect,index,0.f);
+    check(instance.dispatch(effCanBeAutomated,index)==0 && plugin.getInt(kSettingsAudioIssueIndex)==0 &&
+          instance.parameterDisplay(kSettingsAudioIssueIndex)=="Late callback",
+          "the live reason is read-only and kept out of saved parameter values");
+
+    plugin.pauseEngineWorkerForTest(true);
+    check(waitFor([&] {return plugin.engineWorkerPausedForTest();}),"pause the worker for a combined incident");
+    for(int block=0;block<10;++block)instance.process(32);
+    check(plugin.engineThreadDiagnosticsForTest().missingFrames>0,"the combined incident contains missing audio");
+    check(waitFor([&] { return instance.health()==1 &&
+                              instance.parameterDisplay(kSettingsAudioIssueIndex)=="Underrun + late"; }),
+          "both issues appear together without triggering the Voice Steal light");
+    plugin.pauseEngineWorkerForTest(false);
+    instance.waitForWorker();
+    check(waitFor([&] { return instance.health()==0 &&
+                              instance.parameterDisplay(kSettingsAudioIssueIndex)=="Ready"; }),
+          "the Audio Engine light and reason return to Ready");
+    check(instance.healthUpdatesFromAudio==0,"overrun reporting sends no notification from audio");
 }
 
 void testExpiredBacklog() {
@@ -670,6 +724,7 @@ void testCallbackRescueDefersAllSoundOff() {
 
 void testSettingsVoiceHealth(bool threaded) {
     Instance instance;
+    instance.virion().setHostCallbackDurationForTest(std::chrono::nanoseconds(0));
     instance.loadTone();
     instance.virion().set(kAdaptivePolyphonyIndex,0);
     instance.start(48000,256,threaded);
@@ -691,7 +746,8 @@ void testSettingsVoiceHealth(bool threaded) {
     if(threaded)instance.waitForWorker();
     check(waitFor([&] { return instance.health()==3 && instance.healthUpdates==1; }),
           "replacing a note turns only the voice steal light red");
-    check(instance.parameterDisplay(kSettingsNoteAllocationIndex)=="Note stolen",
+    check(instance.parameterDisplay(kSettingsNoteAllocationIndex)=="Note stolen" &&
+          instance.parameterDisplay(kSettingsAudioIssueIndex)=="Ready",
           "the separate allocation readout identifies the held note replacement");
     const int index=instance.virion().hostParameter(kSettingsHealthIndex);
     instance.effect->setParameter(instance.effect,index,1.f);
@@ -1660,6 +1716,14 @@ void testUnpacedHost() {
 } // namespace
 
 int main(int argc, char** argv) {
+    if(argc==2 && std::strcmp(argv[1],"--audio-engine-status")==0) {
+        testStalledWorker();
+        testCallbackOverrunHealth();
+        testSettingsVoiceHealth(false);
+        testSettingsVoiceHealth(true);
+        std::cout<<"PASS: Audio Engine status distinguishes underruns and late callbacks from voice steals\n";
+        return 0;
+    }
     if(argc==2 && std::strcmp(argv[1],"--matrix-arp-pcm")==0) {
         testMatrixArpAlignedPlayback(48000);
         testMatrixArpAlignedPlayback(44100);
@@ -1714,6 +1778,7 @@ int main(int argc, char** argv) {
     testMatrixArpAlignedPlayback(44100);
     testOneFrameCallbacks();
     testStalledWorker();
+    testCallbackOverrunHealth();
     testExpiredBacklog();
     testAdaptiveDelayRecovery(false);
     testAdaptiveDelayRecovery(true);

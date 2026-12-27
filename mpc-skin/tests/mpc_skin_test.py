@@ -1581,6 +1581,7 @@ class MpcSkinTests(unittest.TestCase):
                'visual.settings.voiceLimit':'Settings voice limit',
                'visual.settings.activeVoices':'Settings active voices',
                'visual.settings.noteAllocation':'Voice allocation status',
+               'visual.settings.audioIssue':'Audio engine status',
                'visual.patchFx':'Patch global effects'}
         targets=set(self._native_screen_qlinks(native_tab).values())
         for identity,name in names.items():
@@ -2425,6 +2426,12 @@ class MpcSkinTests(unittest.TestCase):
         health,=[slot for slot,index in enumerate(mapping)
                  if index>=0 and self.params[index]['id']=='visual.settings.health']
         settings=next(tab for tab in page['tabs'] if tab['tabName']=='SETTINGS')
+        issue,=[slot for slot,index in enumerate(mapping)
+                if index>=0 and self.params[index]['id']=='visual.settings.audioIssue']
+        status,=[node for node in settings['componentDefinition']['componentsData']
+                 if node['componentData']['name']=='Audio engine status']
+        self.assertEqual(status['handle remapping']['map'],
+                         [{'key':'Data','value':f'Parameter {issue}'}])
         lamps=[node for node in settings['componentDefinition']['componentsData']
                if node['componentData']['name'].startswith('Settings health light ')]
         self.assertEqual(len(lamps),4)

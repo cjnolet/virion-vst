@@ -370,6 +370,7 @@ def generate_header(parameters):
            f'constexpr int kSettingsVoiceStealIndex={byid["visual.settings.voiceSteal"]};',
            f'constexpr int kSettingsActiveVoicesIndex={byid["visual.settings.activeVoices"]};',
            f'constexpr int kSettingsNoteAllocationIndex={byid["visual.settings.noteAllocation"]};',
+           f'constexpr int kSettingsAudioIssueIndex={byid["visual.settings.audioIssue"]};',
            'constexpr int kMacroStart=1;', 'inline void declareParameters(mpc::Plugin& plugin) {']
     for p in parameters:
         args=[json.dumps(p['id']),json.dumps(p['name'])]
@@ -971,7 +972,8 @@ def main():
             ('visual.settings.voiceLimit','Voice Limit','int',0,9,1,''),
             ('visual.settings.voiceSteal','Voice Steal','bool',0,1,0,''),
             ('visual.settings.activeVoices','Active Voices','int',0,64*513+512,0,''),
-            ('visual.settings.noteAllocation','Note Allocation','int',0,2,0,'')]:
+            ('visual.settings.noteAllocation','Note Allocation','int',0,2,0,''),
+            ('visual.settings.audioIssue','Audio Engine Status','int',0,3,0,'')]:
         if not any(p['id']==identity for p in parameters):
             parameters.append(dict(id=identity,name=name,kind=kind,min=minimum,max=maximum,
                                    default=default,scale=1,unit=unit,readonly=True))

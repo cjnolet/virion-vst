@@ -78570,5 +78570,16 @@
     "scale": 1,
     "unit": "",
     "readonly": true
+  },
+  {
+    "id": "visual.settings.audioIssue",
+    "name": "Audio Engine Status",
+    "kind": "int",
+    "min": 0,
+    "max": 3,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
   }
 ]

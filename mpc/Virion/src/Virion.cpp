@@ -595,6 +595,9 @@ public:
     }
     static inline int fixedEngineDelayForTest=0;
     static inline bool disableCallbackRescueForTest=false;
+    void setHostCallbackDurationForTest(std::chrono::nanoseconds duration) {
+        hostCallbackDurationForTest_=duration;
+    }
     uint64_t rescuedBlocksForTest() const {
         return threadedAudio_?threadedAudio_->rescuedBlocks:0;
     }
@@ -867,6 +870,23 @@ public:
         const int status=resourceStatus_.load(std::memory_order_acquire);
         if(status!=getInt(kResourceStatusIndex))publishParameter(kResourceStatusIndex,float(status));
         for(auto& pending:pendingWavetableOptInState_)pending.store(false);
+    }
+    void processHostAudio(float** inputs,float** outputs,int frames) {
+        if(!nativeTabs_) {
+            internalProcess(inputs,outputs,frames);
+            return;
+        }
+        // The SDK gives us the delivered frame count and sample rate, but no
+        // absolute hardware deadline. Measure the complete SDK callback span.
+        const double rate=sampleRate();
+        const auto start=AudioClock::now();
+        internalProcess(inputs,outputs,frames);
+        double elapsed=std::chrono::duration<double>(AudioClock::now()-start).count();
+#ifdef VIRION_ADAPTER_TEST
+        if(hostCallbackDurationForTest_)elapsed=hostCallbackDurationForTest_->count();
+#endif
+        if(elapsed*rate>frames)
+            audioHealthEvents_.fetch_or(engineOverrunHealth,std::memory_order_relaxed);
     }
     bool nativeOscillatorsReady() const {return oscillatorsReady_;}
     bool choiceRestoreInProgress()const {return choiceRestoreDepth_.load(std::memory_order_acquire)!=0;}
@@ -1269,6 +1289,11 @@ public:
     bool formatValue(int index,float plain,std::string& out) override {
         if(index==kSettingsHealthIndex) {
             constexpr std::array<const char*,4> labels{{"Ready","Engine late","Engine late / Voice stolen","Voice stolen"}};
+            out=labels[size_t(param(index).toPlain(hostParameterValue(index)))];
+            return true;
+        }
+        if(index==kSettingsAudioIssueIndex) {
+            constexpr std::array<const char*,4> labels{{"Ready","Buffer underrun","Late callback","Underrun + late"}};
             out=labels[size_t(param(index).toPlain(hostParameterValue(index)))];
             return true;
         }
@@ -3163,8 +3188,9 @@ private:
         auto automaticPlotsDue=Clock::time_point{};
         auto nextVoiceOccupancy=Clock::time_point{};
         constexpr auto healthHold=std::chrono::milliseconds(750);
-        auto engineLateUntil=Clock::time_point{},voiceStolenUntil=Clock::time_point{},releaseReusedUntil=Clock::time_point{};
-        unsigned displayedHealth=0;
+        auto engineGapUntil=Clock::time_point{},engineOverrunUntil=Clock::time_point{};
+        auto voiceStolenUntil=Clock::time_point{},releaseReusedUntil=Clock::time_point{};
+        unsigned displayedHealth=0,displayedAudioIssue=0;
         using Steal=virion::Engine::VoiceSteal;
         Steal displayedAllocation=Steal::none;
         bool displayedVoiceSteal=false;
@@ -3255,11 +3281,13 @@ private:
                 }
                 if(audioHealthEvents_.load(std::memory_order_relaxed)) {
                     const unsigned events=audioHealthEvents_.exchange(0,std::memory_order_relaxed);
-                    if(events&engineLateHealth)engineLateUntil=now+healthHold;
+                    if(events&engineGapHealth)engineGapUntil=now+healthHold;
+                    if(events&engineOverrunHealth)engineOverrunUntil=now+healthHold;
                     if(events&voiceStealHealth)voiceStolenUntil=now+healthHold;
                     if(events&releaseReuseHealth)releaseReusedUntil=now+healthHold;
                 }
-                const unsigned health=(now<engineLateUntil?engineLateHealth:0u) |
+                const unsigned audioIssue=unsigned(now<engineGapUntil) | (unsigned(now<engineOverrunUntil)<<1);
+                const unsigned health=(audioIssue?engineGapHealth:0u) |
                     (now<voiceStolenUntil?voiceStealHealth:0u);
                 if(hostReady_.load(std::memory_order_acquire) && !choiceRestoreInProgress()) {
                     const auto publishStatus=[&](int index,float normal) {
@@ -3286,6 +3314,10 @@ private:
                         // Keep the original combined host status and its engine-late range.
                         const unsigned state=health^(health>>1);
                         publishStatus(kSettingsHealthIndex,param(kSettingsHealthIndex).toNormalised(float(state)));
+                    }
+                    if(audioIssue!=displayedAudioIssue && budget) {
+                        displayedAudioIssue=audioIssue;
+                        publishStatus(kSettingsAudioIssueIndex,param(kSettingsAudioIssueIndex).toNormalised(float(audioIssue)));
                     }
                     const auto active=renderVoiceOccupancy_.load(std::memory_order_acquire);
                     if(active!=displayedOccupancy && budget) {
@@ -3577,12 +3609,12 @@ private:
         return setting==0?0.0:std::pow(10.0,masterVolumeDb(setting)/20.0);
     }
     static constexpr int audioJobFrames=256,maxThreadedBlockFrames=8192;
-    static constexpr unsigned engineLateHealth=1u,voiceStealHealth=2u,releaseReuseHealth=4u;
+    static constexpr unsigned engineGapHealth=1u,voiceStealHealth=2u,releaseReuseHealth=4u,engineOverrunHealth=8u;
     // Both counts drive repaint even when only one of them changes.
     static constexpr unsigned voiceOccupancyStride=1+VirionVoiceWorkers::maxBanks*virion::Engine::maxSynthesisVoices;
     static constexpr bool runtimeSettingsReadout(int index) noexcept {
         return index==kSettingsHealthIndex || index==kSettingsVoiceStealIndex || index==kVoiceLimitIndex ||
-            index==kSettingsActiveVoicesIndex || index==kSettingsNoteAllocationIndex;
+            index==kSettingsActiveVoicesIndex || index==kSettingsNoteAllocationIndex || index==kSettingsAudioIssueIndex;
     }
     using ControllerValues=std::array<int,15>;
     struct AudioSettings {
@@ -4064,7 +4096,7 @@ private:
     }
     void accountThreadedOutput(ThreadedAudio& audio,uint64_t expected,uint64_t delivered,uint64_t stale) {
         const auto missing=expected-delivered;
-        if(missing && nativeTabs_)audioHealthEvents_.fetch_or(engineLateHealth,std::memory_order_relaxed);
+        if(missing && nativeTabs_)audioHealthEvents_.fetch_or(engineGapHealth,std::memory_order_relaxed);
 #ifdef VIRION_ADAPTER_TEST
         audio.expectedFrames.fetch_add(expected,std::memory_order_relaxed);
         audio.deliveredFrames.fetch_add(delivered,std::memory_order_relaxed);
@@ -4360,6 +4392,9 @@ private:
     std::atomic<bool> ready_{false};
     static_assert(std::atomic<unsigned>::is_always_lock_free,"audio health events must remain lock-free");
     std::atomic<unsigned> audioHealthEvents_{0};
+#ifdef VIRION_ADAPTER_TEST
+    std::optional<std::chrono::duration<double>> hostCallbackDurationForTest_;
+#endif
     std::atomic<unsigned> renderVoiceOccupancy_{0};
     std::atomic<bool> voiceOccupancyRequested_{false};
     struct RenderNoteBudget {
@@ -4392,6 +4427,7 @@ private:
         for(const int index:kNativeCurveEndParameters)result[size_t(index)]=true;
         result[kVisualFrameIndex]=true;result[kNativeCurveTimeIndex]=true;
         result[kSettingsHealthIndex]=true;
+        result[kSettingsAudioIssueIndex]=true;
         result[kSettingsVoiceStealIndex]=true;
         result[kSettingsActiveVoicesIndex]=true;
         result[kSettingsNoteAllocationIndex]=true;
@@ -4699,6 +4735,10 @@ static float virionGetParameter(AEffect* effect,VstInt32 index) {
     const auto* plugin=effect?static_cast<Virion*>(mpc::detail::self(effect)):nullptr;
     return plugin?plugin->hostParameterValue(plugin->canonicalHostParameter(index)):0.f;
 }
+static void virionProcessReplacing(AEffect* effect,float** inputs,float** outputs,VstInt32 frames) {
+    auto* plugin=effect?static_cast<Virion*>(mpc::detail::self(effect)):nullptr;
+    if(plugin && frames>0)plugin->processHostAudio(inputs,outputs,int(frames));
+}
 [[maybe_unused]] static AEffect* createVirionEffect(audioMasterCallback host) {
     auto* effect=createVirionSdkEffect(host);
     if(!effect)return nullptr;
@@ -4707,6 +4747,7 @@ static float virionGetParameter(AEffect* effect,VstInt32 index) {
     if(count<0){mpc::detail::dispatcher(effect,effClose,0,0,nullptr,0);return nullptr;}
     effect->numParams=count;
     effect->dispatcher=&virionDispatcher;effect->setParameter=&virionSetParameter;effect->getParameter=&virionGetParameter;
+    effect->processReplacing=&virionProcessReplacing;
     return effect;
 }
 #ifndef VIRION_ADAPTER_TEST
