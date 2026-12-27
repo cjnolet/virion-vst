@@ -96,8 +96,8 @@
   "plugin_version": "0.1.29",
   "retained_evidence": "/Users/cnolet/Documents/ChatGPT/Virion Plugin/releases/2026-12-26-arp-host-tempo-11109ce",
   "main_integration": {
-    "base_commit": "6048f98ca37a15767d1f3411c72e9b775dc4b0c6",
-    "later_change": "Sixteen synthesis voices per MPC render thread; no overlapping host-tempo clock or skin change.",
+    "base_commit": "9202b1071397439af4c75f4b38193dde7b2e9fdf",
+    "later_change": "Preserves the sixteen-lane per-render-thread policy and newer acid/Moog filter/effect fixes; no overlapping host-tempo clock, parameter ID, or skin changes.",
     "checks_passed": [
       "arpeggiator host-tempo and shared-bank timing",
       "polyphony budget and external arpeggiator PCM",
@@ -105,6 +105,7 @@
       "23 native skin tests",
       "9 static panel tests"
     ],
-    "full_wrapper_scope": "Full native/ARM32/ARM64 and SDK wrapper result above remains tied to 11109ce; the final combined source on 6048f98 passed the focused integration checks listed here."
+    "full_wrapper_scope": "Full native/ARM32/ARM64 and SDK wrapper result above remains tied to 11109ce. The final combined source on 9202b10 passed all focused integration checks listed here.",
+    "previous_checked_main": "6048f98ca37a15767d1f3411c72e9b775dc4b0c6"
   }
 }

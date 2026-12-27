@@ -346,6 +346,14 @@ also enables recovered filter-specific envelope controls on newly imported patch
 See [DSP integration and all-bank results](../docs/research/ti2-dsp-campaign-integration.md)
 for the component checks and remaining sound mismatches.
 
+Version 4 filter resources also enable Hard voice saturation on ordinary
+serial imports. Generate them with `research/extract_filter_tables.py
+COMMAND_WORDS OUTPUT --version 4` and pass the resulting private table to
+`--ti2-filters` when rendering or building the MPC package. The native path
+applies the Hard drive to Filter 1's coefficient gain and processes the Hard
+curve on each voice between the filters. Version 1–3 assets still load with
+their earlier playback behavior.
+
 `build/benchmark` accepts the same trailing `--ti2-envelopes` and `--ti2-filters`
 resource flags as `render-sequence`. Use these flags when measuring recovered
 native DSP; omitting them measures the earlier approximations and cannot describe

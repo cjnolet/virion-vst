@@ -18,6 +18,28 @@ virion::ti2::EnvelopeTables tables(){
 void advance(virion::ti2::AudibleEnvelope& envelope,unsigned frames){
     for(unsigned i=0;i<frames;++i)envelope.process();
 }
+void testFilterCutoffControlEndpoint(){
+    using namespace virion;
+    constexpr double full = 0x7fffff / 8388608.0;
+    const ti2::EnvelopeParameters fast{0x200000,-16384,0x200000,0,-2097152,0x7fffff};
+    Envelope envelope;
+    envelope.configureTI2(&fast);
+    envelope.start();
+    check(envelope.controlLevel()==0, "filter control is zero before its first tick");
+    for (unsigned i=1; i<=16; ++i) {
+        const double sample = envelope.process({},48000);
+        check(envelope.controlLevel()==full, "immediate filter cutoff consumes its full first target");
+        check(sample==full*i/16, "the corresponding envelope stream retains the 16-frame ramp");
+    }
+    const double decay = envelope.process({},48000);
+    check(envelope.controlLevel()<decay, "filter coefficient update sees the next decay target");
+    envelope.start();
+    check(envelope.controlLevel()==0, "reattack clears the previous coefficient target");
+    Envelope generic;
+    generic.start();
+    check(generic.process({},48000)==generic.controlLevel(),
+          "generic envelope retains its existing cutoff control behavior");
+}
 void testLiveAmplitudeEnvelopes(){
     using namespace virion;
     const ti2::EnvelopeParameters initial{16384,-16384,0x200000,0,-16384};
@@ -341,6 +363,7 @@ void testLiveFilterEnvelopeCadence(){
 }
 int main(int argc,char** argv){
     using namespace virion;
+    testFilterCutoffControlEndpoint();
     testLiveAmplitudeEnvelopes();testRecoveredAmplitudeReleaseRetirement();testLiveAmplitudeEngine();
     testLiveFilterEngine();testLiveFilterEnvelopeCadence();
     std::cout<<"PASS: live AMP and filter stage/ramp/slope updates, terminal states, two-rate audio, matrix cadence and mode resets\n";

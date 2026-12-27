@@ -15,12 +15,14 @@ struct FilterTables {
     std::array<int32_t,65> exponential{};
     std::array<int32_t,9> balanceCurve{};
     std::array<int32_t,6> parallelProfile{}; // X/Y pairs at $B3D..$B3F
-    bool hasAnalog=false,hasParallelMix=false;
+    std::array<int32_t,9> hardInputGain{},hardOutputGain{};
+    std::array<int32_t,514> hardCurve{};
+    bool hasAnalog=false,hasParallelMix=false,hasHardVoiceSaturation=false;
 };
 inline bool loadFilterTables(std::istream& input,FilterTables& output,std::string* error=nullptr) {
     const auto fail=[&](){if(error)*error="Invalid TI2 filter resource";return false;};
     std::string magic;unsigned version=0;
-    if(!(input>>magic>>version)||magic!="VirionFilterTables"||(version<1 || version>3))return fail();
+    if(!(input>>magic>>version)||magic!="VirionFilterTables"||(version<1 || version>4))return fail();
     FilterTables candidate;
     const auto section=[&](const std::string& expected,auto& data) {
         std::string name;if(!(input>>name)||name!=expected)return false;
@@ -34,9 +36,14 @@ inline bool loadFilterTables(std::istream& input,FilterTables& output,std::strin
            !section("exponential",candidate.exponential))return fail();
         candidate.hasAnalog=true;
     }
-    if(version==3) {
+    if(version>=3) {
         if(!section("balanceCurve",candidate.balanceCurve)||!section("parallelProfile",candidate.parallelProfile))return fail();
         candidate.hasParallelMix=true;
+    }
+    if(version>=4) {
+        if(!section("hardInputGain",candidate.hardInputGain)||!section("hardOutputGain",candidate.hardOutputGain)||
+           !section("hardCurve",candidate.hardCurve))return fail();
+        candidate.hasHardVoiceSaturation=true;
     }
     std::string extra;if(input>>extra||input.bad())return fail();
     output=candidate;if(error)error->clear();return true;
@@ -48,17 +55,71 @@ inline int64_t filterFloor(int64_t value,int64_t divisor) {
 inline int32_t filterWord(int64_t accumulator) {
     return int32_t(std::clamp(dsp_lab::sign_extend(uint64_t(accumulator)>>24,40),int64_t{-8388608},int64_t{8388607}));
 }
-// Original port of helper $1BD/$1C7 and parallel profile control at $9C3-$9CE.
-// A1 transfer limits expanded raw127 to signed Q23 before lookup interpolation.
-inline int32_t filterBalanceCoordinate(const FilterTables& tables,int32_t rawQ23) {
+struct HardVoiceSaturationDrive { int32_t pre=0,post=0; };
+
+// TI2 Hard (voice selector 4), raw36. The section volume is a separate
+// consumer of raw36. Above its unity point, this control increases filter
+// ingress and reduces shaper output gain.
+inline HardVoiceSaturationDrive hardVoiceSaturationDrive(const FilterTables& tables,unsigned raw) {
+    const unsigned coordinate=std::max(64u,std::min(raw,127u))-64;
+    const unsigned index=coordinate/8;
+    const int64_t fraction=coordinate%8;
+    const auto lookup=[&](const std::array<int32_t,9>& nodes) {
+        return int32_t(filterFloor(8*int64_t(nodes[index])+fraction*(nodes[index+1]-nodes[index]),8));
+    };
+    return {lookup(tables.hardInputGain),lookup(tables.hardOutputGain)};
+}
+
+// P:$B62–$B89, ordinary scaling mode. The centered resource maps a signed
+// 24-bit filter sample to -256..255 with 15-bit interpolation followed by
+// a signed Q23 output gain. Bounds also admit both signed-word endpoints.
+inline int32_t hardVoiceSaturation(const FilterTables& tables,int32_t sample,int32_t postGain) {
+    constexpr int64_t divisor=int64_t{1}<<15;
+    const int64_t x=std::clamp(sample,-8388608,8388607);
+    const auto index=filterFloor(x,divisor);
+    const auto offset=unsigned(index+256);
+    const auto fraction=x-index*divisor;
+    const auto a=tables.hardCurve[offset],b=tables.hardCurve[offset+1];
+    const auto interpolated=filterFloor(divisor*a+fraction*(b-a),divisor);
+    return filterWord(2*interpolated*postGain);
+}
+// Helper $1BD, shared by the cutoff link, depth and balance controls.
+inline int64_t expandedFilterControl(int32_t rawQ23) {
     int64_t expanded=std::clamp(rawQ23,0,0x7f0000);
     if(expanded>=0x7e0000)expanded=2*expanded-0x7e0000;
-    expanded=std::min(expanded,int64_t{0x7fffff});
-    const int64_t coordinate=expanded*16;
+    return std::min(expanded,int64_t{0x7fffff});
+}
+template<std::size_t N>
+inline int64_t filterControlInterpolation(const std::array<int32_t,N>& table,int64_t coordinate) {
     const unsigned index=unsigned(coordinate>>24);
     const int64_t fraction=coordinate&0xffffff;
-    return filterWord(int64_t(tables.balanceCurve[index])*(int64_t{1}<<24)+
-        fraction*(tables.balanceCurve[index+1]-tables.balanceCurve[index]));
+    return int64_t(table[index])*(int64_t{1}<<24)+fraction*(table[index+1]-table[index]);
+}
+// Original port of helper $1BD/$1C7 and parallel profile control at $9C3-$9CE.
+inline int32_t filterBalanceCoordinate(const FilterTables& tables,int32_t rawQ23) {
+    return filterWord(filterControlInterpolation(tables.balanceCurve,expandedFilterControl(rawQ23)*16));
+}
+// Helper $1C2 uses the signed curve at $4847D. Its ordinates are exact
+// signed units of 1/16, with the positive endpoint limited to a word.
+inline int32_t filterSignedOffset(int32_t rawQ23) {
+    constexpr int32_t unit=0x80000;
+    constexpr std::array<int32_t,9> curve{{-16*unit,-8*unit,-4*unit,-unit,0,
+                                         unit,4*unit,8*unit,0x7fffff}};
+    return filterWord(filterControlInterpolation(curve,expandedFilterControl(rawQ23)*16));
+}
+inline int32_t filterDepthControl(const FilterTables& tables,int32_t rawQ23,bool positive) {
+    // $1D1 addresses the positive half of the $48486 curve. The setter
+    // adds one high-word unit before applying the stored polarity.
+    constexpr int64_t word=int64_t{1}<<24;
+    const auto depth=filterControlInterpolation(tables.balanceCurve,4*word+expandedFilterControl(rawQ23)*8)+word;
+    return filterWord(positive?depth:-depth);
+}
+inline int32_t filterVelocityWord(unsigned velocity) {
+    return int32_t(std::min(velocity,127u)*66052u);
+}
+inline int32_t filterDepthVelocity(const FilterTables& tables,int32_t rawDepthVelocity,int32_t velocityWord) {
+    const auto coefficient=filterBalanceCoordinate(tables,rawDepthVelocity);
+    return int32_t(0x7f0000-std::max(coefficient,0)+filterFloor(int64_t(coefficient)*velocityWord,8388608));
 }
 inline std::array<int32_t,2> parallelMixControls(const FilterTables& tables,int32_t balanceQ23) {
     const auto& p=tables.parallelProfile;
@@ -77,13 +138,32 @@ inline std::array<double,2> parallelMixWeights(const FilterTables& tables,int32_
     if(center<=0)return {0,0};
     return {2.0*controls[0]/center,controls[1]/center};
 }
-inline int32_t filterGain(const FilterTables& tables,FilterShape shape,int32_t resonance,bool cascade) {
+// The Split profile at X/Y:$B40..$B42 uses the same balance coordinate as
+// Parallel, with independent gains for the two filter inputs/outputs.
+inline std::array<double,2> splitMixWeights(const FilterTables& tables,int32_t rawQ23) {
+    constexpr int32_t center=0x5a7efa, outsideSlope=0x800000-center;
+    constexpr int64_t word=int64_t{1}<<24;
+    const int32_t balance=filterBalanceCoordinate(tables,rawQ23);
+    const int32_t left=filterWord(center*word-2*int64_t(balance)*(balance<0?outsideSlope:center));
+    const int32_t right=filterWord(center*word+2*int64_t(balance)*(balance<0?center:outsideSlope));
+    return {std::max(left,0)/8388608.0,std::max(right,0)/8388608.0};
+}
+// P:$9E2-$9FF, recovered ordinary serial near-cutoff resonance damping.
+inline int32_t serialResonance(unsigned cutoff1,int32_t resonance1,unsigned cutoff2,int32_t resonance2) {
+    const auto separation=std::abs(int(cutoff1)-int(cutoff2))-128;
+    if(separation>=0)return resonance2;
+    const auto tilt=separation*24576;
+    const auto reduction=filterWord(2*int64_t(resonance2)*tilt);
+    return filterWord(int64_t(resonance2)*16777216+2*int64_t(reduction)*resonance1);
+}
+inline int32_t filterGain(const FilterTables& tables,FilterShape shape,int32_t resonance,bool cascade,
+                          int32_t ingressGain=0x7fffff) {
     const unsigned which=shape==FilterShape::bandpass?(cascade?3:1):shape==FilterShape::notch?2:0;
     const auto coordinate=uint32_t(std::clamp(resonance,0,0x7fffff));
     const auto index=coordinate>>20;const int64_t fraction=coordinate&0xfffff;
     const auto& data=tables.gain[which];
     const auto interpolated=filterFloor(int64_t(data[index])*1048576+int64_t(data[index+1]-data[index])*fraction,1048576);
-    return filterWord(2*interpolated*0x7fffff);
+    return filterWord(2*interpolated*ingressGain);
 }
 // Original native port of P:$A05-$A90 / $50238-$50248. Inputs are the live
 // generator coordinates, not Hz/Q. Ordinary SR mode, cutoff <= 7935, nonnegative
@@ -127,8 +207,8 @@ inline unsigned filterCutoff(int32_t rawQ23,int32_t rateOffset) {
     return unsigned(256+filterFloor(input*0x1e00,8388608));
 }
 inline std::array<int32_t,10> filterCoefficients(const FilterTables& tables,unsigned cutoff,
-    int32_t resonance,FilterShape shape,bool cascade) {
-    const auto gain=filterGain(tables,shape,resonance,cascade);
+    int32_t resonance,FilterShape shape,bool cascade,int32_t ingressGain=0x7fffff,int32_t gainResonance=-1) {
+    const auto gain=filterGain(tables,shape,gainResonance>=0?gainResonance:resonance,cascade,ingressGain);
     const auto effective=cascade?filterWord(2*int64_t(resonance)*0x500000):resonance;
     const auto c=filterSection(tables,cutoff,effective,cascade?(shape==FilterShape::bandpass?0x080000:0x7fffff):gain,shape);
     std::array<int32_t,10> result{};

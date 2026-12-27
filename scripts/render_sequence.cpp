@@ -167,8 +167,11 @@ int main(int argc, char** argv) {
                 throw std::runtime_error("Analog filter modes require version 2 filter resources");
             if(virion::analogFilterMode(patch.filter1Mode)||virion::analogFilterMode(patch.filter2Mode))
                 std::cerr<<"Native TI2 analog ladder kernel enabled; full gain/routing matching remains unverified.\n";
-            std::cerr<<(patch.ti2ClassicFilters?"Native TI2 classic filter kernels enabled; gain/routing and modulation remain under validation.\n":
-                "Classic filter routing/saturation combination is unrecovered; earlier native approximation retained where required.\n");
+            if(tables.hasHardVoiceSaturation && virion::usesTI2HardVoiceSaturation(patch))
+                std::cerr<<"Native TI2 Hard voice saturation and serial filters enabled.\n";
+            else
+                std::cerr<<(patch.ti2ClassicFilters?"Native TI2 classic filter kernels enabled; gain/routing and modulation remain under validation.\n":
+                    "Classic filter routing/saturation combination is unrecovered; earlier native approximation retained where required.\n");
         }
         if(!wavePath.empty()) {
             if(!cli::distinct(wavePath,argv[1]))throw std::runtime_error("Output must differ from wave resource");

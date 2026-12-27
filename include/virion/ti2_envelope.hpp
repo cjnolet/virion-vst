@@ -81,6 +81,11 @@ public:
     bool active() const { return stage_!=5; }
     bool releasing() const { return stage_==3 || stage_==4; }
     double level() const { return output_; }
+    // Filter coefficient preparation consumes the target word at the current
+    // control tick. Other consumers can still use the audible 16-frame ramp.
+    double controlLevel() const {
+        return static_cast<double>(state_.level48 / (std::int64_t{1}<<24)) / 8388608.0;
+    }
 private:
     EnvelopeParameters parameters_{};
     EnvelopeState state_{};

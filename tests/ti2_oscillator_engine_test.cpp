@@ -29,6 +29,67 @@ virion::ti2::OscillatorTables oscillators(){
  for(unsigned i=0;i<128;++i)t.impulse[i]=0x7fffff;
  return t;
 }
+void classicAuxiliaryMixer(const virion::ti2::OscillatorTables& sources) {
+ using namespace virion;
+ ti2::EnvelopeTables envelope;
+ envelope.hasSustainSlope = true;
+ envelope.attack.fill(16384);
+ envelope.decay.fill(8192);
+ for (unsigned i = 0; i < envelope.sustain.size(); ++i)
+  envelope.sustain[i] = std::int32_t(std::int64_t(i) * i * 0x7fffff / 1024);
+ ti2::FilterTables filters;
+ for (auto& gain : filters.gain) gain.fill(0x7fffff);
+
+ const auto render = [&](bool recovered, bool sub, bool ring,
+                         UnisonCount unison, unsigned block) {
+  auto engine = std::make_unique<Engine>();
+  check(engine->setTI2EnvelopeTables(envelope) && engine->setTI2OscillatorTables(sources) &&
+        engine->setTI2FilterTables(filters), "Classic auxiliary mixer resources bind");
+  auto patch = Patch{};
+  patch.oscillator1 = patch.oscillator2 = Waveform::sine;
+  patch.oscillator2Semitones = 7;
+  patch.oscillatorMix = 0.;
+  patch.ti2OscillatorMix = patch.ti2ClassicFilters = true;
+  patch.filter2Mode = FilterMode::lowpass12;
+  patch.ti2ClassicSourceGain = recovered;
+  patch.subWaveform = SubWaveform::triangle;
+  patch.subLevel = sub ? 110. / 127. : 0.;
+  patch.ringModLevel = ring ? 1. : 0.;
+  patch.unison = unison;
+  patch.unisonDetuneCents = patch.unisonStereoSpread = 0.;
+  patch.amplitude = {0., 0., 1., 0.};
+  patch.gain = .005;
+  if (Engine::supportsNeonVoiceBatching())
+   check(engine->setNeonVoiceBatching(true), "Classic mixer can render through paired filters");
+  check(engine->setPatch(patch), "Classic auxiliary mixer patch binds");
+  engine->noteOn(60, 100);
+  std::vector<float> left(2048), right(left.size());
+  allocation_probe::allocations = 0;
+  allocation_probe::trackAllocations = true;
+  for (unsigned offset = 0; offset < left.size(); offset += block) {
+   const auto count = std::min<std::size_t>(block, left.size() - offset);
+   engine->render(left.data() + offset, right.data() + offset, count);
+  }
+  allocation_probe::trackAllocations = false;
+  check(allocation_probe::allocations == 0, "Classic auxiliary mixer allocates nothing");
+  return left;
+ };
+ for (const auto count : {UnisonCount::one, UnisonCount::four}) {
+  for (const bool recovered : {false, true}) {
+   const auto main = render(recovered, false, false, count, 128);
+   const auto sub = render(recovered, true, false, count, 128);
+   const auto ring = render(recovered, false, true, count, 128);
+   const auto both = render(recovered, true, true, count, 128);
+   check(both == render(recovered, true, true, count, 37),
+         "sub/ring mix is independent of rendering partition");
+   double maxCross = 0.;
+   for (unsigned i = 0; i < both.size(); ++i)
+    maxCross = std::max(maxCross, std::abs(double(both[i]) - sub[i] - ring[i] + main[i]));
+   check(recovered ? maxCross > 1e-4 : maxCross < 1e-6,
+         "sub appears in the ring product only in the recovered Classic topology");
+  }
+ }
+}
 void residentBootstrap(const virion::ti2::WaveLibrary& library,const virion::ti2::OscillatorTables& tables,unsigned streamed){
  using namespace virion;
  for(unsigned identity:{0u,streamed})for(unsigned partition:{1u,37u,256u}) {
@@ -79,6 +140,7 @@ int main(int argc,char** argv){
  try{shortPhase.process(phaseOutput,phaseInput,0x258c0,0,1,1,shortNoise,64);}catch(const std::invalid_argument&){badFrames=true;}
  check(badFrames&&shortPhase.phase==savedPhase,"oversized phase vectors fail before modifying state");
  auto library=waves();check(library.valid(),"synthetic two-frame original wave is valid");
+ classicAuxiliaryMixer(oscillators());
  auto aOwner=std::make_unique<Engine>();auto& a=*aOwner;auto bOwner=std::make_unique<Engine>();auto& b=*bOwner;check(a.setTI2Waves(library)&&b.setTI2Waves(library),"original waves install without sampled-wave fallback");
  library.waves[1].samples.assign(10,0);
  Patch p;p.oscillator1=p.oscillator2=Waveform::wavetable;p.wavetableIds={1,1,0};p.wavetablePositions={.25,.25,0};p.amplitude={0,0,1,.02};p.gain=.2;

@@ -2,6 +2,7 @@
 #include "patch.hpp"
 #include "effects_common.hpp"
 #include "extended_effects.hpp"
+#include "ti2_classic_chorus.hpp"
 #include "ti2_distortion.hpp"
 
 namespace virion {
@@ -69,6 +70,10 @@ public:
         extended_.setSettings(effective, tempo);
         setLegacyControls(effective, immediate);
     }
+    bool distortionBeforePatchVolume(bool hasMatrixEffectRoutes) const noexcept {
+        return baseSettings_.distortionEnabled && tiDistortion_.volumeFollowsShaper() &&
+            (hasMatrixEffectRoutes || !controls_[distortionMix].settledAt(0.0));
+    }
     static constexpr unsigned tiLegacyModuleForMatrixDestination(unsigned id) {
         if (id == 65 || id == 66) return chorusModule;
         if (id == 70 || id == 71 || id == 92) return delayModule;
@@ -135,6 +140,11 @@ private:
     }
 public:
     void setPresets(const ti2::EffectPresets& value) { extended_.setPresets(value); }
+    void setTI2ClassicChorusRateCurve(const std::array<std::int32_t, 37>& decay) {
+        classicChorusRateCurve_ = decay;
+        classicChorusRateCurveLoaded_ = true;
+        if (importedTI_ && !expanded_) setLegacyControls(modulatedSettings(), false);
+    }
     void setTI2SendCurve(const std::array<std::int32_t,33>* sustain,
                          bool legacy = true, bool expanded = true){
         extended_.setTI2SendCurve(sustain,expanded);
@@ -158,14 +168,30 @@ public:
             for(auto& channel:comb_)for(auto& line:channel)line.reset();
             for(auto& channel:allpass_)for(auto& line:channel)line.reset();
         }
-        damping_={};phase_ = 0.0; normalizationValid_=false; activeModules_=0;
+        damping_={};phase_ = 0.0; classicChorusStarted_=false; normalizationValid_=false; activeModules_=0;
     }
 private:
     void setLegacyControls(const EffectsSettings& settings, bool immediate) {
         const double delayTime = settings.delaySync ? bounded(60.0 * settings.delayBeats /
             bounded(tempo_, 20.0, 300.0, 120.0), 0.001, 2.0, 0.375) : settings.delaySeconds;
+        const bool classicChorus = classicChorusRateCurveLoaded_ && importedTI_ && !expanded_ &&
+            !researchModels_ && settings.chorusType == 1 && settings.chorusWaveform == 0;
+        if (classicChorus != recoveredClassicChorus_) {
+            extended_.resetModule(EffectModule::chorus);
+            resetChorus();
+            recoveredClassicChorus_ = classicChorus;
+        }
+        double chorusRateHz = settings.chorusRateHz;
+        if (recoveredClassicChorus_) {
+            const auto rawRate = unsigned(std::llround(127.0 * std::log10(chorusRateHz / .01) / 3.0));
+            chorusRateHz = ti2::classicChorusRateHz(classicChorusRateCurve_, rawRate, rate_);
+            // Interpret the existing stored control carriers without rewriting
+            // saved presets or changing their host parameter indices.
+            classicChorusDelay_ = (settings.chorusDelayMs - .05) * (127.0 * 8.0 / 39.95);
+            classicChorusFeedback_ = settings.chorusFeedback * (125.0 / (128.0 * .95));
+        }
         const std::array<double, controlCount> values{{settings.drive, settings.distortionMix,
-            settings.chorusRateHz, settings.chorusDepthMs, settings.chorusMix, delayTime,
+            chorusRateHz, settings.chorusDepthMs, settings.chorusMix, delayTime,
             settings.delayFeedback, settings.delayMix, settings.reverbSize,
             settings.reverbDamping, settings.reverbMix}};
         for (std::size_t i = 0; i < values.size(); ++i) {
@@ -251,7 +277,7 @@ public:
         return process(input, [](Stereo signal) { return signal; });
     }
     template <typename BusHighpass>
-    Stereo process(Stereo input, BusHighpass busHighpass) {
+    Stereo process(Stereo input, BusHighpass busHighpass, double postDistortionGain = 1.0) {
         if (expanded_) return extended_.process(busHighpass(input));
         std::array<double, controlCount> c{};
         for (std::size_t i = 0; i < c.size(); ++i) c[i] = controls_[i].next();
@@ -277,9 +303,15 @@ public:
             result.left = blend(result.left, std::tanh(c[drive] * result.left) / normal, c[distortionMix]);
             result.right = blend(result.right, std::tanh(c[drive] * result.right) / normal, c[distortionMix]);
         }
+        if (postDistortionGain != 1.0) {
+            result.left *= postDistortionGain;
+            result.right *= postDistortionGain;
+        }
         if(researchModels_ || (legacyModules_ & filterBankModule))result=extended_.processTIFilterBank(result);
         const bool chorus=admit(EffectModule::chorus,baseSettings_.chorusEnabled&&baseSettings_.chorusType&&c[chorusMix]>0);
-        if (chorus && (researchModels_ || (legacyModules_ & chorusModule))) {
+        if (chorus && recoveredClassicChorus_) {
+            result = processClassicChorus(result, c[chorusDepth], c[chorusMix]);
+        } else if (chorus && (researchModels_ || (legacyModules_ & chorusModule))) {
             result = extended_.processTIChorus(result,chorus_,phase_,c[chorusDepth],c[chorusMix]);
         } else if(chorus) {
             recordWetWork(EffectModule::chorus);
@@ -291,7 +323,10 @@ public:
             result.left=blend(result.left,left,c[chorusMix]);
             result.right=blend(result.right,right,c[chorusMix]);
         }
-        if(chorus){phase_ += c[chorusRate] / rate_; if (phase_ >= 1.0) phase_ -= 1.0;}
+        if (chorus && (!recoveredClassicChorus_ || classicChorusStarted_)) {
+            phase_ += c[chorusRate] / rate_;
+            if (phase_ >= 1.0) phase_ -= 1.0;
+        }
         if(researchModels_ || (legacyModules_ & phaserModule))result=extended_.processTIPhaser(result);
 
         const bool delay=admit(EffectModule::delay,baseSettings_.delayEnabled&&(baseSettings_.delayMode||baseSettings_.delayType)&&c[delayMix]>0);
@@ -358,12 +393,38 @@ private:
         else if(activeModules_&bit(module)){
             activeModules_&=~bit(module);
             extended_.resetModule(module);
-            if(module==EffectModule::chorus){for(auto& d:chorus_)d.reset();phase_=0;}
+            if(module==EffectModule::chorus)resetChorus();
             else if(module==EffectModule::delay)for(auto& d:delay_)d.reset();
             else if(module==EffectModule::distortion){tiDistortion_.reset();normalizationValid_=false;}
             else if(module==EffectModule::reverb){for(auto& c:comb_)for(auto& d:c)d.reset();for(auto& c:allpass_)for(auto& d:c)d.reset();damping_={};}
         }
         return enabled;
+    }
+    void resetChorus() {
+        for (auto& line : chorus_) line.reset();
+        phase_ = 0.0;
+        classicChorusStarted_ = false;
+    }
+    Stereo processClassicChorus(Stereo input, double depthMs, double mix) {
+        if (!classicChorusStarted_) {
+            if (input.left == 0.0 && input.right == 0.0) return input;
+            classicChorusStarted_ = true;
+        }
+        recordWetWork(EffectModule::chorus);
+        // P:$50C43/$50C4D derive modulation span from the base delay.
+        // Fractional reads interpolate the two neighboring history samples.
+        const double span = classicChorusDelay_ * depthMs * (127.0 / (8.0 * 128.0));
+        const double offset = span == 0.0 ? 0.0 : span * .5 * (1.0 - std::cos(2.0 * pi * phase_));
+        const double left = chorus_[0].read(1.0 + classicChorusDelay_ - offset);
+        const double right = chorus_[1].read(1.0 + classicChorusDelay_ - span + offset);
+        // The delayed input is multiplied by the bipolar feedback before
+        // the original fixed-width delay-memory store.
+        constexpr double maximum = 8388607.0 / 8388608.0;
+        chorus_[0].write(std::clamp(input.left + classicChorusFeedback_ * left, -1.0, maximum));
+        chorus_[1].write(std::clamp(input.right + classicChorusFeedback_ * right, -1.0, maximum));
+        const auto weights = ti2::classicChorusMix(mix);
+        return {input.left * weights[0] + left * weights[1],
+                input.right * weights[0] + right * weights[1]};
     }
     unsigned activeModules_=0;
     static constexpr unsigned eqModule = 1, filterBankModule = 2, phaserModule = 4,
@@ -382,6 +443,9 @@ private:
     double tempo_ = 120.0;
     ExtendedEffects extended_;
     ti2::LegacyDistortion tiDistortion_;
+    std::array<std::int32_t, 37> classicChorusRateCurve_{};
+    double classicChorusDelay_ = 0.0, classicChorusFeedback_ = 0.0;
+    bool classicChorusRateCurveLoaded_ = false, recoveredClassicChorus_ = false, classicChorusStarted_ = false;
     bool expanded_ = false;
     bool researchModels_=false,importedTI_=false,staticEqualizer_=false;
     bool legacyClassicDelaySend_ = false;
