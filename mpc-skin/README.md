@@ -26,6 +26,11 @@ For single-root research, use the same commands without `--native-tabs` in a
 separate checkout. Both variants generate the skin and navigation bindings in
 the same paths within their checkout.
 
+For the recent oscillator display regression investigation, the opt-in
+[curve construction comparison](../docs/research/osc-curve-regression.md)
+stages an earlier renderer construction from an exported package. It is not
+a confirmed fix and does not change standard skin generation or install it.
+
 ## Shared controls
 
 Rotaries use native `GenericNoLabel` knobs; faders and ARP velocity displays
