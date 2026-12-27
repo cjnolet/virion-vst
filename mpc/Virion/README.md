@@ -302,10 +302,10 @@ selected type. The mixer occupies its own row across the bottom of the same page
 controls, the amp and filter envelope previews, and the three Soft Knobs. The
 single-root research layout retains its OSC Mix and individual oscillator pages.
 
-**Engine Thread** and **Voice Budget** under **SETTINGS** start On. **Engine
-Workers** starts at 1. Changes to these settings take effect when the host
-next restarts plugin audio. Compatible NEON batching and
-the shared unison filter run automatically.
+**Engine Thread** and **Voice Budget** under **SETTINGS** start On. Changes
+to those two switches take effect when the host next restarts plugin audio.
+**Engine Workers** defaults to 2 and adjusts the running engine. Compatible
+NEON batching and the shared unison filter run automatically.
 
 The **Audio Engine** light shows **Buffer underrun** when Virion fills missing
 worker audio with silence and **Late callback** when the plugin callback
@@ -329,21 +329,22 @@ event.
   startup delay separately. Larger block sizes use the fixed-delay path, with an
   engine delay of 256 samples or one configured block if longer. Sample-rate
   conversion adds its own delay when active.
-- **Engine Workers** selects 1, 2, or 4 workers for this plugin instance. Each
-  active bank adds 16 synthesis voices to the default budget, for a total of
-  16, 32, or 64 voices. An Unison 8 note uses eight voices, so those budgets
-  allow up to 2, 4, or 8 notes before other patch penalties.
+- The **Engine Workers** knob selects 1–4 workers for this plugin instance.
+  Each active bank contributes 16 synthesis voices, for a total of 16, 32,
+  48, or 64 voices. An Unison 8 note uses eight voices, so those budgets
+  allow up to 2, 4, 6, or 8 notes before other patch penalties.
   The workers share the stereo effects bus and the same reported latency.
+  Virion starts or retires workers during audio operation at a safe bank
+  transition. Settings shows both counts while a change is pending.
   Mono, Hold, gliding and coupled arpeggiator paths use one bank to keep a
   shared note history. Switching into or out of that mode releases the
   currently held notes. The project stores the worker selection.
-  On Linux ARM64, four active banks can each render on a distinct eligible
-  CPU. Virion uses the fastest identifiable group when it has four permitted
-  CPUs. The host callback keeps its inherited affinity. One instance in the
-  process can use this placement at a time. When it switches below four
-  active banks or suspends, it restores the workers' inherited masks. Missing
-  topology, an incomplete group or a denied affinity request uses the host's
-  normal scheduling.
+  On Linux ARM64, Virion gives each active render worker a distinct
+  permitted CPU whenever enough cores are available. It prefers the fastest
+  available CPUs and coordinates these assignments across Virion instances
+  in the process. The host callback keeps its inherited affinity. If the
+  system offers too few cores or denies placement, rendering uses inherited
+  scheduling.
 - **NEON Voice Batching** batches compatible polyphonic filter calculations
   on ARM64. The scalar path handles incompatible filters and other platforms.
   It can run with either engine-thread setting.
@@ -374,8 +375,8 @@ event.
   separate global FX count. **Voice limit** shows the total synthesis voice
   budget across active workers. **Usable notes** shows the notes those workers
   can admit after patch penalties out of that budget.
-  Changing the worker selection updates the estimate after the arrow. Audio
-  resume applies that setting for compatible patches. The complexity estimate
+  A pending worker selection updates the estimate after the arrow until the
+  render banks change. The complexity estimate
   describes the patch's cost per note.
 
 See the [unison and voice budget benchmark](../../docs/research/virion-unison-budget-benchmark.md) for measured CPU time and silent callback counts.

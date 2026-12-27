@@ -1,7 +1,7 @@
 # Patch complexity and note capacity
 
 Virion on MPC has a **hard cap of 16 synthesis voices per engine bank**.
-Compatible polyphonic patches can use 1, 2, or 4 banks with Engine Thread
+Compatible polyphonic patches can use 1–4 banks with Engine Thread
 enabled. Each additional bank contributes 16 synthesis voices.
 A synthesis voice is one Unison lane. A note uses one to eight lanes,
 and each lane can contain several oscillators or HyperSaw partials. TI2's 16
@@ -38,11 +38,12 @@ does not currently retain an independent live OSC3 Off selector.
 
 Voice Budget defaults to On. The allocator floors `16 × remaining resource capacity`
 once per bank and admits at least one note per bank. For example, with Unison 8
-and no other penalties, 1, 2, or 4 workers allow 2, 4, or 8 notes respectively,
-using 16, 32, or 64 synthesis voices. With Voice Budget disabled, each bank
+and no other penalties, 1–4 workers allow 2, 4, 6, or 8 notes respectively,
+using 16, 32, 48, or 64 synthesis voices. With Voice Budget disabled, each bank
 admits up to `floor(16 / Unison)` notes. Patches with coupled note histories
-use a single bank. A mono patch reuses one note slot. Worker-count changes apply
-when an eligible threaded renderer is idle. Voice Budget changes apply when
+use a single bank. A mono patch reuses one note slot. The Engine Workers knob
+defaults to two. Worker-count changes apply live at a safe bank transition.
+Voice Budget changes apply when
 host audio next resumes. If a live Unison increase exceeds the hard
 lane limit, excess notes retire immediately in the established stealing order.
 Each retired note fades from its last stereo sample without processing more

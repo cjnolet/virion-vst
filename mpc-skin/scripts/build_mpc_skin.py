@@ -244,7 +244,7 @@ def build_pages(parameters,*,native_tabs=False):
     if native_tabs:
         page('SETTINGS','SETTINGS',[*VOICE_SETTINGS,'gain','project.masterVolume',
                                     *(setting[0] for setting in ENGINE_SETTINGS),
-                                    'project.engineWorkerCount'],'settings')
+                                    'project.engineWorkers'],'settings')
     missing=set(range(len(parameters)))-used
     if missing:raise ValueError('Unplaced parameters: '+str([parameters[i]['id'] for i in missing]))
     assert len(pages)<=32
@@ -563,19 +563,10 @@ def build(sdk, *, native_tabs=False):
                 children.append(engine_control(identity,key,title,'',x,y,224,64))
                 slots.append(dict(index=byid[identity],x=x,y=y,w=224,h=64,style='engineSetting',
                                   caption=title))
-            index=byid['project.engineWorkerCount']
-            children.append(label('Worker count title','WORKERS · WHEN IDLE','992 345 224 26',17,'fff4f3ef'))
-            for choice,workers in enumerate((1,2,4)):
-                x=992+74*choice
-                for enabled in (False,True):
-                    art=Image.new('RGBA',(66,40))
-                    draw=ImageDraw.Draw(art)
-                    draw.rounded_rectangle((0,0,65,39),radius=5,fill=RED if enabled else BG,outline=EDGE)
-                    draw.text((33,20),str(workers),font=font(17,True),fill=WHITE,anchor='mm')
-                    art.save(out/f'engine-workers-{workers}-{int(enabled)}.png')
-                data=ui.button_data(f'engine-workers-{workers}-1.png',f'engine-workers-{workers}-0.png',choice,3)
-                children.append(ui.entry(f'Engine workers {workers}','Button',data,f'{x} 373 66 40',
-                    'Yes','Show','Always',remap=[('Data',f'Parameter {index}')]))
+            index=byid['project.engineWorkers']
+            children.append(control(index,992,302,224,124,'mixerMain','ENGINE WORKERS'))
+            slots.append(dict(index=index,x=992,y=302,w=224,h=124,style='mixerMain',caption='ENGINE WORKERS'))
+            mapping['Q-Link 12']=index
             children.append(label('Patch complexity title','PATCH COMPLEXITY (EST.)',
                                   '512 432 520 28',16,'fff4f3ef'))
             for identity,name,area in [
@@ -1103,10 +1094,6 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
                 _,colour=SETTINGS_HEALTH_COLOURS[first<=health<=last]
                 d.rectangle((x+1,29,x+14,42),fill='#'+colour[2:])
                 d.text((x+24,36),title,font=font(15),fill=WHITE,anchor='lm')
-            selected=round(params[byid['project.engineWorkerCount']]['default'])
-            d.text((992,358),'WORKERS · ON RESUME',font=font(17),fill=WHITE,anchor='lm')
-            for choice,workers in enumerate((1,2,4)):
-                paste(im,f'engine-workers-{workers}-{int(choice==selected)}.png',992+74*choice,373)
             score=params[byid['visual.patchComplexity']]['default']
             capacity=max(0,min(100,params[byid['visual.patchCapacity']]['default']))
             complexity_fill=1-capacity/100
@@ -1117,8 +1104,9 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
             d.rectangle((512,473,1214,495),fill='#393b40',outline='#62666e')
             if complexity_fill>0:d.rectangle((513,474,513+round(700*complexity_fill),494),fill='#ff304a')
             d.text((512,523),f'{capacity:.1f}% reference capacity',font=font(16),fill=WHITE,anchor='lm')
-            d.text((928,523),'Voice limit 16',font=font(16),fill=WHITE,anchor='lm')
-            d.text((512,553),f'Usable notes {note_limit} / 16',font=font(16),fill=WHITE,anchor='lm')
+            voices=16*params[byid['project.engineWorkers']]['default']
+            d.text((928,523),f'Voice limit {voices}',font=font(16),fill=WHITE,anchor='lm')
+            d.text((512,553),f'Usable notes {note_limit} / {voices}',font=font(16),fill=WHITE,anchor='lm')
             d.text((928,553),f'Global FX: {effects} enabled',font=font(16),fill=WHITE,anchor='lm')
         if 'navigation_button_x' in page:
             nav_x=page['navigation_button_x']

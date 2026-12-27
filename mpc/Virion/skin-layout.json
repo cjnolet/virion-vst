@@ -19077,7 +19077,7 @@
       5656,
       5657,
       5660,
-      5722
+      5728
     ],
     "kind": "settings",
     "slots": [
@@ -19134,6 +19134,15 @@
         "h": 64,
         "style": "engineSetting",
         "caption": "VOICE BUDGET"
+      },
+      {
+        "index": 5728,
+        "x": 992,
+        "y": 302,
+        "w": 224,
+        "h": 124,
+        "style": "mixerMain",
+        "caption": "ENGINE WORKERS"
       }
     ],
     "background": "page-24.png",
