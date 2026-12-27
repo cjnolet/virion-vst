@@ -86,8 +86,10 @@ struct EngineCase {
     // Scalar oracle, platform default, Unison-lane policy, voice batching.
     std::array<std::unique_ptr<Engine>,4> engines;
     double energy=0,spread=0;
-    EngineCase(const Patch& p,double rate,bool resource,bool shared=false,bool parallel=false) {
-        const auto tables=filterFixture(parallel);
+    EngineCase(const Patch& p,double rate,bool resource,bool shared=false,bool parallel=false,bool importedSerial=false) {
+        auto tables=filterFixture(parallel);
+        if(importedSerial)for(unsigned i=0;i<tables.balanceCurve.size();++i)
+            tables.balanceCurve[i]=int32_t(std::clamp(-8388608LL+2097152LL*i,-8388608LL,8388607LL));
         for(auto& engine:engines) {
             engine=std::make_unique<Engine>(rate);
             if(resource)check(engine->setTI2FilterTables(tables),"authored filter fixture accepted");
@@ -307,6 +309,46 @@ void sharedRecoveredParity() {
         }
 }
 
+void importedSerialBalanceParity() {
+    Patch guard;guard.tiModulation.enabled=true;guard.ti2ClassicFilters=true;
+    guard.filterRouting=FilterRouting::serial;guard.filter1Mode=guard.filter2Mode=FilterMode::lowpass12;
+    check(usesTI2OrdinarySerialBalance(guard),"ordinary imported Serial4 is admitted");
+    guard.ti2Serial6=true;check(!usesTI2OrdinarySerialBalance(guard),"retained Serial6 metadata excluded");guard.ti2Serial6=false;
+    guard.filter1Mode=FilterMode::analog1;check(!usesTI2OrdinarySerialBalance(guard),"Analog path excluded");guard.filter1Mode=FilterMode::lowpass12;
+    guard.filterSaturation=4;check(!usesTI2OrdinarySerialBalance(guard),"Hard retains its independent qualified path");guard.filterSaturation=0;
+    guard.filterRouting=FilterRouting::parallel;check(!usesTI2OrdinarySerialBalance(guard),"Parallel path excluded");guard.filterRouting=FilterRouting::serial;
+    guard.ti2ClassicFilters=false;check(!usesTI2OrdinarySerialBalance(guard),"generic filter fallback excluded");guard.ti2ClassicFilters=true;
+    guard.tiModulation.enabled=false;check(!usesTI2OrdinarySerialBalance(guard),"native authored defaults excluded");
+    check(ti2::serialFilter2Input(1048576,262144,0)==262144,"serial center F2 receives F1");
+    check(ti2::serialFilter2Input(1048576,262144,-4194304)==131072,"negative balance attenuates cascade ingress");
+    check(ti2::serialFilter2Input(1048576,262144,4194304)==655360,"positive balance introduces dry ingress");
+    check(ti2::serialFilter2Input(1048576,262144,-8388608)==262144,"F1 endpoint preserves established F2 history");
+    check(ti2::serialFilterOutput(.25,.125,-4194304)==.25,"negative serial balance adds F1 tap");
+    check(ti2::serialFilterOutput(.25,.125,4194304)==.125,"positive serial balance has no F1 output tap");
+    check(ti2::serialFilterOutput(.25,.125,-8388608)==.25,"F1 endpoint ignores F2 output");
+    for(bool shared:{false,true})for(unsigned count:{1u,2u,3u,4u,8u})
+      for(auto mode:{FilterMode::lowpass12,FilterMode::highpass12}) {
+        Patch p;p.oscillator1=Waveform::saw;p.oscillator2=Waveform::triangle;
+        p.unison=UnisonCount(count);p.tiModulation.enabled=true;p.ti2ClassicFilters=true;
+        p.filterRouting=FilterRouting::serial;p.filter1Mode=mode;p.filter2Mode=FilterMode::lowpass12;
+        p.filterBalance=.37;p.cutoffHz=1700;p.cutoff2Hz=3100;p.keyTracking=0;
+        p.filter1KeyTracking=p.filter2KeyTracking=0;p.gain=.025;p.amplitude={0,.003,.7,.003};
+        EngineCase test(p,48000,true,shared,true,true);
+        allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+        for(auto& e:test.engines){e->noteOn(48,81);e->noteOn(60,100);e->noteOn(72,117);}
+        test.render(257);
+        for(unsigned raw:{0u,8u,32u,64u,96u,127u,0u,127u,64u}) {
+          p.filterBalance=raw/127.;
+          for(auto& e:test.engines)check(e->setPatch(p),"imported serial held balance edit");
+          for(unsigned block=0;block<5;++block)test.render(257);
+        }
+        for(auto& e:test.engines)e->panic();
+        test.render(257);
+        allocation_probe::trackAllocations=false;
+        check(!allocation_probe::allocations,"imported serial paths and held edits allocation-free");
+        check(test.energy>0,"imported serial parity is audible");
+      }
+}
 void adaptivePolyphony() {
     auto engine=std::make_unique<Engine>();
     check(engine->setAdaptivePolyphony(true),"adaptive policy sets while idle");
@@ -346,8 +388,8 @@ void adaptivePolyphony() {
 
 }
 int main() {
-    cascadePairs();engineParity();sharedUnisonFilter();sharedRecoveredParity();adaptivePolyphony();
-    std::cout<<"PASS: paired/scalar Cascade histories, literal rounding/saturation, 128 ordinary + 264 shared Engine cases and noalloc";
+    cascadePairs();engineParity();sharedUnisonFilter();sharedRecoveredParity();importedSerialBalanceParity();adaptivePolyphony();
+    std::cout<<"PASS: paired/scalar Cascade histories, literal rounding/saturation, 128 ordinary + 264 shared + 20 imported serial Engine cases and noalloc";
 #if defined(__aarch64__) && defined(__ARM_NEON)
     std::cout<<" (AArch64 NEON Unison-lane, shared-stereo and independent-note admission exercised)\n";
 #else

@@ -236,7 +236,11 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         }
     };
     patch.filter1Mode = filter(get(51), true); patch.filter2Mode = filter(get(52), false);
-    if (routing < 2) warn("Serial filter balance/crossfeed behavior is not reproduced.");
+    if (routing < 2) {
+        if(routing==0 && get(49)==0 && source.parameters[51]<4 && source.parameters[52]<4)
+            warn("Ordinary Serial4 balance requires the private filter resource; portable playback remains approximate.");
+        else warn("Serial crossfeed for this filter/saturation combination remains separately scoped.");
+    }
 
     std::size_t slots = 0;
     const auto route = [&](ModSource from, ModDestination to, double amount) {
@@ -438,7 +442,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     const auto delayClock = get(148);
     if (delayClock && delayClock < 17) { fx.delaySync = true; fx.delayBeats = beats[delayClock]; }
     else if (delayClock) warn("Unsupported delay clock divider; using free delay time.");
-    if (fx.delayMix > 0.0) warn("Virus delay routing, ratios, color and send law are approximated by native ping-pong delay.");
+    if (fx.delayMix > 0.0) warn("Ordinary imported Classic Simple/2:1 delay has recovered static mono routing, ratio, feedback and resource-backed send controls; other algorithms, color, modulation and full-chain parity remain approximate.");
     fx.drive = 1.0 + 19.0 * normal(get(229));
     fx.distortionMix = source.parameterCount == 512 ? normal(get(328)) : 1.0;
     if (get(228)) {

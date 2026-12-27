@@ -121,7 +121,14 @@ local resources; analog playback requires version 2 data and rejects missing
 resources. See [filter validation](research/ti2-filter-integration.md). Private
 version 4 filter tables add Hard voice saturation to ordinary serial TI imports,
 using the original drive tables and the signed curve between the filters.
-Other voice-saturation curves, complete envelope slopes, serial crossfeed,
+Imported ordinary Serial4 filters with voice saturation Off use the recovered
+balance curve when the private filter resource is installed. Below center,
+balance blends the Filter1 tap with the cascade; above center, it introduces
+the source directly into Filter2. Balance0 keeps Filter2 history advancing
+while selecting Filter1. Analog, Serial6, unsupported saturation and portable
+fallback paths keep their separately scoped behavior.
+
+Other voice-saturation curves, complete envelope slopes, remaining serial crossfeed,
 keyfollow anchors, poly LFO phase and effect algorithms retain their earlier
 coverage. Split routing becomes parallel with a warning. Engine ranges still
 clamp the translated controls.
@@ -156,3 +163,16 @@ gearmulator revision `f309d6754e9243e902181c74dc773a139732995c`:
 
 The interoperability parser and translator are original implementations; no
 third-party implementation code or vendor DSP/waveform data is bundled.
+
+### Ordinary Classic delay correction candidate
+
+The isolated round2 source also corrects imported ordinary Classic Simple and
+2:1 fallback delay: a mono arithmetic-mean send, shared full-period feedback,
+a half-period right tap for2:1, raw/128 feedback and the existing resource-backed
+Simple send curve shared by2:1. Native-authored, Tape/other families, other modes,
+Expanded, research and explicitly routed delay processors retain their paths.
+No fields, parameter IDs or saved controls change. This remains a candidate:
+full-patch regressions and the upstream output-highpass idle DC floor are retained;
+color/modulation and whole-chain parity are not established. See the round2 delay
+research report. Authored Classic pulse controls seeded with196's clock force
+family0; actual factory196 is Tape family1 and stays unchanged.

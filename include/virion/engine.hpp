@@ -1012,6 +1012,9 @@ private:
         const auto raw=unsigned(std::llround(bounded(patch.oscillatorSectionGain,0.,127./64,1.)*64));
         return ti2::hardVoiceSaturationDrive(ti2FilterTables_,raw);
     }
+    bool useOrdinarySerialBalance(const Patch& patch) const noexcept {
+        return ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix && usesTI2OrdinarySerialBalance(patch);
+    }
     bool useSharedUnisonFilter(const Patch& patch) const noexcept {
         return sharedUnisonFilter_ && patch.unison != UnisonCount::one &&
             !independentSplitFilters(patch) && !useHardVoiceSaturation(patch) &&
@@ -1055,6 +1058,7 @@ private:
         const bool classicMemoA=patch_.oscillator1==Waveform::classic&&(classicGainMemo||(nativeSecondPhase&&patch_.ti2WaveFmAmount));
         const bool classicMemoB=patch_.oscillator2==Waveform::classic&&classicGainMemo;
         const bool classicMemoThird=patch_.oscillator3==Waveform::classic&&classicGainMemo;
+        const bool serialBalance=useOrdinarySerialBalance(patch_);
         const bool parallelFilters=patch_.filterRouting==FilterRouting::parallel || patch_.filterRouting==FilterRouting::split;
         const bool useParallelMix=ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix &&
             ((patch_.ti2ParallelMix && patch_.ti2ClassicFilters) || independentTI2ParallelFilter2(patch_)) &&
@@ -1193,6 +1197,8 @@ private:
                     }
                     const auto serialTap = balanceVoice == c[balance] ? c[serialFirst] :
                         std::clamp(c[serialFirst] - mod.ti(32), 0., 1.);
+                    const auto serialCoordinate=serialBalance?ti2::filterBalanceCoordinate(ti2FilterTables_,
+                        int32_t(std::llround(balanceVoice*127.0*65536))):0;
                     const auto fmDepthVoice = std::clamp(c[fmDepth] + 48 * mod.fm, 0., 48.);
                     const auto filterGain = std::clamp(1. + mod.filterGain, 0., 2.);
                     const auto wave1 = modulatedWaveform(patch_.oscillator1,0,mod);
@@ -1272,13 +1278,16 @@ private:
                             const auto word=Filter::inputWord(input);
                             const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
                             first=firstWord/1048576.0;
-                            second=lane.filter2.processWord(parallelFilters?word:firstWord,patch_.filter2Mode)/1048576.0;
+                            const auto secondInput=serialBalance?ti2::serialFilter2Input(word,firstWord,serialCoordinate):
+                                (parallelFilters?word:firstWord);
+                            second=lane.filter2.processWord(secondInput,patch_.filter2Mode)/1048576.0;
                         } else {
                             first=lane.filter1.process(input,patch_.filter1Mode);
                             second=lane.filter2.process(parallelFilters?input:first,patch_.filter2Mode);
                         }
                         double filtered = 0.0;
-                        if (parallelFilters) {
+                        if(serialBalance)filtered=ti2::serialFilterOutput(first,second,serialCoordinate);
+                        else if (parallelFilters) {
                             if(useParallelMix)filtered=voiceWeights[0]*first+voiceWeights[1]*second;
                             else filtered = first + balanceVoice * (second - first);
                         } else {
@@ -1407,10 +1416,12 @@ private:
                             const auto x1=Filter::inputWord(sample.right/unisonDivisor);
                             const auto firstWords=Filter::processRecoveredPair(a.filter1,b.filter1,x0,x1);
                             const auto secondWords=Filter::processRecoveredPair(a.filter2,b.filter2,
-                                parallelFilters?x0:firstWords[0],parallelFilters?x1:firstWords[1]);
+                                serialBalance?ti2::serialFilter2Input(x0,firstWords[0],serialCoordinate):(parallelFilters?x0:firstWords[0]),
+                                serialBalance?ti2::serialFilter2Input(x1,firstWords[1],serialCoordinate):(parallelFilters?x1:firstWords[1]));
                             const auto finish=[&](unsigned channel) {
                                 const double first=firstWords[channel]/1048576.0;
                                 const double second=secondWords[channel]/1048576.0;
+                                if(serialBalance)return ti2::serialFilterOutput(first,second,serialCoordinate);
                                 if(parallelFilters) {
                                     if(useParallelMix)return voiceWeights[0]*first+voiceWeights[1]*second;
                                     return first+balanceVoice*(second-first);
@@ -1479,6 +1490,7 @@ private:
         const bool classicMemoA=patch_.oscillator1==Waveform::classic&&(classicGainMemo||(nativeSecondPhase&&patch_.ti2WaveFmAmount));
         const bool classicMemoB=patch_.oscillator2==Waveform::classic&&classicGainMemo;
         const bool classicMemoThird=patch_.oscillator3==Waveform::classic&&classicGainMemo;
+        const bool serialBalance=useOrdinarySerialBalance(patch_);
         const bool parallelFilters=patch_.filterRouting==FilterRouting::parallel || patch_.filterRouting==FilterRouting::split;
         const bool useParallelMix=ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix &&
             ((patch_.ti2ParallelMix && patch_.ti2ClassicFilters) || independentTI2ParallelFilter2(patch_)) &&
@@ -1568,6 +1580,7 @@ private:
                 double scale = 0.;
                 double balance = 0., serialTap = 0.;
                 std::array<double, 2> weights{};
+                int32_t serialCoordinate=0;
             };
             FilterVoice pending;
             const auto finishVoice = [&](Voice& voice, Stereo sample) {
@@ -1583,7 +1596,8 @@ private:
                 const double first = firstWord / 1048576.0;
                 const double second = secondWord / 1048576.0;
                 double filtered;
-                if (parallelFilters) {
+                if(serialBalance)filtered=ti2::serialFilterOutput(first,second,note.serialCoordinate);
+                else if (parallelFilters) {
                     if (useParallelMix) filtered = note.weights[0] * first + note.weights[1] * second;
                     else filtered = first + note.balance * (second - first);
                 } else {
@@ -1603,7 +1617,9 @@ private:
                 if (!pending.voice) return;
                 auto& lane = pending.voice->lanes[0];
                 const auto first = lane.filter1.processWord(pending.input, patch_.filter1Mode);
-                const auto second = lane.filter2.processWord(parallelFilters ? pending.input : first, patch_.filter2Mode);
+                const auto secondInput=serialBalance?ti2::serialFilter2Input(pending.input,first,pending.serialCoordinate):
+                    (parallelFilters?pending.input:first);
+                const auto second = lane.filter2.processWord(secondInput, patch_.filter2Mode);
                 finishFilteredVoice(pending, first, second);
                 pending.voice = nullptr;
             };
@@ -1659,6 +1675,8 @@ private:
                         ti2::parallelMixWeights(ti2FilterTables_, int32_t(std::llround(balanceVoice*127*65536)));
                     const auto serialTap = balanceVoice == c[balance] ? c[serialFirst] :
                         std::clamp(c[serialFirst] - mod.ti(32), 0., 1.);
+                    const auto serialCoordinate=serialBalance?ti2::filterBalanceCoordinate(ti2FilterTables_,
+                        int32_t(std::llround(balanceVoice*127.0*65536))):0;
                     const auto fmDepthVoice = std::clamp(c[fmDepth] + 48 * mod.fm, 0., 48.);
                     const auto filterGain = std::clamp(1. + mod.filterGain, 0., 2.);
                     const auto wave1 = modulatedWaveform(patch_.oscillator1,0,mod);
@@ -1791,13 +1809,16 @@ private:
                             const auto word=Filter::inputWord(input);
                             const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
                             first=firstWord/1048576.0;
-                            second=lane.filter2.processWord(parallelFilters?word:firstWord,patch_.filter2Mode)/1048576.0;
+                            const auto secondInput=serialBalance?ti2::serialFilter2Input(word,firstWord,serialCoordinate):
+                                (parallelFilters?word:firstWord);
+                            second=lane.filter2.processWord(secondInput,patch_.filter2Mode)/1048576.0;
                         } else {
                             first=lane.filter1.process(input,patch_.filter1Mode);
                             second=lane.filter2.process(parallelFilters?input:first,patch_.filter2Mode);
                         }
                         double filtered = 0.0;
-                        if (parallelFilters) {
+                        if(serialBalance)filtered=ti2::serialFilterOutput(first,second,serialCoordinate);
+                        else if (parallelFilters) {
                             if(useParallelMix)filtered=voiceWeights[0]*first+voiceWeights[1]*second;
                             else filtered = first + balanceVoice * (second - first);
                         } else {
@@ -1820,16 +1841,19 @@ private:
                             const auto x1=Filter::inputWord(filterInputs[index+1]);
                             const auto f=Filter::processRecoveredPair(a.filter1,b.filter1,x0,x1);
                             const auto g=Filter::processRecoveredPair(a.filter2,b.filter2,
-                                parallelFilters?x0:f[0],parallelFilters?x1:f[1]);
+                                serialBalance?ti2::serialFilter2Input(x0,f[0],serialCoordinate):(parallelFilters?x0:f[0]),
+                                serialBalance?ti2::serialFilter2Input(x1,f[1],serialCoordinate):(parallelFilters?x1:f[1]));
                             for(unsigned j=0;j<2;++j){first[j]=f[j]/1048576.0;second[j]=g[j]/1048576.0;}
                         } else {
                             const auto f=a.filter1.processWord(x0,patch_.filter1Mode);
                             first[0]=f/1048576.0;
-                            second[0]=a.filter2.processWord(parallelFilters?x0:f,patch_.filter2Mode)/1048576.0;
+                            second[0]=a.filter2.processWord(serialBalance?ti2::serialFilter2Input(x0,f,serialCoordinate):
+                                (parallelFilters?x0:f),patch_.filter2Mode)/1048576.0;
                         }
                         for(unsigned j=0;j<(pair?2u:1u);++j) {
                             double filtered;
-                            if(parallelFilters) {
+                            if(serialBalance)filtered=ti2::serialFilterOutput(first[j],second[j],serialCoordinate);
+                            else if(parallelFilters) {
                                 if(useParallelMix)filtered=voiceWeights[0]*first[j]+voiceWeights[1]*second[j];
                                 else filtered=first[j]+balanceVoice*(second[j]-first[j]);
                             } else {
@@ -1857,7 +1881,7 @@ private:
                     if constexpr (AcrossNotes) {
                         if (recovered) {
                             const FilterVoice note{&voice, Filter::inputWord(filterInputs[0]),
-                                scale, balanceVoice, serialTap, voiceWeights};
+                                scale, balanceVoice, serialTap, voiceWeights, serialCoordinate};
                             if (pending.voice) {
                                 const auto& a = filterCopyStamps_[std::size_t(pending.voice - voices_.data())];
                                 const auto& b = filterCopyStamps_[std::size_t(&voice - voices_.data())];
@@ -1870,8 +1894,9 @@ private:
                                     const auto first = Filter::processRecoveredPair(pendingLane.filter1,
                                         currentLane.filter1, pending.input, note.input);
                                     const auto second = Filter::processRecoveredPair(pendingLane.filter2,
-                                        currentLane.filter2, parallelFilters ? pending.input : first[0],
-                                        parallelFilters ? note.input : first[1]);
+                                        currentLane.filter2,
+                                        serialBalance?ti2::serialFilter2Input(pending.input,first[0],pending.serialCoordinate):(parallelFilters?pending.input:first[0]),
+                                        serialBalance?ti2::serialFilter2Input(note.input,first[1],note.serialCoordinate):(parallelFilters?note.input:first[1]));
                                     finishFilteredVoice(pending, first[0], second[0]);
                                     finishFilteredVoice(note, first[1], second[1]);
                                     pending.voice = nullptr;

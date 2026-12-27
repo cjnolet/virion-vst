@@ -19,7 +19,7 @@ all test: build/polyphony-budget-test
 all test: build/rhythm-delay-stability-test
 all test: build/unison-audio-sharing-test
 all test: build/legacy-ring-import-test
-all test: build/ti2-equalizer-controls-test
+all test: build/ti2-equalizer-controls-test build/ti2-classic-delay-test
 # Keep shared-header edits/pin upgrades visible to incremental make builds.
 # Escape spaces in each dependency path, preserving the list separators.
 dsp_lab_empty :=
@@ -43,6 +43,9 @@ build:
 	mkdir -p $@
 
 build/legacy-ring-import-test: tests/legacy_ring_import_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2-classic-delay-test: tests/ti2_classic_delay_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/ti2-equalizer-controls-test: tests/ti2_equalizer_controls_test.cpp $(HEADERS) | build
@@ -169,6 +172,7 @@ build/sysex-test: tests/sysex_test.cpp $(HEADERS) | build
 test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2-fine-state-test build/ti2-classic-pitch-test build/classic-keyfollow-test build/legacy-unison-import-test build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/benchmark build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/render-sequence build/virus-import-test build/sysex-test build/render-demo build/preset-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/triangle-test build/engine-test build/features-test build/preset-test build/classic-shape-test build/wave-tool
 	./build/legacy-ring-import-test
 	./build/ti2-equalizer-controls-test
+	./build/ti2-classic-delay-test
 	./build/independent-filter2-test
 	./build/static-equalizer-test
 	./build/ti-mix-gain-test

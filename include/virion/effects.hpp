@@ -350,11 +350,21 @@ public:
             result = extended_.processTIDelay(result,delay_,c[delayTime],c[delayFeedback],c[delayMix],sendCurve);
         } else if(delay) {
             recordWetWork(EffectModule::delay);
+            const bool classicMono=importedTI_ && !expanded_ && baseSettings_.delayType==0 &&
+                (baseSettings_.delayMode==1 || baseSettings_.delayMode==2);
+            const bool classicTwoToOne=classicMono && baseSettings_.delayMode==2;
             const double left=delay_[0].read(rate_*c[delayTime]);
-            const double right=delay_[1].read(rate_*c[delayTime]);
-            delay_[0].write(result.left+right*c[delayFeedback]);
-            delay_[1].write(result.right+left*c[delayFeedback]);
-            if(legacyClassicDelaySend_ && baseSettings_.delayType==0 && baseSettings_.delayMode==1) {
+            const double right=delay_[1].read(rate_*c[delayTime]*(classicTwoToOne?.5:1.));
+            if(classicMono) {
+                // The imported carrier is .95*raw/127; the TI feedback is raw/128.
+                const auto feedback=c[delayFeedback]*(127.0/(128.0*.95));
+                const double input=.5*(result.left+result.right)+left*feedback;
+                delay_[0].write(input);delay_[1].write(input);
+            } else {
+                delay_[0].write(result.left+right*c[delayFeedback]);
+                delay_[1].write(result.right+left*c[delayFeedback]);
+            }
+            if(legacyClassicDelaySend_ && baseSettings_.delayType==0 && (baseSettings_.delayMode==1 || classicTwoToOne)) {
                 if(legacyDelayMix_!=c[delayMix]) {
                     legacyDelayMix_=c[delayMix];legacyDelaySend_=extended_.classicDelaySendWeights(legacyDelayMix_);
                 }

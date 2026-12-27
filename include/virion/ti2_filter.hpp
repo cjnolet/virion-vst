@@ -99,6 +99,24 @@ inline int64_t filterControlInterpolation(const std::array<int32_t,N>& table,int
 inline int32_t filterBalanceCoordinate(const FilterTables& tables,int32_t rawQ23) {
     return filterWord(filterControlInterpolation(tables.balanceCurve,expandedFilterControl(rawQ23)*16));
 }
+// Ordinary TI Serial4 crossfeed. input/first are signed24 filter words;
+// coordinate is signed Q23 in [-0x800000,0x7fffff]. Negative balance adds
+// the F1 output tap; positive balance introduces dry input before F2. The
+// stateless transfer retains filterWord rounding/saturation and allocates
+// nothing. Preserve established F2 history at the exact F1-only endpoint.
+inline int32_t serialFilter2Input(int32_t input,int32_t first,int32_t coordinate) noexcept {
+    constexpr int32_t unity=0x800000;
+    if(coordinate==-unity)return first;
+    const auto direct=std::max(coordinate,0);
+    const auto through=unity-std::abs(coordinate);
+    return filterWord(2*(int64_t(first)*through+int64_t(input)*direct));
+}
+// first/second use the Engine's linear filter-output scale, same coordinate.
+inline double serialFilterOutput(double first,double second,int32_t coordinate) noexcept {
+    constexpr int32_t unity=0x800000;
+    if(coordinate==-unity)return first;
+    return second+first*(-std::min(coordinate,0)/double(unity));
+}
 // Helper $1C2 uses the signed curve at $4847D. Its ordinates are exact
 // signed units of 1/16, with the positive endpoint limited to a word.
 inline int32_t filterSignedOffset(int32_t rawQ23) {
