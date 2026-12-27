@@ -104191,6 +104191,181 @@
           }
         },
         {
+          "key": "p5728-mixerMain",
+          "value": {
+            "version": 2,
+            "actions": [
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Data",
+                "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Double Click",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              },
+              {
+                "version": 1,
+                "onAction": "Enter Pressed",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              }
+            ],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "focus",
+                  "type": "Focus",
+                  "data": {
+                    "version": 1,
+                    "backgroundColour": "00000000",
+                    "outlineColour": "fff4f3ef",
+                    "backgroundInset": 4.0,
+                    "outlineThickness": 2.0
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "WhenFocussed",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 224 124"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 17.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "ENGINE WORKERS"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 224 24"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "dial",
+                  "type": "Knob",
+                  "data": {
+                    "version": 5,
+                    "knobType": "GenericNoLabel",
+                    "polarity": "UniPolar",
+                    "dragOrientation": "Vertical",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "72 26 80 80"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "value",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 18.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Value",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 102 224 22"
+                }
+              }
+            ]
+          }
+        },
+        {
           "key": "WheelOriginal0--TISoftKnobLabel0",
           "value": {
             "version": 2,
@@ -414772,54 +414947,11 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Worker count title",
-                "type": "Label",
+                "name": "ENGINE WORKERS",
+                "type": "p5728-mixerMain",
                 "data": {
                   "version": 1,
-                  "textStyle": {
-                    "version": 1,
-                    "font": {
-                      "version": 1,
-                      "name": "Titillium Web",
-                      "style": "Regular",
-                      "height": 17.0
-                    },
-                    "colour": "fff4f3ef",
-                    "justification": "left",
-                    "case": "Original"
-                  },
-                  "type": "Text",
-                  "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                  "text": "WORKERS · WHEN IDLE"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": []
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "No",
-                "showWhenDataModelInvalid": "Show",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "992 345 224 26"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Engine workers 1",
-                "type": "Button",
-                "data": {
-                  "version": 2,
-                  "onImage": "engine-workers-1-1.png",
-                  "offImage": "engine-workers-1-0.png",
-                  "buttonId": 0,
-                  "numButtonsInGroup": 3,
-                  "handleName": "Data",
-                  "gestureBehaviour": "Instant"
+                  "handleName": "Data"
                 }
               },
               "handle remapping": {
@@ -414827,85 +414959,17 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 4024"
+                    "value": "Parameter 4030"
                   }
                 ]
               },
               "bounds": {
                 "version": 1,
                 "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Show",
+                "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "992 373 66 40"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Engine workers 2",
-                "type": "Button",
-                "data": {
-                  "version": 2,
-                  "onImage": "engine-workers-2-1.png",
-                  "offImage": "engine-workers-2-0.png",
-                  "buttonId": 1,
-                  "numButtonsInGroup": 3,
-                  "handleName": "Data",
-                  "gestureBehaviour": "Instant"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 4024"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Show",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "1066 373 66 40"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Engine workers 4",
-                "type": "Button",
-                "data": {
-                  "version": 2,
-                  "onImage": "engine-workers-4-1.png",
-                  "offImage": "engine-workers-4-0.png",
-                  "buttonId": 2,
-                  "numButtonsInGroup": 3,
-                  "handleName": "Data",
-                  "gestureBehaviour": "Instant"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 4024"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Show",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "1140 373 66 40"
+                "bounds": "992 302 224 124"
               }
             },
             {

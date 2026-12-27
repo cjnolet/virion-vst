@@ -1708,15 +1708,28 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual([(action['onAction'],action['handler'],action['handleName']) for action in actions],
                              [(event,'Toggle Switch','Data') for event in ('Mouse Down','Enter Pressed')])
             self.assertNotIn(index,self._native_screen_qlinks(tab).values())
-        index=byid['project.engineWorkerCount']
-        handle=f'Parameter {index}'
-        self.assertEqual(self.params[index]['choices'],['1','2','4'])
-        for choice,workers in enumerate((1,2,4)):
-            node=next(node for node in children if node['componentData']['name']==f'Engine workers {workers}')
-            self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':handle}])
-            data=node['componentData']['data']
-            self.assertEqual((data['buttonId'],data['numButtonsInGroup']),(choice,3))
+        legacy=byid['project.engineWorkerCount']
+        self.assertEqual(legacy,5722)
+        self.assertEqual(self.params[legacy]['choices'],['1','2','4'])
+        self.assertEqual(self.params[legacy]['default'],0)
+        index=byid['project.engineWorkers']
+        worker_param=self.params[index]
+        self.assertEqual((worker_param['kind'],worker_param['min'],worker_param['max'],worker_param['default']),
+                         ('int',1,4,2))
+        self.assertTrue(worker_param['readonly'])
+        self.assertEqual(self.params[byid['visual.settings.voiceLimit']]['max'],16)
+        slot,=[slot for slot in page['slots'] if slot['index']==index]
+        definition=self._control_definition(page,slot)
+        knob,=[node['componentData'] for node in definition['componentsData']
+               if node['componentData']['type']=='Knob']
+        self.assertEqual(knob['data']['knobType'],'GenericNoLabel')
+        self.assertEqual(knob['data']['handleName'],'Data')
+        self.assertTrue(any(action['handler']=='Q-Link' for action in definition['actions']))
+        self.assertTrue(any(action['handler']=='Show Overlay' and action['additionalData']=='knob overlay'
+                            for action in definition['actions']))
+        self.assertEqual(self._native_screen_qlinks(tab)['Q-Link 12'],index)
         visible={slot['index'] for page in self.layout for slot in page['slots']}
+        self.assertNotIn(legacy,visible)
         for identity in ('project.neonVoiceBatching','project.sharedUnisonFilter'):
             self.assertNotIn(byid[identity],visible)
             self.assertEqual(self.params[byid[identity]]['default'],1)
@@ -2420,7 +2433,8 @@ class MpcSkinTests(unittest.TestCase):
             self.assertGreaterEqual(mapping[index],0)
         published={self.params[index]['id'] for index in mapping if index>=0}
         self.assertTrue({'project.neonVoiceBatching','project.sharedUnisonFilter'}.isdisjoint(published))
-        self.assertIn('project.engineWorkerCount',published)
+        self.assertIn('project.engineWorkers',published)
+        self.assertNotIn('project.engineWorkerCount',published)
         self.assertIn('visual.settings.voiceLimit',published)
         self.assertIn('visual.settings.voiceSteal',published)
         health,=[slot for slot,index in enumerate(mapping)

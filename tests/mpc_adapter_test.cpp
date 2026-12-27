@@ -1837,7 +1837,9 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
     patch.amplitude.release=0.;
     patch.effects.chorusType=0;patch.effects.chorusMix=0;
     patch.effects.eqLowGainDb=patch.effects.eqMidGainDb=patch.effects.eqHighGainDb=0;
-    loadPatchFixture(*plugin,valuesForPatch(patch));
+    auto values=valuesForPatch(patch);
+    values[kEngineThreadIndex]=0;
+    loadPatchFixture(*plugin,values);
     std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
     check(wait([&]{return plugin->visualsReady() && plugin->get(kPatchComplexityIndex)>=4 &&

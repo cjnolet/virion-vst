@@ -60,10 +60,13 @@ struct Instance {
     std::atomic<unsigned> reentrantBlockChanges{0};
     inline static thread_local bool inAudioCallback = false;
 
-    Instance() {
+    explicit Instance(size_t workers=1) {
         check(effect && effect->dispatcher, "open Virion through the VST factory");
         effect->user = this;
         dispatch(effOpen);
+        check(virion().engineWorkerCountRequested()==2,"new projects default to two render workers");
+        if (workers != 2)
+            virion().set(kEngineWorkerCountIndex,float(workers));
     }
 
     ~Instance() { dispatch(effClose); }
@@ -158,7 +161,8 @@ struct Instance {
         const auto values = valuesForPatch(tone);
         const Virion::ChoiceRestoreScope scope(virion());
         for (int index = 0; index < kParamCount; ++index)
-            virion().set(index, values[size_t(index)]);
+            if (index != kEngineWorkerCountIndex)
+                virion().set(index, values[size_t(index)]);
     }
 
     void setUnison(int count) {
@@ -339,7 +343,7 @@ void testMatrixArpAlignedPlayback(double rate) {
         }
         plugin.set(kAdaptivePolyphonyIndex, 0);
     }
-    threaded.virion().set(kEngineWorkerCountIndex, 1);
+    threaded.virion().set(kEngineWorkerCountIndex, 2);
     constexpr int blockFrames = 256;
     direct.start(rate, blockFrames, false);
     threaded.start(rate, blockFrames, true);
@@ -807,7 +811,7 @@ void testParallelVoiceBanks(int workers) {
     const int workerSetting=plugin.hostParameter(kEngineWorkerCountIndex);
     check(workerSetting>=0 && workerSetting<kNativeMpcParameterLimit,
           "the worker count is addressable by a native MPC handle");
-    const float setting=workers==2?.5f:1.f;
+    const float setting=float(workers-1)/3.f;
     instance.effect->setParameter(instance.effect,workerSetting,setting);
     plugin.set(kAdaptivePolyphonyIndex,0);
     instance.start(48000,256,true);
@@ -840,7 +844,12 @@ void testParallelVoiceBanks(int workers) {
     render({{0,0x90,60,100},{3,0x90,67,100}});
     check(plugin.activeVoiceBanksForTest()==1 && plugin.activeVoices()==1,
           "legato patches keep one mono voice and a single note history");
+    render({{0,0xb0,120,0}});
     plugin.set(kKeyModeIndex,float(virion::KeyMode::poly));
+    check(waitFor([&] {
+        render();
+        return plugin.activeVoiceBanksForTest()==size_t(workers);
+    }),"returning to poly provisions the selected helpers on the live engine");
     render({{0,0x90,60,100},{3,0x90,67,100}});
     check(plugin.activeVoiceBanksForTest()==size_t(workers) && plugin.activeVoices()==2,
           "switching back to poly restores the requested worker count");
@@ -860,7 +869,7 @@ void testParallelVoiceBanks(int workers) {
     check(plugin.activeVoiceBanksForTest()==1,"audio restart applies the new worker count");
 }
 
-void testWorkerVoiceBudget(int workers, float workerSetting,bool adaptive=true) {
+void testWorkerVoiceBudget(int workers,bool adaptive=true) {
     Instance instance;
     instance.loadTone(virion::UnisonCount::eight);
     auto& plugin=instance.virion();
@@ -868,7 +877,7 @@ void testWorkerVoiceBudget(int workers, float workerSetting,bool adaptive=true) 
     const int workerParameter=plugin.hostParameter(kEngineWorkerCountIndex);
     check(workerParameter>=0 && workerParameter<instance.effect->numParams,
           "the worker selector is on the host parameter surface");
-    instance.effect->setParameter(instance.effect,workerParameter,workerSetting);
+    instance.effect->setParameter(instance.effect,workerParameter,float(workers-1)/3.f);
     check(plugin.getBool(kAdaptivePolyphonyIndex),"the voice budget is on by default");
     if(!adaptive)plugin.set(kAdaptivePolyphonyIndex,0);
     instance.start(48000,256,true);
@@ -954,12 +963,299 @@ void testWorkerVoiceBudget(int workers, float workerSetting,bool adaptive=true) 
     }),"audio resume applies the recalculated limit and clears the preview");
 }
 
+void testWorkerProjectMigration() {
+    // The old project field was a three-choice index for 1, 2, and 4.
+    const auto legacyProject = [](int choice) {
+        std::vector<uint8_t> chunk{'M','P','C','P',2,0,0,0,uint8_t(choice>=0),0,0,0};
+        if (choice >= 0) {
+            constexpr std::string_view id="project.engineWorkerCount";
+            chunk.push_back(uint8_t(id.size()));
+            chunk.insert(chunk.end(),id.begin(),id.end());
+            for (float value : {float(choice),float(choice)/2.f}) {
+                uint32_t word=0;
+                std::memcpy(&word,&value,sizeof(word));
+                for (unsigned shift=0;shift<32;shift+=8)
+                    chunk.push_back(uint8_t(word>>shift));
+            }
+        }
+        chunk.insert(chunk.end(),{0,0,0,0});
+        return chunk;
+    };
+    Instance target;
+    for (int choice=0;choice<3;++choice) {
+        auto old=legacyProject(choice);
+        target.virion().set(kEngineWorkerCountIndex,3.f);
+        check(target.dispatch(effSetChunk,0,VstIntPtr(old.size()),old.data())!=0 &&
+              target.virion().engineWorkerCountRequested()==(1u<<choice),
+              "old one-, two-, and four-worker projects keep their saved counts");
+    }
+    auto old=legacyProject(-1);
+    check(target.dispatch(effSetChunk,0,VstIntPtr(old.size()),old.data())!=0 &&
+          target.virion().engineWorkerCountRequested()==2,
+          "a project without a worker record uses the new two-worker default");
+
+    Instance source(3);
+    source.virion().set(kLegacyEngineWorkerCountIndex,2.f);
+    void* bytes=nullptr;
+    const auto size=source.dispatch(effGetChunk,0,0,&bytes);
+    check(size>0 && bytes && target.dispatch(effSetChunk,0,size,bytes)!=0 &&
+          target.virion().engineWorkerCountRequested()==3,
+          "three workers round-trip through a project and take precedence over the legacy record");
+    auto preset=source.savePreset();
+    for (const std::string_view id : {"project.engineWorkers","project.engineWorkerCount"})
+        check(std::search(preset.begin(),preset.end(),id.begin(),id.end())==preset.end(),
+              "preset chunks omit both current and legacy worker settings");
+    auto legacyPreset=legacyProject(0);
+    check(target.dispatch(effSetChunk,1,VstIntPtr(legacyPreset.size()),legacyPreset.data())!=0 &&
+          target.virion().engineWorkerCountRequested()==3,
+          "loading an old preset leaves the selected project worker count intact");
+}
+
+#if defined(__linux__) && defined(__aarch64__) && defined(_GNU_SOURCE)
+using WorkerCpus = std::array<int, VirionVoiceWorkers::maxBanks>;
+constexpr WorkerCpus inheritedWorkerCpus{-1, -1, -1, -1};
+
+cpu_set_t callbackAffinity() {
+    cpu_set_t mask;
+    CPU_ZERO(&mask);
+    check(::sched_getaffinity(0, sizeof(mask), &mask) == 0,
+          "read actual callback affinity from Linux");
+    return mask;
+}
+
+std::vector<int> mpcCpuPreference(const cpu_set_t& inherited) {
+    std::vector<int> preferred;
+    for (int cpu : {4, 5, 6, 7, 0, 1, 2, 3})
+        if (CPU_ISSET(cpu, &inherited))
+            preferred.push_back(cpu);
+    check(int(preferred.size()) == CPU_COUNT(&inherited), "MPC XL fixture uses the known eight cores");
+    return preferred;
+}
+
+WorkerCpus expectedPlacement(const std::vector<int>& preferred, size_t banks, size_t occupied=0) {
+    auto result = inheritedWorkerCpus;
+    if (preferred.size() >= occupied + banks)
+        std::copy_n(preferred.begin() + occupied, banks, result.begin());
+    return result;
+}
+
+WorkerCpus workerAffinity(const Instance& instance, const cpu_set_t& inherited, size_t banks) {
+    auto cpus = inheritedWorkerCpus;
+    size_t pinned = 0;
+    for (size_t bank = 0; bank < cpus.size(); ++bank) {
+        cpu_set_t actual;
+        CPU_ZERO(&actual);
+        const bool live = instance.virion().renderWorkerAffinityForTest(bank, actual);
+        check(bank >= banks || live, "every active worker has a live thread");
+        if (!live)
+            continue;
+        const bool singleton = CPU_COUNT(&actual) == 1;
+        if (bank >= banks || !singleton || (banks > 1 && CPU_COUNT(&inherited) == 1)) {
+            check(CPU_EQUAL(&actual, &inherited), "an idle worker or worker in fallback keeps its inherited mask");
+            continue;
+        }
+        for (int cpu = 0; cpu < CPU_SETSIZE; ++cpu) {
+            if (!CPU_ISSET(cpu, &actual))
+                continue;
+            check(CPU_ISSET(cpu, &inherited), "a dedicated core is within the worker's inherited mask");
+            check(std::find(cpus.begin(), cpus.end(), cpu) == cpus.end(),
+                  "active render threads of a placed instance use distinct cores");
+            cpus[bank] = cpu;
+            ++pinned;
+            break;
+        }
+    }
+    check(pinned == 0 || pinned == banks, "a pool uses complete dedicated placement or complete inherited fallback");
+    const auto callback = callbackAffinity();
+    check(CPU_EQUAL(&inherited, &callback), "host callback keeps its inherited affinity");
+    return cpus;
+}
+
+constexpr int placementBlockFrames = 128;
+
+Block renderPlacementBlock(Instance& instance, std::initializer_list<Midi> midi={}) {
+    const auto block = instance.process(placementBlockFrames, midi);
+    instance.waitForWorker();
+    return block;
+}
+
+void waitPlacementWorkers(Instance& instance, size_t banks, const char* message) {
+    check(waitFor([&] {
+        renderPlacementBlock(instance);
+        if (instance.virion().activeVoiceBanksForTest() != banks)
+            return false;
+        for (size_t bank = 0; bank < VirionVoiceWorkers::maxBanks; ++bank) {
+            cpu_set_t mask{};
+            if (instance.virion().renderWorkerAffinityForTest(bank, mask) != (bank < banks))
+                return false;
+        }
+        return true;
+    }), message);
+}
+
+void testLiveWorkerPlacement(const cpu_set_t& inherited, const std::vector<int>& preferred) {
+    Instance instance(2);
+    instance.loadTone(virion::UnisonCount::eight);
+    auto& plugin = instance.virion();
+    const auto checkFresh = [&](size_t banks) {
+        const auto actual = workerAffinity(instance, inherited, banks);
+        if (!preferred.empty()) {
+            check(actual == expectedPlacement(preferred, banks),
+                  "MPC XL chooses the most capable permitted distinct cores for the active worker count");
+        } else {
+            const auto known = dsp_lab::rt::discoverDedicatedCpus<VirionVoiceWorkers::maxBanks>(banks);
+            if (known.count() == banks)
+                check(actual[0] >= 0, "a complete known CPU group activates placement");
+        }
+        return actual;
+    };
+    const auto chooseWhileIdle = [&](size_t banks) {
+        plugin.set(kEngineWorkerCountIndex, float(banks));
+        waitPlacementWorkers(instance, banks, "the live worker configuration provisions or joins helpers");
+        return checkFresh(banks);
+    };
+
+    instance.start(44100, placementBlockFrames, true);
+    waitPlacementWorkers(instance, 2, "the project's two-worker default applies at startup");
+    checkFresh(2);
+    check(plugin.voiceBudgetActiveForTest(), "live worker changes start with Voice Budget on");
+    const auto one = chooseWhileIdle(1);
+    renderPlacementBlock(instance, {{0, 0x90, 60, 100}});
+    plugin.set(kEngineWorkerCountIndex, 2.f);
+    renderPlacementBlock(instance);
+    check(plugin.activeVoiceBanksForTest() == 1 && plugin.heldRenderNoteForTest(60),
+          "a pending expansion preserves the sounding note and its current worker");
+    check(workerAffinity(instance, inherited, 1) == one, "pending expansion keeps the existing affinity");
+    renderPlacementBlock(instance, {{0, 0xb0, 120, 0}});
+    waitPlacementWorkers(instance, 2, "the second helper activates without a project reload");
+    const auto two = checkFresh(2);
+    if (two[0] >= 0)
+        check(two[0] == one[0], "adding a helper preserves the coordinator's core");
+
+    chooseWhileIdle(3);
+    chooseWhileIdle(4);
+    renderPlacementBlock(instance, {{0, 0x90, 60, 100}});
+    const auto four = checkFresh(4);
+    plugin.set(kEngineWorkerCountIndex, 3.f);
+    renderPlacementBlock(instance);
+    check(plugin.activeVoiceBanksForTest() == 4 && plugin.heldRenderNoteForTest(60),
+          "a pending reduction preserves the sounding note and four-bank routing");
+    check(workerAffinity(instance, inherited, 4) == four, "pending retirement keeps all active affinities");
+    renderPlacementBlock(instance, {{0, 0xb0, 120, 0}});
+    waitPlacementWorkers(instance, 3, "the idle fourth worker is joined without suspending audio");
+    const auto three = checkFresh(3);
+    if (four[0] >= 0)
+        check(std::equal(three.begin(), three.begin() + 3, four.begin()),
+              "retiring one helper preserves all three surviving cores");
+
+    chooseWhileIdle(2);
+    chooseWhileIdle(1);
+    chooseWhileIdle(4);
+    plugin.set(kKeyModeIndex, float(virion::KeyMode::mono3));
+    waitPlacementWorkers(instance, 1, "mono keeps the render coordinator and joins dormant helpers");
+    checkFresh(1);
+    plugin.set(kKeyModeIndex, float(virion::KeyMode::poly));
+    waitPlacementWorkers(instance, 4, "poly reprovisions the four selected workers");
+    checkFresh(4);
+
+    instance.dispatch(effMainsChanged, 0, 0);
+    for (size_t bank = 0; bank < VirionVoiceWorkers::maxBanks; ++bank) {
+        cpu_set_t mask{};
+        check(!plugin.renderWorkerAffinityForTest(bank, mask), "suspend joins all render threads");
+    }
+    instance.start(44100, placementBlockFrames, true);
+    waitPlacementWorkers(instance, 4, "audio resume reprovisions the selected workers");
+    checkFresh(4);
+    std::cout << "PASS: one through four workers, live affinity changes, helper retirement, and mono/poly resume\n";
+}
+
+void testWorkerPlacement(bool mpcXl) {
+    const auto inherited = callbackAffinity();
+    const auto preferred = mpcXl ? mpcCpuPreference(inherited) : std::vector<int>{};
+    testLiveWorkerPlacement(inherited, preferred);
+
+    Instance first, second;
+    const auto checkDisjoint = [](const WorkerCpus& a, const WorkerCpus& b) {
+        for (const auto cpu : a)
+            if (cpu >= 0)
+                check(std::find(b.begin(), b.end(), cpu) == b.end(),
+                      "two placed instances never claim the same core");
+    };
+    for (auto* instance : {&first, &second}) {
+        instance->loadTone(virion::UnisonCount::eight);
+        instance->virion().set(kEngineWorkerCountIndex, 4.f);
+        instance->start(44100, placementBlockFrames, true);
+        waitPlacementWorkers(*instance, 4, "each instance provisions four banks");
+        check(instance->virion().voiceBudgetActiveForTest(), "each instance has Voice Budget on");
+    }
+    const auto firstCpus = workerAffinity(first, inherited, 4);
+    const auto secondCpus = workerAffinity(second, inherited, 4);
+    if (mpcXl) {
+        check(firstCpus == expectedPlacement(preferred, 4), "the first instance takes the fastest complete set");
+        check(secondCpus == expectedPlacement(preferred, 4, 4),
+              "a second instance takes remaining cores or uses inherited fallback");
+    }
+    checkDisjoint(firstCpus, secondCpus);
+
+    check(first.effect->initialDelay == second.effect->initialDelay,
+          "placement does not change reported latency");
+    bool audible = false;
+    const auto compare = [&](std::initializer_list<Midi> midi={}) {
+        const auto a = renderPlacementBlock(first, midi), b = renderPlacementBlock(second, midi);
+        check(std::memcmp(a.left.data(), b.left.data(), placementBlockFrames * sizeof(float)) == 0 &&
+              std::memcmp(a.right.data(), b.right.data(), placementBlockFrames * sizeof(float)) == 0,
+              "different affinities produce identical stereo PCM");
+        audible |= !a.silent();
+    };
+    for (unsigned char note = 48; note < 56; ++note)
+        compare({{0, 0x90, note, 100}});
+    for (int block = 0; block < 4; ++block)
+        compare();
+    check(audible, "placement comparison includes audible polyphonic output");
+    for (const auto* instance : {&first, &second}) {
+        const auto rendered = instance->virion().engineThreadDiagnosticsForTest();
+        check(rendered.finalSynthesisVoices == 64 && rendered.finalActiveNotes == 8 &&
+              rendered.missingCallbacks == 0 && rendered.requestsWithVoiceSteals == 0,
+              "placement comparison fills the 64-voice budget without steals or delivery gaps");
+        for (size_t lanes : instance->virion().activeLanesPerBankForTest())
+            check(lanes == 16, "each bank renders exactly sixteen voices");
+    }
+
+    first.dispatch(effMainsChanged, 0, 0);
+    const auto secondAfterRelease = [&] {
+        renderPlacementBlock(second);
+        return workerAffinity(second, inherited, 4);
+    }();
+    if (firstCpus[0] >= 0)
+        check(secondAfterRelease == (secondCpus[0] < 0 ? firstCpus : secondCpus),
+              "a waiting pool claims released cores and a placed pool keeps its existing cores");
+
+    second.dispatch(effMainsChanged, 0, 0);
+    for (auto* instance : {&first, &second}) {
+        instance->virion().set(kEngineWorkerCountIndex, 1.f);
+        instance->start(44100, placementBlockFrames, true);
+        waitPlacementWorkers(*instance, 1, "each instance resumes as a single-worker pool");
+    }
+    const auto firstSingle = workerAffinity(first, inherited, 1);
+    const auto secondSingle = workerAffinity(second, inherited, 1);
+    if (CPU_COUNT(&inherited) > 1) {
+        checkDisjoint(firstSingle, secondSingle);
+        if (mpcXl) {
+            check(firstSingle == expectedPlacement(preferred, 1), "the first singleton takes the fastest core");
+            check(secondSingle == expectedPlacement(preferred, 1, 1), "the second singleton takes a distinct core");
+        }
+    }
+    std::cout << "PASS: disjoint instance placement, callback affinity, and 64-voice stereo PCM\n";
+}
+
+#endif
+
 void testDisplayedCapacityWaitsForRender() {
     Instance instance;
     instance.loadTone(virion::UnisonCount::eight);
     auto& plugin=instance.virion();
     plugin.set(kAdaptivePolyphonyIndex,1.f);
-    plugin.set(kEngineWorkerCountIndex,0.f);
+    plugin.set(kEngineWorkerCountIndex,1.f);
     instance.start(48000,256,true);
     for(int block=0;block<3;++block) {
         instance.process(256);
@@ -994,7 +1290,7 @@ void testFactoryMwaveVoiceBudget() {
     instance.dispatch(effGetProgramName,0,0,name.data());
     check(std::string(name.data()).find("MwaveLd BB")!=std::string::npos,
           "the regression selects the original MwaveLd BB factory program");
-    plugin.set(kEngineWorkerCountIndex,2.f);
+    plugin.set(kEngineWorkerCountIndex,4.f);
     plugin.set(kAdaptivePolyphonyIndex,1.f);
     instance.start(48000,256,true);
     const auto render=[&](std::initializer_list<Midi> midi={}) {
@@ -1059,7 +1355,7 @@ void testFactoryMwaveSequentialPlayback(int activeBanks) {
     Instance instance;
     auto& plugin=instance.virion();
     instance.dispatch(effSetProgram,0,11);
-    plugin.set(kEngineWorkerCountIndex,activeBanks==4?2.f:0.f);
+    plugin.set(kEngineWorkerCountIndex,float(activeBanks));
     instance.start(48000,256,true);
     const auto render=[&](std::initializer_list<Midi> midi={}) {
         instance.process(256,midi);
@@ -1147,7 +1443,7 @@ void testFactoryMwaveLiveWorkerSelection() {
     check(plugin.activeVoices()==8 && plugin.engineThreadDiagnosticsForTest().requestsWithVoiceSteals==1 &&
           !plugin.heldRenderNoteForTest(48) && plugin.heldRenderNoteForTest(56),
           "the ninth note is the first real steal with four live banks");
-    instance.effect->setParameter(instance.effect,workerSetting,.5f);
+    instance.effect->setParameter(instance.effect,workerSetting,1.f/3.f);
     render();
     check(plugin.activeVoiceBanksForTest()==4 && plugin.heldRenderNoteForTest(56),
           "a pending reduction does not retire any sounding notes");
@@ -1155,8 +1451,8 @@ void testFactoryMwaveLiveWorkerSelection() {
     check(waitFor([&] {render();return plugin.activeVoiceBanksForTest()==2;}),
           "after release the same running renderer adopts the smaller pool");
     instance.effect->setParameter(instance.effect,workerSetting,0.f);
-    render();
-    check(plugin.activeVoiceBanksForTest()==1 && plugin.engineThreadDiagnosticsForTest().missingFrames==0,
+    check(waitFor([&] {render();return plugin.activeVoiceBanksForTest()==1;}) &&
+          plugin.engineThreadDiagnosticsForTest().missingFrames==0,
           "the initialized pool can return to one worker without losing callbacks");
 }
 
@@ -1168,7 +1464,7 @@ void testFactoryPacificSharedArp(double hostRate,int workers) {
     instance.dispatch(effGetProgramName,0,0,name.data());
     check(std::string(name.data()).find("Pacific KS")!=std::string::npos,
           "the shared scheduler regression uses stock Pacific KS");
-    plugin.set(kEngineWorkerCountIndex,workers==4?2.f:1.f);
+    plugin.set(kEngineWorkerCountIndex,float(workers));
     instance.start(hostRate,256,true);
     const auto render=[&](std::initializer_list<Midi> midi={}) {
         instance.process(256,midi);
@@ -1232,7 +1528,7 @@ void testFactoryMwaveHostLifecycle(MwaveHostLifecycle lifecycle) {
     auto& plugin=instance.virion();
     instance.dispatch(effSetProgram,0,11);
     plugin.set(kAdaptivePolyphonyIndex,1.f);
-    plugin.set(kEngineWorkerCountIndex,lifecycle==MwaveHostLifecycle::lateProjectRestore?0.f:2.f);
+    plugin.set(kEngineWorkerCountIndex,lifecycle==MwaveHostLifecycle::lateProjectRestore?1.f:4.f);
     if(lifecycle==MwaveHostLifecycle::reentrantIoChanged)instance.resizeOnIoChanged.store(512);
     instance.start(48000,256,true);
     int frames=lifecycle==MwaveHostLifecycle::reentrantIoChanged?512:256;
@@ -1259,7 +1555,7 @@ void testFactoryMwaveHostLifecycle(MwaveHostLifecycle lifecycle) {
         Instance saved;
         saved.dispatch(effSetProgram,0,11);
         saved.virion().set(kAdaptivePolyphonyIndex,1.f);
-        saved.virion().set(kEngineWorkerCountIndex,2.f);
+        saved.virion().set(kEngineWorkerCountIndex,4.f);
         saved.requestThread(true);
         void* bytes=nullptr;
         const auto length=saved.dispatch(effGetChunk,0,0,&bytes);
@@ -1321,7 +1617,7 @@ void testFactoryHappyVoiceBudget(int workers) {
     instance.dispatch(effGetProgramName,0,0,name.data());
     check(std::string(name.data()).find("HappyLd BB")!=std::string::npos,
           "the second factory regression selects original HappyLd BB");
-    plugin.set(kEngineWorkerCountIndex,workers==4?2.f:0.f);
+    plugin.set(kEngineWorkerCountIndex,float(workers));
     plugin.set(kAdaptivePolyphonyIndex,1.f);
     instance.start(48000,256,true);
     const auto render=[&](std::initializer_list<Midi> midi={}) {
@@ -1371,7 +1667,7 @@ void testFactoryPheonixVoiceBudget(int program, int workers) {
     instance.dispatch(effGetProgramName,0,0,name.data());
     check(plugin.currentProgram()==program && std::string(name.data()).find("Pheonix")!=std::string::npos,
           "the factory regression selects Pheonix from the requested original bank");
-    plugin.set(kEngineWorkerCountIndex,workers==4?2.f:workers==2?1.f:0.f);
+    plugin.set(kEngineWorkerCountIndex,float(workers));
     check(plugin.getBool(kAdaptivePolyphonyIndex),"Pheonix starts with the default voice budget enabled");
     instance.start(48000,frames,true);
     const auto render=[&](std::initializer_list<Midi> midi={}) {
@@ -1456,7 +1752,7 @@ void testAggregateVoiceStealPriority() {
     instance.loadTone(virion::UnisonCount::eight);
     auto& plugin=instance.virion();
     plugin.set(kAmpParameters[3],0.f);
-    plugin.set(kEngineWorkerCountIndex,1);
+    plugin.set(kEngineWorkerCountIndex,2);
     instance.start(48000,256,true);
     const auto render=[&](std::initializer_list<Midi> midi={}) {
         instance.process(256,midi);
@@ -1514,7 +1810,7 @@ void testSparseTwoBankSpans() {
     instance.loadTone();
     auto& plugin=instance.virion();
     plugin.set(kAmpParameters[3],0.f);
-    plugin.set(kEngineWorkerCountIndex,1);
+    plugin.set(kEngineWorkerCountIndex,2);
     instance.start(48000,32,true);
     const auto render=[&](int frames,std::initializer_list<Midi> midi={}) {
         instance.process(frames,midi);
@@ -1551,7 +1847,7 @@ void testShortFourBankSpans() {
     Instance instance;
     instance.loadTone();
     auto& plugin=instance.virion();
-    plugin.set(kEngineWorkerCountIndex,2);
+    plugin.set(kEngineWorkerCountIndex,4);
     plugin.set(kAdaptivePolyphonyIndex,0);
     // Keep host and engine span sizes equal even when native resources enable SRC.
     instance.start(48000,32,true);
@@ -1586,7 +1882,7 @@ void testDenseFactoryVoiceBanks(double rate,bool adaptive=true) {
     instance.dispatch(effGetProgramName,0,0,name.data());
     check(std::string(name.data()).find("Kiss Me KS")!=std::string::npos,
           "the dense bank fixture selects original Kiss Me KS");
-    plugin.set(kEngineWorkerCountIndex,2.f);
+    plugin.set(kEngineWorkerCountIndex,4.f);
     plugin.set(kAdaptivePolyphonyIndex,adaptive?1.f:0.f);
     instance.start(rate,32,true);
     const auto render=[&](std::initializer_list<Midi> midi={}) {
@@ -1716,6 +2012,16 @@ void testUnpacedHost() {
 } // namespace
 
 int main(int argc, char** argv) {
+    if (argc >= 2 && std::strcmp(argv[1], "--worker-placement") == 0) {
+        check(argc == 2 || (argc == 3 && std::strcmp(argv[2], "mpc-xl") == 0),
+              "optional worker placement topology is mpc-xl");
+#if defined(__linux__) && defined(__aarch64__) && defined(_GNU_SOURCE)
+        testWorkerPlacement(argc == 3);
+#else
+        std::cout << "SKIP: worker placement requires Linux ARM64 affinity support\n";
+#endif
+        return 0;
+    }
     if(argc==2 && std::strcmp(argv[1],"--audio-engine-status")==0) {
         testStalledWorker();
         testCallbackOverrunHealth();
@@ -1787,11 +2093,14 @@ int main(int argc, char** argv) {
     testSettingsVoiceHealth(false);
     testSettingsVoiceHealth(true);
     testParallelVoiceBanks(2);
+    testParallelVoiceBanks(3);
     testParallelVoiceBanks(4);
-    testWorkerVoiceBudget(1,0.f);
-    testWorkerVoiceBudget(2,.5f);
-    testWorkerVoiceBudget(4,1.f);
-    testWorkerVoiceBudget(4,1.f,false);
+    testWorkerVoiceBudget(1);
+    testWorkerVoiceBudget(2);
+    testWorkerVoiceBudget(3);
+    testWorkerVoiceBudget(4);
+    testWorkerVoiceBudget(4,false);
+    testWorkerProjectMigration();
     testDisplayedCapacityWaitsForRender();
     if(requireNative) {
         testFactoryMwaveVoiceBudget();
@@ -1817,7 +2126,7 @@ int main(int argc, char** argv) {
     testSparseTwoBankSpans();
     testShortFourBankSpans();
     testSharedDistortionPatchVolume();
-    std::cout << "PASS: Virion single-instance 2/4-worker capacity, note routing and project settings\n";
+    std::cout << "PASS: Virion single-instance worker capacity, note routing and project settings\n";
     std::cout << "PASS: Settings health detects delivery misses and voice steals, then clears on the visual worker\n";
     std::cout << "PASS: MPC Engine Thread latency, exact stereo PCM, lifecycle and bounded overflow recovery\n";
     return 0;

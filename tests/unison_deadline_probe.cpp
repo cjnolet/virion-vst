@@ -107,7 +107,7 @@ int main(int argc,char** argv)try {
     check((rate==44100||rate==48000) && (frames==32||frames==128) &&
           (configured==32||configured==128) && frames<=configured,"declared geometry");
     check(unison>=1 && unison<=8 && notes>=1 && notes<=maxChordNotes && callbacks>0 && callbacks<=50000 &&
-          warmup>=0 && warmup<=5000 && (adaptive==0||adaptive==1) && (workers==1||workers==2||workers==4),"declared workload bounds");
+          warmup>=0 && warmup<=5000 && (adaptive==0||adaptive==1) && workers>=1 && workers<=4,"declared workload bounds");
     check(mode=="paced"||mode=="qualify","mode is paced or untimed lockstep qualification");
     check(pattern=="held"||pattern=="retrigger"||pattern=="live","declared MIDI/control pattern");
     check(std::getenv("VIRION_SYNC_HOST_TEST")==nullptr,"do not replace worker with SDK offline bypass");
@@ -115,7 +115,7 @@ int main(int argc,char** argv)try {
     Instance instance;auto& plugin=instance.virion();
     deadlinePatch(instance,scenario,pattern=="live"?1:unison);
     plugin.set(kAdaptivePolyphonyIndex,float(adaptive));
-    plugin.set(kEngineWorkerCountIndex,workers==1?0.f:workers==2?1.f:2.f);
+    plugin.set(kEngineWorkerCountIndex,float(workers));
     instance.start(rate,configured,true);
     check(plugin.nativeOscillatorsReady(),"native resource tables loaded before callback stream");
     const int latency=instance.effect->initialDelay;
