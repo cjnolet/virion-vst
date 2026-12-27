@@ -1,0 +1,64 @@
+--- a/include/virion/engine.hpp
++++ b/include/virion/engine.hpp
+@@ -1070,6 +1070,12 @@
+         const bool recoveredClassicRingAux = recoveredRingMix && ti2TablesLoaded_ &&
+             patch_.ti2ClassicSourceGain && ti2Oscillators_.hasClassic && !patch_.ti2ClassicCoupled &&
+             !patch_.ti2HyperSaw[0] && !patch_.ti2HyperSaw[1];
++        const bool waveRingEligible=recoveredClassicRingAux && patch_.ti2LevelCalibration &&
++            !patch_.ti2WavePWM[0] && !patch_.ti2WavePWM[1] &&
++            patch_.ti2GrainMode[0]==0 && patch_.ti2GrainMode[1]==0 &&
++            (patch_.oscillator1==Waveform::wavetable || patch_.oscillator2==Waveform::wavetable) &&
++            (patch_.oscillator1!=Waveform::wavetable || nativeWavePhase(0,patch_.oscillator1)) &&
++            (patch_.oscillator2!=Waveform::wavetable || nativeWavePhase(1,patch_.oscillator2));
+         // Widen only Ring's placement. The dry Sub path keeps its previous
+         // admission until its separate saturation interactions are qualified.
+         const bool recoveredClassicAux = recoveredClassicRingAux &&
+@@ -1209,6 +1215,7 @@
+                         subSourceScale * subGainMemo.gain(ti2Tables_, subVoice) : subVoice;
+                     const bool recoveredRingAux = recoveredClassicRingAux &&
+                         wave1 != Waveform::wavetable && wave2 != Waveform::wavetable;
++                    const bool waveRing=waveRingEligible && wave1==patch_.oscillator1 && wave2==patch_.oscillator2;
+                     const auto ringGain = recoveredRingAux && ringVoice != 0. ?
+                         3. * ringGainMemo.gain(ti2Tables_, ringVoice) : ringVoice;
+                     const auto ringSubGain = recoveredRingAux && ringVoice != 0. && subVoice != 0. && subWave != Waveform::sine ?
+@@ -1381,7 +1388,8 @@
+                             const double ringSource = subVoice != 0. && subWave != Waveform::sine ?
+                                 audibleA + ringSubGain * sub : audibleA;
+                             const double ring = recoveredRingAux && ringVoice != 0. ?
+-                                ringGain * ringSource * audibleB : ringVoice * a * b;
++                                ringGain * ringSource * audibleB : waveRing && ringVoice != 0. ?
++                                ringVoice * audibleA * audibleB : ringVoice * a * b;
+                             mixed=dry+ring+noiseVoice*noiseSample;
+                         } else {
+                             mixed = ti2SectionGain_?
+@@ -1502,6 +1510,12 @@
+         const bool recoveredClassicRingAux = recoveredRingMix && ti2TablesLoaded_ &&
+             patch_.ti2ClassicSourceGain && ti2Oscillators_.hasClassic && !patch_.ti2ClassicCoupled &&
+             !patch_.ti2HyperSaw[0] && !patch_.ti2HyperSaw[1];
++        const bool waveRingEligible=recoveredClassicRingAux && patch_.ti2LevelCalibration &&
++            !patch_.ti2WavePWM[0] && !patch_.ti2WavePWM[1] &&
++            patch_.ti2GrainMode[0]==0 && patch_.ti2GrainMode[1]==0 &&
++            (patch_.oscillator1==Waveform::wavetable || patch_.oscillator2==Waveform::wavetable) &&
++            (patch_.oscillator1!=Waveform::wavetable || nativeWavePhase(0,patch_.oscillator1)) &&
++            (patch_.oscillator2!=Waveform::wavetable || nativeWavePhase(1,patch_.oscillator2));
+         // Widen only Ring's placement. The dry Sub path keeps its previous
+         // admission until its separate saturation interactions are qualified.
+         const bool recoveredClassicAux = recoveredClassicRingAux &&
+@@ -1687,6 +1701,7 @@
+                         subSourceScale * subGainMemo.gain(ti2Tables_, subVoice) : subVoice;
+                     const bool recoveredRingAux = recoveredClassicRingAux &&
+                         wave1 != Waveform::wavetable && wave2 != Waveform::wavetable;
++                    const bool waveRing=waveRingEligible && wave1==patch_.oscillator1 && wave2==patch_.oscillator2;
+                     const auto ringGain = recoveredRingAux && ringVoice != 0. ?
+                         3. * ringGainMemo.gain(ti2Tables_, ringVoice) : ringVoice;
+                     const auto ringSubGain = recoveredRingAux && ringVoice != 0. && subVoice != 0. && subWave != Waveform::sine ?
+@@ -1794,7 +1809,8 @@
+                             const double ringSource = subVoice != 0. && subWave != Waveform::sine ?
+                                 audibleA + ringSubGain * sub : audibleA;
+                             const double ring = recoveredRingAux && ringVoice != 0. ?
+-                                ringGain * ringSource * audibleB : ringVoice * a * b;
++                                ringGain * ringSource * audibleB : waveRing && ringVoice != 0. ?
++                                ringVoice * audibleA * audibleB : ringVoice * a * b;
+                             mixed=dry+ring+noiseVoice*noiseSample;
+                         } else {
+                             mixed = ti2SectionGain_?

@@ -347,7 +347,9 @@ public:
             // Tape/rhythm or selectively modulated return laws.
             const bool sendCurve=legacyClassicDelaySend_ && baseSettings_.delayType==0 &&
                 baseSettings_.delayMode==1 && !(legacyModules_ & delayModule);
-            result = extended_.processTIDelay(result,delay_,c[delayTime],c[delayFeedback],c[delayMix],sendCurve);
+            // A selective control assignment does not make Tape Bandwidth
+            // active in a Classic algorithm. Keep the research profile separate.
+            result = extended_.processTIDelay(result,delay_,c[delayTime],c[delayFeedback],c[delayMix],sendCurve,importedTI_ && !researchModels_);
         } else if(delay) {
             recordWetWork(EffectModule::delay);
             const bool classicMono=importedTI_ && !expanded_ && baseSettings_.delayType==0 &&

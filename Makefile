@@ -19,7 +19,8 @@ all test: build/polyphony-budget-test
 all test: build/rhythm-delay-stability-test
 all test: build/unison-audio-sharing-test
 all test: build/legacy-ring-import-test
-all test: build/ti2-equalizer-controls-test build/ti2-classic-delay-test
+all test: build/ti2-equalizer-controls-test build/ti2-classic-delay-test build/ti2-routed-delay-test
+all test: build/static-classic-fm-test build/ti2-noise-curve-test
 # Keep shared-header edits/pin upgrades visible to incremental make builds.
 # Escape spaces in each dependency path, preserving the list separators.
 dsp_lab_empty :=
@@ -46,6 +47,15 @@ build/legacy-ring-import-test: tests/legacy_ring_import_test.cpp tests/allocatio
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/ti2-classic-delay-test: tests/ti2_classic_delay_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2-routed-delay-test: tests/ti2_routed_delay_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2-noise-curve-test: tests/ti2_noise_curve_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/static-classic-fm-test: tests/static_classic_fm_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/ti2-equalizer-controls-test: tests/ti2_equalizer_controls_test.cpp $(HEADERS) | build
@@ -173,6 +183,9 @@ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2
 	./build/legacy-ring-import-test
 	./build/ti2-equalizer-controls-test
 	./build/ti2-classic-delay-test
+	./build/ti2-routed-delay-test
+	./build/static-classic-fm-test
+	./build/ti2-noise-curve-test
 	./build/independent-filter2-test
 	./build/static-equalizer-test
 	./build/ti-mix-gain-test

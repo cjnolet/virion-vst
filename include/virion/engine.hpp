@@ -1065,6 +1065,7 @@ private:
             patch_.filterRouting==FilterRouting::parallel &&
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
         const bool originalMix=patch_.ti2OscillatorMix&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasMix;
+        const bool recoveredNoiseAux=originalMix&&ti2TablesLoaded_&&patch_.tiModulation.enabled;
         const bool recoveredRingMix=originalMix&&ti2FiltersLoaded_&&independentTI2RingMix(patch_);
         const bool silentSplitRing=ti2SplitRingIsSilent(patch_);
         const bool recoveredClassicRingAux = recoveredRingMix && ti2TablesLoaded_ &&
@@ -1091,7 +1092,7 @@ private:
         bool mixWeightsReady=false;
         int32_t mixWeightsCoordinate=0;
         std::array<double,2> mixWeights{};
-        ti2::OscillatorAuxiliaryGainMemo subGainMemo, ringGainMemo;
+        ti2::OscillatorAuxiliaryGainMemo subGainMemo, ringGainMemo, noiseGainMemo;
         const bool internalArp=!externalArpClock && patch_.arpeggiator.mode!=ArpMode::off;
         for (std::size_t i = 0; i < frames; ++i) {
             if(i || !firstPhaseAdvanced)advanceBankFreePhase();
@@ -1180,6 +1181,8 @@ private:
                     const auto subVoice = nativeHyperSub ? 0. : std::clamp(subMix + mod.ti(21), 0., 1.);
                     const auto mainVoice = std::clamp(c[mainLevel] + mod.ti(22), 0., 1.);
                     const auto noiseVoice = std::clamp(c[noiseLevel] + mod.ti(23), 0., 1.);
+                    const auto noiseGain=recoveredNoiseAux&&noiseVoice!=0.?
+                        noiseGainMemo.gain(ti2Tables_,noiseVoice):noiseVoice;
                     const auto thirdVoice = std::clamp(c[osc3Level] + mod.ti(97), 0., 1.);
                     const auto ringVoice = silentSplitRing ? 0. : std::clamp(c[ringLevel] + mod.ti(90), 0., 1.);
                     const auto balanceVoice = std::clamp(c[balance] + mod.ti(32), 0., 1.);
@@ -1361,7 +1364,7 @@ private:
                                 filterGain / std::max(1.0,mainVoice+subVoice+thirdVoice+noiseVoice);
                             const double input1 = section * (mainVoice*weights[0]*audibleA + subVoice*sub);
                             const double input2 = section * mainVoice*weights[1]*audibleB +
-                                c[sectionLevel]*thirdVoice*audibleThird + noiseVoice*noiseSample;
+                                c[sectionLevel]*thirdVoice*audibleThird + noiseGain*noiseSample;
                             const double first = splitWeights[0] * lane.filter1.process(gain*input1,patch_.filter1Mode);
                             const double second = splitWeights[1] * lane.filter2.process(gain*input2,patch_.filter2Mode);
                             sample.left += first*lane.panLeft + second*lane.splitPan2.left;
@@ -1382,12 +1385,12 @@ private:
                                 audibleA + ringSubGain * sub : audibleA;
                             const double ring = recoveredRingAux && ringVoice != 0. ?
                                 ringGain * ringSource * audibleB : ringVoice * a * b;
-                            mixed=dry+ring+noiseVoice*noiseSample;
+                            mixed=dry+ring+noiseGain*noiseSample;
                         } else {
                             mixed = ti2SectionGain_?
                                 c[sourceSectionLevel]*(mainVoice*oscillatorInput+subGain*sub)+
-                                    c[sectionLevel]*thirdVoice*audibleThird+c[sectionLevel]*ringVoice*a*b+noiseVoice*noiseSample:
-                                c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseVoice*noiseSample;
+                                    c[sectionLevel]*thirdVoice*audibleThird+c[sectionLevel]*ringVoice*a*b+noiseGain*noiseSample:
+                                c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseGain*noiseSample;
                         }
                         const double input=mixed*dryReciprocal*filterGain;
                         if (sharedFilter) {
@@ -1497,6 +1500,7 @@ private:
             patch_.filterRouting==FilterRouting::parallel &&
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
         const bool originalMix=patch_.ti2OscillatorMix&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasMix;
+        const bool recoveredNoiseAux=originalMix&&ti2TablesLoaded_&&patch_.tiModulation.enabled;
         const bool recoveredRingMix=originalMix&&ti2FiltersLoaded_&&independentTI2RingMix(patch_);
         const bool silentSplitRing=ti2SplitRingIsSilent(patch_);
         const bool recoveredClassicRingAux = recoveredRingMix && ti2TablesLoaded_ &&
@@ -1523,7 +1527,7 @@ private:
         bool mixWeightsReady=false;
         int32_t mixWeightsCoordinate=0;
         std::array<double,2> mixWeights{};
-        ti2::OscillatorAuxiliaryGainMemo subGainMemo, ringGainMemo;
+        ti2::OscillatorAuxiliaryGainMemo subGainMemo, ringGainMemo, noiseGainMemo;
         const bool internalArp=!externalArpClock && patch_.arpeggiator.mode!=ArpMode::off;
         for (std::size_t i = 0; i < frames; ++i) {
             if(i || !firstPhaseAdvanced)advanceBankFreePhase();
@@ -1664,6 +1668,8 @@ private:
                     const auto subVoice = nativeHyperSub ? 0. : std::clamp(subMix + mod.ti(21), 0., 1.);
                     const auto mainVoice = std::clamp(c[mainLevel] + mod.ti(22), 0., 1.);
                     const auto noiseVoice = std::clamp(c[noiseLevel] + mod.ti(23), 0., 1.);
+                    const auto noiseGain=recoveredNoiseAux&&noiseVoice!=0.?
+                        noiseGainMemo.gain(ti2Tables_,noiseVoice):noiseVoice;
                     const auto thirdVoice = std::clamp(c[osc3Level] + mod.ti(97), 0., 1.);
                     const auto ringVoice = silentSplitRing ? 0. : std::clamp(c[ringLevel] + mod.ti(90), 0., 1.);
                     const auto balanceVoice = std::clamp(c[balance] + mod.ti(32), 0., 1.);
@@ -1795,12 +1801,12 @@ private:
                                 audibleA + ringSubGain * sub : audibleA;
                             const double ring = recoveredRingAux && ringVoice != 0. ?
                                 ringGain * ringSource * audibleB : ringVoice * a * b;
-                            mixed=dry+ring+noiseVoice*noiseSample;
+                            mixed=dry+ring+noiseGain*noiseSample;
                         } else {
                             mixed = ti2SectionGain_?
                                 c[sourceSectionLevel]*(mainVoice*oscillatorInput+subGain*sub)+
-                                    c[sectionLevel]*thirdVoice*audibleThird+c[sectionLevel]*ringVoice*a*b+noiseVoice*noiseSample:
-                                c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseVoice*noiseSample;
+                                    c[sectionLevel]*thirdVoice*audibleThird+c[sectionLevel]*ringVoice*a*b+noiseGain*noiseSample:
+                                c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseGain*noiseSample;
                         }
                         const double input=mixed*dryReciprocal*filterGain;
                         if(recovered){filterInputs[index]=input;continue;}
@@ -2683,6 +2689,10 @@ private:
             if (settings.enabled) { voice.tiOffsets.fill(0.); voice.tiDepthOffsets.fill(0.); }
         }
         if (!settings.enabled) return;
+        // Static classic FM is audible without a modulation assignment.
+        // Coupled/advanced source consumers keep their independent contracts.
+        tiFmDepths_ = !patch_.ti2ClassicCoupled && patch_.oscillator2 != Waveform::wavetable &&
+            !patch_.ti2HyperSaw[1] && settings.classicFmSource < 4 && settings.classicFmAmount != 0;
         tiNoiseColor_ = settings.noiseColor != 64;
         for (const auto id : settings.softDestinations) {
             tiLegacyEffectModules_ |= Effects::tiLegacyModuleForSoftDestination(id);

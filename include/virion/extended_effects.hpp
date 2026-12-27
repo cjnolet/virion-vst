@@ -141,9 +141,9 @@ public:
         const auto result=chorus({input.left,input.right},history,phase,depth,mix);
         return {result[0],result[1]};
     }
-    Stereo processTIDelay(Stereo input,std::array<DelayLine,2>& history,double seconds,double feedback,double mix,bool sendCurve) {
+    Stereo processTIDelay(Stereo input,std::array<DelayLine,2>& history,double seconds,double feedback,double mix,bool sendCurve,bool classicBandwidthBypass=false) {
         delayStateDirty_=true;
-        const auto result=delay({input.left,input.right},history,sendCurve,seconds,feedback,mix);
+        const auto result=delay({input.left,input.right},history,sendCurve,seconds,feedback,mix,classicBandwidthBypass);
         if(active(EffectModule::delay))delayPhase_=fract(delayPhase_+settings_.delayModRateHz/rate_);
         return {result[0],result[1]};
     }
@@ -373,7 +373,7 @@ private:
             x[c]=blend(dry,finite(wet),s.filterBankMix);
         }++sample_;return x;
     }
-    std::array<double,2> delay(std::array<double,2> x,std::array<DelayLine,2>& history,bool applySendCurve,double seconds,double feedback,double mix){
+    std::array<double,2> delay(std::array<double,2> x,std::array<DelayLine,2>& history,bool applySendCurve,double seconds,double feedback,double mix,bool classicBandwidthBypass=false){
         const auto& s=settings_;
         if(!admit(EffectModule::delay,s.delayEnabled&&(s.delayMode||s.delayType)&&mix>0))return x;
         recordWetWork(EffectModule::delay);
@@ -388,7 +388,12 @@ private:
             std::array<unsigned,2> pattern{{patterns[s.delayMode-6][0],patterns[s.delayMode-6][1]}};
             if(hasPresets_){const auto& record=presets_.sharedDelayRecords[ti2::classicDelayIndex(s.delayMode)];const auto maximum=std::clamp(unsigned(std::max(0,record[0]))/12,1u,5u);const auto minimum=std::clamp(unsigned(std::lround(maximum*std::abs(double(record[1]))/8388608.)),1u,maximum);pattern=record[1]<0?std::array<unsigned,2>{{minimum,maximum}}:std::array<unsigned,2>{{maximum,minimum}};}
             for(unsigned c=0;c<2;++c){wet[c]=0;for(unsigned tap=1;tap<=pattern[c];++tap)wet[c]+=history[c].read(rate_*std::max(.0001,seconds*tap/std::max(pattern[0],pattern[1])))/std::sqrt(double(pattern[c]));feedbackWet[c]=wet[c]/std::sqrt(double(pattern[c]));}}
-        for(unsigned c=0;c<2;++c){double signal=x[c]+feedbackWet[s.delayType==0&&s.delayMode==1?c:1-c]*feedback;signal=delayTone_[c].process(signal);if(s.delayType)signal=std::tanh(signal*(1+.5*s.delayColor));history[c].write(softLimit(signal));}
+        for(unsigned c=0;c<2;++c){
+            double signal=x[c]+feedbackWet[s.delayType==0&&s.delayMode==1?c:1-c]*feedback;
+            if(!(classicBandwidthBypass && s.delayType==0))signal=delayTone_[c].process(signal);
+            if(s.delayType)signal=std::tanh(signal*(1+.5*s.delayColor));
+            history[c].write(softLimit(signal));
+        }
         for(unsigned c=0;c<2;++c){delayLow_[c]+=.08*(wet[c]-delayLow_[c]);
             wet[c]=s.delayColor<0?blend(wet[c],delayLow_[c],-s.delayColor):blend(wet[c],wet[c]-delayLow_[c],s.delayColor);}
         if(s.delayMode==0&&s.delayType==0)return x;

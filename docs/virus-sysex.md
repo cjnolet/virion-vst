@@ -7,7 +7,8 @@ lossless SysEx export and translates a documented subset to the native engine.
 **File compatibility is not sound compatibility.** Translated playback uses
 approximate Virion DSP and scales. The importer connects classic morphs, sampled
 wavetables, unison, hard sync, ring modulation, oscillator 3 and the native arp.
-HyperSaw, Wave PWM, grain/formant and Virus FM-source behavior remain unsupported.
+Complete sound equivalence for HyperSaw, Wave PWM, grain/formant and Virus
+FM-source behavior remains unverified.
 Unsupported modes and routes produce warnings. Sound equivalence remains unverified.
 
 ## Usage
@@ -97,7 +98,11 @@ controls. Earlier Virion files retain their flat matrix routes. Physical
 scaling, envelope and trigger rules, and feedback within matrix depth routes
 use native approximations. Classic FM supports the documented internal
 modulators. Its depth transfer and the short-attack Punch response are
-approximated. Hardware audio-input FM modes retain their stored selection.
+approximated. A nonzero static Classic FM amount on the ordinary noncoupled
+internal-source path is applied without requiring a modulation assignment.
+Hardware audio-input FM modes retain their stored selection. See the
+[control-fidelity results](research/edm-parity-round4.md) for the measured
+improvements, regressions and remaining scope.
 
 Every report states that playback is approximate and counts unmapped bytes.
 This count includes reserved/inactive bytes and is not a missing-feature count.
@@ -164,15 +169,28 @@ gearmulator revision `f309d6754e9243e902181c74dc773a139732995c`:
 The interoperability parser and translator are original implementations; no
 third-party implementation code or vendor DSP/waveform data is bundled.
 
-### Ordinary Classic delay correction candidate
+### Ordinary Classic delay
 
-The isolated round2 source also corrects imported ordinary Classic Simple and
+The ordinary implementation corrects imported Classic Simple and
 2:1 fallback delay: a mono arithmetic-mean send, shared full-period feedback,
 a half-period right tap for2:1, raw/128 feedback and the existing resource-backed
 Simple send curve shared by2:1. Native-authored, Tape/other families, other modes,
 Expanded, research and explicitly routed delay processors retain their paths.
-No fields, parameter IDs or saved controls change. This remains a candidate:
-full-patch regressions and the upstream output-highpass idle DC floor are retained;
+For imported selectively routed Classic delay, Tape Bandwidth also stays
+inactive; native-authored, Expanded, research and Tape paths keep their existing
+bandwidth behavior. No fields, parameter IDs or saved controls change.
+Full-patch regressions and the upstream output-highpass idle DC floor are retained;
 color/modulation and whole-chain parity are not established. See the round2 delay
 research report. Authored Classic pulse controls seeded with196's clock force
 family0; actual factory196 is Tape family1 and stays unchanged.
+
+### Imported Noise Volume
+
+With original mix and envelope resources and TI modulation enabled, Noise Volume
+uses the recovered auxiliary control curve after its existing matrix offset and
+clamp. Native-authored or missing-resource paths retain their linear fallback.
+This corrects the control response without changing noise generation, Noise Color,
+filter routing, phase, note admission, saved controls or parameter IDs. Independent
+amount/note/color and matrix controls support the mapping; absolute colored-noise
+levels and full-patch source/filter/envelope differences remain under investigation.
+All bank regressions are retained in the [round4 report](research/edm-parity-round4.md).

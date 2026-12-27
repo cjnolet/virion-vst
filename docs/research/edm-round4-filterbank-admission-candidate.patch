@@ -1,0 +1,56 @@
+--- a/include/virion/effects.hpp
++++ b/include/virion/effects.hpp
+@@ -69,6 +69,7 @@
+                                 baseSettings_.distortionHighCutHz);
+         const auto effective = modulatedSettings();
+         extended_.setTIEqualizerProfile(importedTI_&&!expanded_);
++        extended_.setTIFilterBankProfile(importedTI_&&!expanded_&&!researchModels_);
+         extended_.setSettings(equalizerSettings(effective), tempo);
+         setLegacyControls(effective, immediate);
+     }
+@@ -318,7 +319,7 @@
+             result.left *= postDistortionGain;
+             result.right *= postDistortionGain;
+         }
+-        if(researchModels_ || (legacyModules_ & filterBankModule))result=extended_.processTIFilterBank(result);
++        if(importedTI_ || researchModels_ || (legacyModules_ & filterBankModule))result=extended_.processTIFilterBank(result);
+         const bool chorus=admit(EffectModule::chorus,baseSettings_.chorusEnabled&&baseSettings_.chorusType&&c[chorusMix]>0);
+         if (chorus && recoveredClassicChorus_) {
+             result = processClassicChorus(result, c[chorusDepth], c[chorusMix]);
+--- a/include/virion/extended_effects.hpp
++++ b/include/virion/extended_effects.hpp
+@@ -53,6 +53,7 @@
+     }
+     void setPresets(const ti2::EffectPresets& presets){presets_=presets;hasPresets_=true;configureReverb();}
+     bool hasPresets()const{return hasPresets_;}
++    void setTIFilterBankProfile(bool enabled){tiFilterBankProfile_=enabled;}
+     void setTIEqualizerProfile(bool enabled) {
+         if(enabled!=tiEqualizerProfile_){tiEqualizerProfile_=enabled;settingsPrepared_=false;}
+     }
+@@ -354,7 +355,8 @@
+         return y*(1+.25*s.distortionTone);
+     }
+     std::array<double,2> filterBank(std::array<double,2> x){
+-        const auto& s=settings_;if(!admit(EffectModule::filterBank,s.filterBankEnabled&&s.filterBankType&&s.filterBankMix>0))return x;
++        const auto& s=settings_;const bool series=tiFilterBankProfile_&&s.filterBankType>=5;
++        if(!admit(EffectModule::filterBank,s.filterBankEnabled&&s.filterBankType&&(series||s.filterBankMix>0)))return x;
+         recordWetWork(EffectModule::filterBank);
+         const double shift=s.frequencyShiftHz,ringHz=s.filterBankFrequencyHz;
+         ringPhase_=fract(ringPhase_+(s.filterBankType==2?shift:ringHz)/rate_);
+@@ -370,7 +372,7 @@
+                 if(s.filterBankType<=8)wet=shape<1?blend(low,low-high,shape):blend(low-high,high,shape-1);
+                 else {const double slope=s.filterBankSlope*(stages-1)+1;const unsigned a=std::min(stages-1,unsigned(slope));const double lp=blend(taps[a],taps[a+1],slope-a);wet=s.filterBankType==9?lp:s.filterBankType==10?dry-lp:taps[std::max(1u,a)]-taps[std::min(stages,std::max(1u,a)+1)];}
+             }
+-            x[c]=blend(dry,finite(wet),s.filterBankMix);
++            x[c]=series?finite(wet):blend(dry,finite(wet),s.filterBankMix);
+         }++sample_;return x;
+     }
+     std::array<double,2> delay(std::array<double,2> x,std::array<DelayLine,2>& history,bool applySendCurve,double seconds,double feedback,double mix,bool classicBandwidthBypass=false){
+@@ -505,6 +507,7 @@
+     bool settingsPrepared_=false;
+     bool tiEqualizerProfile_=false;
+     unsigned activeModules_=0;
++    bool tiFilterBankProfile_=false;
+     EffectsSettings settings_{};ti2::EffectPresets presets_{};bool hasPresets_=false,atomizerAnchored_=false;
+     double rate_=48000,tempo_=120,phase_=0,delayPhase_=0,ringPhase_=0,phaserPhase_=0,delayTime_=.375,delayL_=.375,delayR_=.375,reverbGain_=.8,predelaySeconds_=.02;
+     double characterPole_=0,chorusPole_=0,bankPoleCoefficient_=0,combAge_=0,combFeedback_=0,bankFeedback_=0;
