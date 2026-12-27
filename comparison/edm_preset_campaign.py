@@ -77,8 +77,9 @@ def prepare():
     print('Verified and prepared 256 EDM preset tasks', flush=True)
 
 
-def measure(start, stop, renderer, label, section_gain=None):
-    config = json.loads((PRIVATE / 'campaign.json').read_text())
+def measure(start, stop, renderer, label, section_gain=None, *, campaign=None, task_directory=None, output_directory=None):
+    config = json.loads((campaign or PRIVATE / 'campaign.json').read_text())
+    tasks = task_directory or PRIVATE / 'tasks'
     resources = config['resources']
     assert all(sha256(Path(path)) == config['resource_sha256'][name] for name, path in resources.items())
     assert sha256(Path(config['events'])) == config['events_sha256']
@@ -91,11 +92,11 @@ def measure(start, stop, renderer, label, section_gain=None):
     resource_args += ['--ti2-classic-keyfollow', '1']
     if section_gain is not None:
         resource_args += ['--ti2-section-gain', str(section_gain)]
-    dest = PRIVATE / ('measurements' if label == 'baseline' else label)
-    dest.mkdir(exist_ok=True)
+    dest = output_directory or PRIVATE / ('measurements' if label == 'baseline' else label)
+    dest.mkdir(parents=True,exist_ok=True)
     binary_hash = sha256(renderer)
     for row in config['preset_tasks'][start - 1:stop]:
-        task = json.loads((PRIVATE / 'tasks' / f"{row['number']:03d}.json").read_text())
+        task = json.loads((tasks / f"{row['number']:03d}.json").read_text())
         record = dict(number=row['number'], id=row['id'], name=row['name'], label=label,
                       source_commit=config['baseline_commit'], native_binary_sha256=binary_hash,
                       source_sha256=task['source_sha256'], reference_audio_sha256=task['reference_audio_sha256'],
@@ -110,6 +111,15 @@ def measure(start, stop, renderer, label, section_gain=None):
         with audio_workspace() as work:
             try:
                 output, log = work / 'native.wav', work / 'native.log'
+                assert sha256(Path(task['source'])) == task['source_sha256']
+                assert sha256(Path(task['reference_audio'])) == task['reference_audio_sha256']
+                if task.get('canonical'):
+                    canonical = Path(task['canonical'])
+                    assert sha256(canonical) == task['canonical_sha256']
+                    _, raw = decode_single(canonical.read_bytes())
+                    assert list(raw) == task['raw_version12']
+                if task.get('reference_diagnostics'):
+                    check_recorded_reference_log(Path(config['reference_directory'])/(row['id']+'.log'),task['reference_diagnostics'])
                 geometry = config['geometry']
                 # CLI's loaded factory tempo becomes the explicit host tempo;
                 # the old reference also ran each preset's factory clock.
