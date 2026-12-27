@@ -4,6 +4,7 @@
 #include "patch.hpp"
 #include "ti2_effect_presets.hpp"
 #include "ti2_effect_send.hpp"
+#include "ti2_equalizer_controls.hpp"
 #include <complex>
 
 namespace virion {
@@ -17,8 +18,14 @@ class ExtendedEffects : public EffectWork {
             // Preserve DF2-transposed state, double precision and denormal floor.
             return dsp_lab::runtime::biquadTransposed(x,b0,b1,b2,a1,a2,z1,z2,1e-20);
         }
-        void set(double frequency,double q,double db,double rate,int kind){
-            const double w=2*pi*std::clamp(frequency,10.,rate*.45)/rate,c=std::cos(w),s=std::sin(w);
+        void setTIShelf(double frequency,double db,double rate,bool high) {
+            const double pole=ti2::shelfEqualizerPole(frequency,db,rate,high);
+            const double amount=std::exp2(db/6.)-1.;
+            const double weight=.5*amount*(high?1+pole:1-pole);
+            b0=1+weight;b1=-pole+(high?-weight:weight);b2=a2=0;a1=-pole;
+        }
+        void set(double frequency,double q,double db,double rate,int kind,double maximum=.45){
+            const double w=2*pi*std::clamp(frequency,10.,rate*maximum)/rate,c=std::cos(w),s=std::sin(w);
             const double A=std::pow(10.,db/40),alpha=s/(2*std::max(.1,q));double n=1;
             if(kind==0){b0=1+alpha*A;b1=-2*c;b2=1-alpha*A;n=1+alpha/A;a1=-2*c;a2=1-alpha/A;}
             else if(kind==1||kind==2){const double t=2*std::sqrt(A)*s/std::sqrt(2.);
@@ -46,6 +53,9 @@ public:
     }
     void setPresets(const ti2::EffectPresets& presets){presets_=presets;hasPresets_=true;configureReverb();}
     bool hasPresets()const{return hasPresets_;}
+    void setTIEqualizerProfile(bool enabled) {
+        if(enabled!=tiEqualizerProfile_){tiEqualizerProfile_=enabled;settingsPrepared_=false;}
+    }
     // Copy the table for both return paths. Expanded Effects remains an
     // independent comparison option.
     void setTI2SendCurve(const std::array<std::int32_t,33>* sustain, bool expanded){
@@ -57,14 +67,25 @@ public:
         return ti2::effectSendWeights(sendSustain_,mix,true);
     }
     void setSettings(const EffectsSettings& value,double tempo){
-        const auto next=sanitized(value);
+        auto next=sanitized(value);
+        if(tiEqualizerProfile_)
+            next.eqMidFrequencyHz=bounded(value.eqMidFrequencyHz,10.,rate_*.4999,1000.);
         const double nextTempo=bounded(tempo,20.,300.,120.);
         if(settingsPrepared_ && sameSettings(next,settings_) && sameControl(nextTempo,tempo_))return;
         settingsPrepared_=true;
 
         if(next.atomizerMode!=settings_.atomizerMode || next.atomizerBeats!=settings_.atomizerBeats){atomizerAnchored_=false;atomizerPhase_=0;}
         settings_=next;tempo_=nextTempo;
-        for(auto& eq:eq_){eq[0].set(settings_.eqLowFrequencyHz,.707,settings_.eqLowGainDb,rate_,1);eq[1].set(settings_.eqMidFrequencyHz,settings_.eqMidQ,settings_.eqMidGainDb,rate_,0);eq[2].set(settings_.eqHighFrequencyHz,.707,settings_.eqHighGainDb,rate_,2);}
+        for(auto& eq:eq_){
+            if(tiEqualizerProfile_) {
+                eq[0].setTIShelf(settings_.eqLowFrequencyHz,settings_.eqLowGainDb,rate_,false);
+                eq[2].setTIShelf(settings_.eqHighFrequencyHz,settings_.eqHighGainDb,rate_,true);
+            } else {
+                eq[0].set(settings_.eqLowFrequencyHz,.707,settings_.eqLowGainDb,rate_,1);
+                eq[2].set(settings_.eqHighFrequencyHz,.707,settings_.eqHighGainDb,rate_,2);
+            }
+            eq[1].set(settings_.eqMidFrequencyHz,settings_.eqMidQ,settings_.eqMidGainDb,rate_,0,tiEqualizerProfile_?.4999:.45);
+        }
         configureDelayTimes();
         for(unsigned c=0;c<2;++c){delayTone_[c].set(settings_.delayBandwidthHz,.707,0,rate_,3);distTone_[c].set(settings_.distortionHighCutHz,.707,0,rate_,3);}
         configureReverb();configureDerived();
@@ -83,7 +104,7 @@ public:
         const bool driveChanged = next.drive != settings_.drive;
         settings_ = next;
         if (midEqChanged)
-            for (auto& eq : eq_) eq[1].set(next.eqMidFrequencyHz,next.eqMidQ,next.eqMidGainDb,rate_,0);
+            for (auto& eq : eq_) eq[1].set(next.eqMidFrequencyHz,next.eqMidQ,next.eqMidGainDb,rate_,0,tiEqualizerProfile_?.4999:.45);
         if (delayTimeChanged) configureDelayTimes();
         if (sendChanged) configureSendWeights();
         if (decayChanged) configureReverbGain();
@@ -477,6 +498,7 @@ private:
         return {blend(x[0],wet[0],s.atomizerMix),blend(x[1],wet[1],s.atomizerMix)};
     }
     bool settingsPrepared_=false;
+    bool tiEqualizerProfile_=false;
     unsigned activeModules_=0;
     EffectsSettings settings_{};ti2::EffectPresets presets_{};bool hasPresets_=false,atomizerAnchored_=false;
     double rate_=48000,tempo_=120,phase_=0,delayPhase_=0,ringPhase_=0,phaserPhase_=0,delayTime_=.375,delayL_=.375,delayR_=.375,reverbGain_=.8,predelaySeconds_=.02;

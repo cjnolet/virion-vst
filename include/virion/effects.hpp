@@ -4,6 +4,7 @@
 #include "extended_effects.hpp"
 #include "ti2_classic_chorus.hpp"
 #include "ti2_distortion.hpp"
+#include "ti2_equalizer_controls.hpp"
 
 namespace virion {
 // Original stereo algorithmic effects, not a model of Virus effects.
@@ -67,7 +68,8 @@ public:
         tiDistortion_.configure(importedTI && !expanded_ ? baseSettings_.distortionType : 0u,
                                 baseSettings_.distortionHighCutHz);
         const auto effective = modulatedSettings();
-        extended_.setSettings(effective, tempo);
+        extended_.setTIEqualizerProfile(importedTI_&&!expanded_);
+        extended_.setSettings(equalizerSettings(effective), tempo);
         setLegacyControls(effective, immediate);
     }
     bool distortionBeforePatchVolume(bool hasMatrixEffectRoutes) const noexcept {
@@ -200,8 +202,17 @@ private:
     }
     void applyMatrixModulation(bool immediate) {
         const auto effective = modulatedSettings();
-        extended_.setModulatedSettings(effective);
+        extended_.setModulatedSettings(equalizerSettings(effective));
         if (!expanded_) setLegacyControls(effective, immediate);
+    }
+    EffectsSettings equalizerSettings(EffectsSettings settings) const {
+        if(importedTI_&&!expanded_) {
+            const auto controls=ti2::midEqualizerControls(settings.eqMidFrequencyHz,settings.eqMidQ,
+                                                        settings.eqMidGainDb,rate_);
+            settings.eqMidFrequencyHz=controls.frequencyHz;
+            settings.eqMidQ=controls.q;
+        }
+        return settings;
     }
     EffectsSettings modulatedSettings() const {
         auto s = baseSettings_;

@@ -207,6 +207,35 @@ int main() {
               "TI2 import uses the nominal Low EQ frequency");
         check(converted.source.parameters == eq.parameters, "Low EQ conversion preserves SysEx");
     }
+    {
+        auto eq=source();eq.parameterCount=512;eq.parameters[0]=12;
+        eq.parameters[220]=96;eq.parameters[222]=64;eq.parameters[221]=84;
+        const auto boost=importVirusSingle(eq);
+        eq.parameters[220]=32;
+        const auto cut=importVirusSingle(eq);
+        const auto converted=[](const EffectsSettings& fx) {
+            return ti2::midEqualizerControls(fx.eqMidFrequencyHz,fx.eqMidQ,fx.eqMidGainDb,48000.);
+        };
+        check(std::abs(converted(boost.patch.effects).q-.4993)<.003 &&
+              std::abs(converted(cut.patch.effects).q-1.2576)<.01,
+              "TI Mid EQ gain and bandwidth match independent positive and negative response controls");
+        check(cut.source.parameters==eq.parameters,"Mid EQ response mapping preserves original SysEx");
+        check(std::abs(converted(boost.patch.effects).frequencyHz-2008.75)<1.5 &&
+              converted(boost.patch.effects).frequencyHz==converted(cut.patch.effects).frequencyHz,
+              "Mid EQ center matches the independent physical-frequency control at both gain polarities");
+        check(boost.patch.effects.eqMidQ==cut.patch.effects.eqMidQ &&
+              boost.patch.effects.eqMidFrequencyHz==cut.patch.effects.eqMidFrequencyHz,
+              "Saved EQ carriers remain independent of the effective gain-dependent coefficient conversion");
+        for(double gain:{-16.,0.,16.}) {
+            double previous=0;
+            for(unsigned raw=0;raw<128;++raw) {
+                const double q=ti2::midEqualizerQ(raw,gain);
+                check(std::isfinite(q) && q>previous && q>=.1 && q<=12,
+                      "Mid EQ control remains monotonic and inside native physical Q bounds at every gain endpoint");
+                previous=q;
+            }
+        }
+    }
     EffectsSettings nativeEq;nativeEq.eqLowGainDb=-24;nativeEq.eqMidGainDb=24;
     check(sanitized(nativeEq).eqLowGainDb==-24 && sanitized(nativeEq).eqMidGainDb==24,
           "TI EQ conversion does not reduce native-authored EQ range");

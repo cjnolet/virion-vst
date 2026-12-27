@@ -1062,9 +1062,14 @@ private:
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
         const bool originalMix=patch_.ti2OscillatorMix&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasMix;
         const bool recoveredRingMix=originalMix&&ti2FiltersLoaded_&&independentTI2RingMix(patch_);
-        const bool recoveredClassicAux = recoveredRingMix && ti2TablesLoaded_ &&
+        const bool silentSplitRing=ti2SplitRingIsSilent(patch_);
+        const bool recoveredClassicRingAux = recoveredRingMix && ti2TablesLoaded_ &&
             patch_.ti2ClassicSourceGain && ti2Oscillators_.hasClassic && !patch_.ti2ClassicCoupled &&
             !patch_.ti2HyperSaw[0] && !patch_.ti2HyperSaw[1];
+        // Widen only Ring's placement. The dry Sub path keeps its previous
+        // admission until its separate saturation interactions are qualified.
+        const bool recoveredClassicAux = recoveredClassicRingAux &&
+            patch_.ti2ClassicFilters && patch_.filterSaturation==0;
         const bool nativeHyperSub=ti2OscillatorsLoaded_&&ti2Oscillators_.hasSubMix&&patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw;
         const auto subWave=patch_.subWaveform==SubWaveform::square?Waveform::pulse:
             patch_.subWaveform==SubWaveform::triangle?Waveform::triangle:Waveform::sine;
@@ -1125,7 +1130,7 @@ private:
             const bool independentRing=recoveredRingMix && c[ringLevel]!=0.0;
             // Recovered TI2 oscillator balance keeps the dry mix independent of the ring send.
             const double inputDenominator=originalMix?1.0:std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+c[osc3Level]+
-                (recoveredRingMix?0.0:c[ringLevel]));
+                (recoveredRingMix||silentSplitRing?0.0:c[ringLevel]));
             // One division per frame. Multiplication can differ by a double
             // rounding bit; the private reciprocal trial screens raw audio.
             const double inputReciprocal=1.0/inputDenominator;
@@ -1172,12 +1177,12 @@ private:
                     const auto mainVoice = std::clamp(c[mainLevel] + mod.ti(22), 0., 1.);
                     const auto noiseVoice = std::clamp(c[noiseLevel] + mod.ti(23), 0., 1.);
                     const auto thirdVoice = std::clamp(c[osc3Level] + mod.ti(97), 0., 1.);
-                    const auto ringVoice = std::clamp(c[ringLevel] + mod.ti(90), 0., 1.);
+                    const auto ringVoice = silentSplitRing ? 0. : std::clamp(c[ringLevel] + mod.ti(90), 0., 1.);
                     const auto balanceVoice = std::clamp(c[balance] + mod.ti(32), 0., 1.);
                     const auto dryReciprocal = originalMix?1.0:
                         subMix == subVoice && c[mainLevel] == mainVoice && c[noiseLevel] == noiseVoice &&
                         c[osc3Level] == thirdVoice && c[ringLevel] == ringVoice ? inputReciprocal :
-                        1. / std::max(1., mainVoice + subVoice + noiseVoice + thirdVoice + (recoveredRingMix ? 0. : ringVoice));
+                        1. / std::max(1., mainVoice + subVoice + noiseVoice + thirdVoice + (recoveredRingMix||silentSplitRing ? 0. : ringVoice));
                     const auto voiceWeights = !useParallelMix || balanceVoice == c[balance] ? parallelWeights :
                         ti2::parallelMixWeights(ti2FilterTables_, int32_t(std::llround(balanceVoice*127*65536)));
                     std::array<double,2> splitWeights{};
@@ -1196,8 +1201,12 @@ private:
                         wave1 != Waveform::wavetable && wave2 != Waveform::wavetable;
                     const auto subGain = recoveredAux && subVoice != 0. && subWave != Waveform::sine ?
                         subSourceScale * subGainMemo.gain(ti2Tables_, subVoice) : subVoice;
-                    const auto ringGain = recoveredAux && ringVoice != 0. ?
+                    const bool recoveredRingAux = recoveredClassicRingAux &&
+                        wave1 != Waveform::wavetable && wave2 != Waveform::wavetable;
+                    const auto ringGain = recoveredRingAux && ringVoice != 0. ?
                         3. * ringGainMemo.gain(ti2Tables_, ringVoice) : ringVoice;
+                    const auto ringSubGain = recoveredRingAux && ringVoice != 0. && subVoice != 0. && subWave != Waveform::sine ?
+                        subSourceScale * subGainMemo.gain(ti2Tables_, subVoice) : subGain;
                     // The gain mapping follows this voice's modulation, but
                     // does not depend on any lane's pitch or sample phase.
                     std::array<ClassicShapeFrame,3> classicShape;
@@ -1361,8 +1370,8 @@ private:
                             // The Classic sub belongs to oscillator 1's ring input,
                             // before the independent dry section gain.
                             const double ringSource = subVoice != 0. && subWave != Waveform::sine ?
-                                audibleA + subGain * sub : audibleA;
-                            const double ring = recoveredAux && ringVoice != 0. ?
+                                audibleA + ringSubGain * sub : audibleA;
+                            const double ring = recoveredRingAux && ringVoice != 0. ?
                                 ringGain * ringSource * audibleB : ringVoice * a * b;
                             mixed=dry+ring+noiseVoice*noiseSample;
                         } else {
@@ -1477,9 +1486,14 @@ private:
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
         const bool originalMix=patch_.ti2OscillatorMix&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasMix;
         const bool recoveredRingMix=originalMix&&ti2FiltersLoaded_&&independentTI2RingMix(patch_);
-        const bool recoveredClassicAux = recoveredRingMix && ti2TablesLoaded_ &&
+        const bool silentSplitRing=ti2SplitRingIsSilent(patch_);
+        const bool recoveredClassicRingAux = recoveredRingMix && ti2TablesLoaded_ &&
             patch_.ti2ClassicSourceGain && ti2Oscillators_.hasClassic && !patch_.ti2ClassicCoupled &&
             !patch_.ti2HyperSaw[0] && !patch_.ti2HyperSaw[1];
+        // Widen only Ring's placement. The dry Sub path keeps its previous
+        // admission until its separate saturation interactions are qualified.
+        const bool recoveredClassicAux = recoveredClassicRingAux &&
+            patch_.ti2ClassicFilters && patch_.filterSaturation==0;
         const bool nativeHyperSub=ti2OscillatorsLoaded_&&ti2Oscillators_.hasSubMix&&patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw;
         const auto subWave=patch_.subWaveform==SubWaveform::square?Waveform::pulse:
             patch_.subWaveform==SubWaveform::triangle?Waveform::triangle:Waveform::sine;
@@ -1540,7 +1554,7 @@ private:
             const bool independentRing=recoveredRingMix && c[ringLevel]!=0.0;
             // Recovered TI2 oscillator balance keeps the dry mix independent of the ring send.
             const double inputDenominator=originalMix?1.0:std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+c[osc3Level]+
-                (recoveredRingMix?0.0:c[ringLevel]));
+                (recoveredRingMix||silentSplitRing?0.0:c[ringLevel]));
             // One division per frame. Multiplication can differ by a double
             // rounding bit; the private reciprocal trial screens raw audio.
             const double inputReciprocal=1.0/inputDenominator;
@@ -1635,12 +1649,12 @@ private:
                     const auto mainVoice = std::clamp(c[mainLevel] + mod.ti(22), 0., 1.);
                     const auto noiseVoice = std::clamp(c[noiseLevel] + mod.ti(23), 0., 1.);
                     const auto thirdVoice = std::clamp(c[osc3Level] + mod.ti(97), 0., 1.);
-                    const auto ringVoice = std::clamp(c[ringLevel] + mod.ti(90), 0., 1.);
+                    const auto ringVoice = silentSplitRing ? 0. : std::clamp(c[ringLevel] + mod.ti(90), 0., 1.);
                     const auto balanceVoice = std::clamp(c[balance] + mod.ti(32), 0., 1.);
                     const auto dryReciprocal = originalMix?1.0:
                         subMix == subVoice && c[mainLevel] == mainVoice && c[noiseLevel] == noiseVoice &&
                         c[osc3Level] == thirdVoice && c[ringLevel] == ringVoice ? inputReciprocal :
-                        1. / std::max(1., mainVoice + subVoice + noiseVoice + thirdVoice + (recoveredRingMix ? 0. : ringVoice));
+                        1. / std::max(1., mainVoice + subVoice + noiseVoice + thirdVoice + (recoveredRingMix||silentSplitRing ? 0. : ringVoice));
                     const auto voiceWeights = !useParallelMix || balanceVoice == c[balance] ? parallelWeights :
                         ti2::parallelMixWeights(ti2FilterTables_, int32_t(std::llround(balanceVoice*127*65536)));
                     const auto serialTap = balanceVoice == c[balance] ? c[serialFirst] :
@@ -1653,8 +1667,12 @@ private:
                         wave1 != Waveform::wavetable && wave2 != Waveform::wavetable;
                     const auto subGain = recoveredAux && subVoice != 0. && subWave != Waveform::sine ?
                         subSourceScale * subGainMemo.gain(ti2Tables_, subVoice) : subVoice;
-                    const auto ringGain = recoveredAux && ringVoice != 0. ?
+                    const bool recoveredRingAux = recoveredClassicRingAux &&
+                        wave1 != Waveform::wavetable && wave2 != Waveform::wavetable;
+                    const auto ringGain = recoveredRingAux && ringVoice != 0. ?
                         3. * ringGainMemo.gain(ti2Tables_, ringVoice) : ringVoice;
+                    const auto ringSubGain = recoveredRingAux && ringVoice != 0. && subVoice != 0. && subWave != Waveform::sine ?
+                        subSourceScale * subGainMemo.gain(ti2Tables_, subVoice) : subGain;
                     // The gain mapping follows this voice's modulation, but
                     // does not depend on any lane's pitch or sample phase.
                     std::array<ClassicShapeFrame,3> classicShape;
@@ -1756,8 +1774,8 @@ private:
                                 c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird);
                             // Match the scalar Classic sub/ring topology.
                             const double ringSource = subVoice != 0. && subWave != Waveform::sine ?
-                                audibleA + subGain * sub : audibleA;
-                            const double ring = recoveredAux && ringVoice != 0. ?
+                                audibleA + ringSubGain * sub : audibleA;
+                            const double ring = recoveredRingAux && ringVoice != 0. ?
                                 ringGain * ringSource * audibleB : ringVoice * a * b;
                             mixed=dry+ring+noiseVoice*noiseSample;
                         } else {

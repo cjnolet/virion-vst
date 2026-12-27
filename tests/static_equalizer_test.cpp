@@ -31,7 +31,12 @@ void staticResponse() {
             if(band==2||band==3)s.eqHighGainDb=gain;
             subject.setTILegacyModules(0);
             subject.setSettings(s,120,true,imported);
-            auto reference=s;reference.expanded=true;
+            // Admission is independent of the TI coefficient profile. Native
+            // controls still agree with the unchanged expanded processor;
+            // imported controls agree with explicitly assigned TI EQ. Expanded
+            // FX intentionally retains its separate, generic research model.
+            auto reference=s;reference.expanded=!imported;
+            expanded.setTILegacyModules(imported?Effects::tiLegacyModuleForMatrixDestination(117):0);
             expanded.setSettings(reference,120,true,imported);
             unchanged.setSettings(dry(),120,true,imported);
             subject.reset();expanded.reset();unchanged.reset();
@@ -39,7 +44,7 @@ void staticResponse() {
             for(unsigned i=0;i<4096;++i) {
                 const auto in=input(i,rate);
                 const auto a=subject.process(in),b=expanded.process(in),c=unchanged.process(in);
-                check(a.left==b.left&&a.right==b.right,"unassigned static EQ matches the existing expanded EQ");
+                check(a.left==b.left&&a.right==b.right,"static EQ agrees with its independently admitted coefficient profile");
                 audible+=std::abs(a.left-c.left)+std::abs(a.right-c.right);
             }
             check(audible>.01,"every non-flat static EQ band is audible without assignments");

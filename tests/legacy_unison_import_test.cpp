@@ -65,7 +65,7 @@ int main(int argc,char** argv){
     for(unsigned version:{9u,10u}) {
         checkRingModLayout(version,512,13,101,38);
         checkRingModLayout(version,512,0,101,38);
-        checkRingModLayout(version,512,13,101,50,2);
+        checkRingModLayout(version,512,13,101,38,2);
         checkRingModLayout(version,256,13,101,50);
     }
     for(unsigned version:{0u,11u,12u,127u}) {
@@ -73,7 +73,7 @@ int main(int argc,char** argv){
         checkRingModLayout(version,512,101,0,50);
     }
     if(argc==2){
-        unsigned patches=0,words=0,changedRingPrograms=0,supportedRingPrograms=0;
+        unsigned patches=0,words=0,changedRingPrograms=0;
         for(unsigned bank=1;bank<=2;++bank){
             std::ifstream input("presets/ti-edm/EDM-Soundbank-"+std::to_string(bank)+".mid",std::ios::binary);VirusBank original;
             check(loadVirusBank(input,original)&&original.patches.size()==128,"original EDM bank parses");
@@ -86,21 +86,18 @@ int main(int argc,char** argv){
                 for(unsigned i=0;i<4;++i){check(view.parameters[504+i]==current.patches[0].parameters[504+i],"native canonical view matches actual firmware upgraded unison field");++words;}
                 const unsigned canonicalRing=current.patches[0].parameters[50];
                 const auto patch=importVirusSingle(source).patch;
-                const bool useRecoveredRing=independentTI2RingMix(patch);
-                check(patch.ringModLevel==(useRecoveredRing?canonicalRing:source.parameters[50])/127.0,
-                      "native factory Ring Mod level follows the supported mixer scope");
+                check(patch.ringModLevel==canonicalRing/127.0,
+                      "native factory Ring Mod value matches original upgrade independently of DSP admission");
                 if(canonicalRing!=source.parameters[50]) {
                     ++changedRingPrograms;
-                    if(useRecoveredRing)++supportedRingPrograms;
                 }
                 ++patches;
             }
         }
-        check(patches==256&&words==1024&&changedRingPrograms==35&&
-              supportedRingPrograms>0&&supportedRingPrograms<changedRingPrograms,
-              "entire EDM layout and narrowed Ring Mod scope covered");
+        check(patches==256&&words==1024&&changedRingPrograms==35,
+              "entire EDM layout and every relocated Ring Mod value covered");
         std::cout<<"PASS: 256 actual firmware readbacks, 1024 Unison values, and "
-                 <<supportedRingPrograms<<" of 35 relocated Ring Mod values in scope\n";
+                 <<changedRingPrograms<<" relocated Ring Mod values\n";
     } else check(argc==1,"optional argument is actual readback directory");
     std::cout<<"PASS: legacy v9/v10 Unison and Ring Mod, modern precedence, source export and native preset state\n";
 }

@@ -254,7 +254,9 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     patch.filterEnvelopeSlope=static_cast<std::uint8_t>(get(57));patch.filterSaturation=static_cast<std::uint8_t>(std::min(get(49),14u));
     // Firmware relocates the old Ring Mod field. Enable it where the
     // independent wet mixer has a supported filter path.
-    patch.ringModLevel = normal(get(legacyLayout && independentTI2RingMix(patch) ? 38 : 50));
+    // Field identity is independent of filter/saturation algorithm admission.
+    // All124 observed v9/v10 firmware upgrades copy raw38 to modern raw50.
+    patch.ringModLevel = normal(get(legacyLayout ? 38 : 50));
     warn("Per-filter envelope, keyfollow and velocity controls use native musical approximations, not calibrated TI transfer laws.");
 
     constexpr std::array<double, 22> beats{{0, 0.0625, 0.125, 0.25, 0.5, 1, 2, 0.1875,
