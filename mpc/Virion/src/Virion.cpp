@@ -3707,9 +3707,10 @@ private:
     void noteOnRender(int note,int velocity) {
         if(note<0 || note>127)return;
         if(!threadedAudio_ || !threadedAudio_->parallel) {engine_.noteOn(note,velocity);return;}
-        if(engine_.patch().arpeggiator.mode!=virion::ArpMode::off) {
+        const auto arpMode=engine_.patch().arpeggiator.mode;
+        if(arpMode!=virion::ArpMode::off) {
             engine_.holdArpeggiatorKey(note,velocity);
-            return;
+            if(arpMode!=virion::ArpMode::matrix)return;
         }
         noteOnVoiceBank(note,velocity);
     }
@@ -3753,9 +3754,10 @@ private:
     void noteOffRender(int note,int velocity) {
         if(note<0 || note>127)return;
         if(!threadedAudio_ || !threadedAudio_->parallel) {engine_.noteOff(note,velocity);return;}
-        if(engine_.patch().arpeggiator.mode!=virion::ArpMode::off) {
+        const auto arpMode=engine_.patch().arpeggiator.mode;
+        if(arpMode!=virion::ArpMode::off) {
             engine_.releaseArpeggiatorKey(note);
-            return;
+            if(arpMode!=virion::ArpMode::matrix)return;
         }
         noteOffVoiceBank(note,velocity);
     }
@@ -4234,19 +4236,22 @@ private:
         }
     }
     void renderBanksWithArp(VirionVoiceWorkers& pool,float* left,float* right,size_t frames) {
-        // Inside the output-rate adapter's source callback, in synthesis
-        // samples. Render the preceding span before admitting each event.
-        // Feedback into the arp or modulation from its matrix signal stays
-        // on the original renderer.
+        // This clock runs in synthesis samples. End the current span before
+        // each generated note or Matrix step so all banks see the change at
+        // the original sample. Feedback into the clock uses the single bank.
+        const bool matrixMode=engine_.patch().arpeggiator.mode==virion::ArpMode::matrix;
+        double arpMatrix=matrixMode?engine_.arpeggiatorMatrixValue():0.0;
         size_t position=0;
         bool phaseAdvanced=false;
+        const auto renderBefore=[&](size_t frame) {
+            if(frame==position)return;
+            pool.render(left+position,right+position,frame-position,true,phaseAdvanced,arpMatrix);
+            position=frame;
+            phaseAdvanced=false;
+        };
         for(size_t frame=0;frame<frames;++frame) {
             engine_.tickBankArpeggiator([&](bool on,int note,int velocity) {
-                if(frame!=position) {
-                    pool.render(left+position,right+position,frame-position,true,phaseAdvanced);
-                    position=frame;
-                    phaseAdvanced=false;
-                }
+                renderBefore(frame);
                 if(!phaseAdvanced) {
                     pool.advanceFreePhaseForArpEvent();
                     phaseAdvanced=true;
@@ -4254,8 +4259,15 @@ private:
                 if(on)noteOnVoiceBank(note,velocity);
                 else noteOffVoiceBank(note,velocity);
             });
+            if(matrixMode) {
+                const double next=engine_.arpeggiatorMatrixValue();
+                if(next!=arpMatrix) {
+                    renderBefore(frame);
+                    arpMatrix=next;
+                }
+            }
         }
-        pool.render(left+position,right+position,frames-position,true,phaseAdvanced);
+        renderBefore(frames);
     }
     void renderAudioSpan(float* l,float* r,int begin,int end,double target,int masterSetting) {
         if(end<=begin)return;

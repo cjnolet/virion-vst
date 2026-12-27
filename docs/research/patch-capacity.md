@@ -69,9 +69,10 @@ banks finish.
 
 Eligible polyphonic arpeggiators schedule generated notes on one clock at
 the synthesis sample rate. Those notes use the same allocation and release
-rules across the active banks. Matrix arp and patches with modulation into
-or from the arp keep one bank because their modulation and scheduler timing
-depend on the same voice render.
+rules across the active banks. In Arp Matrix mode, the played notes go to the
+voice banks and every bank reads the same arpeggiator modulation. Patches that
+modulate the arp's length, swing or pattern keep one bank for timing feedback.
+Note-generating arps that also use the arp as a modulation source use one bank.
 
 The **Active** readout samples occupied note slots and their Unison voices
 from the renderer five times per second. It includes held, sustained, and

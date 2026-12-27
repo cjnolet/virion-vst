@@ -50,13 +50,14 @@ public:
     void advanceFreePhaseForArpEvent() {
         for(size_t i=0;i<count_;++i)banks_[i]->advanceBankFreePhase();
     }
-    void render(float* left,float* right,size_t frames,bool externalArpClock=false,bool firstPhaseAdvanced=false) {
+    void render(float* left,float* right,size_t frames,bool externalArpClock=false,bool firstPhaseAdvanced=false,
+                double arpMatrix=0.0) {
         for(size_t offset=0;offset<frames;) {
             const auto count=std::min(maxFrames,frames-offset);
             const bool phaseAdvanced=firstPhaseAdvanced && offset==0;
             const bool deferPatchVolume=banks_[0]->effectsUseDeferredPatchVolume();
             if(preferInline(count,externalArpClock)) {
-                for(size_t i=0;i<count_;++i)renderBank<true>(i,count,externalArpClock,phaseAdvanced,deferPatchVolume);
+                for(size_t i=0;i<count_;++i)renderBank<true>(i,count,externalArpClock,phaseAdvanced,deferPatchVolume,arpMatrix);
 #ifdef VIRION_ADAPTER_TEST
                 ++inlineSpans_;
 #endif
@@ -68,11 +69,12 @@ public:
                     jobExternalArpClock_=externalArpClock;
                     jobPhaseAdvanced_=phaseAdvanced;
                     jobDeferPatchVolume_=deferPatchVolume;
+                    jobArpMatrix_=arpMatrix;
                     remaining_=count_-1;
                     ++generation_;
                 }
                 work_.notify_all();
-                renderBank(0,count,externalArpClock,phaseAdvanced,deferPatchVolume);
+                renderBank(0,count,externalArpClock,phaseAdvanced,deferPatchVolume,arpMatrix);
                 {
                     std::unique_lock<std::mutex> lock(mutex_);
                     done_.wait(lock,[this]{return remaining_==0;});
@@ -92,7 +94,8 @@ public:
 
 private:
     template<bool Inline = false>
-    void renderBank(size_t index,size_t frames,bool externalArpClock,bool firstPhaseAdvanced,bool deferPatchVolume) {
+    void renderBank(size_t index,size_t frames,bool externalArpClock,bool firstPhaseAdvanced,
+                    bool deferPatchVolume,double arpMatrix) {
         auto& bank=*banks_[index];
         auto* effects=bank.hasSharedEffectModulation()?effectFrames_[index].data():nullptr;
         auto* gains=deferPatchVolume && index==0 ? postDistortionGains_.data() : nullptr;
@@ -101,7 +104,7 @@ private:
                                                externalArpClock,firstPhaseAdvanced,deferPatchVolume,gains))return;
         }
         bank.renderVoiceBank(buffers_[index].data(),frames,effects,externalArpClock,firstPhaseAdvanced,
-                             deferPatchVolume,gains);
+                             deferPatchVolume,gains,arpMatrix);
     }
     bool preferInline(size_t frames,bool externalArpClock) const {
         constexpr size_t maxInlineFrames=32;
@@ -132,8 +135,9 @@ private:
             const auto frames=frames_;
             const bool externalArpClock=jobExternalArpClock_,phaseAdvanced=jobPhaseAdvanced_;
             const bool deferPatchVolume=jobDeferPatchVolume_;
+            const double arpMatrix=jobArpMatrix_;
             lock.unlock();
-            renderBank(bankIndex,frames,externalArpClock,phaseAdvanced,deferPatchVolume);
+            renderBank(bankIndex,frames,externalArpClock,phaseAdvanced,deferPatchVolume,arpMatrix);
             lock.lock();
 #ifdef VIRION_ADAPTER_TEST
             ++helperSpans_[bankIndex-1];
@@ -158,6 +162,7 @@ private:
     std::condition_variable work_,done_;
     size_t frames_=0,remaining_=0,generation_=0,jobBanks_=1;
     bool jobExternalArpClock_=false,jobPhaseAdvanced_=false,jobDeferPatchVolume_=false;
+    double jobArpMatrix_=0.0;
     bool stop_=false;
 #ifdef VIRION_ADAPTER_TEST
     size_t inlineSpans_=0;

@@ -306,6 +306,135 @@ void testAlignedPlayback(double rate, bool requireNative) {
           "direct path sounds during the first callback after deactivation");
 }
 
+void testMatrixArpAlignedPlayback(double rate) {
+    Instance direct, threaded;
+    virion::Patch tone;
+    tone.oscillator1 = tone.oscillator2 = virion::Waveform::sine;
+    tone.oscillator12Level = .125;
+    tone.filter1Mode = tone.filter2Mode = virion::FilterMode::bypass;
+    // With unity patch gain and a restrained source level, the two-bank
+    // mix can match the single-bank sum exactly without output clipping.
+    tone.gain = 1.0;
+    tone.amplitude = {.001, .002, .25, .025};
+    tone.tiModulation.enabled = true;
+    tone.tiModulation.slots[0].source = 28;
+    tone.tiModulation.slots[0].destinations[0] = 3;
+    tone.tiModulation.slots[0].amounts[0] = 48;
+    tone.arpeggiator.mode = virion::ArpMode::matrix;
+    tone.arpeggiator.pattern = 0;
+    tone.arpeggiator.clock = 0;
+    tone.arpeggiator.userLength = 4;
+    tone.arpeggiator.steps[0].velocity = 20;
+    tone.arpeggiator.steps[1].velocity = 112;
+    tone.arpeggiator.steps[2].velocity = 45;
+    tone.arpeggiator.steps[3].velocity = 90;
+
+    const auto values = valuesForPatch(tone);
+    for (auto* instance : {&direct, &threaded}) {
+        auto& plugin = instance->virion();
+        {
+            const Virion::ChoiceRestoreScope scope(plugin);
+            for (int index = 0; index < kParamCount; ++index)
+                plugin.set(index, values[size_t(index)]);
+        }
+        plugin.set(kAdaptivePolyphonyIndex, 0);
+    }
+    threaded.virion().set(kEngineWorkerCountIndex, 1);
+    constexpr int blockFrames = 256;
+    direct.start(rate, blockFrames, false);
+    threaded.start(rate, blockFrames, true);
+    const auto delay = threaded.effect->initialDelay - direct.effect->initialDelay;
+    check(delay == blockFrames, "Matrix playback reports the fixed worker latency");
+
+    for (int block = 0; block < 32; ++block) {
+        direct.process(blockFrames);
+        threaded.process(blockFrames);
+        threaded.waitForWorker();
+    }
+    const auto& patch = threaded.virion().audiblePatch();
+    check(threaded.virion().activeVoiceBanksForTest() == 2 &&
+          patch.arpeggiator.mode == virion::ArpMode::matrix &&
+          patch.tiModulation.slots[0].source == 28 &&
+          patch.tiModulation.slots[0].destinations[0] == 3,
+          "authored Matrix pan fixture reaches two live render banks and the intended TI route");
+
+    Stream reference, candidate;
+    const auto render = [&](std::initializer_list<Midi> midi = {}) {
+        append(reference, direct.process(blockFrames, midi), blockFrames);
+        append(candidate, threaded.process(blockFrames, midi), blockFrames);
+        threaded.waitForWorker();
+    };
+    render({{13, 0x90, 60, 105}, {101, 0x90, 67, 92}});
+    const auto lanes = threaded.virion().activeLanesPerBankForTest();
+    check(lanes[0] == 1 && lanes[1] == 1,
+          "the two direct Matrix-mode notes are apportioned to different banks");
+    for (int block = 0; block < 16; ++block) render();
+    render({{39, 0xb0, 64, 127}, {127, 0x80, 60, 12}});
+    for (int block = 0; block < 4; ++block) render();
+    check(threaded.virion().activeVoices() == 2,
+          "sustain holds the released Matrix-mode note across clock steps");
+    render({{27, 0xb0, 64, 0}, {179, 0x90, 67, 0}});
+    check(!threaded.virion().heldRenderNoteForTest(60) && !threaded.virion().heldRenderNoteForTest(67),
+          "the physical key releases reach both Matrix-mode render banks");
+    for (int block = 0; block < 256 && threaded.virion().activeVoices(); ++block) render();
+    render(); // Drain the last release block through the declared worker delay.
+
+    // These windows fall comfortably inside the first and second programmed
+    // steps at both host rates. A constant or ignored matrix source fails this
+    // observation even if both renderers agree on the resulting audio.
+    const auto stereoPowerRatio = [&](size_t begin, size_t end) {
+        double left = 0.0, right = 0.0;
+        for (size_t frame = begin; frame < end; ++frame) {
+            const double l = reference[0][frame], r = reference[1][frame];
+            left += l*l;
+            right += r*r;
+        }
+        check(left > 1e-5 && right > 1e-5, "the Matrix pan observation contains audible stereo");
+        return right/left;
+    };
+    check(stereoPowerRatio(1250, 1570) > 1.5 * stereoPowerRatio(350, 700),
+          "the raw Arp Matrix source changes stereo pan between user steps");
+    const auto compared = reference[0].size() - size_t(delay);
+    for (size_t channel = 0; channel < candidate.size(); ++channel) {
+        if (std::memcmp(reference[channel].data(), candidate[channel].data() + delay,
+                        compared * sizeof(float))) {
+            for (size_t frame = 0; frame < compared; ++frame) {
+                const float* expected = reference[channel].data() + frame;
+                const float* actual = candidate[channel].data() + delay + frame;
+                if (!std::memcmp(expected, actual, sizeof(float))) continue;
+                std::cerr << "First Matrix difference at " << rate << " Hz, channel " << channel
+                          << ", frame " << frame << ": " << *expected << " vs " << *actual << '\n';
+                break;
+            }
+            check(false, "two-bank Matrix playback matches direct PCM at the reported latency");
+        }
+    }
+    const auto stats = threaded.virion().engineThreadDiagnosticsForTest();
+    if (stats.missingFrames || stats.requestsWithVoiceSteals || stats.finalActiveNotes)
+        std::cerr << "Matrix at " << rate << " Hz ended with " << stats.missingFrames << " missing frames, "
+                  << stats.requestsWithVoiceSteals << " steals and " << stats.finalActiveNotes << " active notes\n";
+    check(stats.missingFrames == 0 && stats.requestsWithVoiceSteals == 0 && stats.finalActiveNotes == 0,
+          "the exact Matrix-mode stream finishes with no missed frames, steals, or sounding notes");
+
+    // A route back into the clock needs audio-rate ordering with the voice
+    // that produced it. Keep this case on the original rendering path.
+    auto& plugin = threaded.virion();
+    const auto& route = kTIRawMatrixSlots[0];
+    plugin.set(route.destinations[1], 114);
+    plugin.set(route.amounts[1], 32);
+    check(plugin.getInt(route.destinations[1]) == 114 && plugin.engineWorkerCountRequested() == 2,
+          "edit the feedback destination without changing the selected workers");
+    threaded.process(blockFrames, {{73, 0x90, 72, 95}});
+    threaded.waitForWorker();
+    const auto destination = plugin.audiblePatch().tiModulation.slots[0].destinations[1];
+    if (destination != 114 || plugin.activeVoiceBanksForTest() != 1 || !plugin.heldRenderNoteForTest(72))
+        std::cerr << "Matrix feedback at " << rate << " Hz has destination " << int(destination)
+                  << ", active banks " << plugin.activeVoiceBanksForTest()
+                  << " and held key " << plugin.heldRenderNoteForTest(72) << '\n';
+    check(destination == 114 && plugin.activeVoiceBanksForTest() == 1 && plugin.heldRenderNoteForTest(72),
+          "Arp Matrix feedback keeps the single clock and plays the physical key on one bank");
+}
+
 void testStalledWorker() {
     Instance instance;
     instance.loadTone();
@@ -1177,6 +1306,95 @@ void testFactoryHappyVoiceBudget(int workers) {
     check(plugin.activeVoices()==0,"all-sound-off clears every HappyLd worker");
 }
 
+void testFactoryPheonixVoiceBudget(int program, int workers) {
+    constexpr int frames=256, firstNote=48, notesPerBank=2, lanesPerNote=3;
+    Instance instance;
+    auto& plugin=instance.virion();
+    instance.dispatch(effSetProgram,0,program);
+    std::array<char,256> name{};
+    instance.dispatch(effGetProgramName,0,0,name.data());
+    check(plugin.currentProgram()==program && std::string(name.data()).find("Pheonix")!=std::string::npos,
+          "the factory regression selects Pheonix from the requested original bank");
+    plugin.set(kEngineWorkerCountIndex,workers==4?2.f:workers==2?1.f:0.f);
+    check(plugin.getBool(kAdaptivePolyphonyIndex),"Pheonix starts with the default voice budget enabled");
+    instance.start(48000,frames,true);
+    const auto render=[&](std::initializer_list<Midi> midi={}) {
+        auto audio=instance.process(frames,midi);
+        instance.waitForWorker();
+        return audio;
+    };
+    for(int block=0;block<3;++block)render();
+    const auto& patch=plugin.audiblePatch();
+    check(plugin.nativeOscillatorsReady() && plugin.getInt(kResourceStatusIndex)==0 &&
+          patch.unison==virion::UnisonCount::three && patch.ti2GrainMode[0]==5 &&
+          patch.keyMode==virion::KeyMode::poly && patch.arpeggiator.mode==virion::ArpMode::matrix &&
+          patch.arpeggiator.pattern==22 &&
+          patch.tiModulation.slots[0].source==28 && patch.tiModulation.slots[1].source==28,
+          "Pheonix preserves its authored grain and matrix routes with arpeggiator pattern 22");
+    const int capacity=notesPerBank*workers, voices=16*workers;
+    check(plugin.engineWorkerCountRequested()==size_t(workers) && plugin.activeVoiceBanksForTest()==size_t(workers) &&
+          plugin.noteLimitPerBankForTest()==notesPerBank,
+          "Pheonix activates all selected render banks with two usable notes per bank");
+    check(waitFor([&] {
+        return instance.parameterDisplay(kVoiceLimitIndex)=="Voice limit "+std::to_string(voices) &&
+            instance.parameterDisplay(kPatchNoteLimitIndex)=="Usable notes "+std::to_string(capacity)+
+                " / "+std::to_string(voices);
+    }),"the host Settings rows show the allocator's Pheonix budget");
+
+    for(int index=0;index<capacity;index+=2) {
+        render({{index,0x90,static_cast<unsigned char>(firstNote+index),100},
+                {37+index,0x90,static_cast<unsigned char>(firstNote+index+1),100}});
+        const auto prefix=plugin.engineThreadDiagnosticsForTest();
+        check(prefix.finalActiveNotes==uint64_t(index+2) &&
+              prefix.finalSynthesisVoices==uint64_t(lanesPerNote*(index+2)) &&
+              prefix.requestsWithVoiceSteals==0 && prefix.missingFrames==0,
+              "each sample-offset Pheonix chord prefix fits without a steal or delivery gap");
+        for(int note=firstNote;note<=firstNote+index+1;++note)
+            check(plugin.heldRenderNoteForTest(note),"each admitted Pheonix key remains held");
+    }
+    const auto lanes=plugin.activeLanesPerBankForTest();
+    for(size_t bank=0;bank<lanes.size();++bank)
+        check(lanes[bank]==(bank<size_t(workers)?size_t(lanesPerNote*notesPerBank):0u),
+              "the full Pheonix chord occupies six synthesis lanes on each enabled bank");
+    plugin.requestVoiceOccupancyForTest();
+    check(!render().silent(),"the full Pheonix chord produces audio through the queued renderer");
+    const auto occupancy="Active "+std::to_string(capacity)+" notes / "+
+        std::to_string(lanesPerNote*capacity)+" voices";
+    check(waitFor([&] {return instance.parameterDisplay(kSettingsActiveVoicesIndex)==occupancy;}),
+          "the native occupancy readout counts every Pheonix synthesis lane");
+    instance.waitForDisplay();
+    check(!instance.voiceStealLight() && instance.parameterDisplay(kSettingsNoteAllocationIndex)=="Ready",
+          "the native Pheonix warning stays off while the chord fits the combined budget");
+
+    const auto extra=static_cast<unsigned char>(firstNote+capacity);
+    render({{113,0x90,extra,100}});
+    const auto overflow=plugin.engineThreadDiagnosticsForTest();
+    check(overflow.finalActiveNotes==uint64_t(capacity) &&
+          overflow.finalSynthesisVoices==uint64_t(lanesPerNote*capacity) &&
+          overflow.requestsWithVoiceSteals==1 && overflow.missingFrames==0 &&
+          !plugin.heldRenderNoteForTest(firstNote) && plugin.heldRenderNoteForTest(extra),
+          "the first Pheonix note above capacity replaces only the globally oldest held note");
+    check(waitFor([&] {
+        return instance.voiceStealLight() && instance.parameterDisplay(kSettingsNoteAllocationIndex)=="Note stolen";
+    }),"the first actual Pheonix steal sets both native Settings indications");
+    for(int note=firstNote;note<firstNote+capacity;note+=2)
+        render({{13,0x80,static_cast<unsigned char>(note),0},
+                {183,0x80,static_cast<unsigned char>(note+1),0}});
+    render({{27,0x90,extra,0}});
+    for(int block=0;block<256 && plugin.activeVoices();++block)render();
+    const auto released=plugin.engineThreadDiagnosticsForTest();
+    check(released.finalActiveNotes==0 && released.finalSynthesisVoices==0 &&
+          plugin.activeVoiceBanksForTest()==size_t(workers) &&
+          released.requestsWithVoiceSteals==1 && released.missingFrames==0,
+          "Pheonix note-offs retire the chord across all workers without additional steals or gaps");
+}
+
+void testFactoryPheonixVoiceBudgets() {
+    for(int program:{115,245})
+        for(int workers:{1,2,4})
+            testFactoryPheonixVoiceBudget(program,workers);
+}
+
 void testAggregateVoiceStealPriority() {
     Instance instance;
     instance.loadTone(virion::UnisonCount::eight);
@@ -1442,6 +1660,17 @@ void testUnpacedHost() {
 } // namespace
 
 int main(int argc, char** argv) {
+    if(argc==2 && std::strcmp(argv[1],"--matrix-arp-pcm")==0) {
+        testMatrixArpAlignedPlayback(48000);
+        testMatrixArpAlignedPlayback(44100);
+        std::cout<<"PASS: Arp Matrix shares sample-accurate modulation across both voice banks\n";
+        return 0;
+    }
+    if(argc==2 && std::strcmp(argv[1],"--factory-pheonix")==0) {
+        testFactoryPheonixVoiceBudgets();
+        std::cout<<"PASS: both Pheonix factory slots use the selected banks and steal only past the combined budget\n";
+        return 0;
+    }
     if(argc==2 && std::strcmp(argv[1],"--dense-factory-banks")==0) {
         testDenseFactoryVoiceBanks(48000);
         testDenseFactoryVoiceBanks(44100);
@@ -1481,6 +1710,8 @@ int main(int argc, char** argv) {
     check(argc == 1 || requireNative, "optional argument is --actual-resources");
     testAlignedPlayback(48000, requireNative);
     testAlignedPlayback(44100, requireNative);
+    testMatrixArpAlignedPlayback(48000);
+    testMatrixArpAlignedPlayback(44100);
     testOneFrameCallbacks();
     testStalledWorker();
     testExpiredBacklog();
@@ -1511,6 +1742,7 @@ int main(int argc, char** argv) {
             testFactoryMwaveHostLifecycle(lifecycle);
         testFactoryHappyVoiceBudget(1);
         testFactoryHappyVoiceBudget(4);
+        testFactoryPheonixVoiceBudgets();
         testDenseFactoryVoiceBanks(48000);
         testDenseFactoryVoiceBanks(44100);
         testDenseFactoryVoiceBanks(48000,false);

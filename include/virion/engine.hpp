@@ -796,14 +796,18 @@ public:
     // original render path so they retain their note and modulation ordering.
     bool supportsParallelVoiceBanks() const noexcept {
         const auto arp=patch_.arpeggiator.mode;
+        // Matrix mode can distribute played notes when the scheduler's
+        // modulation is only an output. Feedback needs sample-by-sample
+        // interaction between the scheduler and the newest sounding voice.
         const bool schedulable=arp==ArpMode::off ||
-            (arp!=ArpMode::matrix && !arpMatrixSourceUsed_ && !tiArpRoutes_);
+            (!tiArpRoutes_ && (arp==ArpMode::matrix || !arpMatrixSourceUsed_));
         return patch_.keyMode==KeyMode::poly && schedulable &&
             patch_.tiModulation.portamento==0 && !tiPortamento_ && !ti2FineDrift_;
     }
     bool arpeggiatorIdle() const noexcept {return arpeggiator_.idle();}
     void holdArpeggiatorKey(int note,int velocity) {arpeggiator_.noteOn(note,velocity);}
     void releaseArpeggiatorKey(int note) {arpeggiator_.noteOff(note);}
+    double arpeggiatorMatrixValue() const noexcept {return arpeggiator_.matrixValue();}
     template<class Emit> void tickBankArpeggiator(Emit&& emit) {
         arpeggiator_.tick(sampleRate_,tempo_,std::forward<Emit>(emit));
     }
@@ -887,9 +891,10 @@ public:
     bool effectsUseDeferredPatchVolume() const noexcept {return effects_.distortionBeforePatchVolume(tiEffectRoutes_);}
     void renderVoiceBank(Stereo* output,std::size_t frames,BankEffectFrame* sharedEffects=nullptr,
                          bool externalArpClock=false,bool firstPhaseAdvanced=false,
-                         bool deferPatchVolume=false,double* postDistortionGains=nullptr) {
+                         bool deferPatchVolume=false,double* postDistortionGains=nullptr,
+                         double externalArpMatrix=0.0) {
         renderOutput(nullptr,nullptr,frames,output,sharedEffects,externalArpClock,firstPhaseAdvanced,
-            deferPatchVolume,postDistortionGains);
+            deferPatchVolume,postDistortionGains,externalArpMatrix);
     }
     bool canRenderSettledIdleVoiceBank(bool externalArpClock) const noexcept {
         return controlsSettled_ && !ti2FineDrift_ &&
@@ -945,12 +950,13 @@ private:
     }
     void renderOutput(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects,
                       bool externalArpClock=false,bool firstPhaseAdvanced=false,
-                      bool deferBankPatchVolume=false,double* postDistortionGains=nullptr) {
+                      bool deferBankPatchVolume=false,double* postDistortionGains=nullptr,
+                      double externalArpMatrix=0.0) {
         const bool deferPatchVolume=dry ? deferBankPatchVolume : effectsUseDeferredPatchVolume();
         // Use the same input level at which the native inserts were calibrated.
         const double insertReferenceLevel=deferPatchVolume ? virusPatchVolume(123) : 0.0;
         if(useHardVoiceSaturation(patch_)) {
-            renderScalar<false,true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains);
+            renderScalar<false,true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains,externalArpMatrix);
             return;
         }
 #if defined(__aarch64__) && defined(__ARM_NEON)
@@ -963,11 +969,11 @@ private:
             const auto count = unsigned(patch_.unison);
             // Keep the established threshold for pairing Unison lanes.
             if (count >= 4) {
-                renderPaired<false>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains);
+                renderPaired<false>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains,externalArpMatrix);
                 return;
             }
             if (neonVoiceBatching_ && count == 1 && activeVoices() > 1) {
-                renderPaired<true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains);
+                renderPaired<true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains,externalArpMatrix);
                 return;
             }
         }
@@ -977,8 +983,8 @@ private:
         const bool portableClassic24=!ti2FiltersLoaded_ && !ti2OscillatorsLoaded_ && !independentSplitFilters(patch_) &&
             patch_.oscillator1==Waveform::classic && patch_.oscillator2==Waveform::classic &&
             patch_.filter1Mode==FilterMode::lowpass24 && patch_.filter2Mode==FilterMode::lowpass24;
-        if(portableClassic24)renderScalar<true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains);
-        else renderScalar<false>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains);
+        if(portableClassic24)renderScalar<true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains,externalArpMatrix);
+        else renderScalar<false>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains,externalArpMatrix);
     }
     Stereo processEffects(Stereo ingress,double postDistortionGain=1.0) {
         const auto highpass=[this](Stereo signal) {
@@ -1023,7 +1029,7 @@ private:
     template<bool PortableClassic24,bool HardVoiceSaturation=false>
     void renderScalar(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects,
                       bool externalArpClock,bool firstPhaseAdvanced,
-                      double insertReferenceLevel,double* postDistortionGains) {
+                      double insertReferenceLevel,double* postDistortionGains,double externalArpMatrix) {
         if(frames && !dry)effectsProcessed_=true;
         // A releasing voice can still own shared effects or arpeggiator modulation.
         const bool retireQuietAmpRelease = !tiEffectRoutes_ && !tiArpRoutes_;
@@ -1085,6 +1091,7 @@ private:
                 arpeggiator_.tick(sampleRate_, tempo_, [this](bool on, int note, int velocity) {
                     if (on) startVoice(note, velocity); else stopVoice(note);
                 });
+            const double arpMatrix=externalArpClock?externalArpMatrix:arpeggiator_.matrixValue();
             ti2::FineRuntimeFrame fineFrame;
             if(ti2FineDrift_ && fineRuntime_.running()) {
                 // Frame-entry native amplitude activity approximates admitted
@@ -1141,7 +1148,7 @@ private:
                     if (tiRoutingActive_) {
                         prepareTILfoValues(voice, lfo, c);
                         if (updateControls) {
-                            evaluateTIMatrix(voice, amp, filterEnv, modEnv, c);
+                            evaluateTIMatrix(voice, amp, filterEnv, modEnv, c, arpMatrix);
                             if (tiAmpTargets_) prepareTIModulatedEnvelope(voice, true);
                             if (tiFilterEnvTargets_) prepareTIModulatedEnvelope(voice, false);
                         }
@@ -1151,7 +1158,7 @@ private:
                         }
                     }
                     if (updateControls) advanceTIPortamento(voice);
-                    const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure], updateControls);
+                    const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure], arpMatrix, updateControls);
                     if (updateControls) updateVoice(voice, c, mod, filterEnv,detuneRatios);
                     // Initialize every note immediately, then spread subsequent
                     // control passes across the 16-sample interval.
@@ -1450,7 +1457,7 @@ private:
     template<bool AcrossNotes>
     void renderPaired(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects,
                       bool externalArpClock,bool firstPhaseAdvanced,
-                      double insertReferenceLevel,double* postDistortionGains) {
+                      double insertReferenceLevel,double* postDistortionGains,double externalArpMatrix) {
         if(frames && !dry)effectsProcessed_=true;
         // Routing may change between event segments, never within this call.
         const bool retireQuietAmpRelease = !tiEffectRoutes_ && !tiArpRoutes_;
@@ -1499,6 +1506,7 @@ private:
                 arpeggiator_.tick(sampleRate_, tempo_, [this](bool on, int note, int velocity) {
                     if (on) startVoice(note, velocity); else stopVoice(note);
                 });
+            const double arpMatrix=externalArpClock?externalArpMatrix:arpeggiator_.matrixValue();
             ti2::FineRuntimeFrame fineFrame;
             if(ti2FineDrift_ && fineRuntime_.running()) {
                 // Frame-entry native amplitude activity approximates admitted
@@ -1603,7 +1611,7 @@ private:
                     if (tiRoutingActive_) {
                         prepareTILfoValues(voice, lfo, c);
                         if (updateControls) {
-                            evaluateTIMatrix(voice, amp, filterEnv, modEnv, c);
+                            evaluateTIMatrix(voice, amp, filterEnv, modEnv, c, arpMatrix);
                             if (tiAmpTargets_) prepareTIModulatedEnvelope(voice, true);
                             if (tiFilterEnvTargets_) prepareTIModulatedEnvelope(voice, false);
                         }
@@ -1613,7 +1621,7 @@ private:
                         }
                     }
                     if (updateControls) advanceTIPortamento(voice);
-                    const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure], updateControls);
+                    const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure], arpMatrix, updateControls);
                     if (updateControls) updateVoice(voice, c, mod, filterEnv,detuneRatios);
                     // Initialize every note immediately, then spread subsequent
                     // control passes across the 16-sample interval.
@@ -2762,7 +2770,7 @@ private:
     }
 
     double tiSource(unsigned id, const Voice& voice, double amp, double filterEnv,
-                    const std::array<double,2>& env, const std::array<double,controlCount>& c) const {
+                    const std::array<double,2>& env, const std::array<double,controlCount>& c, double arpMatrix) const {
         if (id == 3) return c[wheel];
         if (id >= 4 && id <= 18) return tiControllers_[id - 3];
         if (id >= 21 && id <= 23) return voice.lfoOutput[id - 21];
@@ -2776,7 +2784,7 @@ private:
         case 25: return voice.releaseVelocity;
         case 26: return std::clamp((voice.note - 60.) / 60., -1., 1.);
         case 27: return voice.tiRandom;
-        case 28: return arpeggiator_.matrixValue();
+        case 28: return arpMatrix;
         case 32: return .01;
         case 33: return .1;
         case 38: return env[0];
@@ -2786,7 +2794,7 @@ private:
     }
 
     void evaluateTIMatrix(Voice& voice, double amp, double filterEnv,
-                          const std::array<double,2>& env, const std::array<double,controlCount>& c) const {
+                          const std::array<double,2>& env, const std::array<double,controlCount>& c, double arpMatrix) const {
         const auto& setup = patch_.tiModulation;
         std::array<double, 128> offsets{};
         std::array<double, 18> amountOffsets{};
@@ -2799,7 +2807,7 @@ private:
             const unsigned row = address / 3, leg = address % 3;
             const auto& slot = setup.slots[row];
             if (row != previousRow) {
-                sources[row] = tiSource(slot.source, voice, amp, filterEnv, env, c);
+                sources[row] = tiSource(slot.source, voice, amp, filterEnv, env, c, arpMatrix);
                 previousRow = row;
             }
             const auto destination = slot.destinations[leg];
@@ -2992,7 +3000,7 @@ private:
         effects_.setSettings(patch_.effects, tempo_, immediate, patch_.tiModulation.enabled);
     }
     Modulation modulation(const Voice& voice, const std::array<double, 3>& lfo,
-        const std::array<double, 2>& env, double amp, double filterEnv, double wheelValue, double pressureValue, bool updateControls = true) const {
+        const std::array<double, 2>& env, double amp, double filterEnv, double wheelValue, double pressureValue, double arpMatrix, bool updateControls) const {
         Modulation result;
         result.glide = voice.tiGlide;
         const auto count = updateControls ? modulationCount_ : modulationAudioCount_;
@@ -3005,7 +3013,7 @@ private:
             case ModSource::filterEnvelope: source = filterEnv; break;
             case ModSource::envelope1: source = env[0]; break;
             case ModSource::envelope2: source = env[1]; break;
-            case ModSource::arpeggiator: source = arpeggiator_.matrixValue(); break;
+            case ModSource::arpeggiator: source = arpMatrix; break;
             case ModSource::amplitudeEnvelope: source = amp; break;
             case ModSource::velocity: source = voice.velocity; break;
             case ModSource::key: source = std::clamp((voice.note - 60.0) / 60.0, -1.0, 1.0); break;

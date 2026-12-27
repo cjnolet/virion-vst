@@ -21,12 +21,14 @@ This instrument does **not** run on the MPC Sample.
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
 
-### 0.1.29 arpeggiator voice allocation
+### Arpeggiator voice allocation
 
 Eligible polyphonic arpeggiators run one clock and distribute their generated
 notes across active workers. Stock Pacific KS can use four workers and admit
-12 notes with Voice Budget enabled. Matrix arp, modulation into or from the
-arp, mono and glide patches retain their single-bank rendering path.
+12 notes with Voice Budget enabled. Arp Matrix distributes played notes while
+sharing its modulation across workers. Stock Pheonix can admit eight notes with
+four workers. Scheduler feedback, note-generating arps that also drive matrix
+destinations, mono and glide patches use one bank.
 
 ### 0.1.28 live worker selection
 

@@ -183,15 +183,22 @@ static void testExternalArpeggiatorPCM() {
     std::cout<<"PASS: six exact one-bank external Chord PCM cases, source offsets, releases and phase-order control\n";
 }
 
-static void testCoupledArpeggiatorStaysOnOneBank() {
+static void testArpeggiatorBankEligibility() {
     auto engine=std::make_unique<Engine>();
     auto patch=simplePatch();
     patch.arpeggiator.pattern=0;
     patch.arpeggiator.mode=ArpMode::matrix;
-    check(engine->setPatch(patch) && !engine->supportsParallelVoiceBanks(),
-          "matrix arp uses the original single-bank render");
-    patch.arpeggiator.mode=ArpMode::chord;
     patch.modulation[0]={ModSource::arpeggiator,ModDestination::pitch,.2};
+    check(engine->setPatch(patch) && engine->supportsParallelVoiceBanks(),
+          "the Matrix arp can share its output with multiple banks");
+    patch.tiModulation.enabled=true;
+    patch.tiModulation.slots[0].source=28;
+    patch.tiModulation.slots[0].destinations[0]=114;
+    patch.tiModulation.slots[0].amounts[0]=32;
+    check(engine->setPatch(patch) && !engine->supportsParallelVoiceBanks(),
+          "Matrix arp timing feedback requires a single bank");
+    patch.tiModulation={};
+    patch.arpeggiator.mode=ArpMode::chord;
     check(engine->setPatch(patch) && !engine->supportsParallelVoiceBanks(),
           "a portable arp modulation source stays on one bank");
     patch.modulation[0]={};
@@ -363,6 +370,6 @@ int main() {
     }
     testSharedEffectModulation();
     testExternalArpeggiatorPCM();
-    testCoupledArpeggiatorStaysOnOneBank();
+    testArpeggiatorBankEligibility();
     std::cout<<"PASS: inverse-capacity score, note/Unison accounting and voice-steal events\n";
 }
