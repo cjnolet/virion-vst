@@ -891,6 +891,30 @@ public:
         renderOutput(nullptr,nullptr,frames,output,sharedEffects,externalArpClock,firstPhaseAdvanced,
             deferPatchVolume,postDistortionGains);
     }
+    bool canRenderSettledIdleVoiceBank(bool externalArpClock) const noexcept {
+        return controlsSettled_ && !ti2FineDrift_ &&
+            (externalArpClock || patch_.arpeggiator.mode==ArpMode::off) && voiceBankIdle();
+    }
+    bool renderSettledIdleVoiceBank(Stereo* output,std::size_t frames,BankEffectFrame* sharedEffects,
+                                   bool externalArpClock,bool firstPhaseAdvanced,bool deferPatchVolume,
+                                   double* postDistortionGains) {
+        if(!frames || !canRenderSettledIdleVoiceBank(externalArpClock))return false;
+        // Keep the bank's own clocks for the next note. There are no voices
+        // or steal fades to mix or to supply shared effects modulation.
+        const double insertLevel=deferPatchVolume ? virusPatchVolume(123) : 0.0;
+        const double inputLevel=insertLevel ? insertLevel : settledControls_[gain];
+        const double silence=0.0*inputLevel*settledControls_[channelGain];
+        const double postGain=insertLevel ? settledControls_[gain]/insertLevel : 1.0;
+        wavePendingCount_=0;
+        for(std::size_t i=0;i<frames;++i) {
+            if(i || !firstPhaseAdvanced)advanceBankFreePhase();
+            advanceLfos(settledControls_);
+            output[i]={silence,silence};
+            if(sharedEffects)publishGlobalModulation(nullptr,false,&sharedEffects[i]);
+            if(postDistortionGains)postDistortionGains[i]=postGain;
+        }
+        return true;
+    }
     void renderEffectsBus(const Stereo* input,float* left,float* right,std::size_t frames,
                           const BankEffectFrame* const* sharedEffects=nullptr,std::size_t banks=0,
                           const double* postDistortionGains=nullptr) {

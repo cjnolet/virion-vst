@@ -1235,6 +1235,44 @@ void testDefaultVoiceBudgetWithoutResume() {
           "lazy host prepare enforces sixteen synthesis lanes even when Voice Budget is off");
 }
 
+void testSparseTwoBankSpans() {
+    Instance instance;
+    instance.loadTone();
+    auto& plugin=instance.virion();
+    plugin.set(kAmpParameters[3],0.f);
+    plugin.set(kEngineWorkerCountIndex,1);
+    instance.start(48000,32,true);
+    const auto render=[&](int frames,std::initializer_list<Midi> midi={}) {
+        instance.process(frames,midi);
+        instance.waitForWorker();
+    };
+    for(int block=0;block<512 && !plugin.inlineVoiceSpansForTest();++block)render(32);
+    const auto warmHelpers=plugin.helperVoiceSpansForTest()[0];
+    const auto warmInline=plugin.inlineVoiceSpansForTest();
+    check(warmInline>0,"settled empty banks enter short-span inline rendering");
+    render(32,{{0,0x90,60,100}});
+    check(plugin.activeVoiceBanksForTest()==2 && plugin.activeVoices()==1 &&
+          plugin.inlineVoiceSpansForTest()==warmInline+1 && plugin.helperVoiceSpansForTest()[0]==warmHelpers,
+          "one occupied bank renders a short span without waking the helper");
+    render(64);
+    check(plugin.helperVoiceSpansForTest()[0]==warmHelpers+1,"long spans retain helper dispatch");
+
+    render(32,{{16,0x80,60,0},{16,0x90,67,100}});
+    check(plugin.inlineVoiceSpansForTest()==warmInline+2 && plugin.helperVoiceSpansForTest()[0]==warmHelpers+2,
+          "a MIDI-split span dispatches the helper as soon as both banks have work, including releases");
+    for(int block=0;block<256 && plugin.activeVoices()>1;++block)render(64);
+    check(plugin.activeVoices()==1,"the first bank's release retires while the helper still has a note");
+    const auto helperSpans=plugin.helperVoiceSpansForTest();
+    const auto inlineSpans=plugin.inlineVoiceSpansForTest();
+    render(32);
+    check(plugin.inlineVoiceSpansForTest()==inlineSpans+1 && plugin.helperVoiceSpansForTest()==helperSpans &&
+          plugin.engineThreadDiagnosticsForTest().missingFrames==0,
+          "a short span with only the non-primary bank occupied also returns to inline rendering");
+    render(32,{{0,0xb0,1,127}});
+    check(plugin.helperVoiceSpansForTest()[0]==helperSpans[0]+1,
+          "moving controls keep their own bank even when a release has retired");
+}
+
 void testShortFourBankSpans() {
     Instance instance;
     instance.loadTone();
@@ -1479,6 +1517,7 @@ int main(int argc, char** argv) {
     }
     testAggregateVoiceStealPriority();
     testDefaultVoiceBudgetWithoutResume();
+    testSparseTwoBankSpans();
     testShortFourBankSpans();
     testSharedDistortionPatchVolume();
     std::cout << "PASS: Virion single-instance 2/4-worker capacity, note routing and project settings\n";

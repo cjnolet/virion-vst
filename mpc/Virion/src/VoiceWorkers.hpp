@@ -55,8 +55,8 @@ public:
             const auto count=std::min(maxFrames,frames-offset);
             const bool phaseAdvanced=firstPhaseAdvanced && offset==0;
             const bool deferPatchVolume=banks_[0]->effectsUseDeferredPatchVolume();
-            if(preferInline(count)) {
-                for(size_t i=0;i<count_;++i)renderBank(i,count,externalArpClock,phaseAdvanced,deferPatchVolume);
+            if(preferInline(count,externalArpClock)) {
+                for(size_t i=0;i<count_;++i)renderBank<true>(i,count,externalArpClock,phaseAdvanced,deferPatchVolume);
 #ifdef VIRION_ADAPTER_TEST
                 ++inlineSpans_;
 #endif
@@ -91,15 +91,26 @@ public:
     }
 
 private:
+    template<bool Inline = false>
     void renderBank(size_t index,size_t frames,bool externalArpClock,bool firstPhaseAdvanced,bool deferPatchVolume) {
         auto& bank=*banks_[index];
-        bank.renderVoiceBank(buffers_[index].data(),frames,
-            bank.hasSharedEffectModulation()?effectFrames_[index].data():nullptr,externalArpClock,firstPhaseAdvanced,
-            deferPatchVolume,deferPatchVolume && index==0 ? postDistortionGains_.data() : nullptr);
+        auto* effects=bank.hasSharedEffectModulation()?effectFrames_[index].data():nullptr;
+        auto* gains=deferPatchVolume && index==0 ? postDistortionGains_.data() : nullptr;
+        if constexpr(Inline) {
+            if(bank.renderSettledIdleVoiceBank(buffers_[index].data(),frames,effects,
+                                               externalArpClock,firstPhaseAdvanced,deferPatchVolume,gains))return;
+        }
+        bank.renderVoiceBank(buffers_[index].data(),frames,effects,externalArpClock,firstPhaseAdvanced,
+                             deferPatchVolume,gains);
     }
-    bool preferInline(size_t frames) const {
+    bool preferInline(size_t frames,bool externalArpClock) const {
         constexpr size_t maxInlineFrames=32;
-        if(count_!=maxBanks || frames>maxInlineFrames)return false;
+        if(frames>maxInlineFrames)return false;
+        // Consolidate two banks only when one can take the idle path. Keep
+        // moving controls, release tails and steal fades on their own bank.
+        if(count_==2)return banks_[0]->canRenderSettledIdleVoiceBank(externalArpClock) ||
+                            banks_[1]->canRenderSettledIdleVoiceBank(externalArpClock);
+        if(count_!=maxBanks)return false;
         // Inline only when the coordinator can render all banks within its
         // own lane limit. Releasing notes still use their synthesis lanes.
         size_t active=0;
