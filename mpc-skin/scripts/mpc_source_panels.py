@@ -5,6 +5,7 @@ import mpc_extra_panels
 import mpc_osc_overview
 import mpc_source_grid
 import mpc_native_table_surface
+import mpc_native_curves
 
 PLOT_LEFT, PLOT_TOP = 40, 142
 PLOT_WIDTHS, PLOT_HEIGHT = mpc_source_grid.PLOT_WIDTHS, 464
@@ -183,7 +184,7 @@ def build(c,*,native_tabs=False):
             node=ui.entry('Source waveform backdrop',backdrop(width,grid_rows),ui.obj(('version',1),('handleName','Data')),f'{plot_left} {plot_top} {width} {plot_height}','No','Show','Always',remap=[('Data','Parameter 0')])
             if layout_gate:mpc_extra_panels.when(node,layout_gate,ui)
             c.children.append(node)
-            for point in range(0,96,3):
+            for point in mpc_native_curves.WAVEFORM_CELL_STARTS:
                 segments=c.line_segment(f'Source {osc+1} scope {point}',f'wave-source-{geometry["wave_step"]}.png',scope_left+point*geometry['wave_step'],scope_top,geometry['wave_step'],scope_height,'wave',osc,point)
                 for segment in segments:
                     if layout_gate:mpc_extra_panels.when(segment,layout_gate,ui)

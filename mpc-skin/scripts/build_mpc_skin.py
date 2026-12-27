@@ -490,7 +490,10 @@ def build(sdk, *, native_tabs=False):
         # The former per-segment call sites now emit one direct native curve
         # cell for each three intervals. Legacy table-plane transport is retired.
         cell_span=3*sample_stride
-        if kind=='table' or point%cell_span:return []
+        if kind=='table':return []
+        if kind=='wave':
+            if point not in mpc_native_curves.WAVEFORM_CELL_STARTS:return []
+        elif point%cell_span:return []
         points=range(point,point+cell_span+1,sample_stride)
         if preview_bank is None:
             count=graphics.curve_points(kind)

@@ -10,6 +10,10 @@ TIME_KEYS = ('pitchEnvelopeDelayHandle', 'pitchEnvelopeAttackHandle',
 LEVEL_HANDLES = ('CurveLevel0', 'CurveLevel1', 'CurveLevel2', 'CurveLevel3')
 CELL_RELATIVE_BOUNDS = '0, 0, (parent.width - 1) / 3 * 5 + 1, parent.height'
 WRAPPER_BYTES = 18320
+# A cell draws three intervals. Advance by two so the full diagonal stroke,
+# rather than just its endpoint pixel, is repainted across clipped cell edges.
+# Keep the final cell inside the existing 96-interval waveform viewport.
+WAVEFORM_CELL_STARTS = (*range(0, 94, 2), 93)
 
 
 def shield(ui, definitions, name, bounds):

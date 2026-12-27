@@ -6,6 +6,53 @@ consistently fast. The waveforms reportedly looked correct before recent
 changes; coarse sampling alone is not an established explanation for that
 regression.
 
+## Diagonal stroke seams
+
+The user supplied an MPC screenshot of `Lead / DirtyLd BC` with two pulse
+traces and an OSC3 saw. Its saw ramps show periodic stroke thinning aligned
+with the twelve-pixel curve-cell boundaries. A red-pixel column analysis of
+the first ramp found about 22% lower stroke coverage immediately after those
+boundaries than in the middle of the cells. A connectivity-only check missed
+the defect because a thin red connection remains. This is separate from the
+stroke clipping at waveform extremes; vertical padding would not address it.
+
+The earlier direct-binding/explicit-bounds comparison did not fix these seams.
+Native cells draw three intervals and previously advanced by three, with only
+one shared pixel column. `WAVEFORM_CELL_STARTS` advances waveform cells by two
+intervals, repainting a full shared interval across the old joins. The final
+cell still starts at 93 and ends at 96, preserving the 97-sample grid, phase
+spacing and viewport. This changes neither audio processing nor display sample
+values, line styles, native timing handles or 3D wavetable paths. Filters and
+LFOs retain their previous cell spacing.
+
+The fresh skin generator applies this correction to waveform scopes. To stage
+it on an exported skin, including the earlier comparison's direct-bound cells:
+
+```sh
+python mpc-skin/scripts/prepare_osc_curve_comparison.py \
+  --sdk /path/to/mpc-plugin-builder-sdk \
+  --archive '/path/to/current-export.zip' \
+  --out /path/to/fresh-overlap-candidate \
+  --host-parameters 4009 --overlap-waveforms
+```
+
+The staging transform preserves all original definitions and other widgets,
+and clones only waveform cells on MAIN/OSC. It refuses incomplete/inconsistent
+sample grids or already transformed groups. The original 97 sample handles,
+sample coordinates, visibility and styling are checked; every former join has
+at least four horizontal pixels of clearance inside another complete stroke.
+Restoring the waveform roots and removing appended definitions recovers the
+entire ordered input exactly. Tests cover shared and direct-bound inputs,
+filters, replacement lists, mode visibility and the final viewport endpoint.
+
+Validation: four focused comparison tests, 23 native-tab skin tests, eight
+visibility tests, and zero SDK validation errors/warnings on the staged
+4,009-slot skin. **Hardware acceptance remains pending.** Cell count increases
+from 32 to 48 per waveform (48 extra native Envelope instances per MAIN/OSC
+page). This is not evidence of an OSC loading fix; repeated opening and actual
+native drawing costs must be checked. The separate 3D clarity complaint is not
+claimed fixed. Keep the earlier failures and exact rollback until that check.
+
 An installed diagnostic gave the four native timing constants distinct model
 names and separated the clipped release endpoint from sustain. It did not fix
 the slowdown. Do not promote it as a correction. Earlier absolute-bounds-only
