@@ -666,6 +666,12 @@ def main():
     if {p.get('field') for p in parameters if 'field' in p}!={f['field'] for f in fields}:
         raise ValueError('Native fields were removed: preserve the ABI and migrate explicitly')
     for parameter in parameters:
+        # Preserve these IDs, native fields and saved values, but do not offer
+        # a second clock or automate a switch away from the host clock.
+        if parameter['id'] in ('arpeggiator.tempoSync','arpeggiator.tempo'):
+            parameter['readonly']=True
+            parameter['name']=('Arp Sync (legacy)' if parameter['id'].endswith('tempoSync')
+                               else 'Arp BPM (legacy)')
         if parameter.get('field','').startswith('effects.'):
             extended=extended_effect_descriptor(next(f for f in fields if f['field']==parameter['field']))
             if extended:parameter.update(extended)

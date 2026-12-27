@@ -16963,8 +16963,6 @@
       46,
       47,
       42,
-      49,
-      50,
       51,
       52,
       53,
@@ -17079,22 +17077,6 @@
       {
         "index": 42,
         "x": 882,
-        "y": 90,
-        "w": 112,
-        "h": 72,
-        "style": "chip"
-      },
-      {
-        "index": 49,
-        "x": 1004,
-        "y": 90,
-        "w": 112,
-        "h": 72,
-        "style": "chip"
-      },
-      {
-        "index": 50,
-        "x": 1126,
         "y": 90,
         "w": 112,
         "h": 72,
@@ -17525,6 +17507,24 @@
         ]
       },
       {
+        "text": "TEMPO: HOST",
+        "xy": [
+          1020,
+          126
+        ],
+        "anchor": "lm",
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 16,
+        "bold": false,
+        "ink_bbox": [
+          1020,
+          120,
+          1130,
+          132
+        ]
+      },
+      {
         "text": "STEPS 1-16   /   TAP A STEP: ON/OFF   /   DRAG RIGHT: LENGTH   /   DRAG UP: VELOCITY",
         "xy": [
           28,
@@ -17713,32 +17713,6 @@
           880,
           88,
           996,
-          164
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 5
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          1002,
-          88,
-          1118,
-          164
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 5
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          1124,
-          88,
-          1240,
           164
         ],
         "fill": "ff212225",
@@ -18047,8 +18021,6 @@
       46,
       47,
       42,
-      49,
-      50,
       99,
       100,
       101,
@@ -18163,22 +18135,6 @@
       {
         "index": 42,
         "x": 882,
-        "y": 90,
-        "w": 112,
-        "h": 72,
-        "style": "chip"
-      },
-      {
-        "index": 49,
-        "x": 1004,
-        "y": 90,
-        "w": 112,
-        "h": 72,
-        "style": "chip"
-      },
-      {
-        "index": 50,
-        "x": 1126,
         "y": 90,
         "w": 112,
         "h": 72,
@@ -18609,6 +18565,24 @@
         ]
       },
       {
+        "text": "TEMPO: HOST",
+        "xy": [
+          1020,
+          126
+        ],
+        "anchor": "lm",
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 16,
+        "bold": false,
+        "ink_bbox": [
+          1020,
+          120,
+          1130,
+          132
+        ]
+      },
+      {
         "text": "STEPS 17-32   /   TAP A STEP: ON/OFF   /   DRAG RIGHT: LENGTH   /   DRAG UP: VELOCITY",
         "xy": [
           28,
@@ -18797,32 +18771,6 @@
           880,
           88,
           996,
-          164
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 5
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          1002,
-          88,
-          1118,
-          164
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 5
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          1124,
-          88,
-          1240,
           164
         ],
         "fill": "ff212225",

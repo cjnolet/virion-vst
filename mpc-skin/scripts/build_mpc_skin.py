@@ -234,10 +234,7 @@ def build_pages(parameters,*,native_tabs=False):
         page('FX',f'STEP {stage+1} / 2', ['effects.expanded']+['effects.'+key for _,keys in groups for key in keys],'effectpanels')
         pages[-1]['fx_stage']=stage
     page('FX','FX FILTER BANK',['effects.'+key for key in ['filterBankEnabled','filterBankType','filterBankMix','filterBankFrequencyHz','frequencyShiftHz','combNote','vowelMorph','filterBankStereoPhase','filterBankShapeL','filterBankShapeR','filterBankResonanceQ','filterBankSlope']],'effectbank')
-    arp_settings=[
-        'arpeggiator.mode','arpeggiator.clock','arpeggiator.octaves','arpeggiator.hold',
-        'arpeggiator.noteLength','arpeggiator.swing','arpeggiator.userLength','arpeggiator.pattern',
-        'arpeggiator.tempoSync','arpeggiator.tempo']
+    arp_settings=list(mpc_extra_panels.ARP_SETTINGS)
     bank_size=16 if native_tabs else 32
     for start in range(0,32,bank_size):
         stop=start+bank_size

@@ -10,7 +10,9 @@ struct ArpUserStep {
 struct ArpSettings {
     ArpMode mode = ArpMode::off;
     std::uint8_t pattern = 1, octaves = 1, clock = 4, noteLength = 64, swing = 0, userLength = 32;
-    bool hold = false, tempoSync = true;
+    bool hold = false;
+    // Legacy serialized fields only; playback always follows host tempo.
+    bool tempoSync = true;
     double tempo = 120;
     std::array<ArpUserStep, 32> steps{};
 };

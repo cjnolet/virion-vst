@@ -203,6 +203,21 @@ class MpcSkinTests(unittest.TestCase):
             for slot in page['slots']:seen.update(slot.get('targets',[]))
         self.assertEqual(seen,set(range(len(self.params))))
         self.assertEqual(len({p['id'] for p in self.params}),len(self.params))
+
+    def test_native_tab_arpeggiator_has_no_independent_tempo_controls(self):
+        from mpc_extra_panels import ARP_SETTINGS
+        retired={49:'arpeggiator.tempoSync',50:'arpeggiator.tempo'}
+        for index,identity in retired.items():
+            self.assertEqual(self.params[index]['id'],identity)
+            self.assertTrue(self.params[index]['readonly'])
+            self.assertEqual(self.params[index]['expression'],identity)
+        pages=[page for page in self.layout if page['kind']=='arpgrid']
+        self.assertTrue(pages)
+        for page in pages:
+            self.assertEqual(tuple(self.params[i]['id'] for i in page['params'][:len(ARP_SETTINGS)]),ARP_SETTINGS)
+            self.assertFalse(set(page['params'])&retired.keys())
+            self.assertFalse({slot['index'] for slot in page['slots']}&retired.keys())
+            self.assertTrue(any(row['text']=='TEMPO: HOST' for row in page['static_text']))
         fields={p['field'] for p in self.params if 'field' in p}
         generated=(PROJECT/'src/Parameters.hpp').read_text()
         native_count=int(re.search(r'constexpr int kNativeFieldCount=(\d+);',generated)[1])

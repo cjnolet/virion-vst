@@ -102969,324 +102969,6 @@
           }
         },
         {
-          "key": "Extra-Arp setting-49",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Data",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Proportional",
-                  "bounds": "0 0 1 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "name",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 12.0
-                      },
-                      "colour": "ffb8bac0",
-                      "justification": "left",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "TEMPO SYNC"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "4 0 104 20"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "toggle",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "chip-on.png",
-                    "offImage": "chip-off.png",
-                    "buttonId": 1,
-                    "numButtonsInGroup": 1,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "6 22 100 48"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "Extra-Arp setting-50",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Data",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Proportional",
-                  "bounds": "0 0 1 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "name",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 12.0
-                      },
-                      "colour": "ffb8bac0",
-                      "justification": "left",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "TEMPO"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "4 0 104 20"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "value",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 15.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left",
-                      "case": "Original"
-                    },
-                    "type": "Value",
-                    "handleName": "WithSuffix[ BPM]/Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "4 20 104 24"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "fader",
-                  "type": "Slider",
-                  "data": {
-                    "version": 2,
-                    "sliderType": "ColourBar",
-                    "direction": "Horizontal",
-                    "backgroundColour": "ff18191d",
-                    "outlineColour": "ff62666e",
-                    "valueColour": "ffed2443",
-                    "isBipolar": false,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "6 46 100 24"
-                }
-              }
-            ]
-          }
-        },
-        {
           "key": "ArpStepEditor",
           "value": {
             "version": 2,
@@ -348412,264 +348094,6 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Native panel shape 43",
-                  "type": "VirionPanelFillff212225",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 0"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1002 88 117 77"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 44",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 1
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1002 88 117 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 45",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 1
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1002 164 117 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 46",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1002 88 1 77"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 47",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1118 88 1 77"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 48",
-                  "type": "VirionPanelFillff212225",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 0"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1124 88 117 77"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 49",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 1
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1124 88 117 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 50",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 1
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1124 164 117 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 51",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1124 88 1 77"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 52",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1240 88 1 77"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
                   "name": "Static panel text 0: VIRION",
                   "type": "Label",
                   "data": {
@@ -348746,7 +348170,45 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 2: STEPS 1-16   /   TAP A STEP: ON/OFF   /   DRAG RIGHT: LENGTH   /   DRAG UP: VELOCITY",
+                  "name": "Static panel text 2: TEMPO: HOST",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 16.0
+                      },
+                      "colour": "ffaeb0b7",
+                      "justification": "left verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "TEMPO: HOST"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "1020 114 136 24"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Static panel text 3: STEPS 1-16   /   TAP A STEP: ON/OFF   /   DRAG RIGHT: LENGTH   /   DRAG UP: VELOCITY",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -348784,7 +348246,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 3: VELOCITY  /  Q-LINKS 1-4",
+                  "name": "Static panel text 4: VELOCITY  /  Q-LINKS 1-4",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -348822,7 +348284,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 4: VELOCITY  /  Q-LINKS 5-8",
+                  "name": "Static panel text 5: VELOCITY  /  Q-LINKS 5-8",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -348860,7 +348322,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 5: VELOCITY  /  Q-LINKS 9-12",
+                  "name": "Static panel text 6: VELOCITY  /  Q-LINKS 9-12",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -348898,7 +348360,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 6: VELOCITY  /  Q-LINKS 13-16",
+                  "name": "Static panel text 7: VELOCITY  /  Q-LINKS 13-16",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -350075,264 +349537,6 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Native panel shape 43",
-                  "type": "VirionPanelFillff212225",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 0"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1002 88 117 77"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 44",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 1
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1002 88 117 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 45",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 1
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1002 164 117 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 46",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1002 88 1 77"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 47",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1118 88 1 77"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 48",
-                  "type": "VirionPanelFillff212225",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 0"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1124 88 117 77"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 49",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 1
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1124 88 117 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 50",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 1
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1124 164 117 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 51",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1124 88 1 77"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Native panel shape 52",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "ff393b40",
-                    "separatorType": 0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1240 88 1 77"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
                   "name": "Static panel text 0: VIRION",
                   "type": "Label",
                   "data": {
@@ -350409,7 +349613,45 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 2: STEPS 17-32   /   TAP A STEP: ON/OFF   /   DRAG RIGHT: LENGTH   /   DRAG UP: VELOCITY",
+                  "name": "Static panel text 2: TEMPO: HOST",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 16.0
+                      },
+                      "colour": "ffaeb0b7",
+                      "justification": "left verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "TEMPO: HOST"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "1020 114 136 24"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Static panel text 3: STEPS 17-32   /   TAP A STEP: ON/OFF   /   DRAG RIGHT: LENGTH   /   DRAG UP: VELOCITY",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -350447,7 +349689,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 3: VELOCITY  /  Q-LINKS 1-4",
+                  "name": "Static panel text 4: VELOCITY  /  Q-LINKS 1-4",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -350485,7 +349727,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 4: VELOCITY  /  Q-LINKS 5-8",
+                  "name": "Static panel text 5: VELOCITY  /  Q-LINKS 5-8",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -350523,7 +349765,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 5: VELOCITY  /  Q-LINKS 9-12",
+                  "name": "Static panel text 6: VELOCITY  /  Q-LINKS 9-12",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -350561,7 +349803,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 6: VELOCITY  /  Q-LINKS 13-16",
+                  "name": "Static panel text 7: VELOCITY  /  Q-LINKS 13-16",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -405392,64 +404634,6 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Arp setting",
-                "type": "Extra-Arp setting-49",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 49"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "1004 90 112 72"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Arp setting",
-                "type": "Extra-Arp setting-50",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 50"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "1126 90 112 72"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
                 "name": "Step 1 enabled",
                 "type": "Button",
                 "data": {
@@ -408053,64 +407237,6 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "882 90 112 72"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Arp setting",
-                "type": "Extra-Arp setting-49",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 49"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "1004 90 112 72"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Arp setting",
-                "type": "Extra-Arp setting-50",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 50"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "1126 90 112 72"
               }
             },
             {

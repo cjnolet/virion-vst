@@ -1,4 +1,8 @@
 """Native LFO/FX cards, arp steps and modulation dropdown list widgets."""
+
+ARP_SETTINGS=(
+    'arpeggiator.mode','arpeggiator.clock','arpeggiator.octaves','arpeggiator.hold',
+    'arpeggiator.noteLength','arpeggiator.swing','arpeggiator.userLength','arpeggiator.pattern')
 from PIL import Image,ImageDraw
 import mpc_skin_theme as theme
 import mpc_effects
@@ -201,7 +205,7 @@ def build(c):
     if kind=='arpgrid':
         start,stop=page.get('arp_steps',(0,32))
         banked='arp_steps' in page
-        for n,index in enumerate(page['params'][:10]):
+        for n,index in enumerate(page['params'][:len(ARP_SETTINGS)]):
             p=c.params[index];x=28+122*n;y=90;caption=theme.title(p).replace('ARP ','').upper()
             kids=[c.label('name',caption,'4 0 104 20',12)]
             if p['kind']=='choice' or p.get('menuChoices'):kids.extend([c.label('value',None,'4 24 90 40',17,'fff4f3ef','Value'),c.label('arrow','v','94 24 18 40',16,'fff4f3ef')])
@@ -215,10 +219,11 @@ def build(c):
         if banked:
             hint=f'STEPS {start+1}-{stop}   /   TAP A STEP: ON/OFF   /   DRAG RIGHT: LENGTH   /   DRAG UP: VELOCITY'
         else:
-            for group_start in (0,4,8):
-                count=min(4,10-group_start)
+            for group_start in range(0,len(ARP_SETTINGS),4):
+                count=min(4,len(ARP_SETTINGS)-group_start)
                 c.rects.append(f'{24+122*group_start} 86 {122*(count-1)+120} 80')
             hint='32 USER STEPS   /   TAP NUMBER: ON/OFF   /   DRAG RIGHT: LONGER   /   DRAG UP: LOUDER'
+        d.text((1020,126),'TEMPO: HOST',font=c.font(16),fill=MUTED,anchor='lm')
         d.text((28,180),hint,font=c.font(14),fill=MUTED)
         editor='ArpStepEditor'
         if start==0:

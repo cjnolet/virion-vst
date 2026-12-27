@@ -152,6 +152,12 @@ correct TI2 sound: complete parameter conversion and several oscillator/effect
 models remain unfinished. Sampled wave resources stay local under their
 personal-use terms. See [sample archive findings](docs/research/sampled-wavetables.md).
 
+The arpeggiator always follows the host BPM, including imported presets. Its
+CLOCK control selects the rhythmic subdivision, not a separate tempo. The old
+local BPM/sync fields remain in saved presets for compatibility but are unused
+by playback and have no controls on the ARP pages. If the host supplies no
+valid tempo, the plugin uses its safe 120 BPM transport fallback.
+
 The regular AMP and filter ADSRs use the recovered TI2 envelopes when the
 envelope tables are installed. Fresh SysEx imports retain the original attack,
 decay, sustain, slope and release controls. Full EDM sound parity remains

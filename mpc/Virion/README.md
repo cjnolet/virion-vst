@@ -222,6 +222,12 @@ Label selections use the original preset fields and save with the preset or
 project. Direct assignments edit the same sound settings as the dedicated
 controls, and controller assignments drive the preset's modulation routes.
 
+The arpeggiator always uses the host BPM, including imported presets. CLOCK
+selects the musical subdivision. The ARP pages have no independent BPM or sync
+switch; their header shows TEMPO: HOST. Legacy tempo fields stay in saved data
+for compatibility and cannot override the host clock. When host tempo is
+unavailable, the plugin uses its safe 120 BPM transport fallback.
+
 The ARP key cycles between steps 1–16 and 17–32. Screen Q-Links 1–16 edit
 steps 1–16 on the first page and steps 17–32 on the second. Tap a numbered
 step to toggle it, or drag

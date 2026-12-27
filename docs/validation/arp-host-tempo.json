@@ -1,0 +1,110 @@
+{
+  "base_commit": "11109cec23ec207d62acdd4341a34736584001e2",
+  "branch": "fix/arp-host-tempo",
+  "behavior": "Arpeggiator always uses host BPM; retired preset tempo/sync fields never select the playback clock.",
+  "compatibility": {
+    "parameter_count": 5727,
+    "parameter_ids_order_unchanged": true,
+    "legacy_ids": [
+      49,
+      50
+    ],
+    "only_parameter_metadata_changes": [
+      "name",
+      "readonly"
+    ],
+    "native_snapshot_parameter_count": 613,
+    "native_snapshot_parameters_unchanged": true,
+    "native_alias_map_unchanged": true,
+    "editable_parameters_removed": [
+      49,
+      50
+    ],
+    "qlink_maps_byte_identical": true,
+    "changed_native_tabs": [
+      "ARP1-16",
+      "ARP17-32"
+    ],
+    "changed_artwork_definitions": [
+      "NativeTabArtwork22",
+      "NativeTabArtwork23"
+    ],
+    "compact_slots": 4009,
+    "factory_programs": 256,
+    "full_host_checks": 19,
+    "compact_host_checks": 19,
+    "expected_compact_reserved_slot_name_warnings": 2075,
+    "unrelated_widgets_preserved": true,
+    "editable_parameter_count": 451
+  },
+  "validation": {
+    "core_host_clock": true,
+    "constant_tempo_cases": 24,
+    "sample_rates": [
+      44100,
+      48000
+    ],
+    "host_bpm_cases": [
+      60,
+      120,
+      240
+    ],
+    "live_tempo_phase_preserved": true,
+    "legacy_field_edits_do_not_retime": true,
+    "nonfinite_host_fallback": true,
+    "native_build": true,
+    "arm32_build": true,
+    "arm64_build": true,
+    "native_adapter_regression": true,
+    "factory_resource_backed_programs": 256,
+    "factory_xpl_state": true,
+    "full_sdk_checks": 19,
+    "compact_sdk_checks": 19,
+    "expected_compact_reserved_name_warnings": 2075,
+    "skin_checks": 23,
+    "static_panel_checks": 9,
+    "bundle_validator_errors": 0,
+    "bundle_validator_warnings": 0,
+    "engine_thread_missing_and_actual_resources": true,
+    "key_modes_and_legacy_state": true,
+    "native_output_rates": true,
+    "filter_visuals_and_controls": true,
+    "shared_bank_host_clock": true,
+    "full_wrapper_exit_code": 0
+  },
+  "execution_notes": [
+    "Current-main integration 11109ce plus the host-tempo change completed the unmodified all-target wrapper in 1169.52 seconds with exit 0.",
+    "Standalone core arp regression with the original pattern resource passed, including the shared-bank scheduler.",
+    "Only two ARP component definitions/artwork and tempo-control membership change; unrelated regenerated bitmaps restored to current HEAD before packaging.",
+    "Compact host warnings are 2075 expected empty reserved-slot names; full host has zero warnings."
+  ],
+  "resource_input_sha256": {
+    "ti2-oscillators.tables": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+    "ti2-waves.t2w": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+    "ti2-envelope.tables": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+    "ti2-filter.tables": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+    "ti2-arpeggiator.patterns": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+    "classic-waveforms.vcw": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+    "ti-wavetables.vwt": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
+    "ti2-effect-presets.tables": "02166c6860de9a45525de39053c612a38559d9deee87d31d75b1112bd2a79e2b"
+  },
+  "hardware_installed": false,
+  "scope_limits": [
+    "No physical MPC tempo audition or deadline measurement.",
+    "Factory audio checks compare candidate optimized/full setter paths, not old local-tempo playback. Imported presets intentionally follow host BPM now."
+  ],
+  "plugin_version": "0.1.29",
+  "retained_evidence": "/Users/cnolet/Documents/ChatGPT/Virion Plugin/releases/2026-12-26-arp-host-tempo-11109ce",
+  "main_integration": {
+    "base_commit": "6048f98ca37a15767d1f3411c72e9b775dc4b0c6",
+    "later_change": "Sixteen synthesis voices per MPC render thread; no overlapping host-tempo clock or skin change.",
+    "checks_passed": [
+      "arpeggiator host-tempo and shared-bank timing",
+      "polyphony budget and external arpeggiator PCM",
+      "MPC Engine Thread routing, latency, lifecycle and overflow",
+      "23 native skin tests",
+      "9 static panel tests"
+    ],
+    "full_wrapper_scope": "Full native/ARM32/ARM64 and SDK wrapper result above remains tied to 11109ce; the final combined source on 6048f98 passed the focused integration checks listed here."
+  }
+}

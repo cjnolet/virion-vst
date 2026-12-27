@@ -10,13 +10,75 @@
 namespace {
 void check(bool value,const char* message){if(!value){std::cerr<<message<<'\n';std::exit(1);}}
 using Note=std::tuple<unsigned,bool,int,int>;
-std::vector<Note> run(virion::Arpeggiator& arp,unsigned frames) {
+std::vector<Note> run(virion::Arpeggiator& arp,unsigned frames,double tempo=120) {
     std::vector<Note> notes;
-    for(unsigned frame=0;frame<frames;++frame)arp.tick(48000,120,[&](bool on,int note,int velocity){notes.emplace_back(frame,on,note,velocity);});
+    for(unsigned frame=0;frame<frames;++frame)arp.tick(48000,tempo,[&](bool on,int note,int velocity){notes.emplace_back(frame,on,note,velocity);});
     return notes;
 }
 std::vector<int> pitches(const std::vector<Note>& events){std::vector<int> result;for(const auto& e:events)if(std::get<1>(e))result.push_back(std::get<2>(e));return result;}
 virion::ArpSettings settings(virion::ArpMode mode){virion::ArpSettings s;s.mode=mode;s.pattern=0;s.userLength=1;return s;}
+
+void verifyHostTempo() {
+    // The default clock division is a sixteenth note. Compare actual event
+    // timestamps with musical time, including host BPM outside the old knob.
+    for(const double rate:{44100.,48000.})for(const double tempo:{60.,120.,240.})
+        for(const bool sync:{false,true})for(const double legacyTempo:{63.,190.}) {
+            virion::Arpeggiator arp;auto s=settings(virion::ArpMode::up);
+            s.tempoSync=sync;s.tempo=legacyTempo;
+            check(arp.configure(s,nullptr),"Host tempo fixture configures");arp.noteOn(60,100);
+            const auto frames=static_cast<unsigned>(rate*1.1);
+            std::vector<unsigned> actual,expected;
+            for(unsigned i=0;i<frames;++i)arp.tick(rate,tempo,[&](bool on,int,int){if(on)actual.push_back(i);});
+            for(unsigned step=0;;++step) {
+                const auto frame=static_cast<unsigned>(std::llround(step*rate*60/(tempo*4)));
+                if(frame>=frames)break;
+                expected.push_back(frame);
+            }
+            check(actual==expected,"Every legacy tempo/sync setting follows the host at both sample rates");
+            check(arp.settings().tempoSync==sync && arp.settings().tempo==legacyTempo,
+                  "Retired tempo fields remain intact for preset round trips");
+        }
+    {
+        virion::Arpeggiator arp;auto s=settings(virion::ArpMode::up);s.tempoSync=false;s.tempo=190;
+        check(arp.configure(s,nullptr),"Live host tempo fixture configures");arp.noteOn(60,100);
+        std::vector<unsigned> starts;
+        for(unsigned i=0;i<24001;++i)arp.tick(48000,i<3000?120:60,
+            [&](bool on,int,int){if(on)starts.push_back(i);});
+        check(starts==std::vector<unsigned>({0,9000,21000}),
+              "A live host tempo change preserves the remaining musical phase");
+    }
+    {
+        virion::Arpeggiator arp;auto s=settings(virion::ArpMode::up);s.tempoSync=false;s.tempo=190;
+        check(arp.configure(s,nullptr),"Legacy tempo edit fixture configures");arp.noteOn(60,100);
+        std::vector<unsigned> starts;
+        for(unsigned i=0;i<24001;++i) {
+            if(i==3500){s.tempoSync=true;s.tempo=63;check(arp.configure(s,nullptr),"Legacy field edit configures");}
+            arp.tick(48000,120,[&](bool on,int,int){if(on)starts.push_back(i);});
+        }
+        check(starts==std::vector<unsigned>({0,6000,12000,18000,24000}),
+              "Legacy tempo edits cannot retime or restart host-clocked playback");
+    }
+    for(const double invalid:{std::numeric_limits<double>::quiet_NaN(),std::numeric_limits<double>::infinity()}) {
+        virion::Arpeggiator arp;auto s=settings(virion::ArpMode::up);s.tempoSync=false;s.tempo=190;
+        check(arp.configure(s,nullptr),"Invalid host tempo fixture configures");arp.noteOn(60,100);
+        const auto notes=run(arp,6001,invalid);
+        check(notes==std::vector<Note>({{0,true,60,100},{3000,false,60,0},{6000,true,60,100}}),
+              "Nonfinite host tempo uses the safe host fallback, never the saved local BPM");
+    }
+    {
+        // The MPC's shared-bank scheduler uses this entry point rather than
+        // each bank rendering its own arpeggiator. It must use the same clock.
+        virion::Engine engine;engine.prepare(48000);
+        auto patch=engine.patch();patch.arpeggiator=settings(virion::ArpMode::up);
+        patch.arpeggiator.tempoSync=false;patch.arpeggiator.tempo=190;
+        engine.setPatch(patch);engine.setTempo(60);engine.holdArpeggiatorKey(60,100);
+        std::vector<unsigned> starts;
+        for(unsigned frame=0;frame<24001;++frame)
+            engine.tickBankArpeggiator([&](bool on,int,int){if(on)starts.push_back(frame);});
+        check(starts==std::vector<unsigned>({0,12000,24000}),
+              "Shared voice-bank arpeggiation follows host BPM despite legacy local tempo settings");
+    }
+}
 
 void verifyTIMatrixArp() {
     using namespace virion;
@@ -74,6 +136,7 @@ void verifyTIMatrixArp() {
 }
 int main(int argc,char** argv){
     using virion::ArpMode;
+    verifyHostTempo();
     for(const auto mode:{ArpMode::up,ArpMode::down,ArpMode::upDown,ArpMode::asPlayed,ArpMode::random,ArpMode::chord,ArpMode::matrix}){
         virion::Arpeggiator arp;check(arp.configure(settings(mode),nullptr),"User arp configures without firmware data");
         arp.noteOn(60,90);arp.noteOn(64,100);arp.noteOn(67,110);

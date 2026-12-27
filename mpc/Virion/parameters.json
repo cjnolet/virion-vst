@@ -1457,7 +1457,7 @@
   },
   {
     "id": "arpeggiator.tempoSync",
-    "name": "Arp tempo Sync",
+    "name": "Arp Sync (legacy)",
     "field": "arpeggiator.tempoSync",
     "expression": "arpeggiator.tempoSync",
     "kind": "bool",
@@ -1465,11 +1465,12 @@
     "min": 0,
     "max": 1,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "arpeggiator.tempo",
-    "name": "Arp tempo",
+    "name": "Arp BPM (legacy)",
     "field": "arpeggiator.tempo",
     "expression": "arpeggiator.tempo",
     "kind": "float",
@@ -1477,7 +1478,8 @@
     "min": 63,
     "max": 190,
     "scale": 1,
-    "unit": "BPM"
+    "unit": "BPM",
+    "readonly": true
   },
   {
     "id": "arpStep0.length",

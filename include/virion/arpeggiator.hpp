@@ -177,7 +177,9 @@ public:
             }
             pendingChord_.reset();
         }
-        const double tempo = settings_.tempoSync ? bounded(hostTempo, 20, 300, 120) : settings_.tempo;
+        // Old presets retain their local tempo/sync fields for round trips,
+        // but the playback clock always belongs to the host.
+        const double tempo = bounded(hostTempo, 20, 300, 120);
         const double rate = bounded(sampleRate, 8000, 192000, 48000);
         if (tempo != clockTempo_ || rate != clockRate_) {
             const long double framesPerTick = static_cast<long double>(rate) * 60 / (tempo * 48);

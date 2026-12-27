@@ -25,7 +25,7 @@ inline constexpr std::array<std::array<int,16>,23> kUIPageQLinkTargets{{
     {{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4278,4267,4227,4226}}, // STEP 1 / 2
     {{5664,4244,4245,-1,-1,-1,-1,-1,-1,-1,-1,-1,4262,4284,-1,4226}}, // STEP 2 / 2
     {{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4251,-1,-1,-1}}, // FX FILTER BANK
-    {{-1,-1,-1,-1,49,50,-1,-1,45,46,47,42,41,44,43,48}}, // ARPEGGIATOR
+    {{-1,-1,-1,-1,-1,-1,-1,-1,45,46,47,42,41,44,43,48}}, // ARPEGGIATOR
 }};
 inline constexpr std::array<const char*,23> kUIPageTitles{{
     "PERFORMANCE MACROS","OSC MIX","OSC 1","OSC 2","OSC 3","OSC COMMON","DUAL FILTERS","FILTER COMMON","FOUR ENVELOPES","AMPLITUDE DETAIL","LOW FREQUENCY OSCILLATORS","MODULATION 01 - 04","MODULATION 05 - 08","MODULATION 09 - 12","MODULATION 13 - 16","MODULATION 17 - 20","MODULATION 21 - 24","MODULATION 25 - 28","MODULATION 29 - 32","STEP 1 / 2","STEP 2 / 2","FX FILTER BANK","ARPEGGIATOR"
