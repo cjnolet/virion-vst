@@ -2,6 +2,7 @@
 
 #include "../../../include/virion/engine.hpp"
 #include "mpc_plugin.h"
+#include <dsp_lab/runtime_thread_placement.hpp>
 #include <atomic>
 #include <condition_variable>
 #include <memory>
@@ -36,15 +37,77 @@ public:
         }
         work_.notify_all();
         for(auto& helper:helpers_)if(helper.thread.joinable())helper.thread.join();
+        // A failed restoration holds the claim until every affected thread
+        // is gone, including the coordinator, which the caller already joined.
+        releasePlacement();
     }
 
     size_t count() const {return count_;}
     size_t preparedCount() const {return prepared_.load(std::memory_order_acquire);}
     void setCount(size_t count) {count_=count;}
     virion::Engine& bank(size_t i) {return *banks_[i];}
+
+    // Owned by the coordinator thread, with all helper handles kept alive
+    // by the pool. No affinity calls run on the host's callback thread.
+    class Placement {
+    public:
+        explicit Placement(VirionVoiceWorkers& pool) noexcept : pool_(pool) {}
+        ~Placement() {restore();}
+
+        void update(bool fourBanksActive) noexcept {
+#if defined(__linux__) && defined(__aarch64__) && defined(_GNU_SOURCE)
+            if(!fourBanksActive) {
+                if(wasActive_)restore();
+                wasActive_=false;
+                failed_=false;
+                return;
+            }
+            wasActive_=true;
+            if(pool_.cpuPlan_.count()!=maxBanks || pinned_ || failed_ || !pool_.tryClaimPlacement())return;
+            for(size_t i=1;i<maxBanks;++i) {
+                if(!affinity_[i].pin(pool_.cpuPlan_.cpu(i),pool_.helpers_[i-1].thread.native_handle())) {
+                    failed_=true;
+                    restore();
+                    return;
+                }
+            }
+            if(!affinity_[0].pin(pool_.cpuPlan_.cpu(0))) {
+                failed_=true;
+                restore();
+                return;
+            }
+            pinned_=true;
+#else
+            (void)pool_;
+            (void)fourBanksActive;
+#endif
+        }
+
+    private:
+        void restore() noexcept {
+#if defined(__linux__) && defined(__aarch64__) && defined(_GNU_SOURCE)
+            if(!pool_.ownsPlacement_)return;
+            bool restored=true;
+            for(auto& affinity:affinity_)restored=affinity.restore() && restored;
+            pinned_=false;
+            if(restored)pool_.releasePlacement();
+#endif
+        }
+        VirionVoiceWorkers& pool_;
+#if defined(__linux__) && defined(__aarch64__) && defined(_GNU_SOURCE)
+        std::array<dsp_lab::rt::ScopedThreadCpuAffinity,maxBanks> affinity_{};
+        bool wasActive_=false,pinned_=false,failed_=false;
+#endif
+    };
 #ifdef VIRION_ADAPTER_TEST
     size_t inlineSpansForTest() const {return inlineSpans_;}
     std::array<size_t,maxBanks-1> helperSpansForTest() const {return helperSpans_;}
+#if defined(__linux__) && defined(__aarch64__) && defined(_GNU_SOURCE)
+    bool helperAffinityForTest(size_t bank,cpu_set_t& mask) {
+        return bank>0 && bank<preparedCount() &&
+            ::pthread_getaffinity_np(helpers_[bank-1].thread.native_handle(),sizeof(mask),&mask)==0;
+    }
+#endif
 #endif
 
     void advanceFreePhaseForArpEvent() {
@@ -93,6 +156,20 @@ public:
     }
 
 private:
+    bool tryClaimPlacement() noexcept {
+        if(placementClaim_.load(std::memory_order_relaxed))return false;
+        bool available=false;
+        if(!placementClaim_.compare_exchange_strong(available,true,std::memory_order_acquire,
+                                                     std::memory_order_relaxed))return false;
+        ownsPlacement_=true;
+        return true;
+    }
+    void releasePlacement() noexcept {
+        if(!ownsPlacement_)return;
+        ownsPlacement_=false;
+        placementClaim_.store(false,std::memory_order_release);
+    }
+
     template<bool Inline = false>
     void renderBank(size_t index,size_t frames,bool externalArpClock,bool firstPhaseAdvanced,
                     bool deferPatchVolume,double arpMatrix) {
@@ -150,6 +227,13 @@ private:
         std::unique_ptr<virion::Engine> engine;
         std::thread thread;
     };
+    // Discovery may read sysfs. Pool construction is on the host dispatcher
+    // before it starts the render coordinator, including for a later 1→4 edit.
+#if defined(__linux__) && defined(__aarch64__) && defined(_GNU_SOURCE)
+    const dsp_lab::rt::DedicatedCpuPlan<maxBanks> cpuPlan_=dsp_lab::rt::discoverDedicatedCpus<maxBanks>(maxBanks);
+#endif
+    inline static std::atomic<bool> placementClaim_{false};
+    bool ownsPlacement_=false;
     std::atomic<size_t> prepared_{1};
     size_t count_=1;
     std::array<Helper,maxBanks-1> helpers_;

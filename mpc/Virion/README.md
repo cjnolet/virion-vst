@@ -337,6 +337,13 @@ event.
   Mono, Hold, gliding and coupled arpeggiator paths use one bank to keep a
   shared note history. Switching into or out of that mode releases the
   currently held notes. The project stores the worker selection.
+  On Linux ARM64, four active banks can each render on a distinct eligible
+  CPU. Virion uses the fastest identifiable group when it has four permitted
+  CPUs. The host callback keeps its inherited affinity. One instance in the
+  process can use this placement at a time. When it switches below four
+  active banks or suspends, it restores the workers' inherited masks. Missing
+  topology, an incomplete group or a denied affinity request uses the host's
+  normal scheduling.
 - **NEON Voice Batching** batches compatible polyphonic filter calculations
   on ARM64. The scalar path handles incompatible filters and other platforms.
   It can run with either engine-thread setting.

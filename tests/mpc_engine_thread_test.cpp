@@ -954,6 +954,176 @@ void testWorkerVoiceBudget(int workers, float workerSetting,bool adaptive=true) 
     }),"audio resume applies the recalculated limit and clears the preview");
 }
 
+#if defined(__linux__) && defined(__aarch64__) && defined(_GNU_SOURCE)
+using WorkerCpus = std::array<int, VirionVoiceWorkers::maxBanks>;
+constexpr WorkerCpus inheritedWorkerCpus{-1, -1, -1, -1};
+
+cpu_set_t callbackAffinity() {
+    cpu_set_t mask;
+    CPU_ZERO(&mask);
+    check(::sched_getaffinity(0, sizeof(mask), &mask) == 0,
+          "read actual callback affinity from Linux");
+    return mask;
+}
+
+cpu_set_t cpuRange(int first, int end) {
+    cpu_set_t mask;
+    CPU_ZERO(&mask);
+    for (int cpu = first; cpu < end; ++cpu)
+        CPU_SET(cpu, &mask);
+    return mask;
+}
+
+WorkerCpus expectedPlacement(const cpu_set_t& inherited, bool mpcXl) {
+    if (mpcXl) {
+        // The standalone driver launches this binary unrestricted, restricted
+        // to the A55 group, or with too few CPUs for a complete placement.
+        // These expectations are independent of the production detector.
+        const auto all = cpuRange(0, 8), a55 = cpuRange(0, 4), a76 = cpuRange(4, 8);
+        if (CPU_EQUAL(&inherited, &all) || CPU_EQUAL(&inherited, &a76))
+            return {4, 5, 6, 7};
+        if (CPU_EQUAL(&inherited, &a55))
+            return {0, 1, 2, 3};
+        check(CPU_COUNT(&inherited) < int(inheritedWorkerCpus.size()),
+              "MPC XL fixture inherits all CPUs, one full cluster, or fewer than four CPUs");
+        return inheritedWorkerCpus;
+    }
+
+    const auto available = dsp_lab::rt::discoverDedicatedCpus<VirionVoiceWorkers::maxBanks>(
+        VirionVoiceWorkers::maxBanks);
+    auto cpus = inheritedWorkerCpus;
+    for (size_t bank = 0; bank < available.count(); ++bank)
+        cpus[bank] = available.cpu(bank);
+    return cpus;
+}
+
+void checkWorkerAffinity(const Instance& instance, const cpu_set_t& inherited,
+                         const WorkerCpus& cpus, size_t preparedBanks = VirionVoiceWorkers::maxBanks) {
+    for (size_t bank = 0; bank < cpus.size(); ++bank) {
+        cpu_set_t actual;
+        CPU_ZERO(&actual);
+        const bool live = instance.virion().renderWorkerAffinityForTest(bank, actual);
+        check(live == (bank < preparedBanks), "read affinity for every live worker and only live workers");
+        if (!live)
+            continue;
+        const int cpu = cpus[bank];
+        const auto expected = cpu < 0 ? inherited : cpuRange(cpu, cpu + 1);
+        if (!CPU_EQUAL(&actual, &expected)) {
+            std::cerr << "Worker bank " << bank << " has CPUs";
+            for (int bit = 0; bit < CPU_SETSIZE; ++bit)
+                if (CPU_ISSET(bit, &actual)) std::cerr << ' ' << bit;
+            std::cerr << '\n';
+            check(false, cpu < 0 ? "worker restores its inherited affinity" : "worker gets its dedicated CPU");
+        }
+    }
+    const auto callback = callbackAffinity();
+    check(CPU_EQUAL(&inherited, &callback), "host callback keeps its inherited affinity");
+}
+
+void testWorkerPlacement(bool mpcXl) {
+    constexpr auto frames = 128;
+    const auto inherited = callbackAffinity();
+    const auto dedicated = expectedPlacement(inherited, mpcXl);
+    const auto render = [](Instance& instance, std::initializer_list<Midi> midi={}) {
+        const auto block = instance.process(frames, midi);
+        instance.waitForWorker();
+        return block;
+    };
+    const auto waitBanks = [&](Instance& instance, size_t count, const char* message) {
+        check(waitFor([&] {
+            render(instance);
+            return instance.virion().activeVoiceBanksForTest() == count;
+        }), message);
+    };
+
+    Instance first, second;
+    for (auto* instance : {&first, &second}) {
+        instance->loadTone(virion::UnisonCount::eight);
+        instance->virion().set(kEngineWorkerCountIndex, 2.f);
+        instance->start(44100, frames, true);
+        render(*instance);
+        check(instance->virion().activeVoiceBanksForTest() == 4 &&
+              instance->virion().voiceBudgetActiveForTest(),
+              "each instance enables four banks with Voice Budget on");
+    }
+    checkWorkerAffinity(first, inherited, dedicated);
+    checkWorkerAffinity(second, inherited, inheritedWorkerCpus);
+
+    check(first.effect->initialDelay == second.effect->initialDelay,
+          "placement does not change reported latency");
+    bool audible = false;
+    const auto compare = [&](std::initializer_list<Midi> midi={}) {
+        const auto a = render(first, midi), b = render(second, midi);
+        check(std::memcmp(a.left.data(), b.left.data(), frames * sizeof(float)) == 0 &&
+              std::memcmp(a.right.data(), b.right.data(), frames * sizeof(float)) == 0,
+              "dedicated and inherited workers render identical stereo PCM");
+        audible |= !a.silent();
+    };
+    for (unsigned char note = 48; note < 56; ++note)
+        compare({{0, 0x90, note, 100}});
+    for (int block = 0; block < 4; ++block)
+        compare();
+    check(audible, "placement comparison includes audible polyphonic output");
+    for (const auto* instance : {&first, &second}) {
+        const auto rendered = instance->virion().engineThreadDiagnosticsForTest();
+        check(rendered.finalSynthesisVoices == 64 && rendered.finalActiveNotes == 8 &&
+              rendered.missingCallbacks == 0 && rendered.requestsWithVoiceSteals == 0,
+              "placement comparison fills the 64-voice budget without steals or delivery gaps");
+        for (size_t lanes : instance->virion().activeLanesPerBankForTest())
+            check(lanes == 16, "each placed or inherited bank renders exactly sixteen voices");
+    }
+
+    first.virion().set(kEngineWorkerCountIndex, 1.f);
+    render(first);
+    check(first.virion().activeVoiceBanksForTest() == 4 && first.virion().heldRenderNoteForTest(48),
+          "a pending reduction keeps sounding notes and leaves the placement intact");
+    checkWorkerAffinity(first, inherited, dedicated);
+    render(first, {{0, 0xb0, 120, 0}});
+    waitBanks(first, 2, "an idle four-bank instance adopts two workers");
+    checkWorkerAffinity(first, inherited, inheritedWorkerCpus);
+    render(second);
+    checkWorkerAffinity(second, inherited, dedicated);
+
+    first.virion().set(kEngineWorkerCountIndex, 0.f);
+    waitBanks(first, 1, "an idle two-bank instance adopts one worker");
+    checkWorkerAffinity(first, inherited, inheritedWorkerCpus);
+    first.dispatch(effMainsChanged, 0, 0);
+    checkWorkerAffinity(first, inherited, inheritedWorkerCpus, 0);
+    checkWorkerAffinity(second, inherited, dedicated);
+
+    first.start(44100, frames, true);
+    render(first, {{0, 0x90, 60, 100}});
+    checkWorkerAffinity(first, inherited, inheritedWorkerCpus, 1);
+    first.virion().set(kEngineWorkerCountIndex, 2.f);
+    render(first);
+    check(first.virion().activeVoiceBanksForTest() == 1 && first.virion().heldRenderNoteForTest(60),
+          "a pending live expansion does not move a held note");
+    render(first, {{0, 0xb0, 120, 0}});
+    waitBanks(first, 4, "a live expansion provisions and activates three new helpers");
+    checkWorkerAffinity(first, inherited, inheritedWorkerCpus);
+    second.dispatch(effMainsChanged, 0, 0);
+    checkWorkerAffinity(second, inherited, inheritedWorkerCpus, 0);
+    render(first);
+    checkWorkerAffinity(first, inherited, dedicated);
+
+    first.virion().set(kKeyModeIndex, float(virion::KeyMode::mono3));
+    waitBanks(first, 1, "the mono key mode releases four-bank placement");
+    checkWorkerAffinity(first, inherited, inheritedWorkerCpus);
+    first.virion().set(kKeyModeIndex, float(virion::KeyMode::poly));
+    waitBanks(first, 4, "returning to poly reuses the four prepared workers");
+    checkWorkerAffinity(first, inherited, dedicated);
+
+    if (dedicated == inheritedWorkerCpus)
+        std::cout << "PASS: placement falls back to inherited affinity\n";
+    else {
+        std::cout << "PASS: dedicated worker CPUs";
+        for (int cpu : dedicated) std::cout << ' ' << cpu;
+        std::cout << '\n';
+    }
+    std::cout << "PASS: worker placement preserves 64-voice stereo PCM, bank lifecycle and callback affinity\n";
+}
+#endif
+
 void testDisplayedCapacityWaitsForRender() {
     Instance instance;
     instance.loadTone(virion::UnisonCount::eight);
@@ -1716,6 +1886,16 @@ void testUnpacedHost() {
 } // namespace
 
 int main(int argc, char** argv) {
+    if (argc >= 2 && std::strcmp(argv[1], "--worker-placement") == 0) {
+        check(argc == 2 || (argc == 3 && std::strcmp(argv[2], "mpc-xl") == 0),
+              "optional worker placement topology is mpc-xl");
+#if defined(__linux__) && defined(__aarch64__) && defined(_GNU_SOURCE)
+        testWorkerPlacement(argc == 3);
+#else
+        std::cout << "SKIP: worker placement requires Linux ARM64 affinity support\n";
+#endif
+        return 0;
+    }
     if(argc==2 && std::strcmp(argv[1],"--audio-engine-status")==0) {
         testStalledWorker();
         testCallbackOverrunHealth();

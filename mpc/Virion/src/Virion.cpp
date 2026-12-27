@@ -602,6 +602,9 @@ public:
         return threadedAudio_?threadedAudio_->rescuedBlocks:0;
     }
     size_t noteLimitPerBankForTest() const {return engine_.polyphonicNoteLimit();}
+    bool voiceBudgetActiveForTest() const {
+        return renderNoteBudget_.load(std::memory_order_acquire).adaptive;
+    }
     size_t activeVoiceBanksForTest() const {return renderNoteBudget_.load(std::memory_order_acquire).banks;}
     void requestVoiceOccupancyForTest() {voiceOccupancyRequested_.store(true,std::memory_order_relaxed);}
     bool heldRenderNoteForTest(int note) const {
@@ -618,6 +621,15 @@ public:
         const auto* voices=threadedAudio_?threadedAudio_->voices.get():nullptr;
         return voices?voices->helperSpansForTest():std::array<size_t,VirionVoiceWorkers::maxBanks-1>{};
     }
+#if defined(__linux__) && defined(__aarch64__) && defined(_GNU_SOURCE)
+    bool renderWorkerAffinityForTest(size_t bank,cpu_set_t& mask) {
+        auto* audio=threadedAudio_.get();
+        if(!audio)return false;
+        if(!bank)return audio->worker.joinable() &&
+            ::pthread_getaffinity_np(audio->worker.native_handle(),sizeof(mask),&mask)==0;
+        return audio->voices && audio->voices->helperAffinityForTest(bank,mask);
+    }
+#endif
     auto activeLanesPerBankForTest() const {
         std::array<size_t,VirionVoiceWorkers::maxBanks> lanes{};
         const auto* audio=threadedAudio_.get();
@@ -3968,7 +3980,7 @@ private:
             [](int value){return value<0;});
     }
     void renderThreadedRequest(ThreadedAudio& audio,const AudioRequest* request,size_t queued,
-                               float* left,float* right,bool reconfigureVoices=true) {
+                               float* left,float* right,VirionVoiceWorkers::Placement* placement=nullptr) {
         // Coalesce a snapshot of expired work. A playable block keeps
         // its own publish point and never waits to fill a larger batch.
         const auto expired=expiredOutputPrefix(audio,request->start,audioJobFrames);
@@ -3985,7 +3997,11 @@ private:
 #endif
         if(request->applySettings) {
             applyRenderSettings(request->settings,request->updatePatch?&request->patch:nullptr,request->reset,request->resetWidth);
-            if(reconfigureVoices)applySelectedVoiceBanks(audio,request->settings.workers);
+            if(placement) {
+                applySelectedVoiceBanks(audio,request->settings.workers);
+                placement->update(ready_.load(std::memory_order_relaxed) && audio.parallel &&
+                                  audio.voices->count()==VirionVoiceWorkers::maxBanks);
+            }
             if(audio.callbackRescue && (request->updatePatch || request->reset)) {
                 const auto& patch=engine_.patch();
                 audio.rescuePatch.store(ready_.load(std::memory_order_acquire) &&
@@ -4044,6 +4060,8 @@ private:
     }
     void runEngineThread(ThreadedAudio& audio) {
         mpc::ScopedDenormalsOff denormalsOff;
+        std::optional<VirionVoiceWorkers::Placement> placement;
+        if(audio.voices)placement.emplace(*audio.voices);
         std::array<float,audioJobFrames> left{},right{};
         while(!audio.stop.load(std::memory_order_acquire)) {
 #ifdef VIRION_ADAPTER_TEST
@@ -4059,7 +4077,8 @@ private:
             if(ownsEngine) {
                 size_t queued=0;
                 request=audio.requests.tryPeek(queued);
-                if(request)renderThreadedRequest(audio,request,queued,left.data(),right.data());
+                if(request)renderThreadedRequest(audio,request,queued,left.data(),right.data(),
+                                                 placement ? &*placement : nullptr);
                 if(audio.callbackRescue)audio.renderOwned.clear(std::memory_order_release);
             }
             if(!request)std::this_thread::sleep_for(std::chrono::microseconds(100));
@@ -4121,7 +4140,7 @@ private:
                std::none_of(request->midi.begin(),request->midi.begin()+request->eventCount,
                    [](const mpc::MidiEvent& event){return event.isAllNotesOff() && event.controller()==120;})) {
                 std::array<float,32> left{},right{};
-                renderThreadedRequest(audio,request,1,left.data(),right.data(),false);
+                renderThreadedRequest(audio,request,1,left.data(),right.data());
 #ifdef VIRION_ADAPTER_TEST
                 ++audio.rescuedBlocks;
 #endif
