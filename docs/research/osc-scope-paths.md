@@ -70,3 +70,47 @@ and production compiler flags. Two test assumptions were corrected: changing
 process, and the opt-in profile intentionally binds previously unused dense
 reference slots. Neither correction changed production code. Hardware
 qualification remains pending; no loading-time improvement is established.
+
+## Hardware result and combined renderer isolation
+
+After the explicitly authorized 120-file installation was read back, every
+SHA256 matched and the MPC application restarted successfully. The user then
+reported: **"The loading still slows down"**. The Path-scope substitution did
+not eliminate growth. No separate waveform/3D appearance acceptance was given.
+Keep it experimental; this result does not identify a native leak or listener.
+
+The next skin-only diagnostic uses the same binary and parameter profile. It
+removes drawing descendants only from `NativeWavetableSurfaceEditor0/1/2`,
+retaining their shields, all 288 Classic/HyperSaw Paths, controls and MAIN.
+Replacement lists remain present so their loading is not conflated with
+construction of the drawing descendants. This removes 120 expanded Envelope,
+three Path, three Separator and three Label placements from OSC. These are
+static description counts, not native allocation/lifetime measurements.
+
+```sh
+python -B mpc-skin/scripts/prepare_osc_curve_comparison.py \
+  --sdk /path/to/mpc-plugin-builder-sdk --archive /path/to/verified-path-profile.zip \
+  --out /path/to/fresh-candidate --host-parameters 4009 \
+  --without-osc-table-widgets
+python -B mpc-skin/tests/osc_table_isolation_test.py --sdk /path/to/sdk
+```
+
+The transform requires the complete Path-scope profile, rejects definitions
+shared with other tabs or interactive descendants, and proves that restoring
+only three `componentsData` arrays recovers every ordered input field. Four
+focused tests and four existing comparison tests pass; SDK skin validation of
+the actual staged package reports zero errors and warnings. No binary changes
+or audio behavior changes are part of this diagnostic. Wavetable drawings are
+intentionally absent only on OSC; MAIN retains them. Do not install as a
+permanent correction.
+
+The older wavetable-widget isolation retained Classic Pitch Envelopes and still
+slowed on later visits. This combined test removes the remaining OSC table
+renderer while retaining the newer Path scopes. A positive result would narrow
+which renderer combinations reproduce growth; a negative result would move the
+investigation beyond those Envelope drawing descendants. Neither outcome alone
+proves a particular allocation or observer mechanism. The candidate is not
+installed; obtain new saved-project install/restart authorization and repeat
+about twenty MAIN/OSC visits with the same Classic preset/playback state.
+Local protocol, candidate and validation receipts are under
+`recovered-ui/osc-paths-without-table-widgets/` in the workspace root.

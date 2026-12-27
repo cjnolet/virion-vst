@@ -232,14 +232,103 @@ def prepare_waveform_overlap(ui, source):
         waveform_style_and_timing_preserved=True, table_surfaces_unchanged=True)
 
 
+def prepare_osc_table_isolation(ui, source):
+    """Remove only OSC table drawings from the failed Path-scope profile.
+
+    Keep their shields, every scope Path, MAIN, controls, replacement lists
+    and parameter projection. This is an opt-in diagnostic, not a renderer.
+    """
+    del ui
+    candidate = copy.deepcopy(source)
+    page = get(candidate, 'pageData')
+    entries = get(get(page, 'componentDefinitions'), 'localComponentDefinitions')
+    definitions = {get(entry, 'key'): get(entry, 'value') for entry in entries}
+    targets = {f'NativeWavetableSurfaceEditor{osc}' for osc in range(3)}
+    if sum(get(entry, 'key') in targets for entry in entries) != 3:
+        raise ValueError('Expected exactly three unique OSC editor surfaces')
+
+    def root(tab):
+        return get(tab, 'componentDefinition') or definitions[get(tab, 'componentName')]
+
+    def reachable(scene, stack=()):
+        result = set()
+        for node in get(scene, 'componentsData', []):
+            kind = get(get(node, 'componentData'), 'type')
+            if kind not in definitions:
+                continue
+            if kind in stack:
+                raise ValueError('Recursive native component')
+            result.add(kind)
+            result.update(reachable(definitions[kind], (*stack, kind)))
+        return result
+
+    tabs = get(page, 'tabs')
+    osc_tabs = [tab for tab in tabs if get(tab, 'tabName') == 'OSC']
+    if len(osc_tabs) != 1 or not targets <= reachable(root(osc_tabs[0])):
+        raise ValueError('Expected all three surfaces on OSC')
+    for tab in tabs:
+        if get(tab, 'tabName') != 'OSC' and targets & reachable(root(tab)):
+            raise ValueError('OSC table definitions are shared with another tab')
+    scopes = [node for node in get(root(osc_tabs[0]), 'componentsData')
+              if re.fullmatch(r'Source [1-3] Path interval [0-9]+',
+                              get(get(node, 'componentData'), 'name', ''))]
+    if len(scopes) != 288 or any(get(get(node, 'componentData'), 'type') != 'Path'
+                                 for node in scopes):
+        raise ValueError('This comparison requires all 288 Path-scope widgets')
+    removed = {}
+
+    def require_drawing(nodes, stack=()):
+        for node in nodes:
+            component = get(node, 'componentData')
+            kind = get(component, 'type')
+            if get(get(component, 'data'), 'actions', []):
+                raise ValueError('Interactive plot descendant')
+            if kind in definitions:
+                definition = definitions[kind]
+                if kind in stack or get(definition, 'actions', []):
+                    raise ValueError('Interactive or recursive plot definition')
+                require_drawing(get(definition, 'componentsData'), (*stack, kind))
+            elif kind not in ('Envelope', 'Path', 'Label', 'Separator'):
+                raise ValueError(f'Unexpected plot descendant: {kind}')
+            else:
+                removed[kind] = removed.get(kind, 0) + 1
+
+    saved = {}
+    for key in sorted(targets):
+        definition = definitions[key]
+        nodes = get(definition, 'componentsData')
+        shields = [node for node in nodes if
+                   get(get(node, 'componentData'), 'type') == 'NativeGraphReadOnlyShield']
+        if len(shields) != 1 or len(nodes) <= 1 or get(definition, 'actions', []):
+            raise ValueError(f'Unexpected OSC table structure: {key}')
+        require_drawing([node for node in nodes if node not in shields])
+        saved[key] = nodes
+        put(definition, 'componentsData', shields)
+    inverse = copy.deepcopy(candidate)
+    for entry in get(get(get(inverse, 'pageData'), 'componentDefinitions'), 'localComponentDefinitions'):
+        key = get(entry, 'key')
+        if key in saved:
+            put(get(entry, 'value'), 'componentsData', saved[key])
+    if inverse != source:
+        raise ValueError('OSC table isolation inverse proof failed')
+    return candidate, dict(mode='path-scopes-without-osc-table-widgets', exact_inverse=True,
+        changed_definitions=sorted(targets), removed_native_drawing_leaves=removed,
+        osc_scope_paths_preserved=288, main_tab_and_drawings_unchanged=True,
+        controls_actions_bindings_and_parameter_projection_preserved=True,
+        replacement_lists_preserved=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sdk', required=True, type=Path)
     parser.add_argument('--archive', required=True, type=Path)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--host-parameters', required=True, type=int)
-    parser.add_argument('--overlap-waveforms', action='store_true',
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--overlap-waveforms', action='store_true',
                         help='Repaint complete shared waveform intervals across cell joins')
+    modes.add_argument('--without-osc-table-widgets', action='store_true',
+                       help='Diagnostic: retain Path scopes but remove only OSC wavetable drawings')
     args = parser.parse_args()
     if args.out.exists():
         parser.error('Output must be fresh')
@@ -252,7 +341,8 @@ def main():
             raise ValueError('Expected one plugin skin')
         source_bytes = archive.read(names[0])
         source = json.loads(source_bytes, object_pairs_hook=ui.Obj)
-        transform = prepare_waveform_overlap if args.overlap_waveforms else prepare
+        transform = (prepare_osc_table_isolation if args.without_osc_table_widgets else
+                     prepare_waveform_overlap if args.overlap_waveforms else prepare)
         candidate, receipt = transform(ui, source)
         output = ''.join(line.lstrip(' ') for line in ui.dump_json(candidate).split('\n')) + '\n'
         if json.loads(output, object_pairs_hook=ui.Obj) != candidate:
