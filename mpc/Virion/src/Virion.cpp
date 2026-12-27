@@ -12,6 +12,7 @@
 #include "Visuals.hpp"
 #include "ClassicWidth.hpp"
 #include "NativeGraph.hpp"
+#include "ScopePaths.hpp"
 #include "Navigation.hpp"
 #include "FilterControls.hpp"
 #include "TIMatrixControls.hpp"
@@ -1287,6 +1288,7 @@ public:
     bool choiceCommandsPending()const {return pendingChoiceCommandsAny_.load(std::memory_order_acquire);}
 #endif
     bool formatValue(int index,float plain,std::string& out) override {
+        if(scopePaths_ && scopePathParameter(index))return virion_scope_paths::format(plain,out);
         if(index==kSettingsHealthIndex) {
             constexpr std::array<const char*,4> labels{{"Ready","Engine late","Engine late / Voice stolen","Voice stolen"}};
             out=labels[size_t(param(index).toPlain(hostParameterValue(index)))];
@@ -3494,6 +3496,13 @@ private:
                                 const size_t position=size_t(virion_native_graph::offset(graph)+point);
                                 stage(position,visualBuffer_[position]);
                             }
+                            if(scopePaths_ && graph<3) {
+                                const size_t base=firstTableValue+size_t(graph)*tableStride;
+                                const size_t offset=size_t(virion_native_graph::offset(graph));
+                                for(int point=0;point<virion_scope_paths::intervals;++point)
+                                    stage(base+size_t(point),virion_scope_paths::pack(
+                                        visualBuffer_[offset+size_t(point)],visualBuffer_[offset+size_t(point)+1]));
+                            }
                         }
                     }
                     if(frameEpoch==visualEpoch_.load(std::memory_order_acquire) && !choiceRestoreInProgress()) {
@@ -3550,6 +3559,12 @@ private:
             std::ifstream input(mpc::contentPath("virion-wavetable-paths.profile"));
             std::string profile;
             denseTablePaths_=std::getline(input,profile) && profile=="VIRION_WAVETABLE_PATHS_1";
+        }
+        {
+            std::ifstream input(mpc::contentPath("virion-scope-paths.profile"));
+            std::string profile;
+            scopePaths_=nativeTabs_ && automaticGraphs_ && denseTablePaths_ &&
+                std::getline(input,profile) && profile=="VIRION_SCOPE_PATHS_1";
         }
         {
             std::ifstream input(mpc::contentPath("virion-factory-xpl.profile"));
@@ -4375,7 +4390,22 @@ private:
     virion::ArpPatternLibrary arp_;
     virion::Engine engine_{48000,virion::Engine::VoiceLimit::perBank};
     virion::NativeOutputRate outputRate_;
-    bool oscillatorsReady_=false,denseTablePaths_=false,factoryPresetFiles_=false;
+    bool oscillatorsReady_=false,denseTablePaths_=false,factoryPresetFiles_=false,scopePaths_=false;
+    static bool scopePathParameter(int index) {
+        // The first 96 reference slots are idle only in the dense-table
+        // profile. They never overlap its focus-depth or live surface data.
+        for(const auto& source:kNativeTableParameters)
+            if(index>=source[0] && index<source[0]+virion_scope_paths::intervals)return true;
+        return false;
+    }
+    static_assert(virion_scope_paths::levels==virion_native_graph::levels);
+    static_assert(virion_scope_paths::intervals<=virion_native_graph::tableFocusDepth);
+    static_assert([] {
+        for(const auto& source:kNativeTableParameters)
+            for(int point=0;point<virion_scope_paths::intervals;++point)
+                if(source[size_t(point)]!=source[0]+point)return false;
+        return true;
+    }(),"OSC Path transport requires contiguous idle reference slots");
     std::array<bool,100> nativeWaveAvailable_{};
     std::array<float,kParamCount> last_{},snapshot_{},normalized_{};
     std::unique_ptr<ThreadedAudio> threadedAudio_;

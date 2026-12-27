@@ -1679,11 +1679,16 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
               [&](int index){return callbacks(index)!=0;}),
               "unused reference slots generate no host traffic");
         const bool compactDense=densePaths && plugin->publishedParameterCount()<kParamCount;
+        std::string scopeText;
+        const bool scopePaths=densePaths && plugin->formatValue(ids[0],plugin->get(ids[0]),scopeText);
         for(size_t point=0;point<ids.size();++point) {
             const int index=ids[point],physical=plugin->hostParameter(index);
             const bool used=point==virion_native_graph::tableFocusDepth ||
                 (point>=activeOffset && (point-activeOffset)%4==0);
-            if(compactDense && !used)
+            if(compactDense && scopePaths && point<size_t(virion_scope_paths::intervals))
+                check(physical>=0 && physical<kNativeMpcParameterLimit && callbacks(index)==0,
+                      "the opt-in OSC Path carriers stay bound and quiet while their wavetable surface is visible");
+            else if(compactDense && !used)
                 check(physical<0 && callbacks(index)==0,"the compact dense skin omits unused surface levels");
             else
                 check(physical>=0 && physical<kNativeMpcParameterLimit && cached(index)==plugin->getNormalised(index),

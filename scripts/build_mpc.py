@@ -27,6 +27,7 @@ def main():
     parser.add_argument('--target',choices=['native','all'],default='all')
     parser.add_argument('--package',action='store_true')
     parser.add_argument('--dense-wavetable-paths',action='store_true',help='generate local 100-slice Path references from the installed wavetable resources')
+    parser.add_argument('--scope-paths',action='store_true',help='opt-in OSC-only Path renderer experiment; requires --dense-wavetable-paths')
     parser.add_argument('--full-host-parameters',action='store_true',help='retain the legacy VST parameter list in the standalone MPC package')
     parser.add_argument('--ti2-oscillators',type=Path,help='private extracted 48 kHz oscillator tables')
     parser.add_argument('--ti2-waves',type=Path,help='private extracted original wave library')
@@ -36,6 +37,7 @@ def main():
     args=parser.parse_args();sdk=args.sdk.resolve()
     if args.package and args.target!='all':parser.error('--package requires --target all')
     if args.dense_wavetable_paths and args.target!='all':parser.error('--dense-wavetable-paths requires --target all')
+    if args.scope_paths and not args.dense_wavetable_paths:parser.error('--scope-paths requires --dense-wavetable-paths')
     if not (sdk/'framework/mpc_plugin.h').exists():parser.error('SDK framework not found')
     (ROOT/'build').mkdir(exist_ok=True)
     (PROJECT/'build').mkdir(exist_ok=True)
@@ -102,6 +104,12 @@ def main():
             run([sys.executable,ROOT/'mpc-skin/scripts/mpc_dense_skin.py','--sdk',sdk,
                  '--tui',runtime_skins/'TUI.json','--parameters',PROJECT/'parameters.json','--samples',samples])
             profile.write_text('VIRION_WAVETABLE_PATHS_1\n')
+        scope_profile=runtime_skins.parent/'Content/virion-scope-paths.profile'
+        scope_profile.unlink(missing_ok=True)
+        if args.scope_paths:
+            run([sys.executable,ROOT/'mpc-skin/scripts/mpc_scope_path_skin.py','--sdk',sdk,
+                 '--tui',runtime_skins/'TUI.json','--parameters',PROJECT/'parameters.json'])
+            scope_profile.write_text('VIRION_SCOPE_PATHS_1\n')
         if compact_runtime:
             run([sys.executable,ROOT/'mpc-skin/scripts/mpc_host_parameters.py','--sdk',sdk,
                  '--plugin',runtime_skins.parent,'--parameters',PROJECT/'parameters.json'])
@@ -146,6 +154,9 @@ def main():
     run([ROOT/'build/native-output-rate-test'])
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_native_resources_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-native-resources-test'])
     run([ROOT/'build/mpc-native-resources-test','--missing'],environment=testenv)
+    if args.scope_paths:
+        run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_scope_paths_test.cpp',
+             '-o',ROOT/'build/mpc-scope-paths-test'])
     if all((PROJECT/'Content'/name).is_file() for name in ['ti2-oscillators.tables','ti2-waves.t2w']):
         native_fixture=ROOT/'build/mpc-native-test-fixture'
         if native_fixture.exists():shutil.rmtree(native_fixture)
@@ -159,13 +170,23 @@ def main():
         if args.dense_wavetable_paths:
             dense_env=env.copy();dense_env['MPC_PLUGIN_FOLDER']=str(runtime_skins.parent)
             run([ROOT/'build/mpc-adapter-test','--native-wavetable-path-test'],environment=dense_env)
+        if args.scope_paths:
+            with tempfile.TemporaryDirectory(dir=ROOT/'build',prefix='mpc-scope-fixture-') as path:
+                shutil.copytree(native_fixture/'Content',Path(path)/'Content')
+                run([ROOT/'build/mpc-scope-paths-test',runtime_skins.parent,path])
+    elif args.scope_paths:
+        raise ValueError('The OSC Path experiment requires the actual oscillator and wave resources')
 
     run([compiler,*flags,ROOT/'tests/mpc_filter_visual_test.cpp','-o',ROOT/'build/mpc-filter-visual-test'])
     run([ROOT/'build/mpc-filter-visual-test'])
+    run([compiler,*flags,ROOT/'tests/scope_paths_test.cpp','-o',ROOT/'build/scope-paths-test'])
+    run([ROOT/'build/scope-paths-test'])
     run([compiler,*flags,ROOT/'tests/ti_filter_controls_test.cpp','-o',ROOT/'build/ti-filter-controls-test'])
     run([ROOT/'build/ti-filter-controls-test'])
     run([sys.executable,ROOT/'mpc-skin/tests/mpc_skin_test.py','--sdk',sdk,'--native-tabs'])
     run([sys.executable,ROOT/'mpc-skin/tests/mpc_static_panels_test.py'])
+    if args.scope_paths:
+        run([sys.executable,ROOT/'mpc-skin/tests/scope_path_skin_test.py','--sdk',sdk])
     native=PROJECT/'build/native'/('virion.dylib' if platform.system()=='Darwin' else 'virion.dll' if platform.system()=='Windows' else 'virion.so')
     host=sdk/'.sdk-tools'/('host_sim.exe' if platform.system()=='Windows' else 'host_sim')
     # The SDK's correctness pass renders unpaced. The engine-thread test above
