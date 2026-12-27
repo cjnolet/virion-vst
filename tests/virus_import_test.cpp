@@ -198,6 +198,15 @@ int main() {
               converted.patch.effects.eqHighGainDb==anchor.second,"TI EQ gains preserve quarter-dB units and the +16 dB endpoint");
         check(converted.source.parameters==eq.parameters,"EQ conversion retains original SysEx controls");
     }
+    for (const auto anchor : {std::pair<unsigned, double>{0, 32}, {5, 35}, {64, 124},
+                              {76, 160}, {77, 160}, {126, 458}, {127, 458}}) {
+        auto eq = source();
+        eq.parameters[173] = static_cast<std::uint8_t>(anchor.first);
+        const auto converted = importVirusSingle(eq);
+        check(converted.patch.effects.eqLowFrequencyHz == anchor.second,
+              "TI2 import uses the nominal Low EQ frequency");
+        check(converted.source.parameters == eq.parameters, "Low EQ conversion preserves SysEx");
+    }
     EffectsSettings nativeEq;nativeEq.eqLowGainDb=-24;nativeEq.eqMidGainDb=24;
     check(sanitized(nativeEq).eqLowGainDb==-24 && sanitized(nativeEq).eqMidGainDb==24,
           "TI EQ conversion does not reduce native-authored EQ range");

@@ -30,9 +30,34 @@ std::vector<float> render(int profile,unsigned source,unsigned block=256){
     left.insert(left.end(),right.begin(),right.end());return left;
 }
 double energy(const std::vector<float>& data){double sum=0;for(auto v:data)sum+=v*v;return sum;}
+void auxiliaryTaper(const virion::ti2::EnvelopeTables& tables) {
+    using namespace virion::ti2;
+    OscillatorAuxiliaryGainMemo sub, ring;
+    double previous = -1;
+    for (unsigned raw = 0; raw < 128; ++raw) {
+        const auto coordinate = raw * 66052u;
+        const auto shaped = interpolateEnvelopeWord(tables.sustain, coordinate);
+        const double expected = (coordinate + 3.0 * shaped) / 33554432.0;
+        const double amount = raw / 127.0;
+        check(expected > previous && sub.gain(tables, amount) == expected,
+              "sub/ring taper preserves the original integer coordinates");
+        check(sub.gain(tables, amount) == expected && ring.gain(tables, amount) == expected,
+              "repeated same-value requests preserve the prepared coefficient");
+        if (raw != 0) {
+            const double midpoint = (raw - .5) / 127.0;
+            const double modulated = ring.gain(tables, midpoint);
+            check(previous < modulated && modulated < expected,
+                  "fractional modulation moves between adjacent taper coordinates");
+        }
+        previous = expected;
+    }
+    check(sub.gain(tables, 0.) == 0. && ring.gain(tables, 0.) == 0.,
+          "returning to zero mutes both auxiliary sources");
+}
 }
 int main(){
     using namespace virion;const auto t=resource();Engine e;
+    auxiliaryTaper(t);
     check(!e.setTI2SectionGain(true)&&e.setTI2SectionGain(false),"missing resource rejects enable while disable remains valid");
     check(e.setTI2EnvelopeTables(t)&&e.setTI2SectionGain(true),"profile enables after resource installation");
     int32_t last=-1;

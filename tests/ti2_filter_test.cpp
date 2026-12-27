@@ -99,8 +99,70 @@ int main(){
  mixTables.balanceCurve.back()=8388607;
  mixTables.parallelProfile={1048576,2097152,0,2097152,-1048576,0};
  check(ti2::filterBalanceCoordinate(mixTables,64<<16)==0,"balance center survives endpoint expansion");
+ check(ti2::filterSignedOffset(31<<16)==-0x220000 && ti2::filterSignedOffset(64<<16)==0,
+       "signed cutoff-link offset preserves the nonlinear center and raw 31 word");
+ check(ti2::filterVelocityWord(40)==2642080 &&
+       ti2::filterDepthVelocity(mixTables,64<<16,ti2::filterVelocityWord(40))==0x7f0000 &&
+       ti2::filterDepthVelocity(mixTables,0,ti2::filterVelocityWord(40))==0x7f0000-2642080,
+       "velocity depth uses the original neutral anchor and negative amount law");
  const auto centerWeights=ti2::parallelMixWeights(mixTables,64<<16);
  check(centerWeights==std::array<double,2>{.5,.5},"parallel mixer retains neutral calibration");
+ const auto splitCenter=ti2::splitMixWeights(mixTables,64<<16);
+ const auto splitLeft=ti2::splitMixWeights(mixTables,0);
+ const auto splitRight=ti2::splitMixWeights(mixTables,127<<16);
+ check(splitCenter[0]==splitCenter[1] && std::abs(splitCenter[0]-.707)<1e-6 &&
+       splitLeft[0]>.999 && splitLeft[1]==0 && splitRight[0]<1e-6 && splitRight[1]>.999,
+       "Split balance retains the recovered center and endpoint gains");
+ check(ti2::serialResonance(1710,0x400000,1710,0x400000)==3407872 &&
+       ti2::serialResonance(1710,0x200000,1710,0x400000)==3801088 &&
+       ti2::serialResonance(1710,0x600000,1710,0x400000)==3014656,
+       "coincident serial low-pass cutoffs damp Filter 2 in the recovered feedback coordinate");
+ check(ti2::serialResonance(1710,0x400000,1838,0x400000)==0x400000,
+       "the serial feedback correction ends at the original cutoff separation");
+ {
+  const auto renderSplit=[](const Patch& p,bool shared,unsigned blocks) {
+   auto engine=std::make_unique<Engine>();
+   check(engine->setSharedUnisonFilter(shared) && engine->setPatch(p),"Split patch configures");
+   engine->prepare(48000);
+   engine->noteOn(69,100);
+   std::array<float,2048> left{},right{};
+   allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+   for(unsigned frame=0;frame<left.size();frame+=blocks) {
+    const auto count=std::min<std::size_t>(blocks,left.size()-frame);
+    engine->render(left.data()+frame,right.data()+frame,count);
+   }
+   allocation_probe::trackAllocations=false;
+   check(allocation_probe::allocations==0,"Split rendering allocates nothing");
+   return std::make_pair(left,right);
+  };
+  const auto energy=[](const auto& channel) {
+   double out=0;
+   for(float sample:channel)out+=sample*sample;
+   return out;
+  };
+  Patch split;
+  split.filterRouting=FilterRouting::split;
+  split.filter2Mode=FilterMode::lowpass12;
+  split.oscillator1=split.oscillator2=Waveform::sine;
+  split.oscillatorMix=0;
+  split.cutoffHz=split.cutoff2Hz=16000;
+  const auto first=renderSplit(split,false,256);
+  check(energy(first.first)>energy(first.second) && energy(first.second)>0,"OSC1 Split output favors left");
+  split.cutoff2Hz=40;
+  check(first==renderSplit(split,false,37),"Filter 2 cutoff is independent of OSC1 across callback partitions");
+  split.cutoffHz=40;
+  check(first!=renderSplit(split,false,37),"Filter 1 cutoff changes the OSC1 Split output");
+  split.oscillatorMix=1;
+  split.cutoffHz=split.cutoff2Hz=16000;
+  const auto second=renderSplit(split,false,256);
+  check(energy(second.second)>energy(second.first) && energy(second.first)>0,"OSC2 Split output favors right");
+  split.cutoffHz=40;
+  check(second==renderSplit(split,false,37),"Filter 1 cutoff is independent of OSC2");
+  split.cutoff2Hz=40;
+  check(second!=renderSplit(split,false,37),"Filter 2 cutoff changes the OSC2 Split output");
+  split.unison=UnisonCount::two;
+  check(renderSplit(split,false,256)==renderSplit(split,true,37),"shared filter preference preserves Split lane histories");
+ }
  Engine routedA,routedB,legacyMix;
  check(routedA.setTI2FilterTables(mixTables)&&routedB.setTI2FilterTables(mixTables)&&
        legacyMix.setTI2FilterTables(tables),"private V3 mix resources install independently");
@@ -131,5 +193,45 @@ int main(){
  check(ti2::loadFilterTables(v3Input,loaded)&&loaded.hasAnalog&&loaded.hasParallelMix,"V3 resource parses");
  const auto intact=loaded.parallelProfile;std::istringstream brokenV3(v3.substr(0,v3.size()-8));
  check(!ti2::loadFilterTables(brokenV3,loaded)&&loaded.parallelProfile==intact,"truncated V3 mixer data fails atomically");
+
+ // Synthetic Hard resource verifies both the coefficient gain and saturating
+ // voice path without distributing an extracted firmware table.
+ std::string v4=v3;v4.replace(0,std::string("VirionFilterTables 3").size(),"VirionFilterTables 4");
+ std::ostringstream hard;
+ hard<<"\nhardInputGain\n";for(int i=0;i<9;++i)hard<<1048576+262144*i<<' ';
+ hard<<"\nhardOutputGain\n";for(int i=0;i<9;++i)hard<<8388607-131072*i<<' ';
+ hard<<"\nhardCurve\n";for(int i=-256;i<=257;++i)hard<<131072*std::clamp(i,-4,4)<<' ';
+ v4+=hard.str();std::istringstream hardInput(v4);
+ check(ti2::loadFilterTables(hardInput,loaded)&&loaded.hasHardVoiceSaturation,"Hard V4 resource parses");
+ check(ti2::hardVoiceSaturationDrive(loaded,0).pre==1048576 &&
+       ti2::hardVoiceSaturationDrive(loaded,64).pre==1048576 &&
+       ti2::hardVoiceSaturationDrive(loaded,68).pre==1179648 &&
+       ti2::hardVoiceSaturationDrive(loaded,127).pre==3112960,"Hard drive control holds below unity and interpolates above");
+ check(ti2::hardVoiceSaturation(loaded,-8388608,4194304)==-262144 &&
+       ti2::hardVoiceSaturation(loaded,0,4194304)==0 &&
+       ti2::hardVoiceSaturation(loaded,16384,4194304)==32768 &&
+       ti2::hardVoiceSaturation(loaded,8388607,4194304)==262144,"Hard lookup preserves signed endpoints and interpolation");
+ auto hardPatch=Patch{};
+ hardPatch.tiModulation.enabled=true;
+ hardPatch.ti2ClassicFilters=false; // Legacy imported Hard metadata.
+ hardPatch.filterSaturation=4;
+ hardPatch.oscillator1=hardPatch.oscillator2=Waveform::sine;
+ hardPatch.filter1Mode=hardPatch.filter2Mode=FilterMode::lowpass12;
+ hardPatch.cutoffHz=3000;hardPatch.cutoff2Hz=6000;
+ hardPatch.filterBalance=0;
+ hardPatch.unison=UnisonCount::two;
+ a.panic();b.panic();a.prepare(48000);b.prepare(48000);
+ check(a.setTI2FilterTables(loaded)&&b.setTI2FilterTables(loaded),"Hard resource installs in both engines");
+ check(b.setSharedUnisonFilter(true),"Hard test requests shared filtering on one engine");
+ check(a.setPatch(hardPatch)&&b.setPatch(hardPatch),"imported Hard activates in the serial backend");
+ a.noteOn(69,100);b.noteOn(69,100);
+ allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+ a.render(al.data(),ar.data(),al.size());
+ for(unsigned i=0;i<bl.size();){const auto n=std::min<std::size_t>(37,bl.size()-i);b.render(bl.data()+i,br.data()+i,n);i+=unsigned(n);}
+ allocation_probe::trackAllocations=false;
+ check(al==bl&&ar==br&&allocation_probe::allocations==0,"Hard stays per lane, block independent and allocation free");
+ b.panic();check(b.setSharedUnisonFilter(false)&&b.setTI2FilterTables(tables)&&b.setPatch(hardPatch),"V1–V3 keep the former Hard fallback");
+ b.noteOn(69,100);b.render(bl.data(),br.data(),bl.size());
+ check(al!=bl,"Hard selector affects audio with V4 installed");
  std::cout<<"PASS: recovered filter impulse, engine audio, resources, metadata, blocks, allocation and rates\n";
 }

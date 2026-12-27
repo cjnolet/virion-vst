@@ -119,7 +119,7 @@ int main(int argc, char** argv) {
                   << ",\"ti2_oscillator_resource_version\":" << (oscillatorPath.empty()?0:oscillatorTables.hasRawPitch?9:oscillatorTables.hasClassicPitch?8:oscillatorTables.hasOutputHighpass?7:oscillatorTables.hasMix?6:oscillatorTables.hasGrain?5:oscillatorTables.hasPitchWarp?4:oscillatorTables.hasClassic?3:oscillatorTables.hasSubMix?2:1)
                   << ",\"ti2_wave_resource\":" << (!wavePath.empty()?"true":"false")
                   << ",\"ti2_envelope_resource\":" << (!envelopePath.empty()?"true":"false")
-                  << ",\"ti2_filter_resource_version\":" << (filterPath.empty()?0:filterTables.hasParallelMix?3:filterTables.hasAnalog?2:1)
+                  << ",\"ti2_filter_resource_version\":" << (filterPath.empty()?0:filterTables.hasHardVoiceSaturation?4:filterTables.hasParallelMix?3:filterTables.hasAnalog?2:1)
                   << ",\"shared_filter\":" << (sharedFilter?"true":"false")
                   << ",\"adaptive_polyphony\":" << (adaptivePolyphony?"true":"false")
                   << ",\"trials\":[";

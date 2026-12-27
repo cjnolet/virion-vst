@@ -118,10 +118,13 @@ fallback and warn. The importer selects native square/triangle sub shapes.
 All eight filter-1 modes, including the four analog pole modes, and all four
 filter-2 modes preserve their identities. The recovered native filter paths use
 local resources; analog playback requires version 2 data and rejects missing
-resources. See [filter validation](research/ti2-filter-integration.md). Separate
-saturation curves, complete envelope slopes, serial crossfeed, keyfollow anchors,
-poly LFO phase and effect algorithms remain unmatched. Split routing becomes parallel with a
-warning. Engine ranges still clamp the translated controls.
+resources. See [filter validation](research/ti2-filter-integration.md). Private
+version 4 filter tables add Hard voice saturation to ordinary serial TI imports,
+using the original drive tables and the signed curve between the filters.
+Other voice-saturation curves, complete envelope slopes, serial crossfeed,
+keyfollow anchors, poly LFO phase and effect algorithms retain their earlier
+coverage. Split routing becomes parallel with a warning. Engine ranges still
+clamp the translated controls.
 
 Patch-volume settings use the [measured TI2 sine-output curve](research/ti2-volume-calibration.json).
 This replaces the previous linear gain approximation. Amp velocity raw 64 is
