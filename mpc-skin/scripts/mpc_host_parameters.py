@@ -146,7 +146,9 @@ def project(ui, tui, qlinks, parameters, *, grouped=False):
              *(get(row, 'Q-Links') for row in get(get(qlinks, 'Screen Mode Q-Links'), 'map'))]
     link_indices = {index for mapping in links for _, index in mapping if index >= 0}
     used = bindings(tabs) | bindings(definitions) | link_indices
-    hidden = {physical[p['id']] for p in parameters if p.get('hostHidden') or p.get('retired')}
+    backing_slots=set(aliases.values())
+    hidden = {physical[p['id']] for index,p in enumerate(parameters)
+              if (p.get('hostHidden') or p.get('retired')) and index not in backing_slots}
     if used & hidden:
         raise ValueError('MPC skin references an unpublished parameter')
     # Preserve the existing read-only diagnostic slot. The Settings lamps

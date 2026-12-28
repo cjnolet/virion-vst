@@ -32,7 +32,22 @@ def panel_keys():
 def detail_keys():return list(dict.fromkeys([pair[0] for group in GROUPS for pair in group if pair]+['filter2OffsetSemitones']))
 
 
-def build(c):
+def q_link_slot(position):
+    row,column=divmod(position,4)
+    return 13+column-4*row
+
+
+def q_link_id(position):
+    return f'ui.filterCommon.link{q_link_slot(position)}'
+
+
+def native_q_link_routes():
+    for position in range(max(map(len,GROUPS))):
+        targets=[group[position] if position<len(group) else None for group in GROUPS]
+        yield q_link_id(position),'ui.filter.settings',None,targets,None,-1
+
+
+def build(c,*,native_tabs=False):
     if c.page['kind']!='filterdetails':return False
     ui=c.ui;handle=f"Parameter {c.byid['ui.filter.settings']}"
     c.draw.rounded_rectangle((24,150,1256,580),radius=7,fill='#212225',outline='#393b40')
@@ -43,7 +58,9 @@ def build(c):
         for pos,pair in enumerate(group):
             if pair is None:continue
             identity,title=pair;index=c.byid[identity];x=32+310*(pos%4);y=180+122*(pos//4)
-            children.append(c.control(index,x,y,288,110,'compact',title))
+            qlink=c.byid[q_link_id(pos)] if native_tabs else None
+            children.append(c.control(index,x,y,288,110,'compact',title,qlink=qlink))
+            if qlink is not None:c.mapping[f'Q-Link {q_link_slot(pos)}']=qlink
             c.slots.append(dict(index=index,x=x,y=y,w=288,h=110,style='compact',caption=title,detail_state=state))
             if identity=='filter1.graph.offset':c.slots[-1]['targets']=[c.byid['filter2OffsetSemitones']]
         note=['Independent envelope polarity and velocity depths for each filter.',

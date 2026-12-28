@@ -2078,7 +2078,9 @@ void testImportedQLinkMirrorEcho() {
     }
     plugin->set(kUIPageIndex,0);
     check(wait([&]{return plugin->uiProxyMirrorsReady();}),"page mirrors settle before a concurrent user input");
-    const int proxy=kUIQLinkParameters[12],target=kUIPageQLinkTargets[0][12];
+    constexpr size_t resonanceSlot=5;
+    const int proxy=kUIQLinkParameters[resonanceSlot],target=kUIPageQLinkTargets[0][resonanceSlot];
+    check(target==indexOf(*plugin,"resonanceQ"),"the race fixture uses Main's assigned Filter 1 Resonance Q-Link");
     host.raceProxyValue.store(.731f);host.raceProxyInput.store(proxy);plugin->queueTestHostUpdate(proxy);
     check(wait([&]{return plugin->getNormalised(target)==.731f && host.values[size_t(proxy)].load()==.731f;}),
           "a real user input racing an older worker readback survives that callback's echo");
@@ -2341,7 +2343,8 @@ void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
     transient[kUIPageIndex]=true;transient[kUINavigationOpenIndex]=true;
     for(const int index:kUIQLinkParameters)transient[size_t(index)]=true;
     for(const int index:kArpVelocityKnobParameters)transient[size_t(index)]=true;
-    for(const auto& binding:kSharedKnobs)for(const int index:{binding.knob,binding.caption,binding.readout})transient[size_t(index)]=true;
+    for(const auto& binding:kSharedKnobs)for(const int index:{binding.knob,binding.caption,binding.readout})
+        if(index>=0)transient[size_t(index)]=true;
     for(const int index:kUIGraphRequestParameters)transient[size_t(index)]=true;
     transient[size_t(kNativeFilterPreviewIndex)]=true;
     transient[size_t(kNativeFilterFrameIndex)]=true;
@@ -3018,6 +3021,7 @@ void testNativeSoftKnobs() {
 
 void testGroupedHostParameterNames(AEffect& effect,Virion& plugin) {
     constexpr std::pair<const char*,const char*> controls[]={
+        {"pan","Patch Pan"},
         {"cutoffHz","Filter 1 Cutoff"},{"resonanceQ","Filter 1 Resonance"},
         {"filter1Mode","Filter 1 Mode"},{"filter1EnvelopePositive","Filter 1 Envelope Polarity"},
         {"cutoff2Hz","Filter 2 Cutoff"},{"resonance2Q","Filter 2 Resonance"},
@@ -3177,15 +3181,16 @@ void testNativeParameterAliases() {
     check(kNativeMpcParameterLimit==4096 && kNativeMpcParameterAliases.size()==size_t(kParamCount-4096),
           "native host alias table covers the complete canonical high-index suffix");
     for(int canonical=kNativeMpcParameterLimit;canonical<kParamCount;++canonical) {
-        if(isRetiredLegacyModulationParameter(canonical) || isInternalEnvelopeParameter(canonical)) {
+        if(isRetiredLegacyModulationParameter(canonical) || isHostHiddenParameter(canonical)) {
             check(plugin->hostParameter(canonical)==-1,"hidden high-index controls have no native alias");
             const int oldAlias=kNativeMpcParameterAliases[size_t(canonical-kNativeMpcParameterLimit)];
             if(oldAlias>=0)retiredAliases[size_t(oldAlias)]=true;
             continue;
         }
         const int alias=physical(canonical);
-        check(!used[size_t(alias)] && std::find(kVisualBank1.begin(),kVisualBank1.end(),alias)!=kVisualBank1.end(),
-              "native aliases uniquely borrow retired second-bank display slots");
+        check(!used[size_t(alias)] && (std::find(kVisualBank1.begin(),kVisualBank1.end(),alias)!=kVisualBank1.end() ||
+                                     isRetiredLegacyModulationParameter(alias)),
+              "native aliases uniquely borrow retired display and picker slots");
         used[size_t(alias)]=true;
         check(plugin->canonicalHostParameter(alias)==canonical &&
               read(canonical)==plugin->hostParameterValue(canonical),"every low-index alias resolves and reads its original canonical parameter");
@@ -3193,7 +3198,7 @@ void testNativeParameterAliases() {
     for(int index=0;index<kNativeMpcParameterLimit;++index) {
         const int canonical=plugin->canonicalHostParameter(index);
         if(canonical<0) {
-            check((isRetiredLegacyModulationParameter(index) || isInternalEnvelopeParameter(index) || retiredAliases[size_t(index)]) &&
+            check((isRetiredLegacyModulationParameter(index) || isHostHiddenParameter(index) || retiredAliases[size_t(index)]) &&
                   plugin->hostParameter(index)==-1,
                   "a retired direct slot or old alias is inert in both mapping directions");
             continue;
@@ -3256,7 +3261,7 @@ void testNativeParameterAliases() {
         auto legacy=std::make_unique<Virion>(false);AEffect oldEffect{};oldEffect.object=legacy.get();
         oldEffect.getParameter=&virionGetParameter;oldEffect.setParameter=&virionSetParameter;oldEffect.dispatcher=&virionDispatcher;
         for(int canonical=0;canonical<kParamCount;++canonical) {
-            const int expected=isRetiredLegacyModulationParameter(canonical) || isInternalEnvelopeParameter(canonical)?-1:canonical;
+            const int expected=isRetiredLegacyModulationParameter(canonical) || isHostHiddenParameter(canonical)?-1:canonical;
             check(legacy->hostParameter(canonical)==expected && legacy->canonicalHostParameter(canonical)==expected,
                   "legacy host parameters retain identity for every surviving parameter");
         }
@@ -3336,8 +3341,13 @@ bool testHeldAmpEnvelopeEdits(bool reportOnly=false) {
             const double before=render(2);const auto voices=plugin->activeVoices();
             const int index=indexOf(*plugin,edit.first);
             const int physical=plugin->hostParameter(index);
-            check(physical>=0,"held envelope edits use an exposed host binding");
-            effect.setParameter(&effect,physical,plugin->param(index).toNormalised(edit.second));
+            if(std::string_view(edit.first).rfind("macro.",0)==0) {
+                check(physical==-1,"legacy macros are absent from the host interface");
+                plugin->set(index,edit.second);
+            } else {
+                check(physical>=0,"held envelope edits use an exposed host binding");
+                effect.setParameter(&effect,physical,plugin->param(index).toNormalised(edit.second));
+            }
             allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
             const double after=render(16);
             allocation_probe::trackAllocations=false;
@@ -3350,6 +3360,91 @@ bool testHeldAmpEnvelopeEdits(bool reportOnly=false) {
     if(!reportOnly)check(all,"held envelope controls and macros preserve active sounding voices without allocations");
     std::cout<<"AMP-HELD cases="<<cases<<", native_resource="<<hasTables<<'\n';
     return all;
+}
+
+void testNativePageQLinks() {
+    CachedHost host;AEffect effect{};effect.user=&host;
+    auto plugin=std::make_unique<Virion>(true,false);
+    effect.object=plugin.get();effect.getParameter=&virionGetParameter;
+    effect.setParameter=&virionSetParameter;effect.dispatcher=&virionDispatcher;
+    plugin->effect_=&effect;plugin->host_=&CachedHost::callback;
+    plugin->internalSetSampleRate(48000);plugin->internalSetBlockSize(32);plugin->internalResume();
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    const auto change=[&](const char* id,int value) {
+        const auto tick=plugin->visualWorkerTick();
+        plugin->set(indexOf(*plugin,id),float(value));
+        mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+        for(int retry=0;retry<400 && plugin->visualWorkerTick()<tick+4;++retry)
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        check(plugin->visualWorkerTick()>=tick+4,"native Q-Link mode change reaches the host worker");
+    };
+    const auto verify=[&](const char* alias,const char* targetId,const char* label) {
+        const int slot=plugin->hostParameter(indexOf(*plugin,alias));
+        const int target=targetId?indexOf(*plugin,targetId):-1;
+        check(slot>=0 && !effect.dispatcher(&effect,effCanBeAutomated,slot,0,nullptr,0),
+              "the screen Q-Link handle is published for editing outside automation");
+        char name[64]{};
+        effect.dispatcher(&effect,effGetParamName,slot,0,name,0);
+        if(std::string_view(name)!=label)std::cerr<<alias<<": expected '"<<label<<"', got '"<<name<<"'\n";
+        check(std::string_view(name)==label,"the current screen control supplies the Q-Link label");
+        VstParameterProperties properties{};
+        check(effect.dispatcher(&effect,effGetParameterProperties,slot,0,&properties,0)==1 &&
+              std::string_view(properties.label)==label,"properties use the same current Q-Link label");
+        if(target<0) {
+            std::array<float,kPatchParameters.size()> before{};
+            for(size_t i=0;i<before.size();++i)before[i]=plugin->getNormalised(kPatchParameters[i]);
+            check(effect.getParameter(&effect,slot)==0,"an empty position reads zero");
+            effect.setParameter(&effect,slot,.73f);
+            for(size_t i=0;i<before.size();++i)
+                check(plugin->getNormalised(kPatchParameters[i])==before[i],"an empty position edits no sound controls");
+            return;
+        }
+        check(effect.getParameter(&effect,slot)==plugin->getNormalised(target),"Q-Link value follows its visible target");
+        const int targetHost=plugin->hostParameter(target);
+        VstParameterProperties direct{};
+        check(targetHost>=0 && effect.dispatcher(&effect,effGetParameterProperties,targetHost,0,&direct,0)==1 &&
+              properties.flags==direct.flags,"Q-Links inherit the target's discrete or continuous metadata");
+        const auto& parameter=plugin->param(target);
+        const float next=plugin->getNormalised(target)<.5f?1.f:0.f;
+        effect.setParameter(&effect,slot,next);
+        check(plugin->getNormalised(target)==parameter.toNormalised(parameter.toPlain(next)),
+              "rotating the physical Q-Link writes the active target");
+        mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+    };
+    change("source0.algorithm",0);
+    verify("ui.osc1.link1","source0.classic.shape","SHAPE");
+    change("source0.classic.shape",75);
+    verify("ui.osc1.link2","source0.classic.waveOrWidth","PULSE WIDTH");
+    change("source0.algorithm",1);
+    verify("ui.osc1.link1","hyper0.density","DENSITY");
+    verify("ui.osc1.link15",nullptr,"Unassigned");
+    change("source0.algorithm",2);
+    verify("ui.osc1.link15","wavetable0.id","WAVETABLE");
+    verify("ui.osc1.link2","wavetable0.sharpness","INTERPOLATION");
+    change("source1.algorithm",3);
+    verify("ui.osc2.link16","source1.wavetable.fmMode","FM MODE");
+    verify("ui.oscCommon.link16","ti2WaveFmAmount","FM");
+    verify("ui.oscCommon.link5",nullptr,"Unassigned");
+    change("source0.algorithm",0);
+    verify("ui.oscCommon.link5","subWaveform","SUB SHAPE");
+    change("source1.algorithm",1);
+    verify("ui.oscCommon.link5",nullptr,"Unassigned");
+    verify("ui.oscCommon.link7",nullptr,"Unassigned");
+    verify("ui.oscCommon.link16","hyper1.sync","X-SYNC");
+    change("oscillator3Mode",1);
+    verify("ui.osc3.link1",nullptr,"Unassigned");
+    verify("ui.oscCommon.link3",nullptr,"Unassigned");
+    change("oscillator3Mode",2);
+    verify("ui.osc3.link7","oscillator3DetuneCents","DETUNE");
+    verify("ui.oscCommon.link3","oscillator3Level","OSC 3");
+    change("ui.filter.settings",0);
+    verify("ui.filterCommon.link13","filter1EnvelopePositive","F1 ENV POLARITY");
+    verify("ui.filterCommon.link16",nullptr,"Unassigned");
+    change("ui.filter.settings",1);
+    verify("ui.filterCommon.link13","filterRouting","ROUTING");
+    change("ui.filter.settings",2);
+    verify("ui.filterCommon.link13","filterEnvelope.attack","ENV ATTACK");
+    std::cout<<"PASS: native OSC and FILTER Q-Links follow visible controls, names, metadata and inactive positions\n";
 }
 
 void testSharedKnobs() {
@@ -3396,7 +3491,8 @@ void testSharedKnobs() {
             <<" readoutLive="<<plugin->getNormalised(binding.readout)<<'\n';
         return result;
     };
-    check(kSharedKnobs.size()==28,"all 27 source slots and the Filter 2 slot have generated bindings");
+    check(std::count_if(kSharedKnobs.begin(),kSharedKnobs.end(),[](const auto& binding){return binding.caption>=0;})==28,
+          "all 27 source slots and the Filter 2 slot have legacy display bindings");
     unsigned active=0,inactive=0;
     // This independent list describes the physical editor's public controls,
     // rather than decoding expected targets from the generated routing table.
@@ -3428,11 +3524,11 @@ void testSharedKnobs() {
         const auto expected=expectedSource(osc,mode);
         std::vector<int> actualTargets,expectedTargets;
         for(const auto& item:expected)expectedTargets.push_back(item.first);
-        for(const auto& binding:kSharedKnobs)if(binding.selector==kOscillatorTypeParameters[osc] && binding.modes[size_t(mode)].target>=0)
+        for(const auto& binding:kSharedKnobs)if(binding.caption>=0 && binding.selector==kOscillatorTypeParameters[osc] && binding.modes[size_t(mode)].target>=0)
             actualTargets.push_back(binding.modes[size_t(mode)].target);
         std::sort(actualTargets.begin(),actualTargets.end());std::sort(expectedTargets.begin(),expectedTargets.end());
         check(actualTargets==expectedTargets,"each oscillator mode exposes exactly its independently specified canonical controls");
-        for(const auto& binding:kSharedKnobs)if(binding.selector==kOscillatorTypeParameters[osc]) {
+        for(const auto& binding:kSharedKnobs)if(binding.caption>=0 && binding.selector==kOscillatorTypeParameters[osc]) {
             const int target=binding.modes[size_t(mode)].target;
             const auto found=std::find_if(expected.begin(),expected.end(),[&](const auto& item){return item.first==target;});
             const std::string caption=target<0?"":found->second;
@@ -4030,12 +4126,18 @@ void testWavetableControls() {
     };
     Patch base;base.oscillator1=base.oscillator2=base.oscillator3=Waveform::wavetable;base.oscillator3Level=.1;
     base.filter1Mode=base.filter2Mode=FilterMode::bypass;base.wavetableSharpness={17,38,79};base.ti2WaveFmMode=76;
+    base.wavetableInterpolation={false,true,false};
     const auto load=[&] {
         const auto values=valuesForPatch(base);
         loadPatchFixture(*plugin,values);
         plugin->prepare(48000,128);plugin->process(ctx);
     };
     load();
+    for(const int index:kWavetableInterpolateParameters)
+        check(plugin->hostParameter(index)==-1 && !plugin->param(index).automatable,
+              "legacy interpolation switches are absent from the host interface");
+    check(requested().wavetableInterpolation==base.wavetableInterpolation,
+          "loading the saved patch preserves nondefault portable interpolation flags");
     check(kWavetableFMModeUIIndex>=4363 && plugin->param(kWavetableFMModeUIIndex).choices==std::vector<std::string>{"Frequency","Phase"},"wavetable FM mode appends a two-choice frontend alias");
     check(plugin->param(kTI2WaveFMModeIndex).min==0 && plugin->param(kTI2WaveFMModeIndex).max==127,"legacy raw FM mode keeps its complete stored range");
     check(plugin->getInt(kWavetableFMModeUIIndex)==1 && plugin->getInt(kTI2WaveFMModeIndex)==76,"loaded raw FM metadata derives a Phase label without canonical rewrites");
@@ -4557,16 +4659,22 @@ void testArpVelocityKnobs(AEffect& effect,Virion& plugin) {
     };
     for(size_t step=0;step<kArpVelocityKnobParameters.size();++step) {
         const int knob=kArpVelocityKnobParameters[step],physical=plugin.hostParameter(knob);
-        const int velocity=kArpStepParameters[3*step+1],enabled=kArpStepParameters[3*step+2];
+        const int length=kArpStepParameters[3*step],velocity=kArpStepParameters[3*step+1],enabled=kArpStepParameters[3*step+2];
         check(physical>=0 && !effect.dispatcher(&effect,effCanBeAutomated,physical,0,nullptr,0),
               "each step has a published editor knob outside automation");
+        for(size_t field=0;field<3;++field) {
+            const int host=plugin.hostParameter(kArpStepParameters[3*step+field]);
+            check(host>=0 && !effect.dispatcher(&effect,effCanBeAutomated,host,0,nullptr,0),
+                  "step length, velocity and enable remain bound for the editor and excluded from automation");
+        }
         const auto readback=[&](int value,const char* expected) {
             char display[64]{};
             effect.dispatcher(&effect,effGetParamDisplay,physical,0,display,0);
             check(effect.getParameter(&effect,physical)==plugin.param(knob).toNormalised(float(value)) &&
                   std::strcmp(display,expected)==0,"ARP knob readback matches the detent and its display");
         };
-        set(enabled,1);set(velocity,127);
+        const int editedLength=17+int(step);
+        set(length,editedLength);set(enabled,1);set(velocity,127);
         set(knob,-1);readback(-1,"OFF");
         check(plugin.getInt(velocity)==0 && !plugin.getBool(enabled),"OFF writes disabled and velocity zero");
         const auto off=plugin.internalSaveState();
@@ -4575,12 +4683,13 @@ void testArpVelocityKnobs(AEffect& effect,Virion& plugin) {
         process();
         check(plugin.ready(),"ARP fixture supplies the resources required by its selected preset");
         const auto& playing=plugin.audiblePatch().arpeggiator.steps[step];
-        check(playing.enabled && playing.velocity==0,"enabled zero velocity reaches the audio patch");
+        check(playing.length==editedLength && playing.enabled && playing.velocity==0,
+              "the edited step length and enabled zero velocity reach the audio patch");
         const auto zero=plugin.internalSaveState();
         set(knob,127);readback(127,"127");
         set(enabled,0);readback(-1,"OFF");
         set(velocity,1);readback(-1,"OFF");
-        check(plugin.getInt(velocity)==1 && !plugin.getBool(enabled),"velocity automation keeps Enable independent");
+        check(plugin.getInt(velocity)==1 && !plugin.getBool(enabled),"editing velocity directly keeps Enable independent");
         set(knob,-1);
         check(plugin.getInt(velocity)==0 && !plugin.getBool(enabled),"selecting OFF on an already disabled step clears saved velocity");
         set(velocity,1);
@@ -4593,8 +4702,9 @@ void testArpVelocityKnobs(AEffect& effect,Virion& plugin) {
         std::stringstream preset;
         virion::Patch restored;
         check(virion::saveSparsePreset(preset,plugin.audiblePatch()) && virion::loadPreset(preset,restored) &&
-              !restored.arpeggiator.steps[step].enabled && restored.arpeggiator.steps[step].velocity==0,
-              "a sparse .virion preset stores the disabled step with velocity zero");
+              restored.arpeggiator.steps[step].length==editedLength && !restored.arpeggiator.steps[step].enabled &&
+              restored.arpeggiator.steps[step].velocity==0,
+              "a sparse .virion preset stores the disabled step's length and velocity zero");
         check(plugin.internalLoadState(zero.data(),zero.size()),"enabled zero project restores");
         readback(0,"0");
         check(plugin.getInt(knob)==0 && plugin.getInt(velocity)==0 && plugin.getBool(enabled),
@@ -4734,7 +4844,13 @@ void testCompactHostParameters() {
             check(effect->getParameter(effect,physical)==before,"host writes cannot replace derived filter readouts");
         }
     }
-    for(const int index:kBrowserLoads)check(plugin.hostParameter(index)>=0,"every preset row retains its direct MPC load action");
+    const auto checkBrowserControl=[&](int index) {
+        const int host=plugin.hostParameter(index);
+        check(host>=0 && !effect->dispatcher(effect,effCanBeAutomated,host,0,nullptr,0),
+              "preset browser controls are available to the skin and excluded from automation");
+    };
+    for(const int index:kBrowserLoads)checkBrowserControl(index);
+    for(const int index:{kBrowserCategoryIndex,kBrowserPreviousIndex,kBrowserNextIndex})checkBrowserControl(index);
 
     // This is the SDK's old ID-based state format without appended parameters.
     const auto state=parameterPrefixState(plugin,kBrowserCommandIndex);
@@ -4917,6 +5033,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--soft-knob-settings-test"){testSoftKnobSettings();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-soft-knob-test"){testNativeSoftKnobs();return 0;}
     if(argc==2 && std::string(argv[1])=="--shared-knob-test"){testSharedKnobs();return 0;}
+    if(argc==2 && std::string(argv[1])=="--native-page-qlink-test"){testNativePageQLinks();return 0;}
     if(argc==2 && std::string(argv[1])=="--amp-envelope-live-edit-test"){testHeldAmpEnvelopeEdits();return 0;}
     if(argc==2 && std::string(argv[1])=="--amp-envelope-live-edit-probe")return testHeldAmpEnvelopeEdits(true)?0:1;
     if(argc==2 && std::string(argv[1])=="--choice-echo-probe")return probeChoiceWheelEcho()?0:1;

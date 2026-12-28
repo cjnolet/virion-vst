@@ -6,6 +6,7 @@ import unittest
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
+from mpc_graphics import native_mpc_parameter_aliases
 from mpc_parameter_catalog import GROUPS, group, host_name
 
 
@@ -34,32 +35,92 @@ class ParameterCatalogTests(unittest.TestCase):
                                   'keyMode':'Settings','browser.previous':'Presets'}.items():
             self.assertEqual(group(self.by_id[identity]),category)
 
+    def test_legacy_macros_are_internal_and_patch_pan_keeps_its_skin_name(self):
+        for name in ('Attack','Brightness','Character','Movement','Release','Resonance','Space','Width'):
+            with self.subTest(name=name):
+                parameter=self.by_id['macro.'+name.lower()]
+                self.assertTrue(parameter['hostHidden'])
+                self.assertTrue(parameter['readonly'])
+        pan=self.by_id['pan']
+        self.assertEqual(pan['name'],'Pan')
+        self.assertEqual(host_name(pan),'Patch Pan')
+        self.assertEqual(group(pan),'Main')
+
+    def test_legacy_interpolation_switches_and_pickers_are_internal(self):
+        for osc in range(3):
+            switch=f'wavetable{osc}.interpolate'
+            for identity in (switch,*(f'ui.choice.{switch}.{part}' for part in ('open','page','cursor','confirm'))):
+                with self.subTest(identity=identity):
+                    self.assertTrue(self.by_id[identity]['hostHidden'])
+                    self.assertTrue(self.by_id[identity]['readonly'])
+
     def test_real_project_profile_rewrites_all_numeric_bindings(self):
         sdk=Path(__import__('os').environ['MPC_PLUGIN_SDK'])
         sys.path.insert(0,str(sdk/'tools'))
         import gen_ui as ui
         import mpc_host_parameters as host
         def read(path):return json.loads(path.read_text(),object_pairs_hook=ui.Obj)
-        tui=read(ROOT/'mpc/Virion/skins/TUI.json');links=read(ROOT/'mpc/Virion/skins/Q-Links.json')
-        projected,mapping=host.project(ui,tui,links,self.parameters,grouped=True)
-        self.assertEqual(len(mapping),len(set(mapping)))
-        self.assertTrue(all(index>=0 for index in mapping))
-        self.assertLessEqual(len(mapping),4096)
-        sections=[GROUPS.index(group(self.parameters[index])) for index in mapping]
-        self.assertEqual(sections,sorted(sections))
-        self.assertEqual(mapping[0],0)
-        for section in set(sections):
-            names=[host_name(self.parameters[index]).casefold() for index, item in zip(mapping,sections)
-                   if item==section and index!=0]
-            self.assertEqual(names,sorted(names))
-        self.assertFalse(any(self.parameters[index].get('retired') or
-                             self.parameters[index].get('hostHidden') for index in mapping))
-        for handle in host.bindings(projected):self.assertLess(handle,len(mapping))
-        maps=[dict(links)['Program Mode Q-Links']]
-        maps += [dict(row)['Q-Links'] for row in dict(dict(links)['Screen Mode Q-Links'])['map']]
-        for row in maps:
-            for _,index in row:
-                self.assertTrue(index==-1 or 0<=index<len(mapping))
+        skins=ROOT/'mpc/Virion/skins'
+        aliases=native_mpc_parameter_aliases(self.parameters)
+        canonical_for_slot={slot:index for index,slot in aliases.items()}
+        by_id={parameter['id']:index for index,parameter in enumerate(self.parameters)}
+
+        def maps(links):
+            links=dict(links)
+            screens={}
+            for row in dict(links['Screen Mode Q-Links'])['map']:
+                screen=dict(row)
+                page=(screen['Tab'],screen['SubTab'])
+                self.assertNotIn(page,screens)
+                screens[page]=(screen['Bank Direction'],dict(screen['Q-Links']))
+            return dict(links['Program Mode Q-Links']),screens
+
+        def canonical_links(links,decode):
+            return {key:decode(slot) if slot>=0 else -1 for key,slot in links.items()}
+
+        program, screens=maps(read(skins/'Q-Links.json'))
+        def source_index(slot):return canonical_for_slot.get(slot,slot)
+        expected_program=canonical_links(program,source_index)
+        expected_screens={page:(direction,canonical_links(links,source_index))
+                          for page,(direction,links) in screens.items()}
+        soft_knobs=[by_id[f'ui.qlink.{8+knob}'] for knob in range(3)]
+
+        for grouped in (True,False):
+            with self.subTest(grouped=grouped):
+                links=read(skins/'Q-Links.json')
+                projected,mapping=host.project(ui,read(skins/'TUI.json'),links,self.parameters,grouped=grouped)
+                bound=[index for index in mapping if index>=0]
+                self.assertEqual(len(bound),len(set(bound)))
+                self.assertLessEqual(len(mapping),4096)
+                self.assertEqual(mapping[0],0)
+                if grouped:
+                    self.assertEqual(len(bound),len(mapping))
+                    sections=[GROUPS.index(group(self.parameters[index])) for index in mapping]
+                    self.assertEqual(sections,sorted(sections))
+                    for section in set(sections):
+                        names=[host_name(self.parameters[index]).casefold() for index,item in zip(mapping,sections)
+                               if item==section and index!=0]
+                        self.assertEqual(names,sorted(names))
+                self.assertFalse(any(self.parameters[index].get('retired') or
+                                     self.parameters[index].get('hostHidden') for index in bound))
+                for osc in (0,1):
+                    self.assertIn(by_id[f'wavetable{osc}.sharpness'],bound)
+                for handle in host.bindings(projected):self.assertLess(handle,len(mapping))
+
+                program,screens=maps(links)
+                for row in [program,*(slots for _,slots in screens.values())]:
+                    for index in row.values():
+                        self.assertTrue(index==-1 or 0<=index<len(mapping))
+                actual_program=canonical_links(program,mapping.__getitem__)
+                actual_screens={page:(direction,canonical_links(slots,mapping.__getitem__))
+                                for page,(direction,slots) in screens.items()}
+                self.assertEqual(actual_program,expected_program)
+                self.assertEqual(actual_screens,expected_screens)
+
+                main_direction, main_slots=actual_screens[(1,1)]
+                self.assertEqual(main_direction,'Row')
+                for row in (main_slots,actual_program):
+                    self.assertEqual([row[f'Q-Link {slot}'] for slot in range(1,4)],soft_knobs)
 
 
 if __name__=='__main__':unittest.main()

@@ -93,6 +93,50 @@ def native_source_control_layout(osc,algorithm,*,compact=False):
             for key,title,style in mpc_source_grid.controls(osc,algorithm) if style!='sourceFMMode']
 
 
+def source_q_link(osc,x,y):
+    if osc==2:
+        return {(532,150):1,(628,150):2,(170,374):11,(286,374):7}[x,y]
+    if y==496:
+        return 9+osc if x==948 else 5+osc
+    return {(948,142):1,(1096,142):2,(948,260):3,(1096,260):4,
+            (948,378):7,(1096,378):8}[x,y]
+
+
+def osc_link_id(osc,slot):
+    return f'ui.osc{osc+1}.link{slot}'
+
+
+def common_link_id(slot):
+    return f'ui.oscCommon.link{slot}'
+
+
+def native_q_link_routes():
+    for osc in range(3):
+        compact=osc==2
+        modes=3 if compact else 8
+        slots={}
+        for mode in ((mpc_source_grid.OSC3_CLASSIC,) if compact else range(modes)):
+            for key,title,_,x,y in native_source_control_layout(osc,0 if compact else mode,compact=compact):
+                if not compact and y==496:continue  # Tuning is always visible here.
+                slots.setdefault(source_q_link(osc,x,y),[None]*modes)[mode]=(key,title)
+        if not compact:
+            slots[15]=[None,None]+[(f'wavetable{osc}.id','WAVETABLE')]*6
+        if osc==1:
+            slots[16]=[None,None]+[('source1.wavetable.fmMode','FM MODE')]*6
+        for slot,targets in sorted(slots.items()):
+            region=f'source{osc}.classic.pulseRegion' if any(
+                target and target[0]==f'source{osc}.classic.waveOrWidth' for target in targets) else None
+            yield osc_link_id(osc,slot),mpc_source_grid.mode_id(osc),region,targets,None,-1
+    for column,slot in enumerate((16,7)):
+        targets=[None]*8
+        for (low,high),key,caption,col,_ in FM_VARIANTS:
+            if col==column:targets[low:high+1]=[(key,caption)]*(high-low+1)
+        yield common_link_id(slot),'source1.algorithm',None,targets,None,-1
+    yield common_link_id(3),mpc_source_grid.OSC3_MODE_ID,None,[None,None,('oscillator3Level','OSC 3')],None,-1
+    sub=('subWaveform','SUB SHAPE')
+    yield common_link_id(5),'source1.algorithm',None,[sub,None]+[sub]*6,'source0.algorithm',1
+
+
 def source_plot_geometry(osc,algorithm,*,fixed=False):
     if fixed:
         return dict(columns=2,width=NATIVE_DETAIL_WIDTH,wave_step=NATIVE_DETAIL_STEP)
@@ -137,6 +181,8 @@ def build_selectors(c,osc,combined,native_tabs):
     menu_actions=[ui.action(event,'Show Overlay','Data','menu overlay')
                   for event in ('Mouse Down','Enter Pressed')]
     mode_actions=[ui.action('Mouse Down','Q-Link','Data'),*menu_actions] if native_tabs else menu_actions
+    table_link=b[osc_link_id(osc,15)] if native_tabs and not osc3 else None
+    table_actions=[ui.action('Mouse Down','Q-Link',f'Parameter {table_link}'),*menu_actions] if table_link is not None else menu_actions
     if combined:
         c.define(selector,[c.label('osc',f'OSC {osc+1}','10 0 66 32',19,'fff4f3ef'),
             c.label('type','TYPE','86 0 48 32',13,'ffaeb0b7'),
@@ -160,13 +206,14 @@ def build_selectors(c,osc,combined,native_tabs):
     if combined:
         c.define(table_selector,[c.label('caption','WAVETABLE','10 0 82 32',13,'ffaeb0b7'),
             c.label('value',None,f'98 0 {table_width-134} 32',16,'fff4f3ef','Value'),
-            c.label('arrow','v',f'{table_width-24} 0 20 32',16,'fff4f3ef')],menu_actions)
+            c.label('arrow','v',f'{table_width-24} 0 20 32',16,'fff4f3ef')],table_actions)
     else:
         c.define(table_selector,[c.label('caption','WAVETABLE','12 0 140 36',14,'ffaeb0b7'),
             c.label('value',None,f'160 0 {table_width-204} 36',20,'fff4f3ef','Value'),
-            c.label('arrow','v',f'{table_width-36} 0 24 36',19,'fff4f3ef')],menu_actions)
+            c.label('arrow','v',f'{table_width-36} 0 24 36',19,'fff4f3ef')],table_actions)
     table=b[f'wavetable{osc}.id']
     table_gate=f'RangedEnabling/2/7/8/Parameter {family}'
+    if table_link is not None:c.mapping['Q-Link 15']=table_link
     node=ui.entry(f'Source {osc+1} wavetable',table_selector,ui.obj(('version',1),('handleName','Data')),
         ' '.join(map(str,table_bounds)),'Yes','Show','Always',remap=[('Data',f'Parameter {table}')])
     mpc_extra_panels.when(node,table_gate,ui)
@@ -177,10 +224,13 @@ def build_selectors(c,osc,combined,native_tabs):
                             source=osc,family=selected,caption='WAVETABLE'))
     if native_tabs and osc==1:
         fm=b['source1.wavetable.fmMode']
+        fm_link=b[osc_link_id(osc,16)]
+        c.mapping['Q-Link 16']=fm_link
         selector='SourceFMHeader'
         c.define(selector,[c.label('caption','FM MODE','8 0 82 36',14,'ffaeb0b7'),
             c.label('value',None,'96 0 104 36',17,'fff4f3ef','Value'),
-            c.label('arrow','v','212 0 20 36',16,'fff4f3ef')],menu_actions)
+            c.label('arrow','v','212 0 20 36',16,'fff4f3ef')],
+            [ui.action('Mouse Down','Q-Link',f'Parameter {fm_link}'),*menu_actions])
         x,y,w,h=table_bounds
         x+=w+8
         w=236
@@ -280,8 +330,12 @@ def build(c,*,native_tabs=False):
                 for placement in controls:
                     placements.setdefault(placement,[]).append(selected)
             for (param,title,style,xx,yy),modes in placements.items():
+                slot=source_q_link(osc,xx,yy)
+                link=b.get(osc_link_id(osc,slot),b[param])
+                c.mapping[f'Q-Link {slot}']=link
                 for minimum,maximum in mode_ranges(modes):
-                    node=c.control(b[param],xx,yy,control_width,control_height,style,title)
+                    node=c.control(b[param],xx,yy,control_width,control_height,style,title,
+                                   qlink=link if link!=b[param] else None)
                     if (minimum,maximum)!=(0,mode_count-1):
                         gate=(f'IndexedEnabling/{minimum}/{mode_count}/Parameter {family}' if minimum==maximum
                               else f'RangedEnabling/{minimum}/{maximum}/{mode_count}/Parameter {family}')
@@ -332,10 +386,9 @@ def build(c,*,native_tabs=False):
             node=ui.entry('Classic '+name+' endpoint','Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image',f'classic-shape-{name}.png')),f'{xx} {yy} 24 16','No','Show','Always')
             mpc_extra_panels.when(node,f'IndexedEnabling/{classic}/{mode_count}/Parameter {family}',ui)
             c.children.append(node)
-        c.mapping[f'Q-Link {9+osc if native_tabs else 13}']=coarse
-        if osc:
-            fine=b['detuneCents' if osc==1 else 'oscillator3DetuneCents']
-            c.mapping[f'Q-Link {5+osc if native_tabs else 14}']=fine
+        if not native_tabs:
+            c.mapping['Q-Link 13']=coarse
+            if osc:c.mapping['Q-Link 14']=b['detuneCents' if osc==1 else 'oscillator3DetuneCents']
         c.mapping[f'Q-Link {13+osc if native_tabs else 1}']=family
     if combined:
         build_unison(c)
@@ -350,9 +403,10 @@ def build(c,*,native_tabs=False):
     return True
 
 
-def panel_control(c,key,title,link,x,y,w,h,*,style='sourceRow',osc2_modes=None):
+def panel_control(c,key,title,link,x,y,w,h,*,style='sourceRow',osc2_modes=None,link_id=None):
     index=c.byid[key]
-    node=c.control(index,x,y,w,h,style,title,flat_readout=c.page['kind']=='oscCommon')
+    qlink=c.byid[link_id] if link_id else None
+    node=c.control(index,x,y,w,h,style,title,flat_readout=c.page['kind']=='oscCommon',qlink=qlink)
     if osc2_modes is not None:
         low,high=osc2_modes
         selector=f'Parameter {c.byid["source1.algorithm"]}'
@@ -362,7 +416,7 @@ def panel_control(c,key,title,link,x,y,w,h,*,style='sourceRow',osc2_modes=None):
     c.children.append(node)
     c.slots.append(dict(index=index,x=x,y=y,w=w,h=h,style=style,caption=title,osc2_modes=osc2_modes))
     if link is not None:
-        c.mapping[f'Q-Link {link}']=index
+        c.mapping[f'Q-Link {link}']=index if qlink is None else qlink
 
 
 def build_common(c):
@@ -374,10 +428,13 @@ def build_common(c):
     for (key,caption,link),(x,y) in zip(COMMON_CONTROLS,positions,strict=True):
         panel_control(c,key,caption,link,x,y,208,116)
     for modes,key,caption,col,style in FM_VARIANTS:
-        panel_control(c,key,caption,None,732+256*col,148,244,120,style=style,osc2_modes=modes)
+        link=(16,7)[col]
+        panel_control(c,key,caption,link,732+256*col,148,244,120,style=style,
+                      osc2_modes=modes,link_id=common_link_id(link))
     for col,(key,caption,link) in enumerate(FM_DEPTHS):
         panel_control(c,key,caption,link,732+256*col,282,244,116)
-    mpc_osc_overview.build_mixer(c,compact=True,section_gain=True)
+    mpc_osc_overview.build_mixer(c,compact=True,section_gain=True,
+                                 mode_links={3:c.byid[common_link_id(3)],5:c.byid[common_link_id(5)]})
 
 
 def build_unison(c):

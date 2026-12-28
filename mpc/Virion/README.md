@@ -269,9 +269,9 @@ unavailable, the plugin uses its safe 120 BPM transport fallback.
 
 The ARP key cycles between steps 1–16 and 17–32. Screen Q-Links 1–16 edit
 steps 1–16 on the first page and steps 17–32 on the second. Tap a numbered
-step to toggle it, or drag
-its pad horizontally for length and vertically for velocity. The settings
-above the steps are touch controls. Each step retains its own automation.
+step to toggle it, or drag its pad horizontally for length and vertically
+for velocity. Individual steps are edited here and remain outside the MPC
+automation list and the modulation matrix.
 The lowest Q-Link detent reads **OFF** and stores velocity 0 with the step
 disabled. The next detent reads **0** and enables the step at zero velocity.
 
@@ -557,12 +557,12 @@ performance behavior has not been recovered.
 OSC COMMON, FILTER and FILTER COMMON are native steps under OSC. AMP velocity
 and sustain slope sit beside the AMP ADSR knobs on ENV.
 
-All 455 native patch fields and eight macros remain available. Predefined choice
-lists open explicit option panels with radio buttons and native captions, page buttons for
+Predefined choice lists open explicit option panels with radio buttons and native captions, page buttons for
 long lists, and a × close button. These replace the stock MenuOverlay editor, which
 showed blank pages on the MPC XL. Touch behavior still needs hardware verification. MAIN's preset grid shows 21 names in three columns, sorted by category/name, with
 Previous / Next controls. The original program indices remain stable. Browser
-controls, arp step toggles and the extra delay control use touch.
+controls are for browsing and stay outside MPC automation. Arp step toggles
+and the extra delay control use touch.
 
 ## Presets and user files
 
@@ -596,7 +596,10 @@ Version 3 `.virion` files store only values that differ from the format's fixed
 defaults. Older Virion formats still load. Files over
 8 MiB or invalid files are skipped; the library is limited to 8192 programs.
 
-### Performance macros
+### Legacy performance macros
+
+Older MPC projects can contain these Virion-only offsets. They are restored
+for playback. Use the three assignable TI2 Soft Knobs for new performance edits.
 
 - **Brightness:** multiplies both cutoff frequencies; 50% is neutral.
 - **Resonance:** offsets both filter Q values; 50% is neutral.
@@ -606,7 +609,7 @@ defaults. Older Virion formats still load. Files over
 - **Space:** raises delay/reverb mixes; 0% is neutral.
 - **Width:** post-effects stereo width, from mono at 0% to unchanged at 100%.
 
-Macros leave base parameter values intact and never consume a modulation slot.
+These offsets leave base parameter values intact and do not occupy a modulation slot.
 
 The MOD function key cycles through **ENV**, **LFO**, and **MATRIX**. The
 matrix has six slots. Each row has one source, three destinations, and three
@@ -761,22 +764,21 @@ instantiate that keyboard. No custom keyboard is substituted.
 
 The three live controls are published to the host as **Soft Knob 1**,
 **Soft Knob 2** and **Soft Knob 3**, independently of their current assignments
-or patch names. MAIN and SETTINGS still show each patch's imported/custom name.
-Host-generated knob tooltips can also use the fixed Soft Knob names.
+or patch names. MAIN assigns them to Q-Links 1–3 in both Screen and Program
+mode. The skin shows each patch's imported or custom captions.
+Legacy performance macros are absent from the host list and skin. Existing
+project chunks retain their stored macro values for playback. **Patch Pan**
+sets the TI2 Panorama position. Its **PAN** dial is under **FILTER → FILTER
+COMMON → ENVELOPE / LEGACY**.
 
-The standalone MPC build now physically orders the host parameter slots by
-synth section and alphabetically within each section. Names include a section
-prefix, for example `Main / Soft Knob 1`, so the flat MPC picker remains readable
-without category-header support. Internal editor helpers are placed last.
-The skin and Q-Link bindings use this same new permutation.
+The standalone MPC build orders the host slots by section and then by
+parameter name. `VIRION_MPC_PARAMETERS_3` stores the host-to-canonical
+permutation used by both the skin and the factory Q-Link map.
 
-This pre-release host-interface change intentionally invalidates older numeric
-automation and Project Q-Link assignments. Internal patch IDs and preset values
-remain canonical. The profile is `VIRION_MPC_PARAMETERS_2`; it contains the
-host-to-canonical mapping followed by one stable picker label per host slot.
-Legacy version-1 profiles remain readable, but new builds use version 2.
+An MPC project saved with the older numeric order can keep its Q-Link
+assignments. A number may point to a different control or appear as
+**Plugin Parameter** followed by a number. Use the Q-Link editor to reassign
+those knobs. A fresh project uses the bundled assignments.
 
-The earlier displayIndex/category-hint experiment failed on MPC XL 3.11.0.12.
-The new implementation changes actual numeric parameter enumeration and does
-not depend on those ignored hints. MPC still owns its picker UI; the grouping
-is presented as section-prefixed rows, not collapsible category headings.
+MPC XL 3.11.0.12 presents prefixes in its flat picker. The grouped order comes
+from the numeric parameter list.

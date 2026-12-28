@@ -274,7 +274,7 @@ def build(c):
 
 def render(c):
     page=c.page;d=c.draw;params=c.params;byid=c.byid;paste=c.paste;im=c.image
-    if page['kind']=='macros':
+    if page['kind']=='legacyPerformance':
         d.text((38,90),'CATEGORY',font=c.font(12),fill=MUTED);d.text((38,112),c.value(params[byid['browser.category']]),font=c.font(22),fill=WHITE);d.text((274,112),'v',font=c.font(19),fill=WHITE)
         d.text((342,90),'PRESET',font=c.font(12),fill=MUTED);d.text((342,112),c.actual.get('program','EDM'),font=c.font(23),fill=WHITE);d.text((1220,112),'v',font=c.font(19),fill=WHITE)
     if page['kind']=='lfopanels':

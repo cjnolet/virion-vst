@@ -20505,6 +20505,13 @@
               {
                 "version": 1,
                 "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Parameter 1133",
+                "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
                 "handler": "Toggle Switch",
                 "handleName": "Parameter 1007",
                 "additionalData": ""
@@ -26330,7 +26337,7 @@
           }
         },
         {
-          "key": "p4332-classicShape",
+          "key": "p4332-classicShape-qlink5793",
           "value": {
             "version": 2,
             "actions": [
@@ -26338,7 +26345,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 4095",
                 "additionalData": ""
               },
               {
@@ -26467,7 +26474,7 @@
           }
         },
         {
-          "key": "p4341-classicDual",
+          "key": "p4341-classicDual-qlink5794",
           "value": {
             "version": 2,
             "actions": [
@@ -26475,7 +26482,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1129",
                 "additionalData": ""
               },
               {
@@ -26686,7 +26693,7 @@
           }
         },
         {
-          "key": "p4347-sourceRowReadout",
+          "key": "p4347-sourceRow-qlink5795Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -26747,7 +26754,7 @@
           }
         },
         {
-          "key": "p4347-sourceRow",
+          "key": "p4347-sourceRow-qlink5795",
           "value": {
             "version": 2,
             "actions": [
@@ -26755,7 +26762,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1130",
                 "additionalData": ""
               },
               {
@@ -26886,7 +26893,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4347-sourceRowReadout",
+                  "type": "p4347-sourceRow-qlink5795Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -27132,7 +27139,7 @@
           }
         },
         {
-          "key": "p4199-sourceRowReadout",
+          "key": "p4199-sourceRow-qlink5793Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -27193,7 +27200,7 @@
           }
         },
         {
-          "key": "p4199-sourceRow",
+          "key": "p4199-sourceRow-qlink5793",
           "value": {
             "version": 2,
             "actions": [
@@ -27201,7 +27208,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 4095",
                 "additionalData": ""
               },
               {
@@ -27332,7 +27339,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4199-sourceRowReadout",
+                  "type": "p4199-sourceRow-qlink5793Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -27355,7 +27362,7 @@
           }
         },
         {
-          "key": "p4200-sourceRowReadout",
+          "key": "p4200-sourceRow-qlink5794Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -27416,7 +27423,7 @@
           }
         },
         {
-          "key": "p4200-sourceRow",
+          "key": "p4200-sourceRow-qlink5794",
           "value": {
             "version": 2,
             "actions": [
@@ -27424,7 +27431,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1129",
                 "additionalData": ""
               },
               {
@@ -27555,7 +27562,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4200-sourceRowReadout",
+                  "type": "p4200-sourceRow-qlink5794Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -27578,7 +27585,7 @@
           }
         },
         {
-          "key": "p4201-sourceRowReadout",
+          "key": "p4201-sourceRow-qlink5795Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -27639,7 +27646,7 @@
           }
         },
         {
-          "key": "p4201-sourceRow",
+          "key": "p4201-sourceRow-qlink5795",
           "value": {
             "version": 2,
             "actions": [
@@ -27647,7 +27654,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1130",
                 "additionalData": ""
               },
               {
@@ -27778,7 +27785,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4201-sourceRowReadout",
+                  "type": "p4201-sourceRow-qlink5795Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -27801,7 +27808,7 @@
           }
         },
         {
-          "key": "p18-sourceRowReadout",
+          "key": "p18-sourceRow-qlink5793Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -27862,7 +27869,7 @@
           }
         },
         {
-          "key": "p18-sourceRow",
+          "key": "p18-sourceRow-qlink5793",
           "value": {
             "version": 2,
             "actions": [
@@ -27870,7 +27877,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 4095",
                 "additionalData": ""
               },
               {
@@ -28001,7 +28008,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p18-sourceRowReadout",
+                  "type": "p18-sourceRow-qlink5793Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -28024,7 +28031,7 @@
           }
         },
         {
-          "key": "p4190-sourceRowReadout",
+          "key": "p4190-sourceRow-qlink5794Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -28085,7 +28092,7 @@
           }
         },
         {
-          "key": "p4190-sourceRow",
+          "key": "p4190-sourceRow-qlink5794",
           "value": {
             "version": 2,
             "actions": [
@@ -28093,7 +28100,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1129",
                 "additionalData": ""
               },
               {
@@ -28224,7 +28231,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4190-sourceRowReadout",
+                  "type": "p4190-sourceRow-qlink5794Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -28247,7 +28254,7 @@
           }
         },
         {
-          "key": "p4196-sourceRowReadout",
+          "key": "p4196-sourceRow-qlink5795Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -28308,7 +28315,7 @@
           }
         },
         {
-          "key": "p4196-sourceRow",
+          "key": "p4196-sourceRow-qlink5795",
           "value": {
             "version": 2,
             "actions": [
@@ -28316,7 +28323,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1130",
                 "additionalData": ""
               },
               {
@@ -28447,7 +28454,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4196-sourceRowReadout",
+                  "type": "p4196-sourceRow-qlink5795Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -28470,7 +28477,7 @@
           }
         },
         {
-          "key": "p4197-sourceRowReadout",
+          "key": "p4197-sourceRow-qlink5796Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -28531,7 +28538,7 @@
           }
         },
         {
-          "key": "p4197-sourceRow",
+          "key": "p4197-sourceRow-qlink5796",
           "value": {
             "version": 2,
             "actions": [
@@ -28539,7 +28546,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1131",
                 "additionalData": ""
               },
               {
@@ -28670,7 +28677,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4197-sourceRowReadout",
+                  "type": "p4197-sourceRow-qlink5796Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -28693,7 +28700,7 @@
           }
         },
         {
-          "key": "p4193-sourceRowReadout",
+          "key": "p4193-sourceRow-qlink5795Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -28754,7 +28761,7 @@
           }
         },
         {
-          "key": "p4193-sourceRow",
+          "key": "p4193-sourceRow-qlink5795",
           "value": {
             "version": 2,
             "actions": [
@@ -28762,7 +28769,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1130",
                 "additionalData": ""
               },
               {
@@ -28893,7 +28900,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4193-sourceRowReadout",
+                  "type": "p4193-sourceRow-qlink5795Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -28916,7 +28923,7 @@
           }
         },
         {
-          "key": "p4192-sourceRowReadout",
+          "key": "p4192-sourceRow-qlink5796Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -28977,7 +28984,7 @@
           }
         },
         {
-          "key": "p4192-sourceRow",
+          "key": "p4192-sourceRow-qlink5796",
           "value": {
             "version": 2,
             "actions": [
@@ -28985,7 +28992,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1131",
                 "additionalData": ""
               },
               {
@@ -29116,7 +29123,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4192-sourceRowReadout",
+                  "type": "p4192-sourceRow-qlink5796Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -29139,7 +29146,7 @@
           }
         },
         {
-          "key": "p4194-sourceRowReadout",
+          "key": "p4194-sourceRow-qlink5797Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -29200,7 +29207,7 @@
           }
         },
         {
-          "key": "p4194-sourceRow",
+          "key": "p4194-sourceRow-qlink5797",
           "value": {
             "version": 2,
             "actions": [
@@ -29208,7 +29215,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1132",
                 "additionalData": ""
               },
               {
@@ -29339,7 +29346,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4194-sourceRowReadout",
+                  "type": "p4194-sourceRow-qlink5797Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -29593,6 +29600,13 @@
               {
                 "version": 1,
                 "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Parameter 1140",
+                "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
                 "handler": "Toggle Switch",
                 "handleName": "Parameter 1013",
                 "additionalData": ""
@@ -29769,6 +29783,13 @@
           "value": {
             "version": 2,
             "actions": [
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Parameter 1141",
+                "additionalData": ""
+              },
               {
                 "version": 1,
                 "onAction": "Mouse Down",
@@ -35498,7 +35519,7 @@
           }
         },
         {
-          "key": "p4335-classicShape",
+          "key": "p4335-classicShape-qlink5799",
           "value": {
             "version": 2,
             "actions": [
@@ -35506,7 +35527,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1134",
                 "additionalData": ""
               },
               {
@@ -35635,7 +35656,7 @@
           }
         },
         {
-          "key": "p4342-classicDual",
+          "key": "p4342-classicDual-qlink5800",
           "value": {
             "version": 2,
             "actions": [
@@ -35643,7 +35664,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1135",
                 "additionalData": ""
               },
               {
@@ -35854,7 +35875,7 @@
           }
         },
         {
-          "key": "p4349-sourceRowReadout",
+          "key": "p4349-sourceRow-qlink5801Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -35915,7 +35936,7 @@
           }
         },
         {
-          "key": "p4349-sourceRow",
+          "key": "p4349-sourceRow-qlink5801",
           "value": {
             "version": 2,
             "actions": [
@@ -35923,7 +35944,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1136",
                 "additionalData": ""
               },
               {
@@ -36054,7 +36075,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4349-sourceRowReadout",
+                  "type": "p4349-sourceRow-qlink5801Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -36523,7 +36544,7 @@
           }
         },
         {
-          "key": "p4211-sourceRowReadout",
+          "key": "p4211-sourceRow-qlink5799Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -36584,7 +36605,7 @@
           }
         },
         {
-          "key": "p4211-sourceRow",
+          "key": "p4211-sourceRow-qlink5799",
           "value": {
             "version": 2,
             "actions": [
@@ -36592,7 +36613,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1134",
                 "additionalData": ""
               },
               {
@@ -36723,7 +36744,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4211-sourceRowReadout",
+                  "type": "p4211-sourceRow-qlink5799Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -36746,7 +36767,7 @@
           }
         },
         {
-          "key": "p4212-sourceRowReadout",
+          "key": "p4212-sourceRow-qlink5800Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -36807,7 +36828,7 @@
           }
         },
         {
-          "key": "p4212-sourceRow",
+          "key": "p4212-sourceRow-qlink5800",
           "value": {
             "version": 2,
             "actions": [
@@ -36815,7 +36836,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1135",
                 "additionalData": ""
               },
               {
@@ -36946,7 +36967,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4212-sourceRowReadout",
+                  "type": "p4212-sourceRow-qlink5800Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -36969,7 +36990,7 @@
           }
         },
         {
-          "key": "p4213-sourceRowReadout",
+          "key": "p4213-sourceRow-qlink5801Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -37030,7 +37051,7 @@
           }
         },
         {
-          "key": "p4213-sourceRow",
+          "key": "p4213-sourceRow-qlink5801",
           "value": {
             "version": 2,
             "actions": [
@@ -37038,7 +37059,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1136",
                 "additionalData": ""
               },
               {
@@ -37169,7 +37190,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4213-sourceRowReadout",
+                  "type": "p4213-sourceRow-qlink5801Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -37192,7 +37213,7 @@
           }
         },
         {
-          "key": "p23-sourceRowReadout",
+          "key": "p23-sourceRow-qlink5799Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -37253,7 +37274,7 @@
           }
         },
         {
-          "key": "p23-sourceRow",
+          "key": "p23-sourceRow-qlink5799",
           "value": {
             "version": 2,
             "actions": [
@@ -37261,7 +37282,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1134",
                 "additionalData": ""
               },
               {
@@ -37392,7 +37413,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p23-sourceRowReadout",
+                  "type": "p23-sourceRow-qlink5799Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -37415,7 +37436,7 @@
           }
         },
         {
-          "key": "p4202-sourceRowReadout",
+          "key": "p4202-sourceRow-qlink5800Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -37476,7 +37497,7 @@
           }
         },
         {
-          "key": "p4202-sourceRow",
+          "key": "p4202-sourceRow-qlink5800",
           "value": {
             "version": 2,
             "actions": [
@@ -37484,7 +37505,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1135",
                 "additionalData": ""
               },
               {
@@ -37615,7 +37636,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4202-sourceRowReadout",
+                  "type": "p4202-sourceRow-qlink5800Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -37638,7 +37659,7 @@
           }
         },
         {
-          "key": "p4185-sourceRowReadout",
+          "key": "p4185-sourceRow-qlink5801Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -37699,7 +37720,7 @@
           }
         },
         {
-          "key": "p4185-sourceRow",
+          "key": "p4185-sourceRow-qlink5801",
           "value": {
             "version": 2,
             "actions": [
@@ -37707,7 +37728,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1136",
                 "additionalData": ""
               },
               {
@@ -37838,7 +37859,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4185-sourceRowReadout",
+                  "type": "p4185-sourceRow-qlink5801Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -37861,7 +37882,7 @@
           }
         },
         {
-          "key": "p4208-sourceRowReadout",
+          "key": "p4208-sourceRow-qlink5801Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -37922,7 +37943,7 @@
           }
         },
         {
-          "key": "p4208-sourceRow",
+          "key": "p4208-sourceRow-qlink5801",
           "value": {
             "version": 2,
             "actions": [
@@ -37930,7 +37951,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1136",
                 "additionalData": ""
               },
               {
@@ -38061,7 +38082,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4208-sourceRowReadout",
+                  "type": "p4208-sourceRow-qlink5801Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -38084,7 +38105,7 @@
           }
         },
         {
-          "key": "p4209-sourceRowReadout",
+          "key": "p4209-sourceRow-qlink5802Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -38145,7 +38166,7 @@
           }
         },
         {
-          "key": "p4209-sourceRow",
+          "key": "p4209-sourceRow-qlink5802",
           "value": {
             "version": 2,
             "actions": [
@@ -38153,7 +38174,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1137",
                 "additionalData": ""
               },
               {
@@ -38284,7 +38305,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4209-sourceRowReadout",
+                  "type": "p4209-sourceRow-qlink5802Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -38307,7 +38328,7 @@
           }
         },
         {
-          "key": "p4205-sourceRowReadout",
+          "key": "p4185-sourceRow-qlink5803Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -38368,7 +38389,7 @@
           }
         },
         {
-          "key": "p4205-sourceRow",
+          "key": "p4185-sourceRow-qlink5803",
           "value": {
             "version": 2,
             "actions": [
@@ -38376,7 +38397,230 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
+                "handleName": "Parameter 1138",
+                "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Double Click",
+                "handler": "Show Overlay",
                 "handleName": "Data",
+                "additionalData": "knob overlay"
+              },
+              {
+                "version": 1,
+                "onAction": "Enter Pressed",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              }
+            ],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "focus",
+                  "type": "Focus",
+                  "data": {
+                    "version": 1,
+                    "backgroundColour": "00000000",
+                    "outlineColour": "fff4f3ef",
+                    "backgroundInset": 4.0,
+                    "outlineThickness": 2.0
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "WhenFocussed",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 144 110"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 17.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "FM AMOUNT"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 144 22"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "dial",
+                  "type": "Knob",
+                  "data": {
+                    "version": 5,
+                    "knobType": "GenericNoLabel",
+                    "polarity": "UniPolar",
+                    "dragOrientation": "Vertical",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "40 22 64 64"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "readout",
+                  "type": "p4185-sourceRow-qlink5803Readout",
+                  "data": {
+                    "version": 1,
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 82 144 22"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "p4205-sourceRow-qlink5801Readout",
+          "value": {
+            "version": 2,
+            "actions": [],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "value",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 18.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Value",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 144 22"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "p4205-sourceRow-qlink5801",
+          "value": {
+            "version": 2,
+            "actions": [
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Parameter 1136",
                 "additionalData": ""
               },
               {
@@ -38507,7 +38751,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4205-sourceRowReadout",
+                  "type": "p4205-sourceRow-qlink5801Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -38530,7 +38774,7 @@
           }
         },
         {
-          "key": "p4204-sourceRowReadout",
+          "key": "p4185-sourceRow-qlink5802Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -38591,7 +38835,7 @@
           }
         },
         {
-          "key": "p4204-sourceRow",
+          "key": "p4185-sourceRow-qlink5802",
           "value": {
             "version": 2,
             "actions": [
@@ -38599,7 +38843,230 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
+                "handleName": "Parameter 1137",
+                "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Double Click",
+                "handler": "Show Overlay",
                 "handleName": "Data",
+                "additionalData": "knob overlay"
+              },
+              {
+                "version": 1,
+                "onAction": "Enter Pressed",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              }
+            ],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "focus",
+                  "type": "Focus",
+                  "data": {
+                    "version": 1,
+                    "backgroundColour": "00000000",
+                    "outlineColour": "fff4f3ef",
+                    "backgroundInset": 4.0,
+                    "outlineThickness": 2.0
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "WhenFocussed",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 144 110"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 17.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "FM AMOUNT"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 144 22"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "dial",
+                  "type": "Knob",
+                  "data": {
+                    "version": 5,
+                    "knobType": "GenericNoLabel",
+                    "polarity": "UniPolar",
+                    "dragOrientation": "Vertical",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "40 22 64 64"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "readout",
+                  "type": "p4185-sourceRow-qlink5802Readout",
+                  "data": {
+                    "version": 1,
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 82 144 22"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "p4204-sourceRow-qlink5802Readout",
+          "value": {
+            "version": 2,
+            "actions": [],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "value",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 18.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Value",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 144 22"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "p4204-sourceRow-qlink5802",
+          "value": {
+            "version": 2,
+            "actions": [
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Parameter 1137",
                 "additionalData": ""
               },
               {
@@ -38730,7 +39197,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4204-sourceRowReadout",
+                  "type": "p4204-sourceRow-qlink5802Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -38753,7 +39220,7 @@
           }
         },
         {
-          "key": "p4206-sourceRowReadout",
+          "key": "p4206-sourceRow-qlink5803Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -38814,7 +39281,7 @@
           }
         },
         {
-          "key": "p4206-sourceRow",
+          "key": "p4206-sourceRow-qlink5803",
           "value": {
             "version": 2,
             "actions": [
@@ -38822,7 +39289,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1138",
                 "additionalData": ""
               },
               {
@@ -38953,7 +39420,230 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p4206-sourceRowReadout",
+                  "type": "p4206-sourceRow-qlink5803Readout",
+                  "data": {
+                    "version": 1,
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 82 144 22"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "p4185-sourceRow-qlink5804Readout",
+          "value": {
+            "version": 2,
+            "actions": [],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "value",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 18.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Value",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 144 22"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "p4185-sourceRow-qlink5804",
+          "value": {
+            "version": 2,
+            "actions": [
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Parameter 1139",
+                "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Double Click",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              },
+              {
+                "version": 1,
+                "onAction": "Enter Pressed",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              }
+            ],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "focus",
+                  "type": "Focus",
+                  "data": {
+                    "version": 1,
+                    "backgroundColour": "00000000",
+                    "outlineColour": "fff4f3ef",
+                    "backgroundInset": 4.0,
+                    "outlineThickness": 2.0
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "WhenFocussed",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 144 110"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 17.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "FM AMOUNT"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 144 22"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "dial",
+                  "type": "Knob",
+                  "data": {
+                    "version": 5,
+                    "knobType": "GenericNoLabel",
+                    "polarity": "UniPolar",
+                    "dragOrientation": "Vertical",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "40 22 64 64"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "readout",
+                  "type": "p4185-sourceRow-qlink5804Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -39299,7 +39989,7 @@
           }
         },
         {
-          "key": "p4338-classicShape",
+          "key": "p4338-classicShape-qlink5807",
           "value": {
             "version": 2,
             "actions": [
@@ -39307,7 +39997,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1142",
                 "additionalData": ""
               },
               {
@@ -39436,7 +40126,7 @@
           }
         },
         {
-          "key": "p4343-classicDual",
+          "key": "p4343-classicDual-qlink5808",
           "value": {
             "version": 2,
             "actions": [
@@ -39444,7 +40134,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1143",
                 "additionalData": ""
               },
               {
@@ -39655,7 +40345,7 @@
           }
         },
         {
-          "key": "p34-sourceRowReadout",
+          "key": "p34-sourceRow-qlink5810Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -39716,7 +40406,7 @@
           }
         },
         {
-          "key": "p34-sourceRow",
+          "key": "p34-sourceRow-qlink5810",
           "value": {
             "version": 2,
             "actions": [
@@ -39724,7 +40414,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1145",
                 "additionalData": ""
               },
               {
@@ -39855,7 +40545,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p34-sourceRowReadout",
+                  "type": "p34-sourceRow-qlink5810Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -39878,7 +40568,7 @@
           }
         },
         {
-          "key": "p35-sourceRowReadout",
+          "key": "p35-sourceRow-qlink5809Readout",
           "value": {
             "version": 2,
             "actions": [],
@@ -39939,7 +40629,7 @@
           }
         },
         {
-          "key": "p35-sourceRow",
+          "key": "p35-sourceRow-qlink5809",
           "value": {
             "version": 2,
             "actions": [
@@ -39947,7 +40637,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1144",
                 "additionalData": ""
               },
               {
@@ -40078,7 +40768,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "readout",
-                  "type": "p35-sourceRowReadout",
+                  "type": "p35-sourceRow-qlink5809Readout",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -42564,7 +43254,7 @@
           }
         },
         {
-          "key": "p5595-sourceRow",
+          "key": "p5595-sourceRow-qlink5811",
           "value": {
             "version": 2,
             "actions": [
@@ -42572,7 +43262,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1146",
                 "additionalData": ""
               },
               {
@@ -42739,7 +43429,7 @@
           }
         },
         {
-          "key": "p5594-sourceFMModeBody",
+          "key": "p5594-sourceFMMode-qlink5812Body",
           "value": {
             "version": 2,
             "actions": [
@@ -42747,7 +43437,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1147",
                 "additionalData": ""
               },
               {
@@ -42887,7 +43577,7 @@
           }
         },
         {
-          "key": "p5594-sourceFMMode",
+          "key": "p5594-sourceFMMode-qlink5812",
           "value": {
             "version": 2,
             "actions": [
@@ -42895,7 +43585,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1147",
                 "additionalData": ""
               },
               {
@@ -42992,7 +43682,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "mode selector",
-                  "type": "p5594-sourceFMModeBody",
+                  "type": "p5594-sourceFMMode-qlink5812Body",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -43015,7 +43705,7 @@
           }
         },
         {
-          "key": "p4213-sourceRow-244x120-x-sync-flat",
+          "key": "p4213-sourceRow-244x120-x-sync-flat-qlink5811",
           "value": {
             "version": 2,
             "actions": [
@@ -43023,7 +43713,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1146",
                 "additionalData": ""
               },
               {
@@ -43190,7 +43880,7 @@
           }
         },
         {
-          "key": "p4185-sourceRow-244x120-fm-flat",
+          "key": "p4185-sourceRow-244x120-fm-flat-qlink5811",
           "value": {
             "version": 2,
             "actions": [
@@ -43198,7 +43888,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1146",
                 "additionalData": ""
               },
               {
@@ -43365,7 +44055,7 @@
           }
         },
         {
-          "key": "p4363-sourceFMModeBody",
+          "key": "p4363-sourceFMMode-qlink5812Body",
           "value": {
             "version": 2,
             "actions": [
@@ -43373,7 +44063,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1147",
                 "additionalData": ""
               },
               {
@@ -43513,7 +44203,7 @@
           }
         },
         {
-          "key": "p4363-sourceFMMode",
+          "key": "p4363-sourceFMMode-qlink5812",
           "value": {
             "version": 2,
             "actions": [
@@ -43521,7 +44211,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1147",
                 "additionalData": ""
               },
               {
@@ -43618,7 +44308,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "mode selector",
-                  "type": "p4363-sourceFMModeBody",
+                  "type": "p4363-sourceFMMode-qlink5812Body",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -44341,7 +45031,7 @@
           }
         },
         {
-          "key": "p33-sourceRow",
+          "key": "p33-sourceRow-qlink5813",
           "value": {
             "version": 2,
             "actions": [
@@ -44349,7 +45039,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1148",
                 "additionalData": ""
               },
               {
@@ -45044,7 +45734,15 @@
           "key": "SubWaveSwitch",
           "value": {
             "version": 2,
-            "actions": [],
+            "actions": [
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Parameter 1149",
+                "additionalData": ""
+              }
+            ],
             "backgroundData": {
               "version": 1,
               "focussed": {
@@ -53807,7 +54505,7 @@
           }
         },
         {
-          "key": "p165-filtermini",
+          "key": "p165-filtermini-qlink4824",
           "value": {
             "version": 2,
             "actions": [
@@ -53982,7 +54680,7 @@
           }
         },
         {
-          "key": "p4369-filtermini",
+          "key": "p4369-filtermini-qlink4824",
           "value": {
             "version": 2,
             "actions": [
@@ -55506,7 +56204,7 @@
           }
         },
         {
-          "key": "p4134-compact",
+          "key": "p4134-compact-qlink5815",
           "value": {
             "version": 2,
             "actions": [
@@ -55514,7 +56212,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1150",
                 "additionalData": ""
               },
               {
@@ -55716,7 +56414,7 @@
           }
         },
         {
-          "key": "p4141-compact",
+          "key": "p4141-compact-qlink5816",
           "value": {
             "version": 2,
             "actions": [
@@ -55724,7 +56422,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1151",
                 "additionalData": ""
               },
               {
@@ -55891,7 +56589,7 @@
           }
         },
         {
-          "key": "p4143-compact",
+          "key": "p4143-compact-qlink5817",
           "value": {
             "version": 2,
             "actions": [
@@ -55899,7 +56597,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1152",
                 "additionalData": ""
               },
               {
@@ -56066,7 +56764,7 @@
           }
         },
         {
-          "key": "p4135-compact",
+          "key": "p4135-compact-qlink5819",
           "value": {
             "version": 2,
             "actions": [
@@ -56074,7 +56772,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1154",
                 "additionalData": ""
               },
               {
@@ -56276,7 +56974,7 @@
           }
         },
         {
-          "key": "p4142-compact",
+          "key": "p4142-compact-qlink5820",
           "value": {
             "version": 2,
             "actions": [
@@ -56284,7 +56982,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1155",
                 "additionalData": ""
               },
               {
@@ -56451,7 +57149,7 @@
           }
         },
         {
-          "key": "p4144-compact",
+          "key": "p4144-compact-qlink5821",
           "value": {
             "version": 2,
             "actions": [
@@ -56459,7 +57157,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1156",
                 "additionalData": ""
               },
               {
@@ -56649,7 +57347,7 @@
           }
         },
         {
-          "key": "WheelOriginal17--p4134-compact",
+          "key": "WheelOriginal17--p4134-compact-qlink5815",
           "value": {
             "version": 2,
             "actions": [
@@ -56657,7 +57355,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1150",
                 "additionalData": ""
               },
               {
@@ -56892,7 +57590,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER 1 ENVELOPE POLARITY",
-                  "type": "WheelOriginal17--p4134-compact",
+                  "type": "WheelOriginal17--p4134-compact-qlink5815",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -56970,7 +57668,7 @@
           }
         },
         {
-          "key": "WheelOriginal20--p4135-compact",
+          "key": "WheelOriginal20--p4135-compact-qlink5819",
           "value": {
             "version": 2,
             "actions": [
@@ -56978,7 +57676,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1154",
                 "additionalData": ""
               },
               {
@@ -57213,7 +57911,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER 2 ENVELOPE POLARITY",
-                  "type": "WheelOriginal20--p4135-compact",
+                  "type": "WheelOriginal20--p4135-compact-qlink5819",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -57322,7 +58020,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER 1 VELOCITY TO ENVELOPE",
-                  "type": "p4141-compact",
+                  "type": "p4141-compact-qlink5816",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -57351,7 +58049,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER 1 VELOCITY TO RESONANCE",
-                  "type": "p4143-compact",
+                  "type": "p4143-compact-qlink5817",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -57409,7 +58107,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER 2 VELOCITY TO ENVELOPE",
-                  "type": "p4142-compact",
+                  "type": "p4142-compact-qlink5820",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -57438,7 +58136,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER 2 VELOCITY TO RESONANCE",
-                  "type": "p4144-compact",
+                  "type": "p4144-compact-qlink5821",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -57504,7 +58202,7 @@
           }
         },
         {
-          "key": "p167-compact",
+          "key": "p167-compact-qlink5815",
           "value": {
             "version": 2,
             "actions": [
@@ -57512,7 +58210,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1150",
                 "additionalData": ""
               },
               {
@@ -57714,7 +58412,7 @@
           }
         },
         {
-          "key": "p168-compact",
+          "key": "p168-compact-qlink5816",
           "value": {
             "version": 2,
             "actions": [
@@ -57722,7 +58420,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1151",
                 "additionalData": ""
               },
               {
@@ -57889,7 +58587,7 @@
           }
         },
         {
-          "key": "p4139-compact",
+          "key": "p4139-compact-qlink5817",
           "value": {
             "version": 2,
             "actions": [
@@ -57897,7 +58595,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1152",
                 "additionalData": ""
               },
               {
@@ -58029,7 +58727,7 @@
           }
         },
         {
-          "key": "p4369-compact",
+          "key": "p4369-compact-qlink5818",
           "value": {
             "version": 2,
             "actions": [
@@ -58037,7 +58735,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1153",
                 "additionalData": ""
               },
               {
@@ -58204,7 +58902,7 @@
           }
         },
         {
-          "key": "p4138-compact",
+          "key": "p4138-compact-qlink5819",
           "value": {
             "version": 2,
             "actions": [
@@ -58212,7 +58910,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1154",
                 "additionalData": ""
               },
               {
@@ -58379,7 +59077,7 @@
           }
         },
         {
-          "key": "p4146-compact",
+          "key": "p4146-compact-qlink5820",
           "value": {
             "version": 2,
             "actions": [
@@ -58387,7 +59085,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1155",
                 "additionalData": ""
               },
               {
@@ -58589,7 +59287,7 @@
           }
         },
         {
-          "key": "p1002-compact",
+          "key": "p1002-compact-qlink5821",
           "value": {
             "version": 2,
             "actions": [
@@ -58597,7 +59295,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1156",
                 "additionalData": ""
               },
               {
@@ -58787,7 +59485,7 @@
           }
         },
         {
-          "key": "WheelOriginal23--p167-compact",
+          "key": "WheelOriginal23--p167-compact-qlink5815",
           "value": {
             "version": 2,
             "actions": [
@@ -58795,7 +59493,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1150",
                 "additionalData": ""
               },
               {
@@ -59030,7 +59728,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER ROUTING",
-                  "type": "WheelOriginal23--p167-compact",
+                  "type": "WheelOriginal23--p167-compact-qlink5815",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -59085,7 +59783,7 @@
           }
         },
         {
-          "key": "WheelOriginal25--p4139-compact",
+          "key": "WheelOriginal25--p4139-compact-qlink5817",
           "value": {
             "version": 2,
             "actions": [
@@ -59093,7 +59791,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1152",
                 "additionalData": ""
               },
               {
@@ -59258,7 +59956,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER CUTOFF LINK",
-                  "type": "WheelOriginal25--p4139-compact",
+                  "type": "WheelOriginal25--p4139-compact-qlink5817",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -59336,7 +60034,7 @@
           }
         },
         {
-          "key": "WheelOriginal28--p4146-compact",
+          "key": "WheelOriginal28--p4146-compact-qlink5820",
           "value": {
             "version": 2,
             "actions": [
@@ -59344,7 +60042,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1155",
                 "additionalData": ""
               },
               {
@@ -59579,7 +60277,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER SATURATION (STORED)",
-                  "type": "WheelOriginal28--p4146-compact",
+                  "type": "WheelOriginal28--p4146-compact-qlink5820",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -59688,7 +60386,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER BALANCE",
-                  "type": "p168-compact",
+                  "type": "p168-compact-qlink5816",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -59746,7 +60444,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER 2 LINKED OFFSET",
-                  "type": "p4369-compact",
+                  "type": "p4369-compact-qlink5818",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -59775,7 +60473,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER KEY TRACKING BASE",
-                  "type": "p4138-compact",
+                  "type": "p4138-compact-qlink5819",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -59833,7 +60531,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER 1 ANALOG DRIVE",
-                  "type": "p1002-compact",
+                  "type": "p1002-compact-qlink5821",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -59899,7 +60597,7 @@
           }
         },
         {
-          "key": "p190-compact",
+          "key": "p190-compact-qlink5815",
           "value": {
             "version": 2,
             "actions": [
@@ -59907,7 +60605,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1150",
                 "additionalData": ""
               },
               {
@@ -60074,7 +60772,7 @@
           }
         },
         {
-          "key": "p191-compact",
+          "key": "p191-compact-qlink5816",
           "value": {
             "version": 2,
             "actions": [
@@ -60082,7 +60780,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1151",
                 "additionalData": ""
               },
               {
@@ -60249,7 +60947,7 @@
           }
         },
         {
-          "key": "p192-compact",
+          "key": "p192-compact-qlink5817",
           "value": {
             "version": 2,
             "actions": [
@@ -60257,7 +60955,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1152",
                 "additionalData": ""
               },
               {
@@ -60424,7 +61122,7 @@
           }
         },
         {
-          "key": "p193-compact",
+          "key": "p193-compact-qlink5818",
           "value": {
             "version": 2,
             "actions": [
@@ -60432,7 +61130,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1153",
                 "additionalData": ""
               },
               {
@@ -60599,7 +61297,7 @@
           }
         },
         {
-          "key": "p4145-compact",
+          "key": "p4145-compact-qlink5819",
           "value": {
             "version": 2,
             "actions": [
@@ -60607,7 +61305,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1154",
                 "additionalData": ""
               },
               {
@@ -60809,7 +61507,7 @@
           }
         },
         {
-          "key": "p169-compact",
+          "key": "p169-compact-qlink5820",
           "value": {
             "version": 2,
             "actions": [
@@ -60817,7 +61515,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1155",
                 "additionalData": ""
               },
               {
@@ -60984,7 +61682,7 @@
           }
         },
         {
-          "key": "p170-compact",
+          "key": "p170-compact-qlink5821",
           "value": {
             "version": 2,
             "actions": [
@@ -60992,7 +61690,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1156",
                 "additionalData": ""
               },
               {
@@ -61159,7 +61857,7 @@
           }
         },
         {
-          "key": "p171-compact",
+          "key": "p171-compact-qlink5822",
           "value": {
             "version": 2,
             "actions": [
@@ -61167,7 +61865,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1157",
                 "additionalData": ""
               },
               {
@@ -61334,7 +62032,7 @@
           }
         },
         {
-          "key": "p1000-compact",
+          "key": "p1000-compact-qlink5823",
           "value": {
             "version": 2,
             "actions": [
@@ -61342,7 +62040,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1158",
                 "additionalData": ""
               },
               {
@@ -61474,7 +62172,7 @@
           }
         },
         {
-          "key": "p1001-compact",
+          "key": "p1001-compact-qlink5824",
           "value": {
             "version": 2,
             "actions": [
@@ -61482,7 +62180,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1159",
                 "additionalData": ""
               },
               {
@@ -61614,7 +62312,7 @@
           }
         },
         {
-          "key": "p172-compact",
+          "key": "p172-compact-qlink5825",
           "value": {
             "version": 2,
             "actions": [
@@ -61622,7 +62320,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1160",
                 "additionalData": ""
               },
               {
@@ -61812,7 +62510,7 @@
           }
         },
         {
-          "key": "WheelOriginal31--p4145-compact",
+          "key": "WheelOriginal31--p4145-compact-qlink5819",
           "value": {
             "version": 2,
             "actions": [
@@ -61820,7 +62518,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1154",
                 "additionalData": ""
               },
               {
@@ -62055,7 +62753,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "ENV FILTER SLOPE",
-                  "type": "WheelOriginal31--p4145-compact",
+                  "type": "WheelOriginal31--p4145-compact-qlink5819",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -62110,7 +62808,7 @@
           }
         },
         {
-          "key": "WheelOriginal33--p1000-compact",
+          "key": "WheelOriginal33--p1000-compact-qlink5823",
           "value": {
             "version": 2,
             "actions": [
@@ -62118,7 +62816,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1158",
                 "additionalData": ""
               },
               {
@@ -62283,7 +62981,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER TI2 COEFFICIENTS",
-                  "type": "WheelOriginal33--p1000-compact",
+                  "type": "WheelOriginal33--p1000-compact-qlink5823",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -62338,7 +63036,7 @@
           }
         },
         {
-          "key": "WheelOriginal35--p1001-compact",
+          "key": "WheelOriginal35--p1001-compact-qlink5824",
           "value": {
             "version": 2,
             "actions": [
@@ -62346,7 +63044,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1159",
                 "additionalData": ""
               },
               {
@@ -62511,7 +63209,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER SERIAL 6 (LEGACY)",
-                  "type": "WheelOriginal35--p1001-compact",
+                  "type": "WheelOriginal35--p1001-compact-qlink5824",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -62591,7 +63289,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "ENV FILTER ATTACK",
-                  "type": "p190-compact",
+                  "type": "p190-compact-qlink5815",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -62620,7 +63318,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "ENV FILTER DECAY",
-                  "type": "p191-compact",
+                  "type": "p191-compact-qlink5816",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -62649,7 +63347,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "ENV FILTER SUSTAIN",
-                  "type": "p192-compact",
+                  "type": "p192-compact-qlink5817",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -62678,7 +63376,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "ENV FILTER RELEASE",
-                  "type": "p193-compact",
+                  "type": "p193-compact-qlink5818",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -62736,7 +63434,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER ENVELOPE AMOUNT",
-                  "type": "p169-compact",
+                  "type": "p169-compact-qlink5820",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -62765,7 +63463,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER KEY TRACKING",
-                  "type": "p170-compact",
+                  "type": "p170-compact-qlink5821",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -62794,7 +63492,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER VELOCITY TO CUTOFF",
-                  "type": "p171-compact",
+                  "type": "p171-compact-qlink5822",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -62881,7 +63579,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "PAN",
-                  "type": "p172-compact",
+                  "type": "p172-compact-qlink5825",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -363367,13 +364065,6 @@
         ]
       },
       {
-        "key": "Parameter 19",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
         "key": "Parameter 20",
         "value": [
           "1 Sine",
@@ -363548,13 +364239,6 @@
         ]
       },
       {
-        "key": "Parameter 24",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
         "key": "Parameter 25",
         "value": [
           "1 Sine",
@@ -363726,13 +364410,6 @@
           "WT 97",
           "WT 98",
           "WT 99"
-        ]
-      },
-      {
-        "key": "Parameter 29",
-        "value": [
-          "Off",
-          "On"
         ]
       },
       {
@@ -365104,20 +365781,6 @@
         ]
       },
       {
-        "key": "Parameter 1009",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
-        "key": "Parameter 1010",
-        "value": [
-          "1",
-          "2"
-        ]
-      },
-      {
         "key": "Parameter 1011",
         "value": [
           "Off",
@@ -365159,20 +365822,6 @@
         ]
       },
       {
-        "key": "Parameter 1015",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
-        "key": "Parameter 1016",
-        "value": [
-          "1",
-          "2"
-        ]
-      },
-      {
         "key": "Parameter 1017",
         "value": [
           "Off",
@@ -365211,20 +365860,6 @@
           "8",
           "9",
           "10"
-        ]
-      },
-      {
-        "key": "Parameter 1021",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
-        "key": "Parameter 1022",
-        "value": [
-          "1",
-          "2"
         ]
       },
       {
@@ -367849,20 +368484,6 @@
         ]
       },
       {
-        "key": "Parameter 2221",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
-        "key": "Parameter 2222",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
         "key": "Parameter 2223",
         "value": [
           "1 Sine",
@@ -368051,20 +368672,6 @@
         ]
       },
       {
-        "key": "Parameter 2227",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
-        "key": "Parameter 2228",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
         "key": "Parameter 2229",
         "value": [
           "1 Sine",
@@ -368247,20 +368854,6 @@
       },
       {
         "key": "Parameter 2232",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
-        "key": "Parameter 2233",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
-        "key": "Parameter 2234",
         "value": [
           "Off",
           "On"
@@ -397435,7 +398028,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 1 CLASSIC SHAPE",
-                "type": "p4332-classicShape",
+                "type": "p4332-classicShape-qlink5793",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -397467,7 +398060,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 1 CLASSIC WAVEORWIDTH",
-                "type": "p4341-classicDual",
+                "type": "p4341-classicDual-qlink5794",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -397499,7 +398092,7 @@
               "componentData": {
                 "version": 1,
                 "name": "SHAPE",
-                "type": "p4347-sourceRow",
+                "type": "p4347-sourceRow-qlink5795",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -397560,7 +398153,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 1 HYPERSAW DENSITY",
-                "type": "p4199-sourceRow",
+                "type": "p4199-sourceRow-qlink5793",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -397592,7 +398185,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 1 HYPERSAW SPREAD",
-                "type": "p4200-sourceRow",
+                "type": "p4200-sourceRow-qlink5794",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -397624,7 +398217,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 1 HYPERSAW SYNC",
-                "type": "p4201-sourceRow",
+                "type": "p4201-sourceRow-qlink5795",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -397656,7 +398249,7 @@
               "componentData": {
                 "version": 1,
                 "name": "POSITION",
-                "type": "p18-sourceRow",
+                "type": "p18-sourceRow-qlink5793",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -397688,7 +398281,7 @@
               "componentData": {
                 "version": 1,
                 "name": "INTERPOLATE",
-                "type": "p4190-sourceRow",
+                "type": "p4190-sourceRow-qlink5794",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -397720,7 +398313,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 1 WAVE PWM WIDTH",
-                "type": "p4196-sourceRow",
+                "type": "p4196-sourceRow-qlink5795",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -397752,7 +398345,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 1 WAVE PWM DETUNE",
-                "type": "p4197-sourceRow",
+                "type": "p4197-sourceRow-qlink5796",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -397784,7 +398377,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 1 FORMANT SHIFT",
-                "type": "p4193-sourceRow",
+                "type": "p4193-sourceRow-qlink5795",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -397816,7 +398409,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 1 GRAIN SPREAD",
-                "type": "p4192-sourceRow",
+                "type": "p4192-sourceRow-qlink5796",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -397848,7 +398441,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 1 GRAIN SPREAD",
-                "type": "p4192-sourceRow",
+                "type": "p4192-sourceRow-qlink5796",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -397880,7 +398473,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 1 GRAIN DETUNE",
-                "type": "p4194-sourceRow",
+                "type": "p4194-sourceRow-qlink5797",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -397912,7 +398505,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 1 GRAIN DETUNE",
-                "type": "p4194-sourceRow",
+                "type": "p4194-sourceRow-qlink5797",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -400721,7 +401314,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 CLASSIC SHAPE",
-                "type": "p4335-classicShape",
+                "type": "p4335-classicShape-qlink5799",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -400753,7 +401346,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 CLASSIC WAVEORWIDTH",
-                "type": "p4342-classicDual",
+                "type": "p4342-classicDual-qlink5800",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -400785,7 +401378,7 @@
               "componentData": {
                 "version": 1,
                 "name": "SHAPE",
-                "type": "p4349-sourceRow",
+                "type": "p4349-sourceRow-qlink5801",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -400875,7 +401468,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 HYPERSAW DENSITY",
-                "type": "p4211-sourceRow",
+                "type": "p4211-sourceRow-qlink5799",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -400907,7 +401500,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 HYPERSAW SPREAD",
-                "type": "p4212-sourceRow",
+                "type": "p4212-sourceRow-qlink5800",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -400939,7 +401532,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC FM X-SYNC",
-                "type": "p4213-sourceRow",
+                "type": "p4213-sourceRow-qlink5801",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -400971,7 +401564,7 @@
               "componentData": {
                 "version": 1,
                 "name": "POSITION",
-                "type": "p23-sourceRow",
+                "type": "p23-sourceRow-qlink5799",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401003,7 +401596,7 @@
               "componentData": {
                 "version": 1,
                 "name": "INTERPOLATE",
-                "type": "p4202-sourceRow",
+                "type": "p4202-sourceRow-qlink5800",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401035,7 +401628,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC FM WAVETABLE AMOUNT",
-                "type": "p4185-sourceRow",
+                "type": "p4185-sourceRow-qlink5801",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401067,7 +401660,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 WAVE PWM WIDTH",
-                "type": "p4208-sourceRow",
+                "type": "p4208-sourceRow-qlink5801",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401099,7 +401692,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 WAVE PWM DETUNE",
-                "type": "p4209-sourceRow",
+                "type": "p4209-sourceRow-qlink5802",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401131,7 +401724,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC FM WAVETABLE AMOUNT",
-                "type": "p4185-sourceRow",
+                "type": "p4185-sourceRow-qlink5803",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401163,7 +401756,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 FORMANT SHIFT",
-                "type": "p4205-sourceRow",
+                "type": "p4205-sourceRow-qlink5801",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401195,7 +401788,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC FM WAVETABLE AMOUNT",
-                "type": "p4185-sourceRow",
+                "type": "p4185-sourceRow-qlink5802",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401227,7 +401820,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC FM WAVETABLE AMOUNT",
-                "type": "p4185-sourceRow",
+                "type": "p4185-sourceRow-qlink5802",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401259,7 +401852,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 GRAIN SPREAD",
-                "type": "p4204-sourceRow",
+                "type": "p4204-sourceRow-qlink5802",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401291,7 +401884,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 GRAIN SPREAD",
-                "type": "p4204-sourceRow",
+                "type": "p4204-sourceRow-qlink5802",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401323,7 +401916,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 GRAIN DETUNE",
-                "type": "p4206-sourceRow",
+                "type": "p4206-sourceRow-qlink5803",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401355,7 +401948,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 GRAIN DETUNE",
-                "type": "p4206-sourceRow",
+                "type": "p4206-sourceRow-qlink5803",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401387,7 +401980,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC FM WAVETABLE AMOUNT",
-                "type": "p4185-sourceRow",
+                "type": "p4185-sourceRow-qlink5804",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401419,7 +402012,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC FM WAVETABLE AMOUNT",
-                "type": "p4185-sourceRow",
+                "type": "p4185-sourceRow-qlink5804",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401831,7 +402424,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC FM CLASSIC AMOUNT",
-                "type": "p5595-sourceRow",
+                "type": "p5595-sourceRow-qlink5811",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401863,7 +402456,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC FM CLASSIC MODE",
-                "type": "p5594-sourceFMMode",
+                "type": "p5594-sourceFMMode-qlink5812",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401895,7 +402488,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC FM X-SYNC",
-                "type": "p4213-sourceRow-244x120-x-sync-flat",
+                "type": "p4213-sourceRow-244x120-x-sync-flat-qlink5811",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401927,7 +402520,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC FM WAVETABLE AMOUNT",
-                "type": "p4185-sourceRow-244x120-fm-flat",
+                "type": "p4185-sourceRow-244x120-fm-flat-qlink5811",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -401959,7 +402552,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC FM WAVETABLE MODE",
-                "type": "p4363-sourceFMMode",
+                "type": "p4363-sourceFMMode-qlink5812",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -402107,7 +402700,7 @@
               "componentData": {
                 "version": 1,
                 "name": "LEVEL",
-                "type": "p33-sourceRow",
+                "type": "p33-sourceRow-qlink5813",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -404854,7 +405447,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 3 CLASSIC SHAPE",
-                "type": "p4338-classicShape",
+                "type": "p4338-classicShape-qlink5807",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -404886,7 +405479,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 3 CLASSIC WAVEORWIDTH",
-                "type": "p4343-classicDual",
+                "type": "p4343-classicDual-qlink5808",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -404918,7 +405511,7 @@
               "componentData": {
                 "version": 1,
                 "name": "SEMITONE",
-                "type": "p34-sourceRow",
+                "type": "p34-sourceRow-qlink5810",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -404950,7 +405543,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 3 DETUNE",
-                "type": "p35-sourceRow",
+                "type": "p35-sourceRow-qlink5809",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -406097,7 +406690,7 @@
               "componentData": {
                 "version": 1,
                 "name": "CUTOFF",
-                "type": "p165-filtermini",
+                "type": "p165-filtermini-qlink4824",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -406129,7 +406722,7 @@
               "componentData": {
                 "version": 1,
                 "name": "FILTER 2 LINKED OFFSET",
-                "type": "p4369-filtermini",
+                "type": "p4369-filtermini-qlink4824",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -407015,7 +407608,11 @@
             }
           ]
         },
-        "qlinkBoundsData": []
+        "qlinkBoundsData": [
+          "24 176 1232 118",
+          "24 298 1232 118",
+          "24 420 1232 118"
+        ]
       },
       {
         "version": 1,

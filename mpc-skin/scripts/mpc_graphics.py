@@ -108,13 +108,16 @@ def bank_keys(bank):
 
 
 def native_mpc_parameter_aliases(parameters):
-    """Map high native handles to retired graph slots the MPC can address."""
+    """Map high native handles to retired slots the MPC can address."""
     retired=set(bank_keys(1))
     slots=[index for index,parameter in enumerate(parameters[:NATIVE_MPC_PARAMETER_LIMIT])
            if parameter['id'] in retired]
+    # Keep the graph alias order and use only obsolete picker fields as overflow.
+    slots.extend(index for index,parameter in enumerate(parameters[:NATIVE_MPC_PARAMETER_LIMIT])
+                 if parameter.get('retired') and not parameter.get('reserveHostSlot'))
     high=range(NATIVE_MPC_PARAMETER_LIMIT,len(parameters))
     if len(high)>len(slots):
-        raise ValueError('The native MPC parameter aliases exceed the retired graph slots')
+        raise ValueError('The native MPC parameter aliases exceed the retired handle slots')
     # Canonical IDs only append. Taking slots in schema order keeps existing
     # aliases stable while preserving every original parameter in chunks.
     return dict(zip(high,slots))

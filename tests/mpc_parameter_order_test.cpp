@@ -32,8 +32,8 @@ int main(int argc,char** argv){
         if(canonical<0){check(!reordered,"reordered interface has no empty slots");continue;}
         ++bound;
         if(reordered || effect.numParams<kParamCount)check(plugin->hostParameter(canonical)==host,"projected host/canonical mappings are bijective");
-        if(grouped)check(!isRetiredLegacyModulationParameter(canonical) && !isInternalEnvelopeParameter(canonical),
-                         "grouped profile omits retired routes and internal envelope metadata");
+        if(grouped)check(!isRetiredLegacyModulationParameter(canonical) && !isHostHiddenParameter(canonical),
+                         "grouped profile omits retired routes and internal controls");
         check(effect.getParameter(&effect,host)==plugin->hostParameterValue(canonical),"numeric slots read their intended canonical value");
         check(bool(effect.dispatcher(&effect,effCanBeAutomated,host,0,nullptr,0))==plugin->param(canonical).automatable,"automation eligibility is preserved");
         char name[32]{};VstParameterProperties props{};

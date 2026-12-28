@@ -9,7 +9,9 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'mpc-skin/scripts'))
 import mpc_graphics as graphics
 import mpc_effects
+import mpc_filter_panels
 import mpc_source_grid
+import mpc_source_panels
 from mpc_choice_panels import PAGE_SIZE
 import argparse
 import json
@@ -493,9 +495,16 @@ def descriptor(field):
     return d
 
 
+def native_q_link_routes():
+    yield from mpc_source_panels.native_q_link_routes()
+    yield from mpc_filter_panels.native_q_link_routes()
+
+
 def generate_header(parameters):
     editable=[i for i,p in enumerate(parameters) if not p.get('readonly') and not p['id'].startswith('browser.')]
-    patch_parameters=[i for i,p in enumerate(parameters) if i in editable or 'expression' in p]
+    # Old projects can still carry macro values that affect the rendered sound.
+    patch_parameters=[i for i,p in enumerate(parameters)
+                      if i in editable or 'expression' in p or p['id'].startswith('macro.')]
     byid={p['id']:i for i,p in enumerate(parameters)}
     lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>',f'constexpr int kParamCount={len(parameters)};',
            f'constexpr int kOscillator3ModeIndex={byid["oscillator3Mode"]},kOscillator3RoutingIndex={byid["oscillator3Routing"]};',
@@ -594,10 +603,9 @@ def generate_header(parameters):
            f'constexpr int kSettingsActiveVoicesIndex={byid["visual.settings.activeVoices"]};',
            f'constexpr int kSettingsNoteAllocationIndex={byid["visual.settings.noteAllocation"]};',
            f'constexpr int kSettingsAudioIssueIndex={byid["visual.settings.audioIssue"]};',
-           f'constexpr int kSettingsMissedCallbacksIndex={byid["visual.settings.missedCallbacks"]};',
-           'constexpr int kMacroStart=1;']
+           f'constexpr int kSettingsMissedCallbacksIndex={byid["visual.settings.missedCallbacks"]};']
     retired=[str(index) for index,p in enumerate(parameters) if p.get('retired')]
-    internal_envelopes=[str(index) for index,p in enumerate(parameters) if p.get('hostHidden')]
+    hidden=[str(index) for index,p in enumerate(parameters) if p.get('hostHidden')]
     lines+=['inline constexpr auto kRetiredLegacyModulationParameters=[] {',
             '    std::array<bool,kParamCount> result{};',
             f'    for(const int index:std::array<int,{len(retired)}>{{'+','.join(retired)+'})result[index]=true;',
@@ -606,13 +614,13 @@ def generate_header(parameters):
             'constexpr bool isRetiredLegacyModulationParameter(int index) noexcept {',
             '    return index>=0 && index<kParamCount && kRetiredLegacyModulationParameters[index];',
             '}',
-            'inline constexpr auto kInternalEnvelopeParameters=[] {',
+            'inline constexpr auto kHostHiddenParameters=[] {',
             '    std::array<bool,kParamCount> result{};',
-            f'    for(const int index:std::array<int,{len(internal_envelopes)}>{{'+','.join(internal_envelopes)+'})result[index]=true;',
+            f'    for(const int index:std::array<int,{len(hidden)}>{{'+','.join(hidden)+'})result[index]=true;',
             '    return result;',
             '}();',
-            'constexpr bool isInternalEnvelopeParameter(int index) noexcept {',
-            '    return index>=0 && index<kParamCount && kInternalEnvelopeParameters[index];',
+            'constexpr bool isHostHiddenParameter(int index) noexcept {',
+            '    return index>=0 && index<kParamCount && kHostHiddenParameters[index];',
             '}',
             'constexpr const char* mpcParameterNameOverride(int index) noexcept {',
             '    switch(index) {']
@@ -784,9 +792,10 @@ def generate_header(parameters):
     lines.append('constexpr int kUINavigationOpenIndex='+str(byid['ui.nav.open'])+';')
     lines.append('constexpr int kUIBrowserOpenIndex='+str(byid['ui.presets.open'])+';')
     knob_routes=list(mpc_source_grid.knob_routes())
-    lines.append('struct SharedKnobMode { int target,caption; };')
-    lines.append('struct SharedKnobBinding { int knob,caption,readout,selector,shape,wave,pulseCaption; std::array<SharedKnobMode,8> modes; };')
-    lines.append(f'inline constexpr std::array<SharedKnobBinding,{len(knob_routes)}> kSharedKnobs{{{{')
+    q_link_routes=list(native_q_link_routes())
+    lines.append('struct SharedKnobMode { int target,caption; const char* name=nullptr; };')
+    lines.append('struct SharedKnobBinding { int knob,caption,readout,selector,shape,wave,pulseCaption; std::array<SharedKnobMode,8> modes; int requireZero=-1,inactiveMode=-1; };')
+    lines.append(f'inline constexpr std::array<SharedKnobBinding,{len(knob_routes)+len(q_link_routes)}> kSharedKnobs{{{{')
     for identity,selector,region,targets in knob_routes:
         caption=byid[identity+'.caption'];choices=parameters[caption]['choices']
         modes=[f'{{{byid[t[0]]},{choices.index(t[1],1)}}}' if t else '{-1,0}' for t in targets]
@@ -797,6 +806,13 @@ def generate_header(parameters):
         shape=byid[region.replace('pulseRegion','shape')] if region else -1
         pulse=choices.index('PULSE WIDTH',1) if region else 0
         lines.append(f'    {{{byid[identity]},{caption},{byid[identity+".readout"]},{byid[selector]},{shape},{wave},{pulse},{{{{'+','.join(modes)+'}}},')
+    for identity,selector,region,targets,require_zero,inactive_mode in q_link_routes:
+        modes=[f'{{{byid[target[0]]},0,{json.dumps(target[1])}}}' if target else '{-1,0}' for target in targets]
+        modes+=['{-1,0}']*(8-len(modes))
+        wave=byid[region.replace('pulseRegion','waveOrWidth')] if region else -1
+        shape=byid[region.replace('pulseRegion','shape')] if region else -1
+        lines.append(f'    {{{byid[identity]},-1,-1,{byid[selector]},{shape},{wave},0,{{{{'+','.join(modes)+
+                     f'}}}},{byid[require_zero] if require_zero else -1},{inactive_mode}}},')
     lines.append('}};')
     choice_opens=[-1 if p.get('hostHidden') else byid.get('ui.choice.'+p['id']+'.open',-1) for p in parameters]
     lines.append('inline constexpr std::array<int,kParamCount> kChoiceOpenForParameter{'+','.join(map(str,choice_opens))+'};')
@@ -962,6 +978,19 @@ def main():
             extended=extended_effect_descriptor(next(f for f in fields if f['field']==parameter['field']))
             if extended:parameter.update(extended)
         key=parameter['id']
+        if key.startswith('macro.'):
+            parameter.update(readonly=True,hostHidden=True,reserveHostSlot=True)
+        if re.fullmatch(r'wavetable[0-2]\.interpolate',key):
+            # Portable wavetable playback still reads this saved fallback flag.
+            parameter.update(readonly=True,hostHidden=True,reserveHostSlot=True)
+        if re.fullmatch(r'ui\.choice\.wavetable[0-2]\.interpolate\.(open|page|cursor|confirm)',key):
+            parameter['hostHidden']=True
+        if key.startswith('browser.'):
+            parameter['readonly']=True
+            if key=='browser.category':parameter['ui_control']=True
+        if key.startswith('arpStep'):
+            # The step editor writes these patch fields through the skin.
+            parameter.update(readonly=True,ui_control=True)
         if NATIVE_MATRIX_FIELD.fullmatch(key):
             parameter.update(readonly=True,reserveHostSlot=True)
             group=matrix_choice_group(key)
@@ -1294,6 +1323,11 @@ def main():
         parameters.append(dict(id='visual.settings.missedCallbacks',name='Missed Callbacks',kind='int',
                                min=0,max=16777215,default=0,scale=1,unit='',readonly=True))
     add_soft_knob_settings_parameters(parameters)
+    existing={parameter['id'] for parameter in parameters}
+    for identity,*_ in native_q_link_routes():
+        if identity not in existing:
+            parameters.append(dict(id=identity,name='Editor '+identity[3:],kind='float',min=0,max=1,
+                                   default=0,scale=1,unit='',readonly=True))
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         identity=parameter['id']
@@ -1303,6 +1337,8 @@ def main():
         # The parameter list can use group prefixes while the editor retains its own labels.
         host_name=(LFO_CONTROL_NAMES.get(identity) or fx_parameter_name(identity)
                    or arp_parameter_name(identity,parameter['name']))
+        if identity=='pan':
+            host_name='Patch Pan'
         if host_name and host_name!=parameter['name']:parameter['hostName']=host_name
     schema.write_text(json.dumps(parameters,indent=2)+'\n');generate_header(parameters)
     print(f'{len(fields)} native fields, {len(parameters)} total parameters; every native field bound.')

@@ -834,7 +834,7 @@ class MpcSkinTests(unittest.TestCase):
         byid={p['id']:i for i,p in enumerate(self.params)}
         knobs={s['index'] for s in main['slots'] if s['style']=='mainfilter'}
         self.assertEqual(knobs,{byid[k] for k in ['cutoffHz','resonanceQ','cutoff2Hz','resonance2Q']})
-        self.assertEqual(sum(s['style']=='macro' for s in main['slots']),8)
+        self.assertFalse(any(self.params[s['index']]['id'].startswith('macro.') for s in main['slots']))
         rows=[s for s in main['slots'] if self.params[s['index']]['id'].startswith('browser.load.')]
         self.assertEqual(len(rows),21)
         self.assertEqual(len({s['x'] for s in rows}),3)
@@ -1902,7 +1902,7 @@ class MpcSkinTests(unittest.TestCase):
             available=f'Parameter {byid[f"ui.qlink.{12+index}"]}'
             readout=f'Parameter {byid[f"ui.qlink.{4+index}"]}'
             node=next(n for n in children if n['componentData']['name']==f'Soft Knob {index+1}')
-            self.assertEqual(qlinks[f'Q-Link {9+index}'],dial)
+            self.assertEqual(qlinks[f'Q-Link {index+1}'],dial)
             physical=program_qlinks[f'Q-Link {index+1}']
             self.assertEqual(aliases.get(physical,physical),dial)
             self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':f'Parameter {dial}'}])
@@ -1980,8 +1980,10 @@ class MpcSkinTests(unittest.TestCase):
         filters=next(row for row in native_links if (row['Tab'],row['SubTab'])==(3,1))
         index=byid['ui.filter2.cutoffOrOffset']
         self.assertEqual(filters['Q-Links']['Q-Link 14'],self.native_aliases.get(index,index))
+        page=next(page for page in self.layout if page['kind']=='filterpanels')
         for identity in ('cutoff2Hz','filter1.graph.offset'):
-            definition=self.defs[f'p{byid[identity]}-filtermini']
+            slot=next(slot for slot in page['slots'] if slot['index']==byid[identity])
+            definition=self._control_definition(page,slot)
             outline(definition)
             action=next(item for item in definition['actions'] if item['handler']=='Q-Link')
             self.assertEqual(action['handleName'],f'Parameter {index}')
@@ -2020,6 +2022,8 @@ class MpcSkinTests(unittest.TestCase):
             links=self._native_screen_qlinks(registered[subtab])
             expected={9+osc:f'oscillator{osc+1}Semitones',13+osc:f'source{osc}.algorithm'}
             if detune:expected[5+osc]=detune
+            adaptive={0:(1,2,3,4,7,15),1:(1,2,3,4,7,8,15,16),2:(1,2,7,11)}
+            expected.update({slot:f'ui.osc{osc+1}.link{slot}' for slot in adaptive[osc]})
             if osc==2:
                 expected.update({5:'noiseLevel',
                                  9:'unisonDetuneCents',10:'unisonStereoSpread',12:'tiModulation.noiseColor',
@@ -2041,6 +2045,7 @@ class MpcSkinTests(unittest.TestCase):
                    'hyper1.sync'}
         self.assertEqual({self.params[slot['index']]['id'] for slot in common['slots']},
                          set(common_links.values())|secondary)
+        common_links.update({slot:f'ui.oscCommon.link{slot}' for slot in (3,5,7,16)})
         self.assertEqual(self._native_screen_qlinks(registered[2]),
                          {f'Q-Link {slot}':byid[common_links[slot]] if slot in common_links else -1
                           for slot in range(1,17)})
@@ -2230,7 +2235,9 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(list(aliases),list(range(limit,len(self.params))))
         self.assertEqual(len(aliases),len(set(aliases.values())))
         retired=set(mpc_graphics.bank_keys(1))
-        self.assertTrue(all(index<limit and self.params[index]['id'] in retired for index in aliases.values()))
+        self.assertTrue(all(index<limit and (self.params[index]['id'] in retired or
+                        (self.params[index].get('retired') and not self.params[index].get('reserveHostSlot')))
+                            for index in aliases.values()))
         used={int(match) for _,value in self.sdk_validation.walk(self.native_tui) if isinstance(value,str)
               for match in re.findall(r'\bParameter (\d+)\b',value)}
         self.assertTrue(used)
@@ -2392,15 +2399,62 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual({self.params[slot['index']]['id'] for slot in common['slots']},
                          {pair[0] for group in mpc_filter_panels.GROUPS for pair in group if pair})
         byid={parameter['id']:index for index,parameter in enumerate(self.params)}
-        expected=['filter1KeyTracking','filter2KeyTracking',None,None,
-                  'filter1EnvelopeOctaves','filter2EnvelopeOctaves',None,None,
-                  'resonanceQ','resonance2Q',None,None,
+        expected=['filter1KeyTracking','filter2KeyTracking','filter1VelocityEnvelope','filter2VelocityEnvelope',
+                  'filter1EnvelopeOctaves','filter2EnvelopeOctaves','filter1VelocityResonance','filter2VelocityResonance',
+                  'resonanceQ','resonance2Q','filter1EnvelopePositive','filter2EnvelopePositive',
                   'cutoffHz','ui.filter2.cutoffOrOffset','filter1Mode','filter2Mode']
         self.assertEqual(self._native_screen_qlinks(tabs[0]),
                          {f'Q-Link {slot}':byid[identity] if identity else -1
                           for slot,identity in enumerate(expected,1)})
         self.assertEqual(self._native_screen_qlinks(tabs[1]),
-                         {f'Q-Link {slot}':-1 for slot in range(1,17)})
+                         {f'Q-Link {slot}':byid.get(f'ui.filterCommon.link{slot}',-1) for slot in range(1,17)})
+
+    def test_native_tab_screen_q_links_cover_visible_oscillator_and_filter_common_controls(self):
+        self._require_native_tabs()
+        import itertools
+        import mpc_filter_panels
+        import mpc_source_grid
+        import mpc_source_panels
+        routes={identity:(selector,targets,require_zero,inactive)
+                for identity,selector,_,targets,require_zero,inactive in
+                itertools.chain(mpc_source_panels.native_q_link_routes(),mpc_filter_panels.native_q_link_routes())}
+
+        def resolve(page,selection):
+            names=[]
+            for canonical in self._native_screen_qlinks(self._page_tab(page)).values():
+                if canonical<0:continue
+                identity=self.params[canonical]['id']
+                if identity in routes:
+                    selector,targets,require_zero,inactive=routes[identity]
+                    mode=inactive if require_zero and selection[require_zero]!=0 else selection[selector]
+                    if targets[mode]:names.append(targets[mode][0])
+                else:names.append(identity)
+            return names
+
+        pages={page['title']:page for page in self.layout}
+        for osc,title in enumerate((NATIVE_OSC_PAGES[0],NATIVE_OSC_PAGES[1],NATIVE_OSC_PAGES[3])):
+            page=pages[title]
+            selector=mpc_source_grid.mode_id(osc)
+            for mode in range(3 if osc==2 else 8):
+                visible=[self.params[slot['index']]['id'] for slot in page['slots']
+                         if slot.get('family') in (None,mode)]
+                self.assertCountEqual(resolve(page,{selector:mode}),visible,(title,mode))
+        common=pages[NATIVE_OSC_PAGES[2]]
+        for osc1,osc2,osc3 in itertools.product(range(8),range(8),range(3)):
+            visible=[]
+            for slot in common['slots']:
+                identity=self.params[slot['index']]['id']
+                modes=slot.get('osc2_modes')
+                if modes and not modes[0]<=osc2<=modes[1]:continue
+                if identity=='oscillator3Level' and osc3!=2:continue
+                if identity=='subWaveform' and (osc1!=0 or osc2==1):continue
+                visible.append(identity)
+            self.assertCountEqual(resolve(common,{'source0.algorithm':osc1,'source1.algorithm':osc2,
+                                                  'oscillator3Mode':osc3}),visible,(osc1,osc2,osc3))
+        common=pages['FILTER COMMON']
+        for mode in range(3):
+            visible=[self.params[slot['index']]['id'] for slot in common['slots'] if slot['detail_state']==mode]
+            self.assertCountEqual(resolve(common,{'ui.filter.settings':mode}),visible)
 
     def test_native_tab_filter_link_selects_direct_cutoff_or_offset(self):
         self._require_native_tabs()

@@ -94,14 +94,20 @@ The native MPC **OSC** tab has four pages, in this order.
 
 - **Oscillator 1** shows its waveform and controls for the selected type.
 - **Oscillator 2** shows its waveform and type controls, including FM Mode
-  alongside Wavetable for table-based types. Both pages place the interpolation
-  switch below the wavetable display and Pulse Width beside the Classic Shape.
+  alongside Wavetable for table-based types. Both pages offer an Interpolation
+  knob for table-based types and place Pulse Width beside the Classic Shape.
 - **Common / FM / Mixer** groups sync, Filter Env, Phase Init, pulse-width
   velocity and Portamento. Its FM section
   shows the controls for OSC2's current type and includes filter and velocity
   modulation depths. The oscillator mixer runs along the bottom.
 - **Osc 3 / Unison / Noise / Punch** groups the OSC3 editor, Unison, Noise
   Volume and Color, and Punch Intensity.
+
+In Screen Q-Link mode, OSC and Filter Common banks follow the visible control
+at each assigned position. Hidden positions read **Unassigned**. The primary
+FILTER screen uses its sixteen slots for controls shown in every filter mode.
+Analog Drive and Cutoff Link have Q-Links in Filter Common’s Routing / Voice
+view.
 
 The OSC3 Type menu offers Off, Slave and Classic. Slave follows OSC2's
 waveform, pitch, shape and modulation at the OSC2 mix balance. Classic enables

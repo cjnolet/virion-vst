@@ -19,7 +19,10 @@
     "max": 100,
     "default": 50,
     "scale": 1,
-    "unit": "%"
+    "unit": "%",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true
   },
   {
     "id": "macro.resonance",
@@ -29,7 +32,10 @@
     "max": 100,
     "default": 50,
     "scale": 1,
-    "unit": "%"
+    "unit": "%",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true
   },
   {
     "id": "macro.movement",
@@ -39,7 +45,10 @@
     "max": 100,
     "default": 50,
     "scale": 1,
-    "unit": "%"
+    "unit": "%",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true
   },
   {
     "id": "macro.character",
@@ -49,7 +58,10 @@
     "max": 100,
     "default": 0,
     "scale": 1,
-    "unit": "%"
+    "unit": "%",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true
   },
   {
     "id": "macro.attack",
@@ -59,7 +71,10 @@
     "max": 100,
     "default": 50,
     "scale": 1,
-    "unit": "%"
+    "unit": "%",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true
   },
   {
     "id": "macro.release",
@@ -69,7 +84,10 @@
     "max": 100,
     "default": 50,
     "scale": 1,
-    "unit": "%"
+    "unit": "%",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true
   },
   {
     "id": "macro.space",
@@ -79,7 +97,10 @@
     "max": 100,
     "default": 0,
     "scale": 1,
-    "unit": "%"
+    "unit": "%",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true
   },
   {
     "id": "macro.width",
@@ -89,7 +110,10 @@
     "max": 100,
     "default": 100,
     "scale": 1,
-    "unit": "%"
+    "unit": "%",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true
   },
   {
     "id": "ti2Amplitude",
@@ -343,7 +367,10 @@
     "min": 0,
     "max": 1,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true
   },
   {
     "id": "classic0.id",
@@ -571,7 +598,10 @@
     "min": 0,
     "max": 1,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true
   },
   {
     "id": "classic1.id",
@@ -799,7 +829,10 @@
     "min": 0,
     "max": 1,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true
   },
   {
     "id": "classic2.id",
@@ -1507,7 +1540,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 01 length"
+    "hostName": "Arp Step 01 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep0.velocity",
@@ -1520,7 +1555,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 01 velocity"
+    "hostName": "Arp Step 01 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep0.enabled",
@@ -1533,7 +1570,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 01 enabled"
+    "hostName": "Arp Step 01 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep1.length",
@@ -1546,7 +1585,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 02 length"
+    "hostName": "Arp Step 02 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep1.velocity",
@@ -1559,7 +1600,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 02 velocity"
+    "hostName": "Arp Step 02 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep1.enabled",
@@ -1572,7 +1615,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 02 enabled"
+    "hostName": "Arp Step 02 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep2.length",
@@ -1585,7 +1630,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 03 length"
+    "hostName": "Arp Step 03 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep2.velocity",
@@ -1598,7 +1645,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 03 velocity"
+    "hostName": "Arp Step 03 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep2.enabled",
@@ -1611,7 +1660,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 03 enabled"
+    "hostName": "Arp Step 03 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep3.length",
@@ -1624,7 +1675,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 04 length"
+    "hostName": "Arp Step 04 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep3.velocity",
@@ -1637,7 +1690,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 04 velocity"
+    "hostName": "Arp Step 04 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep3.enabled",
@@ -1650,7 +1705,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 04 enabled"
+    "hostName": "Arp Step 04 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep4.length",
@@ -1663,7 +1720,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 05 length"
+    "hostName": "Arp Step 05 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep4.velocity",
@@ -1676,7 +1735,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 05 velocity"
+    "hostName": "Arp Step 05 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep4.enabled",
@@ -1689,7 +1750,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 05 enabled"
+    "hostName": "Arp Step 05 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep5.length",
@@ -1702,7 +1765,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 06 length"
+    "hostName": "Arp Step 06 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep5.velocity",
@@ -1715,7 +1780,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 06 velocity"
+    "hostName": "Arp Step 06 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep5.enabled",
@@ -1728,7 +1795,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 06 enabled"
+    "hostName": "Arp Step 06 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep6.length",
@@ -1741,7 +1810,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 07 length"
+    "hostName": "Arp Step 07 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep6.velocity",
@@ -1754,7 +1825,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 07 velocity"
+    "hostName": "Arp Step 07 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep6.enabled",
@@ -1767,7 +1840,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 07 enabled"
+    "hostName": "Arp Step 07 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep7.length",
@@ -1780,7 +1855,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 08 length"
+    "hostName": "Arp Step 08 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep7.velocity",
@@ -1793,7 +1870,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 08 velocity"
+    "hostName": "Arp Step 08 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep7.enabled",
@@ -1806,7 +1885,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 08 enabled"
+    "hostName": "Arp Step 08 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep8.length",
@@ -1819,7 +1900,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 09 length"
+    "hostName": "Arp Step 09 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep8.velocity",
@@ -1832,7 +1915,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 09 velocity"
+    "hostName": "Arp Step 09 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep8.enabled",
@@ -1845,7 +1930,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 09 enabled"
+    "hostName": "Arp Step 09 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep9.length",
@@ -1858,7 +1945,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 10 length"
+    "hostName": "Arp Step 10 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep9.velocity",
@@ -1871,7 +1960,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 10 velocity"
+    "hostName": "Arp Step 10 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep9.enabled",
@@ -1884,7 +1975,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 10 enabled"
+    "hostName": "Arp Step 10 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep10.length",
@@ -1897,7 +1990,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 11 length"
+    "hostName": "Arp Step 11 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep10.velocity",
@@ -1910,7 +2005,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 11 velocity"
+    "hostName": "Arp Step 11 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep10.enabled",
@@ -1923,7 +2020,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 11 enabled"
+    "hostName": "Arp Step 11 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep11.length",
@@ -1936,7 +2035,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 12 length"
+    "hostName": "Arp Step 12 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep11.velocity",
@@ -1949,7 +2050,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 12 velocity"
+    "hostName": "Arp Step 12 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep11.enabled",
@@ -1962,7 +2065,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 12 enabled"
+    "hostName": "Arp Step 12 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep12.length",
@@ -1975,7 +2080,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 13 length"
+    "hostName": "Arp Step 13 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep12.velocity",
@@ -1988,7 +2095,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 13 velocity"
+    "hostName": "Arp Step 13 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep12.enabled",
@@ -2001,7 +2110,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 13 enabled"
+    "hostName": "Arp Step 13 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep13.length",
@@ -2014,7 +2125,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 14 length"
+    "hostName": "Arp Step 14 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep13.velocity",
@@ -2027,7 +2140,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 14 velocity"
+    "hostName": "Arp Step 14 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep13.enabled",
@@ -2040,7 +2155,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 14 enabled"
+    "hostName": "Arp Step 14 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep14.length",
@@ -2053,7 +2170,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 15 length"
+    "hostName": "Arp Step 15 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep14.velocity",
@@ -2066,7 +2185,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 15 velocity"
+    "hostName": "Arp Step 15 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep14.enabled",
@@ -2079,7 +2200,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 15 enabled"
+    "hostName": "Arp Step 15 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep15.length",
@@ -2092,7 +2215,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 16 length"
+    "hostName": "Arp Step 16 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep15.velocity",
@@ -2105,7 +2230,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 16 velocity"
+    "hostName": "Arp Step 16 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep15.enabled",
@@ -2118,7 +2245,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 16 enabled"
+    "hostName": "Arp Step 16 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep16.length",
@@ -2131,7 +2260,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 17 length"
+    "hostName": "Arp Step 17 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep16.velocity",
@@ -2144,7 +2275,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 17 velocity"
+    "hostName": "Arp Step 17 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep16.enabled",
@@ -2157,7 +2290,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 17 enabled"
+    "hostName": "Arp Step 17 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep17.length",
@@ -2170,7 +2305,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 18 length"
+    "hostName": "Arp Step 18 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep17.velocity",
@@ -2183,7 +2320,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 18 velocity"
+    "hostName": "Arp Step 18 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep17.enabled",
@@ -2196,7 +2335,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 18 enabled"
+    "hostName": "Arp Step 18 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep18.length",
@@ -2209,7 +2350,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 19 length"
+    "hostName": "Arp Step 19 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep18.velocity",
@@ -2222,7 +2365,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 19 velocity"
+    "hostName": "Arp Step 19 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep18.enabled",
@@ -2235,7 +2380,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 19 enabled"
+    "hostName": "Arp Step 19 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep19.length",
@@ -2248,7 +2395,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 20 length"
+    "hostName": "Arp Step 20 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep19.velocity",
@@ -2261,7 +2410,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 20 velocity"
+    "hostName": "Arp Step 20 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep19.enabled",
@@ -2274,7 +2425,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 20 enabled"
+    "hostName": "Arp Step 20 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep20.length",
@@ -2287,7 +2440,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 21 length"
+    "hostName": "Arp Step 21 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep20.velocity",
@@ -2300,7 +2455,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 21 velocity"
+    "hostName": "Arp Step 21 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep20.enabled",
@@ -2313,7 +2470,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 21 enabled"
+    "hostName": "Arp Step 21 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep21.length",
@@ -2326,7 +2485,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 22 length"
+    "hostName": "Arp Step 22 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep21.velocity",
@@ -2339,7 +2500,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 22 velocity"
+    "hostName": "Arp Step 22 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep21.enabled",
@@ -2352,7 +2515,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 22 enabled"
+    "hostName": "Arp Step 22 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep22.length",
@@ -2365,7 +2530,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 23 length"
+    "hostName": "Arp Step 23 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep22.velocity",
@@ -2378,7 +2545,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 23 velocity"
+    "hostName": "Arp Step 23 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep22.enabled",
@@ -2391,7 +2560,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 23 enabled"
+    "hostName": "Arp Step 23 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep23.length",
@@ -2404,7 +2575,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 24 length"
+    "hostName": "Arp Step 24 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep23.velocity",
@@ -2417,7 +2590,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 24 velocity"
+    "hostName": "Arp Step 24 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep23.enabled",
@@ -2430,7 +2605,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 24 enabled"
+    "hostName": "Arp Step 24 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep24.length",
@@ -2443,7 +2620,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 25 length"
+    "hostName": "Arp Step 25 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep24.velocity",
@@ -2456,7 +2635,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 25 velocity"
+    "hostName": "Arp Step 25 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep24.enabled",
@@ -2469,7 +2650,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 25 enabled"
+    "hostName": "Arp Step 25 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep25.length",
@@ -2482,7 +2665,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 26 length"
+    "hostName": "Arp Step 26 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep25.velocity",
@@ -2495,7 +2680,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 26 velocity"
+    "hostName": "Arp Step 26 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep25.enabled",
@@ -2508,7 +2695,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 26 enabled"
+    "hostName": "Arp Step 26 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep26.length",
@@ -2521,7 +2710,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 27 length"
+    "hostName": "Arp Step 27 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep26.velocity",
@@ -2534,7 +2725,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 27 velocity"
+    "hostName": "Arp Step 27 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep26.enabled",
@@ -2547,7 +2740,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 27 enabled"
+    "hostName": "Arp Step 27 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep27.length",
@@ -2560,7 +2755,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 28 length"
+    "hostName": "Arp Step 28 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep27.velocity",
@@ -2573,7 +2770,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 28 velocity"
+    "hostName": "Arp Step 28 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep27.enabled",
@@ -2586,7 +2785,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 28 enabled"
+    "hostName": "Arp Step 28 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep28.length",
@@ -2599,7 +2800,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 29 length"
+    "hostName": "Arp Step 29 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep28.velocity",
@@ -2612,7 +2815,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 29 velocity"
+    "hostName": "Arp Step 29 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep28.enabled",
@@ -2625,7 +2830,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 29 enabled"
+    "hostName": "Arp Step 29 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep29.length",
@@ -2638,7 +2845,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 30 length"
+    "hostName": "Arp Step 30 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep29.velocity",
@@ -2651,7 +2860,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 30 velocity"
+    "hostName": "Arp Step 30 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep29.enabled",
@@ -2664,7 +2875,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 30 enabled"
+    "hostName": "Arp Step 30 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep30.length",
@@ -2677,7 +2890,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 31 length"
+    "hostName": "Arp Step 31 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep30.velocity",
@@ -2690,7 +2905,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 31 velocity"
+    "hostName": "Arp Step 31 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep30.enabled",
@@ -2703,7 +2920,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 31 enabled"
+    "hostName": "Arp Step 31 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep31.length",
@@ -2716,7 +2935,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 32 length"
+    "hostName": "Arp Step 32 length",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep31.velocity",
@@ -2729,7 +2950,9 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 32 velocity"
+    "hostName": "Arp Step 32 velocity",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "arpStep31.enabled",
@@ -2742,7 +2965,9 @@
     "max": 1,
     "scale": 1,
     "unit": "",
-    "hostName": "Arp Step 32 enabled"
+    "hostName": "Arp Step 32 enabled",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "unison",
@@ -3498,7 +3723,8 @@
     "min": -100,
     "max": 100,
     "scale": 0.01,
-    "unit": "%"
+    "unit": "%",
+    "hostName": "Patch Pan"
   },
   {
     "id": "effects.drive",
@@ -12741,7 +12967,9 @@
     "max": 24,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "browser.page",
@@ -12762,7 +12990,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.next",
@@ -12772,7 +13001,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.0",
@@ -12782,7 +13012,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.1",
@@ -12792,7 +13023,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.2",
@@ -12802,7 +13034,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.3",
@@ -12812,7 +13045,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.4",
@@ -12822,7 +13056,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.5",
@@ -12832,7 +13067,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.6",
@@ -12842,7 +13078,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.current",
@@ -13087,7 +13324,8 @@
     "default": 0,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "hostHidden": true
   },
   {
     "id": "ui.choice.wavetable0.interpolate.page",
@@ -13102,7 +13340,8 @@
     "menuChoices": [
       "1",
       "2"
-    ]
+    ],
+    "hostHidden": true
   },
   {
     "id": "ui.choice.classic0.id.open",
@@ -13178,7 +13417,8 @@
     "default": 0,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "hostHidden": true
   },
   {
     "id": "ui.choice.wavetable1.interpolate.page",
@@ -13193,7 +13433,8 @@
     "menuChoices": [
       "1",
       "2"
-    ]
+    ],
+    "hostHidden": true
   },
   {
     "id": "ui.choice.classic1.id.open",
@@ -13269,7 +13510,8 @@
     "default": 0,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "hostHidden": true
   },
   {
     "id": "ui.choice.wavetable2.interpolate.page",
@@ -13284,7 +13526,8 @@
     "menuChoices": [
       "1",
       "2"
-    ]
+    ],
+    "hostHidden": true
   },
   {
     "id": "ui.choice.classic2.id.open",
@@ -38593,7 +38836,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.8",
@@ -38603,7 +38847,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.9",
@@ -38613,7 +38858,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.10",
@@ -38623,7 +38869,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.11",
@@ -38633,7 +38880,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.12",
@@ -38643,7 +38891,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.13",
@@ -38653,7 +38902,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.14",
@@ -38663,7 +38913,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.15",
@@ -38673,7 +38924,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.16",
@@ -38683,7 +38935,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.17",
@@ -38693,7 +38946,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.18",
@@ -38703,7 +38957,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.19",
@@ -38713,7 +38968,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.load.20",
@@ -38723,7 +38979,8 @@
     "max": 1,
     "default": 0,
     "scale": 1,
-    "unit": ""
+    "unit": "",
+    "readonly": true
   },
   {
     "id": "browser.row.7",
@@ -51940,7 +52197,8 @@
     "choices": [
       "Off",
       "On"
-    ]
+    ],
+    "hostHidden": true
   },
   {
     "id": "ui.choice.wavetable0.interpolate.confirm",
@@ -51951,7 +52209,8 @@
     "default": 0,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "hostHidden": true
   },
   {
     "id": "ui.choice.classic0.id.cursor",
@@ -52178,7 +52437,8 @@
     "choices": [
       "Off",
       "On"
-    ]
+    ],
+    "hostHidden": true
   },
   {
     "id": "ui.choice.wavetable1.interpolate.confirm",
@@ -52189,7 +52449,8 @@
     "default": 0,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "hostHidden": true
   },
   {
     "id": "ui.choice.classic1.id.cursor",
@@ -52416,7 +52677,8 @@
     "choices": [
       "Off",
       "On"
-    ]
+    ],
+    "hostHidden": true
   },
   {
     "id": "ui.choice.wavetable2.interpolate.confirm",
@@ -52427,7 +52689,8 @@
     "default": 0,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "hostHidden": true
   },
   {
     "id": "ui.choice.classic2.id.cursor",
@@ -79420,6 +79683,369 @@
     "default": 0,
     "min": 0,
     "max": 1,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc1.link1",
+    "name": "Editor osc1.link1",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc1.link2",
+    "name": "Editor osc1.link2",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc1.link3",
+    "name": "Editor osc1.link3",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc1.link4",
+    "name": "Editor osc1.link4",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc1.link7",
+    "name": "Editor osc1.link7",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc1.link15",
+    "name": "Editor osc1.link15",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc2.link1",
+    "name": "Editor osc2.link1",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc2.link2",
+    "name": "Editor osc2.link2",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc2.link3",
+    "name": "Editor osc2.link3",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc2.link4",
+    "name": "Editor osc2.link4",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc2.link7",
+    "name": "Editor osc2.link7",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc2.link8",
+    "name": "Editor osc2.link8",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc2.link15",
+    "name": "Editor osc2.link15",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc2.link16",
+    "name": "Editor osc2.link16",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc3.link1",
+    "name": "Editor osc3.link1",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc3.link2",
+    "name": "Editor osc3.link2",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc3.link7",
+    "name": "Editor osc3.link7",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.osc3.link11",
+    "name": "Editor osc3.link11",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.oscCommon.link16",
+    "name": "Editor oscCommon.link16",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.oscCommon.link7",
+    "name": "Editor oscCommon.link7",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.oscCommon.link3",
+    "name": "Editor oscCommon.link3",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.oscCommon.link5",
+    "name": "Editor oscCommon.link5",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.filterCommon.link13",
+    "name": "Editor filterCommon.link13",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.filterCommon.link14",
+    "name": "Editor filterCommon.link14",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.filterCommon.link15",
+    "name": "Editor filterCommon.link15",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.filterCommon.link16",
+    "name": "Editor filterCommon.link16",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.filterCommon.link9",
+    "name": "Editor filterCommon.link9",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.filterCommon.link10",
+    "name": "Editor filterCommon.link10",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.filterCommon.link11",
+    "name": "Editor filterCommon.link11",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.filterCommon.link12",
+    "name": "Editor filterCommon.link12",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.filterCommon.link5",
+    "name": "Editor filterCommon.link5",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.filterCommon.link6",
+    "name": "Editor filterCommon.link6",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.filterCommon.link7",
+    "name": "Editor filterCommon.link7",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0,
     "scale": 1,
     "unit": "",
     "readonly": true

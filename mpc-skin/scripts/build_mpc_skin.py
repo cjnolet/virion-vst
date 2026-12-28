@@ -210,12 +210,10 @@ def build_pages(parameters,*,native_tabs=False):
     mixer=['oscillatorMix','oscillator12Level','oscillator3Level','subLevel','subWaveform','ringModLevel']
     mix=mixer+['noiseLevel','unison']
     filters=['cutoffHz','resonanceQ','cutoff2Hz','resonance2Q']
-    macros=[f'macro.{k}' for k in ['brightness','resonance','movement','character','attack','release','space','width']]
     interpolation_switches={f'wavetable{osc}.interpolate' for osc in range(3)}
     used.update(table[key] for key in ('gain','project.masterVolume'))  # Settings or legacy header levels.
     used.update(table[key] for key in mpc_pitch_bend_settings.PARAMETERS)
     if native_tabs:
-        used.update(table[key] for key in macros)
         # Retain legacy OSC3 parameter IDs for existing projects and automation.
         used.update(table[key] for key in mpc_source_panels.source_keys(2))
         page('MAIN','PERFORMANCE',filters,'performance')
@@ -232,7 +230,7 @@ def build_pages(parameters,*,native_tabs=False):
             pages[-1].update(source_ids=[osc],mixer=False,native_subtab=subtab)
     else:
         used.update(table[key] for key,_,_ in (*mpc_source_panels.NOISE_CONTROLS,mpc_source_panels.PUNCH_CONTROL))
-        page('MAIN','PERFORMANCE MACROS',macros+filters,'macros')
+        page('MAIN','PERFORMANCE',filters,'legacyPerformance')
         page('OSC','OSC MIX',mix,'sources')
         pages[-1].update(source_ids=[],mixer=True)
         for osc in range(3):
@@ -247,13 +245,12 @@ def build_pages(parameters,*,native_tabs=False):
     else:
         if mpc_source_grid.OSC3_MODE_ID in table:
             used.add(table[mpc_source_grid.OSC3_MODE_ID])  # The shipping editor owns this selector.
-        other=[p['id'] for i,p in enumerate(parameters) if i not in used and p['id'] not in ('keyMode','tiModulation.portamento','ti2ClassicFilters','ti2Serial6','analogDriveRaw') and
+        # Keep the former switch positions empty so the remaining legacy controls stay put.
+        other=[p['id'] for i,p in enumerate(parameters) if (i not in used or p['id'] in interpolation_switches) and p['id'] not in ('keyMode','tiModulation.portamento','ti2ClassicFilters','ti2Serial6','analogDriveRaw') and
                not p['id'].startswith(('ti2Amplitude','ti2FilterEnvelope','amplitude','filter','mod','matrix','lfo','arp','effects','cutoff','resonance','keyTracking','velocityToCutoff','pan'))]
         other=list(dict.fromkeys(other+['detuneCents','oscillator3DetuneCents','pulseWidth','pulseWidth2','oscillator2Semitones']))
         assert len(other)<=16,'OSC More must fit one scene'
         page('OSC','OSC COMMON',[None if key in interpolation_switches else key for key in other])
-    # Existing patches and host automation still use these legacy boolean fields.
-    used.update(table[key] for key in interpolation_switches)
     page('FILTER','DUAL FILTERS',mpc_filter_panels.panel_keys(),'filterpanels')
     page('FILTER','FILTER COMMON',mpc_filter_panels.detail_keys(),'filterdetails')
     envelope_keys=[prefix+'.'+stage for prefix in ['amplitude','filterEnvelope','modEnvelope0','modEnvelope1']
@@ -394,6 +391,7 @@ def build(sdk, *, native_tabs=False):
                 suffix=re.sub(r'[^a-z0-9]+','-',signature[2].lower()).strip('-')
                 variants[signature]=key if not variants else key+f'-{w}x{h}-'+suffix+('-flat' if flat_readout else '')
             key=variants[signature]
+        if qlink is not None:key+=f'-qlink{qlink}'
         exists=any(k==key for k in defined)
         if not exists:
             defined.add(key)
@@ -418,7 +416,7 @@ def build(sdk, *, native_tabs=False):
             elif style in ('sourceFMMode','filterSelect'):
                 body=key+'Body'
                 define(body,[label('value',None,f'12 0 {w-52} 48',16 if w<200 else 20,'fff4f3ef','Value'),label('arrow','v',f'{w-28} 0 20 48',18,'fff4f3ef')],
-                    [ui.action('Mouse Down','Q-Link','Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')])
+                    [ui.action('Mouse Down','Q-Link',f'Parameter {qlink}' if qlink is not None else 'Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')])
                 children=[label('name',title,f'0 0 {w} 22',14,'fff4f3ef',align='horizontallyCentred verticallyCentred'),
                     ui.entry('mode selector',body,ui.obj(('version',1),('handleName','Data')),f'0 30 {w} 48','Yes','Show','Always')]
             elif style=='sourceRow':
@@ -449,12 +447,6 @@ def build(sdk, *, native_tabs=False):
             elif opens_menu:
                 children=[label('name',title,f'10 0 {w-20} 24',12 if style=='source' else 15 if style=='mixer' else 14 if style=='wtmini' else 16 if style=='compact' else 19),label('value',None,f'6 26 {w-24} {h-28}',12 if style=='source' else 16 if style=='wtmini' else 20 if style=='compact' else 24,'fff4f3ef','Value'),label('arrow','v',f'{w-24} 26 20 {h-28}',20,'fff4f3ef')]
                 if style=='source':children.insert(0,ui.entry('menu background','Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image','source-menu-background.png')),'0 24 88 74','No','Show','Always'))
-            elif style=='macro':
-                hint=theme.MACRO_HINTS[index-1]
-                children=[label('name',title.upper(),'0 0 288 24',20,'fff4f3ef',align='horizontallyCentred verticallyCentred'),
-                    ui.entry('dial','Knob',ui.knob_filmstrip_data('knob-80-uni.png',127),'28 22 80 80','No','Show','Always'),
-                    label('value',None,'124 40 154 40',23,'fff4f3ef','Value',unit=p['unit']),
-                    label('hint',hint,'0 100 288 24',16,'ffb8bac0',align='horizontallyCentred verticallyCentred')]
             elif style=='filtermini':
                 children=[label('name',title,'0 0 136 20',14,'fff4f3ef',align='horizontallyCentred verticallyCentred'),ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),'36 22 64 64','No','Show','Always'),label('value',None,'0 88 136 22',14,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])]
             elif style=='sourceTune':
@@ -608,7 +600,7 @@ def build(sdk, *, native_tabs=False):
         if page['kind']=='settingsadvanced':
             d.text((242 if branded else 226,20),page['title'],font=font(30,True),fill=WHITE)
         else:
-            d.text((242 if branded else 226,25),'PERFORMANCE' if page['kind']=='macros' else page['title'],font=font(20,True),fill=WHITE)
+            d.text((242 if branded else 226,25),page['title'],font=font(20,True),fill=WHITE)
         children=[];rects=[];slots=[];mapping={f'Q-Link {n}':-1 for n in range(1,17)}
         for identity,name,_,x,_ in (() if native_tabs else HEADER_LEVELS):
             children.append(ui.entry(name,'Header'+name,ui.obj(('version',1),('handleName','Data')),
@@ -619,7 +611,7 @@ def build(sdk, *, native_tabs=False):
         if page['kind']=='performance':
             mpc_main_panel.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,
                 children=children,slots=slots,mapping=mapping,define=define,label=label,control=control,
-                definitions=definitions,line_segment=line_segment,graph_shield=graph_shield))
+                definitions=definitions,line_segment=line_segment,graph_shield=graph_shield),native_tabs=native_tabs)
         elif page['kind']=='reserved':
             pass
         elif page['kind'] in ('settings','settingsadvanced'):
@@ -691,26 +683,16 @@ def build(sdk, *, native_tabs=False):
                            ('handleName',f'Invert/Parameter {byid["visual.patchCapacity"]}')),
                     bar,'No','Show','Always'))
                 children.append(mpc_native_curves.shield(ui,definitions,'Read-only patch complexity',bar))
-        elif page['kind']=='macros':
+        elif page['kind']=='legacyPerformance':
             mpc_extra_panels.browser(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,define=define,label=label,definitions=definitions))
-            d.rounded_rectangle((24,156,1256,454),radius=8,fill=PANEL,outline=EDGE)
-            d.text((42,166),'PERFORMANCE MACROS',font=font(17,True),fill=WHITE)
-            d.line((42,190,1238,190),fill='#626365');d.line((42,320,1238,320),fill='#626365')
-            for xx in (326,636,946):
-                d.line((xx,196,xx,312),fill='#626365');d.line((xx,326,xx,446),fill='#626365')
-            for n,index in enumerate(page['params'][:8]):
-                row,col=divmod(n,4);x=24+310*col;y=194+132*row
-                node=control(index,x,y,288,124,'macro');mpc_extra_panels.when(node,f"IndexedEnabling/0/2/Parameter {byid['ui.presets.open']}",ui)
-                children.append(node);slots.append(dict(index=index,x=x,y=y,w=288,h=124,style='macro'))
-                mapping[f'Q-Link {13+col-row*4}']=index
-            d.rounded_rectangle((24,466,1256,584),radius=8,fill=PANEL,outline=EDGE)
-            for n,index in enumerate(page['params'][8:]):
+            d.rounded_rectangle((24,156,1256,274),radius=8,fill=PANEL,outline=EDGE)
+            for n,index in enumerate(page['params']):
                 x=24+310*n
                 caption=['FILTER 1 CUTOFF','FILTER 1 RESONANCE','FILTER 2 CUTOFF','FILTER 2 RESONANCE'][n]
-                node=control(index,x,472,288,108,'mainfilter',caption)
+                node=control(index,x,162,288,108,'mainfilter',caption)
                 mpc_extra_panels.when(node,f"IndexedEnabling/0/2/Parameter {byid['ui.presets.open']}",ui)
-                children.append(node);slots.append(dict(index=index,x=x,y=472,w=288,h=108,style='mainfilter',caption=caption));mapping[f'Q-Link {5+n}']=index
-            rects=['20 192 1236 128','20 324 1236 128','20 470 1236 112']
+                children.append(node);slots.append(dict(index=index,x=x,y=162,w=288,h=108,style='mainfilter',caption=caption));mapping[f'Q-Link {5+n}']=index
+            rects=['20 160 1236 112']
         elif page['kind'] in ('envelopes','envelopepanels'):
             if not native_tabs:
                 for key,x,width,style in zip(VOICE_SETTINGS,(24,656),(580,240),('voice','sourceTune')):
@@ -738,8 +720,8 @@ def build(sdk, *, native_tabs=False):
                     slots.append(dict(index=index,x=x,y=cy,w=width,h=104,style='envmini',caption=caption))
                     if col<4:mapping[f'Q-Link {13+col-row*4}']=index
                 rects.append(f'{panel_x+10} {cy} 576 108')
-        elif mpc_filter_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,define=define,label=label,control=control)):
-            pass
+        elif mpc_filter_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,define=define,label=label,control=control),native_tabs=native_tabs):
+            if native_tabs:rects=[f'24 {y} 1232 118' for y in (176,298,420)]
         elif mpc_source_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,rects=rects,define=define,label=label,control=control,definitions=definitions,line_segment=line_segment,graph_shield=graph_shield),native_tabs=native_tabs):
             pass
         elif mpc_ti_matrix.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,define=define,label=label,native_tabs=native_tabs)):
@@ -867,6 +849,9 @@ def build(sdk, *, native_tabs=False):
                     if f:filter_control(byid['filterCutoffLink'],f,7,'CUTOFF LINK','sourceRow')
                     else:filter_control(byid['analogDriveRaw'],f,7,'ANALOG DRIVE',filter_modes=[7,8,9,10])
                     for q,index in [(9+f,reso),(5+f,byid[f'filter{f+1}EnvelopeOctaves']),(1+f,byid[f'filter{f+1}KeyTracking'])]:mapping[f'Q-Link {q}']=index
+                    if native_tabs:
+                        for slot,suffix in ((3,'VelocityEnvelope'),(7,'VelocityResonance'),(11,'EnvelopePositive')):
+                            mapping[f'Q-Link {slot+f}']=byid[f'filter{f+1}{suffix}']
                     if f==0:mapping['Q-Link 13']=cutoff
                     rects.append(f'{x-4} 84 612 532')
             if page['kind']=='filtergraph':
@@ -904,6 +889,7 @@ def build(sdk, *, native_tabs=False):
         root=ui.component_definition([],artwork+children,'ff141517')
         tabs.append(ui.obj(('version',1),('tabName',section if sub==0 else f'{section} {sub+1}'),('fnKeyIndex',section_names.index(section)),('fnKeySubIndex',sub),('componentDefinition',root),('qlinkBoundsData',rects)))
         bank_direction='Column' if page.get('combined_sources') or page['kind'] in ('oscillators','filterpanels','lfopanels') else 'RowTopDown'
+        if native_tabs and page['kind']=='performance':bank_direction='Row'
         qlinks.append(ui.obj(('Tab',section_names.index(section)+1),('SubTab',sub+1),('Bank Direction',bank_direction),('Q-Links',ui.Obj(list(mapping.items())))))
         layout.append(dict(**page,slots=slots,**panel,function_key=section_names.index(section),subtab=sub,qlink_rects=rects,bank_direction=bank_direction))
     selector_count=mpc_control_theme.install(ui,definitions,tabs,layout,params,out,label)
@@ -938,7 +924,7 @@ def build(sdk, *, native_tabs=False):
         aliases=graphics.native_mpc_parameter_aliases(params)
         program={key:aliases.get(index,index) for key,index in program.items()}
     else:
-        program={f'Q-Link {n}':n if n<=8 else 0 if n==9 else -1 for n in range(1,17)}
+        program={f'Q-Link {n}':0 if n==9 else -1 for n in range(1,17)}
     q=ui.obj(('version',4),('info',ui.obj(('version',1),('type','CompleteDescription'))),('Screen Mode Q-Links',ui.obj(('version',4),('map',qlinks))),('Program Mode Q-Links',ui.Obj(list(program.items()))))
     (out/'TUI.json').write_text(dump_tui(ui,tui)+'\n');(out/'Q-Links.json').write_text(ui.dump_json(q)+'\n')
     report=mpc_native_curves.inventory(json.loads(dump_tui(ui,tui))['pageData'])
@@ -1074,11 +1060,6 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding):
                 d.text((x+76,y+4),slot.get('caption') or theme.title(p),font=font(15),fill=MUTED)
                 paste(im,f'knob-64-{"bi" if p["min"]<0 else "uni"}.png',x,y+6,norm(p))
                 d.text((x+76,y+48),value(p),font=font(20),fill=WHITE,anchor='lm')
-            elif style=='macro':
-                d.text((x+144,y+12),(slot.get('caption') or theme.title(p)),font=font(20,True),fill=WHITE,anchor='mm')
-                paste(im,'knob-80-uni.png',x+28,y+22,norm(p))
-                d.text((x+124,y+46),value(p),font=font(23),fill=WHITE)
-                d.text((x+144,y+112),theme.MACRO_HINTS[slot['index']-1],font=font(16),fill=MUTED,anchor='mm')
             elif style=='mainCompact':
                 d.text((x+60,y+9),slot['caption'],font=font(11),fill=WHITE,anchor='mm')
                 paste(im,f'knob-48-{"bi" if p["min"]<0 else "uni"}.png',x+2,y+15,norm(p),size=(44,44))

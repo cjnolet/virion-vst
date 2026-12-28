@@ -3,7 +3,7 @@
 #include <array>
 inline constexpr bool kUISkinUsesNativeTabs=true;
 inline constexpr std::array<std::array<int,16>,23> kUIPageQLinkTargets{{
-    {{-1,-1,-1,-1,161,162,165,166,5,6,7,8,1,2,3,4}}, // PERFORMANCE MACROS
+    {{-1,-1,-1,-1,161,162,165,166,-1,-1,-1,-1,-1,-1,-1,-1}}, // PERFORMANCE
     {{-1,-1,-1,-1,-1,-1,-1,147,153,37,33,156,-1,157,36,-1}}, // OSC MIX
     {{4351,-1,-1,-1,-1,-1,-1,147,-1,-1,-1,-1,158,-1,-1,-1}}, // OSC 1
     {{4352,-1,-1,-1,-1,-1,-1,147,-1,-1,-1,-1,159,154,-1,-1}}, // OSC 2
@@ -28,5 +28,5 @@ inline constexpr std::array<std::array<int,16>,23> kUIPageQLinkTargets{{
     {{-1,-1,-1,-1,-1,-1,-1,-1,45,46,47,42,41,44,43,48}}, // ARPEGGIATOR
 }};
 inline constexpr std::array<const char*,23> kUIPageTitles{{
-    "PERFORMANCE MACROS","OSC MIX","OSC 1","OSC 2","OSC 3","OSC COMMON","DUAL FILTERS","FILTER COMMON","FOUR ENVELOPES","AMPLITUDE DETAIL","LOW FREQUENCY OSCILLATORS","MATRIX","RESERVED 12","RESERVED 13","RESERVED 14","RESERVED 15","RESERVED 16","RESERVED 17","RESERVED 18","STEP 1 / 2","STEP 2 / 2","FX FILTER BANK","ARPEGGIATOR"
+    "PERFORMANCE","OSC MIX","OSC 1","OSC 2","OSC 3","OSC COMMON","DUAL FILTERS","FILTER COMMON","FOUR ENVELOPES","AMPLITUDE DETAIL","LOW FREQUENCY OSCILLATORS","MATRIX","RESERVED 12","RESERVED 13","RESERVED 14","RESERVED 15","RESERVED 16","RESERVED 17","RESERVED 18","STEP 1 / 2","STEP 2 / 2","FX FILTER BANK","ARPEGGIATOR"
 }};

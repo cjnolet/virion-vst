@@ -116,7 +116,7 @@ public:
     bool groupedHostParameters() const noexcept {return groupedHostParameters_;}
 private:
     static constexpr bool isUnpublishedHostParameter(int index) noexcept {
-        return isRetiredLegacyModulationParameter(index) || isInternalEnvelopeParameter(index);
+        return isRetiredLegacyModulationParameter(index) || isHostHiddenParameter(index);
     }
     int legacyHostParameter(int index) const {
         if(!nativeTabs_ || index<kNativeMpcParameterLimit || index>=kParamCount)return index;
@@ -1051,6 +1051,10 @@ public:
     float hostParameterValue(int index) const {
         if(runtimeSettingsReadout(index))
             return visualObserved_[size_t(index)].load(std::memory_order_acquire);
+        if(isNativePageQLink(index)) {
+            const int target=nativePageQLinkTarget(index);
+            return target>=0?getNormalised(target):0.f;
+        }
         const int matrix=matrixQLinkSlot(index);
         if(matrix>=0)return getNormalised(matrixQLinkTarget(size_t(matrix)));
         const int step=arpVelocityKnobStep(index);
@@ -1244,7 +1248,7 @@ public:
         const int slot=sharedKnobSlot(index);
         if(slot<0)return false;
         const auto& binding=kSharedKnobs[size_t(slot)];
-        if(index!=binding.knob)return false;
+        if(index!=binding.knob || binding.caption<0)return false;
         const int mode=sharedKnobMode(binding);
         if(binding.selector==kFilterCutoffLinkIndex) {
             name=param(binding.modes[size_t(mode/2)].target).name;
@@ -1261,6 +1265,23 @@ public:
         if(oscillator!=kOscillatorTypeParameters.end())
             name="Osc "+std::to_string(oscillator-kOscillatorTypeParameters.begin()+1)+" "+name;
         return true;
+    }
+    bool isNativePageQLink(int index)const {
+        const int slot=sharedKnobSlot(index);
+        return nativeTabs_ && slot>=0 && index==kSharedKnobs[size_t(slot)].knob &&
+               (kSharedKnobs[size_t(slot)].caption<0 || index==kTIMainFilter2QLinkIndex);
+    }
+    int nativePageQLinkTarget(int index)const {
+        const auto& binding=kSharedKnobs[size_t(sharedKnobSlot(index))];
+        return binding.modes[size_t(sharedKnobMode(binding)/2)].target;
+    }
+    const char* nativePageQLinkName(int index)const {
+        const auto& binding=kSharedKnobs[size_t(sharedKnobSlot(index))];
+        const int mode=sharedKnobMode(binding);
+        const auto& route=binding.modes[size_t(mode/2)];
+        if(route.target<0)return "Unassigned";
+        if(index==kTIMainFilter2QLinkIndex)return param(route.target).name.c_str();
+        return mode%2?"PULSE WIDTH":route.name;
     }
     void setProgram(int program) {applyFactoryProgram(program,false);}
     int currentProgram()const {return committedProgram_.load(std::memory_order_acquire);}
@@ -2272,12 +2293,13 @@ private:
     int sharedKnobInputTarget(int index)const {
         const size_t slot=size_t(sharedKnobSlot(index));
         const auto& binding=kSharedKnobs[slot];
-        if(index!=binding.knob || choiceRestoreInProgress())return -1;
+        if(index!=binding.knob || choiceRestoreInProgress() || (!nativeTabs_ && binding.caption<0))return -1;
         const int mode=sharedKnobMode(binding);
         return sharedKnobMirrors_[slot].load(std::memory_order_acquire)==mode?binding.modes[size_t(mode/2)].target:-1;
     }
     int sharedKnobMode(const SharedKnobBinding& binding)const {
-        const int selection=getInt(binding.selector);
+        const int selection=binding.requireZero>=0 && getInt(binding.requireZero)!=0
+            ?binding.inactiveMode:getInt(binding.selector);
         const bool pulse=binding.modes[size_t(selection)].target==binding.wave && binding.shape>=0 && get(binding.shape)>=50;
         return 2*selection+int(pulse);
     }
@@ -2291,6 +2313,7 @@ private:
     }
     void syncSharedKnob(size_t slot,uint64_t generation,bool notify) {
         const auto& binding=kSharedKnobs[slot];
+        if(binding.caption<0 && !nativeTabs_)return;
         const int mode=sharedKnobMode(binding);
         const int target=binding.modes[size_t(mode/2)].target;
         const float normal=target>=0?getNormalised(target):0;
@@ -2305,24 +2328,28 @@ private:
             if(notify && (stored!=value || previous!=value))queueHostUpdate(index);
         };
         mirror(binding.knob,normal);
-        mirror(binding.caption,param(binding.caption).toNormalised(float(sharedKnobCaption(binding,mode))));
-        mirror(binding.readout,sharedKnobReadout(mode,target,normal));
+        if(binding.caption>=0)mirror(binding.caption,param(binding.caption).toNormalised(float(sharedKnobCaption(binding,mode))));
+        if(binding.readout>=0)mirror(binding.readout,sharedKnobReadout(mode,target,normal));
         if(!notify)sharedKnobMirrors_[slot].store(mode,std::memory_order_release);
-        else if(sharedKnobMirrors_[slot].load(std::memory_order_acquire)!=mode)queueHostUpdate(binding.readout);
+        else if(sharedKnobMirrors_[slot].load(std::memory_order_acquire)!=mode) {
+            if(binding.readout>=0)queueHostUpdate(binding.readout);
+            if(isNativePageQLink(binding.knob))queueHostUpdate(binding.knob);
+        }
     }
     void syncSharedKnobs(bool notify) {
         const auto generation=uiBindingGeneration_.load(std::memory_order_acquire);
         for(size_t slot=0;slot<kSharedKnobs.size();++slot)
-            syncSharedKnob(slot,generation,notify || (nativeTabs_ && kSharedKnobs[slot].knob==kTIMainFilter2QLinkIndex));
+            syncSharedKnob(slot,generation,notify || isNativePageQLink(kSharedKnobs[slot].knob));
     }
-    void armSharedKnob(int slot,int index,float delivered) {
+    void armSharedKnob(int slot,int index,float delivered,int sentMode) {
         if(slot<0)return;
         const auto& binding=kSharedKnobs[size_t(slot)];
-        if(index!=binding.readout || choiceRestoreInProgress())return;
+        if(index!=(binding.readout>=0?binding.readout:binding.knob) || choiceRestoreInProgress())return;
         const int mode=sharedKnobMode(binding);
         const int target=binding.modes[size_t(mode/2)].target;
         const float normal=target>=0?getNormalised(target):0;
-        if(delivered==sharedKnobReadout(mode,target,normal))sharedKnobMirrors_[size_t(slot)].store(mode,std::memory_order_release);
+        if(sentMode==mode && delivered==(binding.readout>=0?sharedKnobReadout(mode,target,normal):normal))
+            sharedKnobMirrors_[size_t(slot)].store(mode,std::memory_order_release);
     }
     void writeChoiceUI(int index,float plain) {
         const float normal=param(index).toNormalised(plain);
@@ -3014,11 +3041,12 @@ private:
                     std::find(kUIQLinkParameters.begin(),kUIQLinkParameters.end(),index)!=kUIQLinkParameters.end();
                 if(proxy){publishingProxyIndex_.store(index,std::memory_order_relaxed);publishingProxyThread_.store(std::this_thread::get_id(),std::memory_order_release);}
                 const auto generation=uiBindingGeneration_.load(std::memory_order_acquire);
+                const int sharedMode=shared>=0?sharedKnobMode(kSharedKnobs[size_t(shared)]):-1;
                 const float delivered=hostParameterValue(index);
                 if(proxy)armSoftKnob(index,delivered,generation);
                 host_(effect_,audioMasterAutomate,hostParameter(index),0,nullptr,delivered);++sent;
                 if(proxy)publishingProxyThread_.store(std::thread::id{},std::memory_order_release);
-                armSharedKnob(shared,index,delivered);
+                armSharedKnob(shared,index,delivered,sharedMode);
             }
         }
         if(scanned<kParamCount)pendingHostUpdatesAny_.store(true,std::memory_order_release);
@@ -4772,7 +4800,8 @@ private:
         for(const int index:kUIQLinkParameters)result[size_t(index)]=true;
         for(const int index:kArpVelocityKnobParameters)result[size_t(index)]=true;
         for(const int index:kUIGraphRequestParameters)result[size_t(index)]=true;
-        for(const auto& binding:kSharedKnobs)for(const int index:{binding.knob,binding.caption,binding.readout})result[size_t(index)]=true;
+        for(const auto& binding:kSharedKnobs)for(const int index:{binding.knob,binding.caption,binding.readout})
+            if(index>=0)result[size_t(index)]=true;
         for(const auto& binding:kLfoWaveBindings)result[size_t(binding.editor)]=true;
         // The browser derives these outputs from its current page and library.
         for(const int index:kBrowserRows)result[size_t(index)]=true;
@@ -4857,7 +4886,7 @@ private:
         for(auto& slot:result)slot=-1;
         for(size_t slot=0;slot<kSharedKnobs.size();++slot) {
             const auto& binding=kSharedKnobs[slot];
-            for(const int index:{binding.knob,binding.caption,binding.readout})result[size_t(index)]=int(slot);
+            for(const int index:{binding.knob,binding.caption,binding.readout})if(index>=0)result[size_t(index)]=int(slot);
         }
         return result;
     }();
@@ -4865,6 +4894,7 @@ private:
         std::array<bool,kParamCount> result{};
         for(const auto& binding:kSharedKnobs) {
             result[size_t(binding.selector)]=true;
+            if(binding.requireZero>=0)result[size_t(binding.requireZero)]=true;
             if(binding.shape>=0)result[size_t(binding.shape)]=true;
             for(const auto& mode:binding.modes)if(mode.target>=0)result[size_t(mode.target)]=true;
         }
@@ -4991,23 +5021,32 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
         if(handled>=0)return handled;
     }
     if(effect && effect->object && opcode==effGetParamName && ptr) {
-        const auto& ordered=*static_cast<Virion*>(mpc::detail::self(effect));
-        if(const char* name=ordered.orderedHostParameterName(hostIndex)) {
+        const auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
+        if(plugin.isNativePageQLink(index)) {
+            mpc::copyString(static_cast<char*>(ptr),32,plugin.nativePageQLinkName(index));return 0;
+        }
+        if(const char* name=plugin.orderedHostParameterName(hostIndex)) {
             mpc::copyString(static_cast<char*>(ptr),32,name);return 0;
         }
         std::string name;
-        const auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
         if(plugin.sharedKnobName(index,name) || plugin.softKnobName(index,name)) {
             mpc::copyString(static_cast<char*>(ptr),32,name.c_str());return 0;
         }
     }
     if(effect && effect->object && opcode==effGetParameterProperties) {
         const auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
-        const int target=plugin.uiQLinkTarget(int(index));
+        const bool pageLink=plugin.isNativePageQLink(index);
+        const int target=pageLink?plugin.nativePageQLinkTarget(index):plugin.uiQLinkTarget(int(index));
         const int parameter=target>=0?target:index;
         const auto result=mpc::detail::dispatcher(effect,opcode,parameter,value,ptr,opt);
         if(result && ptr) {
             auto& properties=*static_cast<VstParameterProperties*>(ptr);
+            if(pageLink) {
+                const char* name=plugin.nativePageQLinkName(index);
+                mpc::copyString(properties.label,sizeof(properties.label),name);
+                mpc::copyString(properties.shortLabel,sizeof(properties.shortLabel),name);
+                return result;
+            }
             const int soft=virion_ti_soft::forHandle(index);
             std::string name;
             const bool softKnob=plugin.softKnobName(index,name);
@@ -5029,7 +5068,14 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
         return result;
     }
     if(effect && effect->object && (opcode==effGetParamName || opcode==effGetParamDisplay || opcode==effGetParamLabel)) {
-        const int target=static_cast<Virion*>(mpc::detail::self(effect))->uiQLinkTarget(int(index));
+        const auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
+        if(plugin.isNativePageQLink(index)) {
+            const int target=plugin.nativePageQLinkTarget(index);
+            if(target>=0)return mpc::detail::dispatcher(effect,opcode,target,value,ptr,opt);
+            if(ptr)*static_cast<char*>(ptr)='\0';
+            return 0;
+        }
+        const int target=plugin.uiQLinkTarget(int(index));
         if(ptr && opcode==effGetParamName) {
             if(const char* name=mpcParameterNameOverride(target>=0?target:index)) {
                 mpc::copyString(static_cast<char*>(ptr),32,name);

@@ -48,10 +48,8 @@ def write_header(path,layout,qlinks,params,*,native_tabs=False):
         def set_row(page,title,keys):
             titles[page]=title
             rows[page]=[by_id[key] if key else -1 for key in keys]
-        set_row(0,'PERFORMANCE MACROS',[None]*4+
-                ['cutoffHz','resonanceQ','cutoff2Hz','resonance2Q']+
-                [f'macro.{key}' for key in ('attack','release','space','width',
-                                           'brightness','resonance','movement','character')])
+        set_row(0,'PERFORMANCE',[None]*4+
+                ['cutoffHz','resonanceQ','cutoff2Hz','resonance2Q']+[None]*8)
         set_row(1,'OSC MIX',[None]*7+['unison','oscillatorMix','oscillator12Level',
                 'oscillator3Level','subLevel',None,'noiseLevel','ringModLevel',None])
         for osc,detune in enumerate((None,'detuneCents','oscillator3DetuneCents')):
@@ -61,6 +59,8 @@ def write_header(path,layout,qlinks,params,*,native_tabs=False):
                 'unisonPhaseSpread','oscillatorSectionGain','detuneCents','oscillator3DetuneCents',
                 'fmAmount','oscillatorSync','unisonDetuneCents','unisonStereoSpread',
                 None,None,None,'fmMode'])
+        for slot in (3,4,7,8,11,12):rows[6][slot-1]=-1  # Native FILTER tab assignments.
+        set_row(7,'FILTER COMMON',[None]*16)
         set_row(9,'AMPLITUDE DETAIL',[None]*12+['amplitudeVelocityAmount','ti2Amplitude3',None,None])
     # A saved one-root selection of a former route page opens the Matrix.
     for ordinal in RETIRED_MATRIX_PAGES:

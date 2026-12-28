@@ -56,7 +56,7 @@ def envelope_component(ui,definitions,byid,prefix,title,bounds,*,read_only=False
     return ui.entry(title,key,ui.obj(('version',1),('handleName','Data')),bounds,'No','Show','Always',remap=remap)
 
 
-def build(c):
+def build(c, *, native_tabs):
     b = c.byid
     ui = c.ui
     d = c.draw
@@ -69,6 +69,7 @@ def build(c):
 
     panel(24, 322, 'SOFT KNOBS')
     d.text((176, PANEL_Y + 12), 'Tap name to edit', font=c.font(13), fill='#aeb0b7')
+    first_soft_qlink = 1 if native_tabs else 9
     for slot in range(3):
         dial = b[f'ui.qlink.{8 + slot}']
         caption = b[f'ui.qlink.{slot}']
@@ -100,7 +101,7 @@ def build(c):
             ui.knob_filmstrip_data('knob-64-uni.png', 127), f'{x + 19} 510 64 64', 'No', 'Hide', 'Always',
             remap=[('Data', mpc_native_curves.fixed(0))],
             invalidating=[f'IndexedEnabling/0/2/Parameter {available}']))
-        c.mapping[f'Q-Link {9 + slot}'] = dial
+        c.mapping[f'Q-Link {first_soft_qlink + slot}'] = dial
 
     for f, x in enumerate(FILTER_X):
         panel(x, 260, f'FILTER {f + 1}')

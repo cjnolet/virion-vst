@@ -219,7 +219,6 @@ def title(p):
     return p['name'].upper()
 
 
-MACRO_HINTS=['Filter cutoff','Filter resonance','LFO speed','Drive + distortion','Amp attack','Amp release','Delay + reverb','Stereo width']
 
 
 def switch_art(size,on):

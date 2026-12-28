@@ -78,8 +78,9 @@ def mixer_bounds(col,compact,section_gain=False):
     return (732,500,168,110) if col==4 else (28+176*col,490,168,124)
 
 
-def build_mixer(c,*,compact=False,section_gain=False):
+def build_mixer(c,*,compact=False,section_gain=False,mode_links=None):
     ui=c.ui;b=c.byid;d=c.draw
+    mode_links=mode_links or {}
     if section_gain:
         d.rounded_rectangle((24,424,1256,624),radius=6,fill='#292e36',outline='#626a77')
         d.text((40,437),'OSCILLATOR MIXER',font=c.font(22,True),fill='#f4f3ef')
@@ -99,7 +100,7 @@ def build_mixer(c,*,compact=False,section_gain=False):
         links=(1,2,3,4,5,8) if compact else (9,10,11,12,14,15)
     for (col,key,title),link in zip(controls,links):
         x,y,w,h=mixer_bounds(col,compact,section_gain)
-        node=c.control(b[key],x,y,w,h,'sourceRow',title,flat_readout=section_gain)
+        node=c.control(b[key],x,y,w,h,'sourceRow',title,flat_readout=section_gain,qlink=mode_links.get(link))
         source=family=None
         if section_gain and key=='oscillator3Level':
             source=2
@@ -107,7 +108,7 @@ def build_mixer(c,*,compact=False,section_gain=False):
             mpc_extra_panels.when(node,f'IndexedEnabling/{family}/3/Parameter {b[mpc_source_grid.OSC3_MODE_ID]}',ui)
         c.children.append(node)
         c.slots.append(dict(index=b[key],x=x,y=y,w=w,h=h,style='sourceRow',caption=title,source=source,family=family))
-        c.mapping[f'Q-Link {link}']=b[key]
+        c.mapping[f'Q-Link {link}']=mode_links.get(link,b[key])
     x,y,w,h=mixer_bounds(4,compact,section_gain)
     d.text((x+w//2,y+(10 if compact else 1)),'SUB Shape',font=c.font(14 if compact else 16),
            fill='#f4f3ef',anchor='mm')
@@ -115,7 +116,10 @@ def build_mixer(c,*,compact=False,section_gain=False):
     for option,name,xx in [(1,'square',w//2-68),(2,'triangle',w//2+4)]:
         buttons.append(ui.entry('Sub '+name,'Button',ui.button_data('sub-'+name+'-on.png','sub-'+name+'-off.png',option,3),f'{xx} 30 64 48','Yes','Show','Always'))
         c.children.append(ui.entry('Disabled sub '+name,'Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image','sub-'+name+'-disabled.png')),f'{x+xx} {y+30} 64 48','No','Show','Always'))
-    c.define('SubWaveSwitch',buttons,[])
+    sub_link=mode_links.get(5)
+    actions=[ui.action('Mouse Down','Q-Link',f'Parameter {sub_link}')] if sub_link is not None else []
+    c.define('SubWaveSwitch',buttons,actions)
+    if sub_link is not None:c.mapping['Q-Link 5']=sub_link
     # OSC2 HyperSaw alone disables the Classic sub-shape choices. Its allowed
     # families are two disjoint ranges; each needs only one native switch.
     for second_gate in (f'IndexedEnabling/0/8/Parameter {b["source1.algorithm"]}',

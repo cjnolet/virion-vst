@@ -932,7 +932,7 @@
     "function_key": 0,
     "subtab": 0,
     "qlink_rects": [],
-    "bank_direction": "RowTopDown",
+    "bank_direction": "Row",
     "dropdowns": [
       {
         "component": "BrowserCategory",
@@ -3740,7 +3740,7 @@
     "bank_direction": "RowTopDown",
     "dropdowns": [
       {
-        "component": "p5594-sourceFMModeBody",
+        "component": "p5594-sourceFMMode-qlink5812Body",
         "parameter": 5594,
         "x": 988,
         "y": 178,
@@ -3794,7 +3794,7 @@
         ]
       },
       {
-        "component": "p4363-sourceFMModeBody",
+        "component": "p4363-sourceFMMode-qlink5812Body",
         "parameter": 4363,
         "x": 988,
         "y": 178,
@@ -5580,11 +5580,15 @@
     ],
     "function_key": 2,
     "subtab": 1,
-    "qlink_rects": [],
+    "qlink_rects": [
+      "24 176 1232 118",
+      "24 298 1232 118",
+      "24 420 1232 118"
+    ],
     "bank_direction": "RowTopDown",
     "dropdowns": [
       {
-        "component": "p4134-compact",
+        "component": "p4134-compact-qlink5815",
         "parameter": 4134,
         "x": 32,
         "y": 180,
@@ -5654,7 +5658,7 @@
         ]
       },
       {
-        "component": "p4135-compact",
+        "component": "p4135-compact-qlink5819",
         "parameter": 4135,
         "x": 32,
         "y": 302,
@@ -5724,7 +5728,7 @@
         ]
       },
       {
-        "component": "p167-compact",
+        "component": "p167-compact-qlink5815",
         "parameter": 167,
         "x": 32,
         "y": 180,
@@ -5794,7 +5798,7 @@
         ]
       },
       {
-        "component": "p4146-compact",
+        "component": "p4146-compact-qlink5820",
         "parameter": 4146,
         "x": 342,
         "y": 302,
@@ -5864,7 +5868,7 @@
         ]
       },
       {
-        "component": "p4145-compact",
+        "component": "p4145-compact-qlink5819",
         "parameter": 4145,
         "x": 32,
         "y": 302,
