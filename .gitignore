@@ -34,3 +34,6 @@ mpc/Virion/skins/table-source-[0-9]*.png
 
 # Personal recovered TI2 effect profile resource.
 mpc/Virion/Content/ti2-effect-presets.tables
+
+# Local opt-in Project Q-Link presentation experiment.
+mpc/Virion/Content/virion-parameter-order.profile
