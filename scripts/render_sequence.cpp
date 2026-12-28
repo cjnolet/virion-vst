@@ -169,6 +169,8 @@ int main(int argc, char** argv) {
                 std::cerr<<"Native TI2 analog ladder kernel enabled; full gain/routing matching remains unverified.\n";
             if(tables.hasHardVoiceSaturation && virion::usesTI2HardVoiceSaturation(patch))
                 std::cerr<<"Native TI2 Hard voice saturation and serial filters enabled.\n";
+            else if(tables.hasParallelShaper && virion::usesTI2ParallelShaper(patch))
+                std::cerr<<"Native TI2 Parallel voice Shaper enabled.\n";
             else
                 std::cerr<<(patch.ti2ClassicFilters?"Native TI2 classic filter kernels enabled; gain/routing and modulation remain under validation.\n":
                     "Classic filter routing/saturation combination is unrecovered; earlier native approximation retained where required.\n");

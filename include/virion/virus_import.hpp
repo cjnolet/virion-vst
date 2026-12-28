@@ -305,6 +305,8 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
             warn("Analog filters bypass the separate voice-saturation selector; their own ladder drive remains active.");
         else if (usesTI2HardVoiceSaturation(patch))
             warn("Serial Hard voice saturation uses the private version 4 filter tables when installed.");
+        else if (usesTI2ParallelShaper(patch))
+            warn("Parallel voice Shaper uses the private version 5 filter tables when installed.");
         else warn("Voice saturation selection is retained but not implemented by the native filter path.");
     }
     if (ti.enabled) {
