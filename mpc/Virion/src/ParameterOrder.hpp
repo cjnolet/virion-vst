@@ -62,6 +62,7 @@ inline Section section(std::string_view id) {
     if(id=="oscillator1" || id=="oscillator1Semitones" || id=="pulseWidth" ||
        id=="ti2CoarseRaw0" || id=="ti2KeyfollowRaw0")return osc1;
     if(id=="oscillator2" || id=="oscillator2Semitones" || id=="pulseWidth2" ||
+       id=="tiModulation.filterOsc2PitchDepth" ||
        id=="detuneCents" || id=="ti2CoarseRaw1" || id=="ti2KeyfollowRaw1")return osc2;
     if(starts(id,"oscillator") || starts(id,"unison") || starts(id,"sub") || starts(id,"noise") ||
        starts(id,"fm") || starts(id,"ti2Unison") || starts(id,"ti2Wave") ||
