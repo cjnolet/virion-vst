@@ -25,6 +25,43 @@ std::vector<Stereo> render(Effects& fx,unsigned length=12000){
     return out;
 }
 double difference(const std::vector<Stereo>& a,const std::vector<Stereo>& b){double sum=0;for(unsigned i=0;i<a.size();++i)sum+=std::abs(a[i].left-b[i].left)+std::abs(a[i].right-b[i].right);return sum;}
+void verifyTIShifterBeforeOldRateReducer() {
+    for (double rate : {44100.,48000.}) {
+        for (bool useShifter : {false,true}) {
+            for (bool useReducer : {false,true}) {
+                auto settings=dry();
+                settings.expanded=false;
+                settings.filterBankType=2;
+                settings.filterBankMix=useShifter ? 1. : 0.;
+                settings.frequencyShiftHz=10626.63;
+                settings.distortionType=9;
+                settings.distortionMix=useReducer ? 1. : 0.;
+                settings.drive=20.;
+
+                Effects effects;
+                effects.prepare(rate);
+                effects.setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(96));
+                effects.setSettings(settings,120.,true,true);
+                ExtendedEffects shifter;
+                shifter.prepare(rate);
+                shifter.setSettings(settings,120.);
+                ti2::LegacyDistortion reducer;
+                reducer.prepare(rate);
+                reducer.configure(9,settings.distortionHighCutHz);
+
+                for (unsigned i=0; i<4096; ++i) {
+                    const Stereo input{.1*std::sin(2*pi*347*i/rate),.07*std::sin(2*pi*587*i/rate)};
+                    const auto shifted=useShifter ? shifter.processTIFilterBank(input) : input;
+                    const auto expected=useReducer ? reducer.process({shifted.left,shifted.right},settings.drive) :
+                        std::array<double,2>{shifted.left,shifted.right};
+                    const auto actual=effects.process(input);
+                    check(actual.left==expected[0] && actual.right==expected[1],
+                          "TI Old Rate Reducer takes the Frequency Shifter output and preserves bypasses");
+                }
+            }
+        }
+    }
+}
 void verifyTITapeClocks() {
     for (const double rate : {44100.,48000.}) {
         Effects effects;
@@ -594,6 +631,7 @@ void verifySelectiveTITailModules() {
 }
 int main(){
     verifyTITapeClocks();
+    verifyTIShifterBeforeOldRateReducer();
     using namespace virion;
     DelayLine boundary;boundary.prepare(4);boundary.write(.25);
     check(boundary.read(std::nextafter(1.,2.))==.25,"fractional delay wrapping never indexes capacity");

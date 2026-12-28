@@ -2976,7 +2976,12 @@ private:
         const auto shape = l2 * depth(1,0,52);
         offsets[6] += shape; offsets[11] += shape;
         offsets[16] += l2 * depth(1,1,53);
-        offsets[24] += l2 * depth(1,2,54); offsets[25] += l2 * depth(1,3,55);
+        const auto& lfo2 = setup.lfos[1];
+        const bool measuredFixedCutoff = tiLfoWave(1)==LfoWave::triangle && lfo2.trigger==2 &&
+            !lfo2.envelope && !lfo2.keyFollow && !patch_.lfos[1].tempoSync;
+        const double cutoffLfo2 = measuredFixedCutoff ? l2*.5 : l2;
+        offsets[24] += cutoffLfo2 * depth(1,2,54);
+        offsets[25] += cutoffLfo2 * depth(1,3,55);
         offsets[3] += l2 * depth(1,4,56);
         for (unsigned i = 0; i < 2; ++i) {
             if (lateDestinations[i]) offsets[lateDestinations[i]] += lateContributions[i];

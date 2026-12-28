@@ -136,6 +136,10 @@ public:
     Stereo processTIEqualizer(Stereo input) {
         return {equalize(input.left,0),equalize(input.right,1)};
     }
+    bool hasActiveEqualizer() const {
+        return settings_.eqEnabled && (std::abs(settings_.eqLowGainDb)>1e-10 ||
+            std::abs(settings_.eqMidGainDb)>1e-10 || std::abs(settings_.eqHighGainDb)>1e-10);
+    }
     Stereo processTICharacter(Stereo input) {
         if(!admit(EffectModule::character,characterActive()))return input;
         recordWetWork(EffectModule::character);
@@ -204,6 +208,7 @@ public:
             delayLow_={};delayPrevious_={delayL_,delayR_};delayPhase_=0;break;
         case EffectModule::reverb:
             for(auto& d:predelay_)d.reset();
+            legacyClockedReverbIngress_=false;
             for(auto* group:{&reverb_,&diffuser_})for(auto& c:*group)for(auto& d:c)d.reset();
             reverbDamp_={};reverbLast_={};break;
         case EffectModule::atomizer:
@@ -221,6 +226,25 @@ public:
         const auto previous=reverbLast_;
         return {reverbInput(input.left,previous,0),reverbInput(input.right,previous,1)};
     }
+    Stereo processLegacyClockedReverbIngress(Stereo input) {
+        // The clock delays the input to the room while leaving the dry output
+        // sample-aligned. Use the existing prepared predelay rings.
+        if (!legacyClockedReverbIngress_) {
+            for (auto& line:predelay_) line.reset();
+            legacyClockedReverbIngress_=true;
+        }
+        delayStateDirty_=true;
+        const Stereo delayed{predelay_[0].read(legacyClockedReverbSamples_),
+                             predelay_[1].read(legacyClockedReverbSamples_)};
+        predelay_[0].write(input.left);
+        predelay_[1].write(input.right);
+        return delayed;
+    }
+    void endLegacyClockedReverbIngress() {
+        if (!legacyClockedReverbIngress_) return;
+        for (auto& line:predelay_) line.reset();
+        legacyClockedReverbIngress_=false;
+    }
     Stereo processTIReverbColor(Stereo wet) {
         if(!active(EffectModule::reverb))return wet;
         return {reverbOutput(wet.left,0),reverbOutput(wet.right,1)};
@@ -232,6 +256,7 @@ public:
             for(auto* group:{&reverb_,&diffuser_})for(auto& c:*group)for(auto& d:c)d.reset();
         }
         if(clearDelayBuffers)delayStateDirty_=false;
+        legacyClockedReverbIngress_=false;
         resetVariSlope();
         for(auto& c:eq_)for(auto& b:c)b.reset();
         for(auto& b:delayTone_)b.reset();
@@ -349,8 +374,7 @@ private:
     static double finite(double x){return std::isfinite(x)&&std::abs(x)>=1e-20?softLimit(x):0;}
     double equalize(double sample,unsigned channel) {
         const auto& s=settings_;
-        const bool enabled=s.eqEnabled&&(std::abs(s.eqLowGainDb)>1e-10||std::abs(s.eqMidGainDb)>1e-10||std::abs(s.eqHighGainDb)>1e-10);
-        if(!admit(EffectModule::equalizer,enabled))return sample;
+        if(!admit(EffectModule::equalizer,hasActiveEqualizer()))return sample;
         recordWetWork(EffectModule::equalizer);
         if(std::abs(s.eqLowGainDb)>1e-10)sample=eq_[channel][0].process(sample);
         if(std::abs(s.eqMidGainDb)>1e-10)sample=eq_[channel][1].process(sample);
@@ -531,6 +555,13 @@ private:
     void configureReverbPredelay() {
         const auto& s=settings_;
         predelaySeconds_=s.reverbSync?std::clamp(60*s.reverbBeats/tempo_,0.,4.):s.reverbPredelayMs*.001;
+        // Original room clocks keep a beat subdivision by halving the delay
+        // until it fits the room's predelay span. These estimates use the
+        // measured maximum and the observed tempo transition in each room.
+        constexpr std::array roomSpanFrames{23584.,18848.,14128.,7040.};
+        double nativeFrames=48000.*60.*s.reverbBeats/tempo_;
+        while (nativeFrames>roomSpanFrames[s.reverbType]) nativeFrames*=.5;
+        legacyClockedReverbSamples_=nativeFrames*(rate_/48000.);
     }
     double reverbInput(double input,const std::array<double,2>& previous,unsigned c) {
         const auto& s=settings_;
@@ -572,7 +603,8 @@ private:
         return {blend(x[0],wet[0],s.atomizerMix),blend(x[1],wet[1],s.atomizerMix)};
     }
     bool settingsPrepared_=false;
-    bool tiEqualizerProfile_=false;
+    bool tiEqualizerProfile_=false,legacyClockedReverbIngress_=false;
+    double legacyClockedReverbSamples_=0.;
     unsigned activeModules_=0;
     EffectsSettings settings_{};ti2::EffectPresets presets_{};bool hasPresets_=false,atomizerAnchored_=false;
     double rate_=48000,tempo_=120,phase_=0,delayPhase_=0,ringPhase_=0,phaserPhase_=0,delayTime_=.375,delayL_=.375,delayR_=.375,reverbGain_=.8,predelaySeconds_=.02;

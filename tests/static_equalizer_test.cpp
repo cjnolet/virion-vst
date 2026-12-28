@@ -108,8 +108,32 @@ void reducerOrder() {
     subject.process({.25,-.125},[&](Stereo x){observed=x;return x;});
     check(observed.left==.25&&observed.right==-.125,"active static EQ keeps Old Rate Reducer after the bus and EQ");
 }
+void neutralReducerAssignment() {
+    Effects routed, plain;
+    routed.prepare(48000);plain.prepare(48000);
+    auto s=dry();
+    s.distortionType=9;
+    s.distortionMix=1.;
+    s.drive=1.+19.*96./127.;
+    routed.setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(117));
+    routed.setSettings(s,120,true,true);
+    plain.setSettings(s,120,true,true);
+    const auto bus=[](Stereo x){return Stereo{x.left+.03125,x.right-.03125};};
+    for (unsigned i=0;i<512;++i) {
+        const auto in=input(i,48000);
+        const auto a=routed.process(in,bus),b=plain.process(in,bus);
+        check(a.left==b.left && a.right==b.right,"neutral imported EQ assignment preserves Old Rate Reducer order");
+    }
+    std::array<double,128> offsets{};
+    offsets[117]=.25;
+    routed.setTIMatrixModulation(offsets);
+    Stereo observed{};
+    routed.process({.25,-.125},[&](Stereo x){observed=x;return x;});
+    check(observed.left==.25 && observed.right==-.125,
+          "moving the imported EQ assignment puts Old Rate Reducer after active EQ");
+}
 }
 int main() {
-    staticResponse();lifecycle();reducerOrder();
+    staticResponse();lifecycle();reducerOrder();neutralReducerAssignment();
     std::cout<<"PASS: unassigned static EQ, native/imported presets, bypass, rates, assignment lifecycle, state, order and allocation\n";
 }

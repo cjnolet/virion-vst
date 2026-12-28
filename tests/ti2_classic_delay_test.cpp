@@ -98,6 +98,39 @@ int main() {
         check(first[0].left==second[0].left && first[0].right==second[0].right,
               "Simple and 2:1 use the same dry send weight");
     }
+    const std::array<unsigned, 3> rightTapFrames{720, 240, 840};
+    for (unsigned mode : {3u, 4u, 5u}) {
+        c=Case{};
+        c.mode=mode;
+        c.feedback=.95*(64./127.);
+        const auto right=rightTapFrames[mode-3];
+        const auto pingPong=pulse(c);
+        constexpr std::array<double, 3> echoes{.1875, .09375, .046875};
+        Audio expected{};
+        for (unsigned echo=0; echo<echoes.size(); ++echo) {
+            expected[(echo+1)*960].left=echoes[echo];
+            expected[right+echo*960].right=echoes[echo];
+        }
+        for (unsigned frame=0; frame<pingPong.size(); ++frame) {
+            check(near(pingPong[frame].left,expected[frame].left) &&
+                  near(pingPong[frame].right,expected[frame].right),
+                  "imported Ping Pong ratios read separate taps from one full-delay feedback cycle");
+        }
+        c.curve=true;
+        c.mix=53./127.;
+        const auto weighted=pulse(c);
+        c.mode=1;
+        const auto weightedSimple=pulse(c);
+        check(weighted[0].left==weightedSimple[0].left && weighted[0].right==weightedSimple[0].right &&
+            weighted[right].right==weightedSimple[960].right,
+            "imported Ping Pong and Simple use the same recovered send weights");
+        c.mode=mode;
+        c.mix=0.;
+        const auto bypassed=pulse(c);
+        check(bypassed[0].left==c.input.left && bypassed[0].right==c.input.right &&
+            bypassed[right].right==0. && bypassed[960].left==0.,
+            "Ping Pong Send zero keeps dry stereo and skips feedback");
+    }
     c=Case{}; c.curve=true;
     const auto narrow=pulse(c);
     c.bandwidth=18000;

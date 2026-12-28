@@ -6,6 +6,23 @@
 #include "ti2_classic_controls.hpp"
 
 namespace virion {
+// Filter Bank carrier measurements follow a two-step exponential table.
+// The center interval interpolates between zero and the first 8-step anchor.
+inline double virusFilterBankShiftHz(unsigned raw) {
+    const int signedDistance=static_cast<int>(std::min(raw,127u))-64;
+    const unsigned distance=unsigned(std::abs(signedDistance));
+    const auto anchor=[](unsigned index) {
+        return 12000.*std::exp2((static_cast<int>(index)-64)*(3./16.));
+    };
+    double carrier;
+    if (distance<8) carrier=anchor(8)*(distance/8.);
+    else {
+        const unsigned base=distance & ~1u;
+        carrier=anchor(base);
+        if (distance!=base) carrier=.5*(carrier+anchor(base+2));
+    }
+    return signedDistance<0?-carrier:carrier;
+}
 // TI EQ gain controls use quarter-dB steps and expand the final MIDI value
 // to +16 dB. This maps imported controls only; native EQ keeps its wider range.
 inline double virusEqGainDb(unsigned raw) {
@@ -496,7 +513,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         fx.tapeLeftClock=static_cast<std::uint8_t>(std::min(get(269),8u));fx.tapeRightClock=static_cast<std::uint8_t>(std::min(get(270),8u));
         fx.delayBandwidthHz=cutoff(get(273));fx.filterBankType=static_cast<std::uint8_t>(std::min(get(275),11u));
         fx.filterBankMix=normal(get(276));const auto frequency=get(277);
-        fx.filterBankFrequencyHz=cutoff(frequency);fx.frequencyShiftHz=20000*bipolar(frequency);fx.combNote=96*normal(frequency);fx.vowelMorph=normal(frequency);
+        fx.filterBankFrequencyHz=cutoff(frequency);fx.frequencyShiftHz=fx.filterBankType==2?virusFilterBankShiftHz(frequency):20000*bipolar(frequency);fx.combNote=96*normal(frequency);fx.vowelMorph=normal(frequency);
         fx.filterBankStereoPhase=180*bipolar(get(278));fx.filterBankShapeL=bipolar(get(279));fx.filterBankShapeR=bipolar(get(280));
         // XFade raw279 is shared Filter Type; raw280 Shape R belongs to Frequency Shifter.
         if(fx.filterBankType>=5 && fx.filterBankType<=8)fx.filterBankShapeR=fx.filterBankShapeL;

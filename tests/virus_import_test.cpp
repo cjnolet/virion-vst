@@ -22,6 +22,22 @@ virion::VirusSingle source() {
 }
 int main() {
     using namespace virion;
+    {
+        auto original=source();
+        original.parameterCount=512;
+        original.parameters[0]=12;
+        original.parameters[275]=2;
+        const std::array<std::pair<unsigned,double>,5> carriers{{
+            {0,-12000.}, {38,-85.969}, {64,0.}, {94,144.582}, {127,10626.632}
+        }};
+        for (const auto& [raw,hz] : carriers) {
+            original.parameters[277]=static_cast<std::uint8_t>(raw);
+            const auto imported=importVirusSingle(original);
+            check(std::abs(imported.patch.effects.frequencyShiftHz-hz)<.01,
+                  "imported TI Frequency Shifter follows the measured signed carrier scale");
+            check(imported.source.parameters[277]==raw,"Frequency Shifter import preserves SysEx bytes");
+        }
+    }
     for(const unsigned version:{9u,10u,11u,12u}) {
         auto original=source();original.parameterCount=512;original.parameters[0]=std::uint8_t(version);
         original.parameters[103]=0;original.parameters[105]=63;
@@ -185,6 +201,36 @@ int main() {
     const auto punchedLong = renderModulation(test,false,64);
     test.tiModulation.punch = 0;
     check(punchedLong==renderModulation(test,false,64),"Punch leaves a long amplifier attack unchanged");
+
+    // The fixed cutoff contribution has its own coordinate. Compare it to
+    // the independent assignable destination under the measured trigger.
+    for (unsigned filter : {0u, 1u}) {
+        Patch fixed;
+        fixed.oscillator1 = Waveform::sine;
+        fixed.oscillatorMix = 0.;
+        fixed.amplitude = {0., 0., 1., .2};
+        fixed.gain = .25;
+        fixed.filter1Mode = filter==0 ? FilterMode::lowpass24 : FilterMode::bypass;
+        fixed.filter2Mode = filter==1 ? FilterMode::lowpass24 : FilterMode::bypass;
+        fixed.filterBalance = double(filter);
+        fixed.cutoffHz = fixed.cutoff2Hz = 800.;
+        fixed.tiModulation.enabled = true;
+        fixed.lfos[1].waveform = LfoWave::triangle;
+        fixed.tiModulation.lfos[1].trigger = 2;
+        auto neutral = fixed;
+        auto assigned = fixed;
+        assigned.tiModulation.lfos[1].destination = 24 + filter;
+        assigned.tiModulation.lfos[1].amount = 16;
+        fixed.tiModulation.lfo2Depths[2 + filter] = 32;
+        const auto audible = renderModulation(assigned, false, 64);
+        check(audible != renderModulation(neutral, false, 64), "cutoff probe moves a sounding filter");
+        check(audible == renderModulation(fixed, false, 37), "measured fixed LFO2 cutoff depth matches its independent half-amount route");
+        fixed.tiModulation.lfos[1].trigger = 64;
+        assigned.tiModulation.lfos[1].trigger = 64;
+        assigned.tiModulation.lfos[1].amount = 32;
+        check(renderModulation(assigned, false, 64) == renderModulation(fixed, false, 37),
+              "the independent trigger retains the existing fixed cutoff scale");
+    }
 
     // Independent OsTIrus NumEqInDB descriptor anchors, including its expanded
     // upper endpoint. These controls must not be treated as +/-24 dB knobs.
