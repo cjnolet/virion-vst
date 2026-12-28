@@ -133,6 +133,65 @@ void verifyTIMatrixArp() {
     check(arp.settings().pattern==1 && arp.programSize()==2 && arp.healthy(),
         "Live pattern selection preserves preset state and scheduler health");
 }
+
+void verifyArpSchedulingFeedback() {
+    using namespace virion;
+    ArpPatternLibrary library;
+    library.patterns[1]={{32768,65536,100},{50000,65536,110}};
+    library.patterns[2]={{20000,65536,76},{55000,65536,118},{32768,65536,0}};
+    library.patterns[3]={{1,1,55}}; // Unplayable when selected by feedback.
+
+    for(const double rate:{44100.,48000.})for(const auto mode:{ArpMode::chord,ArpMode::asPlayed,ArpMode::matrix}) {
+        auto patch=settings(mode);
+        patch.pattern=1;
+        Arpeggiator everySample,atScheduling,unmodulated;
+        for(auto* arp:{&everySample,&atScheduling,&unmodulated})
+            check(arp->configure(patch,&library),"Scheduling-feedback fixture configures");
+        std::vector<Note> expected,actual,unchanged;
+        unsigned schedulingSamples=0;
+        bool scheduledAhead=false,changedMatrix=false;
+        for(unsigned frame=0;frame<48000;++frame) {
+            for(auto* arp:{&everySample,&atScheduling,&unmodulated}) {
+                if(frame==17)arp->noteOn(60,88);
+                if(frame==1301)arp->noteOn(65,106);
+                if(frame==12400)arp->noteOff(60);
+                if(frame==18111)arp->noteOn(72,118);
+                if(frame==32223){arp->noteOff(65);arp->noteOff(72);}
+            }
+            const double bpm=frame<9117?120:frame<21031?137:84;
+            // Supply modulation from the preceding rendered sample. Change all
+            // three inputs between steps, including while future hits are queued.
+            const unsigned sourceFrame=frame?frame-1:0;
+            const double length=double(int(sourceFrame*19%401)-200)/384.;
+            const double swing=double(sourceFrame*13%509)/508.;
+            const double pattern=double((sourceFrame/2131)%4)-1.;
+            const auto apply=[&](Arpeggiator& arp){arp.setTIMatrixModulation(length,swing,pattern/63.);};
+            const auto record=[&frame](std::vector<Note>& notes){return [&frame,&notes](bool on,int key,int velocity){
+                notes.emplace_back(frame,on,key,velocity);
+            };};
+            apply(everySample);
+            everySample.tick(rate,bpm,record(expected));
+            unmodulated.tick(rate,bpm,record(unchanged));
+            const auto eventsBefore=actual.size();
+            bool scheduled=false;
+            atScheduling.tick(rate,bpm,record(actual),[&]{
+                check(!scheduled && frame>=17,"Scheduling hook runs once per planning sample and stays idle without keys");
+                scheduled=true;
+                ++schedulingSamples;
+                apply(atScheduling);
+            });
+            scheduledAhead|=scheduled && frame>17 && actual.size()==eventsBefore;
+            check(everySample.matrixValue()==atScheduling.matrixValue(),
+                  "Scheduling-boundary feedback preserves the matrix output on every sample");
+            changedMatrix|=everySample.matrixValue()!=unmodulated.matrixValue();
+        }
+        check(expected==actual,"Scheduling-boundary feedback preserves every MIDI event and its order");
+        check(schedulingSamples>5 && scheduledAhead && changedMatrix &&
+              (mode==ArpMode::matrix || expected!=unchanged),"Fixture exercises look-ahead and audible timing changes");
+        check(everySample.healthy() && atScheduling.healthy() && atScheduling.idle(),
+              "Scheduling-boundary feedback drains scheduled events without overflow");
+    }
+}
 }
 int main(int argc,char** argv){
     using virion::ArpMode;
@@ -197,5 +256,6 @@ int main(int argc,char** argv){
     check(engine.activeVoices()>0,"Arp drives native voices");engine.panic();check(engine.activeVoices()==0,"Panic clears arp and voices");
     if(argc==2){std::ifstream input(argv[1]);std::string error;check(virion::loadArpPatterns(input,library,&error),"User firmware pattern library loads");for(unsigned p=1;p<64;++p){s=settings(ArpMode::up);s.pattern=static_cast<std::uint8_t>(p);check(arp.configure(s,&library),"Every extracted factory pattern compiles");}}
     verifyTIMatrixArp();
+    verifyArpSchedulingFeedback();
     std::cout<<"PASS: arp modes, user patterns/rests, hold, octaves, swing, velocity, 18 clocks, resource checks, native voices and live matrix timing\n";
 }

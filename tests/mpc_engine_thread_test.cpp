@@ -420,8 +420,8 @@ void testMatrixArpAlignedPlayback(double rate) {
     check(stats.missingFrames == 0 && stats.requestsWithVoiceSteals == 0 && stats.finalActiveNotes == 0,
           "the exact Matrix-mode stream finishes with no missed frames, steals, or sounding notes");
 
-    // A route back into the clock needs audio-rate ordering with the voice
-    // that produced it. Keep this case on the original rendering path.
+    // A live route back into the clock must preserve both the shared clock
+    // and the active bank selection.
     auto& plugin = threaded.virion();
     const auto& route = kTIRawMatrixSlots[0];
     plugin.set(route.destinations[1], 114);
@@ -431,12 +431,259 @@ void testMatrixArpAlignedPlayback(double rate) {
     threaded.process(blockFrames, {{73, 0x90, 72, 95}});
     threaded.waitForWorker();
     const auto destination = plugin.audiblePatch().tiModulation.slots[0].destinations[1];
-    if (destination != 114 || plugin.activeVoiceBanksForTest() != 1 || !plugin.heldRenderNoteForTest(72))
+    if (destination != 114 || plugin.activeVoiceBanksForTest() != 2 || !plugin.heldRenderNoteForTest(72))
         std::cerr << "Matrix feedback at " << rate << " Hz has destination " << int(destination)
                   << ", active banks " << plugin.activeVoiceBanksForTest()
                   << " and held key " << plugin.heldRenderNoteForTest(72) << '\n';
-    check(destination == 114 && plugin.activeVoiceBanksForTest() == 1 && plugin.heldRenderNoteForTest(72),
-          "Arp Matrix feedback keeps the single clock and plays the physical key on one bank");
+    check(destination == 114 && plugin.activeVoiceBanksForTest() == 2 && plugin.heldRenderNoteForTest(72),
+          "Arp Matrix feedback keeps the shared clock and both render banks");
+}
+
+virion::Patch coupledArpTone(bool feedsScheduler) {
+    virion::Patch tone;
+    tone.oscillator1 = tone.oscillator2 = virion::Waveform::sine;
+    tone.oscillator12Level = .125;
+    tone.filter1Mode = tone.filter2Mode = virion::FilterMode::bypass;
+    tone.gain = 1.0;
+    tone.amplitude = {.001, .002, .25, .008};
+    tone.arpeggiator.mode = virion::ArpMode::chord;
+    tone.arpeggiator.pattern = 0;
+    tone.arpeggiator.clock = 3;
+    tone.arpeggiator.userLength = 4;
+    tone.arpeggiator.steps[0].velocity = 60;
+    tone.arpeggiator.steps[1].velocity = 112;
+    tone.arpeggiator.steps[2].velocity = 79;
+    tone.arpeggiator.steps[3].velocity = 105;
+    tone.tiModulation.enabled = true;
+    auto& slot = tone.tiModulation.slots[0];
+    // Use each generated note's velocity to shorten subsequent gates, or
+    // use the note-generating arp's step value as a stereo-pan source.
+    slot.source = feedsScheduler ? 24 : 28;
+    slot.destinations[0] = feedsScheduler ? 114 : 3;
+    slot.amounts[0] = feedsScheduler ? -40 : 48;
+    return tone;
+}
+
+void loadCoupledArp(Instance& instance, const virion::Patch& tone, double rate) {
+    auto& plugin = instance.virion();
+    const auto values = valuesForPatch(tone);
+    {
+        const Virion::ChoiceRestoreScope scope(plugin);
+        for (int index = 0; index < kParamCount; ++index)
+            if (index != kEngineWorkerCountIndex)
+                plugin.set(index, values[size_t(index)]);
+    }
+    plugin.set(kAdaptivePolyphonyIndex, 0);
+    instance.start(rate, 256, true);
+    instance.process(256);
+    instance.waitForWorker();
+}
+
+void testCoupledArpPcm(double rate, bool feedsScheduler) {
+    Instance reference(1), candidate(4), control(1);
+    const auto tone = coupledArpTone(feedsScheduler);
+    loadCoupledArp(reference, tone, rate);
+    loadCoupledArp(candidate, tone, rate);
+    auto unmodulated = tone;
+    unmodulated.tiModulation.slots[0].amounts[0] = 0;
+    loadCoupledArp(control, unmodulated, rate);
+    check(reference.effect->initialDelay >= 256 &&
+          reference.effect->initialDelay == candidate.effect->initialDelay,
+          "coupled arp preserves the reported worker and SRC latency");
+    const auto& patch = candidate.virion().audiblePatch();
+    const auto& slot = patch.tiModulation.slots[0];
+    const auto& expected = tone.tiModulation.slots[0];
+    check(candidate.virion().activeVoiceBanksForTest() == 4 &&
+          patch.arpeggiator.mode == virion::ArpMode::chord && slot.source == expected.source &&
+          slot.destinations[0] == expected.destinations[0] && slot.amounts[0] == expected.amounts[0],
+          "the authored coupled Chord route reaches four active render banks");
+
+    using ArpEvent = std::array<uint64_t,4>;
+    struct ArpTrace {
+        std::array<ArpEvent, 1024> events{};
+        size_t size=0;
+        static void record(void* context,uint64_t frame,bool on,int note,int velocity) {
+            auto& trace=*static_cast<ArpTrace*>(context);
+            check(trace.size<trace.events.size(),"the coupled Arp trace has bounded storage");
+            trace.events[trace.size++]={frame,uint64_t(on),uint64_t(note),uint64_t(velocity)};
+        }
+    } singleEvents,sharedEvents,routeOffEvents;
+    reference.virion().setArpeggiatorObserverForTest(ArpTrace::record,&singleEvents);
+    candidate.virion().setArpeggiatorObserverForTest(ArpTrace::record,&sharedEvents);
+    control.virion().setArpeggiatorObserverForTest(ArpTrace::record,&routeOffEvents);
+    Stream original, parallel, routeOff;
+    const auto render = [&](std::initializer_list<Midi> midi = {}) {
+        append(original, reference.process(256, midi), 256);
+        reference.waitForWorker();
+        append(parallel, candidate.process(256, midi), 256);
+        candidate.waitForWorker();
+        append(routeOff, control.process(256, midi), 256);
+        control.waitForWorker();
+    };
+    render({{17, 0x90, 60, 75}, {17, 0x90, 67, 112}});
+    const auto lanes = candidate.virion().activeLanesPerBankForTest();
+    check(lanes[0] == 1 && lanes[1] == 1,
+          "a single generated chord sounds on two different render banks");
+    // Keep both paths below the single bank's capacity with the actual TI2
+    // amplitude release, even at the longer 44.1-kHz host block duration.
+    for (int block = 0; block < 56; ++block) {
+        if (block == 30)
+            for (auto* instance : {&reference, &candidate, &control}) instance->clock.tempo = 157;
+        render();
+    }
+    render({{27, 0x80, 60, 0}, {27, 0x90, 67, 0}});
+    for (int block = 0; block < 32; ++block) render();
+    // At a tempo change, already queued arp events keep their gate times.
+    // Continue in lockstep until all three sets of releases have retired.
+    for (int block = 32; block < 256 && (reference.virion().activeVoices() ||
+             candidate.virion().activeVoices() || control.virion().activeVoices()); ++block)
+        render();
+    render(); // Deliver the final engine block through the fixed worker delay.
+    for(auto* instance:{&reference,&candidate,&control})
+        instance->virion().setArpeggiatorObserverForTest(nullptr,nullptr);
+    check(singleEvents.size>8 && singleEvents.size==sharedEvents.size &&
+          std::equal(singleEvents.events.begin(),singleEvents.events.begin()+singleEvents.size,sharedEvents.events.begin()),
+          "four banks reproduce the source clock's exact note times, order, and velocities");
+    if(feedsScheduler)
+        check(singleEvents.size!=routeOffEvents.size ||
+              !std::equal(singleEvents.events.begin(),singleEvents.events.begin()+singleEvents.size,routeOffEvents.events.begin()),
+              "the feedback control detects changes in generated note timing");
+
+    // Test the unfitted audio separately from the exact event trace. Bound
+    // summation and sample-rate conversion rounding at the original offsets.
+    const double absoluteCeiling = rate==48000 ? 1e-9 : 2e-8;
+    double peak = 0.0, routeDifference = 0.0, maxDelta = 0.0;
+    size_t changedSamples = 0, beyondRoundoff = 0;
+    for (size_t channel = 0; channel < original.size(); ++channel) {
+        for (size_t frame = 0; frame < original[channel].size(); ++frame) {
+            const float expectedSample = original[channel][frame];
+            const float actualSample = parallel[channel][frame];
+            const float unmodulatedSample = routeOff[channel][frame];
+            check(std::isfinite(expectedSample) && std::isfinite(actualSample) &&
+                  std::isfinite(unmodulatedSample), "coupled arp PCM is finite in all three paths");
+            peak = std::max(peak, std::abs(double(expectedSample)));
+            routeDifference = std::max(routeDifference,
+                std::abs(double(expectedSample) - double(unmodulatedSample)));
+            const double delta = std::abs(double(expectedSample) - double(actualSample));
+            maxDelta = std::max(maxDelta, delta);
+            if (std::memcmp(&expectedSample, &actualSample, sizeof(float)) == 0) continue;
+            ++changedSamples;
+            if (delta > absoluteCeiling && beyondRoundoff++ == 0) {
+                std::cerr << "First coupled arp difference above the PCM bound at " << rate << " Hz, route "
+                          << int(expected.destinations[0]) << ", channel " << channel << ", frame "
+                          << frame << ": " << expectedSample << " vs " << actualSample
+                          << " (absolute delta " << delta << ")\n";
+            }
+        }
+    }
+    check(peak > 1e-3 && peak < .9 && routeDifference > 1e-3,
+          "the PCM fixture is audible, unsaturated, and sensitive to its arp modulation route");
+    std::cout << "Coupled arp PCM at " << rate << " Hz, route " << int(expected.destinations[0])
+              << ": " << singleEvents.size << " identical events, " << changedSamples
+              << " changed samples, maximum absolute delta " << maxDelta << '\n';
+    check(beyondRoundoff == 0, "coupled arp audio stays within the sample-rate-specific PCM bound");
+    for (const auto& role : {std::make_pair("single bank", &reference),
+                            std::make_pair("four banks", &candidate),
+                            std::make_pair("route off", &control)}) {
+        auto* instance = role.second;
+        const auto stats = instance->virion().engineThreadDiagnosticsForTest();
+        if (stats.missingFrames || stats.missingCallbacks || stats.requestsWithVoiceSteals ||
+            stats.finalActiveNotes) {
+            std::cerr << "Coupled arp at " << rate << " Hz, route "
+                      << int(expected.destinations[0]) << ", " << role.first << ": "
+                      << stats.missingFrames << " missing frames, " << stats.missingCallbacks
+                      << " missing callbacks, " << stats.requestsWithVoiceSteals
+                      << " render requests with steals, " << stats.finalActiveNotes
+                      << " remaining notes\n";
+        }
+        check(stats.missingFrames == 0 && stats.missingCallbacks == 0 &&
+              stats.requestsWithVoiceSteals == 0 && stats.finalActiveNotes == 0,
+              "coupled arp comparison completes without missing audio, steals, or hung notes");
+    }
+}
+
+void testCoupledArpCapacity(double rate) {
+    Instance reference(1), candidate(4);
+    auto tone = coupledArpTone(true);
+    tone.unison = virion::UnisonCount::four;
+    for (auto* instance : {&reference, &candidate}) {
+        loadCoupledArp(*instance, tone, rate);
+        for (unsigned char note = 48; note < 60; note += 2)
+            instance->queueMidi({{11, 0x90, note, 95},
+                                 {11, 0x90, static_cast<unsigned char>(note + 1), 108}});
+        instance->process(256);
+        instance->waitForWorker();
+        instance->process(256); // Deliver the first chord block after worker prefill.
+        instance->waitForWorker();
+    }
+    const auto single = reference.virion().engineThreadDiagnosticsForTest();
+    const auto parallel = candidate.virion().engineThreadDiagnosticsForTest();
+    check(reference.virion().activeVoiceBanksForTest() == 1 && single.finalActiveNotes == 4 &&
+          single.finalSynthesisVoices == 16 && single.requestsWithVoiceSteals > 0,
+          "single-bank coupled Arp reaches four Unison-4 notes and steals the rest");
+    check(candidate.virion().activeVoiceBanksForTest() == 4 && parallel.finalActiveNotes == 12 &&
+          parallel.finalSynthesisVoices == 48 && parallel.requestsWithVoiceSteals == 0 &&
+          candidate.virion().activeLanesPerBankForTest() == std::array<size_t, 4>{{12, 12, 12, 12}},
+          "four banks retain twelve Unison-4 generated notes without stealing");
+    check(single.missingFrames == 0 && parallel.missingFrames == 0 &&
+          single.missingCallbacks == 0 && parallel.missingCallbacks == 0,
+          "both capacity fixtures deliver their due frames");
+    std::cout << "Coupled Chord arp at " << rate << " Hz: " << single.finalActiveNotes << " vs "
+              << parallel.finalActiveNotes << " notes, " << single.finalSynthesisVoices << " vs "
+              << parallel.finalSynthesisVoices << " synthesis voices, " << single.requestsWithVoiceSteals
+              << " vs " << parallel.requestsWithVoiceSteals << " render requests with steals\n";
+}
+
+void testFactoryAquarionCoupledArp(double rate) {
+    constexpr int program = 76;
+    Instance reference(1), candidate(4);
+    constexpr int blockFrames = 256;
+    const auto render = [&](Instance& instance) {
+        instance.process(blockFrames);
+        instance.waitForWorker();
+    };
+    const auto play = [&](Instance& instance, size_t workers) {
+        auto& plugin = instance.virion();
+        instance.dispatch(effSetProgram, 0, program);
+        std::array<char, 256> name{};
+        instance.dispatch(effGetProgramName, 0, 0, name.data());
+        check(std::string(name.data()).find("AquarionKS") != std::string::npos,
+              "the stock coupled Arp case selects AquarionKS");
+        instance.start(rate, blockFrames, true);
+        render(instance);
+        const auto& patch = plugin.audiblePatch();
+        const auto& settings = patch.tiModulation;
+        const auto patternSlot = [](const auto& slot) {
+            return slot.source && std::find(slot.destinations.begin(), slot.destinations.end(), 116) !=
+                slot.destinations.end();
+        };
+        const bool patternFeedback = std::any_of(settings.slots.begin(), settings.slots.end(), patternSlot) ||
+            settings.lfos[0].destination == 116 || settings.lfos[1].destination == 116;
+        check(plugin.nativeOscillatorsReady() && plugin.getInt(kResourceStatusIndex) == 0 &&
+              patch.arpeggiator.mode == virion::ArpMode::chord && settings.enabled && patternFeedback &&
+              plugin.voiceBudgetActiveForTest() && plugin.activeVoiceBanksForTest() == workers &&
+              plugin.noteLimitPerBankForTest() == 3,
+              "stock AquarionKS enables Pattern feedback and three adaptive notes per bank");
+        for (unsigned char note = 48; note < 60; note += 2)
+            instance.queueMidi({{0, 0x90, note, 100},
+                                 {0, 0x90, static_cast<unsigned char>(note + 1), 100}});
+        for (int block = 0; block < 300 && plugin.activeVoices() < 3 * workers; ++block) render(instance);
+        return plugin.engineThreadDiagnosticsForTest();
+    };
+    const auto single = play(reference, 1);
+    const auto parallel = play(candidate, 4);
+    check(single.finalActiveNotes == 3 && single.finalSynthesisVoices == 6 &&
+          single.requestsWithVoiceSteals > 0 && parallel.finalActiveNotes == 12 &&
+          parallel.finalSynthesisVoices == 24 && parallel.requestsWithVoiceSteals == 0,
+          "stock AquarionKS retains three vs twelve generated notes before a steal");
+    check(single.missingFrames == 0 && parallel.missingFrames == 0 &&
+          single.missingCallbacks == 0 && parallel.missingCallbacks == 0 &&
+          reference.effect->initialDelay == candidate.effect->initialDelay,
+          "stock coupled Arp keeps the same latency and delivers both streams");
+    std::cout << "AquarionKS at " << rate << " Hz: " << single.finalActiveNotes << " vs "
+              << parallel.finalActiveNotes << " notes, " << single.finalSynthesisVoices << " vs "
+              << parallel.finalSynthesisVoices << " synthesis voices, " << single.requestsWithVoiceSteals
+              << " vs " << parallel.requestsWithVoiceSteals << " render requests with steals\n";
 }
 
 void testStalledWorker() {
@@ -2036,6 +2283,17 @@ int main(int argc, char** argv) {
         std::cout<<"PASS: Arp Matrix shares sample-accurate modulation across both voice banks\n";
         return 0;
     }
+    if(argc==2 && (std::strcmp(argv[1],"--coupled-arp-banks")==0 ||
+                  std::strcmp(argv[1],"--actual-coupled-arp-banks")==0)) {
+        const bool actualResources = std::strcmp(argv[1], "--actual-coupled-arp-banks") == 0;
+        for (double rate : {48000., 44100.}) {
+            for (bool feedsScheduler : {true, false}) testCoupledArpPcm(rate, feedsScheduler);
+            testCoupledArpCapacity(rate);
+            if (actualResources) testFactoryAquarionCoupledArp(rate);
+        }
+        std::cout << "PASS: sample-aligned coupled Arp rendering and four-bank polyphony\n";
+        return 0;
+    }
     if(argc==2 && std::strcmp(argv[1],"--factory-pheonix")==0) {
         testFactoryPheonixVoiceBudgets();
         std::cout<<"PASS: both Pheonix factory slots use the selected banks and steal only past the combined budget\n";
@@ -2082,6 +2340,11 @@ int main(int argc, char** argv) {
     testAlignedPlayback(44100, requireNative);
     testMatrixArpAlignedPlayback(48000);
     testMatrixArpAlignedPlayback(44100);
+    for (double rate : {48000., 44100.}) {
+        for (bool feedsScheduler : {true, false}) testCoupledArpPcm(rate, feedsScheduler);
+        testCoupledArpCapacity(rate);
+        if (requireNative) testFactoryAquarionCoupledArp(rate);
+    }
     testOneFrameCallbacks();
     testStalledWorker();
     testCallbackOverrunHealth();

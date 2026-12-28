@@ -606,6 +606,9 @@ public:
         return renderNoteBudget_.load(std::memory_order_acquire).adaptive;
     }
     size_t activeVoiceBanksForTest() const {return renderNoteBudget_.load(std::memory_order_acquire).banks;}
+    void setArpeggiatorObserverForTest(virion::Arpeggiator::EventObserver observer,void* context) noexcept {
+        engine_.setArpeggiatorObserverForTest(observer,context);
+    }
     void requestVoiceOccupancyForTest() {voiceOccupancyRequested_.store(true,std::memory_order_relaxed);}
     bool heldRenderNoteForTest(int note) const {
         if(!threadedAudio_ || !threadedAudio_->parallel)return engine_.oldestBankKeyOrder(note).has_value();
@@ -3854,7 +3857,7 @@ private:
     }
     void applySelectedVoiceBanks(ThreadedAudio& audio,VirionVoiceWorkers::Placement& placement,size_t selected) {
         auto& pool=*audio.voices;
-        const bool eligible=ready_.load(std::memory_order_relaxed) && engine_.supportsParallelVoiceBanks();
+        const bool eligible=ready_.load(std::memory_order_relaxed) && engine_.supportsParallelVoiceBanksWithSharedArpeggiator();
         if(!eligible)selected=1;
         std::unique_lock<std::mutex> configuration;
         if(selected!=pool.count())configuration=pool.tryConfigureBanks();
@@ -3896,7 +3899,7 @@ private:
             });
             if(!nextReady && status==0)status=5;
             resourceStatus_.store(status,std::memory_order_release);
-            const bool eligible=nextReady && engine_.supportsParallelVoiceBanks();
+            const bool eligible=nextReady && engine_.supportsParallelVoiceBanksWithSharedArpeggiator();
             if(threadedAudio_ && threadedAudio_->voices) {
                 auto& audio=*threadedAudio_;
                 if(arpModeChanged)clearRoutedNotes();
@@ -4309,11 +4312,11 @@ private:
         }
     }
     void renderBanksWithArp(VirionVoiceWorkers& pool,float* left,float* right,size_t frames) {
-        // This clock runs in synthesis samples. End the current span before
-        // each generated note or Matrix step so all banks see the change at
-        // the original sample. Feedback into the clock uses the single bank.
-        const bool matrixMode=engine_.patch().arpeggiator.mode==virion::ArpMode::matrix;
-        double arpMatrix=matrixMode?engine_.arpeggiatorMatrixValue():0.0;
+        // Read the same Arp value in every bank from the sample it changes.
+        const bool trackMatrix=engine_.patch().arpeggiator.mode==virion::ArpMode::matrix ||
+            engine_.usesArpeggiatorSource();
+        const bool feedback=engine_.hasArpeggiatorFeedback();
+        double arpMatrix=trackMatrix?engine_.arpeggiatorMatrixValue():0.0;
         size_t position=0;
         bool phaseAdvanced=false;
         const auto renderBefore=[&](size_t frame) {
@@ -4331,8 +4334,12 @@ private:
                 }
                 if(on)noteOnVoiceBank(note,velocity);
                 else noteOffVoiceBank(note,velocity);
+            },[&] {
+                // The clock is about to read its targets. Finish earlier
+                // samples so their latest voice offsets are available now.
+                if(feedback)renderBefore(frame);
             });
-            if(matrixMode) {
+            if(trackMatrix) {
                 const double next=engine_.arpeggiatorMatrixValue();
                 if(next!=arpMatrix) {
                     renderBefore(frame);

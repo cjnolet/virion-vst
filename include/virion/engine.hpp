@@ -792,24 +792,34 @@ public:
     void render(float* left,float* right,std::size_t frames) {
         renderOutput(left,right,frames,nullptr,nullptr);
     }
-    // Voice banks share one effects bus. Globally coupled patches stay on the
-    // original render path so they retain their note and modulation ordering.
     bool supportsParallelVoiceBanks() const noexcept {
         const auto arp=patch_.arpeggiator.mode;
-        // Matrix mode can distribute played notes when the scheduler's
-        // modulation is only an output. Feedback needs sample-by-sample
-        // interaction between the scheduler and the newest sounding voice.
         const bool schedulable=arp==ArpMode::off ||
             (!tiArpRoutes_ && (arp==ArpMode::matrix || !arpMatrixSourceUsed_));
-        return patch_.keyMode==KeyMode::poly && schedulable &&
+        return schedulable && supportsParallelVoiceBanksWithSharedArpeggiator();
+    }
+    // The MPC coordinator supplies scheduler feedback and the shared Arp
+    // source. Callers using the ordinary bank API keep its original guard.
+    bool supportsParallelVoiceBanksWithSharedArpeggiator() const noexcept {
+        return patch_.keyMode==KeyMode::poly &&
             patch_.tiModulation.portamento==0 && !tiPortamento_ && !ti2FineDrift_;
     }
     bool arpeggiatorIdle() const noexcept {return arpeggiator_.idle();}
+    bool hasArpeggiatorFeedback() const noexcept {return tiArpRoutes_;}
+    bool usesArpeggiatorSource() const noexcept {return arpMatrixSourceUsed_;}
+#ifdef VIRION_ADAPTER_TEST
+    void setArpeggiatorObserverForTest(Arpeggiator::EventObserver observer,void* context) noexcept {
+        arpeggiator_.setEventObserver(observer,context);
+    }
+#endif
     void holdArpeggiatorKey(int note,int velocity) {arpeggiator_.noteOn(note,velocity);}
     void releaseArpeggiatorKey(int note) {arpeggiator_.noteOff(note);}
     double arpeggiatorMatrixValue() const noexcept {return arpeggiator_.matrixValue();}
     template<class Emit> void tickBankArpeggiator(Emit&& emit) {
         arpeggiator_.tick(sampleRate_,tempo_,std::forward<Emit>(emit));
+    }
+    template<class Emit, class BeforeSchedule> void tickBankArpeggiator(Emit&& emit, BeforeSchedule&& beforeSchedule) {
+        arpeggiator_.tick(sampleRate_,tempo_,std::forward<Emit>(emit),std::forward<BeforeSchedule>(beforeSchedule));
     }
     void advanceBankFreePhase() noexcept {
         for(size_t osc=0;osc<3;++osc) {
@@ -881,13 +891,15 @@ public:
         return oldest;
     }
     // Report the newest sounding voice even between control ticks. An older
-    // bank must never update the shared effects while that voice owns them.
+    // bank must never update a shared destination while that voice owns it.
     struct BankEffectFrame {
         std::uint64_t order=0;
         bool active=false,update=false;
         Effects::TIMatrixValues values{};
+        std::array<double,3> arpeggiator{};
     };
     bool hasSharedEffectModulation() const noexcept {return tiEffectRoutes_;}
+    bool hasSharedModulation() const noexcept {return hasSharedEffectModulation() || tiArpRoutes_;}
     bool effectsUseDeferredPatchVolume() const noexcept {return effects_.distortionBeforePatchVolume(tiEffectRoutes_);}
     void renderVoiceBank(Stereo* output,std::size_t frames,BankEffectFrame* sharedEffects=nullptr,
                          bool externalArpClock=false,bool firstPhaseAdvanced=false,
@@ -932,15 +944,25 @@ public:
             }
             return;
         }
+        const BankEffectFrame* lastArpUpdate=nullptr;
         for(std::size_t i=0;i<frames;++i) {
             const BankEffectFrame* newest=nullptr;
             for(std::size_t bank=0;bank<banks;++bank) {
                 const auto& candidate=sharedEffects[bank][i];
                 if(candidate.active && (!newest || candidate.order>newest->order))newest=&candidate;
             }
-            if(newest && newest->update)effects_.setTIMatrixValues(newest->values);
+            if(newest && newest->update) {
+                if(tiEffectRoutes_)effects_.setTIMatrixValues(newest->values);
+                if(tiArpRoutes_)lastArpUpdate=newest;
+            }
             const double postGain=postDistortionGains ? postDistortionGains[i] : 1.0;
             writeOutput(processEffects(input[i],postGain),left[i],right[i]);
+        }
+        // There are no scheduling decisions inside this rendered span. The
+        // next decision observes the last update from its newest voice.
+        if(lastArpUpdate) {
+            const auto& offsets=lastArpUpdate->arpeggiator;
+            arpeggiator_.setTIMatrixModulation(offsets[0],offsets[1],offsets[2]);
         }
     }
 private:
@@ -2031,11 +2053,16 @@ private:
             shared->active=newest!=nullptr;
             shared->order=newest?newest->bankOrder:0;
             shared->update=newest && tick;
-            if(shared->update)Effects::copyTIMatrixValues(newest->tiOffsets,shared->values);
+            if(shared->update) {
+                const auto& offsets=newest->tiOffsets;
+                if(tiEffectRoutes_)Effects::copyTIMatrixValues(offsets,shared->values);
+                if(tiArpRoutes_)shared->arpeggiator={offsets[114],offsets[115],offsets[116]};
+            }
+            return;
         }
         if(!newest || !tick)return;
         const auto& offsets=newest->tiOffsets;
-        if(tiEffectRoutes_ && !shared)effects_.setTIMatrixModulation(offsets);
+        if(tiEffectRoutes_)effects_.setTIMatrixModulation(offsets);
         if(tiArpRoutes_)arpeggiator_.setTIMatrixModulation(offsets[114],offsets[115],offsets[116]);
     }
     static BankVoicePriority bankVoicePriority(const Voice& voice) noexcept {

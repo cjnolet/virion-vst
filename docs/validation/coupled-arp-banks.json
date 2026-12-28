@@ -1,0 +1,207 @@
+{
+  "baseline": "0dc28cf4b58789937bb1c1faf0f43a7bfdd4feff",
+  "dsp_lab_runtime": "d3e846f065775c83675aef5d7430f9ff16f81b85",
+  "sdk_revision": "c2a720c87dd68cec2d95fe0382099f9b279c3707",
+  "resource_archive_sha256": "abe47ae122dfae3a78c84506e44289e394f82a20f31d66344e422477aa371200",
+  "compact_profile_slots": 4009,
+  "host_block_frames": 256,
+  "synthesis_rate_hz": 48000,
+  "method": "Desktop VST adapter with real Engine Thread/helpers and shipping compact Content. Waits for the worker at each block. One and four selected workers use the same candidate binary.",
+  "matched_audio": [
+    {
+      "rate_hz": 48000,
+      "raw_destination": 114,
+      "identical_events": 24,
+      "changed_float32_samples": 6,
+      "maximum_absolute_delta_fs": 1.77636e-15
+    },
+    {
+      "rate_hz": 48000,
+      "raw_destination": 3,
+      "identical_events": 24,
+      "changed_float32_samples": 0,
+      "maximum_absolute_delta_fs": 0.0
+    },
+    {
+      "rate_hz": 44100,
+      "raw_destination": 114,
+      "identical_events": 28,
+      "changed_float32_samples": 10,
+      "maximum_absolute_delta_fs": 3.55271e-15
+    },
+    {
+      "rate_hz": 44100,
+      "raw_destination": 3,
+      "identical_events": 28,
+      "changed_float32_samples": 0,
+      "maximum_absolute_delta_fs": 0.0
+    }
+  ],
+  "capacity_worker_order": [
+    1,
+    4
+  ],
+  "capacity": [
+    {
+      "patch": "Coupled Chord arp",
+      "rate_hz": 48000,
+      "input_notes": 12,
+      "adaptive": false,
+      "notes": [
+        4,
+        12
+      ],
+      "synthesis_voices": [
+        16,
+        48
+      ],
+      "requests_with_steals": [
+        1,
+        0
+      ],
+      "missing_frames": [
+        0,
+        0
+      ],
+      "missing_callbacks": [
+        0,
+        0
+      ]
+    },
+    {
+      "patch": "AquarionKS",
+      "rate_hz": 48000,
+      "input_notes": 12,
+      "adaptive": true,
+      "notes": [
+        3,
+        12
+      ],
+      "synthesis_voices": [
+        6,
+        24
+      ],
+      "requests_with_steals": [
+        1,
+        0
+      ],
+      "missing_frames": [
+        0,
+        0
+      ],
+      "missing_callbacks": [
+        0,
+        0
+      ]
+    },
+    {
+      "patch": "Coupled Chord arp",
+      "rate_hz": 44100,
+      "input_notes": 12,
+      "adaptive": false,
+      "notes": [
+        4,
+        12
+      ],
+      "synthesis_voices": [
+        16,
+        48
+      ],
+      "requests_with_steals": [
+        1,
+        0
+      ],
+      "missing_frames": [
+        0,
+        0
+      ],
+      "missing_callbacks": [
+        0,
+        0
+      ]
+    },
+    {
+      "patch": "AquarionKS",
+      "rate_hz": 44100,
+      "input_notes": 12,
+      "adaptive": true,
+      "notes": [
+        3,
+        12
+      ],
+      "synthesis_voices": [
+        6,
+        24
+      ],
+      "requests_with_steals": [
+        1,
+        0
+      ],
+      "missing_frames": [
+        0,
+        0
+      ],
+      "missing_callbacks": [
+        0,
+        0
+      ]
+    }
+  ],
+  "factory_census": {
+    "programs": 256,
+    "newly_eligible_zero_based_programs": [
+      8,
+      9,
+      76,
+      83,
+      91,
+      137,
+      159,
+      170,
+      192,
+      222,
+      237
+    ],
+    "previously_eligible_programs_lost": 0,
+    "source_sha256": "4dd6fca5ff7972ba64e1edef583312ee6e84854b7c5c951b17fe29318017928a",
+    "result_sha256": "fdc06534aa5cb31c8325e00830ab8c37cdf95bb5c9cf129ac7daec8c95ab3c8b"
+  },
+  "core_scheduler": "Six cases cover Chord, As Played, Matrix and two sample rates with an exact event oracle, changing feedback, and tempo changes.",
+  "other_checks": [
+    "Native polyphony-budget and shared effect modulation suite",
+    "Optimized Matrix arp wrapper regression",
+    "Cortex-A55 and Cortex-A17 object compilation"
+  ],
+  "comparison_notes": "The initial release window was too short for the exact-zero native AMP tail. An intermediate 44.1 kHz input scheduled enough overlapping tails for a single-bank steal, with identical note events and a 1.62572e-5 FS audio residual. The final matched run uses 56 held callbacks through the same live tempo change and drains the full tail. Capacity tests intentionally retain twelve incoming notes.",
+  "limits": [
+    "Callback deadlines and CPU use on MPC were not measured.",
+    "Newly eligible stock presets were checked for admission; the actual playback capacity case uses AquarionKS.",
+    "Matched PCM uses controlled fixtures with Voice Budget off. Factory capacity uses Voice Budget on."
+  ],
+  "temporary_binary_sha256": {
+    "mpc-engine-thread-events": "3192e7a55e020cc9a60da109d540d59fc2b767025952fb0356e572b69e83b947",
+    "mpc-engine-thread-matched": "e3c1fccbe9c15fac9a0feddcbef49680d8bcdae0bb0c1a4fc6097657fe4f7bb5",
+    "arpeggiator-test": "38c7b6a29482615784dd40a7849d0bdc76f27977b7fca4d9eed9d26e591bb2dd",
+    "polyphony-budget-test": "c585b7ba11e03dbfd5246e5cdc24e8fbcae20f0ef8c18a12097e2dbbce8548ec",
+    "census": "fdf61154c2683de025f970a5891a491dd36f86df770997763b332aab0c12f304",
+    "cortex_a55.o": "0f431eedd2b1ea0be0dc878bc442e93c82eaa61d3e453876759726117c578658",
+    "cortex_a17.o": "dbb95e1fd049b044ab42c9d42eec38fe95e6e349a3e8d9e9f97cda90d4bb217e"
+  },
+  "result_log_sha256": "6e7d4b643ad45269b5ba5f75307a46564dd61da66e7f848557e8567f0a40f252",
+  "cleanup": {
+    "files": [
+      "mpc-engine-thread-events",
+      "mpc-engine-thread-matched",
+      "arpeggiator-test",
+      "polyphony-budget-test",
+      "census",
+      "cortex_a55.o",
+      "cortex_a17.o"
+    ],
+    "directories": [
+      "runtime",
+      "zig-local",
+      "zig-global"
+    ]
+  }
+}

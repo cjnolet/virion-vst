@@ -93,6 +93,48 @@ Native wavetable/classic-morph, FM, hard sync and stereo unison paths are descri
 correction do not eliminate aliasing. High resonance, distortion and polyphony
 can clip; lower gain when necessary.
 
+## MPC Engine Workers and arpeggiator polyphony
+
+In **Settings**, turn on **Engine Thread** and choose **Engine Workers** from
+1 to 4. Engine Thread takes effect the next time the MPC starts plugin audio.
+Each active worker owns a bank with a hard limit of 16 synthesis voices.
+Four banks provide 64 voices. An Unison 4 note uses four voices in the same
+bank, so four banks can sustain up to 16 such notes before patch-specific
+Voice Budget reductions. Released notes can still take space while their amp
+envelopes decay. **Voice limit** shows the active synthesis voice budget.
+**Usable notes** shows the patch's note budget after Unison and other costs.
+
+Polyphonic patches share one host-synced arpeggiator clock. Generated arp
+notes can sound across banks while their pattern, swing, and gate length are
+being modulated. Arp can simultaneously supply a modulation source. The
+workers send the newest sounding note's control updates to the shared clock
+before it schedules the next step. Each bank receives the same Arp source
+value at the sample where it changes. The stereo effects bus stays shared.
+
+Mono 1–4, Hold, Glide, and assignments to Portamento use one bank in this
+build. An assignment can keep the patch on one bank with the Glide knob at
+zero. With Engine Thread off the plugin renders on one bank. If the display
+shows **Voice limit 16 (64 selected)**, the patch is using one bank even
+though four are selected. For a patch that supports multiple banks, worker
+changes take effect after held notes, release tails, arp events, and short
+voice-steal fades finish. A four-bank instance can also render a span of
+32 synthesis samples or less on its coordinator when there are at most
+16 active synthesis voices total. In that case, the Settings voice limit
+still shows 64. Dedicated CPU placement uses the permitted cores the host
+provides on ARM64 Linux. The same banks use ordinary scheduling if dedicated
+placement is unavailable.
+
+For example, the desktop MPC wrapper test played the same 12-note input into
+the factory **AquarionKS** Chord arp with Voice Budget on. One worker held
+three notes and stole voices. Four workers held all 12 without stealing.
+The 256-preset import check found 11 factory presets that gained multi-bank
+eligibility, including Elevate, Milano KS, AquarionKS, and Droplet. In matched
+one-bank and four-bank tests, Note Length feedback and Arp-to-Pan modulation
+preserved the timing, order, and velocity of every generated note event at
+44.1 and 48 kHz. These checks use the desktop test host with the renderer
+synchronized to each block. MPC CPU usage and callback deadlines require a
+separate device measurement.
+
 ## Filters and envelopes
 
 | Filter control | Range and behavior |

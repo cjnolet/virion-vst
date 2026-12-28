@@ -247,7 +247,7 @@ public:
                     buffers_[0][frame].right+=buffers_[i][frame].right;
                 }
             banks_[0]->renderEffectsBus(buffers_[0].data(),left+offset,right+offset,count,
-                banks_[0]->hasSharedEffectModulation()?effectTracks_.data():nullptr,count_,
+                banks_[0]->hasSharedModulation()?effectTracks_.data():nullptr,count_,
                 deferPatchVolume ? postDistortionGains_.data() : nullptr);
             offset+=count;
         }
@@ -274,7 +274,7 @@ private:
     void renderBank(size_t index,size_t frames,bool externalArpClock,bool firstPhaseAdvanced,
                     bool deferPatchVolume,double arpMatrix) {
         auto& bank=*banks_[index];
-        auto* effects=bank.hasSharedEffectModulation()?effectFrames_[index].data():nullptr;
+        auto* effects=bank.hasSharedModulation()?effectFrames_[index].data():nullptr;
         auto* gains=deferPatchVolume && index==0 ? postDistortionGains_.data() : nullptr;
         if constexpr(Inline) {
             if(bank.renderSettledIdleVoiceBank(buffers_[index].data(),frames,effects,

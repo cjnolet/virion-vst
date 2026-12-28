@@ -131,6 +131,13 @@ public:
         return held_.none() && !playingCount_ && !scheduledCount_;
     }
     bool healthy() const { return !overflow_; }
+#ifdef VIRION_ADAPTER_TEST
+    using EventObserver = void(*)(void*,std::uint64_t,bool,int,int);
+    void setEventObserver(EventObserver observer,void* context) noexcept {
+        eventObserver_=observer;
+        eventContext_=context;
+    }
+#endif
     // The offset is applied to the next unscheduled step. Already queued hits
     // and playing note release timestamps retain their original timing.
     // If using alternate factory patterns, the configured library must remain
@@ -141,6 +148,20 @@ public:
         patternOffset_ = bounded(pattern, -1., 1., 0.);
     }
     template<class Emit> void tick(double sampleRate, double hostTempo, Emit emit) {
+        tick(sampleRate, hostTempo, emit, []{});
+    }
+    // An external renderer can supply feedback from earlier samples at the
+    // first scheduling decision, before the offsets are read on this sample.
+    template<class Emit, class BeforeSchedule>
+    void tick(double sampleRate, double hostTempo, Emit&& target, BeforeSchedule&& beforeSchedule) {
+#ifdef VIRION_ADAPTER_TEST
+        const auto emit=[this,&target](bool on,int note,int velocity) {
+            if(eventObserver_)eventObserver_(eventContext_,time_,on,note,velocity);
+            target(on,note,velocity);
+        };
+#else
+        auto& emit=target;
+#endif
         if (nextReleaseCheck_ <= time_ && playingCount_) {
             nextReleaseCheck_ = noRelease_;
             std::size_t remaining = 0;
@@ -195,6 +216,7 @@ public:
         const long double framesPerTick = previousFramesPerTick_;
         unsigned guard = 0;
         while (running_ && stepCount_ && nextStepFrame_ <= time_ + static_cast<std::uint64_t>(lead_) && guard++ < 512) {
+            if (guard == 1) beforeSchedule();
             const auto length = modulatedControl(settings_.noteLength, lengthOffset_, 127);
             auto swing = modulatedControl(settings_.swing, swingOffset_, 127);
             const auto requested = modulatedControl(settings_.pattern, patternOffset_, 63);
@@ -229,6 +251,10 @@ public:
         ++time_;
     }
 private:
+#ifdef VIRION_ADAPTER_TEST
+    EventObserver eventObserver_=nullptr;
+    void* eventContext_=nullptr;
+#endif
     static unsigned modulatedControl(unsigned base, double offset, int maximum) {
         if (!offset) return base;
         return unsigned(std::clamp(int(base) + int(std::lround(maximum * offset)), 0, maximum));
