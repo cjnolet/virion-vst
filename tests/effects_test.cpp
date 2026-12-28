@@ -31,7 +31,7 @@ void verifyTIVariSlope() {
     reference.prepare(48000);
     auto settings=dry();
     settings.expanded=false;
-    settings.filterBankType=11;
+    settings.filterBankType=ti2::bpVariSlopeType;
     settings.filterBankFrequencyHz=20.*std::exp2(10.*44./127.);
     settings.filterBankMix=0;
     auto off=settings;
@@ -110,6 +110,13 @@ void verifyTIVariSlope() {
         }
         allocation_probe::trackAllocations=false;
         check(allocation_probe::allocations==0,"BP VariSlope and coefficient updates allocate nothing");
+        fx.setTIMatrixModulation({});
+        double peak=0;
+        for(unsigned i=0;i<8192;++i) {
+            const auto output=fx.process({.01*std::sin(2*pi*347*i/rate),0});
+            if(i>=4096)peak=std::max(peak,std::abs(output.left));
+        }
+        check(peak>1e-4&&peak<.5,"BP VariSlope continues responding after fast coefficient changes");
     }
 }
 double response(double hz,double low,double high){
