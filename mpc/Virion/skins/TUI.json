@@ -333968,45 +333968,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 0: VIRION",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 33.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "VIRION"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "25 11 142 50"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Static panel text 1: PERFORMANCE",
+                  "name": "Static panel text 0: PERFORMANCE",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -334037,14 +333999,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "226 21.5 189 30"
+                  "bounds": "242 21.5 189 30"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 2: OSC 1",
+                  "name": "Static panel text 1: OSC 1",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -334082,7 +334044,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 3: OSC 2",
+                  "name": "Static panel text 2: OSC 2",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -334120,7 +334082,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 4: OSC 3",
+                  "name": "Static panel text 3: OSC 3",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -334158,7 +334120,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 5: SOFT KNOBS",
+                  "name": "Static panel text 4: SOFT KNOBS",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -334196,7 +334158,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 6: Tap name to edit",
+                  "name": "Static panel text 5: Tap name to edit",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -334234,7 +334196,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 7: FILTER 1",
+                  "name": "Static panel text 6: FILTER 1",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -334272,7 +334234,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 8: FILTER 2",
+                  "name": "Static panel text 7: FILTER 2",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -334310,7 +334272,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 9: AMP ENVELOPE",
+                  "name": "Static panel text 8: AMP ENVELOPE",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -334348,7 +334310,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 10: FILTER ENVELOPE",
+                  "name": "Static panel text 9: FILTER ENVELOPE",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -334380,6 +334342,32 @@
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
                   "bounds": "908 542 151 20"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Native panel brand marks",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "Regular",
+                    "colour": "0",
+                    "image": "header-branding.png"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "24 13 1232 46"
                 }
               }
             ]
@@ -335379,45 +335367,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 0: VIRION",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 33.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "VIRION"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "25 11 142 50"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Static panel text 1: OSCILLATORS",
+                  "name": "Static panel text 0: OSCILLATORS",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -335448,14 +335398,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "226 21.5 175 30"
+                  "bounds": "242 21.5 175 30"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 2: OSC MIX",
+                  "name": "Static panel text 1: OSC MIX",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -335493,7 +335443,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 3: SUB Shape",
+                  "name": "Static panel text 2: SUB Shape",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -335525,6 +335475,32 @@
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
                   "bounds": "795.5 531 92 21"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Native panel brand marks",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "Regular",
+                    "colour": "0",
+                    "image": "header-branding.png"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "24 13 1232 46"
                 }
               }
             ]
@@ -337939,45 +337915,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 0: VIRION",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 33.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "VIRION"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "25 11 142 50"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Static panel text 1: OSC COMMON",
+                  "name": "Static panel text 0: OSC COMMON",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -338008,7 +337946,33 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "226 21.5 176 30"
+                  "bounds": "242 21.5 176 30"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Native panel brand marks",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "Regular",
+                    "colour": "0",
+                    "image": "header-branding.png"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "24 13 1232 46"
                 }
               }
             ]
@@ -339046,45 +339010,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 0: VIRION",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 33.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "VIRION"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "25 11 142 50"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Static panel text 1: DUAL FILTERS",
+                  "name": "Static panel text 0: DUAL FILTERS",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339115,14 +339041,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "226 21.5 175 30"
+                  "bounds": "242 21.5 175 30"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 2: -60 dB",
+                  "name": "Static panel text 1: -60 dB",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339160,7 +339086,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 3: -36 dB",
+                  "name": "Static panel text 2: -36 dB",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339198,7 +339124,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 4: -12 dB",
+                  "name": "Static panel text 3: -12 dB",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339236,7 +339162,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 5: +0 dB",
+                  "name": "Static panel text 4: +0 dB",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339274,7 +339200,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 6: +18 dB",
+                  "name": "Static panel text 5: +18 dB",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339312,7 +339238,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 7: +42 dB",
+                  "name": "Static panel text 6: +42 dB",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339350,7 +339276,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 8: 20",
+                  "name": "Static panel text 7: 20",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339388,7 +339314,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 9: 100",
+                  "name": "Static panel text 8: 100",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339426,7 +339352,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 10: 1k",
+                  "name": "Static panel text 9: 1k",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339464,7 +339390,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 11: 10k",
+                  "name": "Static panel text 10: 10k",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339502,7 +339428,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 12: 18k",
+                  "name": "Static panel text 11: 18k",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339540,7 +339466,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 13: STATIC SMALL-SIGNAL",
+                  "name": "Static panel text 12: STATIC SMALL-SIGNAL",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339578,7 +339504,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 14: CONTROL",
+                  "name": "Static panel text 13: CONTROL",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339616,7 +339542,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 15: -60 dB",
+                  "name": "Static panel text 14: -60 dB",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339654,7 +339580,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 16: -36 dB",
+                  "name": "Static panel text 15: -36 dB",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339692,7 +339618,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 17: -12 dB",
+                  "name": "Static panel text 16: -12 dB",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339730,7 +339656,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 18: +0 dB",
+                  "name": "Static panel text 17: +0 dB",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339768,7 +339694,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 19: +18 dB",
+                  "name": "Static panel text 18: +18 dB",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339806,7 +339732,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 20: +42 dB",
+                  "name": "Static panel text 19: +42 dB",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339844,7 +339770,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 21: 20",
+                  "name": "Static panel text 20: 20",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339882,7 +339808,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 22: 100",
+                  "name": "Static panel text 21: 100",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339920,7 +339846,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 23: 1k",
+                  "name": "Static panel text 22: 1k",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339958,7 +339884,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 24: 10k",
+                  "name": "Static panel text 23: 10k",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -339996,7 +339922,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 25: 18k",
+                  "name": "Static panel text 24: 18k",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -340034,7 +339960,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 26: STATIC SMALL-SIGNAL",
+                  "name": "Static panel text 25: STATIC SMALL-SIGNAL",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -340072,7 +339998,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 27: CONTROL",
+                  "name": "Static panel text 26: CONTROL",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -340104,6 +340030,32 @@
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
                   "bounds": "668 357.5 75 18"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Native panel brand marks",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "Regular",
+                    "colour": "0",
+                    "image": "header-branding.png"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "24 13 1232 46"
                 }
               }
             ]
@@ -340346,45 +340298,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 0: VIRION",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 33.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "VIRION"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "25 11 142 50"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Static panel text 1: FILTER COMMON",
+                  "name": "Static panel text 0: FILTER COMMON",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -340415,7 +340329,33 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "226 21.5 207 30"
+                  "bounds": "242 21.5 207 30"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Native panel brand marks",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "Regular",
+                    "colour": "0",
+                    "image": "header-branding.png"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "24 13 1232 46"
                 }
               }
             ]
@@ -341161,45 +341101,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 0: VIRION",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 33.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "VIRION"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "25 11 142 50"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Static panel text 1: FOUR ENVELOPES",
+                  "name": "Static panel text 0: FOUR ENVELOPES",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -341230,14 +341132,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "226 21.5 223 30"
+                  "bounds": "242 21.5 223 30"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 2: AMP ENVELOPE",
+                  "name": "Static panel text 1: AMP ENVELOPE",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -341275,7 +341177,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 3: FILTER ENVELOPE",
+                  "name": "Static panel text 2: FILTER ENVELOPE",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -341313,7 +341215,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 4: MOD 1 ENVELOPE",
+                  "name": "Static panel text 3: MOD 1 ENVELOPE",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -341351,7 +341253,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 5: MOD 2 ENVELOPE",
+                  "name": "Static panel text 4: MOD 2 ENVELOPE",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -341383,6 +341285,32 @@
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
                   "bounds": "666 354.5 229 32"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Native panel brand marks",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "Regular",
+                    "colour": "0",
+                    "image": "header-branding.png"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "24 13 1232 46"
                 }
               }
             ]
@@ -342103,45 +342031,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 0: VIRION",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 33.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "VIRION"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "25 11 142 50"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Static panel text 1: LOW FREQUENCY OSCILLATORS",
+                  "name": "Static panel text 0: LOW FREQUENCY OSCILLATORS",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -342172,14 +342062,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "226 22 393 30"
+                  "bounds": "242 22 393 30"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 2: 1 SECOND",
+                  "name": "Static panel text 1: 1 SECOND",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -342217,7 +342107,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 3: 1 SECOND",
+                  "name": "Static panel text 2: 1 SECOND",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -342249,6 +342139,32 @@
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
                   "bounds": "1145 313.5 79 18"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Native panel brand marks",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "Regular",
+                    "colour": "0",
+                    "image": "header-branding.png"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "24 13 1232 46"
                 }
               }
             ]
@@ -342536,45 +342452,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 0: VIRION",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 33.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "VIRION"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "25 11 142 50"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Static panel text 1: MATRIX",
+                  "name": "Static panel text 0: MATRIX",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -342605,14 +342483,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "226 21.5 97 30"
+                  "bounds": "242 21.5 97 30"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 2: SOURCE",
+                  "name": "Static panel text 1: SOURCE",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -342650,7 +342528,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 3: DESTINATION 1",
+                  "name": "Static panel text 2: DESTINATION 1",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -342688,7 +342566,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 4: AMOUNT",
+                  "name": "Static panel text 3: AMOUNT",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -342726,7 +342604,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 5: DESTINATION 2",
+                  "name": "Static panel text 4: DESTINATION 2",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -342764,7 +342642,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 6: AMOUNT",
+                  "name": "Static panel text 5: AMOUNT",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -342802,7 +342680,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 7: DESTINATION 3",
+                  "name": "Static panel text 6: DESTINATION 3",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -342840,7 +342718,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 8: AMOUNT",
+                  "name": "Static panel text 7: AMOUNT",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -342878,7 +342756,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 9: 1",
+                  "name": "Static panel text 8: 1",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -342916,7 +342794,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 10: 2",
+                  "name": "Static panel text 9: 2",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -342954,7 +342832,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 11: 3",
+                  "name": "Static panel text 10: 3",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -342992,7 +342870,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 12: 4",
+                  "name": "Static panel text 11: 4",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -343030,7 +342908,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 13: 5",
+                  "name": "Static panel text 12: 5",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -343068,7 +342946,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 14: 6",
+                  "name": "Static panel text 13: 6",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -343100,6 +342978,32 @@
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
                   "bounds": "35 516 20 35"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Native panel brand marks",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "Regular",
+                    "colour": "0",
+                    "image": "header-branding.png"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "24 13 1232 46"
                 }
               }
             ]
@@ -345343,45 +345247,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 0: VIRION",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 33.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "VIRION"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "25 11 142 50"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Static panel text 1: STEP 1 / 2",
+                  "name": "Static panel text 0: STEP 1 / 2",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -345412,14 +345278,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "226 21.5 121 30"
+                  "bounds": "242 21.5 121 30"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 2: REVERB",
+                  "name": "Static panel text 1: REVERB",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -345457,7 +345323,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 3: DELAY",
+                  "name": "Static panel text 2: DELAY",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -345495,7 +345361,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 4: CHORUS",
+                  "name": "Static panel text 3: CHORUS",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -345527,6 +345393,32 @@
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
                   "bounds": "868 100.5 105 29"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Native panel brand marks",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "Regular",
+                    "colour": "0",
+                    "image": "header-branding.png"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "24 13 1232 46"
                 }
               }
             ]
@@ -346360,45 +346252,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 0: VIRION",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 33.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "VIRION"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "25 11 142 50"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Static panel text 1: STEP 2 / 2",
+                  "name": "Static panel text 0: STEP 2 / 2",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -346429,14 +346283,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "226 21.5 121 30"
+                  "bounds": "242 21.5 121 30"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 2: DISTORTION &",
+                  "name": "Static panel text 1: DISTORTION &",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -346474,7 +346328,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 3: ANALOG COLORATION",
+                  "name": "Static panel text 2: ANALOG COLORATION",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -346512,7 +346366,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 4: ATOMIZER",
+                  "name": "Static panel text 3: ATOMIZER",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -346550,7 +346404,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 5: EQ",
+                  "name": "Static panel text 4: EQ",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -346588,7 +346442,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 6: 3-BAND",
+                  "name": "Static panel text 5: 3-BAND",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -346620,6 +346474,32 @@
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
                   "bounds": "1162 100 76 24"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Native panel brand marks",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "Regular",
+                    "colour": "0",
+                    "image": "header-branding.png"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "24 13 1232 46"
                 }
               }
             ]
@@ -347016,45 +346896,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 0: VIRION",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 33.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "VIRION"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "25 11 142 50"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Static panel text 1: FX FILTER BANK",
+                  "name": "Static panel text 0: FX FILTER BANK",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -347085,14 +346927,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "226 21.5 200 30"
+                  "bounds": "242 21.5 200 30"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 2: FILTER BANK",
+                  "name": "Static panel text 1: FILTER BANK",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -347124,6 +346966,32 @@
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
                   "bounds": "36 100.5 159 29"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Native panel brand marks",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "Regular",
+                    "colour": "0",
+                    "image": "header-branding.png"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "24 13 1232 46"
                 }
               }
             ]
@@ -348269,45 +348137,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 0: VIRION",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 33.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "VIRION"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "25 11 142 50"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Static panel text 1: ARPEGGIATOR",
+                  "name": "Static panel text 0: ARPEGGIATOR",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -348338,14 +348168,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "226 21.5 183 30"
+                  "bounds": "242 21.5 183 30"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 2: TEMPO: HOST",
+                  "name": "Static panel text 1: TEMPO: HOST",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -348383,7 +348213,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 3: STEPS 1-16   /   TAP A STEP: ON/OFF   /   DRAG RIGHT: LENGTH   /   DRAG UP: VELOCITY",
+                  "name": "Static panel text 2: STEPS 1-16   /   TAP A STEP: ON/OFF   /   DRAG RIGHT: LENGTH   /   DRAG UP: VELOCITY",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -348421,7 +348251,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 4: VELOCITY  /  Q-LINKS 1-4",
+                  "name": "Static panel text 3: VELOCITY  /  Q-LINKS 1-4",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -348459,7 +348289,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 5: VELOCITY  /  Q-LINKS 5-8",
+                  "name": "Static panel text 4: VELOCITY  /  Q-LINKS 5-8",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -348497,7 +348327,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 6: VELOCITY  /  Q-LINKS 9-12",
+                  "name": "Static panel text 5: VELOCITY  /  Q-LINKS 9-12",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -348535,7 +348365,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 7: VELOCITY  /  Q-LINKS 13-16",
+                  "name": "Static panel text 6: VELOCITY  /  Q-LINKS 13-16",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -348567,6 +348397,32 @@
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
                   "bounds": "976 542 228 21"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Native panel brand marks",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "Regular",
+                    "colour": "0",
+                    "image": "header-branding.png"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "24 13 1232 46"
                 }
               }
             ]
@@ -349712,45 +349568,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 0: VIRION",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 33.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "VIRION"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "25 11 142 50"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Static panel text 1: ARPEGGIATOR 17-32",
+                  "name": "Static panel text 0: ARPEGGIATOR 17-32",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -349781,14 +349599,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "226 21.5 250 30"
+                  "bounds": "242 21.5 250 30"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 2: TEMPO: HOST",
+                  "name": "Static panel text 1: TEMPO: HOST",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -349826,7 +349644,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 3: STEPS 17-32   /   TAP A STEP: ON/OFF   /   DRAG RIGHT: LENGTH   /   DRAG UP: VELOCITY",
+                  "name": "Static panel text 2: STEPS 17-32   /   TAP A STEP: ON/OFF   /   DRAG RIGHT: LENGTH   /   DRAG UP: VELOCITY",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -349864,7 +349682,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 4: VELOCITY  /  Q-LINKS 1-4",
+                  "name": "Static panel text 3: VELOCITY  /  Q-LINKS 1-4",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -349902,7 +349720,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 5: VELOCITY  /  Q-LINKS 5-8",
+                  "name": "Static panel text 4: VELOCITY  /  Q-LINKS 5-8",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -349940,7 +349758,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 6: VELOCITY  /  Q-LINKS 9-12",
+                  "name": "Static panel text 5: VELOCITY  /  Q-LINKS 9-12",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -349978,7 +349796,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 7: VELOCITY  /  Q-LINKS 13-16",
+                  "name": "Static panel text 6: VELOCITY  /  Q-LINKS 13-16",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -350010,6 +349828,32 @@
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
                   "bounds": "976 542 228 21"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Native panel brand marks",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "Regular",
+                    "colour": "0",
+                    "image": "header-branding.png"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "24 13 1232 46"
                 }
               }
             ]
@@ -350410,45 +350254,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Static panel text 0: VIRION",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 33.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "VIRION"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "25 11 142 50"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Static panel text 1: SETTINGS",
+                  "name": "Static panel text 0: SETTINGS",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -350479,7 +350285,33 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "226 21.5 123 30"
+                  "bounds": "242 21.5 123 30"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Native panel brand marks",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "Regular",
+                    "colour": "0",
+                    "image": "header-branding.png"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "24 13 1232 46"
                 }
               }
             ]
@@ -414522,7 +414354,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "902 24 146 24"
+                "bounds": "684 24 146 24"
               }
             },
             {
@@ -414551,7 +414383,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "879 29 14 14"
+                "bounds": "661 29 14 14"
               }
             },
             {
@@ -414580,7 +414412,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "879 29 14 14",
+                "bounds": "661 29 14 14",
                 "additionalInvalidatingHandles": [
                   "RangedEnabling/1/2/4/Parameter 4023"
                 ]
@@ -414621,7 +414453,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1108 24 146 24"
+                "bounds": "890 24 146 24"
               }
             },
             {
@@ -414650,7 +414482,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1085 29 14 14"
+                "bounds": "867 29 14 14"
               }
             },
             {
@@ -414679,7 +414511,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1085 29 14 14",
+                "bounds": "867 29 14 14",
                 "additionalInvalidatingHandles": [
                   "RangedEnabling/2/3/4/Parameter 4023"
                 ]
@@ -414724,7 +414556,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "902 46 200 21"
+                "bounds": "684 46 200 21"
               }
             },
             {
@@ -414766,7 +414598,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1108 46 150 21"
+                "bounds": "890 46 150 21"
               }
             },
             {

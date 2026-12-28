@@ -1615,6 +1615,43 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(names['Audio engine status']['componentData']['data']['type'],'Value')
         self.assertFalse(any('reset' in name.lower() and 'callback' in name.lower() for name in names))
 
+    def test_native_tab_header_logos_are_shared_inert_artwork(self):
+        self._require_native_tabs()
+        filename='header-branding.png'
+        with Image.open(PROJECT/'skins'/filename) as asset:
+            size=asset.size
+            alpha=asset.getchannel('A')
+        # The empty center leaves room for both Settings readouts and the FX
+        # navigation controls. Each end of the strip must contain artwork.
+        self.assertIsNotNone(alpha.crop((0,0,192,size[1])).getbbox())
+        self.assertIsNone(alpha.crop((192,0,size[0]-172,size[1])).getbbox())
+        self.assertIsNotNone(alpha.crop((size[0]-172,0,*size)).getbbox())
+        scenes=[(tab['tabName'],tab['componentDefinition']) for tab in self.logical_pages]
+        scenes.extend((name,scene) for name,scene in self.defs.items() if name.startswith('NativeMoreScene'))
+        for name,scene in scenes:
+            with self.subTest(page=name):
+                artwork,=[node for node in scene['componentsData'] if node['componentData']['name']=='Tab artwork']
+                definition=self.defs[artwork['componentData']['type']]
+                self.assertTrue(definition['ignoreMousePresses'])
+                node,=[child for child in definition['componentsData']
+                       if child['componentData']['name']=='Native panel brand marks']
+                component=node['componentData']
+                self.assertEqual((component['type'],component['data']['imageType']),('Image','Regular'))
+                self.assertEqual(component['data']['image'],filename)
+                self.assertNotIn('handleName',component['data'])
+                self.assertEqual(node['handle remapping']['map'],[])
+                self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
+                x,y,w,h=map(int,node['bounds']['bounds'].split())
+                self.assertEqual((x,x+w),(24,1256))
+                self.assertEqual((w,h),size)
+                self.assertLessEqual(y+h,72)
+                self.assertGreaterEqual(y,0)
+                if name=='SETTINGS':
+                    for status in scene['componentsData']:
+                        if status['componentData']['name'].endswith(' status'):
+                            sx,_,sw,_=map(int,status['bounds']['bounds'].split())
+                            self.assertLessEqual(sx+sw,x+w-172)
+
     def test_native_tab_settings_health_lights_are_independent_and_readonly(self):
         self._require_native_tabs()
         page=next(page for page in self.layout if page['kind']=='settings')
