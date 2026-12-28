@@ -48,11 +48,13 @@ inline unsigned globalEffectCount(const virion::Patch& patch,bool researchModels
     const auto route=[&](unsigned id){return (mask&Effects::tiLegacyModuleForMatrixDestination(id))!=0;};
     const auto& fx=patch.effects;
     const bool extended=fx.expanded||researchModels;
+    const bool tiVariSlope=patch.tiModulation.enabled&&!extended&&
+        fx.filterBankType==virion::ti2::bpVariSlopeType;
     const std::array<bool,9> admitted{{
         fx.distortionEnabled&&fx.distortionType&&fx.distortionMix>0,
         extended&&fx.characterEnabled&&(fx.characterType!=0||fx.characterAmount>0),
         fx.eqEnabled&&(std::abs(fx.eqLowGainDb)>1e-10||std::abs(fx.eqMidGainDb)>1e-10||std::abs(fx.eqHighGainDb)>1e-10),
-        (extended||route(78))&&fx.filterBankEnabled&&fx.filterBankType&&fx.filterBankMix>0,
+        fx.filterBankEnabled&&fx.filterBankType&&(tiVariSlope||((extended||route(78))&&fx.filterBankMix>0)),
         fx.chorusEnabled&&fx.chorusType&&fx.chorusMix>0,
         (extended||route(102))&&fx.phaserEnabled&&fx.phaserMix>0,
         fx.delayEnabled&&(fx.delayType||fx.delayMode)&&fx.delayMix>0,

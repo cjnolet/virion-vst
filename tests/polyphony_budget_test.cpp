@@ -289,6 +289,17 @@ int main() {
     equalized.effects.eqEnabled=false;
     check(virion_patch_complexity::globalEffectCount(equalized)==dryEffects,
           "disabled static EQ does not count as global wet processing");
+    auto bandpass=simplePatch();
+    bandpass.tiModulation.enabled=true;
+    bandpass.effects.filterBankType=ti2::bpVariSlopeType;
+    bandpass.effects.filterBankMix=0;
+    check(virion_patch_complexity::globalEffectCount(bandpass)==dryEffects+1,
+          "TI BP VariSlope counts as an insert even when stored Mix is zero");
+    check(virion_patch_complexity::globalEffectCount(bandpass,true)==dryEffects,
+          "research profile keeps its own FilterBank Mix behavior");
+    bandpass.effects.filterBankEnabled=false;
+    check(virion_patch_complexity::globalEffectCount(bandpass)==dryEffects,
+          "bypassed TI BP VariSlope does not count as global wet processing");
 
     auto engine=std::make_unique<Engine>();
     patch=simplePatch();patch.unison=UnisonCount::four;
