@@ -17,7 +17,7 @@ def build(c):
     c.draw.text((42,366),'SOFT KNOBS',font=c.font(17,True),fill='#f4f3ef')
     for slot in range(3):
         left=24+416*slot;center=left+200
-        c.draw.rounded_rectangle((left,386,left+400,624),radius=8,fill='#212225',outline='#393b40')
+        c.draw.rounded_rectangle((left,386,left+400,624),radius=8,fill='#212225')
         c.draw.rounded_rectangle((left+16,398,left+384,440),radius=5,fill='#141517',outline='#62666e')
         c.children.append(ui.entry(f'Soft Knob {slot+1} name','SoftKnobNameField',
             ui.obj(('version',1),('handleName','Data')),f'{left+16} 398 368 42','Yes','Show','Always',
@@ -44,7 +44,7 @@ def build(c):
         dropdown=f'SoftKnobDestination{slot}'
         c.define(dropdown,[
             c.label('Soft knob destination',None,'12 0 320 48',17,'fff4f3ef',kind='Value',align='left verticallyCentred'),
-            c.label('Soft knob destination arrow','v','336 0 24 48',17,'ffaeb0b7',align='horizontallyCentred verticallyCentred')],
+            c.label('arrow','v','336 0 24 48',17,'ffaeb0b7',align='horizontallyCentred verticallyCentred')],
             [ui.action('Mouse Down','Show Overlay','Data','menu overlay'),
              ui.action('Enter Pressed','Show Overlay','Data','menu overlay')])
         c.draw.rounded_rectangle((left+16,558,left+384,606),radius=5,fill='#141517',outline='#62666e')
@@ -68,4 +68,3 @@ def render(c):
         code=round(parameter['default'])
         text=parameter['menuChoices'][code]
         c.draw.text((left+28,582),text,font=c.font(17),fill='#f4f3ef',anchor='lm')
-

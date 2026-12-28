@@ -1612,7 +1612,7 @@ class MpcSkinTests(unittest.TestCase):
 
     def test_native_tab_missed_callback_counter_has_no_reset_control(self):
         self._require_native_tabs()
-        page=next(page for page in self.layout if page['kind']=='settings')
+        page=next(page for page in self.layout if page['kind']=='settingsadvanced')
         tab=self._page_tab(page)
         names={node['componentData']['name']:node for node in tab['componentDefinition']['componentsData']}
         index=next(i for i,p in enumerate(self.params) if p['id']=='visual.settings.missedCallbacks')
@@ -1661,7 +1661,7 @@ class MpcSkinTests(unittest.TestCase):
 
     def test_native_tab_settings_health_lights_are_independent_and_readonly(self):
         self._require_native_tabs()
-        page=next(page for page in self.layout if page['kind']=='settings')
+        page=next(page for page in self.layout if page['kind']=='settingsadvanced')
         tab=self._page_tab(page)
         index=next(i for i,p in enumerate(self.params) if p['id']=='visual.settings.health')
         parameter=self.params[index]
@@ -1707,7 +1707,7 @@ class MpcSkinTests(unittest.TestCase):
                         self.assertEqual(definition['backgroundData'][focus]['colour'],colour)
                         self.assertEqual(definition['backgroundData'][focus]['image'],'')
         for other in self.logical_pages:
-            if other['tabName'] in ('SETTINGS','SETTINGS 2'):continue
+            if other is tab:continue
             self.assertFalse(any(node['componentData']['name'].startswith('Settings health light ')
                                  for node in other['componentDefinition']['componentsData']))
 
@@ -2522,7 +2522,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertIn('visual.settings.audioIssue',published)
         health,=[slot for slot,index in enumerate(mapping)
                  if index>=0 and self.params[index]['id']=='visual.settings.health']
-        settings=next(tab for tab in page['tabs'] if tab['tabName']=='SETTINGS')
+        settings=next(tab for tab in page['tabs'] if tab['tabName']=='SETTINGS 2')
         issue,=[slot for slot,index in enumerate(mapping)
                 if index>=0 and self.params[index]['id']=='visual.settings.missedCallbacks']
         status,=[node for node in settings['componentDefinition']['componentsData']
@@ -2562,6 +2562,8 @@ class MpcSkinTests(unittest.TestCase):
             return sum(1+(mounted(definitions[node['componentData']['type']])
                            if node['componentData']['type'] in definitions else 0)
                        for node in scene['componentsData'])
+        # Keep the existing fixed UI budget: cosmetic card outlines are
+        # omitted and developer counters live only on the second subpage.
         for group,sub,limit,picker_count in ((3,0,460,0),(1,0,1800,1),(2,0,800,1),(5,0,160,1),(5,1,100,0)):
             tab=next(t for t in page['tabs'] if (t['fnKeyIndex'],t['fnKeySubIndex'])==(group,sub))
             scene=tab['componentDefinition']

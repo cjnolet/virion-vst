@@ -18839,76 +18839,76 @@
     "params": [
       5706,
       5590,
+      5592,
+      5593,
+      5730,
       0,
-      5656,
-      5657,
-      5660,
-      5728
+      5656
     ],
     "kind": "settings",
     "slots": [
       {
         "index": 5706,
-        "x": 48,
-        "y": 149,
-        "w": 624,
+        "x": 40,
+        "y": 104,
+        "w": 408,
         "h": 72,
         "style": "voice",
         "caption": "KEY MODE / LEGATO"
       },
       {
-        "index": 5590,
-        "x": 816,
-        "y": 114,
-        "w": 288,
-        "h": 124,
-        "style": "mixerMain",
-        "caption": "PORTAMENTO / GLIDE"
-      },
-      {
         "index": 0,
-        "x": 48,
-        "y": 344,
-        "w": 192,
+        "x": 40,
+        "y": 180,
+        "w": 120,
         "h": 124,
         "style": "mixerMain",
         "caption": "PATCH GAIN"
       },
       {
         "index": 5656,
-        "x": 244,
-        "y": 344,
-        "w": 192,
+        "x": 184,
+        "y": 180,
+        "w": 120,
         "h": 124,
         "style": "mixerMain",
         "caption": "MASTER VOLUME"
       },
       {
-        "index": 5657,
+        "index": 5590,
+        "x": 328,
+        "y": 180,
+        "w": 120,
+        "h": 124,
+        "style": "mixerMain",
+        "caption": "GLIDE"
+      },
+      {
+        "index": 5592,
         "x": 512,
-        "y": 350,
-        "w": 224,
-        "h": 64,
-        "style": "engineSetting",
-        "caption": "ENGINE THREAD"
-      },
-      {
-        "index": 5660,
-        "x": 752,
-        "y": 350,
-        "w": 224,
-        "h": 64,
-        "style": "engineSetting",
-        "caption": "VOICE BUDGET"
-      },
-      {
-        "index": 5728,
-        "x": 992,
-        "y": 302,
+        "y": 124,
         "w": 224,
         "h": 124,
         "style": "mixerMain",
-        "caption": "ENGINE WORKERS"
+        "caption": "BEND UP"
+      },
+      {
+        "index": 5593,
+        "x": 752,
+        "y": 124,
+        "w": 224,
+        "h": 124,
+        "style": "mixerMain",
+        "caption": "BEND DOWN"
+      },
+      {
+        "index": 5730,
+        "x": 992,
+        "y": 149,
+        "w": 224,
+        "h": 72,
+        "style": "benderScale",
+        "caption": "BENDER SCALE"
       }
     ],
     "background": "page-24.png",
@@ -18931,6 +18931,24 @@
           341,
           44
         ]
+      },
+      {
+        "text": "SOFT KNOBS",
+        "xy": [
+          42,
+          366
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          42,
+          370,
+          151,
+          382
+        ]
       }
     ],
     "static_shapes": [
@@ -18939,21 +18957,8 @@
         "xy": [
           24,
           92,
-          1256,
-          256
-        ],
-        "fill": "ff212225",
-        "outline": null,
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          24,
-          278,
           464,
-          576
+          310
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -18964,14 +18969,131 @@
         "kind": "rectangle",
         "xy": [
           488,
-          278,
+          92,
           1256,
-          576
+          310
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
         "width": 1,
         "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          386,
+          424,
+          624
+        ],
+        "fill": "ff212225",
+        "outline": null,
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          40,
+          398,
+          408,
+          440
+        ],
+        "fill": "ff141517",
+        "outline": "ff62666e",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          40,
+          558,
+          408,
+          606
+        ],
+        "fill": "ff141517",
+        "outline": "ff62666e",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          440,
+          386,
+          840,
+          624
+        ],
+        "fill": "ff212225",
+        "outline": null,
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          456,
+          398,
+          824,
+          440
+        ],
+        "fill": "ff141517",
+        "outline": "ff62666e",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          456,
+          558,
+          824,
+          606
+        ],
+        "fill": "ff141517",
+        "outline": "ff62666e",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          386,
+          1256,
+          624
+        ],
+        "fill": "ff212225",
+        "outline": null,
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          872,
+          398,
+          1240,
+          440
+        ],
+        "fill": "ff141517",
+        "outline": "ff62666e",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          872,
+          558,
+          1240,
+          606
+        ],
+        "fill": "ff141517",
+        "outline": "ff62666e",
+        "width": 1,
+        "radius": 5
       }
     ],
     "function_key": 5,
@@ -18982,15 +19104,15 @@
       {
         "component": "p5706-voice",
         "parameter": 5706,
-        "x": 48,
-        "y": 149,
-        "w": 624,
+        "x": 40,
+        "y": 104,
+        "w": 408,
         "h": 72,
         "conditions": [],
         "body": [
           0,
           24,
-          624,
+          408,
           48
         ],
         "image": "",
@@ -19004,7 +19126,7 @@
             "bounds": [
               10,
               0,
-              604,
+              388,
               24
             ],
             "size": 19.0,
@@ -19020,7 +19142,7 @@
             "bounds": [
               6,
               26,
-              582,
+              366,
               44
             ],
             "size": 24.0,
@@ -19034,7 +19156,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              600,
+              384,
               26,
               20,
               44
@@ -19046,11 +19168,265 @@
             "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
           }
         ]
+      },
+      {
+        "component": "SoftKnobDestination0",
+        "parameter": 5584,
+        "x": 40,
+        "y": 558,
+        "w": 368,
+        "h": 48,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          368,
+          48
+        ],
+        "image": "",
+        "background_colour": "ff18191d",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "Soft knob destination",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              12,
+              0,
+              320,
+              48
+            ],
+            "size": 17.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left verticallyCentred",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              336,
+              0,
+              24,
+              48
+            ],
+            "size": 17.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "horizontallyCentred verticallyCentred",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "SoftKnobDestination1",
+        "parameter": 5586,
+        "x": 456,
+        "y": 558,
+        "w": 368,
+        "h": 48,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          368,
+          48
+        ],
+        "image": "",
+        "background_colour": "ff18191d",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "Soft knob destination",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              12,
+              0,
+              320,
+              48
+            ],
+            "size": 17.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left verticallyCentred",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              336,
+              0,
+              24,
+              48
+            ],
+            "size": 17.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "horizontallyCentred verticallyCentred",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "SoftKnobDestination2",
+        "parameter": 5588,
+        "x": 872,
+        "y": 558,
+        "w": 368,
+        "h": 48,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          368,
+          48
+        ],
+        "image": "",
+        "background_colour": "ff18191d",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "Soft knob destination",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              12,
+              0,
+              320,
+              48
+            ],
+            "size": 17.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left verticallyCentred",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              336,
+              0,
+              24,
+              48
+            ],
+            "size": 17.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "horizontallyCentred verticallyCentred",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
       }
     ],
     "page_id": 24,
     "logical_function_key": 5,
     "logical_subtab": 0,
+    "is_more": false
+  },
+  {
+    "section": "SETTINGS",
+    "title": "SETTINGS 2",
+    "params": [
+      5657,
+      5660,
+      5728
+    ],
+    "kind": "settingsadvanced",
+    "slots": [
+      {
+        "index": 5657,
+        "x": 320,
+        "y": 160,
+        "w": 416,
+        "h": 64,
+        "style": "engineSetting",
+        "caption": "ENGINE THREAD"
+      },
+      {
+        "index": 5660,
+        "x": 760,
+        "y": 160,
+        "w": 416,
+        "h": 64,
+        "style": "engineSetting",
+        "caption": "VOICE BUDGET"
+      },
+      {
+        "index": 5728,
+        "x": 48,
+        "y": 160,
+        "w": 224,
+        "h": 124,
+        "style": "mixerMain",
+        "caption": "ENGINE WORKERS"
+      }
+    ],
+    "background": "page-25.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "SETTINGS 2",
+        "xy": [
+          242,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          242,
+          29,
+          358,
+          44
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          112,
+          296,
+          494
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          312,
+          112,
+          1256,
+          494
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      }
+    ],
+    "function_key": 5,
+    "subtab": 1,
+    "qlink_rects": [],
+    "bank_direction": "RowTopDown",
+    "dropdowns": [],
+    "page_id": 25,
+    "logical_function_key": 5,
+    "logical_subtab": 1,
     "is_more": false
   }
 ]

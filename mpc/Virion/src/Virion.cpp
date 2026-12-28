@@ -184,9 +184,17 @@ public:
         if(const int slot=softNameWordSlot(index);slot>=0) {
             queueHostUpdate(kSoftKnobNameEditors[size_t(slot)]);
             queueHostUpdate(virion_ti_soft::caption(slot));
+#ifdef VIRION_ADAPTER_TEST
+            if(parameterObserver_)parameterObserver_(index);
+#endif
             return;
         }
-        if(softNameEditorSlot(index)>=0)return;
+        if(softNameEditorSlot(index)>=0) {
+#ifdef VIRION_ADAPTER_TEST
+            if(parameterObserver_)parameterObserver_(index);
+#endif
+            return;
+        }
         if(std::find(kTISoftDestinationParameters.begin(),kTISoftDestinationParameters.end(),index)!=kTISoftDestinationParameters.end() &&
            !loadingBrowser_ && !choiceRestoreInProgress() && index!=publishingParameter_.load()) {
             if(!getBool(kTIRawMatrixEnabledIndex))publishParameter(kTIRawMatrixEnabledIndex,1);

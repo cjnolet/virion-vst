@@ -431,7 +431,7 @@ def build(sdk, *, native_tabs=False):
                 else:children.append(ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-{diameter}-{"bi" if bipolar else "uni"}.png',127),f'{(w-diameter)//2} {dial_y} {diameter} {diameter}','No','Show','Always'))
                 children.append(label('value',None,f'0 {value_y} {w} 18',18 if p['kind']=='bool' else value_size,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit']))
             elif style in ('mixer','mixerMain'):
-                children=[label('name',title,f'0 0 {w} 24',17 if style=='mixerMain' else 16,'fff4f3ef',align='horizontallyCentred verticallyCentred'),ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-80-{"bi" if bipolar else "uni"}.png',127),f'{(w-80)//2} 26 80 80','No','Show','Always'),label('value',None,f'0 {h-22} {w} 22',18,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred')]
+                children=[label('name',title,f'0 0 {w} 24',(13 if w<144 else 17) if style=='mixerMain' else 16,'fff4f3ef',align='horizontallyCentred verticallyCentred'),ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-80-{"bi" if bipolar else "uni"}.png',127),f'{(w-80)//2} 26 80 80','No','Show','Always'),label('value',None,f'0 {h-22} {w} 22',18,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred')]
             elif style=='unisonHeader':
                 children=[label('name','UNISON','0 0 86 48',16,'fff4f3ef'),ui.entry('dial','Knob',ui.knob_filmstrip_data('knob-48-uni.png',127),'96 0 48 48','No','Show','Always'),label('value',None,'158 0 64 48',21,'fff4f3ef','Value')]
             elif style in ('mainCompact','mainCompactShared'):
@@ -562,27 +562,28 @@ def build(sdk, *, native_tabs=False):
         elif page['kind']=='reserved':
             pass
         elif page['kind'] in ('settings','settingsadvanced'):
-            handle=f'Parameter {byid["visual.settings.health"]}'
-            for title,x,(first,last) in SETTINGS_HEALTH_LIGHTS:
-                children.append(label(title+' status',title,f'{x+24} 24 146 24',15,'fff4f3ef',
-                                      align='left verticallyCentred'))
-                for state,colour in SETTINGS_HEALTH_COLOURS:
-                    shape=dict(kind='rectangle',fill=colour,outline=None,xy=(x+1,29,x+14,42))
-                    lamp,=mpc_static_panels.native_shape_components(ui,[shape],definitions)
-                    mpc_navigation.put(mpc_navigation.get(lamp,'componentData'),'name',
-                                       f'Settings health light {title} {state}')
-                    if state=='warning':
-                        mpc_extra_panels.when(lamp,f'RangedEnabling/{first}/{last}/4/{handle}',ui)
-                    children.append(lamp)
-            readouts=(
-                ('Audio engine status','visual.settings.missedCallbacks',200,12),
-                ('Voice allocation status','visual.settings.noteAllocation',150,14),
-            )
-            for (_,x,_),(name,identity,width,size) in zip(SETTINGS_HEALTH_LIGHTS,readouts):
-                status=label(name,None,f'{x+24} 46 {width} 21',size,'ffb8bac0',kind='Value')
-                status_remap=mpc_navigation.get(mpc_navigation.get(status,'handle remapping'),'map')
-                status_remap.append(ui.obj(('key','Data'),('value',f'Parameter {byid[identity]}')))
-                children.append(status)
+            if page['kind']=='settingsadvanced':
+                handle=f'Parameter {byid["visual.settings.health"]}'
+                for title,x,(first,last) in SETTINGS_HEALTH_LIGHTS:
+                    children.append(label(title+' status',title,f'{x+24} 24 146 24',15,'fff4f3ef',
+                                          align='left verticallyCentred'))
+                    for state,colour in SETTINGS_HEALTH_COLOURS:
+                        shape=dict(kind='rectangle',fill=colour,outline=None,xy=(x+1,29,x+14,42))
+                        lamp,=mpc_static_panels.native_shape_components(ui,[shape],definitions)
+                        mpc_navigation.put(mpc_navigation.get(lamp,'componentData'),'name',
+                                           f'Settings health light {title} {state}')
+                        if state=='warning':
+                            mpc_extra_panels.when(lamp,f'RangedEnabling/{first}/{last}/4/{handle}',ui)
+                        children.append(lamp)
+                readouts=(
+                    ('Audio engine status','visual.settings.missedCallbacks',200,12),
+                    ('Voice allocation status','visual.settings.noteAllocation',150,14),
+                )
+                for (_,x,_),(name,identity,width,size) in zip(SETTINGS_HEALTH_LIGHTS,readouts):
+                    status=label(name,None,f'{x+24} 46 {width} 21',size,'ffb8bac0',kind='Value')
+                    status_remap=mpc_navigation.get(mpc_navigation.get(status,'handle remapping'),'map')
+                    status_remap.append(ui.obj(('key','Data'),('value',f'Parameter {byid[identity]}')))
+                    children.append(status)
             if page['kind']=='settings':
                 for area in ((24,92,464,310),):
                     d.rounded_rectangle(area,radius=8,fill=PANEL,outline=EDGE)
@@ -1026,7 +1027,7 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding):
                 else:paste(im,f'knob-{diameter}-{"bi" if p["min"]<0 else "uni"}.png',x+(w-diameter)//2,y+dial_y,norm(p))
                 d.text((x+w/2,y+value_mid),value(p),font=font(18 if p['kind']=='bool' else value_size),fill=WHITE,anchor='mm')
             elif style in ('mixer','mixerMain'):
-                d.text((x+w/2,y+12),slot['caption'],font=font(17 if style=='mixerMain' else 16),fill=WHITE,anchor='mm')
+                d.text((x+w/2,y+12),slot['caption'],font=font((13 if w<144 else 17) if style=='mixerMain' else 16),fill=WHITE,anchor='mm')
                 bipolar=p['min']<0 or p['id']=='oscillatorMix' or p['id'] in mpc_pitch_bend_settings.RANGES
                 paste(im,f'knob-80-{"bi" if bipolar else "uni"}.png',x+(w-80)//2,y+26,norm(p))
                 d.text((x+w/2,y+slot['h']-11),value(p),font=font(18),fill=WHITE,anchor='mm')
@@ -1147,14 +1148,15 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding):
         mpc_control_theme.render(SimpleNamespace(page=page,draw=d,params=params,paste=paste,image=im,font=font,value=value,actual=actual,skins=skins))
         if page['kind'] in ('settings','settingsadvanced'):
             if page['kind']=='settings':mpc_soft_knob_settings.render(context)
-            health=round(params[byid['visual.settings.health']]['default'])
-            missed=round(params[byid['visual.settings.missedCallbacks']]['default'])
-            audio_health_x=SETTINGS_HEALTH_LIGHTS[0][1]
-            d.text((audio_health_x+24,56),f'Ready / {missed} missed',font=font(12),fill=MUTED,anchor='lm')
-            for title,x,(first,last) in SETTINGS_HEALTH_LIGHTS:
-                _,colour=SETTINGS_HEALTH_COLOURS[first<=health<=last]
-                d.rectangle((x+1,29,x+14,42),fill='#'+colour[2:])
-                d.text((x+24,36),title,font=font(15),fill=WHITE,anchor='lm')
+            if page['kind']=='settingsadvanced':
+                health=round(params[byid['visual.settings.health']]['default'])
+                missed=round(params[byid['visual.settings.missedCallbacks']]['default'])
+                audio_health_x=SETTINGS_HEALTH_LIGHTS[0][1]
+                d.text((audio_health_x+24,56),f'Ready / {missed} missed',font=font(12),fill=MUTED,anchor='lm')
+                for title,x,(first,last) in SETTINGS_HEALTH_LIGHTS:
+                    _,colour=SETTINGS_HEALTH_COLOURS[first<=health<=last]
+                    d.rectangle((x+1,29,x+14,42),fill='#'+colour[2:])
+                    d.text((x+24,36),title,font=font(15),fill=WHITE,anchor='lm')
             if page['kind']=='settingsadvanced':
                 score=params[byid['visual.patchComplexity']]['default']
                 capacity=max(0,min(100,params[byid['visual.patchCapacity']]['default']))
