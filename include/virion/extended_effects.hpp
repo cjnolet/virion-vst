@@ -4,6 +4,8 @@
 #include "patch.hpp"
 #include "ti2_effect_presets.hpp"
 #include "ti2_effect_send.hpp"
+#include "ti2_equalizer_controls.hpp"
+#include "ti2_vari_slope.hpp"
 #include <complex>
 
 namespace virion {
@@ -17,8 +19,14 @@ class ExtendedEffects : public EffectWork {
             // Preserve DF2-transposed state, double precision and denormal floor.
             return dsp_lab::runtime::biquadTransposed(x,b0,b1,b2,a1,a2,z1,z2,1e-20);
         }
-        void set(double frequency,double q,double db,double rate,int kind){
-            const double w=2*pi*std::clamp(frequency,10.,rate*.45)/rate,c=std::cos(w),s=std::sin(w);
+        void setTIShelf(double frequency,double db,double rate,bool high) {
+            const double pole=ti2::shelfEqualizerPole(frequency,db,rate,high);
+            const double amount=std::exp2(db/6.)-1.;
+            const double weight=.5*amount*(high?1+pole:1-pole);
+            b0=1+weight;b1=-pole+(high?-weight:weight);b2=a2=0;a1=-pole;
+        }
+        void set(double frequency,double q,double db,double rate,int kind,double maximum=.45){
+            const double w=2*pi*std::clamp(frequency,10.,rate*maximum)/rate,c=std::cos(w),s=std::sin(w);
             const double A=std::pow(10.,db/40),alpha=s/(2*std::max(.1,q));double n=1;
             if(kind==0){b0=1+alpha*A;b1=-2*c;b2=1-alpha*A;n=1+alpha/A;a1=-2*c;a2=1-alpha/A;}
             else if(kind==1||kind==2){const double t=2*std::sqrt(A)*s/std::sqrt(2.);
@@ -46,6 +54,19 @@ public:
     }
     void setPresets(const ti2::EffectPresets& presets){presets_=presets;hasPresets_=true;configureReverb();}
     bool hasPresets()const{return hasPresets_;}
+    void setTIEqualizerProfile(bool enabled) {
+        if(enabled!=tiEqualizerProfile_){tiEqualizerProfile_=enabled;settingsPrepared_=false;}
+    }
+    void setTIVariSlopeProfile(bool enabled) {
+        if(enabled==tiVariSlopeProfile_)return;
+        tiVariSlopeProfile_=enabled;
+        settingsPrepared_=false;
+        if(settings_.filterBankType==ti2::bpVariSlopeType)
+            resetModule(EffectModule::filterBank);
+    }
+    bool usesTIVariSlope() const {
+        return tiVariSlopeProfile_ && settings_.filterBankType==ti2::bpVariSlopeType;
+    }
     // Copy the table for both return paths. Expanded Effects remains an
     // independent comparison option.
     void setTI2SendCurve(const std::array<std::int32_t,33>* sustain, bool expanded){
@@ -57,14 +78,29 @@ public:
         return ti2::effectSendWeights(sendSustain_,mix,true);
     }
     void setSettings(const EffectsSettings& value,double tempo){
-        const auto next=sanitized(value);
+        auto next=sanitized(value);
+        if(tiEqualizerProfile_)
+            next.eqMidFrequencyHz=bounded(value.eqMidFrequencyHz,10.,rate_*.4999,1000.);
         const double nextTempo=bounded(tempo,20.,300.,120.);
         if(settingsPrepared_ && sameSettings(next,settings_) && sameControl(nextTempo,tempo_))return;
         settingsPrepared_=true;
 
         if(next.atomizerMode!=settings_.atomizerMode || next.atomizerBeats!=settings_.atomizerBeats){atomizerAnchored_=false;atomizerPhase_=0;}
+        if(tiVariSlopeProfile_ && (next.filterBankType==ti2::bpVariSlopeType)!=usesTIVariSlope())
+            resetModule(EffectModule::filterBank);
+        else if(usesTIVariSlope() && !next.filterBankEnabled)
+            resetVariSlope();
         settings_=next;tempo_=nextTempo;
-        for(auto& eq:eq_){eq[0].set(settings_.eqLowFrequencyHz,.707,settings_.eqLowGainDb,rate_,1);eq[1].set(settings_.eqMidFrequencyHz,settings_.eqMidQ,settings_.eqMidGainDb,rate_,0);eq[2].set(settings_.eqHighFrequencyHz,.707,settings_.eqHighGainDb,rate_,2);}
+        for(auto& eq:eq_){
+            if(tiEqualizerProfile_) {
+                eq[0].setTIShelf(settings_.eqLowFrequencyHz,settings_.eqLowGainDb,rate_,false);
+                eq[2].setTIShelf(settings_.eqHighFrequencyHz,settings_.eqHighGainDb,rate_,true);
+            } else {
+                eq[0].set(settings_.eqLowFrequencyHz,.707,settings_.eqLowGainDb,rate_,1);
+                eq[2].set(settings_.eqHighFrequencyHz,.707,settings_.eqHighGainDb,rate_,2);
+            }
+            eq[1].set(settings_.eqMidFrequencyHz,settings_.eqMidQ,settings_.eqMidGainDb,rate_,0,tiEqualizerProfile_?.4999:.45);
+        }
         configureDelayTimes();
         for(unsigned c=0;c<2;++c){delayTone_[c].set(settings_.delayBandwidthHz,.707,0,rate_,3);distTone_[c].set(settings_.distortionHighCutHz,.707,0,rate_,3);}
         configureReverb();configureDerived();
@@ -79,11 +115,13 @@ public:
         const bool decayChanged = next.reverbSize != settings_.reverbSize;
         const bool predelayChanged = next.reverbPredelayMs != settings_.reverbPredelayMs;
         const bool filterBankChanged = next.filterBankFrequencyHz != settings_.filterBankFrequencyHz ||
-            next.filterBankResonanceQ != settings_.filterBankResonanceQ || next.combNote != settings_.combNote;
+            next.filterBankResonanceQ != settings_.filterBankResonanceQ || next.combNote != settings_.combNote ||
+            (usesTIVariSlope() && (next.filterBankShapeL!=settings_.filterBankShapeL ||
+                                   next.filterBankSlope!=settings_.filterBankSlope));
         const bool driveChanged = next.drive != settings_.drive;
         settings_ = next;
         if (midEqChanged)
-            for (auto& eq : eq_) eq[1].set(next.eqMidFrequencyHz,next.eqMidQ,next.eqMidGainDb,rate_,0);
+            for (auto& eq : eq_) eq[1].set(next.eqMidFrequencyHz,next.eqMidQ,next.eqMidGainDb,rate_,0,tiEqualizerProfile_?.4999:.45);
         if (delayTimeChanged) configureDelayTimes();
         if (sendChanged) configureSendWeights();
         if (decayChanged) configureReverbGain();
@@ -107,7 +145,12 @@ public:
         return {result[0],result[1]};
     }
     Stereo processTIFilterBank(Stereo input) {
-        delayStateDirty_=true;
+        if(usesTIVariSlope()) {
+            if(!settings_.filterBankEnabled)return input;
+            recordWetWork(EffectModule::filterBank);
+            // TI BP VariSlope is an insert. Its stored Mix byte is inactive.
+            return {processVariSlope(input.left,0),processVariSlope(input.right,1)};
+        }
         const auto result=filterBank({input.left,input.right});
         return {result[0],result[1]};
     }
@@ -120,9 +163,9 @@ public:
         const auto result=chorus({input.left,input.right},history,phase,depth,mix);
         return {result[0],result[1]};
     }
-    Stereo processTIDelay(Stereo input,std::array<DelayLine,2>& history,double seconds,double feedback,double mix,bool sendCurve) {
+    Stereo processTIDelay(Stereo input,std::array<DelayLine,2>& history,double seconds,double feedback,double mix,bool sendCurve,bool classicBandwidthBypass=false) {
         delayStateDirty_=true;
-        const auto result=delay({input.left,input.right},history,sendCurve,seconds,feedback,mix);
+        const auto result=delay({input.left,input.right},history,sendCurve,seconds,feedback,mix,classicBandwidthBypass);
         if(active(EffectModule::delay))delayPhase_=fract(delayPhase_+settings_.delayModRateHz/rate_);
         return {result[0],result[1]};
     }
@@ -147,7 +190,8 @@ public:
             low_={};distLow_={};distPrevious_={};rateHeld_={};rateCounter_={};
             for(auto& f:distTone_)f.reset();break;
         case EffectModule::filterBank:
-            for(auto& d:comb_)d.reset();bankLow_={};bankBand_={};bankPole_={};hilbertHistory_={};ringPhase_=0;sample_=0;break;
+            for(auto& d:comb_)d.reset();bankLow_={};bankBand_={};bankPole_={};hilbertHistory_={};ringPhase_=0;sample_=0;
+            resetVariSlope();break;
         case EffectModule::chorus:
             for(auto& d:chorus_)d.reset();chorusFeedback_={};chorusLow_={};phase_=0;break;
         case EffectModule::phaser:phaserState_={};phaserPrevious_={};phaserPhase_=0;break;
@@ -184,6 +228,7 @@ public:
             for(auto* group:{&reverb_,&diffuser_})for(auto& c:*group)for(auto& d:c)d.reset();
         }
         if(clearDelayBuffers)delayStateDirty_=false;
+        resetVariSlope();
         for(auto& c:eq_)for(auto& b:c)b.reset();
         for(auto& b:delayTone_)b.reset();
         for(auto& b:distTone_)b.reset();
@@ -341,7 +386,7 @@ private:
             if(s.filterBankType==1)wet*=std::sin(2*pi*p);
             else if(s.filterBankType==2){hilbertHistory_[c][sample_%63]=dry;double q=0;for(unsigned n=0;n<63;++n)q+=hilbert_[n]*hilbertHistory_[c][(sample_+63-n)%63];const double i=hilbertHistory_[c][(sample_+63-31)%63];wet=i*std::cos(2*pi*p)-q*std::sin(2*pi*p);}
             else if(s.filterBankType==3){static constexpr double vowels[5][3]{{800,1150,2900},{500,1700,2500},{300,2200,3000},{500,900,2400},{350,700,2200}};const double morph=std::clamp(s.vowelMorph+c*s.filterBankStereoPhase/720,0.,1.)*4;const auto a=std::min(3u,unsigned(morph));wet=0;for(unsigned band=0;band<3;++band){const double f=blend(vowels[a][band],vowels[a+1][band],morph-a);const double k=std::min(.8,2*std::sin(pi*f/rate_)),q=1/std::max(.5,s.filterBankResonanceQ);auto& lo=bankLow_[c][band];auto& bp=bankBand_[c][band];const double high=dry-lo-q*bp;bp+=k*high;lo+=k*bp;wet+=bp/(2+band);} }
-            else if(s.filterBankType==4){const double past=comb_[c].read(combAge_);comb_[c].write(softLimit(dry+past*combFeedback_));wet=past;}
+            else if(s.filterBankType==4){delayStateDirty_=true;const double past=comb_[c].read(combAge_);comb_[c].write(softLimit(dry+past*combFeedback_));wet=past;}
             else {const unsigned stages=s.filterBankType<=8?(s.filterBankType==5?1:s.filterBankType==6?2:s.filterBankType==7?4:6):6;
                 const double k=bankPoleCoefficient_;double low=softLimit(dry-bankFeedback_*bankPole_[c][stages-1]),high=dry;std::array<double,7> taps{};taps[0]=dry;
                 for(unsigned n=0;n<stages;++n){auto& state=bankPole_[c][n];state+=k*(low-state);high=low-state;low=state;taps[n+1]=low;}
@@ -352,7 +397,7 @@ private:
             x[c]=blend(dry,finite(wet),s.filterBankMix);
         }++sample_;return x;
     }
-    std::array<double,2> delay(std::array<double,2> x,std::array<DelayLine,2>& history,bool applySendCurve,double seconds,double feedback,double mix){
+    std::array<double,2> delay(std::array<double,2> x,std::array<DelayLine,2>& history,bool applySendCurve,double seconds,double feedback,double mix,bool classicBandwidthBypass=false){
         const auto& s=settings_;
         if(!admit(EffectModule::delay,s.delayEnabled&&(s.delayMode||s.delayType)&&mix>0))return x;
         recordWetWork(EffectModule::delay);
@@ -367,7 +412,12 @@ private:
             std::array<unsigned,2> pattern{{patterns[s.delayMode-6][0],patterns[s.delayMode-6][1]}};
             if(hasPresets_){const auto& record=presets_.sharedDelayRecords[ti2::classicDelayIndex(s.delayMode)];const auto maximum=std::clamp(unsigned(std::max(0,record[0]))/12,1u,5u);const auto minimum=std::clamp(unsigned(std::lround(maximum*std::abs(double(record[1]))/8388608.)),1u,maximum);pattern=record[1]<0?std::array<unsigned,2>{{minimum,maximum}}:std::array<unsigned,2>{{maximum,minimum}};}
             for(unsigned c=0;c<2;++c){wet[c]=0;for(unsigned tap=1;tap<=pattern[c];++tap)wet[c]+=history[c].read(rate_*std::max(.0001,seconds*tap/std::max(pattern[0],pattern[1])))/std::sqrt(double(pattern[c]));feedbackWet[c]=wet[c]/std::sqrt(double(pattern[c]));}}
-        for(unsigned c=0;c<2;++c){double signal=x[c]+feedbackWet[s.delayType==0&&s.delayMode==1?c:1-c]*feedback;signal=delayTone_[c].process(signal);if(s.delayType)signal=std::tanh(signal*(1+.5*s.delayColor));history[c].write(softLimit(signal));}
+        for(unsigned c=0;c<2;++c){
+            double signal=x[c]+feedbackWet[s.delayType==0&&s.delayMode==1?c:1-c]*feedback;
+            if(!(classicBandwidthBypass && s.delayType==0))signal=delayTone_[c].process(signal);
+            if(s.delayType)signal=std::tanh(signal*(1+.5*s.delayColor));
+            history[c].write(softLimit(signal));
+        }
         for(unsigned c=0;c<2;++c){delayLow_[c]+=.08*(wet[c]-delayLow_[c]);
             wet[c]=s.delayColor<0?blend(wet[c],delayLow_[c],-s.delayColor):blend(wet[c],wet[c]-delayLow_[c],s.delayColor);}
         if(s.delayMode==0&&s.delayType==0)return x;
@@ -404,8 +454,49 @@ private:
         atomizerStep_=std::exp2(s.atomizerTranspose/12);
         configureSendWeights();
     }
+    void resetVariSlope() {
+        for(auto& channel:variSlopeBandpass_)for(auto& stage:channel)stage.reset();
+        for(auto& peak:variSlopePeak_)peak.reset();
+    }
+    double processVariSlope(double input,unsigned channel) {
+        auto& stages=variSlopeBandpass_[channel];
+        double wet=input;
+        for(unsigned i=0;i<variSlopeStages_;++i)wet=stages[i].process(wet,FilterMode::bandpass);
+        if(variSlopeFraction_>0)
+            wet=blend(wet,stages[variSlopeStages_].process(wet,FilterMode::bandpass),variSlopeFraction_);
+        if(variSlopePeakGain_>0)
+            wet+=variSlopePeakGain_*variSlopePeak_[channel].process(wet,FilterMode::bandpass);
+        return finite(wet);
+    }
+    void configureVariSlope() {
+        const auto& s=settings_;
+        const auto response=ti2::variSlopeBandpass(s.filterBankFrequencyHz,s.filterBankShapeL,
+                                                   s.filterBankSlope,s.filterBankResonanceQ);
+        const unsigned previousStages=variSlopeStages_+(variSlopeFraction_>0);
+        variSlopeStages_=unsigned(response.order);
+        variSlopeFraction_=response.order-variSlopeStages_;
+        const unsigned activeStages=variSlopeStages_+(variSlopeFraction_>0);
+
+        // These integrator memories can follow cutoff changes without
+        // converting old coefficient-dependent transposed-biquad state.
+        FilterStage bandpass,peak;
+        bandpass.configureBandpass(response.frequencyHz,response.bandwidthQ,rate_);
+        const double amplitude=std::pow(10.,response.resonanceGainDb/40.);
+        variSlopePeakGain_=amplitude*amplitude-1.;
+        if(variSlopePeakGain_>0)
+            peak.configureBandpass(response.frequencyHz,response.resonanceQ*amplitude,rate_);
+        for(auto& channel:variSlopeBandpass_) {
+            for(unsigned i=std::min(activeStages,previousStages);i<channel.size();++i)channel[i].reset();
+            for(unsigned i=0;i<activeStages;++i)channel[i].copyCoefficientsFrom(bandpass);
+        }
+        for(auto& stage:variSlopePeak_) {
+            if(variSlopePeakGain_>0)stage.copyCoefficientsFrom(peak);
+            else stage.reset();
+        }
+    }
     void configureFilterBank() {
         const auto& s=settings_;
+        if(usesTIVariSlope() && s.filterBankEnabled)configureVariSlope();
         bankPoleCoefficient_=1-std::exp(-2*pi*std::min(s.filterBankFrequencyHz,rate_*.4)/rate_);
         const double frequency=16.3515978313*std::exp2(s.combNote/12);combAge_=rate_/frequency;
         combFeedback_=std::clamp((s.filterBankResonanceQ-.5)/20,0.,.95);
@@ -477,12 +568,18 @@ private:
         return {blend(x[0],wet[0],s.atomizerMix),blend(x[1],wet[1],s.atomizerMix)};
     }
     bool settingsPrepared_=false;
+    bool tiEqualizerProfile_=false;
     unsigned activeModules_=0;
     EffectsSettings settings_{};ti2::EffectPresets presets_{};bool hasPresets_=false,atomizerAnchored_=false;
     double rate_=48000,tempo_=120,phase_=0,delayPhase_=0,ringPhase_=0,phaserPhase_=0,delayTime_=.375,delayL_=.375,delayR_=.375,reverbGain_=.8,predelaySeconds_=.02;
     double characterPole_=0,chorusPole_=0,bankPoleCoefficient_=0,combAge_=0,combFeedback_=0,bankFeedback_=0;
     double bitSteps_=0,distortionPole_=0,distortionBias_=0,distortionK_=0,distortionBiasTanh_=0,distortionBiasDenominator_=1;
     double atomizerLength_=0,atomizerStep_=1;
+    bool tiVariSlopeProfile_=false;
+    std::array<std::array<FilterStage,3>,2> variSlopeBandpass_{};
+    std::array<FilterStage,2> variSlopePeak_{};
+    unsigned variSlopeStages_=1;
+    double variSlopeFraction_=0,variSlopePeakGain_=0;
     bool sendCurve_=false,delayStateDirty_=false;std::array<std::int32_t,33> sendSustain_{};
     std::array<double,2> delaySend_{},reverbSend_{};
     double delaySendMix_=0;

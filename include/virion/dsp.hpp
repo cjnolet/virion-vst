@@ -161,11 +161,14 @@ inline bool analogFilterMode(FilterMode mode) {return mode>=FilterMode::analog1 
 class FilterStage {
 public:
     void configure(double cutoff, double q, double sampleRate) {
-        const double g = std::tan(pi * bounded(cutoff, 20.0, sampleRate * 0.45, 1000.0) / sampleRate);
-        k_ = 1.0 / bounded(q, 0.5, 10.0, 0.707);
-        a1_ = 1.0 / (1.0 + g * (g + k_));
-        a2_ = g * a1_; a3_ = g * a2_;
+        configureIntegrators(cutoff, bounded(q, 0.5, 10.0, 0.707), sampleRate);
     }
+    // The Filter Bank's measured bandpass and resonance sections need a wider Q
+    // range than a voice filter. Their integrator states use the same units.
+    void configureBandpass(double cutoff, double q, double sampleRate) {
+        configureIntegrators(cutoff, bounded(q, .1, 32.0, .707), sampleRate);
+    }
+    void reset() noexcept { state1_ = state2_ = 0.; }
     // Copy only coefficients; integrator history remains lane-local.
     void copyCoefficientsFrom(const FilterStage& other) noexcept {
         k_=other.k_;a1_=other.a1_;a2_=other.a2_;a3_=other.a3_;
@@ -189,6 +192,12 @@ public:
         }
     }
 private:
+    void configureIntegrators(double cutoff, double q, double sampleRate) {
+        const double g = std::tan(pi * bounded(cutoff, 20.0, sampleRate * 0.45, 1000.0) / sampleRate);
+        k_ = 1.0 / q;
+        a1_ = 1.0 / (1.0 + g * (g + k_));
+        a2_ = g * a1_; a3_ = g * a2_;
+    }
     double k_ = 1.0;
     double a1_ = 1.0, a2_ = 0.0, a3_ = 0.0;
     double state1_ = 0.0, state2_ = 0.0;

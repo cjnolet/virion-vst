@@ -55,7 +55,8 @@ void deadlinePatch(Instance& instance,const std::string& scenario,int unison) {
         check(program>=0 && program<256,"factory index in original bank");
         instance.dispatch(effSetProgram,0,program);
         check(plugin.currentProgram()==program,"factory program selected through SDK dispatcher");
-        plugin.set(canonical(plugin,"unison"),float(unison));
+        // Zero explicitly retains the original factory Unison setting.
+        if(unison)plugin.set(canonical(plugin,"unison"),float(unison));
         return;
     }
     virion::Patch patch;
@@ -99,23 +100,25 @@ void printDeadlineStats(const DeadlineStats& s) {
 int main(int argc,char** argv)try {
     if(argc>=2 && std::strcmp(argv[1],"--adapter-test")==0)
         return virion_existing_engine_thread_test_main(argc-1,argv+1);
-    if(argc!=15)throw std::runtime_error("usage: probe scenario rate delivered configured unison notes callbacks warmup adaptive workers paced|qualify held|retrigger|live rows.csv audio.f32");
+    if(argc!=15)throw std::runtime_error("usage: probe scenario rate delivered configured unison(0=authored_factory) notes callbacks warmup adaptive workers paced|qualify held|retrigger|live rows.csv audio.f32");
     const std::string scenario=argv[1],mode=argv[11],pattern=argv[12];
     const int rate=std::stoi(argv[2]),frames=std::stoi(argv[3]),configured=std::stoi(argv[4]);
     const int unison=std::stoi(argv[5]),notes=std::stoi(argv[6]),callbacks=std::stoi(argv[7]),warmup=std::stoi(argv[8]);
     const int adaptive=std::stoi(argv[9]),workers=std::stoi(argv[10]);
     check((rate==44100||rate==48000) && (frames==32||frames==128) &&
           (configured==32||configured==128) && frames<=configured,"declared geometry");
-    check(unison>=1 && unison<=8 && notes>=1 && notes<=maxChordNotes && callbacks>0 && callbacks<=50000 &&
-          warmup>=0 && warmup<=5000 && (adaptive==0||adaptive==1) && (workers==1||workers==2||workers==4),"declared workload bounds");
+    check(unison>=0 && unison<=8 && (unison || scenario.rfind("factory",0)==0) &&
+          notes>=1 && notes<=maxChordNotes && callbacks>0 && callbacks<=50000 &&
+          warmup>=0 && warmup<=5000 && (adaptive==0||adaptive==1) && workers>=1 && workers<=4,"declared workload bounds");
     check(mode=="paced"||mode=="qualify","mode is paced or untimed lockstep qualification");
     check(pattern=="held"||pattern=="retrigger"||pattern=="live","declared MIDI/control pattern");
+    check(unison || pattern!="live","live Unison automation requires an explicit lane count");
     check(std::getenv("VIRION_SYNC_HOST_TEST")==nullptr,"do not replace worker with SDK offline bypass");
     const bool paced=mode=="paced";
     Instance instance;auto& plugin=instance.virion();
     deadlinePatch(instance,scenario,pattern=="live"?1:unison);
     plugin.set(kAdaptivePolyphonyIndex,float(adaptive));
-    plugin.set(kEngineWorkerCountIndex,workers==1?0.f:workers==2?1.f:2.f);
+    plugin.set(kEngineWorkerCountIndex,float(workers));
     instance.start(rate,configured,true);
     check(plugin.nativeOscillatorsReady(),"native resource tables loaded before callback stream");
     const int latency=instance.effect->initialDelay;
@@ -128,13 +131,20 @@ int main(int argc,char** argv)try {
     dsp_lab::benchmark::CallbackCadence cadence(period,DeadlineClock::now()+std::chrono::milliseconds(2));
     DeadlineStats beforeMain{};
     const auto processStart=dsp_lab::profile::ThreadClock::processNow();
+    auto mainProcessStart=processStart;
+    std::optional<virion::Patch> mainPatch;
     uint64_t executionOverruns=0,finishMisses=0,invalidWall=0,invalidCpu=0;
     for(int block=0;block<count;++block) {
         auto& row=rows[size_t(block)];row.ordinal=uint64_t(block);row.frame=uint64_t(block)*frames;row.main=block>=warmup;
         const int mainIndex=block-warmup;
         // Prepare MIDI/control outside processReplacing. The absolute deadline
         // still accounts for this work; the callback execution span does not.
-        if(block==warmup){beforeMain=plugin.engineThreadDiagnosticsForTest();sendDeadlineChord(instance,notes,true);}
+        if(block==warmup){
+            beforeMain=plugin.engineThreadDiagnosticsForTest();
+            mainProcessStart=dsp_lab::profile::ThreadClock::processNow();
+            mainPatch=plugin.audiblePatch();
+            sendDeadlineChord(instance,notes,true);
+        }
         if(pattern=="live" && mainIndex==callbacks/3)plugin.set(canonical(plugin,"unison"),float(unison));
         if(pattern=="retrigger" && mainIndex>0) {
             if(mainIndex%(rate/(4*frames))==0)sendDeadlineChord(instance,notes,false);
@@ -167,10 +177,15 @@ int main(int argc,char** argv)try {
     }
     const auto processElapsed=dsp_lab::profile::between(processStart,dsp_lab::profile::ThreadClock::processNow());
     instance.waitForWorker(); // coherent final partition, outside timed callback stream
+    const auto drainedEnd=dsp_lab::profile::ThreadClock::processNow();
+    const auto drainedElapsed=dsp_lab::profile::between(processStart,drainedEnd);
+    const auto mainElapsed=dsp_lab::profile::between(mainProcessStart,drainedEnd);
     const auto final=plugin.engineThreadDiagnosticsForTest();
     check(final.expectedFrames==final.deliveredFrames+final.missingFrames,"complete delivery partition");
     check(final.submitted==final.completed,"all requests completed before final observation");
     check(plugin.ready(),"resource/patch readiness");
+    if(pattern=="held")check(mainPatch && virion::samePatch(*mainPatch,plugin.audiblePatch()),
+                            "the complete held patch remains unchanged through the stream");
     bool finite=true;double peak=0;
     for(const auto* channel:{&pcmLeft,&pcmRight})for(float sample:*channel){finite=finite&&std::isfinite(sample);peak=std::max(peak,std::abs(double(sample)));}
     check(finite,"finite output");
@@ -198,6 +213,17 @@ int main(int argc,char** argv)try {
       <<",\"invalid_wall_clocks\":"<<invalidWall<<",\"invalid_cpu_clocks\":"<<invalidCpu
       <<",\"process_wall_ns\":"<<processElapsed.wall<<",\"process_cpu_ns\":"<<processElapsed.cpu
       <<",\"process_cpu_valid\":"<<(processElapsed.cpuValid?"true":"false")<<",\"peak\":"<<peak
+      <<",\"drained_process_wall_ns\":"<<drainedElapsed.wall<<",\"drained_process_cpu_ns\":"<<drainedElapsed.cpu
+      <<",\"drained_process_cpu_valid\":"<<(drainedElapsed.cpuValid?"true":"false")
+      <<",\"main_process_wall_ns\":"<<mainElapsed.wall<<",\"main_process_cpu_ns\":"<<mainElapsed.cpu
+      <<",\"main_process_cpu_valid\":"<<(mainElapsed.cpuValid?"true":"false")
+      <<",\"portamento_final\":"<<unsigned(plugin.audiblePatch().tiModulation.portamento)
+      <<",\"key_mode_final\":"<<unsigned(plugin.audiblePatch().keyMode)
+      <<",\"arp_mode_final\":"<<unsigned(plugin.audiblePatch().arpeggiator.mode)
+      <<",\"inline_spans\":"<<plugin.inlineVoiceSpansForTest()<<",\"helper_spans\":[";
+    const auto helperSpans=plugin.helperVoiceSpansForTest();
+    for(size_t i=0;i<helperSpans.size();++i){if(i)std::cout<<',';std::cout<<helperSpans[i];}
+    std::cout<<']'
       <<",\"callback_rescued_blocks\":"<<plugin.rescuedBlocksForTest()
       <<",\"worker_before_main\":";printDeadlineStats(beforeMain);std::cout<<",\"worker_final\":";printDeadlineStats(final);
     std::cout<<",\"limits\":\"Test-instrumented real SDK wrapper; live pending count is best effort, not queue wait latency; no hard realtime/hardware guarantee\"}\n";

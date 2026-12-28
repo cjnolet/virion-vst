@@ -59,7 +59,8 @@ def main():
     compiler=shutil.which('c++') or shutil.which('g++')
     if not compiler:parser.error('a C++17 compiler is required')
     from dsp_lab.cpp import get_include, include_flags
-    if not (Path(get_include())/'dsp_lab'/'rt_spsc_queue.hpp').is_file():
+    engine_thread_headers = ('rt_spsc_queue.hpp', 'runtime_thread_placement.hpp')
+    if any(not (Path(get_include())/'dsp_lab'/name).is_file() for name in engine_thread_headers):
         parser.error('Install requirements-dsp-lab.txt to build MPC Engine Thread support')
     flags=include_flags()+['-std=c++17','-O2','-Wall','-Wextra','-Werror','-pedantic']
     if platform.system()=='Darwin':
@@ -139,9 +140,13 @@ def main():
     run([ROOT/'build/mpc-adapter-test'],environment=testenv)
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/key_mode_adapter_test.cpp','-o',ROOT/'build/key-mode-adapter-test'])
     run([ROOT/'build/key-mode-adapter-test'],environment=testenv)
+    run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/poly_glide_bank_test.cpp',
+         ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/poly-glide-bank-test'])
+    run([ROOT/'build/poly-glide-bank-test'],environment=testenv)
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_engine_thread_test.cpp',
          ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-engine-thread-test'])
     run([ROOT/'build/mpc-engine-thread-test'],environment=testenv)
+    run([ROOT/'build/mpc-engine-thread-test','--worker-placement'],environment=testenv)
     run([ROOT/'build/mpc-engine-thread-test','--unpaced-host'],
         environment=dict(testenv,VIRION_SYNC_HOST_TEST='1'))
     with tempfile.TemporaryDirectory(dir=ROOT/'build',prefix='mpc-xpl-fixture-') as path:

@@ -1588,7 +1588,7 @@ class MpcSkinTests(unittest.TestCase):
                'visual.settings.voiceLimit':'Settings voice limit',
                'visual.settings.activeVoices':'Settings active voices',
                'visual.settings.noteAllocation':'Voice allocation status',
-               'visual.settings.audioIssue':'Audio engine status',
+               'visual.settings.missedCallbacks':'Audio engine status',
                'visual.patchFx':'Patch global effects'}
         targets=set(self._native_screen_qlinks(native_tab).values())
         for identity,name in names.items():
@@ -1609,6 +1609,55 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(meter['componentData']['data']['handleName'],f'Invert/Parameter {self.native_aliases.get(index,index)}')
         self.assertEqual(meter['componentData']['data']['valueColour'],'ffff304a')
         self.assertIn('Read-only patch complexity',by_name)
+
+    def test_native_tab_missed_callback_counter_has_no_reset_control(self):
+        self._require_native_tabs()
+        page=next(page for page in self.layout if page['kind']=='settings')
+        tab=self._page_tab(page)
+        names={node['componentData']['name']:node for node in tab['componentDefinition']['componentsData']}
+        index=next(i for i,p in enumerate(self.params) if p['id']=='visual.settings.missedCallbacks')
+        self.assertEqual(index,5729,'The counter must append without moving existing parameter IDs')
+        self.assertEqual(self.params[index]['default'],0)
+        self.assertTrue(self.params[index]['readonly'])
+        self.assertEqual(names['Audio engine status']['componentData']['data']['type'],'Value')
+        self.assertFalse(any('reset' in name.lower() and 'callback' in name.lower() for name in names))
+
+    def test_native_tab_header_logos_are_shared_inert_artwork(self):
+        self._require_native_tabs()
+        filename='header-branding.png'
+        with Image.open(PROJECT/'skins'/filename) as asset:
+            size=asset.size
+            alpha=asset.getchannel('A')
+        # The empty center leaves room for both Settings readouts and the FX
+        # navigation controls. Each end of the strip must contain artwork.
+        self.assertIsNotNone(alpha.crop((0,0,192,size[1])).getbbox())
+        self.assertIsNone(alpha.crop((192,0,size[0]-172,size[1])).getbbox())
+        self.assertIsNotNone(alpha.crop((size[0]-172,0,*size)).getbbox())
+        scenes=[(tab['tabName'],tab['componentDefinition']) for tab in self.logical_pages]
+        scenes.extend((name,scene) for name,scene in self.defs.items() if name.startswith('NativeMoreScene'))
+        for name,scene in scenes:
+            with self.subTest(page=name):
+                artwork,=[node for node in scene['componentsData'] if node['componentData']['name']=='Tab artwork']
+                definition=self.defs[artwork['componentData']['type']]
+                self.assertTrue(definition['ignoreMousePresses'])
+                node,=[child for child in definition['componentsData']
+                       if child['componentData']['name']=='Native panel brand marks']
+                component=node['componentData']
+                self.assertEqual((component['type'],component['data']['imageType']),('Image','Regular'))
+                self.assertEqual(component['data']['image'],filename)
+                self.assertNotIn('handleName',component['data'])
+                self.assertEqual(node['handle remapping']['map'],[])
+                self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
+                x,y,w,h=map(int,node['bounds']['bounds'].split())
+                self.assertEqual((x,x+w),(24,1256))
+                self.assertEqual((w,h),size)
+                self.assertLessEqual(y+h,72)
+                self.assertGreaterEqual(y,0)
+                if name=='SETTINGS':
+                    for status in scene['componentsData']:
+                        if status['componentData']['name'].endswith(' status'):
+                            sx,_,sw,_=map(int,status['bounds']['bounds'].split())
+                            self.assertLessEqual(sx+sw,x+w-172)
 
     def test_native_tab_settings_health_lights_are_independent_and_readonly(self):
         self._require_native_tabs()
@@ -1715,15 +1764,28 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual([(action['onAction'],action['handler'],action['handleName']) for action in actions],
                              [(event,'Toggle Switch','Data') for event in ('Mouse Down','Enter Pressed')])
             self.assertNotIn(index,self._native_screen_qlinks(tab).values())
-        index=byid['project.engineWorkerCount']
-        handle=f'Parameter {index}'
-        self.assertEqual(self.params[index]['choices'],['1','2','4'])
-        for choice,workers in enumerate((1,2,4)):
-            node=next(node for node in children if node['componentData']['name']==f'Engine workers {workers}')
-            self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':handle}])
-            data=node['componentData']['data']
-            self.assertEqual((data['buttonId'],data['numButtonsInGroup']),(choice,3))
+        legacy=byid['project.engineWorkerCount']
+        self.assertEqual(legacy,5722)
+        self.assertEqual(self.params[legacy]['choices'],['1','2','4'])
+        self.assertEqual(self.params[legacy]['default'],0)
+        index=byid['project.engineWorkers']
+        worker_param=self.params[index]
+        self.assertEqual((worker_param['kind'],worker_param['min'],worker_param['max'],worker_param['default']),
+                         ('int',1,4,2))
+        self.assertTrue(worker_param['readonly'])
+        self.assertEqual(self.params[byid['visual.settings.voiceLimit']]['max'],16)
+        slot,=[slot for slot in page['slots'] if slot['index']==index]
+        definition=self._control_definition(page,slot)
+        knob,=[node['componentData'] for node in definition['componentsData']
+               if node['componentData']['type']=='Knob']
+        self.assertEqual(knob['data']['knobType'],'GenericNoLabel')
+        self.assertEqual(knob['data']['handleName'],'Data')
+        self.assertTrue(any(action['handler']=='Q-Link' for action in definition['actions']))
+        self.assertTrue(any(action['handler']=='Show Overlay' and action['additionalData']=='knob overlay'
+                            for action in definition['actions']))
+        self.assertEqual(self._native_screen_qlinks(tab)['Q-Link 12'],index)
         visible={slot['index'] for page in self.layout for slot in page['slots']}
+        self.assertNotIn(legacy,visible)
         for identity in ('project.neonVoiceBatching','project.sharedUnisonFilter'):
             self.assertNotIn(byid[identity],visible)
             self.assertEqual(self.params[byid[identity]]['default'],1)
@@ -2427,14 +2489,16 @@ class MpcSkinTests(unittest.TestCase):
             self.assertGreaterEqual(mapping[index],0)
         published={self.params[index]['id'] for index in mapping if index>=0}
         self.assertTrue({'project.neonVoiceBatching','project.sharedUnisonFilter'}.isdisjoint(published))
-        self.assertIn('project.engineWorkerCount',published)
+        self.assertIn('project.engineWorkers',published)
+        self.assertNotIn('project.engineWorkerCount',published)
         self.assertIn('visual.settings.voiceLimit',published)
         self.assertIn('visual.settings.voiceSteal',published)
+        self.assertIn('visual.settings.audioIssue',published)
         health,=[slot for slot,index in enumerate(mapping)
                  if index>=0 and self.params[index]['id']=='visual.settings.health']
         settings=next(tab for tab in page['tabs'] if tab['tabName']=='SETTINGS')
         issue,=[slot for slot,index in enumerate(mapping)
-                if index>=0 and self.params[index]['id']=='visual.settings.audioIssue']
+                if index>=0 and self.params[index]['id']=='visual.settings.missedCallbacks']
         status,=[node for node in settings['componentDefinition']['componentsData']
                  if node['componentData']['name']=='Audio engine status']
         self.assertEqual(status['handle remapping']['map'],

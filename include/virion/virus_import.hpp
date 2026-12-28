@@ -236,7 +236,11 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         }
     };
     patch.filter1Mode = filter(get(51), true); patch.filter2Mode = filter(get(52), false);
-    if (routing < 2) warn("Serial filter balance/crossfeed behavior is not reproduced.");
+    if (routing < 2) {
+        if(routing==0 && get(49)==0 && source.parameters[51]<4 && source.parameters[52]<4)
+            warn("Ordinary Serial4 balance requires the private filter resource; portable playback remains approximate.");
+        else warn("Serial crossfeed for this filter/saturation combination remains separately scoped.");
+    }
 
     std::size_t slots = 0;
     const auto route = [&](ModSource from, ModDestination to, double amount) {
@@ -254,7 +258,9 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     patch.filterEnvelopeSlope=static_cast<std::uint8_t>(get(57));patch.filterSaturation=static_cast<std::uint8_t>(std::min(get(49),14u));
     // Firmware relocates the old Ring Mod field. Enable it where the
     // independent wet mixer has a supported filter path.
-    patch.ringModLevel = normal(get(legacyLayout && independentTI2RingMix(patch) ? 38 : 50));
+    // Field identity is independent of filter/saturation algorithm admission.
+    // All124 observed v9/v10 firmware upgrades copy raw38 to modern raw50.
+    patch.ringModLevel = normal(get(legacyLayout ? 38 : 50));
     warn("Per-filter envelope, keyfollow and velocity controls use native musical approximations, not calibrated TI transfer laws.");
 
     constexpr std::array<double, 22> beats{{0, 0.0625, 0.125, 0.25, 0.5, 1, 2, 0.1875,
@@ -436,7 +442,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     const auto delayClock = get(148);
     if (delayClock && delayClock < 17) { fx.delaySync = true; fx.delayBeats = beats[delayClock]; }
     else if (delayClock) warn("Unsupported delay clock divider; using free delay time.");
-    if (fx.delayMix > 0.0) warn("Virus delay routing, ratios, color and send law are approximated by native ping-pong delay.");
+    if (fx.delayMix > 0.0) warn("Ordinary imported Classic Simple/2:1 delay has recovered static mono routing, ratio, feedback and resource-backed send controls; other algorithms, color, modulation and full-chain parity remain approximate.");
     fx.drive = 1.0 + 19.0 * normal(get(229));
     fx.distortionMix = source.parameterCount == 512 ? normal(get(328)) : 1.0;
     if (get(228)) {

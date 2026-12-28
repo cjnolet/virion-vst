@@ -4,6 +4,7 @@
 #include "extended_effects.hpp"
 #include "ti2_classic_chorus.hpp"
 #include "ti2_distortion.hpp"
+#include "ti2_equalizer_controls.hpp"
 
 namespace virion {
 // Original stereo algorithmic effects, not a model of Virus effects.
@@ -67,7 +68,9 @@ public:
         tiDistortion_.configure(importedTI && !expanded_ ? baseSettings_.distortionType : 0u,
                                 baseSettings_.distortionHighCutHz);
         const auto effective = modulatedSettings();
-        extended_.setSettings(effective, tempo);
+        extended_.setTIEqualizerProfile(importedTI_&&!expanded_);
+        extended_.setTIVariSlopeProfile(importedTI_&&!expanded_&&!researchModels_);
+        extended_.setSettings(equalizerSettings(effective), tempo);
         setLegacyControls(effective, immediate);
     }
     bool distortionBeforePatchVolume(bool hasMatrixEffectRoutes) const noexcept {
@@ -200,8 +203,17 @@ private:
     }
     void applyMatrixModulation(bool immediate) {
         const auto effective = modulatedSettings();
-        extended_.setModulatedSettings(effective);
+        extended_.setModulatedSettings(equalizerSettings(effective));
         if (!expanded_) setLegacyControls(effective, immediate);
+    }
+    EffectsSettings equalizerSettings(EffectsSettings settings) const {
+        if(importedTI_&&!expanded_) {
+            const auto controls=ti2::midEqualizerControls(settings.eqMidFrequencyHz,settings.eqMidQ,
+                                                        settings.eqMidGainDb,rate_);
+            settings.eqMidFrequencyHz=controls.frequencyHz;
+            settings.eqMidQ=controls.q;
+        }
+        return settings;
     }
     EffectsSettings modulatedSettings() const {
         auto s = baseSettings_;
@@ -307,7 +319,8 @@ public:
             result.left *= postDistortionGain;
             result.right *= postDistortionGain;
         }
-        if(researchModels_ || (legacyModules_ & filterBankModule))result=extended_.processTIFilterBank(result);
+        if(extended_.usesTIVariSlope() || researchModels_ || (legacyModules_ & filterBankModule))
+            result=extended_.processTIFilterBank(result);
         const bool chorus=admit(EffectModule::chorus,baseSettings_.chorusEnabled&&baseSettings_.chorusType&&c[chorusMix]>0);
         if (chorus && recoveredClassicChorus_) {
             result = processClassicChorus(result, c[chorusDepth], c[chorusMix]);
@@ -336,14 +349,26 @@ public:
             // Tape/rhythm or selectively modulated return laws.
             const bool sendCurve=legacyClassicDelaySend_ && baseSettings_.delayType==0 &&
                 baseSettings_.delayMode==1 && !(legacyModules_ & delayModule);
-            result = extended_.processTIDelay(result,delay_,c[delayTime],c[delayFeedback],c[delayMix],sendCurve);
+            // A selective control assignment does not make Tape Bandwidth
+            // active in a Classic algorithm. Keep the research profile separate.
+            result = extended_.processTIDelay(result,delay_,c[delayTime],c[delayFeedback],c[delayMix],sendCurve,importedTI_ && !researchModels_);
         } else if(delay) {
             recordWetWork(EffectModule::delay);
+            const bool classicMono=importedTI_ && !expanded_ && baseSettings_.delayType==0 &&
+                (baseSettings_.delayMode==1 || baseSettings_.delayMode==2);
+            const bool classicTwoToOne=classicMono && baseSettings_.delayMode==2;
             const double left=delay_[0].read(rate_*c[delayTime]);
-            const double right=delay_[1].read(rate_*c[delayTime]);
-            delay_[0].write(result.left+right*c[delayFeedback]);
-            delay_[1].write(result.right+left*c[delayFeedback]);
-            if(legacyClassicDelaySend_ && baseSettings_.delayType==0 && baseSettings_.delayMode==1) {
+            const double right=delay_[1].read(rate_*c[delayTime]*(classicTwoToOne?.5:1.));
+            if(classicMono) {
+                // The imported carrier is .95*raw/127; the TI feedback is raw/128.
+                const auto feedback=c[delayFeedback]*(127.0/(128.0*.95));
+                const double input=.5*(result.left+result.right)+left*feedback;
+                delay_[0].write(input);delay_[1].write(input);
+            } else {
+                delay_[0].write(result.left+right*c[delayFeedback]);
+                delay_[1].write(result.right+left*c[delayFeedback]);
+            }
+            if(legacyClassicDelaySend_ && baseSettings_.delayType==0 && (baseSettings_.delayMode==1 || classicTwoToOne)) {
                 if(legacyDelayMix_!=c[delayMix]) {
                     legacyDelayMix_=c[delayMix];legacyDelaySend_=extended_.classicDelaySendWeights(legacyDelayMix_);
                 }

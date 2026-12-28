@@ -168,9 +168,17 @@ inline EffectsSettings sanitized(EffectsSettings fx) {
     return fx;
 }
 inline bool independentTI2RingMix(const Patch& patch) noexcept {
-    // The recovered ring placement is qualified with ordinary filters and
-    // the separate saturation stage bypassed.
-    return patch.ti2OscillatorMix && patch.ti2ClassicFilters && patch.filterSaturation==0 &&
+    const bool ordinary=patch.filter1Mode<=FilterMode::notch && patch.filter2Mode<=FilterMode::notch;
+    const bool retained=patch.ti2ClassicFilters && patch.filterSaturation==0;
+    // Original controls retain the Ring path after Oscillator Volume for all
+    // documented saturation selectors in ordinary Serial/Parallel routing
+    // (raw15/16 were supplementary out-of-range controls). Selecting
+    // a fallback filter must not silently put Ring back under that volume.
+    return patch.ti2OscillatorMix && ordinary &&
+        (retained || (patch.tiModulation.enabled && patch.filterRouting!=FilterRouting::split));
+}
+inline bool ti2SplitRingIsSilent(const Patch& patch) noexcept {
+    return patch.ti2OscillatorMix && patch.tiModulation.enabled && patch.filterRouting==FilterRouting::split &&
         patch.filter1Mode<=FilterMode::notch && patch.filter2Mode<=FilterMode::notch;
 }
 // Recovered filters interpret this value as a reversible raw-control carrier.
@@ -190,6 +198,13 @@ inline bool independentSplitFilters(const Patch& patch) noexcept {
 inline bool recoveredTI2Filter(const Patch& patch,unsigned which) noexcept {
     return patch.ti2ClassicFilters || (which==1 && independentTI2ParallelFilter2(patch)) ||
         (independentSplitFilters(patch) && patch.ti2OscillatorMix && patch.tiModulation.enabled);
+}
+inline bool usesTI2OrdinarySerialBalance(const Patch& patch) noexcept {
+    // Serial6 and Analog require their own crossfeed qualification. Retained
+    // legacy Serial6 metadata also excludes a nominally Serial4 routing field.
+    return patch.tiModulation.enabled && patch.ti2ClassicFilters && !patch.ti2Serial6 &&
+        patch.filterSaturation==0 && patch.filterRouting==FilterRouting::serial &&
+        patch.filter1Mode<=FilterMode::notch && patch.filter2Mode<=FilterMode::notch;
 }
 inline bool usesTI2HardVoiceSaturation(const Patch& patch) noexcept {
     // Imported Hard, ordinary serial filters. Analog and the other selectors

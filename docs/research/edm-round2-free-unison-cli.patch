@@ -1,0 +1,14 @@
+--- a/scripts/render_sequence.cpp
++++ b/scripts/render_sequence.cpp
+@@ -85,6 +85,11 @@
+             if(!cli::patch(name,selected,patch,tempo,warnings,error)) throw std::runtime_error("Preset: " + error);
+             for(const auto& warning:warnings) std::cerr << "Import: " << warning << '\n';
+         }
++        // Research-only opt-in: existing recovered taper/pan for free-phase
++        // N2..N4. Do not alter phase spread, phase allocation, detune or counts.
++        if(patch.ti2PitchControls && patch.ti2OscInitPhase==0 &&
++           unsigned(patch.unison)>=2 && unsigned(patch.unison)<=4)
++            patch.ti2UnisonMix=true;
+         if(filterEnvelopeOverride>=0)patch.ti2FilterEnvelope=filterEnvelopeOverride!=0;
+         if(filterEnvelopeOverride==1 && envelopePath.empty())throw std::runtime_error("Recovered TI2 filter envelope requires --ti2-envelopes");
+         if(sectionGainOverride==1 && envelopePath.empty())throw std::runtime_error("Experimental TI2 section gain requires --ti2-envelopes");

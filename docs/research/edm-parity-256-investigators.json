@@ -1,0 +1,2315 @@
+{
+  "unique_preset_investigators": 256,
+  "primary_reports": 256,
+  "coordinator_excluded": true,
+  "primary_measurements": "Centrally executed frozen original/native bank; investigator reports do not imply 256 additional captures.",
+  "root_identity_assignment_hash_audit": "PASS",
+  "baseline": "9671570957e871390c7636976e4809abb3c6ec75",
+  "private_audit_sha256": "6758d2ebb102dfc27d9f10e116da0100dfe9c0cb40da394b962c9b302ad2d4a7",
+  "rows": [
+    {
+      "number": 1,
+      "id": "bank01-patch000",
+      "name": "Cut KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_001",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "5586fee9a0e0a593e6b169c62e55d3e69ff7b800ec8bd063ab7df8142dbec1a4",
+      "report_sha256": "957ef35a04687f763c038e3d16c5d56d8f0e1947e3924ee09ba360cd51a2b85d"
+    },
+    {
+      "number": 2,
+      "id": "bank01-patch001",
+      "name": "DirtyBitKS",
+      "investigator_identity": "/root/edm256_coordinator/preset_002",
+      "primary_stage": "oscillator_unison_free_phase",
+      "result_sha256": "1df08cf86bd637c429f732aabdb4c4c753adf3f7601501930134c02f23768fb7",
+      "report_sha256": "9d6b8564ee06410c7e70de67e891cf94389927970460e158de998d643eb92ea9"
+    },
+    {
+      "number": 3,
+      "id": "bank01-patch002",
+      "name": "Plugged KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_003",
+      "primary_stage": "static_eq_into_highpass_distortion",
+      "result_sha256": "3d024908f9ef740c6655482e175e4d1ef7125d14164da8ff2b20c3f714e5ec35",
+      "report_sha256": "0b1685c23ce7da40be24cb1fd7e73565ab5660f6b52d0686a436ef7c7239ba64"
+    },
+    {
+      "number": 4,
+      "id": "bank01-patch003",
+      "name": "ES Groovy",
+      "investigator_identity": "/root/edm256_coordinator/preset_004",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "bce5a5789f4f82559cbe8f5927b3cf24d720b4c5e3691cffb07a28a9af7e04c4",
+      "report_sha256": "bbffdbbc029b10a4e13420ea84b29848842bb104928d02f244ed6025f452fcbc"
+    },
+    {
+      "number": 5,
+      "id": "bank01-patch004",
+      "name": "Modern UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_005",
+      "primary_stage": "classic_FM_source_and_coupled_backend_admission",
+      "result_sha256": "530fdddd551ada1a21fb857cbb8905e05ee54abf3cad793577ba2cfcf61b3a32",
+      "report_sha256": "a2314c5b545517aba8fb4bead96117eb6c3753aeb47072637a605e9bbf16274a"
+    },
+    {
+      "number": 6,
+      "id": "bank01-patch005",
+      "name": "Squashy",
+      "investigator_identity": "/root/edm256_coordinator/preset_006",
+      "primary_stage": "split_filter_saturation_fallback",
+      "result_sha256": "1f25dc1a99f8c9e5154eee4f20ee7b0a0503ed6c3d7892ba4dcdb02553034500",
+      "report_sha256": "7dceb962f5c804828e9ec096ba0a5743d137054aa410acd2ff5fc0a6c8ebfe7a"
+    },
+    {
+      "number": 7,
+      "id": "bank01-patch006",
+      "name": "BaliaRp BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_007",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "619e80e6e866f13932e5be540ea3d2f073c7a90880338b9de0ce53ce1c228f57",
+      "report_sha256": "c15a5a60122fd4c6d9a485e36cfd1c6b449449e3ce91b5967dbbd7644ec8a13b"
+    },
+    {
+      "number": 8,
+      "id": "bank01-patch007",
+      "name": "Disco KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_008",
+      "primary_stage": "static_eq_into_bit_reducer",
+      "result_sha256": "7a1a54f7b8f58ab88ba591ee242823bcf3ba9ffc2eed1d5fba2dfa02bfa4f1f2",
+      "report_sha256": "41ba0f6a8d6a225f3446e82e33ead4d15d8121a22101194235cf0a8eff3dac24"
+    },
+    {
+      "number": 9,
+      "id": "bank01-patch008",
+      "name": "Elevate",
+      "investigator_identity": "/root/edm256_coordinator/preset_009",
+      "primary_stage": "release_tail_delay_with_active_ARP",
+      "result_sha256": "9a77ea59729719d0d36abdb50bc3b8231a98c41425733dca42fe50843dacdfee",
+      "report_sha256": "051d73d6d9abce9e634ea2e252df9897ec91b0d618e545908054e8a8218bb8e2"
+    },
+    {
+      "number": 10,
+      "id": "bank01-patch009",
+      "name": "Milano KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_010",
+      "primary_stage": "static_eq_into_highpass_distortion",
+      "result_sha256": "95805df2e727edd6bf52d9efe846373af00c0ebcb8911145676e42790d696602",
+      "report_sha256": "f813a482befb3f1c51fa707419b7df9c0f81c2d25440a299db661bf2a14f52a5"
+    },
+    {
+      "number": 11,
+      "id": "bank01-patch010",
+      "name": "Membrane",
+      "investigator_identity": "/root/edm256_coordinator/preset_011",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "dbc136af339b7411729188fdffe85ac9f40366402ca3539a4a22fedc657fcbe0",
+      "report_sha256": "1a10e89112804939e52cd7b959a4aef9c17b3d35adcaa3b206c336288ab3d9ca"
+    },
+    {
+      "number": 12,
+      "id": "bank01-patch011",
+      "name": "MwaveLd BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_012",
+      "primary_stage": "static_EQ_with_analog_filter_upstream_control",
+      "result_sha256": "6a9a88ff562cad5fc97c8fe4e7ea8462cf3d452500a5d1d02f0e581a337309b5",
+      "report_sha256": "192060c55bf431c1b43e71b83ff2c95d6fda44c260692e62efbadb5612dd1d04"
+    },
+    {
+      "number": 13,
+      "id": "bank01-patch012",
+      "name": "Console KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_013",
+      "primary_stage": "parallel_filter1_unsupported_saturation_with_recovered_filter2",
+      "result_sha256": "856d9c36e124f2aa47c82d69f3eac09f22aae09e7b34d21cfaedb7bd9cb6ab2f",
+      "report_sha256": "64c8d6f287a3a179306852eaed25bde00800e3b8202e1b7cc083b71133bbd7f9"
+    },
+    {
+      "number": 14,
+      "id": "bank01-patch013",
+      "name": "ELEFO KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_014",
+      "primary_stage": "ordinary_serial_filter_balance_crossfeed",
+      "result_sha256": "d7447228ef74fc4a88f094957ebc5d82a4713178864b4c9c9071ae8963d1e6cb",
+      "report_sha256": "acfb63ad4b60695fc38c2bb01a2c5f2d1b7049243789f5ce36bc0cd44008e8f0"
+    },
+    {
+      "number": 15,
+      "id": "bank01-patch014",
+      "name": "ES Polar",
+      "investigator_identity": "/root/edm256_coordinator/preset_015",
+      "primary_stage": "serial_filter_unsupported_saturation_backend",
+      "result_sha256": "f3c714718a904137bfc8f8825d0298377ccfd50c8929aaa3b8e987c5e386afd8",
+      "report_sha256": "06469aa5709ae0d7792434b6f73d2c8ff60e1388a840316d3f4adeb2f8acada2"
+    },
+    {
+      "number": 16,
+      "id": "bank01-patch015",
+      "name": "HappyLd BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_016",
+      "primary_stage": "release_tail_Classic_delay_vs_short_amp_release",
+      "result_sha256": "87ff34cd97913bf7f96873e507c56bfbdb3dfdbb71acf50b418bcf148fc53455",
+      "report_sha256": "891ea1b70036326056ba03b2b03e2a6c466dbdf4eba22f39f2894204989fcd31"
+    },
+    {
+      "number": 17,
+      "id": "bank01-patch016",
+      "name": "PlukSwl1BC",
+      "investigator_identity": "/root/edm256_coordinator/preset_017",
+      "primary_stage": "approximate_reverb_held_release_tail",
+      "result_sha256": "1ef53436d629aa5d456a17f4a84ee8dbd4a8dbb6e61b309311e4ebe1a618a99b",
+      "report_sha256": "51a45c66ceee89402c8e3087020ffca6b8a6ca8cf15ef2ee928f647acffce0a7"
+    },
+    {
+      "number": 18,
+      "id": "bank01-patch017",
+      "name": "PlukSwl2BC",
+      "investigator_identity": "/root/edm256_coordinator/preset_018",
+      "primary_stage": "reverb_tail_with_serial_filter_competing_cause",
+      "result_sha256": "a331fcc0f7e7b202653bc5b70f6bef613794dd362ac52ef66eaedf97172f0217",
+      "report_sha256": "0817339e31e63b02b6ee97638f52d6d12d28bdb140c542eb0c50a842c30786d2"
+    },
+    {
+      "number": 19,
+      "id": "bank01-patch018",
+      "name": "Pacific KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_019",
+      "primary_stage": "hypersaw_slave_source_and_serial_ladder",
+      "result_sha256": "174f09335a516c96d4cfa8c6019c776cfd5eda4d3395bfb235ae22494c343960",
+      "report_sha256": "5ac1cc28ab35d384a7d2d4a1fc8ac496459fd3aaf0b8043082c05b3ec0c11e70"
+    },
+    {
+      "number": 20,
+      "id": "bank01-patch019",
+      "name": "StcatoBsBC",
+      "investigator_identity": "/root/edm256_coordinator/preset_020",
+      "primary_stage": "serial6_intermediate_filter_balance_attack",
+      "result_sha256": "da8b850114fdf8ca6b5f0d4c03dba28aae6fb61e2860274cdf7af0d6caada327",
+      "report_sha256": "6b74e12e811d65654a571e2ea7bec7d89beac2683d6e4a39680b7944fbcf117c"
+    },
+    {
+      "number": 21,
+      "id": "bank01-patch020",
+      "name": "DirtyLd BC",
+      "investigator_identity": "/root/edm256_coordinator/preset_021",
+      "primary_stage": "nonclassic_chorus_approximation",
+      "result_sha256": "e34e8c4a2de78126b1d4864ee8a711d1e99cf1567186e833d139befb8df07be8",
+      "report_sha256": "739baf25545f98441226e6217daf6a2eca8ea5fda18258cf21bb942cc944c8be"
+    },
+    {
+      "number": 22,
+      "id": "bank01-patch021",
+      "name": "ES Perc Ar",
+      "investigator_identity": "/root/edm256_coordinator/preset_022",
+      "primary_stage": "split_filter_saturation_dependent_parallel_fallback",
+      "result_sha256": "3ddc972acdbb752ce20eeb8fd7afea9a5aa2690e7fee80249bfdd9b0987df792",
+      "report_sha256": "f385832db7bd91404f8b046e05d0c7e92d37b9e074bf986967c6065e1ecfc3f5"
+    },
+    {
+      "number": 23,
+      "id": "bank01-patch022",
+      "name": "ElectricKS",
+      "investigator_identity": "/root/edm256_coordinator/preset_023",
+      "primary_stage": "static_EQ_distortion_interaction",
+      "result_sha256": "bef59a807defc5f201cac1b2add53abeb2dc07604ebcb29e5a5486889818d866",
+      "report_sha256": "0506948764d015a6606e27ba00bbdaebbec7b1f797b3c521cc42cbd5ee914145"
+    },
+    {
+      "number": 24,
+      "id": "bank01-patch023",
+      "name": "DarksideKS",
+      "investigator_identity": "/root/edm256_coordinator/preset_024",
+      "primary_stage": "arp_chord_gate_overlap",
+      "result_sha256": "c961805b3ee6a01b2182e71a6c506008012881fb78115d1b55e9d1ebcf78836b",
+      "report_sha256": "5d0fe2aa945ae339167ad70aa0746d41fb03702838e7d860890531a1b9884080"
+    },
+    {
+      "number": 25,
+      "id": "bank01-patch024",
+      "name": "Kill KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_025",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "03b0163a2281d395ebc9cb429fd8fb7cd1d8ec774e91f6524e09617dea1546b4",
+      "report_sha256": "9ec6ec15ddfdda3fdc6d9381027d2fdc0779cc9c488a4f50278aa75760b17d4f"
+    },
+    {
+      "number": 26,
+      "id": "bank01-patch025",
+      "name": "Time KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_026",
+      "primary_stage": "chord_arpeggiator_temporal_distribution",
+      "result_sha256": "c6c1fae261e6df09b730040b409ede15e6b5700a9e5c23a8a023ec95497f537b",
+      "report_sha256": "910cbedc5245a0a3a9d95f6152451177549ceea85fe38d8dff0f4023796ae8bc"
+    },
+    {
+      "number": 27,
+      "id": "bank01-patch026",
+      "name": "Legacy KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_027",
+      "primary_stage": "analog_serial_filter_balance",
+      "result_sha256": "efce86b40826889bdaa5bd90044c7d86e3d33b1696933b365d69b3695a7455aa",
+      "report_sha256": "910844dc0f8dd50fb9b073819d1b0a6f374fa96d876071fda92bc25f92bcfd82"
+    },
+    {
+      "number": 28,
+      "id": "bank01-patch027",
+      "name": "ES LoVerb",
+      "investigator_identity": "/root/edm256_coordinator/preset_028",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "4a72b5bee318d8311437aac3186bb57ce725f9057ef63466b0c77a6530372d82",
+      "report_sha256": "4d74219ba834dfd90609532b0d9204299f0fbc64f3c784a565b173a1a66e6daa"
+    },
+    {
+      "number": 29,
+      "id": "bank01-patch028",
+      "name": "Dogwood HS",
+      "investigator_identity": "/root/edm256_coordinator/preset_029",
+      "primary_stage": "temporal_amplitude_filter_or_fx_tail",
+      "result_sha256": "ad256c30245a8ac8974ede6d439448b2716a2cf931c5a3e04ff237db9cb1ff79",
+      "report_sha256": "795afb5abcb64f7fee9b00ab4c3016fb70ee5bd9afa87314504a09b34939b302"
+    },
+    {
+      "number": 30,
+      "id": "bank01-patch029",
+      "name": "FatAnn  BC",
+      "investigator_identity": "/root/edm256_coordinator/preset_030",
+      "primary_stage": "temporal_amplitude_filter_or_fx_tail",
+      "result_sha256": "03550e045e29ba42950833bc2ff757051c868bd571e229c39d6f34feb3297be1",
+      "report_sha256": "7dc39cf2800d2bea9a41e5567319c0dd3432bc3a5c5bb0a0fefc4a273ae5cea0"
+    },
+    {
+      "number": 31,
+      "id": "bank01-patch030",
+      "name": "Cherie KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_031",
+      "primary_stage": "chord_arpeggiator_user_pattern",
+      "result_sha256": "7e80e0d64020679c208bb247f1753ae0640eb61a3a726ae720dc3998bcaca9a3",
+      "report_sha256": "72098a2ebb26259fc9585e15e092ef1cc5dd7043f111c377e91549c2c39df5e4"
+    },
+    {
+      "number": 32,
+      "id": "bank01-patch031",
+      "name": "WhinePadBB",
+      "investigator_identity": "/root/edm256_coordinator/preset_032",
+      "primary_stage": "oscillator_unison_free_phase",
+      "result_sha256": "4817d00b4a3ae23ff7b80682e44d314677a62709058d2251d67ace1911ae4057",
+      "report_sha256": "6ef95e43c6d5d2929594a4adec804c42a91a568a57b222fd042247b5e3202cc2"
+    },
+    {
+      "number": 33,
+      "id": "bank01-patch032",
+      "name": "Offline KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_033",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "fdff18432b1beebad398bc4e684a53e5521e509bd03cb33f3d3cc3c1cb786387",
+      "report_sha256": "351cf68c8a3834e48a6f277b0c54781a8d7fc07fecb8d1bd647a8645d599fd7b"
+    },
+    {
+      "number": 34,
+      "id": "bank01-patch033",
+      "name": "Padza   BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_034",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "6dc4d343070ec2e312ad1bf6337d84de907e8c6b567f4787692a62c2fce6daef",
+      "report_sha256": "85da8cdb2517a22e2a13eca4c64aa82c58b232e933edc58784476c721c03010e"
+    },
+    {
+      "number": 35,
+      "id": "bank01-patch034",
+      "name": "Wobble KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_035",
+      "primary_stage": "formant_complex_source_routing_level",
+      "result_sha256": "7fce675bab684d2593f0811519abc2b4c3ac7e6abb9b966409d48f590e505517",
+      "report_sha256": "7876deb67d4e3252c1ea4bb11f57005ba9eb16c0868382b17c38024ae16c976d"
+    },
+    {
+      "number": 36,
+      "id": "bank01-patch035",
+      "name": "E-Bass11BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_036",
+      "primary_stage": "analog_serial6_drive_balance_transient",
+      "result_sha256": "66cc28e3ba17c67784d3728048e5b96f24c67a84590e9644a60dbb108bff9278",
+      "report_sha256": "c72f47e80eebf95f701bc84ee7cf05935172aa4a209aff0231fc73e2f299f4aa"
+    },
+    {
+      "number": 37,
+      "id": "bank01-patch036",
+      "name": "Uno2SoftBB",
+      "investigator_identity": "/root/edm256_coordinator/preset_037",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "f7307090d0fff8663db07c712f026b84bc68721177e846f9d95d4c6a9d915ebb",
+      "report_sha256": "9a2c44374611ce062a03abf132b326becf208c38a2ca748a5ff8ff8c2ac23d54"
+    },
+    {
+      "number": 38,
+      "id": "bank01-patch037",
+      "name": "BassLeadBB",
+      "investigator_identity": "/root/edm256_coordinator/preset_038",
+      "primary_stage": "analog_serial_intermediate_balance_drive",
+      "result_sha256": "4c8c5aeda2befbdb205e8f13afb071135eb4141cfcb39fe91dc7d1e5849e9303",
+      "report_sha256": "c13822afda64c023fe8a38ecaac148f5ca994f72bb239da1ae6318505f0ec7fd"
+    },
+    {
+      "number": 39,
+      "id": "bank01-patch038",
+      "name": "HousemenKS",
+      "investigator_identity": "/root/edm256_coordinator/preset_039",
+      "primary_stage": "classic_hard_sync_phase_discontinuity",
+      "result_sha256": "b603f9bb88ac8e3aa394ba9ce1bd79a69fbce4922a4344742e3e4c015b8d141e",
+      "report_sha256": "bede178760bda06a121376c1a4ec764167a08431e1d628dba37ca0470dd0812d"
+    },
+    {
+      "number": 40,
+      "id": "bank01-patch039",
+      "name": "DarksideKS",
+      "investigator_identity": "/root/edm256_coordinator/preset_040",
+      "primary_stage": "arpeggiator_chord_event_occupancy",
+      "result_sha256": "7b31f1a2a0c955ccdab8ad725d5dc0e3ddd725cad398ea9e2ae3c4d8b9d3056f",
+      "report_sha256": "6483fb7db126454d09c12324f4782827654c3a8d5854d5908c0cbba31f5e2f46"
+    },
+    {
+      "number": 41,
+      "id": "bank01-patch040",
+      "name": "Terminated",
+      "investigator_identity": "/root/edm256_coordinator/preset_041",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "3f65ac876372b19fa142529f99946c5acdb30af2df5d431056aa4987969adcf5",
+      "report_sha256": "982972193c82c94b81efd9f747fce138352b8557430f9ebd05860935ddf8b4e6"
+    },
+    {
+      "number": 42,
+      "id": "bank01-patch041",
+      "name": "Beam KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_042",
+      "primary_stage": "delay_clock_unsupported_tail",
+      "result_sha256": "93fcf74ea5c0dbea6e4015ff5aee125d1e34997a63efc286b047153c9ad7f6ef",
+      "report_sha256": "6fd83c1f63014090860d65674b4cca960263b623a2a85900a9fb02c729d930bc"
+    },
+    {
+      "number": 43,
+      "id": "bank01-patch042",
+      "name": "MiniLeadBC",
+      "investigator_identity": "/root/edm256_coordinator/preset_043",
+      "primary_stage": "nonclassic_chorus_approximation",
+      "result_sha256": "df0b0b9b8adb030c2cb8e31b8bce4bc9f17402b1844bc350f149c8d08f025f2e",
+      "report_sha256": "5d9e2e57adaed18c2a7d1c488e6454b36892f12c21809eb94df4d5688d476f56"
+    },
+    {
+      "number": 44,
+      "id": "bank01-patch043",
+      "name": "PD Bass BC",
+      "investigator_identity": "/root/edm256_coordinator/preset_044",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "4c6b0034e62f7272d1abe3c0ecf95afa81b476b112af8fc43e5cd60ef4b2df84",
+      "report_sha256": "a7450da1848560e398c094d8b20078171a8e7cdb440e5ca10f9551e32228a293"
+    },
+    {
+      "number": 45,
+      "id": "bank01-patch044",
+      "name": "Pensive KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_045",
+      "primary_stage": "hypersaw_classic_source_mix_unison",
+      "result_sha256": "a871e30367ff4ca273fcf62d45c359aed242d3103dc48c9c4a44b8b3120b9f42",
+      "report_sha256": "d42bfe43dae19913d798c6703148eb8f3300bee7822e8630f4125795c7e9b077"
+    },
+    {
+      "number": 46,
+      "id": "bank01-patch045",
+      "name": "DanceFloor",
+      "investigator_identity": "/root/edm256_coordinator/preset_046",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "8e178419b88e66e6ddd947db16e65450f77c2f9c5ec5a5d295ed47069b3066c7",
+      "report_sha256": "6c2a3f6c776f994bad4757febf22e6ac75fbd5dfbada2c0986b23aa72d963f61"
+    },
+    {
+      "number": 47,
+      "id": "bank01-patch046",
+      "name": "Chippy7 BC",
+      "investigator_identity": "/root/edm256_coordinator/preset_047",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "a7166577ed245c5dfa5c94d8ef6c61ded41ead6ca7e38af462e31a390fe86499",
+      "report_sha256": "e2bec59865fe18652cbfc56961b3c6286ae38ca295c32dcd2801468f3ae3117e"
+    },
+    {
+      "number": 48,
+      "id": "bank01-patch047",
+      "name": "Opener1 BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_048",
+      "primary_stage": "post_highpass_distortion_DC_and_delay_tail",
+      "result_sha256": "558b6f46e9d9519a4752ff9ece0abf01dcfd2d05529f4e5f1ce6cd2b09f87595",
+      "report_sha256": "641153d1cf4b5a25c583e8517db6f789df82e85cfdd733e4c87f3c17caf482a1"
+    },
+    {
+      "number": 49,
+      "id": "bank01-patch048",
+      "name": "Killer KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_049",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "6f8ca6dda41da496930af8203dde43b60aa3b45170d76539e808cac9a2fd37af",
+      "report_sha256": "ed96a58f22ff644236339a4193933f27d41788f420fe6c9e4b984403dbb51b24"
+    },
+    {
+      "number": 50,
+      "id": "bank01-patch049",
+      "name": "DreamnPdBB",
+      "investigator_identity": "/root/edm256_coordinator/preset_050",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "78208677bc01f1fa03103c16e0883478bbef35453bda8411e84bf415c6686166",
+      "report_sha256": "87ad847b9d11936101b6a1677121586aac7cf3143a3cde53597ea1ea5adc6ecc"
+    },
+    {
+      "number": 51,
+      "id": "bank01-patch050",
+      "name": "ES MoogWar",
+      "investigator_identity": "/root/edm256_coordinator/preset_051",
+      "primary_stage": "reverb_tail_approximation",
+      "result_sha256": "c39eb7c5a7c414d0b5958dae9e70049d1d6086f710377f5435b61cfa2f939e1f",
+      "report_sha256": "c79a5e2fe35ac0f3d4d2696e13e27d1d04c64c34019f9d5454f6516363c52f1d"
+    },
+    {
+      "number": 52,
+      "id": "bank01-patch051",
+      "name": "GaceBs  BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_052",
+      "primary_stage": "release_envelope_with_unison_reference_confound",
+      "result_sha256": "b1c4f58810d1e4b92a15f226b2897750e14bc6b2562891356c7ba66bf5f28984",
+      "report_sha256": "8858ea734ff4c6abb8ddbfa24dbff232d0b33438773c16a2d7eb0a8a54d311db"
+    },
+    {
+      "number": 53,
+      "id": "bank01-patch052",
+      "name": "Beam KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_053",
+      "primary_stage": "unsupported_delay_clock_release_tail",
+      "result_sha256": "8b35e7383c176d62985a448211c4b3fea6507396821c69af23d62a332a65d6cb",
+      "report_sha256": "de4d09fdd2766829da85cbad82f198019c59840fbf7e8272895f3b5ed76a3654"
+    },
+    {
+      "number": 54,
+      "id": "bank01-patch053",
+      "name": "UltimateKS",
+      "investigator_identity": "/root/edm256_coordinator/preset_054",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "c1882863d342dba29998a3fc570b9c05004636b3dea4cd235c9c3b08db2067f9",
+      "report_sha256": "6844c3afb9bd6f482992e927b48639e1520977b4fe4702ccae51df8128197bc8"
+    },
+    {
+      "number": 55,
+      "id": "bank01-patch054",
+      "name": "Landing BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_055",
+      "primary_stage": "amplitude_time_profile_and_delay_tail",
+      "result_sha256": "762cf595e26afc7ba258294ddf3fc2a21dd67d5df59bc2c30584d3872e676bcb",
+      "report_sha256": "3383caa62bcc29032f553680e921e57fa2917397eb3bc5be6f9b46dcb9b4a2c7"
+    },
+    {
+      "number": 56,
+      "id": "bank01-patch055",
+      "name": "AerosyncBC",
+      "investigator_identity": "/root/edm256_coordinator/preset_056",
+      "primary_stage": "amplitude_envelope_temporal_evolution",
+      "result_sha256": "655c2245d8ba2feef4631f4af29a2c948a739018d17c2fe9743d3a7575333c20",
+      "report_sha256": "d4c26f682747e5a245aadb3bcb257411b9b1759e29656d0a5f284849877047a8"
+    },
+    {
+      "number": 57,
+      "id": "bank01-patch056",
+      "name": "PressureKS",
+      "investigator_identity": "/root/edm256_coordinator/preset_057",
+      "primary_stage": "serial_analog_filter_routing",
+      "result_sha256": "ca48ad14aa8bce3cf0ce3f7a3e67d8d48531419d6829326042b5f970cc22d1c3",
+      "report_sha256": "8f063372e518d00bb4a23ace30a1b70001127a10cbd766922aed5f2914288890"
+    },
+    {
+      "number": 58,
+      "id": "bank01-patch057",
+      "name": "Polytix HS",
+      "investigator_identity": "/root/edm256_coordinator/preset_058",
+      "primary_stage": "hypersaw_source_or_filter1",
+      "result_sha256": "305e431a445ca93b714ca0095526776832127c7b104ed5d3f6b99e6fa4f9dee6",
+      "report_sha256": "536d5668229ce4dd8b64e6d6ad87f45fecf6927e16bf59eca70a8a55acf40948"
+    },
+    {
+      "number": 59,
+      "id": "bank01-patch058",
+      "name": "Chief KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_059",
+      "primary_stage": "parallel_filter_source_level_isolation",
+      "result_sha256": "52f03cd49d16e895f0435072237f940b3630704406a315758cf8aa4872cc612f",
+      "report_sha256": "fc2a4d9f020a9e2ab486890ee6ba7531946a5af52ad4e5e1509f97fa2bc33bf3"
+    },
+    {
+      "number": 60,
+      "id": "bank01-patch059",
+      "name": "AhJo KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_060",
+      "primary_stage": "parallel_filter_saturation_backend",
+      "result_sha256": "5459912ce8547d3060dfa59e60c2c01322d22f76d5c51dae1871c8c8219df9e2",
+      "report_sha256": "2a2ad38b29651995e8024a9c2db6cd0a894edb3946087fe0b5fbb66def197f08"
+    },
+    {
+      "number": 61,
+      "id": "bank01-patch060",
+      "name": "EleasticKS",
+      "investigator_identity": "/root/edm256_coordinator/preset_061",
+      "primary_stage": "serial6_unsupported_saturation_backend",
+      "result_sha256": "43f4d13e4c817935c0b38e88a8af7993629a3fb533596331d92f75acb928c977",
+      "report_sha256": "063050c04e8cd92ed5e495ddddde5c7643d73278bc8c27f6d8beb97ade9f5838"
+    },
+    {
+      "number": 62,
+      "id": "bank01-patch061",
+      "name": "Dee Pad BC",
+      "investigator_identity": "/root/edm256_coordinator/preset_062",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "523fc212aed9bd05b655d0c9374cb372e45e92eef40992d19be74ecf4f01fcd0",
+      "report_sha256": "b1ea9cfc16dc222d8f09d3811f2a54678e78ec8cae27f0c345fc0dd73ab81415"
+    },
+    {
+      "number": 63,
+      "id": "bank01-patch062",
+      "name": "Kiss Me KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_063",
+      "primary_stage": "serial_filter_envelope_trajectory",
+      "result_sha256": "b5878239b92d936d8d997914c1a54cf25cdeb653664bb331c4df3176d95cdf4c",
+      "report_sha256": "05fcdc45ea1c6381e5b48ae5ec0f21e6591a61e51d5e7b8de9580633086c6710"
+    },
+    {
+      "number": 64,
+      "id": "bank01-patch063",
+      "name": "VeloRingBC",
+      "investigator_identity": "/root/edm256_coordinator/preset_064",
+      "primary_stage": "formant_wavetable_ring_transient",
+      "result_sha256": "a368936e4454e52ff2556244bbb409adef4f7e307a9ee81d1482da4149d784ae",
+      "report_sha256": "b1bfa8d2ec3f49c298fe47d0055da4a81e7b691e659045a1f8006051d3a5509d"
+    },
+    {
+      "number": 65,
+      "id": "bank01-patch064",
+      "name": "FrmCmp1 BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_065",
+      "primary_stage": "formant_complex_source_control_initialization",
+      "result_sha256": "0caad312e6d75ff251a6881f9b87831d1893e5dfc0fb9fcfcfc61866e975bfef",
+      "report_sha256": "d702b4e6bfdeaea637faae2fc48754268b32deab1667f6a5b87cd368b606a1b6"
+    },
+    {
+      "number": 66,
+      "id": "bank01-patch065",
+      "name": "AlarmingBC",
+      "investigator_identity": "/root/edm256_coordinator/preset_066",
+      "primary_stage": "serial_filter_balance_endpoint",
+      "result_sha256": "967421a5f31272fd7f8d147a56020677b50f7917efda2967a2ead661871c3dc4",
+      "report_sha256": "3d35872eb12603ee40a8c44058b1c4bac01e8590938345543ef14dc7c466624d"
+    },
+    {
+      "number": 67,
+      "id": "bank01-patch066",
+      "name": "FMLikeBsBB",
+      "investigator_identity": "/root/edm256_coordinator/preset_067",
+      "primary_stage": "legacy_ring_import_and_independent_mix",
+      "result_sha256": "c91a5b9a45b7eaa7d70933a4b96cc71b8e741cc58da4898f8b9ad32391168f82",
+      "report_sha256": "a004a4f81a449192c95e13c4534e66df9a2cf61118dafb1572a96f5c3d930008"
+    },
+    {
+      "number": 68,
+      "id": "bank01-patch067",
+      "name": "Tron KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_068",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "ccb538b53f8439e93ea70567013512ca1b7d5df086f0ce93c933c2e05a9e2f77",
+      "report_sha256": "e0ec58bbe9a1eab948cc12825e906a3e9b2d900253abe100a6d36aa5b0893a99"
+    },
+    {
+      "number": 69,
+      "id": "bank01-patch068",
+      "name": "RotationKS",
+      "investigator_identity": "/root/edm256_coordinator/preset_069",
+      "primary_stage": "reverb_release_tail",
+      "result_sha256": "f34d084574f330b255057de1fd6a3efb52ff70d59c296f9e9f58297955e1f1d0",
+      "report_sha256": "0a44d885ed3fa23c2246a359b0356b730366d110c48c9c3595c56829ed5dbf49"
+    },
+    {
+      "number": 70,
+      "id": "bank01-patch069",
+      "name": "E-Bass  BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_070",
+      "primary_stage": "ring_product_source_bias",
+      "result_sha256": "e3c161b13a41ee261445d7c410d6dd967c8a1b0bf0732c2e58cb6f6eb6307f26",
+      "report_sha256": "a7afb3aba83eaa1eb296e426df216653cc018f63da67829330a11526469537ea"
+    },
+    {
+      "number": 71,
+      "id": "bank01-patch070",
+      "name": "Phloid  HS",
+      "investigator_identity": "/root/edm256_coordinator/preset_071",
+      "primary_stage": "parallel_filter1_saturation_backend",
+      "result_sha256": "363dfe9de8d9782cae6dcbe1769492d664d913eaabf4cc265b9d1f12eb611481",
+      "report_sha256": "b56173e043413c36b85cff39bdda676d737837ef72bece6b00400c43b59b947e"
+    },
+    {
+      "number": 72,
+      "id": "bank01-patch071",
+      "name": "Freaks KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_072",
+      "primary_stage": "post_voice_eq_distortion_transients",
+      "result_sha256": "a59b3993367560493e27c37b1d5a6ff156d02ea0584c51f37d47f239df4a35a1",
+      "report_sha256": "b6f3d63b2781aa3edfd912c9431ee7210f2531cdeb845e4184821ea709628cf7"
+    },
+    {
+      "number": 73,
+      "id": "bank01-patch072",
+      "name": "Rollin' BC",
+      "investigator_identity": "/root/edm256_coordinator/preset_073",
+      "primary_stage": "matrix_modulation_release_unresolved",
+      "result_sha256": "f357dec17642ae16569ab4504763487a82709f944bf5c11bee4bf6b9146c723b",
+      "report_sha256": "b1a248d0bf493afd76ab568b86d3b0fd69a2d930d766e80622f6bbc4f24865a1"
+    },
+    {
+      "number": 74,
+      "id": "bank01-patch073",
+      "name": "FibocadeBC",
+      "investigator_identity": "/root/edm256_coordinator/preset_074",
+      "primary_stage": "wave_pwm_time_evolution_or_serial_filter",
+      "result_sha256": "921d6e85c89b672c3bc6cba0b6af702e07cb0629dee5a4f76c55b2d8b5ff3549",
+      "report_sha256": "6c73c6ff167bc67cd4c243cdbe63043ac777887f4a42fc954bbf30cc998c47ff"
+    },
+    {
+      "number": 75,
+      "id": "bank01-patch074",
+      "name": "Beatbox KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_075",
+      "primary_stage": "serial_filter_envelope_clipping",
+      "result_sha256": "2fecbfe88e8ede75846c9add461cdc5ab355d0de692dfae87924e4aa2ee47c2a",
+      "report_sha256": "bb928633ee2def30f4c6b21d1382860739d7a3a5e65aab4abe69490f3c7a0efb"
+    },
+    {
+      "number": 76,
+      "id": "bank01-patch075",
+      "name": "Yesman",
+      "investigator_identity": "/root/edm256_coordinator/preset_076",
+      "primary_stage": "as_played_arpeggiator_gate_occupancy",
+      "result_sha256": "13e1ed8d572c74a6411091fc1eff7d6b25962179192ae852f47809a2b424561d",
+      "report_sha256": "0628d2ee47ab64af4cf11b98646dc898312831a0de4687b8f52e2e9aa55288b2"
+    },
+    {
+      "number": 77,
+      "id": "bank01-patch076",
+      "name": "AquarionKS",
+      "investigator_identity": "/root/edm256_coordinator/preset_077",
+      "primary_stage": "analog_serial_filter_balance",
+      "result_sha256": "b62a9506708f1f296d7832f6911a914d4013fad967424632e998688a638df806",
+      "report_sha256": "bcd2f445178042a3b1f6c50d77d780646be9ac58906f8cce61dde27a213336a3"
+    },
+    {
+      "number": 78,
+      "id": "bank01-patch077",
+      "name": "TekSlap BC",
+      "investigator_identity": "/root/edm256_coordinator/preset_078",
+      "primary_stage": "ring_source_into_parallel_analog_bandpass",
+      "result_sha256": "b962a6fae99c5092e2720f304387ab87fd6333408041c0ca6801aeeb2ad2f3b0",
+      "report_sha256": "02e5bfcc94e2fa8c4ad0fa2a97dfce52466da62f538d727db992278db06c7d0c"
+    },
+    {
+      "number": 79,
+      "id": "bank01-patch078",
+      "name": "Skull KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_079",
+      "primary_stage": "ordinary_serial_filter_balance",
+      "result_sha256": "98541bdd5446a09e9a8387a3d0ee0561a28856a397a03ed3c736d963f83b106d",
+      "report_sha256": "31b366d173c93b7346902140a2e1bc3cd8422e80e2ae8beb2830bd4ba26c2820"
+    },
+    {
+      "number": 80,
+      "id": "bank01-patch079",
+      "name": "FmPrcKt2BC",
+      "investigator_identity": "/root/edm256_coordinator/preset_080",
+      "primary_stage": "ring_product_DC_or_downstream_history",
+      "result_sha256": "3527d5d1739114497c6641d5c9e32571b4e868e52a96478cf4ba1752e9ad140d",
+      "report_sha256": "573a94a616163f0895fe472c7cb028ba9be94a182426964e9f1b537adc15f126"
+    },
+    {
+      "number": 81,
+      "id": "bank01-patch080",
+      "name": "SurPad  BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_081",
+      "primary_stage": "amplitude_envelope_temporal_evolution",
+      "result_sha256": "2f8d5b585c2eb8d55c6e8c2ae4dc81b2e9253bc67adcd3714353f2351468170a",
+      "report_sha256": "06f99340e05b0ee94cf01343eaee5543d946efdf0ecdb841823771ec36cd6662"
+    },
+    {
+      "number": 82,
+      "id": "bank01-patch081",
+      "name": "Quarry",
+      "investigator_identity": "/root/edm256_coordinator/preset_082",
+      "primary_stage": "delay_release_tail_excess",
+      "result_sha256": "d65bc559897ccf8454f92637d2bc8d98ac6960b96bc8d348e4fd277ef8b7bf8f",
+      "report_sha256": "99977c482f7d23e223b049afb7a5d91d157895996c704a269ce915d4820c25ba"
+    },
+    {
+      "number": 83,
+      "id": "bank01-patch082",
+      "name": "HypnoDrnBC",
+      "investigator_identity": "/root/edm256_coordinator/preset_083",
+      "primary_stage": "classic_hard_sync_phase_discontinuity",
+      "result_sha256": "17ab72b0189334831f7a77b653e44ad84170efe303b4a4a40ee7c76ec98cbf99",
+      "report_sha256": "c57090cbb37c896aa7b2f5bd77e845ce84832affc5cd2f6de8036699df91a5fc"
+    },
+    {
+      "number": 84,
+      "id": "bank01-patch083",
+      "name": "Pine",
+      "investigator_identity": "/root/edm256_coordinator/preset_084",
+      "primary_stage": "serial_filter_unsupported_saturation_backend",
+      "result_sha256": "3f624fde0f2ffdb288006d61232544bffb448de8e83b7138618624f5ac88d58b",
+      "report_sha256": "83a5951b346c886f05a921330cf7c5c131d5e9dde5c777eceb062f6ea84a48b3"
+    },
+    {
+      "number": 85,
+      "id": "bank01-patch084",
+      "name": "Clubing KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_085",
+      "primary_stage": "ordinary_serial_balance_and_filter_envelope",
+      "result_sha256": "bff689b919e9c08b6f5c32019b2dd111623a2a9cd6808d635e440ba4b3650afc",
+      "report_sha256": "03da154d4a68c4b004dad87da358ba67f964b74f38a26cc36faf9c1d2d9e0298"
+    },
+    {
+      "number": 86,
+      "id": "bank01-patch085",
+      "name": "PhatBassBB",
+      "investigator_identity": "/root/edm256_coordinator/preset_086",
+      "primary_stage": "oscillator_unison_free_phase",
+      "result_sha256": "9d6aa3a075eb7ee2e894bc41a315a92fe4f86711008f26deb02dc570207f17cd",
+      "report_sha256": "01d53f2d8904bb51309182c1db3505688a20c61d4cee72028551d7f535048f7a"
+    },
+    {
+      "number": 87,
+      "id": "bank01-patch086",
+      "name": "FutrHeliBB",
+      "investigator_identity": "/root/edm256_coordinator/preset_087",
+      "primary_stage": "serial6_intermediate_filter_balance",
+      "result_sha256": "5da3669856525faf627b012a17f87c0529d18f08264e704efb6786b62300b206",
+      "report_sha256": "f50d74af248f052d67aac233d138b8be5ac4ee6f5ed5d3513b4dee4868cf27b8"
+    },
+    {
+      "number": 88,
+      "id": "bank01-patch087",
+      "name": "ES Bass Up",
+      "investigator_identity": "/root/edm256_coordinator/preset_088",
+      "primary_stage": "serial_filter_unsupported_saturation_backend",
+      "result_sha256": "ac0432a2e59ea663fef2a78dbfa0cfa7d280d5113c1d687c99f4466ea403614e",
+      "report_sha256": "450937e7a2f9da6c7ee5ea3e8e75863023047897bf834e396e503dafe00bb600"
+    },
+    {
+      "number": 89,
+      "id": "bank01-patch088",
+      "name": "Werkish2",
+      "investigator_identity": "/root/edm256_coordinator/preset_089",
+      "primary_stage": "upDown_arpeggiator_gate_occupancy",
+      "result_sha256": "de50ca886eeceb56f71d33fe14f3d47334b076ffb59b7d43bdfec4d712f48799",
+      "report_sha256": "ee5e28157e7172dc1369da665765607dc2b3bc0da2a7e8e56ed9f0a6386dd60c"
+    },
+    {
+      "number": 90,
+      "id": "bank01-patch089",
+      "name": "Opener3 BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_090",
+      "primary_stage": "classic_fm_source_approximation",
+      "result_sha256": "1dd7788245849776a8e36079678b59b9fb29b4a22047d9d882509f14cc11b6e0",
+      "report_sha256": "96d86234caedc1b208a82547d0439aace5f81f3e301b2cbd6ab46929e1112e7b"
+    },
+    {
+      "number": 91,
+      "id": "bank01-patch090",
+      "name": "NghtTme JL",
+      "investigator_identity": "/root/edm256_coordinator/preset_091",
+      "primary_stage": "serial6_coupled_filter_envelope",
+      "result_sha256": "57eedbfa9fc7ca79755ac8d08e21afc62fb63f6151fb3370a795cd68a89add8c",
+      "report_sha256": "05057585b2a2a54658396fb8f7c96ec97ac29a2cbfcf00c36ecb1187f1aae150"
+    },
+    {
+      "number": 92,
+      "id": "bank01-patch091",
+      "name": "Modern KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_092",
+      "primary_stage": "serial6_filter_routing_transient",
+      "result_sha256": "385c9fe3d03af9f9080a23524d55424340be1bf47b26a5338c465addffcabe67",
+      "report_sha256": "d98fd5cefaabaa0f26b431157a6ee1da8cdaa6a1135dc002833e17f20ac229b8"
+    },
+    {
+      "number": 93,
+      "id": "bank01-patch092",
+      "name": "FutzLd  BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_093",
+      "primary_stage": "delay_reverb_tail",
+      "result_sha256": "601aaef8586357f5b935b8d910f0b0463d31ff064c73d5a4bd7f8c412e3f372c",
+      "report_sha256": "0b52b78664598fa5adb460ea92197cfc92acea1343d8d6419a5199d21840d2e5"
+    },
+    {
+      "number": 94,
+      "id": "bank01-patch093",
+      "name": "BadWasp  b",
+      "investigator_identity": "/root/edm256_coordinator/preset_094",
+      "primary_stage": "unsupported_voice_saturation_filter_backend",
+      "result_sha256": "efbd597c238e9c203105ccd0f62ae07740a6a16c4666e6a2c00a0d8b27278fef",
+      "report_sha256": "c54488f09edc0ba6a38272d263a9a563f0e45436490488885d4b4a68c2f00ab3"
+    },
+    {
+      "number": 95,
+      "id": "bank01-patch094",
+      "name": "MutasticBC",
+      "investigator_identity": "/root/edm256_coordinator/preset_095",
+      "primary_stage": "unsupported_voice_saturation_filter_backend",
+      "result_sha256": "0ef051b24cbb688dcdb16751106091af8059c61e2444cd2d4468d5498638b162",
+      "report_sha256": "e44cdec43bb373d8f4a15ebcdd7acfe4a4704c9bbec62facb0da2d93edc9fd3b"
+    },
+    {
+      "number": 96,
+      "id": "bank01-patch095",
+      "name": "Padder  BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_096",
+      "primary_stage": "mode2_delay_reverb_tail",
+      "result_sha256": "2e31e2c6730fbda43cce7d3e78f5d9661bcabfbd39e32a47865cdbb4dc5615b9",
+      "report_sha256": "be385cc14b92fe2cf06c1c894f3fd0228fc888abc8646e5cd2ac806d916c7f62"
+    },
+    {
+      "number": 97,
+      "id": "bank01-patch096",
+      "name": "FM-SEQ",
+      "investigator_identity": "/root/edm256_coordinator/preset_097",
+      "primary_stage": "matrix_modulation_release_unresolved",
+      "result_sha256": "c00fc172392382c7616ba85c810907b35716fd49fb76a69d784f1c86850455f5",
+      "report_sha256": "ce4a459cca91e14e822394d94445d84472aecc03493d0d80bd8281b6436cd8e4"
+    },
+    {
+      "number": 98,
+      "id": "bank01-patch097",
+      "name": "Voxid   BC",
+      "investigator_identity": "/root/edm256_coordinator/preset_098",
+      "primary_stage": "ordinary_serial_filter_balance_crossfeed",
+      "result_sha256": "10a9b6aa2da57a7c8cc415e8072ece65b1277496d5551d8ab0ad78833981da61",
+      "report_sha256": "cfce55f9be0af94c6be6d0cff5a4c36df63433a3d0a65f916bbbea71df707339"
+    },
+    {
+      "number": 99,
+      "id": "bank01-patch098",
+      "name": "Flood",
+      "investigator_identity": "/root/edm256_coordinator/preset_099",
+      "primary_stage": "matrix_modulation_level_unresolved",
+      "result_sha256": "7dfce1fe4c3eff2ff5b14c36149c65b2d75f8e107f7718a9753975a0938c8818",
+      "report_sha256": "ef2612d6f140997f97cbe2e3792608e1ff85d64dbe99a16e2760ba7d424688f8"
+    },
+    {
+      "number": 100,
+      "id": "bank01-patch099",
+      "name": "Smasher",
+      "investigator_identity": "/root/edm256_coordinator/preset_100",
+      "primary_stage": "serial_filter_unsupported_saturation_backend",
+      "result_sha256": "0e3938ead087c9e4a0153e83ce3f1bf57c1ef187cc3b63f8281269522c9a8b4f",
+      "report_sha256": "1f35b4c0aad522861681f13f5afe421189657b0e90159ae18b39454b5cb952f6"
+    },
+    {
+      "number": 101,
+      "id": "bank01-patch100",
+      "name": "SomeCordKS",
+      "investigator_identity": "/root/edm256_coordinator/preset_101",
+      "primary_stage": "serial_filter_crossfeed",
+      "result_sha256": "3b24c133b647ea6e647283f790918547103c660d87ad76e6282f7f4612a4d65b",
+      "report_sha256": "dc71b85aee65415daa20586bacf582b8137bf5b5bbdbd29ef85315ba0e6babcd"
+    },
+    {
+      "number": 102,
+      "id": "bank01-patch101",
+      "name": "Werkish1",
+      "investigator_identity": "/root/edm256_coordinator/preset_102",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "47376d52f349cfab263d53e117d675478d89f7be277d57271d77106b33765ca7",
+      "report_sha256": "9db4218d28c9024f8523b045a4f9970850d5dda8a237578b52393e9b38f539e7"
+    },
+    {
+      "number": 103,
+      "id": "bank01-patch102",
+      "name": "Uhm     BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_103",
+      "primary_stage": "serial_filter_unsupported_saturation_backend",
+      "result_sha256": "128169416e8553048a9914977d0fcf14ad124b46181b9bc6f104ff86c7ada398",
+      "report_sha256": "20adb513c73c4f8136a86f994dc762e5085d5e12bb7239b6e0822e5d31db2ed0"
+    },
+    {
+      "number": 104,
+      "id": "bank01-patch103",
+      "name": "Callip",
+      "investigator_identity": "/root/edm256_coordinator/preset_104",
+      "primary_stage": "as_played_user_arpeggiator_temporal_distribution",
+      "result_sha256": "037b862ae70e435f2446a84fd596eb106705e523448d4240930bc32e9bf41dbe",
+      "report_sha256": "4c7f9259e7bf3f8015c71ad6868814202520e407c9978b60b263c3986ef3ae15"
+    },
+    {
+      "number": 105,
+      "id": "bank01-patch104",
+      "name": "DgtlPlk BC",
+      "investigator_identity": "/root/edm256_coordinator/preset_105",
+      "primary_stage": "serial_filter_unsupported_saturation_backend_with_pluck_decay_residual",
+      "result_sha256": "095174e5bea065d41608b46575fdaf4521800f017451d4d2823e7d7b70a8cf87",
+      "report_sha256": "a4e155e2e259ca941fca307afee94e1698945998916e6d9865ac654f83ac9f19"
+    },
+    {
+      "number": 106,
+      "id": "bank01-patch105",
+      "name": "Oddity KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_106",
+      "primary_stage": "serial_filter_balance",
+      "result_sha256": "6583aa3554d00eb6f4b5b56e364115c3e6b6f073beee3c9b1f67666e1a788e0f",
+      "report_sha256": "935f3efdce70199be7a4ececfc448009afeeea2a6f366163c80af5c96ec2ad9a"
+    },
+    {
+      "number": 107,
+      "id": "bank01-patch106",
+      "name": "Cream",
+      "investigator_identity": "/root/edm256_coordinator/preset_107",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "1b30f76c03f7330ac4ace6e52f84c5252d548c35dbaf5e3c5d3c0488ed01697a",
+      "report_sha256": "8b5b4593ac2868bf6d3110ac250c46ee4ececbe82c5460d76a3a351b30878db4"
+    },
+    {
+      "number": 108,
+      "id": "bank01-patch107",
+      "name": "SinSquarBB",
+      "investigator_identity": "/root/edm256_coordinator/preset_108",
+      "primary_stage": "serial_filter_balance",
+      "result_sha256": "851938ba758ccdd81b7b72f36103fe6a1fb0c355231817ddedf4db45340fe494",
+      "report_sha256": "64fdb8f9b5ddb00727fbf26caa7165099890e9a07416b4f10d221d9c3449a57d"
+    },
+    {
+      "number": 109,
+      "id": "bank01-patch108",
+      "name": "Hemmend JS",
+      "investigator_identity": "/root/edm256_coordinator/preset_109",
+      "primary_stage": "nonclassic_chorus_approximation",
+      "result_sha256": "1af3da1297e9d7183fff1333d3d3b53d2ed60810e705e9aff487502e9ba65625",
+      "report_sha256": "69ed4837aa69647951181b40c235f2dc804761d183baaa8f4cb62e73c4d9aa2e"
+    },
+    {
+      "number": 110,
+      "id": "bank01-patch109",
+      "name": "Basssss",
+      "investigator_identity": "/root/edm256_coordinator/preset_110",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "8964822abf497c521ac690a506c533431a9b2a16e663d1561a1e1f07593f938a",
+      "report_sha256": "a07a2f2d36ecc85a9e3d41ca72b40abbd03e09aa1c7d6cc5c269455e88f3e308"
+    },
+    {
+      "number": 111,
+      "id": "bank01-patch110",
+      "name": "SizeMtrsBC",
+      "investigator_identity": "/root/edm256_coordinator/preset_111",
+      "primary_stage": "independent_ring_parallel_filter_with_release_residual",
+      "result_sha256": "efaf89f34e0ab1477db8180b5dd1cdf62d2e044ea9646bdf5cf19c430e5663dc",
+      "report_sha256": "d0e3ac2c422da04af3a129b84f93a7be32a8201de89634eb0c88efa94f65f829"
+    },
+    {
+      "number": 112,
+      "id": "bank01-patch111",
+      "name": "Bassic",
+      "investigator_identity": "/root/edm256_coordinator/preset_112",
+      "primary_stage": "chord_arpeggiator_user_pattern",
+      "result_sha256": "8b27d925207723311900cdaba47f5ff235d2625cdda7733a4c51012341a4052f",
+      "report_sha256": "ec628a4e6a3a5eae8bdc8ff3365017ee03fac7156cb5fdfa6f7a6cf245710a95"
+    },
+    {
+      "number": 113,
+      "id": "bank01-patch112",
+      "name": "Arabia",
+      "investigator_identity": "/root/edm256_coordinator/preset_113",
+      "primary_stage": "updown_user_arpeggiator_temporal_distribution",
+      "result_sha256": "10499f6f326404b9632fee03e6f1b7f0579d916760eede06a909e4ea1f78881d",
+      "report_sha256": "875ecbd7341a78ba0d958f39ecbeda91c79aed7676e0e1f9de01acc8127ca3b2"
+    },
+    {
+      "number": 114,
+      "id": "bank01-patch113",
+      "name": "Aiyn",
+      "investigator_identity": "/root/edm256_coordinator/preset_114",
+      "primary_stage": "dual_formant_source_control_level",
+      "result_sha256": "01908d75f52dc1b6ce53e02306687cf1532881a7ca8ab54ad508e552b0deb9f3",
+      "report_sha256": "db9fcda32b7906b12fcef0c003c36659421da1231a6309781ee590c9abd5359d"
+    },
+    {
+      "number": 115,
+      "id": "bank01-patch114",
+      "name": "Windown BC",
+      "investigator_identity": "/root/edm256_coordinator/preset_115",
+      "primary_stage": "post_distortion_DC_with_static_EQ",
+      "result_sha256": "cf263c538dd9bc22c3e75e27c7b0bf0b4e694d4317538522e11414eaca642558",
+      "report_sha256": "47fdccdd32a81c9086d1ed124feb9217abebeff5389f08d09ee41c53f72afdc0"
+    },
+    {
+      "number": 116,
+      "id": "bank01-patch115",
+      "name": "Pheonix",
+      "investigator_identity": "/root/edm256_coordinator/preset_116",
+      "primary_stage": "grain_complex_initialization_and_mixing",
+      "result_sha256": "3c8064fbffb5189ea8ae74fd7ba4d474114335e47425a8120464dec27437249f",
+      "report_sha256": "24219ffb00171a37c4c6212c6c15f494fe917ea4a920684b0155e61b3e59079d"
+    },
+    {
+      "number": 117,
+      "id": "bank01-patch116",
+      "name": "Theory",
+      "investigator_identity": "/root/edm256_coordinator/preset_117",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "9f7d0b01db96d2706dd4a91986703e4d3375499c30cb3a85843e81331c4debe9",
+      "report_sha256": "d714c2aa122e09e2b6647bd9e271e0f9e4e9e52ac1c7f70eae3913838322d98e"
+    },
+    {
+      "number": 118,
+      "id": "bank01-patch117",
+      "name": "ES Very Lo",
+      "investigator_identity": "/root/edm256_coordinator/preset_118",
+      "primary_stage": "amplitude_release_or_post_envelope_tail",
+      "result_sha256": "56b03bf31f08c0a96b9d8c2e6cf39a26fdcd78fffa92ac62904f2a10d49d7d94",
+      "report_sha256": "5ec21b704d921920dbf47e1870a39f2c7c7bd40bf2b77f881acf51da549d7105"
+    },
+    {
+      "number": 119,
+      "id": "bank01-patch118",
+      "name": "UnoSixtyBB",
+      "investigator_identity": "/root/edm256_coordinator/preset_119",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "5f776a6539cf6cc67b51308c357c14c89964c1e0120e1f58e0260a7a741f146a",
+      "report_sha256": "3e6bd05bf096140e40c9d71b56c8e6ff53e97325b3cf9b25797c577927a8a350"
+    },
+    {
+      "number": 120,
+      "id": "bank01-patch119",
+      "name": "DystanceBE",
+      "investigator_identity": "/root/edm256_coordinator/preset_120",
+      "primary_stage": "oscillator_sync_fm_dc_localization",
+      "result_sha256": "128da9f3c66a1b879506c02e96f10eeccce515740d3be8ab314cf0e07275d9d8",
+      "report_sha256": "6bf937b8b013d3e2a7c512bfc1477b84f4b62c426eb2bfeb6d52c668135b86fc"
+    },
+    {
+      "number": 121,
+      "id": "bank01-patch120",
+      "name": "PressureKS",
+      "investigator_identity": "/root/edm256_coordinator/preset_121",
+      "primary_stage": "serial_analog_filter_balance_drive",
+      "result_sha256": "31c0a477575b100f27d81859cdfaeadfcbb1bdf4ddd32eb6aae54de2c40ecd7a",
+      "report_sha256": "af042948e7ed536c8c55c5f366c9edab9df9b197e869da348156d93d7761aa4b"
+    },
+    {
+      "number": 122,
+      "id": "bank01-patch121",
+      "name": "BassdrumBB",
+      "investigator_identity": "/root/edm256_coordinator/preset_122",
+      "primary_stage": "transient_envelope_filter_interaction",
+      "result_sha256": "a196fc4de3b5fa0b9293bc9ed5c9ba274db21c937053d9451d440efa88d2e94d",
+      "report_sha256": "c704ebbe3502624814a9a371c8c8fb94655e9f74ba8166e5e353268d1cf4f86a"
+    },
+    {
+      "number": 123,
+      "id": "bank01-patch122",
+      "name": "Crash   BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_123",
+      "primary_stage": "noise_source_mix_analog_serial",
+      "result_sha256": "e79cfd2b497f6f56343ba71312e4c17539db16251b39b61c3aefcfeb504ed3e3",
+      "report_sha256": "2a1db2f1444a7543fd4144e39c68aa3c1164e25ece87772c15b68f66905022a8"
+    },
+    {
+      "number": 124,
+      "id": "bank01-patch123",
+      "name": "WoodblckBB",
+      "investigator_identity": "/root/edm256_coordinator/preset_124",
+      "primary_stage": "amplitude/transient-envelope",
+      "result_sha256": "35d0f7b7b7bc5a9734b1e3769f6dd66d42549f817a6e280f7ced46e4ddbc3572",
+      "report_sha256": "e47810e17fa1056615c7fb69ee5f191791a2b80d73febe174f1d6159c2a44f62"
+    },
+    {
+      "number": 125,
+      "id": "bank01-patch124",
+      "name": "KiKk    BC",
+      "investigator_identity": "/root/edm256_coordinator/preset_125",
+      "primary_stage": "grain_source_initialization_and_envelope_tail",
+      "result_sha256": "a05d21941f9cbf44561d44b4721ef0e9e190202019bf2f71d081e6a71e6afbaf",
+      "report_sha256": "2863da04aa126afcce4d22daa5710227f66ab8b3c2a4325864fbb46a34cb2e63"
+    },
+    {
+      "number": 126,
+      "id": "bank01-patch125",
+      "name": "Clap    BB",
+      "investigator_identity": "/root/edm256_coordinator/preset_126",
+      "primary_stage": "noise_ingress_short_transient_analog_serial6",
+      "result_sha256": "993104e6dabafa7c5ec993a8907afa5eb5cf7f481907f28900c57a1a7fa3f0d6",
+      "report_sha256": "8c991ae24357ea0b1b8a8ea2c4510831245ea4af846080522c2eea7da178fa8d"
+    },
+    {
+      "number": 127,
+      "id": "bank01-patch126",
+      "name": "Clap$(- BC",
+      "investigator_identity": "/root/edm256_coordinator/preset_127",
+      "primary_stage": "colored_noise_transient_source_filter",
+      "result_sha256": "eb36684bdfe84745c65145bc9030fd96ad218432cd92da513ad30022807baa18",
+      "report_sha256": "4e9989cebc5c689ee53e73de717663a17bca110d03269a191986cf0126c9f8e1"
+    },
+    {
+      "number": 128,
+      "id": "bank01-patch127",
+      "name": "FunkyhatBC",
+      "investigator_identity": "/root/edm256_coordinator/preset_128",
+      "primary_stage": "ascending_user_arpeggiator_temporal_occupancy",
+      "result_sha256": "3261ea770dec51cff9abca9ad8d15d3bc1a3742b6fb28ebb2af6071971f529ce",
+      "report_sha256": "36e4eb7abacb0a3826afecbeac4883cc5fbbc9f8a2785cb94d55d49ebf51abeb"
+    },
+    {
+      "number": 129,
+      "id": "bank02-patch000",
+      "name": "ES Clasynt",
+      "investigator_identity": "/root/edm256_coordinator/preset_129",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "37e1addb4a84d4147db1955f9041a124133fb804734f566c87de2962839588d1",
+      "report_sha256": "72be1e6ca0a70031c4db71f42e202b44194a39c906168676aa8dee013af54bf8"
+    },
+    {
+      "number": 130,
+      "id": "bank02-patch001",
+      "name": "ChampionKS",
+      "investigator_identity": "/root/edm256_coordinator/preset_130",
+      "primary_stage": "parallel_linked_filter_envelope_held_attenuation",
+      "result_sha256": "fce594b51063559efa0597df05f0cac39a5ca1cc30034b02a328cbf78eef90d1",
+      "report_sha256": "9fc33f6c1c329b00597fc085d7edb42a39ab4b69a54e810458541e77ead3fbf6"
+    },
+    {
+      "number": 131,
+      "id": "bank02-patch002",
+      "name": "Chip KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_131",
+      "primary_stage": "factory_arpeggiator_gate_occupancy",
+      "result_sha256": "49d64a41a7c613ff97ab0a8ed5cbcdff418856231351c95730ecac85a613a667",
+      "report_sha256": "bdb1e2158bb5476dcd8177ab94e89ce86dbc003f9b6b85e0050a10940d89660d"
+    },
+    {
+      "number": 132,
+      "id": "bank02-patch003",
+      "name": "ES Highpas",
+      "investigator_identity": "/root/edm256_coordinator/preset_132",
+      "primary_stage": "serial6_unsupported_saturation_LP_HP_backend",
+      "result_sha256": "ead3f53bf74d5ed37f62f7f6c830f6eba572bffce63d00f682a2a19b3d463eb1",
+      "report_sha256": "6d284fa39a0464f9c44c79e0c302adb55a4b036878c114c0494409cd7e650377"
+    },
+    {
+      "number": 133,
+      "id": "bank02-patch004",
+      "name": "303Friends",
+      "investigator_identity": "/root/edm256_coordinator/preset_133",
+      "primary_stage": "split_filter_dc_bias",
+      "result_sha256": "4b3e2fbe746ecc24612300b04ca5df35880eb4711272c51e5b3e30227c6701d4",
+      "report_sha256": "c30ce01862752c6195f80e73a8bd95cb10ee80e1215013f3b699d8aae55f18ca"
+    },
+    {
+      "number": 134,
+      "id": "bank02-patch005",
+      "name": "Airwave",
+      "investigator_identity": "/root/edm256_coordinator/preset_134",
+      "primary_stage": "approximate_reverb_release_energy_with_matrix_mode_control",
+      "result_sha256": "c74b6553be787fef2ff7fc12afe7adb585ea7ecaae65b320d3b4accbe581ce36",
+      "report_sha256": "801f849a65b6783725fc4d9b36edaf2a9c80f3f64fe31ef0ab13d1affb4318f4"
+    },
+    {
+      "number": 135,
+      "id": "bank02-patch006",
+      "name": "Clubing KS",
+      "investigator_identity": "/root/edm256_coordinator/preset_135",
+      "primary_stage": "serial_filter_balance_crossfeed",
+      "result_sha256": "bc9daf837e2fa8c8bd31ef76eb6b691d427bedc7cd61e649b6d971e95a9ed042",
+      "report_sha256": "e76af1fd130199bd507119d1cee9bd5673853e26c296a76ebef350458dafadef"
+    },
+    {
+      "number": 136,
+      "id": "bank02-patch007",
+      "name": "Overtones",
+      "investigator_identity": "/root/edm256_coordinator/preset_136",
+      "primary_stage": "grain_complex_source_level_isolation",
+      "result_sha256": "64c4f5d93c7da10a37a5fce0cf5960c84d8f0441d7a9b36ea44199bf62c3a537",
+      "report_sha256": "54d0a7919e092308e5df9e95a408a2e2ed99ee16cd24a3baec702f45360fee6e"
+    },
+    {
+      "number": 137,
+      "id": "bank02-patch008",
+      "name": "Android",
+      "investigator_identity": "/root/edm256_coordinator/preset_137",
+      "primary_stage": "grain_complex_initialization_and_mixing",
+      "result_sha256": "361e9f356af44e6686b89f52203205b3b24beb3c6486b27e00fcb41574a04093",
+      "report_sha256": "5033809c973089761c03eadb494a708e4081a381642e698b09d76cceab30eea7"
+    },
+    {
+      "number": 138,
+      "id": "bank02-patch009",
+      "name": "Sadness",
+      "investigator_identity": "/root/edm256_coordinator/preset_138",
+      "primary_stage": "as_played_user_arpeggiator_temporal_distribution",
+      "result_sha256": "0dda65db881681e879fc8722cbcf4613314a3a820d021d993ae326aa1d70694a",
+      "report_sha256": "08d31150c2ee31f3780e5e1fc1acd75a329b904bdcf1787611606fdfd1e9960b"
+    },
+    {
+      "number": 139,
+      "id": "bank02-patch010",
+      "name": "Heave   HS",
+      "investigator_identity": "/root/edm256_coordinator/preset_139",
+      "primary_stage": "serial_unsupported_voice_saturation_and_source_ingress",
+      "result_sha256": "018e99d5f9f10b277bc93484933bdc6dbe54f96bd1059b4cb911740e1439c656",
+      "report_sha256": "584dfba0f7eae2b3b8ee1dc3944239c080e23f826d517000ddae03e20af88b7a"
+    },
+    {
+      "number": 140,
+      "id": "bank02-patch011",
+      "name": "RETRO XM",
+      "investigator_identity": "/root/edm256_coordinator/preset_140",
+      "primary_stage": "transient_envelope_filter_interaction",
+      "result_sha256": "e7a536033c7b1b6f7c5022a3a07088c80edd22b071458ddd4f3d7b11c251d1e3",
+      "report_sha256": "877ecb21e6b152687a8b7cb3254faa7bec7a3cc8354998ca9f16b379e5250f58"
+    },
+    {
+      "number": 141,
+      "id": "bank02-patch012",
+      "name": "BASE 06 XM",
+      "investigator_identity": "/root/edm256_coordinator/preset_141",
+      "primary_stage": "unsupported_voice_saturation_filter_backend",
+      "result_sha256": "f3781729c0454372b72dcfca37839e5c0f1f0a2f49ffbc787b4145b2fc7713de",
+      "report_sha256": "8b67560df094e9001922920b29a251e493a73e2b92a0328d374a307b3ee95870"
+    },
+    {
+      "number": 142,
+      "id": "bank02-patch013",
+      "name": "BsDo3Notes",
+      "investigator_identity": "/root/edm256_coordinator/preset_142",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "cbf666165fed362af40dc5da409debd7f0bf896dfa448be8d4e65c0c18ee1e01",
+      "report_sha256": "3c14048a28c8f7768aa5f02c2b86c00fe5f867d6e7cacc81b3cc6637b53f812c"
+    },
+    {
+      "number": 143,
+      "id": "bank02-patch014",
+      "name": "IcefieldMH",
+      "investigator_identity": "/root/edm256_coordinator/preset_143",
+      "primary_stage": "classic_hard_sync_phase_discontinuity",
+      "result_sha256": "e70cd6699838aba702c1d84f9dee851cdfb318c5c0dc9b90712cd4d1d374e1c4",
+      "report_sha256": "aec28c9b544e43eac3de0337d20670bdc92d2e9d6efef9486489daa18f7cb53a"
+    },
+    {
+      "number": 144,
+      "id": "bank02-patch015",
+      "name": "T-X BassMH",
+      "investigator_identity": "/root/edm256_coordinator/preset_144",
+      "primary_stage": "unsupported_voice_saturation_and_filter_admission",
+      "result_sha256": "791b2f1f0ba59d6860ef63787b3026ea445bd63890bd9891c35886b77165fefe",
+      "report_sha256": "336a652ea64675209c353356503fab7dbed6408a321db754bb586dc7d58907a8"
+    },
+    {
+      "number": 145,
+      "id": "bank02-patch016",
+      "name": "ES DTheate",
+      "investigator_identity": "/root/edm256_coordinator/preset_145",
+      "primary_stage": "serial6_intermediate_filter_balance",
+      "result_sha256": "4194f7b0f75273d307b991b4913338362c31657753624e757e00b99eb25c1d15",
+      "report_sha256": "8f155615364efa7517eaa62251eee9c8e5ccff0add6b9b7cddc04f943318712b"
+    },
+    {
+      "number": 146,
+      "id": "bank02-patch017",
+      "name": "Zen     QR",
+      "investigator_identity": "/root/edm256_coordinator/preset_146",
+      "primary_stage": "delay_reverb_release_tail",
+      "result_sha256": "887c9f1a10785edb1d212e75cbf2f93033127f8b3c98546d5c10b1653792d9e3",
+      "report_sha256": "018b4808103a321210f5a6d320f1eef94e67e8978d4a9b8a1623ba3e62919140"
+    },
+    {
+      "number": 147,
+      "id": "bank02-patch018",
+      "name": "Thalium",
+      "investigator_identity": "/root/edm256_coordinator/preset_147",
+      "primary_stage": "serial_filter_unsupported_saturation_backend",
+      "result_sha256": "98dba4448ed9a14854eff9b58bb9b5445616e8b33e15452d20b2fe70d6784ae7",
+      "report_sha256": "392ab6d4b1df38ea86a82e86571c55a669b795de9374f733e81e5bae1b8fc86c"
+    },
+    {
+      "number": 148,
+      "id": "bank02-patch019",
+      "name": "SEBTRANCXM",
+      "investigator_identity": "/root/edm256_coordinator/preset_148",
+      "primary_stage": "dual_hypersaw_source_ingress_level",
+      "result_sha256": "7bec6b240f23a92799dd649d181519de1386862e73aff83b2fdc761be48cc89c",
+      "report_sha256": "91e414da6591c0ebd9839e55a105c57075a3c69b35fa2c7deb49b5c649c2b367"
+    },
+    {
+      "number": 149,
+      "id": "bank02-patch020",
+      "name": "HyperLd QR",
+      "investigator_identity": "/root/edm256_coordinator/preset_149",
+      "primary_stage": "delay_release_tail_with_upstream_serial_analog_filter",
+      "result_sha256": "baa595a02edd696e467b438f03127eadaa3b5b3dc86b88c5c3e9cbf9cb2f70a5",
+      "report_sha256": "9f7e1926cac9c9947d79bbb57d6076baa86e3bce224e31bd18e118856fdbea78"
+    },
+    {
+      "number": 150,
+      "id": "bank02-patch021",
+      "name": "Nik'Robots",
+      "investigator_identity": "/root/edm256_coordinator/preset_150",
+      "primary_stage": "asPlayed_arpeggiator_temporal_distribution",
+      "result_sha256": "3220adb55a5833efe24405176300f4601e64927060347b53a6e847fcb02a4fee",
+      "report_sha256": "ca6ca44a14aa2a378b9cdfe62128daa4809a86a3e6f6239eef4d8d4683d62a29"
+    },
+    {
+      "number": 151,
+      "id": "bank02-patch022",
+      "name": "VerbPad BC",
+      "investigator_identity": "/root/edm256_coordinator/preset_151",
+      "primary_stage": "reverb_tail_routing",
+      "result_sha256": "2fcad11901a6c802e1cf404cf4dc56d3b7433eb1c2a38312331d11aed6f9ecda",
+      "report_sha256": "bc44a0ccbeb8d501c44a413dc41ef55fa3051de542ab917b83e3fbabdfaa7d78"
+    },
+    {
+      "number": 152,
+      "id": "bank02-patch023",
+      "name": "PVDChordQR",
+      "investigator_identity": "/root/edm256_coordinator/preset_152",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "426bd8b9117b7cf9cf76d4dfd52c17a8ec3d660b92795e25c8ddb03e7a089449",
+      "report_sha256": "e50b8d6f8d0443cfefe75147d7c6f6dce9bd1e54c4b69c27eefc10a66be57cbb"
+    },
+    {
+      "number": 153,
+      "id": "bank02-patch024",
+      "name": "LA BASS4FZ",
+      "investigator_identity": "/root/edm256_coordinator/preset_153",
+      "primary_stage": "classic_hard_sync_transition",
+      "result_sha256": "8c9601839d5b5dce3a1ae4c39d9de214445a362a28e5c7db383cc339fc5983b6",
+      "report_sha256": "25c8e3a30a59b39deda5cc15aa7bf04b85176c8075a377980d73ee517b7f5844"
+    },
+    {
+      "number": 154,
+      "id": "bank02-patch025",
+      "name": "DisasterMH",
+      "investigator_identity": "/root/edm256_coordinator/preset_154",
+      "primary_stage": "serial_filter_balance_envelope",
+      "result_sha256": "fd0730cc39145c889e8e70ad9af548a827e6fa08c37d9c5bce382e3f8355edff",
+      "report_sha256": "311bde71deedf579044b77114787273f225c8cf4768838547727bc63ed8d89ba"
+    },
+    {
+      "number": 155,
+      "id": "bank02-patch026",
+      "name": "Frippz  MH",
+      "investigator_identity": "/root/edm256_coordinator/preset_155",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "03c2045509b61ebbb5bb6a6312a5b294ec93df845c92c7ec8893e5d850fdaf47",
+      "report_sha256": "29a81a25fecabcb76c2acd4b82f1741cd35e9d33c4dae5f08730032dac406107"
+    },
+    {
+      "number": 156,
+      "id": "bank02-patch027",
+      "name": "Wedding",
+      "investigator_identity": "/root/edm256_coordinator/preset_156",
+      "primary_stage": "grain_complex_source_control_gain",
+      "result_sha256": "8e43c1523a480e1a2707f7e448e1f3da2e82983ff6f32fce1b0522986c2e915c",
+      "report_sha256": "a5a73fe6ca513ffc93b0918bd74b4b6036d1ccb957cb619c4d312e6f4fd4e079"
+    },
+    {
+      "number": 157,
+      "id": "bank02-patch028",
+      "name": "PVDLead QR",
+      "investigator_identity": "/root/edm256_coordinator/preset_157",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "1d25845289a0eaaf45dbd11b2be9a9f3ca0cb900ab98155161a89400b25733d0",
+      "report_sha256": "14b40b1fb7bf5906fac01a5db644374be2958ccf1d87c24bf353bbcfc3cd75ec"
+    },
+    {
+      "number": 158,
+      "id": "bank02-patch029",
+      "name": "ESQbass MH",
+      "investigator_identity": "/root/edm256_coordinator/preset_158",
+      "primary_stage": "serial_analog_filter_balance_ingress",
+      "result_sha256": "361d1e36995e08c3136a331a076dfc73ea6286321c020b473d632a787ba86aeb",
+      "report_sha256": "adff6bea95b37d788300ee24dde3ad7372c74b4ef5dac4b94833f3f5e133055a"
+    },
+    {
+      "number": 159,
+      "id": "bank02-patch030",
+      "name": "TriChordQR",
+      "investigator_identity": "/root/edm256_coordinator/preset_159",
+      "primary_stage": "serial_filter_unsupported_saturation_backend",
+      "result_sha256": "0ccb6a9694873115806583014a063f164ef1543d778a0cb2652f38da2ccb4f92",
+      "report_sha256": "b7e1df90127d4b54c9386705cf9194cab1088c5b686c280719c1244165c8a25f"
+    },
+    {
+      "number": 160,
+      "id": "bank02-patch031",
+      "name": "bsDamnHot@",
+      "investigator_identity": "/root/edm256_coordinator/preset_160",
+      "primary_stage": "voice_saturation_filter_admission",
+      "result_sha256": "2381b20392705ec0ba119119982fb215b6485ba397fadc32dcdb6bc2bbe0b00a",
+      "report_sha256": "37dd085b1f3f8d0a04248f44c60747d4313831fd26e58ae619c732dddb5fb647"
+    },
+    {
+      "number": 161,
+      "id": "bank02-patch032",
+      "name": "Shaven",
+      "investigator_identity": "/root/edm256_coordinator/preset_161",
+      "primary_stage": "ring_mix_with_serial_Hard",
+      "result_sha256": "c2450fe01504e7fbe96229a207045c13fc1b0d23be936574db5326a2a428506f",
+      "report_sha256": "549b7d4b5c6c5289aae96cdde01f65f306895f00eb010a62bb3a3dfe61366cbe"
+    },
+    {
+      "number": 162,
+      "id": "bank02-patch033",
+      "name": "BASE 15 XM",
+      "investigator_identity": "/root/edm256_coordinator/preset_162",
+      "primary_stage": "sub_source_to_serial_filter_transfer",
+      "result_sha256": "16b61c4bb8f545e2037da9ff4d787a9079c9afd864477887040f3b992bf9d9a1",
+      "report_sha256": "5734fb7dfe37bec021c94f69010d0b86de22e336ccf74c44e72cf5572c0edf82"
+    },
+    {
+      "number": 163,
+      "id": "bank02-patch034",
+      "name": "Scream Att",
+      "investigator_identity": "/root/edm256_coordinator/preset_163",
+      "primary_stage": "source_ingress_Hard_voice_saturation",
+      "result_sha256": "bfd8220e61474073933e0cd38363f2bf87b671294961db99fceb26a7ce796c4f",
+      "report_sha256": "d3dc2adb0b58d82d392be6c6e25ecd79b9bffacd5e4e36ea4fbe03961a8e793b"
+    },
+    {
+      "number": 164,
+      "id": "bank02-patch035",
+      "name": "ES Emotion",
+      "investigator_identity": "/root/edm256_coordinator/preset_164",
+      "primary_stage": "delay_tail_vs_zero_sustain_amplitude",
+      "result_sha256": "c38e80bb1b2e1c771eb075f4dddeb72451b0ce95b28ff5d6f54f30b20af9ff96",
+      "report_sha256": "527e80f5b41c158918f7ba17cb63895c319d167b5b54e74f180f8600578fd786"
+    },
+    {
+      "number": 165,
+      "id": "bank02-patch036",
+      "name": "DigiForm",
+      "investigator_identity": "/root/edm256_coordinator/preset_165",
+      "primary_stage": "grain_complex_source_initialization",
+      "result_sha256": "736a03e21a768fcec65f9991d20ee5c2b0358d43fa7fe29a4b94e19df54aee11",
+      "report_sha256": "a7294a8c39c339f82f2a85380af3439510198f58d02ec3265b799b4572da39ce"
+    },
+    {
+      "number": 166,
+      "id": "bank02-patch037",
+      "name": "Leader",
+      "investigator_identity": "/root/edm256_coordinator/preset_166",
+      "primary_stage": "formant_complex_source_control_initialization",
+      "result_sha256": "69887441d60a060e237ac4d9c646055cf93d22b8442812ec374ca6b719defbdd",
+      "report_sha256": "1d21c4bd404607208cad2b1c1cd349cc367ae20a4a99a8f80ff5f0ccca6ff6b6"
+    },
+    {
+      "number": 167,
+      "id": "bank02-patch038",
+      "name": "Plastio",
+      "investigator_identity": "/root/edm256_coordinator/preset_167",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "36db21bd3d87ae1b250b88b0dcabe35f502ffb07b07da991b5719278f114aa41",
+      "report_sha256": "53e99665510ccdd32ae98518ab32f2fa0d76772a51c7d8ee329301587c791ef6"
+    },
+    {
+      "number": 168,
+      "id": "bank02-patch039",
+      "name": "StarWind",
+      "investigator_identity": "/root/edm256_coordinator/preset_168",
+      "primary_stage": "grain_complex_initialization_and_amplitude_attack",
+      "result_sha256": "acb014968732751a1df9d32027e624ef16b26a4485d8c3c8087c3ceaa3b36d79",
+      "report_sha256": "35c4bd755e97b208bbe364e4ba3f53f6866210f5684130919a9fa727da33ff4f"
+    },
+    {
+      "number": 169,
+      "id": "bank02-patch040",
+      "name": "BloopChat",
+      "investigator_identity": "/root/edm256_coordinator/preset_169",
+      "primary_stage": "serial6_unsupported_saturation_backend",
+      "result_sha256": "e27c93db517bd6b8a2d6028921e59860bdf633b6b837eb820ad96d4b4020c7ea",
+      "report_sha256": "e6f2cc936fa4bb64487a7bbe8a3c7eaa6061eb0a89e9007cbba1c4eb6c785430"
+    },
+    {
+      "number": 170,
+      "id": "bank02-patch041",
+      "name": "KM Bass2",
+      "investigator_identity": "/root/edm256_coordinator/preset_170",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "7982f11beba2759e76b6264bfd0d355d3f8985a37a520ded6f433ed13aaedc60",
+      "report_sha256": "d4b92ab4581b0fb4e5767992ba8158cece9edfd0dc631dcec3820d302d1cdeb2"
+    },
+    {
+      "number": 171,
+      "id": "bank02-patch042",
+      "name": "Droplet",
+      "investigator_identity": "/root/edm256_coordinator/preset_171",
+      "primary_stage": "reverb_release_send_decay",
+      "result_sha256": "01e12353c2e63f1b119b28f6b2731e1c10f3e4d76560cf62685887d0fdb1a4ee",
+      "report_sha256": "fe1c9e0da7c2b1bec8064349e7e21a54a1e4b0d317e8ffc66ab39acccc3d1571"
+    },
+    {
+      "number": 172,
+      "id": "bank02-patch043",
+      "name": "Heligo",
+      "investigator_identity": "/root/edm256_coordinator/preset_172",
+      "primary_stage": "approximate_reverb_tail_with_upstream_matrix_filter_competitor",
+      "result_sha256": "b652c88a33c58ad1f6cd98818c34cf577efeb203b7b4dda234fb8c0d6793e939",
+      "report_sha256": "ffaa2305bb2858d6bc2d36aeeb32268bfe70af3953242900a826ff11ecaa49b4"
+    },
+    {
+      "number": 173,
+      "id": "bank02-patch044",
+      "name": "DayZero TU",
+      "investigator_identity": "/root/edm256_coordinator/preset_173",
+      "primary_stage": "unsupported_voice_saturation_and_serial_filter_backend",
+      "result_sha256": "f08d695e8d26e70257d3462c20f03132bf3b708153c08232d3a2d4d43bba649b",
+      "report_sha256": "7b4bb5dca3b149500023db6e048fcb42003eb772ecb2887f1155887833ecaef9"
+    },
+    {
+      "number": 174,
+      "id": "bank02-patch045",
+      "name": "Paradigm",
+      "investigator_identity": "/root/edm256_coordinator/preset_174",
+      "primary_stage": "grain_formant_temporal_source_routing",
+      "result_sha256": "e4b431b9d04f34e95855fdea6cfe27f965452e76592064e09ebf0c3296612162",
+      "report_sha256": "7a1e7f31ad48f549c3d1e8116ae4c8e7b59f96deab28cabdc521e1d697c40113"
+    },
+    {
+      "number": 175,
+      "id": "bank02-patch046",
+      "name": "KM Plk2",
+      "investigator_identity": "/root/edm256_coordinator/preset_175",
+      "primary_stage": "serial_filter_source_ingress",
+      "result_sha256": "e40b47478ed5d09e6d92e71cdf0de4e89334b3679d7d2d32b4746ab470834c90",
+      "report_sha256": "ea5777a2f6c0d71e10a4aa81f3444d93628ad29d0d792d7df189ac0663296de0"
+    },
+    {
+      "number": 176,
+      "id": "bank02-patch047",
+      "name": "BUILD UP 2",
+      "investigator_identity": "/root/edm256_coordinator/preset_176",
+      "primary_stage": "sync_grain_source_DC_with_parallel_analog_filter_competitor",
+      "result_sha256": "e950737ed674a765d92b22bdacade7183e110ff10be9531aeeda1e6e66d858a8",
+      "report_sha256": "e4cffcdf2a2432f6c41af9bf3e4126a00e1e3ee04098124089c304219455ac4c"
+    },
+    {
+      "number": 177,
+      "id": "bank02-patch048",
+      "name": "7th Sin QR",
+      "investigator_identity": "/root/edm256_coordinator/preset_177",
+      "primary_stage": "reverb_return_and_upstream_level_separation",
+      "result_sha256": "c585f066f9e28b468c300920390983a075d2e074ac0cd8d476a9d336e2939d23",
+      "report_sha256": "f7cd82e0be076731af680fe6671b7e8edb55faeeb7179f5e2ce88555519ec1ed"
+    },
+    {
+      "number": 178,
+      "id": "bank02-patch049",
+      "name": "Blub",
+      "investigator_identity": "/root/edm256_coordinator/preset_178",
+      "primary_stage": "filter/amplitude contour interaction",
+      "result_sha256": "168234b73172681111a56925cbf45d0f0d856919f0823022f004e50fa3a10660",
+      "report_sha256": "dcf27e7a5513800dd1332ad34faefed0a820c3707793da5fe881b83cf8ce407b"
+    },
+    {
+      "number": 179,
+      "id": "bank02-patch050",
+      "name": "SkyObserve",
+      "investigator_identity": "/root/edm256_coordinator/preset_179",
+      "primary_stage": "grain_formant_source_calibration_and_balance",
+      "result_sha256": "b29dbdde43b0de43722013e7ddc1296a10978de674de2766e6cf620f4a7f5b5c",
+      "report_sha256": "8d359ec29d7d76dab37d7280aa87d0dedffd3a3b9e72a73866c7b7844c2c3515"
+    },
+    {
+      "number": 180,
+      "id": "bank02-patch051",
+      "name": "BASSLINE9",
+      "investigator_identity": "/root/edm256_coordinator/preset_180",
+      "primary_stage": "parallel_filter_unsupported_saturation_backend",
+      "result_sha256": "bf4894326b06eb0af4fa9d6956fd9dfd7c334c1fe8699be961a864b69b579a05",
+      "report_sha256": "44b20a38ca07bc617ba7dacae8403b1f7d3b0b5405f85560bd84eddf101588c4"
+    },
+    {
+      "number": 181,
+      "id": "bank02-patch052",
+      "name": "SimmFill @",
+      "investigator_identity": "/root/edm256_coordinator/preset_181",
+      "primary_stage": "serial_filter_balance_ingress_unresolved",
+      "result_sha256": "e04883005e4bb632f617d8045b5e0144a1b0edccaf90ab89d54dae5b7be8eba2",
+      "report_sha256": "98d255660897cfba168a84d3a83798fb9e175e73ac891374a7299607a72bed38"
+    },
+    {
+      "number": 182,
+      "id": "bank02-patch053",
+      "name": "BodyROX",
+      "investigator_identity": "/root/edm256_coordinator/preset_182",
+      "primary_stage": "unsupported_voice_saturation_filter_admission",
+      "result_sha256": "2c4094a799a781bc67979811456c3f6845637faf5e92538298b72800e6af0ad3",
+      "report_sha256": "ac894e0146188c886b45f7517547490f759f099753c44858313b9d023571c4c4"
+    },
+    {
+      "number": 183,
+      "id": "bank02-patch054",
+      "name": "SEAPAD3 FZ",
+      "investigator_identity": "/root/edm256_coordinator/preset_183",
+      "primary_stage": "serial_filter_balance_routing",
+      "result_sha256": "b99b3b8c06b9865d89988cdb1971e3ed6755b640cc2921687fd6671a2dcfd119",
+      "report_sha256": "1298a1f19a2e1eb91e8362398021156fa188bd983fed0e80448b487a4782b618"
+    },
+    {
+      "number": 184,
+      "id": "bank02-patch055",
+      "name": "EZPluck dt",
+      "investigator_identity": "/root/edm256_coordinator/preset_184",
+      "primary_stage": "serial_filter_balance_routing",
+      "result_sha256": "7dcf7461d817844ab4d82d84fe088fa90d3a28f017f47ea7023df915a740b55e",
+      "report_sha256": "538fe3dc51bde978423acb68162a33ae2bc5abd1e18f86a0e6e97c610279f4b2"
+    },
+    {
+      "number": 185,
+      "id": "bank02-patch056",
+      "name": "StrNewW@ve",
+      "investigator_identity": "/root/edm256_coordinator/preset_185",
+      "primary_stage": "parallel_filter_saturation_backend",
+      "result_sha256": "56a7ecae9d74de8e648ca7a5b9bf137ba9494b6ea12b1554e4f36e7dddf773d5",
+      "report_sha256": "24127b7f63ea4276ed19a30c07a9b3447baa110d7c639c223f7ee6ae41eb73ad"
+    },
+    {
+      "number": 186,
+      "id": "bank02-patch057",
+      "name": "ChillEP dt",
+      "investigator_identity": "/root/edm256_coordinator/preset_186",
+      "primary_stage": "grain_formant_source_control_and_calibration",
+      "result_sha256": "4ccba177cc13bf3fb3326714afb0a98923a5fa0f4125f11a148e64014ce9e9af",
+      "report_sha256": "3d1f34d2c4ae8dff54ca42ca839f973e40778cbc5224e0f39e28a884fbb5e47f"
+    },
+    {
+      "number": 187,
+      "id": "bank02-patch058",
+      "name": "Hymn",
+      "investigator_identity": "/root/edm256_coordinator/preset_187",
+      "primary_stage": "reverb_tail_or_upstream_arp_release",
+      "result_sha256": "3ceb6ca4d89e520f4a2904c94c26ece7d71e3330f14444dc68d162b3046353d0",
+      "report_sha256": "dc712625a5d23af10b4fcb2399e5f74977607242ecfe643b48be7cf972f7f186"
+    },
+    {
+      "number": 188,
+      "id": "bank02-patch059",
+      "name": "JB TriLead",
+      "investigator_identity": "/root/edm256_coordinator/preset_188",
+      "primary_stage": "serial_voice_saturation_unimplemented",
+      "result_sha256": "d572c1f1a7761c1b486275413dc61b923b9e3e738c6052a3344a194050dee8ae",
+      "report_sha256": "6b380be9df18aa3356eb9912765cea680a5d3d143a20cc13df8b2eef346d1fff"
+    },
+    {
+      "number": 189,
+      "id": "bank02-patch060",
+      "name": "SW_HseChrd",
+      "investigator_identity": "/root/edm256_coordinator/preset_189",
+      "primary_stage": "serial_filter_balance_routing",
+      "result_sha256": "f4b37be81087d91886efbae7725cb97e6a760f8ac1c73e6fe157e658f5458c5e",
+      "report_sha256": "0899956a82eaa77054b029af852aa0e886085bb01d21d2f7d1f5013f6fd386ba"
+    },
+    {
+      "number": 190,
+      "id": "bank02-patch061",
+      "name": "Gr@ceWheel",
+      "investigator_identity": "/root/edm256_coordinator/preset_190",
+      "primary_stage": "serial_filter_balance_crossfeed",
+      "result_sha256": "29628e6fb36c041f01dd9cf519df362a20bddd4e649a6724ee6448effdc13b57",
+      "report_sha256": "452cdf5bb6d9e2e200e6ee77d47b654ec6480a1150e405a25ca4078df964a9ad"
+    },
+    {
+      "number": 191,
+      "id": "bank02-patch062",
+      "name": "E-GUIT. FZ",
+      "investigator_identity": "/root/edm256_coordinator/preset_191",
+      "primary_stage": "eq_insert_cascade_dc",
+      "result_sha256": "66dbacecb1b096a7dd75ea736c7003db5c72fd7edbf978e9edc9f716a9b61c1f",
+      "report_sha256": "c292ed2b59cc13041d67231328a80b747091a6fee39624ac308531ce326f0b4d"
+    },
+    {
+      "number": 192,
+      "id": "bank02-patch063",
+      "name": "Arkhis UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_192",
+      "primary_stage": "amplitude/filter-envelope transient cascade",
+      "result_sha256": "6020f4ff002e0d4d2461b09fd5dde9783d9abad2805b5acb882efe61419cbf7c",
+      "report_sha256": "7a44a863a27e3d844a8dff60f099f000d47e5dc4ebe4a5de33f5d75312e39032"
+    },
+    {
+      "number": 193,
+      "id": "bank02-patch064",
+      "name": "MachineUXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_193",
+      "primary_stage": "serial6_unsupported_voice_saturation_backend",
+      "result_sha256": "31691f0a6d4dc73da4f6a4df0aac46fb7084d502ec0f92edc9a99cb2565bca4d",
+      "report_sha256": "f5f3d623285725564b0a1ff0f0ece39fa6d63c5dfdfc99d5353d192171c0d172"
+    },
+    {
+      "number": 194,
+      "id": "bank02-patch065",
+      "name": "ExoDecay",
+      "investigator_identity": "/root/edm256_coordinator/preset_194",
+      "primary_stage": "hard_sync_sub_source_balance",
+      "result_sha256": "4938c8542b87a269bc5a1d7c190fbc63d73c53acf2f5cd4f0967d6c5ba629f27",
+      "report_sha256": "1a11fd02fba366146381065658dcca6522310766ed4bd69d30a6224cd584981d"
+    },
+    {
+      "number": 195,
+      "id": "bank02-patch066",
+      "name": "NoiseArpQR",
+      "investigator_identity": "/root/edm256_coordinator/preset_195",
+      "primary_stage": "delay_tail_vs_amplitude_release",
+      "result_sha256": "1fa3f28d3531c23d4abf11ab8216b5f23ddcbd7aece48761b65cfe046a583db3",
+      "report_sha256": "476485d85431743bdb565f4b25b75a36aa8d95ec19cdea074c0fe526a38c60f7"
+    },
+    {
+      "number": 196,
+      "id": "bank02-patch067",
+      "name": "Time   UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_196",
+      "primary_stage": "serial_filter_balance_crossfeed",
+      "result_sha256": "7118e1e920cfd17d60c99fa7bcff9b18e02bbe775bcc7ebcaa35d53d6c6f06fb",
+      "report_sha256": "2c11c9911c8a6789fa50f3703865c6ec8d694cf5c68b3fc9403252329162b437"
+    },
+    {
+      "number": 197,
+      "id": "bank02-patch068",
+      "name": "ED209",
+      "investigator_identity": "/root/edm256_coordinator/preset_197",
+      "primary_stage": "unsupported_voice_saturation_filter_backend",
+      "result_sha256": "fbf391bb2f87a4ed9f56aab13e0c8497297d26d8022e3221e3085df8006ed2c7",
+      "report_sha256": "00f77a756cd6347aed404468db7a1a72d646cbfc52336672f5681dbce652704c"
+    },
+    {
+      "number": 198,
+      "id": "bank02-patch069",
+      "name": "E.D.M  UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_198",
+      "primary_stage": "serial_filter_balance_crossfeed",
+      "result_sha256": "e837b3a8a74fe22701e62067010cf22623d698a59316aed36195ff9435ac7ca4",
+      "report_sha256": "219533a3525a2bff9e52cf42392d0b6f88377e2e9a37f65fd0f19fbc3abc5f4c"
+    },
+    {
+      "number": 199,
+      "id": "bank02-patch070",
+      "name": "The Matrix",
+      "investigator_identity": "/root/edm256_coordinator/preset_199",
+      "primary_stage": "arpeggiator_matrix_formant_modulation",
+      "result_sha256": "83f2c2469e6ebc161913d0524290b3f2bf8b6ce3137cedf0531fa4efca71749b",
+      "report_sha256": "a7a3774584841ab8d065feba5a30bba91b76c77c3325252c37f732c0992202c6"
+    },
+    {
+      "number": 200,
+      "id": "bank02-patch071",
+      "name": "Brutal UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_200",
+      "primary_stage": "oscillator/ring bus into voice filter, with downstream EQ/peak interaction",
+      "result_sha256": "2733c6d284fc659ef6026bffd9d2c64df28e854bbaca9e27ede3395ef0fb97b4",
+      "report_sha256": "13f338d61b096ebdbb41b1e16b10c8c677550206cff080489ccd06885b045ed1"
+    },
+    {
+      "number": 201,
+      "id": "bank02-patch072",
+      "name": "Atom",
+      "investigator_identity": "/root/edm256_coordinator/preset_201",
+      "primary_stage": "serial_notch_lowpass_balance_crossfeed",
+      "result_sha256": "fc24956ddc3d9693bd9ff879b32f25362fd088e1b45307797c472a59d53acdba",
+      "report_sha256": "8349ea846bad762e95e5873d89d2b122849c22067a3191080bc02cf092a2754c"
+    },
+    {
+      "number": 202,
+      "id": "bank02-patch073",
+      "name": "OblivioUXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_202",
+      "primary_stage": "serial_filter_unsupported_saturation_backend",
+      "result_sha256": "9ee254e1ca82f2b868937b2f30e86df30c691e78da6a0b78d4abd4d760017d27",
+      "report_sha256": "0fe149cd27af41db8ba62b14849ee2cde2ddacdf4410b10b86f870edfd8257a1"
+    },
+    {
+      "number": 203,
+      "id": "bank02-patch074",
+      "name": "SpaceLift",
+      "investigator_identity": "/root/edm256_coordinator/preset_203",
+      "primary_stage": "split_filter_saturation_dependent_parallel_fallback",
+      "result_sha256": "f9df51224081a032fe6555c0567bdfd903378502eb507fc4ffc7584c01242b67",
+      "report_sha256": "8dee3b50064a4a4d21ad95c453b47c840aa4f6ec5ff045359c8fa4f89e9153f1"
+    },
+    {
+      "number": 204,
+      "id": "bank02-patch075",
+      "name": "A-Bass UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_204",
+      "primary_stage": "short_transient_fx_tail_persistence",
+      "result_sha256": "30193803a4f9331fd7371e8f9ae8da3e9f740b96581f37442184f05524af0de3",
+      "report_sha256": "68eef2b5c65d877bf97e33ee15760a2a07717dfcea9010c9b7ec9850b6a569cd"
+    },
+    {
+      "number": 205,
+      "id": "bank02-patch076",
+      "name": "Energy UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_205",
+      "primary_stage": "reverb_release_tail_with_serial_saturation_competing_cause",
+      "result_sha256": "5c588f5189f532bfc16580954b109bcc2fa525fd27bb9dc58a7e0b081efad7b2",
+      "report_sha256": "2764ff1bcb375751b971bab40c54c18da71722f3315fd4fcfe94f32c18a7b4b7"
+    },
+    {
+      "number": 206,
+      "id": "bank02-patch077",
+      "name": "OverdrveQR",
+      "investigator_identity": "/root/edm256_coordinator/preset_206",
+      "primary_stage": "analog_filter_serial6_dc_contour",
+      "result_sha256": "80b148abe52eb5cda6625554dd7da8e35a70d25b3d8dcb4533b6b62fe59aaf4f",
+      "report_sha256": "6342680dd01b41a5673dc1f05d011d7d17a158418f26e12b903f1cda9b81ce86"
+    },
+    {
+      "number": 207,
+      "id": "bank02-patch078",
+      "name": "Arnold UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_207",
+      "primary_stage": "serial_filter_balance_formant_cascade",
+      "result_sha256": "d69a1a494e8390e69ef57e8b6d54a02a487ef5525c50bb83738aa87f0e5f652f",
+      "report_sha256": "cc161201177d11aeff79690d5a9c53d37c08044b976270a39cca74d92bbb8bcc"
+    },
+    {
+      "number": 208,
+      "id": "bank02-patch079",
+      "name": "NuMoog UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_208",
+      "primary_stage": "serial_analog_filter_balance_or_source_ingress",
+      "result_sha256": "0170eeb4ce13b3c26bf60588726f1f862d91a914ebc1f8a10b1ea5f605b84182",
+      "report_sha256": "120521b4118d60067f1c1438e22a3410a2723f0014682818a01363666a77032a"
+    },
+    {
+      "number": 209,
+      "id": "bank02-patch080",
+      "name": "Zeno Space",
+      "investigator_identity": "/root/edm256_coordinator/preset_209",
+      "primary_stage": "approximate_reverb_release_tail_with_parallel_saturation_competitor",
+      "result_sha256": "7f8069381a6f1de25f91188f49c7e66d251ade4aa37bcf21c1c2bbac4a0656d0",
+      "report_sha256": "60f5c3ca712eb84b46a6c56160851fecdd7e2265233240be92ac6b74e4af0b3c"
+    },
+    {
+      "number": 210,
+      "id": "bank02-patch081",
+      "name": "DLAY SAW",
+      "investigator_identity": "/root/edm256_coordinator/preset_210",
+      "primary_stage": "unsupported_voice_saturation_selector6_serial",
+      "result_sha256": "8c42dbb66d4b921cf4544a0e7f4639cbde04386ea4c0f137bc05c2ee63dbea9b",
+      "report_sha256": "7aa071ed3d1f84600e80c4818e2b9086ebaff718e33cfd1764e3d18a72b0fe7a"
+    },
+    {
+      "number": 211,
+      "id": "bank02-patch082",
+      "name": "HERE I AM",
+      "investigator_identity": "/root/edm256_coordinator/preset_211",
+      "primary_stage": "analog_parallel_DC_localization",
+      "result_sha256": "e033de767e9f7ba547a215447296c5fd35c641943db8e99f885c28b5490074e7",
+      "report_sha256": "dce743026cdb924d414146311f7cacf6a993ff66bb710094b5694da8922af071"
+    },
+    {
+      "number": 212,
+      "id": "bank02-patch083",
+      "name": "Paradigm",
+      "investigator_identity": "/root/edm256_coordinator/preset_212",
+      "primary_stage": "grain_formant_source_initialization_with_reverb_tail_competitor",
+      "result_sha256": "ac08c07a8b940b0d26aa0769a197a8e57a629605adeda753afe65f3b45450ecd",
+      "report_sha256": "eb9ceaa01c103bef67eeb49fc2decf2f99ffb3804496f7aa65490836b27f5e49"
+    },
+    {
+      "number": 213,
+      "id": "bank02-patch084",
+      "name": "CHUNK O'",
+      "investigator_identity": "/root/edm256_coordinator/preset_213",
+      "primary_stage": "oscillator_sync_onset_crest",
+      "result_sha256": "8701262d4ba9a15127d60902bec92f10d78932edf9f35a2f0167c46324287d3c",
+      "report_sha256": "bbe61dc78d172e74f17a59c7ec2dfa15186fb4c589d80972bcbb1645b0753a1a"
+    },
+    {
+      "number": 214,
+      "id": "bank02-patch085",
+      "name": "CYCLE",
+      "investigator_identity": "/root/edm256_coordinator/preset_214",
+      "primary_stage": "reverb_tail_or_amplitude_release",
+      "result_sha256": "b05295d6b9763b4c485ba245ce3c9dac1d5c5960e6950ff56482daa0520a8c33",
+      "report_sha256": "4de86360670aeb6df404a5d92e66daff0c9b0f61e20f90534c96751e984f2b7b"
+    },
+    {
+      "number": 215,
+      "id": "bank02-patch086",
+      "name": "Tech   UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_215",
+      "primary_stage": "static_eq_into_insert_distortion_transient",
+      "result_sha256": "ade90b83c9aca87cf2577dea3051fa36fc2d85af8d8ed3de9c4426df4fef2754",
+      "report_sha256": "a30745d15800d3090b849af6d58638c4aa48582a6e2088b9e39b4a16dc46aa43"
+    },
+    {
+      "number": 216,
+      "id": "bank02-patch087",
+      "name": "SPOON  UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_216",
+      "primary_stage": "amplitude_release_or_post_envelope_tail",
+      "result_sha256": "bf8961540b619d3bcb6ee7528a563aeec97645b699549d668ae7c15ed6579b42",
+      "report_sha256": "cac49d6b578508df1ec93a00e67e9dcbf579e6e7a6321416123a0011618eebc8"
+    },
+    {
+      "number": 217,
+      "id": "bank02-patch088",
+      "name": "Thelepathy",
+      "investigator_identity": "/root/edm256_coordinator/preset_217",
+      "primary_stage": "grain_source_ingress_vs_split_wet_processing",
+      "result_sha256": "7b3b69fba82db5a07d3c6ce493c6828e8598e4e4c98be9f23c4f5dbfd612940b",
+      "report_sha256": "c182bd4cc14d6b1a591060d1b051b1e3cdf0be0d3b44072d60c12ce83372d340"
+    },
+    {
+      "number": 218,
+      "id": "bank02-patch089",
+      "name": "BoomBA UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_218",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "39a5f8625a0ad10f4d8a16c1bd431573a4da2efd58539051d0484c5b96a2c6c2",
+      "report_sha256": "3388f08f40a69c0ac3b212f1cb5e01e07da53bc208ff49eae70cadd39b75336a"
+    },
+    {
+      "number": 219,
+      "id": "bank02-patch090",
+      "name": "Trance UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_219",
+      "primary_stage": "colored_noise_formant_analog_serial6_ingress",
+      "result_sha256": "6335571f2bea1b308cc4b77ee0e4e9fbb5928885b71b46bf2639fa1c3a9a64ce",
+      "report_sha256": "8d67e48d8893e0480374e47a323e89f513a27d0b4a8a35c2882862f19c116e6b"
+    },
+    {
+      "number": 220,
+      "id": "bank02-patch091",
+      "name": "3RD RUMBLE",
+      "investigator_identity": "/root/edm256_coordinator/preset_220",
+      "primary_stage": "unsupported_voice_saturation_filter_backend",
+      "result_sha256": "47c6d2272109a8da574223b2e764706e9fff9af8c4817e92a0a36fdcbe92d2c4",
+      "report_sha256": "5c563e52310333abb8189397ed2a60bee3cdf2e3925ed794e4f1b172ab87d596"
+    },
+    {
+      "number": 221,
+      "id": "bank02-patch092",
+      "name": "Indonesia",
+      "investigator_identity": "/root/edm256_coordinator/preset_221",
+      "primary_stage": "grain_source_ingress_vs_split_wet_processing",
+      "result_sha256": "7c5e53f9714a6c28d7e998815d9d80dba558c2d3a0d09209847eecf80ab143b5",
+      "report_sha256": "5939cef009ff4706bee81c60319173dd7db48dba9ac0a69eab98f78cd7265911"
+    },
+    {
+      "number": 222,
+      "id": "bank02-patch093",
+      "name": "Mini   UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_222",
+      "primary_stage": "FX tail / amplitude-decay separation",
+      "result_sha256": "475cbc505fd5b194e1a3628f7cb895c6776f0b57a454855dc7753fd97b391794",
+      "report_sha256": "e1a9ce9c1900c8d08c2bb810ef431ddb82e5c13b1227ed048bfc7fd7a11621a8"
+    },
+    {
+      "number": 223,
+      "id": "bank02-patch094",
+      "name": "Hard 1 UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_223",
+      "primary_stage": "unsupported_voice_saturation_serial_filter_backend",
+      "result_sha256": "0cc802d0d7f45cffc617f32ef8ba4f29cf556d8ddc7a53c7294371a2f9b4db2e",
+      "report_sha256": "620bae41f55eaff0d726bee05e0c0267d50cb72ca69a24765d4cc131adced298"
+    },
+    {
+      "number": 224,
+      "id": "bank02-patch095",
+      "name": "Mafia  UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_224",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "2480345dd4c5b938984057ac719949eaa1542839473b0e6a94be11ed2915675f",
+      "report_sha256": "bb723874d0154fc7f38533905481f010e55621b36d4e63ea052ed730dd4af018"
+    },
+    {
+      "number": 225,
+      "id": "bank02-patch096",
+      "name": "ME LOW",
+      "investigator_identity": "/root/edm256_coordinator/preset_225",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "0f66f7ea450d2f11210e729f9b9907b68f5d693cce8f0fcdd10a3ebca191319b",
+      "report_sha256": "b8cbd40820f948d93ffc6bada44e429a802be52a30914fe7b4b6e7f5f99ed34b"
+    },
+    {
+      "number": 226,
+      "id": "bank02-patch097",
+      "name": "Spacious 1",
+      "investigator_identity": "/root/edm256_coordinator/preset_226",
+      "primary_stage": "serial_filter_crossfeed_with_hypersaw_ingress",
+      "result_sha256": "ab7f8aa25da87cecc83796ddd931c4f68aa164da10baf43282af722fee731fd2",
+      "report_sha256": "2538c29a87c7b2598631c51fa99a265968df08508200e02ad5a89929fc709f9d"
+    },
+    {
+      "number": 227,
+      "id": "bank02-patch098",
+      "name": "Lift   UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_227",
+      "primary_stage": "reverb_decay_tail",
+      "result_sha256": "e3b532b6c9ec51b2afe8805e9ea4d8af500de34b3f84226f60b5b5a9bdc7466f",
+      "report_sha256": "757600a84c4456a9036dc85be9dc1f8b772a9f485039a6632d51b0b45d8f083d"
+    },
+    {
+      "number": 228,
+      "id": "bank02-patch099",
+      "name": "Minoris LD",
+      "investigator_identity": "/root/edm256_coordinator/preset_228",
+      "primary_stage": "serial_filter_balance_crossfeed",
+      "result_sha256": "2f3ee77f888852321e5aac78ceea6d95a3527bd200c39ee466ea5ec77d381fc7",
+      "report_sha256": "5cab7b09917b72250dd6a60b93edc4691ce4b1deb7e9794630d367be5c60649b"
+    },
+    {
+      "number": 229,
+      "id": "bank02-patch100",
+      "name": "EUROlead",
+      "investigator_identity": "/root/edm256_coordinator/preset_229",
+      "primary_stage": "parallel_filter_envelope_transient",
+      "result_sha256": "f05b55e969dc9b8c1f230b34a6199deb350986a50bcd03382afe52f27af743b5",
+      "report_sha256": "1ed2819c07d255b1c9ea970ec69afaad246fa55a7f3b65d289e196c0b48cee50"
+    },
+    {
+      "number": 230,
+      "id": "bank02-patch101",
+      "name": "Vortex",
+      "investigator_identity": "/root/edm256_coordinator/preset_230",
+      "primary_stage": "split_filter_saturation_fallback_with_grain_ingress",
+      "result_sha256": "33c0917ff90db731c6ae7ce760a6468ae634bdea53f35b33e750c24aac3907b0",
+      "report_sha256": "74580d935995a17f7809ea1b962eeec9cc3af849c9827e698b368bea67e1320d"
+    },
+    {
+      "number": 231,
+      "id": "bank02-patch102",
+      "name": "CXS JP900",
+      "investigator_identity": "/root/edm256_coordinator/preset_231",
+      "primary_stage": "hypersaw_sub_ring_source_routing",
+      "result_sha256": "965f29a1852c5afc294f992c58e80f00e1b985c58a923a30d3543e11bdf89424",
+      "report_sha256": "450b563fc4670b46e2c9a514cf4715304d99c11d90aaa1b580bd8a56fb62e994"
+    },
+    {
+      "number": 232,
+      "id": "bank02-patch103",
+      "name": "Kraft  UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_232",
+      "primary_stage": "serial_filter_unsupported_saturation_backend",
+      "result_sha256": "27d3c8b03456e3cb93bad6145a8abde14fcbbd27e4a99078c4db8f5aefca2f6e",
+      "report_sha256": "f6057b2fe0a3a2f8ac06ff565d0b67e3077bb791bfca1b4e8e49282b38c303b9"
+    },
+    {
+      "number": 233,
+      "id": "bank02-patch104",
+      "name": "CXS Blure",
+      "investigator_identity": "/root/edm256_coordinator/preset_233",
+      "primary_stage": "oscillator_hard_sync_phase_reset",
+      "result_sha256": "f7f6b83202cc2aae3e1be9d99558223affe09bcac55b15c98d78038d6cf78493",
+      "report_sha256": "732accffbec38a2a8c40961ca53fcc5479ebfd6c85cbc5a0731ce0810310ac04"
+    },
+    {
+      "number": 234,
+      "id": "bank02-patch105",
+      "name": "CXS Vintag",
+      "investigator_identity": "/root/edm256_coordinator/preset_234",
+      "primary_stage": "post_envelope_delay_reverb_tail",
+      "result_sha256": "780df462eef564b3d03a099c8c981a5b3d004247ea1ba3cced5af4bd1baeafc3",
+      "report_sha256": "228cd1a785546b1d107f7b1dc32982f207a12df08cb824e294baa15d12418264"
+    },
+    {
+      "number": 235,
+      "id": "bank02-patch106",
+      "name": "Beuford",
+      "investigator_identity": "/root/edm256_coordinator/preset_235",
+      "primary_stage": "nonclassic_chorus_approximation",
+      "result_sha256": "c6b75e46f2c3376c4a98720c3898d1cef52f6cf0793e8a35a5614a482290d2fd",
+      "report_sha256": "6d527a3d50aa8b16b2bbef4b92be4e892dd67d82ab89d0148b8717faa561387f"
+    },
+    {
+      "number": 236,
+      "id": "bank02-patch107",
+      "name": "Titan  UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_236",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "ca0b758d962a8b53f2ac023a9628388b64604d8fb5677a3a1be277a98deaee72",
+      "report_sha256": "b321c07b962d63fc75390de569fc219e8bf3eab93d1ff5e86aaf3fcfc0d1c35d"
+    },
+    {
+      "number": 237,
+      "id": "bank02-patch108",
+      "name": "CLASSICARP",
+      "investigator_identity": "/root/edm256_coordinator/preset_237",
+      "primary_stage": "arp_gating_source_isolation",
+      "result_sha256": "8ece9732832085d74bbaeb466a955d59da45c957e56993a6ca4376a507e13b10",
+      "report_sha256": "38d5c6ee9f5e06b613564e4eaf43c59a8868a7e58ac82ac47864d543cc2040fc"
+    },
+    {
+      "number": 238,
+      "id": "bank02-patch109",
+      "name": "<(\" \")>UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_238",
+      "primary_stage": "serial_filter_balance",
+      "result_sha256": "ccf3cca6169b59922c625952d91f0ac701a4d7958511612087a3245af0c40a81",
+      "report_sha256": "6dcd3bcd207d6edaf925090eee6792b440a2853798a1b67cb24d1f8208bebfc3"
+    },
+    {
+      "number": 239,
+      "id": "bank02-patch110",
+      "name": "FullonTB",
+      "investigator_identity": "/root/edm256_coordinator/preset_239",
+      "primary_stage": "supported_Hard_Serial6_filter_envelope_cascade",
+      "result_sha256": "dadb99fbc5baa2054abb91e2776ad4197c42e2b2a556fd7976a04b4f6b7bc36e",
+      "report_sha256": "79416e5a831c5b84a6c7b1d1febf882767333bf4fc1be165757cfaa14406d947"
+    },
+    {
+      "number": 240,
+      "id": "bank02-patch111",
+      "name": "Osyth   MI",
+      "investigator_identity": "/root/edm256_coordinator/preset_240",
+      "primary_stage": "nonclassic_short_delay_release_tail",
+      "result_sha256": "e72494dfb524be9a934dd5283f0f7478ddf0c3c2d822756173f28b23961e60a5",
+      "report_sha256": "f147adde03c082d865569b4d88ea4ff266988f595d923fdaca152e937af6578d"
+    },
+    {
+      "number": 241,
+      "id": "bank02-patch112",
+      "name": "CXS BASS11",
+      "investigator_identity": "/root/edm256_coordinator/preset_241",
+      "primary_stage": "post_envelope_delay_reverb_tail",
+      "result_sha256": "38fc9ced64591f5e2605c6bf3d0b7ee8c3b9e0fd975188de70526e72469dd87f",
+      "report_sha256": "4380fe7b1b8f1e4d047c79a46b755bb67509ef9c80667ea9a042920905f3de58"
+    },
+    {
+      "number": 242,
+      "id": "bank02-patch113",
+      "name": "Diva   UXS",
+      "investigator_identity": "/root/edm256_coordinator/preset_242",
+      "primary_stage": "amplitude_release_vs_chorus_tail",
+      "result_sha256": "a9a14e3e71ab313b42b7422babd358810ce79ab016feffe3b18b1b5cd88ed640",
+      "report_sha256": "5f926be9597d4f58a0cbf019f173ee704dbb03302c34990b5d8a1a7bbc6157a7"
+    },
+    {
+      "number": 243,
+      "id": "bank02-patch114",
+      "name": "CXS Narrow",
+      "investigator_identity": "/root/edm256_coordinator/preset_243",
+      "primary_stage": "serial_filter_saturation_backend",
+      "result_sha256": "2d991ba64585ed389d7d812777df27dcf93b52c08c35f86bd03fd70db4b4a070",
+      "report_sha256": "8ab599d6e759f5604c8b3fd442d104e5c175d44b2173b3f15e7b3b10bf01900f"
+    },
+    {
+      "number": 244,
+      "id": "bank02-patch115",
+      "name": "HousemenKS",
+      "investigator_identity": "/root/edm256_coordinator/preset_244",
+      "primary_stage": "serial_filter_envelope_release_interaction",
+      "result_sha256": "d56a3c950c2fb44a6bcce0df875afbc814bb1fb897fb70d391491481bd33d066",
+      "report_sha256": "c4f315c0c27b8430ae8572742372b0a07b7f36b692f1f8155384dc2423da33ff"
+    },
+    {
+      "number": 245,
+      "id": "bank02-patch116",
+      "name": "CXS SQ2",
+      "investigator_identity": "/root/edm256_coordinator/preset_245",
+      "primary_stage": "unsupported_voice_saturation_serial_backend",
+      "result_sha256": "67e0e5c2f5fae9d55835e6fa5793f95dbf7b6bd7997f352ba2dc9caf4ddde5a5",
+      "report_sha256": "0a4e857e0db11f88770d4e3c44c66cc2fa840fe715a684e45ae04a0e660d54d6"
+    },
+    {
+      "number": 246,
+      "id": "bank02-patch117",
+      "name": "Pheonix",
+      "investigator_identity": "/root/edm256_coordinator/preset_246",
+      "primary_stage": "grain_complex_source_control_and_mixing",
+      "result_sha256": "27df3b6028a7b42b5d68b6c5b9b525f594f98adbf2b8e7a651cc1cb128343084",
+      "report_sha256": "486335bf8047d74c42e1ba7e18bf5202b9c34f88589de29b5847e64b069741bf"
+    },
+    {
+      "number": 247,
+      "id": "bank02-patch118",
+      "name": "DRY DRUM",
+      "investigator_identity": "/root/edm256_coordinator/preset_247",
+      "primary_stage": "short_amplitude_release_vs_active_insert_distortion",
+      "result_sha256": "4f019e55e37f40e0dd73bf21c6489495bca9ba3f74b9659c88a8ed735ea0c9c2",
+      "report_sha256": "e13d38041243bb7bc23e06cc658109b62036f943a4ca0ed48774e31bee981f90"
+    },
+    {
+      "number": 248,
+      "id": "bank02-patch119",
+      "name": "HARD DRUM",
+      "investigator_identity": "/root/edm256_coordinator/preset_248",
+      "primary_stage": "unsupported_voice_saturation_parallel_filter_admission",
+      "result_sha256": "64f1e5dd7ef51a8878caddc8ea99164994c886f898416df9d8564723b2afb045",
+      "report_sha256": "965753acfe964f13f4443dfc963ef591b71a90e2eea47ad82d81ed317c8ebe6f"
+    },
+    {
+      "number": 249,
+      "id": "bank02-patch120",
+      "name": "HAT1",
+      "investigator_identity": "/root/edm256_coordinator/preset_249",
+      "primary_stage": "noise_sub_source_balance_parallel_filter_transient",
+      "result_sha256": "363a5636d395827c233fb5ad71ae2659246ee0f9195b64242da5af3c3aa760fb",
+      "report_sha256": "31670fbeb75711a7c0764fe84f46678d0922e7f869840f8fd2d57475a2462eed"
+    },
+    {
+      "number": 250,
+      "id": "bank02-patch121",
+      "name": "HAT2",
+      "investigator_identity": "/root/edm256_coordinator/preset_250",
+      "primary_stage": "noise_ingress_parallel_filter_attack",
+      "result_sha256": "509ebfdaadad6e02e2eae2fb44125dcb6ec3079bb40661c7e5390cbbc3514f3b",
+      "report_sha256": "283661786cac6470550e0b0dc96ef91fce35dc36784841ff8f8427894d86dafe"
+    },
+    {
+      "number": 251,
+      "id": "bank02-patch122",
+      "name": "TrncHat QR",
+      "investigator_identity": "/root/edm256_coordinator/preset_251",
+      "primary_stage": "noise_ingress_serial6_unsupported_voice_saturation",
+      "result_sha256": "989a63cc6fdb0a09964123d5bd80eeac98a1e263959697de400a9efb31ee65fb",
+      "report_sha256": "ff77a30a273a74d837a373fcadb629bea31a526e06e03569be2168955013d422"
+    },
+    {
+      "number": 252,
+      "id": "bank02-patch123",
+      "name": "TrncKickQR",
+      "investigator_identity": "/root/edm256_coordinator/preset_252",
+      "primary_stage": "transient_amplitude_insert_and_serial_balance",
+      "result_sha256": "55b86541571b9ecf18dbc95cf55bd7ca748019a85f548ff9f928c182665c17f9",
+      "report_sha256": "4809da5fb88cfe2c14d61b77881f0a9fb38c4f69e5d58ff77c71aa2429ea706a"
+    },
+    {
+      "number": 253,
+      "id": "bank02-patch124",
+      "name": "KICK 01 XM",
+      "investigator_identity": "/root/edm256_coordinator/preset_253",
+      "primary_stage": "ring_sub_ingress_resonant_serial_filter",
+      "result_sha256": "4ce99ca3fffcbb75bbb568dbe0a830677024ce321172705736a3ae51f896b5b0",
+      "report_sha256": "8d97842c4e4738550af6ae9e40b8e4cf5c4de146b715b7a9f16ea574eca8c255"
+    },
+    {
+      "number": 254,
+      "id": "bank02-patch125",
+      "name": "KICK 02 XM",
+      "investigator_identity": "/root/edm256_coordinator/preset_254",
+      "primary_stage": "analog4_resonant_transient_excitation",
+      "result_sha256": "5a9a7be1210e25a4e240aa486976d88c0b930f16fef6d758e6b804c0ff03250a",
+      "report_sha256": "bbe4f62877984be3fd019a6832b1bb1f78aac6fa1bf41b68603174b8c794b387"
+    },
+    {
+      "number": 255,
+      "id": "bank02-patch126",
+      "name": "KICK 03 XM",
+      "investigator_identity": "/root/edm256_coordinator/preset_255",
+      "primary_stage": "ring_noise_ingress_resonant_serial_filter",
+      "result_sha256": "b6ff0cf0c37811f1e19f6afc7f048cdc66bdf194213d0af63a93252bbfc62a95",
+      "report_sha256": "5365609a09c10580ac8e15720856348154200d4d5954f6e6ca2cfe707268fd09"
+    },
+    {
+      "number": 256,
+      "id": "bank02-patch127",
+      "name": "ELHIHAT XM",
+      "investigator_identity": "/root/edm256_coordinator/preset_256",
+      "primary_stage": "noise_ingress_serial_filters",
+      "result_sha256": "e720c40dd33a6bccf2c65f14b64364632e3d306cdd06c8e551dae351869b132c",
+      "report_sha256": "0a625ae28fe17884b3ed2c8a3db0c1004d3341a8b1b56e80e7509813c4807db6"
+    }
+  ]
+}

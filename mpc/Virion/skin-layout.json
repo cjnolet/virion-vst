@@ -258,27 +258,9 @@
     "native_background": "",
     "static_text": [
       {
-        "text": "VIRION",
-        "xy": [
-          26,
-          18
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 33,
-        "bold": true,
-        "ink_bbox": [
-          25,
-          24,
-          140,
-          48
-        ]
-      },
-      {
         "text": "PERFORMANCE",
         "xy": [
-          226,
+          242,
           25
         ],
         "anchor": null,
@@ -287,9 +269,9 @@
         "font_size": 20,
         "bold": true,
         "ink_bbox": [
-          226,
+          242,
           29,
-          380,
+          396,
           44
         ]
       },
@@ -3183,27 +3165,9 @@
     "native_background": "",
     "static_text": [
       {
-        "text": "VIRION",
-        "xy": [
-          26,
-          18
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 33,
-        "bold": true,
-        "ink_bbox": [
-          25,
-          24,
-          140,
-          48
-        ]
-      },
-      {
         "text": "OSCILLATORS",
         "xy": [
-          226,
+          242,
           25
         ],
         "anchor": null,
@@ -3212,9 +3176,9 @@
         "font_size": 20,
         "bold": true,
         "ink_bbox": [
-          226,
+          242,
           29,
-          368,
+          384,
           44
         ]
       },
@@ -4210,27 +4174,9 @@
     "native_background": "",
     "static_text": [
       {
-        "text": "VIRION",
-        "xy": [
-          26,
-          18
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 33,
-        "bold": true,
-        "ink_bbox": [
-          25,
-          24,
-          140,
-          48
-        ]
-      },
-      {
         "text": "OSC COMMON",
         "xy": [
-          226,
+          242,
           25
         ],
         "anchor": null,
@@ -4239,9 +4185,9 @@
         "font_size": 20,
         "bold": true,
         "ink_bbox": [
-          226,
+          242,
           29,
-          369,
+          385,
           44
         ]
       }
@@ -4788,27 +4734,9 @@
     "native_background": "",
     "static_text": [
       {
-        "text": "VIRION",
-        "xy": [
-          26,
-          18
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 33,
-        "bold": true,
-        "ink_bbox": [
-          25,
-          24,
-          140,
-          48
-        ]
-      },
-      {
         "text": "DUAL FILTERS",
         "xy": [
-          226,
+          242,
           25
         ],
         "anchor": null,
@@ -4817,9 +4745,9 @@
         "font_size": 20,
         "bold": true,
         "ink_bbox": [
-          226,
+          242,
           29,
-          368,
+          384,
           44
         ]
       },
@@ -6237,27 +6165,9 @@
     "native_background": "",
     "static_text": [
       {
-        "text": "VIRION",
-        "xy": [
-          26,
-          18
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 33,
-        "bold": true,
-        "ink_bbox": [
-          25,
-          24,
-          140,
-          48
-        ]
-      },
-      {
         "text": "FILTER COMMON",
         "xy": [
-          226,
+          242,
           25
         ],
         "anchor": null,
@@ -6266,9 +6176,9 @@
         "font_size": 20,
         "bold": true,
         "ink_bbox": [
-          226,
+          242,
           29,
-          395,
+          411,
           44
         ]
       }
@@ -6842,27 +6752,9 @@
     "native_background": "",
     "static_text": [
       {
-        "text": "VIRION",
-        "xy": [
-          26,
-          18
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 33,
-        "bold": true,
-        "ink_bbox": [
-          25,
-          24,
-          140,
-          48
-        ]
-      },
-      {
         "text": "FOUR ENVELOPES",
         "xy": [
-          226,
+          242,
           25
         ],
         "anchor": null,
@@ -6871,9 +6763,9 @@
         "font_size": 20,
         "bold": true,
         "ink_bbox": [
-          226,
+          242,
           29,
-          408,
+          424,
           44
         ]
       },
@@ -7212,27 +7104,9 @@
     "native_background": "",
     "static_text": [
       {
-        "text": "VIRION",
-        "xy": [
-          26,
-          18
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 33,
-        "bold": true,
-        "ink_bbox": [
-          25,
-          24,
-          140,
-          48
-        ]
-      },
-      {
         "text": "LOW FREQUENCY OSCILLATORS",
         "xy": [
-          226,
+          242,
           25
         ],
         "anchor": null,
@@ -7241,9 +7115,9 @@
         "font_size": 20,
         "bold": true,
         "ink_bbox": [
-          226,
+          242,
           29,
-          550,
+          566,
           45
         ]
       },
@@ -8397,27 +8271,9 @@
     "native_background": "",
     "static_text": [
       {
-        "text": "VIRION",
-        "xy": [
-          26,
-          18
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 33,
-        "bold": true,
-        "ink_bbox": [
-          25,
-          24,
-          140,
-          48
-        ]
-      },
-      {
         "text": "MATRIX",
         "xy": [
-          226,
+          242,
           25
         ],
         "anchor": null,
@@ -8426,9 +8282,9 @@
         "font_size": 20,
         "bold": true,
         "ink_bbox": [
-          226,
+          242,
           29,
-          303,
+          319,
           44
         ]
       },
@@ -13553,27 +13409,9 @@
     "native_background": "",
     "static_text": [
       {
-        "text": "VIRION",
-        "xy": [
-          26,
-          18
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 33,
-        "bold": true,
-        "ink_bbox": [
-          25,
-          24,
-          140,
-          48
-        ]
-      },
-      {
         "text": "STEP 1 / 2",
         "xy": [
-          226,
+          242,
           25
         ],
         "anchor": null,
@@ -13582,9 +13420,9 @@
         "font_size": 20,
         "bold": true,
         "ink_bbox": [
-          226,
+          242,
           29,
-          323,
+          339,
           44
         ]
       },
@@ -15920,27 +15758,9 @@
     "native_background": "",
     "static_text": [
       {
-        "text": "VIRION",
-        "xy": [
-          26,
-          18
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 33,
-        "bold": true,
-        "ink_bbox": [
-          25,
-          24,
-          140,
-          48
-        ]
-      },
-      {
         "text": "STEP 2 / 2",
         "xy": [
-          226,
+          242,
           25
         ],
         "anchor": null,
@@ -15949,9 +15769,9 @@
         "font_size": 20,
         "bold": true,
         "ink_bbox": [
-          226,
+          242,
           29,
-          323,
+          339,
           44
         ]
       },
@@ -16789,27 +16609,9 @@
     "native_background": "",
     "static_text": [
       {
-        "text": "VIRION",
-        "xy": [
-          26,
-          18
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 33,
-        "bold": true,
-        "ink_bbox": [
-          25,
-          24,
-          140,
-          48
-        ]
-      },
-      {
         "text": "FX FILTER BANK",
         "xy": [
-          226,
+          242,
           25
         ],
         "anchor": null,
@@ -16818,9 +16620,9 @@
         "font_size": 20,
         "bold": true,
         "ink_bbox": [
-          226,
+          242,
           29,
-          389,
+          405,
           44
         ]
       },
@@ -17471,27 +17273,9 @@
     "native_background": "",
     "static_text": [
       {
-        "text": "VIRION",
-        "xy": [
-          26,
-          18
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 33,
-        "bold": true,
-        "ink_bbox": [
-          25,
-          24,
-          140,
-          48
-        ]
-      },
-      {
         "text": "ARPEGGIATOR",
         "xy": [
-          226,
+          242,
           25
         ],
         "anchor": null,
@@ -17500,9 +17284,9 @@
         "font_size": 20,
         "bold": true,
         "ink_bbox": [
-          226,
+          242,
           29,
-          375,
+          391,
           44
         ]
       },
@@ -18529,27 +18313,9 @@
     "native_background": "",
     "static_text": [
       {
-        "text": "VIRION",
-        "xy": [
-          26,
-          18
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 33,
-        "bold": true,
-        "ink_bbox": [
-          25,
-          24,
-          140,
-          48
-        ]
-      },
-      {
         "text": "ARPEGGIATOR 17-32",
         "xy": [
-          226,
+          242,
           25
         ],
         "anchor": null,
@@ -18558,9 +18324,9 @@
         "font_size": 20,
         "bold": true,
         "ink_bbox": [
-          226,
+          242,
           29,
-          431,
+          447,
           44
         ]
       },
@@ -19077,7 +18843,7 @@
       5656,
       5657,
       5660,
-      5722
+      5728
     ],
     "kind": "settings",
     "slots": [
@@ -19134,33 +18900,24 @@
         "h": 64,
         "style": "engineSetting",
         "caption": "VOICE BUDGET"
+      },
+      {
+        "index": 5728,
+        "x": 992,
+        "y": 302,
+        "w": 224,
+        "h": 124,
+        "style": "mixerMain",
+        "caption": "ENGINE WORKERS"
       }
     ],
     "background": "page-24.png",
     "native_background": "",
     "static_text": [
       {
-        "text": "VIRION",
-        "xy": [
-          26,
-          18
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 33,
-        "bold": true,
-        "ink_bbox": [
-          25,
-          24,
-          140,
-          48
-        ]
-      },
-      {
         "text": "SETTINGS",
         "xy": [
-          226,
+          242,
           25
         ],
         "anchor": null,
@@ -19169,9 +18926,9 @@
         "font_size": 20,
         "bold": true,
         "ink_bbox": [
-          226,
+          242,
           29,
-          325,
+          341,
           44
         ]
       }

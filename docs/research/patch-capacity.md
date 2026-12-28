@@ -1,7 +1,7 @@
 # Patch complexity and note capacity
 
 Virion on MPC has a **hard cap of 16 synthesis voices per engine bank**.
-Compatible polyphonic patches can use 1, 2, or 4 banks with Engine Thread
+Compatible polyphonic patches can use 1–4 banks with Engine Thread
 enabled. Each additional bank contributes 16 synthesis voices.
 A synthesis voice is one Unison lane. A note uses one to eight lanes,
 and each lane can contain several oscillators or HyperSaw partials. TI2's 16
@@ -38,11 +38,12 @@ does not currently retain an independent live OSC3 Off selector.
 
 Voice Budget defaults to On. The allocator floors `16 × remaining resource capacity`
 once per bank and admits at least one note per bank. For example, with Unison 8
-and no other penalties, 1, 2, or 4 workers allow 2, 4, or 8 notes respectively,
-using 16, 32, or 64 synthesis voices. With Voice Budget disabled, each bank
-admits up to `floor(16 / Unison)` notes. Patches with coupled note histories
-use a single bank. A mono patch reuses one note slot. Worker-count changes apply
-when an eligible threaded renderer is idle. Voice Budget changes apply when
+and no other penalties, 1–4 workers allow 2, 4, 6, or 8 notes respectively,
+using 16, 32, 48, or 64 synthesis voices. With Voice Budget disabled, each bank
+admits up to `floor(16 / Unison)` notes. Mono, Hold, and patches with
+Portamento use a single bank. A mono patch reuses one note slot. The Engine Workers knob
+defaults to two. Worker-count changes apply live at a safe bank transition.
+Voice Budget changes apply when
 host audio next resumes. If a live Unison increase exceeds the hard
 lane limit, excess notes retire immediately in the established stealing order.
 Each retired note fades from its last stereo sample without processing more
@@ -70,9 +71,11 @@ banks finish.
 Eligible polyphonic arpeggiators schedule generated notes on one clock at
 the synthesis sample rate. Those notes use the same allocation and release
 rules across the active banks. In Arp Matrix mode, the played notes go to the
-voice banks and every bank reads the same arpeggiator modulation. Patches that
-modulate the arp's length, swing or pattern keep one bank for timing feedback.
-Note-generating arps that also use the arp as a modulation source use one bank.
+voice banks. Each bank reads the same Arp source, including in note-generating
+modes. When modulation targets the arp's length, swing, or pattern, the
+coordinator finishes rendering the earlier samples so the newest sounding
+note's control updates reach the shared clock before it schedules a step.
+[MPC Engine Workers and arpeggiator polyphony](../engine.md#mpc-engine-workers-and-arpeggiator-polyphony)
 
 The **Active** readout samples occupied note slots and their Unison voices
 from the renderer five times per second. It includes held, sustained, and

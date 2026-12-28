@@ -27,8 +27,18 @@ Eligible polyphonic arpeggiators run one clock and distribute their generated
 notes across active workers. Stock Pacific KS can use four workers and admit
 12 notes with Voice Budget enabled. Arp Matrix distributes played notes while
 sharing its modulation across workers. Stock Pheonix can admit eight notes with
-four workers. Scheduler feedback, note-generating arps that also drive matrix
-destinations, mono and glide patches use one bank.
+four workers. Polyphonic arps can also spread voices across banks when the
+matrix changes Note Length, Swing or Pattern, or when the generated arp also
+serves as a modulation source. Static polyphonic glide with the arpeggiator off
+shares the previous note's current pitch across workers without changing the
+saved portamento value. Mono, Hold and modulated/arpeggiated glide use one bank.
+[MPC Engine Workers and arpeggiator polyphony](../../docs/engine.md#mpc-engine-workers-and-arpeggiator-polyphony)
+
+Short-block worker dispatch accounts for the host-to-renderer sample-rate
+conversion. Light chords can stay on the coordinator; chords exceeding one
+bank's current note budget retain helper processing. This changes scheduling
+without changing patch settings, voice capacity or buffering. See
+[the polyphonic glide report](../../docs/research/polyphonic-glide-workers.md).
 
 ### 0.1.28 live worker selection
 
@@ -302,19 +312,30 @@ selected type. The mixer occupies its own row across the bottom of the same page
 controls, the amp and filter envelope previews, and the three Soft Knobs. The
 single-root research layout retains its OSC Mix and individual oscillator pages.
 
-**Engine Thread** and **Voice Budget** under **SETTINGS** start On. **Engine
-Workers** starts at 1. Changes to these settings take effect when the host
-next restarts plugin audio. Compatible NEON batching and
-the shared unison filter run automatically.
+**Engine Thread** and **Voice Budget** under **SETTINGS** start On. Changes
+to those two switches take effect when the host next restarts plugin audio.
+**Engine Workers** defaults to 2 and adjusts the running engine. Compatible
+NEON batching and the shared unison filter run automatically.
 
-The **Audio Engine** light shows **Buffer underrun** when Virion fills missing
-worker audio with silence and **Late callback** when the plugin callback
-takes longer than the delivered buffer's duration. **Underrun + late** means
+The **Audio Engine** light warns of an **Underrun** when Virion fills missing
+worker audio with silence, or a **Late** callback when the plugin callback
+takes longer than the delivered buffer's duration. **Both** means
 both occurred within the indicator's 750 ms hold. The callback budget uses
-the frame count and sample rate supplied by the MPC SDK.
+the frame count and sample rate supplied by the MPC SDK. Warning updates take
+priority over ordinary control refreshes, so a busy refresh cannot hide them.
 **Voice Steal** turns red when a new note replaces a held or sustained note.
 Each light returns to green about three quarters of a second after its last
 event.
+
+The status line also shows a cumulative total, such as **Ready / 13 missed**,
+of callbacks with missing worker audio or a late finish. A callback with
+both conditions counts once. The total starts
+at zero when the plugin opens, survives preset and transport changes, and has
+no Reset button. It remains visible after the warning light clears; the display
+refreshes up to five times per second, so a delayed UI does not lose incidents.
+**Release tail reused** means the note allocator faded out a releasing voice
+to make room for a new note. This can shorten its audible tail. The counter
+records that callback only if it also has missing worker output or a late finish.
 
 - **Engine Thread** moves synthesis to a dedicated worker. With configured
   blocks of 128 frames or less, the host reports a two-block engine delay.
@@ -329,14 +350,23 @@ event.
   startup delay separately. Larger block sizes use the fixed-delay path, with an
   engine delay of 256 samples or one configured block if longer. Sample-rate
   conversion adds its own delay when active.
-- **Engine Workers** selects 1, 2, or 4 workers for this plugin instance. Each
-  active bank adds 16 synthesis voices to the default budget, for a total of
-  16, 32, or 64 voices. An Unison 8 note uses eight voices, so those budgets
-  allow up to 2, 4, or 8 notes before other patch penalties.
+- The **Engine Workers** knob selects 1–4 workers for this plugin instance.
+  Each active bank contributes 16 synthesis voices, for a total of 16, 32,
+  48, or 64 voices. An Unison 8 note uses eight voices, so those budgets
+  allow up to 2, 4, 6, or 8 notes before other patch penalties.
   The workers share the stereo effects bus and the same reported latency.
-  Mono, Hold, gliding and coupled arpeggiator paths use one bank to keep a
-  shared note history. Switching into or out of that mode releases the
+  Virion starts or retires workers during audio operation at a safe bank
+  transition. Settings shows both counts while a change is pending.
+  Static polyphonic glide with the arpeggiator off shares its note history
+  across workers. Mono, Hold and modulated/arpeggiated glide use one bank.
+  Switching into or out of that mode releases the
   currently held notes. The project stores the worker selection.
+  On Linux ARM64, Virion gives each active render worker a distinct
+  permitted CPU whenever enough cores are available. It prefers the fastest
+  available CPUs and coordinates these assignments across Virion instances
+  in the process. The host callback keeps its inherited affinity. If the
+  system offers too few cores or denies placement, rendering uses inherited
+  scheduling.
 - **NEON Voice Batching** batches compatible polyphonic filter calculations
   on ARM64. The scalar path handles incompatible filters and other platforms.
   It can run with either engine-thread setting.
@@ -367,8 +397,8 @@ event.
   separate global FX count. **Voice limit** shows the total synthesis voice
   budget across active workers. **Usable notes** shows the notes those workers
   can admit after patch penalties out of that budget.
-  Changing the worker selection updates the estimate after the arrow. Audio
-  resume applies that setting for compatible patches. The complexity estimate
+  A pending worker selection updates the estimate after the arrow until the
+  render banks change. The complexity estimate
   describes the patch's cost per note.
 
 See the [unison and voice budget benchmark](../../docs/research/virion-unison-budget-benchmark.md) for measured CPU time and silent callback counts.

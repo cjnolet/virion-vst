@@ -357,7 +357,8 @@ def generate_header(parameters):
            f'constexpr double kMasterVolumeMinimumDb={parameters[byid["project.masterVolume"]]["minimumDb"]};',
            f'constexpr double kMasterVolumeMaximumDb={parameters[byid["project.masterVolume"]]["maximumDb"]};',
            f'constexpr int kEngineThreadIndex={byid["project.engineThread"]};',
-           f'constexpr int kEngineWorkerCountIndex={byid["project.engineWorkerCount"]};',
+           f'constexpr int kLegacyEngineWorkerCountIndex={byid["project.engineWorkerCount"]};',
+           f'constexpr int kEngineWorkerCountIndex={byid["project.engineWorkers"]};',
            f'constexpr int kNeonVoiceBatchingIndex={byid["project.neonVoiceBatching"]};',
            f'constexpr int kSharedUnisonFilterIndex={byid["project.sharedUnisonFilter"]};',
            f'constexpr int kAdaptivePolyphonyIndex={byid["project.adaptivePolyphony"]};',
@@ -371,6 +372,7 @@ def generate_header(parameters):
            f'constexpr int kSettingsActiveVoicesIndex={byid["visual.settings.activeVoices"]};',
            f'constexpr int kSettingsNoteAllocationIndex={byid["visual.settings.noteAllocation"]};',
            f'constexpr int kSettingsAudioIssueIndex={byid["visual.settings.audioIssue"]};',
+           f'constexpr int kSettingsMissedCallbacksIndex={byid["visual.settings.missedCallbacks"]};',
            'constexpr int kMacroStart=1;', 'inline void declareParameters(mpc::Plugin& plugin) {']
     for p in parameters:
         args=[json.dumps(p['id']),json.dumps(p['name'])]
@@ -969,7 +971,7 @@ def main():
             ('visual.patchFx','Active Global Effects','int',0,16,0,'FX'),
             ('visual.patchNoteLimit','Polyphonic Note Limit','int',1,64,16,'notes'),
             ('visual.settings.health','Engine Health','int',0,3,0,''),
-            ('visual.settings.voiceLimit','Voice Limit','int',0,9,1,''),
+            ('visual.settings.voiceLimit','Voice Limit','int',0,16,1,''),
             ('visual.settings.voiceSteal','Voice Steal','bool',0,1,0,''),
             ('visual.settings.activeVoices','Active Voices','int',0,64*513+512,0,''),
             ('visual.settings.noteAllocation','Note Allocation','int',0,2,0,''),
@@ -978,6 +980,14 @@ def main():
             parameters.append(dict(id=identity,name=name,kind=kind,min=minimum,max=maximum,
                                    default=default,scale=1,unit=unit,readonly=True))
     next(p for p in parameters if p['id']=='visual.patchNoteLimit')['max']=64
+    next(p for p in parameters if p['id']=='visual.settings.voiceLimit')['max']=16
+    # Keep the old choice, including its encoding, for project chunk migration.
+    if not any(p['id']=='project.engineWorkers' for p in parameters):
+        parameters.append(dict(id='project.engineWorkers',name='Engine Workers',kind='int',
+                               min=1,max=4,default=2,scale=1,unit='',readonly=True))
+    if not any(p['id']=='visual.settings.missedCallbacks' for p in parameters):
+        parameters.append(dict(id='visual.settings.missedCallbacks',name='Missed Callbacks',kind='int',
+                               min=0,max=16777215,default=0,scale=1,unit='',readonly=True))
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

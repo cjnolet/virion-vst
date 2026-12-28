@@ -1,0 +1,552 @@
+diff --git a/Makefile b/Makefile
+index 555e3ba..64d003b 100644
+--- a/Makefile
++++ b/Makefile
+@@ -19,7 +19,7 @@ all test: build/polyphony-budget-test
+ all test: build/rhythm-delay-stability-test
+ all test: build/unison-audio-sharing-test
+ all test: build/legacy-ring-import-test
+-all test: build/ti2-equalizer-controls-test
++all test: build/ti2-equalizer-controls-test build/ti2-classic-delay-test
+ # Keep shared-header edits/pin upgrades visible to incremental make builds.
+ # Escape spaces in each dependency path, preserving the list separators.
+ dsp_lab_empty :=
+@@ -45,6 +45,9 @@ build:
+ build/legacy-ring-import-test: tests/legacy_ring_import_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+ 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+ 
++build/ti2-classic-delay-test: tests/ti2_classic_delay_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
++	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
++
+ build/ti2-equalizer-controls-test: tests/ti2_equalizer_controls_test.cpp $(HEADERS) | build
+ 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+ 
+@@ -169,6 +172,7 @@ build/sysex-test: tests/sysex_test.cpp $(HEADERS) | build
+ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2-fine-state-test build/ti2-classic-pitch-test build/classic-keyfollow-test build/legacy-unison-import-test build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/benchmark build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/render-sequence build/virus-import-test build/sysex-test build/render-demo build/preset-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/triangle-test build/engine-test build/features-test build/preset-test build/classic-shape-test build/wave-tool
+ 	./build/legacy-ring-import-test
+ 	./build/ti2-equalizer-controls-test
++	./build/ti2-classic-delay-test
+ 	./build/independent-filter2-test
+ 	./build/static-equalizer-test
+ 	./build/ti-mix-gain-test
+diff --git a/docs/virus-sysex.md b/docs/virus-sysex.md
+index 2f02a14..85913d7 100644
+--- a/docs/virus-sysex.md
++++ b/docs/virus-sysex.md
+@@ -121,7 +121,14 @@ local resources; analog playback requires version 2 data and rejects missing
+ resources. See [filter validation](research/ti2-filter-integration.md). Private
+ version 4 filter tables add Hard voice saturation to ordinary serial TI imports,
+ using the original drive tables and the signed curve between the filters.
+-Other voice-saturation curves, complete envelope slopes, serial crossfeed,
++Imported ordinary Serial4 filters with voice saturation Off use the recovered
++balance curve when the private filter resource is installed. Below center,
++balance blends the Filter1 tap with the cascade; above center, it introduces
++the source directly into Filter2. Balance0 keeps Filter2 history advancing
++while selecting Filter1. Analog, Serial6, unsupported saturation and portable
++fallback paths keep their separately scoped behavior.
++
++Other voice-saturation curves, complete envelope slopes, remaining serial crossfeed,
+ keyfollow anchors, poly LFO phase and effect algorithms retain their earlier
+ coverage. Split routing becomes parallel with a warning. Engine ranges still
+ clamp the translated controls.
+@@ -156,3 +163,16 @@ gearmulator revision `f309d6754e9243e902181c74dc773a139732995c`:
+ 
+ The interoperability parser and translator are original implementations; no
+ third-party implementation code or vendor DSP/waveform data is bundled.
++
++### Ordinary Classic delay correction candidate
++
++The isolated round2 source also corrects imported ordinary Classic Simple and
++2:1 fallback delay: a mono arithmetic-mean send, shared full-period feedback,
++a half-period right tap for2:1, raw/128 feedback and the existing resource-backed
++Simple send curve shared by2:1. Native-authored, Tape/other families, other modes,
++Expanded, research and explicitly routed delay processors retain their paths.
++No fields, parameter IDs or saved controls change. This remains a candidate:
++full-patch regressions and the upstream output-highpass idle DC floor are retained;
++color/modulation and whole-chain parity are not established. See the round2 delay
++research report. Authored Classic pulse controls seeded with196's clock force
++family0; actual factory196 is Tape family1 and stays unchanged.
+diff --git a/include/virion/effects.hpp b/include/virion/effects.hpp
+index 214f637..b8cd82b 100644
+--- a/include/virion/effects.hpp
++++ b/include/virion/effects.hpp
+@@ -350,11 +350,21 @@ public:
+             result = extended_.processTIDelay(result,delay_,c[delayTime],c[delayFeedback],c[delayMix],sendCurve);
+         } else if(delay) {
+             recordWetWork(EffectModule::delay);
++            const bool classicMono=importedTI_ && !expanded_ && baseSettings_.delayType==0 &&
++                (baseSettings_.delayMode==1 || baseSettings_.delayMode==2);
++            const bool classicTwoToOne=classicMono && baseSettings_.delayMode==2;
+             const double left=delay_[0].read(rate_*c[delayTime]);
+-            const double right=delay_[1].read(rate_*c[delayTime]);
+-            delay_[0].write(result.left+right*c[delayFeedback]);
+-            delay_[1].write(result.right+left*c[delayFeedback]);
+-            if(legacyClassicDelaySend_ && baseSettings_.delayType==0 && baseSettings_.delayMode==1) {
++            const double right=delay_[1].read(rate_*c[delayTime]*(classicTwoToOne?.5:1.));
++            if(classicMono) {
++                // The imported carrier is .95*raw/127; the TI feedback is raw/128.
++                const auto feedback=c[delayFeedback]*(127.0/(128.0*.95));
++                const double input=.5*(result.left+result.right)+left*feedback;
++                delay_[0].write(input);delay_[1].write(input);
++            } else {
++                delay_[0].write(result.left+right*c[delayFeedback]);
++                delay_[1].write(result.right+left*c[delayFeedback]);
++            }
++            if(legacyClassicDelaySend_ && baseSettings_.delayType==0 && (baseSettings_.delayMode==1 || classicTwoToOne)) {
+                 if(legacyDelayMix_!=c[delayMix]) {
+                     legacyDelayMix_=c[delayMix];legacyDelaySend_=extended_.classicDelaySendWeights(legacyDelayMix_);
+                 }
+diff --git a/include/virion/engine.hpp b/include/virion/engine.hpp
+index 3fd393a..466bc84 100644
+--- a/include/virion/engine.hpp
++++ b/include/virion/engine.hpp
+@@ -1012,6 +1012,9 @@ private:
+         const auto raw=unsigned(std::llround(bounded(patch.oscillatorSectionGain,0.,127./64,1.)*64));
+         return ti2::hardVoiceSaturationDrive(ti2FilterTables_,raw);
+     }
++    bool useOrdinarySerialBalance(const Patch& patch) const noexcept {
++        return ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix && usesTI2OrdinarySerialBalance(patch);
++    }
+     bool useSharedUnisonFilter(const Patch& patch) const noexcept {
+         return sharedUnisonFilter_ && patch.unison != UnisonCount::one &&
+             !independentSplitFilters(patch) && !useHardVoiceSaturation(patch) &&
+@@ -1055,6 +1058,7 @@ private:
+         const bool classicMemoA=patch_.oscillator1==Waveform::classic&&(classicGainMemo||(nativeSecondPhase&&patch_.ti2WaveFmAmount));
+         const bool classicMemoB=patch_.oscillator2==Waveform::classic&&classicGainMemo;
+         const bool classicMemoThird=patch_.oscillator3==Waveform::classic&&classicGainMemo;
++        const bool serialBalance=useOrdinarySerialBalance(patch_);
+         const bool parallelFilters=patch_.filterRouting==FilterRouting::parallel || patch_.filterRouting==FilterRouting::split;
+         const bool useParallelMix=ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix &&
+             ((patch_.ti2ParallelMix && patch_.ti2ClassicFilters) || independentTI2ParallelFilter2(patch_)) &&
+@@ -1193,6 +1197,8 @@ private:
+                     }
+                     const auto serialTap = balanceVoice == c[balance] ? c[serialFirst] :
+                         std::clamp(c[serialFirst] - mod.ti(32), 0., 1.);
++                    const auto serialCoordinate=serialBalance?ti2::filterBalanceCoordinate(ti2FilterTables_,
++                        int32_t(std::llround(balanceVoice*127.0*65536))):0;
+                     const auto fmDepthVoice = std::clamp(c[fmDepth] + 48 * mod.fm, 0., 48.);
+                     const auto filterGain = std::clamp(1. + mod.filterGain, 0., 2.);
+                     const auto wave1 = modulatedWaveform(patch_.oscillator1,0,mod);
+@@ -1272,13 +1278,16 @@ private:
+                             const auto word=Filter::inputWord(input);
+                             const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
+                             first=firstWord/1048576.0;
+-                            second=lane.filter2.processWord(parallelFilters?word:firstWord,patch_.filter2Mode)/1048576.0;
++                            const auto secondInput=serialBalance?ti2::serialFilter2Input(word,firstWord,serialCoordinate):
++                                (parallelFilters?word:firstWord);
++                            second=lane.filter2.processWord(secondInput,patch_.filter2Mode)/1048576.0;
+                         } else {
+                             first=lane.filter1.process(input,patch_.filter1Mode);
+                             second=lane.filter2.process(parallelFilters?input:first,patch_.filter2Mode);
+                         }
+                         double filtered = 0.0;
+-                        if (parallelFilters) {
++                        if(serialBalance)filtered=ti2::serialFilterOutput(first,second,serialCoordinate);
++                        else if (parallelFilters) {
+                             if(useParallelMix)filtered=voiceWeights[0]*first+voiceWeights[1]*second;
+                             else filtered = first + balanceVoice * (second - first);
+                         } else {
+@@ -1407,10 +1416,12 @@ private:
+                             const auto x1=Filter::inputWord(sample.right/unisonDivisor);
+                             const auto firstWords=Filter::processRecoveredPair(a.filter1,b.filter1,x0,x1);
+                             const auto secondWords=Filter::processRecoveredPair(a.filter2,b.filter2,
+-                                parallelFilters?x0:firstWords[0],parallelFilters?x1:firstWords[1]);
++                                serialBalance?ti2::serialFilter2Input(x0,firstWords[0],serialCoordinate):(parallelFilters?x0:firstWords[0]),
++                                serialBalance?ti2::serialFilter2Input(x1,firstWords[1],serialCoordinate):(parallelFilters?x1:firstWords[1]));
+                             const auto finish=[&](unsigned channel) {
+                                 const double first=firstWords[channel]/1048576.0;
+                                 const double second=secondWords[channel]/1048576.0;
++                                if(serialBalance)return ti2::serialFilterOutput(first,second,serialCoordinate);
+                                 if(parallelFilters) {
+                                     if(useParallelMix)return voiceWeights[0]*first+voiceWeights[1]*second;
+                                     return first+balanceVoice*(second-first);
+@@ -1479,6 +1490,7 @@ private:
+         const bool classicMemoA=patch_.oscillator1==Waveform::classic&&(classicGainMemo||(nativeSecondPhase&&patch_.ti2WaveFmAmount));
+         const bool classicMemoB=patch_.oscillator2==Waveform::classic&&classicGainMemo;
+         const bool classicMemoThird=patch_.oscillator3==Waveform::classic&&classicGainMemo;
++        const bool serialBalance=useOrdinarySerialBalance(patch_);
+         const bool parallelFilters=patch_.filterRouting==FilterRouting::parallel || patch_.filterRouting==FilterRouting::split;
+         const bool useParallelMix=ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix &&
+             ((patch_.ti2ParallelMix && patch_.ti2ClassicFilters) || independentTI2ParallelFilter2(patch_)) &&
+@@ -1568,6 +1580,7 @@ private:
+                 double scale = 0.;
+                 double balance = 0., serialTap = 0.;
+                 std::array<double, 2> weights{};
++                int32_t serialCoordinate=0;
+             };
+             FilterVoice pending;
+             const auto finishVoice = [&](Voice& voice, Stereo sample) {
+@@ -1583,7 +1596,8 @@ private:
+                 const double first = firstWord / 1048576.0;
+                 const double second = secondWord / 1048576.0;
+                 double filtered;
+-                if (parallelFilters) {
++                if(serialBalance)filtered=ti2::serialFilterOutput(first,second,note.serialCoordinate);
++                else if (parallelFilters) {
+                     if (useParallelMix) filtered = note.weights[0] * first + note.weights[1] * second;
+                     else filtered = first + note.balance * (second - first);
+                 } else {
+@@ -1603,7 +1617,9 @@ private:
+                 if (!pending.voice) return;
+                 auto& lane = pending.voice->lanes[0];
+                 const auto first = lane.filter1.processWord(pending.input, patch_.filter1Mode);
+-                const auto second = lane.filter2.processWord(parallelFilters ? pending.input : first, patch_.filter2Mode);
++                const auto secondInput=serialBalance?ti2::serialFilter2Input(pending.input,first,pending.serialCoordinate):
++                    (parallelFilters?pending.input:first);
++                const auto second = lane.filter2.processWord(secondInput, patch_.filter2Mode);
+                 finishFilteredVoice(pending, first, second);
+                 pending.voice = nullptr;
+             };
+@@ -1659,6 +1675,8 @@ private:
+                         ti2::parallelMixWeights(ti2FilterTables_, int32_t(std::llround(balanceVoice*127*65536)));
+                     const auto serialTap = balanceVoice == c[balance] ? c[serialFirst] :
+                         std::clamp(c[serialFirst] - mod.ti(32), 0., 1.);
++                    const auto serialCoordinate=serialBalance?ti2::filterBalanceCoordinate(ti2FilterTables_,
++                        int32_t(std::llround(balanceVoice*127.0*65536))):0;
+                     const auto fmDepthVoice = std::clamp(c[fmDepth] + 48 * mod.fm, 0., 48.);
+                     const auto filterGain = std::clamp(1. + mod.filterGain, 0., 2.);
+                     const auto wave1 = modulatedWaveform(patch_.oscillator1,0,mod);
+@@ -1791,13 +1809,16 @@ private:
+                             const auto word=Filter::inputWord(input);
+                             const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
+                             first=firstWord/1048576.0;
+-                            second=lane.filter2.processWord(parallelFilters?word:firstWord,patch_.filter2Mode)/1048576.0;
++                            const auto secondInput=serialBalance?ti2::serialFilter2Input(word,firstWord,serialCoordinate):
++                                (parallelFilters?word:firstWord);
++                            second=lane.filter2.processWord(secondInput,patch_.filter2Mode)/1048576.0;
+                         } else {
+                             first=lane.filter1.process(input,patch_.filter1Mode);
+                             second=lane.filter2.process(parallelFilters?input:first,patch_.filter2Mode);
+                         }
+                         double filtered = 0.0;
+-                        if (parallelFilters) {
++                        if(serialBalance)filtered=ti2::serialFilterOutput(first,second,serialCoordinate);
++                        else if (parallelFilters) {
+                             if(useParallelMix)filtered=voiceWeights[0]*first+voiceWeights[1]*second;
+                             else filtered = first + balanceVoice * (second - first);
+                         } else {
+@@ -1820,16 +1841,19 @@ private:
+                             const auto x1=Filter::inputWord(filterInputs[index+1]);
+                             const auto f=Filter::processRecoveredPair(a.filter1,b.filter1,x0,x1);
+                             const auto g=Filter::processRecoveredPair(a.filter2,b.filter2,
+-                                parallelFilters?x0:f[0],parallelFilters?x1:f[1]);
++                                serialBalance?ti2::serialFilter2Input(x0,f[0],serialCoordinate):(parallelFilters?x0:f[0]),
++                                serialBalance?ti2::serialFilter2Input(x1,f[1],serialCoordinate):(parallelFilters?x1:f[1]));
+                             for(unsigned j=0;j<2;++j){first[j]=f[j]/1048576.0;second[j]=g[j]/1048576.0;}
+                         } else {
+                             const auto f=a.filter1.processWord(x0,patch_.filter1Mode);
+                             first[0]=f/1048576.0;
+-                            second[0]=a.filter2.processWord(parallelFilters?x0:f,patch_.filter2Mode)/1048576.0;
++                            second[0]=a.filter2.processWord(serialBalance?ti2::serialFilter2Input(x0,f,serialCoordinate):
++                                (parallelFilters?x0:f),patch_.filter2Mode)/1048576.0;
+                         }
+                         for(unsigned j=0;j<(pair?2u:1u);++j) {
+                             double filtered;
+-                            if(parallelFilters) {
++                            if(serialBalance)filtered=ti2::serialFilterOutput(first[j],second[j],serialCoordinate);
++                            else if(parallelFilters) {
+                                 if(useParallelMix)filtered=voiceWeights[0]*first[j]+voiceWeights[1]*second[j];
+                                 else filtered=first[j]+balanceVoice*(second[j]-first[j]);
+                             } else {
+@@ -1857,7 +1881,7 @@ private:
+                     if constexpr (AcrossNotes) {
+                         if (recovered) {
+                             const FilterVoice note{&voice, Filter::inputWord(filterInputs[0]),
+-                                scale, balanceVoice, serialTap, voiceWeights};
++                                scale, balanceVoice, serialTap, voiceWeights, serialCoordinate};
+                             if (pending.voice) {
+                                 const auto& a = filterCopyStamps_[std::size_t(pending.voice - voices_.data())];
+                                 const auto& b = filterCopyStamps_[std::size_t(&voice - voices_.data())];
+@@ -1870,8 +1894,9 @@ private:
+                                     const auto first = Filter::processRecoveredPair(pendingLane.filter1,
+                                         currentLane.filter1, pending.input, note.input);
+                                     const auto second = Filter::processRecoveredPair(pendingLane.filter2,
+-                                        currentLane.filter2, parallelFilters ? pending.input : first[0],
+-                                        parallelFilters ? note.input : first[1]);
++                                        currentLane.filter2,
++                                        serialBalance?ti2::serialFilter2Input(pending.input,first[0],pending.serialCoordinate):(parallelFilters?pending.input:first[0]),
++                                        serialBalance?ti2::serialFilter2Input(note.input,first[1],note.serialCoordinate):(parallelFilters?note.input:first[1]));
+                                     finishFilteredVoice(pending, first[0], second[0]);
+                                     finishFilteredVoice(note, first[1], second[1]);
+                                     pending.voice = nullptr;
+diff --git a/include/virion/patch.hpp b/include/virion/patch.hpp
+index f85d57c..e70721c 100644
+--- a/include/virion/patch.hpp
++++ b/include/virion/patch.hpp
+@@ -199,6 +199,13 @@ inline bool recoveredTI2Filter(const Patch& patch,unsigned which) noexcept {
+     return patch.ti2ClassicFilters || (which==1 && independentTI2ParallelFilter2(patch)) ||
+         (independentSplitFilters(patch) && patch.ti2OscillatorMix && patch.tiModulation.enabled);
+ }
++inline bool usesTI2OrdinarySerialBalance(const Patch& patch) noexcept {
++    // Serial6 and Analog require their own crossfeed qualification. Retained
++    // legacy Serial6 metadata also excludes a nominally Serial4 routing field.
++    return patch.tiModulation.enabled && patch.ti2ClassicFilters && !patch.ti2Serial6 &&
++        patch.filterSaturation==0 && patch.filterRouting==FilterRouting::serial &&
++        patch.filter1Mode<=FilterMode::notch && patch.filter2Mode<=FilterMode::notch;
++}
+ inline bool usesTI2HardVoiceSaturation(const Patch& patch) noexcept {
+     // Imported Hard, ordinary serial filters. Analog and the other selectors
+     // retain their own paths. Split and Parallel placement are separate.
+diff --git a/include/virion/ti2_filter.hpp b/include/virion/ti2_filter.hpp
+index b7f578b..b3ecb6d 100644
+--- a/include/virion/ti2_filter.hpp
++++ b/include/virion/ti2_filter.hpp
+@@ -99,6 +99,24 @@ inline int64_t filterControlInterpolation(const std::array<int32_t,N>& table,int
+ inline int32_t filterBalanceCoordinate(const FilterTables& tables,int32_t rawQ23) {
+     return filterWord(filterControlInterpolation(tables.balanceCurve,expandedFilterControl(rawQ23)*16));
+ }
++// Ordinary TI Serial4 crossfeed. input/first are signed24 filter words;
++// coordinate is signed Q23 in [-0x800000,0x7fffff]. Negative balance adds
++// the F1 output tap; positive balance introduces dry input before F2. The
++// stateless transfer retains filterWord rounding/saturation and allocates
++// nothing. Preserve established F2 history at the exact F1-only endpoint.
++inline int32_t serialFilter2Input(int32_t input,int32_t first,int32_t coordinate) noexcept {
++    constexpr int32_t unity=0x800000;
++    if(coordinate==-unity)return first;
++    const auto direct=std::max(coordinate,0);
++    const auto through=unity-std::abs(coordinate);
++    return filterWord(2*(int64_t(first)*through+int64_t(input)*direct));
++}
++// first/second use the Engine's linear filter-output scale, same coordinate.
++inline double serialFilterOutput(double first,double second,int32_t coordinate) noexcept {
++    constexpr int32_t unity=0x800000;
++    if(coordinate==-unity)return first;
++    return second+first*(-std::min(coordinate,0)/double(unity));
++}
+ // Helper $1C2 uses the signed curve at $4847D. Its ordinates are exact
+ // signed units of 1/16, with the positive endpoint limited to a word.
+ inline int32_t filterSignedOffset(int32_t rawQ23) {
+diff --git a/include/virion/virus_import.hpp b/include/virion/virus_import.hpp
+index d2fa8c4..ad85050 100644
+--- a/include/virion/virus_import.hpp
++++ b/include/virion/virus_import.hpp
+@@ -236,7 +236,11 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
+         }
+     };
+     patch.filter1Mode = filter(get(51), true); patch.filter2Mode = filter(get(52), false);
+-    if (routing < 2) warn("Serial filter balance/crossfeed behavior is not reproduced.");
++    if (routing < 2) {
++        if(routing==0 && get(49)==0 && source.parameters[51]<4 && source.parameters[52]<4)
++            warn("Ordinary Serial4 balance requires the private filter resource; portable playback remains approximate.");
++        else warn("Serial crossfeed for this filter/saturation combination remains separately scoped.");
++    }
+ 
+     std::size_t slots = 0;
+     const auto route = [&](ModSource from, ModDestination to, double amount) {
+@@ -438,7 +442,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
+     const auto delayClock = get(148);
+     if (delayClock && delayClock < 17) { fx.delaySync = true; fx.delayBeats = beats[delayClock]; }
+     else if (delayClock) warn("Unsupported delay clock divider; using free delay time.");
+-    if (fx.delayMix > 0.0) warn("Virus delay routing, ratios, color and send law are approximated by native ping-pong delay.");
++    if (fx.delayMix > 0.0) warn("Ordinary imported Classic Simple/2:1 delay has recovered static mono routing, ratio, feedback and resource-backed send controls; other algorithms, color, modulation and full-chain parity remain approximate.");
+     fx.drive = 1.0 + 19.0 * normal(get(229));
+     fx.distortionMix = source.parameterCount == 512 ? normal(get(328)) : 1.0;
+     if (get(228)) {
+diff --git a/tests/paired_filter_test.cpp b/tests/paired_filter_test.cpp
+index f285d23..3c5eeaf 100644
+--- a/tests/paired_filter_test.cpp
++++ b/tests/paired_filter_test.cpp
+@@ -86,8 +86,10 @@ struct EngineCase {
+     // Scalar oracle, platform default, Unison-lane policy, voice batching.
+     std::array<std::unique_ptr<Engine>,4> engines;
+     double energy=0,spread=0;
+-    EngineCase(const Patch& p,double rate,bool resource,bool shared=false,bool parallel=false) {
+-        const auto tables=filterFixture(parallel);
++    EngineCase(const Patch& p,double rate,bool resource,bool shared=false,bool parallel=false,bool importedSerial=false) {
++        auto tables=filterFixture(parallel);
++        if(importedSerial)for(unsigned i=0;i<tables.balanceCurve.size();++i)
++            tables.balanceCurve[i]=int32_t(std::clamp(-8388608LL+2097152LL*i,-8388608LL,8388607LL));
+         for(auto& engine:engines) {
+             engine=std::make_unique<Engine>(rate);
+             if(resource)check(engine->setTI2FilterTables(tables),"authored filter fixture accepted");
+@@ -307,6 +309,46 @@ void sharedRecoveredParity() {
+         }
+ }
+ 
++void importedSerialBalanceParity() {
++    Patch guard;guard.tiModulation.enabled=true;guard.ti2ClassicFilters=true;
++    guard.filterRouting=FilterRouting::serial;guard.filter1Mode=guard.filter2Mode=FilterMode::lowpass12;
++    check(usesTI2OrdinarySerialBalance(guard),"ordinary imported Serial4 is admitted");
++    guard.ti2Serial6=true;check(!usesTI2OrdinarySerialBalance(guard),"retained Serial6 metadata excluded");guard.ti2Serial6=false;
++    guard.filter1Mode=FilterMode::analog1;check(!usesTI2OrdinarySerialBalance(guard),"Analog path excluded");guard.filter1Mode=FilterMode::lowpass12;
++    guard.filterSaturation=4;check(!usesTI2OrdinarySerialBalance(guard),"Hard retains its independent qualified path");guard.filterSaturation=0;
++    guard.filterRouting=FilterRouting::parallel;check(!usesTI2OrdinarySerialBalance(guard),"Parallel path excluded");guard.filterRouting=FilterRouting::serial;
++    guard.ti2ClassicFilters=false;check(!usesTI2OrdinarySerialBalance(guard),"generic filter fallback excluded");guard.ti2ClassicFilters=true;
++    guard.tiModulation.enabled=false;check(!usesTI2OrdinarySerialBalance(guard),"native authored defaults excluded");
++    check(ti2::serialFilter2Input(1048576,262144,0)==262144,"serial center F2 receives F1");
++    check(ti2::serialFilter2Input(1048576,262144,-4194304)==131072,"negative balance attenuates cascade ingress");
++    check(ti2::serialFilter2Input(1048576,262144,4194304)==655360,"positive balance introduces dry ingress");
++    check(ti2::serialFilter2Input(1048576,262144,-8388608)==262144,"F1 endpoint preserves established F2 history");
++    check(ti2::serialFilterOutput(.25,.125,-4194304)==.25,"negative serial balance adds F1 tap");
++    check(ti2::serialFilterOutput(.25,.125,4194304)==.125,"positive serial balance has no F1 output tap");
++    check(ti2::serialFilterOutput(.25,.125,-8388608)==.25,"F1 endpoint ignores F2 output");
++    for(bool shared:{false,true})for(unsigned count:{1u,2u,3u,4u,8u})
++      for(auto mode:{FilterMode::lowpass12,FilterMode::highpass12}) {
++        Patch p;p.oscillator1=Waveform::saw;p.oscillator2=Waveform::triangle;
++        p.unison=UnisonCount(count);p.tiModulation.enabled=true;p.ti2ClassicFilters=true;
++        p.filterRouting=FilterRouting::serial;p.filter1Mode=mode;p.filter2Mode=FilterMode::lowpass12;
++        p.filterBalance=.37;p.cutoffHz=1700;p.cutoff2Hz=3100;p.keyTracking=0;
++        p.filter1KeyTracking=p.filter2KeyTracking=0;p.gain=.025;p.amplitude={0,.003,.7,.003};
++        EngineCase test(p,48000,true,shared,true,true);
++        allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
++        for(auto& e:test.engines){e->noteOn(48,81);e->noteOn(60,100);e->noteOn(72,117);}
++        test.render(257);
++        for(unsigned raw:{0u,8u,32u,64u,96u,127u,0u,127u,64u}) {
++          p.filterBalance=raw/127.;
++          for(auto& e:test.engines)check(e->setPatch(p),"imported serial held balance edit");
++          for(unsigned block=0;block<5;++block)test.render(257);
++        }
++        for(auto& e:test.engines)e->panic();
++        test.render(257);
++        allocation_probe::trackAllocations=false;
++        check(!allocation_probe::allocations,"imported serial paths and held edits allocation-free");
++        check(test.energy>0,"imported serial parity is audible");
++      }
++}
+ void adaptivePolyphony() {
+     auto engine=std::make_unique<Engine>();
+     check(engine->setAdaptivePolyphony(true),"adaptive policy sets while idle");
+@@ -346,8 +388,8 @@ void adaptivePolyphony() {
+ 
+ }
+ int main() {
+-    cascadePairs();engineParity();sharedUnisonFilter();sharedRecoveredParity();adaptivePolyphony();
+-    std::cout<<"PASS: paired/scalar Cascade histories, literal rounding/saturation, 128 ordinary + 264 shared Engine cases and noalloc";
++    cascadePairs();engineParity();sharedUnisonFilter();sharedRecoveredParity();importedSerialBalanceParity();adaptivePolyphony();
++    std::cout<<"PASS: paired/scalar Cascade histories, literal rounding/saturation, 128 ordinary + 264 shared + 20 imported serial Engine cases and noalloc";
+ #if defined(__aarch64__) && defined(__ARM_NEON)
+     std::cout<<" (AArch64 NEON Unison-lane, shared-stereo and independent-note admission exercised)\n";
+ #else
+diff --git a/tests/ti2_classic_delay_test.cpp b/tests/ti2_classic_delay_test.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/ti2_classic_delay_test.cpp
+@@ -0,0 +1,128 @@
++#include "virion/effects.hpp"
++#include "allocation_probe.hpp"
++#include <array>
++#include <cmath>
++#include <cstdlib>
++#include <iostream>
++
++namespace {
++using namespace virion;
++using Audio = std::array<Stereo, 3001>;
++void check(bool value, const char* message) {
++    if (!value) { std::cerr << "FAIL: " << message << '\n'; std::exit(1); }
++}
++bool near(double a, double b) { return std::abs(a-b) < 1e-13; }
++struct Case {
++    unsigned mode = 2;
++    bool imported = true, curve = false;
++    double mix = 1, feedback = 0, bandwidth = 20;
++    Stereo input{.25, .125};
++};
++EffectsSettings settings(const Case& c) {
++    EffectsSettings s;
++    s.expanded = false;
++    s.chorusMix = s.reverbMix = s.distortionMix = s.phaserMix = 0;
++    s.delayMode = static_cast<std::uint8_t>(c.mode);
++    s.delayType = 0; s.delaySeconds = .02; s.delaySync = false;
++    s.delayMix = c.mix; s.delayFeedback = c.feedback;
++    s.delayModDepthMs = s.delayColor = 0;
++    s.delayBandwidthHz = c.bandwidth;
++    return s;
++}
++Audio pulse(const Case& c) {
++    Effects fx;
++    fx.prepare(48000);
++    std::array<std::int32_t,33> curve{};
++    for (unsigned i=0; i<curve.size(); ++i) curve[i]=std::int32_t(i*i*8191);
++    fx.setTI2SendCurve(c.curve ? &curve : nullptr, true, false);
++    fx.setSettings(settings(c), 120, true, c.imported);
++    Audio result{};
++    allocation_probe::allocations=0; allocation_probe::trackAllocations=true;
++    for (std::size_t i=0; i<result.size(); ++i)
++        result[i]=fx.process(i==0 ? c.input : Stereo{});
++    allocation_probe::trackAllocations=false;
++    check(!allocation_probe::allocations, "Classic pulse processing allocates nothing");
++    for (const auto frame : result)
++        check(std::isfinite(frame.left) && std::isfinite(frame.right), "finite Classic pulse");
++    return result;
++}
++void same(const Audio& a, const Audio& b, const char* message) {
++    for (std::size_t i=0; i<a.size(); ++i)
++        check(a[i].left==b[i].left && a[i].right==b[i].right, message);
++}
++}
++
++int main() {
++    Case c;
++    const auto ratio=pulse(c);
++    for (unsigned i=0; i<ratio.size(); ++i) {
++        check(near(ratio[i].left, i==960 ? .1875 : 0), "2:1 left tap reads the mono input at full delay");
++        check(near(ratio[i].right, i==480 ? .1875 : 0), "2:1 right tap reads the same mono input at half delay");
++    }
++    c.mode=1;
++    const auto simple=pulse(c);
++    for (unsigned i=0; i<simple.size(); ++i)
++        check(near(simple[i].left, i==960 ? .1875 : 0) &&
++              near(simple[i].right, i==960 ? .1875 : 0), "Simple delay returns dual mono");
++
++    c.mode=2; c.input={.25,-.25};
++    const auto cancelled=pulse(c);
++    for (auto frame : cancelled)
++        check(frame.left==0 && frame.right==0, "opposite-polarity input cancels in the mono send");
++    c=Case{}; c.imported=false;
++    const auto native=pulse(c);
++    check(native[480].left==0 && native[480].right==0 &&
++          near(native[960].left,.25) && near(native[960].right,.125),
++          "native-authored fallback keeps its existing stereo timing");
++
++    c=Case{}; c.input={.25,0}; c.feedback=.95*(64./127.);
++    for (unsigned mode : {1u,2u}) {
++        c.mode=mode;
++        const auto feedback=pulse(c);
++        check(near(feedback[960].left,.125) && near(feedback[1920].left,.0625) &&
++              near(feedback[2880].left,.03125), "raw64 feedback halves each full-delay cycle");
++        if (mode==1)
++            check(near(feedback[960].right,.125) && near(feedback[1920].right,.0625),
++                  "Simple delay shares the mono feedback history");
++        else
++            check(near(feedback[480].right,.125) && near(feedback[1440].right,.0625) &&
++                  near(feedback[2400].right,.03125), "2:1 reads offset taps from the long feedback cycle");
++    }
++    for (unsigned raw : {19u,55u,95u,123u}) {
++        c=Case{}; c.curve=true; c.mix=raw/127.; c.mode=1;
++        const auto first=pulse(c);
++        c.mode=2;
++        const auto second=pulse(c);
++        check(first[960].right==second[480].right,
++              "Simple and 2:1 use the same nonlinear TI send response");
++        check(first[0].left==second[0].left && first[0].right==second[0].right,
++              "Simple and 2:1 use the same dry send weight");
++    }
++    c=Case{}; c.curve=true;
++    const auto narrow=pulse(c);
++    c.bandwidth=18000;
++    same(narrow,pulse(c),"inactive tape bandwidth cannot change ordinary Classic 2:1");
++    c.mix=0;
++    const auto off=pulse(c);
++    check(off[0].left==c.input.left && off[0].right==c.input.right,
++          "zero send retains exact dry stereo");
++    for (unsigned i=1; i<off.size(); ++i)
++        check(off[i].left==0 && off[i].right==0, "zero send has no new tail");
++
++    Effects a,b;
++    a.prepare(48000); b.prepare(48000);
++    c=Case{}; c.feedback=.95*(64./127.);
++    auto active=settings(c), previous=active; previous.delayMode=1;
++    a.setSettings(active,120,true,true); b.setSettings(previous,120,true,true);
++    allocation_probe::allocations=0; allocation_probe::trackAllocations=true;
++    for (unsigned i=0; i<3001; ++i) {
++        if (i==600) b.setSettings(active,120,true,true);
++        const auto input=i==0 ? c.input : Stereo{};
++        const auto x=a.process(input), y=b.process(input);
++        if (i>=600) check(x.left==y.left && x.right==y.right,
++                          "changing Simple to 2:1 retains the common mono feedback history");
++    }
++    allocation_probe::trackAllocations=false;
++    check(!allocation_probe::allocations,"held Classic mode edit allocates nothing");
++    std::cout << "PASS: imported Classic mono send, 2:1 timing, Q7 feedback, shared send curve, profile nulls and allocation-free held edits\n";
++}

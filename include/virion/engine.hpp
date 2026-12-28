@@ -530,7 +530,8 @@ private:
             voice.punchFrames = 0;
         }
     }
-    void startVoice(int note, int velocity, std::uint64_t bankOrder=0) {
+    void startVoice(int note, int velocity, std::uint64_t bankOrder=0,
+                    std::optional<double> bankPreviousPitch=std::nullopt) {
         if (note < 0 || note > 127 || velocity < 0 || velocity > 127) return;
         if (velocity == 0) { stopVoice(note); return; }
         const bool connected = !heldKeys_.empty();
@@ -541,8 +542,7 @@ private:
         if (mono && connected && singleTrigger(patch_.keyMode)) {
             retargetMono(note,velocity,false); return;
         }
-        const double previousPitch = previousVoice_ < voices_.size() ?
-            voices_[previousVoice_].note + voices_[previousVoice_].tiGlide : -1.;
+        const double previousPitch = bankPreviousPitch.value_or(previousNotePitch());
         if(ti2FineDrift_ && fineRuntime_.running()) {
             if(activeVoices()!=0)fineRuntime_.stopForUnsupportedScope();
             else {
@@ -666,7 +666,7 @@ public:
         invalidateFilterDesignCache();
         std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
         for(auto& voice:voices_) ::new (static_cast<void*>(&voice)) Voice{};
-        heldKeys_.clear();previousVoice_=voices_.size();arpeggiator_.reset();
+        heldKeys_.clear();seedPreviousNotePitch(-1.);arpeggiator_.reset();
     }
     void panic() {
         controlsSettled_=false;
@@ -679,7 +679,7 @@ public:
                       std::is_nothrow_default_constructible<Voice>::value,
                       "Voice reset requires nonthrowing construction and trivial destruction");
         for (auto& voice : voices_) ::new (static_cast<void*>(&voice)) Voice{};
-        lfos_ = {}; heldKeys_.clear(); previousVoice_ = voices_.size(); tiControllers_.fill(0); effects_.reset(effectsProcessed_); effectsProcessed_=false; arpeggiator_.reset(); sustain_ = false; serial_ = 0;
+        lfos_ = {}; heldKeys_.clear(); seedPreviousNotePitch(-1.); tiControllers_.fill(0); effects_.reset(effectsProcessed_); effectsProcessed_=false; arpeggiator_.reset(); sustain_ = false; serial_ = 0;
         controls_[bend].reset(0.0); controls_[wheel].reset(0.0); controls_[pressure].reset(0.0); controls_[channelGain].reset(1.0);
         midiBendValue_ = 0.; controls_[bendWheel].reset(0.);
         resetFineDriftLifetime();
@@ -792,24 +792,35 @@ public:
     void render(float* left,float* right,std::size_t frames) {
         renderOutput(left,right,frames,nullptr,nullptr);
     }
-    // Voice banks share one effects bus. Globally coupled patches stay on the
-    // original render path so they retain their note and modulation ordering.
-    bool supportsParallelVoiceBanks() const noexcept {
+    bool supportsParallelVoiceBanks(bool sharedPolyphonicGlide=false) const noexcept {
         const auto arp=patch_.arpeggiator.mode;
-        // Matrix mode can distribute played notes when the scheduler's
-        // modulation is only an output. Feedback needs sample-by-sample
-        // interaction between the scheduler and the newest sounding voice.
         const bool schedulable=arp==ArpMode::off ||
             (!tiArpRoutes_ && (arp==ArpMode::matrix || !arpMatrixSourceUsed_));
-        return patch_.keyMode==KeyMode::poly && schedulable &&
-            patch_.tiModulation.portamento==0 && !tiPortamento_ && !ti2FineDrift_;
+        return schedulable && supportsParallelVoiceBanksWithSharedArpeggiator(sharedPolyphonicGlide);
+    }
+    // The coordinator supplies shared scheduler feedback and, when opted in,
+    // the globally previous voice's current pitch at note admission.
+    bool supportsParallelVoiceBanksWithSharedArpeggiator(bool sharedPolyphonicGlide=false) const noexcept {
+        const bool glideSafe=patch_.tiModulation.portamento==0 ||
+            (sharedPolyphonicGlide && patch_.arpeggiator.mode==ArpMode::off);
+        return patch_.keyMode==KeyMode::poly && glideSafe && !tiPortamento_ && !ti2FineDrift_;
     }
     bool arpeggiatorIdle() const noexcept {return arpeggiator_.idle();}
+    bool hasArpeggiatorFeedback() const noexcept {return tiArpRoutes_;}
+    bool usesArpeggiatorSource() const noexcept {return arpMatrixSourceUsed_;}
+#ifdef VIRION_ADAPTER_TEST
+    void setArpeggiatorObserverForTest(Arpeggiator::EventObserver observer,void* context) noexcept {
+        arpeggiator_.setEventObserver(observer,context);
+    }
+#endif
     void holdArpeggiatorKey(int note,int velocity) {arpeggiator_.noteOn(note,velocity);}
     void releaseArpeggiatorKey(int note) {arpeggiator_.noteOff(note);}
     double arpeggiatorMatrixValue() const noexcept {return arpeggiator_.matrixValue();}
     template<class Emit> void tickBankArpeggiator(Emit&& emit) {
         arpeggiator_.tick(sampleRate_,tempo_,std::forward<Emit>(emit));
+    }
+    template<class Emit, class BeforeSchedule> void tickBankArpeggiator(Emit&& emit, BeforeSchedule&& beforeSchedule) {
+        arpeggiator_.tick(sampleRate_,tempo_,std::forward<Emit>(emit),std::forward<BeforeSchedule>(beforeSchedule));
     }
     void advanceBankFreePhase() noexcept {
         for(size_t osc=0;osc<3;++osc) {
@@ -867,7 +878,22 @@ public:
     };
     // The coordinator owns held-key counts for parallel polyphonic rendering.
     // The shared order ranks victims across banks without changing local RNG seeds.
-    void noteOnInVoiceBank(int note,int velocity,std::uint64_t order) {startVoice(note,velocity,order);}
+    void noteOnInVoiceBank(int note,int velocity,std::uint64_t order,
+                           std::optional<double> previousPitch=std::nullopt) {
+        startVoice(note,velocity,order,previousPitch);
+    }
+    // Render owner only, with helpers joined. Like single-bank startVoice,
+    // retain the last voice's pitch after release, even when its AMP is idle.
+    double previousNotePitch() const noexcept {
+        return previousVoice_<voices_.size() ?
+            voices_[previousVoice_].note+voices_[previousVoice_].tiGlide : previousNotePitch_;
+    }
+    // Transfer history when an idle bank is retired/reassigned, or its old
+    // owner is cleared on a coupled-mode transition. Does not retune any voice.
+    void seedPreviousNotePitch(double pitch) noexcept {
+        previousVoice_=voices_.size();
+        previousNotePitch_=std::isfinite(pitch) && pitch>=0. && pitch<=127. ? pitch : -1.;
+    }
     void noteOffInVoiceBank(int note,int velocity) {releasePolyphonicKey(note,velocity);}
     std::optional<BankVoicePriority> bankVoiceStealPriority() const noexcept {
         const auto index=voiceStealIndex(true);
@@ -881,13 +907,15 @@ public:
         return oldest;
     }
     // Report the newest sounding voice even between control ticks. An older
-    // bank must never update the shared effects while that voice owns them.
+    // bank must never update a shared destination while that voice owns it.
     struct BankEffectFrame {
         std::uint64_t order=0;
         bool active=false,update=false;
         Effects::TIMatrixValues values{};
+        std::array<double,3> arpeggiator{};
     };
     bool hasSharedEffectModulation() const noexcept {return tiEffectRoutes_;}
+    bool hasSharedModulation() const noexcept {return hasSharedEffectModulation() || tiArpRoutes_;}
     bool effectsUseDeferredPatchVolume() const noexcept {return effects_.distortionBeforePatchVolume(tiEffectRoutes_);}
     void renderVoiceBank(Stereo* output,std::size_t frames,BankEffectFrame* sharedEffects=nullptr,
                          bool externalArpClock=false,bool firstPhaseAdvanced=false,
@@ -932,15 +960,25 @@ public:
             }
             return;
         }
+        const BankEffectFrame* lastArpUpdate=nullptr;
         for(std::size_t i=0;i<frames;++i) {
             const BankEffectFrame* newest=nullptr;
             for(std::size_t bank=0;bank<banks;++bank) {
                 const auto& candidate=sharedEffects[bank][i];
                 if(candidate.active && (!newest || candidate.order>newest->order))newest=&candidate;
             }
-            if(newest && newest->update)effects_.setTIMatrixValues(newest->values);
+            if(newest && newest->update) {
+                if(tiEffectRoutes_)effects_.setTIMatrixValues(newest->values);
+                if(tiArpRoutes_)lastArpUpdate=newest;
+            }
             const double postGain=postDistortionGains ? postDistortionGains[i] : 1.0;
             writeOutput(processEffects(input[i],postGain),left[i],right[i]);
+        }
+        // There are no scheduling decisions inside this rendered span. The
+        // next decision observes the last update from its newest voice.
+        if(lastArpUpdate) {
+            const auto& offsets=lastArpUpdate->arpeggiator;
+            arpeggiator_.setTIMatrixModulation(offsets[0],offsets[1],offsets[2]);
         }
     }
 private:
@@ -1012,6 +1050,9 @@ private:
         const auto raw=unsigned(std::llround(bounded(patch.oscillatorSectionGain,0.,127./64,1.)*64));
         return ti2::hardVoiceSaturationDrive(ti2FilterTables_,raw);
     }
+    bool useOrdinarySerialBalance(const Patch& patch) const noexcept {
+        return ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix && usesTI2OrdinarySerialBalance(patch);
+    }
     bool useSharedUnisonFilter(const Patch& patch) const noexcept {
         return sharedUnisonFilter_ && patch.unison != UnisonCount::one &&
             !independentSplitFilters(patch) && !useHardVoiceSaturation(patch) &&
@@ -1055,16 +1096,23 @@ private:
         const bool classicMemoA=patch_.oscillator1==Waveform::classic&&(classicGainMemo||(nativeSecondPhase&&patch_.ti2WaveFmAmount));
         const bool classicMemoB=patch_.oscillator2==Waveform::classic&&classicGainMemo;
         const bool classicMemoThird=patch_.oscillator3==Waveform::classic&&classicGainMemo;
+        const bool serialBalance=useOrdinarySerialBalance(patch_);
         const bool parallelFilters=patch_.filterRouting==FilterRouting::parallel || patch_.filterRouting==FilterRouting::split;
         const bool useParallelMix=ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix &&
             ((patch_.ti2ParallelMix && patch_.ti2ClassicFilters) || independentTI2ParallelFilter2(patch_)) &&
             patch_.filterRouting==FilterRouting::parallel &&
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
         const bool originalMix=patch_.ti2OscillatorMix&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasMix;
+        const bool recoveredNoiseAux=originalMix&&ti2TablesLoaded_&&patch_.tiModulation.enabled;
         const bool recoveredRingMix=originalMix&&ti2FiltersLoaded_&&independentTI2RingMix(patch_);
-        const bool recoveredClassicAux = recoveredRingMix && ti2TablesLoaded_ &&
+        const bool silentSplitRing=ti2SplitRingIsSilent(patch_);
+        const bool recoveredClassicRingAux = recoveredRingMix && ti2TablesLoaded_ &&
             patch_.ti2ClassicSourceGain && ti2Oscillators_.hasClassic && !patch_.ti2ClassicCoupled &&
             !patch_.ti2HyperSaw[0] && !patch_.ti2HyperSaw[1];
+        // Widen only Ring's placement. The dry Sub path keeps its previous
+        // admission until its separate saturation interactions are qualified.
+        const bool recoveredClassicAux = recoveredClassicRingAux &&
+            patch_.ti2ClassicFilters && patch_.filterSaturation==0;
         const bool nativeHyperSub=ti2OscillatorsLoaded_&&ti2Oscillators_.hasSubMix&&patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw;
         const auto subWave=patch_.subWaveform==SubWaveform::square?Waveform::pulse:
             patch_.subWaveform==SubWaveform::triangle?Waveform::triangle:Waveform::sine;
@@ -1082,7 +1130,7 @@ private:
         bool mixWeightsReady=false;
         int32_t mixWeightsCoordinate=0;
         std::array<double,2> mixWeights{};
-        ti2::OscillatorAuxiliaryGainMemo subGainMemo, ringGainMemo;
+        ti2::OscillatorAuxiliaryGainMemo subGainMemo, ringGainMemo, noiseGainMemo;
         const bool internalArp=!externalArpClock && patch_.arpeggiator.mode!=ArpMode::off;
         for (std::size_t i = 0; i < frames; ++i) {
             if(i || !firstPhaseAdvanced)advanceBankFreePhase();
@@ -1125,7 +1173,7 @@ private:
             const bool independentRing=recoveredRingMix && c[ringLevel]!=0.0;
             // Recovered TI2 oscillator balance keeps the dry mix independent of the ring send.
             const double inputDenominator=originalMix?1.0:std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+c[osc3Level]+
-                (recoveredRingMix?0.0:c[ringLevel]));
+                (recoveredRingMix||silentSplitRing?0.0:c[ringLevel]));
             // One division per frame. Multiplication can differ by a double
             // rounding bit; the private reciprocal trial screens raw audio.
             const double inputReciprocal=1.0/inputDenominator;
@@ -1171,13 +1219,15 @@ private:
                     const auto subVoice = nativeHyperSub ? 0. : std::clamp(subMix + mod.ti(21), 0., 1.);
                     const auto mainVoice = std::clamp(c[mainLevel] + mod.ti(22), 0., 1.);
                     const auto noiseVoice = std::clamp(c[noiseLevel] + mod.ti(23), 0., 1.);
+                    const auto noiseGain=recoveredNoiseAux&&noiseVoice!=0.?
+                        noiseGainMemo.gain(ti2Tables_,noiseVoice):noiseVoice;
                     const auto thirdVoice = std::clamp(c[osc3Level] + mod.ti(97), 0., 1.);
-                    const auto ringVoice = std::clamp(c[ringLevel] + mod.ti(90), 0., 1.);
+                    const auto ringVoice = silentSplitRing ? 0. : std::clamp(c[ringLevel] + mod.ti(90), 0., 1.);
                     const auto balanceVoice = std::clamp(c[balance] + mod.ti(32), 0., 1.);
                     const auto dryReciprocal = originalMix?1.0:
                         subMix == subVoice && c[mainLevel] == mainVoice && c[noiseLevel] == noiseVoice &&
                         c[osc3Level] == thirdVoice && c[ringLevel] == ringVoice ? inputReciprocal :
-                        1. / std::max(1., mainVoice + subVoice + noiseVoice + thirdVoice + (recoveredRingMix ? 0. : ringVoice));
+                        1. / std::max(1., mainVoice + subVoice + noiseVoice + thirdVoice + (recoveredRingMix||silentSplitRing ? 0. : ringVoice));
                     const auto voiceWeights = !useParallelMix || balanceVoice == c[balance] ? parallelWeights :
                         ti2::parallelMixWeights(ti2FilterTables_, int32_t(std::llround(balanceVoice*127*65536)));
                     std::array<double,2> splitWeights{};
@@ -1188,6 +1238,8 @@ private:
                     }
                     const auto serialTap = balanceVoice == c[balance] ? c[serialFirst] :
                         std::clamp(c[serialFirst] - mod.ti(32), 0., 1.);
+                    const auto serialCoordinate=serialBalance?ti2::filterBalanceCoordinate(ti2FilterTables_,
+                        int32_t(std::llround(balanceVoice*127.0*65536))):0;
                     const auto fmDepthVoice = std::clamp(c[fmDepth] + 48 * mod.fm, 0., 48.);
                     const auto filterGain = std::clamp(1. + mod.filterGain, 0., 2.);
                     const auto wave1 = modulatedWaveform(patch_.oscillator1,0,mod);
@@ -1196,8 +1248,12 @@ private:
                         wave1 != Waveform::wavetable && wave2 != Waveform::wavetable;
                     const auto subGain = recoveredAux && subVoice != 0. && subWave != Waveform::sine ?
                         subSourceScale * subGainMemo.gain(ti2Tables_, subVoice) : subVoice;
-                    const auto ringGain = recoveredAux && ringVoice != 0. ?
+                    const bool recoveredRingAux = recoveredClassicRingAux &&
+                        wave1 != Waveform::wavetable && wave2 != Waveform::wavetable;
+                    const auto ringGain = recoveredRingAux && ringVoice != 0. ?
                         3. * ringGainMemo.gain(ti2Tables_, ringVoice) : ringVoice;
+                    const auto ringSubGain = recoveredRingAux && ringVoice != 0. && subVoice != 0. && subWave != Waveform::sine ?
+                        subSourceScale * subGainMemo.gain(ti2Tables_, subVoice) : subGain;
                     // The gain mapping follows this voice's modulation, but
                     // does not depend on any lane's pitch or sample phase.
                     std::array<ClassicShapeFrame,3> classicShape;
@@ -1263,13 +1319,16 @@ private:
                             const auto word=Filter::inputWord(input);
                             const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
                             first=firstWord/1048576.0;
-                            second=lane.filter2.processWord(parallelFilters?word:firstWord,patch_.filter2Mode)/1048576.0;
+                            const auto secondInput=serialBalance?ti2::serialFilter2Input(word,firstWord,serialCoordinate):
+                                (parallelFilters?word:firstWord);
+                            second=lane.filter2.processWord(secondInput,patch_.filter2Mode)/1048576.0;
                         } else {
                             first=lane.filter1.process(input,patch_.filter1Mode);
                             second=lane.filter2.process(parallelFilters?input:first,patch_.filter2Mode);
                         }
                         double filtered = 0.0;
-                        if (parallelFilters) {
+                        if(serialBalance)filtered=ti2::serialFilterOutput(first,second,serialCoordinate);
+                        else if (parallelFilters) {
                             if(useParallelMix)filtered=voiceWeights[0]*first+voiceWeights[1]*second;
                             else filtered = first + balanceVoice * (second - first);
                         } else {
@@ -1343,7 +1402,7 @@ private:
                                 filterGain / std::max(1.0,mainVoice+subVoice+thirdVoice+noiseVoice);
                             const double input1 = section * (mainVoice*weights[0]*audibleA + subVoice*sub);
                             const double input2 = section * mainVoice*weights[1]*audibleB +
-                                c[sectionLevel]*thirdVoice*audibleThird + noiseVoice*noiseSample;
+                                c[sectionLevel]*thirdVoice*audibleThird + noiseGain*noiseSample;
                             const double first = splitWeights[0] * lane.filter1.process(gain*input1,patch_.filter1Mode);
                             const double second = splitWeights[1] * lane.filter2.process(gain*input2,patch_.filter2Mode);
                             sample.left += first*lane.panLeft + second*lane.splitPan2.left;
@@ -1361,15 +1420,15 @@ private:
                             // The Classic sub belongs to oscillator 1's ring input,
                             // before the independent dry section gain.
                             const double ringSource = subVoice != 0. && subWave != Waveform::sine ?
-                                audibleA + subGain * sub : audibleA;
-                            const double ring = recoveredAux && ringVoice != 0. ?
+                                audibleA + ringSubGain * sub : audibleA;
+                            const double ring = recoveredRingAux && ringVoice != 0. ?
                                 ringGain * ringSource * audibleB : ringVoice * a * b;
-                            mixed=dry+ring+noiseVoice*noiseSample;
+                            mixed=dry+ring+noiseGain*noiseSample;
                         } else {
                             mixed = ti2SectionGain_?
                                 c[sourceSectionLevel]*(mainVoice*oscillatorInput+subGain*sub)+
-                                    c[sectionLevel]*thirdVoice*audibleThird+c[sectionLevel]*ringVoice*a*b+noiseVoice*noiseSample:
-                                c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseVoice*noiseSample;
+                                    c[sectionLevel]*thirdVoice*audibleThird+c[sectionLevel]*ringVoice*a*b+noiseGain*noiseSample:
+                                c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseGain*noiseSample;
                         }
                         const double input=mixed*dryReciprocal*filterGain;
                         if (sharedFilter) {
@@ -1398,10 +1457,12 @@ private:
                             const auto x1=Filter::inputWord(sample.right/unisonDivisor);
                             const auto firstWords=Filter::processRecoveredPair(a.filter1,b.filter1,x0,x1);
                             const auto secondWords=Filter::processRecoveredPair(a.filter2,b.filter2,
-                                parallelFilters?x0:firstWords[0],parallelFilters?x1:firstWords[1]);
+                                serialBalance?ti2::serialFilter2Input(x0,firstWords[0],serialCoordinate):(parallelFilters?x0:firstWords[0]),
+                                serialBalance?ti2::serialFilter2Input(x1,firstWords[1],serialCoordinate):(parallelFilters?x1:firstWords[1]));
                             const auto finish=[&](unsigned channel) {
                                 const double first=firstWords[channel]/1048576.0;
                                 const double second=secondWords[channel]/1048576.0;
+                                if(serialBalance)return ti2::serialFilterOutput(first,second,serialCoordinate);
                                 if(parallelFilters) {
                                     if(useParallelMix)return voiceWeights[0]*first+voiceWeights[1]*second;
                                     return first+balanceVoice*(second-first);
@@ -1470,16 +1531,23 @@ private:
         const bool classicMemoA=patch_.oscillator1==Waveform::classic&&(classicGainMemo||(nativeSecondPhase&&patch_.ti2WaveFmAmount));
         const bool classicMemoB=patch_.oscillator2==Waveform::classic&&classicGainMemo;
         const bool classicMemoThird=patch_.oscillator3==Waveform::classic&&classicGainMemo;
+        const bool serialBalance=useOrdinarySerialBalance(patch_);
         const bool parallelFilters=patch_.filterRouting==FilterRouting::parallel || patch_.filterRouting==FilterRouting::split;
         const bool useParallelMix=ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix &&
             ((patch_.ti2ParallelMix && patch_.ti2ClassicFilters) || independentTI2ParallelFilter2(patch_)) &&
             patch_.filterRouting==FilterRouting::parallel &&
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
         const bool originalMix=patch_.ti2OscillatorMix&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasMix;
+        const bool recoveredNoiseAux=originalMix&&ti2TablesLoaded_&&patch_.tiModulation.enabled;
         const bool recoveredRingMix=originalMix&&ti2FiltersLoaded_&&independentTI2RingMix(patch_);
-        const bool recoveredClassicAux = recoveredRingMix && ti2TablesLoaded_ &&
+        const bool silentSplitRing=ti2SplitRingIsSilent(patch_);
+        const bool recoveredClassicRingAux = recoveredRingMix && ti2TablesLoaded_ &&
             patch_.ti2ClassicSourceGain && ti2Oscillators_.hasClassic && !patch_.ti2ClassicCoupled &&
             !patch_.ti2HyperSaw[0] && !patch_.ti2HyperSaw[1];
+        // Widen only Ring's placement. The dry Sub path keeps its previous
+        // admission until its separate saturation interactions are qualified.
+        const bool recoveredClassicAux = recoveredClassicRingAux &&
+            patch_.ti2ClassicFilters && patch_.filterSaturation==0;
         const bool nativeHyperSub=ti2OscillatorsLoaded_&&ti2Oscillators_.hasSubMix&&patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw;
         const auto subWave=patch_.subWaveform==SubWaveform::square?Waveform::pulse:
             patch_.subWaveform==SubWaveform::triangle?Waveform::triangle:Waveform::sine;
@@ -1497,7 +1565,7 @@ private:
         bool mixWeightsReady=false;
         int32_t mixWeightsCoordinate=0;
         std::array<double,2> mixWeights{};
-        ti2::OscillatorAuxiliaryGainMemo subGainMemo, ringGainMemo;
+        ti2::OscillatorAuxiliaryGainMemo subGainMemo, ringGainMemo, noiseGainMemo;
         const bool internalArp=!externalArpClock && patch_.arpeggiator.mode!=ArpMode::off;
         for (std::size_t i = 0; i < frames; ++i) {
             if(i || !firstPhaseAdvanced)advanceBankFreePhase();
@@ -1540,7 +1608,7 @@ private:
             const bool independentRing=recoveredRingMix && c[ringLevel]!=0.0;
             // Recovered TI2 oscillator balance keeps the dry mix independent of the ring send.
             const double inputDenominator=originalMix?1.0:std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+c[osc3Level]+
-                (recoveredRingMix?0.0:c[ringLevel]));
+                (recoveredRingMix||silentSplitRing?0.0:c[ringLevel]));
             // One division per frame. Multiplication can differ by a double
             // rounding bit; the private reciprocal trial screens raw audio.
             const double inputReciprocal=1.0/inputDenominator;
@@ -1554,6 +1622,7 @@ private:
                 double scale = 0.;
                 double balance = 0., serialTap = 0.;
                 std::array<double, 2> weights{};
+                int32_t serialCoordinate=0;
             };
             FilterVoice pending;
             const auto finishVoice = [&](Voice& voice, Stereo sample) {
@@ -1569,7 +1638,8 @@ private:
                 const double first = firstWord / 1048576.0;
                 const double second = secondWord / 1048576.0;
                 double filtered;
-                if (parallelFilters) {
+                if(serialBalance)filtered=ti2::serialFilterOutput(first,second,note.serialCoordinate);
+                else if (parallelFilters) {
                     if (useParallelMix) filtered = note.weights[0] * first + note.weights[1] * second;
                     else filtered = first + note.balance * (second - first);
                 } else {
@@ -1589,7 +1659,9 @@ private:
                 if (!pending.voice) return;
                 auto& lane = pending.voice->lanes[0];
                 const auto first = lane.filter1.processWord(pending.input, patch_.filter1Mode);
-                const auto second = lane.filter2.processWord(parallelFilters ? pending.input : first, patch_.filter2Mode);
+                const auto secondInput=serialBalance?ti2::serialFilter2Input(pending.input,first,pending.serialCoordinate):
+                    (parallelFilters?pending.input:first);
+                const auto second = lane.filter2.processWord(secondInput, patch_.filter2Mode);
                 finishFilteredVoice(pending, first, second);
                 pending.voice = nullptr;
             };
@@ -1634,17 +1706,21 @@ private:
                     const auto subVoice = nativeHyperSub ? 0. : std::clamp(subMix + mod.ti(21), 0., 1.);
                     const auto mainVoice = std::clamp(c[mainLevel] + mod.ti(22), 0., 1.);
                     const auto noiseVoice = std::clamp(c[noiseLevel] + mod.ti(23), 0., 1.);
+                    const auto noiseGain=recoveredNoiseAux&&noiseVoice!=0.?
+                        noiseGainMemo.gain(ti2Tables_,noiseVoice):noiseVoice;
                     const auto thirdVoice = std::clamp(c[osc3Level] + mod.ti(97), 0., 1.);
-                    const auto ringVoice = std::clamp(c[ringLevel] + mod.ti(90), 0., 1.);
+                    const auto ringVoice = silentSplitRing ? 0. : std::clamp(c[ringLevel] + mod.ti(90), 0., 1.);
                     const auto balanceVoice = std::clamp(c[balance] + mod.ti(32), 0., 1.);
                     const auto dryReciprocal = originalMix?1.0:
                         subMix == subVoice && c[mainLevel] == mainVoice && c[noiseLevel] == noiseVoice &&
                         c[osc3Level] == thirdVoice && c[ringLevel] == ringVoice ? inputReciprocal :
-                        1. / std::max(1., mainVoice + subVoice + noiseVoice + thirdVoice + (recoveredRingMix ? 0. : ringVoice));
+                        1. / std::max(1., mainVoice + subVoice + noiseVoice + thirdVoice + (recoveredRingMix||silentSplitRing ? 0. : ringVoice));
                     const auto voiceWeights = !useParallelMix || balanceVoice == c[balance] ? parallelWeights :
                         ti2::parallelMixWeights(ti2FilterTables_, int32_t(std::llround(balanceVoice*127*65536)));
                     const auto serialTap = balanceVoice == c[balance] ? c[serialFirst] :
                         std::clamp(c[serialFirst] - mod.ti(32), 0., 1.);
+                    const auto serialCoordinate=serialBalance?ti2::filterBalanceCoordinate(ti2FilterTables_,
+                        int32_t(std::llround(balanceVoice*127.0*65536))):0;
                     const auto fmDepthVoice = std::clamp(c[fmDepth] + 48 * mod.fm, 0., 48.);
                     const auto filterGain = std::clamp(1. + mod.filterGain, 0., 2.);
                     const auto wave1 = modulatedWaveform(patch_.oscillator1,0,mod);
@@ -1653,8 +1729,12 @@ private:
                         wave1 != Waveform::wavetable && wave2 != Waveform::wavetable;
                     const auto subGain = recoveredAux && subVoice != 0. && subWave != Waveform::sine ?
                         subSourceScale * subGainMemo.gain(ti2Tables_, subVoice) : subVoice;
-                    const auto ringGain = recoveredAux && ringVoice != 0. ?
+                    const bool recoveredRingAux = recoveredClassicRingAux &&
+                        wave1 != Waveform::wavetable && wave2 != Waveform::wavetable;
+                    const auto ringGain = recoveredRingAux && ringVoice != 0. ?
                         3. * ringGainMemo.gain(ti2Tables_, ringVoice) : ringVoice;
+                    const auto ringSubGain = recoveredRingAux && ringVoice != 0. && subVoice != 0. && subWave != Waveform::sine ?
+                        subSourceScale * subGainMemo.gain(ti2Tables_, subVoice) : subGain;
                     // The gain mapping follows this voice's modulation, but
                     // does not depend on any lane's pitch or sample phase.
                     std::array<ClassicShapeFrame,3> classicShape;
@@ -1756,15 +1836,15 @@ private:
                                 c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird);
                             // Match the scalar Classic sub/ring topology.
                             const double ringSource = subVoice != 0. && subWave != Waveform::sine ?
-                                audibleA + subGain * sub : audibleA;
-                            const double ring = recoveredAux && ringVoice != 0. ?
+                                audibleA + ringSubGain * sub : audibleA;
+                            const double ring = recoveredRingAux && ringVoice != 0. ?
                                 ringGain * ringSource * audibleB : ringVoice * a * b;
-                            mixed=dry+ring+noiseVoice*noiseSample;
+                            mixed=dry+ring+noiseGain*noiseSample;
                         } else {
                             mixed = ti2SectionGain_?
                                 c[sourceSectionLevel]*(mainVoice*oscillatorInput+subGain*sub)+
-                                    c[sectionLevel]*thirdVoice*audibleThird+c[sectionLevel]*ringVoice*a*b+noiseVoice*noiseSample:
-                                c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseVoice*noiseSample;
+                                    c[sectionLevel]*thirdVoice*audibleThird+c[sectionLevel]*ringVoice*a*b+noiseGain*noiseSample:
+                                c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseGain*noiseSample;
                         }
                         const double input=mixed*dryReciprocal*filterGain;
                         if(recovered){filterInputs[index]=input;continue;}
@@ -1773,13 +1853,16 @@ private:
                             const auto word=Filter::inputWord(input);
                             const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
                             first=firstWord/1048576.0;
-                            second=lane.filter2.processWord(parallelFilters?word:firstWord,patch_.filter2Mode)/1048576.0;
+                            const auto secondInput=serialBalance?ti2::serialFilter2Input(word,firstWord,serialCoordinate):
+                                (parallelFilters?word:firstWord);
+                            second=lane.filter2.processWord(secondInput,patch_.filter2Mode)/1048576.0;
                         } else {
                             first=lane.filter1.process(input,patch_.filter1Mode);
                             second=lane.filter2.process(parallelFilters?input:first,patch_.filter2Mode);
                         }
                         double filtered = 0.0;
-                        if (parallelFilters) {
+                        if(serialBalance)filtered=ti2::serialFilterOutput(first,second,serialCoordinate);
+                        else if (parallelFilters) {
                             if(useParallelMix)filtered=voiceWeights[0]*first+voiceWeights[1]*second;
                             else filtered = first + balanceVoice * (second - first);
                         } else {
@@ -1802,16 +1885,19 @@ private:
                             const auto x1=Filter::inputWord(filterInputs[index+1]);
                             const auto f=Filter::processRecoveredPair(a.filter1,b.filter1,x0,x1);
                             const auto g=Filter::processRecoveredPair(a.filter2,b.filter2,
-                                parallelFilters?x0:f[0],parallelFilters?x1:f[1]);
+                                serialBalance?ti2::serialFilter2Input(x0,f[0],serialCoordinate):(parallelFilters?x0:f[0]),
+                                serialBalance?ti2::serialFilter2Input(x1,f[1],serialCoordinate):(parallelFilters?x1:f[1]));
                             for(unsigned j=0;j<2;++j){first[j]=f[j]/1048576.0;second[j]=g[j]/1048576.0;}
                         } else {
                             const auto f=a.filter1.processWord(x0,patch_.filter1Mode);
                             first[0]=f/1048576.0;
-                            second[0]=a.filter2.processWord(parallelFilters?x0:f,patch_.filter2Mode)/1048576.0;
+                            second[0]=a.filter2.processWord(serialBalance?ti2::serialFilter2Input(x0,f,serialCoordinate):
+                                (parallelFilters?x0:f),patch_.filter2Mode)/1048576.0;
                         }
                         for(unsigned j=0;j<(pair?2u:1u);++j) {
                             double filtered;
-                            if(parallelFilters) {
+                            if(serialBalance)filtered=ti2::serialFilterOutput(first[j],second[j],serialCoordinate);
+                            else if(parallelFilters) {
                                 if(useParallelMix)filtered=voiceWeights[0]*first[j]+voiceWeights[1]*second[j];
                                 else filtered=first[j]+balanceVoice*(second[j]-first[j]);
                             } else {
@@ -1839,7 +1925,7 @@ private:
                     if constexpr (AcrossNotes) {
                         if (recovered) {
                             const FilterVoice note{&voice, Filter::inputWord(filterInputs[0]),
-                                scale, balanceVoice, serialTap, voiceWeights};
+                                scale, balanceVoice, serialTap, voiceWeights, serialCoordinate};
                             if (pending.voice) {
                                 const auto& a = filterCopyStamps_[std::size_t(pending.voice - voices_.data())];
                                 const auto& b = filterCopyStamps_[std::size_t(&voice - voices_.data())];
@@ -1852,8 +1938,9 @@ private:
                                     const auto first = Filter::processRecoveredPair(pendingLane.filter1,
                                         currentLane.filter1, pending.input, note.input);
                                     const auto second = Filter::processRecoveredPair(pendingLane.filter2,
-                                        currentLane.filter2, parallelFilters ? pending.input : first[0],
-                                        parallelFilters ? note.input : first[1]);
+                                        currentLane.filter2,
+                                        serialBalance?ti2::serialFilter2Input(pending.input,first[0],pending.serialCoordinate):(parallelFilters?pending.input:first[0]),
+                                        serialBalance?ti2::serialFilter2Input(note.input,first[1],note.serialCoordinate):(parallelFilters?note.input:first[1]));
                                     finishFilteredVoice(pending, first[0], second[0]);
                                     finishFilteredVoice(note, first[1], second[1]);
                                     pending.voice = nullptr;
@@ -1982,11 +2069,16 @@ private:
             shared->active=newest!=nullptr;
             shared->order=newest?newest->bankOrder:0;
             shared->update=newest && tick;
-            if(shared->update)Effects::copyTIMatrixValues(newest->tiOffsets,shared->values);
+            if(shared->update) {
+                const auto& offsets=newest->tiOffsets;
+                if(tiEffectRoutes_)Effects::copyTIMatrixValues(offsets,shared->values);
+                if(tiArpRoutes_)shared->arpeggiator={offsets[114],offsets[115],offsets[116]};
+            }
+            return;
         }
         if(!newest || !tick)return;
         const auto& offsets=newest->tiOffsets;
-        if(tiEffectRoutes_ && !shared)effects_.setTIMatrixModulation(offsets);
+        if(tiEffectRoutes_)effects_.setTIMatrixModulation(offsets);
         if(tiArpRoutes_)arpeggiator_.setTIMatrixModulation(offsets[114],offsets[115],offsets[116]);
     }
     static BankVoicePriority bankVoicePriority(const Voice& voice) noexcept {
@@ -2640,6 +2732,10 @@ private:
             if (settings.enabled) { voice.tiOffsets.fill(0.); voice.tiDepthOffsets.fill(0.); }
         }
         if (!settings.enabled) return;
+        // Static classic FM is audible without a modulation assignment.
+        // Coupled/advanced source consumers keep their independent contracts.
+        tiFmDepths_ = !patch_.ti2ClassicCoupled && patch_.oscillator2 != Waveform::wavetable &&
+            !patch_.ti2HyperSaw[1] && settings.classicFmSource < 4 && settings.classicFmAmount != 0;
         tiNoiseColor_ = settings.noiseColor != 64;
         for (const auto id : settings.softDestinations) {
             tiLegacyEffectModules_ |= Effects::tiLegacyModuleForSoftDestination(id);
@@ -3532,6 +3628,7 @@ private:
     bool tiPunch_ = false, tiFmDepths_ = false;
     HeldKeys heldKeys_;
     std::size_t previousVoice_ = std::numeric_limits<std::size_t>::max();
+    double previousNotePitch_ = -1.;
     double midiBendValue_ = 0.;
     std::array<bool, 2> lfoOutputNeeded_{{false,false}};
     std::array<Smoother, controlCount> controls_{};

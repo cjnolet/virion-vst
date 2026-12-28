@@ -33,6 +33,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT=Path(__file__).resolve().parents[2]
 PROJECT=ROOT/'mpc/Virion'
 BG='#141517';PANEL='#212225';EDGE='#393b40';WHITE='#f4f3ef';MUTED='#aeb0b7';RED='#ed2443'
+HEADER_BRANDING='header-branding.png'
 
 
 def font(size,bold=False):
@@ -53,7 +54,7 @@ ENGINE_SETTINGS=(('project.engineThread','EngineThread','ENGINE THREAD','On audi
                  ('project.adaptivePolyphony','AdaptivePolyphony','VOICE BUDGET','On audio restart',581,150))
 VOICE_SETTINGS=('keyMode','tiModulation.portamento')
 AMP_SETTINGS=('amplitudeVelocityAmount','ti2Amplitude3')
-SETTINGS_HEALTH_LIGHTS=(('AUDIO ENGINE',878,(1,2)),('VOICE STEAL',1084,(2,3)))
+SETTINGS_HEALTH_LIGHTS=(('AUDIO ENGINE',660,(1,2)),('VOICE STEAL',866,(2,3)))
 SETTINGS_HEALTH_COLOURS=(('ok','ff64d594'),('warning','fff45365'))
 SETTINGS_HEALTH_CHOICES=('Healthy','Audio missed','Audio missed and voice stolen','Voice stolen')
 LEGACY_ENVELOPE_FIELDS=('ti2Amplitude','ti2FilterEnvelope',
@@ -244,7 +245,7 @@ def build_pages(parameters,*,native_tabs=False):
     if native_tabs:
         page('SETTINGS','SETTINGS',[*VOICE_SETTINGS,'gain','project.masterVolume',
                                     *(setting[0] for setting in ENGINE_SETTINGS),
-                                    'project.engineWorkerCount'],'settings')
+                                    'project.engineWorkers'],'settings')
     missing=set(range(len(parameters)))-used
     if missing:raise ValueError('Unplaced parameters: '+str([parameters[i]['id'] for i in missing]))
     assert len(pages)<=32
@@ -279,12 +280,38 @@ def make_assets(out):
         im=Image.new('RGBA',(128,48));d=ImageDraw.Draw(im);d.rounded_rectangle((0,0,127,47),radius=6,fill='#a21931' if selected else '#292c31',outline=RED if selected else EDGE,width=2);im.save(out/f'graph-select-{"on" if selected else "off"}.png')
 
 
+def make_header_branding(out):
+    assets = ROOT / 'mpc-skin/assets'
+    def fitted_logo(filename, size):
+        with Image.open(assets / filename) as source:
+            logo = source.convert('RGBA')
+        # Size the marks by their visible ink, excluding faint alpha at the edge.
+        visible = logo.getchannel('A').point(lambda alpha: 255 if alpha >= 32 else 0).getbbox()
+        logo = logo.crop(visible)
+        logo.thumbnail(size, Image.Resampling.LANCZOS)
+        return logo
+
+    virion = fitted_logo('virion-logo.png', (192, 56))
+    freqheads = fitted_logo('freqheads-logo.png', (172, 44))
+
+    # The existing title slot becomes one inert image for both logos. Keep its
+    # center transparent so page titles and live Settings readouts can cross it.
+    left, right = 24, 1256
+    height = max(virion.height, freqheads.height)
+    strip = Image.new('RGBA', (right - left, height))
+    strip.alpha_composite(virion, (0, (height - virion.height) // 2))
+    strip.alpha_composite(freqheads, (strip.width - freqheads.width, (height - freqheads.height) // 2))
+    strip.save(out / HEADER_BRANDING, optimize=True)
+    return left, (72 - height) // 2, strip.width, height
+
+
 def build(sdk, *, native_tabs=False):
     sys.path.insert(0,str(sdk/'tools'));import gen_ui as ui
     params=json.loads((PROJECT/'parameters.json').read_text());pages=build_pages(params,native_tabs=native_tabs)
     out=PROJECT/'skins';out.mkdir(exist_ok=True)
     previews=PROJECT/'build/previews';previews.mkdir(parents=True,exist_ok=True)
     make_assets(out)
+    branding=make_header_branding(out) if native_tabs else None
     mpc_filter_panels.assets(out,font)
     mpc_extra_panels.assets(out,font)
     mpc_source_panels.assets(out,font)
@@ -510,8 +537,10 @@ def build(sdk, *, native_tabs=False):
         section=page['section'];sub=subcounts.get(section,0);subcounts[section]=sub+1
         assert sub<8
         surface=theme.surface();static_text=[];static_shapes=[];d=theme.PanelDraw(surface,native_text=static_text,native_shapes=static_shapes)
-        d.text((26,18),'VIRION',font=font(33,True),fill=WHITE)
-        d.text((226,25),'PERFORMANCE' if page['kind']=='macros' else page['title'],font=font(20,True),fill=WHITE)
+        branded=native_tabs and not page.get('native_hidden')
+        if not branded:
+            d.text((26,18),'VIRION',font=font(33,True),fill=WHITE)
+        d.text((242 if branded else 226,25),'PERFORMANCE' if page['kind']=='macros' else page['title'],font=font(20,True),fill=WHITE)
         children=[];rects=[];slots=[];mapping={f'Q-Link {n}':-1 for n in range(1,17)}
         for identity,name,_,x,_ in (() if native_tabs else HEADER_LEVELS):
             children.append(ui.entry(name,'Header'+name,ui.obj(('version',1),('handleName','Data')),
@@ -538,10 +567,12 @@ def build(sdk, *, native_tabs=False):
                     if state=='warning':
                         mpc_extra_panels.when(lamp,f'RangedEnabling/{first}/{last}/4/{handle}',ui)
                     children.append(lamp)
-            for name,identity,bounds in (
-                    ('Audio engine status','visual.settings.audioIssue','902 46 170 21'),
-                    ('Voice allocation status','visual.settings.noteAllocation','1108 46 150 21')):
-                status=label(name,None,bounds,14,'ffb8bac0',kind='Value')
+            readouts=(
+                ('Audio engine status','visual.settings.missedCallbacks',200,12),
+                ('Voice allocation status','visual.settings.noteAllocation',150,14),
+            )
+            for (_,x,_),(name,identity,width,size) in zip(SETTINGS_HEALTH_LIGHTS,readouts):
+                status=label(name,None,f'{x+24} 46 {width} 21',size,'ffb8bac0',kind='Value')
                 status_remap=mpc_navigation.get(mpc_navigation.get(status,'handle remapping'),'map')
                 status_remap.append(ui.obj(('key','Data'),('value',f'Parameter {byid[identity]}')))
                 children.append(status)
@@ -566,19 +597,10 @@ def build(sdk, *, native_tabs=False):
                 children.append(engine_control(identity,key,title,'',x,y,224,64))
                 slots.append(dict(index=byid[identity],x=x,y=y,w=224,h=64,style='engineSetting',
                                   caption=title))
-            index=byid['project.engineWorkerCount']
-            children.append(label('Worker count title','WORKERS · WHEN IDLE','992 345 224 26',17,'fff4f3ef'))
-            for choice,workers in enumerate((1,2,4)):
-                x=992+74*choice
-                for enabled in (False,True):
-                    art=Image.new('RGBA',(66,40))
-                    draw=ImageDraw.Draw(art)
-                    draw.rounded_rectangle((0,0,65,39),radius=5,fill=RED if enabled else BG,outline=EDGE)
-                    draw.text((33,20),str(workers),font=font(17,True),fill=WHITE,anchor='mm')
-                    art.save(out/f'engine-workers-{workers}-{int(enabled)}.png')
-                data=ui.button_data(f'engine-workers-{workers}-1.png',f'engine-workers-{workers}-0.png',choice,3)
-                children.append(ui.entry(f'Engine workers {workers}','Button',data,f'{x} 373 66 40',
-                    'Yes','Show','Always',remap=[('Data',f'Parameter {index}')]))
+            index=byid['project.engineWorkers']
+            children.append(control(index,992,302,224,124,'mixerMain','ENGINE WORKERS'))
+            slots.append(dict(index=index,x=992,y=302,w=224,h=124,style='mixerMain',caption='ENGINE WORKERS'))
+            mapping['Q-Link 12']=index
             children.append(label('Patch complexity title','PATCH COMPLEXITY (EST.)',
                                   '512 432 520 28',16,'fff4f3ef'))
             for identity,name,area in [
@@ -807,7 +829,12 @@ def build(sdk, *, native_tabs=False):
         for slot in slots:
             assert slot['x']>=0 and slot['y']>=0 and slot['x']+slot['w']<=1280 and slot['y']+slot['h']<=628
         bg=f'page-{pi:02d}.png';panel=mpc_static_panels.save_panel(surface,static_text,out,bg,font,native_shapes=static_shapes)
-        root=ui.component_definition([],mpc_static_panels.native_components(ui,panel,definitions)+children,'ff141517')
+        artwork=mpc_static_panels.native_components(ui,panel,definitions)
+        if branded:
+            data=ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image',HEADER_BRANDING))
+            artwork.append(ui.entry('Native panel brand marks','Image',data,
+                ' '.join(map(str,branding)),'No','Show','Always'))
+        root=ui.component_definition([],artwork+children,'ff141517')
         tabs.append(ui.obj(('version',1),('tabName',section if sub==0 else f'{section} {sub+1}'),('fnKeyIndex',section_names.index(section)),('fnKeySubIndex',sub),('componentDefinition',root),('qlinkBoundsData',rects)))
         bank_direction='Column' if page.get('combined_sources') or page['kind'] in ('oscillators','filterpanels','lfopanels') else 'RowTopDown'
         qlinks.append(ui.obj(('Tab',section_names.index(section)+1),('SubTab',sub+1),('Bank Direction',bank_direction),('Q-Links',ui.Obj(list(mapping.items())))))
@@ -853,11 +880,11 @@ def build(sdk, *, native_tabs=False):
         with Image.open(out/name) as asset:report['decoded_png_bytes']+=asset.width*asset.height*4
     (ROOT/'build/native-curve-inventory.json').write_text(json.dumps(report,indent=2)+'\n')
     (PROJECT/'skin-layout.json').write_text(json.dumps(layout,indent=2)+'\n')
-    render_previews(out,previews,layout,params,section_names,native_tabs=native_tabs)
+    render_previews(out,previews,layout,params,section_names,native_tabs=native_tabs,branding=branding)
     print(f'Built {len(tabs)} pages, {len(section_names)} sections, {len(params)} bound parameters and {selector_count} shared dropdowns at 1280 x 628.')
 
 
-def render_previews(skins,out,pages,params,sections,*,native_tabs):
+def render_previews(skins,out,pages,params,sections,*,native_tabs,branding):
     rendered=PROJECT/'build/preview-values.json'
     actual=json.loads(rendered.read_text()) if rendered.exists() else {}
     values=actual.get('values',[])
@@ -929,6 +956,8 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
                 dual['classic_dual_text']=f'{wave} / {min(wave+1,64)} {blend}%' if 0<blend<100 else f'{wave+(blend==100)} '+('Sine' if wave+(blend==100)==1 else 'Triangle' if wave+(blend==100)==2 else 'Spectral')
             else:dual['classic_dual_text']=f"{50+dual['default']*50:.1f}%"
         im=Image.open(skins/page['background']).convert('RGBA');d=ImageDraw.Draw(im)
+        if branding:
+            paste(im,HEADER_BRANDING,*branding[:2])
         for slot in page['slots']:
             if slot.get('region') is not None and round(params[byid[f"source{slot['source']}.classic.pulseRegion"]]['default'])!=slot['region']:continue
             if slot.get('detail_state') is not None and round(params[byid['ui.filter.settings']]['default'])!=slot['detail_state']:continue
@@ -1102,14 +1131,13 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
         mpc_control_theme.render(SimpleNamespace(page=page,draw=d,params=params,paste=paste,image=im,font=font,value=value,actual=actual,skins=skins))
         if page['kind']=='settings':
             health=round(params[byid['visual.settings.health']]['default'])
+            missed=round(params[byid['visual.settings.missedCallbacks']]['default'])
+            audio_health_x=SETTINGS_HEALTH_LIGHTS[0][1]
+            d.text((audio_health_x+24,56),f'Ready / {missed} missed',font=font(12),fill=MUTED,anchor='lm')
             for title,x,(first,last) in SETTINGS_HEALTH_LIGHTS:
                 _,colour=SETTINGS_HEALTH_COLOURS[first<=health<=last]
                 d.rectangle((x+1,29,x+14,42),fill='#'+colour[2:])
                 d.text((x+24,36),title,font=font(15),fill=WHITE,anchor='lm')
-            selected=round(params[byid['project.engineWorkerCount']]['default'])
-            d.text((992,358),'WORKERS · ON RESUME',font=font(17),fill=WHITE,anchor='lm')
-            for choice,workers in enumerate((1,2,4)):
-                paste(im,f'engine-workers-{workers}-{int(choice==selected)}.png',992+74*choice,373)
             score=params[byid['visual.patchComplexity']]['default']
             capacity=max(0,min(100,params[byid['visual.patchCapacity']]['default']))
             complexity_fill=1-capacity/100
@@ -1120,8 +1148,9 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
             d.rectangle((512,473,1214,495),fill='#393b40',outline='#62666e')
             if complexity_fill>0:d.rectangle((513,474,513+round(700*complexity_fill),494),fill='#ff304a')
             d.text((512,523),f'{capacity:.1f}% reference capacity',font=font(16),fill=WHITE,anchor='lm')
-            d.text((928,523),'Voice limit 16',font=font(16),fill=WHITE,anchor='lm')
-            d.text((512,553),f'Usable notes {note_limit} / 16',font=font(16),fill=WHITE,anchor='lm')
+            voices=16*params[byid['project.engineWorkers']]['default']
+            d.text((928,523),f'Voice limit {voices}',font=font(16),fill=WHITE,anchor='lm')
+            d.text((512,553),f'Usable notes {note_limit} / {voices}',font=font(16),fill=WHITE,anchor='lm')
             d.text((928,553),f'Global FX: {effects} enabled',font=font(16),fill=WHITE,anchor='lm')
         if 'navigation_button_x' in page:
             nav_x=page['navigation_button_x']

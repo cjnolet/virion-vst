@@ -138,6 +138,32 @@ The added reported latency is the greater of 256 host samples and the host's dec
 
 ## Build dependency
 
+### TI equalizer coefficient consumer
+
+The EDM256 research candidate retains DSP Lab's double-precision
+`biquadTransposed` state/update kernel and `1e-20` denormal floor. Virion owns
+the TI-only coefficient design in `ti2_equalizer_controls.hpp`. Mid-band
+frequency/Q conversion happens when effective settings reach the effects
+consumer, including matrix gain changes. Stored frequency/Q carriers and
+native-authored generic EQ retain their existing contracts.
+
+Imported TI shelves use a measured first-order approximation through the same
+kernel, with zero second-order coefficients. Positive gains keep a fixed pole;
+cuts shift the analog-domain pole before digital conversion. Native quarter-dB
+gain carriers convert to amplitude with `exp2(db/6)`. This is a measured control
+model, not recovered firmware arithmetic. Calibration and response checks cover
+44.1/48 kHz; other rates retain a bounded approximation without a new reference
+match claim. Coefficient updates allocate nothing and add no audio delay.
+
+These are intentional TI sound changes, separate from the byte-preserving
+runtime extraction objective below. Native-authored EQ stays on its original
+generic path. See the [EDM256 campaign report](research/edm-parity-256.md)
+and response evidence: all66 new
+shelf controls pass the predeclared.15dB target, while eleven strong-boost
+conditions and a low-frequency Mid boundary remain unresolved. The strong-boost
+input-level dependency requires a separate stage investigation, rather than
+fitting a compensating gain or clipping the new response.
+
 Install `requirements-dsp-lab.txt` with the Python used by the build before compiling. The pin selects immutable shared source; no sibling-checkout include fallback or copied shared headers are used. Native binaries embed the code and need no Python/DSP Lab installation on a DAW or MPC. Rebuild after upgrading the pin. Retain the existing floating-point flags and denormal behavior.
 
 The MPC Engine Thread build retains the SPSC queue and its contiguous spans
