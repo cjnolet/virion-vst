@@ -41,6 +41,8 @@ def main():
     if not (sdk/'framework/mpc_plugin.h').exists():parser.error('SDK framework not found')
     (ROOT/'build').mkdir(exist_ok=True)
     (PROJECT/'build').mkdir(exist_ok=True)
+    order_profile=PROJECT/'Content/virion-parameter-order.profile'
+    order_profile.unlink(missing_ok=True)
     # This optional local resource stays ignored with the other personal tables.
     filter_resource=ROOT/'private/filter-integration/ti2-filter-v2.tables'
     if filter_resource.exists():shutil.copy2(filter_resource,PROJECT/'Content/ti2-filter.tables')
@@ -96,6 +98,8 @@ def main():
     runtime_skins=PROJECT/'build/FreqHeads - VST - Virion/Plugin Skins'
     compact_runtime=args.target=='all' and not args.full_host_parameters
     if args.target=='all' and runtime_skins.is_dir():
+        runtime_order_profile=runtime_skins.parent/'Content/virion-parameter-order.profile'
+        runtime_order_profile.unlink(missing_ok=True)
         profile=runtime_skins.parent/'Content/virion-wavetable-paths.profile'
         profile.unlink(missing_ok=True)
         if args.dense_wavetable_paths:
@@ -190,6 +194,7 @@ def main():
     run([ROOT/'build/ti-filter-controls-test'])
     run([sys.executable,ROOT/'mpc-skin/tests/mpc_skin_test.py','--sdk',sdk,'--native-tabs'])
     run([sys.executable,ROOT/'mpc-skin/tests/mpc_static_panels_test.py'])
+    run([sys.executable,ROOT/'mpc-skin/tests/mpc_parameter_catalog_test.py'])
     if args.scope_paths:
         run([sys.executable,ROOT/'mpc-skin/tests/scope_path_skin_test.py','--sdk',sdk])
     native=PROJECT/'build/native'/('virion.dylib' if platform.system()=='Darwin' else 'virion.dll' if platform.system()=='Windows' else 'virion.so')
@@ -198,6 +203,12 @@ def main():
     # exercises the actual worker, latency and queue recovery separately.
     offline_host_env=dict(env,VIRION_SYNC_HOST_TEST='1')
     run([host,native,'test','--seconds','3','--wav',ROOT/'build/virion-mpc-host.wav'],environment=offline_host_env)
+    run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_parameter_order_test.cpp',
+         ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-parameter-order-test'])
+    run([ROOT/'build/mpc-parameter-order-test','--legacy'],environment=testenv)
+    presentation_folder=runtime_skins.parent if args.target=='all' else PROJECT
+    run([ROOT/'build/mpc-parameter-order-test','--sorted' if compact_runtime else '--legacy'],
+        environment=dict(env,MPC_PLUGIN_FOLDER=str(presentation_folder)))
     if args.target=='all':
         folder=PROJECT/'build/FreqHeads - VST - Virion'
         if (folder/'Content'/PROFILE_FILE).exists() or (folder/'Presets').exists():

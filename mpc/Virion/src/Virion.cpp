@@ -40,7 +40,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=124;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=130;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -89,8 +89,8 @@ public:
         stopVisuals_.store(true);
         if(visualThread_.joinable())visualThread_.join();
     }
-    // The MPC skin sees a bounded parameter index space. Borrow retired
-    // display slots at that boundary and keep all internal IDs canonical.
+    // The standalone profile defines the actual host enumeration. Internal
+    // patch IDs remain canonical; old alias profiles are still readable.
     int canonicalHostParameter(int index) const {
         if(!canonicalHostParameters_.empty())
             return index>=0 && size_t(index)<canonicalHostParameters_.size()?canonicalHostParameters_[size_t(index)]:-1;
@@ -106,6 +106,10 @@ public:
         if(!hostProjectionValid_)return -1;
         return canonicalHostParameters_.empty()?kParamCount:int(canonicalHostParameters_.size());
     }
+    bool sortedHostParameters()const {return !hostParameterNames_.empty();}
+    const char* orderedHostParameterName(int host)const {
+        return host>=0 && size_t(host)<hostParameterNames_.size()?hostParameterNames_[size_t(host)].c_str():nullptr;
+    }
 private:
     int legacyHostParameter(int index) const {
         if(!nativeTabs_ || index<kNativeMpcParameterLimit || index>=kParamCount)return index;
@@ -118,13 +122,15 @@ private:
         hostProjectionValid_=false;
         std::string version;
         int internalCount=0,hostCount=0;
-        if(!(profile>>version>>internalCount>>hostCount) || version!="VIRION_MPC_PARAMETERS_1" ||
+        if(!(profile>>version>>internalCount>>hostCount) ||
+           (version!="VIRION_MPC_PARAMETERS_1" && version!="VIRION_MPC_PARAMETERS_2") ||
            internalCount!=kParamCount || hostCount<=0 || hostCount>kNativeMpcParameterLimit)return;
+        const bool sorted=version=="VIRION_MPC_PARAMETERS_2";
         std::vector<int> canonical(hostCount,-1),projected(kParamCount,-1);
         for(int hostIndex=0;hostIndex<hostCount;++hostIndex) {
             int index=0;
             if(!(profile>>index) || index < -1 || index>=kParamCount)return;
-            if(index<0)continue;
+            if(index<0){if(sorted)return;continue;}
             if(projected[size_t(index)]>=0)return;
             canonical[size_t(hostIndex)]=index;
             projected[size_t(index)]=hostIndex;
@@ -133,9 +139,23 @@ private:
             const auto& parameter=param(index);
             if(parameter.automatable && parameter.id.rfind("browser.",0)!=0 &&
                parameter.id.rfind("ui.",0)!=0 && parameter.id.rfind("visual.",0)!=0 &&
-               projected[size_t(index)]!=legacyHostParameter(index))return;
+               (sorted?projected[size_t(index)]<0:projected[size_t(index)]!=legacyHostParameter(index)))return;
         }
-        if(canonical.front()!=0 || (profile>>version))return;
+        std::vector<std::string> names;
+        if(sorted) {
+            std::string line;
+            if(!std::getline(profile,line) || line.find_first_not_of(" \t\r")!=std::string::npos)return;
+            names.reserve(size_t(hostCount));
+            for(int host=0;host<hostCount;++host) {
+                if(!std::getline(profile,line))return;
+                if(!line.empty() && line.back()=='\r')line.pop_back();
+                if(line.empty() || line.size()>31 || line.front()==' ' || line.back()==' ' ||
+                   std::any_of(line.begin(),line.end(),[](unsigned char c){return c<32 || c==127;}))return;
+                names.push_back(line);
+            }
+        }
+        if((!sorted && canonical.front()!=0) || (profile>>version))return;
+        hostParameterNames_=std::move(names);
         canonicalHostParameters_=std::move(canonical);
         projectedHostParameters_=std::move(projected);
         for(size_t group=0;group<kMatrixChoiceControls.size();++group) {
@@ -1119,7 +1139,7 @@ public:
         using namespace virion_ti_soft;
         const int slot=nativeTabs_?forHandle(index):-1;
         if(slot<0 || index!=knob(slot))return false;
-        formatSoftKnobCaption(slot,out);
+        out=hostNames[size_t(slot)];
         return true;
     }
     VstIntPtr setMasterVolumeText(const char* text) {
@@ -1580,7 +1600,11 @@ public:
             }
             return true;
         }
-        if(index==kVisualFrameIndex){out="0.1.24";return true;}
+        if(index==kVisualFrameIndex){
+            const int revision=info().version;
+            char text[32];std::snprintf(text,sizeof(text),"%d.%d.%d",revision/10000,(revision/100)%100,revision%100);
+            out=text;return true;
+        }
         const auto& id=param(index).id;
         for(const int follow:kClassicKeyFollowParameters)if(index==follow) {
             const double displayed=plain;
@@ -4919,6 +4943,7 @@ private:
     std::atomic<bool> stopVisuals_{false},visualDirty_{true};
     std::atomic<double> visualRate_{48000};
     std::vector<int> canonicalHostParameters_,projectedHostParameters_;
+    std::vector<std::string> hostParameterNames_;
     std::atomic<int> matrixChoiceOwner_{-1},sharedChoiceOwner_{-1};
     bool hostProjectionValid_=true;
     std::array<bool,kMatrixChoiceControls.size()> sharedMatrixChoices_{};
@@ -4936,6 +4961,7 @@ private:
 // Virion handles preset selection and scopes bulk restores while the SDK
 // performs scalar state restoration. Program chunks omit project-only gain.
 static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index,VstIntPtr value,void* ptr,float opt) {
+    const int hostIndex=index;
     // Chunk selectors, program numbers and pin indices belong to the SDK
     // dispatcher. Only the parameter-index operations cross the skin mapping.
     if(effect && effect->object) {
@@ -4966,13 +4992,39 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
         if(handled>=0)return handled;
     }
     if(effect && effect->object && opcode==effGetParamName && ptr) {
+        const auto& ordered=*static_cast<Virion*>(mpc::detail::self(effect));
+        if(const char* name=ordered.orderedHostParameterName(hostIndex)) {
+            mpc::copyString(static_cast<char*>(ptr),32,name);return 0;
+        }
         std::string name;
         const auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
         if(plugin.sharedKnobName(index,name) || plugin.softKnobName(index,name)) {
             mpc::copyString(static_cast<char*>(ptr),32,name.c_str());return 0;
         }
     }
-    if(effect && effect->object && (opcode==effGetParamName || opcode==effGetParamDisplay || opcode==effGetParamLabel || opcode==effGetParameterProperties)) {
+    if(effect && effect->object && opcode==effGetParameterProperties) {
+        const auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
+        const int target=plugin.uiQLinkTarget(int(index));
+        const auto result=mpc::detail::dispatcher(effect,opcode,target>=0?target:index,value,ptr,opt);
+        if(result && ptr) {
+            auto& properties=*static_cast<VstParameterProperties*>(ptr);
+            const int soft=virion_ti_soft::forHandle(index);
+            std::string name;
+            if(plugin.softKnobName(index,name)) {
+                mpc::copyString(properties.label,sizeof(properties.label),name.c_str());
+                mpc::copyString(properties.shortLabel,sizeof(properties.shortLabel),virion_ti_soft::hostShortNames[size_t(soft)]);
+            }
+            if(const char* ordered=plugin.orderedHostParameterName(hostIndex)) {
+                mpc::copyString(properties.label,sizeof(properties.label),ordered);
+                const char* separator=std::strstr(ordered," / ");
+                const char* shortName=separator?separator+3:ordered;
+                if(soft>=0 && index==virion_ti_soft::knob(soft))shortName=virion_ti_soft::hostShortNames[size_t(soft)];
+                mpc::copyString(properties.shortLabel,sizeof(properties.shortLabel),shortName);
+            }
+        }
+        return result;
+    }
+    if(effect && effect->object && (opcode==effGetParamName || opcode==effGetParamDisplay || opcode==effGetParamLabel)) {
         const int target=static_cast<Virion*>(mpc::detail::self(effect))->uiQLinkTarget(int(index));
         if(target>=0)return mpc::detail::dispatcher(effect,opcode,target,value,ptr,opt);
     }

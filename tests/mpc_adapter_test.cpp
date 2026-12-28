@@ -2620,7 +2620,9 @@ void testSoftKnobSettings() {
     check(rename(1,"Filter warmth")==1 && rename(2,"Space / Width")==1,"all three names can be edited");
     char caption[32]{};
     virionDispatcher(&effect,effGetParamName,plugin->hostParameter(virion_ti_soft::knob(0)),0,caption,0);
-    check(std::string(caption)=="007 Punch","MAIN and Q-Link use the custom name");
+    check(std::string(caption)==(plugin->sortedHostParameters()?"Main / Soft Knob 1":"Soft Knob 1"),"Project Q-Link list names the Soft Knob explicitly");
+    virionDispatcher(&effect,effGetParamDisplay,plugin->hostParameter(virion_ti_soft::caption(0)),0,caption,0);
+    check(std::string(caption)=="007 Punch","MAIN retains the custom name independently of the host list");
     const auto saved=plugin->internalSaveState();
     check(rename(0,"Changed")==1 && plugin->internalLoadState(saved.data(),saved.size()),"custom-name project state reloads");
     check(name(0)=="007 Punch" && name(1)=="Filter warmth" && name(2)=="Space / Width","all three names survive project recall");
@@ -2694,8 +2696,8 @@ void testNativeSoftKnobs() {
     const int delay=indexOf(*plugin,"effects.delayMix");
     load("Squashy");
     check(wait([&]{return host.values[enabled(1)].load()==1.f && host.parameterCallbacks[readout(1)].load()>0;}) &&
-          text(knob(1),effGetParamName)=="Simple Delay" && text(caption(1),effGetParamDisplay)=="Simple Delay",
-          "effect Soft Knob names use the selected delay in the skin and Q-Link");
+          text(knob(1),effGetParamName)=="Soft Knob 2" && text(caption(1),effGetParamDisplay)=="Simple Delay",
+          "stable Soft Knob host name accompanies the selected delay caption");
     check(std::abs(effect.getParameter(&effect,plugin->hostParameter(knob(1)))-plugin->getNormalised(delay))<1e-6,
           "Soft Knob reads the existing delay mix parameter");
     check(effect.dispatcher(&effect,effCanBeAutomated,plugin->hostParameter(knob(1)),0,nullptr,0)==0,
@@ -2720,15 +2722,15 @@ void testNativeSoftKnobs() {
     check(plugin->internalLoadState(saved.data(),saved.size()),"restore saved Soft Knob preset");
     plugin->reset();process();
     check(wait([&]{return host.values[enabled(1)].load()==1.f && std::abs(host.values[knob(1)].load()-.25f)<1e-6;}) &&
-          text(knob(1),effGetParamName)=="Simple Delay",
+          text(knob(1),effGetParamName)=="Soft Knob 2",
           "old chunk mechanism restores canonical sound values and reprojects the TI assignment");
     const unsigned captionCallbacks=host.parameterCallbacks[caption(1)].load();
     plugin->set(kTISoftDelayTypeIndex,3.f);
     process();
     check(wait([&]{return host.parameterCallbacks[caption(1)].load()>captionCallbacks &&
-                          text(knob(1),effGetParamName)=="Tape Doppler Delay" &&
+                          text(knob(1),effGetParamName)=="Soft Knob 2" &&
                           text(caption(1),effGetParamDisplay)=="Tape Doppler Delay";}),
-          "an effect-type edit refreshes both Soft Knob names at the same mix value");
+          "an effect-type edit refreshes the screen caption while preserving the host name");
     check(std::abs(plugin->getNormalised(delay)-.25f)<1e-6,
           "changing the caption does not change the canonical mix control");
     const auto waitForAssignment=[&](int slot,unsigned prior,const char* expected,int target) {
@@ -2764,7 +2766,7 @@ void testNativeSoftKnobs() {
     check(text(caption(2),effGetParamDisplay)=="Large Room Reverb",
           "an automatic controller label describes its single reverb send");
     load("Plugged KS");
-    check(text(knob(1),effGetParamName)=="Mix" && text(caption(1),effGetParamDisplay)=="Mix",
+    check(text(knob(1),effGetParamName)=="Soft Knob 2" && text(caption(1),effGetParamDisplay)=="Mix",
           "the preset's explicit Mix name is preserved");
     const int name=kTISoftNameParameters[1];
     const int destination=kTISoftDestinationParameters[1];
@@ -4428,12 +4430,12 @@ void testCompactHostParameters() {
         canonicalAliases+=canonical!=physical;
         if(canAutomate && plugin.param(canonical).id.rfind("browser.",0)!=0) {
             ++automation;
-            check(alias==physical,"MPC sound automation retains its existing numeric index");
+            check(plugin.sortedHostParameters() || alias==physical,"legacy sound automation stays pinned; sorted profiles explicitly reindex it");
         }
         check(plugin.hostParameter(canonical)==physical && effect->getParameter(effect,physical)==plugin.hostParameterValue(canonical),
               "published parameters have a reversible, readable canonical binding");
     }
-    check(holes && canonicalAliases && automation,"compact build exercises inert slots, canonical editor aliases and pinned sound automation");
+    check((plugin.sortedHostParameters()?holes==0:holes>0) && canonicalAliases && automation,"compact build exercises dense sorted or legacy sparse mappings and automation");
     check(plugin.hostParameter(indexOf(plugin,"source0.algorithm.nativeRequired"))==-1 &&
           plugin.hostParameter(kBrowserCommandIndex)==-1,"hidden engine routing metadata and the unused shared browser command leave the host surface");
     for(const int index:kBrowserLoads)check(plugin.hostParameter(index)>=0,"every preset row retains its direct MPC load action");
