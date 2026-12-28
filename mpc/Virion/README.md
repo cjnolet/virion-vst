@@ -8,7 +8,7 @@ of the latest build, including the filter frame update, is pending.
 
 ## Install
 
-Unzip `virion-0.1.29-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.30-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -634,12 +634,12 @@ setup. The local native adapter test needs a C++17 compiler.
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.29-mpc.zip` — candidate installable package.
+- `dist/virion-0.1.30-mpc.zip` — candidate installable package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 
-UID `FhVr`, parameter IDs and order are permanent. `parameters.json` is the stable
-binding schema; `scripts/configure_mpc.py` appends new engine fields instead of
+UID `FhVr` and canonical patch IDs remain stable. `parameters.json` is the internal
+binding schema; the pre-release MPC host index order is generated separately. `scripts/configure_mpc.py` appends new engine fields instead of
 reordering existing ones. Generated bindings never call the allocating preset
 visitor inside the audio callback.
 
@@ -742,17 +742,19 @@ The three live controls are published to the host as **Soft Knob 1**,
 or patch names. MAIN and SETTINGS still show each patch's imported/custom name.
 Host-generated knob tooltips can also use the fixed Soft Knob names.
 
-The optional `--parameter-display-order` build profile supplies VST2 display
-indices and musical categories for the Project Q-Link Edit list: Main,
-Oscillators 1–3, Oscillator Mix, Filters, Envelopes, LFOs 1–3, Modulation,
-Arpeggiator, Effects, Settings, Presets, then Editor Helpers. Names sort
-alphabetically within each category using fixed schema names; changing presets
-does not reshuffle the list. This uses `Content/virion-parameter-order.profile`
-with the version token `VIRION_PARAMETER_ORDER_1` and is disabled by default.
-Hardware result: on MPC XL firmware 3.11.0.12, the user reported that neither
-the Add Automation Parameter list nor the manual Q-Link mapping list became
-alphabetized or categorized with this profile enabled. The metadata experiment
-does not solve those MPC pickers. Local ABI tests validate the supplied fields,
-not the host's use of them. Keep the profile opt-in for further host diagnostics.
-Parameter IDs, host indices, automation eligibility, state and skin Q-Link
-assignments remain unchanged. No alphabetical prefixes are added to names.
+The standalone MPC build now physically orders the host parameter slots by
+synth section and alphabetically within each section. Names include a section
+prefix, for example `Main / Soft Knob 1`, so the flat MPC picker remains readable
+without category-header support. Internal editor helpers are placed last.
+The skin and Q-Link bindings use this same new permutation.
+
+This pre-release host-interface change intentionally invalidates older numeric
+automation and Project Q-Link assignments. Internal patch IDs and preset values
+remain canonical. The profile is `VIRION_MPC_PARAMETERS_2`; it contains the
+host-to-canonical mapping followed by one stable picker label per host slot.
+Legacy version-1 profiles remain readable, but new builds use version 2.
+
+The earlier displayIndex/category-hint experiment failed on MPC XL 3.11.0.12.
+The new implementation changes actual numeric parameter enumeration and does
+not depend on those ignored hints. MPC still owns its picker UI; the grouping
+is presented as section-prefixed rows, not collapsible category headings.

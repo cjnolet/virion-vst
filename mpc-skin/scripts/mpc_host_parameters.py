@@ -1,4 +1,4 @@
-"""Publish only the parameter handles used by the standalone MPC skin."""
+"""Publish a physically sorted host interface for the standalone MPC skin."""
 
 import argparse
 from collections import defaultdict
@@ -11,10 +11,11 @@ from build_mpc_skin import dump_tui, readable_size
 from mpc_choice_panels import PAGE_SIZE
 from mpc_graphics import NATIVE_MPC_PARAMETER_LIMIT, native_mpc_parameter_aliases
 from mpc_navigation import get
+from mpc_parameter_catalog import catalog, sort_key
 
 
 PROFILE_NAME = 'virion-mpc-parameters.profile'
-PROFILE_VERSION = 'VIRION_MPC_PARAMETERS_1'
+PROFILE_VERSION = 'VIRION_MPC_PARAMETERS_2'
 HANDLE = re.compile(r'\bParameter (\d+)\b')
 
 
@@ -120,7 +121,7 @@ def install_shared_picker(ui, definitions, tabs, physical):
 
 
 def project(ui, tui, qlinks, parameters):
-    """Rebind UI-only handles into the space below the last sound automation slot."""
+    """Assign section/alphabetic host indices and rewrite every skin/Q-Link reference."""
     page = get(tui, 'pageData')
     definitions = get(get(page, 'componentDefinitions'), 'localComponentDefinitions')
     definitions[:] = reachable_definitions(page)
@@ -153,19 +154,14 @@ def project(ui, tui, qlinks, parameters):
     canonical = {physical: index for index, physical in aliases.items()}
     sound = {aliases.get(index, index) for index, parameter in enumerate(parameters)
              if not parameter.get('readonly') and not parameter['id'].startswith(('browser.', 'ui.', 'visual.'))}
-    browser_commands = {aliases.get(index, index) for index, parameter in enumerate(parameters)
-                        if parameter['id'] in ('browser.previous', 'browser.next') or
-                        parameter['id'].startswith('browser.load.')}
-    count = max(max(sound) + 1, len(used | sound))
-    if not all(0 <= index < NATIVE_MPC_PARAMETER_LIMIT for index in used | sound) or count >= len(parameters):
-        raise ValueError('The full skin cannot be compacted within the MPC parameter range')
-    remap = {index: index for index in used | sound if index < count}
-    free = (index for index in range(count) if index not in remap and index not in browser_commands)
-    for index in sorted(used - remap.keys()):
-        slot = next(free, None)
-        if slot is None:
-            raise ValueError('No spare MPC handle for the remaining editor controls')
-        remap[index] = slot
+    # Pre-release host interface: the numeric VST order is the picker order.
+    # Every skin handle and Q-Link is rewritten through this same permutation.
+    names=catalog(parameters)
+    ordered=sorted(used | sound,key=lambda old:sort_key(canonical.get(old,old),parameters,names))
+    count=len(ordered)
+    if count>NATIVE_MPC_PARAMETER_LIMIT or count>=len(parameters):
+        raise ValueError('The native skin exceeds the MPC parameter range')
+    remap={old:new for new,old in enumerate(ordered)}
 
     replacements = get(page, 'replacementStrings')
     replacements[:] = [row for row in replacements
@@ -191,8 +187,10 @@ def install(ui, plugin_folder, parameters_path):
     tui_path.write_text(dump_tui(ui, projected) + '\n')
     links_path.write_text(ui.dump_json(links) + '\n')
     profile = plugin_folder / 'Content' / PROFILE_NAME
+    names=catalog(parameters)
     profile.write_text(f'{PROFILE_VERSION} {len(parameters)} {len(mapping)}\n' +
-                       ' '.join(map(str, mapping)) + '\n')
+                       ' '.join(map(str,mapping))+'\n'+
+                       '\n'.join(names[index] for index in mapping)+'\n')
     bound = sum(index >= 0 for index in mapping)
     print(f'MPC parameters: {len(mapping)} advertised slots, {bound} bound, from {len(parameters)} internal values.')
 

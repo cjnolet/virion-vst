@@ -4,106 +4,73 @@
 #include <iostream>
 #include <set>
 
-void check(bool condition,const char* message) {
-    if(!condition){std::cerr<<"FAIL: "<<message<<'\n';std::exit(1);}
-}
-int main(int argc,char** argv) {
-    check(argc==2,"pass --enabled or --disabled");
-    const bool enabled=std::string_view(argv[1])=="--enabled";
-    check(enabled || std::string_view(argv[1])=="--disabled","known test mode");
+void check(bool ok,const char* message){if(!ok){std::cerr<<"FAIL: "<<message<<'\n';std::exit(1);}}
+std::string folded(std::string value){for(char& c:value)if(c>='A' && c<='Z')c+=char('a'-'A');return value;}
+int main(int argc,char** argv){
+    check(argc==2,"pass --sorted or --legacy");
+    if(std::string_view(argv[1])=="--invalid"){
+        auto* effect=createVirionEffect(nullptr);
+        check(!effect,"malformed host projection is refused");
+        std::cout<<"PASS: invalid host projection refused\n";return 0;
+    }
+    const bool sorted=std::string_view(argv[1])=="--sorted";
+    check(sorted || std::string_view(argv[1])=="--legacy","known mode");
     auto plugin=std::make_unique<Virion>(true,false);
-    check(plugin->parameterOrderEnabled()==enabled,"strict opt-in profile enables only the requested presentation");
+    check(plugin->sortedHostParameters()==sorted,"profile selects actual sorted host interface");
     AEffect effect{};effect.object=plugin.get();effect.numParams=plugin->publishedParameterCount();
-    effect.dispatcher=&virionDispatcher;effect.getParameter=&virionGetParameter;effect.setParameter=&virionSetParameter;
-    std::vector<int> mapping;
-    std::array<float,kEditableParameters.size()> values{};
-    for(size_t slot=0;slot<values.size();++slot)values[slot]=plugin->getNormalised(kEditableParameters[slot]);
-    std::set<int> ranks;
-    std::vector<int> ordered(size_t(effect.numParams),-1);
-    std::array<int,virion_parameter_order::sectionCount> categoryCounts{};
-    const int hints=kVstParameterSupportsDisplayIndex|kVstParameterSupportsDisplayCategory;
-    for(int host=0;host<effect.numParams;++host) {
-        const int canonical=plugin->canonicalHostParameter(host);mapping.push_back(canonical);
-        VstParameterProperties actual{};
+    effect.dispatcher=&virionDispatcher;effect.setParameter=&virionSetParameter;effect.getParameter=&virionGetParameter;
+    const std::array<std::string_view,16> groups{{"Main","Osc 1","Osc 2","Osc 3","Osc Mix","Filters","Envelopes","LFO 1","LFO 2","LFO 3","Modulation","Arpeggiator","Effects","Settings","Presets","Editor"}};
+    std::array<float,kEditableParameters.size()> original{};
+    for(size_t i=0;i<original.size();++i)original[i]=plugin->getNormalised(kEditableParameters[i]);
+    std::set<std::string> names;
+    int lastGroup=-1,bound=0;std::string lastName;
+    for(int host=0;host<effect.numParams;++host){
+        const int canonical=plugin->canonicalHostParameter(host);
+        if(canonical<0){check(!sorted,"sorted interface has no empty slots");continue;}
+        ++bound;
+        if(sorted || effect.numParams<kParamCount)check(plugin->hostParameter(canonical)==host,"projected host/canonical mappings are bijective");
+        check(effect.getParameter(&effect,host)==plugin->hostParameterValue(canonical),"numeric slots read their intended canonical value");
+        check(bool(effect.dispatcher(&effect,effCanBeAutomated,host,0,nullptr,0))==plugin->param(canonical).automatable,"automation eligibility is preserved");
+        char name[32]{};VstParameterProperties props{};
         allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
-        const auto result=effect.dispatcher(&effect,effGetParameterProperties,host,0,&actual,0);
+        effect.dispatcher(&effect,effGetParamName,host,0,name,0);
+        const auto result=effect.dispatcher(&effect,effGetParameterProperties,host,0,&props,0);
         allocation_probe::trackAllocations=false;
-        check(allocation_probe::allocations==0,"presentation queries allocate nothing");
-        if(canonical<0){check(result==0,"unbound slots remain absent");continue;}
-        check(result==1,"all bound parameter properties remain available");
-        check(effect.dispatcher(&effect,effGetParameterProperties,host,0,nullptr,0)==0,"null property pointers remain rejected");
-        const int target=plugin->uiQLinkTarget(canonical);
-        VstParameterProperties original{};
-        check(mpc::detail::dispatcher(&effect,effGetParameterProperties,target>=0?target:canonical,0,&original,0)==1,
-              "original SDK property semantics remain readable");
-        const int soft=virion_ti_soft::forHandle(canonical);
-        if(soft>=0 && canonical==virion_ti_soft::knob(soft)) {
-            mpc::copyString(original.label,sizeof(original.label),virion_ti_soft::hostNames[size_t(soft)]);
-            mpc::copyString(original.shortLabel,sizeof(original.shortLabel),virion_ti_soft::hostShortNames[size_t(soft)]);
-        }
-        auto stripped=actual;stripped.flags&=~hints;
-        stripped.displayIndex=0;stripped.category=0;stripped.numParametersInCategory=0;
-        std::memset(stripped.categoryLabel,0,sizeof(stripped.categoryLabel));
-        check(std::memcmp(&stripped,&original,sizeof(original))==0,
-              "presentation preserves units, steps, bounds, labels and flags");
-        if(enabled) {
-            check((actual.flags&hints)==hints,"both VST2 presentation capabilities are advertised");
-            check(actual.displayIndex>=0 && ranks.insert(actual.displayIndex).second,"display ranks are unique and nonnegative");
-            check(actual.displayIndex<effect.numParams,"display ranks fit the published host space");
-            ordered[size_t(actual.displayIndex)]=host;
-            const auto group=virion_parameter_order::section(plugin->param(canonical).id);
-            check(actual.category==group+1 && std::string_view(actual.categoryLabel)==virion_parameter_order::labels[size_t(group)],
-                  "canonical IDs select a stable musical category even through compact aliases");
-            ++categoryCounts[size_t(group)];
-        } else check(std::memcmp(&actual,&original,sizeof(original))==0,"default profile adds no ordering metadata");
-    }
-    for(size_t slot=0;slot<values.size();++slot)
-        check(plugin->getNormalised(kEditableParameters[slot])==values[slot],"metadata queries leave every editable sound value unchanged");
-    if(enabled) {
-        check(!ranks.empty() && *ranks.begin()==0 && *ranks.rbegin()==int(ranks.size())-1,"bound display ranks are contiguous");
-        int previous=-1;
-        for(int group=0;group<virion_parameter_order::sectionCount;++group) {
-            int maximum=previous;
-            for(int host=0;host<effect.numParams;++host) {
-                VstParameterProperties properties{};
-                if(effect.dispatcher(&effect,effGetParameterProperties,host,0,&properties,0)!=1 || properties.category!=group+1)continue;
-                check(properties.numParametersInCategory==categoryCounts[size_t(group)],"category sizes count exactly the published bound entries");
-                check(properties.displayIndex>previous,"musical sections occupy noninterleaving display ranges");
-                maximum=std::max(maximum,int(properties.displayIndex));
-            }
-            previous=maximum;
+        check(result==1 && !allocation_probe::allocations,"actual host-name/property queries allocate nothing");
+        check(effect.dispatcher(&effect,effGetParameterProperties,host,0,nullptr,0)==0,"null property pointers rejected");
+        if(sorted){
+            check(std::string_view(name)==plugin->orderedHostParameterName(host),"VST name comes from the actual sorted numeric slot");
+            check(std::string_view(props.label)==name,"both name interfaces agree");
+            check(names.insert(folded(name)).second,"visible host labels are unique");
+            const std::string_view view(name);const auto separator=view.find(" / ");
+            check(separator!=std::string_view::npos,"visible section prefix exists");
+            const auto found=std::find(groups.begin(),groups.end(),view.substr(0,separator));
+            check(found!=groups.end(),"known musical section");
+            const int group=int(found-groups.begin());
+            check(group>=lastGroup,"actual numeric indices are section ordered");
+            if(group==lastGroup)check(lastName<=folded(name),"actual numeric indices are alphabetized inside their section");
+            lastGroup=group;lastName=folded(name);
+            check(!(props.flags&(kVstParameterSupportsDisplayIndex|kVstParameterSupportsDisplayCategory)),"sorting does not rely on ignored VST display hints");
+            if(host<24)std::cout<<"ORDER\t"<<host<<'\t'<<name<<'\t'<<canonical<<'\n';
         }
     }
-    if(enabled)for(int rank=0;rank<std::min(32,int(ranks.size()));++rank) {
-        const int host=ordered[size_t(rank)];char name[64]{};
-        VstParameterProperties properties{};
-        effect.dispatcher(&effect,effGetParamName,host,0,name,0);
-        effect.dispatcher(&effect,effGetParameterProperties,host,0,&properties,0);
-        std::cout<<"ORDER\t"<<rank<<'\t'<<properties.categoryLabel<<'\t'<<name<<'\t'<<host<<'\n';
-    }
-    for(int slot=0;slot<3;++slot) {
-        const int host=plugin->hostParameter(virion_ti_soft::knob(slot));
-        check(host>=0,"all three live Soft Knobs are explicitly published");
-        char name[64]{};
-        effect.dispatcher(&effect,effGetParamName,host,0,name,0);
-        check(std::string_view(name)==virion_ti_soft::hostNames[size_t(slot)],"stable Soft Knob name appears in the VST parameter list");
-        VstParameterProperties before{};effect.dispatcher(&effect,effGetParameterProperties,host,0,&before,0);
-        check(plugin->setSoftKnobNameText(kSoftKnobNameEditors[size_t(slot)],"My Patch Name")==1,"patch-specific name remains editable");
-        effect.dispatcher(&effect,effGetParamName,host,0,name,0);
-        check(std::string_view(name)==virion_ti_soft::hostNames[size_t(slot)],"custom names do not disguise the mapping-list identity");
-        effect.dispatcher(&effect,effGetParamDisplay,plugin->hostParameter(virion_ti_soft::caption(slot)),0,name,0);
-        check(std::string_view(name)=="My Patch Name","screen caption retains the patch-specific name");
+    for(size_t i=0;i<original.size();++i)check(original[i]==plugin->getNormalised(kEditableParameters[i]),"picker queries do not edit sound values");
+    if(sorted){check(bound==effect.numParams,"published surface is dense");check(plugin->canonicalHostParameter(0)!=0,"parameter enumeration was genuinely reordered");}
+    for(int slot=0;slot<3;++slot){
+        const int host=plugin->hostParameter(virion_ti_soft::knob(slot));check(host>=0,"every live Soft Knob is published");
+        const std::string expected=(sorted?"Main / ":"")+std::string(virion_ti_soft::hostNames[size_t(slot)]);
+        char name[64]{};effect.dispatcher(&effect,effGetParamName,host,0,name,0);check(name==expected,"explicit Soft Knob name");
+        check(plugin->setSoftKnobNameText(kSoftKnobNameEditors[size_t(slot)],"My Patch Name")==1,"custom name commit");
+        effect.dispatcher(&effect,effGetParamName,host,0,name,0);check(name==expected,"patch name cannot obscure picker identity");
+        effect.dispatcher(&effect,effGetParamDisplay,plugin->hostParameter(virion_ti_soft::caption(slot)),0,name,0);check(std::string_view(name)=="My Patch Name","screen retains custom caption");
         plugin->setProgram((slot+1)%plugin->presetCount());
-        effect.dispatcher(&effect,effGetParamName,host,0,name,0);
-        check(std::string_view(name)==virion_ti_soft::hostNames[size_t(slot)],"preset changes preserve the explicit host name");
-        VstParameterProperties after{};effect.dispatcher(&effect,effGetParameterProperties,host,0,&after,0);
-        check(std::memcmp(&before,&after,sizeof(before))==0,"Soft Knob presentation remains fixed across preset changes");
+        effect.dispatcher(&effect,effGetParamName,host,0,name,0);check(name==expected,"preset change leaves picker identity stable");
     }
-    for(int host=0;host<effect.numParams;++host)
-        check(plugin->canonicalHostParameter(host)==mapping[size_t(host)],"no host index is remapped");
+    for(int canonical:{0,1}){
+        const int host=plugin->hostParameter(canonical);check(host>=0,"probe is published");
+        effect.setParameter(&effect,host,.25f);check(effect.getParameter(&effect,host)==plugin->getNormalised(canonical),"reordered write reaches its intended sound parameter");
+    }
     VstParameterProperties invalid{};
-    check(effect.dispatcher(&effect,effGetParameterProperties,-1,0,&invalid,0)==0 &&
-          effect.dispatcher(&effect,effGetParameterProperties,effect.numParams,0,&invalid,0)==0,"invalid host indices remain rejected");
-    std::cout<<"PASS: "<<(enabled?"enabled":"disabled")<<" parameter presentation, "<<effect.numParams
-             <<" fixed host slots, "<<ranks.size()<<" display ranks, allocation-free metadata and stable Soft Knob identities\n";
+    check(effect.dispatcher(&effect,effGetParameterProperties,-1,0,&invalid,0)==0 && effect.dispatcher(&effect,effGetParameterProperties,effect.numParams,0,&invalid,0)==0,"invalid indices rejected");
+    std::cout<<"PASS: "<<(sorted?"physically sorted":"legacy")<<" host interface, "<<bound<<" entries, "<<(sorted?"actual alphabetical numeric order":"legacy alias behavior")<<", explicit Soft Knobs and correct read/write bindings\n";
 }

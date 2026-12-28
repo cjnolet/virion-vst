@@ -2620,7 +2620,7 @@ void testSoftKnobSettings() {
     check(rename(1,"Filter warmth")==1 && rename(2,"Space / Width")==1,"all three names can be edited");
     char caption[32]{};
     virionDispatcher(&effect,effGetParamName,plugin->hostParameter(virion_ti_soft::knob(0)),0,caption,0);
-    check(std::string(caption)=="Soft Knob 1","Project Q-Link list names the Soft Knob explicitly");
+    check(std::string(caption)==(plugin->sortedHostParameters()?"Main / Soft Knob 1":"Soft Knob 1"),"Project Q-Link list names the Soft Knob explicitly");
     virionDispatcher(&effect,effGetParamDisplay,plugin->hostParameter(virion_ti_soft::caption(0)),0,caption,0);
     check(std::string(caption)=="007 Punch","MAIN retains the custom name independently of the host list");
     const auto saved=plugin->internalSaveState();
@@ -4427,12 +4427,12 @@ void testCompactHostParameters() {
         canonicalAliases+=canonical!=physical;
         if(canAutomate && plugin.param(canonical).id.rfind("browser.",0)!=0) {
             ++automation;
-            check(alias==physical,"MPC sound automation retains its existing numeric index");
+            check(plugin.sortedHostParameters() || alias==physical,"legacy sound automation stays pinned; sorted profiles explicitly reindex it");
         }
         check(plugin.hostParameter(canonical)==physical && effect->getParameter(effect,physical)==plugin.hostParameterValue(canonical),
               "published parameters have a reversible, readable canonical binding");
     }
-    check(holes && canonicalAliases && automation,"compact build exercises inert slots, canonical editor aliases and pinned sound automation");
+    check((plugin.sortedHostParameters()?holes==0:holes>0) && canonicalAliases && automation,"compact build exercises dense sorted or legacy sparse mappings and automation");
     check(plugin.hostParameter(indexOf(plugin,"source0.algorithm.nativeRequired"))==-1 &&
           plugin.hostParameter(kBrowserCommandIndex)==-1,"hidden engine routing metadata and the unused shared browser command leave the host surface");
     for(const int index:kBrowserLoads)check(plugin.hostParameter(index)>=0,"every preset row retains its direct MPC load action");
