@@ -34,6 +34,12 @@ def extract(words, version=2):
         result['hardInputGain'] = [signed(external[0x4541c + i]) for i in range(9)]
         result['hardOutputGain'] = [signed(external[hard[3] + i]) for i in range(9)]
         result['hardCurve'] = [signed(external[hard[1] + i]) for i in range(-256, 258)]
+    if version >= 5:
+        shaper = [external[0x453F8 + i] for i in range(4)]
+        if shaper != [0x40, 0x400C2, 0x50297, 0x45452]:
+            raise ValueError('Unrecognized TI2 Shaper voice saturation record')
+        result['shaperOutputGain'] = [signed(external[shaper[3] + i]) for i in range(9)]
+        result['shaperCurve'] = [signed(external[shaper[1] + i]) for i in range(-64, 66)]
     return result, program
 
 
@@ -42,7 +48,7 @@ def main():
     parser.add_argument('command_words', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--verification-image', type=Path)
-    parser.add_argument('--version', type=int, choices=[2, 3, 4], default=2)
+    parser.add_argument('--version', type=int, choices=[2, 3, 4, 5], default=2)
     args = parser.parse_args()
     tables, program = extract([int(w, 16) for w in args.command_words.read_text().split()], args.version)
     lines = [f'VirionFilterTables {args.version}']
@@ -53,6 +59,7 @@ def main():
                      *range(0x143, 0x15a), *range(0x1a8, 0x1b4), *range(0x50001, 0x5007f), *range(0x5018c, 0x5019b)]
         if args.version >= 3:addresses += [*range(0x1a8, 0x1cc), *range(0x9c3, 0x9cf)]
         if args.version >= 4:addresses += [*range(0xb62, 0xb8a), *range(0x5042a, 0x5043d)]
+        if args.version >= 5:addresses.extend(range(0x50297,0x502CD))
         args.verification_image.write_text(''.join(f'{a:x} {program[a]:06x}\n' for a in addresses))
     print('Prepared private filter resources; no firmware executes in native audio')
 

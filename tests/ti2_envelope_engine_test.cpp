@@ -172,6 +172,49 @@ void renderPrefix(virion::Engine& engine,unsigned frames){
     std::array<float,37> left{},right{};
     for(unsigned i=0;i<frames;){const auto count=std::min(37u,frames-i);engine.render(left.data(),right.data(),count);i+=count;}
 }
+
+void testStaticImportedPunchAttackGate(){
+    using namespace virion;
+    const auto resource=varyingTables();
+    for (const double rate : {44100., 48000.}) {
+        const auto onset=[&](std::uint8_t attack,std::uint8_t punch,bool recovered,bool routed){
+            auto engine=std::make_unique<Engine>();
+            engine->prepare(rate);
+            if(recovered)check(engine->setTI2EnvelopeTables(resource),"Punch envelope resource installs");
+            Patch patch;
+            patch.oscillator1=patch.oscillator2=Waveform::sine;
+            patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+            patch.amplitude={.002,0,1,.1};
+            patch.gain=.1;
+            patch.ti2Amplitude=true;
+            patch.ti2AmplitudeControls={attack,0,127,64,0};
+            patch.tiModulation.enabled=true;
+            patch.tiModulation.punch=punch;
+            if(routed) {
+                auto& slot=patch.tiModulation.slots[0];
+                slot.source=24; // MIDI velocity lowers the effective Amp Attack.
+                slot.destinations[0]=38;
+                slot.amounts[0]=-32;
+            }
+            check(engine->setPatch(patch),"Punch boundary patch installs");
+            engine->noteOn(60,100);
+            std::array<float,512> left{},right{};
+            engine->render(left.data(),right.data(),left.size());
+            check(std::any_of(left.begin(),left.end(),[](float value){return value!=0.f;}),
+                  "Punch test renders an audible note");
+            return left;
+        };
+        check(onset(15,0,true,false)!=onset(15,127,true,false),
+              "static imported Attack15 retains Punch");
+        check(onset(16,0,true,false)==onset(16,127,true,false),
+              "static imported Attack16 disables Punch");
+        check(onset(16,0,false,false)!=onset(16,127,false,false),
+              "portable amplitude playback preserves its Punch estimate");
+        check(onset(16,0,true,true)!=onset(16,127,true,true),
+              "a routed amplitude attack keeps its existing Punch path");
+    }
+}
+
 void testLiveAmplitudeEngine(){
     using namespace virion;
     const auto resource=varyingTables();
@@ -364,6 +407,7 @@ void testLiveFilterEnvelopeCadence(){
 int main(int argc,char** argv){
     using namespace virion;
     testFilterCutoffControlEndpoint();
+    testStaticImportedPunchAttackGate();
     testLiveAmplitudeEnvelopes();testRecoveredAmplitudeReleaseRetirement();testLiveAmplitudeEngine();
     testLiveFilterEngine();testLiveFilterEnvelopeCadence();
     std::cout<<"PASS: live AMP and filter stage/ramp/slope updates, terminal states, two-rate audio, matrix cadence and mode resets\n";
