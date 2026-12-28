@@ -651,6 +651,9 @@ void testCoupledArpCapacity(double rate) {
 
 void testFactoryAquarionCoupledArp(double rate) {
     constexpr int program = 76;
+    constexpr unsigned char firstNote = 48;
+    constexpr size_t inputNotes = 12, notesPerBank = 4, unison = 2;
+    constexpr unsigned char noteEnd = firstNote + inputNotes;
     Instance reference(1), candidate(4);
     constexpr int blockFrames = 256;
     const auto render = [&](Instance& instance) {
@@ -675,22 +678,28 @@ void testFactoryAquarionCoupledArp(double rate) {
         const bool patternFeedback = std::any_of(settings.slots.begin(), settings.slots.end(), patternSlot) ||
             settings.lfos[0].destination == 116 || settings.lfos[1].destination == 116;
         check(plugin.nativeOscillatorsReady() && plugin.getInt(kResourceStatusIndex) == 0 &&
-              patch.arpeggiator.mode == virion::ArpMode::chord && settings.enabled && patternFeedback &&
-              plugin.voiceBudgetActiveForTest() && plugin.activeVoiceBanksForTest() == workers &&
-              plugin.noteLimitPerBankForTest() == 3,
-              "stock AquarionKS enables Pattern feedback and three adaptive notes per bank");
-        for (unsigned char note = 48; note < 60; note += 2)
+              patch.arpeggiator.mode == virion::ArpMode::chord && settings.enabled &&
+              patternFeedback,
+              "stock AquarionKS loads its native resources and TI Pattern feedback");
+        check(patch.oscillator3Routing == virion::Oscillator3Routing::slave &&
+              patch.unison == virion::UnisonCount::two && virion::analogFilterMode(patch.filter1Mode),
+              "stock AquarionKS reuses OSC2 for Slave and uses Unison 2 with analog Filter 1");
+        check(plugin.voiceBudgetActiveForTest() && plugin.activeVoiceBanksForTest() == workers &&
+              plugin.noteLimitPerBankForTest() == notesPerBank,
+              "stock AquarionKS allows four adaptive notes per bank with no extra oscillator for Slave");
+        for (unsigned char note = firstNote; note < noteEnd; note += 2)
             instance.queueMidi({{0, 0x90, note, 100},
                                  {0, 0x90, static_cast<unsigned char>(note + 1), 100}});
-        for (int block = 0; block < 300 && plugin.activeVoices() < 3 * workers; ++block) render(instance);
+        const auto expectedNotes = std::min(inputNotes, notesPerBank * workers);
+        for (int block = 0; block < 300 && plugin.activeVoices() < expectedNotes; ++block) render(instance);
         return plugin.engineThreadDiagnosticsForTest();
     };
     const auto single = play(reference, 1);
     const auto parallel = play(candidate, 4);
-    check(single.finalActiveNotes == 3 && single.finalSynthesisVoices == 6 &&
-          single.requestsWithVoiceSteals > 0 && parallel.finalActiveNotes == 12 &&
-          parallel.finalSynthesisVoices == 24 && parallel.requestsWithVoiceSteals == 0,
-          "stock AquarionKS retains three vs twelve generated notes before a steal");
+    check(single.finalActiveNotes == notesPerBank && single.finalSynthesisVoices == notesPerBank * unison &&
+          single.requestsWithVoiceSteals > 0 && parallel.finalActiveNotes == inputNotes &&
+          parallel.finalSynthesisVoices == inputNotes * unison && parallel.requestsWithVoiceSteals == 0,
+          "stock AquarionKS steals at four notes on one bank and retains all twelve on four banks");
     check(single.missingFrames == 0 && parallel.missingFrames == 0 &&
           single.missingCallbacks == 0 && parallel.missingCallbacks == 0 &&
           reference.effect->initialDelay == candidate.effect->initialDelay,
@@ -1866,11 +1875,16 @@ void testFactoryPacificSharedArp(double hostRate,int workers) {
         instance.waitForWorker();
     };
     for(int block=0;block<3;++block)render();
+    const auto& patch=plugin.audiblePatch();
+    constexpr int notesPerBank=4;
     check(plugin.nativeOscillatorsReady() && plugin.getInt(kResourceStatusIndex)==0 &&
-          plugin.audiblePatch().arpeggiator.mode==virion::ArpMode::chord &&
-          plugin.activeVoiceBanksForTest()==size_t(workers) && plugin.noteLimitPerBankForTest()==3,
-          "stock Chord mode admits three notes on each active bank");
-    const auto capacity=3*workers;
+          patch.arpeggiator.mode==virion::ArpMode::chord &&
+          patch.oscillator3Routing==virion::Oscillator3Routing::slave &&
+          patch.unison==virion::UnisonCount::two && virion::analogFilterMode(patch.filter1Mode),
+          "stock Pacific KS uses native Chord mode and reuses OSC2 for Slave with Unison 2 and analog Filter 1");
+    check(plugin.activeVoiceBanksForTest()==size_t(workers) && plugin.noteLimitPerBankForTest()==notesPerBank,
+          "stock Pacific KS admits four notes on each active bank");
+    const auto capacity=notesPerBank*workers;
     const auto extraPitch=static_cast<unsigned char>(48+capacity);
     const auto queueChord=[&] {
         for(unsigned char note=48;note<extraPitch;note+=2)
