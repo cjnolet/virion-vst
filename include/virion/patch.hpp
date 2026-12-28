@@ -244,6 +244,9 @@ inline bool usesTI2OrdinarySerialBalance(const Patch& patch) noexcept {
         patch.filterSaturation==0 && patch.filterRouting==serialRoute &&
         patch.filter1Mode<=FilterMode::notch && patch.filter2Mode<=FilterMode::notch;
 }
+inline bool usesTI2ParallelShaper(const Patch& patch) noexcept {
+    return patch.filterSaturation==6 && independentTI2ParallelFilter2(patch);
+}
 inline bool usesTI2HardVoiceSaturation(const Patch& patch) noexcept {
     // Imported Hard, ordinary serial filters. Analog and the other selectors
     // retain their own paths. Split and Parallel placement are separate.

@@ -17,12 +17,15 @@ struct FilterTables {
     std::array<int32_t,6> parallelProfile{}; // X/Y pairs at $B3D..$B3F
     std::array<int32_t,9> hardInputGain{},hardOutputGain{};
     std::array<int32_t,514> hardCurve{};
+    std::array<int32_t,9> shaperOutputGain{};
+    std::array<int32_t,130> shaperCurve{};
+    bool hasParallelShaper=false;
     bool hasAnalog=false,hasParallelMix=false,hasHardVoiceSaturation=false;
 };
 inline bool loadFilterTables(std::istream& input,FilterTables& output,std::string* error=nullptr) {
     const auto fail=[&](){if(error)*error="Invalid TI2 filter resource";return false;};
     std::string magic;unsigned version=0;
-    if(!(input>>magic>>version)||magic!="VirionFilterTables"||(version<1 || version>4))return fail();
+    if(!(input>>magic>>version)||magic!="VirionFilterTables"||(version<1 || version>5))return fail();
     FilterTables candidate;
     const auto section=[&](const std::string& expected,auto& data) {
         std::string name;if(!(input>>name)||name!=expected)return false;
@@ -45,6 +48,11 @@ inline bool loadFilterTables(std::istream& input,FilterTables& output,std::strin
            !section("hardCurve",candidate.hardCurve))return fail();
         candidate.hasHardVoiceSaturation=true;
     }
+    if(version>=5) {
+        if(!section("shaperOutputGain",candidate.shaperOutputGain)||
+           !section("shaperCurve",candidate.shaperCurve))return fail();
+        candidate.hasParallelShaper=true;
+    }
     std::string extra;if(input>>extra||input.bad())return fail();
     output=candidate;if(error)error->clear();return true;
 }
@@ -57,31 +65,46 @@ inline int32_t filterWord(int64_t accumulator) {
 }
 struct HardVoiceSaturationDrive { int32_t pre=0,post=0; };
 
-// TI2 Hard (voice selector 4), raw36. The section volume is a separate
-// consumer of raw36. Above its unity point, this control increases filter
-// ingress and reduces shaper output gain.
-inline HardVoiceSaturationDrive hardVoiceSaturationDrive(const FilterTables& tables,unsigned raw) {
+// Hard and Shaper share the section drive's pre-filter curve.
+inline HardVoiceSaturationDrive voiceSaturationDrive(const FilterTables& tables,
+                                                      const std::array<int32_t,9>& post,unsigned raw) {
     const unsigned coordinate=std::max(64u,std::min(raw,127u))-64;
     const unsigned index=coordinate/8;
     const int64_t fraction=coordinate%8;
     const auto lookup=[&](const std::array<int32_t,9>& nodes) {
         return int32_t(filterFloor(8*int64_t(nodes[index])+fraction*(nodes[index+1]-nodes[index]),8));
     };
-    return {lookup(tables.hardInputGain),lookup(tables.hardOutputGain)};
+    return {lookup(tables.hardInputGain),lookup(post)};
+}
+inline HardVoiceSaturationDrive hardVoiceSaturationDrive(const FilterTables& tables,unsigned raw) {
+    return voiceSaturationDrive(tables,tables.hardOutputGain,raw);
+}
+inline HardVoiceSaturationDrive shaperVoiceSaturationDrive(const FilterTables& tables,unsigned raw) {
+    return voiceSaturationDrive(tables,tables.shaperOutputGain,raw);
 }
 
 // P:$B62–$B89, ordinary scaling mode. The centered resource maps a signed
 // 24-bit filter sample to -256..255 with 15-bit interpolation followed by
 // a signed Q23 output gain. Bounds also admit both signed-word endpoints.
-inline int32_t hardVoiceSaturation(const FilterTables& tables,int32_t sample,int32_t postGain) {
-    constexpr int64_t divisor=int64_t{1}<<15;
-    const int64_t x=std::clamp(sample,-8388608,8388607);
-    const auto index=filterFloor(x,divisor);
-    const auto offset=unsigned(index+256);
-    const auto fraction=x-index*divisor;
-    const auto a=tables.hardCurve[offset],b=tables.hardCurve[offset+1];
+template<size_t N>
+inline int32_t voiceSaturationLookup(const std::array<int32_t,N>& curve,int64_t coordinate,
+                                      int32_t postGain) noexcept {
+    constexpr int64_t cells=(N-2)/2;
+    constexpr int64_t divisor=0x800000/cells;
+    const auto index=filterFloor(coordinate,divisor);
+    const auto offset=size_t(index+cells);
+    const auto fraction=coordinate-index*divisor;
+    const auto a=curve[offset],b=curve[offset+1];
     const auto interpolated=filterFloor(divisor*a+fraction*(b-a),divisor);
     return filterWord(2*interpolated*postGain);
+}
+inline int32_t hardVoiceSaturation(const FilterTables& tables,int32_t sample,int32_t postGain) {
+    return voiceSaturationLookup(tables.hardCurve,std::clamp(sample,-8388608,8388607),postGain);
+}
+inline int32_t shaperVoiceSaturation(const FilterTables& tables,int32_t sample,int32_t postGain) {
+    // The left shift wraps in the signed 24-bit table coordinate.
+    const auto coordinate=dsp_lab::sign_extend((uint32_t(sample)<<6)&0xffffff,24);
+    return voiceSaturationLookup(tables.shaperCurve,coordinate,postGain);
 }
 // Helper $1BD, shared by the cutoff link, depth and balance controls.
 inline int64_t expandedFilterControl(int32_t rawQ23) {

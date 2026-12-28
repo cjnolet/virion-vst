@@ -223,6 +223,10 @@ public:
             tables.hardInputGain.front()<=0||tables.hardOutputGain.back()<=0||
             !std::is_sorted(tables.hardInputGain.begin(),tables.hardInputGain.end())||
             !std::is_sorted(tables.hardOutputGain.rbegin(),tables.hardOutputGain.rend())))return false;
+        if(tables.hasParallelShaper && (!tables.hasHardVoiceSaturation||!tables.hasParallelMix||
+            !valid(tables.shaperCurve)||!valid(tables.shaperOutputGain)||
+            tables.shaperOutputGain.back()<=0||
+            !std::is_sorted(tables.shaperOutputGain.rbegin(),tables.shaperOutputGain.rend())))return false;
         ti2FilterTables_=tables;ti2FiltersLoaded_=true;
         ++filterTableGeneration_;invalidateFilterDesignCache();
         for(auto& voice:voices_)for(auto& lane:voice.lanes){lane.filter1={};lane.filter2={};}
@@ -236,7 +240,7 @@ public:
         const auto mode=which?patch.filter2Mode:patch.filter1Mode;
         if(!(analogFilterMode(mode)||useRecoveredFilter(patch,unsigned(which))))return false;
         if(!ti2FiltersLoaded_ || (analogFilterMode(mode)&&!ti2FilterTables_.hasAnalog))return false;
-        const auto ingressGain=!which&&useHardVoiceSaturation(patch)?hardVoiceDrive(patch).pre:0x7fffff;
+        const auto ingressGain=which?0x7fffff:voiceFilterIngressGain(patch);
         configureTI2FilterModel(filter,ti2FilterTables_,which?patch.cutoff2Hz:patch.cutoffHz,which?patch.resonance2Q:patch.resonanceQ,mode,which==0&&(patch.ti2Serial6||patch.filterRouting==FilterRouting::serial6),rate,patch.analogDriveRaw,0,ingressGain);
         return true;
     }
@@ -278,12 +282,11 @@ public:
             (!ti2FiltersLoaded_||!ti2FilterTables_.hasAnalog))return false;
         for (auto identity : patch.wavetableIds) if (identity > 99) return false;
         for (auto identity : patch.classicWaveIds) if (identity > 63) return false;
-        const bool hard=useHardVoiceSaturation(patch);
+        const bool voiceSaturation=useHardVoiceSaturation(patch)||useParallelShaper(patch);
         const auto cutoff1=patch.cutoffHz,cutoff2=patch.cutoff2Hz;
         patch = sanitized(patch, sampleRate_);
-        if(hard) {
-            // Keep the full imported cutoff coordinate for the ordinary
-            // TI2 filter design when the Hard resource unlocks that backend.
+        if(voiceSaturation) {
+            // Preserve the full cutoff carrier for the recovered TI2 filters.
             const auto maximum=std::max(20480.0,sampleRate_*.45);
             patch.cutoffHz=bounded(cutoff1,20.,maximum,1000.);
             patch.cutoff2Hz=bounded(cutoff2,20.,maximum,1200.);
@@ -1003,7 +1006,8 @@ private:
         }
 #if defined(__aarch64__) && defined(__ARM_NEON)
         // Only ordinary recovered filters can use the shared integer kernel.
-        const bool eligible=!useSharedUnisonFilter(patch_) && !independentSplitFilters(patch_) && (pairedFilterProcessing_ || neonVoiceBatching_) &&
+        const bool eligible=!useSharedUnisonFilter(patch_) && !independentSplitFilters(patch_) && !useParallelShaper(patch_) &&
+            (pairedFilterProcessing_ || neonVoiceBatching_) &&
             ti2FiltersLoaded_ && patch_.ti2ClassicFilters &&
             patch_.filter1Mode!=FilterMode::bypass && patch_.filter2Mode!=FilterMode::bypass &&
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
@@ -1047,19 +1051,32 @@ private:
         return ti2FiltersLoaded_ && ti2FilterTables_.hasHardVoiceSaturation &&
             usesTI2HardVoiceSaturation(patch);
     }
+    bool useParallelShaper(const Patch& patch) const noexcept {
+        return ti2FiltersLoaded_ && ti2FilterTables_.hasParallelShaper && usesTI2ParallelShaper(patch);
+    }
     bool useRecoveredFilter(const Patch& patch,unsigned which) const noexcept {
-        return ti2FiltersLoaded_ && (recoveredTI2Filter(patch,which)||useHardVoiceSaturation(patch));
+        return ti2FiltersLoaded_ && (recoveredTI2Filter(patch,which)||useHardVoiceSaturation(patch)||
+                                     (!which&&useParallelShaper(patch)));
+    }
+    int32_t voiceFilterIngressGain(const Patch& patch) const noexcept {
+        if(useHardVoiceSaturation(patch))return hardVoiceDrive(patch).pre;
+        if(useParallelShaper(patch))return shaperVoiceDrive(patch).pre;
+        return 0x7fffff;
     }
     ti2::HardVoiceSaturationDrive hardVoiceDrive(const Patch& patch) const noexcept {
         const auto raw=unsigned(std::llround(bounded(patch.oscillatorSectionGain,0.,127./64,1.)*64));
         return ti2::hardVoiceSaturationDrive(ti2FilterTables_,raw);
+    }
+    ti2::HardVoiceSaturationDrive shaperVoiceDrive(const Patch& patch) const noexcept {
+        const auto raw=unsigned(std::llround(bounded(patch.oscillatorSectionGain,0.,127./64,1.)*64));
+        return ti2::shaperVoiceSaturationDrive(ti2FilterTables_,raw);
     }
     bool useOrdinarySerialBalance(const Patch& patch) const noexcept {
         return ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix && usesTI2OrdinarySerialBalance(patch);
     }
     bool useSharedUnisonFilter(const Patch& patch) const noexcept {
         return sharedUnisonFilter_ && patch.unison != UnisonCount::one &&
-            !independentSplitFilters(patch) && !useHardVoiceSaturation(patch) &&
+            !independentSplitFilters(patch) && !useHardVoiceSaturation(patch) && !useParallelShaper(patch) &&
             (patch.filter1Mode != FilterMode::bypass || patch.filter2Mode != FilterMode::bypass);
     }
     bool useTI2FilterControls(unsigned which) const noexcept {
@@ -1082,6 +1099,8 @@ private:
         const bool sharedFilter = !HardVoiceSaturation && useSharedUnisonFilter(patch_);
         int32_t hardPostGain=0;
         if constexpr(HardVoiceSaturation)hardPostGain=hardVoiceDrive(patch_).post;
+        const bool parallelShaper=useParallelShaper(patch_);
+        const int32_t shaperPostGain=parallelShaper?shaperVoiceDrive(patch_).post:0;
         const bool hardSerialBalance=HardVoiceSaturation && patch_.filterRouting==FilterRouting::serial &&
             ti2FilterTables_.hasParallelMix;
 #if defined(__aarch64__) && defined(__ARM_NEON)
@@ -1329,7 +1348,9 @@ private:
                         } else if(lane.filter1.wordKernel(patch_.filter1Mode)&&lane.filter2.wordKernel(patch_.filter2Mode)) {
                             const auto word=Filter::inputWord(input);
                             const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
-                            first=firstWord/1048576.0;
+                            const auto firstOutput=parallelShaper?
+                                ti2::shaperVoiceSaturation(ti2FilterTables_,firstWord,shaperPostGain):firstWord;
+                            first=firstOutput/1048576.0;
                             const auto secondInput=serialBalance?ti2::serialFilter2Input(word,firstWord,serialCoordinate):
                                 (parallelFilters?word:firstWord);
                             second=lane.filter2.processWord(secondInput,patch_.filter2Mode)/1048576.0;
@@ -3116,6 +3137,11 @@ private:
         if (voice.punchFrames >= length) return 1.;
         const auto age = voice.punchFrames++;
         if (!tiPunch_) return 1.;
+        // The original static amplitude attack gates Punch in raw control units.
+        // Keep the existing estimate for portable and routed-envelope paths.
+        if (patch_.tiModulation.enabled && ti2TablesLoaded_ && patch_.ti2Amplitude &&
+            !voice.tiAmpPrepared && patch_.ti2AmplitudeControls[0] >= 16)
+            return 1.;
         const auto attack = voice.tiAmpPrepared ? voice.tiAmp.attack : patch_.amplitude.attack;
         const auto shortAttack = std::clamp(1. - attack/.024, 0., 1.);
         const auto decay = 1. - double(age) / length;
@@ -3169,7 +3195,7 @@ private:
         prepared = true;
     }
     double cutoffMaximum(unsigned which) const {
-        if(useHardVoiceSaturation(patch_))return std::max(20480.0,sampleRate_*.45);
+        if(useHardVoiceSaturation(patch_)||useParallelShaper(patch_))return std::max(20480.0,sampleRate_*.45);
         return ti2FiltersLoaded_?filterCutoffMaximum(patch_,sampleRate_,which):sampleRate_*.45;
     }
     void setTargets(bool immediate) {
@@ -3339,7 +3365,7 @@ private:
     }
     const FilterDesignEntry& filterDesign(std::size_t slot,double hz,double q,FilterMode mode,bool serial6,
                                           TI2FilterCoordinates preceding={}) {
-        const auto ingressGain=slot%2==0 && useHardVoiceSaturation(patch_)?hardVoiceDrive(patch_).pre:0x7fffff;
+        const auto ingressGain=slot%2==0?voiceFilterIngressGain(patch_):0x7fffff;
         const FilterDesignKey key{hz,q,sampleRate_,mode,patch_.analogDriveRaw,ingressGain,serial6,
             useRecoveredFilter(patch_,unsigned(slot%2)),filterTableGeneration_,preceding};
         const auto filterSlot=slot%2;

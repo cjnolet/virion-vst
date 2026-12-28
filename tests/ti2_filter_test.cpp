@@ -233,5 +233,49 @@ int main(){
  b.panic();check(b.setSharedUnisonFilter(false)&&b.setTI2FilterTables(tables)&&b.setPatch(hardPatch),"V1–V3 keep the former Hard fallback");
  b.noteOn(69,100);b.render(bl.data(),br.data(),bl.size());
  check(al!=bl,"Hard selector affects audio with V4 installed");
+ std::string v5=v4;
+ v5.replace(0,std::string("VirionFilterTables 4").size(),"VirionFilterTables 5");
+ std::ostringstream shaper;
+ shaper<<"\nshaperOutputGain\n";
+ for(int i=0;i<9;++i)shaper<<8388607-262144*i<<' ';
+ shaper<<"\nshaperCurve\n";
+ for(int i=-64;i<=65;++i)shaper<<131072*std::clamp(i,-4,4)<<' ';
+ v5+=shaper.str();
+ const auto v4Tables=loaded;
+ std::istringstream shaperInput(v5);
+ check(ti2::loadFilterTables(shaperInput,loaded)&&loaded.hasParallelShaper,"Shaper V5 resource parses");
+ const auto intactShaper=loaded.shaperCurve;
+ std::istringstream brokenV5(v5.substr(0,v5.size()-8));
+ check(!ti2::loadFilterTables(brokenV5,loaded)&&loaded.shaperCurve==intactShaper,
+       "truncated V5 shaper resource fails atomically");
+ check(ti2::shaperVoiceSaturation(loaded,-2048,4194304)==-65536 &&
+       ti2::shaperVoiceSaturation(loaded,2048,4194304)==65536 &&
+       ti2::shaperVoiceSaturation(loaded,2048+262144,4194304)==65536,
+       "Shaper uses a signed, wrapping 24-bit interpolation coordinate");
+
+ auto shaperPatch=hardPatch;
+ shaperPatch.filterSaturation=6;
+ shaperPatch.filterRouting=FilterRouting::parallel;
+ shaperPatch.ti2OscillatorMix=true;
+ shaperPatch.ti2ParallelMix=true;
+ for(double rate:{44100.,48000.}) {
+  a.panic();b.panic();a.prepare(rate);b.prepare(rate);
+  check(a.setTI2FilterTables(loaded)&&b.setTI2FilterTables(v4Tables),"V5 and V4 coexist at both native rates");
+  Filter firstShaper,firstLegacy,secondShaper,secondLegacy;
+  check(a.configureStaticFilter(firstShaper,shaperPatch,0,rate)&&
+        !b.configureStaticFilter(firstLegacy,shaperPatch,0,rate),"Shaper extends only the supported F1 backend");
+  check(a.configureStaticFilter(secondShaper,shaperPatch,1,rate)&&
+        b.configureStaticFilter(secondLegacy,shaperPatch,1,rate),"both resources retain independent F2");
+  for(int frame=0;frame<32;++frame) {
+   const auto signal=frame==0?.5:0.;
+   check(secondShaper.process(signal)==secondLegacy.process(signal),"F2 impulse is independent of Shaper resource");
+  }
+  check(a.setPatch(shaperPatch)&&b.setPatch(shaperPatch),"both resources accept the same imported patch");
+  a.noteOn(69,100);b.noteOn(69,100);
+  allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+  a.render(al.data(),ar.data(),al.size());b.render(bl.data(),br.data(),bl.size());
+  allocation_probe::trackAllocations=false;
+  check(allocation_probe::allocations==0&&al!=bl,"parallel Shaper processes F1 without allocations");
+ }
  std::cout<<"PASS: recovered filter impulse, engine audio, resources, metadata, blocks, allocation and rates\n";
 }

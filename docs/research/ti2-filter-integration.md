@@ -145,3 +145,20 @@ with `--ti2-envelopes private/ti2-envelope-v2.tables`. The bank comparison scrip
 accepts `--filter-library` and `--envelope-library` and records both hashes.
 In a host, call `Engine::setTI2FilterTables` outside rendering before selecting an
 analog patch. It copies its data and refuses replacement during active notes.
+
+### Parallel voice Shaper
+
+Generate the version 5 resource from the same local loader stream to enable
+voice Shaper on the recovered TI2 parallel route.
+
+```sh
+python3 research/extract_filter_tables.py \
+  private/firmware-analysis/private/vti_2/command.words private/ti2-filter-v5.tables \
+  --version 5
+```
+
+Pass the version 5 file to `render-sequence` or `scripts/build_mpc.py` using
+`--ti2-filters`. The Shaper uses a signed wrapping transfer after Filter 1
+with the recovered drive-dependent gain. Filter 2 keeps its own input and
+coefficients. Version 4 resources are still supported and use the earlier
+playback path.
