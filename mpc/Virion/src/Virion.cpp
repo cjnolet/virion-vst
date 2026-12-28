@@ -1292,6 +1292,9 @@ public:
             const auto& parameter=param(index);
             setNormalised(index,parameter.toNormalised(parameter.def));
         }
+        const auto priorOsc2PitchDepth = getNormalised(kFilterOsc2PitchDepthIndex);
+        const auto& osc2PitchDepth = param(kFilterOsc2PitchDepthIndex);
+        setNormalised(kFilterOsc2PitchDepthIndex, osc2PitchDepth.toNormalised(osc2PitchDepth.def));
         // Chunks from before the selection markers leave those IDs absent.
         std::array<float,3> priorChoices{};
         for(size_t osc=0;osc<3;++osc) {
@@ -1357,6 +1360,7 @@ public:
         if(!restored)setNormalised(kKeyModeIndex,priorKeyMode);
         if(!restored)for(size_t i=0;i<priorBend.size();++i)
             setNormalised(kPitchBendParameters[i],priorBend[i]);
+        if (!restored) setNormalised(kFilterOsc2PitchDepthIndex, priorOsc2PitchDepth);
         syncMonoSwitch();
         syncLfoWaveforms();
         if(restored && savedSharedChoiceOpen_ && savedSharedChoiceOwner_>=0 &&

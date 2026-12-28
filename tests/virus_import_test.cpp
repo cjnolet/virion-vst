@@ -15,6 +15,7 @@ virion::VirusSingle source() {
     virion::VirusSingle patch;patch.parameters[36]=64;
     patch.parameters[17]=patch.parameters[22]=64;
     patch.parameters[20]=patch.parameters[25]=patch.parameters[93]=64;
+    patch.parameters[29]=64;
     patch.parameters[130]=1;patch.parameters[133]=64;
     patch.parameters[145]=4;patch.parameters[144]=57;patch.parameters[383]=31;
     return patch;
@@ -22,6 +23,36 @@ virion::VirusSingle source() {
 }
 int main() {
     using namespace virion;
+    {
+        auto original = source();
+        original.parameterCount = 512;
+        for (const auto raw : {0, 40, 64, 96, 127}) {
+            original.parameters[29] = std::uint8_t(raw);
+            const auto imported = importVirusSingle(original);
+            check(imported.patch.tiModulation.filterOsc2PitchDepth == raw - 64 &&
+                  imported.source.parameters[29] == raw, "TI Filter Envelope to OSC2 Pitch preserves the signed depth");
+        }
+        check(tiFilterOsc2PitchSemitones(-64) == -64. && tiFilterOsc2PitchSemitones(0) == 0. &&
+              tiFilterOsc2PitchSemitones(16) == .625 && tiFilterOsc2PitchSemitones(32) == 4. &&
+              tiFilterOsc2PitchSemitones(52) == 24. && tiFilterOsc2PitchSemitones(63) == 64.,
+              "TI bipolar OSC2 pitch depths follow the measured response anchors");
+    }
+    {
+        auto original=source();
+        original.parameterCount=512;
+        original.parameters[0]=12;
+        original.parameters[275]=2;
+        const std::array<std::pair<unsigned,double>,5> carriers{{
+            {0,-12000.}, {38,-85.969}, {64,0.}, {94,144.582}, {127,10626.632}
+        }};
+        for (const auto& [raw,hz] : carriers) {
+            original.parameters[277]=static_cast<std::uint8_t>(raw);
+            const auto imported=importVirusSingle(original);
+            check(std::abs(imported.patch.effects.frequencyShiftHz-hz)<.01,
+                  "imported TI Frequency Shifter follows the measured signed carrier scale");
+            check(imported.source.parameters[277]==raw,"Frequency Shifter import preserves SysEx bytes");
+        }
+    }
     for(const unsigned version:{9u,10u,11u,12u}) {
         auto original=source();original.parameterCount=512;original.parameters[0]=std::uint8_t(version);
         original.parameters[103]=0;original.parameters[105]=63;
@@ -124,10 +155,11 @@ int main() {
     checkPerformance();
 
     // Measure the audible control relationship while leaving the note held.
-    const auto renderModulation = [](Patch patch, bool cc, unsigned block) {
+    const auto renderModulation = [](Patch patch, bool cc, unsigned block, bool settle = false) {
         Engine engine; engine.prepare(48000);
         check(engine.setPatch(patch), "modulation test patch loads");
-        engine.panic();
+        if (settle) engine.prepare(48000);
+        else engine.panic();
         engine.noteOn(57,127);
         std::array<float,4800> left{},right{};
         for (unsigned offset=0; offset<left.size();) {
@@ -139,6 +171,25 @@ int main() {
         }
         return left;
     };
+    {
+        Patch pitch;
+        pitch.oscillator1 = pitch.oscillator2 = Waveform::sine;
+        pitch.filter1Mode = pitch.filter2Mode = FilterMode::bypass;
+        pitch.amplitude = {0., 0., 1., .2};
+        pitch.filterEnvelope = {0., .06, 0., .1};
+        pitch.gain = .25;
+        pitch.tiModulation.enabled = true;
+        pitch.oscillatorMix = 1.;
+        const auto neutral = renderModulation(pitch, false, 64, true);
+        pitch.tiModulation.filterOsc2PitchDepth = 48;
+        const auto sweep = renderModulation(pitch, false, 64, true);
+        check(sweep != neutral && sweep == renderModulation(pitch, false, 37, true),
+              "dedicated filter-envelope pitch moves OSC2 independently of host block size");
+        pitch.oscillatorMix = 0.;
+        const auto first = renderModulation(pitch, false, 64, true);
+        pitch.tiModulation.filterOsc2PitchDepth = 0;
+        check(first == renderModulation(pitch, false, 64, true), "the fixed sweep leaves an isolated OSC1 unchanged");
+    }
     Patch test;
     test.oscillator1=test.oscillator2=Waveform::sine;
     test.filter1Mode=test.filter2Mode=FilterMode::bypass;
@@ -185,6 +236,36 @@ int main() {
     const auto punchedLong = renderModulation(test,false,64);
     test.tiModulation.punch = 0;
     check(punchedLong==renderModulation(test,false,64),"Punch leaves a long amplifier attack unchanged");
+
+    // The fixed cutoff contribution has its own coordinate. Compare it to
+    // the independent assignable destination under the measured trigger.
+    for (unsigned filter : {0u, 1u}) {
+        Patch fixed;
+        fixed.oscillator1 = Waveform::sine;
+        fixed.oscillatorMix = 0.;
+        fixed.amplitude = {0., 0., 1., .2};
+        fixed.gain = .25;
+        fixed.filter1Mode = filter==0 ? FilterMode::lowpass24 : FilterMode::bypass;
+        fixed.filter2Mode = filter==1 ? FilterMode::lowpass24 : FilterMode::bypass;
+        fixed.filterBalance = double(filter);
+        fixed.cutoffHz = fixed.cutoff2Hz = 800.;
+        fixed.tiModulation.enabled = true;
+        fixed.lfos[1].waveform = LfoWave::triangle;
+        fixed.tiModulation.lfos[1].trigger = 2;
+        auto neutral = fixed;
+        auto assigned = fixed;
+        assigned.tiModulation.lfos[1].destination = 24 + filter;
+        assigned.tiModulation.lfos[1].amount = 16;
+        fixed.tiModulation.lfo2Depths[2 + filter] = 32;
+        const auto audible = renderModulation(assigned, false, 64);
+        check(audible != renderModulation(neutral, false, 64), "cutoff probe moves a sounding filter");
+        check(audible == renderModulation(fixed, false, 37), "measured fixed LFO2 cutoff depth matches its independent half-amount route");
+        fixed.tiModulation.lfos[1].trigger = 64;
+        assigned.tiModulation.lfos[1].trigger = 64;
+        assigned.tiModulation.lfos[1].amount = 32;
+        check(renderModulation(assigned, false, 64) == renderModulation(fixed, false, 37),
+              "the independent trigger retains the existing fixed cutoff scale");
+    }
 
     // Independent OsTIrus NumEqInDB descriptor anchors, including its expanded
     // upper endpoint. These controls must not be treated as +/-24 dB knobs.

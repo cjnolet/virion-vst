@@ -1599,6 +1599,7 @@ class MpcSkinTests(unittest.TestCase):
             node=by_name[name]
             self.assertEqual(node['componentData']['data']['type'],'Value')
             self.assertEqual(node['componentData']['data']['handleName'],'Data')
+            self.assertGreaterEqual(node['componentData']['data']['textStyle']['font']['height'],32)
             self.assertEqual(node['handle remapping']['map'],[
                 {'key':'Data','value':f'Parameter {self.native_aliases.get(index,index)}'}])
             self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
@@ -1628,8 +1629,8 @@ class MpcSkinTests(unittest.TestCase):
         with Image.open(PROJECT/'skins'/filename) as asset:
             size=asset.size
             alpha=asset.getchannel('A')
-        # The empty center leaves room for both Settings readouts and the FX
-        # navigation controls. Each end of the strip must contain artwork.
+        # The empty center leaves room for page titles and header controls.
+        # Each end of the strip must contain artwork.
         self.assertIsNotNone(alpha.crop((0,0,192,size[1])).getbbox())
         self.assertIsNone(alpha.crop((192,0,size[0]-172,size[1])).getbbox())
         self.assertIsNotNone(alpha.crop((size[0]-172,0,*size)).getbbox())
@@ -1673,9 +1674,19 @@ class MpcSkinTests(unittest.TestCase):
                          [['Healthy','Audio missed','Audio missed and voice stolen','Voice stolen']])
         children=tab['componentDefinition']['componentsData']
         nodes={node['componentData']['name']:node for node in children}
+        for name,left,right in (('Audio engine status',24,628),('Voice allocation status',652,1256)):
+            status=nodes[name]
+            self.assertGreaterEqual(status['componentData']['data']['textStyle']['font']['height'],32)
+            x,y,w,h=map(int,status['bounds']['bounds'].split())
+            self.assertGreaterEqual(x,left)
+            self.assertLessEqual(x+w,right)
+            self.assertGreaterEqual(y,88)
+            self.assertLessEqual(y+h,190)
+            self.assertGreaterEqual(w,500)
         for title,red_states in (('AUDIO ENGINE',{1,2}),('VOICE STEAL',{2,3})):
             label=nodes[title+' status']
             self.assertEqual(label['componentData']['data']['text'],title)
+            self.assertGreaterEqual(label['componentData']['data']['textStyle']['font']['height'],28)
             green=nodes[f'Settings health light {title} ok']
             red=nodes[f'Settings health light {title} warning']
             self.assertLess(children.index(green),children.index(red))
@@ -1690,8 +1701,9 @@ class MpcSkinTests(unittest.TestCase):
                 with self.subTest(indicator=title,colour=colour):
                     bounds=lamp['bounds']
                     _,y,w,h=map(int,bounds['bounds'].split())
-                    self.assertLessEqual(y+h,72)
-                    self.assertEqual((w,h),(14,14))
+                    self.assertGreaterEqual(y,88)
+                    self.assertLessEqual(y+h,190)
+                    self.assertEqual((w,h),(22,22))
                     self.assertEqual(bounds['acceptsHWFocus'],'No')
                     self.assertEqual(bounds['whenVisible'],'Always')
                     self.assertEqual(bounds['showWhenDataModelInvalid'],'Show')

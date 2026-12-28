@@ -79979,5 +79979,18 @@
     "scale": 1,
     "unit": "",
     "readonly": true
+  },
+  {
+    "id": "tiModulation.filterOsc2PitchDepth",
+    "name": "Ti Modulation.filter Osc2Pitch Depth",
+    "field": "tiModulation.filterOsc2PitchDepth",
+    "expression": "tiModulation.filterOsc2PitchDepth",
+    "kind": "int",
+    "default": 0,
+    "min": -64,
+    "max": 63,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
   }
 ]

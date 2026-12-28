@@ -2475,6 +2475,7 @@ private:
         const auto reject=[&](){classicSource.active=false;return false;};
         const auto shape=unsigned(std::llround(patch_.classicShapes[0]*127));
         if (mod.classicFm != 0.) return reject();
+        if (patch_.tiModulation.enabled && patch_.tiModulation.filterOsc2PitchDepth != 0) return reject();
         if (mod.tiOffsets && (mod.pitchFor(0,0.) != 0. || mod.pitchFor(1,0.) != 0. ||
             mod.ti(8) != 0. || mod.ti(13) != 0. || mod.ti(16) != 0.)) return reject();
         if(std::abs(controls[classicShape1]+mod.classic[0]-shape/127.0)>1e-12)return reject();
@@ -2976,7 +2977,12 @@ private:
         const auto shape = l2 * depth(1,0,52);
         offsets[6] += shape; offsets[11] += shape;
         offsets[16] += l2 * depth(1,1,53);
-        offsets[24] += l2 * depth(1,2,54); offsets[25] += l2 * depth(1,3,55);
+        const auto& lfo2 = setup.lfos[1];
+        const bool measuredFixedCutoff = tiLfoWave(1)==LfoWave::triangle && lfo2.trigger==2 &&
+            !lfo2.envelope && !lfo2.keyFollow && !patch_.lfos[1].tempoSync;
+        const double cutoffLfo2 = measuredFixedCutoff ? l2*.5 : l2;
+        offsets[24] += cutoffLfo2 * depth(1,2,54);
+        offsets[25] += cutoffLfo2 * depth(1,3,55);
         offsets[3] += l2 * depth(1,4,56);
         for (unsigned i = 0; i < 2; ++i) {
             if (lateDestinations[i]) offsets[lateDestinations[i]] += lateContributions[i];
@@ -3369,8 +3375,11 @@ private:
         const double sourcePitch2=sourcePitchRatio(1,(c[osc2Transpose]+sourceKeyfollow(1)+glideFollow2) / 12.0 + c[detune] / 1200.0);
         const double sourcePitch3=sourcePitchRatio(2,c[osc3Transpose] / 12.0 + c[osc3Detune] / 1200.0);
         std::array<double,3> pitchOffsets{}, pitchFactors{{1.,1.,1.}};
-        if (mod.tiOffsets) for (unsigned source = 0; source < 3; ++source) {
+        const double fixedOsc2Pitch = patch_.tiModulation.enabled && patch_.tiModulation.filterOsc2PitchDepth
+            ? filterEnv * tiFilterOsc2PitchSemitones(patch_.tiModulation.filterOsc2PitchDepth) : 0.;
+        if (mod.tiOffsets || fixedOsc2Pitch != 0.) for (unsigned source = 0; source < 3; ++source) {
             pitchOffsets[source] = std::clamp(mod.pitchFor(source, filterEnv), -48., 48.);
+            if (source == 1) pitchOffsets[source] += fixedOsc2Pitch;
             if (pitchOffsets[source] != 0.) pitchFactors[source] = std::exp2(pitchOffsets[source] / 12.);
         }
         const auto follows=[&](unsigned source,Waveform wave) {

@@ -32,6 +32,7 @@ inline bool patchValueEqual(const TIModulationSettings& a, const TIModulationSet
         a.portamento == b.portamento && a.noiseColor == b.noiseColor &&
         a.bendUp == b.bendUp && a.bendDown == b.bendDown && a.benderScale == b.benderScale &&
         a.classicFmSource == b.classicFmSource && a.classicFmAmount == b.classicFmAmount &&
+        a.filterOsc2PitchDepth == b.filterOsc2PitchDepth &&
         a.filterFmDepth == b.filterFmDepth && a.velocityFmDepth == b.velocityFmDepth && a.punch == b.punch && a.lfo3Rate == b.lfo3Rate && a.lfo3Wave == b.lfo3Wave && a.lfo3Sync == b.lfo3Sync &&
         a.lfo3Beats == b.lfo3Beats;
 }

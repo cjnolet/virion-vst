@@ -96,6 +96,45 @@ int main(){
             }
         }
     }
+    // A clocked imported room delays the wet input. An ordinary room fed the
+    // same delayed signal witnesses the room network and its gain independently.
+    for (double rate : {44100., 48000.}) for (double tempo : {75., 150.}) {
+        Effects reference, candidate;
+        reference.prepare(rate);
+        candidate.prepare(rate);
+        EffectsSettings room;
+        room.chorusMix=room.distortionMix=room.delayMix=0.;
+        room.reverbMode=1;
+        room.reverbMix=.625;
+        room.reverbBeats=.25;
+        reference.setSettings(room,tempo,true,true);
+        room.reverbSync=true;
+        candidate.setSettings(room,tempo,true,true);
+        // Hall folds the 200 ms division at 75 BPM. At 150 BPM the
+        // same final 100 ms period is already within the room's range.
+        const auto clockFrames=unsigned(rate*.1);
+        for (unsigned frame=0;frame<clockFrames+4096;++frame) {
+            const Stereo input{frame==0?.25:0.,frame==17?-.125:0.};
+            const Stereo shifted{frame==clockFrames?.25:0.,frame==clockFrames+17?-.125:0.};
+            const auto oracle=reference.process(shifted);
+            const auto actual=candidate.process(input);
+            assert(std::abs(actual.left-(oracle.left+(input.left-shifted.left)*(1.-room.reverbMix)))<1e-15);
+            assert(std::abs(actual.right-(oracle.right+(input.right-shifted.right)*(1.-room.reverbMix)))<1e-15);
+        }
+        // Bypassing clears the wet history, including samples waiting in the
+        // predelay; re-enabling must not surface any pre-bypass signal.
+        candidate.process({.25,-.125});
+        room.reverbMix=0.;
+        candidate.setSettings(room,tempo,true,true);
+        const auto dry=candidate.process({.125,-.25});
+        assert(dry.left==.125 && dry.right==-.25);
+        room.reverbMix=.625;
+        candidate.setSettings(room,tempo,true,true);
+        for (unsigned frame=0;frame<clockFrames+4096;++frame) {
+            const auto actual=candidate.process({});
+            assert(actual.left==0. && actual.right==0.);
+        }
+    }
     // Expanded Tape and Feedback Reverb retain their own processors and
     // histories through changes to the legacy send-curve resource.
     for(unsigned family=0;family<3;++family){

@@ -175,6 +175,7 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
         visit("tiModulation.classicFmSource", ti.classicFmSource);
         visit("tiModulation.classicFmAmount", ti.classicFmAmount);
         visit("tiModulation.filterFmDepth", ti.filterFmDepth);
+        visit("tiModulation.filterOsc2PitchDepth", ti.filterOsc2PitchDepth);
         visit("tiModulation.velocityFmDepth", ti.velocityFmDepth);
         visit("tiModulation.punch", ti.punch);
         visit("tiModulation.lfo3Rate", ti.lfo3Rate); visit("tiModulation.lfo3Wave", ti.lfo3Wave);
@@ -391,7 +392,10 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     if (!seen.count("pulseWidth2")) { --expected; candidate.pulseWidth2 = candidate.pulseWidth; }
     if (advanced && std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("tiModulation.",0)==0;}))
         detail::visitPatch(candidate,[&](const std::string& key, const auto&){if(key.rfind("tiModulation.",0)==0)--expected;});
-    else if (advanced && !seen.count("tiModulation.benderScale")) --expected;
+    else if (advanced) {
+        if (!seen.count("tiModulation.benderScale")) --expected;
+        if (!seen.count("tiModulation.filterOsc2PitchDepth")) --expected;
+    }
     if (advanced && !seen.count("keyMode")) --expected;
     if (advanced && !seen.count("subWaveform")) --expected;
     if (advanced && !seen.count("amplitudeVelocityAmount")) --expected;

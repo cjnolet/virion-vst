@@ -295,15 +295,21 @@ public:
         for (std::size_t i = 0; i < c.size(); ++i) c[i] = controls_[i].next();
         const bool distortion=admit(EffectModule::distortion,baseSettings_.distortionEnabled&&baseSettings_.distortionType&&c[distortionMix]>0);
         const bool equalizer=equalizerAdmitted();
-        const bool rateBeforeHighpass = distortion&&tiDistortion_.oldRateReducer() &&
-            !staticEqualizer_ && !(legacyModules_ & eqModule);
+        // An untouched TI assignment keeps its control path available. The
+        // Old Rate Reducer follows EQ only when that assignment is audible.
+        const bool shifterBeforeOldRate = distortion && tiDistortion_.oldRateReducer() &&
+            importedTI_ && !researchModels_ && (legacyModules_ & filterBankModule) &&
+            baseSettings_.filterBankEnabled && baseSettings_.filterBankType==2 && baseSettings_.filterBankMix>0;
+        const bool rateBeforeHighpass = distortion&&tiDistortion_.oldRateReducer() && !shifterBeforeOldRate &&
+            !staticEqualizer_ && (!(legacyModules_ & eqModule) ||
+                                  (importedTI_ && !researchModels_ && !extended_.hasActiveEqualizer()));
         if(distortion)recordWetWork(EffectModule::distortion);
         if (rateBeforeHighpass) input = processTIDistortion(input, c[drive], c[distortionMix]);
         input = busHighpass(input);
         Stereo result=researchModels_?extended_.processTICharacter(input):input;
         if(equalizer)result=extended_.processTIEqualizer(result);
         if (distortion&&tiDistortion_.enabled()) {
-            if (!rateBeforeHighpass) result = processTIDistortion(result, c[drive], c[distortionMix]);
+            if (!rateBeforeHighpass && !shifterBeforeOldRate) result = processTIDistortion(result, c[drive], c[distortionMix]);
         } else if (distortion) {
             // The observed smoothed drive changes only while this control moves.
             // Retain the original tanh expression and do not skip smoother steps.
@@ -321,6 +327,7 @@ public:
         }
         if(extended_.usesTIVariSlope() || researchModels_ || (legacyModules_ & filterBankModule))
             result=extended_.processTIFilterBank(result);
+        if (shifterBeforeOldRate) result = processTIDistortion(result, c[drive], c[distortionMix]);
         const bool chorus=admit(EffectModule::chorus,baseSettings_.chorusEnabled&&baseSettings_.chorusType&&c[chorusMix]>0);
         if (chorus && recoveredClassicChorus_) {
             result = processClassicChorus(result, c[chorusDepth], c[chorusMix]);
@@ -355,11 +362,12 @@ public:
         } else if(delay) {
             recordWetWork(EffectModule::delay);
             const bool classicMono=importedTI_ && !expanded_ && baseSettings_.delayType==0 &&
-                (baseSettings_.delayMode==1 || baseSettings_.delayMode==2);
-            const bool classicTwoToOne=classicMono && baseSettings_.delayMode==2;
+                baseSettings_.delayMode>=1 && baseSettings_.delayMode<=5;
+            constexpr std::array pingPongRatios{1.,.5,.75,.25,.875};
+            const auto rightRatio=classicMono?pingPongRatios[baseSettings_.delayMode-1]:1.;
             const auto times = importedTI_ && baseSettings_.delayType==1
                 ? extended_.preparedDelayTimes()
-                : std::array<double,2>{c[delayTime],c[delayTime]*(classicTwoToOne?.5:1.)};
+                : std::array<double,2>{c[delayTime],c[delayTime]*rightRatio};
             const double left=delay_[0].read(rate_*times[0]);
             const double right=delay_[1].read(rate_*times[1]);
             if(classicMono) {
@@ -371,7 +379,7 @@ public:
                 delay_[0].write(result.left+right*c[delayFeedback]);
                 delay_[1].write(result.right+left*c[delayFeedback]);
             }
-            if(legacySendCurve_ && baseSettings_.delayType==0 && (baseSettings_.delayMode==1 || classicTwoToOne)) {
+            if(legacySendCurve_ && baseSettings_.delayType==0 && (baseSettings_.delayMode==1 || classicMono)) {
                 if(legacyDelayMix_!=c[delayMix]) {
                     legacyDelayMix_=c[delayMix];legacyDelaySend_=extended_.classicDelaySendWeights(legacyDelayMix_);
                 }
@@ -383,7 +391,13 @@ public:
         if(!admit(EffectModule::reverb,baseSettings_.reverbEnabled&&baseSettings_.reverbMode&&c[reverbMix]>0))return result;
         recordWetWork(EffectModule::reverb);
         const bool useTIReverb=(legacyModules_ & reverbModule) && baseSettings_.reverbMode;
-        const auto reverbInput=useTIReverb?extended_.processTIReverbIngress(result,c[reverbMix]):result;
+        auto reverbInput=result;
+        if (!useTIReverb && importedTI_ && baseSettings_.reverbMode==1 && baseSettings_.reverbSync) {
+            reverbInput=extended_.processLegacyClockedReverbIngress(result);
+        } else {
+            extended_.endLegacyClockedReverbIngress();
+            if (useTIReverb) reverbInput=extended_.processTIReverbIngress(result,c[reverbMix]);
+        }
         const double feedback=.55+.4*c[reverbSize];std::array<double,2> wet{};
         for(std::size_t channel=0;channel<2;++channel) {
             const double signal=channel==0?reverbInput.left:reverbInput.right;
