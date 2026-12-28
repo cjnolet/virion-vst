@@ -117,9 +117,19 @@ Virus transfer functions. FX sends become linear wet/dry fractions.
 
 Classic morphs retain their selected spectral wave. Sampled resources for spectral
 waves 3–64 and TI tables must be supplied locally; they are not bundled. Wavetable
-index/interpolation, unison distribution, slave-oscillator coupling and sync
-transfer functions remain uncalibrated. Unsupported oscillator modes use a saw
-fallback and warn. The importer selects native square/triangle sub shapes.
+index/interpolation, unison distribution and sync transfer functions remain
+uncalibrated. Unsupported oscillator modes use a saw fallback and warn. The
+importer selects native square/triangle sub shapes.
+
+OSC 3 mode comes from byte 169. Value 0 is Off, 1 is Slave, and 2–67 select
+Classic waveforms. Slave feeds OSC 2's live waveform at the OSC 2 mix balance.
+It follows pitch and shape modulation, including when OSC 2 uses a wavetable.
+Bytes 170–172 retain OSC 3's separate volume, coarse tuning and fine detune for
+Classic. Slave reuses OSC 2's phase, an approximation of the original voice.
+A Classic source imports as Off when its volume is zero and no Soft Knob,
+matrix route or assignable LFO can raise it. Virion keeps the imported waveform
+and tuning settings. Older native presets without a mode field show Off under
+the same conditions and retain their independent OSC 3 playback behavior.
 All eight filter-1 modes, including the four analog pole modes, and all four
 filter-2 modes preserve their identities. The recovered native filter paths use
 local resources; analog playback requires version 2 data and rejects missing

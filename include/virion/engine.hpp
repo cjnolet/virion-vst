@@ -737,7 +737,7 @@ public:
         const std::array<Waveform,3> waves{{patch.oscillator1,patch.oscillator2,patch.oscillator3}};
         unsigned sourceCost = 0;
         for (unsigned i=0; i<waves.size(); ++i) {
-            if (i==2 && patch.oscillator3Level==0 && !patch.tiModulation.enabled) break;
+            if (i==2 && (!independentOscillator3(patch) || (patch.oscillator3Level==0 && !patch.tiModulation.enabled))) break;
             sourceCost += 2;
             if (patch.ti2HyperSaw[i])
                 sourceCost += 1 + 8 * unsigned(patch.hyperDensity[i]) / 127;
@@ -1091,7 +1091,11 @@ private:
 #endif
         // Routing may change between event segments, never within this call.
         const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
+        const bool wavetableSecondFm = nativeSecondPhase ||
+            (patch_.oscillator2 == Waveform::wavetable && patch_.fmMode == FmMode::off);
         const auto sourceLevels=prepareSourceLevels();
+        const bool slaveThird=patch_.oscillator3Routing==Oscillator3Routing::slave;
+        const bool independentThird=independentOscillator3(patch_);
         const bool thirdUsesSecondWidth=classicWidthSource(patch_,2)==1;
         // Remember pure components only when a later gain/FM consumer can
         // reuse them. Ordinary Classic rendering needs no memo writes.
@@ -1175,7 +1179,8 @@ private:
             const double subMix=nativeHyperSub?0:c[subLevel];
             const bool independentRing=recoveredRingMix && c[ringLevel]!=0.0;
             // Recovered TI2 oscillator balance keeps the dry mix independent of the ring send.
-            const double inputDenominator=originalMix?1.0:std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+c[osc3Level]+
+            const double thirdLevel=independentThird?c[osc3Level]:0.;
+            const double inputDenominator=originalMix?1.0:std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+thirdLevel+
                 (recoveredRingMix||silentSplitRing?0.0:c[ringLevel]));
             // One division per frame. Multiplication can differ by a double
             // rounding bit; the private reciprocal trial screens raw audio.
@@ -1216,20 +1221,20 @@ private:
                     voice.tick = (voice.tick + 1 + voice.controlPhase) % 16;
                     voice.controlPhase = 0;
                     const double minWidth=patch_.ti2ClassicPulseWidth?0.0:0.05,maxWidth=patch_.ti2ClassicPulseWidth?1.0:0.95;
-                    const double width = std::clamp(c[pulse] + mod.pulseWidth + .5*mod.ti(7), minWidth, maxWidth);
-                    const double width2 = std::clamp(c[pulse2] + mod.pulseWidth + .5*mod.ti(12), minWidth, maxWidth);
+                    const double width = std::clamp(c[pulse] + mod.pulseWidth + .5*mod.widthFor(0), minWidth, maxWidth);
+                    const double width2 = std::clamp(c[pulse2] + mod.pulseWidth + .5*mod.widthFor(1), minWidth, maxWidth);
                     const double mix = std::clamp(c[oscMix] + mod.oscillatorMix, 0.0, 1.0);
                     const auto subVoice = nativeHyperSub ? 0. : std::clamp(subMix + mod.ti(21), 0., 1.);
                     const auto mainVoice = std::clamp(c[mainLevel] + mod.ti(22), 0., 1.);
                     const auto noiseVoice = std::clamp(c[noiseLevel] + mod.ti(23), 0., 1.);
                     const auto noiseGain=recoveredNoiseAux&&noiseVoice!=0.?
                         noiseGainMemo.gain(ti2Tables_,noiseVoice):noiseVoice;
-                    const auto thirdVoice = std::clamp(c[osc3Level] + mod.ti(97), 0., 1.);
+                    const auto thirdVoice = independentThird ? std::clamp(thirdLevel + mod.ti(97), 0., 1.) : 0.;
                     const auto ringVoice = silentSplitRing ? 0. : std::clamp(c[ringLevel] + mod.ti(90), 0., 1.);
                     const auto balanceVoice = std::clamp(c[balance] + mod.ti(32), 0., 1.);
                     const auto dryReciprocal = originalMix?1.0:
                         subMix == subVoice && c[mainLevel] == mainVoice && c[noiseLevel] == noiseVoice &&
-                        c[osc3Level] == thirdVoice && c[ringLevel] == ringVoice ? inputReciprocal :
+                        thirdLevel == thirdVoice && c[ringLevel] == ringVoice ? inputReciprocal :
                         1. / std::max(1., mainVoice + subVoice + noiseVoice + thirdVoice + (recoveredRingMix||silentSplitRing ? 0. : ringVoice));
                     const auto voiceWeights = !useParallelMix || balanceVoice == c[balance] ? parallelWeights :
                         ti2::parallelMixWeights(ti2FilterTables_, int32_t(std::llround(balanceVoice*127*65536)));
@@ -1244,9 +1249,11 @@ private:
                     const auto serialCoordinate=serialBalance?ti2::filterBalanceCoordinate(ti2FilterTables_,
                         int32_t(std::llround(balanceVoice*127.0*65536))):0;
                     const auto fmDepthVoice = std::clamp(c[fmDepth] + 48 * mod.fm, 0., 48.);
+                    const bool wavetableFm = wavetableSecondFm && (patch_.ti2WaveFmAmount || mod.fm != 0.);
                     const auto filterGain = std::clamp(1. + mod.filterGain, 0., 2.);
                     const auto wave1 = modulatedWaveform(patch_.oscillator1,0,mod);
                     const auto wave2 = modulatedWaveform(patch_.oscillator2,1,mod);
+                    const auto wave3 = thirdVoice>0.0 ? modulatedWaveform(patch_.oscillator3,2,mod) : patch_.oscillator3;
                     const bool recoveredAux = recoveredClassicAux &&
                         wave1 != Waveform::wavetable && wave2 != Waveform::wavetable;
                     const auto subGain = recoveredAux && subVoice != 0. && subWave != Waveform::sine ?
@@ -1262,7 +1269,7 @@ private:
                     std::array<ClassicShapeFrame,3> classicShape;
                     std::array<const ClassicShapeFrame*,3> preparedShape{{nullptr,nullptr,nullptr}};
                     if constexpr(!PortableClassic24)if(count>1) {
-                        const std::array<Waveform,3> kinds{{wave1,wave2,patch_.oscillator3}};
+                        const std::array<Waveform,3> kinds{{wave1,wave2,wave3}};
                         for(std::size_t source=0;source<kinds.size();++source)
                             if(kinds[source]==Waveform::classic && (source<2 || thirdVoice>0)) {
                                 classicShape[source]=prepareClassicShape(source,c,mod);
@@ -1272,7 +1279,7 @@ private:
                     std::array<ClassicGain,3> classicGain;
                     std::array<const ClassicGain*,3> preparedGain{{nullptr,nullptr,nullptr}};
                     if(count>1 && patch_.ti2ClassicSourceGain && ti2OscillatorsLoaded_ && ti2Oscillators_.hasClassic) {
-                        const std::array<Waveform,3> kinds{{wave1,wave2,patch_.oscillator3}};
+                        const std::array<Waveform,3> kinds{{wave1,wave2,wave3}};
                         for(std::size_t source=0;source<kinds.size();++source)
                             if(kinds[source]==Waveform::classic && (source<2 || thirdVoice>0)) {
                                 classicGain[source]=preparedShape[source]?prepareClassicGainPrepared(*preparedShape[source]):prepareClassicGain(source,c,&mod);
@@ -1362,8 +1369,10 @@ private:
                             carrierStep *= 1. + 4 * mod.classicFm * classicFmValue(masterPhase,a,noiseSample);
                         if (!nativeSecondPhase&&patch_.fmMode == FmMode::linear) carrierStep *= 1.0 + fmDepthVoice * a;
                         else if (!nativeSecondPhase&&patch_.fmMode == FmMode::exponential) carrierStep *= std::exp2(fmDepthVoice * a / 12.0);
+                        const auto wavetableFmInput = wavetableFm ? (originalClassic ? classicVoice->lastOutput :
+                            nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,classicAPtr)) : 0;
                         const double carrierPhase = lane.osc2.phase();
-                        double b = (preparedShape[1]?oscillatorClassicSamplePrepared(lane.osc2,lane.grain[1],carrierStep,width2,classicBPtr,false,*preparedShape[1]):oscillatorSample<PortableClassic24>(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], wave2, carrierStep, width2, 1, c, &mod, (nativeSecondPhase&&(patch_.ti2WaveFmAmount||mod.fm!=0.)?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,classicAPtr)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,classicBPtr)) + lane.syncCorrection;
+                        double b = (preparedShape[1]?oscillatorClassicSamplePrepared(lane.osc2,lane.grain[1],carrierStep,width2,classicBPtr,false,*preparedShape[1]):oscillatorSample<PortableClassic24>(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], wave2, carrierStep, width2, 1, c, &mod, wavetableFmInput,carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,classicBPtr)) + lane.syncCorrection;
                         lane.syncCorrection = 0.0;
                         if (patch_.oscillatorSync && lane.osc1.phase() < masterPhase) {
                             const double masterStep = std::clamp(lane.dt1, 1e-9, 0.45);
@@ -1390,13 +1399,13 @@ private:
                         // TI OSC3 Pulse/Classic shares oscillator 2's static and matrix width.
                         // Native-authored controls and other source-3 waveforms retain their path.
                         const double thirdWidth=thirdUsesSecondWidth ? width2 : width;
-                        const double third = thirdVoice > 0.0 ? (preparedShape[2]?oscillatorClassicSamplePrepared(lane.osc3,lane.grain[2],lane.dt3,thirdWidth,classicThirdPtr,false,*preparedShape[2]):oscillatorSample<PortableClassic24>(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, thirdWidth, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr)) : 0.0;
+                        const double third = thirdVoice > 0.0 ? (preparedShape[2]?oscillatorClassicSamplePrepared(lane.osc3,lane.grain[2],lane.dt3,thirdWidth,classicThirdPtr,false,*preparedShape[2]):oscillatorSample<PortableClassic24>(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], wave3, lane.dt3, thirdWidth, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr)) : 0.0;
                         const auto audibleA=wave1!=patch_.oscillator1 || sourceLevels[0]==SourceLevelKind::classicMorph?
                             (preparedShape[0]?oscillatorClassicLevelPrepared(a,masterPhase,lane.dt1,width,classicAPtr,preparedGain[0],*preparedShape[0]):oscillatorLevel(0,wave1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0])):scalarSourceLevel(sourceLevels[0],a);
                         const auto audibleB=wave2!=patch_.oscillator2 || sourceLevels[1]==SourceLevelKind::classicMorph?
                             (preparedShape[1]?oscillatorClassicLevelPrepared(b,carrierPhase,carrierStep,width2,classicBPtr,preparedGain[1],*preparedShape[1]):oscillatorLevel(1,wave2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1])):scalarSourceLevel(sourceLevels[1],b);
-                        const auto audibleThird=thirdVoice>0.0?(sourceLevels[2]==SourceLevelKind::classicMorph?
-                            (preparedShape[2]?oscillatorClassicLevelPrepared(third,thirdPhase,lane.dt3,thirdWidth,classicThirdPtr,preparedGain[2],*preparedShape[2]):oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,thirdWidth,c,&mod,classicThirdPtr,preparedGain[2])):scalarSourceLevel(sourceLevels[2],third)):0.0;
+                        const auto audibleThird=thirdVoice>0.0?(wave3!=patch_.oscillator3 || sourceLevels[2]==SourceLevelKind::classicMorph?
+                            (preparedShape[2]?oscillatorClassicLevelPrepared(third,thirdPhase,lane.dt3,thirdWidth,classicThirdPtr,preparedGain[2],*preparedShape[2]):oscillatorLevel(2,wave3,third,thirdPhase,lane.dt3,thirdWidth,c,&mod,classicThirdPtr,preparedGain[2])):scalarSourceLevel(sourceLevels[2],third)):0.0;
                         if (splitFilters) {
                             // Split keeps the OSC1/Sub and OSC2/OSC3/Noise buses
                             // separate through filter processing and stereo pan.
@@ -1404,7 +1413,8 @@ private:
                             const double gain = originalMix ? filterGain :
                                 filterGain / std::max(1.0,mainVoice+subVoice+thirdVoice+noiseVoice);
                             const double input1 = section * (mainVoice*weights[0]*audibleA + subVoice*sub);
-                            const double input2 = section * mainVoice*weights[1]*audibleB +
+                            const double oscillator2Bus=section * mainVoice*weights[1]*audibleB;
+                            const double input2 = (slaveThird ? oscillator2Bus+oscillator2Bus : oscillator2Bus) +
                                 c[sectionLevel]*thirdVoice*audibleThird + noiseGain*noiseSample;
                             const double first = splitWeights[0] * lane.filter1.process(gain*input1,patch_.filter1Mode);
                             const double second = splitWeights[1] * lane.filter2.process(gain*input2,patch_.filter2Mode);
@@ -1413,13 +1423,16 @@ private:
                             continue;
                         }
                         const auto oscillatorInput=originalMix?weights[0]*audibleA+weights[1]*audibleB:audibleA+mix*(audibleB-audibleA);
+                        // Slave taps the complete OSC2 signal, after all source
+                        // modulation and at OSC2's balance, without a second render.
+                        const auto oscillatorBus=slaveThird ? oscillatorInput+weights[1]*audibleB : oscillatorInput;
                         double mixed;
                         if (independentRing || (recoveredRingMix && ringVoice != 0.)) {
                             // On TI2 the ring product enters after oscillator section gain.
                             const double dry = ti2SectionGain_?
-                                c[sourceSectionLevel]*(mainVoice*oscillatorInput+subGain*sub)+
+                                c[sourceSectionLevel]*(mainVoice*oscillatorBus+subGain*sub)+
                                     c[sectionLevel]*thirdVoice*audibleThird:
-                                c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird);
+                                c[sectionLevel]*(mainVoice*oscillatorBus+subGain*sub+thirdVoice*audibleThird);
                             // The Classic sub belongs to oscillator 1's ring input,
                             // before the independent dry section gain.
                             const double ringSource = subVoice != 0. && subWave != Waveform::sine ?
@@ -1429,9 +1442,9 @@ private:
                             mixed=dry+ring+noiseGain*noiseSample;
                         } else {
                             mixed = ti2SectionGain_?
-                                c[sourceSectionLevel]*(mainVoice*oscillatorInput+subGain*sub)+
+                                c[sourceSectionLevel]*(mainVoice*oscillatorBus+subGain*sub)+
                                     c[sectionLevel]*thirdVoice*audibleThird+c[sectionLevel]*ringVoice*a*b+noiseGain*noiseSample:
-                                c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseGain*noiseSample;
+                                c[sectionLevel]*(mainVoice*oscillatorBus+subGain*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseGain*noiseSample;
                         }
                         const double input=mixed*dryReciprocal*filterGain;
                         if (sharedFilter) {
@@ -1526,7 +1539,11 @@ private:
         // Routing may change between event segments, never within this call.
         const bool retireQuietAmpRelease = !tiEffectRoutes_ && !tiArpRoutes_;
         const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
+        const bool wavetableSecondFm = nativeSecondPhase ||
+            (patch_.oscillator2 == Waveform::wavetable && patch_.fmMode == FmMode::off);
         const auto sourceLevels=prepareSourceLevels();
+        const bool slaveThird=patch_.oscillator3Routing==Oscillator3Routing::slave;
+        const bool independentThird=independentOscillator3(patch_);
         const bool thirdUsesSecondWidth=classicWidthSource(patch_,2)==1;
         // Remember pure components only when a later gain/FM consumer can
         // reuse them. Ordinary Classic rendering needs no memo writes.
@@ -1610,7 +1627,8 @@ private:
             const double subMix=nativeHyperSub?0:c[subLevel];
             const bool independentRing=recoveredRingMix && c[ringLevel]!=0.0;
             // Recovered TI2 oscillator balance keeps the dry mix independent of the ring send.
-            const double inputDenominator=originalMix?1.0:std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+c[osc3Level]+
+            const double thirdLevel=independentThird?c[osc3Level]:0.;
+            const double inputDenominator=originalMix?1.0:std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+thirdLevel+
                 (recoveredRingMix||silentSplitRing?0.0:c[ringLevel]));
             // One division per frame. Multiplication can differ by a double
             // rounding bit; the private reciprocal trial screens raw audio.
@@ -1703,20 +1721,20 @@ private:
                     voice.tick = (voice.tick + 1 + voice.controlPhase) % 16;
                     voice.controlPhase = 0;
                     const double minWidth=patch_.ti2ClassicPulseWidth?0.0:0.05,maxWidth=patch_.ti2ClassicPulseWidth?1.0:0.95;
-                    const double width = std::clamp(c[pulse] + mod.pulseWidth + .5*mod.ti(7), minWidth, maxWidth);
-                    const double width2 = std::clamp(c[pulse2] + mod.pulseWidth + .5*mod.ti(12), minWidth, maxWidth);
+                    const double width = std::clamp(c[pulse] + mod.pulseWidth + .5*mod.widthFor(0), minWidth, maxWidth);
+                    const double width2 = std::clamp(c[pulse2] + mod.pulseWidth + .5*mod.widthFor(1), minWidth, maxWidth);
                     const double mix = std::clamp(c[oscMix] + mod.oscillatorMix, 0.0, 1.0);
                     const auto subVoice = nativeHyperSub ? 0. : std::clamp(subMix + mod.ti(21), 0., 1.);
                     const auto mainVoice = std::clamp(c[mainLevel] + mod.ti(22), 0., 1.);
                     const auto noiseVoice = std::clamp(c[noiseLevel] + mod.ti(23), 0., 1.);
                     const auto noiseGain=recoveredNoiseAux&&noiseVoice!=0.?
                         noiseGainMemo.gain(ti2Tables_,noiseVoice):noiseVoice;
-                    const auto thirdVoice = std::clamp(c[osc3Level] + mod.ti(97), 0., 1.);
+                    const auto thirdVoice = independentThird ? std::clamp(thirdLevel + mod.ti(97), 0., 1.) : 0.;
                     const auto ringVoice = silentSplitRing ? 0. : std::clamp(c[ringLevel] + mod.ti(90), 0., 1.);
                     const auto balanceVoice = std::clamp(c[balance] + mod.ti(32), 0., 1.);
                     const auto dryReciprocal = originalMix?1.0:
                         subMix == subVoice && c[mainLevel] == mainVoice && c[noiseLevel] == noiseVoice &&
-                        c[osc3Level] == thirdVoice && c[ringLevel] == ringVoice ? inputReciprocal :
+                        thirdLevel == thirdVoice && c[ringLevel] == ringVoice ? inputReciprocal :
                         1. / std::max(1., mainVoice + subVoice + noiseVoice + thirdVoice + (recoveredRingMix||silentSplitRing ? 0. : ringVoice));
                     const auto voiceWeights = !useParallelMix || balanceVoice == c[balance] ? parallelWeights :
                         ti2::parallelMixWeights(ti2FilterTables_, int32_t(std::llround(balanceVoice*127*65536)));
@@ -1725,9 +1743,11 @@ private:
                     const auto serialCoordinate=serialBalance?ti2::filterBalanceCoordinate(ti2FilterTables_,
                         int32_t(std::llround(balanceVoice*127.0*65536))):0;
                     const auto fmDepthVoice = std::clamp(c[fmDepth] + 48 * mod.fm, 0., 48.);
+                    const bool wavetableFm = wavetableSecondFm && (patch_.ti2WaveFmAmount || mod.fm != 0.);
                     const auto filterGain = std::clamp(1. + mod.filterGain, 0., 2.);
                     const auto wave1 = modulatedWaveform(patch_.oscillator1,0,mod);
                     const auto wave2 = modulatedWaveform(patch_.oscillator2,1,mod);
+                    const auto wave3 = thirdVoice>0.0 ? modulatedWaveform(patch_.oscillator3,2,mod) : patch_.oscillator3;
                     const bool recoveredAux = recoveredClassicAux &&
                         wave1 != Waveform::wavetable && wave2 != Waveform::wavetable;
                     const auto subGain = recoveredAux && subVoice != 0. && subWave != Waveform::sine ?
@@ -1743,7 +1763,7 @@ private:
                     std::array<ClassicShapeFrame,3> classicShape;
                     std::array<const ClassicShapeFrame*,3> preparedShape{{nullptr,nullptr,nullptr}};
                     if(count>1) {
-                        const std::array<Waveform,3> kinds{{wave1,wave2,patch_.oscillator3}};
+                        const std::array<Waveform,3> kinds{{wave1,wave2,wave3}};
                         for(std::size_t source=0;source<kinds.size();++source)
                             if(kinds[source]==Waveform::classic && (source<2 || thirdVoice>0)) {
                                 classicShape[source]=prepareClassicShape(source,c,mod);
@@ -1753,7 +1773,7 @@ private:
                     std::array<ClassicGain,3> classicGain;
                     std::array<const ClassicGain*,3> preparedGain{{nullptr,nullptr,nullptr}};
                     if(count>1 && patch_.ti2ClassicSourceGain && ti2OscillatorsLoaded_ && ti2Oscillators_.hasClassic) {
-                        const std::array<Waveform,3> kinds{{wave1,wave2,patch_.oscillator3}};
+                        const std::array<Waveform,3> kinds{{wave1,wave2,wave3}};
                         for(std::size_t source=0;source<kinds.size();++source)
                             if(kinds[source]==Waveform::classic && (source<2 || thirdVoice>0)) {
                                 classicGain[source]=preparedShape[source]?prepareClassicGainPrepared(*preparedShape[source]):prepareClassicGain(source,c,&mod);
@@ -1794,8 +1814,10 @@ private:
                             carrierStep *= 1. + 4 * mod.classicFm * classicFmValue(masterPhase,a,noiseSample);
                         if (!nativeSecondPhase&&patch_.fmMode == FmMode::linear) carrierStep *= 1.0 + fmDepthVoice * a;
                         else if (!nativeSecondPhase&&patch_.fmMode == FmMode::exponential) carrierStep *= std::exp2(fmDepthVoice * a / 12.0);
+                        const auto wavetableFmInput = wavetableFm ? (originalClassic ? classicVoice->lastOutput :
+                            nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,classicAPtr)) : 0;
                         const double carrierPhase = lane.osc2.phase();
-                        double b = (preparedShape[1]?oscillatorClassicSamplePrepared(lane.osc2,lane.grain[1],carrierStep,width2,classicBPtr,false,*preparedShape[1]):oscillatorSample(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], wave2, carrierStep, width2, 1, c, &mod, (nativeSecondPhase&&(patch_.ti2WaveFmAmount||mod.fm!=0.)?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,classicAPtr)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,classicBPtr)) + lane.syncCorrection;
+                        double b = (preparedShape[1]?oscillatorClassicSamplePrepared(lane.osc2,lane.grain[1],carrierStep,width2,classicBPtr,false,*preparedShape[1]):oscillatorSample(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], wave2, carrierStep, width2, 1, c, &mod, wavetableFmInput,carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,classicBPtr)) + lane.syncCorrection;
                         lane.syncCorrection = 0.0;
                         if (patch_.oscillatorSync && lane.osc1.phase() < masterPhase) {
                             const double masterStep = std::clamp(lane.dt1, 1e-9, 0.45);
@@ -1822,21 +1844,24 @@ private:
                         // TI OSC3 Pulse/Classic shares oscillator 2's static and matrix width.
                         // Native-authored controls and other source-3 waveforms retain their path.
                         const double thirdWidth=thirdUsesSecondWidth ? width2 : width;
-                        const double third = thirdVoice > 0.0 ? (preparedShape[2]?oscillatorClassicSamplePrepared(lane.osc3,lane.grain[2],lane.dt3,thirdWidth,classicThirdPtr,false,*preparedShape[2]):oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, thirdWidth, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr)) : 0.0;
+                        const double third = thirdVoice > 0.0 ? (preparedShape[2]?oscillatorClassicSamplePrepared(lane.osc3,lane.grain[2],lane.dt3,thirdWidth,classicThirdPtr,false,*preparedShape[2]):oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], wave3, lane.dt3, thirdWidth, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr)) : 0.0;
                         const auto audibleA=wave1!=patch_.oscillator1 || sourceLevels[0]==SourceLevelKind::classicMorph?
                             (preparedShape[0]?oscillatorClassicLevelPrepared(a,masterPhase,lane.dt1,width,classicAPtr,preparedGain[0],*preparedShape[0]):oscillatorLevel(0,wave1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0])):scalarSourceLevel(sourceLevels[0],a);
                         const auto audibleB=wave2!=patch_.oscillator2 || sourceLevels[1]==SourceLevelKind::classicMorph?
                             (preparedShape[1]?oscillatorClassicLevelPrepared(b,carrierPhase,carrierStep,width2,classicBPtr,preparedGain[1],*preparedShape[1]):oscillatorLevel(1,wave2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1])):scalarSourceLevel(sourceLevels[1],b);
-                        const auto audibleThird=thirdVoice>0.0?(sourceLevels[2]==SourceLevelKind::classicMorph?
-                            (preparedShape[2]?oscillatorClassicLevelPrepared(third,thirdPhase,lane.dt3,thirdWidth,classicThirdPtr,preparedGain[2],*preparedShape[2]):oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,thirdWidth,c,&mod,classicThirdPtr,preparedGain[2])):scalarSourceLevel(sourceLevels[2],third)):0.0;
+                        const auto audibleThird=thirdVoice>0.0?(wave3!=patch_.oscillator3 || sourceLevels[2]==SourceLevelKind::classicMorph?
+                            (preparedShape[2]?oscillatorClassicLevelPrepared(third,thirdPhase,lane.dt3,thirdWidth,classicThirdPtr,preparedGain[2],*preparedShape[2]):oscillatorLevel(2,wave3,third,thirdPhase,lane.dt3,thirdWidth,c,&mod,classicThirdPtr,preparedGain[2])):scalarSourceLevel(sourceLevels[2],third)):0.0;
                         const auto oscillatorInput=originalMix?weights[0]*audibleA+weights[1]*audibleB:audibleA+mix*(audibleB-audibleA);
+                        // Slave taps the complete OSC2 signal, after all source
+                        // modulation and at OSC2's balance, without a second render.
+                        const auto oscillatorBus=slaveThird ? oscillatorInput+weights[1]*audibleB : oscillatorInput;
                         double mixed;
                         if (independentRing || (recoveredRingMix && ringVoice != 0.)) {
                             // On TI2 the ring product enters after oscillator section gain.
                             const double dry = ti2SectionGain_?
-                                c[sourceSectionLevel]*(mainVoice*oscillatorInput+subGain*sub)+
+                                c[sourceSectionLevel]*(mainVoice*oscillatorBus+subGain*sub)+
                                     c[sectionLevel]*thirdVoice*audibleThird:
-                                c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird);
+                                c[sectionLevel]*(mainVoice*oscillatorBus+subGain*sub+thirdVoice*audibleThird);
                             // Match the scalar Classic sub/ring topology.
                             const double ringSource = subVoice != 0. && subWave != Waveform::sine ?
                                 audibleA + ringSubGain * sub : audibleA;
@@ -1845,9 +1870,9 @@ private:
                             mixed=dry+ring+noiseGain*noiseSample;
                         } else {
                             mixed = ti2SectionGain_?
-                                c[sourceSectionLevel]*(mainVoice*oscillatorInput+subGain*sub)+
+                                c[sourceSectionLevel]*(mainVoice*oscillatorBus+subGain*sub)+
                                     c[sectionLevel]*thirdVoice*audibleThird+c[sectionLevel]*ringVoice*a*b+noiseGain*noiseSample:
-                                c[sectionLevel]*(mainVoice*oscillatorInput+subGain*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseGain*noiseSample;
+                                c[sectionLevel]*(mainVoice*oscillatorBus+subGain*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseGain*noiseSample;
                         }
                         const double input=mixed*dryReciprocal*filterGain;
                         if(recovered){filterInputs[index]=input;continue;}
@@ -2128,7 +2153,8 @@ private:
         std::array<double, 3> wavetable{}, classic{};
         const std::array<double, 128>* tiOffsets = nullptr;
         double ti(unsigned index) const { return tiOffsets ? (*tiOffsets)[index] : 0.; }
-        double syncPhase = 0., filterGain = 0., fm = 0., classicFm = 0.;
+        double syncPhase = 0., filterGain = 0., fm = 0., classicFm = 0., velocityPulseWidth = 0.;
+        double widthFor(unsigned source) const { return ti(source ? 12 : 7) + velocityPulseWidth; }
         double pitchFor(unsigned source, double env) const {
             return source == 0 ? 12 * ti(9) : source == 1 ?
                 12 * (ti(14) + env * ti(17)) + ti(15) : 12 * ti(98) + ti(99);
@@ -2167,13 +2193,17 @@ private:
         if(patch.ti2UnisonMix&&!patch.ti2PitchControls)return false;
         if(tables.hasRawPitch&&patch.ti2PitchControls&&(!ti2::rawPitchProfileSupports(tables,0)||!ti2::rawPitchProfileSupports(tables,127)))return false;
         if(patch.ti2OscillatorMix&&!tables.hasMix)return false;
-        for(auto mode:patch.ti2GrainMode)if(mode&&!tables.hasGrain)return false;
-        for(unsigned i=0;i<3;++i)if(patch.ti2HyperSaw[i]&&patch.hyperSync[i]&&!tables.hasPitchWarp)return false;
+        const unsigned sourceCount=independentOscillator3(patch)?3:2;
+        for(unsigned i=0;i<sourceCount;++i) {
+            if(patch.ti2GrainMode[i]&&!tables.hasGrain)return false;
+            if(patch.ti2HyperSaw[i]&&patch.hyperSync[i]&&!tables.hasPitchWarp)return false;
+        }
         return true;
     }
     static bool waveResourcesReady(const Patch& patch, const WavetableLibrary* library, const ClassicWaveLibrary* classic,const ti2::WaveLibrary* original=nullptr,bool originalClassic=false) {
         const std::array<Waveform, 3> waves{{patch.oscillator1, patch.oscillator2, patch.oscillator3}};
-        for (std::size_t i = 0; i < waves.size(); ++i) {
+        const auto sourceCount=independentOscillator3(patch)?waves.size():waves.size()-1;
+        for (std::size_t i = 0; i < sourceCount; ++i) {
             if (waves[i] == Waveform::wavetable && !(original && original->has(patch.wavetableIds[i])) && (!library || !library->tables[patch.wavetableIds[i]].ready())) return false;
             if(waves[i]==Waveform::classic && !originalClassic && patch.classicWaveBlends[i]>0 && patch.classicWaveIds[i]>=1 && patch.classicWaveIds[i]<63 &&
                (!classic || !classic->tables[patch.classicWaveIds[i]+1].ready()))return false;
@@ -2312,8 +2342,10 @@ private:
             patch_.wavetableSharpness[source];
     }
     unsigned waveWidth(std::size_t source, const Modulation* mod) const {
-        return source < 2 ? rawModulated(patch_.ti2WavePWMWidth[source], mod, source ? 12 : 7) :
-            patch_.ti2WavePWMWidth[source];
+        const auto base = patch_.ti2WavePWMWidth[source];
+        const auto depth = source < 2 && mod ? mod->widthFor(unsigned(source)) : 0.;
+        if (depth == 0.) return base;
+        return unsigned(std::clamp(std::lround(base + 64*depth), 0L, 127L));
     }
     unsigned waveFmAmount(std::size_t source, const Modulation* mod) const {
         if (source != 1) return 0;
@@ -2321,9 +2353,10 @@ private:
         return unsigned(std::clamp(std::lround(patch_.ti2WaveFmAmount + 64*mod->fm), 0L, 127L));
     }
     Waveform modulatedWaveform(Waveform wave, unsigned index, const Modulation& mod) const {
-        if (index > 1 || wave == Waveform::wavetable || wave == Waveform::classic ||
+        if ((index==2 && patch_.oscillator3Routing!=Oscillator3Routing::classic) ||
+            wave == Waveform::wavetable || wave == Waveform::classic ||
             wave == Waveform::triangle || patch_.ti2HyperSaw[index]) return wave;
-        if (mod.classic[index] != 0. || (wave == Waveform::sine && mod.ti(index ? 13 : 8) != 0.))
+        if (mod.classic[index] != 0. || (index<2 && wave == Waveform::sine && mod.ti(index ? 13 : 8) != 0.))
             return Waveform::classic;
         return wave;
     }
@@ -2474,8 +2507,7 @@ private:
         if(!patch_.ti2ClassicCoupled)return false;
         const auto reject=[&](){classicSource.active=false;return false;};
         const auto shape=unsigned(std::llround(patch_.classicShapes[0]*127));
-        if (mod.classicFm != 0.) return reject();
-        if (patch_.tiModulation.enabled && patch_.tiModulation.filterOsc2PitchDepth != 0) return reject();
+        if (mod.classicFm != 0. || tiOsc2FilterPitchSemitones_ != 0.) return reject();
         if (mod.tiOffsets && (mod.pitchFor(0,0.) != 0. || mod.pitchFor(1,0.) != 0. ||
             mod.ti(8) != 0. || mod.ti(13) != 0. || mod.ti(16) != 0.)) return reject();
         if(std::abs(controls[classicShape1]+mod.classic[0]-shape/127.0)>1e-12)return reject();
@@ -2642,7 +2674,25 @@ private:
                 return value;
             }
         }
-        if(wave==Waveform::wavetable && ti2WavesLoaded_ && ti2Waves_.has(patch_.wavetableIds[index])) {
+        const bool decoded = wave==Waveform::wavetable && ti2WavesLoaded_ && ti2Waves_.has(patch_.wavetableIds[index]);
+        if (wave == Waveform::wavetable && index == 1 && fmInput != 0 && patch_.fmMode == FmMode::off) {
+            const auto amount = ti2::wavetableFMAmount(waveFmAmount(index,mod));
+            if (amount != 0) {
+                // Use the TI phase kernel's gain scales at the fallback
+                // oscillator's own cadence, with its established phase origin.
+                const double depth = (fmInput / 8388608.0) * (amount / 8388608.0);
+                const auto step = patch_.ti2WaveFmMode == 0 ? increment * (1. + 128.*depth) : increment;
+                const auto offset = patch_.ti2WaveFmMode == 1 ? 8.*depth : 0.;
+                if (decoded) {
+                    oscillator.advance24(step);
+                    return oscillatorAt(wave,oscillator.phase()+offset,increment,width,index,controls,mod,&decodedWave);
+                }
+                const auto sample = oscillatorAt(wave,oscillator.phase()+offset,increment,width,index,controls,mod);
+                oscillator.advance(step);
+                return sample;
+            }
+        }
+        if(decoded) {
             oscillator.advance24(increment);
             return oscillatorAt(wave,oscillator.phase(),increment,width,index,controls,mod,&decodedWave);
         }
@@ -2725,9 +2775,16 @@ private:
         tiLfoNeeded_.fill(false);
         tiLfoRateModulated_.fill(false);
         tiMatrixRouteCount_ = 0;
-        tiEffectRoutes_ = tiArpRoutes_ = tiAmpTargets_ = tiFilterEnvTargets_ = tiPortamento_ = tiNoiseColor_ = false;
+        tiEffectRoutes_ = tiArpRoutes_ = tiAmpTargets_ = tiFilterEnvTargets_ = tiPortamento_ = false;
         tiLegacyEffectModules_ = 0;
-        tiPunch_ = tiFmDepths_ = false;
+        tiNoiseColor_ = settings.noiseColor != 64;
+        tiPunch_ = settings.punch != 0;
+        tiOsc2FilterPitchSemitones_ = tiFilterOsc2PitchSemitones(settings.filterOsc2PitchDepth);
+        tiVelocityPulseWidth_ = settings.pulseWidthVelocity/64.;
+        tiFmDepths_ = !patch_.ti2HyperSaw[1] && (settings.filterFmDepth != 0 || settings.velocityFmDepth != 0);
+        const bool classicFmSupported = !patch_.ti2ClassicCoupled && patch_.oscillator2 != Waveform::wavetable &&
+            !patch_.ti2HyperSaw[1] && settings.classicFmSource < 4 && patch_.fmMode == FmMode::off;
+        tiClassicFm_ = classicFmSupported && (settings.classicFmAmount != 0 || tiFmDepths_);
         tiRoutingActive_ = false;
         for (auto& voice : voices_) {
             if (voice.tiAmpPrepared) voice.envelope.updateTI2(ti2Amplitude_);
@@ -2736,17 +2793,13 @@ private:
             if (settings.enabled) { voice.tiOffsets.fill(0.); voice.tiDepthOffsets.fill(0.); }
         }
         if (!settings.enabled) return;
-        // Static classic FM is audible without a modulation assignment.
-        // Coupled/advanced source consumers keep their independent contracts.
-        tiFmDepths_ = !patch_.ti2ClassicCoupled && patch_.oscillator2 != Waveform::wavetable &&
-            !patch_.ti2HyperSaw[1] && settings.classicFmSource < 4 && settings.classicFmAmount != 0;
-        tiNoiseColor_ = settings.noiseColor != 64;
+        bool routedPunch = false, routedFm = false;
         for (const auto id : settings.softDestinations) {
             tiLegacyEffectModules_ |= Effects::tiLegacyModuleForSoftDestination(id);
             tiPortamento_ |= id == 18;
             tiNoiseColor_ |= id == 83;
-            tiPunch_ |= id == 81;
-            tiFmDepths_ |= id == 39 || id == 65;
+            routedPunch |= id == 81;
+            routedFm |= id == 39 || id == 65;
         }
         for (const auto& slot : settings.slots) {
             if (slot.source) for (const auto id : slot.destinations)
@@ -2759,8 +2812,8 @@ private:
             tiArpRoutes_ |= patch_.arpeggiator.mode != ArpMode::off && id >= 114 && id <= 116;
             tiPortamento_ |= id == 5;
             tiNoiseColor_ |= id == 91;
-            tiPunch_ |= id == 89;
-            tiFmDepths_ |= id == 16 || id == 18 || id == 53;
+            routedPunch |= id == 89;
+            routedFm |= id == 16 || id == 18 || id == 53;
             tiFilterEnvTargets_ |= id >= 33 && id <= 37;
             tiAmpTargets_ |= id >= 38 && id <= 42;
             if (id >= 43 && id <= 49) tiLfoNeeded_[0] = true;
@@ -2793,7 +2846,9 @@ private:
             tiLfoNeeded_[0] |= settings.lfo1Depths[i] != 0;
             tiLfoNeeded_[1] |= settings.lfo2Depths[i] != 0;
         }
-        tiRoutingActive_ = tiMatrixRouteCount_ || tiPortamento_ || tiNoiseColor_ || tiPunch_ || tiFmDepths_ ||
+        tiPunch_ |= routedPunch;
+        tiClassicFm_ |= classicFmSupported && (routedFm || settings.lfo2Depths[1] != 0);
+        tiRoutingActive_ = tiMatrixRouteCount_ || tiPortamento_ || tiNoiseColor_ || routedPunch || routedFm ||
             std::any_of(tiLfoNeeded_.begin(), tiLfoNeeded_.end(), [](bool active){return active;});
     }
 
@@ -2994,18 +3049,20 @@ private:
         if (lfo3Target == 3 || lfo3Target == 4) offsets[7] += fixed;
         if (lfo3Target == 4 || lfo3Target == 5) offsets[12] += fixed;
         voice.tiSyncPhase = lfo3Target == 6 ? fixed : 0.;
-        if (tiNoiseColor_) {
-            const auto color = std::clamp((int(setup.noiseColor) - 64)/64. + offsets[91], -1., 1.);
-            if (voice.tiNoiseMix != color || voice.tiNoisePole == 0.) {
-                // White at center, with a progressive low or high emphasis
-                // on either side. Use the same original RNG word in all cases.
-                const double cutoff = color < 0. ? 6000*std::exp2(7*color) : 300*std::exp2(4*color);
-                voice.tiNoisePole = 1 - std::exp(-2*pi*std::min(cutoff,sampleRate_*.45)/sampleRate_);
-                voice.tiNoiseMix = color;
-            }
-        }
+        if (tiNoiseColor_) prepareNoiseColor(voice, offsets[91]);
         voice.tiOffsets = offsets;
         voice.tiDepthOffsets = amountOffsets;
+    }
+
+    void prepareNoiseColor(Voice& voice, double offset) const {
+        const auto color = std::clamp((int(patch_.tiModulation.noiseColor) - 64)/64. + offset, -1., 1.);
+        if (voice.tiNoiseMix != color || voice.tiNoisePole == 0.) {
+            // White at center, with a progressive low or high emphasis
+            // on either side. Use the same original RNG word in all cases.
+            const double cutoff = color < 0. ? 6000*std::exp2(7*color) : 300*std::exp2(4*color);
+            voice.tiNoisePole = 1 - std::exp(-2*pi*std::min(cutoff,sampleRate_*.45)/sampleRate_);
+            voice.tiNoiseMix = color;
+        }
     }
 
     void advanceTIPortamento(Voice& voice) const {
@@ -3163,12 +3220,6 @@ private:
             result.syncPhase = voice.tiSyncPhase * .5;
             result.filterGain = voice.tiFilterGain;
             result.fm = result.ti(16) + filterEnv*result.ti(18);
-            if (tiFmDepths_) {
-                const auto& ti = patch_.tiModulation;
-                result.fm += filterEnv*ti.filterFmDepth/64. + voice.velocity*ti.velocityFmDepth/64.;
-                if (patch_.oscillator2 != Waveform::wavetable && !patch_.ti2HyperSaw[1] && ti.classicFmSource < 4)
-                    result.classicFm = std::clamp(ti.classicFmAmount/127. + result.fm, 0., 1.);
-            }
             result.pitch += 48 * result.ti(4);
             result.amplitude += result.ti(1);
             result.pan += result.ti(3);
@@ -3182,6 +3233,10 @@ private:
                 result.wavetable[1] += result.ti(11) + result.ti(74);
             else result.classic[1] += result.ti(11);
         }
+        const auto& ti = patch_.tiModulation;
+        if (tiFmDepths_) result.fm += filterEnv*ti.filterFmDepth/64. + voice.velocity*ti.velocityFmDepth/64.;
+        if (tiClassicFm_) result.classicFm = std::clamp(ti.classicFmAmount/127. + result.fm, 0., 1.);
+        if (tiVelocityPulseWidth_ != 0.) result.velocityPulseWidth = voice.velocity * tiVelocityPulseWidth_;
         return result;
     }
     // Engine-owned physical designs plus last-filter indices; never Voice/Lane histories.
@@ -3290,6 +3345,7 @@ private:
     }
     void updateVoice(Voice& voice, const std::array<double, controlCount>& c, const Modulation& mod, double filterEnv,
                      UnisonDetune& detuneRatios) {
+        if (tiNoiseColor_ && !tiRoutingActive_) prepareNoiseColor(voice, 0.);
         const double base = voice.frequency * sourcePitchRatio(3,(c[bend] + (std::clamp(mod.pitch, -48.0, 48.0) + mod.glide)) / 12.0) / sampleRate_;
         const double common = c[envAmount] * filterEnv + c[keyTrack] * (voice.note + mod.glide - 60.0) / 12.0 +
             c[velocityCutoff] * voice.velocity;
@@ -3375,8 +3431,7 @@ private:
         const double sourcePitch2=sourcePitchRatio(1,(c[osc2Transpose]+sourceKeyfollow(1)+glideFollow2) / 12.0 + c[detune] / 1200.0);
         const double sourcePitch3=sourcePitchRatio(2,c[osc3Transpose] / 12.0 + c[osc3Detune] / 1200.0);
         std::array<double,3> pitchOffsets{}, pitchFactors{{1.,1.,1.}};
-        const double fixedOsc2Pitch = patch_.tiModulation.enabled && patch_.tiModulation.filterOsc2PitchDepth
-            ? filterEnv * tiFilterOsc2PitchSemitones(patch_.tiModulation.filterOsc2PitchDepth) : 0.;
+        const double fixedOsc2Pitch = filterEnv * tiOsc2FilterPitchSemitones_;
         if (mod.tiOffsets || fixedOsc2Pitch != 0.) for (unsigned source = 0; source < 3; ++source) {
             pitchOffsets[source] = std::clamp(mod.pitchFor(source, filterEnv), -48., 48.);
             if (source == 1) pitchOffsets[source] += fixedOsc2Pitch;
@@ -3623,7 +3678,8 @@ private:
         return sampleRate_==48000 && ti2OscillatorsLoaded_ && ti2ClassicPitch_ && ti2ClassicKeyfollow_ &&
             patch_.ti2PitchControls && ordinary && !patch_.ti2HyperSaw[1] && !patch_.ti2ClassicCoupled &&
             patch_.unison==UnisonCount::one && patch_.oscillatorMix==1 && patch_.subLevel==0 &&
-            patch_.noiseLevel==0 && patch_.oscillator3Level==0 && patch_.ringModLevel==0 &&
+            patch_.noiseLevel==0 && patch_.oscillator3Level==0 &&
+            patch_.oscillator3Routing!=Oscillator3Routing::slave && patch_.ringModLevel==0 &&
             patch_.fmMode==FmMode::off && patch_.fmAmount==0 && patch_.ti2WaveFmAmount==0 && !patch_.oscillatorSync &&
             !patch_.classicKeyFollowOverride[0] && !patch_.classicKeyFollowOverride[1] &&
             patch_.classicWaveBlends[0]==0 && patch_.classicWaveBlends[1]==0 &&
@@ -3664,7 +3720,8 @@ private:
     unsigned tiMatrixRouteCount_ = 0, tiLegacyEffectModules_ = 0;
     bool tiRoutingActive_ = false, tiEffectRoutes_ = false, tiArpRoutes_ = false, arpMatrixSourceUsed_=false;
     bool tiAmpTargets_ = false, tiFilterEnvTargets_ = false, tiPortamento_ = false, tiNoiseColor_ = false;
-    bool tiPunch_ = false, tiFmDepths_ = false;
+    bool tiPunch_ = false, tiFmDepths_ = false, tiClassicFm_ = false;
+    double tiOsc2FilterPitchSemitones_ = 0., tiVelocityPulseWidth_ = 0.;
     HeldKeys heldKeys_;
     std::size_t previousVoice_ = std::numeric_limits<std::size_t>::max();
     double previousNotePitch_ = -1.;

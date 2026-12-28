@@ -561,6 +561,7 @@ tiModulation.classicFmSource 0
 tiModulation.classicFmAmount 0
 tiModulation.filterFmDepth 0
 tiModulation.filterOsc2PitchDepth 0
+tiModulation.pulseWidthVelocity 0
 tiModulation.velocityFmDepth 0
 tiModulation.punch 0
 tiModulation.lfo3Rate .01

@@ -15,7 +15,7 @@ virion::VirusSingle source() {
     virion::VirusSingle patch;patch.parameters[36]=64;
     patch.parameters[17]=patch.parameters[22]=64;
     patch.parameters[20]=patch.parameters[25]=patch.parameters[93]=64;
-    patch.parameters[29]=64;
+    patch.parameters[29]=patch.parameters[30]=patch.parameters[177]=patch.parameters[178]=64;
     patch.parameters[130]=1;patch.parameters[133]=64;
     patch.parameters[145]=4;patch.parameters[144]=57;patch.parameters[383]=31;
     return patch;
@@ -23,20 +23,26 @@ virion::VirusSingle source() {
 }
 int main() {
     using namespace virion;
-    {
+    for (const auto parameterCount : {256u,512u}) {
         auto original = source();
-        original.parameterCount = 512;
-        for (const auto raw : {0, 40, 64, 96, 127}) {
-            original.parameters[29] = std::uint8_t(raw);
-            const auto imported = importVirusSingle(original);
-            check(imported.patch.tiModulation.filterOsc2PitchDepth == raw - 64 &&
-                  imported.source.parameters[29] == raw, "TI Filter Envelope to OSC2 Pitch preserves the signed depth");
+        original.parameterCount = parameterCount;
+        original.parameters[27] = 45;
+        original.parameters[162] = 2;
+        for (const auto raw : {0,40,64,96,127}) {
+            for (const unsigned offset : {29u,30u,177u,178u}) original.parameters[offset]=std::uint8_t(raw);
+            const auto imported=importVirusSingle(original);
+            const auto& modulation=imported.patch.tiModulation;
+            check(modulation.filterOsc2PitchDepth==raw-64 && modulation.pulseWidthVelocity==raw-64 &&
+                  modulation.filterFmDepth==raw-64 && modulation.velocityFmDepth==raw-64 &&
+                  modulation.classicFmSource==2 && modulation.classicFmAmount==45,
+                  "legacy and TI SysEx preserve fixed OSC depths, FM source and amount");
+            check(imported.source.parameters==original.parameters,"fixed OSC controls leave the original SysEx bytes intact");
         }
-        check(tiFilterOsc2PitchSemitones(-64) == -64. && tiFilterOsc2PitchSemitones(0) == 0. &&
-              tiFilterOsc2PitchSemitones(16) == .625 && tiFilterOsc2PitchSemitones(32) == 4. &&
-              tiFilterOsc2PitchSemitones(52) == 24. && tiFilterOsc2PitchSemitones(63) == 64.,
-              "TI bipolar OSC2 pitch depths follow the measured response anchors");
     }
+    check(tiFilterOsc2PitchSemitones(-64)==-64. && tiFilterOsc2PitchSemitones(0)==0. &&
+          tiFilterOsc2PitchSemitones(16)==.625 && tiFilterOsc2PitchSemitones(32)==4. &&
+          tiFilterOsc2PitchSemitones(52)==24. && tiFilterOsc2PitchSemitones(63)==64.,
+          "OSC2 Filter Envelope depth preserves the measured bipolar response anchors");
     {
         auto original=source();
         original.parameterCount=512;
@@ -374,13 +380,15 @@ int main() {
     const auto pwmImported=importVirusSingle(pwm);
     check(pwmImported.patch.oscillator1==Waveform::wavetable&&pwmImported.patch.oscillator2==Waveform::wavetable&&pwmImported.patch.ti2WavePhase&&pwmImported.patch.ti2WavePWM[0]&&pwmImported.patch.ti2WavePWM[1],"Wave PWM imports both oscillators without saw fallback");
     check(pwmImported.patch.ti2WavePWMWidth[0]==32&&pwmImported.patch.ti2WavePWMWidth[1]==96&&pwmImported.patch.ti2WavePWMDetune[0]==17&&pwmImported.patch.ti2WavePWMDetune[1]==99,"Wave PWM width and internal detune offsets retained independently");
-    check(pwmImported.patch.ti2WavePWM[2]&&pwmImported.patch.ti2WavePWMWidth[2]==96&&pwmImported.patch.ti2WavePWMDetune[2]==99,"oscillator 3 slave retains Wave PWM controls");
+    check(pwmImported.patch.oscillator3Routing==Oscillator3Routing::slave && !pwmImported.patch.ti2WavePWM[2],
+          "Slave follows OSC2 PWM live without copying it into the independent OSC3");
     for(unsigned mode=4;mode<=7;++mode) {
         auto grain=source();grain.parameters[286]=grain.parameters[291]=uint8_t(mode);grain.parameters[293]=12;grain.parameters[313]=97;grain.parameters[298]=21;grain.parameters[318]=111;grain.parameters[299]=31;grain.parameters[319]=101;grain.parameters[169]=1;
         const auto native=importVirusSingle(grain);
         check(native.patch.oscillator1==Waveform::wavetable&&native.patch.oscillator2==Waveform::wavetable&&native.patch.ti2WavePhase&&native.patch.ti2GrainMode[0]==mode&&native.patch.ti2GrainMode[1]==mode,"all grain/formant modes retain their native mode instead of saw fallback");
         check(native.patch.ti2GrainSpread[0]==12&&native.patch.ti2GrainSpread[1]==97&&native.patch.ti2GrainShift[0]==21&&native.patch.ti2GrainShift[1]==111&&native.patch.ti2GrainDetune[0]==31&&native.patch.ti2GrainDetune[1]==101,"grain spread/shift/detune offsets map independently");
-        check(native.patch.ti2GrainMode[2]==mode&&native.patch.ti2GrainShift[2]==111,"grain oscillator-3 slave metadata survives import");
+        check(native.patch.oscillator3Routing==Oscillator3Routing::slave && native.patch.ti2GrainMode[2]==0,
+              "Slave follows OSC2 grain live without assigning it an OSC3 grain mode");
     }
     auto hs=source();hs.parameters[291]=1;hs.parameters[27]=91;const auto hsImported=importVirusSingle(hs);
     check(hsImported.patch.ti2HyperSaw[1]&&hsImported.patch.hyperSync[1]==91&&hsImported.patch.hyperSync[0]==0,"HyperSaw CrossSyncFreq maps independently to oscillator 2");
@@ -459,12 +467,41 @@ int main() {
         raw.parameters[504]=static_cast<std::uint8_t>(rawMode);
         check(importVirusSingle(raw).patch.unison==UnisonCount::six,"TI2 OS 5.1.7 upper unison settings share six-lane reference path");
     }
+    raw.parameters[169]=0;
+    check(importVirusSingle(raw).patch.oscillator3Routing==Oscillator3Routing::off,"original OSC3 Off survives import");
     for(unsigned mode=1;mode<=67;++mode) {
         raw.parameters[169]=static_cast<std::uint8_t>(mode);raw.parameters[170]=90;raw.parameters[171]=76;raw.parameters[172]=32;
         imported=importVirusSingle(raw);
         check(imported.patch.oscillator3Level==90.0/127 && imported.patch.oscillator3Semitones==12,"third oscillator level/tuning mapped");
+        check(imported.patch.oscillator3Routing==(mode==1?Oscillator3Routing::slave:Oscillator3Routing::classic),
+              "original OSC3 Slave and Classic modes survive import");
         if(mode>=6) check(imported.patch.oscillator3==Waveform::classic && imported.patch.classicWaveIds[2]==mode-4,"third spectral-wave identities mapped");
     }
+    raw=source();raw.parameterCount=512;raw.parameters[0]=12;
+    raw.parameters[169]=6;raw.parameters[171]=76;raw.parameters[172]=32;
+    const auto unused=importVirusSingle(raw);
+    check(unused.patch.oscillator3Routing==Oscillator3Routing::off &&
+          unused.patch.oscillator3==Waveform::classic && unused.patch.classicWaveIds[2]==2 &&
+          unused.patch.oscillator3Semitones==12 && unused.source.parameters==raw.parameters,
+          "unused OSC3 imports as Off while retaining its waveform and tuning");
+    raw.parameters[193]=97;raw.parameters[194]=64;
+    check(importVirusSingle(raw).patch.oscillator3Routing==Oscillator3Routing::off,
+          "a disconnected matrix leg does not keep unused OSC3 active");
+    raw.parameters[192]=3;
+    check(importVirusSingle(raw).patch.oscillator3Routing==Oscillator3Routing::classic,
+          "a connected matrix route can raise OSC3 even when its depth starts at zero");
+    raw.parameters[192]=0;raw.parameters[209]=97;raw.parameters[210]=64;
+    check(importVirusSingle(raw).patch.oscillator3Routing==Oscillator3Routing::classic,
+          "an assignable LFO can raise OSC3 even when its depth starts at zero");
+    raw.parameters[209]=0;raw.parameters[190]=89;
+    check(importVirusSingle(raw).patch.oscillator3Routing==Oscillator3Routing::classic,
+          "an OSC3 Volume Soft Knob can raise OSC3 from zero");
+    raw.parameters[169]=0;
+    check(importVirusSingle(raw).patch.oscillator3Routing==Oscillator3Routing::off,
+          "an explicit OSC3 Off stays Off even with a volume assignment");
+    raw.parameters[169]=1;raw.parameters[190]=0;
+    check(importVirusSingle(raw).patch.oscillator3Routing==Oscillator3Routing::slave,
+          "OSC3 Slave stays active at zero independent level");
     // Mathematical placeholder resources exercise plumbing, not sound parity.
     WavetableLibrary waves;ClassicWaveLibrary classic;ArpPatternLibrary patterns;
     std::vector<float> sine(64);
@@ -495,6 +532,11 @@ int main() {
             check(loadPreset(sparseInput,sparse) && samePatch(loaded,sparse),"sparse import preserves the full converted patch");
             check(unsigned(loaded.keyMode)==patch.parameters[94] && loaded.tiModulation.portamento==patch.parameters[5],
                   "all factory key modes and glide values survive SysEx import and preset reload");
+            check(loaded.tiModulation.filterOsc2PitchDepth==int(patch.parameters[29])-64 &&
+                  loaded.tiModulation.pulseWidthVelocity==int(patch.parameters[177])-64 &&
+                  loaded.tiModulation.filterFmDepth==int(patch.parameters[30])-64 &&
+                  loaded.tiModulation.velocityFmDepth==int(patch.parameters[178])-64,
+                  "all factory OSC pitch, width and FM depths survive SysEx import and preset reload");
             check(loaded.arpeggiator.pattern==patch.parameters[130],"factory Arp pattern survives state reload");
             if (patch.parameters[0]>=11) {
                 check(unsigned(loaded.arpeggiator.mode)==patch.parameters[143],"modern factory Arp restores its B:15 mode");

@@ -207,36 +207,53 @@ def build_pages(parameters,*,native_tabs=False):
         indices=[table[k] if k is not None else None for k in keys]
         used.update(i for i in indices if i is not None)
         pages.append(dict(section=section,title=title,params=indices,kind=kind))
-    mix=['oscillatorMix','oscillator12Level','oscillator3Level','subLevel','subWaveform','noiseLevel','ringModLevel','unison']
+    mixer=['oscillatorMix','oscillator12Level','oscillator3Level','subLevel','subWaveform','ringModLevel']
+    mix=mixer+['noiseLevel','unison']
     filters=['cutoffHz','resonanceQ','cutoff2Hz','resonance2Q']
     macros=[f'macro.{k}' for k in ['brightness','resonance','movement','character','attack','release','space','width']]
+    interpolation_switches={f'wavetable{osc}.interpolate' for osc in range(3)}
     used.update(table[key] for key in ('gain','project.masterVolume'))  # Settings or legacy header levels.
     used.update(table[key] for key in mpc_pitch_bend_settings.PARAMETERS)
     if native_tabs:
         used.update(table[key] for key in macros)
+        # Retain legacy OSC3 parameter IDs for existing projects and automation.
+        used.update(table[key] for key in mpc_source_panels.source_keys(2))
         page('MAIN','PERFORMANCE',filters,'performance')
         pages[-1]['main_overview']=True
         # Retain the saved navigation ordinal, without registering an OSC Mix tab.
         page('OSC','OSC MIX',[],'reserved')
         pages[-1]['native_hidden']=True
-        source_keys=[key for osc in range(3) for key in mpc_source_panels.source_keys(osc)]
-        page('OSC','OSCILLATORS',list(dict.fromkeys(source_keys+mix)),'sources')
-        pages[-1].update(source_ids=[0,1,2],mixer=True,combined_sources=True)
-        for osc in (2,3):
-            page('OSC',f'OSC {osc}',[],'reserved')
-            pages[-1]['native_hidden']=True
+        for osc in range(3):
+            keys=mpc_source_panels.osc3_keys() if osc==2 else mpc_source_panels.source_keys(osc)
+            if osc==2:
+                keys=list(dict.fromkeys(keys+list(mpc_source_panels.OSC3_SECTION_KEYS)))
+            subtab=(0,1,3)[osc]
+            page('OSC',mpc_source_panels.OSC_TITLES[subtab],keys,'sources')
+            pages[-1].update(source_ids=[osc],mixer=False,native_subtab=subtab)
     else:
+        used.update(table[key] for key,_,_ in (*mpc_source_panels.NOISE_CONTROLS,mpc_source_panels.PUNCH_CONTROL))
         page('MAIN','PERFORMANCE MACROS',macros+filters,'macros')
         page('OSC','OSC MIX',mix,'sources')
         pages[-1].update(source_ids=[],mixer=True)
         for osc in range(3):
             page('OSC',f'OSC {osc+1}',mpc_source_panels.source_keys(osc)+['unison'],'sources')
             pages[-1].update(source_ids=[osc],mixer=False)
-    other=[p['id'] for i,p in enumerate(parameters) if i not in used and p['id'] not in ('keyMode','tiModulation.portamento','ti2ClassicFilters','ti2Serial6','analogDriveRaw') and
-           not p['id'].startswith(('ti2Amplitude','ti2FilterEnvelope','amplitude','filter','mod','matrix','lfo','arp','effects','cutoff','resonance','keyTracking','velocityToCutoff','pan'))]
-    other=list(dict.fromkeys(other+['detuneCents','oscillator3DetuneCents','pulseWidth','pulseWidth2','oscillator2Semitones']))
-    assert len(other)<=16,'OSC More must fit one scene'
-    page('OSC','OSC COMMON',other)
+    if native_tabs:
+        page('OSC',mpc_source_panels.OSC_TITLES[2],
+             (*mpc_source_panels.OSC_COMMON,*mixer,'oscillatorSectionGain'),'oscCommon')
+        pages[-1]['native_subtab']=2
+        # The original Virion FM law remains available to old projects.
+        used.update(table[key] for key in ('fmMode','fmAmount'))
+    else:
+        if mpc_source_grid.OSC3_MODE_ID in table:
+            used.add(table[mpc_source_grid.OSC3_MODE_ID])  # The shipping editor owns this selector.
+        other=[p['id'] for i,p in enumerate(parameters) if i not in used and p['id'] not in ('keyMode','tiModulation.portamento','ti2ClassicFilters','ti2Serial6','analogDriveRaw') and
+               not p['id'].startswith(('ti2Amplitude','ti2FilterEnvelope','amplitude','filter','mod','matrix','lfo','arp','effects','cutoff','resonance','keyTracking','velocityToCutoff','pan'))]
+        other=list(dict.fromkeys(other+['detuneCents','oscillator3DetuneCents','pulseWidth','pulseWidth2','oscillator2Semitones']))
+        assert len(other)<=16,'OSC More must fit one scene'
+        page('OSC','OSC COMMON',[None if key in interpolation_switches else key for key in other])
+    # Existing patches and host automation still use these legacy boolean fields.
+    used.update(table[key] for key in interpolation_switches)
     page('FILTER','DUAL FILTERS',mpc_filter_panels.panel_keys(),'filterpanels')
     page('FILTER','FILTER COMMON',mpc_filter_panels.detail_keys(),'filterdetails')
     envelope_keys=[prefix+'.'+stage for prefix in ['amplitude','filterEnvelope','modEnvelope0','modEnvelope1']
@@ -382,21 +399,21 @@ def build(sdk, *, native_tabs=False):
     for name,data in [('knob overlay',ui.knob_overlay_data()),('knob bipolar',ui.knob_overlay_data(True)),('menu overlay',ui.menu_overlay_data())]:
         definitions.append(ui.obj(('key',name),('value',ui.overlay_component('MenuOverlay' if name=='menu overlay' else 'KnobOverlay',data,'ff141517'))))
     section_names=list(dict.fromkeys(p['section'] for p in pages));subcounts={};source_row_variants={}
-    def control(index,x,y,w,h,style='normal',caption=None,*,qlink=None):
+    def control(index,x,y,w,h,style='normal',caption=None,*,qlink=None,flat_readout=False):
         p=params[index];key=f'p{index}-{style}'
         if style=='sourceRow':
             variants=source_row_variants.setdefault(index,{})
-            signature=(w,h,caption or theme.title(p))
+            signature=(w,h,caption or theme.title(p),flat_readout)
             if signature not in variants:
                 suffix=re.sub(r'[^a-z0-9]+','-',signature[2].lower()).strip('-')
-                variants[signature]=key if not variants else key+f'-{w}x{h}-'+suffix
+                variants[signature]=key if not variants else key+f'-{w}x{h}-'+suffix+('-flat' if flat_readout else '')
             key=variants[signature]
         exists=any(k==key for k in defined)
         if not exists:
             defined.add(key)
             title=caption or theme.title(p)
             bipolar=p['min']<0 or p['id'] in mpc_pitch_bend_settings.RANGES or (
-                style in ('sourceRow','mixer','mixerMain') and p['id']=='oscillatorMix')
+                style in ('sourceRow','mixer','mixerMain') and p['id'] in ('oscillatorMix','tiModulation.noiseColor'))
             has_options=(p['kind']=='choice' or p.get('menuChoices')) and p['id']!='tiModulation.portamento'
             opens_menu=has_options and p['id'] not in (
                 'unison','oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel')
@@ -429,11 +446,15 @@ def build(sdk, *, native_tabs=False):
                 children=[label('name',title,f'0 0 {w} {label_height}',title_size,'fff4f3ef',align='horizontallyCentred verticallyCentred')]
                 if p['kind']=='bool':children.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(w-100)//2} 26 100 48','Yes','Show','Always'))
                 else:children.append(ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-{diameter}-{"bi" if bipolar else "uni"}.png',127),f'{(w-diameter)//2} {dial_y} {diameter} {diameter}','No','Show','Always'))
-                readout=label('value',None,f'0 0 {w} {label_height}',14 if tight else 18 if overview or p['kind']=='bool' else 16,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])
-                # Rotary table selectors retain the same menu actions without
-                # adopting the chrome of the separate type dropdown.
-                define(key+'Readout',[readout],[])
-                children.append(ui.entry('readout',key+'Readout',ui.obj(('version',1),('handleName','Data')),f'0 {value_y} {w} {label_height}','No','Show','Always'))
+                readout=label('value',None,f'0 {value_y if flat_readout else 0} {w} {label_height}',
+                              14 if tight else 18 if overview or p['kind']=='bool' else 16,
+                              'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])
+                if flat_readout:
+                    if p['kind']!='bool':children.append(readout)
+                else:
+                    define(key+'Readout',[readout],[])
+                    children.append(ui.entry('readout',key+'Readout',ui.obj(('version',1),('handleName','Data')),
+                                             f'0 {value_y} {w} {label_height}','No','Show','Always'))
             elif style in ('source','sourceWide','sourceTune') and has_options:
                 body=h-24
                 children=[label('name',title,f'10 0 {w-20} 22',15,'fff4f3ef'),
@@ -539,6 +560,8 @@ def build(sdk, *, native_tabs=False):
             focus=ui.entry('focus','Focus',ui.focus_data('ffed2443'),f'0 0 {w} {h}','No','Show','WhenFocussed')
             actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')] if opens_menu else ui.control_actions(overlay)
             if style in ('sourceFMMode','filterSelect'):actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')]
+            if p['id']=='oscillatorSync' and style=='sourceRow':
+                actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Enter Pressed','Toggle Switch','Data')]
             if qlink is not None:
                 for action in actions:
                     if mpc_navigation.get(action,'handler')=='Q-Link':
@@ -1001,7 +1024,9 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding):
     sources=[p for p in pages if p['kind']=='sources' and p['source_ids']]
     for key,title in [('table_values','WAVETABLE'),('grain_values','GRAIN / FORMANT')]:
         if actual.get(key):
-            for source in sources:pages.append(dict(source,preview_values=key,title=source['title']+' — '+title))
+            for source in sources:
+                if 2 not in source['source_ids'] or not source.get('native_source_viewport'):
+                    pages.append(dict(source,preview_values=key,title=source['title']+' — '+title))
     overview=next((p for p in pages if p.get('main_overview') or (p['title']=='OSC MIX' and p.get('native_source_viewport'))),None)
     if overview is not None and actual.get('table_values'):
         pages.append(dict(overview,preview_values='table_values',title='PERFORMANCE — WAVETABLES'))
@@ -1021,14 +1046,24 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding):
         for slot in page['slots']:
             if slot.get('region') is not None and round(params[byid[f"source{slot['source']}.classic.pulseRegion"]]['default'])!=slot['region']:continue
             if slot.get('detail_state') is not None and round(params[byid['ui.filter.settings']]['default'])!=slot['detail_state']:continue
-            if slot.get('family') is not None and round(params[byid[f"source{slot['source']}.algorithm"]]['default'])!=slot['family']:continue
+            if slot.get('family') is not None:
+                osc=slot['source']
+                key=mpc_source_grid.mode_id(osc) if native_tabs else f'source{osc}.algorithm'
+                if round(params[byid[key]]['default'])!=slot['family']:continue
+            if slot.get('osc2_modes') is not None:
+                low,high=slot['osc2_modes']
+                if not low<=round(params[byid['source1.algorithm']]['default'])<=high:continue
             if slot.get('mode') is not None and round(params[byid[f"oscillator{slot['source']+1}"]]['default'])!=slot['mode']:continue
             if slot.get('link_state') is not None and round(params[byid['filterCutoffLink']]['default'])!=slot['link_state']:continue
             if slot.get('filter_modes') is not None and round(params[byid[f"filter{slot['filter']+1}Mode"]]['default']) not in slot['filter_modes']:continue
             p=params[slot['index']];x=slot['x'];y=slot['y'];w=slot['w'];style=slot['style']
-            if style in ('mode','fxmini','fxheader','fxenable','chip','dropdown','amount','modSelect','modDepth','browser','source.mode','source.tableSelector','source.fmSelector','source.smooth','subWaveSwitch') or style.startswith('step.'):continue
+            if style in ('mode','fxmini','fxheader','fxenable','chip','dropdown','amount','modSelect','modDepth','browser','source.mode','source.tableSelector','source.fmSelector','subWaveSwitch') or style.startswith('step.'):continue
             if style in ('sourceFMMode','filterSelect'):
                 d.text((x+w/2,y+11),slot.get('caption') or theme.title(p),font=font(14),fill=WHITE,anchor='mm')
+                if page['kind']=='oscCommon':
+                    d.rounded_rectangle((x,y+30,x+w-1,y+78),radius=4,fill='#18191d',outline=EDGE)
+                    d.text((x+12,y+54),value(p),font=font(20),fill=WHITE,anchor='lm')
+                    d.text((x+w-24,y+54),'v',font=font(18),fill=WHITE,anchor='lm')
             elif style=='mixerSelect':
                 d.text((x+12,y+24),slot['caption'],font=font(16),fill=WHITE,anchor='lm');d.text((x+132,y+24),value(p),font=font(20),fill=WHITE,anchor='lm');d.text((x+248,y+24),'v',font=font(18),fill=WHITE,anchor='lm')
             elif style=='sourceRow':
@@ -1040,8 +1075,9 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding):
                 d.text((x+w/2,y+(9 if tight else 11)),caption,
                        font=font_at_size(label_size(title_size,w,18 if tight else 22,caption)),fill=WHITE,anchor='mm')
                 if p['kind']=='bool':paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+(w-100)//2,y+26)
-                else:paste(im,f'knob-{diameter}-{"bi" if "component_index" not in slot and (p["min"]<0 or p["id"]=="oscillatorMix") else "uni"}.png',x+(w-diameter)//2,y+(20 if overview else 18 if tight else 22),norm(p))
-                d.text((x+w/2,y+(113 if overview else 75 if tight else 93)),value(p),font=font(14 if tight else 18 if overview or p['kind']=='bool' else 16),fill=WHITE,anchor='mm')
+                else:paste(im,f'knob-{diameter}-{"bi" if "component_index" not in slot and (p["min"]<0 or p["id"] in ("oscillatorMix","tiModulation.noiseColor")) else "uni"}.png',x+(w-diameter)//2,y+(20 if overview else 18 if tight else 22),norm(p))
+                if p['kind']!='bool' or page['kind']!='oscCommon':
+                    d.text((x+w/2,y+(113 if overview else 75 if tight else 93)),value(p),font=font(14 if tight else 18 if overview or p['kind']=='bool' else 16),fill=WHITE,anchor='mm')
             elif style in ('source','sourceWide','sourceTune') and (p['kind']=='choice' or p.get('menuChoices')):
                 paste(im,f'source-menu-{w}.png',x,y+24)
                 d.text((x+10,y+4),slot['caption'],font=font(15),fill=WHITE)
@@ -1268,6 +1304,8 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding):
             hd.text(((left+right)/2,770),section,font=font(20,True),fill=WHITE,anchor='mm')
         screen.save(out/f'{n:02d}-{page["section"].lower()}-screen.png')
     visible=[(n,p) for n,p in enumerate(pages) if not p.get('native_hidden')]
+    if native_tabs:
+        visible.sort(key=lambda item:(item[1]['function_key'],item[1]['subtab']))
     cards='\n'.join(f'<button data-group="{p["section"]}" onclick="show({i})">{html.escape(p["title"])}</button>'
                     for i,(_,p) in enumerate(visible))
     files=[f'{n:02d}-{p["section"].lower()}-screen.png' for n,p in visible]

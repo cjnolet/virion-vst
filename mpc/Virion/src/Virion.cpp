@@ -437,6 +437,14 @@ public:
                 queueHostUpdate(open);
                 releaseMatrixChoice(kChoicePanelForControl[size_t(open)]);
             }
+            if(index==kOscillator3ModeIndex && !choiceRestoreInProgress()) {
+                const auto mode=std::clamp(int(std::lround(plain)),0,2);
+                const bool confirmed=applyingChoiceThread_.load(std::memory_order_acquire)==std::this_thread::get_id() &&
+                    applyingChoiceTarget_.load(std::memory_order_relaxed)==index;
+                if(confirmed || getInt(kOscillator3RoutingIndex)!=0 ||
+                    !sameNormal(visualObserved_[size_t(index)].load(std::memory_order_acquire),param(index).toNormalised(plain)))
+                    publishParameter(kOscillator3RoutingIndex,float(mode+1));
+            }
             if(index==kFilterGraphOffsetIndex)pendingFilterOffset_.store(true);
             for(size_t osc=0;osc<2;++osc)if(index==kClassicKeyFollowParameters[osc])pendingClassicFollow_[osc].store(true);
             for(size_t osc=0;osc<3;++osc)if(index==kSourceTypeParameters[osc]){pendingSourceType_[osc].store(true);displayEdit=true;}
@@ -861,7 +869,8 @@ public:
             publishParameter(kFilterGraphOffsetIndex,float(displayPatch.filter2OffsetSemitones));
             int status=0;
             bool missingNative=false;
-            for(size_t osc=0;osc<3;++osc)if((osc<2 || patch.oscillator3Level>0) && getBool(kOscillatorNativeRequiredParameters[osc])) {
+            const bool legacyThird=patch.oscillator3Routing==virion::Oscillator3Routing::legacy && patch.oscillator3Level>0;
+            for(size_t osc=0;osc<3;++osc)if((osc<2 || legacyThird) && getBool(kOscillatorNativeRequiredParameters[osc])) {
                 const int type=nativeOscillatorType(osc);
                 if(type>=1) {
                     missingNative=missingNative || !oscillatorsReady_ ||
@@ -872,14 +881,15 @@ public:
             }
             nativeResourcesMissing_.store(missingNative,std::memory_order_relaxed);
             unsigned sourceMask=0;
-            for(size_t osc=0;osc<3;++osc)if(getBool(kOscillatorNativeRequiredParameters[osc]) && nativeOscillatorType(osc)>=2)sourceMask|=1u<<osc;
-            const auto uses=[&](virion::Waveform wave){return patch.oscillator1==wave || patch.oscillator2==wave || (patch.oscillator3Level>0 && patch.oscillator3==wave);};
+            for(size_t osc=0;osc<3;++osc)if((osc<2 || legacyThird) && getBool(kOscillatorNativeRequiredParameters[osc]) && nativeOscillatorType(osc)>=2)sourceMask|=1u<<osc;
+            const bool independentThird=virion::independentOscillator3(patch) && patch.oscillator3Level>0;
+            const auto uses=[&](virion::Waveform wave){return patch.oscillator1==wave || patch.oscillator2==wave || (independentThird && patch.oscillator3==wave);};
             if((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !envelopeReady_)status=1;
             else if(uses(virion::Waveform::wavetable) && !wavesReady_ && !oscillatorsReady_)status=2;
             else if(!classicReady_ && !oscillatorsReady_ &&
                 ((patch.oscillator1==virion::Waveform::classic&&patch.classicWaveIds[0]>=2)||
                  (patch.oscillator2==virion::Waveform::classic&&patch.classicWaveIds[1]>=2)||
-                 (patch.oscillator3Level>0&&patch.oscillator3==virion::Waveform::classic&&patch.classicWaveIds[2]>=2)))status=3;
+                 (independentThird&&patch.oscillator3==virion::Waveform::classic&&patch.classicWaveIds[2]>=2)))status=3;
             else if(patch.arpeggiator.mode!=virion::ArpMode::off && patch.arpeggiator.pattern && !arpReady_)status=4;
             else if(missingNative)status=5;
             audioPatch_=patch;
@@ -1245,6 +1255,9 @@ public:
         const int browserCategory=getInt(kBrowserCategoryIndex),browserPage=getInt(kBrowserPageIndex);
         const float priorKeyMode=getNormalised(kKeyModeIndex);
         setNormalised(kKeyModeIndex,0);
+        const float priorOscillator3Routing=getNormalised(kOscillator3RoutingIndex);
+        // Old projects store only OSC3's independent source and its level.
+        setNormalised(kOscillator3RoutingIndex,0);
         std::array<float,kPitchBendParameters.size()> priorBend{};
         for(size_t i=0;i<priorBend.size();++i) {
             const int index=kPitchBendParameters[i];
@@ -1252,9 +1265,12 @@ public:
             const auto& parameter=param(index);
             setNormalised(index,parameter.toNormalised(parameter.def));
         }
-        const auto priorOsc2PitchDepth = getNormalised(kFilterOsc2PitchDepthIndex);
-        const auto& osc2PitchDepth = param(kFilterOsc2PitchDepthIndex);
-        setNormalised(kFilterOsc2PitchDepthIndex, osc2PitchDepth.toNormalised(osc2PitchDepth.def));
+        std::array<float,kOscillatorDepthParameters.size()> priorOscillatorDepths{};
+        for(size_t i=0;i<priorOscillatorDepths.size();++i) {
+            const int index=kOscillatorDepthParameters[i];
+            priorOscillatorDepths[i]=getNormalised(index);
+            setNormalised(index,param(index).toNormalised(param(index).def));
+        }
         // Chunks from before the selection markers leave those IDs absent.
         std::array<float,3> priorChoices{};
         for(size_t osc=0;osc<3;++osc) {
@@ -1317,10 +1333,21 @@ public:
         }
         if(!restored)for(size_t lfo=0;lfo<kLfoWaveBindings.size();++lfo)
             setNormalised(kLfoWaveBindings[lfo].extra,priorLfoExtras[lfo]);
-        if(!restored)setNormalised(kKeyModeIndex,priorKeyMode);
+        if(!restored) {
+            setNormalised(kKeyModeIndex,priorKeyMode);
+            setNormalised(kOscillator3RoutingIndex,priorOscillator3Routing);
+        }
+        virion::Patch oscillator3Patch;
+        oscillator3Patch.oscillator3Routing=virion::Oscillator3Routing(getInt(kOscillator3RoutingIndex));
+        if(oscillator3Patch.oscillator3Routing==virion::Oscillator3Routing::legacy)
+            applyNative(oscillator3Patch,[this](int index){return double(get(index));});
+        const int oscillator3Mode=oscillator3ModeForPatch(oscillator3Patch);
+        if(getInt(kOscillator3ModeIndex)!=oscillator3Mode)
+            publishParameter(kOscillator3ModeIndex,float(oscillator3Mode));
         if(!restored)for(size_t i=0;i<priorBend.size();++i)
             setNormalised(kPitchBendParameters[i],priorBend[i]);
-        if (!restored) setNormalised(kFilterOsc2PitchDepthIndex, priorOsc2PitchDepth);
+        if(!restored)for(size_t i=0;i<priorOscillatorDepths.size();++i)
+            setNormalised(kOscillatorDepthParameters[i],priorOscillatorDepths[i]);
         syncMonoSwitch();
         syncLfoWaveforms();
         if(restored && savedSharedChoiceOpen_ && savedSharedChoiceOwner_>=0 &&
@@ -1600,6 +1627,7 @@ public:
     static virion::Patch makePatch(const std::array<float,kParamCount>& values,bool envelopeTablesReady=false) {
         const auto read=[&](int i){return double(values[size_t(i)]);};
         virion::Patch patch;applyNative(patch,read);
+        virion::restrictClassicOscillator3(patch);
         if(envelopeTablesReady) {
             // Patches that stored the recovered mode already carry the active
             // bytes. Convert the regular ADSR values for older portable patches
@@ -2722,7 +2750,7 @@ private:
         sourceCache_[osc].store(uint32_t(sourceTypes_[osc])|(uint32_t(sourceShapes_[osc])<<8)|(uint32_t(sourceModes_[osc])<<16),std::memory_order_release);
     }
     static bool canonicalExtraTarget(int index) {
-        if(isLfoWaveParameter(index))return true;
+        if(isLfoWaveParameter(index) || index==kOscillator3RoutingIndex)return true;
         if(virion_ti_matrix::nativeInputs[size_t(index)])return true;
         for(const auto& binding:kChoicePanelBindings)if(index==binding.target || index==binding.open)return true;
         for(const auto* group:{&kOscillatorModeParameters,&kClassicShapeParameters,&kClassicWaveParameters,&kClassicBlendParameters,
@@ -3081,6 +3109,7 @@ private:
             values[size_t(target)]=param(target).toPlain(normal);
             if(touched)(*touched)[size_t(target)]=true;if(normals)(*normals)[size_t(target)]=normal;
             assign(binding.open,0);
+            if(target==kOscillator3ModeIndex)assign(kOscillator3RoutingIndex,float(integer(target)+1));
             for(const auto& lfo:kLfoWaveBindings) {
                 if(target==lfo.editor)setLfoWaveChoice(lfo,integer(target),assign);
                 if(target==lfo.basic)assign(lfo.extra,0);
@@ -3216,15 +3245,17 @@ private:
         for(int osc=0;osc<3;++osc)if(graphs&(1u<<osc)) {
             constexpr int cycles=virion_native_graph::scopePeriods;
             visualWindows_[size_t(osc)]=float(cycles*1000/261.625565);
-            const auto source=osc==0?patch.oscillator1:osc==1?patch.oscillator2:patch.oscillator3;
-            const unsigned id=patch.wavetableIds[size_t(osc)];
-            const bool nativeOnly=(nativeRequired&(1u<<osc))!=0;
+            const auto oscillator=virion_visual::waveformSource(patch,osc);
+            const bool muted=osc==2 && patch.oscillator3Routing==virion::Oscillator3Routing::off;
+            const auto source=oscillator==0?patch.oscillator1:oscillator==1?patch.oscillator2:patch.oscillator3;
+            const unsigned id=patch.wavetableIds[size_t(oscillator)];
+            const bool nativeOnly=(nativeRequired&(1u<<oscillator))!=0;
             const auto table=tableSource(id,nativeOnly);
             const bool tableMode=source==virion::Waveform::wavetable;
-            const double position=patch.wavetablePositions[size_t(osc)];
+            const double position=patch.wavetablePositions[size_t(oscillator)];
             if(automaticGraphs_) {
                 auto& surface=visualTables_[size_t(osc)];
-                surface.available=tableMode && table.frames()>0;
+                surface.available=!muted && oscillator==osc && tableMode && table.frames()>0;
                 surface.single=surface.available && table.frames()==1;
                 if(surface.available) {
                     const bool newReference=id!=surface.identity || table.decoded!=surface.decoded;
@@ -3254,15 +3285,20 @@ private:
                 }
             }
             auto* output=visualBuffer_.data()+virion_native_graph::offset(osc);
-            if(source==virion::Waveform::saw && patch.ti2HyperSaw[size_t(osc)] && oscillatorVisualTables_) {
-                virion_native_graph::hyperSawScope(output,*oscillatorVisualTables_,patch.hyperDensity[size_t(osc)],
-                    patch.hyperSpread[size_t(osc)],patch.hyperSync[size_t(osc)]);
+            if(muted) {
+                virion_native_graph::curve(output,96,[](int,int){return 0.;},true,true);
+                continue;
+            }
+            if(source==virion::Waveform::saw && patch.ti2HyperSaw[size_t(oscillator)] && oscillatorVisualTables_) {
+                virion_native_graph::hyperSawScope(output,*oscillatorVisualTables_,patch.hyperDensity[size_t(oscillator)],
+                    patch.hyperSpread[size_t(oscillator)],patch.hyperSync[size_t(oscillator)]);
                 continue;
             }
             virion_native_graph::curve(output,96,[&](int point,int count){
                 const double phase=std::fmod(double(point)/count*cycles,1.0);
-                if(automaticGraphs_ && tableMode)return table.sample(patch,size_t(osc),phase,position);
-                return virion_visual::wave(patch,osc,phase,waves_,classic_,oscillatorVisualTables_.get());
+                if(tableMode && (automaticGraphs_ || oscillator!=osc))
+                    return table.sample(patch,size_t(oscillator),phase,position);
+                return virion_visual::wave(patch,oscillator,phase,waves_,classic_,oscillatorVisualTables_.get());
             },true,true);
         }
         for(int filter=0;filter<2;++filter)if(graphs&(1u<<(filter+3))) {
@@ -4777,6 +4813,8 @@ private:
         std::array<bool,kParamCount> result{};
         for(const int index:kEditableParameters)result[size_t(index)]=true;
         for(const int index:kOscillatorTypeParameters)result[size_t(index)]=true;
+        result[kOscillator3ModeIndex]=true;
+        for(const int index:kOscillatorCommonEditorParameters)result[size_t(index)]=true;
         for(const auto& binding:kLfoWaveBindings)result[size_t(binding.editor)]=true;
         return result;
     }();
@@ -4821,6 +4859,7 @@ private:
             &kOscillatorNativeRequiredParameters,&kWavetableNativeOptInParameters})
             for(const int index:*group)result[size_t(index)]=true;
         result[kFilterGraphOffsetIndex]=true;result[kWavetableFMModeUIIndex]=true;
+        result[kOscillator3ModeIndex]=true;
         for(const auto& binding:kLfoWaveBindings)result[size_t(binding.editor)]=true;
         return result;
     }();

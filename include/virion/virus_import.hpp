@@ -181,26 +181,16 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         warn("Hard sync uses native fractional reset correction; TI discontinuity/phase behavior remains uncalibrated.");
     }
     const auto third = get(169);
+    patch.oscillator3Routing = third==0 ? Oscillator3Routing::off :
+        third==1 ? Oscillator3Routing::slave : Oscillator3Routing::classic;
     if (third) {
         patch.oscillator3Level = normal(get(170));
         patch.oscillator3Semitones = static_cast<double>(get(171))-64.0+transpose;
         patch.oscillator3DetuneCents = -100.0*normal(get(172));
         switch(third) {
-        case 1:
-            patch.oscillator3 = patch.oscillator2;
-            patch.classicWaveIds[2] = patch.classicWaveIds[1];patch.classicShapes[2] = patch.classicShapes[1];
-            patch.wavetableIds[2] = patch.wavetableIds[1];patch.wavetablePositions[2] = patch.wavetablePositions[1];
-            patch.wavetableInterpolation[2] = patch.wavetableInterpolation[1];
-            patch.wavetableSharpness[2] = patch.wavetableSharpness[1];
-            patch.ti2HyperSaw[2] = patch.ti2HyperSaw[1];
-            patch.hyperSync[2] = patch.hyperSync[1];
-            patch.ti2GrainMode[2]=patch.ti2GrainMode[1];patch.ti2GrainSpread[2]=patch.ti2GrainSpread[1];patch.ti2GrainShift[2]=patch.ti2GrainShift[1];patch.ti2GrainDetune[2]=patch.ti2GrainDetune[1];
-            patch.ti2WavePWM[2]=patch.ti2WavePWM[1];patch.ti2WavePWMWidth[2]=patch.ti2WavePWMWidth[1];patch.ti2WavePWMDetune[2]=patch.ti2WavePWMDetune[1];
-            patch.hyperDensity[2] = patch.hyperDensity[1];patch.hyperSpread[2] = patch.hyperSpread[1];
-            warn("Oscillator 3 Slave copies oscillator 2's waveform; TI slave tuning/phase coupling remains uncalibrated.");
-            break;
-        case 2: patch.oscillator3 = Waveform::saw;break;
-        case 3: patch.oscillator3 = Waveform::pulse;break;
+        case 1: break; // Slave uses OSC2 live and keeps OSC3's local settings for Classic.
+        case 2: patch.oscillator3 = Waveform::saw;patch.classicShapes[2]=64.0/127;break;
+        case 3: patch.oscillator3 = Waveform::pulse;patch.classicShapes[2]=1;break;
         case 4: patch.oscillator3 = Waveform::sine;break;
         case 5: patch.oscillator3 = Waveform::classic;patch.classicWaveIds[2]=1;break;
         default:
@@ -305,6 +295,10 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     patch.keyMode = KeyMode(std::min(get(94),5u));
     auto& ti = patch.tiModulation;
     ti.portamento = get(5);
+    ti.filterOsc2PitchDepth = rawDepth(29);
+    ti.pulseWidthVelocity = rawDepth(177);
+    ti.classicFmSource = std::min(get(162),6u);
+    ti.classicFmAmount = get(27); ti.filterFmDepth = rawDepth(30); ti.velocityFmDepth = rawDepth(178);
     ti.enabled = source.parameterCount == 512;
     if(patch.filterSaturation) {
         if(analogSaturationBypass && patch.ti2ClassicFilters)
@@ -316,9 +310,6 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     if (ti.enabled) {
         ti.noiseColor = get(39); ti.bendUp = get(154); ti.bendDown = get(155);
         ti.benderScale = std::min(get(156),1u);
-        ti.classicFmSource = std::min(get(162),6u);
-        ti.classicFmAmount = get(27); ti.filterFmDepth = rawDepth(30); ti.velocityFmDepth = rawDepth(178);
-        ti.filterOsc2PitchDepth = rawDepth(29);
         ti.punch = get(164);
     }
     for (unsigned i = 0; i < 2; ++i) {
@@ -449,6 +440,8 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         patch.modulationEnvelopes[0] = envelope(336); patch.modulationEnvelopes[1] = envelope(341);
         result.performance.nativeRouteCount = static_cast<std::uint8_t>(legacySlots);
     }
+    if (patch.oscillator3Routing == Oscillator3Routing::classic && !oscillator3LevelInUse(patch))
+        patch.oscillator3Routing = Oscillator3Routing::off;
 
     auto& fx = patch.effects;
     fx.chorusMix = normal(get(105)); fx.chorusRateHz = 0.01 * std::pow(1000.0, normal(get(106)));

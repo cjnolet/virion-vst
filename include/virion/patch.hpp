@@ -8,6 +8,7 @@
 namespace virion {
 enum class FmMode { off, linear, exponential };
 enum class SubWaveform { sine, square, triangle };
+enum class Oscillator3Routing { legacy, off, slave, classic };
 enum class UnisonCount { one = 1, two, three, four, five, six, seven, eight };
 enum class FilterRouting { serial, parallel, serial6, split };
 enum class ModSource { none, lfo1, lfo2, filterEnvelope, envelope1, envelope2,
@@ -54,6 +55,9 @@ struct Patch {
     double subLevel = 0.0, noiseLevel = 0.0;
     SubWaveform subWaveform = SubWaveform::sine;
     Waveform oscillator3 = Waveform::saw;
+    // Native presets written before the mode selector used an independent
+    // source and its level alone. Keep that playback when the field is absent.
+    Oscillator3Routing oscillator3Routing = Oscillator3Routing::legacy;
     std::array<std::uint8_t, 3> wavetableIds{}, classicWaveIds{};
     std::array<double, 3> classicShapes{},classicWaveBlends{};
     std::array<double,2> classicKeyFollow{{1,1}};
@@ -130,6 +134,36 @@ struct Patch {
     ModMatrix modulationMatrix{};
 };
 
+
+inline bool independentOscillator3(const Patch& patch) noexcept {
+    return patch.oscillator3Routing==Oscillator3Routing::classic || patch.oscillator3Routing==Oscillator3Routing::legacy;
+}
+
+inline bool oscillator3LevelInUse(const Patch& patch) noexcept {
+    if (patch.oscillator3Level > 0) return true;
+    const auto& ti = patch.tiModulation;
+    // A volume Soft Knob can raise the base level directly.
+    constexpr unsigned softKnobVolume = 89;
+    if (std::find(ti.softDestinations.begin(),ti.softDestinations.end(),softKnobVolume) != ti.softDestinations.end())
+        return true;
+    if (!ti.enabled) return false;
+    // Matrix and assignable LFO depths can themselves be modulated.
+    constexpr unsigned volumeDestination = 97;
+    if (ti.lfos[0].destination == volumeDestination || ti.lfos[1].destination == volumeDestination)
+        return true;
+    return std::any_of(ti.slots.begin(),ti.slots.end(),[&](const TIMatrixSlot& slot) {
+        return slot.source &&
+            std::find(slot.destinations.begin(),slot.destinations.end(),volumeDestination) != slot.destinations.end();
+    });
+}
+
+inline void restrictClassicOscillator3(Patch& patch) noexcept {
+    if (patch.oscillator3Routing!=Oscillator3Routing::classic) return;
+    if (patch.oscillator3==Waveform::wavetable) patch.oscillator3=Waveform::classic;
+    patch.ti2HyperSaw[2]=false;
+    patch.ti2WavePWM[2]=false;
+    patch.ti2GrainMode[2]=0;
+}
 
 // Imported OSC3 Pulse and the pulse component of its Classic continuation
 // share oscillator 2's duty/modulation bus. Native-authored routes stay intact.
@@ -220,6 +254,9 @@ inline double filterCutoffMaximum(const Patch& patch,double sampleRate,unsigned 
 }
 inline Patch sanitized(Patch patch, double sampleRate) {
     if (int(patch.keyMode) < 0 || int(patch.keyMode) > 5) patch.keyMode = KeyMode::poly;
+    if (int(patch.oscillator3Routing) < 0 || patch.oscillator3Routing > Oscillator3Routing::classic)
+        patch.oscillator3Routing=Oscillator3Routing::legacy;
+    restrictClassicOscillator3(patch);
     for (auto& identity : patch.classicWaveIds) identity = std::min<std::uint8_t>(identity, 63);
     for(auto& follow:patch.classicKeyFollow) {
         follow=bounded(follow,-2,2,1);

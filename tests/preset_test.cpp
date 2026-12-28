@@ -33,6 +33,7 @@ int main() {
     sparsePatch.modulation[31] = {virion::ModSource::lfo1,virion::ModDestination::cutoff2,.25};
     sparsePatch.tiModulation.enabled=true;
     sparsePatch.tiModulation.filterOsc2PitchDepth=-33;
+    sparsePatch.tiModulation.pulseWidthVelocity=31;
     sparsePatch.tiModulation.slots[5]={13,{{24,26,72}},{{-64,0,63}}};
     sparsePatch.tiModulation.lfos[0].extraWave=63;
     sparsePatch.tiModulation.lfos[1].amount=-35;
@@ -58,14 +59,36 @@ int main() {
     auto modified=sparseLoaded;modified.modulationMatrix[5].targets[2].amount=0;
     check(!virion::samePatch(modified,sparseLoaded),"changing one grouped amount invalidates the engine patch cache");
     modified=sparseLoaded;modified.tiModulation.filterOsc2PitchDepth=0;
-    check(!virion::samePatch(modified,sparseLoaded),"changing the dedicated OSC2 pitch depth invalidates the engine patch cache");
+    check(!virion::samePatch(modified,sparseLoaded),"OSC2 filter pitch invalidates the engine patch cache");
+    modified=sparseLoaded;modified.tiModulation.pulseWidthVelocity=0;
+    check(!virion::samePatch(modified,sparseLoaded),"pulse width velocity invalidates the engine patch cache");
     rejected("VirionPatch 3\ntiModulation.filterOsc2PitchDepth 64\n");
+    rejected("VirionPatch 3\ntiModulation.pulseWidthVelocity -65\n");
     rejected("VirionPatch 3\nunknown 1\n");
     rejected("VirionPatch 3\ngain 0.25\ngain 0.5\n");
     rejected("VirionPatch 3\neffects.expanded 2\n");
     rejected("VirionPatch 3\nmatrix5.target2.destination 14\n");
     rejected("VirionPatch 3\nmod31.destination 13\n");
     rejected("VirionPatch 3\ngain 0.5 extra\n");
+    rejected("VirionPatch 3\noscillator3Routing 4\n");
+    virion::Patch slave;
+    slave.oscillator3Routing=virion::Oscillator3Routing::slave;
+    for(const bool sparse:{false,true}) {
+        std::stringstream state;
+        check((sparse ? virion::saveSparsePreset(state,slave) : virion::savePreset(state,slave)),
+              "OSC3 Slave saves in either native preset format");
+        virion::Patch loaded;
+        check(virion::loadPreset(state,loaded) && virion::samePatch(slave,loaded),"native preset retains OSC3 routing");
+    }
+    auto preSelector=saved(slave);
+    const std::string modeLine="oscillator3Routing 2\n";
+    const auto modeOffset=preSelector.find(modeLine);
+    check(modeOffset!=std::string::npos,"full mode field is present in the new format");
+    preSelector.erase(modeOffset,modeLine.size());
+    std::istringstream oldOscillator(preSelector);
+    check(virion::loadPreset(oldOscillator,slave) && slave.oscillator3Routing==virion::Oscillator3Routing::legacy,
+          "older native presets keep their independent OSC3 rendering");
+
 
     // Both branches published earlier schemas: retain the independent controls
     // from main and accept files written before those fields existed.
@@ -82,14 +105,15 @@ int main() {
             "import tuning range and second pulse width preserved");
         std::istringstream rows(document.str());std::ostringstream earlier;std::string line;
         while(std::getline(rows,line)) {
-            if(line.rfind("pulseWidth2 ",0)==0 || line.rfind("tiModulation.filterOsc2PitchDepth ",0)==0 || (!advanced &&
+            if(line.rfind("pulseWidth2 ",0)==0 || line.rfind("tiModulation.filterOsc2PitchDepth ",0)==0 ||
+                line.rfind("tiModulation.pulseWidthVelocity ",0)==0 || (!advanced &&
                 (line.rfind("oscillator1Semitones ",0)==0 || line.rfind("oscillator2Semitones ",0)==0))) continue;
             earlier << line << '\n';
         }
         std::istringstream previous(earlier.str());
         check(virion::loadPreset(previous,loaded),"earlier schemas remain readable");
-        check(loaded.pulseWidth2==.25 && loaded.tiModulation.filterOsc2PitchDepth==0,
-              "earlier shared pulse width and neutral OSC2 pitch depth retained");
+        check(loaded.pulseWidth2==.25 && loaded.tiModulation.filterOsc2PitchDepth==0 &&
+              loaded.tiModulation.pulseWidthVelocity==0,"earlier shared width retained and new depths default to neutral");
         if(!advanced) check(loaded.oscillator1Semitones==0 && loaded.oscillator2Semitones==0,"earlier tuning defaults retained");
     }
     for (const auto name : virion::presets::names) {

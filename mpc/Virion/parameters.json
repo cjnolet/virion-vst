@@ -76882,7 +76882,7 @@
   },
   {
     "id": "tiModulation.noiseColor",
-    "name": "Ti Modulation.noise Color",
+    "name": "Noise Color",
     "field": "tiModulation.noiseColor",
     "expression": "tiModulation.noiseColor",
     "kind": "int",
@@ -76891,7 +76891,7 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": false
   },
   {
     "id": "tiModulation.bendUp",
@@ -76930,7 +76930,17 @@
     "max": 6,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true,
+    "menuChoices": [
+      "Pos Triangle",
+      "Triangle",
+      "Wave",
+      "Noise",
+      "In L",
+      "In L+R",
+      "In R"
+    ]
   },
   {
     "id": "tiModulation.classicFmAmount",
@@ -76973,7 +76983,7 @@
   },
   {
     "id": "tiModulation.punch",
-    "name": "Ti Modulation.punch",
+    "name": "Punch Intensity",
     "field": "tiModulation.punch",
     "expression": "tiModulation.punch",
     "kind": "int",
@@ -76982,7 +76992,7 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": false
   },
   {
     "id": "ui.choice.tiModulation.softName0.open",
@@ -79989,6 +79999,165 @@
     "default": 0,
     "min": -64,
     "max": 63,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "oscillator3Routing",
+    "name": "Osc 3Routing",
+    "field": "oscillator3Routing",
+    "expression": "oscillator3Routing",
+    "kind": "choice",
+    "default": 0,
+    "min": 0,
+    "max": 3,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "Legacy",
+      "Off",
+      "Slave",
+      "Classic"
+    ]
+  },
+  {
+    "id": "oscillator3Mode",
+    "name": "Osc 3 Mode",
+    "kind": "choice",
+    "min": 0,
+    "max": 2,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "choices": [
+      "Off",
+      "Slave",
+      "Classic"
+    ],
+    "readonly": true,
+    "ui_control": true
+  },
+  {
+    "id": "ui.choice.oscillator3Mode.open",
+    "name": "UI choice.oscillator3Mode.open",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.oscillator3Mode.page",
+    "name": "UI choice.oscillator3Mode.page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "ui.choice.oscillator3Mode.cursor",
+    "name": "UI choice.oscillator3Mode.cursor",
+    "kind": "choice",
+    "min": 0,
+    "max": 2,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "Off",
+      "Slave",
+      "Classic"
+    ]
+  },
+  {
+    "id": "ui.choice.oscillator3Mode.confirm",
+    "name": "UI choice.oscillator3Mode.confirm",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "tiModulation.pulseWidthVelocity",
+    "name": "Ti Modulation.pulse Width Velocity",
+    "field": "tiModulation.pulseWidthVelocity",
+    "expression": "tiModulation.pulseWidthVelocity",
+    "kind": "int",
+    "default": 0,
+    "min": -64,
+    "max": 63,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.tiModulation.classicFmSource.open",
+    "name": "UI choice.tiModulation.classicFmSource.open",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.tiModulation.classicFmSource.page",
+    "name": "UI choice.tiModulation.classicFmSource.page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "ui.choice.tiModulation.classicFmSource.cursor",
+    "name": "UI choice.tiModulation.classicFmSource.cursor",
+    "kind": "choice",
+    "min": 0,
+    "max": 6,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "Pos Triangle",
+      "Triangle",
+      "Wave",
+      "Noise",
+      "In L",
+      "In L+R",
+      "In R"
+    ]
+  },
+  {
+    "id": "ui.choice.tiModulation.classicFmSource.confirm",
+    "name": "UI choice.tiModulation.classicFmSource.confirm",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
     "scale": 1,
     "unit": "",
     "readonly": true

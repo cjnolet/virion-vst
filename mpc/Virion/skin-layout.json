@@ -1134,7 +1134,7 @@
   },
   {
     "section": "OSC",
-    "title": "OSCILLATORS",
+    "title": "Oscillator 1",
     "params": [
       151,
       158,
@@ -1161,7 +1161,750 @@
       4192,
       4194,
       155,
-      4347,
+      4347
+    ],
+    "kind": "sources",
+    "source_ids": [
+      0
+    ],
+    "mixer": false,
+    "native_subtab": 0,
+    "native_source_viewport": true,
+    "slots": [
+      {
+        "index": 4351,
+        "x": 28,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.mode",
+        "source": 0,
+        "targets": [
+          151,
+          3332,
+          3331
+        ]
+      },
+      {
+        "index": 17,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.tableSelector",
+        "source": 0,
+        "family": 2,
+        "caption": "WAVETABLE"
+      },
+      {
+        "index": 17,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.tableSelector",
+        "source": 0,
+        "family": 3,
+        "caption": "WAVETABLE"
+      },
+      {
+        "index": 17,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.tableSelector",
+        "source": 0,
+        "family": 4,
+        "caption": "WAVETABLE"
+      },
+      {
+        "index": 17,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.tableSelector",
+        "source": 0,
+        "family": 5,
+        "caption": "WAVETABLE"
+      },
+      {
+        "index": 17,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.tableSelector",
+        "source": 0,
+        "family": 6,
+        "caption": "WAVETABLE"
+      },
+      {
+        "index": 17,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.tableSelector",
+        "source": 0,
+        "family": 7,
+        "caption": "WAVETABLE"
+      },
+      {
+        "index": 4332,
+        "x": 948,
+        "y": 142,
+        "w": 144,
+        "h": 110,
+        "style": "classicShape",
+        "source": 0,
+        "caption": "SHAPE",
+        "family": 0,
+        "targets": [
+          21
+        ]
+      },
+      {
+        "index": 4341,
+        "x": 1096,
+        "y": 142,
+        "w": 144,
+        "h": 110,
+        "style": "classicDual",
+        "source": 0,
+        "caption": "WAVE TYPE",
+        "family": 0,
+        "targets": [
+          20,
+          4344,
+          155
+        ]
+      },
+      {
+        "index": 4347,
+        "x": 948,
+        "y": 260,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "KEY FOLLOW",
+        "family": 0
+      },
+      {
+        "index": 158,
+        "x": 948,
+        "y": 496,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "SEMITONE",
+        "family": 0
+      },
+      {
+        "index": 4199,
+        "x": 948,
+        "y": 142,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "DENSITY",
+        "family": 1
+      },
+      {
+        "index": 4200,
+        "x": 1096,
+        "y": 142,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "SPREAD",
+        "family": 1
+      },
+      {
+        "index": 4201,
+        "x": 948,
+        "y": 260,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "SYNC",
+        "family": 1
+      },
+      {
+        "index": 158,
+        "x": 948,
+        "y": 496,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "SEMITONE",
+        "family": 1
+      },
+      {
+        "index": 18,
+        "x": 948,
+        "y": 142,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "POSITION",
+        "family": 2
+      },
+      {
+        "index": 4190,
+        "x": 1096,
+        "y": 142,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "INTERPOLATION",
+        "family": 2
+      },
+      {
+        "index": 158,
+        "x": 948,
+        "y": 496,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "SEMITONE",
+        "family": 2
+      },
+      {
+        "index": 18,
+        "x": 948,
+        "y": 142,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "POSITION",
+        "family": 3
+      },
+      {
+        "index": 4190,
+        "x": 1096,
+        "y": 142,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "INTERPOLATION",
+        "family": 3
+      },
+      {
+        "index": 4196,
+        "x": 948,
+        "y": 260,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "PULSE WIDTH",
+        "family": 3
+      },
+      {
+        "index": 4197,
+        "x": 1096,
+        "y": 260,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "TABLE DETUNE",
+        "family": 3
+      },
+      {
+        "index": 158,
+        "x": 948,
+        "y": 496,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "SEMITONE",
+        "family": 3
+      },
+      {
+        "index": 18,
+        "x": 948,
+        "y": 142,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "POSITION",
+        "family": 4,
+        "targets": [
+          3333
+        ]
+      },
+      {
+        "index": 4190,
+        "x": 1096,
+        "y": 142,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "INTERPOLATION",
+        "family": 4
+      },
+      {
+        "index": 4193,
+        "x": 948,
+        "y": 260,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "FORMANT",
+        "family": 4,
+        "targets": [
+          3334
+        ]
+      },
+      {
+        "index": 158,
+        "x": 948,
+        "y": 496,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "SEMITONE",
+        "family": 4
+      },
+      {
+        "index": 18,
+        "x": 948,
+        "y": 142,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "POSITION",
+        "family": 5,
+        "targets": [
+          3333
+        ]
+      },
+      {
+        "index": 4190,
+        "x": 1096,
+        "y": 142,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "INTERPOLATION",
+        "family": 5
+      },
+      {
+        "index": 4193,
+        "x": 948,
+        "y": 260,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "FORMANT",
+        "family": 5,
+        "targets": [
+          3334
+        ]
+      },
+      {
+        "index": 4192,
+        "x": 1096,
+        "y": 260,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "SPREAD",
+        "family": 5,
+        "targets": [
+          3335
+        ]
+      },
+      {
+        "index": 4194,
+        "x": 948,
+        "y": 378,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "TABLE DETUNE",
+        "family": 5
+      },
+      {
+        "index": 158,
+        "x": 948,
+        "y": 496,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "SEMITONE",
+        "family": 5
+      },
+      {
+        "index": 18,
+        "x": 948,
+        "y": 142,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "POSITION",
+        "family": 6,
+        "targets": [
+          3333
+        ]
+      },
+      {
+        "index": 4190,
+        "x": 1096,
+        "y": 142,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "INTERPOLATION",
+        "family": 6
+      },
+      {
+        "index": 4193,
+        "x": 948,
+        "y": 260,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "FORMANT",
+        "family": 6,
+        "targets": [
+          3334
+        ]
+      },
+      {
+        "index": 158,
+        "x": 948,
+        "y": 496,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "SEMITONE",
+        "family": 6
+      },
+      {
+        "index": 18,
+        "x": 948,
+        "y": 142,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "POSITION",
+        "family": 7,
+        "targets": [
+          3333
+        ]
+      },
+      {
+        "index": 4190,
+        "x": 1096,
+        "y": 142,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "INTERPOLATION",
+        "family": 7
+      },
+      {
+        "index": 4193,
+        "x": 948,
+        "y": 260,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "FORMANT",
+        "family": 7,
+        "targets": [
+          3334
+        ]
+      },
+      {
+        "index": 4192,
+        "x": 1096,
+        "y": 260,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "SPREAD",
+        "family": 7,
+        "targets": [
+          3335
+        ]
+      },
+      {
+        "index": 4194,
+        "x": 948,
+        "y": 378,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "TABLE DETUNE",
+        "family": 7
+      },
+      {
+        "index": 158,
+        "x": 948,
+        "y": 496,
+        "w": 144,
+        "h": 110,
+        "style": "sourceRow",
+        "source": 0,
+        "caption": "SEMITONE",
+        "family": 7
+      }
+    ],
+    "background": "page-02.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "Oscillator 1",
+        "xy": [
+          242,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 22,
+        "bold": true,
+        "ink_bbox": [
+          242,
+          29,
+          360,
+          45
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          88,
+          1256,
+          616
+        ],
+        "fill": "ff212225",
+        "outline": null,
+        "width": 1,
+        "radius": 7
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          28,
+          92,
+          620,
+          128
+        ],
+        "fill": "ff18191d",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      }
+    ],
+    "function_key": 1,
+    "subtab": 0,
+    "qlink_rects": [],
+    "bank_direction": "RowTopDown",
+    "dropdowns": [
+      {
+        "component": "SourceMode0",
+        "parameter": 4351,
+        "x": 28,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          592,
+          36
+        ],
+        "image": "",
+        "background_colour": "ff18191d",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "osc",
+            "kind": "Text",
+            "text": "OSC 1",
+            "bounds": [
+              12,
+              0,
+              100,
+              36
+            ],
+            "size": 22.0,
+            "bold": true,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          },
+          {
+            "name": "type",
+            "kind": "Text",
+            "text": "TYPE",
+            "bounds": [
+              132,
+              0,
+              64,
+              36
+            ],
+            "size": 17.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          },
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              220,
+              0,
+              320,
+              36
+            ],
+            "size": 22.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              556,
+              0,
+              24,
+              36
+            ],
+            "size": 21.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "SourceTableSelector0",
+        "parameter": 17,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "conditions": [
+          "RangedEnabling/2/7/8/Parameter 4351"
+        ],
+        "body": [
+          0,
+          0,
+          592,
+          36
+        ],
+        "image": "",
+        "background_colour": "ff18191d",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "caption",
+            "kind": "Text",
+            "text": "WAVETABLE",
+            "bounds": [
+              12,
+              0,
+              140,
+              36
+            ],
+            "size": 17.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          },
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              160,
+              0,
+              388,
+              36
+            ],
+            "size": 22.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              556,
+              0,
+              24,
+              36
+            ],
+            "size": 21.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      }
+    ],
+    "page_id": 2,
+    "logical_function_key": 1,
+    "logical_subtab": 0,
+    "is_more": false
+  },
+  {
+    "section": "OSC",
+    "title": "Oscillator 2",
+    "params": [
       152,
       159,
       22,
@@ -1190,585 +1933,36 @@
       4349,
       4185,
       4363,
-      154,
-      32,
-      34,
-      27,
-      28,
-      4214,
-      30,
-      31,
-      4346,
-      4338,
-      4343,
-      4353,
-      3341,
-      3342,
-      3343,
-      3344,
-      3345,
-      4223,
-      4224,
-      4225,
-      4220,
-      4221,
-      4217,
-      4216,
-      4218,
-      35,
-      153,
-      37,
-      33,
-      156,
-      15,
-      157,
-      36,
-      147
+      154
     ],
     "kind": "sources",
     "source_ids": [
-      0,
-      1,
-      2
+      1
     ],
-    "mixer": true,
-    "combined_sources": true,
+    "mixer": false,
+    "native_subtab": 1,
     "native_source_viewport": true,
     "slots": [
       {
-        "index": 4351,
-        "targets": [
-          151,
-          3332,
-          3331
-        ],
-        "x": 28,
-        "y": 76,
-        "w": 392,
-        "h": 32,
-        "style": "source.mode",
-        "source": 0
-      },
-      {
-        "index": 17,
-        "x": 28,
-        "y": 110,
-        "w": 392,
-        "h": 32,
-        "style": "source.tableSelector",
-        "source": 0,
-        "family": 2,
-        "caption": "WAVETABLE"
-      },
-      {
-        "index": 17,
-        "x": 28,
-        "y": 110,
-        "w": 392,
-        "h": 32,
-        "style": "source.tableSelector",
-        "source": 0,
-        "family": 3,
-        "caption": "WAVETABLE"
-      },
-      {
-        "index": 17,
-        "x": 28,
-        "y": 110,
-        "w": 392,
-        "h": 32,
-        "style": "source.tableSelector",
-        "source": 0,
-        "family": 4,
-        "caption": "WAVETABLE"
-      },
-      {
-        "index": 17,
-        "x": 28,
-        "y": 110,
-        "w": 392,
-        "h": 32,
-        "style": "source.tableSelector",
-        "source": 0,
-        "family": 5,
-        "caption": "WAVETABLE"
-      },
-      {
-        "index": 17,
-        "x": 28,
-        "y": 110,
-        "w": 392,
-        "h": 32,
-        "style": "source.tableSelector",
-        "source": 0,
-        "family": 6,
-        "caption": "WAVETABLE"
-      },
-      {
-        "index": 17,
-        "x": 28,
-        "y": 110,
-        "w": 392,
-        "h": 32,
-        "style": "source.tableSelector",
-        "source": 0,
-        "family": 7,
-        "caption": "WAVETABLE"
-      },
-      {
-        "index": 4332,
-        "x": 32,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "classicShape",
-        "source": 0,
-        "caption": "SHAPE",
-        "family": 0,
-        "targets": [
-          21
-        ]
-      },
-      {
-        "index": 4341,
-        "x": 128,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "classicDual",
-        "source": 0,
-        "caption": "WAVE TYPE",
-        "family": 0,
-        "targets": [
-          20,
-          4344,
-          155
-        ]
-      },
-      {
-        "index": 4347,
-        "x": 224,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "KEY FOLLOW",
-        "family": 0
-      },
-      {
-        "index": 158,
-        "x": 32,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "SEMITONE",
-        "family": 0
-      },
-      {
-        "index": 4199,
-        "x": 32,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "DENSITY",
-        "family": 1
-      },
-      {
-        "index": 4200,
-        "x": 128,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "SPREAD",
-        "family": 1
-      },
-      {
-        "index": 4201,
-        "x": 224,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "SYNC",
-        "family": 1
-      },
-      {
-        "index": 158,
-        "x": 32,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "SEMITONE",
-        "family": 1
-      },
-      {
-        "index": 18,
-        "x": 32,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "POSITION",
-        "family": 2
-      },
-      {
-        "index": 4190,
-        "x": 128,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "INTERPOLATION",
-        "family": 2
-      },
-      {
-        "index": 158,
-        "x": 32,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "SEMITONE",
-        "family": 2
-      },
-      {
-        "index": 18,
-        "x": 32,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "POSITION",
-        "family": 3
-      },
-      {
-        "index": 4190,
-        "x": 128,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "INTERPOLATION",
-        "family": 3
-      },
-      {
-        "index": 4196,
-        "x": 224,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "PULSE WIDTH",
-        "family": 3
-      },
-      {
-        "index": 4197,
-        "x": 320,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "TABLE DETUNE",
-        "family": 3
-      },
-      {
-        "index": 158,
-        "x": 32,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "SEMITONE",
-        "family": 3
-      },
-      {
-        "index": 18,
-        "x": 32,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "POSITION",
-        "family": 4,
-        "targets": [
-          3333
-        ]
-      },
-      {
-        "index": 4190,
-        "x": 128,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "INTERPOLATION",
-        "family": 4
-      },
-      {
-        "index": 4193,
-        "x": 224,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "FORMANT",
-        "family": 4,
-        "targets": [
-          3334
-        ]
-      },
-      {
-        "index": 158,
-        "x": 32,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "SEMITONE",
-        "family": 4
-      },
-      {
-        "index": 18,
-        "x": 32,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "POSITION",
-        "family": 5,
-        "targets": [
-          3333
-        ]
-      },
-      {
-        "index": 4190,
-        "x": 128,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "INTERPOLATION",
-        "family": 5
-      },
-      {
-        "index": 4193,
-        "x": 224,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "FORMANT",
-        "family": 5,
-        "targets": [
-          3334
-        ]
-      },
-      {
-        "index": 4192,
-        "x": 320,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "SPREAD",
-        "family": 5,
-        "targets": [
-          3335
-        ]
-      },
-      {
-        "index": 4194,
-        "x": 224,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "TABLE DETUNE",
-        "family": 5
-      },
-      {
-        "index": 158,
-        "x": 32,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "SEMITONE",
-        "family": 5
-      },
-      {
-        "index": 18,
-        "x": 32,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "POSITION",
-        "family": 6,
-        "targets": [
-          3333
-        ]
-      },
-      {
-        "index": 4190,
-        "x": 128,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "INTERPOLATION",
-        "family": 6
-      },
-      {
-        "index": 4193,
-        "x": 224,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "FORMANT",
-        "family": 6,
-        "targets": [
-          3334
-        ]
-      },
-      {
-        "index": 158,
-        "x": 32,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "SEMITONE",
-        "family": 6
-      },
-      {
-        "index": 18,
-        "x": 32,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "POSITION",
-        "family": 7,
-        "targets": [
-          3333
-        ]
-      },
-      {
-        "index": 4190,
-        "x": 128,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "INTERPOLATION",
-        "family": 7
-      },
-      {
-        "index": 4193,
-        "x": 224,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "FORMANT",
-        "family": 7,
-        "targets": [
-          3334
-        ]
-      },
-      {
-        "index": 4192,
-        "x": 320,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "SPREAD",
-        "family": 7,
-        "targets": [
-          3335
-        ]
-      },
-      {
-        "index": 4194,
-        "x": 224,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "TABLE DETUNE",
-        "family": 7
-      },
-      {
-        "index": 158,
-        "x": 32,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 0,
-        "caption": "SEMITONE",
-        "family": 7
-      },
-      {
         "index": 4352,
+        "x": 28,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.mode",
+        "source": 1,
         "targets": [
           152,
           3337,
           3336
-        ],
-        "x": 444,
-        "y": 76,
-        "w": 392,
-        "h": 32,
-        "style": "source.mode",
-        "source": 1
+        ]
       },
       {
         "index": 22,
-        "x": 444,
-        "y": 110,
-        "w": 200,
-        "h": 32,
+        "x": 648,
+        "y": 92,
+        "w": 348,
+        "h": 36,
         "style": "source.tableSelector",
         "source": 1,
         "family": 2,
@@ -1776,10 +1970,10 @@
       },
       {
         "index": 22,
-        "x": 444,
-        "y": 110,
-        "w": 200,
-        "h": 32,
+        "x": 648,
+        "y": 92,
+        "w": 348,
+        "h": 36,
         "style": "source.tableSelector",
         "source": 1,
         "family": 3,
@@ -1787,10 +1981,10 @@
       },
       {
         "index": 22,
-        "x": 444,
-        "y": 110,
-        "w": 200,
-        "h": 32,
+        "x": 648,
+        "y": 92,
+        "w": 348,
+        "h": 36,
         "style": "source.tableSelector",
         "source": 1,
         "family": 4,
@@ -1798,10 +1992,10 @@
       },
       {
         "index": 22,
-        "x": 444,
-        "y": 110,
-        "w": 200,
-        "h": 32,
+        "x": 648,
+        "y": 92,
+        "w": 348,
+        "h": 36,
         "style": "source.tableSelector",
         "source": 1,
         "family": 5,
@@ -1809,10 +2003,10 @@
       },
       {
         "index": 22,
-        "x": 444,
-        "y": 110,
-        "w": 200,
-        "h": 32,
+        "x": 648,
+        "y": 92,
+        "w": 348,
+        "h": 36,
         "style": "source.tableSelector",
         "source": 1,
         "family": 6,
@@ -1820,10 +2014,10 @@
       },
       {
         "index": 22,
-        "x": 444,
-        "y": 110,
-        "w": 200,
-        "h": 32,
+        "x": 648,
+        "y": 92,
+        "w": 348,
+        "h": 36,
         "style": "source.tableSelector",
         "source": 1,
         "family": 7,
@@ -1831,10 +2025,10 @@
       },
       {
         "index": 4363,
-        "x": 652,
-        "y": 110,
-        "w": 184,
-        "h": 32,
+        "x": 1004,
+        "y": 92,
+        "w": 236,
+        "h": 36,
         "style": "source.fmSelector",
         "source": 1,
         "family": 2,
@@ -1842,10 +2036,10 @@
       },
       {
         "index": 4363,
-        "x": 652,
-        "y": 110,
-        "w": 184,
-        "h": 32,
+        "x": 1004,
+        "y": 92,
+        "w": 236,
+        "h": 36,
         "style": "source.fmSelector",
         "source": 1,
         "family": 3,
@@ -1853,10 +2047,10 @@
       },
       {
         "index": 4363,
-        "x": 652,
-        "y": 110,
-        "w": 184,
-        "h": 32,
+        "x": 1004,
+        "y": 92,
+        "w": 236,
+        "h": 36,
         "style": "source.fmSelector",
         "source": 1,
         "family": 4,
@@ -1864,10 +2058,10 @@
       },
       {
         "index": 4363,
-        "x": 652,
-        "y": 110,
-        "w": 184,
-        "h": 32,
+        "x": 1004,
+        "y": 92,
+        "w": 236,
+        "h": 36,
         "style": "source.fmSelector",
         "source": 1,
         "family": 5,
@@ -1875,10 +2069,10 @@
       },
       {
         "index": 4363,
-        "x": 652,
-        "y": 110,
-        "w": 184,
-        "h": 32,
+        "x": 1004,
+        "y": 92,
+        "w": 236,
+        "h": 36,
         "style": "source.fmSelector",
         "source": 1,
         "family": 6,
@@ -1886,10 +2080,10 @@
       },
       {
         "index": 4363,
-        "x": 652,
-        "y": 110,
-        "w": 184,
-        "h": 32,
+        "x": 1004,
+        "y": 92,
+        "w": 236,
+        "h": 36,
         "style": "source.fmSelector",
         "source": 1,
         "family": 7,
@@ -1897,10 +2091,10 @@
       },
       {
         "index": 4335,
-        "x": 448,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 142,
+        "w": 144,
+        "h": 110,
         "style": "classicShape",
         "source": 1,
         "caption": "SHAPE",
@@ -1911,10 +2105,10 @@
       },
       {
         "index": 4342,
-        "x": 544,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 142,
+        "w": 144,
+        "h": 110,
         "style": "classicDual",
         "source": 1,
         "caption": "WAVE TYPE",
@@ -1927,10 +2121,10 @@
       },
       {
         "index": 4349,
-        "x": 640,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 260,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "KEY FOLLOW",
@@ -1938,10 +2132,10 @@
       },
       {
         "index": 159,
-        "x": 448,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 496,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -1949,10 +2143,10 @@
       },
       {
         "index": 154,
-        "x": 544,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 496,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -1960,10 +2154,10 @@
       },
       {
         "index": 4211,
-        "x": 448,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 142,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "DENSITY",
@@ -1971,10 +2165,10 @@
       },
       {
         "index": 4212,
-        "x": 544,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 142,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "SPREAD",
@@ -1982,10 +2176,10 @@
       },
       {
         "index": 4213,
-        "x": 640,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 260,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "SYNC",
@@ -1993,10 +2187,10 @@
       },
       {
         "index": 159,
-        "x": 448,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 496,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -2004,10 +2198,10 @@
       },
       {
         "index": 154,
-        "x": 544,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 496,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -2015,10 +2209,10 @@
       },
       {
         "index": 23,
-        "x": 448,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 142,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "POSITION",
@@ -2026,10 +2220,10 @@
       },
       {
         "index": 4202,
-        "x": 544,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 142,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "INTERPOLATION",
@@ -2037,10 +2231,10 @@
       },
       {
         "index": 4185,
-        "x": 640,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 260,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "FM AMOUNT",
@@ -2048,10 +2242,10 @@
       },
       {
         "index": 159,
-        "x": 448,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 496,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -2059,10 +2253,10 @@
       },
       {
         "index": 154,
-        "x": 544,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 496,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -2070,10 +2264,10 @@
       },
       {
         "index": 23,
-        "x": 448,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 142,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "POSITION",
@@ -2081,10 +2275,10 @@
       },
       {
         "index": 4202,
-        "x": 544,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 142,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "INTERPOLATION",
@@ -2092,10 +2286,10 @@
       },
       {
         "index": 4208,
-        "x": 640,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 260,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "PULSE WIDTH",
@@ -2103,10 +2297,10 @@
       },
       {
         "index": 4209,
-        "x": 736,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 260,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "TABLE DETUNE",
@@ -2114,10 +2308,10 @@
       },
       {
         "index": 4185,
-        "x": 640,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 378,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "FM AMOUNT",
@@ -2125,10 +2319,10 @@
       },
       {
         "index": 159,
-        "x": 448,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 496,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -2136,10 +2330,10 @@
       },
       {
         "index": 154,
-        "x": 544,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 496,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -2147,10 +2341,10 @@
       },
       {
         "index": 23,
-        "x": 448,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 142,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "POSITION",
@@ -2161,10 +2355,10 @@
       },
       {
         "index": 4202,
-        "x": 544,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 142,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "INTERPOLATION",
@@ -2172,10 +2366,10 @@
       },
       {
         "index": 4205,
-        "x": 640,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 260,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "FORMANT",
@@ -2186,10 +2380,10 @@
       },
       {
         "index": 4185,
-        "x": 736,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 260,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "FM AMOUNT",
@@ -2197,10 +2391,10 @@
       },
       {
         "index": 159,
-        "x": 448,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 496,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -2208,10 +2402,10 @@
       },
       {
         "index": 154,
-        "x": 544,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 496,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -2219,10 +2413,10 @@
       },
       {
         "index": 23,
-        "x": 448,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 142,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "POSITION",
@@ -2233,10 +2427,10 @@
       },
       {
         "index": 4202,
-        "x": 544,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 142,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "INTERPOLATION",
@@ -2244,10 +2438,10 @@
       },
       {
         "index": 4205,
-        "x": 640,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 260,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "FORMANT",
@@ -2258,10 +2452,10 @@
       },
       {
         "index": 4204,
-        "x": 736,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 260,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "SPREAD",
@@ -2272,10 +2466,10 @@
       },
       {
         "index": 4206,
-        "x": 640,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 378,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "TABLE DETUNE",
@@ -2283,10 +2477,10 @@
       },
       {
         "index": 4185,
-        "x": 736,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 378,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "FM AMOUNT",
@@ -2294,10 +2488,10 @@
       },
       {
         "index": 159,
-        "x": 448,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 496,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -2305,10 +2499,10 @@
       },
       {
         "index": 154,
-        "x": 544,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 496,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -2316,10 +2510,10 @@
       },
       {
         "index": 23,
-        "x": 448,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 142,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "POSITION",
@@ -2330,10 +2524,10 @@
       },
       {
         "index": 4202,
-        "x": 544,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 142,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "INTERPOLATION",
@@ -2341,10 +2535,10 @@
       },
       {
         "index": 4205,
-        "x": 640,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 260,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "FORMANT",
@@ -2355,10 +2549,10 @@
       },
       {
         "index": 4185,
-        "x": 736,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 260,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "FM AMOUNT",
@@ -2366,10 +2560,10 @@
       },
       {
         "index": 159,
-        "x": 448,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 496,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -2377,10 +2571,10 @@
       },
       {
         "index": 154,
-        "x": 544,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 496,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -2388,10 +2582,10 @@
       },
       {
         "index": 23,
-        "x": 448,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 142,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "POSITION",
@@ -2402,10 +2596,10 @@
       },
       {
         "index": 4202,
-        "x": 544,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 142,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "INTERPOLATION",
@@ -2413,10 +2607,10 @@
       },
       {
         "index": 4205,
-        "x": 640,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 260,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "FORMANT",
@@ -2427,10 +2621,10 @@
       },
       {
         "index": 4204,
-        "x": 736,
-        "y": 352,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 260,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "SPREAD",
@@ -2441,10 +2635,10 @@
       },
       {
         "index": 4206,
-        "x": 640,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 378,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "TABLE DETUNE",
@@ -2452,10 +2646,10 @@
       },
       {
         "index": 4185,
-        "x": 736,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 378,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "FM AMOUNT",
@@ -2463,10 +2657,10 @@
       },
       {
         "index": 159,
-        "x": 448,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 948,
+        "y": 496,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -2474,698 +2668,21 @@
       },
       {
         "index": 154,
-        "x": 544,
-        "y": 438,
-        "w": 96,
-        "h": 84,
+        "x": 1096,
+        "y": 496,
+        "w": 144,
+        "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
         "family": 7
-      },
-      {
-        "index": 4353,
-        "targets": [
-          32,
-          3342,
-          3341
-        ],
-        "x": 860,
-        "y": 76,
-        "w": 392,
-        "h": 32,
-        "style": "source.mode",
-        "source": 2
-      },
-      {
-        "index": 27,
-        "x": 860,
-        "y": 110,
-        "w": 392,
-        "h": 32,
-        "style": "source.tableSelector",
-        "source": 2,
-        "family": 2,
-        "caption": "WAVETABLE"
-      },
-      {
-        "index": 27,
-        "x": 860,
-        "y": 110,
-        "w": 392,
-        "h": 32,
-        "style": "source.tableSelector",
-        "source": 2,
-        "family": 3,
-        "caption": "WAVETABLE"
-      },
-      {
-        "index": 27,
-        "x": 860,
-        "y": 110,
-        "w": 392,
-        "h": 32,
-        "style": "source.tableSelector",
-        "source": 2,
-        "family": 4,
-        "caption": "WAVETABLE"
-      },
-      {
-        "index": 27,
-        "x": 860,
-        "y": 110,
-        "w": 392,
-        "h": 32,
-        "style": "source.tableSelector",
-        "source": 2,
-        "family": 5,
-        "caption": "WAVETABLE"
-      },
-      {
-        "index": 27,
-        "x": 860,
-        "y": 110,
-        "w": 392,
-        "h": 32,
-        "style": "source.tableSelector",
-        "source": 2,
-        "family": 6,
-        "caption": "WAVETABLE"
-      },
-      {
-        "index": 27,
-        "x": 860,
-        "y": 110,
-        "w": 392,
-        "h": 32,
-        "style": "source.tableSelector",
-        "source": 2,
-        "family": 7,
-        "caption": "WAVETABLE"
-      },
-      {
-        "index": 4338,
-        "x": 864,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "classicShape",
-        "source": 2,
-        "caption": "SHAPE",
-        "family": 0,
-        "targets": [
-          31
-        ]
-      },
-      {
-        "index": 4343,
-        "x": 960,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "classicDual",
-        "source": 2,
-        "caption": "WAVE TYPE",
-        "family": 0,
-        "targets": [
-          30,
-          4346,
-          155
-        ]
-      },
-      {
-        "index": 34,
-        "x": 864,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "SEMITONE",
-        "family": 0
-      },
-      {
-        "index": 35,
-        "x": 960,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "DETUNE",
-        "family": 0
-      },
-      {
-        "index": 4223,
-        "x": 864,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "DENSITY",
-        "family": 1
-      },
-      {
-        "index": 4224,
-        "x": 960,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "SPREAD",
-        "family": 1
-      },
-      {
-        "index": 4225,
-        "x": 1056,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "SYNC",
-        "family": 1
-      },
-      {
-        "index": 34,
-        "x": 864,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "SEMITONE",
-        "family": 1
-      },
-      {
-        "index": 35,
-        "x": 960,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "DETUNE",
-        "family": 1
-      },
-      {
-        "index": 28,
-        "x": 864,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "POSITION",
-        "family": 2
-      },
-      {
-        "index": 4214,
-        "x": 960,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "INTERPOLATION",
-        "family": 2
-      },
-      {
-        "index": 34,
-        "x": 864,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "SEMITONE",
-        "family": 2
-      },
-      {
-        "index": 35,
-        "x": 960,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "DETUNE",
-        "family": 2
-      },
-      {
-        "index": 28,
-        "x": 864,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "POSITION",
-        "family": 3
-      },
-      {
-        "index": 4214,
-        "x": 960,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "INTERPOLATION",
-        "family": 3
-      },
-      {
-        "index": 4220,
-        "x": 1056,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "PULSE WIDTH",
-        "family": 3
-      },
-      {
-        "index": 4221,
-        "x": 1152,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "TABLE DETUNE",
-        "family": 3
-      },
-      {
-        "index": 34,
-        "x": 864,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "SEMITONE",
-        "family": 3
-      },
-      {
-        "index": 35,
-        "x": 960,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "DETUNE",
-        "family": 3
-      },
-      {
-        "index": 28,
-        "x": 864,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "POSITION",
-        "family": 4,
-        "targets": [
-          3343
-        ]
-      },
-      {
-        "index": 4214,
-        "x": 960,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "INTERPOLATION",
-        "family": 4
-      },
-      {
-        "index": 4217,
-        "x": 1056,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "FORMANT",
-        "family": 4,
-        "targets": [
-          3344
-        ]
-      },
-      {
-        "index": 34,
-        "x": 864,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "SEMITONE",
-        "family": 4
-      },
-      {
-        "index": 35,
-        "x": 960,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "DETUNE",
-        "family": 4
-      },
-      {
-        "index": 28,
-        "x": 864,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "POSITION",
-        "family": 5,
-        "targets": [
-          3343
-        ]
-      },
-      {
-        "index": 4214,
-        "x": 960,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "INTERPOLATION",
-        "family": 5
-      },
-      {
-        "index": 4217,
-        "x": 1056,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "FORMANT",
-        "family": 5,
-        "targets": [
-          3344
-        ]
-      },
-      {
-        "index": 4216,
-        "x": 1152,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "SPREAD",
-        "family": 5,
-        "targets": [
-          3345
-        ]
-      },
-      {
-        "index": 4218,
-        "x": 1056,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "TABLE DETUNE",
-        "family": 5
-      },
-      {
-        "index": 34,
-        "x": 864,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "SEMITONE",
-        "family": 5
-      },
-      {
-        "index": 35,
-        "x": 960,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "DETUNE",
-        "family": 5
-      },
-      {
-        "index": 28,
-        "x": 864,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "POSITION",
-        "family": 6,
-        "targets": [
-          3343
-        ]
-      },
-      {
-        "index": 4214,
-        "x": 960,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "INTERPOLATION",
-        "family": 6
-      },
-      {
-        "index": 4217,
-        "x": 1056,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "FORMANT",
-        "family": 6,
-        "targets": [
-          3344
-        ]
-      },
-      {
-        "index": 34,
-        "x": 864,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "SEMITONE",
-        "family": 6
-      },
-      {
-        "index": 35,
-        "x": 960,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "DETUNE",
-        "family": 6
-      },
-      {
-        "index": 28,
-        "x": 864,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "POSITION",
-        "family": 7,
-        "targets": [
-          3343
-        ]
-      },
-      {
-        "index": 4214,
-        "x": 960,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "INTERPOLATION",
-        "family": 7
-      },
-      {
-        "index": 4217,
-        "x": 1056,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "FORMANT",
-        "family": 7,
-        "targets": [
-          3344
-        ]
-      },
-      {
-        "index": 4216,
-        "x": 1152,
-        "y": 352,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "SPREAD",
-        "family": 7,
-        "targets": [
-          3345
-        ]
-      },
-      {
-        "index": 4218,
-        "x": 1056,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "TABLE DETUNE",
-        "family": 7
-      },
-      {
-        "index": 34,
-        "x": 864,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "SEMITONE",
-        "family": 7
-      },
-      {
-        "index": 35,
-        "x": 960,
-        "y": 438,
-        "w": 96,
-        "h": 84,
-        "style": "sourceRow",
-        "source": 2,
-        "caption": "DETUNE",
-        "family": 7
-      },
-      {
-        "index": 153,
-        "x": 126,
-        "y": 530,
-        "w": 152,
-        "h": 88,
-        "style": "sourceRow",
-        "caption": "OSC 1/2 BAL",
-        "source": null,
-        "family": null
-      },
-      {
-        "index": 37,
-        "x": 286,
-        "y": 530,
-        "w": 152,
-        "h": 88,
-        "style": "sourceRow",
-        "caption": "OSC 1+2 VOL",
-        "source": null,
-        "family": null
-      },
-      {
-        "index": 33,
-        "x": 446,
-        "y": 530,
-        "w": 152,
-        "h": 88,
-        "style": "sourceRow",
-        "caption": "OSC 3",
-        "source": null,
-        "family": null
-      },
-      {
-        "index": 156,
-        "x": 606,
-        "y": 530,
-        "w": 152,
-        "h": 88,
-        "style": "sourceRow",
-        "caption": "SUB",
-        "source": null,
-        "family": null
-      },
-      {
-        "index": 157,
-        "x": 926,
-        "y": 530,
-        "w": 152,
-        "h": 88,
-        "style": "sourceRow",
-        "caption": "NOISE",
-        "source": null,
-        "family": null
-      },
-      {
-        "index": 36,
-        "x": 1086,
-        "y": 530,
-        "w": 152,
-        "h": 88,
-        "style": "sourceRow",
-        "caption": "RING MOD",
-        "source": null,
-        "family": null
-      },
-      {
-        "index": 15,
-        "x": 766,
-        "y": 530,
-        "w": 152,
-        "h": 88,
-        "style": "subWaveSwitch",
-        "caption": null,
-        "source": null,
-        "family": null
-      },
-      {
-        "index": 147,
-        "x": 496,
-        "y": 12,
-        "w": 232,
-        "h": 48,
-        "style": "unisonHeader",
-        "caption": "UNISON"
       }
     ],
-    "background": "page-02.png",
+    "background": "page-03.png",
     "native_background": "",
     "static_text": [
       {
-        "text": "OSCILLATORS",
+        "text": "Oscillator 2",
         "xy": [
           242,
           25
@@ -3178,44 +2695,8 @@
         "ink_bbox": [
           242,
           29,
-          399,
+          360,
           45
-        ]
-      },
-      {
-        "text": "OSC MIX",
-        "xy": [
-          74,
-          574
-        ],
-        "anchor": "mm",
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 17,
-        "bold": true,
-        "ink_bbox": [
-          38,
-          568,
-          110,
-          580
-        ]
-      },
-      {
-        "text": "SUB Shape",
-        "xy": [
-          842,
-          540
-        ],
-        "anchor": "mm",
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 17,
-        "bold": false,
-        "ink_bbox": [
-          799,
-          534,
-          885,
-          549
         ]
       }
     ],
@@ -3224,326 +2705,47 @@
         "kind": "rectangle",
         "xy": [
           24,
-          72,
-          424,
-          524
+          88,
+          1256,
+          616
         ],
-        "fill": "ff1f2329",
-        "outline": "ff515966",
+        "fill": "ff212225",
+        "outline": null,
         "width": 1,
         "radius": 7
-      },
-      {
-        "kind": "line",
-        "points": [
-          [
-            32,
-            350
-          ],
-          [
-            416,
-            350
-          ]
-        ],
-        "colour": "ff3d444f",
-        "width": 1
       },
       {
         "kind": "rectangle",
         "xy": [
           28,
-          76,
-          420,
-          108
+          92,
+          620,
+          128
         ],
-        "fill": "ff2b3139",
+        "fill": "ff18191d",
         "outline": null,
         "width": 1,
         "radius": 4
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          440,
-          72,
-          840,
-          524
-        ],
-        "fill": "ff1f2329",
-        "outline": "ff515966",
-        "width": 1,
-        "radius": 7
-      },
-      {
-        "kind": "line",
-        "points": [
-          [
-            448,
-            350
-          ],
-          [
-            832,
-            350
-          ]
-        ],
-        "colour": "ff3d444f",
-        "width": 1
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          444,
-          76,
-          836,
-          108
-        ],
-        "fill": "ff2b3139",
-        "outline": null,
-        "width": 1,
-        "radius": 4
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          856,
-          72,
-          1256,
-          524
-        ],
-        "fill": "ff1f2329",
-        "outline": "ff515966",
-        "width": 1,
-        "radius": 7
-      },
-      {
-        "kind": "line",
-        "points": [
-          [
-            864,
-            350
-          ],
-          [
-            1248,
-            350
-          ]
-        ],
-        "colour": "ff3d444f",
-        "width": 1
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          860,
-          76,
-          1252,
-          108
-        ],
-        "fill": "ff2b3139",
-        "outline": null,
-        "width": 1,
-        "radius": 4
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          24,
-          530,
-          1256,
-          622
-        ],
-        "fill": "ff292e36",
-        "outline": "ff626a77",
-        "width": 1,
-        "radius": 6
-      },
-      {
-        "kind": "line",
-        "points": [
-          [
-            118,
-            544
-          ],
-          [
-            118,
-            608
-          ]
-        ],
-        "colour": "ff505865",
-        "width": 1
       }
     ],
     "function_key": 1,
-    "subtab": 0,
+    "subtab": 1,
     "qlink_rects": [],
-    "bank_direction": "Column",
+    "bank_direction": "RowTopDown",
     "dropdowns": [
-      {
-        "component": "SourceMode0",
-        "parameter": 4351,
-        "x": 28,
-        "y": 76,
-        "w": 392,
-        "h": 32,
-        "conditions": [],
-        "body": [
-          0,
-          0,
-          392,
-          32
-        ],
-        "image": "",
-        "background_colour": "ff18191d",
-        "body_colour": "ff18191d",
-        "labels": [
-          {
-            "name": "osc",
-            "kind": "Text",
-            "text": "OSC 1",
-            "bounds": [
-              10,
-              0,
-              66,
-              32
-            ],
-            "size": 20.0,
-            "bold": true,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          },
-          {
-            "name": "type",
-            "kind": "Text",
-            "text": "TYPE",
-            "bounds": [
-              86,
-              0,
-              48,
-              32
-            ],
-            "size": 16.0,
-            "bold": false,
-            "colour": "ffaeb0b7",
-            "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          },
-          {
-            "name": "value",
-            "kind": "Value",
-            "text": "",
-            "bounds": [
-              144,
-              0,
-              212,
-              32
-            ],
-            "size": 19.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Data"
-          },
-          {
-            "name": "arrow",
-            "kind": "Text",
-            "text": "v",
-            "bounds": [
-              368,
-              0,
-              20,
-              32
-            ],
-            "size": 18.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          }
-        ]
-      },
-      {
-        "component": "SourceTableSelector0",
-        "parameter": 17,
-        "x": 28,
-        "y": 110,
-        "w": 392,
-        "h": 32,
-        "conditions": [
-          "RangedEnabling/2/7/8/Parameter 4351"
-        ],
-        "body": [
-          0,
-          0,
-          392,
-          32
-        ],
-        "image": "",
-        "background_colour": "ff18191d",
-        "body_colour": "ff18191d",
-        "labels": [
-          {
-            "name": "caption",
-            "kind": "Text",
-            "text": "WAVETABLE",
-            "bounds": [
-              10,
-              0,
-              82,
-              32
-            ],
-            "size": 12.0,
-            "bold": false,
-            "colour": "ffaeb0b7",
-            "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          },
-          {
-            "name": "value",
-            "kind": "Value",
-            "text": "",
-            "bounds": [
-              98,
-              0,
-              258,
-              32
-            ],
-            "size": 18.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Data"
-          },
-          {
-            "name": "arrow",
-            "kind": "Text",
-            "text": "v",
-            "bounds": [
-              368,
-              0,
-              20,
-              32
-            ],
-            "size": 18.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          }
-        ]
-      },
       {
         "component": "SourceMode1",
         "parameter": 4352,
-        "x": 444,
-        "y": 76,
-        "w": 392,
-        "h": 32,
+        "x": 28,
+        "y": 92,
+        "w": 592,
+        "h": 36,
         "conditions": [],
         "body": [
           0,
           0,
-          392,
-          32
+          592,
+          36
         ],
         "image": "",
         "background_colour": "ff18191d",
@@ -3554,12 +2756,12 @@
             "kind": "Text",
             "text": "OSC 2",
             "bounds": [
-              10,
+              12,
               0,
-              66,
-              32
+              100,
+              36
             ],
-            "size": 20.0,
+            "size": 22.0,
             "bold": true,
             "colour": "fff4f3ef",
             "align": "left",
@@ -3570,12 +2772,12 @@
             "kind": "Text",
             "text": "TYPE",
             "bounds": [
-              86,
+              132,
               0,
-              48,
-              32
+              64,
+              36
             ],
-            "size": 16.0,
+            "size": 17.0,
             "bold": false,
             "colour": "ffaeb0b7",
             "align": "left",
@@ -3586,12 +2788,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              144,
+              220,
               0,
-              212,
-              32
+              320,
+              36
             ],
-            "size": 19.0,
+            "size": 22.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -3602,12 +2804,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              368,
+              556,
               0,
-              20,
-              32
+              24,
+              36
             ],
-            "size": 18.0,
+            "size": 21.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -3618,18 +2820,18 @@
       {
         "component": "SourceTableSelector1",
         "parameter": 22,
-        "x": 444,
-        "y": 110,
-        "w": 200,
-        "h": 32,
+        "x": 648,
+        "y": 92,
+        "w": 348,
+        "h": 36,
         "conditions": [
           "RangedEnabling/2/7/8/Parameter 4352"
         ],
         "body": [
           0,
           0,
-          200,
-          32
+          348,
+          36
         ],
         "image": "",
         "background_colour": "ff18191d",
@@ -3640,12 +2842,12 @@
             "kind": "Text",
             "text": "WAVETABLE",
             "bounds": [
-              10,
+              12,
               0,
-              82,
-              32
+              140,
+              36
             ],
-            "size": 12.0,
+            "size": 17.0,
             "bold": false,
             "colour": "ffaeb0b7",
             "align": "left",
@@ -3656,12 +2858,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              98,
+              160,
               0,
-              66,
-              32
+              144,
+              36
             ],
-            "size": 16.0,
+            "size": 22.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -3672,12 +2874,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              176,
+              312,
               0,
-              20,
-              32
+              24,
+              36
             ],
-            "size": 18.0,
+            "size": 21.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -3688,18 +2890,18 @@
       {
         "component": "SourceFMHeader",
         "parameter": 4363,
-        "x": 652,
-        "y": 110,
-        "w": 184,
-        "h": 32,
+        "x": 1004,
+        "y": 92,
+        "w": 236,
+        "h": 36,
         "conditions": [
           "RangedEnabling/2/7/8/Parameter 4352"
         ],
         "body": [
           0,
           0,
-          184,
-          32
+          236,
+          36
         ],
         "image": "",
         "background_colour": "ff18191d",
@@ -3712,10 +2914,10 @@
             "bounds": [
               8,
               0,
-              62,
-              32
+              82,
+              36
             ],
-            "size": 12.0,
+            "size": 16.0,
             "bold": false,
             "colour": "ffaeb0b7",
             "align": "left",
@@ -3726,12 +2928,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              72,
+              96,
               0,
-              76,
-              32
+              104,
+              36
             ],
-            "size": 17.0,
+            "size": 19.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -3742,10 +2944,10 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              160,
+              212,
               0,
               20,
-              32
+              36
             ],
             "size": 18.0,
             "bold": false,
@@ -3754,12 +2956,324 @@
             "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
           }
         ]
+      }
+    ],
+    "page_id": 3,
+    "logical_function_key": 1,
+    "logical_subtab": 1,
+    "is_more": false
+  },
+  {
+    "section": "OSC",
+    "title": "Osc 3 / Unison / Noise / Punch",
+    "params": [
+      5781,
+      4338,
+      4343,
+      34,
+      35,
+      147,
+      148,
+      149,
+      150,
+      157,
+      5591,
+      5598
+    ],
+    "kind": "sources",
+    "source_ids": [
+      2
+    ],
+    "mixer": false,
+    "native_subtab": 3,
+    "native_source_viewport": true,
+    "slots": [
+      {
+        "index": 5781,
+        "x": 36,
+        "y": 91,
+        "w": 392,
+        "h": 32,
+        "style": "source.mode",
+        "source": 2
       },
       {
+        "index": 4338,
+        "x": 532,
+        "y": 150,
+        "w": 96,
+        "h": 84,
+        "style": "classicShape",
+        "source": 2,
+        "caption": "SHAPE",
+        "family": 2,
+        "targets": [
+          31
+        ]
+      },
+      {
+        "index": 4343,
+        "x": 628,
+        "y": 150,
+        "w": 96,
+        "h": 84,
+        "style": "classicDual",
+        "source": 2,
+        "caption": "WAVE TYPE",
+        "family": 2,
+        "targets": [
+          30,
+          4346,
+          155,
+          160
+        ]
+      },
+      {
+        "index": 34,
+        "x": 170,
+        "y": 374,
+        "w": 96,
+        "h": 84,
+        "style": "sourceRow",
+        "source": 2,
+        "caption": "SEMITONE",
+        "family": 2
+      },
+      {
+        "index": 35,
+        "x": 286,
+        "y": 374,
+        "w": 96,
+        "h": 84,
+        "style": "sourceRow",
+        "source": 2,
+        "caption": "DETUNE",
+        "family": 2
+      },
+      {
+        "index": 147,
+        "x": 852,
+        "y": 140,
+        "w": 192,
+        "h": 128,
+        "style": "sourceRow",
+        "caption": "UNISON MODE",
+        "osc2_modes": null
+      },
+      {
+        "index": 148,
+        "x": 1052,
+        "y": 140,
+        "w": 192,
+        "h": 128,
+        "style": "sourceRow",
+        "caption": "DETUNE",
+        "osc2_modes": null
+      },
+      {
+        "index": 149,
+        "x": 852,
+        "y": 302,
+        "w": 192,
+        "h": 128,
+        "style": "sourceRow",
+        "caption": "PAN SPREAD",
+        "osc2_modes": null
+      },
+      {
+        "index": 150,
+        "x": 1052,
+        "y": 302,
+        "w": 192,
+        "h": 128,
+        "style": "sourceRow",
+        "caption": "PHASE SPREAD",
+        "osc2_modes": null
+      },
+      {
+        "index": 157,
+        "x": 220,
+        "y": 532,
+        "w": 196,
+        "h": 88,
+        "style": "sourceRow",
+        "caption": "VOLUME",
+        "osc2_modes": null
+      },
+      {
+        "index": 5591,
+        "x": 424,
+        "y": 532,
+        "w": 196,
+        "h": 88,
+        "style": "sourceRow",
+        "caption": "COLOR",
+        "osc2_modes": null
+      },
+      {
+        "index": 5598,
+        "x": 950,
+        "y": 532,
+        "w": 196,
+        "h": 88,
+        "style": "sourceRow",
+        "caption": "INTENSITY",
+        "osc2_modes": null
+      }
+    ],
+    "background": "page-04.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "Osc 3 / Unison / Noise / Punch",
+        "xy": [
+          242,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 22,
+        "bold": true,
+        "ink_bbox": [
+          242,
+          29,
+          553,
+          45
+        ]
+      },
+      {
+        "text": "UNISON",
+        "xy": [
+          856,
+          93
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 22,
+        "bold": true,
+        "ink_bbox": [
+          856,
+          97,
+          942,
+          113
+        ]
+      },
+      {
+        "text": "NOISE",
+        "xy": [
+          40,
+          502
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          40,
+          506,
+          102,
+          521
+        ]
+      },
+      {
+        "text": "PUNCH",
+        "xy": [
+          856,
+          502
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          856,
+          506,
+          925,
+          521
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          80,
+          824,
+          486
+        ],
+        "fill": "ff1f2329",
+        "outline": "ff515966",
+        "width": 1,
+        "radius": 7
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          36,
+          91,
+          428,
+          123
+        ],
+        "fill": "ff2b3139",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          840,
+          80,
+          1256,
+          486
+        ],
+        "fill": "ff212225",
+        "outline": "ff515966",
+        "width": 1,
+        "radius": 7
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          496,
+          824,
+          624
+        ],
+        "fill": "ff292e36",
+        "outline": "ff626a77",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          840,
+          496,
+          1256,
+          624
+        ],
+        "fill": "ff292e36",
+        "outline": "ff626a77",
+        "width": 1,
+        "radius": 6
+      }
+    ],
+    "function_key": 1,
+    "subtab": 3,
+    "qlink_rects": [],
+    "bank_direction": "RowTopDown",
+    "dropdowns": [
+      {
         "component": "SourceMode2",
-        "parameter": 4353,
-        "x": 860,
-        "y": 76,
+        "parameter": 5781,
+        "x": 36,
+        "y": 91,
         "w": 392,
         "h": 32,
         "conditions": [],
@@ -3838,343 +3352,258 @@
             "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
           }
         ]
-      },
-      {
-        "component": "SourceTableSelector2",
-        "parameter": 27,
-        "x": 860,
-        "y": 110,
-        "w": 392,
-        "h": 32,
-        "conditions": [
-          "RangedEnabling/2/7/8/Parameter 4353"
-        ],
-        "body": [
-          0,
-          0,
-          392,
-          32
-        ],
-        "image": "",
-        "background_colour": "ff18191d",
-        "body_colour": "ff18191d",
-        "labels": [
-          {
-            "name": "caption",
-            "kind": "Text",
-            "text": "WAVETABLE",
-            "bounds": [
-              10,
-              0,
-              82,
-              32
-            ],
-            "size": 12.0,
-            "bold": false,
-            "colour": "ffaeb0b7",
-            "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          },
-          {
-            "name": "value",
-            "kind": "Value",
-            "text": "",
-            "bounds": [
-              98,
-              0,
-              258,
-              32
-            ],
-            "size": 18.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Data"
-          },
-          {
-            "name": "arrow",
-            "kind": "Text",
-            "text": "v",
-            "bounds": [
-              368,
-              0,
-              20,
-              32
-            ],
-            "size": 18.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          }
-        ]
       }
     ],
-    "page_id": 2,
-    "logical_function_key": 1,
-    "logical_subtab": 0,
-    "is_more": false
-  },
-  {
-    "section": "OSC",
-    "title": "OSC 2",
-    "params": [],
-    "kind": "reserved",
-    "native_hidden": true,
-    "slots": [],
-    "background": "page-03.png",
-    "native_background": "",
-    "static_text": [
-      {
-        "text": "VIRION",
-        "xy": [
-          26,
-          18
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 33,
-        "bold": true,
-        "ink_bbox": [
-          25,
-          24,
-          140,
-          48
-        ]
-      },
-      {
-        "text": "OSC 2",
-        "xy": [
-          226,
-          25
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 22,
-        "bold": true,
-        "ink_bbox": [
-          226,
-          29,
-          292,
-          45
-        ]
-      }
-    ],
-    "static_shapes": [],
-    "function_key": 1,
-    "subtab": -1,
-    "qlink_rects": [],
-    "bank_direction": "RowTopDown",
-    "dropdowns": [],
-    "page_id": 3,
-    "is_more": false
-  },
-  {
-    "section": "OSC",
-    "title": "OSC 3",
-    "params": [],
-    "kind": "reserved",
-    "native_hidden": true,
-    "slots": [],
-    "background": "page-04.png",
-    "native_background": "",
-    "static_text": [
-      {
-        "text": "VIRION",
-        "xy": [
-          26,
-          18
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 33,
-        "bold": true,
-        "ink_bbox": [
-          25,
-          24,
-          140,
-          48
-        ]
-      },
-      {
-        "text": "OSC 3",
-        "xy": [
-          226,
-          25
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 22,
-        "bold": true,
-        "ink_bbox": [
-          226,
-          29,
-          292,
-          45
-        ]
-      }
-    ],
-    "static_shapes": [],
-    "function_key": 1,
-    "subtab": -1,
-    "qlink_rects": [],
-    "bank_direction": "RowTopDown",
-    "dropdowns": [],
     "page_id": 4,
+    "logical_function_key": 1,
+    "logical_subtab": 3,
     "is_more": false
   },
   {
     "section": "OSC",
-    "title": "OSC COMMON",
+    "title": "Common / FM / Mixer",
     "params": [
-      19,
-      24,
-      29,
-      38,
-      39,
       40,
-      148,
-      149,
-      150,
-      3318,
-      154,
-      35,
-      155,
-      160,
-      159
+      5779,
+      4187,
+      5786,
+      5590,
+      5596,
+      5597,
+      5595,
+      5594,
+      4213,
+      4185,
+      4363,
+      153,
+      37,
+      33,
+      156,
+      15,
+      36,
+      3318
     ],
-    "kind": "grid",
+    "kind": "oscCommon",
+    "native_subtab": 2,
     "slots": [
       {
-        "index": 19,
-        "x": 24,
-        "y": 94,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 24,
-        "x": 334,
-        "y": 94,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 29,
-        "x": 644,
-        "y": 94,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 38,
-        "x": 954,
-        "y": 94,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 39,
-        "x": 24,
-        "y": 216,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
         "index": 40,
-        "x": 334,
-        "y": 216,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
+        "x": 40,
+        "y": 148,
+        "w": 208,
+        "h": 116,
+        "style": "sourceRow",
+        "caption": "OSC 1 + 2 SYNC",
+        "osc2_modes": null
       },
       {
-        "index": 148,
-        "x": 644,
-        "y": 216,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
+        "index": 5779,
+        "x": 256,
+        "y": 148,
+        "w": 208,
+        "h": 116,
+        "style": "sourceRow",
+        "caption": "FILTER ENV",
+        "osc2_modes": null
       },
       {
-        "index": 149,
-        "x": 954,
-        "y": 216,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
+        "index": 4187,
+        "x": 472,
+        "y": 148,
+        "w": 208,
+        "h": 116,
+        "style": "sourceRow",
+        "caption": "PHASE INIT",
+        "osc2_modes": null
       },
       {
-        "index": 150,
-        "x": 24,
-        "y": 338,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
+        "index": 5786,
+        "x": 148,
+        "y": 282,
+        "w": 208,
+        "h": 116,
+        "style": "sourceRow",
+        "caption": "PW VEL",
+        "osc2_modes": null
+      },
+      {
+        "index": 5590,
+        "x": 364,
+        "y": 282,
+        "w": 208,
+        "h": 116,
+        "style": "sourceRow",
+        "caption": "PORTA",
+        "osc2_modes": null
+      },
+      {
+        "index": 5595,
+        "x": 732,
+        "y": 148,
+        "w": 244,
+        "h": 120,
+        "style": "sourceRow",
+        "caption": "FM",
+        "osc2_modes": [
+          0,
+          0
+        ]
+      },
+      {
+        "index": 5594,
+        "x": 988,
+        "y": 148,
+        "w": 244,
+        "h": 120,
+        "style": "sourceFMMode",
+        "caption": "FM MODE",
+        "osc2_modes": [
+          0,
+          0
+        ]
+      },
+      {
+        "index": 4213,
+        "x": 732,
+        "y": 148,
+        "w": 244,
+        "h": 120,
+        "style": "sourceRow",
+        "caption": "X-SYNC",
+        "osc2_modes": [
+          1,
+          1
+        ]
+      },
+      {
+        "index": 4185,
+        "x": 732,
+        "y": 148,
+        "w": 244,
+        "h": 120,
+        "style": "sourceRow",
+        "caption": "FM",
+        "osc2_modes": [
+          2,
+          7
+        ]
+      },
+      {
+        "index": 4363,
+        "x": 988,
+        "y": 148,
+        "w": 244,
+        "h": 120,
+        "style": "sourceFMMode",
+        "caption": "FM MODE",
+        "osc2_modes": [
+          2,
+          7
+        ]
+      },
+      {
+        "index": 5596,
+        "x": 732,
+        "y": 282,
+        "w": 244,
+        "h": 116,
+        "style": "sourceRow",
+        "caption": "FM FILT ENV",
+        "osc2_modes": null
+      },
+      {
+        "index": 5597,
+        "x": 988,
+        "y": 282,
+        "w": 244,
+        "h": 116,
+        "style": "sourceRow",
+        "caption": "FM VEL",
+        "osc2_modes": null
+      },
+      {
+        "index": 153,
+        "x": 36,
+        "y": 478,
+        "w": 160,
+        "h": 124,
+        "style": "sourceRow",
+        "caption": "OSC 1/2 BAL",
+        "source": null,
+        "family": null
+      },
+      {
+        "index": 37,
+        "x": 210,
+        "y": 478,
+        "w": 160,
+        "h": 124,
+        "style": "sourceRow",
+        "caption": "OSC 1+2 VOL",
+        "source": null,
+        "family": null
+      },
+      {
+        "index": 33,
+        "x": 384,
+        "y": 478,
+        "w": 160,
+        "h": 124,
+        "style": "sourceRow",
+        "caption": "OSC 3",
+        "source": 2,
+        "family": 2
+      },
+      {
+        "index": 156,
+        "x": 558,
+        "y": 478,
+        "w": 160,
+        "h": 124,
+        "style": "sourceRow",
+        "caption": "SUB",
+        "source": null,
+        "family": null
+      },
+      {
+        "index": 36,
+        "x": 906,
+        "y": 478,
+        "w": 160,
+        "h": 124,
+        "style": "sourceRow",
+        "caption": "RING MOD",
+        "source": null,
+        "family": null
       },
       {
         "index": 3318,
-        "x": 334,
-        "y": 338,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
+        "x": 1080,
+        "y": 478,
+        "w": 160,
+        "h": 124,
+        "style": "sourceRow",
+        "caption": "OSC VOLUME",
+        "source": null,
+        "family": null
       },
       {
-        "index": 154,
-        "x": 644,
-        "y": 338,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 35,
-        "x": 954,
-        "y": 338,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 155,
-        "x": 24,
-        "y": 460,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 160,
-        "x": 334,
-        "y": 460,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 159,
-        "x": 644,
-        "y": 460,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
+        "index": 15,
+        "x": 732,
+        "y": 478,
+        "w": 160,
+        "h": 124,
+        "style": "subWaveSwitch",
+        "caption": null,
+        "source": null,
+        "family": null
       }
     ],
     "background": "page-05.png",
     "native_background": "",
     "static_text": [
       {
-        "text": "OSC COMMON",
+        "text": "Common / FM / Mixer",
         "xy": [
           242,
           25
@@ -4187,8 +3616,80 @@
         "ink_bbox": [
           242,
           29,
-          398,
+          461,
           45
+        ]
+      },
+      {
+        "text": "OSCILLATOR COMMON",
+        "xy": [
+          40,
+          105
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          40,
+          110,
+          316,
+          127
+        ]
+      },
+      {
+        "text": "FM",
+        "xy": [
+          736,
+          105
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          736,
+          110,
+          771,
+          127
+        ]
+      },
+      {
+        "text": "OSCILLATOR MIXER",
+        "xy": [
+          40,
+          437
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          40,
+          442,
+          281,
+          459
+        ]
+      },
+      {
+        "text": "SUB Shape",
+        "xy": [
+          812,
+          488
+        ],
+        "anchor": "mm",
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 17,
+        "bold": false,
+        "ink_bbox": [
+          769,
+          482,
+          855,
+          497
         ]
       }
     ],
@@ -4196,254 +3697,79 @@
       {
         "kind": "rectangle",
         "xy": [
-          21,
-          91,
-          315,
-          207
+          24,
+          90,
+          704,
+          412
         ],
         "fill": "ff212225",
-        "outline": "ff393b40",
+        "outline": "ff515966",
         "width": 1,
-        "radius": 8
+        "radius": 7
       },
       {
         "kind": "rectangle",
         "xy": [
-          331,
-          91,
-          625,
-          207
+          720,
+          90,
+          1256,
+          412
         ],
         "fill": "ff212225",
-        "outline": "ff393b40",
+        "outline": "ff515966",
         "width": 1,
-        "radius": 8
+        "radius": 7
       },
       {
         "kind": "rectangle",
         "xy": [
-          641,
-          91,
-          935,
-          207
+          24,
+          424,
+          1256,
+          624
         ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
+        "fill": "ff292e36",
+        "outline": "ff626a77",
         "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          951,
-          91,
-          1245,
-          207
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          21,
-          213,
-          315,
-          329
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          331,
-          213,
-          625,
-          329
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          641,
-          213,
-          935,
-          329
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          951,
-          213,
-          1245,
-          329
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          21,
-          335,
-          315,
-          451
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          331,
-          335,
-          625,
-          451
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          641,
-          335,
-          935,
-          451
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          951,
-          335,
-          1245,
-          451
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          21,
-          457,
-          315,
-          573
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          331,
-          457,
-          625,
-          573
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          641,
-          457,
-          935,
-          573
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
+        "radius": 6
       }
     ],
     "function_key": 1,
-    "subtab": 1,
-    "qlink_rects": [
-      "16 86 1234 126",
-      "16 208 1234 126",
-      "16 330 1234 126",
-      "16 452 924 126"
-    ],
+    "subtab": 2,
+    "qlink_rects": [],
     "bank_direction": "RowTopDown",
     "dropdowns": [
       {
-        "component": "p38-normal",
-        "parameter": 38,
-        "x": 954,
-        "y": 94,
-        "w": 288,
-        "h": 110,
-        "conditions": [],
+        "component": "p5594-sourceFMModeBody",
+        "parameter": 5594,
+        "x": 988,
+        "y": 178,
+        "w": 244,
+        "h": 48,
+        "conditions": [
+          "IndexedEnabling/0/8/Parameter 4352"
+        ],
         "body": [
           0,
-          24,
-          288,
-          86
+          0,
+          244,
+          48
         ],
         "image": "",
-        "background_colour": "ff212225",
+        "background_colour": "ff18191d",
         "body_colour": "ff18191d",
         "labels": [
-          {
-            "name": "name",
-            "kind": "Text",
-            "text": "FM MODE",
-            "bounds": [
-              10,
-              0,
-              268,
-              24
-            ],
-            "size": 21.0,
-            "bold": true,
-            "colour": "ffb8bac0",
-            "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          },
           {
             "name": "value",
             "kind": "Value",
             "text": "",
             "bounds": [
-              6,
-              26,
-              246,
-              82
+              12,
+              0,
+              192,
+              48
             ],
-            "size": 26.0,
+            "size": 22.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -4454,12 +3780,66 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              264,
-              26,
+              216,
+              0,
               20,
-              82
+              48
+            ],
+            "size": 20.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "p4363-sourceFMModeBody",
+        "parameter": 4363,
+        "x": 988,
+        "y": 178,
+        "w": 244,
+        "h": 48,
+        "conditions": [
+          "RangedEnabling/2/7/8/Parameter 4352"
+        ],
+        "body": [
+          0,
+          0,
+          244,
+          48
+        ],
+        "image": "",
+        "background_colour": "ff18191d",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              12,
+              0,
+              192,
+              48
             ],
             "size": 22.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              216,
+              0,
+              20,
+              48
+            ],
+            "size": 20.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -4470,7 +3850,7 @@
     ],
     "page_id": 5,
     "logical_function_key": 1,
-    "logical_subtab": 1,
+    "logical_subtab": 2,
     "is_more": false
   },
   {

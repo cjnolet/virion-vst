@@ -101,7 +101,7 @@ def prepare(ui, source):
         put(component, 'type', groups[key])
 
     for tab in get(page, 'tabs'):
-        if get(tab, 'tabName') not in ('MAIN', 'OSC'):
+        if get(tab, 'tabName') not in ('MAIN', 'OSC', 'Oscillator 1'):
             continue
         for node in get(get(tab, 'componentDefinition'), 'componentsData'):
             component = get(node, 'componentData')
@@ -139,7 +139,7 @@ def prepare_waveform_overlap(ui, source):
     restored_roots = []
     old_count = new_count = 0
     for tab in get(page, 'tabs'):
-        if get(tab, 'tabName') not in ('MAIN', 'OSC'):
+        if get(tab, 'tabName') not in ('MAIN', 'OSC', 'Oscillator 1'):
             continue
         nodes = get(get(tab, 'componentDefinition'), 'componentsData')
         groups = {}
@@ -243,9 +243,10 @@ def prepare_osc_table_isolation(ui, source):
     page = get(candidate, 'pageData')
     entries = get(get(page, 'componentDefinitions'), 'localComponentDefinitions')
     definitions = {get(entry, 'key'): get(entry, 'value') for entry in entries}
-    targets = {f'NativeWavetableSurfaceEditor{osc}' for osc in range(3)}
-    if sum(get(entry, 'key') in targets for entry in entries) != 3:
-        raise ValueError('Expected exactly three unique OSC editor surfaces')
+    targets = {key for key in definitions if re.fullmatch(r'NativeWavetableSurfaceEditor(?:Detail)?[0-2]',key)}
+    sources = {key[-1] for key in targets}
+    if sources not in ({'0','1'},{'0','1','2'}) or sum(get(entry, 'key') in targets for entry in entries)!=len(sources):
+        raise ValueError('Expected one OSC editor surface for each wavetable-capable source')
 
     def root(tab):
         return get(tab, 'componentDefinition') or definitions[get(tab, 'componentName')]
@@ -263,13 +264,14 @@ def prepare_osc_table_isolation(ui, source):
         return result
 
     tabs = get(page, 'tabs')
-    osc_tabs = [tab for tab in tabs if get(tab, 'tabName') == 'OSC']
-    if len(osc_tabs) != 1 or not targets <= reachable(root(osc_tabs[0])):
-        raise ValueError('Expected all three surfaces on OSC')
+    osc_tabs = [tab for tab in tabs if get(tab, 'fnKeyIndex') == 1]
+    osc_targets = set().union(*(reachable(root(tab)) for tab in osc_tabs)) & targets
+    if osc_targets != targets:
+        raise ValueError('Expected all editor surfaces on OSC')
     for tab in tabs:
-        if get(tab, 'tabName') != 'OSC' and targets & reachable(root(tab)):
+        if get(tab, 'fnKeyIndex') != 1 and targets & reachable(root(tab)):
             raise ValueError('OSC table definitions are shared with another tab')
-    scopes = [node for node in get(root(osc_tabs[0]), 'componentsData')
+    scopes = [node for tab in osc_tabs for node in get(root(tab), 'componentsData')
               if re.fullmatch(r'Source [1-3] Path interval [0-9]+',
                               get(get(node, 'componentData'), 'name', ''))]
     if len(scopes) != 288 or any(get(get(node, 'componentData'), 'type') != 'Path'

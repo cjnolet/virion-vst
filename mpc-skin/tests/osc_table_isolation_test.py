@@ -27,7 +27,7 @@ class OscTableIsolationTests(unittest.TestCase):
         return {get(row, 'key'): get(row, 'value') for row in
                 get(get(get(source, 'pageData'), 'componentDefinitions'), 'localComponentDefinitions')}
 
-    def test_exact_three_definitions_and_preserved_scope_paths(self):
+    def test_exact_two_definitions_and_preserved_scope_paths(self):
         source = self.fixture()
         original = copy.deepcopy(source)
         candidate, receipt = comparison.prepare_osc_table_isolation(ui, source)
@@ -38,7 +38,7 @@ class OscTableIsolationTests(unittest.TestCase):
         for key in ('tabs', 'replacementStrings'):
             self.assertEqual(get(before, key), get(after, key))
         old = self.definitions(source);new = self.definitions(candidate)
-        targets = {f'NativeWavetableSurfaceEditor{osc}' for osc in range(3)}
+        targets = {f'NativeWavetableSurfaceEditorDetail{osc}' for osc in range(2)}
         self.assertEqual({key for key in old if old[key] != new[key]}, targets)
         for key in targets:
             nodes = get(new[key], 'componentsData')
@@ -49,7 +49,7 @@ class OscTableIsolationTests(unittest.TestCase):
 
     def test_interactive_descendant_is_rejected(self):
         source = self.fixture()
-        nodes = get(self.definitions(source)['NativeWavetableSurfaceEditor0'], 'componentsData')
+        nodes = get(self.definitions(source)['NativeWavetableSurfaceEditorDetail0'], 'componentsData')
         nodes.append(ui.entry('Unexpected editable control', 'Knob', ui.obj(('version', 1)),
                               '0 0 20 20', 'Yes', 'Show', 'Always'))
         with self.assertRaisesRegex(ValueError, 'Unexpected plot descendant'):
@@ -59,7 +59,7 @@ class OscTableIsolationTests(unittest.TestCase):
         source = self.fixture();tabs = get(get(source, 'pageData'), 'tabs')
         main = next(tab for tab in tabs if get(tab, 'tabName') == 'MAIN')
         get(get(main, 'componentDefinition'), 'componentsData').append(ui.entry(
-            'Shared editor surface', 'NativeWavetableSurfaceEditor0', ui.obj(('version', 1)),
+            'Shared editor surface', 'NativeWavetableSurfaceEditorDetail0', ui.obj(('version', 1)),
             '0 0 385 204', 'No', 'Show', 'Always'))
         with self.assertRaisesRegex(ValueError, 'shared with another tab'):
             comparison.prepare_osc_table_isolation(ui, source)
@@ -69,7 +69,8 @@ class OscTableIsolationTests(unittest.TestCase):
         candidate, _ = comparison.prepare_osc_table_isolation(ui, source)
         with self.assertRaisesRegex(ValueError, 'Unexpected OSC table structure'):
             comparison.prepare_osc_table_isolation(ui, candidate)
-        osc = next(tab for tab in get(get(source, 'pageData'), 'tabs') if get(tab, 'tabName') == 'OSC')
+        osc = next(tab for tab in get(get(source, 'pageData'), 'tabs')
+                   if (get(tab, 'fnKeyIndex'), get(tab, 'fnKeySubIndex')) == (1, 0))
         nodes = get(get(osc, 'componentDefinition'), 'componentsData')
         nodes[:] = [n for n in nodes if get(get(n, 'componentData'), 'name') != 'Source 1 Path interval 0']
         with self.assertRaisesRegex(ValueError, 'requires all 288'):

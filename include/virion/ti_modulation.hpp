@@ -31,7 +31,7 @@ struct TIModulationSettings {
     std::uint8_t benderScale = 0;
     std::uint8_t classicFmSource = 0, classicFmAmount = 0, punch = 0;
     std::int8_t filterFmDepth = 0, velocityFmDepth = 0;
-    std::int8_t filterOsc2PitchDepth = 0;
+    std::int8_t filterOsc2PitchDepth = 0, pulseWidthVelocity = 0;
     double lfo3Rate = .01;
     unsigned lfo3Wave = 0;
     bool lfo3Sync = false;

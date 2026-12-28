@@ -217,6 +217,150 @@ void tiAssignableLfoDepth() {
     check(!sameAudio(cutoffOracle, capture(patch)) && sameAudio(cutoffOracle, capture(cutoffAssigned)),
           "assignable LFO 1 reaches the fixed LFO 2 cutoff depth with signed amount");
 }
+void staticNoiseColor() {
+    using namespace virion;
+    auto colored = std::make_unique<Engine>();
+    auto white = std::make_unique<Engine>();
+    Patch patch;
+    patch.oscillator12Level = 0.;
+    patch.noiseLevel = .5;
+    patch.gain = .2;
+    patch.filter1Mode = patch.filter2Mode = FilterMode::bypass;
+    patch.amplitude = {0., 0., 1., .02};
+    for (auto* engine : {colored.get(), white.get()}) {
+        check(engine->setPatch(patch), "static Noise Color fixture configures");
+        engine->prepare(48000.);
+        engine->noteOn(69, 127);
+    }
+    const auto center = render(*colored, 267), neutral = render(*white, 267);
+    check(center.left == neutral.left && center.right == neutral.right &&
+          power(neutral.left, 0, neutral.left.size()) > 1.e-6,
+          "center Noise Color produces the same audible white noise without TI modulation");
+
+    patch.tiModulation.noiseColor = 0;
+    check(colored->setPatch(patch) && colored->activeVoices() == 1,
+          "Noise Color can change without replacing the held voice");
+    const auto dark = render(*colored, 257), whiteWhileDark = render(*white, 257);
+    check(dark.left.front() != whiteWhileDark.left.front() &&
+          power(dark.left, 0, dark.left.size()) < .25 * power(whiteWhileDark.left, 0, whiteWhileDark.left.size()),
+          "Noise Color applies a low emphasis on the next control tick without TI modulation");
+
+    patch.tiModulation.noiseColor = 64;
+    check(colored->setPatch(patch), "Noise Color returns to center on the held note");
+    const auto reset = render(*colored, 257), whiteAfterDark = render(*white, 257);
+    check(reset.left == whiteAfterDark.left && reset.right == whiteAfterDark.right,
+          "center Noise Color immediately restores the same white-noise stream");
+}
+void oscillator3Modes() {
+    using namespace virion;
+    auto original=std::make_unique<Engine>();
+    auto slave=std::make_unique<Engine>();
+    Patch patch;
+    patch.oscillator2=Waveform::classic;
+    patch.oscillator3=Waveform::wavetable; // Neither Off nor Slave needs this inactive source.
+    patch.wavetableIds[2]=99;
+    patch.classicShapes[1]=.32;
+    patch.oscillatorMix=1.;
+    patch.gain=.06;
+    patch.amplitude={0.,0.,1.,.02};
+    patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+    patch.tiModulation.enabled=true;
+    patch.tiModulation.slots[0].source=2; // Channel pressure.
+    patch.tiModulation.slots[0].destinations={{97,14,11}}; // OSC3 volume, OSC2 pitch and shape.
+    patch.tiModulation.slots[0].amounts={{42,21,17}};
+    const auto configure=[&](double level) {
+        patch.oscillator3Routing=Oscillator3Routing::off;
+        patch.oscillator3Level=level;
+        check(original->setPatch(patch),"Off ignores the independent OSC3 resource");
+        patch.oscillator3Routing=Oscillator3Routing::slave;
+        patch.oscillator3Level=1.-level;
+        patch.oscillator3Semitones=19;
+        patch.oscillator3DetuneCents=-36;
+        check(slave->setPatch(patch),"Slave uses OSC2 without an independent OSC3 resource");
+    };
+    original->prepare(48000.);
+    slave->prepare(48000.);
+    configure(1.);
+    render(*original,4096);render(*slave,4096);
+    original->noteOn(60,112);
+    slave->noteOn(60,112);
+    const auto checkMirror=[&] {
+        const auto base=render(*original,1024),mirrored=render(*slave,1024);
+        check(power(base.left,0,base.left.size())>1.e-6,"OSC2 is audible in the reference");
+        for(size_t i=0;i<base.left.size();++i)
+            check(std::abs(mirrored.left[i]-2*base.left[i])<1.e-7f &&
+                  std::abs(mirrored.right[i]-2*base.right[i])<1.e-7f,
+                  "Slave mirrors the rendered OSC2 waveform, pitch, shape and modulation");
+    };
+    checkMirror();
+    patch.oscillator2Semitones=12;
+    patch.classicShapes[1]=.81;
+    configure(0.);
+    original->aftertouch(.48);
+    slave->aftertouch(.48);
+    checkMirror();
+    patch.oscillatorMix=0.;
+    configure(1.);
+    render(*original,8192);render(*slave,8192);
+    const auto muted=render(*original,512),mutedSlave=render(*slave,512);
+    check(muted.left==mutedSlave.left && muted.right==mutedSlave.right,
+          "Slave is silent when OSC2 is off in the oscillator balance");
+
+    WavetableLibrary tables;
+    std::vector<float> sine(64),triangle(64);
+    for(size_t i=0;i<sine.size();++i) {
+        sine[i]=float(std::sin(2*pi*i/sine.size()));
+        triangle[i]=float(Oscillator::raw(Waveform::triangle,double(i)/sine.size(),.5));
+    }
+    check(tables.tables[1].prepare({sine,triangle}),"Slave wavetable fixture prepares");
+    check(original->setWavetables(&tables) && slave->setWavetables(&tables),"OSC2 libraries install");
+    patch.oscillator2=Waveform::wavetable;
+    patch.wavetableIds[1]=1;
+    patch.oscillatorMix=1.;
+    configure(1.);
+    render(*original,8192);render(*slave,8192);
+    checkMirror();
+    patch.wavetablePositions[1]=1.;
+    configure(0.);
+    checkMirror();
+
+    patch.oscillator3Routing=Oscillator3Routing::classic;
+    patch.oscillator3Level=.7;
+    patch.oscillator12Level=0.;
+    check(original->setPatch(patch),"Classic can be selected with an old third wavetable setting");
+    check(original->patch().oscillator3==Waveform::classic,"Classic never renders its own wavetable");
+}
+void staticPunchIntensity() {
+    using namespace virion;
+    constexpr double sampleRate = 48000.;
+    constexpr std::size_t punchSamples = std::size_t(.008 * sampleRate);
+    auto capture = [](bool tiModulationEnabled, std::uint8_t intensity) {
+        auto engine = std::make_unique<Engine>();
+        Patch patch;
+        patch.oscillator1 = Waveform::sine;
+        patch.oscillatorMix = 0.;
+        patch.gain = .1;
+        patch.filter1Mode = patch.filter2Mode = FilterMode::bypass;
+        patch.amplitude = {0., 0., 1., .02};
+        patch.tiModulation.enabled = tiModulationEnabled;
+        patch.tiModulation.punch = intensity;
+        check(engine->setPatch(patch), "unassigned Punch Intensity fixture configures");
+        engine->prepare(sampleRate);
+        engine->noteOn(69, 127);
+        return render(*engine, 1024);
+    };
+    for (const bool tiModulationEnabled : {false, true}) {
+        const auto neutral = capture(tiModulationEnabled, 0);
+        const auto punched = capture(tiModulationEnabled, 127);
+        check(power(punched.left, 0, punchSamples) > 1.25 * power(neutral.left, 0, punchSamples),
+              "unassigned Punch Intensity raises the note onset with or without TI modulation");
+        check(std::equal(punched.left.begin() + punchSamples, punched.left.end(),
+                         neutral.left.begin() + punchSamples) &&
+              std::equal(punched.right.begin() + punchSamples, punched.right.end(),
+                         neutral.right.begin() + punchSamples),
+              "Punch leaves the held-note signal sample-exact after the onset");
+    }
+}
 }
 
 int main() {
@@ -224,6 +368,9 @@ int main() {
     fullMatrixCapacity();
     tiSawEnvelope();
     tiAssignableLfoDepth();
+    staticNoiseColor();
+    staticPunchIntensity();
+    oscillator3Modes();
     check(filterPower(FilterMode::lowpass12, 100) > 1000 * filterPower(FilterMode::lowpass12, 5000), "LP12 response");
     check(filterPower(FilterMode::lowpass12, 5000) > 100 * filterPower(FilterMode::lowpass24, 5000), "LP24 steeper slope");
     check(filterPower(FilterMode::highpass12, 5000) > 500 * filterPower(FilterMode::highpass12, 100), "HP12 response");

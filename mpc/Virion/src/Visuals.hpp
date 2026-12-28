@@ -50,10 +50,15 @@ inline double response(virion::FilterMode mode,double cutoff,double q,double fre
     if(cascade || mode==FilterMode::lowpass24 || mode==FilterMode::highpass24)h*=h;
     return std::abs(h);
 }
+inline int waveformSource(const virion::Patch& patch,int oscillator) {
+    return oscillator==2 && patch.oscillator3Routing==virion::Oscillator3Routing::slave ? 1 : oscillator;
+}
 inline double wave(const virion::Patch& patch,int oscillator,double phase,
                    const virion::WavetableLibrary& tables,const virion::ClassicWaveLibrary& classics,
                    const virion::ti2::OscillatorTables* recovered=nullptr) {
     using namespace virion;
+    if(oscillator==2 && patch.oscillator3Routing==Oscillator3Routing::off)return 0.;
+    oscillator=waveformSource(patch,oscillator);
     const Waveform kind=oscillator==0?patch.oscillator1:oscillator==1?patch.oscillator2:patch.oscillator3;
     const double width=classicWidthSource(patch,unsigned(oscillator))==1?patch.pulseWidth2:patch.pulseWidth;
     constexpr double increment=1e-6; // one-cycle shape, without pitch-dependent band limiting

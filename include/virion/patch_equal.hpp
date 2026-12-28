@@ -32,7 +32,7 @@ inline bool patchValueEqual(const TIModulationSettings& a, const TIModulationSet
         a.portamento == b.portamento && a.noiseColor == b.noiseColor &&
         a.bendUp == b.bendUp && a.bendDown == b.bendDown && a.benderScale == b.benderScale &&
         a.classicFmSource == b.classicFmSource && a.classicFmAmount == b.classicFmAmount &&
-        a.filterOsc2PitchDepth == b.filterOsc2PitchDepth &&
+        a.filterOsc2PitchDepth == b.filterOsc2PitchDepth && a.pulseWidthVelocity == b.pulseWidthVelocity &&
         a.filterFmDepth == b.filterFmDepth && a.velocityFmDepth == b.velocityFmDepth && a.punch == b.punch && a.lfo3Rate == b.lfo3Rate && a.lfo3Wave == b.lfo3Wave && a.lfo3Sync == b.lfo3Sync &&
         a.lfo3Beats == b.lfo3Beats;
 }
@@ -104,6 +104,7 @@ inline bool samePatch(const Patch& a,const Patch& b) {
         detail::patchValueEqual(a.noiseLevel,b.noiseLevel) &&
         detail::patchValueEqual(a.subWaveform,b.subWaveform) &&
         detail::patchValueEqual(a.oscillator3,b.oscillator3) &&
+        detail::patchValueEqual(a.oscillator3Routing,b.oscillator3Routing) &&
         detail::patchValueEqual(a.wavetableIds,b.wavetableIds) &&
         detail::patchValueEqual(a.classicWaveIds,b.classicWaveIds) &&
         detail::patchValueEqual(a.classicShapes,b.classicShapes) &&
