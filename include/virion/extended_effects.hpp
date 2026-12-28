@@ -77,6 +77,9 @@ public:
     std::array<double,2> classicDelaySendWeights(double mix) const {
         return ti2::effectSendWeights(sendSustain_,mix,true);
     }
+    double tiReverbDryWeight(double mix) const {
+        return ti2::effectSendWeights(sendSustain_,mix,false)[0];
+    }
     std::array<double,2> preparedDelayTimes() const { return {delayL_,delayR_}; }
     void setSettings(const EffectsSettings& value,double tempo){
         auto next=sanitized(value);

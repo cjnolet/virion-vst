@@ -62,8 +62,42 @@ int main(){
             assert(x.left==y.left&&x.right==y.right);
         }
     }
-    // Unqualified Tape and feedback-Reverb modes retain the original native
-    // processing, including histories, through reset and moving settings.
+    // The imported Feedback modes alter only the dry gain. A baseline with
+    // the same input and mix witnesses the unchanged wet response, including
+    // the selective reverb model and its history across live Send edits.
+    for(double rate:{44100.,48000.})for(unsigned mode:{1u,2u,3u})
+      for(bool imported:{false,true})for(bool selective:{false,true}){
+        Effects baseline,candidate;
+        baseline.prepare(rate);candidate.prepare(rate);
+        candidate.setTI2SendCurve(&t.sustain);
+        if(selective){
+            const auto module=Effects::tiLegacyModuleForMatrixDestination(110);
+            baseline.setTILegacyModules(module);candidate.setTILegacyModules(module);
+        }
+        EffectsSettings s;
+        s.chorusMix=s.distortionMix=s.delayMix=0.;
+        s.reverbMode=std::uint8_t(mode);
+        s.reverbType=3;
+        for(unsigned raw:{0u,96u,29u,113u,127u,0u,65u}){
+            s.reverbMix=raw/127.;
+            baseline.setSettings(s,120,true,imported);candidate.setSettings(s,120,true,imported);
+            const auto dryWeight=ti2::effectSendWeights(t.sustain,s.reverbMix,false)[0];
+            const bool changed=imported && mode>=2 && raw>0;
+            for(unsigned i=0;i<4096;++i){
+                const Stereo input{.04*std::sin(i*.17),.03*std::cos(i*.09)};
+                const auto old=baseline.process(input),actual=candidate.process(input);
+                if(changed){
+                    const double delta=dryWeight-(1.-s.reverbMix);
+                    assert(std::abs(actual.left-(old.left+input.left*delta))<1e-15);
+                    assert(std::abs(actual.right-(old.right+input.right*delta))<1e-15);
+                } else {
+                    assert(actual.left==old.left&&actual.right==old.right);
+                }
+            }
+        }
+    }
+    // Expanded Tape and Feedback Reverb retain their own processors and
+    // histories through changes to the legacy send-curve resource.
     for(unsigned family=0;family<3;++family){
         Effects a,b;a.prepare(48000);b.prepare(48000);b.setTI2SendCurve(&t.sustain);
         EffectsSettings s;s.expanded=true;s.chorusMix=0;s.distortionMix=0;
@@ -105,5 +139,5 @@ int main(){
     assert(e.setTI2EffectSends(true));e.prepare(48000);e.noteOn(60,100);
     assert(!e.setTI2EffectSends(false));assert(e.activeVoices()==1);
     e.panic();assert(e.setTI2EffectSends(false));
-    std::cout<<"PASS: Send signed endpoints, continuous controls, excluded modes and setup guards\n";
+    std::cout<<"PASS: Send signed endpoints, continuous controls, Feedback reverb dry gain, excluded modes and setup guards\n";
 }

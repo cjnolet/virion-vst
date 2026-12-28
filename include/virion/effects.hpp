@@ -151,8 +151,8 @@ public:
     void setTI2SendCurve(const std::array<std::int32_t,33>* sustain,
                          bool legacy = true, bool expanded = true){
         extended_.setTI2SendCurve(sustain,expanded);
-        legacyClassicDelaySend_=sustain!=nullptr && legacy;
-        legacyDelayMix_=-1.;
+        legacySendCurve_=sustain!=nullptr && legacy;
+        legacyDelayMix_=legacyFeedbackReverbMix_=-1.;
     }
     // clearDelayBuffers may be false only while every ring retains its
     // prepared/full-reset contents and cursor (no intervening process call).
@@ -347,7 +347,7 @@ public:
             // Keep the recovered ordinary-Classic return-gain profile within
             // its qualified scope; algorithm unification does not qualify
             // Tape/rhythm or selectively modulated return laws.
-            const bool sendCurve=legacyClassicDelaySend_ && baseSettings_.delayType==0 &&
+            const bool sendCurve=legacySendCurve_ && baseSettings_.delayType==0 &&
                 baseSettings_.delayMode==1 && !(legacyModules_ & delayModule);
             // A selective control assignment does not make Tape Bandwidth
             // active in a Classic algorithm. Keep the research profile separate.
@@ -371,7 +371,7 @@ public:
                 delay_[0].write(result.left+right*c[delayFeedback]);
                 delay_[1].write(result.right+left*c[delayFeedback]);
             }
-            if(legacyClassicDelaySend_ && baseSettings_.delayType==0 && (baseSettings_.delayMode==1 || classicTwoToOne)) {
+            if(legacySendCurve_ && baseSettings_.delayType==0 && (baseSettings_.delayMode==1 || classicTwoToOne)) {
                 if(legacyDelayMix_!=c[delayMix]) {
                     legacyDelayMix_=c[delayMix];legacyDelaySend_=extended_.classicDelaySendWeights(legacyDelayMix_);
                 }
@@ -398,11 +398,19 @@ public:
                 const double value=delayed-.5*wet[channel];allpass_[channel][i].write(wet[channel]+.5*value);wet[channel]=value;
             }
         }
-        if(useTIReverb) {
-            const auto colored=extended_.processTIReverbColor({wet[0],wet[1]});
-            return {blend(result.left,colored.left,c[reverbMix]),blend(result.right,colored.right,c[reverbMix])};
+        const Stereo wetReturn=useTIReverb?extended_.processTIReverbColor({wet[0],wet[1]}):Stereo{wet[0],wet[1]};
+        if (legacySendCurve_ && importedTI_ &&
+            (baseSettings_.reverbMode==2 || baseSettings_.reverbMode==3)) {
+            // The Feedback modes use the recovered dry coefficient. The
+            // existing wet response and its gain are independent of this law.
+            if (legacyFeedbackReverbMix_!=c[reverbMix]) {
+                legacyFeedbackReverbMix_=c[reverbMix];
+                legacyFeedbackReverbDry_=extended_.tiReverbDryWeight(legacyFeedbackReverbMix_);
+            }
+            return {result.left*legacyFeedbackReverbDry_+wetReturn.left*c[reverbMix],
+                    result.right*legacyFeedbackReverbDry_+wetReturn.right*c[reverbMix]};
         }
-        return {blend(result.left,wet[0],c[reverbMix]),blend(result.right,wet[1],c[reverbMix])};
+        return {blend(result.left,wetReturn.left,c[reverbMix]),blend(result.right,wetReturn.right,c[reverbMix])};
     }
 #ifdef VIRION_EFFECTS_TEST_COUNTERS
     auto wetWorkCounts()const {
@@ -476,8 +484,9 @@ private:
     bool classicChorusRateCurveLoaded_ = false, recoveredClassicChorus_ = false, classicChorusStarted_ = false;
     bool expanded_ = false;
     bool researchModels_=false,importedTI_=false,staticEqualizer_=false;
-    bool legacyClassicDelaySend_ = false;
+    bool legacySendCurve_ = false;
     double legacyDelayMix_=-1.;std::array<double,2> legacyDelaySend_{};
+    double legacyFeedbackReverbMix_=-1.,legacyFeedbackReverbDry_=1.;
     enum Control : std::size_t { drive, distortionMix, chorusRate, chorusDepth, chorusMix,
         delayTime, delayFeedback, delayMix, reverbSize, reverbDamping, reverbMix, controlCount };
     static double blend(double dry, double wet, double mix) { return dry + mix * (wet - dry); }

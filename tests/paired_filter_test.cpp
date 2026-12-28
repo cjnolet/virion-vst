@@ -313,7 +313,16 @@ void importedSerialBalanceParity() {
     Patch guard;guard.tiModulation.enabled=true;guard.ti2ClassicFilters=true;
     guard.filterRouting=FilterRouting::serial;guard.filter1Mode=guard.filter2Mode=FilterMode::lowpass12;
     check(usesTI2OrdinarySerialBalance(guard),"ordinary imported Serial4 is admitted");
-    guard.ti2Serial6=true;check(!usesTI2OrdinarySerialBalance(guard),"retained Serial6 metadata excluded");guard.ti2Serial6=false;
+    guard.ti2Serial6=true;
+    check(!usesTI2OrdinarySerialBalance(guard),"Serial6 metadata alone does not admit an inconsistent route");
+    guard.filterRouting=FilterRouting::serial6;
+    check(usesTI2OrdinarySerialBalance(guard),"ordinary imported Serial6 is admitted");
+    guard.filter1Mode=FilterMode::analog1;
+    check(!usesTI2OrdinarySerialBalance(guard),"Analog Serial6 remains excluded");
+    guard.filter1Mode=FilterMode::lowpass12;
+    guard.ti2Serial6=false;
+    check(!usesTI2OrdinarySerialBalance(guard),"Serial6 routing alone does not admit an inconsistent profile");
+    guard.filterRouting=FilterRouting::serial;
     guard.filter1Mode=FilterMode::analog1;check(!usesTI2OrdinarySerialBalance(guard),"Analog path excluded");guard.filter1Mode=FilterMode::lowpass12;
     guard.filterSaturation=4;check(!usesTI2OrdinarySerialBalance(guard),"Hard retains its independent qualified path");guard.filterSaturation=0;
     guard.filterRouting=FilterRouting::parallel;check(!usesTI2OrdinarySerialBalance(guard),"Parallel path excluded");guard.filterRouting=FilterRouting::serial;
@@ -326,11 +335,13 @@ void importedSerialBalanceParity() {
     check(ti2::serialFilterOutput(.25,.125,-4194304)==.25,"negative serial balance adds F1 tap");
     check(ti2::serialFilterOutput(.25,.125,4194304)==.125,"positive serial balance has no F1 output tap");
     check(ti2::serialFilterOutput(.25,.125,-8388608)==.25,"F1 endpoint ignores F2 output");
-    for(bool shared:{false,true})for(unsigned count:{1u,2u,3u,4u,8u})
+    for(auto routing:{FilterRouting::serial,FilterRouting::serial6})
+      for(bool shared:{false,true})for(unsigned count:{1u,2u,3u,4u,8u})
       for(auto mode:{FilterMode::lowpass12,FilterMode::highpass12}) {
         Patch p;p.oscillator1=Waveform::saw;p.oscillator2=Waveform::triangle;
         p.unison=UnisonCount(count);p.tiModulation.enabled=true;p.ti2ClassicFilters=true;
-        p.filterRouting=FilterRouting::serial;p.filter1Mode=mode;p.filter2Mode=FilterMode::lowpass12;
+        p.filterRouting=routing;p.ti2Serial6=routing==FilterRouting::serial6;
+        p.filter1Mode=mode;p.filter2Mode=FilterMode::lowpass12;
         p.filterBalance=.37;p.cutoffHz=1700;p.cutoff2Hz=3100;p.keyTracking=0;
         p.filter1KeyTracking=p.filter2KeyTracking=0;p.gain=.025;p.amplitude={0,.003,.7,.003};
         EngineCase test(p,48000,true,shared,true,true);
@@ -389,7 +400,7 @@ void adaptivePolyphony() {
 }
 int main() {
     cascadePairs();engineParity();sharedUnisonFilter();sharedRecoveredParity();importedSerialBalanceParity();adaptivePolyphony();
-    std::cout<<"PASS: paired/scalar Cascade histories, literal rounding/saturation, 128 ordinary + 264 shared + 20 imported serial Engine cases and noalloc";
+    std::cout<<"PASS: paired/scalar Cascade histories, literal rounding/saturation, 128 ordinary + 264 shared + 40 imported serial Engine cases and noalloc";
 #if defined(__aarch64__) && defined(__ARM_NEON)
     std::cout<<" (AArch64 NEON Unison-lane, shared-stereo and independent-note admission exercised)\n";
 #else
