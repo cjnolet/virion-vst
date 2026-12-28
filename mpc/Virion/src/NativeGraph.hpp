@@ -97,9 +97,11 @@ inline virion::LfoWave lfoWave(const virion::Patch& patch,size_t channel) {
 // whose waveform, small-signal response or LFO curve has changed.
 inline Inputs inputs(const virion::Patch& patch,int graph,double rate,double tempo) {
     if(graph<3) {
-        const size_t osc=size_t(graph);
+        const size_t osc=size_t(virion_visual::waveformSource(patch,graph));
         const auto wave=osc==0?patch.oscillator1:osc==1?patch.oscillator2:patch.oscillator3;
         Inputs key{double(wave)};
+        if(graph==2)key[8]=double(patch.oscillator3Routing);
+        if(graph==2 && patch.oscillator3Routing==virion::Oscillator3Routing::off)return key;
         if(wave==virion::Waveform::saw && patch.ti2HyperSaw[osc]) {
             key[1]=1;key[2]=patch.hyperDensity[osc];key[3]=patch.hyperSpread[osc];key[4]=patch.hyperSync[osc];
         }

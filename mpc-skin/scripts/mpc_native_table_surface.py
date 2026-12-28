@@ -63,6 +63,11 @@ DETAIL=Projection('',416,15,264,144,2,18)
 OVERVIEW=Projection('Overview',316,8,144,72,4,16)
 MAIN_OVERVIEW=replace(OVERVIEW,height=240)
 OSC_EDITOR=replace(OVERVIEW,suffix='Editor',height=204)
+OSC_DETAIL=replace(DETAIL,suffix='EditorDetail',active_stride=OSC_EDITOR.active_stride)
+
+
+def editor_projection(osc):
+    return OSC_EDITOR if osc==2 else OSC_DETAIL
 
 
 def overview_projection(height):

@@ -83,7 +83,7 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
             visit(classic + ".blend",patch.classicWaveBlends[i]);
             if(i<2){visit(classic+".keyFollow",patch.classicKeyFollow[i]);visit(classic+".keyFollowOverride",patch.classicKeyFollowOverride[i]);}
         }
-        VIRION_FIELD(oscillator3); VIRION_FIELD(oscillator3Level);
+        VIRION_FIELD(oscillator3); VIRION_FIELD(oscillator3Level); VIRION_FIELD(oscillator3Routing);
         VIRION_FIELD(oscillator3Semitones); VIRION_FIELD(oscillator3DetuneCents);
         VIRION_FIELD(ringModLevel); VIRION_FIELD(oscillator12Level);
         VIRION_FIELD(fmMode); VIRION_FIELD(fmAmount); VIRION_FIELD(oscillatorSync);
@@ -175,6 +175,8 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
         visit("tiModulation.classicFmSource", ti.classicFmSource);
         visit("tiModulation.classicFmAmount", ti.classicFmAmount);
         visit("tiModulation.filterFmDepth", ti.filterFmDepth);
+        visit("tiModulation.filterOsc2PitchDepth", ti.filterOsc2PitchDepth);
+        visit("tiModulation.pulseWidthVelocity", ti.pulseWidthVelocity);
         visit("tiModulation.velocityFmDepth", ti.velocityFmDepth);
         visit("tiModulation.punch", ti.punch);
         visit("tiModulation.lfo3Rate", ti.lfo3Rate); visit("tiModulation.lfo3Wave", ti.lfo3Wave);
@@ -194,7 +196,8 @@ inline bool validDiscreteField(const std::string& name, double value) {
         }
         if (name.find(".extraWave") != std::string::npos) return value >= 0 && value <= 63;
         if (name == "tiModulation.classicFmSource") return value >= 0 && value <= 6;
-        if (name == "tiModulation.filterFmDepth" || name == "tiModulation.velocityFmDepth")
+        if (name == "tiModulation.filterFmDepth" || name == "tiModulation.velocityFmDepth" ||
+            name == "tiModulation.filterOsc2PitchDepth" || name == "tiModulation.pulseWidthVelocity")
             return value >= -64 && value <= 63;
         if (name == "tiModulation.lfo3Wave") return value >= 0 && value <= 67;
         if (name == "tiModulation.lfo2.destination") return value >= 0 && value <= 6;
@@ -224,6 +227,7 @@ inline bool validDiscreteField(const std::string& name, double value) {
 }
 template<class T> constexpr int enumMaximum() {
     if constexpr (std::is_same_v<T, Waveform>) return static_cast<int>(Waveform::classic);
+    else if constexpr (std::is_same_v<T, Oscillator3Routing>) return static_cast<int>(Oscillator3Routing::classic);
     else if constexpr (std::is_same_v<T, ArpMode>) return static_cast<int>(ArpMode::matrix);
     else if constexpr (std::is_same_v<T, FmMode>) return static_cast<int>(FmMode::exponential);
     else if constexpr (std::is_same_v<T, SubWaveform>) return static_cast<int>(SubWaveform::triangle);
@@ -266,6 +270,7 @@ inline const std::map<std::string,double>& sparsePresetDefaults() {
         double value;
         while(input>>key>>value) values.emplace(key,value);
         values.emplace("keyMode",0);
+        values.emplace("oscillator3Routing",0);
         ModMatrix matrix{};
         visitModulationMatrix(matrix,[&](const auto& name,const auto& field) {
             values.emplace(name,static_cast<double>(field));
@@ -391,8 +396,13 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     if (!seen.count("pulseWidth2")) { --expected; candidate.pulseWidth2 = candidate.pulseWidth; }
     if (advanced && std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("tiModulation.",0)==0;}))
         detail::visitPatch(candidate,[&](const std::string& key, const auto&){if(key.rfind("tiModulation.",0)==0)--expected;});
-    else if (advanced && !seen.count("tiModulation.benderScale")) --expected;
+    else if (advanced) {
+        if (!seen.count("tiModulation.benderScale")) --expected;
+        if (!seen.count("tiModulation.filterOsc2PitchDepth")) --expected;
+        if (!seen.count("tiModulation.pulseWidthVelocity")) --expected;
+    }
     if (advanced && !seen.count("keyMode")) --expected;
+    if (advanced && !seen.count("oscillator3Routing")) --expected;
     if (advanced && !seen.count("subWaveform")) --expected;
     if (advanced && !seen.count("amplitudeVelocityAmount")) --expected;
     if(advanced && std::none_of(seen.begin(),seen.end(),detail::isModulationMatrixField))expected-=detail::modMatrixFieldCount;

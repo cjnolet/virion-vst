@@ -212,7 +212,7 @@ def internal_dsp_metadata(key):
     return bool(re.fullmatch(
         r'ti2(?:ParallelMix|UnisonMix|PanRaw|UnisonSpreadRaw|ClassicCoupled|PitchControls|TransposeRaw|FineRaw|UnisonDetuneRaw|CoarseRaw[01]|KeyfollowRaw[01]|ClassicPulseWidth|WaveBootstrap|OutputHighpass|LevelCalibration|OscillatorMix|ClassicSourceGain|WavePhase|WaveFmAmount|WaveFmMode|OscInitPhase|AmplitudeVelocity|AmplitudeVelocityDepth)'
         r'|classic[01]\.keyFollowOverride|wavetable[0-2]\.sharpness|grain[0-2]\.(?:mode|spread|shift|detune)'
-        r'|wavePWM[0-2]\.(?:enabled|width|detune)|hyper[0-2]\.(?:enabled|density|spread|sync)', key))
+        r'|oscillator3Routing|wavePWM[0-2]\.(?:enabled|width|detune)|hyper[0-2]\.(?:enabled|density|spread|sync)', key))
 
 
 def matrix_choice_group(identity):
@@ -253,7 +253,9 @@ def descriptor(field):
             return dict(d,readonly=True)
         if key.endswith('.source'):d.update(max=39)
         elif key in ('tiModulation.lfo2.destination','tiModulation.classicFmSource'):d.update(max=6)
-        elif key in ('tiModulation.filterFmDepth','tiModulation.velocityFmDepth'):d.update(min=-64,max=63)
+        elif key in ('tiModulation.filterFmDepth','tiModulation.velocityFmDepth',
+                     'tiModulation.filterOsc2PitchDepth','tiModulation.pulseWidthVelocity'):
+            d.update(min=-64,max=63)
         elif key.endswith('.extraWave'):d.update(max=63)
         elif key=='tiModulation.lfo3Wave':d.update(max=67)
         elif key=='tiModulation.lfo3Rate':d.update(kind='log',min=.01,max=40,unit='Hz')
@@ -312,6 +314,14 @@ def generate_header(parameters):
     patch_parameters=[i for i,p in enumerate(parameters) if i in editable or 'expression' in p]
     byid={p['id']:i for i,p in enumerate(parameters)}
     lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>',f'constexpr int kParamCount={len(parameters)};',
+           f'constexpr int kOscillator3ModeIndex={byid["oscillator3Mode"]},kOscillator3RoutingIndex={byid["oscillator3Routing"]};',
+           'inline constexpr std::array<int,2> kOscillatorDepthParameters{'+
+               ','.join(str(byid[key]) for key in ('tiModulation.filterOsc2PitchDepth',
+                   'tiModulation.pulseWidthVelocity'))+'};',
+           'inline constexpr std::array<int,7> kOscillatorCommonEditorParameters{'+
+               ','.join(str(byid[key]) for key in ('ti2OscInitPhase','tiModulation.filterOsc2PitchDepth',
+                   'tiModulation.pulseWidthVelocity','tiModulation.classicFmAmount','tiModulation.classicFmSource',
+                   'tiModulation.filterFmDepth','tiModulation.velocityFmDepth'))+'};',
            f'constexpr int kKeyModeIndex={byid["keyMode"]},kMonoSwitchIndex={byid["ui.voice.mono"]},kLastMonoModeIndex={byid["ui.voice.lastMonoMode"]};',
            'inline constexpr std::array<int,3> kPitchBendParameters{'+
                ','.join(str(byid[f'tiModulation.{field}']) for field in ('bendUp','bendDown','benderScale'))+'};',
@@ -419,7 +429,11 @@ def generate_header(parameters):
         if 'expression' not in p:continue
         field='patch.'+p['expression']
         lines.append(f'    {field}=static_cast<std::decay_t<decltype({field})>>(read({i})*{p["scale"]});')
-    lines+=['}','inline std::vector<float> valuesForPatch(const virion::Patch& patch) {','    std::vector<float> values(kParamCount);']
+    lines+=['}','inline int oscillator3ModeForPatch(const virion::Patch& patch) {',
+            '    if(patch.oscillator3Routing==virion::Oscillator3Routing::legacy)',
+            '        return virion::oscillator3LevelInUse(patch)?2:0;',
+            '    return int(patch.oscillator3Routing)-1;','}',
+            'inline std::vector<float> valuesForPatch(const virion::Patch& patch) {','    std::vector<float> values(kParamCount);']
     for i,p in enumerate(parameters):
         value=f'float(double(patch.{p["expression"]})/{p["scale"]})' if 'expression' in p else str(p['default'])
         if p['id'] in ('ui.lfo0.waveform','ui.lfo1.waveform'):
@@ -433,6 +447,8 @@ def generate_header(parameters):
             osc=int(p['id'][6]);mode=f'int(patch.oscillator{osc+1})'
             grain=f'patch.ti2GrainMode[{osc}]'
             value=f'({mode}==4?({grain}>=4&&{grain}<=7?float({grain}):(patch.ti2WavePWM[{osc}]?3.f:2.f)):({mode}==1&&patch.ti2HyperSaw[{osc}]?1.f:0.f))'
+        if p['id']=='oscillator3Mode':
+            value='float(oscillator3ModeForPatch(patch))'
         if p['id']=='source1.wavetable.fmMode':value='float(std::min(unsigned(patch.ti2WaveFmMode),1u))'
         lines.append(f'    values[{i}]={value};')
     lines+=['    return values;','}']
@@ -528,6 +544,7 @@ def generate_header(parameters):
     overview += [f'{prefix}.{stage}' for prefix in ('amplitude','filterEnvelope')
                  for stage in ('attack','decay','sustain','release')]
     overview += [identity for osc in range(3) for identity in (f'source{osc}.algorithm',f'wavetable{osc}.id')]
+    overview.append('oscillator3Mode')
     lines.append(f'inline constexpr std::array<int,{len(overview)}> kMainOverviewParameters{{'+
                  ','.join(str(byid[key]) for key in overview)+'};')
     for key,identity in [('ExpandedFX','effects.expanded'),('DelayMode','effects.delayMode'),
@@ -714,6 +731,11 @@ def main():
         key=parameter['id']
         if key=='keyMode':parameter.update(name='Key Mode / Legato')
         if key=='tiModulation.portamento':parameter.update(name='Portamento / Glide',readonly=False,menuChoices=['Off']+[str(n) for n in range(1,128)])
+        if key=='tiModulation.noiseColor':parameter.update(name='Noise Color',readonly=False)
+        if key=='tiModulation.punch':parameter.update(name='Punch Intensity',readonly=False)
+        if key=='tiModulation.classicFmSource':
+            parameter.update(ui_control=True,
+                             menuChoices=['Pos Triangle','Triangle','Wave','Noise','In L','In L+R','In R'])
         if key in ('tiModulation.bendUp','tiModulation.bendDown'):
             parameter.update(name='Bend Up' if key.endswith('Up') else 'Bend Down',readonly=False)
         if key=='tiModulation.benderScale':
@@ -761,6 +783,12 @@ def main():
         if identity not in existing:
             parameters.append(dict(id=identity,name=f'LFO {lfo+1} Waveform',kind='choice',min=0,max=len(lfo_shapes)-1,
                                    default=0,choices=lfo_shapes.copy(),scale=1,unit='',readonly=True,ui_control=True))
+    if 'oscillator3Mode' not in existing:
+        parameters.append(dict(id='oscillator3Mode',name='Osc 3 Mode',kind='choice',
+                               min=0,max=2,default=0,scale=1,unit='',choices=['Off','Slave','Classic'],
+                               readonly=True,ui_control=True))
+    else:
+        next(p for p in parameters if p['id']=='oscillator3Mode')['default']=0
     ui_specs=[]
     for parameter in parameters:
         if parameter['id'] in ('ui.voice.mono','tiModulation.benderScale'):continue  # Direct toggles.

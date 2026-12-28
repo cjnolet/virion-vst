@@ -33,9 +33,8 @@ inline PolyphonyBudget estimatePolyphonyBudget(const Patch& patch) noexcept {
     result.unisonVoicesPerNote=unsigned(std::clamp(int(patch.unison),1,int(UnisonCount::eight)));
     result.denominator=result.unisonVoicesPerNote;
     result.analogFilter=analogFilterMode(patch.filter1Mode)||analogFilterMode(patch.filter2Mode);
-    // Virion currently exposes OSC3 through its level; it does not retain a
-    // separate live TI2 OSC3 Off selector. This is the current patch criterion.
-    result.thirdOscillator=patch.oscillator3Level>0;
+    // Slave mixes the existing OSC2 sample, so it adds no source oscillator.
+    result.thirdOscillator=independentOscillator3(patch) && patch.oscillator3Level>0;
     const std::array<Waveform,3> waves{{patch.oscillator1,patch.oscillator2,patch.oscillator3}};
     for(unsigned osc=0;osc<waves.size();++osc) {
         if(osc==2 && !result.thirdOscillator)continue;

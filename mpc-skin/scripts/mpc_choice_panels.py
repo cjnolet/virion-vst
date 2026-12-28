@@ -58,10 +58,10 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
     for style,size in [('row',(592,72)),('page',(100,48)),('close',(64,64))]:
         for on in (False,True):button_art(size,on).save(out/f'choice-{style}-{"on" if on else "off"}.png')
     byid={p['id']:i for i,p in enumerate(params)}
-    native_table_ids={f'wavetable{osc}.id' for osc in range(3)} if native_tabs else set()
-    direct_source_ids=({f'source{osc}.algorithm' for osc in range(3)} |
+    native_table_ids={f'wavetable{osc}.id' for osc in range(2)} if native_tabs else set()
+    direct_source_ids=({'source0.algorithm','source1.algorithm','oscillator3Mode'} |
                        native_table_ids |
-                       {'source1.wavetable.fmMode'}) if native_tabs else set()
+                       {'source1.wavetable.fmMode','tiModulation.classicFmSource'}) if native_tabs else set()
     def open_handle(index):return f"Parameter {byid['ui.choice.'+params[index]['id']+'.open']}"
     def cursor_handle(index):return f"Parameter {byid['ui.choice.'+params[index]['id']+'.cursor']}"
     def confirm_handle(index):return f"Parameter {byid['ui.choice.'+params[index]['id']+'.confirm']}"

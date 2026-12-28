@@ -10,6 +10,7 @@ from build_mpc_skin import dump_tui
 import mpc_graphics as graphics
 import mpc_native_curves
 from mpc_navigation import get, put
+from mpc_native_table_surface import OSC_EDITOR, TABLE_COMPONENT, editor_projection
 
 PROFILE = 'virion-scope-paths.profile'
 MARKER = 'VIRION_SCOPE_PATHS_1'
@@ -20,39 +21,49 @@ def install(ui, tui, parameters):
     page = get(tui, 'pageData')
     definitions = {get(row, 'key'): get(row, 'value') for row in
                    get(get(page, 'componentDefinitions'), 'localComponentDefinitions')}
-    for view in ('Overview', 'Editor'):
-        for osc in range(3):
-            surface = definitions.get(f'NativeWavetableSurface{view}{osc}')
+    for osc in range(3):
+        detail=next((projection.suffix for projection in (editor_projection(osc),OSC_EDITOR)
+                     if f'{TABLE_COMPONENT}{projection.suffix}{osc}' in definitions), '')
+        if osc==2 and not detail and f'{TABLE_COMPONENT}Overview{osc}' not in definitions:
+            continue
+        for view in ('Overview',detail):
+            surface = definitions.get(f'{TABLE_COMPONENT}{view}{osc}')
             if not surface or not any(get(get(node, 'componentData'), 'type') == 'Path'
                     and get(get(node, 'componentData'), 'name') == 'Dense wavetable reference'
                     for node in get(surface, 'componentsData')):
                 raise ValueError('OSC Path transport requires the dense wavetable skin first')
     from mpc_host_parameters import bindings, reachable_definitions
     live = bindings(get(page, 'tabs')) | bindings(reachable_definitions(page))
-    tabs = [tab for tab in get(page, 'tabs') if get(tab, 'tabName') == 'OSC']
-    if len(tabs) != 1:
-        raise ValueError('Expected one native OSC tab')
-    nodes = get(get(tabs[0], 'componentDefinition'), 'componentsData')
+    tabs = [tab for tab in get(page, 'tabs') if get(tab, 'fnKeyIndex') == 1]
     by_id = {p['id']: index for index, p in enumerate(parameters)}
     aliases = graphics.native_mpc_parameter_aliases(parameters)
     groups = {}
-    for position, node in enumerate(nodes):
-        match = re.fullmatch(r'Source ([1-3]) scope ([0-9]+)', get(get(node, 'componentData'), 'name', ''))
-        if match:
-            groups.setdefault(int(match[1])-1, []).append((int(match[2]), position, node))
+    for tab in tabs:
+        nodes = get(get(tab, 'componentDefinition'), 'componentsData')
+        for node in nodes:
+            match = re.fullmatch(r'Source ([1-3]) scope ([0-9]+)', get(get(node, 'componentData'), 'name', ''))
+            if match:
+                osc=int(match[1])-1
+                nodes_for_osc,cells=groups.setdefault(osc,(nodes,[]))
+                if nodes_for_osc is not nodes:
+                    raise ValueError('Source scope is mounted on multiple OSC pages')
+                cells.append((int(match[2]),node))
     if set(groups) != {0, 1, 2}:
         raise ValueError('Expected all three waveform scopes')
-    replacements = {}
-    removed = set()
-    for osc, cells in groups.items():
+    for osc,(nodes,cells) in groups.items():
         cells.sort()
-        starts = [point for point, _, _ in cells]
+        starts = [point for point, _ in cells]
         if starts not in (list(range(0, 96, 3)), list(mpc_native_curves.WAVEFORM_CELL_STARTS)):
             raise ValueError('Unexpected source scope layout')
-        first = cells[0][2]
+        first = cells[0][1]
         x, y, width, height = map(int, get(get(first, 'bounds'), 'bounds').split())
-        if (width, height) != (3*STEP+1, HEIGHT):
-            raise ValueError('This profile supports the combined native OSC editor only')
+        step,remainder=divmod(width-1,3)
+        if remainder or step<STEP or height<HEIGHT:
+            raise ValueError('Source scope too small for the fixed-size Path transport')
+        # The runtime supplies fixed-size Path strings. Center them in the
+        # larger editor viewport without changing their cache coordinates.
+        x+=(step-STEP)*INTERVALS//2
+        y+=(height-HEIGHT)//2
         paths = []
         for point in range(INTERVALS):
             index = by_id[graphics.native_table_key(osc, point//graphics.NATIVE_TABLE_POINTS,
@@ -71,11 +82,11 @@ def install(ui, tui, parameters):
                 if key not in ('bounds', 'boundsType'):
                     put(bounds, key, copy.deepcopy(value))
             paths.append(path)
-        replacements[cells[0][1]] = paths
-        removed.update(position for _, position, _ in cells)
-    nodes[:] = [child for position, node in enumerate(nodes) for child in
-                (replacements[position] if position in replacements else
-                 [] if position in removed else [node])]
+        # The old combined page also works. Remove matches by identity since a
+        # previous scope replacement on the same page can shift these positions.
+        originals={id(node) for _,node in cells}
+        first_index=next(index for index,node in enumerate(nodes) if id(node) in originals)
+        nodes[:]=nodes[:first_index]+paths+[node for node in nodes[first_index:] if id(node) not in originals]
 
 
 def main():

@@ -31,11 +31,26 @@ struct TIModulationSettings {
     std::uint8_t benderScale = 0;
     std::uint8_t classicFmSource = 0, classicFmAmount = 0, punch = 0;
     std::int8_t filterFmDepth = 0, velocityFmDepth = 0;
+    std::int8_t filterOsc2PitchDepth = 0, pulseWidthVelocity = 0;
     double lfo3Rate = .01;
     unsigned lfo3Wave = 0;
     bool lfo3Sync = false;
     double lfo3Beats = 1.0;
 };
+
+// Fixed Filter Envelope → OSC2 Pitch. Knots are in sixteenths of
+// a semitone at each eight-value distance from MIDI neutral. The positive
+// terminal MIDI value expands to the full +64 semitone endpoint.
+inline constexpr double tiFilterOsc2PitchSemitones(std::int8_t depth) noexcept {
+    constexpr std::array<int, 9> knots{{0, 3, 10, 26, 64, 128, 256, 512, 1024}};
+    if (depth >= 63) return 64.;
+    if (depth <= -64) return -64.;
+    const int magnitude = depth < 0 ? -depth : depth;
+    const auto interval = unsigned(magnitude / 8);
+    const int fraction = magnitude % 8;
+    const double value = (knots[interval] * 8 + (knots[interval + 1] - knots[interval]) * fraction) / 128.;
+    return depth < 0 ? -value : value;
+}
 
 inline constexpr std::array<unsigned, 16> tiMatrixControllers{{1,2,3,4,6,8,9,11,12,13,14,15,16,64,65,66}};
 

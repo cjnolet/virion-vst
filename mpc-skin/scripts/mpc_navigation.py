@@ -55,6 +55,10 @@ def write_header(path,layout,qlinks,params,*,native_tabs=False):
         for osc,detune in enumerate((None,'detuneCents','oscillator3DetuneCents')):
             set_row(2+osc,f'OSC {osc+1}',[f'source{osc}.algorithm']+[None]*6+
                     ['unison']+[None]*4+[f'oscillator{osc+1}Semitones',detune,None,None])
+        set_row(5,'OSC COMMON',['pulseWidth','pulseWidth2','oscillator2Semitones',None,
+                'unisonPhaseSpread','oscillatorSectionGain','detuneCents','oscillator3DetuneCents',
+                'fmAmount','oscillatorSync','unisonDetuneCents','unisonStereoSpread',
+                None,None,None,'fmMode'])
         set_row(9,'AMPLITUDE DETAIL',[None]*12+['amplitudeVelocityAmount','ti2Amplitude3',None,None])
         for start in range(0,32,4):
             set_row(11+start//4,f'MODULATION {start+1:02d} - {start+4:02d}',
@@ -138,9 +142,9 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
             page.update(page_id=page_id,section=section,function_key=function,subtab=subtab,
                         logical_function_key=function,logical_subtab=subtab,is_more=True)
             continue
-        subtab=counts.get(section,0)
+        subtab=page.get('native_subtab',counts.get(section,0))
         if subtab>=8:raise ValueError('Too many native tabs for '+section)
-        counts[section]=subtab+1
+        counts[section]=counts.get(section,0)+1
         page.update(page_id=page_id,section=section,function_key=function,subtab=subtab,
                     logical_function_key=function,logical_subtab=subtab,is_more=False)
         if original in ('FILTER','ENV','LFO') or page['kind']=='tiMatrix':
@@ -158,6 +162,8 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
             put(tab,'tabName',original)
         elif page['kind']=='tiMatrix':
             put(tab,'tabName','MATRIX')
+        elif section=='OSC':
+            put(tab,'tabName',page['title'])
         else:
             put(tab,'tabName',section if subtab==0 else page['title'])
         put(tab,'fnKeyIndex',function)

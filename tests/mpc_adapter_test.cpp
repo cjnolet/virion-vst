@@ -538,7 +538,7 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+2,
+    check(kNativeFieldCount==455+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+5,
           "native fields include modulation, LFO state, independent effect bypass, Key Mode and Bender Scale");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
@@ -4443,6 +4443,84 @@ void testCompactHostParameters() {
         check(plugin.get(canonical)==bendEdits[i] && effect->getParameter(effect,physical)==normal,
               "the compact host can edit bend range and scale");
     }
+    const int tiEnabled=indexOf(plugin,"tiModulation.enabled");
+    const bool wasTIEnabled=plugin.getBool(tiEnabled);
+    const std::array<int,2> oscillatorEdits{{indexOf(plugin,"tiModulation.noiseColor"),
+                                          indexOf(plugin,"tiModulation.punch")}};
+    const std::array<int,2> editedValues{{19,103}};
+    for(size_t i=0;i<oscillatorEdits.size();++i) {
+        const int canonical=oscillatorEdits[i],physical=plugin.hostParameter(canonical);
+        check(physical>=0 && effect->dispatcher(effect,effCanBeAutomated,physical,0,nullptr,0)==1,
+              "Noise Color and Punch Intensity have editable compact aliases");
+        effect->setParameter(effect,physical,plugin.param(canonical).toNormalised(editedValues[i]));
+        check(plugin.getInt(canonical)==editedValues[i],"each OSC 3 alias edits the original patch field");
+    }
+    check(plugin.getBool(tiEnabled)==wasTIEnabled,"editing Color and Intensity preserves the TI modulation switch");
+    void* oscillatorChunk=nullptr;
+    const auto oscillatorSize=effect->dispatcher(effect,effGetChunk,0,0,&oscillatorChunk,0);
+    check(oscillatorSize>0 && oscillatorChunk,"the OSC 3 compact controls save a project chunk");
+    const auto* oscillatorBytes=static_cast<const uint8_t*>(oscillatorChunk);
+    std::vector<uint8_t> oscillatorState(oscillatorBytes,oscillatorBytes+oscillatorSize);
+    for(int canonical:oscillatorEdits)effect->setParameter(effect,plugin.hostParameter(canonical),1);
+    check(effect->dispatcher(effect,effSetChunk,0,VstIntPtr(oscillatorState.size()),oscillatorState.data(),0)==1,
+          "the OSC 3 controls reload from a project chunk");
+    for(size_t i=0;i<oscillatorEdits.size();++i)
+        check(plugin.getInt(oscillatorEdits[i])==editedValues[i],"Color and Intensity reload their saved values");
+
+    const int osc3Mode=plugin.hostParameter(kOscillator3ModeIndex);
+    check(osc3Mode>=0,"OSC3 mode has a compact touch and Q-Link handle");
+    for(int selection=0;selection<3;++selection) {
+        effect->setParameter(effect,osc3Mode,plugin.param(kOscillator3ModeIndex).toNormalised(float(selection)));
+        check(plugin.getInt(kOscillator3ModeIndex)==selection &&
+              plugin.getInt(kOscillator3RoutingIndex)==selection+1,
+              "the OSC3 selector writes the corresponding native mode");
+    }
+    const std::array<int,2> oscillatorDepths{{-36,57}};
+    for(size_t i=0;i<oscillatorDepths.size();++i) {
+        const int canonical=kOscillatorDepthParameters[i],physical=plugin.hostParameter(canonical);
+        check(physical>=0,"each new Common knob has a compact host handle");
+        effect->setParameter(effect,physical,plugin.param(canonical).toNormalised(float(oscillatorDepths[i])));
+        check(plugin.getInt(canonical)==oscillatorDepths[i],"Common knobs write their signed oscillator depths");
+    }
+    effect->setParameter(effect,osc3Mode,.5f);
+    void* osc3Chunk=nullptr;
+    const auto osc3Size=effect->dispatcher(effect,effGetChunk,0,0,&osc3Chunk,0);
+    check(osc3Size>0 && osc3Chunk,"OSC3 Slave saves to a project chunk");
+    const auto* osc3Bytes=static_cast<const uint8_t*>(osc3Chunk);
+    std::vector<uint8_t> osc3State(osc3Bytes,osc3Bytes+osc3Size);
+    effect->setParameter(effect,osc3Mode,0);
+    for(const int index:kOscillatorDepthParameters)effect->setParameter(effect,plugin.hostParameter(index),0.f);
+    check(effect->dispatcher(effect,effSetChunk,0,VstIntPtr(osc3State.size()),osc3State.data(),0)==1 &&
+          plugin.getInt(kOscillator3ModeIndex)==1 && plugin.getInt(kOscillator3RoutingIndex)==2,
+          "project restore keeps the OSC3 Slave mode and its selector");
+    for(size_t i=0;i<oscillatorDepths.size();++i)
+        check(plugin.getInt(kOscillatorDepthParameters[i])==oscillatorDepths[i],
+              "Filter Env and PW Vel keep their signed depths through project reload");
+    const auto restoreLegacyOscillator3=[&](const virion::Patch& patch,int expected) {
+        const auto values=valuesForPatch(patch);
+        check(values[kOscillator3ModeIndex]==float(expected),"the native preset uses the same OSC3 menu value");
+        loadPatchFixture(plugin,values);
+        const auto legacyState=parameterPrefixState(plugin,kOscillatorDepthParameters[0]);
+        check(effect->dispatcher(effect,effSetChunk,0,VstIntPtr(legacyState.size()),
+                                 const_cast<uint8_t*>(legacyState.data()),0)==1 &&
+              plugin.getInt(kOscillator3RoutingIndex)==0 && plugin.getInt(kOscillator3ModeIndex)==expected,
+              "pre-selector projects show the effective OSC3 mode and keep their legacy routing");
+    };
+    virion::Patch legacyThird;
+    restoreLegacyOscillator3(legacyThird,0);
+    effect->setParameter(effect,osc3Mode,1);
+    check(plugin.getInt(kOscillator3ModeIndex)==2 && plugin.getInt(kOscillator3RoutingIndex)==3,
+          "Classic can be selected at zero level to expose its mixer knob");
+    legacyThird.oscillator3Level=.5;
+    restoreLegacyOscillator3(legacyThird,2);
+    legacyThird.oscillator3Level=0;
+    legacyThird.tiModulation.enabled=true;
+    legacyThird.tiModulation.slots[0].source=3;
+    legacyThird.tiModulation.slots[0].destinations[0]=97;
+    restoreLegacyOscillator3(legacyThird,2);
+    for(const int index:kOscillatorDepthParameters)
+        check(plugin.getInt(index)==0,"projects saved before the Common depths get the neutral values");
+
     for(uint32_t slot=0;slot<VirionPresetLibrary::factoryCount;++slot) {
         const auto preset=factoryPresetReference(slot);
         check(effect->dispatcher(effect,effSetChunk,1,VstIntPtr(preset.size()),const_cast<uint8_t*>(preset.data()),0)==1 &&
