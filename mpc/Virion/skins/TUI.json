@@ -149760,68 +149760,6 @@
           }
         },
         {
-          "key": "ChoiceCaption9d7157558edce80d",
-          "value": {
-            "version": 2,
-            "actions": [],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": true,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 25.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "User Files"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "18 0 556 72"
-                }
-              }
-            ]
-          }
-        },
-        {
           "key": "ChoiceCaption2e583bbc1147d2e2",
           "value": {
             "version": 2,
@@ -151540,7 +151478,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 1 | User Files browse highlight",
+                  "name": "Option 1 | User browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -151573,7 +151511,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 1 | User Files browse marker",
+                  "name": "Option 1 | User browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -151602,8 +151540,8 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 1 | User Files caption",
-                  "type": "ChoiceCaption9d7157558edce80d",
+                  "name": "Option 1 | User caption",
+                  "type": "ChoiceCaptioneed5b978cce2d4fd",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -151629,7 +151567,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 1 | User Files",
+                  "name": "Option 1 | User",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -365026,7 +364964,7 @@
         "key": "Parameter 979",
         "value": [
           "All",
-          "User Files",
+          "User",
           "Uncategorized",
           "Lead",
           "Bass",
@@ -369963,7 +369901,7 @@
         "key": "Parameter 2479",
         "value": [
           "All",
-          "User Files",
+          "User",
           "Uncategorized",
           "Lead",
           "Bass",

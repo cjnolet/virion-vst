@@ -1,7 +1,14 @@
 #pragma once
 #include "../../../include/virion/preset_io.hpp"
+#include "../../../include/virion/virus_import.hpp"
+#include <fstream>
+#include <cstdio>
+#include <stdexcept>
 #include <filesystem>
 #include <cctype>
+#ifdef __linux__
+#include <mntent.h>
+#endif
 
 struct VirionPresetEntry {
     std::string name;
@@ -30,37 +37,70 @@ struct VirionPresetLibrary {
         const auto start=entry.user && entry.name.rfind("USER: ",0)!=0?entry.name.rfind(": ")+2:6;
         return std::string(category?categoryNames[category]:"Other")+" / "+entry.name.substr(start);
     }
+    // MPC OS exposes removable storage below /media and internal storage at /nvme.
+    // Resolve the installation drive too, including native development fixtures.
+    static bool isMpcDriveMount(const std::filesystem::path& mount) {
+        const auto path=mount.lexically_normal().string();
+        return path=="/nvme" || path.rfind("/media/",0)==0;
+    }
+    static std::vector<std::filesystem::path> driveRoots() {
+        namespace fs=std::filesystem;
+        std::vector<fs::path> roots;
+#ifdef __linux__
+        if(auto* mounts=setmntent("/proc/mounts","r")) {
+            mntent mount{};char buffer[16384];
+            while(getmntent_r(mounts,&mount,buffer,sizeof(buffer)))
+                if(isMpcDriveMount(mount.mnt_dir))roots.emplace_back(mount.mnt_dir);
+            endmntent(mounts);
+        }
+#endif
+        const fs::path folder(mpc::pluginFolder());
+        if(folder.parent_path().filename()=="VST2 Plugins")
+            roots.push_back(folder.parent_path().parent_path());
+        return roots;
+    }
     void load() {load([](size_t,const VirionPresetEntry&,const virion::Patch&){});}
-    template<class Visitor> void load(Visitor&& visit) {
+    template<class Visitor> void load(Visitor&& visit) {loadFromDrives(driveRoots(),visit);}
+    template<class Visitor> void loadFromDrives(const std::vector<std::filesystem::path>& roots,Visitor&& visit) {
+        entries.clear();for(auto& group:categories)group.clear();
+        rejectedFiles=0;userCount=0;userDirectory="Virion/Patches";
         for(int bank=1;bank<=2;++bank) {
             const auto path=mpc::contentPath("Presets/EDM-Soundbank-"+std::to_string(bank)+".mid");
             if(!loadFile(path,false,bank,visit))throw std::runtime_error("Missing or invalid EDM bank: "+path);
         }
         namespace fs=std::filesystem;
-        const fs::path folder(mpc::pluginFolder());
-        if(folder.parent_path().filename()=="VST2 Plugins") {
-            const auto directory=folder.parent_path().parent_path()/"Virion";
-            userDirectory=directory.string();std::error_code error;
-            fs::create_directory(directory,error);error.clear();
-            std::vector<fs::path> files;
-            for(fs::directory_iterator it(directory,fs::directory_options::skip_permission_denied,error),end;!error && it!=end;it.increment(error)) {
-                if(it->is_symlink(error) || !it->is_regular_file(error)){error.clear();continue;}
+        std::vector<fs::path> directories,files;
+        for(const auto& root:roots) {
+            std::error_code error;
+            const auto directory=fs::canonical(root/"Virion"/"Patches",error);
+            if(!error && fs::is_directory(directory,error))directories.push_back(directory);
+        }
+        std::sort(directories.begin(),directories.end());
+        directories.erase(std::unique(directories.begin(),directories.end()),directories.end());
+        for(const auto& directory:directories) {
+            std::error_code error;
+            for(fs::recursive_directory_iterator it(directory,fs::directory_options::skip_permission_denied,error),end;
+                !error && it!=end;it.increment(error)) {
+                const auto status=it->symlink_status(error);
+                if(error){error.clear();continue;}
+                // Do not follow links outside Patches, or recurse through link cycles.
+                if(!fs::is_regular_file(status))continue;
                 const auto ext=extension(it->path());
                 if(ext==".syx" || ext==".sysex" || ext==".mid" || ext==".midi" || ext==".virion")files.push_back(it->path());
             }
-            std::sort(files.begin(),files.end());
-            // Keep existing SysEx/MIDI program numbers when native files are added.
-            std::stable_partition(files.begin(),files.end(),[](const fs::path& file){return extension(file)!=".virion";});
-            for(const auto& file:files) {
-                const auto size=fs::file_size(file,error);
-                if(error || size>8*1024*1024)++rejectedFiles;
-                else if(extension(file)==".virion") {
-                    std::ifstream input(file,std::ios::binary);virion::Patch patch;
-                    if(entries.size()>=8192 || !input || !virion::loadPreset(input,patch))++rejectedFiles;
-                    else addEntry({"USER: "+file.stem().string(),{},true},patch,visit);
-                } else if(!loadFile(file.string(),true,0,visit))++rejectedFiles;
-                error.clear();
-            }
+        }
+        std::sort(files.begin(),files.end());
+        files.erase(std::unique(files.begin(),files.end()),files.end());
+        std::stable_partition(files.begin(),files.end(),[](const fs::path& file){return extension(file)!=".virion";});
+        for(const auto& file:files) {
+            std::error_code error;
+            const auto size=fs::file_size(file,error);
+            if(error || size>8*1024*1024)++rejectedFiles;
+            else if(extension(file)==".virion") {
+                std::ifstream input(file,std::ios::binary);virion::Patch patch;
+                if(entries.size()>=8192 || !input || !virion::loadPreset(input,patch))++rejectedFiles;
+                else addEntry({"USER: "+file.stem().string(),{},true},patch,visit);
+            } else if(!loadFile(file.string(),true,0,visit))++rejectedFiles;
         }
         for(auto& group:categories)std::stable_sort(group.begin(),group.end(),[&](int a,int b){return hostName(entries[size_t(a)])<hostName(entries[size_t(b)]);});
     }

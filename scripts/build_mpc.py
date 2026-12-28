@@ -140,6 +140,10 @@ def main():
         (ROOT/'build/native-skin-images.json').write_text(json.dumps(dict(decoded_png_bytes=decoded,limit_bytes=10_000_000,images=payload),indent=2)+'\n')
         if decoded>=10_000_000:raise ValueError(f'Native skin PNG budget exceeded: {decoded} >= 10000000 bytes')
         print(f'Native MPC skin: {len(payload)} shared images, {decoded} decoded PNG bytes (limit 10000000).',flush=True)
+    run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_user_patches_test.cpp',
+         '-o',ROOT/'build/mpc-user-patches-test'])
+    # DSP Lab owns the disposable multi-drive fixture and its cleanup.
+    run([sys.executable,'-m','dsp_lab','run','--',ROOT/'build/mpc-user-patches-test','{audio_dir}'])
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_adapter_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-adapter-test'])
     fixture=ROOT/'build/mpc-test-fixture';(fixture/'Content/Presets').mkdir(parents=True,exist_ok=True)
     for bank in (PROJECT/'Content/Presets').glob('*.mid'):shutil.copy2(bank,fixture/'Content/Presets'/bank.name)

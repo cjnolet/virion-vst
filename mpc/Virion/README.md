@@ -580,12 +580,16 @@ archive for a different plugin path. Its states were exported and reloaded by
 the native plugin. Loading them through the MPC file browser still needs
 hardware confirmation.
 
-Place personal `.virion`, `.syx`, `.sysex`, `.mid` or `.midi` files directly in **Virion/**
-at the root of the same drive as the plugin, for example
-`Samsung USB/Virion/My Bank.syx`. The plugin creates this fixed directory when
-loaded from the standard `VST2 Plugins` folder. Subdirectories are not scanned.
-Reopen the plugin instance after adding files, preserving your project first.
-Imported presets appear alongside factory programs and under **User Files**.
+Place personal `.virion`, `.syx`, `.sysex`, `.mid` or `.midi` files in
+**Virion/Patches/** at the root of any mounted MPC drive, for example
+`Samsung USB/Virion/Patches/My Bank.mid`. Subfolders are scanned recursively.
+On MPC OS, startup discovers removable drives mounted under `/media/` and
+internal storage mounted at `/nvme`, as well as the plug-in's installation drive.
+Only `Virion/Patches` is searched; the scan does not create or modify files.
+Reopen the plug-in instance after adding files, preserving your project first.
+Each individual patch in a SysEx or MIDI bank appears under **User**, alongside
+native `.virion` patches. A bank is unpacked in memory, without writing extracted
+files to the drive. Symbolic links inside the patch directory are skipped.
 SysEx and MIDI imports keep their original category tags. A `.virion` file uses
 its filename as the preset name and appears under **Uncategorized** as well.
 Version 3 `.virion` files store only values that differ from the format's fixed
@@ -667,7 +671,7 @@ visitor inside the audio callback.
 TI imports use three playback LFOs. The two LFO plots update automatically.
 Exact TI2 transfer functions,
 external audio-input modulation, vocoder, Atomizer input and 16-part multi
-mode remain open. TI SysEx and MIDI banks load through the drive-root Virion/
+mode remain open. TI SysEx and MIDI banks load through the drive-root Virion/Patches/
 folder or repository CLI. Host project and preset state preserve the original
 TI assignments.
 

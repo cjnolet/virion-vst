@@ -1497,7 +1497,7 @@ inline void declareParameters(mpc::Plugin& plugin) {
     {auto p=mpc::floatParam("visual.lfo.1.93","LFO 2 Point 93",0,1,0.5079365079365079,"",2,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("visual.lfo.1.94","LFO 2 Point 94",0,1,0.5079365079365079,"",2,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("visual.lfo.1.95","LFO 2 Point 95",0,1,0.5079365079365079,"",2,1);p.automatable=false;plugin.addParam(p);}
-    plugin.addParam(mpc::choiceParam("browser.category","Preset Category",{"All","User Files","Uncategorized","Lead","Bass","Pad","Decay","Pluck","Acid","Classic","Arpeggiator","Effects","Drums","Percussion","Input","Vocoder","Favourite 1","Favourite 2","Favourite 3","Organ","Piano","String","FM","Digital","Atomizer"},0));
+    plugin.addParam(mpc::choiceParam("browser.category","Preset Category",{"All","User","Uncategorized","Lead","Bass","Pad","Decay","Pluck","Acid","Classic","Arpeggiator","Effects","Drums","Percussion","Input","Vocoder","Favourite 1","Favourite 2","Favourite 3","Organ","Piano","String","FM","Digital","Atomizer"},0));
     {auto p=mpc::intParam("browser.page","Preset Page",0,1170,0,"");p.automatable=false;plugin.addParam(p);}
     plugin.addParam(mpc::boolParam("browser.previous","Previous Presets",false));
     plugin.addParam(mpc::boolParam("browser.next","Next Presets",false));
@@ -5155,7 +5155,7 @@ inline void declareParameters(mpc::Plugin& plugin) {
     {auto p=mpc::boolParam("retired.parameter.4634","",false);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::boolParam("retired.parameter.4635","",false);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::boolParam("retired.parameter.4636","",false);p.automatable=false;plugin.addParam(p);}
-    {auto p=mpc::choiceParam("ui.choice.browser.category.cursor","UI choice.browser.category.cursor",{"All","User Files","Uncategorized","Lead","Bass","Pad","Decay","Pluck","Acid","Classic","Arpeggiator","Effects","Drums","Percussion","Input","Vocoder","Favourite 1","Favourite 2","Favourite 3","Organ","Piano","String","FM","Digital","Atomizer"},0);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("ui.choice.browser.category.cursor","UI choice.browser.category.cursor",{"All","User","Uncategorized","Lead","Bass","Pad","Decay","Pluck","Acid","Classic","Arpeggiator","Effects","Drums","Percussion","Input","Vocoder","Favourite 1","Favourite 2","Favourite 3","Organ","Piano","String","FM","Digital","Atomizer"},0);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::boolParam("ui.choice.browser.category.confirm","UI choice.browser.category.confirm",false);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::choiceParam("ui.choice.ti2ClassicFilters.cursor","UI choice.ti2ClassicFilters.cursor",{"Off","On"},0);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::boolParam("ui.choice.ti2ClassicFilters.confirm","UI choice.ti2ClassicFilters.confirm",false);p.automatable=false;plugin.addParam(p);}
