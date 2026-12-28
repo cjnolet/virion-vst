@@ -25,7 +25,9 @@ import mpc_control_theme
 import mpc_static_panels
 import mpc_navigation
 import mpc_main_panel
+import mpc_soft_knob_settings
 import mpc_osc_overview
+import mpc_pitch_bend_settings
 import mpc_ti_matrix
 
 from PIL import Image, ImageDraw, ImageFont
@@ -70,6 +72,9 @@ def envelope_panel_geometry(index,native_tabs):
 
 
 def value(p):
+    if p['id'] in mpc_pitch_bend_settings.RANGES:
+        semitones=round(p['default'])-64
+        return f'{semitones:+d} st' if semitones else '0 st'
     if p['id']=='project.masterVolume':
         setting=round(p['default'])
         unity=p['unity']
@@ -168,6 +173,7 @@ def build_pages(parameters,*,native_tabs=False):
     filters=['cutoffHz','resonanceQ','cutoff2Hz','resonance2Q']
     macros=[f'macro.{k}' for k in ['brightness','resonance','movement','character','attack','release','space','width']]
     used.update(table[key] for key in ('gain','project.masterVolume'))  # Settings or legacy header levels.
+    used.update(table[key] for key in mpc_pitch_bend_settings.PARAMETERS)
     if native_tabs:
         used.update(table[key] for key in macros)
         page('MAIN','PERFORMANCE',filters,'performance')
@@ -243,9 +249,9 @@ def build_pages(parameters,*,native_tabs=False):
         page('ARP','ARPEGGIATOR' if start==0 else 'ARPEGGIATOR 17-32',arp_settings+steps,'arpgrid')
         if native_tabs:pages[-1]['arp_steps']=(start,stop)
     if native_tabs:
-        page('SETTINGS','SETTINGS',[*VOICE_SETTINGS,'gain','project.masterVolume',
-                                    *(setting[0] for setting in ENGINE_SETTINGS),
-                                    'project.engineWorkers'],'settings')
+        page('SETTINGS','SETTINGS',[*VOICE_SETTINGS,*mpc_pitch_bend_settings.PARAMETERS,'gain','project.masterVolume'],'settings')
+        page('SETTINGS','SETTINGS 2',[*(setting[0] for setting in ENGINE_SETTINGS),
+                                            'project.engineWorkers'],'settingsadvanced')
     missing=set(range(len(parameters)))-used
     if missing:raise ValueError('Unplaced parameters: '+str([parameters[i]['id'] for i in missing]))
     assert len(pages)<=32
@@ -348,7 +354,8 @@ def build(sdk, *, native_tabs=False):
         if not exists:
             defined.add(key)
             title=caption or theme.title(p)
-            bipolar=p['min']<0 or (style in ('sourceRow','mixer','mixerMain') and p['id']=='oscillatorMix')
+            bipolar=p['min']<0 or p['id'] in mpc_pitch_bend_settings.RANGES or (
+                style in ('sourceRow','mixer','mixerMain') and p['id']=='oscillatorMix')
             has_options=(p['kind']=='choice' or p.get('menuChoices')) and p['id']!='tiModulation.portamento'
             opens_menu=has_options and p['id'] not in (
                 'unison','oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel')
@@ -424,7 +431,7 @@ def build(sdk, *, native_tabs=False):
                 else:children.append(ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-{diameter}-{"bi" if bipolar else "uni"}.png',127),f'{(w-diameter)//2} {dial_y} {diameter} {diameter}','No','Show','Always'))
                 children.append(label('value',None,f'0 {value_y} {w} 18',18 if p['kind']=='bool' else value_size,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit']))
             elif style in ('mixer','mixerMain'):
-                children=[label('name',title,f'0 0 {w} 24',17 if style=='mixerMain' else 16,'fff4f3ef',align='horizontallyCentred verticallyCentred'),ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-80-{"bi" if bipolar else "uni"}.png',127),f'{(w-80)//2} 26 80 80','No','Show','Always'),label('value',None,f'0 {h-22} {w} 22',18,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred')]
+                children=[label('name',title,f'0 0 {w} 24',(13 if w<144 else 17) if style=='mixerMain' else 16,'fff4f3ef',align='horizontallyCentred verticallyCentred'),ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-80-{"bi" if bipolar else "uni"}.png',127),f'{(w-80)//2} 26 80 80','No','Show','Always'),label('value',None,f'0 {h-22} {w} 22',18,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred')]
             elif style=='unisonHeader':
                 children=[label('name','UNISON','0 0 86 48',16,'fff4f3ef'),ui.entry('dial','Knob',ui.knob_filmstrip_data('knob-48-uni.png',127),'96 0 48 48','No','Show','Always'),label('value',None,'158 0 64 48',21,'fff4f3ef','Value')]
             elif style in ('mainCompact','mainCompactShared'):
@@ -517,7 +524,10 @@ def build(sdk, *, native_tabs=False):
         # The former per-segment call sites now emit one direct native curve
         # cell for each three intervals. Legacy table-plane transport is retired.
         cell_span=3*sample_stride
-        if kind=='table' or point%cell_span:return []
+        if kind=='table':return []
+        if kind=='wave':
+            if point not in mpc_native_curves.WAVEFORM_CELL_STARTS:return []
+        elif point%cell_span:return []
         points=range(point,point+cell_span+1,sample_stride)
         if preview_bank is None:
             count=graphics.curve_points(kind)
@@ -551,74 +561,79 @@ def build(sdk, *, native_tabs=False):
                 definitions=definitions,line_segment=line_segment,graph_shield=graph_shield))
         elif page['kind']=='reserved':
             pass
-        elif page['kind']=='settings':
-            handle=f'Parameter {byid["visual.settings.health"]}'
-            for title,x,(first,last) in SETTINGS_HEALTH_LIGHTS:
-                children.append(label(title+' status',title,f'{x+24} 24 146 24',15,'fff4f3ef',
-                                      align='left verticallyCentred'))
-                for state,colour in SETTINGS_HEALTH_COLOURS:
-                    shape=dict(kind='rectangle',fill=colour,outline=None,xy=(x+1,29,x+14,42))
-                    lamp,=mpc_static_panels.native_shape_components(ui,[shape],definitions)
-                    mpc_navigation.put(mpc_navigation.get(lamp,'componentData'),'name',
-                                       f'Settings health light {title} {state}')
-                    if state=='warning':
-                        mpc_extra_panels.when(lamp,f'RangedEnabling/{first}/{last}/4/{handle}',ui)
-                    children.append(lamp)
-            readouts=(
-                ('Audio engine status','visual.settings.missedCallbacks',200,12),
-                ('Voice allocation status','visual.settings.noteAllocation',150,14),
-            )
-            for (_,x,_),(name,identity,width,size) in zip(SETTINGS_HEALTH_LIGHTS,readouts):
-                status=label(name,None,f'{x+24} 46 {width} 21',size,'ffb8bac0',kind='Value')
-                status_remap=mpc_navigation.get(mpc_navigation.get(status,'handle remapping'),'map')
-                status_remap.append(ui.obj(('key','Data'),('value',f'Parameter {byid[identity]}')))
-                children.append(status)
-            d.rounded_rectangle((24,92,1256,256),radius=8,fill=PANEL)
-            for x,y,w,h in ((24,278,440,298),(488,278,768,298)):
-                d.rounded_rectangle((x,y,x+w,y+h),radius=8,fill=PANEL,outline=EDGE)
-            for q,(key,x,y,w,h,style,title) in enumerate((
-                    ('keyMode',48,149,624,72,'voice','KEY MODE / LEGATO'),
-                    ('tiModulation.portamento',816,114,288,124,'mixerMain','PORTAMENTO / GLIDE')),13):
-                index=byid[key]
-                children.append(control(index,x,y,w,h,style,title))
-                slots.append(dict(index=index,x=x,y=y,w=w,h=h,style=style,caption=title))
-                mapping[f'Q-Link {q}']=index
-            for q,(key,x,title) in enumerate((('gain',48,'PATCH GAIN'),
-                                            ('project.masterVolume',244,'MASTER VOLUME')),9):
-                index=byid[key]
-                children.append(control(index,x,344,192,124,'mixerMain',title))
-                slots.append(dict(index=index,x=x,y=344,w=192,h=124,style='mixerMain',caption=title))
-                mapping[f'Q-Link {q}']=index
-            for n,(identity,key,title,hint,_,_) in enumerate(ENGINE_SETTINGS):
-                x=512+240*n;y=350
-                children.append(engine_control(identity,key,title,'',x,y,224,64))
-                slots.append(dict(index=byid[identity],x=x,y=y,w=224,h=64,style='engineSetting',
-                                  caption=title))
-            index=byid['project.engineWorkers']
-            children.append(control(index,992,302,224,124,'mixerMain','ENGINE WORKERS'))
-            slots.append(dict(index=index,x=992,y=302,w=224,h=124,style='mixerMain',caption='ENGINE WORKERS'))
-            mapping['Q-Link 12']=index
-            children.append(label('Patch complexity title','PATCH COMPLEXITY (EST.)',
-                                  '512 432 520 28',16,'fff4f3ef'))
-            for identity,name,area in [
-                    ('visual.patchComplexity','Patch complexity level','1096 432 118 28'),
-                    ('visual.patchCapacity','Patch reference capacity','512 510 390 26'),
-                    ('visual.settings.voiceLimit','Settings voice limit','928 510 286 26'),
-                    ('visual.patchNoteLimit','Patch note limit','512 533 390 22'),
-                    ('visual.settings.activeVoices','Settings active voices','928 533 286 22'),
-                    ('visual.patchFx','Patch global effects','512 555 390 20')]:
-                node=label(name,None,area,16,'fff4f3ef',kind='Value',align='right verticallyCentred'
-                           if identity=='visual.patchComplexity' else 'left verticallyCentred')
-                ui_map=mpc_navigation.get(mpc_navigation.get(node,'handle remapping'),'map')
-                ui_map.append(ui.obj(('key','Data'),('value',f'Parameter {byid[identity]}')))
-                children.append(node)
-            children.append(ui.entry('Patch complexity meter','Slider',
-                ui.obj(('version',2),('sliderType','ColourBar'),('direction','Horizontal'),
-                       ('backgroundColour','ff393b40'),('outlineColour','ff62666e'),
-                       ('valueColour','ffff304a'),('isBipolar',False),
-                       ('handleName',f'Invert/Parameter {byid["visual.patchCapacity"]}')),
-                '512 473 702 22','No','Show','Always'))
-            children.append(mpc_native_curves.shield(ui,definitions,'Read-only patch complexity','512 473 702 22'))
+        elif page['kind'] in ('settings','settingsadvanced'):
+            if page['kind']=='settingsadvanced':
+                handle=f'Parameter {byid["visual.settings.health"]}'
+                for title,x,(first,last) in SETTINGS_HEALTH_LIGHTS:
+                    children.append(label(title+' status',title,f'{x+24} 24 146 24',15,'fff4f3ef',
+                                          align='left verticallyCentred'))
+                    for state,colour in SETTINGS_HEALTH_COLOURS:
+                        shape=dict(kind='rectangle',fill=colour,outline=None,xy=(x+1,29,x+14,42))
+                        lamp,=mpc_static_panels.native_shape_components(ui,[shape],definitions)
+                        mpc_navigation.put(mpc_navigation.get(lamp,'componentData'),'name',
+                                           f'Settings health light {title} {state}')
+                        if state=='warning':
+                            mpc_extra_panels.when(lamp,f'RangedEnabling/{first}/{last}/4/{handle}',ui)
+                        children.append(lamp)
+                readouts=(
+                    ('Audio engine status','visual.settings.missedCallbacks',200,12),
+                    ('Voice allocation status','visual.settings.noteAllocation',150,14),
+                )
+                for (_,x,_),(name,identity,width,size) in zip(SETTINGS_HEALTH_LIGHTS,readouts):
+                    status=label(name,None,f'{x+24} 46 {width} 21',size,'ffb8bac0',kind='Value')
+                    status_remap=mpc_navigation.get(mpc_navigation.get(status,'handle remapping'),'map')
+                    status_remap.append(ui.obj(('key','Data'),('value',f'Parameter {byid[identity]}')))
+                    children.append(status)
+            if page['kind']=='settings':
+                for area in ((24,92,464,310),):
+                    d.rounded_rectangle(area,radius=8,fill=PANEL,outline=EDGE)
+                voice=byid['keyMode']
+                children.append(control(voice,40,104,408,72,'voice','KEY MODE / LEGATO'))
+                slots.append(dict(index=voice,x=40,y=104,w=408,h=72,style='voice',caption='KEY MODE / LEGATO'))
+                mapping['Q-Link 13']=voice
+                for key,x,title,q in (('gain',40,'PATCH GAIN',9),('project.masterVolume',184,'MASTER VOLUME',10),
+                                      ('tiModulation.portamento',328,'GLIDE',14)):
+                    index=byid[key]
+                    children.append(control(index,x,180,120,124,'mixerMain',title))
+                    slots.append(dict(index=index,x=x,y=180,w=120,h=124,style='mixerMain',caption=title))
+                    mapping[f'Q-Link {q}']=index
+                d.rounded_rectangle((488,92,1256,310),radius=8,fill=PANEL,outline=EDGE)
+                mpc_pitch_bend_settings.build(SimpleNamespace(ui=ui,byid=byid,control=control,
+                    define=define,label=label,children=children,slots=slots,mapping=mapping))
+                mpc_soft_knob_settings.build(SimpleNamespace(ui=ui,byid=byid,draw=d,font=font,
+                    children=children,mapping=mapping,define=define,label=label,definitions=definitions))
+            else:
+                for area in ((24,112,296,494),(312,112,1256,494)):
+                    d.rounded_rectangle(area,radius=8,fill=PANEL,outline=EDGE)
+                for n,(identity,key,title,hint,_,_) in enumerate(ENGINE_SETTINGS):
+                    x=320+440*n;y=160
+                    children.append(engine_control(identity,key,title,'',x,y,416,64))
+                    slots.append(dict(index=byid[identity],x=x,y=y,w=416,h=64,style='engineSetting',caption=title))
+                index=byid['project.engineWorkers']
+                children.append(control(index,48,160,224,124,'mixerMain','ENGINE WORKERS'))
+                slots.append(dict(index=index,x=48,y=160,w=224,h=124,style='mixerMain',caption='ENGINE WORKERS'))
+                mapping['Q-Link 12']=index
+                children.append(label('Patch complexity title','PATCH COMPLEXITY (EST.)',
+                                      '320 270 520 24',14,'fff4f3ef'))
+                for identity,name,area in [
+                        ('visual.patchComplexity','Patch complexity level','1110 270 118 24'),
+                        ('visual.patchCapacity','Patch reference capacity','320 350 430 22'),
+                        ('visual.settings.voiceLimit','Settings voice limit','800 350 430 22'),
+                        ('visual.patchNoteLimit','Patch note limit','320 382 430 22'),
+                        ('visual.settings.activeVoices','Settings active voices','800 382 430 22'),
+                        ('visual.patchFx','Patch global effects','320 414 430 20')]:
+                    node=label(name,None,area,14,'fff4f3ef',kind='Value',align='right verticallyCentred'
+                               if identity=='visual.patchComplexity' else 'left verticallyCentred')
+                    ui_map=mpc_navigation.get(mpc_navigation.get(node,'handle remapping'),'map')
+                    ui_map.append(ui.obj(('key','Data'),('value',f'Parameter {byid[identity]}')))
+                    children.append(node)
+                children.append(ui.entry('Patch complexity meter','Slider',
+                    ui.obj(('version',2),('sliderType','ColourBar'),('direction','Horizontal'),
+                           ('backgroundColour','ff393b40'),('outlineColour','ff62666e'),
+                           ('valueColour','ffff304a'),('isBipolar',False),
+                           ('handleName',f'Invert/Parameter {byid["visual.patchCapacity"]}')),
+                    '320 310 908 22','No','Show','Always'))
+                children.append(mpc_native_curves.shield(ui,definitions,'Read-only patch complexity','320 310 908 22'))
         elif page['kind']=='macros':
             mpc_extra_panels.browser(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,define=define,label=label,definitions=definitions))
             d.rounded_rectangle((24,156,1256,454),radius=8,fill=PANEL,outline=EDGE)
@@ -1012,9 +1027,14 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding):
                 else:paste(im,f'knob-{diameter}-{"bi" if p["min"]<0 else "uni"}.png',x+(w-diameter)//2,y+dial_y,norm(p))
                 d.text((x+w/2,y+value_mid),value(p),font=font(18 if p['kind']=='bool' else value_size),fill=WHITE,anchor='mm')
             elif style in ('mixer','mixerMain'):
-                d.text((x+w/2,y+12),slot['caption'],font=font(17 if style=='mixerMain' else 16),fill=WHITE,anchor='mm')
-                paste(im,f'knob-80-{"bi" if p["min"]<0 or p['id']=='oscillatorMix' else "uni"}.png',x+(w-80)//2,y+26,norm(p))
+                d.text((x+w/2,y+12),slot['caption'],font=font((13 if w<144 else 17) if style=='mixerMain' else 16),fill=WHITE,anchor='mm')
+                bipolar=p['min']<0 or p['id']=='oscillatorMix' or p['id'] in mpc_pitch_bend_settings.RANGES
+                paste(im,f'knob-80-{"bi" if bipolar else "uni"}.png',x+(w-80)//2,y+26,norm(p))
                 d.text((x+w/2,y+slot['h']-11),value(p),font=font(18),fill=WHITE,anchor='mm')
+            elif style=='benderScale':
+                d.rectangle((x,y,x+w-1,y+slot['h']-1),fill='#18191d')
+                d.text((x+w/2,y+14),slot['caption'],font=font(15),fill=WHITE,anchor='mm')
+                d.text((x+w/2,y+48),value(p),font=font(19),fill=WHITE,anchor='mm')
             elif style=='unisonHeader':
                 d.text((x,y+14),'UNISON',font=font(16),fill=WHITE);paste(im,'knob-48-uni.png',x+96,y,norm(p));d.text((x+158,y+12),value(p),font=font(21),fill=WHITE)
             elif style=='mainfilter':
@@ -1126,29 +1146,31 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding):
         elif page['kind']=='tiMatrix':mpc_ti_matrix.render(context)
         else:mpc_extra_panels.render(context)
         mpc_control_theme.render(SimpleNamespace(page=page,draw=d,params=params,paste=paste,image=im,font=font,value=value,actual=actual,skins=skins))
-        if page['kind']=='settings':
-            health=round(params[byid['visual.settings.health']]['default'])
-            missed=round(params[byid['visual.settings.missedCallbacks']]['default'])
-            audio_health_x=SETTINGS_HEALTH_LIGHTS[0][1]
-            d.text((audio_health_x+24,56),f'Ready / {missed} missed',font=font(12),fill=MUTED,anchor='lm')
-            for title,x,(first,last) in SETTINGS_HEALTH_LIGHTS:
-                _,colour=SETTINGS_HEALTH_COLOURS[first<=health<=last]
-                d.rectangle((x+1,29,x+14,42),fill='#'+colour[2:])
-                d.text((x+24,36),title,font=font(15),fill=WHITE,anchor='lm')
-            score=params[byid['visual.patchComplexity']]['default']
-            capacity=max(0,min(100,params[byid['visual.patchCapacity']]['default']))
-            complexity_fill=1-capacity/100
-            note_limit=round(params[byid['visual.patchNoteLimit']]['default'])
-            effects=round(params[byid['visual.patchFx']]['default'])
-            d.text((512,446),'PATCH COMPLEXITY (EST.)',font=font(16),fill=WHITE,anchor='lm')
-            d.text((1214,446),f'x{score:.2f}',font=font(16),fill=WHITE,anchor='rm')
-            d.rectangle((512,473,1214,495),fill='#393b40',outline='#62666e')
-            if complexity_fill>0:d.rectangle((513,474,513+round(700*complexity_fill),494),fill='#ff304a')
-            d.text((512,523),f'{capacity:.1f}% reference capacity',font=font(16),fill=WHITE,anchor='lm')
-            voices=16*params[byid['project.engineWorkers']]['default']
-            d.text((928,523),f'Voice limit {voices}',font=font(16),fill=WHITE,anchor='lm')
-            d.text((512,553),f'Usable notes {note_limit} / {voices}',font=font(16),fill=WHITE,anchor='lm')
-            d.text((928,553),f'Global FX: {effects} enabled',font=font(16),fill=WHITE,anchor='lm')
+        if page['kind'] in ('settings','settingsadvanced'):
+            if page['kind']=='settings':mpc_soft_knob_settings.render(context)
+            if page['kind']=='settingsadvanced':
+                health=round(params[byid['visual.settings.health']]['default'])
+                missed=round(params[byid['visual.settings.missedCallbacks']]['default'])
+                audio_health_x=SETTINGS_HEALTH_LIGHTS[0][1]
+                d.text((audio_health_x+24,56),f'Ready / {missed} missed',font=font(12),fill=MUTED,anchor='lm')
+                for title,x,(first,last) in SETTINGS_HEALTH_LIGHTS:
+                    _,colour=SETTINGS_HEALTH_COLOURS[first<=health<=last]
+                    d.rectangle((x+1,29,x+14,42),fill='#'+colour[2:])
+                    d.text((x+24,36),title,font=font(15),fill=WHITE,anchor='lm')
+            if page['kind']=='settingsadvanced':
+                score=params[byid['visual.patchComplexity']]['default']
+                capacity=max(0,min(100,params[byid['visual.patchCapacity']]['default']))
+                note_limit=round(params[byid['visual.patchNoteLimit']]['default'])
+                effects=round(params[byid['visual.patchFx']]['default'])
+                d.text((320,282),'PATCH COMPLEXITY (EST.)',font=font(14),fill=WHITE,anchor='lm')
+                d.text((1228,282),f'x{score:.2f}',font=font(14),fill=WHITE,anchor='rm')
+                d.rectangle((320,310,1228,332),fill='#393b40',outline='#62666e')
+                if capacity<100:d.rectangle((321,311,321+round(906*(1-capacity/100)),331),fill='#ff304a')
+                d.text((320,361),f'{capacity:.1f}% reference capacity',font=font(16),fill=WHITE,anchor='lm')
+                voices=16*params[byid['project.engineWorkers']]['default']
+                d.text((800,361),f'Voice limit {voices}',font=font(16),fill=WHITE,anchor='lm')
+                d.text((320,393),f'Usable notes {note_limit} / {voices}',font=font(16),fill=WHITE,anchor='lm')
+                d.text((320,425),f'Global FX: {effects} enabled',font=font(16),fill=WHITE,anchor='lm')
         if 'navigation_button_x' in page:
             nav_x=page['navigation_button_x']
             d.rectangle((nav_x,12,nav_x+149,59),outline='#62666e',width=2)

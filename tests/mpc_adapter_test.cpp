@@ -538,8 +538,8 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+1,
-          "native fields include modulation, LFO state, independent effect bypass and Key Mode");
+    check(kNativeFieldCount==455+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+2,
+          "native fields include modulation, LFO state, independent effect bypass, Key Mode and Bender Scale");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
     for(size_t osc=0;osc<3;++osc) {
@@ -1679,11 +1679,16 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
               [&](int index){return callbacks(index)!=0;}),
               "unused reference slots generate no host traffic");
         const bool compactDense=densePaths && plugin->publishedParameterCount()<kParamCount;
+        std::string scopeText;
+        const bool scopePaths=densePaths && plugin->formatValue(ids[0],plugin->get(ids[0]),scopeText);
         for(size_t point=0;point<ids.size();++point) {
             const int index=ids[point],physical=plugin->hostParameter(index);
             const bool used=point==virion_native_graph::tableFocusDepth ||
                 (point>=activeOffset && (point-activeOffset)%4==0);
-            if(compactDense && !used)
+            if(compactDense && scopePaths && point<size_t(virion_scope_paths::intervals))
+                check(physical>=0 && physical<kNativeMpcParameterLimit && callbacks(index)==0,
+                      "the opt-in OSC Path carriers stay bound and quiet while their wavetable surface is visible");
+            else if(compactDense && !used)
                 check(physical<0 && callbacks(index)==0,"the compact dense skin omits unused surface levels");
             else
                 check(physical>=0 && physical<kNativeMpcParameterLimit && cached(index)==plugin->getNormalised(index),
@@ -2586,6 +2591,58 @@ void testNativePresetHeaderRefresh() {
     check(host.highParameterCallbacks.load()==0,"native preset operations deliver no parameter callback above the MPC limit");
     std::cout<<"PASS: native preset header "<<(fileCatalogue?"indexed XPL":"program")<<
         " metadata, committed burst coalescing, same-identity suppression and host/chunk cancellation off audio\n";
+}
+
+void testSoftKnobSettings() {
+    auto plugin=std::make_unique<Virion>(true,false);
+    AEffect effect{};effect.object=plugin.get();
+    plugin->prepare(48000,128);plugin->set(kEngineThreadIndex,0);
+    const auto name=[&](int slot) {
+        std::string text;
+        check(plugin->formatValue(kSoftKnobNameEditors[size_t(slot)],0,text),"name editor formats text");
+        return text;
+    };
+    const auto rename=[&](int slot,const char* text) {
+        return virionDispatcher(&effect,effString2Parameter,plugin->hostParameter(kSoftKnobNameEditors[size_t(slot)]),
+                                0,const_cast<char*>(text),0);
+    };
+    plugin->set(kTIRawMatrixEnabledIndex,0);
+    plugin->set(kTISoftDestinationParameters[0],81);
+    check(plugin->getBool(kTIRawMatrixEnabledIndex),"a Settings assignment enables the TI controls without a matrix slot");
+    const auto importedLabel=plugin->getInt(kTISoftNameParameters[0]);
+    allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+    const auto renamed=rename(0,"007 Punch");
+    allocation_probe::trackAllocations=false;
+    check(renamed==1 && !allocation_probe::allocations,"native keyboard text commit is bounded and allocation-free");
+    check(name(0)=="007 Punch","text beginning with digits remains a name");
+    check(plugin->getInt(kTISoftNameParameters[0])==importedLabel,"custom names retain the imported TI label byte");
+    check(rename(1,"Filter warmth")==1 && rename(2,"Space / Width")==1,"all three names can be edited");
+    char caption[32]{};
+    virionDispatcher(&effect,effGetParamName,plugin->hostParameter(virion_ti_soft::knob(0)),0,caption,0);
+    check(std::string(caption)=="007 Punch","MAIN and Q-Link use the custom name");
+    const auto saved=plugin->internalSaveState();
+    check(rename(0,"Changed")==1 && plugin->internalLoadState(saved.data(),saved.size()),"custom-name project state reloads");
+    check(name(0)=="007 Punch" && name(1)=="Filter warmth" && name(2)=="Space / Width","all three names survive project recall");
+    const auto& portable=plugin->savePresetState();
+    const std::vector<uint8_t> preset(portable.begin(),portable.end());
+    check(rename(1,"Changed again")==1 && plugin->internalLoadState(preset.data(),preset.size(),false),"named preset state reloads");
+    check(name(1)=="Filter warmth","custom names survive preset recall");
+    const std::string boundary=std::string(30,'A')+"\xc3\xa9";
+    check(rename(0,boundary.c_str())==1 && name(0)==std::string(30,'A'),"31-byte limit never splits a UTF-8 character");
+    check(rename(0,"Caf\xc3\xa9")==1 && name(0)=="Caf\xc3\xa9","native names retain UTF-8 text");
+    check(rename(0,"bad\nname")==0 && name(0)=="Caf\xc3\xa9","invalid control characters do not overwrite the current name");
+    check(rename(0,"\xc0\xaf")==0,"malformed UTF-8 is rejected");
+    plugin->setProgram(0);
+    for(const auto& bytes:kSoftKnobNameWords)for(const int index:bytes)
+        check(plugin->getNormalised(index)==0,"factory program selection clears prior custom names");
+    check(rename(0,"Temporary")==1,"old-state fixture starts with a custom name");
+    const int oldCount=kSoftKnobNameEditors[0]-4;
+    const auto old=parameterPrefixState(*plugin,oldCount);
+    check(plugin->internalLoadState(old.data(),old.size()),"older chunks without custom-name metadata load");
+    for(const auto& bytes:kSoftKnobNameWords)for(const int index:bytes)
+        check(plugin->getNormalised(index)==0,"an older chunk does not inherit the previous patch's name");
+    check(rename(0,"")==1,"an empty name restores automatic labelling");
+    std::cout<<"PASS: three Soft Knob assignments, native text callback, numeric-looking/UTF-8 names, saved presets/projects and old-state migration\n";
 }
 
 void testNativeSoftKnobs() {
@@ -4377,6 +4434,15 @@ void testCompactHostParameters() {
     check(effect->getParameter(effect,amountHost)==edit,"published automation still reaches the last modulation route");
     check(effect->dispatcher(effect,effSetChunk,1,VstIntPtr(state.size()),const_cast<uint8_t*>(state.data()),0)==1 &&
           effect->getParameter(effect,amountHost)==saved,"an old ID-based chunk restores through the compact interface");
+    const std::array<float,3> bendEdits{{76,0,1}};
+    for(size_t i=0;i<bendEdits.size();++i) {
+        const int canonical=kPitchBendParameters[i],physical=plugin.hostParameter(canonical);
+        const float normal=plugin.param(canonical).toNormalised(bendEdits[i]);
+        check(physical>=0,"each Settings bend control has a compact host slot");
+        effect->setParameter(effect,physical,normal);
+        check(plugin.get(canonical)==bendEdits[i] && effect->getParameter(effect,physical)==normal,
+              "the compact host can edit bend range and scale");
+    }
     for(uint32_t slot=0;slot<VirionPresetLibrary::factoryCount;++slot) {
         const auto preset=factoryPresetReference(slot);
         check(effect->dispatcher(effect,effSetChunk,1,VstIntPtr(preset.size()),const_cast<uint8_t*>(preset.data()),0)==1 &&
@@ -4460,6 +4526,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--factory-xpl-test"){testFactoryPresetFiles();testFactoryPresetApply(true);testNativePresetHeaderRefresh();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-preset-header-test"){testNativePresetHeaderRefresh();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-parameter-alias-test"){testNativeParameterAliases();return 0;}
+    if(argc==2 && std::string(argv[1])=="--soft-knob-settings-test"){testSoftKnobSettings();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-soft-knob-test"){testNativeSoftKnobs();return 0;}
     if(argc==2 && std::string(argv[1])=="--shared-knob-test"){testSharedKnobs();return 0;}
     if(argc==2 && std::string(argv[1])=="--amp-envelope-live-edit-test"){testHeldAmpEnvelopeEdits();return 0;}
@@ -4609,7 +4676,7 @@ int main(int argc,char** argv) {
     testSourceLayoutAliases();
     testNativeGraphScalars();testGraphInputDirtyGating();
     testCachedHostRefresh();
-    testMasterVolume();testEngineProjectSettings();testPatchComplexityReadbacks();testFactoryArpRestore();testFactoryPresetApply();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testNativeSoftKnobs();testSharedKnobs();testHeldAmpEnvelopeEdits();
+    testMasterVolume();testEngineProjectSettings();testPatchComplexityReadbacks();testFactoryArpRestore();testFactoryPresetApply();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testNativeSoftKnobs();testSoftKnobSettings();testSharedKnobs();testHeldAmpEnvelopeEdits();
     testLazyGraphPages();testNativeGraphDemand();testNativeFilterLatestFrame();testSharedVisualCurveCache();testPageQLinkProxies();testImportedQLinkMirrorEcho();
     testAutomaticNativeOscillatorPlots();
     testPatchComplexityReadbacks();

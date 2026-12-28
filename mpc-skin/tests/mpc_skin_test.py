@@ -1085,7 +1085,7 @@ class MpcSkinTests(unittest.TestCase):
             backdrops=[n for n in nodes if n['componentData']['name']=='Source waveform backdrop']
             self.assertEqual(len(backdrops),len(set(expected_aliases[osc])))
             scopes=[n for n in nodes if n['componentData']['type']=='Envelope' and n['componentData']['data']['envelopeType']=='Pitch']
-            self.assertEqual(len(scopes),len(backdrops)*32)
+            self.assertEqual(len(scopes),len(backdrops)*len(mpc_native_curves.WAVEFORM_CELL_STARTS))
             for family,layout_alias in enumerate(expected_aliases[osc]):
                 controls=[s for s in page['slots'] if s['style'] in row_styles and s.get('family') in (None,family)]
                 self.assertEqual((len(controls)+3)//4-1,layout_alias)
@@ -1107,8 +1107,8 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertTrue(all(n['componentData']['type']=='Separator' and n['componentData']['data']['separatorType']==1 and n['bounds']['acceptsHWFocus']=='No' for n in grids))
                 self.assertTrue(all(n['componentData']['data']=={'version':1,'colour':'ff2f3337','separatorType':1} for n in grids))
                 active=[n for n in scopes if gate in n['bounds'].get('additionalInvalidatingHandles',[])]
-                self.assertEqual(len(active),32)
-                for point in range(0,96,3):
+                self.assertEqual(len(active),len(mpc_native_curves.WAVEFORM_CELL_STARTS))
+                for point in mpc_native_curves.WAVEFORM_CELL_STARTS:
                     node=next(n for n in active if n['componentData']['name']==f'Source {osc+1} scope {point} native envelope')
                     self._assert_native_curve(node,self._curve_ids(graphics,'wave',osc,point,96))
                     self.assertEqual(node['_native_curve_cell']['bounds']['bounds'],f'{43+point*step} 154 {3*step+1} 416')
@@ -1219,9 +1219,9 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(caption['bounds']['acceptsHWFocus'],'No')
         sys.path.insert(0,str(ROOT/'mpc-skin/scripts'));import mpc_graphics as graphics
         scopes=[node for node in nodes if node['componentData']['type']=='Envelope' and node['componentData']['data']['envelopeType']=='Pitch']
-        self.assertEqual(len(scopes),3*32)
+        self.assertEqual(len(scopes),3*len(mpc_native_curves.WAVEFORM_CELL_STARTS))
         for osc in range(3):
-            for point in range(0,96,3):
+            for point in mpc_native_curves.WAVEFORM_CELL_STARTS:
                 node=next(n for n in scopes if n['componentData']['name']==f'Overview source {osc+1} scope {point} native envelope')
                 self._assert_native_curve(node,self._curve_ids(graphics,'wave',osc,point,96))
                 self.assertEqual(node['_native_curve_cell']['bounds']['bounds'],f'{31+416*osc+4*point} 154 13 316')
@@ -1432,13 +1432,20 @@ class MpcSkinTests(unittest.TestCase):
                 groups[match[1],context].append((int(match[2]),node))
             for (name,context),cells in groups.items():
                 points=288 if name.startswith('Filter ') else 96
-                cells.sort(key=lambda item:item[0]);self.assertEqual([p for p,n in cells],list(range(0,points,3)))
-                for (_,a),(_,b) in zip(cells,cells[1:]):
+                waveform='scope' in name or name.startswith('Osc ')
+                starts=mpc_native_curves.WAVEFORM_CELL_STARTS if waveform else range(0,points,3)
+                cells.sort(key=lambda item:item[0]);self.assertEqual([p for p,n in cells],list(starts))
+                for (ap,a),(bp,b) in zip(cells,cells[1:]):
                     ar=tuple(map(float,a['_native_curve_cell']['bounds']['bounds'].split()))
                     br=tuple(map(float,b['_native_curve_cell']['bounds']['bounds'].split()))
-                    self.assertEqual(ar[0]+ar[2]-1,br[0],'Adjacent native clips share exactly one pixel column')
+                    step=(ar[2]-1)/3
+                    self.assertEqual(br[0]-ar[0],(bp-ap)*step)
+                    self.assertGreaterEqual(ar[0]+ar[2]-br[0],step+1 if waveform else 1)
                     self.assertEqual(ar[1:],br[1:])
-                    self.assertEqual(a['componentData']['data']['pitchEnvelopeSustainHandle'],b['componentData']['data']['pitchEnvelopeLevel1Handle'])
+                    fields=mpc_native_curves.LEVEL_KEYS[:4]
+                    for point in range(bp,ap+4):
+                        self.assertEqual(a['componentData']['data'][fields[point-ap]],
+                                         b['componentData']['data'][fields[point-bp]])
         self.assertGreater(count,0)
         forbidden=('wave-line','wave-wide','wave-source','wave-overview','filter-line','filter-detail','filter-red','filter-grey','lfo-line','table-line','table-source','table-selected','table-perspective','source-scan-touch')
         self.assertFalse({name for name in self._image_references() if name.startswith(forbidden)})
@@ -1530,7 +1537,7 @@ class MpcSkinTests(unittest.TestCase):
                   ('FILTER',2,0),('FILTER COMMON',2,1),
                   ('ENV',3,0),('LFO',3,1),('MATRIX',3,2),('ARP1-16',3,3),('ARP17-32',3,4),
                   ('FX',4,0),('STEP 2 / 2',4,1),
-                  ('SETTINGS',5,0)]
+                  ('SETTINGS',5,0),('SETTINGS 2',5,1)]
         self.assertEqual([(tab['tabName'],tab['fnKeyIndex'],tab['fnKeySubIndex'])
                           for tab in self.native_tui['tabs']],expected)
         rows=self.native_qlinks['Screen Mode Q-Links']['map']
@@ -1570,7 +1577,7 @@ class MpcSkinTests(unittest.TestCase):
 
     def test_native_tab_settings_complexity_and_capacity_are_readonly(self):
         self._require_native_tabs()
-        page=next(page for page in self.layout if page['kind']=='settings')
+        page=next(page for page in self.layout if page['kind']=='settingsadvanced')
         native_tab=next(tab for tab in self.native_tui['tabs']
                         if (tab['fnKeyIndex'],tab['fnKeySubIndex'])==(page['function_key'],page['subtab']))
         nodes=native_tab['componentDefinition']['componentsData']
@@ -1605,7 +1612,7 @@ class MpcSkinTests(unittest.TestCase):
 
     def test_native_tab_missed_callback_counter_has_no_reset_control(self):
         self._require_native_tabs()
-        page=next(page for page in self.layout if page['kind']=='settings')
+        page=next(page for page in self.layout if page['kind']=='settingsadvanced')
         tab=self._page_tab(page)
         names={node['componentData']['name']:node for node in tab['componentDefinition']['componentsData']}
         index=next(i for i,p in enumerate(self.params) if p['id']=='visual.settings.missedCallbacks')
@@ -1654,7 +1661,7 @@ class MpcSkinTests(unittest.TestCase):
 
     def test_native_tab_settings_health_lights_are_independent_and_readonly(self):
         self._require_native_tabs()
-        page=next(page for page in self.layout if page['kind']=='settings')
+        page=next(page for page in self.layout if page['kind']=='settingsadvanced')
         tab=self._page_tab(page)
         index=next(i for i,p in enumerate(self.params) if p['id']=='visual.settings.health')
         parameter=self.params[index]
@@ -1739,10 +1746,27 @@ class MpcSkinTests(unittest.TestCase):
         self.assertTrue(detail['native_hidden'])
         self.assertNotIn('NativeMoreScene9',self.defs)
 
-    def test_native_tab_settings_has_project_engine_controls(self):
+    def test_native_tab_settings_has_pitch_bend_controls(self):
         self._require_native_tabs()
         byid={parameter['id']:index for index,parameter in enumerate(self.params)}
         page=next(page for page in self.layout if page['kind']=='settings')
+        slots={slot['index']:slot for slot in page['slots']}
+        up,down,scale=(byid[f'tiModulation.{field}'] for field in ('bendUp','bendDown','benderScale'))
+        for index in (up,down):
+            knob=self._control_definition(page,slots[index])
+            self.assertTrue(any(node['componentData']['type']=='Knob' for node in knob['componentsData']))
+            self.assertEqual((self.params[index]['min'],self.params[index]['max']),(0,127))
+        self.assertEqual(self.params[scale]['choices'],['Linear','Exponential'])
+        self.assertNotIn('ui.choice.tiModulation.benderScale.open',byid)
+        switch=self._control_definition(page,slots[scale])
+        self.assertTrue(any(action['handler']=='Toggle Switch' for action in switch['actions']))
+        links=self._native_screen_qlinks(self._page_tab(page))
+        self.assertEqual([links[f'Q-Link {link}'] for link in (5,6,7)],[up,down,scale])
+
+    def test_native_tab_settings_has_project_engine_controls(self):
+        self._require_native_tabs()
+        byid={parameter['id']:index for index,parameter in enumerate(self.params)}
+        page=next(page for page in self.layout if page['kind']=='settingsadvanced')
         tab=self._page_tab(page)
         children=tab['componentDefinition']['componentsData']
         for identity in ('project.engineThread','project.adaptivePolyphony'):
@@ -1783,6 +1807,30 @@ class MpcSkinTests(unittest.TestCase):
             self.assertNotIn(byid[identity],visible)
             self.assertEqual(self.params[byid[identity]]['default'],1)
 
+    def test_native_tab_settings_soft_knob_configuration_and_native_keyboard(self):
+        self._require_native_tabs()
+        byid={p['id']:i for i,p in enumerate(self.params)}
+        settings=next(tab for tab in self.logical_pages if tab['tabName']=='SETTINGS')
+        nodes={n['componentData']['name']:n for n in settings['componentDefinition']['componentsData']}
+        keyboard=self.defs['Soft knob text keyboard']['componentsData'][0]
+        self.assertEqual(keyboard['componentData']['type'],'TextEditOverlay')
+        self.assertEqual(keyboard['componentData']['data']['handleName'],'Data')
+        field=self.defs['SoftKnobNameField']
+        self.assertEqual({(a['onAction'],a['handler'],a['additionalData']) for a in field['actions']},
+                         {('Mouse Down','Show Overlay','Soft knob text keyboard'),
+                          ('Enter Pressed','Show Overlay','Soft knob text keyboard')})
+        for slot in range(3):
+            name=nodes[f'Soft Knob {slot+1} name']
+            dial=nodes[f'Settings Soft Knob {slot+1}']
+            selector=nodes[f'Wheel selector: Soft Knob {slot+1} destination']
+            self.assertEqual(name['handle remapping']['map'],
+                             [{'key':'Data','value':f'Parameter {byid[f"ui.softKnob.name{slot}"]}'}])
+            self.assertLess(int(name['bounds']['bounds'].split()[1]),int(dial['bounds']['bounds'].split()[1]))
+            self.assertLess(int(dial['bounds']['bounds'].split()[1]),int(selector['bounds']['bounds'].split()[1]))
+            self.assertEqual(self._native_screen_qlinks(settings)[f'Q-Link {slot+1}'],byid[f'ui.qlink.{8+slot}'])
+            choices=self.params[byid[f'tiModulation.softDestination{slot}']]['menuChoices']
+            self.assertEqual((len(choices),choices[0],choices[81]),(128,'Off','Punch Intensity'))
+
     def test_native_tab_main_has_overview_soft_knobs_and_filter_controls(self):
         self._require_native_tabs()
         byid={param['id']:index for index,param in enumerate(self.params)}
@@ -1816,29 +1864,14 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':f'Parameter {dial}'}])
             self.assertCountEqual(node['bounds']['additionalInvalidatingHandles'],
                                   [browser,f'IndexedEnabling/1/2/{available}'])
-            caption_node=next(n for n in children if n['componentData']['name']=='Soft knob assignment'
+            caption_node=next(n for n in children if n['componentData']['name']==f'Soft Knob {index+1} label'
                               and n['componentData']['data']['handleName']==caption)
             readout_node=next(n for n in children if n['componentData']['name']=='Soft knob value'
                                and {'key':'Data','value':readout} in n['handle remapping']['map'])
             self.assertEqual(caption_node['componentData']['data']['type'],'Value')
-            selector=next(n for n in children if n['componentData']['name']==f'Wheel selector: Soft Knob {index+1} label')
-            identity=f'tiModulation.softName{index}'
-            target=byid[identity]
-            names=self.params[target]['menuChoices']
-            self.assertEqual((len(names),names[0],names[36],names[-1]),
-                             (88,'Auto (assignment)','Mix','Speaker'))
-            self.assertIn(f'IndexedEnabling/1/2/Parameter {byid["tiModulation.enabled"]}',
-                          selector['bounds']['additionalInvalidatingHandles'])
-            self.assertEqual(selector['handle remapping']['map'],
-                             [{'key':'Data','value':f'Parameter {byid["ui.choice."+identity+".cursor"]}'}])
-            trigger=self.defs[selector['componentData']['type']]['componentsData'][0]
-            trigger_def=self.defs[trigger['componentData']['type']]
-            self.assertEqual(trigger_def['actions'],[{'version':1,'onAction':'Mouse Down','handler':'Toggle Switch',
-                             'handleName':f'Parameter {byid["ui.choice."+identity+".open"]}','additionalData':''}])
-            self.assertEqual(trigger_def['componentsData'][0]['componentData']['data']['handleName'],caption)
-            choice_panel=self.defs[f'ChoicePanel{target}']
-            self.assertTrue(any(n['componentData']['type'].startswith('SoftKnobChoiceOptions')
-                                for n in choice_panel['componentsData']))
+            self.assertEqual(caption_node['componentData']['type'],'Label')
+            self.assertFalse(any(n['componentData']['name']==f'Wheel selector: Soft Knob {index+1} label'
+                                 for n in children))
             for label in (caption_node,readout_node):
                 self.assertEqual(label['bounds']['acceptsHWFocus'],'No')
                 self.assertIn(browser,label['bounds']['additionalInvalidatingHandles'])
@@ -2228,7 +2261,7 @@ class MpcSkinTests(unittest.TestCase):
         filter_layers=[(None,'','',detail_points,52),
                        (0,'PreviewA',' preview A',preview_points,10),
                        (1,'PreviewB',' preview B',preview_points,10)]
-        graph_pages={'PERFORMANCE':144,'OSCILLATORS':96,
+        graph_pages={'PERFORMANCE':192,'OSCILLATORS':144,
                      'DUAL FILTERS':144,'LOW FREQUENCY OSCILLATORS':64}
         pages={page['title']:page for page in self.layout}
         for title,count in graph_pages.items():
@@ -2450,7 +2483,7 @@ class MpcSkinTests(unittest.TestCase):
                                                 for period in range(2) for px in cell_x])
                     flat_name=f'Overview source {osc+1} scope ' if overview_mode else f'Source {osc+1} scope '
                     flat=[node for node in children if node['componentData']['name'].startswith(flat_name)]
-                    self.assertEqual(len(flat),32)
+                    self.assertEqual(len(flat),len(mpc_native_curves.WAVEFORM_CELL_STARTS))
                     for node in flat:
                         self.assertIn(f'RangedEnabling/0/1/8/Parameter {mode}',node['bounds']['additionalInvalidatingHandles'])
 
@@ -2489,7 +2522,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertIn('visual.settings.audioIssue',published)
         health,=[slot for slot,index in enumerate(mapping)
                  if index>=0 and self.params[index]['id']=='visual.settings.health']
-        settings=next(tab for tab in page['tabs'] if tab['tabName']=='SETTINGS')
+        settings=next(tab for tab in page['tabs'] if tab['tabName']=='SETTINGS 2')
         issue,=[slot for slot,index in enumerate(mapping)
                 if index>=0 and self.params[index]['id']=='visual.settings.missedCallbacks']
         status,=[node for node in settings['componentDefinition']['componentsData']
@@ -2529,7 +2562,9 @@ class MpcSkinTests(unittest.TestCase):
             return sum(1+(mounted(definitions[node['componentData']['type']])
                            if node['componentData']['type'] in definitions else 0)
                        for node in scene['componentsData'])
-        for group,sub,limit,picker_count in ((3,0,460,0),(1,0,1800,1),(2,0,800,1),(5,0,100,1)):
+        # Keep the existing fixed UI budget: cosmetic card outlines are
+        # omitted and developer counters live only on the second subpage.
+        for group,sub,limit,picker_count in ((3,0,460,0),(1,0,1800,1),(2,0,800,1),(5,0,160,1),(5,1,100,0)):
             tab=next(t for t in page['tabs'] if (t['fnKeyIndex'],t['fnKeySubIndex'])==(group,sub))
             scene=tab['componentDefinition']
             self.assertEqual(sum(node['componentData']['type']=='NativeSharedChoicePicker'

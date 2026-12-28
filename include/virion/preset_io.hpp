@@ -171,6 +171,7 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
         }
         visit("tiModulation.portamento", ti.portamento); visit("tiModulation.noiseColor", ti.noiseColor);
         visit("tiModulation.bendUp", ti.bendUp); visit("tiModulation.bendDown", ti.bendDown);
+        visit("tiModulation.benderScale", ti.benderScale);
         visit("tiModulation.classicFmSource", ti.classicFmSource);
         visit("tiModulation.classicFmAmount", ti.classicFmAmount);
         visit("tiModulation.filterFmDepth", ti.filterFmDepth);
@@ -182,7 +183,9 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
 }
 inline bool validDiscreteField(const std::string& name, double value) {
     if (name == "keyMode") return value >= 0 && value <= 5 && std::floor(value) == value;
-    if (name == "tiModulation.portamento") return value >= 0 && value <= 127 && std::floor(value) == value;
+    if (name == "tiModulation.portamento" || name == "tiModulation.bendUp" || name == "tiModulation.bendDown")
+        return value >= 0 && value <= 127 && std::floor(value) == value;
+    if (name == "tiModulation.benderScale") return value == 0 || value == 1;
     if (name.rfind("tiModulation.", 0) == 0) {
         if (name.find(".slot") != std::string::npos) {
             if (name.find(".source") != std::string::npos) return value >= 0 && value < 40;
@@ -388,6 +391,7 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     if (!seen.count("pulseWidth2")) { --expected; candidate.pulseWidth2 = candidate.pulseWidth; }
     if (advanced && std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("tiModulation.",0)==0;}))
         detail::visitPatch(candidate,[&](const std::string& key, const auto&){if(key.rfind("tiModulation.",0)==0)--expected;});
+    else if (advanced && !seen.count("tiModulation.benderScale")) --expected;
     if (advanced && !seen.count("keyMode")) --expected;
     if (advanced && !seen.count("subWaveform")) --expected;
     if (advanced && !seen.count("amplitudeVelocityAmount")) --expected;

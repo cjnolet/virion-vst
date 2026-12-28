@@ -69,7 +69,6 @@ def build(c):
 
     panel(24, 322, 'SOFT KNOBS')
     d.text((174, PANEL_Y + 12), 'Tap name to edit', font=c.font(13), fill='#aeb0b7')
-    labels_enabled=f'Parameter {b["tiModulation.enabled"]}'
     for slot in range(3):
         dial = b[f'ui.qlink.{8 + slot}']
         caption = b[f'ui.qlink.{slot}']
@@ -83,14 +82,8 @@ def build(c):
         data = next(value for field, value in next(v for k, v in name if k == 'componentData') if field == 'data')
         data[:] = ui.Obj([(field, f'Parameter {caption}' if field == 'handleName' else value)
                           for field, value in data])
-        selector=f'TISoftKnobLabel{slot}'
-        c.define(selector,[name],[ui.action('Mouse Down','Show Overlay','Data','menu overlay')])
-        name_index=b[f'tiModulation.softName{slot}']
-        c.children.append(ui.entry(f'Soft Knob {slot + 1} label',selector,
-            ui.obj(('version',1),('handleName','Data')),f'{x} 481 102 26','Yes','Hide','Always',
-            remap=[('Data',f'Parameter {name_index}')],invalidating=[f'IndexedEnabling/1/2/{labels_enabled}']))
-        c.children.append(ui.entry('Soft knob assignment','Label',deepcopy(data),f'{x} 481 102 26','No','Hide','Always',
-            invalidating=[f'IndexedEnabling/0/2/{labels_enabled}']))
+        c.children.append(ui.entry(f'Soft Knob {slot + 1} label','Label',deepcopy(data),
+                                   f'{x} 481 102 26','No','Show','Always'))
         rotary = ui.entry('Soft knob', 'Knob', ui.knob_filmstrip_data('knob-64-uni.png', 127),
                           '19 3 64 64', 'No', 'Show', 'Always')
         readout = c.label('Soft knob value', None, f'{x} 581 102 24', 14,

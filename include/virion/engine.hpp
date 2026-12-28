@@ -453,20 +453,23 @@ public:
     void midiPitchBend(double wheelValue) {
         midiBendValue_ = bounded(wheelValue,-1.,1.,0.);
         const auto& ti = patch_.tiModulation;
-        const auto assignment = std::find_if(ti.softDestinations.begin(),ti.softDestinations.end(),
-            [](unsigned code){return code == 62 || code == 63;});
-        const double semitones = ti.enabled && assignment != ti.softDestinations.end() ?
-            (wheelValue < 0. ? -wheelValue * (int(ti.bendDown)-64) : wheelValue * (int(ti.bendUp)-64)) :
-            wheelValue * 2.;
-        setBend(semitones,midiBendValue_);
+        const double travel = std::abs(midiBendValue_);
+        const int endpoint = int(midiBendValue_ < 0. ? ti.bendDown : ti.bendUp) - 64;
+        double response = travel;
+        if (ti.benderScale != 0) {
+            // TI2's exponential mode uses four progressively steeper regions.
+            // The quarter-wheel breakpoints match the measured reference.
+            response = .5 * travel + .25 * std::max(0.,travel-.25)
+                     + .5 * std::max(0.,travel-.5) + .25 * std::max(0.,travel-.75);
+        }
+        setBend(response * endpoint,midiBendValue_);
     }
     void pitchBend(double semitones) {
         midiBendValue_ = 0.;
-        setBend(semitones,bounded(semitones/2.,-1.,1.,0.));
+        setBend(bounded(semitones,-24.,24.,0.),bounded(semitones/2.,-1.,1.,0.));
     }
 private:
-    void setBend(double semitones, double wheelValue) {
-        const double value=bounded(semitones, -24.0, 24.0, 0.0);
+    void setBend(double value, double wheelValue) {
         if(ti2FineDrift_ && value!=0)fineRuntime_.stopForUnsupportedScope();
         controlsSettled_=false;
         controls_[bend].target(value);

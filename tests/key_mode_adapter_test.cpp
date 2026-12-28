@@ -18,6 +18,24 @@ std::vector<uint8_t> state(const Virion& plugin,bool includeMode) {
     }
     u32(0);return bytes;
 }
+void testPitchBendState(Virion& plugin) {
+    const auto [up,down,scale]=kPitchBendParameters;
+    check(up==5592 && down==5593,"Bend ranges retain their published IDs");
+    check(plugin.param(up).automatable && plugin.param(down).automatable &&
+          !plugin.param(scale).automatable,"the ranges automate and the scale uses a preset switch");
+    plugin.set(up,76);plugin.set(down,0);plugin.set(scale,1);
+    check(plugin.displayText(up)=="+12 st" && plugin.displayText(down)=="-64 st" &&
+          plugin.displayText(scale)=="Exponential","pitch-wheel readouts use signed semitones and curve name");
+    const auto preset=plugin.savePresetState();
+    plugin.set(up,64);plugin.set(down,64);plugin.set(scale,0);
+    check(plugin.internalLoadState(preset.data(),preset.size(),false),"restore the preset pitch-wheel controls");
+    check(plugin.getInt(up)==76 && plugin.getInt(down)==0 && plugin.getInt(scale)==1,
+          "the preset restores both bend ranges and scale");
+    const auto old=state(plugin,true);
+    check(plugin.internalLoadState(old.data(),old.size()) &&
+          plugin.getInt(up)==66 && plugin.getInt(down)==62 && plugin.getInt(scale)==0,
+          "an older MPC state without pitch-wheel records restores the defaults");
+}
 int main(){
     auto p=std::make_unique<Virion>();
     int glide=-1;
@@ -41,5 +59,6 @@ int main(){
     restored->set(kMonoSwitchIndex,1);check(restored->getInt(kKeyModeIndex)==4,"preferred Mono mode survives save while off");
     const auto old=state(*p,false);restored->set(kKeyModeIndex,3);
     check(restored->internalLoadState(old.data(),old.size())&&restored->getInt(kKeyModeIndex)==0&&!restored->getBool(kMonoSwitchIndex),"older state without key mode restores Poly");
-    std::cout<<"PASS: Mono switch, four modes, canonical restore, legacy state, saved preference\n";
+    testPitchBendState(*restored);
+    std::cout<<"PASS: Mono switch, glide, pitch-wheel controls, preset recall and legacy state\n";
 }

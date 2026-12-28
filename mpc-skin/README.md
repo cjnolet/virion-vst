@@ -52,7 +52,8 @@ geometry. Each clipped cell shows three straight intervals from four shared
 readonly y samples; its native hold/release region is outside the clip.
 Explicit size-one transparent handles avoid zero-means-AUTO layout. All time
 stages use native Fixed constants; the retained VST timing carrier is legacy
-state only. Adjacent cells share an endpoint handle and one pixel column. The existing four ADSR
+state only. Waveform cells redraw one full shared interval across clipped stroke
+ends; filter and LFO cells share an endpoint handle and one pixel column. The existing four ADSR
 editors remain independent native controls.
 
 The display worker publishes changed source, filter and LFO scalar points

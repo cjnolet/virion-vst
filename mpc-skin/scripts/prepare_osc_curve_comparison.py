@@ -127,12 +127,208 @@ def prepare(ui, source):
         historical_cell_placements=cells, exact_inverse=True,
         visible_samples_and_styles_unchanged=True)
 
+
+def prepare_waveform_overlap(ui, source):
+    """Overlap complete waveform intervals instead of clipped endpoint caps."""
+    from mpc_native_curves import LEVEL_KEYS, WAVEFORM_CELL_STARTS
+    candidate = copy.deepcopy(source)
+    page = get(candidate, 'pageData')
+    entries = get(get(page, 'componentDefinitions'), 'localComponentDefinitions')
+    definitions = {get(entry, 'key'): get(entry, 'value') for entry in entries}
+    original_count = len(entries)
+    restored_roots = []
+    old_count = new_count = 0
+    for tab in get(page, 'tabs'):
+        if get(tab, 'tabName') not in ('MAIN', 'OSC'):
+            continue
+        nodes = get(get(tab, 'componentDefinition'), 'componentsData')
+        groups = {}
+        for position, node in enumerate(nodes):
+            name = get(get(node, 'componentData'), 'name', '')
+            match = re.fullmatch(r'((?:Overview source|Source) [1-3] scope) ([0-9]+)', name)
+            if match:
+                groups.setdefault(match[1], []).append((int(match[2]), position, node))
+        if not groups:
+            raise ValueError('Missing oscillator waveform groups')
+        replacements = {}
+        removed_positions = set()
+        for prefix, cells in groups.items():
+            cells.sort()
+            if [point for point, _, _ in cells] != list(range(0, 96, 3)):
+                raise ValueError('Expected the original 32 waveform cells; refusing to compound a change')
+            levels = {}
+            template = cells[0][2]
+            x, y, width, height = map(int, get(get(template, 'bounds'), 'bounds').split())
+            step, remainder = divmod(width-1, 3)
+            if remainder or step < 1:
+                raise ValueError('Invalid waveform cell geometry')
+            reference_flags = [(key, value) for key, value in get(template, 'bounds') if key != 'bounds']
+            style = None
+            for point, _, node in cells:
+                area = get(node, 'bounds')
+                if get(area, 'bounds') != f'{x+point*step} {y} {width} {height}' or [
+                        (key, value) for key, value in area if key != 'bounds'] != reference_flags:
+                    raise ValueError('Waveform cells have inconsistent geometry or visibility')
+                kind = get(get(node, 'componentData'), 'type')
+                children = get(definitions[kind], 'componentsData')
+                if len(children) != 1 or get(get(children[0], 'componentData'), 'type') != 'Envelope':
+                    raise ValueError('Expected one Envelope per waveform cell')
+                data = get(get(children[0], 'componentData'), 'data')
+                bindings = {get(pair, 'key'): get(pair, 'value') for pair in get(get(node, 'handle remapping'), 'map')}
+                samples = [bindings.get(get(data, key), get(data, key)) for key in LEVEL_KEYS[:4]]
+                resolved_tail = bindings.get(get(data, LEVEL_KEYS[4]), get(data, LEVEL_KEYS[4]))
+                if resolved_tail != samples[-1]:
+                    raise ValueError('Unexpected waveform tail binding')
+                current_style = [(key, value) for key, value in data if key not in LEVEL_KEYS]
+                if style is not None and style != current_style:
+                    raise ValueError('Inconsistent waveform cell style or timing')
+                style = current_style
+                for offset, sample in enumerate(samples):
+                    if point+offset in levels and levels[point+offset] != sample:
+                        raise ValueError('Source waveform endpoints disagree')
+                    levels[point+offset] = sample
+            if set(levels) != set(range(97)):
+                raise ValueError('Incomplete waveform sample grid')
+            template_kind = get(get(template, 'componentData'), 'type')
+            replacement = []
+            for point in WAVEFORM_CELL_STARTS:
+                definition = copy.deepcopy(definitions[template_kind])
+                data = get(get(get(definition, 'componentsData')[0], 'componentData'), 'data')
+                for offset, key in enumerate(LEVEL_KEYS):
+                    put(data, key, levels[point+min(offset, 3)])
+                key = f'NativeCurveCellOverlap{len(entries)}'
+                if key in definitions:
+                    raise ValueError('Conflicting waveform definition name')
+                entries.append(ui.obj(('key', key), ('value', definition)))
+                node = copy.deepcopy(template)
+                put(get(node, 'componentData'), 'type', key)
+                put(get(node, 'componentData'), 'name', f'{prefix} {point}')
+                put(get(node, 'bounds'), 'bounds', f'{x+point*step} {y} {width} {height}')
+                pairs = get(get(node, 'handle remapping'), 'map')
+                pairs[:] = [pair for pair in pairs if get(pair, 'key') == 'Data']
+                replacement.append(node)
+            replacements[cells[0][1]] = replacement
+            removed_positions.update(position for _, position, _ in cells)
+            old_count += len(cells)
+            new_count += len(replacement)
+        original = copy.deepcopy(nodes)
+        nodes[:] = [child for position, node in enumerate(nodes) for child in
+                    (replacements[position] if position in replacements else
+                     [] if position in removed_positions else [node])]
+        restored_roots.append((nodes, original, copy.deepcopy(nodes)))
+    if not new_count:
+        raise ValueError('No waveform cells found')
+    additions = entries[original_count:]
+    del entries[original_count:]
+    for nodes, original, _ in restored_roots:
+        nodes[:] = original
+    if candidate != source:
+        raise ValueError('Changed a non-waveform field')
+    entries.extend(additions)
+    for nodes, _, changed in restored_roots:
+        nodes[:] = changed
+    return candidate, dict(mode='overlapping-waveform-intervals', old_waveform_cells=old_count,
+        new_waveform_cells=new_count, exact_inverse=True, existing_97_sample_grid_preserved=True,
+        waveform_style_and_timing_preserved=True, table_surfaces_unchanged=True)
+
+
+def prepare_osc_table_isolation(ui, source):
+    """Remove only OSC table drawings from the failed Path-scope profile.
+
+    Keep their shields, every scope Path, MAIN, controls, replacement lists
+    and parameter projection. This is an opt-in diagnostic, not a renderer.
+    """
+    del ui
+    candidate = copy.deepcopy(source)
+    page = get(candidate, 'pageData')
+    entries = get(get(page, 'componentDefinitions'), 'localComponentDefinitions')
+    definitions = {get(entry, 'key'): get(entry, 'value') for entry in entries}
+    targets = {f'NativeWavetableSurfaceEditor{osc}' for osc in range(3)}
+    if sum(get(entry, 'key') in targets for entry in entries) != 3:
+        raise ValueError('Expected exactly three unique OSC editor surfaces')
+
+    def root(tab):
+        return get(tab, 'componentDefinition') or definitions[get(tab, 'componentName')]
+
+    def reachable(scene, stack=()):
+        result = set()
+        for node in get(scene, 'componentsData', []):
+            kind = get(get(node, 'componentData'), 'type')
+            if kind not in definitions:
+                continue
+            if kind in stack:
+                raise ValueError('Recursive native component')
+            result.add(kind)
+            result.update(reachable(definitions[kind], (*stack, kind)))
+        return result
+
+    tabs = get(page, 'tabs')
+    osc_tabs = [tab for tab in tabs if get(tab, 'tabName') == 'OSC']
+    if len(osc_tabs) != 1 or not targets <= reachable(root(osc_tabs[0])):
+        raise ValueError('Expected all three surfaces on OSC')
+    for tab in tabs:
+        if get(tab, 'tabName') != 'OSC' and targets & reachable(root(tab)):
+            raise ValueError('OSC table definitions are shared with another tab')
+    scopes = [node for node in get(root(osc_tabs[0]), 'componentsData')
+              if re.fullmatch(r'Source [1-3] Path interval [0-9]+',
+                              get(get(node, 'componentData'), 'name', ''))]
+    if len(scopes) != 288 or any(get(get(node, 'componentData'), 'type') != 'Path'
+                                 for node in scopes):
+        raise ValueError('This comparison requires all 288 Path-scope widgets')
+    removed = {}
+
+    def require_drawing(nodes, stack=()):
+        for node in nodes:
+            component = get(node, 'componentData')
+            kind = get(component, 'type')
+            if get(get(component, 'data'), 'actions', []):
+                raise ValueError('Interactive plot descendant')
+            if kind in definitions:
+                definition = definitions[kind]
+                if kind in stack or get(definition, 'actions', []):
+                    raise ValueError('Interactive or recursive plot definition')
+                require_drawing(get(definition, 'componentsData'), (*stack, kind))
+            elif kind not in ('Envelope', 'Path', 'Label', 'Separator'):
+                raise ValueError(f'Unexpected plot descendant: {kind}')
+            else:
+                removed[kind] = removed.get(kind, 0) + 1
+
+    saved = {}
+    for key in sorted(targets):
+        definition = definitions[key]
+        nodes = get(definition, 'componentsData')
+        shields = [node for node in nodes if
+                   get(get(node, 'componentData'), 'type') == 'NativeGraphReadOnlyShield']
+        if len(shields) != 1 or len(nodes) <= 1 or get(definition, 'actions', []):
+            raise ValueError(f'Unexpected OSC table structure: {key}')
+        require_drawing([node for node in nodes if node not in shields])
+        saved[key] = nodes
+        put(definition, 'componentsData', shields)
+    inverse = copy.deepcopy(candidate)
+    for entry in get(get(get(inverse, 'pageData'), 'componentDefinitions'), 'localComponentDefinitions'):
+        key = get(entry, 'key')
+        if key in saved:
+            put(get(entry, 'value'), 'componentsData', saved[key])
+    if inverse != source:
+        raise ValueError('OSC table isolation inverse proof failed')
+    return candidate, dict(mode='path-scopes-without-osc-table-widgets', exact_inverse=True,
+        changed_definitions=sorted(targets), removed_native_drawing_leaves=removed,
+        osc_scope_paths_preserved=288, main_tab_and_drawings_unchanged=True,
+        controls_actions_bindings_and_parameter_projection_preserved=True,
+        replacement_lists_preserved=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sdk', required=True, type=Path)
     parser.add_argument('--archive', required=True, type=Path)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--host-parameters', required=True, type=int)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--overlap-waveforms', action='store_true',
+                        help='Repaint complete shared waveform intervals across cell joins')
+    modes.add_argument('--without-osc-table-widgets', action='store_true',
+                       help='Diagnostic: retain Path scopes but remove only OSC wavetable drawings')
     args = parser.parse_args()
     if args.out.exists():
         parser.error('Output must be fresh')
@@ -145,7 +341,9 @@ def main():
             raise ValueError('Expected one plugin skin')
         source_bytes = archive.read(names[0])
         source = json.loads(source_bytes, object_pairs_hook=ui.Obj)
-        candidate, receipt = prepare(ui, source)
+        transform = (prepare_osc_table_isolation if args.without_osc_table_widgets else
+                     prepare_waveform_overlap if args.overlap_waveforms else prepare)
+        candidate, receipt = transform(ui, source)
         output = ''.join(line.lstrip(' ') for line in ui.dump_json(candidate).split('\n')) + '\n'
         if json.loads(output, object_pairs_hook=ui.Obj) != candidate:
             raise ValueError('Ordered JSON roundtrip failed')

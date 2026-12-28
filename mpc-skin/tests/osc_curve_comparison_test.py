@@ -97,6 +97,57 @@ class CurveComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Unrecognized curve geometry'):
             comparison.prepare(ui, source)
 
+    def test_overlapping_cells_preserve_the_full_trace_and_cover_old_seams(self):
+        get = comparison.get
+        for direct in (False, True):
+            source = self.fixture()
+            page = get(source, 'pageData')
+            definitions = get(get(page, 'componentDefinitions'), 'localComponentDefinitions')
+            for tab, prefix, y, height in zip(get(page, 'tabs')[:2],
+                    ('Overview source 1 scope', 'Source 1 scope'), (200, 144), (240, 204)):
+                nodes = get(get(tab, 'componentDefinition'), 'componentsData')
+                nodes[:] = [curves.cell(ui, definitions, f'{prefix} {point}',
+                    31+point*4, y, 4, height, list(range(100+point, 104+point)),
+                    0, 'ffff304a') for point in range(0, 96, 3)]
+            if direct:
+                source, _ = comparison.prepare(ui, source)
+                page = get(source, 'pageData')
+            before = copy.deepcopy(source)
+            candidate, receipt = comparison.prepare_waveform_overlap(ui, source)
+            self.assertEqual(source, before)
+            self.assertTrue(receipt['exact_inverse'])
+            self.assertEqual((receipt['old_waveform_cells'], receipt['new_waveform_cells']), (64, 96))
+            new_page = get(candidate, 'pageData')
+            self.assertEqual(get(new_page, 'tabs')[2], get(page, 'tabs')[2])
+            self.assertEqual(get(new_page, 'replacementStrings'), get(page, 'replacementStrings'))
+            old_definitions = get(get(page, 'componentDefinitions'), 'localComponentDefinitions')
+            new_definitions = get(get(new_page, 'componentDefinitions'), 'localComponentDefinitions')
+            self.assertEqual(new_definitions[:len(old_definitions)], old_definitions)
+            by_key = {get(d, 'key'): get(d, 'value') for d in new_definitions}
+            for tab in get(new_page, 'tabs')[:2]:
+                nodes = get(get(tab, 'componentDefinition'), 'componentsData')
+                self.assertEqual(len(nodes), 48)
+                starts = []
+                for node in nodes:
+                    component = get(node, 'componentData')
+                    point = int(get(component, 'name').split()[-1]);starts.append(point)
+                    data = get(get(get(by_key[get(component, 'type')], 'componentsData')[0], 'componentData'), 'data')
+                    self.assertEqual([get(data, field) for field in curves.LEVEL_KEYS],
+                        [f'Parameter {100+point+offset}' for offset in (0, 1, 2, 3, 3)])
+                    x, _, width, _ = map(int, get(get(node, 'bounds'), 'bounds').split())
+                    self.assertEqual((x, width), (31+point*4, 13))
+                    self.assertLessEqual(x+width, 31+385)
+                self.assertEqual(starts[0], 0)
+                self.assertEqual(starts[-1], 93)
+                self.assertEqual({p for start in starts for p in range(start, start+4)}, set(range(97)))
+                for boundary in range(3, 96, 3):
+                    clearance = max(min(boundary-start, start+3-boundary)*4
+                                    for start in starts if start < boundary < start+3)
+                    self.assertGreaterEqual(clearance, 4,
+                        'Every old join lies inside a complete stroke, beyond its two-pixel radius and antialiasing')
+            with self.assertRaisesRegex(ValueError, 'refusing to compound'):
+                comparison.prepare_waveform_overlap(ui, candidate)
+
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()

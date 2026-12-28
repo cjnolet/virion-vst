@@ -15,6 +15,7 @@ import mpc_graphics
 import mpc_native_table_surface
 import mpc_source_panels
 import mpc_static_panels
+import mpc_native_curves
 
 
 def entries(value):
@@ -202,7 +203,7 @@ class NativeVisibilityTests(unittest.TestCase):
                         captions.append(node['componentData']['data']['text'])
                 with self.subTest(source=osc,algorithm=selected):
                     use_table=native_tabs and selected>=2
-                    self.assertEqual(sorted(point for point,_,_,_ in active),[] if use_table else list(range(0,96,3)))
+                    self.assertEqual(sorted(point for point,_,_,_ in active),[] if use_table else list(mpc_native_curves.WAVEFORM_CELL_STARTS))
                     if not native_tabs:
                         self.assertEqual(captions,['REFERENCE WAVE' if selected>=2 else 'WAVEFORM PREVIEW'])
                     if native_tabs:
