@@ -13348,7 +13348,7 @@
     "kind": "choice",
     "choices": [
       "All",
-      "User Files",
+      "User",
       "Uncategorized",
       "Lead",
       "Bass",
@@ -57703,7 +57703,7 @@
     "readonly": true,
     "choices": [
       "All",
-      "User Files",
+      "User",
       "Uncategorized",
       "Lead",
       "Bass",

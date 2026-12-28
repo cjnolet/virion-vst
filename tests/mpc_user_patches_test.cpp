@@ -1,0 +1,89 @@
+#include "mpc_resources.h"
+#include "../mpc/Virion/src/PresetLibrary.hpp"
+#include <iostream>
+
+namespace fs=std::filesystem;
+void check(bool ok,const char* message) {
+    if(!ok)throw std::runtime_error(message);
+}
+void copyFixture(const fs::path& source,const fs::path& destination) {
+    fs::create_directories(destination.parent_path());
+    fs::copy_file(source,destination);
+}
+int main(int argc,char** argv) {
+    check(argc==2,"supply a disposable fixture directory");
+    const fs::path root=argv[1],usb=root/"Samsung USB",sd=root/"SD Card",nvme=root/"nvme";
+    // The SDK caches pluginFolder() at first use: establish the installed
+    // fixture before calling any resource helper, just as a fresh host does.
+    const auto installed=usb/"VST2 Plugins/FreqHeads - VST - Virion";
+    const auto* sourceFolder=std::getenv("MPC_PLUGIN_FOLDER");
+    check(sourceFolder!=nullptr,"MPC_PLUGIN_FOLDER supplies the factory fixture");
+    for(int i=1;i<=2;++i) {
+        const auto name="EDM-Soundbank-"+std::to_string(i)+".mid";
+        copyFixture(fs::path(sourceFolder)/"Content/Presets"/name,installed/"Content/Presets"/name);
+    }
+#ifdef _WIN32
+    _putenv_s("MPC_PLUGIN_FOLDER",installed.string().c_str());
+#else
+    setenv("MPC_PLUGIN_FOLDER",installed.string().c_str(),1);
+#endif
+    const auto bank=fs::path(mpc::contentPath("Presets/EDM-Soundbank-1.mid"));
+    copyFixture(bank,usb/"Virion/Patches/EDM/ROM bank.MID");
+    copyFixture(bank,sd/"Virion/Patches/Deep/Nested/Other.midi");
+    // Files elsewhere on a drive must not enter the library.
+    copyFixture(bank,usb/"Outside.mid");
+    copyFixture(bank,usb/"Virion/Old location.mid");
+    copyFixture(bank,usb/"Virion/Patches/Ignore.txt");
+    fs::create_directories(nvme/"Virion/Patches/Native");
+    virion::Patch native;native.cutoffHz=1234;
+    {
+        std::ofstream output(nvme/"Virion/Patches/Native/My patch.VIRION");
+        check(virion::saveSparsePreset(output,native),"write native fixture");
+    }
+    virion::VirusBank parsed;
+    {std::ifstream input(bank,std::ios::binary);check(virion::loadVirusBank(input,parsed),"read source MIDI bank");}
+    std::vector<uint8_t> bytes;
+    check(virion::encodeVirusSingle(parsed.patches.front(),bytes),"encode individual TI2 patch");
+    for(const auto* name:{"Single.SYX","Other.sysex"}) {
+        std::ofstream output(sd/"Virion/Patches/Deep"/name,std::ios::binary);
+        output.write(reinterpret_cast<const char*>(bytes.data()),std::streamsize(bytes.size()));
+    }
+    {std::ofstream output(usb/"Virion/Patches/Invalid.mid");output<<"not MIDI";}
+    {std::ofstream output(usb/"Virion/Patches/Invalid.virion");output<<"not a patch";}
+    {std::ofstream output(usb/"Virion/Patches/Oversized.syx",std::ios::binary);output.seekp(8*1024*1024);output.put(0);}
+    // Neither a directory loop nor a link to an external bank should be followed.
+    fs::create_directory_symlink(sd/"Virion/Patches",sd/"Virion/Patches/Deep/Loop");
+    fs::create_symlink(bank,sd/"Virion/Patches/Linked.mid");
+    fs::create_directory_symlink(usb,root/"USB alias");
+    const std::vector<fs::path> drives{sd,root/"Missing",nvme,usb,usb,root/"USB alias"};
+    size_t visits=0;bool restoredNative=false;
+    VirionPresetLibrary library;
+    library.loadFromDrives(drives,[&](size_t index,const VirionPresetEntry& entry,const virion::Patch& patch) {
+        check(index==visits++,"visitor receives contiguous program indices");
+        if(entry.name=="USER: My patch")restoredNative=patch.cutoffHz==1234;
+    });
+    check(library.entries.size()==515 && visits==515,"factory plus two 128-patch banks, two singles and one native patch");
+    check(library.userCount==259 && library.categories[1].size()==259,"all extracted bank patches belong to User");
+    check(library.categories[0].size()==515,"all imported patches are individually browsable");
+    check(library.rejectedFiles==3,"invalid and oversized files skipped without hiding valid siblings");
+    check(restoredNative,"native patch settings survive recursive import");
+    for(const int index:library.categories[1])check(index>=256 && library.entries[size_t(index)].user,"User excludes factory programs");
+    std::vector<std::string> names;
+    for(const auto& entry:library.entries)names.push_back(entry.name);
+    // Repeat with roots in another order; aliases and repeated drives must not duplicate patches.
+    auto reversed=drives;std::reverse(reversed.begin(),reversed.end());
+    library.loadFromDrives(reversed,[](size_t,const VirionPresetEntry&,const virion::Patch&){});
+    check(library.entries.size()==names.size(),"reloading replaces the library");
+    for(size_t i=0;i<names.size();++i)check(library.entries[i].name==names[i],"deterministic ordering across drive enumeration");
+    check(VirionPresetLibrary::isMpcDriveMount("/media/Samsung USB"),"MPC removable mount with spaces");
+    check(VirionPresetLibrary::isMpcDriveMount("/nvme"),"MPC internal NVMe mount");
+    check(!VirionPresetLibrary::isMpcDriveMount("/") && !VirionPresetLibrary::isMpcDriveMount("/media-other"),"ignore system mounts");
+    library.loadFromDrives({root/"Missing"},[](size_t,const VirionPresetEntry&,const virion::Patch&){});
+    check(library.entries.size()==256 && library.userCount==0,"absent patch folders leave factory library intact");
+    check(!fs::exists(root/"Missing"),"startup scan does not create folders");
+    const auto discovered=VirionPresetLibrary::driveRoots();
+    check(std::find(discovered.begin(),discovered.end(),usb)!=discovered.end(),"startup discovers the installation drive");
+    library.load();
+    check(library.userCount>=128,"default startup loader finds individual bank patches in Virion/Patches");
+    std::cout<<"PASS: recursive multi-drive User patches, individual MIDI bank extraction, native/SysEx import, deterministic deduplication and invalid-file isolation\n";
+}

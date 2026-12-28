@@ -703,7 +703,7 @@ def main():
     if preset_source.exists():
         presets=json.loads(preset_source.read_text())
         names=['Uncategorized','Lead','Bass','Pad','Decay','Pluck','Acid','Classic','Arpeggiator','Effects','Drums','Percussion','Input','Vocoder','Favourite 1','Favourite 2','Favourite 3','Organ','Piano','String','FM','Digital','Atomizer']
-        categories=[dict(name='All',programs=list(range(len(presets)))),dict(name='User Files',programs=[])]
+        categories=[dict(name='All',programs=list(range(len(presets)))),dict(name='User',programs=[])]
         for tag,name in enumerate(names):
             matches=[i for i,preset in enumerate(presets) if tag in ([c for c in preset['categories'] if 0<c<len(names)] or [0])]
             categories.append(dict(name=name,programs=matches))
