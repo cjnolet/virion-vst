@@ -27,6 +27,8 @@ struct TIModulationSettings {
     std::array<std::int8_t, 5> lfo1Depths{};
     std::array<std::int8_t, 5> lfo2Depths{};
     std::uint8_t portamento = 0, noiseColor = 64, bendUp = 66, bendDown = 62;
+    // TI page B 28: 0 Linear, 1 Exponential. Older native patches were linear.
+    std::uint8_t benderScale = 0;
     std::uint8_t classicFmSource = 0, classicFmAmount = 0, punch = 0;
     std::int8_t filterFmDepth = 0, velocityFmDepth = 0;
     double lfo3Rate = .01;

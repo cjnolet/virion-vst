@@ -1237,6 +1237,13 @@ public:
         const int browserCategory=getInt(kBrowserCategoryIndex),browserPage=getInt(kBrowserPageIndex);
         const float priorKeyMode=getNormalised(kKeyModeIndex);
         setNormalised(kKeyModeIndex,0);
+        std::array<float,kPitchBendParameters.size()> priorBend{};
+        for(size_t i=0;i<priorBend.size();++i) {
+            const int index=kPitchBendParameters[i];
+            priorBend[i]=getNormalised(index);
+            const auto& parameter=param(index);
+            setNormalised(index,parameter.toNormalised(parameter.def));
+        }
         // Chunks from before the selection markers leave those IDs absent.
         std::array<float,3> priorChoices{};
         for(size_t osc=0;osc<3;++osc) {
@@ -1300,6 +1307,8 @@ public:
         if(!restored)for(size_t lfo=0;lfo<kLfoWaveBindings.size();++lfo)
             setNormalised(kLfoWaveBindings[lfo].extra,priorLfoExtras[lfo]);
         if(!restored)setNormalised(kKeyModeIndex,priorKeyMode);
+        if(!restored)for(size_t i=0;i<priorBend.size();++i)
+            setNormalised(kPitchBendParameters[i],priorBend[i]);
         syncMonoSwitch();
         syncLfoWaveforms();
         if(restored && savedSharedChoiceOpen_ && savedSharedChoiceOwner_>=0 &&
@@ -1384,6 +1393,11 @@ public:
     bool formatValue(int index,float plain,std::string& out) override {
         if(const int slot=softNameEditorSlot(index);slot>=0) {formatSoftKnobCaption(slot,out);return true;}
         if(scopePaths_ && scopePathParameter(index))return virion_scope_paths::format(plain,out);
+        if(index==kPitchBendParameters[0] || index==kPitchBendParameters[1]) {
+            const int semitones=int(plain)-64;
+            out=(semitones>0?"+":"")+std::to_string(semitones)+" st";
+            return true;
+        }
         if(index==kSettingsMissedCallbacksIndex) {
             const auto count=publishedMissedCallbacks_.load(std::memory_order_acquire);
             constexpr std::array<const char*,4> labels{{"Ready","Underrun","Late","Both"}};
@@ -4124,8 +4138,10 @@ private:
             if(event.isNoteOn()) {
                 if(ready_.load(std::memory_order_relaxed))noteOnRender(event.note(),event.velocity());
             } else if(event.isNoteOff())noteOffRender(event.note(),event.velocity());
-            else if(event.isPitchBend())
-                forEachRenderBank([&](virion::Engine& bank){bank.midiPitchBend(event.pitchBend()/8192.0);});
+            else if(event.isPitchBend()) {
+                const int bend=event.pitchBend();
+                forEachRenderBank([&](virion::Engine& bank){bank.midiPitchBend(bend/(bend<0?8192.0:8191.0));});
+            }
             else if(event.isAllNotesOff()) {
                 if(event.controller()==120) {
                     panicRenderBanks();

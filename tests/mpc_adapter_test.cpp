@@ -538,8 +538,8 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+1,
-          "native fields include modulation, LFO state, independent effect bypass and Key Mode");
+    check(kNativeFieldCount==455+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+2,
+          "native fields include modulation, LFO state, independent effect bypass, Key Mode and Bender Scale");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
     for(size_t osc=0;osc<3;++osc) {
@@ -4434,6 +4434,15 @@ void testCompactHostParameters() {
     check(effect->getParameter(effect,amountHost)==edit,"published automation still reaches the last modulation route");
     check(effect->dispatcher(effect,effSetChunk,1,VstIntPtr(state.size()),const_cast<uint8_t*>(state.data()),0)==1 &&
           effect->getParameter(effect,amountHost)==saved,"an old ID-based chunk restores through the compact interface");
+    const std::array<float,3> bendEdits{{76,0,1}};
+    for(size_t i=0;i<bendEdits.size();++i) {
+        const int canonical=kPitchBendParameters[i],physical=plugin.hostParameter(canonical);
+        const float normal=plugin.param(canonical).toNormalised(bendEdits[i]);
+        check(physical>=0,"each Settings bend control has a compact host slot");
+        effect->setParameter(effect,physical,normal);
+        check(plugin.get(canonical)==bendEdits[i] && effect->getParameter(effect,physical)==normal,
+              "the compact host can edit bend range and scale");
+    }
     for(uint32_t slot=0;slot<VirionPresetLibrary::factoryCount;++slot) {
         const auto preset=factoryPresetReference(slot);
         check(effect->dispatcher(effect,effSetChunk,1,VstIntPtr(preset.size()),const_cast<uint8_t*>(preset.data()),0)==1 &&

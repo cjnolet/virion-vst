@@ -298,6 +298,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     }
     if (ti.enabled) {
         ti.noiseColor = get(39); ti.bendUp = get(154); ti.bendDown = get(155);
+        ti.benderScale = std::min(get(156),1u);
         ti.classicFmSource = std::min(get(162),6u);
         ti.classicFmAmount = get(27); ti.filterFmDepth = rawDepth(30); ti.velocityFmDepth = rawDepth(178);
         ti.punch = get(164);

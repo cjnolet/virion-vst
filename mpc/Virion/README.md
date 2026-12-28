@@ -227,6 +227,12 @@ Under **SETTINGS**, **Patch Gain** recalls the preset's linear gain coefficient.
 plugin output from mute to +12 dB, starts at 0 dB, and saves with the MPC
 project. Loading a preset keeps the current Master setting.
 
+**Bend Up** and **Bend Down** in **SETTINGS** set the signed change at each end of
+the pitch wheel, from −64 to +63 semitones. **Bender Scale** selects a Linear
+response or the TI2-style Exponential response for finer control near center.
+All three save with the preset, including the values imported from TI2 SysEx.
+Q-Links 5–7 edit the three controls on the Settings page.
+
 The three Soft Knobs on Main follow the loaded TI preset's assignments.
 Tap a knob's caption to choose a TI2 label. Choose **Auto (assignment)** to
 show the target or effect type. An explicitly saved **Mix** label is retained.

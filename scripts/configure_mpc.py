@@ -313,6 +313,8 @@ def generate_header(parameters):
     byid={p['id']:i for i,p in enumerate(parameters)}
     lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>',f'constexpr int kParamCount={len(parameters)};',
            f'constexpr int kKeyModeIndex={byid["keyMode"]},kMonoSwitchIndex={byid["ui.voice.mono"]},kLastMonoModeIndex={byid["ui.voice.lastMonoMode"]};',
+           'inline constexpr std::array<int,3> kPitchBendParameters{'+
+               ','.join(str(byid[f'tiModulation.{field}']) for field in ('bendUp','bendDown','benderScale'))+'};',
            f'inline constexpr std::array<int,{len(editable)}> kEditableParameters{{'+','.join(map(str,editable))+'};',
            f'inline constexpr std::array<int,{len(patch_parameters)}> kPatchParameters{{'+','.join(map(str,patch_parameters))+'};',
            'inline constexpr std::array<int,4> kAmpParameters{'+','.join(str(byid['amplitude.'+s]) for s in ['attack','decay','sustain','release'])+'};',
@@ -712,6 +714,10 @@ def main():
         key=parameter['id']
         if key=='keyMode':parameter.update(name='Key Mode / Legato')
         if key=='tiModulation.portamento':parameter.update(name='Portamento / Glide',readonly=False,menuChoices=['Off']+[str(n) for n in range(1,128)])
+        if key in ('tiModulation.bendUp','tiModulation.bendDown'):
+            parameter.update(name='Bend Up' if key.endswith('Up') else 'Bend Down',readonly=False)
+        if key=='tiModulation.benderScale':
+            parameter.update(name='Bender Scale',kind='choice',max=1,choices=['Linear','Exponential'],readonly=True)
         if key=='gain':parameter['name']='Patch'
         if key in ('pulseWidth','pulseWidth2'):parameter.update(min=0,max=100)
         if key in ('classic0.keyFollow','classic1.keyFollow'):parameter.update(min=-64,max=64,default=32,scale=1/32,unit='',skew=2.409420839653209)
@@ -757,7 +763,7 @@ def main():
                                    default=0,choices=lfo_shapes.copy(),scale=1,unit='',readonly=True,ui_control=True))
     ui_specs=[]
     for parameter in parameters:
-        if parameter['id']=='ui.voice.mono':continue  # Direct toggle; Key Mode owns the picker.
+        if parameter['id'] in ('ui.voice.mono','tiModulation.benderScale'):continue  # Direct toggles.
         if (parameter.get('readonly') and not parameter.get('ui_control')) or (parameter['id'].startswith('browser.') and parameter['id']!='browser.category'):continue
         options=parameter.get('menuChoices',parameter.get('choices',['Off','On'] if parameter['kind']=='bool' else []))
         if not options:continue

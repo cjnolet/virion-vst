@@ -27,6 +27,7 @@ import mpc_navigation
 import mpc_main_panel
 import mpc_soft_knob_settings
 import mpc_osc_overview
+import mpc_pitch_bend_settings
 import mpc_ti_matrix
 
 from PIL import Image, ImageDraw, ImageFont
@@ -71,6 +72,9 @@ def envelope_panel_geometry(index,native_tabs):
 
 
 def value(p):
+    if p['id'] in mpc_pitch_bend_settings.RANGES:
+        semitones=round(p['default'])-64
+        return f'{semitones:+d} st' if semitones else '0 st'
     if p['id']=='project.masterVolume':
         setting=round(p['default'])
         unity=p['unity']
@@ -169,6 +173,7 @@ def build_pages(parameters,*,native_tabs=False):
     filters=['cutoffHz','resonanceQ','cutoff2Hz','resonance2Q']
     macros=[f'macro.{k}' for k in ['brightness','resonance','movement','character','attack','release','space','width']]
     used.update(table[key] for key in ('gain','project.masterVolume'))  # Settings or legacy header levels.
+    used.update(table[key] for key in mpc_pitch_bend_settings.PARAMETERS)
     if native_tabs:
         used.update(table[key] for key in macros)
         page('MAIN','PERFORMANCE',filters,'performance')
@@ -244,7 +249,7 @@ def build_pages(parameters,*,native_tabs=False):
         page('ARP','ARPEGGIATOR' if start==0 else 'ARPEGGIATOR 17-32',arp_settings+steps,'arpgrid')
         if native_tabs:pages[-1]['arp_steps']=(start,stop)
     if native_tabs:
-        page('SETTINGS','SETTINGS',[*VOICE_SETTINGS,'gain','project.masterVolume'],'settings')
+        page('SETTINGS','SETTINGS',[*VOICE_SETTINGS,*mpc_pitch_bend_settings.PARAMETERS,'gain','project.masterVolume'],'settings')
         page('SETTINGS','SETTINGS 2',[*(setting[0] for setting in ENGINE_SETTINGS),
                                             'project.engineWorkers'],'settingsadvanced')
     missing=set(range(len(parameters)))-used
@@ -349,7 +354,8 @@ def build(sdk, *, native_tabs=False):
         if not exists:
             defined.add(key)
             title=caption or theme.title(p)
-            bipolar=p['min']<0 or (style in ('sourceRow','mixer','mixerMain') and p['id']=='oscillatorMix')
+            bipolar=p['min']<0 or p['id'] in mpc_pitch_bend_settings.RANGES or (
+                style in ('sourceRow','mixer','mixerMain') and p['id']=='oscillatorMix')
             has_options=(p['kind']=='choice' or p.get('menuChoices')) and p['id']!='tiModulation.portamento'
             opens_menu=has_options and p['id'] not in (
                 'unison','oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel')
@@ -590,6 +596,9 @@ def build(sdk, *, native_tabs=False):
                     children.append(control(index,x,180,120,124,'mixerMain',title))
                     slots.append(dict(index=index,x=x,y=180,w=120,h=124,style='mixerMain',caption=title))
                     mapping[f'Q-Link {q}']=index
+                d.rounded_rectangle((488,92,1256,310),radius=8,fill=PANEL,outline=EDGE)
+                mpc_pitch_bend_settings.build(SimpleNamespace(ui=ui,byid=byid,control=control,
+                    define=define,label=label,children=children,slots=slots,mapping=mapping))
                 mpc_soft_knob_settings.build(SimpleNamespace(ui=ui,byid=byid,draw=d,font=font,
                     children=children,mapping=mapping,define=define,label=label,definitions=definitions))
             else:
@@ -1018,8 +1027,13 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding):
                 d.text((x+w/2,y+value_mid),value(p),font=font(18 if p['kind']=='bool' else value_size),fill=WHITE,anchor='mm')
             elif style in ('mixer','mixerMain'):
                 d.text((x+w/2,y+12),slot['caption'],font=font(17 if style=='mixerMain' else 16),fill=WHITE,anchor='mm')
-                paste(im,f'knob-80-{"bi" if p["min"]<0 or p['id']=='oscillatorMix' else "uni"}.png',x+(w-80)//2,y+26,norm(p))
+                bipolar=p['min']<0 or p['id']=='oscillatorMix' or p['id'] in mpc_pitch_bend_settings.RANGES
+                paste(im,f'knob-80-{"bi" if bipolar else "uni"}.png',x+(w-80)//2,y+26,norm(p))
                 d.text((x+w/2,y+slot['h']-11),value(p),font=font(18),fill=WHITE,anchor='mm')
+            elif style=='benderScale':
+                d.rectangle((x,y,x+w-1,y+slot['h']-1),fill='#18191d')
+                d.text((x+w/2,y+14),slot['caption'],font=font(15),fill=WHITE,anchor='mm')
+                d.text((x+w/2,y+48),value(p),font=font(19),fill=WHITE,anchor='mm')
             elif style=='unisonHeader':
                 d.text((x,y+14),'UNISON',font=font(16),fill=WHITE);paste(im,'knob-48-uni.png',x+96,y,norm(p));d.text((x+158,y+12),value(p),font=font(21),fill=WHITE)
             elif style=='mainfilter':

@@ -108,6 +108,52 @@ void glide() {
         check(std::abs(offset-expected)<1e-10,"rate-independent portable glide coefficient");
     }
 }
+
+void pitchBendSettings() {
+    using namespace virion;
+    auto patch=tone(KeyMode::poly);
+    patch.tiModulation.enabled=true;
+    patch.tiModulation.bendUp=100;
+    patch.tiModulation.bendDown=52;
+    Engine voice;
+    check(voice.setPatch(patch),"pitch bend fixture without Soft Knob assignments");
+    voice.noteOn(69,100);
+    const auto expectBend=[](Engine& engine,double semitones,const char* message) {
+        render(engine,16000);
+        const double measured=12*std::log2(frequency(render(engine,8192))/440);
+        if(std::abs(measured-semitones)>=.03)
+            std::cerr<<"bend expected="<<semitones<<" measured="<<measured<<'\n';
+        check(std::abs(measured-semitones)<.03,message);
+        check(engine.activeVoices()==1,"pitch bend retains the held voice");
+    };
+
+    voice.midiPitchBend(1);
+    expectBend(voice,36,"full upward bend exceeds the former 24-semitone cap");
+    voice.midiPitchBend(-1);
+    expectBend(voice,-12,"downward bend uses its own signed range");
+    voice.midiPitchBend(0);
+    expectBend(voice,0,"wheel center returns to the original pitch");
+    voice.midiPitchBend(.5);
+    expectBend(voice,18,"linear scale is proportional to wheel travel");
+    patch.tiModulation.bendUp=76;
+    check(voice.setPatch(patch),"edit the range while the wheel and note are held");
+    expectBend(voice,6,"live range edit recalculates the held bend");
+    patch.tiModulation.benderScale=1;
+    check(voice.setPatch(patch),"edit the bender scale without retriggering");
+    expectBend(voice,3.75,"exponential scale gives the TI2 half-wheel response");
+
+    auto authored=tone(KeyMode::poly);
+    authored.tiModulation.bendUp=57;
+    authored.tiModulation.bendDown=71;
+    Engine native;
+    check(native.setPatch(authored),"native patch without TI import metadata");
+    native.noteOn(69,100);
+    native.midiPitchBend(1);
+    expectBend(native,-7,"authored patch can reverse the upward wheel direction");
+    native.midiPitchBend(-1);
+    expectBend(native,7,"authored patch can reverse the downward wheel direction");
+}
+
 void bankGlideHistory() {
     using namespace virion;
     for(double rate:{44100.,48000.,96000.})for(unsigned glideValue:{1u,64u,127u}) {
@@ -211,6 +257,46 @@ void persistence() {
     for(int mode=0;mode<=5;++mode){VirusSingle source;source.parameterCount=512;source.parameters[94]=mode;source.parameters[5]=73;
         const auto imported=importVirusSingle(source);check(imported.patch.keyMode==KeyMode(mode)&&imported.patch.tiModulation.portamento==73,"SysEx A94/A5 mapped");}
 }
+
+void bendPersistence() {
+    using namespace virion;
+    VirusSingle source;
+    source.parameters[154]=76;
+    source.parameters[155]=0;
+    source.parameters[156]=1;
+    const auto imported=importVirusSingle(source).patch;
+    const auto matches=[](const Patch& patch,unsigned scale) {
+        return patch.tiModulation.bendUp==76 && patch.tiModulation.bendDown==0 &&
+            patch.tiModulation.benderScale==scale;
+    };
+    check(matches(imported,1),"TI SysEx B26/B27/B28 restores signed ranges and scale");
+    source.parameters[156]=0;
+    check(matches(importVirusSingle(source).patch,0),"TI SysEx also restores Linear");
+    auto patch=tone(KeyMode::poly);
+    patch.tiModulation.bendUp=76;
+    patch.tiModulation.bendDown=0;
+    patch.tiModulation.benderScale=1;
+    Patch loaded;
+    for(bool sparse:{false,true}) {
+        std::stringstream saved;
+        check(sparse?saveSparsePreset(saved,patch):savePreset(saved,patch),"save bender settings");
+        check(loadPreset(saved,loaded) && matches(loaded,1),"bender controls round trip");
+    }
+    std::stringstream saved;
+    check(savePreset(saved,patch),"save complete bender fixture");
+    auto legacy=saved.str();
+    const std::string scaleField="tiModulation.benderScale 1\n";
+    const auto pos=legacy.find(scaleField);
+    check(pos!=std::string::npos,"complete preset contains scale field");
+    legacy.erase(pos,scaleField.size());
+    std::stringstream full(legacy),sparse("VirionPatch 3\ntiModulation.bendUp 76\ntiModulation.bendDown 0\n");
+    check(loadPreset(full,loaded) && matches(loaded,0),"old full presets retain range and default to Linear");
+    loaded.tiModulation.benderScale=1;
+    check(loadPreset(sparse,loaded) && matches(loaded,0),"old sparse presets retain range and default to Linear");
+    std::stringstream invalid("VirionPatch 3\ntiModulation.benderScale 2\n");
+    check(!loadPreset(invalid,loaded) && matches(loaded,0),"invalid scale does not replace the patch");
+}
+
 void effectTails() {
     using namespace virion;
     Engine e;auto p=tone(KeyMode::mono4);
@@ -244,4 +330,4 @@ void blocksAndAllocation() {
     check(a.activeVoices()==1,"new Hold phrase releases old chord");a.allNotesOff();render(a,128);check(a.activeVoices()==0,"Hold obeys all notes off");
 }
 }
-int main(){modes();legatoEnvelopes();glide();bankGlideHistory();recoveredVelocity();persistence();effectTails();blocksAndAllocation();std::cout<<"PASS: key modes, legato, glide, shared bank history, stack, sustain, presets, import, allocation\n";}
+int main(){modes();legatoEnvelopes();glide();pitchBendSettings();bankGlideHistory();recoveredVelocity();persistence();bendPersistence();effectTails();blocksAndAllocation();std::cout<<"PASS: key modes, legato, glide, pitch bend, shared bank history, stack, sustain, presets, import, allocation\n";}

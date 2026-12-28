@@ -1746,6 +1746,23 @@ class MpcSkinTests(unittest.TestCase):
         self.assertTrue(detail['native_hidden'])
         self.assertNotIn('NativeMoreScene9',self.defs)
 
+    def test_native_tab_settings_has_pitch_bend_controls(self):
+        self._require_native_tabs()
+        byid={parameter['id']:index for index,parameter in enumerate(self.params)}
+        page=next(page for page in self.layout if page['kind']=='settings')
+        slots={slot['index']:slot for slot in page['slots']}
+        up,down,scale=(byid[f'tiModulation.{field}'] for field in ('bendUp','bendDown','benderScale'))
+        for index in (up,down):
+            knob=self._control_definition(page,slots[index])
+            self.assertTrue(any(node['componentData']['type']=='Knob' for node in knob['componentsData']))
+            self.assertEqual((self.params[index]['min'],self.params[index]['max']),(0,127))
+        self.assertEqual(self.params[scale]['choices'],['Linear','Exponential'])
+        self.assertNotIn('ui.choice.tiModulation.benderScale.open',byid)
+        switch=self._control_definition(page,slots[scale])
+        self.assertTrue(any(action['handler']=='Toggle Switch' for action in switch['actions']))
+        links=self._native_screen_qlinks(self._page_tab(page))
+        self.assertEqual([links[f'Q-Link {link}'] for link in (5,6,7)],[up,down,scale])
+
     def test_native_tab_settings_has_project_engine_controls(self):
         self._require_native_tabs()
         byid={parameter['id']:index for index,parameter in enumerate(self.params)}

@@ -556,6 +556,7 @@ tiModulation.portamento 0
 tiModulation.noiseColor 64
 tiModulation.bendUp 66
 tiModulation.bendDown 62
+tiModulation.benderScale 0
 tiModulation.classicFmSource 0
 tiModulation.classicFmAmount 0
 tiModulation.filterFmDepth 0

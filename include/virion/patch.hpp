@@ -293,6 +293,9 @@ inline Patch sanitized(Patch patch, double sampleRate) {
     for (auto& slot : patch.modulationMatrix)
         for (auto& target : slot.targets) target.amount = bounded(target.amount, -48.0, 48.0, 0.0);
     auto& ti = patch.tiModulation;
+    ti.bendUp = std::min<unsigned>(ti.bendUp,127);
+    ti.bendDown = std::min<unsigned>(ti.bendDown,127);
+    ti.benderScale = std::min<unsigned>(ti.benderScale,1);
     const auto depth = [](std::int8_t value) { return std::clamp<int>(value, -64, 63); };
     for (auto& slot : ti.slots) {
         if (slot.source >= 40) slot.source = 0;
