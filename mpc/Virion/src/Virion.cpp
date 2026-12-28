@@ -1573,7 +1573,11 @@ public:
             }
             return true;
         }
-        if(index==kVisualFrameIndex){out="0.1.24";return true;}
+        if(index==kVisualFrameIndex){
+            const int revision=info().version;
+            char text[32];std::snprintf(text,sizeof(text),"%d.%d.%d",revision/10000,(revision/100)%100,revision%100);
+            out=text;return true;
+        }
         const auto& id=param(index).id;
         for(const int follow:kClassicKeyFollowParameters)if(index==follow) {
             const double displayed=plain;
