@@ -2848,7 +2848,16 @@ private:
                         const auto shift = 4 * rateMod + (voice.note - 60.) * setup.keyFollow / (12 * 127.);
                         rate = std::clamp(rate * std::exp2(std::clamp(shift,-8.,8.)), .01, 40.);
                     }
-                    value = sampleLfo(voice.tiLfo[i], tiLfoWave(i), rate);
+                    const auto wave = tiLfoWave(i);
+                    if (i < 2 && setup.envelope && !setup.trigger && wave == LfoWave::saw) {
+                        // TI's untriggered saw envelope plays a positive decay
+                        // over half the free period, then returns to zero.
+                        auto& oneShot = voice.tiLfo[i];
+                        value = 1. - oneShot.phase();
+                        oneShot.advance(2. * rate, sampleRate_);
+                    } else {
+                        value = sampleLfo(voice.tiLfo[i], wave, rate);
+                    }
                     if (setup.envelope && voice.tiLfo[i].wrapped()) voice.lfoComplete[i] = true;
                 }
             }
@@ -2931,6 +2940,26 @@ private:
         const auto l1 = voice.lfoOutput[0];
         const auto l2 = voice.lfoOutput[1];
         const auto l3 = voice.lfoOutput[2];
+        // Fixed depths are consumed below in this control tick. Ordinary
+        // destinations retain their order relative to the fixed LFO outputs.
+        std::array<unsigned, 2> lateDestinations{};
+        std::array<double, 2> lateContributions{};
+        for (unsigned i = 0; i < 2; ++i) {
+            const auto& lfo = setup.lfos[i];
+            const auto destination = lfo.destination;
+            if (!destination || tiMatrixDepthLeg(destination) >= 0) continue;
+            const double contribution = voice.lfoOutput[i] *
+                std::clamp(lfo.amount/64. + offsets[100+i], -1., 1.);
+            const bool fixedDepth = (destination >= 45 && destination <= 49) ||
+                                    (destination >= 52 && destination <= 56);
+            // Keep the LFO 1 → LFO 2 assignable amount dependency in order.
+            if (fixedDepth || destination == 100 || destination == 101) {
+                offsets[destination] += contribution;
+            } else {
+                lateDestinations[i] = destination;
+                lateContributions[i] = contribution;
+            }
+        }
         const auto depth = [&](unsigned i, unsigned n, unsigned id) {
             const auto& values = i ? setup.lfo2Depths : setup.lfo1Depths;
             return std::clamp(values[n]/64. + offsets[id], -1., 1.);
@@ -2947,9 +2976,7 @@ private:
         offsets[24] += l2 * depth(1,2,54); offsets[25] += l2 * depth(1,3,55);
         offsets[3] += l2 * depth(1,4,56);
         for (unsigned i = 0; i < 2; ++i) {
-            if (setup.lfos[i].destination && tiMatrixDepthLeg(setup.lfos[i].destination) < 0)
-                offsets[setup.lfos[i].destination] +=
-                voice.lfoOutput[i] * std::clamp(setup.lfos[i].amount/64. + offsets[100+i], -1., 1.);
+            if (lateDestinations[i]) offsets[lateDestinations[i]] += lateContributions[i];
         }
         const auto fixed = l3 * std::clamp(setup.lfos[2].amount/127. + offsets[58], 0., 1.);
         const auto lfo3Target = setup.lfos[2].destination;

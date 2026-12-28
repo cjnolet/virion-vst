@@ -129,11 +129,101 @@ void fullMatrixCapacity() {
     trackAllocations=false;
     check(allocations==0,"maximum matrix rendering and live update allocate nothing");
 }
+void tiSawEnvelope() {
+    using namespace virion;
+    for (const double rate : {44100., 48000.}) {
+        const auto duration = static_cast<std::size_t>(rate / 16.);
+        const auto capture = [&](int amount, bool envelope) {
+            auto engine = std::make_unique<Engine>();
+            Patch patch;
+            patch.oscillator1 = patch.oscillator2 = Waveform::sine;
+            patch.filter1Mode = patch.filter2Mode = FilterMode::bypass;
+            patch.amplitude = {0., 0., 1., .01};
+            patch.gain = .08;
+            patch.lfos[1].waveform = LfoWave::saw;
+            patch.lfos[1].rateHz = 8.;
+            patch.tiModulation.enabled = true;
+            patch.tiModulation.lfos[1].envelope = envelope;
+            patch.tiModulation.lfos[1].destination = 1;
+            patch.tiModulation.lfos[1].amount = static_cast<std::int8_t>(amount);
+            check(engine->setPatch(patch), "TI saw envelope patch configures");
+            engine->prepare(rate);
+            engine->noteOn(69, 127);
+            return render(*engine, 2 * duration);
+        };
+        const auto carrier = capture(0, true);
+        const auto risingVolume = capture(32, true);
+        const auto fallingVolume = capture(-32, true);
+        const auto repeatingSaw = capture(32, false);
+        const auto relativePower = [&](const Audio& audio, std::size_t start, std::size_t end) {
+            return power(audio.left, start, end) / power(carrier.left, start, end);
+        };
+        check(relativePower(risingVolume, 64, 512) > 1.6 &&
+              relativePower(fallingVolume, 64, 512) < .5,
+              "TI saw envelope starts positive for both modulation polarities");
+        const auto beforeEnd = relativePower(risingVolume, duration - 512, duration - 64);
+        check(beforeEnd > 1. && beforeEnd < 1.25,
+              "TI saw envelope decays toward the unmodulated carrier");
+        check(std::equal(risingVolume.left.begin() + duration + 64, risingVolume.left.end(),
+                         carrier.left.begin() + duration + 64) &&
+              std::equal(fallingVolume.right.begin() + duration + 64, fallingVolume.right.end(),
+                         carrier.right.begin() + duration + 64),
+              "after a half period the TI saw envelope stops modulating");
+        check(relativePower(repeatingSaw, 64, 512) < .5,
+              "the ordinary TI saw LFO remains bipolar");
+    }
+}
+void tiAssignableLfoDepth() {
+    using namespace virion;
+    Patch patch;
+    patch.oscillator1 = patch.oscillator2 = Waveform::sine;
+    patch.filter1Mode = FilterMode::lowpass12;
+    patch.filter2Mode = FilterMode::bypass;
+    patch.cutoffHz = 270.;
+    patch.amplitude = {0., 0., 1., .01};
+    patch.gain = .08;
+    patch.tiModulation.enabled = true;
+    for (auto& lfo : patch.lfos) lfo = {LfoWave::square, .1, false, 1.};
+    const auto capture = [](const Patch& settings) {
+        auto engine = std::make_unique<Engine>();
+        check(engine->setPatch(settings), "TI assignable LFO depth patch configures");
+        engine->prepare(44100.);
+        engine->noteOn(69, 127);
+        // Both square LFOs stay at +1 for this entire render.
+        return render(*engine, 4096);
+    };
+    const auto sameAudio = [](const Audio& a, const Audio& b) {
+        return a.left == b.left && a.right == b.right;
+    };
+    auto pitchFixed = patch;
+    pitchFixed.tiModulation.lfo1Depths[0] = 32;
+    auto pitchAssigned = patch;
+    pitchAssigned.tiModulation.lfos[1].destination = 45;
+    pitchAssigned.tiModulation.lfos[1].amount = 32;
+    const auto pitchOracle = capture(pitchFixed);
+    check(!sameAudio(pitchOracle, capture(patch)) && sameAudio(pitchOracle, capture(pitchAssigned)),
+          "assignable LFO 2 reaches the fixed LFO 1 pitch depth this tick");
+    pitchAssigned.tiModulation.lfos[0].destination = 101;
+    pitchAssigned.tiModulation.lfos[0].amount = 16;
+    pitchAssigned.tiModulation.lfos[1].amount = 16;
+    check(sameAudio(pitchOracle, capture(pitchAssigned)),
+          "LFO 1 still updates the LFO 2 assignable amount before its contribution");
+    auto cutoffFixed = patch;
+    cutoffFixed.tiModulation.lfo2Depths[2] = -32;
+    auto cutoffAssigned = patch;
+    cutoffAssigned.tiModulation.lfos[0].destination = 54;
+    cutoffAssigned.tiModulation.lfos[0].amount = -32;
+    const auto cutoffOracle = capture(cutoffFixed);
+    check(!sameAudio(cutoffOracle, capture(patch)) && sameAudio(cutoffOracle, capture(cutoffAssigned)),
+          "assignable LFO 1 reaches the fixed LFO 2 cutoff depth with signed amount");
+}
 }
 
 int main() {
     using namespace virion;
     fullMatrixCapacity();
+    tiSawEnvelope();
+    tiAssignableLfoDepth();
     check(filterPower(FilterMode::lowpass12, 100) > 1000 * filterPower(FilterMode::lowpass12, 5000), "LP12 response");
     check(filterPower(FilterMode::lowpass12, 5000) > 100 * filterPower(FilterMode::lowpass24, 5000), "LP24 steeper slope");
     check(filterPower(FilterMode::highpass12, 5000) > 500 * filterPower(FilterMode::highpass12, 100), "HP12 response");

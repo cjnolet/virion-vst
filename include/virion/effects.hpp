@@ -357,8 +357,11 @@ public:
             const bool classicMono=importedTI_ && !expanded_ && baseSettings_.delayType==0 &&
                 (baseSettings_.delayMode==1 || baseSettings_.delayMode==2);
             const bool classicTwoToOne=classicMono && baseSettings_.delayMode==2;
-            const double left=delay_[0].read(rate_*c[delayTime]);
-            const double right=delay_[1].read(rate_*c[delayTime]*(classicTwoToOne?.5:1.));
+            const auto times = importedTI_ && baseSettings_.delayType==1
+                ? extended_.preparedDelayTimes()
+                : std::array<double,2>{c[delayTime],c[delayTime]*(classicTwoToOne?.5:1.)};
+            const double left=delay_[0].read(rate_*times[0]);
+            const double right=delay_[1].read(rate_*times[1]);
             if(classicMono) {
                 // The imported carrier is .95*raw/127; the TI feedback is raw/128.
                 const auto feedback=c[delayFeedback]*(127.0/(128.0*.95));

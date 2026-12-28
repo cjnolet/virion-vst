@@ -25,6 +25,49 @@ std::vector<Stereo> render(Effects& fx,unsigned length=12000){
     return out;
 }
 double difference(const std::vector<Stereo>& a,const std::vector<Stereo>& b){double sum=0;for(unsigned i=0;i<a.size();++i)sum+=std::abs(a[i].left-b[i].left)+std::abs(a[i].right-b[i].right);return sum;}
+void verifyTITapeClocks() {
+    for (const double rate : {44100.,48000.}) {
+        Effects effects;
+        effects.prepare(rate);
+        auto settings = dry();
+        settings.expanded = false;
+        settings.delayType = 1;
+        settings.delayMode = 1;
+        settings.delayFeedback = 0.;
+        settings.tapeLeftClock = 4;
+        settings.tapeRightClock = 2;
+        const auto measure = [&](const EffectsSettings& state, double tempo) {
+            effects.reset();
+            effects.setSettings(state,tempo,true,true);
+            const auto end = static_cast<unsigned>(rate);
+            std::array<unsigned,2> first{end,end};
+            for (unsigned frame = 0; frame < end; ++frame) {
+                const double impulse = frame == 0 ? .1 : 0.;
+                const auto output = effects.process({impulse,impulse});
+                if (first[0] == end && std::abs(output.left) > .001) first[0] = frame;
+                if (first[1] == end && std::abs(output.right) > .001) first[1] = frame;
+            }
+            return first;
+        };
+        check(measure(settings,120.) == std::array<unsigned,2>{0,0},
+              "Tape Clocked Send Off passes the dry sample immediately");
+        settings.delayMix = 1.;
+        for (const double tempo : {90.,120.}) {
+            const auto beat = static_cast<unsigned>(std::llround(60.*rate/tempo));
+            const std::array<unsigned,2> expected{beat,beat/2};
+            check(measure(settings,tempo) == expected,
+                  "TI Tape Clocked reads its independently stored stereo times");
+            auto shared = settings;
+            shared.delaySync = true;
+            shared.delayBeats = 2.;
+            check(measure(shared,tempo) == expected,
+                  "a saved common clock does not override the two Tape clocks");
+            std::swap(shared.tapeLeftClock,shared.tapeRightClock);
+            check(measure(shared,tempo) == std::array<unsigned,2>{expected[1],expected[0]},
+                  "swapping the Tape clocks swaps the first stereo echoes");
+        }
+    }
+}
 void verifyTIVariSlope() {
     Effects fx, reference;
     fx.prepare(48000);
@@ -550,6 +593,7 @@ void verifySelectiveTITailModules() {
 }
 }
 int main(){
+    verifyTITapeClocks();
     using namespace virion;
     DelayLine boundary;boundary.prepare(4);boundary.write(.25);
     check(boundary.read(std::nextafter(1.,2.))==.25,"fractional delay wrapping never indexes capacity");
