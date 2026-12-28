@@ -498,7 +498,7 @@ public:
             try {
                 auto& audio=*threadedAudio_;
                 try {
-                    audio.voices=std::make_unique<VirionVoiceWorkers>(engine_);
+                    audio.voices=std::make_unique<VirionVoiceWorkers>(engine_,hostRate_,oscillatorsReady_?48000:hostRate_);
                     while(audio.voices->preparedCount()<requested)
                         audio.voices->addBank(std::make_unique<virion::Engine>(engine_));
                     audio.voices->setCount(requested);
@@ -608,6 +608,13 @@ public:
     size_t activeVoiceBanksForTest() const {return renderNoteBudget_.load(std::memory_order_acquire).banks;}
     void setArpeggiatorObserverForTest(virion::Arpeggiator::EventObserver observer,void* context) noexcept {
         engine_.setArpeggiatorObserverForTest(observer,context);
+    }
+    double previousRenderNotePitchForTest() const {return previousRenderNotePitch();}
+    auto prepareRenderReferenceForTest() const {
+        auto reference=engine_.prepareVoiceBank(oscillatorsReady_?48000:hostRate_,adaptivePolyphony_,
+            sharedUnisonFilterPolicy,virion::Engine::supportsNeonVoiceBatching());
+        if(reference && !reference->syncIdleVoiceBankFrom(engine_))reference.reset();
+        return reference;
     }
     void requestVoiceOccupancyForTest() {voiceOccupancyRequested_.store(true,std::memory_order_relaxed);}
     bool heldRenderNoteForTest(int note) const {
@@ -3679,7 +3686,7 @@ private:
         struct RoutedKey {uint32_t held=0;uint8_t bank=0,banks=0;};
         std::array<RoutedKey,128> keys{};
         uint64_t noteOrder=0;
-        size_t nextBank=0;
+        size_t nextBank=0,previousNoteBank=0;
         bool parallel=false;
         uint64_t nextFrame=0; // Callback only, in host-rate frames.
         uint32_t consumedFrames=0;
@@ -3756,7 +3763,10 @@ private:
     void panicRenderBanks() {
         forEachRenderBank([](virion::Engine& bank){bank.panic();});
         clearRoutedNotes();
-        if(threadedAudio_)threadedAudio_->noteOrder=0;
+        if(threadedAudio_) {
+            threadedAudio_->noteOrder=0;
+            threadedAudio_->previousNoteBank=0;
+        }
     }
     void releaseRenderBanks() {
         forEachRenderBank([](virion::Engine& bank){bank.allNotesOff();});
@@ -3771,6 +3781,11 @@ private:
             if(arpMode!=virion::ArpMode::matrix)return;
         }
         noteOnVoiceBank(note,velocity);
+    }
+    double previousRenderNotePitch() const noexcept {
+        const auto* audio=threadedAudio_.get();
+        return audio && audio->parallel ?
+            audio->voices->bank(audio->previousNoteBank).previousNotePitch() : engine_.previousNotePitch();
     }
     void noteOnVoiceBank(int note,int velocity) {
         auto* audio=threadedAudio_.get();
@@ -3807,7 +3822,12 @@ private:
         if(key.held!=std::numeric_limits<uint32_t>::max())++key.held;
         key.bank=uint8_t(selected);
         key.banks|=uint8_t(1u<<selected);
-        workers.bank(selected).noteOnInVoiceBank(note,velocity,++audio->noteOrder);
+        // All helpers have completed the preceding span. Read the globally
+        // newest voice before the target slot can be reused, including a
+        // second note at this exact MIDI offset and a partly completed glide.
+        const double previousPitch=previousRenderNotePitch();
+        workers.bank(selected).noteOnInVoiceBank(note,velocity,++audio->noteOrder,previousPitch);
+        audio->previousNoteBank=selected;
     }
     void noteOffRender(int note,int velocity) {
         if(note<0 || note>127)return;
@@ -3857,7 +3877,7 @@ private:
     }
     void applySelectedVoiceBanks(ThreadedAudio& audio,VirionVoiceWorkers::Placement& placement,size_t selected) {
         auto& pool=*audio.voices;
-        const bool eligible=ready_.load(std::memory_order_relaxed) && engine_.supportsParallelVoiceBanksWithSharedArpeggiator();
+        const bool eligible=ready_.load(std::memory_order_relaxed) && engine_.supportsParallelVoiceBanksWithSharedArpeggiator(true);
         if(!eligible)selected=1;
         std::unique_lock<std::mutex> configuration;
         if(selected!=pool.count())configuration=pool.tryConfigureBanks();
@@ -3879,9 +3899,12 @@ private:
         // until every occupied slot and steal fade has finished.
         for(size_t bank=0;bank<active;++bank)
             if(!pool.bank(bank).voiceBankIdle())return;
+        const double previousPitch=previousRenderNotePitch();
         for(size_t bank=active;bank<selected;++bank)
             if(!pool.bank(bank).syncIdleVoiceBankFrom(engine_))return;
-        if(active==1)engine_.resetVoiceAssignment();
+        engine_.resetVoiceAssignment();
+        engine_.seedPreviousNotePitch(previousPitch);
+        audio.previousNoteBank=0;
         clearRoutedNotes();
         pool.setCount(selected);
         audio.parallel=selected>1;
@@ -3899,7 +3922,7 @@ private:
             });
             if(!nextReady && status==0)status=5;
             resourceStatus_.store(status,std::memory_order_release);
-            const bool eligible=nextReady && engine_.supportsParallelVoiceBanksWithSharedArpeggiator();
+            const bool eligible=nextReady && engine_.supportsParallelVoiceBanksWithSharedArpeggiator(true);
             if(threadedAudio_ && threadedAudio_->voices) {
                 auto& audio=*threadedAudio_;
                 if(arpModeChanged)clearRoutedNotes();
@@ -3907,8 +3930,12 @@ private:
                 if(parallel!=audio.parallel) {
                     // A coupled patch must own one note history. Clear held
                     // routing on transitions and keep the main effects tail.
+                    const double previousPitch=previousRenderNotePitch();
+                    const bool retiringGlideOwner=audio.parallel && audio.previousNoteBank!=0;
                     releaseRenderBanks();
                     for(size_t i=1;i<audio.voices->count();++i)audio.voices->bank(i).resetVoiceAssignment();
+                    if(retiringGlideOwner)engine_.seedPreviousNotePitch(previousPitch);
+                    audio.previousNoteBank=0;
                     audio.parallel=parallel;
                 }
             }

@@ -1,0 +1,35 @@
+{
+  "integration_base": "57bb30119fb69b17204675506b90f6ba63bb703d",
+  "historical_hardware_measurement_base": "0dc28cf4b58789937bb1c1faf0f43a7bfdd4feff",
+  "preserved_coupled_arpeggiator_commit": "57bb30119fb69b17204675506b90f6ba63bb703d",
+  "resolution": "Keep both coordinator opt-ins; allow static polyphonic glide only with Arp Off, preserve coupled-Arp feedback with zero static glide, retain ordinary caller guards",
+  "tests": {
+    "key_mode": "PASS",
+    "four_bank_detached_glide_exact_pcm_27_recipes": "PASS",
+    "arpeggiator": "PASS",
+    "resource_backed_full_engine_thread": "PASS",
+    "python_syntax": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "source_sha256": {
+    "include/virion/engine.hpp": "1aef8617d7ab4eec2767d09bf3e4ae8e94a8e85c4b4a5de0d62f9b9d6e475f95",
+    "mpc/Virion/src/Virion.cpp": "8087ee76a97783e2e8d3cf9bf81d90deb1943dd1160547d53d6b3681af1636c6",
+    "mpc/Virion/src/VoiceWorkers.hpp": "3a4917fb3befea82080339d8249f8f6fa3b0004f18abe08b2b47cd87b1ca06f6",
+    "tests/key_mode_test.cpp": "5e2278debfe217fac443f434ded54c058481239af63cb1127ca1425de28ee47e",
+    "tests/arpeggiator_test.cpp": "4cc0efe822f8ed05eeaa029e055ec932d26c115db271726f06457a2d392f0173",
+    "tests/poly_glide_bank_test.cpp": "71089689718b169b654af6cf9487035ffc9599e448961f52afbd4b68411574b5",
+    "tests/mpc_engine_thread_test.cpp": "5d288e6ddfdd2e447f5a0a937e5afa244216a17f6fd0b9b25f3b4fe954344e8e"
+  },
+  "log_sha256": {
+    "resource_backed_full_engine_thread": "750f9c2a1ae0ffdddfd7d73fe5ee781f6a74ac78538e03f54de9eb50d1109529"
+  },
+  "fixture": {
+    "files": 13,
+    "hashes_match_frozen_benchmark": true,
+    "read_only_release_zip": "../releases/2026-12-27-edm-round5-main-0dc28cf/virion-0.1.29-mpc.zip"
+  },
+  "limits": [
+    "Hardware timing reports remain attributed to their frozen pre-integration binaries; no new timing claim from the integration tests",
+    "No shipping bundle or device installation in this merge task"
+  ]
+}

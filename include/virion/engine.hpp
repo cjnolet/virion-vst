@@ -530,7 +530,8 @@ private:
             voice.punchFrames = 0;
         }
     }
-    void startVoice(int note, int velocity, std::uint64_t bankOrder=0) {
+    void startVoice(int note, int velocity, std::uint64_t bankOrder=0,
+                    std::optional<double> bankPreviousPitch=std::nullopt) {
         if (note < 0 || note > 127 || velocity < 0 || velocity > 127) return;
         if (velocity == 0) { stopVoice(note); return; }
         const bool connected = !heldKeys_.empty();
@@ -541,8 +542,7 @@ private:
         if (mono && connected && singleTrigger(patch_.keyMode)) {
             retargetMono(note,velocity,false); return;
         }
-        const double previousPitch = previousVoice_ < voices_.size() ?
-            voices_[previousVoice_].note + voices_[previousVoice_].tiGlide : -1.;
+        const double previousPitch = bankPreviousPitch.value_or(previousNotePitch());
         if(ti2FineDrift_ && fineRuntime_.running()) {
             if(activeVoices()!=0)fineRuntime_.stopForUnsupportedScope();
             else {
@@ -666,7 +666,7 @@ public:
         invalidateFilterDesignCache();
         std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
         for(auto& voice:voices_) ::new (static_cast<void*>(&voice)) Voice{};
-        heldKeys_.clear();previousVoice_=voices_.size();arpeggiator_.reset();
+        heldKeys_.clear();seedPreviousNotePitch(-1.);arpeggiator_.reset();
     }
     void panic() {
         controlsSettled_=false;
@@ -679,7 +679,7 @@ public:
                       std::is_nothrow_default_constructible<Voice>::value,
                       "Voice reset requires nonthrowing construction and trivial destruction");
         for (auto& voice : voices_) ::new (static_cast<void*>(&voice)) Voice{};
-        lfos_ = {}; heldKeys_.clear(); previousVoice_ = voices_.size(); tiControllers_.fill(0); effects_.reset(effectsProcessed_); effectsProcessed_=false; arpeggiator_.reset(); sustain_ = false; serial_ = 0;
+        lfos_ = {}; heldKeys_.clear(); seedPreviousNotePitch(-1.); tiControllers_.fill(0); effects_.reset(effectsProcessed_); effectsProcessed_=false; arpeggiator_.reset(); sustain_ = false; serial_ = 0;
         controls_[bend].reset(0.0); controls_[wheel].reset(0.0); controls_[pressure].reset(0.0); controls_[channelGain].reset(1.0);
         midiBendValue_ = 0.; controls_[bendWheel].reset(0.);
         resetFineDriftLifetime();
@@ -792,17 +792,18 @@ public:
     void render(float* left,float* right,std::size_t frames) {
         renderOutput(left,right,frames,nullptr,nullptr);
     }
-    bool supportsParallelVoiceBanks() const noexcept {
+    bool supportsParallelVoiceBanks(bool sharedPolyphonicGlide=false) const noexcept {
         const auto arp=patch_.arpeggiator.mode;
         const bool schedulable=arp==ArpMode::off ||
             (!tiArpRoutes_ && (arp==ArpMode::matrix || !arpMatrixSourceUsed_));
-        return schedulable && supportsParallelVoiceBanksWithSharedArpeggiator();
+        return schedulable && supportsParallelVoiceBanksWithSharedArpeggiator(sharedPolyphonicGlide);
     }
-    // The MPC coordinator supplies scheduler feedback and the shared Arp
-    // source. Callers using the ordinary bank API keep its original guard.
-    bool supportsParallelVoiceBanksWithSharedArpeggiator() const noexcept {
-        return patch_.keyMode==KeyMode::poly &&
-            patch_.tiModulation.portamento==0 && !tiPortamento_ && !ti2FineDrift_;
+    // The coordinator supplies shared scheduler feedback and, when opted in,
+    // the globally previous voice's current pitch at note admission.
+    bool supportsParallelVoiceBanksWithSharedArpeggiator(bool sharedPolyphonicGlide=false) const noexcept {
+        const bool glideSafe=patch_.tiModulation.portamento==0 ||
+            (sharedPolyphonicGlide && patch_.arpeggiator.mode==ArpMode::off);
+        return patch_.keyMode==KeyMode::poly && glideSafe && !tiPortamento_ && !ti2FineDrift_;
     }
     bool arpeggiatorIdle() const noexcept {return arpeggiator_.idle();}
     bool hasArpeggiatorFeedback() const noexcept {return tiArpRoutes_;}
@@ -877,7 +878,22 @@ public:
     };
     // The coordinator owns held-key counts for parallel polyphonic rendering.
     // The shared order ranks victims across banks without changing local RNG seeds.
-    void noteOnInVoiceBank(int note,int velocity,std::uint64_t order) {startVoice(note,velocity,order);}
+    void noteOnInVoiceBank(int note,int velocity,std::uint64_t order,
+                           std::optional<double> previousPitch=std::nullopt) {
+        startVoice(note,velocity,order,previousPitch);
+    }
+    // Render owner only, with helpers joined. Like single-bank startVoice,
+    // retain the last voice's pitch after release, even when its AMP is idle.
+    double previousNotePitch() const noexcept {
+        return previousVoice_<voices_.size() ?
+            voices_[previousVoice_].note+voices_[previousVoice_].tiGlide : previousNotePitch_;
+    }
+    // Transfer history when an idle bank is retired/reassigned, or its old
+    // owner is cleared on a coupled-mode transition. Does not retune any voice.
+    void seedPreviousNotePitch(double pitch) noexcept {
+        previousVoice_=voices_.size();
+        previousNotePitch_=std::isfinite(pitch) && pitch>=0. && pitch<=127. ? pitch : -1.;
+    }
     void noteOffInVoiceBank(int note,int velocity) {releasePolyphonicKey(note,velocity);}
     std::optional<BankVoicePriority> bankVoiceStealPriority() const noexcept {
         const auto index=voiceStealIndex(true);
@@ -3612,6 +3628,7 @@ private:
     bool tiPunch_ = false, tiFmDepths_ = false;
     HeldKeys heldKeys_;
     std::size_t previousVoice_ = std::numeric_limits<std::size_t>::max();
+    double previousNotePitch_ = -1.;
     double midiBendValue_ = 0.;
     std::array<bool, 2> lfoOutputNeeded_{{false,false}};
     std::array<Smoother, controlCount> controls_{};

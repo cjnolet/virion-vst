@@ -1,0 +1,367 @@
+{
+  "status": "COMPLETE; baseline scheduled-finish miss retained, no universal zero-miss claim",
+  "source_base": "0dc28cf4b58789937bb1c1faf0f43a7bfdd4feff",
+  "plan_sha256": "897e3136e714e9ee20eed289fbf88e085283af2f9f06361a32bb77afdc686bd9",
+  "initial_receipt_sha256": "09f1b2ed90a37198196b5d9e7966d397dd865080032211cb567d0cba27fe59f8",
+  "resumed_receipt_sha256": "3985b72af07a58d0cf090d8ffcd8222bdfc547ed7806de5f2c5d1552946fce33",
+  "timed_captures": 54,
+  "pairs": 27,
+  "totals": {
+    "callbacks": 233034,
+    "execution_overruns": 0,
+    "finish_misses": 1,
+    "already_late_wakes": 1,
+    "missing_frames": 0,
+    "invalid_wall": 0,
+    "invalid_cpu": 0
+  },
+  "gates": {
+    "complete_fixed_cohort": true,
+    "candidate_zero_observed_delivery_and_callback_misses": true,
+    "entire_cohort_zero_miss": false,
+    "candidate_callback_headroom": true,
+    "four_note_cpu_improves_each_pair": true,
+    "four_note_cpu_median_reduction_at_least_ten_percent": true,
+    "four_note_render_median_not_over_five_percent_worse": true,
+    "control_cpu_and_render_medians_not_over_five_percent_worse": true,
+    "controls_no_extra_main_worker_over_period": true,
+    "eight_note_unpaired_diagnostic_within_five_percent": true,
+    "no_additional_main_worker_over_period_events_in_aggregate": true
+  },
+  "cases": [
+    {
+      "id": "control-same-bank-4n-128",
+      "paired_reduction_percent": {
+        "process_cpu": [
+          1.802261595783461,
+          -0.22652856441451874,
+          0.7064525555868673
+        ],
+        "render_elapsed": [
+          4.061697687816079,
+          -6.64848958632569,
+          0.25915291732026
+        ]
+      },
+      "median_reduction_percent": {
+        "process_cpu": 0.7064525555868673,
+        "render_elapsed": 0.25915291732026
+      },
+      "cpu_percent_one_core": {
+        "reference": 21.663140916825856,
+        "candidate": 21.468238711204616
+      },
+      "worker_main_over_period": {
+        "reference": [
+          0,
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "rate-only-4n-32",
+      "paired_reduction_percent": {
+        "process_cpu": [
+          40.524154532146184,
+          41.9782808004881,
+          42.94589821241354
+        ],
+        "render_elapsed": [
+          7.709911804077474,
+          12.2293795683321,
+          8.346242647071033
+        ]
+      },
+      "median_reduction_percent": {
+        "process_cpu": 41.9782808004881,
+        "render_elapsed": 8.346242647071033
+      },
+      "cpu_percent_one_core": {
+        "reference": 48.77958663394784,
+        "candidate": 28.300632951616226
+      },
+      "worker_main_over_period": {
+        "reference": [
+          0,
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "rate-only-8n-32",
+      "paired_reduction_percent": {
+        "process_cpu": [
+          33.93577117764017,
+          33.10460565505496,
+          33.45276350117052
+        ],
+        "render_elapsed": [
+          -25.317077253229492,
+          -23.84623751074846,
+          -28.400488311604445
+        ]
+      },
+      "median_reduction_percent": {
+        "process_cpu": 33.45276350117052,
+        "render_elapsed": -25.317077253229492
+      },
+      "cpu_percent_one_core": {
+        "reference": 61.40310453059701,
+        "candidate": 40.85820038455957
+      },
+      "worker_main_over_period": {
+        "reference": [
+          0,
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "budget-guard-8n-32",
+      "paired_reduction_percent": {
+        "process_cpu": [
+          -50.63239872264378,
+          -53.34382529641011,
+          -52.272251117354074
+        ],
+        "render_elapsed": [
+          20.538929383576743,
+          17.76380383443168,
+          21.631818374550914
+        ]
+      },
+      "median_reduction_percent": {
+        "process_cpu": -52.272251117354074,
+        "render_elapsed": 20.538929383576743
+      },
+      "cpu_percent_one_core": {
+        "reference": 40.620071112403366,
+        "candidate": 61.84880991865555
+      },
+      "worker_main_over_period": {
+        "reference": [
+          0,
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "final-4n-32",
+      "paired_reduction_percent": {
+        "process_cpu": [
+          41.420596021367906,
+          42.68213788444699,
+          43.136161256865115
+        ],
+        "render_elapsed": [
+          7.496518597941115,
+          14.046139513537659,
+          12.827866166098001
+        ]
+      },
+      "median_reduction_percent": {
+        "process_cpu": 42.68213788444699,
+        "render_elapsed": 12.827866166098001
+      },
+      "cpu_percent_one_core": {
+        "reference": 48.553911128324465,
+        "candidate": 28.11902475403634
+      },
+      "worker_main_over_period": {
+        "reference": [
+          0,
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "dense-control-16n-32",
+      "paired_reduction_percent": {
+        "process_cpu": [
+          3.28407644058063,
+          1.3927647113147756,
+          -2.084230675314247
+        ],
+        "render_elapsed": [
+          2.3068632540432565,
+          2.1356760039458744,
+          0.5920801752589133
+        ]
+      },
+      "median_reduction_percent": {
+        "process_cpu": 1.3927647113147756,
+        "render_elapsed": 2.1356760039458744
+      },
+      "cpu_percent_one_core": {
+        "reference": 86.39892193963766,
+        "candidate": 85.1939973167
+      },
+      "worker_main_over_period": {
+        "reference": [
+          0,
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "native-rate-control-4n-32",
+      "paired_reduction_percent": {
+        "process_cpu": [
+          1.6690382679186433,
+          0.1724304316742642,
+          -5.140456964808449
+        ],
+        "render_elapsed": [
+          -4.419665486600977,
+          -0.8679183234125976,
+          -0.21601428355868535
+        ]
+      },
+      "median_reduction_percent": {
+        "process_cpu": 0.1724304316742642,
+        "render_elapsed": -0.8679183234125976
+      },
+      "cpu_percent_one_core": {
+        "reference": 25.650274399690712,
+        "candidate": 25.745645389981114
+      },
+      "worker_main_over_period": {
+        "reference": [
+          0,
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "block128-control-4n",
+      "paired_reduction_percent": {
+        "process_cpu": [
+          0.48481990285047516,
+          1.9535911017469654,
+          2.287644710568437
+        ],
+        "render_elapsed": [
+          2.0645249077287486,
+          21.641549830950733,
+          -0.8000106969034526
+        ]
+      },
+      "median_reduction_percent": {
+        "process_cpu": 1.9535911017469654,
+        "render_elapsed": 2.0645249077287486
+      },
+      "cpu_percent_one_core": {
+        "reference": 29.709909378911625,
+        "candidate": 29.1317012055834
+      },
+      "worker_main_over_period": {
+        "reference": [
+          0,
+          0,
+          0
+        ],
+        "candidate": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "dense-hold8s-16n-32",
+      "paired_reduction_percent": {
+        "process_cpu": [
+          1.7773772090449724,
+          0.9608692435634891,
+          -1.3350030009185776
+        ],
+        "render_elapsed": [
+          2.696875661685283,
+          -1.3487660775660437,
+          -4.81298425749086
+        ]
+      },
+      "median_reduction_percent": {
+        "process_cpu": 0.9608692435634891,
+        "render_elapsed": -1.3487660775660437
+      },
+      "cpu_percent_one_core": {
+        "reference": 86.51908039462995,
+        "candidate": 85.68902481656673
+      },
+      "worker_main_over_period": {
+        "reference": [
+          0,
+          1,
+          0
+        ],
+        "candidate": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  ],
+  "worker_over_period_events": {
+    "reference": {
+      "startup": 21,
+      "main_and_final_drain": 1
+    },
+    "candidate": {
+      "startup": 21,
+      "main_and_final_drain": 1
+    }
+  },
+  "eight_note_unpaired_diagnostic_reduction_percent": {
+    "main_process_cpu_ns": -0.7360558891191582,
+    "worker_main_render_ns": 0.4451272756855418
+  },
+  "incomplete_initial_window": "TimeoutError('Window boundary reached before the next intact capture')",
+  "completion_policy": "Only the never-attempted final candidate was captured after a separate explicit user grant; all earlier captures retained without retry.",
+  "scope": "Instrumented standalone SDK on MPC XL; no app install/restart, ALSA playback, in-project or listening acceptance.",
+  "eight_note_limit": "Rate-only and budget-guard contrasts are paired separately. Final-vs-original eight-note comparison is an unpaired cross-contrast diagnostic, not a newly measured AB/BA pair.",
+  "cleanup_verified": true
+}

@@ -1,0 +1,100 @@
+{
+  "baseline": "0dc28cf4b58789937bb1c1faf0f43a7bfdd4feff",
+  "branch": "codex/virion-poly-glide-banks",
+  "finding": "Nonzero static portamento forced HyperLd QR onto one bank. Shared current-pitch history permits eligible static polyphonic glide across workers.",
+  "preset_changed": false,
+  "hyperld_portamento_raw": 1,
+  "hyperld_actual_workers": 4,
+  "hyperld_usable_notes": 16,
+  "hyperld_synthesis_voice_budget": 64,
+  "hyperld_host_rates": [
+    48000,
+    44100
+  ],
+  "status": "PASS: native correctness and bounded ARM64 standalone SDK candidate screen; not merged, packaged or installed",
+  "tests": {
+    "baseline_static_glide_four_bank_regression": "FAIL as expected",
+    "core_key_mode_glide_bank_history_and_endpoints": "PASS",
+    "detached_four_bank_exact_pcm_27_recipes": "PASS",
+    "detached_glide_asan_ubsan": "PASS",
+    "native_engine_suite": "PASS",
+    "polyphony_shared_arp_suite": "PASS",
+    "patch_update_605_fields": "PASS",
+    "optimized_mpc_engine_thread_suite_no_resources": "PASS",
+    "optimized_mpc_engine_thread_suite_actual_resources": "PASS",
+    "installed_compact_profile_glide_and_live_worker_changes": "PASS",
+    "installed_compact_profile_original_HyperLd_48k_44k1": "PASS",
+    "build_wrapper_python_syntax": "PASS",
+    "git_diff_check": "PASS",
+    "integrated_guarded_dispatch_actual_sdk_engine_thread_suite": "PASS"
+  },
+  "preserved_guards": [
+    "Mono and Hold",
+    "Modulated glide",
+    "Arpeggiated glide",
+    "Experimental fine drift",
+    "Original callback-rescue eligibility"
+  ],
+  "native_patch_fields_unchanged": 605,
+  "parameter_definitions_unchanged": 5729,
+  "schema_or_skin_changes": false,
+  "dsp_lab_revision": "d3e846f065775c83675aef5d7430f9ff16f81b85",
+  "sdk_revision": "c2a720c87dd68cec2d95fe0382099f9b279c3707",
+  "dependency_worktrees_clean": true,
+  "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+  "production_test_flags": [
+    "-std=c++17",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-pedantic"
+  ],
+  "source_sha256": {
+    "include/virion/engine.hpp": "1486c424d5b30cac0bdfe59f2c91139f0290dc2a95168f9b5c54c76b46bb6d94",
+    "mpc/Virion/src/Virion.cpp": "42e33693af7a8399e82753101317f20e9408b377b172b122012a7e7fedebf331",
+    "mpc/Virion/README.md": "cebbeb6b82f9ae0927f45e340ec9839ca29bbe1de2975d81c98e3f77ebf71e87",
+    "scripts/build_mpc.py": "184352d9592387050354a2eaef6ba8526c55580dc045d62b0bb8cdd898c9f97d",
+    "tests/key_mode_test.cpp": "5e2278debfe217fac443f434ded54c058481239af63cb1127ca1425de28ee47e",
+    "tests/mpc_engine_thread_test.cpp": "752a7e0372383fefd0e426103c2347820b715d96ed2eb54c5adc8f560b41ea9b",
+    "tests/poly_glide_bank_test.cpp": "17980268ca5a474ffc45a57c1d1ea2ed197bc66ee0974bf03a897c9ea538e694"
+  },
+  "log_sha256": {
+    "baseline.log": "802e42d393b46e34fb27b3df3ef2cac307e32738d282c6666c386ce1d2021a43",
+    "key-mode-final.log": "6bb346fa62453784261675394622613dec5c18c34e0c38a75cba9a23aeec96be",
+    "poly-glide-audio.log": "e1f0d376a6e77d633232c4288a7193dfaa34a72abbf359803b0e705d33ea6721",
+    "engine.log": "b223a1cafed3fef9948e8e052cf63543789572b47377374856b294d47c41a31e",
+    "polyphony.log": "cd335e954f26f25a401c37dfd2cb32005c679cc202e2c320452560317197e434",
+    "patch-update.log": "788f32d96aef12b97b6dc88093f8dfdbce6f776a4321a6a4e1b74e7c23a84968",
+    "sanitizer.log": "e1f0d376a6e77d633232c4288a7193dfaa34a72abbf359803b0e705d33ea6721",
+    "engine-thread-final.log": "46479b4affde19a655df593ac4776f2c036ecff0f6dd07e8622debd00050c253",
+    "actual-engine-thread-final.log": "735aa8289e5cddf6624cf7206a92848322d677b7a8a00b9f88b694e62b38fb67",
+    "compact-targeted.log": "47c22a04b70336a452406099c329050aed60cadd53de862fbd2cb485d092072d",
+    "compact-hyper.log": "c5c96d1e8e27e25415f7c2728db5b3de5567631e962a73059ca758e37d3d2746"
+  },
+  "known_test_setup_failures_retained": "private/poly-glide-banks/protocol.json",
+  "optimized_test_reference_copy_build_timeout_retained": {
+    "seconds": 420,
+    "exit_code": 124,
+    "final_maintained_bank_preparation_test_reference_build": "PASS"
+  },
+  "limits": [
+    "Standalone ARM64 instrumented SDK was tested on MPC XL; shipping ARM32/package qualification remains separate",
+    "One baseline scheduled-finish miss retained; no universal zero-miss guarantee",
+    "Background worker-over-period events retained separately from callback/output misses",
+    "No in-project or hardware listening acceptance",
+    "No arbitrary overlapping-preset PCM parity claim across different bank counts",
+    "Separate callback-counter feature remains isolated"
+  ],
+  "final_source_sha256": {
+    "include/virion/engine.hpp": "1aef8617d7ab4eec2767d09bf3e4ae8e94a8e85c4b4a5de0d62f9b9d6e475f95",
+    "mpc/Virion/src/Virion.cpp": "8087ee76a97783e2e8d3cf9bf81d90deb1943dd1160547d53d6b3681af1636c6",
+    "mpc/Virion/src/VoiceWorkers.hpp": "3a4917fb3befea82080339d8249f8f6fa3b0004f18abe08b2b47cd87b1ca06f6",
+    "tests/key_mode_test.cpp": "5e2278debfe217fac443f434ded54c058481239af63cb1127ca1425de28ee47e",
+    "tests/arpeggiator_test.cpp": "4cc0efe822f8ed05eeaa029e055ec932d26c115db271726f06457a2d392f0173",
+    "tests/poly_glide_bank_test.cpp": "71089689718b169b654af6cf9487035ffc9599e448961f52afbd4b68411574b5",
+    "tests/mpc_engine_thread_test.cpp": "5d288e6ddfdd2e447f5a0a937e5afa244216a17f6fd0b9b25f3b4fe954344e8e"
+  },
+  "device_followup": "hyperld-mpc-dispatch.json",
+  "main_integration": "hyperld-main-integration.json"
+}

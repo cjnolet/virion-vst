@@ -108,6 +108,76 @@ void glide() {
         check(std::abs(offset-expected)<1e-10,"rate-independent portable glide coefficient");
     }
 }
+void bankGlideHistory() {
+    using namespace virion;
+    for(double rate:{44100.,48000.,96000.})for(unsigned glideValue:{1u,64u,127u}) {
+        auto patch=tone(KeyMode::poly);
+        patch.tiModulation.portamento=glideValue;
+        auto reference=std::make_unique<Engine>(rate);
+        std::array<std::unique_ptr<Engine>,4> banks;
+        check(reference->setPatch(patch),"single-bank glide reference configures");
+        for(auto& bank:banks) {
+            bank=std::make_unique<Engine>(rate);
+            check(bank->setPatch(patch),"shared-glide bank configures");
+            check(!bank->supportsParallelVoiceBanks() && bank->supportsParallelVoiceBanks(true),
+                  "static glide needs explicit coordinated-history capability");
+        }
+        std::size_t previous=0;
+        unsigned order=0;
+        const auto note=[&](int key,std::size_t target) {
+            const auto origin=banks[previous]->previousNotePitch();
+            check(origin==reference->previousNotePitch(),"global origin equals single-bank current pitch");
+            reference->noteOn(key,100);
+            banks[target]->noteOnInVoiceBank(key,100,++order,origin);
+            previous=target;
+            check(banks[previous]->previousNotePitch()==reference->previousNotePitch(),
+                  "new note starts from the previous evolving pitch, including same-sample events");
+        };
+        const auto advance=[&](unsigned frames) {
+            render(*reference,frames);
+            for(auto& bank:banks)render(*bank,frames);
+            check(banks[previous]->previousNotePitch()==reference->previousNotePitch(),
+                  "distributed glide advances exactly like the single-bank control clock");
+        };
+        note(60,0);advance(17);note(84,1);advance(31);
+        const auto midGlide=banks[previous]->previousNotePitch();
+        check(midGlide>60 && midGlide<84,"the source is genuinely partway through a glide");
+        note(48,2);note(72,3);advance(255);note(72,0);advance(1);
+        reference->sustain(true);for(auto& bank:banks)bank->sustain(true);
+        reference->allNotesOff();for(auto& bank:banks)bank->allNotesOff();
+        advance(512);
+        note(67,2);advance(79);
+        reference->allNotesOff();for(auto& bank:banks)bank->allNotesOff();
+        advance(4096);
+        for(const auto& bank:banks)check(bank->voiceBankIdle(),"resize test waits for release and steal fades");
+        const auto retiredPitch=banks[previous]->previousNotePitch();
+        banks[0]->resetVoiceAssignment();banks[0]->seedPreviousNotePitch(retiredPitch);previous=0;
+        check(banks[0]->previousNotePitch()==reference->previousNotePitch(),
+              "idle bank retirement preserves the last current pitch");
+        note(79,0);advance(63);
+        reference->panic();for(auto& bank:banks)bank->panic();previous=0;
+        check(banks[0]->previousNotePitch()==-1.,"panic forgets shared glide history");
+        note(81,1);advance(32);
+        check(banks[1]->previousNotePitch()==81.,"the first post-panic note has no stale glide");
+        reference->panic();for(auto& bank:banks)bank->panic();previous=0;
+        note(0,0);advance(1);note(127,1);advance(17);note(0,2);advance(31);
+        for(auto mode:{KeyMode::mono1,KeyMode::mono2,KeyMode::mono3,KeyMode::mono4,KeyMode::hold}) {
+            patch.keyMode=mode;check(banks[0]->setPatch(patch),"coupled mode configures");
+            check(!banks[0]->supportsParallelVoiceBanks(true),"coupled key modes remain single-bank");
+            check(banks[0]->previousNotePitch()==-1.,"key-mode changes clear transferred history");
+        }
+        patch.keyMode=KeyMode::poly;patch.arpeggiator.mode=ArpMode::up;patch.arpeggiator.pattern=0;
+        check(banks[0]->setPatch(patch) && !banks[0]->supportsParallelVoiceBanks(true),
+              "scheduler-driven glide retains its separate eligibility guard");
+        patch.arpeggiator.mode=ArpMode::off;patch.tiModulation.enabled=true;
+        patch.tiModulation.slots[0].source=1;
+        patch.tiModulation.slots[0].destinations[0]=5;
+        patch.tiModulation.slots[0].amounts[0]=12;
+        check(banks[0]->setPatch(patch) && !banks[0]->supportsParallelVoiceBanks(true),
+              "modulated portamento remains coupled");
+    }
+}
+
 void recoveredVelocity() {
     using namespace virion;
     ti2::EnvelopeTables tables;
@@ -174,4 +244,4 @@ void blocksAndAllocation() {
     check(a.activeVoices()==1,"new Hold phrase releases old chord");a.allNotesOff();render(a,128);check(a.activeVoices()==0,"Hold obeys all notes off");
 }
 }
-int main(){modes();legatoEnvelopes();glide();recoveredVelocity();persistence();effectTails();blocksAndAllocation();std::cout<<"PASS: key modes, legato, glide, stack, sustain, presets, import, allocation\n";}
+int main(){modes();legatoEnvelopes();glide();bankGlideHistory();recoveredVelocity();persistence();effectTails();blocksAndAllocation();std::cout<<"PASS: key modes, legato, glide, shared bank history, stack, sustain, presets, import, allocation\n";}

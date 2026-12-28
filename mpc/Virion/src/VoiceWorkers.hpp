@@ -16,7 +16,11 @@ public:
     static constexpr size_t maxBanks=4;
     static constexpr size_t maxFrames=256;
 
-    explicit VirionVoiceWorkers(virion::Engine& primary) {
+    explicit VirionVoiceWorkers(virion::Engine& primary,double hostRate=48000.,double sourceRate=48000.) {
+        // Dispatch geometry is in host frames; banks render at the source
+        // rate. In particular, 32 frames at 44.1 kHz need 35 at 48 kHz.
+        if(std::isfinite(hostRate) && std::isfinite(sourceRate) && hostRate>0 && sourceRate>0)
+            maxInlineFrames_=size_t(std::clamp(std::ceil(32.*sourceRate/hostRate),1.,double(maxFrames)));
         banks_[0]=&primary;
         for(size_t i=0;i<maxBanks;++i)effectTracks_[i]=effectFrames_[i].data();
     }
@@ -284,19 +288,21 @@ private:
                              deferPatchVolume,gains,arpMatrix);
     }
     bool preferInline(size_t frames,bool externalArpClock) const {
-        constexpr size_t maxInlineFrames=32;
-        if(frames>maxInlineFrames)return false;
+        if(frames>maxInlineFrames_)return false;
         // Consolidate two banks only when one can take the idle path. Keep
         // moving controls, release tails and steal fades on their own bank.
         if(count_==2)return banks_[0]->canRenderSettledIdleVoiceBank(externalArpClock) ||
                             banks_[1]->canRenderSettledIdleVoiceBank(externalArpClock);
         if(count_!=maxBanks)return false;
-        // Inline only when the coordinator can render all banks within its
-        // own lane limit. Releasing notes still use their synthesis lanes.
-        size_t active=0;
+        // Consolidation must fit one bank's current note budget as well as
+        // its lane cap. Complex sources can exhaust that budget earlier.
+        const auto noteLimit=banks_[0]->polyphonicNoteLimit();
+        size_t active=0,notes=0;
         for(size_t i=0;i<count_;++i) {
-            active+=banks_[i]->activeSynthesisVoices();
-            if(active>virion::Engine::synthesisVoiceBudget)return false;
+            const auto occupied=banks_[i]->activePolyphonicNotes();
+            notes+=occupied;
+            active+=occupied*banks_[i]->unisonVoicesPerNote();
+            if(active>virion::Engine::synthesisVoiceBudget || notes>noteLimit)return false;
         }
         return true;
     }
@@ -349,7 +355,7 @@ private:
     std::array<double,maxFrames> postDistortionGains_{};
     std::mutex mutex_;
     std::condition_variable work_,done_;
-    size_t frames_=0,remaining_=0,generation_=0,jobBanks_=1;
+    size_t frames_=0,remaining_=0,generation_=0,jobBanks_=1,maxInlineFrames_=32;
     bool jobExternalArpClock_=false,jobPhaseAdvanced_=false,jobDeferPatchVolume_=false;
     double jobArpMatrix_=0.0;
     bool stop_=false;

@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <initializer_list>
+#include <iomanip>
 #include <iostream>
 #include <thread>
 #include <vector>
@@ -2148,10 +2149,11 @@ void testDenseFactoryVoiceBanks(double rate,bool adaptive=true) {
           "the light chord occupies sixteen synthesis lanes");
     const auto helpers=plugin.helperVoiceSpansForTest();
     const auto inlineSpans=plugin.inlineVoiceSpansForTest();
-    if(rate==48000) {
-        check(inlineSpans>0 && helpers==decltype(helpers){},
-              "light native requests stay on the coordinator");
-    }
+    // At both rates, a host32 span fits the rate-aware inline geometry.
+    // Only the first bank's resource-weighted budget can be consolidated.
+    const size_t weightedDense=16>notesPerBank?16-notesPerBank:0;
+    check(inlineSpans>0 && std::all_of(helpers.begin(),helpers.end(),[&](size_t count){return count==weightedDense;}),
+          "short requests use helpers once their notes exceed one bank's current budget");
     render({{0,0x90,52,100}});
     const auto denseHelpers=plugin.helperVoiceSpansForTest();
     for(size_t i=0;i<helpers.size();++i)
@@ -2243,6 +2245,108 @@ void testSharedDistortionPatchVolume() {
     check(hasAudio,"the shared insert test renders a sounding voice in a helper bank");
 }
 
+void testPolyphonicGlideBanks() {
+    Instance instance(4);
+    instance.loadTone();
+    auto& plugin=instance.virion();
+    int glide=-1;
+    for(int i=0;i<kParamCount;++i)
+        if(plugin.param(i).id=="tiModulation.portamento")glide=i;
+    check(glide>=0,"the authored portamento binding exists");
+    plugin.set(glide,1);
+    plugin.set(kAdaptivePolyphonyIndex,0);
+    instance.start(48000,256,true);
+    for(int block=0;block<4;++block) {
+        instance.process(256);
+        instance.waitForWorker();
+    }
+    check(plugin.activeVoiceBanksForTest()==4,
+          "polyphonic static portamento uses all four selected voice banks");
+    check(plugin.audiblePatch().tiModulation.portamento==1,
+          "parallel rendering preserves the authored portamento");
+    check(!plugin.voiceBudgetActiveForTest(),"the exact pitch reference uses unstaggered controls in both engines");
+    plugin.set(glide,127);
+    instance.process(256);instance.waitForWorker();
+    auto reference=plugin.prepareRenderReferenceForTest();
+    check(reference && virion::samePatch(reference->patch(),plugin.audiblePatch()),
+          "the single-bank pitch reference copies actual resources, controls and the rendered patch");
+    std::cout<<"Glide reference TI AMP="<<reference->patch().ti2Amplitude
+             <<" release="<<reference->patch().amplitude.release
+             <<" raw release="<<unsigned(reference->patch().ti2AmplitudeControls[4])<<'\n';
+    const auto render=[&](std::initializer_list<Midi> midi={}) {
+        int position=0;
+        std::array<float,256> left{},right{};
+        for(const auto& message:midi) {
+            if(message.offset>position)reference->render(left.data(),right.data(),size_t(message.offset-position));
+            position=message.offset;
+            if(message.status==0x90)reference->noteOn(message.data1,message.data2);
+            else if(message.status==0x80)reference->noteOff(message.data1,message.data2);
+            else if(message.status==0xb0 && message.data1==120)reference->panic();
+            else if(message.status==0xb0 && message.data1==123)reference->allNotesOff();
+        }
+        if(position<256)reference->render(left.data(),right.data(),size_t(256-position));
+        instance.process(256,midi);instance.waitForWorker();
+        if(plugin.previousRenderNotePitchForTest()!=reference->previousNotePitch())
+            std::cerr<<"glide mismatch actual="<<std::setprecision(17)<<plugin.previousRenderNotePitchForTest()
+                     <<" expected="<<reference->previousNotePitch()<<" events="<<midi.size()
+                     <<" activebanks="<<plugin.activeVoiceBanksForTest()<<'\n';
+        check(plugin.previousRenderNotePitchForTest()==reference->previousNotePitch(),
+              "the MPC coordinator shares exact current glide pitch across banks and MIDI offsets");
+    };
+    render({{0,0x90,60,100}});render({{17,0x90,84,100}});
+    render({{31,0x90,48,100},{31,0x90,72,100}});
+    render({{0,0x90,72,100},{127,0x80,72,0}});
+    render({{0,0xb0,123,0}});
+    for(int i=0;i<4096 && plugin.activeVoices();++i)render();
+    check(plugin.activeVoices()==0,"idle-resize test retires every release");
+    for(int workers:{1,4,2,1,4}) {
+        plugin.set(kEngineWorkerCountIndex,float(workers));
+        check(waitFor([&] {
+            render();return plugin.activeVoiceBanksForTest()==size_t(workers);
+        }),"idle worker changes use the requested bank count after control-thread provisioning");
+        render({{7,0x90,79,100},{200,0x80,79,0}});
+        for(int i=0;i<4096 && plugin.activeVoices();++i)render();
+        check(plugin.activeVoices()==0,"each worker transition finishes its detached phrase");
+    }
+    render({{0,0xb0,120,0}});render({{0,0x90,81,100}});
+    check(plugin.previousRenderNotePitchForTest()==81.,"All Sound Off clears history on every bank");
+}
+
+void testFactoryHyperGlideBanks(double hostRate) {
+    Instance instance(4);
+    auto& plugin=instance.virion();
+    instance.dispatch(effSetProgram,0,148);
+    std::array<char,256> name{};
+    instance.dispatch(effGetProgramName,0,0,name.data());
+    check(std::string(name.data()).find("HyperLd QR")!=std::string::npos,
+          "the regression selects original HyperLd QR");
+    instance.start(hostRate,256,true);
+    const auto render=[&](std::initializer_list<Midi> midi={}) {
+        instance.process(256,midi);instance.waitForWorker();
+    };
+    for(int i=0;i<4;++i)render();
+    const auto patch=plugin.audiblePatch();
+    check(plugin.nativeOscillatorsReady() && plugin.getInt(kResourceStatusIndex)==0 &&
+          patch.keyMode==virion::KeyMode::poly && patch.tiModulation.portamento==1 &&
+          patch.arpeggiator.mode==virion::ArpMode::off,
+          "HyperLd retains original resources, poly key mode and raw portamento one");
+    const auto perBank=plugin.noteLimitPerBankForTest();
+    check(plugin.activeVoiceBanksForTest()==4,"original HyperLd activates four selected workers");
+    check(waitFor([&] {
+        return instance.parameterDisplay(kPatchNoteLimitIndex)==
+            "Usable notes "+std::to_string(perBank*4)+" / 64" &&
+            instance.parameterDisplay(kVoiceLimitIndex)=="Voice limit 64";
+    }),"HyperLd capacity labels describe the actual four-bank allocator");
+    for(size_t i=0;i<perBank*4;++i)render({{0,0x90,static_cast<unsigned char>(48+i),100}});
+    check(plugin.activeVoices()==perBank*4 &&
+          plugin.engineThreadDiagnosticsForTest().requestsWithVoiceSteals==0,
+          "HyperLd fills every bank without premature stealing");
+    check(virion::samePatch(patch,plugin.audiblePatch()),"worker admission leaves the complete HyperLd patch unchanged");
+    render({{0,0xb0,120,0}});
+    check(plugin.activeVoices()==0,"All Sound Off clears all HyperLd workers");
+    std::cout<<"PASS: HyperLd QR at "<<hostRate<<" Hz uses "<<perBank*4<<" / 64 notes\n";
+}
+
 void testUnpacedHost() {
     Instance instance,direct;
     instance.loadTone();
@@ -2259,6 +2363,16 @@ void testUnpacedHost() {
 } // namespace
 
 int main(int argc, char** argv) {
+    if(argc==2 && std::strcmp(argv[1],"--poly-glide")==0) {
+        testPolyphonicGlideBanks();
+        std::cout<<"PASS: polyphonic glide uses selected render banks\n";
+        return 0;
+    }
+    if(argc==2 && std::strcmp(argv[1],"--factory-hyper-glide")==0) {
+        testFactoryHyperGlideBanks(48000);
+        testFactoryHyperGlideBanks(44100);
+        return 0;
+    }
     if (argc >= 2 && std::strcmp(argv[1], "--worker-placement") == 0) {
         check(argc == 2 || (argc == 3 && std::strcmp(argv[2], "mpc-xl") == 0),
               "optional worker placement topology is mpc-xl");
@@ -2364,8 +2478,11 @@ int main(int argc, char** argv) {
     testWorkerVoiceBudget(4);
     testWorkerVoiceBudget(4,false);
     testWorkerProjectMigration();
+    testPolyphonicGlideBanks();
     testDisplayedCapacityWaitsForRender();
     if(requireNative) {
+        testFactoryHyperGlideBanks(48000);
+        testFactoryHyperGlideBanks(44100);
         testFactoryMwaveVoiceBudget();
         testFactoryMwaveSequentialPlayback(1);
         testFactoryMwaveSequentialPlayback(4);

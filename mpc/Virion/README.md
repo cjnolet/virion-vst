@@ -29,8 +29,16 @@ notes across active workers. Stock Pacific KS can use four workers and admit
 sharing its modulation across workers. Stock Pheonix can admit eight notes with
 four workers. Polyphonic arps can also spread voices across banks when the
 matrix changes Note Length, Swing or Pattern, or when the generated arp also
-serves as a modulation source. Mono, Hold and portamento use one bank.
+serves as a modulation source. Static polyphonic glide with the arpeggiator off
+shares the previous note's current pitch across workers without changing the
+saved portamento value. Mono, Hold and modulated/arpeggiated glide use one bank.
 [MPC Engine Workers and arpeggiator polyphony](../../docs/engine.md#mpc-engine-workers-and-arpeggiator-polyphony)
+
+Short-block worker dispatch accounts for the host-to-renderer sample-rate
+conversion. Light chords can stay on the coordinator; chords exceeding one
+bank's current note budget retain helper processing. This changes scheduling
+without changing patch settings, voice capacity or buffering. See
+[the polyphonic glide report](../../docs/research/polyphonic-glide-workers.md).
 
 ### 0.1.28 live worker selection
 
@@ -338,8 +346,9 @@ event.
   The workers share the stereo effects bus and the same reported latency.
   Virion starts or retires workers during audio operation at a safe bank
   transition. Settings shows both counts while a change is pending.
-  Mono, Hold and gliding paths use one bank to keep a
-  shared note history. Switching into or out of that mode releases the
+  Static polyphonic glide with the arpeggiator off shares its note history
+  across workers. Mono, Hold and modulated/arpeggiated glide use one bank.
+  Switching into or out of that mode releases the
   currently held notes. The project stores the worker selection.
   On Linux ARM64, Virion gives each active render worker a distinct
   permitted CPU whenever enough cores are available. It prefers the fastest
