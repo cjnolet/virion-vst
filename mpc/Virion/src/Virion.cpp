@@ -598,6 +598,8 @@ public:
     void setHostCallbackDurationForTest(std::chrono::nanoseconds duration) {
         hostCallbackDurationForTest_=duration;
     }
+    uint32_t missedCallbacksForTest()const {return missedCallbacks_.load(std::memory_order_relaxed);}
+    void seedMissedCallbacksForTest(uint32_t count) {missedCallbacks_.store(count,std::memory_order_relaxed);}
     uint64_t rescuedBlocksForTest() const {
         return threadedAudio_?threadedAudio_->rescuedBlocks:0;
     }
@@ -901,14 +903,23 @@ public:
         // The SDK gives us the delivered frame count and sample rate, but no
         // absolute hardware deadline. Measure the complete SDK callback span.
         const double rate=sampleRate();
+        callbackMissingAudio_=false;
         const auto start=AudioClock::now();
         internalProcess(inputs,outputs,frames);
         double elapsed=std::chrono::duration<double>(AudioClock::now()-start).count();
 #ifdef VIRION_ADAPTER_TEST
         if(hostCallbackDurationForTest_)elapsed=hostCallbackDurationForTest_->count();
 #endif
-        if(elapsed*rate>frames)
+        const bool late=elapsed*rate>frames;
+        if(late)
             audioHealthEvents_.fetch_or(engineOverrunHealth,std::memory_order_relaxed);
+        // One incident per host callback, even when both conditions occur or
+        // the SDK divides a callback into several internal processing spans.
+        if(late || callbackMissingAudio_) {
+            const auto count=missedCallbacks_.load(std::memory_order_relaxed);
+            if(count!=std::numeric_limits<uint32_t>::max())
+                missedCallbacks_.store(count+1,std::memory_order_relaxed);
+        }
     }
     bool nativeOscillatorsReady() const {return oscillatorsReady_;}
     bool choiceRestoreInProgress()const {return choiceRestoreDepth_.load(std::memory_order_acquire)!=0;}
@@ -1316,6 +1327,15 @@ public:
     bool choiceCommandsPending()const {return pendingChoiceCommandsAny_.load(std::memory_order_acquire);}
 #endif
     bool formatValue(int index,float plain,std::string& out) override {
+        if(index==kSettingsMissedCallbacksIndex) {
+            const auto count=publishedMissedCallbacks_.load(std::memory_order_acquire);
+            constexpr std::array<const char*,4> labels{{"Ready","Underrun","Late","Both"}};
+            const auto reason=size_t(param(kSettingsAudioIssueIndex).toPlain(hostParameterValue(kSettingsAudioIssueIndex)));
+            out=std::string(labels[reason])+" / "+std::to_string(count);
+            if(count==std::numeric_limits<uint32_t>::max())out+='+';
+            out+=" missed";
+            return true;
+        }
         if(index==kSettingsHealthIndex) {
             constexpr std::array<const char*,4> labels{{"Ready","Engine late","Engine late / Voice stolen","Voice stolen"}};
             out=labels[size_t(param(index).toPlain(hostParameterValue(index)))];
@@ -3216,10 +3236,13 @@ private:
         auto presetHeaderDue=Clock::time_point{};
         auto automaticPlotsDue=Clock::time_point{};
         auto nextVoiceOccupancy=Clock::time_point{};
+        auto nextCallbackCount=Clock::time_point{};
         constexpr auto healthHold=std::chrono::milliseconds(750);
         auto engineGapUntil=Clock::time_point{},engineOverrunUntil=Clock::time_point{};
         auto voiceStolenUntil=Clock::time_point{},releaseReusedUntil=Clock::time_point{};
         unsigned displayedHealth=0,displayedAudioIssue=0;
+        uint32_t displayedCallbackCount=0;
+        unsigned displayedCallbackReason=0;
         using Steal=virion::Engine::VoiceSteal;
         Steal displayedAllocation=Steal::none;
         bool displayedVoiceSteal=false;
@@ -3302,7 +3325,7 @@ private:
                                    uiBindingGeneration_.load(std::memory_order_acquire),true);
             }
             const size_t updateBudget=nativeTabs_?16:visualHostUpdateBudget;
-            size_t budget=updateBudget-flushHostUpdates(updateBudget);
+            size_t budget=updateBudget;
             if(nativeTabs_) {
                 if(now>=nextVoiceOccupancy) {
                     voiceOccupancyRequested_.store(true,std::memory_order_relaxed);
@@ -3348,6 +3371,21 @@ private:
                         displayedAudioIssue=audioIssue;
                         publishStatus(kSettingsAudioIssueIndex,param(kSettingsAudioIssueIndex).toNormalised(float(audioIssue)));
                     }
+                    const auto callbackCount=missedCallbacks_.load(std::memory_order_relaxed);
+                    if((callbackCount!=displayedCallbackCount || audioIssue!=displayedCallbackReason) &&
+                       now>=nextCallbackCount && budget) {
+                        displayedCallbackCount=callbackCount;
+                        displayedCallbackReason=audioIssue;
+                        publishedMissedCallbacks_.store(callbackCount,std::memory_order_release);
+                        const float normal=param(kSettingsMissedCallbacksIndex).toNormalised(
+                            float(std::min(callbackCount,uint32_t(16777215))));
+                        const bool sameNormal=visualObserved_[kSettingsMissedCallbacksIndex].load(std::memory_order_acquire)==normal;
+                        publishStatus(kSettingsMissedCallbacksIndex,normal);
+                        // Preserve exact decimal text beyond float's integer
+                        // precision, even when the numeric handle is unchanged.
+                        if(sameNormal)requestDisplayUpdate();
+                        nextCallbackCount=now+std::chrono::milliseconds(200);
+                    }
                     const auto active=renderVoiceOccupancy_.load(std::memory_order_acquire);
                     if(active!=displayedOccupancy && budget) {
                         displayedOccupancy=active;
@@ -3355,6 +3393,10 @@ private:
                     }
                 }
             }
+            // Health edges must reach the host before an ordinary control
+            // refresh can exhaust this tick's notification budget. Otherwise
+            // an incident can expire without the host ever seeing its warning.
+            budget-=flushHostUpdates(budget);
             if(browserDisplayDirty_.exchange(false) && hostReady_.load(std::memory_order_acquire))requestDisplayUpdate();
             const int presetHeader=pendingPresetHeader_.load(std::memory_order_acquire);
             if(presetHeader!=observedPresetHeader) {
@@ -3641,7 +3683,8 @@ private:
     static constexpr unsigned voiceOccupancyStride=1+VirionVoiceWorkers::maxBanks*virion::Engine::maxSynthesisVoices;
     static constexpr bool runtimeSettingsReadout(int index) noexcept {
         return index==kSettingsHealthIndex || index==kSettingsVoiceStealIndex || index==kVoiceLimitIndex ||
-            index==kSettingsActiveVoicesIndex || index==kSettingsNoteAllocationIndex || index==kSettingsAudioIssueIndex;
+            index==kSettingsActiveVoicesIndex || index==kSettingsNoteAllocationIndex || index==kSettingsAudioIssueIndex ||
+            index==kSettingsMissedCallbacksIndex;
     }
     using ControllerValues=std::array<int,15>;
     struct AudioSettings {
@@ -4167,6 +4210,7 @@ private:
     }
     void accountThreadedOutput(ThreadedAudio& audio,uint64_t expected,uint64_t delivered,uint64_t stale) {
         const auto missing=expected-delivered;
+        callbackMissingAudio_|=missing!=0;
         if(missing && nativeTabs_)audioHealthEvents_.fetch_or(engineGapHealth,std::memory_order_relaxed);
 #ifdef VIRION_ADAPTER_TEST
         audio.expectedFrames.fetch_add(expected,std::memory_order_relaxed);
@@ -4467,6 +4511,11 @@ private:
     std::atomic<bool> ready_{false};
     static_assert(std::atomic<unsigned>::is_always_lock_free,"audio health events must remain lock-free");
     std::atomic<unsigned> audioHealthEvents_{0};
+    // The serialized host audio callback is the only writer. Presets, audio
+    // restarts and project restores do not reset this per-instance counter.
+    std::atomic<uint32_t> missedCallbacks_{0},publishedMissedCallbacks_{0};
+    static_assert(std::atomic<uint32_t>::is_always_lock_free,"callback counter must remain lock-free");
+    bool callbackMissingAudio_=false;
 #ifdef VIRION_ADAPTER_TEST
     std::optional<std::chrono::duration<double>> hostCallbackDurationForTest_;
 #endif
@@ -4503,6 +4552,7 @@ private:
         result[kVisualFrameIndex]=true;result[kNativeCurveTimeIndex]=true;
         result[kSettingsHealthIndex]=true;
         result[kSettingsAudioIssueIndex]=true;
+        result[kSettingsMissedCallbacksIndex]=true;
         result[kSettingsVoiceStealIndex]=true;
         result[kSettingsActiveVoicesIndex]=true;
         result[kSettingsNoteAllocationIndex]=true;

@@ -536,9 +536,9 @@ def build(sdk, *, native_tabs=False):
                         mpc_extra_panels.when(lamp,f'RangedEnabling/{first}/{last}/4/{handle}',ui)
                     children.append(lamp)
             for name,identity,bounds in (
-                    ('Audio engine status','visual.settings.audioIssue','902 46 170 21'),
+                    ('Audio engine status','visual.settings.missedCallbacks','902 46 200 21'),
                     ('Voice allocation status','visual.settings.noteAllocation','1108 46 150 21')):
-                status=label(name,None,bounds,14,'ffb8bac0',kind='Value')
+                status=label(name,None,bounds,12 if identity=='visual.settings.missedCallbacks' else 14,'ffb8bac0',kind='Value')
                 status_remap=mpc_navigation.get(mpc_navigation.get(status,'handle remapping'),'map')
                 status_remap.append(ui.obj(('key','Data'),('value',f'Parameter {byid[identity]}')))
                 children.append(status)
@@ -1090,6 +1090,8 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
         mpc_control_theme.render(SimpleNamespace(page=page,draw=d,params=params,paste=paste,image=im,font=font,value=value,actual=actual,skins=skins))
         if page['kind']=='settings':
             health=round(params[byid['visual.settings.health']]['default'])
+            missed=round(params[byid['visual.settings.missedCallbacks']]['default'])
+            d.text((902,56),f'Ready / {missed} missed',font=font(12),fill=MUTED,anchor='lm')
             for title,x,(first,last) in SETTINGS_HEALTH_LIGHTS:
                 _,colour=SETTINGS_HEALTH_COLOURS[first<=health<=last]
                 d.rectangle((x+1,29,x+14,42),fill='#'+colour[2:])

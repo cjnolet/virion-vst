@@ -78592,5 +78592,16 @@
     "scale": 1,
     "unit": "",
     "readonly": true
+  },
+  {
+    "id": "visual.settings.missedCallbacks",
+    "name": "Missed Callbacks",
+    "kind": "int",
+    "min": 0,
+    "max": 16777215,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
   }
 ]

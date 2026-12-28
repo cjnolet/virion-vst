@@ -1581,7 +1581,7 @@ class MpcSkinTests(unittest.TestCase):
                'visual.settings.voiceLimit':'Settings voice limit',
                'visual.settings.activeVoices':'Settings active voices',
                'visual.settings.noteAllocation':'Voice allocation status',
-               'visual.settings.audioIssue':'Audio engine status',
+               'visual.settings.missedCallbacks':'Audio engine status',
                'visual.patchFx':'Patch global effects'}
         targets=set(self._native_screen_qlinks(native_tab).values())
         for identity,name in names.items():
@@ -1602,6 +1602,18 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(meter['componentData']['data']['handleName'],f'Invert/Parameter {self.native_aliases.get(index,index)}')
         self.assertEqual(meter['componentData']['data']['valueColour'],'ffff304a')
         self.assertIn('Read-only patch complexity',by_name)
+
+    def test_native_tab_missed_callback_counter_has_no_reset_control(self):
+        self._require_native_tabs()
+        page=next(page for page in self.layout if page['kind']=='settings')
+        tab=self._page_tab(page)
+        names={node['componentData']['name']:node for node in tab['componentDefinition']['componentsData']}
+        index=next(i for i,p in enumerate(self.params) if p['id']=='visual.settings.missedCallbacks')
+        self.assertEqual(index,5729,'The counter must append without moving existing parameter IDs')
+        self.assertEqual(self.params[index]['default'],0)
+        self.assertTrue(self.params[index]['readonly'])
+        self.assertEqual(names['Audio engine status']['componentData']['data']['type'],'Value')
+        self.assertFalse(any('reset' in name.lower() and 'callback' in name.lower() for name in names))
 
     def test_native_tab_settings_health_lights_are_independent_and_readonly(self):
         self._require_native_tabs()
@@ -2437,11 +2449,12 @@ class MpcSkinTests(unittest.TestCase):
         self.assertNotIn('project.engineWorkerCount',published)
         self.assertIn('visual.settings.voiceLimit',published)
         self.assertIn('visual.settings.voiceSteal',published)
+        self.assertIn('visual.settings.audioIssue',published)
         health,=[slot for slot,index in enumerate(mapping)
                  if index>=0 and self.params[index]['id']=='visual.settings.health']
         settings=next(tab for tab in page['tabs'] if tab['tabName']=='SETTINGS')
         issue,=[slot for slot,index in enumerate(mapping)
-                if index>=0 and self.params[index]['id']=='visual.settings.audioIssue']
+                if index>=0 and self.params[index]['id']=='visual.settings.missedCallbacks']
         status,=[node for node in settings['componentDefinition']['componentsData']
                  if node['componentData']['name']=='Audio engine status']
         self.assertEqual(status['handle remapping']['map'],

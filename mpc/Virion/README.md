@@ -317,14 +317,25 @@ to those two switches take effect when the host next restarts plugin audio.
 **Engine Workers** defaults to 2 and adjusts the running engine. Compatible
 NEON batching and the shared unison filter run automatically.
 
-The **Audio Engine** light shows **Buffer underrun** when Virion fills missing
-worker audio with silence and **Late callback** when the plugin callback
-takes longer than the delivered buffer's duration. **Underrun + late** means
+The **Audio Engine** light warns of an **Underrun** when Virion fills missing
+worker audio with silence, or a **Late** callback when the plugin callback
+takes longer than the delivered buffer's duration. **Both** means
 both occurred within the indicator's 750 ms hold. The callback budget uses
-the frame count and sample rate supplied by the MPC SDK.
+the frame count and sample rate supplied by the MPC SDK. Warning updates take
+priority over ordinary control refreshes, so a busy refresh cannot hide them.
 **Voice Steal** turns red when a new note replaces a held or sustained note.
 Each light returns to green about three quarters of a second after its last
 event.
+
+The status line also shows a cumulative total, such as **Ready / 13 missed**,
+of callbacks with missing worker audio or a late finish. A callback with
+both conditions counts once. The total starts
+at zero when the plugin opens, survives preset and transport changes, and has
+no Reset button. It remains visible after the warning light clears; the display
+refreshes up to five times per second, so a delayed UI does not lose incidents.
+**Release tail reused** means the note allocator faded out a releasing voice
+to make room for a new note. This can shorten its audible tail. The counter
+records that callback only if it also has missing worker output or a late finish.
 
 - **Engine Thread** moves synthesis to a dedicated worker. With configured
   blocks of 128 frames or less, the host reports a two-block engine delay.

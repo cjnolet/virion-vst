@@ -146,6 +146,9 @@ def project(ui, tui, qlinks, parameters):
     # Preserve the existing read-only diagnostic slot. The Settings lamps
     # use the older combined health handle for native visibility.
     used.add(physical['visual.settings.voiceSteal'])
+    # Keep the existing diagnostic handle when the visible status line uses
+    # the new combined reason/cumulative-count readout.
+    used.add(physical['visual.settings.audioIssue'])
 
     canonical = {physical: index for index, physical in aliases.items()}
     sound = {aliases.get(index, index) for index, parameter in enumerate(parameters)

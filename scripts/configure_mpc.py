@@ -372,6 +372,7 @@ def generate_header(parameters):
            f'constexpr int kSettingsActiveVoicesIndex={byid["visual.settings.activeVoices"]};',
            f'constexpr int kSettingsNoteAllocationIndex={byid["visual.settings.noteAllocation"]};',
            f'constexpr int kSettingsAudioIssueIndex={byid["visual.settings.audioIssue"]};',
+           f'constexpr int kSettingsMissedCallbacksIndex={byid["visual.settings.missedCallbacks"]};',
            'constexpr int kMacroStart=1;', 'inline void declareParameters(mpc::Plugin& plugin) {']
     for p in parameters:
         args=[json.dumps(p['id']),json.dumps(p['name'])]
@@ -984,6 +985,9 @@ def main():
     if not any(p['id']=='project.engineWorkers' for p in parameters):
         parameters.append(dict(id='project.engineWorkers',name='Engine Workers',kind='int',
                                min=1,max=4,default=2,scale=1,unit='',readonly=True))
+    if not any(p['id']=='visual.settings.missedCallbacks' for p in parameters):
+        parameters.append(dict(id='visual.settings.missedCallbacks',name='Missed Callbacks',kind='int',
+                               min=0,max=16777215,default=0,scale=1,unit='',readonly=True))
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

@@ -57,6 +57,8 @@ struct Instance {
     AEffect* effect = createVirionEffect(&callback);
     VstTimeInfo clock{};
     std::atomic<unsigned> healthUpdates{0}, healthUpdatesFromAudio{0};
+    std::atomic<unsigned> callbackCountUpdates{0},callbackCountUpdatesFromAudio{0},displayRefreshes{0};
+    std::atomic<bool> pauseVisualNotifications{false},visualNotificationsPaused{false};
     std::atomic<int> resizeOnIoChanged{0};
     std::atomic<unsigned> reentrantBlockChanges{0};
     inline static thread_local bool inAudioCallback = false;
@@ -82,6 +84,8 @@ struct Instance {
             return 2400;
         if (opcode == audioMasterGetTime && effect && effect->user)
             return reinterpret_cast<VstIntPtr>(&static_cast<Instance*>(effect->user)->clock);
+        if(opcode==audioMasterUpdateDisplay && effect && effect->user)
+            static_cast<Instance*>(effect->user)->displayRefreshes.fetch_add(1,std::memory_order_relaxed);
         if (opcode == audioMasterIOChanged && effect && effect->user) {
             auto& instance = *static_cast<Instance*>(effect->user);
             const int blockSize=instance.resizeOnIoChanged.exchange(0,std::memory_order_acq_rel);
@@ -94,9 +98,19 @@ struct Instance {
         }
         if (opcode == audioMasterAutomate && effect && effect->user) {
             auto& instance = *static_cast<Instance*>(effect->user);
+            if(!inAudioCallback && instance.pauseVisualNotifications.load(std::memory_order_acquire)) {
+                instance.visualNotificationsPaused.store(true,std::memory_order_release);
+                while(instance.pauseVisualNotifications.load(std::memory_order_acquire))
+                    std::this_thread::sleep_for(std::chrono::microseconds(100));
+                instance.visualNotificationsPaused.store(false,std::memory_order_release);
+            }
             if (instance.virion().canonicalHostParameter(index) == kSettingsHealthIndex) {
                 if (inAudioCallback) instance.healthUpdatesFromAudio.fetch_add(1,std::memory_order_relaxed);
                 instance.healthUpdates.fetch_add(1,std::memory_order_release);
+            }
+            if(instance.virion().canonicalHostParameter(index)==kSettingsMissedCallbacksIndex) {
+                if(inAudioCallback)instance.callbackCountUpdatesFromAudio.fetch_add(1,std::memory_order_relaxed);
+                instance.callbackCountUpdates.fetch_add(1,std::memory_order_release);
             }
         }
         return 0;
@@ -749,9 +763,9 @@ void testStalledWorker() {
     check(instance.healthUpdatesFromAudio==0,"worker starvation sends no health notification from audio");
 }
 
-void testCallbackOverrunHealth() {
+void testCallbackOverrunHealth(size_t workers=1) {
     using namespace std::chrono_literals;
-    Instance instance;
+    Instance instance(workers);
     auto& plugin=instance.virion();
     instance.loadTone();
     plugin.setHostCallbackDurationForTest(0ns);
@@ -798,6 +812,139 @@ void testCallbackOverrunHealth() {
                               instance.parameterDisplay(kSettingsAudioIssueIndex)=="Ready"; }),
           "the Audio Engine light and reason return to Ready");
     check(instance.healthUpdatesFromAudio==0,"overrun reporting sends no notification from audio");
+}
+
+void testHealthNotificationPriority(bool underrun=false) {
+    using namespace std::chrono_literals;
+    Instance instance(4);
+    auto& plugin=instance.virion();
+    plugin.setHostCallbackDurationForTest(0ns);
+    instance.loadTone();
+    instance.start(48000,256,true);
+    instance.process(256,{{0,0x90,60,100}});
+    instance.waitForWorker();
+    instance.waitForDisplay();
+    check(instance.health()==0,"queued-update health test starts Ready");
+    check(plugin.activeVoiceBanksForTest()==4,"queued-update health test uses four active banks");
+    if(underrun) {
+        plugin.pauseEngineWorkerForTest(true);
+        check(waitFor([&] {return plugin.engineWorkerPausedForTest();}),
+              "priority test pauses the four-bank coordinator before forcing a gap");
+    }
+
+    // A preset/control refresh can fill the ordinary notification queue.
+    // Its backlog must not consume the complete 16-update display budget
+    // until a 750 ms incident has expired without ever reaching the host.
+    for(int index=0;index<kParamCount;++index)plugin.queueTestHostUpdate(index);
+    plugin.setHostCallbackDurationForTest(underrun?0ns:6ms);
+    instance.process(256);
+    if(underrun) {
+        instance.process(256);
+        instance.process(256);
+        check(plugin.engineThreadDiagnosticsForTest().missingFrames>0,
+              "priority gap test contains actually undelivered samples");
+        check(plugin.missedCallbacksForTest()==plugin.engineThreadDiagnosticsForTest().missingCallbacks,
+              "underrun-only callbacks are counted without an execution overrun");
+        plugin.pauseEngineWorkerForTest(false);
+    }
+    plugin.setHostCallbackDurationForTest(0ns);
+    instance.waitForWorker();
+    check(waitFor([&] {return instance.health()==1 &&
+        instance.parameterDisplay(kSettingsAudioIssueIndex)==(underrun?"Buffer underrun":"Late callback");}),
+        "four-worker engine warning reaches the host despite a full control-update queue");
+    check(waitFor([&] {return instance.health()==0 &&
+        instance.parameterDisplay(kSettingsAudioIssueIndex)=="Ready";}),
+        "priority engine warning still clears after its hold interval");
+    check(instance.healthUpdatesFromAudio==0,"priority warning notifications remain off the audio callback");
+}
+
+void testCumulativeCallbackCount() {
+    using namespace std::chrono_literals;
+    Instance instance(4);
+    auto& plugin=instance.virion();
+    plugin.setHostCallbackDurationForTest(0ns);
+    instance.loadTone();
+    instance.start(48000,256,true);
+    instance.process(256,{{0,0x90,60,100}});
+    instance.waitForWorker();
+    instance.waitForDisplay();
+    check(plugin.activeVoiceBanksForTest()==4 && plugin.missedCallbacksForTest()==0,
+          "four-bank counter starts at zero and excludes startup latency");
+    auto preset=instance.savePreset();
+    instance.pauseVisualNotifications.store(true,std::memory_order_release);
+    plugin.queueTestHostUpdate(0);
+    check(waitFor([&] {return instance.visualNotificationsPaused.load(std::memory_order_acquire);}),
+          "counter test holds the UI publisher independently of audio");
+    plugin.setHostCallbackDurationForTest(6ms);
+    for(int callback=0;callback<10;++callback) {
+        instance.process(256);
+        instance.waitForWorker();
+        check(plugin.missedCallbacksForTest()==unsigned(callback+1),
+              "every late callback is retained while UI publication is blocked");
+    }
+    plugin.setHostCallbackDurationForTest(0ns);
+    instance.pauseVisualNotifications.store(false,std::memory_order_release);
+    check(waitFor([&] {return instance.parameterDisplay(kSettingsMissedCallbacksIndex).find(" / 10 missed")!=std::string::npos;}),
+          "one later UI refresh displays ten callbacks, not one coalesced event");
+
+    plugin.pauseEngineWorkerForTest(true);
+    check(waitFor([&] {return plugin.engineWorkerPausedForTest();}),"counter test pauses the render coordinator");
+    plugin.setHostCallbackDurationForTest(6ms);
+    instance.process(256);
+    instance.process(256);
+    check(plugin.engineThreadDiagnosticsForTest().missingFrames>0 && plugin.missedCallbacksForTest()==12,
+          "a callback with both an underrun and overrun increments the total once");
+    plugin.setHostCallbackDurationForTest(12ms);
+    instance.process(512);
+    check(plugin.missedCallbacksForTest()==13,"split internal spans still count as one host callback");
+    plugin.setHostCallbackDurationForTest(0ns);
+    plugin.pauseEngineWorkerForTest(false);
+    instance.waitForWorker();
+    check(waitFor([&] {return instance.health()==0 &&
+        instance.parameterDisplay(kSettingsMissedCallbacksIndex).find(" / 13 missed")!=std::string::npos;}),
+        "the total remains after the live warning clears");
+    const int host=plugin.hostParameter(kSettingsMissedCallbacksIndex);
+    instance.effect->setParameter(instance.effect,host,0.f);
+    check(instance.dispatch(effCanBeAutomated,host)==0 && plugin.missedCallbacksForTest()==13 &&
+          plugin.getInt(kSettingsMissedCallbacksIndex)==0,"counter is readonly and excluded from saved parameter values");
+    check(instance.dispatch(effSetChunk,1,VstIntPtr(preset.size()),preset.data())!=0 &&
+          plugin.missedCallbacksForTest()==13,"preset restore does not reset the per-instance counter");
+    instance.dispatch(effSetProgram,0,11);
+    check(plugin.missedCallbacksForTest()==13,"factory program changes do not reset the counter");
+    instance.dispatch(effMainsChanged);
+    instance.dispatch(effMainsChanged,0,1);
+    check(plugin.missedCallbacksForTest()==13,"restarting plugin audio does not reset the counter");
+    instance.clock.flags&=~kVstTransportPlaying;
+    instance.process(256);instance.waitForWorker();
+    instance.clock.flags|=kVstTransportPlaying;
+    instance.process(256);instance.waitForWorker();
+    check(plugin.missedCallbacksForTest()==13,"Stop and Play do not clear the cumulative total");
+    void* state=nullptr;const auto length=instance.dispatch(effGetChunk,0,0,&state);
+    check(length>0 && state,"save the project after incidents");
+    std::vector<uint8_t> project(static_cast<uint8_t*>(state),static_cast<uint8_t*>(state)+length);
+    {Instance fresh;
+        check(fresh.virion().missedCallbacksForTest()==0,"a newly opened instance starts at zero");
+        check(fresh.dispatch(effSetChunk,0,length,project.data())!=0 && fresh.virion().missedCallbacksForTest()==0,
+              "opening a saved project does not reload historical callback incidents");
+    }
+
+    plugin.seedMissedCallbacksForTest(16777216);
+    plugin.setHostCallbackDurationForTest(6ms);
+    instance.process(256);instance.waitForWorker();
+    check(waitFor([&] {return instance.parameterDisplay(kSettingsMissedCallbacksIndex).find(" / 16777217 missed")!=std::string::npos;}),
+          "counter text retains exact integer precision beyond float's numeric range");
+    const auto displays=instance.displayRefreshes.load(std::memory_order_relaxed);
+    instance.process(256);instance.waitForWorker();
+    check(waitFor([&] {return instance.parameterDisplay(kSettingsMissedCallbacksIndex).find(" / 16777218 missed")!=std::string::npos &&
+        instance.displayRefreshes.load(std::memory_order_relaxed)>displays;}),
+        "unchanged numeric handles still request a fresh exact counter label");
+    plugin.seedMissedCallbacksForTest(std::numeric_limits<uint32_t>::max()-1);
+    instance.process(256);instance.waitForWorker();
+    check(waitFor([&] {return instance.parameterDisplay(kSettingsMissedCallbacksIndex).find(" / 4294967295+ missed")!=std::string::npos;}),
+          "counter saturation is explicit rather than wrapping to zero");
+    instance.process(256);instance.waitForWorker();
+    check(plugin.missedCallbacksForTest()==std::numeric_limits<uint32_t>::max(),"counter never wraps");
+    check(instance.callbackCountUpdatesFromAudio==0,"count publication never notifies the host from audio");
 }
 
 void testExpiredBacklog() {
@@ -2122,6 +2269,62 @@ void testShortFourBankSpans() {
           "live Unison trims each bank to sixteen lanes before rendering with Voice Budget off");
 }
 
+void testFactoryKissMeReleaseReuse(double rate,size_t workers) {
+    using namespace std::chrono_literals;
+    Instance instance(workers);
+    auto& plugin=instance.virion();
+    plugin.setHostCallbackDurationForTest(0ns);
+    instance.dispatch(effSetProgram,0,62);
+    std::array<char,256> name{};
+    instance.dispatch(effGetProgramName,0,0,name.data());
+    check(std::string(name.data()).find("Kiss Me KS")!=std::string::npos,
+          "the release-reuse fixture selects the factory Kiss Me KS");
+    instance.start(rate,128,true);
+    const auto render=[&](std::initializer_list<Midi> midi={}) {
+        const auto block=instance.process(128,midi);
+        instance.waitForWorker();
+        return block;
+    };
+    render();
+    check(plugin.nativeOscillatorsReady() && plugin.getInt(kResourceStatusIndex)==0 &&
+          plugin.activeVoiceBanksForTest()==workers,"Kiss Me KS uses the selected resource-backed workers");
+    constexpr unsigned char first=36;
+    constexpr unsigned char released=first+1;
+    const unsigned capacity=unsigned(workers*plugin.noteLimitPerBankForTest());
+    for(unsigned i=0;i<capacity;++i)render({{0,0x90,static_cast<unsigned char>(first+i),100}});
+    check(plugin.activeVoices()==capacity &&
+          plugin.engineThreadDiagnosticsForTest().requestsWithVoiceSteals==0,
+          "Kiss Me KS fills its capacity before reuse");
+    for(int block=0;block<8;++block)render();
+    const auto incoming=static_cast<unsigned char>(first+capacity);
+    const auto before=plugin.engineThreadDiagnosticsForTest();
+    check(!render({{0,0x80,released,0},{16,0x90,incoming,100}}).silent(),
+          "Kiss Me KS is audible entering the release reuse");
+    for(int block=0;block<8;++block)
+        check(!render().silent(),"Kiss Me KS stays audible through the replacement and worker latency");
+    const auto after=plugin.engineThreadDiagnosticsForTest();
+    check(after.requestsWithVoiceSteals==before.requestsWithVoiceSteals+1 &&
+          plugin.heldRenderNoteForTest(first) && plugin.heldRenderNoteForTest(incoming),
+          "the releasing slot is replaced while the oldest held note survives");
+    check(after.expectedFrames-before.expectedFrames==after.deliveredFrames-before.deliveredFrames &&
+          after.missingFrames==before.missingFrames && plugin.missedCallbacksForTest()==0,
+          "release reuse delivers every due frame and leaves the missed callback count at zero");
+    check(waitFor([&] {
+        return instance.parameterDisplay(kSettingsNoteAllocationIndex)=="Release tail reused" &&
+               instance.parameterDisplay(kSettingsMissedCallbacksIndex)=="Ready / 0 missed" &&
+               instance.health()==0;
+    }),"release reuse and callback health are separately visible on Settings");
+
+    plugin.setHostCallbackDurationForTest(6ms);
+    render();
+    plugin.setHostCallbackDurationForTest(0ns);
+    check(waitFor([&] {
+        return instance.parameterDisplay(kSettingsMissedCallbacksIndex)=="Late / 1 missed";
+    }),"a late callback on Kiss Me KS updates the same Settings counter");
+    std::cout<<"PASS: Kiss Me KS release reuse at "<<rate<<" Hz with "<<workers
+             <<" worker(s), "<<capacity<<" slots, zero missing frames across the steal\n";
+}
+
 void testDenseFactoryVoiceBanks(double rate,bool adaptive=true) {
     Instance instance;
     auto& plugin=instance.virion();
@@ -2386,6 +2589,10 @@ int main(int argc, char** argv) {
     if(argc==2 && std::strcmp(argv[1],"--audio-engine-status")==0) {
         testStalledWorker();
         testCallbackOverrunHealth();
+        testCallbackOverrunHealth(4);
+        testHealthNotificationPriority();
+        testHealthNotificationPriority(true);
+        testCumulativeCallbackCount();
         testSettingsVoiceHealth(false);
         testSettingsVoiceHealth(true);
         std::cout<<"PASS: Audio Engine status distinguishes underruns and late callbacks from voice steals\n";
@@ -2418,6 +2625,11 @@ int main(int argc, char** argv) {
         testDenseFactoryVoiceBanks(44100);
         testDenseFactoryVoiceBanks(48000,false);
         std::cout<<"PASS: stock Kiss Me KS dense helper dispatch, capacity, and MIDI-split spans\n";
+        return 0;
+    }
+    if(argc==2 && std::strcmp(argv[1],"--factory-kiss-me-release")==0) {
+        for(double rate:{44100.,48000.})
+            for(size_t workers:{1u,4u})testFactoryKissMeReleaseReuse(rate,workers);
         return 0;
     }
     if(argc==3 && std::strcmp(argv[1],"--factory-happy")==0) {
@@ -2462,6 +2674,10 @@ int main(int argc, char** argv) {
     testOneFrameCallbacks();
     testStalledWorker();
     testCallbackOverrunHealth();
+    testCallbackOverrunHealth(4);
+    testHealthNotificationPriority();
+    testHealthNotificationPriority(true);
+    testCumulativeCallbackCount();
     testExpiredBacklog();
     testAdaptiveDelayRecovery(false);
     testAdaptiveDelayRecovery(true);
