@@ -69,6 +69,7 @@ public:
                                 baseSettings_.distortionHighCutHz);
         const auto effective = modulatedSettings();
         extended_.setTIEqualizerProfile(importedTI_&&!expanded_);
+        extended_.setTIVariSlopeProfile(importedTI_&&!expanded_&&!researchModels_);
         extended_.setSettings(equalizerSettings(effective), tempo);
         setLegacyControls(effective, immediate);
     }
@@ -318,7 +319,8 @@ public:
             result.left *= postDistortionGain;
             result.right *= postDistortionGain;
         }
-        if(researchModels_ || (legacyModules_ & filterBankModule))result=extended_.processTIFilterBank(result);
+        if(extended_.usesTIVariSlope() || researchModels_ || (legacyModules_ & filterBankModule))
+            result=extended_.processTIFilterBank(result);
         const bool chorus=admit(EffectModule::chorus,baseSettings_.chorusEnabled&&baseSettings_.chorusType&&c[chorusMix]>0);
         if (chorus && recoveredClassicChorus_) {
             result = processClassicChorus(result, c[chorusDepth], c[chorusMix]);

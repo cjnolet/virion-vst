@@ -25,6 +25,100 @@ std::vector<Stereo> render(Effects& fx,unsigned length=12000){
     return out;
 }
 double difference(const std::vector<Stereo>& a,const std::vector<Stereo>& b){double sum=0;for(unsigned i=0;i<a.size();++i)sum+=std::abs(a[i].left-b[i].left)+std::abs(a[i].right-b[i].right);return sum;}
+void verifyTIVariSlope() {
+    Effects fx, reference;
+    fx.prepare(48000);
+    reference.prepare(48000);
+    auto settings=dry();
+    settings.expanded=false;
+    settings.filterBankType=ti2::bpVariSlopeType;
+    settings.filterBankFrequencyHz=20.*std::exp2(10.*44./127.);
+    settings.filterBankMix=0;
+    auto off=settings;
+    off.filterBankEnabled=false;
+    const auto capture=[&](const EffectsSettings& state) {
+        fx.reset();
+        fx.setSettings(state,120,true,true);
+        return render(fx,4096);
+    };
+    const auto wet=capture(settings);
+    const auto bypassed=capture(off);
+    check(difference(wet,bypassed)>.1,"TI BP VariSlope applies without a modulation assignment at stored Mix zero");
+    settings.filterBankMix=1;
+    check(difference(wet,capture(settings))==0,"the stored TI BP VariSlope Mix byte is inactive");
+    for(const auto control:{&EffectsSettings::filterBankShapeL,&EffectsSettings::filterBankSlope}) {
+        auto edited=settings;
+        edited.*control=0;
+        auto other=edited;
+        other.*control=1;
+        const auto lower=capture(edited);
+        check(difference(lower,capture(other))>.1,"both Poles and Slope change BP VariSlope");
+    }
+    fx.reset();
+    fx.setSettings(settings,120,true,true);
+    for(unsigned i=0;i<1024;++i) {
+        const auto output=fx.process({.15,0});
+        check(output.right==0,"BP VariSlope keeps separate stereo history");
+    }
+    // An off/on sequence can occur between two audio renders.
+    fx.setSettings(off,120,true,true);
+    fx.setSettings(settings,120,true,true);
+    for(unsigned i=0;i<256;++i) {
+        const auto output=fx.process({0,0});
+        check(output.left==0 && output.right==0,"BP VariSlope bypass clears each integrator");
+    }
+    fx.reset();
+    reference.setSettings(settings,120,true,true);
+    fx.setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(96));
+    const auto normal=render(reference,4096);
+    check(difference(normal,render(fx,4096))==0,"neutral route admission leaves TI BP VariSlope unchanged");
+    std::array<double,128> slopeOffset{};
+    slopeOffset[81]=-.5;
+    fx.setTIMatrixModulation(slopeOffset);
+    check(difference(render(reference,4096),render(fx,4096))>.1,
+          "Slope-only modulation updates the BP VariSlope coefficients");
+
+    auto comb=settings;
+    comb.filterBankType=4;
+    fx.reset();
+    fx.setSettings(comb,120,true,true);
+    fx.process({.25,-.125});
+    fx.setSettings(settings,120,true,true);
+    fx.setSettings(comb,120,true,true);
+    for(unsigned i=0;i<4800;++i) {
+        const auto output=fx.process({0,0});
+        check(output.left==0 && output.right==0,"switching through BP VariSlope discards the old comb tail");
+    }
+
+    for(double rate:{8000.,44100.,48000.,192000.}) {
+        fx.prepare(rate);
+        fx.setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(96));
+        settings.filterBankResonanceQ=20;
+        fx.setSettings(settings,120,true,true);
+        std::array<double,128> offsets{};
+        allocation_probe::allocations=0;
+        allocation_probe::trackAllocations=true;
+        for(unsigned i=0;i<8192;++i) {
+            if(i%16==0) {
+                offsets[96]=(i/16)%2==0?.45:-.45;
+                offsets[81]=(i/16)%2==0?.5:-.5;
+                fx.setTIMatrixModulation(offsets);
+            }
+            const auto output=fx.process({.05*std::sin(2*pi*347*i/rate),0});
+            check(std::isfinite(output.left)&&std::abs(output.left)<2.&&output.right==0,
+                  "rapid resonant BP VariSlope modulation remains bounded and channel-local");
+        }
+        allocation_probe::trackAllocations=false;
+        check(allocation_probe::allocations==0,"BP VariSlope and coefficient updates allocate nothing");
+        fx.setTIMatrixModulation({});
+        double peak=0;
+        for(unsigned i=0;i<8192;++i) {
+            const auto output=fx.process({.01*std::sin(2*pi*347*i/rate),0});
+            if(i>=4096)peak=std::max(peak,std::abs(output.left));
+        }
+        check(peak>1e-4&&peak<.5,"BP VariSlope continues responding after fast coefficient changes");
+    }
+}
 double response(double hz,double low,double high){
     Effects fx;fx.prepare(48000);auto s=dry();s.eqLowGainDb=low;s.eqHighGainDb=high;fx.setSettings(s);
     double power=0;for(unsigned i=0;i<24000;++i){auto v=fx.process({.1*std::sin(2*pi*hz*i/48000),0});if(i>=12000)power+=v.left*v.left;}
@@ -502,6 +596,7 @@ int main(){
     for(double rate:{8000.,44100.,48000.,96000.,192000.}){fx.prepare(rate);all.filterBankType=3;all.filterBankResonanceQ=20;all.phaserFeedback=.95;all.chorusFeedback=.95;all.delayFeedback=.95;all.reverbFeedback=.95;all.reverbSize=1;fx.setSettings(all);for(unsigned i=0;i<12000;++i){auto v=fx.process({i==0?1.:0,0});check(std::isfinite(v.left)&&std::isfinite(v.right),"extreme rate and feedback finite");}}
     verifyTIMatrixEffects();
     verifyLegacyTIDistortion();
+    verifyTIVariSlope();
     verifyTriangleFold();
     verifyMintOverdrive();
     verifyDeferredDistortionPatchVolume();
