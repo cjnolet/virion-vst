@@ -146,6 +146,7 @@ private:
     }
 public:
     bool handleNativeGraphParameter(int index,float normal) {
+        if(softNameWordSlot(index)>=0 || softNameEditorSlot(index)>=0)return true;
         if(runtimeSettingsReadout(index))return true;
         if(!nativeTabs_ || index<0 || index>=kParamCount)return false;
         if(index==kPatchComplexityIndex || index==kPatchCapacityIndex || index==kPatchFxIndex || index==kPatchNoteLimitIndex)return true;
@@ -180,6 +181,17 @@ public:
         publishParameter(kMonoSwitchIndex,mono?1.f:0.f);
     }
     void parameterChanged(int index,float plain) override {
+        if(const int slot=softNameWordSlot(index);slot>=0) {
+            queueHostUpdate(kSoftKnobNameEditors[size_t(slot)]);
+            queueHostUpdate(virion_ti_soft::caption(slot));
+            return;
+        }
+        if(softNameEditorSlot(index)>=0)return;
+        if(std::find(kTISoftDestinationParameters.begin(),kTISoftDestinationParameters.end(),index)!=kTISoftDestinationParameters.end() &&
+           !loadingBrowser_ && !choiceRestoreInProgress() && index!=publishingParameter_.load()) {
+            if(!getBool(kTIRawMatrixEnabledIndex))publishParameter(kTIRawMatrixEnabledIndex,1);
+            uiBindingGeneration_.fetch_add(1,std::memory_order_acq_rel);
+        }
         if(runtimeSettingsReadout(index)) {
             // The live status is published separately from the SDK chunk.
             const auto& parameter=param(index);
@@ -1125,6 +1137,40 @@ public:
         setSharedKnob(index,normal);
         return 1;
     }
+    VstIntPtr setSoftKnobNameText(int index,const char* text) {
+        const int slot=softNameEditorSlot(index);
+        if(slot<0)return -1;
+        if(!text || choiceRestoreInProgress())return 0;
+        // Parameter display strings have a 31-byte ABI. Keep whole UTF-8
+        // characters, reject controls, and never turn a name into a number.
+        std::array<unsigned char,33> bytes{};
+        size_t length=0;
+        while(length<31 && text[length]) {
+            const auto first=static_cast<unsigned char>(text[length]);
+            const size_t width=first<0x80?1:first>=0xc2 && first<=0xdf?2:
+                first>=0xe0 && first<=0xef?3:first>=0xf0 && first<=0xf4?4:0;
+            if(!width || first<32 || first==127)return 0;
+            if(length+width>31)break;
+            uint32_t code=width==1?first:first&((1u<<(7-width))-1u);
+            for(size_t i=1;i<width;++i) {
+                const auto next=static_cast<unsigned char>(text[length+i]);
+                if((next&0xc0)!=0x80)return 0;
+                code=(code<<6)|(next&0x3f);
+            }
+            if((width==2 && code<0x80) || (width==3 && code<0x800) ||
+               (width==4 && code<0x10000) || (code>=0xd800 && code<=0xdfff) || code>0x10ffff)return 0;
+            for(size_t i=0;i<width;++i)bytes[length+i]=static_cast<unsigned char>(text[length+i]);
+            length+=width;
+        }
+        if(choiceCommandGate_.test_and_set(std::memory_order_acquire))return 0;
+        if(choiceRestoreInProgress()){choiceCommandGate_.clear(std::memory_order_release);return 0;}
+        for(size_t word=0;word<11;++word) {
+            const unsigned code=(unsigned(bytes[3*word])<<16)|(unsigned(bytes[3*word+1])<<8)|bytes[3*word+2];
+            setNormalised(kSoftKnobNameWords[size_t(slot)][word],float(code)/16777216.f);
+        }
+        choiceCommandGate_.clear(std::memory_order_release);
+        return 1;
+    }
     bool sharedKnobName(int index,std::string& name)const {
         const int slot=sharedKnobSlot(index);
         if(slot<0)return false;
@@ -1182,6 +1228,12 @@ public:
             size=preset.size();
         }
         ChoiceRestoreScope scope(*this);
+        std::array<std::array<float,11>,3> priorSoftNames{};
+        for(size_t slot=0;slot<3;++slot)for(size_t byte=0;byte<11;++byte) {
+            const int index=kSoftKnobNameWords[slot][byte];
+            priorSoftNames[slot][byte]=getNormalised(index);
+            values_[size_t(index)]->store(0,std::memory_order_relaxed);
+        }
         const int browserCategory=getInt(kBrowserCategoryIndex),browserPage=getInt(kBrowserPageIndex);
         const float priorKeyMode=getNormalised(kKeyModeIndex);
         setNormalised(kKeyModeIndex,0);
@@ -1216,6 +1268,8 @@ public:
         savedSharedChoiceCursor_=0;
         tiMatrixRestoreThread_.store(std::this_thread::get_id(),std::memory_order_release);
         const bool restored=mpc::Plugin::internalLoadState(data,size);
+        if(!restored)for(size_t slot=0;slot<3;++slot)for(size_t byte=0;byte<11;++byte)
+            values_[size_t(kSoftKnobNameWords[slot][byte])]->store(priorSoftNames[slot][byte],std::memory_order_relaxed);
         if(restored && project) {
             const auto legacy=std::find(kProjectSettings.begin(),kProjectSettings.end(),kLegacyEngineWorkerCountIndex);
             const bool hasLegacyWorkers=(*settings)[size_t(legacy-kProjectSettings.begin())].begin!=0;
@@ -1328,6 +1382,7 @@ public:
     bool choiceCommandsPending()const {return pendingChoiceCommandsAny_.load(std::memory_order_acquire);}
 #endif
     bool formatValue(int index,float plain,std::string& out) override {
+        if(const int slot=softNameEditorSlot(index);slot>=0) {formatSoftKnobCaption(slot,out);return true;}
         if(scopePaths_ && scopePathParameter(index))return virion_scope_paths::format(plain,out);
         if(index==kSettingsMissedCallbacksIndex) {
             const auto count=publishedMissedCallbacks_.load(std::memory_order_acquire);
@@ -1871,6 +1926,17 @@ private:
         return {virion::virusSoftKnobDestinationLabel(assignment.destination)};
     }
     void formatSoftKnobCaption(int slot,std::string& out)const {
+        out.clear();
+        for(const int index:kSoftKnobNameWords[size_t(slot)]) {
+            const auto code=std::min(16777215u,unsigned(std::lround(getNormalised(index)*16777216.f)));
+            for(const unsigned shift:{16u,8u,0u}) {
+                const auto byte=static_cast<unsigned char>((code>>shift)&255u);
+                if(!byte || out.size()==31)break;
+                out+=static_cast<char>(byte);
+            }
+            if(out.size()<31 && ((code&255u)==0 || ((code>>8)&255u)==0 || (code>>16)==0))break;
+        }
+        if(!out.empty())return;
         const auto label=resolveSoftKnobCaption(softAssignment(slot));
         out=label.name;
         out+=label.suffix;
@@ -2021,7 +2087,17 @@ private:
             // The native UI caches display strings at each normalized value.
             // Include the effect type or matrix route so an assignment-only
             // edit refreshes the caption at the same dial position.
-            writeChoiceUI(caption(slot),float(label*512+resolveSoftKnobCaption(assignment).variant)/8388608.f);
+            const unsigned base=label*512+resolveSoftKnobCaption(assignment).variant;
+            std::string name;formatSoftKnobCaption(slot,name);
+            auto& cached=softCaptionCache_[size_t(slot)];
+            if(cached!=name || softCaptionBase_[size_t(slot)]!=base) {
+                cached=name;softCaptionBase_[size_t(slot)]=base;
+                auto& sequence=softCaptionSequence_[size_t(slot)];
+                sequence=sequence>=16777215?1:sequence+1;
+            }
+            const float nameToken=float(softCaptionSequence_[size_t(slot)])/16777215.f;
+            writeChoiceUI(caption(slot),nameToken);
+            writeChoiceUI(kSoftKnobNameEditors[size_t(slot)],nameToken);
             writeChoiceUI(readout(slot),softReadoutToken(slot,target,normal));
             writeChoiceUI(enabled(slot),target==unavailable?0.f:1.f);
             // A target can change availability without a preset change.
@@ -4510,6 +4586,19 @@ private:
     virion::Engine engine_{48000,virion::Engine::VoiceLimit::perBank};
     virion::NativeOutputRate outputRate_;
     bool oscillatorsReady_=false,denseTablePaths_=false,factoryPresetFiles_=false,scopePaths_=false;
+    static int softNameEditorSlot(int index) {
+        for(int slot=0;slot<3;++slot)if(kSoftKnobNameEditors[size_t(slot)]==index)return slot;
+        return -1;
+    }
+    static int softNameWordSlot(int index) {
+        for(int slot=0;slot<3;++slot) {
+            const auto& bytes=kSoftKnobNameWords[size_t(slot)];
+            if(index>=bytes.front() && index<=bytes.back())return slot;
+        }
+        return -1;
+    }
+    std::array<std::string,3> softCaptionCache_{};
+    std::array<unsigned,3> softCaptionBase_{},softCaptionSequence_{};
     static bool scopePathParameter(int index) {
         // The first 96 reference slots are idle only in the dense-table
         // profile. They never overlap its focus-depth or live surface data.
@@ -4799,6 +4888,8 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
     }
     if(effect && effect->object && opcode==effString2Parameter) {
         auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
+        const auto name=plugin.setSoftKnobNameText(index,static_cast<const char*>(ptr));
+        if(name>=0)return name;
         if(index==kMasterVolumeIndex)return plugin.setMasterVolumeText(static_cast<const char*>(ptr));
         const auto arp=plugin.setArpVelocityKnobText(index,static_cast<const char*>(ptr));
         if(arp>=0)return arp;

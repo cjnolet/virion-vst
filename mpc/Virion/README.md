@@ -707,3 +707,24 @@ See [the behavior table and validation limits](../../docs/engine.md#key-mode-mon
 The mode combinations follow the TI manual. Exact TI2 glide timing, curve and
 undocumented allocation edge cases have not yet been measured; the glide law
 remains a portable approximation. Hardware validation remains pending.
+
+### Soft Knob configuration
+
+The first SETTINGS page contains three Soft Knob cards. Tap the name above a
+knob to open the MPC's native text keyboard, and use the destination selector
+below it to choose its TI Soft Knob assignment. The MAIN page keeps the live
+knobs and read-only names; configuration is available only in SETTINGS.
+Custom names are saved with user presets/projects and fall back to the imported
+TI label when cleared. Factory program changes and older chunks clear a prior
+patch's custom name. Names retain complete UTF-8 characters within the VST
+31-byte display limit.
+
+Press SETTINGS again for SETTINGS 2, which contains engine-worker controls,
+voice-budget settings and patch-complexity/voice statistics. The ordinary
+Settings controls remain on the first page.
+
+The text receiver and save/recall behavior are covered by adapter tests. The
+skin uses `TextEditOverlay` and commits strings through `effString2Parameter`;
+whether the MPC firmware delivers native-keyboard text to a third-party VST
+handle must still be verified on hardware. The SDK host simulator does not
+instantiate that keyboard. No custom keyboard is substituted.

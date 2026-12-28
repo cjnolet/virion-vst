@@ -33,7 +33,7 @@ def write_header(path,layout,qlinks,params,*,native_tabs=False):
     """Export the original single-root page assignments for the adapter."""
     if len(qlinks)!=len(layout):raise ValueError('Mismatched layout and Q-Link counts')
     legacy=[(page,mapping) for page,mapping in zip(layout,qlinks)
-            if page['kind']!='settings' and page.get('arp_steps',(0,))[0]==0]
+            if page['kind'] not in ('settings','settingsadvanced') and page.get('arp_steps',(0,))[0]==0]
     if len(legacy)!=23:
         raise ValueError('Navigation requires the 23 original Virion pages')
     rows=[[get(get(mapping,'Q-Links'),f'Q-Link {slot}') for slot in range(1,17)]

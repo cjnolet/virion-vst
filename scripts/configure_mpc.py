@@ -118,6 +118,31 @@ def add_soft_knob_label_parameters(parameters):
             else:parameters.append(spec)
 
 
+def add_soft_knob_settings_parameters(parameters):
+    """Append name storage/editor handles; retain imported TI destination IDs."""
+    byid={p['id']:p for p in parameters}
+    destinations=ti_matrix_labels('softKnobDestinations')
+    def add(spec):
+        identity=spec['id']
+        if identity in byid:byid[identity].update(spec)
+        else:parameters.append(spec);byid[identity]=spec
+    for slot in range(3):
+        identity=f'tiModulation.softDestination{slot}'
+        byid[identity].update(name=f'Soft Knob {slot+1} Destination',menuChoices=destinations,
+                              menuValueCount=128,ui_control=True)
+        prefix='ui.choice.'+identity
+        for suffix,kind,maximum,extra in [
+                ('open','bool',1,{}),('page','int',12,{'menuChoices':[str(n+1) for n in range(13)]}),
+                ('cursor','choice',127,{'choices':destinations}),('confirm','bool',1,{})]:
+            add(dict(id=prefix+'.'+suffix,name=f'Soft Knob {slot+1} Destination {suffix}',
+                     kind=kind,min=0,max=maximum,default=0,scale=1,unit='',readonly=True,**extra))
+        add(dict(id=f'ui.softKnob.name{slot}',name=f'Soft Knob {slot+1} Name',kind='float',
+                 min=0,max=1,default=0,scale=1,unit='',readonly=True))
+        for word in range(11):
+            add(dict(id=f'ui.softKnob.customName.{slot}.{word}',name=f'Soft Knob {slot+1} Name Word {word}',
+                     kind='float',min=0,max=1,default=0,scale=1,unit='',readonly=True))
+
+
 def expression(key):
     patterns=[
         (r'tiModulation.soft(Destination|Name)(\d+)',r'tiModulation.soft\1s[\2]'),
@@ -609,6 +634,12 @@ def generate_header(parameters):
     for name in ('Name','Destination'):
         indices=','.join(str(byid[f'tiModulation.soft{name}{slot}']) for slot in range(3))
         lines.append(f'inline constexpr std::array<int,3> kTISoft{name}Parameters{{'+indices+'};')
+    lines.append('inline constexpr std::array<int,3> kSoftKnobNameEditors{'+
+                 ','.join(str(byid[f'ui.softKnob.name{slot}']) for slot in range(3))+'};')
+    lines.append('inline constexpr std::array<std::array<int,11>,3> kSoftKnobNameWords{{')
+    for slot in range(3):
+        lines.append('    {{'+','.join(str(byid[f'ui.softKnob.customName.{slot}.{word}']) for word in range(11))+'}},')
+    lines.append('}};')
     lines.append(f'constexpr int kTIRawMatrixEnabledIndex={byid["tiModulation.enabled"]};')
     lines.append('struct TIRawMatrixSlot { int source; std::array<int,3> destinations,amounts; };')
     lines.append('inline constexpr std::array<TIRawMatrixSlot,6> kTIRawMatrixSlots{{')
@@ -988,6 +1019,7 @@ def main():
     if not any(p['id']=='visual.settings.missedCallbacks' for p in parameters):
         parameters.append(dict(id='visual.settings.missedCallbacks',name='Missed Callbacks',kind='int',
                                min=0,max=16777215,default=0,scale=1,unit='',readonly=True))
+    add_soft_knob_settings_parameters(parameters)
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095
