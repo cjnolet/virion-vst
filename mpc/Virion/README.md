@@ -749,6 +749,10 @@ Arpeggiator, Effects, Settings, Presets, then Editor Helpers. Names sort
 alphabetically within each category using fixed schema names; changing presets
 does not reshuffle the list. This uses `Content/virion-parameter-order.profile`
 with the version token `VIRION_PARAMETER_ORDER_1` and is disabled by default.
-The MPC firmware may ignore these hints; on-device list ordering is unverified.
+Hardware result: on MPC XL firmware 3.11.0.12, the user reported that neither
+the Add Automation Parameter list nor the manual Q-Link mapping list became
+alphabetized or categorized with this profile enabled. The metadata experiment
+does not solve those MPC pickers. Local ABI tests validate the supplied fields,
+not the host's use of them. Keep the profile opt-in for further host diagnostics.
 Parameter IDs, host indices, automation eligibility, state and skin Q-Link
 assignments remain unchanged. No alphabetical prefixes are added to names.
