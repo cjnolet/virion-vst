@@ -734,3 +734,21 @@ skin uses `TextEditOverlay` and commits strings through `effString2Parameter`;
 whether the MPC firmware delivers native-keyboard text to a third-party VST
 handle must still be verified on hardware. The SDK host simulator does not
 instantiate that keyboard. No custom keyboard is substituted.
+
+### Project Q-Link parameter list
+
+The three live controls are published to the host as **Soft Knob 1**,
+**Soft Knob 2** and **Soft Knob 3**, independently of their current assignments
+or patch names. MAIN and SETTINGS still show each patch's imported/custom name.
+Host-generated knob tooltips can also use the fixed Soft Knob names.
+
+The optional `--parameter-display-order` build profile supplies VST2 display
+indices and musical categories for the Project Q-Link Edit list: Main,
+Oscillators 1–3, Oscillator Mix, Filters, Envelopes, LFOs 1–3, Modulation,
+Arpeggiator, Effects, Settings, Presets, then Editor Helpers. Names sort
+alphabetically within each category using fixed schema names; changing presets
+does not reshuffle the list. This uses `Content/virion-parameter-order.profile`
+with the version token `VIRION_PARAMETER_ORDER_1` and is disabled by default.
+The MPC firmware may ignore these hints; on-device list ordering is unverified.
+Parameter IDs, host indices, automation eligibility, state and skin Q-Link
+assignments remain unchanged. No alphabetical prefixes are added to names.

@@ -29,6 +29,7 @@ def main():
     parser.add_argument('--dense-wavetable-paths',action='store_true',help='generate local 100-slice Path references from the installed wavetable resources')
     parser.add_argument('--scope-paths',action='store_true',help='opt-in OSC-only Path renderer experiment; requires --dense-wavetable-paths')
     parser.add_argument('--full-host-parameters',action='store_true',help='retain the legacy VST parameter list in the standalone MPC package')
+    parser.add_argument('--parameter-display-order',action='store_true',help='opt-in Project Q-Link display-order/category metadata experiment; MPC support is unverified')
     parser.add_argument('--ti2-oscillators',type=Path,help='private extracted 48 kHz oscillator tables')
     parser.add_argument('--ti2-waves',type=Path,help='private extracted original wave library')
     parser.add_argument('--ti2-envelopes',type=Path,help='private extracted envelope tables')
@@ -41,6 +42,9 @@ def main():
     if not (sdk/'framework/mpc_plugin.h').exists():parser.error('SDK framework not found')
     (ROOT/'build').mkdir(exist_ok=True)
     (PROJECT/'build').mkdir(exist_ok=True)
+    order_profile=PROJECT/'Content/virion-parameter-order.profile'
+    order_profile.unlink(missing_ok=True)
+    if args.parameter_display_order:order_profile.write_text('VIRION_PARAMETER_ORDER_1\n')
     # This optional local resource stays ignored with the other personal tables.
     filter_resource=ROOT/'private/filter-integration/ti2-filter-v2.tables'
     if filter_resource.exists():shutil.copy2(filter_resource,PROJECT/'Content/ti2-filter.tables')
@@ -96,6 +100,9 @@ def main():
     runtime_skins=PROJECT/'build/FreqHeads - VST - Virion/Plugin Skins'
     compact_runtime=args.target=='all' and not args.full_host_parameters
     if args.target=='all' and runtime_skins.is_dir():
+        runtime_order_profile=runtime_skins.parent/'Content/virion-parameter-order.profile'
+        runtime_order_profile.unlink(missing_ok=True)
+        if args.parameter_display_order:runtime_order_profile.write_text('VIRION_PARAMETER_ORDER_1\n')
         profile=runtime_skins.parent/'Content/virion-wavetable-paths.profile'
         profile.unlink(missing_ok=True)
         if args.dense_wavetable_paths:
@@ -198,6 +205,12 @@ def main():
     # exercises the actual worker, latency and queue recovery separately.
     offline_host_env=dict(env,VIRION_SYNC_HOST_TEST='1')
     run([host,native,'test','--seconds','3','--wav',ROOT/'build/virion-mpc-host.wav'],environment=offline_host_env)
+    run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_parameter_order_test.cpp',
+         ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-parameter-order-test'])
+    run([ROOT/'build/mpc-parameter-order-test','--disabled'],environment=testenv)
+    presentation_folder=runtime_skins.parent if args.target=='all' else PROJECT
+    run([ROOT/'build/mpc-parameter-order-test','--enabled' if args.parameter_display_order else '--disabled'],
+        environment=dict(env,MPC_PLUGIN_FOLDER=str(presentation_folder)))
     if args.target=='all':
         folder=PROJECT/'build/FreqHeads - VST - Virion'
         if (folder/'Content'/PROFILE_FILE).exists() or (folder/'Presets').exists():

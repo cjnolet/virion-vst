@@ -5,6 +5,8 @@
 // the underlying preset values and automation are still canonical.
 namespace virion_ti_soft {
 constexpr int count=3;
+inline constexpr std::array<const char*,count> hostNames{{"Soft Knob 1","Soft Knob 2","Soft Knob 3"}};
+inline constexpr std::array<const char*,count> hostShortNames{{"Soft 1","Soft 2","Soft 3"}};
 constexpr int modWheel=-2;
 constexpr int unavailable=-1;
 constexpr int caption(int slot){return kUIQLinkParameters[slot];}
