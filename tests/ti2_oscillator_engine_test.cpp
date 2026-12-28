@@ -151,7 +151,7 @@ int main(int argc,char** argv){
  a.render(al.data(),ar.data(),al.size());for(unsigned j=0;j<bl.size();){auto n=std::min<std::size_t>(37,bl.size()-j);b.render(bl.data()+j,br.data()+j,n);j+=unsigned(n);}
  allocation_probe::trackAllocations=false;check(!allocation_probe::allocations,"decoded wave rendering allocates nothing");
  check(al==bl&&ar==br,"wave ownership and callback block independence");double energy=0;for(auto v:al){check(std::isfinite(v),"finite table audio");energy+=v*v;}check(energy>.01,"decoded waves drive audible native engine");
- a.panic();b.panic();p.modulation[0]={ModSource::lfo1,ModDestination::wavetablePosition1,.4};p.lfos[0].rateHz=3;
+ a.panic();b.panic();p.modulationMatrix[0]={ModSource::lfo1, {{{ModDestination::wavetablePosition1,.4}}}};p.lfos[0].rateHz=3;
  p.ti2WavePhase=true;p.ti2WaveFmAmount=64;p.ti2WaveFmMode=1;p.ti2OscInitPhase=1;
  const auto phaseTables=oscillators();check(a.setTI2OscillatorTables(phaseTables)&&b.setTI2OscillatorTables(phaseTables),"phase resources install");
  check(a.setPatch(p)&&b.setPatch(p),"native phase/FM parameters bind");a.prepare(48000);b.prepare(48000);a.noteOn(69,100);b.noteOn(69,100);
@@ -188,9 +188,9 @@ int main(int argc,char** argv){
  for(unsigned j=0;j<al.size();++j)check(std::abs(double(bl[j])+double(al[j])*std::sqrt(8.0))<1e-7,"shared audible calibration preserves raw frequency/phase modulation");
  p.ti2OscillatorMix=true;b.panic();check(b.setPatch(p),"recovered balance profile binds");auto noMix=phaseTables;noMix.hasMix=false;
  check(!b.setTI2OscillatorTables(noMix),"removing a required source-mixer profile fails atomically");
- p.modulation[1]={ModSource::lfo1,ModDestination::oscillatorMix,.4};a.panic();b.panic();check(a.setPatch(p)&&b.setPatch(p),"dynamic original oscillator balance binds");a.prepare(48000);b.prepare(48000);a.noteOn(69,100);b.noteOn(69,100);
+ p.modulationMatrix[1]={ModSource::lfo1, {{{ModDestination::oscillatorMix,.4}}}};a.panic();b.panic();check(a.setPatch(p)&&b.setPatch(p),"dynamic original oscillator balance binds");a.prepare(48000);b.prepare(48000);a.noteOn(69,100);b.noteOn(69,100);
  allocation_probe::allocations=0;allocation_probe::trackAllocations=true;a.render(al.data(),ar.data(),al.size());for(unsigned j=0;j<bl.size();){const auto n=std::min<std::size_t>(37,bl.size()-j);b.render(bl.data()+j,br.data()+j,n);j+=unsigned(n);}
- allocation_probe::trackAllocations=false;check(!allocation_probe::allocations&&al==bl&&ar==br,"recovered oscillator mix rendering allocates nothing and is callback independent");p.modulation[1]={};
+ allocation_probe::trackAllocations=false;check(!allocation_probe::allocations&&al==bl&&ar==br,"recovered oscillator mix rendering allocates nothing and is callback independent");p.modulationMatrix[1]={};
  p.ti2OscillatorMix=false;p.oscillator1=p.oscillator2=Waveform::sine;p.ti2LevelCalibration=false;a.panic();b.panic();check(a.setPatch(p),"classic comparison binds");p.ti2LevelCalibration=true;check(b.setPatch(p),"classic calibration flag binds");a.prepare(48000);b.prepare(48000);a.noteOn(69,100);b.noteOn(69,100);a.render(al.data(),ar.data(),al.size());b.render(bl.data(),br.data(),bl.size());check(al==bl&&ar==br,"shared advanced calibration leaves classic audible sources unchanged");
  for(auto wave:{Waveform::saw,Waveform::pulse}) {
   p.oscillator1=p.oscillator2=wave;p.ti2ClassicSourceGain=false;p.ti2LevelCalibration=false;p.oscillatorMix=0;

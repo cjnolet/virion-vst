@@ -10613,7 +10613,7 @@
   },
   {
     "section": "MATRIX",
-    "title": "MODULATION 05 - 08",
+    "title": "RESERVED 12",
     "params": [],
     "kind": "reserved",
     "native_hidden": true,
@@ -10640,7 +10640,7 @@
         ]
       },
       {
-        "text": "MODULATION 05 - 08",
+        "text": "RESERVED 12",
         "xy": [
           226,
           25
@@ -10653,7 +10653,7 @@
         "ink_bbox": [
           226,
           29,
-          447,
+          379,
           45
         ]
       }
@@ -10669,7 +10669,7 @@
   },
   {
     "section": "MATRIX",
-    "title": "MODULATION 09 - 12",
+    "title": "RESERVED 13",
     "params": [],
     "kind": "reserved",
     "native_hidden": true,
@@ -10696,7 +10696,7 @@
         ]
       },
       {
-        "text": "MODULATION 09 - 12",
+        "text": "RESERVED 13",
         "xy": [
           226,
           25
@@ -10709,7 +10709,7 @@
         "ink_bbox": [
           226,
           29,
-          447,
+          379,
           45
         ]
       }
@@ -10725,7 +10725,7 @@
   },
   {
     "section": "MATRIX",
-    "title": "MODULATION 13 - 16",
+    "title": "RESERVED 14",
     "params": [],
     "kind": "reserved",
     "native_hidden": true,
@@ -10752,7 +10752,7 @@
         ]
       },
       {
-        "text": "MODULATION 13 - 16",
+        "text": "RESERVED 14",
         "xy": [
           226,
           25
@@ -10765,7 +10765,7 @@
         "ink_bbox": [
           226,
           29,
-          447,
+          379,
           45
         ]
       }
@@ -10781,7 +10781,7 @@
   },
   {
     "section": "MATRIX",
-    "title": "MODULATION 17 - 20",
+    "title": "RESERVED 15",
     "params": [],
     "kind": "reserved",
     "native_hidden": true,
@@ -10808,7 +10808,7 @@
         ]
       },
       {
-        "text": "MODULATION 17 - 20",
+        "text": "RESERVED 15",
         "xy": [
           226,
           25
@@ -10821,7 +10821,7 @@
         "ink_bbox": [
           226,
           29,
-          447,
+          379,
           45
         ]
       }
@@ -10837,7 +10837,7 @@
   },
   {
     "section": "MATRIX",
-    "title": "MODULATION 21 - 24",
+    "title": "RESERVED 16",
     "params": [],
     "kind": "reserved",
     "native_hidden": true,
@@ -10864,7 +10864,7 @@
         ]
       },
       {
-        "text": "MODULATION 21 - 24",
+        "text": "RESERVED 16",
         "xy": [
           226,
           25
@@ -10877,7 +10877,7 @@
         "ink_bbox": [
           226,
           29,
-          447,
+          379,
           45
         ]
       }
@@ -10893,7 +10893,7 @@
   },
   {
     "section": "MATRIX",
-    "title": "MODULATION 25 - 28",
+    "title": "RESERVED 17",
     "params": [],
     "kind": "reserved",
     "native_hidden": true,
@@ -10920,7 +10920,7 @@
         ]
       },
       {
-        "text": "MODULATION 25 - 28",
+        "text": "RESERVED 17",
         "xy": [
           226,
           25
@@ -10933,7 +10933,7 @@
         "ink_bbox": [
           226,
           29,
-          447,
+          379,
           45
         ]
       }
@@ -10949,7 +10949,7 @@
   },
   {
     "section": "MATRIX",
-    "title": "MODULATION 29 - 32",
+    "title": "RESERVED 18",
     "params": [],
     "kind": "reserved",
     "native_hidden": true,
@@ -10976,7 +10976,7 @@
         ]
       },
       {
-        "text": "MODULATION 29 - 32",
+        "text": "RESERVED 18",
         "xy": [
           226,
           25
@@ -10989,7 +10989,7 @@
         "ink_bbox": [
           226,
           29,
-          447,
+          379,
           45
         ]
       }

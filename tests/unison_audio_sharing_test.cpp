@@ -50,10 +50,10 @@ Patch fixture(unsigned scenario,unsigned count) {
     p.oscillatorSync=scenario==7;p.fmMode=scenario==8?FmMode::linear:scenario==9?FmMode::exponential:FmMode::off;
     p.fmAmount=scenario>=8?1.25:0;p.ti2ClassicPulseWidth=scenario%2!=0;
     if(scenario>=10) {
-        p.modulation[0]={ModSource::lfo1,ModDestination::classicShape1,.351};
-        p.modulation[1]={ModSource::velocity,ModDestination::classicShape2,.213};
-        p.modulation[2]={ModSource::key,ModDestination::classicShape3,.157};
-        p.modulation[3]={ModSource::lfo2,ModDestination::pulseWidth,.223};
+        p.modulationMatrix[0]={ModSource::lfo1, {{{ModDestination::classicShape1,.351}}}};
+        p.modulationMatrix[1]={ModSource::velocity, {{{ModDestination::classicShape2,.213}}}};
+        p.modulationMatrix[2]={ModSource::key, {{{ModDestination::classicShape1,.157}}}};
+        p.modulationMatrix[3]={ModSource::lfo2, {{{ModDestination::pulseWidth,.223}}}};
     }
     return p;
 }

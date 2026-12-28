@@ -254,13 +254,16 @@ void testLiveFilterEngine(){
         patch.ti2FilterEnvelope=true;
         patch.ti2FilterEnvelopeControls={32,52,72,64,70};
         // Observe the filter envelope directly through the output gain.
-        patch.modulation[0]={ModSource::filterEnvelope,ModDestination::amplitude,-depth};
         if(matrix){
             patch.tiModulation.enabled=true;
             patch.tiModulation.slots[0]={24,{std::uint8_t(33+control),0,0},{7,0,0}};
+            patch.tiModulation.slots[1]={20,{{1,0,0}},{{-48,0,0}}};
+        } else {
+            patch.modulationMatrix[0]={ModSource::filterEnvelope, {{{ModDestination::amplitude,-depth}}}};
         }
         auto carrierPatch=patch;
-        carrierPatch.modulation[0]={};
+        carrierPatch.modulationMatrix[0]={};
+        carrierPatch.tiModulation.slots[1]={};
         auto subject=std::make_unique<Engine>(rate),split=std::make_unique<Engine>(rate);
         auto unchanged=std::make_unique<Engine>(rate),carrier=std::make_unique<Engine>(rate);
         for(auto* engine:{subject.get(),split.get(),unchanged.get(),carrier.get()}){
@@ -284,13 +287,21 @@ void testLiveFilterEngine(){
         ti2::AudibleEnvelope oracle;
         oracle.configure(base);
         oracle.start();
-        oracle.process();
+        unsigned matrixPhase=0;
+        double heldFilterLevel=0.;
+        const auto filterSource=[&] {
+            const auto level=oracle.process();
+            if (!matrix || matrixPhase==0) heldFilterLevel=level;
+            matrixPhase=(matrixPhase+1)%16;
+            return heldFilterLevel;
+        };
+        filterSource();
         if(matrix)oracle.update(parameters(patch,true)); // First matrix tick follows the first sample.
-        advance(oracle,prefix-1);
+        for(unsigned i=1;i<prefix;++i)filterSource();
         for(auto* engine:{subject.get(),split.get(),unchanged.get(),carrier.get()})renderPrefix(*engine,prefix);
         if(control==4){
             oracle.stop();
-            advance(oracle,after);
+            for(unsigned i=0;i<after;++i)filterSource();
             for(auto* engine:{subject.get(),split.get(),unchanged.get(),carrier.get()}){
                 engine->noteOff(69);
                 renderPrefix(*engine,after);
@@ -321,7 +332,7 @@ void testLiveFilterEngine(){
         const unsigned remaining=(16-(prefix+(control==4?after:0))%16)%16;
         double difference=0;
         for(unsigned i=0;i<frames;++i){
-            const double scale=1-depth*oracle.process();
+            const double scale=1-depth*filterSource();
             check(std::abs(left[i]-dryLeft[i]*scale)<2e-8 && std::abs(right[i]-dryRight[i]*scale)<2e-8,
                   "filter edit uses the new coefficient and last matrix offsets at the next natural ramp boundary");
             if(i<remaining)
@@ -340,12 +351,12 @@ void testLiveFilterEnvelopeCadence(){
     patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
     patch.ti2FilterEnvelope=true;
     patch.ti2FilterEnvelopeControls={1,64,120,64,64};
-    patch.modulation[0]={ModSource::filterEnvelope,ModDestination::amplitude,-.5};
     patch.tiModulation.enabled=true;
     // The sustain edit is inaudible after the fixed velocity offset clamps
     // both values. The independent LFO route detects a restarted matrix tick.
     patch.tiModulation.slots[0]={24,{35,0,0},{20,0,0}};
     patch.tiModulation.slots[1]={21,{1,0,0},{30,0,0}};
+    patch.tiModulation.slots[2]={20,{{1,0,0}},{{-32,0,0}}};
     patch.lfos[0]={LfoWave::sine,19.,false,1.};
     auto subject=std::make_unique<Engine>(),reference=std::make_unique<Engine>();
     for(auto* engine:{subject.get(),reference.get()}){

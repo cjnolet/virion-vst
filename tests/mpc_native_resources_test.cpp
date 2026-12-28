@@ -11,6 +11,73 @@ static void render(Virion& plugin,float* left,float* right,int frames,int offset
     ctx.midi=&event;ctx.numMidiEvents=offset>=0?1:0;plugin.process(ctx);
 }
 
+static int presetParameter(const Virion& plugin,const char* id){
+    const auto index=std::find_if(kPatchParameters.begin(),kPatchParameters.end(),[&](int parameter){
+        return plugin.param(parameter).id==id;
+    });
+    check(index!=kPatchParameters.end(),"the envelope slope has a preset binding");
+    return *index;
+}
+
+static void testPublicEnvelopeEdits(Virion& plugin){
+    AEffect effect{};
+    effect.object=&plugin;
+    const auto edit=[&](int canonical,float value){
+        const int physical=plugin.hostParameter(canonical);
+        check(physical>=0 && plugin.canonicalHostParameter(physical)==canonical,
+              "the public envelope knob reaches its canonical field");
+        virionSetParameter(&effect,physical,plugin.param(canonical).toNormalised(value));
+    };
+    std::array<float,256> left{},right{};
+    const auto process=[&]{render(plugin,left.data(),right.data(),int(left.size()));};
+    constexpr std::array<size_t,4> offsets{{0,1,2,4}};
+    constexpr std::array<unsigned,4> ampStages{{24,57,83,110}},filterStages{{31,62,89,106}};
+    const int ampSlope=presetParameter(plugin,"ti2Amplitude3");
+    const int filterSlope=presetParameter(plugin,"filterEnvelopeSlope");
+    // Imported presets retain the raw bytes. Older presets retain their
+    // portable ADSR values and use the recovered model when tables are loaded.
+    for(const bool storedRecovered:{false,true}) {
+        virion::Patch tone;
+        tone.oscillator1=tone.oscillator2=virion::Waveform::sine;
+        tone.filter1Mode=tone.filter2Mode=virion::FilterMode::bypass;
+        tone.amplitude={0,0,0,0};
+        tone.filterEnvelope={0,0,0,0};
+        tone.ti2Amplitude=tone.ti2FilterEnvelope=storedRecovered;
+        tone.ti2AmplitudeControls={5,13,19,64,29};
+        tone.ti2FilterEnvelopeControls={7,17,31,64,43};
+        const auto values=valuesForPatch(tone);
+        {
+            const Virion::ChoiceRestoreScope restore(plugin);
+            for(int index=0;index<kParamCount;++index)plugin.set(index,values[size_t(index)]);
+        }
+        plugin.reset();process();
+        const auto display=[](unsigned raw,size_t stage){
+            return float(stage==2?raw/1.27:std::exp2(14.0*raw/127)-1);
+        };
+        for(size_t stage=0;stage<offsets.size();++stage) {
+            edit(kAmpParameters[stage],display(ampStages[stage],stage));
+            edit(kFilterEnvParameters[stage],display(filterStages[stage],stage));
+        }
+        edit(ampSlope,43);edit(filterSlope,91);process();
+        const auto& audible=plugin.audiblePatch();
+        check(plugin.ready() && audible.ti2Amplitude && audible.ti2FilterEnvelope,
+              "both public envelope editors use the recovered models with loaded tables");
+        for(size_t stage=0;stage<offsets.size();++stage) {
+            const auto raw=offsets[stage];
+            check(audible.ti2AmplitudeControls[raw]==ampStages[stage] &&
+                  audible.ti2FilterEnvelopeControls[raw]==filterStages[stage],
+                  "the physical ADSR knobs reach the respective recovered stages");
+            check(plugin.getInt(kRawAmpParameters[stage])==int(storedRecovered?ampStages[stage]:tone.ti2AmplitudeControls[raw]) &&
+                  plugin.getInt(kRawFilterEnvParameters[stage])==int(storedRecovered?filterStages[stage]:tone.ti2FilterEnvelopeControls[raw]),
+                  "editing public ADSR preserves each preset's stored representation");
+        }
+        check(audible.ti2AmplitudeControls[3]==43 && audible.filterEnvelopeSlope==91,
+              "the public slope knobs edit the canonical inputs to both recovered sustain stages");
+        check(plugin.getBool(kTI2AmplitudeIndex)==storedRecovered && plugin.getBool(kTI2FilterEnvelopeIndex)==storedRecovered,
+              "effective playback policy preserves legacy saved mode flags");
+    }
+}
+
 static void testAmpSustainSlope(){
     auto plugin=std::make_unique<Virion>(true,false);
     plugin->prepare(44100,256);
@@ -26,16 +93,13 @@ static void testAmpSustainSlope(){
         for(int index=0;index<kParamCount;++index)plugin->set(index,values[size_t(index)]);
     }
     constexpr int neutral=64,falling=0;
-    const auto slope=std::find_if(kPatchParameters.begin(),kPatchParameters.end(),[&](int index){
-        return plugin->param(index).id=="ti2Amplitude3";
-    });
-    check(slope!=kPatchParameters.end(),"AMP Sustain Slope has a preset binding");
-    const int hostIndex=plugin->hostParameter(*slope);
+    const int slope=presetParameter(*plugin,"ti2Amplitude3");
+    const int hostIndex=plugin->hostParameter(slope);
     check(hostIndex>=0,"AMP Sustain Slope is available to the native skin");
     AEffect effect{};
     effect.object=plugin.get();
     const auto setSlope=[&](int value){
-        virionSetParameter(&effect,hostIndex,plugin->param(*slope).toNormalised(float(value)));
+        virionSetParameter(&effect,hostIndex,plugin->param(slope).toNormalised(float(value)));
     };
     std::array<float,256> left{},right{};
     const auto playBlock=[&](int noteOffset=-1){render(*plugin,left.data(),right.data(),int(left.size()),noteOffset);};
@@ -92,31 +156,7 @@ int main(int argc,char**){
                   "factory filter stages retain their exact imported bytes");
         }
     }
-    // Older projects may have saved the regular ADSR values with both
-    // recovered modes disabled. Those values feed the recovered model now.
-    plugin->set(kTI2AmplitudeIndex,0);
-    plugin->set(kTI2FilterEnvelopeIndex,0);
-    constexpr std::array<unsigned,4> authoredStages{{24,57,83,110}};
-    constexpr std::array<size_t,4> offsets{{0,1,2,4}};
-    for(size_t stage=0;stage<offsets.size();++stage){
-        const auto value=authoredStages[stage];
-        const auto display=float(stage==2?value/1.27:std::exp2(14.0*value/127)-1);
-        plugin->set(kAmpParameters[stage],display);
-        plugin->set(kFilterEnvParameters[stage],display);
-        plugin->set(kRawAmpParameters[stage],0);
-        plugin->set(kRawFilterEnvParameters[stage],0);
-    }
-    render(*plugin,l.data(),r.data(),256);
-    check(plugin->ready()&&plugin->audiblePatch().ti2Amplitude&&plugin->audiblePatch().ti2FilterEnvelope,
-          "older ADSR settings play through both recovered models");
-    for(size_t stage=0;stage<offsets.size();++stage){
-        check(plugin->audiblePatch().ti2AmplitudeControls[offsets[stage]]==authoredStages[stage],
-              "legacy amp uses the saved ADSR controls");
-        check(plugin->audiblePatch().ti2FilterEnvelopeControls[offsets[stage]]==authoredStages[stage],
-              "legacy filter uses the saved ADSR controls");
-    }
-    check(!plugin->getBool(kTI2AmplitudeIndex)&&!plugin->getBool(kTI2FilterEnvelopeIndex),
-          "effective playback policy preserves the legacy saved flags");
+    testPublicEnvelopeEdits(*plugin);
     plugin=std::make_unique<Virion>();plugin->prepare(44100,256);plugin->setProgram(72);render(*plugin,l.data(),r.data(),256);plugin->reset();
     auto split=std::make_unique<Virion>();split->prepare(44100,37);split->setProgram(72);render(*split,l.data(),r.data(),256);split->reset();
     std::array<float,4096> wholeL{},wholeR{},splitL{},splitR{};

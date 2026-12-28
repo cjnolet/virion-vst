@@ -10,6 +10,7 @@ template<class T> const char* choices() {
     using namespace virion;
     if constexpr(std::is_same_v<T,KeyMode>)return "Poly|Mono 1|Mono 2|Mono 3 (Legato)|Mono 4 (Legato)|Hold";
     if constexpr(std::is_same_v<T,Oscillator3Routing>)return "Legacy|Off|Slave|Classic";
+    if constexpr(std::is_same_v<T,MatrixMode>)return "Automatic|TI|Native";
     if constexpr(std::is_same_v<T,Waveform>)return "Sine|Saw|Pulse|Triangle|Wavetable|Classic";
     if constexpr(std::is_same_v<T,FilterMode>)return "LP12|LP24|HP12|HP24|Bandpass|Notch|Bypass|Analog 1 Pole|Analog 2 Pole|Analog 3 Pole|Analog 4 Pole";
     if constexpr(std::is_same_v<T,FilterRouting>)return "Serial 4|Parallel 4|Serial 6|Split (approx)";
@@ -18,8 +19,8 @@ template<class T> const char* choices() {
     if constexpr(std::is_same_v<T,UnisonCount>)return "1|2|3|4|5|6|7|8";
     if constexpr(std::is_same_v<T,ArpMode>)return "Off|Up|Down|Up Down|As Played|Random|Chord|Matrix";
     if constexpr(std::is_same_v<T,LfoWave>)return "Sine|Triangle|Saw|Square|Sample Hold";
-    if constexpr(std::is_same_v<T,ModSource>)return "Off|LFO 1|LFO 2|Filter Env|Mod Env 1|Mod Env 2|Velocity|Key|Mod Wheel|Aftertouch|Amp Env|Arpeggiator";
-    if constexpr(std::is_same_v<T,ModDestination>)return "Pitch|Cutoff 1|Cutoff 2|Pulse Width|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|WT Position 3|Classic Shape 1|Classic Shape 2|Classic Shape 3";
+    if constexpr(std::is_same_v<T,ModSource>)return "Off|LFO 1|LFO 2|Filter Env|Mod Env 1|Mod Env 2|Velocity|Key|Mod Wheel|Aftertouch|Amp Env|Arp Input";
+    if constexpr(std::is_same_v<T,ModDestination>)return "Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off";
     return "";
 }
 int main(int argc,char** argv) {
@@ -42,12 +43,24 @@ int main(int argc,char** argv) {
         using T=std::decay_t<decltype(field)>;
         if(!first)std::cout << ",\n";first=false;
         std::string labels=choices<T>();
-        if constexpr(std::is_same_v<T,virion::ModDestination>)
-            if(virion::detail::isModulationMatrixField(name))labels+="|Off";
         std::cout << "{\"field\":" << std::quoted(std::string(name))
           << ",\"default\":" << std::setprecision(17) << double(field)
           << ",\"kind\":" << std::quoted(std::is_same_v<T,bool>?"bool":std::is_enum_v<T>?"choice":std::is_integral_v<T>?"int":"float")
-          << ",\"choices\":" << std::quoted(labels) << "}";
+          << ",\"choices\":" << std::quoted(labels);
+        if constexpr(std::is_same_v<T,virion::ModDestination>) {
+            using virion::ModDestination;
+            std::cout << ",\"menuValues\":[";
+            for(int value=0;value<=int(ModDestination::none);++value) {
+                const auto destination=ModDestination(value);
+                // Older native patches can route pulse width to both oscillators.
+                // The TI picker offers the oscillator-specific destinations.
+                if(!virion::hasNativeMatrixDestination(destination) || destination==ModDestination::pulseWidth)continue;
+                if(value)std::cout << ',';
+                std::cout << value;
+            }
+            std::cout << ']';
+        }
+        std::cout << '}';
     });
     std::cout << "\n]\n";
 }

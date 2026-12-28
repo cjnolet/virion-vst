@@ -167,12 +167,13 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
     for tab in tabs:wrap(get(get(tab,'componentDefinition'),'componentsData',[]),set())
     highlight='ChoiceBrowseHighlight'
     define(highlight,[],background='ff34373d',ignore_mouse=True)
-    def option_rows(choices,count,value_handle,page_handle,wheel_handle,*,value_count=None,compact=False):
+    def option_rows(choices,count,value_handle,page_handle,wheel_handle,*,value_count=None,menu_values=None,compact=False):
         rows=[]
         for option,text in enumerate(choices):
             page,slot=divmod(option,PAGE_SIZE);col,row=divmod(slot,5);x=32+624*col;y=136+82*row
             invalidating=[f'IndexedEnabling/{page}/{max(2,count)}/{page_handle}'] if count>1 else None
-            data=ui.button_data('choice-row-on.png','choice-row-off.png',option,value_count or len(choices))
+            value=menu_values[option] if menu_values else option
+            data=ui.button_data('choice-row-on.png','choice-row-off.png',value,value_count or len(choices))
             name=f'Option {option} | {text}'
             browsing=list(invalidating or [])+[f'IndexedEnabling/{option}/{len(choices)}/{wheel_handle}']
             if not compact:
@@ -209,16 +210,18 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
             label('instruction','TURN WHEEL TO BROWSE · PRESS TO APPLY · TAP AN OPTION TO APPLY','40 94 1192 30',16)]
         close=[caption('Close caption','×',1176,12,64,64,centered=True,font_size=32),
             ui.entry('Close','Button',ui.button_data('choice-close-on.png','choice-close-off.png',1,1),'1176 12 64 64','No','Show','Always',remap=[('Data',opened)])]
-        legacy_matrix=re.fullmatch(r'(?:mod|matrix)\d+(?:\.target\d+)?\.(?:source|destination)',identity)
+        native_matrix=re.fullmatch(r'matrix[0-5]\.(?:source|target[0-2]\.destination)',identity)
         soft_label=identity.startswith('tiModulation.softName')
-        if legacy_matrix or identity.startswith('ui.tiMatrix.') or soft_label:
+        if native_matrix or identity.startswith('ui.tiMatrix.') or soft_label:
             # Each shell retains its own title, close action and wheel focus.
             group='SoftKnob' if soft_label else 'Modulation'
             value_count=p.get('menuValueCount',len(choices))
-            signature=(group,tuple(choices),value_count)
+            menu_values=p.get('menuValues')
+            signature=(group,tuple(choices),value_count,tuple(menu_values or ()))
             if signature not in shared_options:
                 body=f'{group}ChoiceOptions{len(shared_options)}'
-                define(body,option_rows(choices,count,'ChoiceValue','ChoicePage','ChoiceCursor',value_count=value_count))
+                define(body,option_rows(choices,count,'ChoiceValue','ChoicePage','ChoiceCursor',
+                                        value_count=value_count,menu_values=menu_values))
                 shared_options[signature]=body
             children.append(ui.entry('Shared options',shared_options[signature],
                 ui.obj(('version',1),('handleName','Data')),'0 0 1280 628','No','Show','Always',

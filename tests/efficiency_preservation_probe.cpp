@@ -40,7 +40,7 @@ void authored() {
             p.filter1EnvelopeOctaves=2;p.filter2EnvelopeOctaves=1;
             p.cutoffHz=1700;p.cutoff2Hz=2600;p.resonanceQ=1.7;p.resonance2Q=2.1;
             p.filter2Mode=FilterMode::lowpass24;
-            if(scenario==1){p.filterRouting=FilterRouting::parallel;p.filterBalance=.35;p.modulation[0]={ModSource::lfo1,ModDestination::pitch,.25};}
+            if(scenario==1){p.filterRouting=FilterRouting::parallel;p.filterBalance=.35;p.modulationMatrix[0]={ModSource::lfo1, {{{ModDestination::pitch,.25}}}};}
             if(scenario==2){p.effects.expanded=true;p.effects.delayMix=.17;p.effects.delaySeconds=.013;p.effects.reverbMix=.15;p.effects.chorusMix=.2;}
             if(scenario==3){p.oscillator1=Waveform::pulse;p.oscillator2=Waveform::sine;p.fmMode=FmMode::linear;p.fmAmount=.15;p.oscillatorSync=true;}
             require(e.setPatch(p));e.prepare(rate);

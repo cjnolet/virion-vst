@@ -44,7 +44,7 @@ virion::Patch patch(bool classic) {
     p.resonanceQ = .8;
     p.gain = .09;
     p.lfos[0].rateHz = 1.3;
-    p.modulation[0] = {virion::ModSource::lfo1, virion::ModDestination::wavetablePosition1, .2};
+    p.modulationMatrix[0] = {virion::ModSource::lfo1, {{{virion::ModDestination::wavetablePosition1, .2}}}};
     return p;
 }
 

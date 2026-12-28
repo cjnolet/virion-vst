@@ -30,8 +30,9 @@ int main() {
     sparsePatch.modulationMatrix[5] = {virion::ModSource::aftertouch,
         {{{virion::ModDestination::pan,-.5},{virion::ModDestination::none,2},
           {virion::ModDestination::pitch,7.5}}}};
-    sparsePatch.modulation[31] = {virion::ModSource::lfo1,virion::ModDestination::cutoff2,.25};
+    sparsePatch.matrixMode=virion::MatrixMode::native;
     sparsePatch.tiModulation.enabled=true;
+    sparsePatch.tiModulation.portableFixedLfo=true;
     sparsePatch.tiModulation.filterOsc2PitchDepth=-33;
     sparsePatch.tiModulation.pulseWidthVelocity=31;
     sparsePatch.tiModulation.slots[5]={13,{{24,26,72}},{{-64,0,63}}};
@@ -47,15 +48,18 @@ int main() {
     check(virion::loadPreset(sparseInput,sparseLoaded) && saved(sparseLoaded)==saved(sparsePatch) &&
           sparseLoaded.ti2FilterEnvelopeControls[3]==48 &&
           virion::samePatch(sparseLoaded,virion::sanitized(sparsePatch,192000)),
-          "sparse load restores grouped and legacy routes and normalizes filter slope");
+          "sparse load restores both stored matrix domains, selection, fixed LFO flag and normalized filter slope");
     auto dense=virion::Patch{};std::istringstream matrixDense(saved(sparsePatch));
     check(virion::loadPreset(matrixDense,dense) && virion::samePatch(dense,sparseLoaded),"dense presets restore the same grouped matrix");
     auto legacyPatch=virion::Patch{};
-    legacyPatch.modulation[31]=sparsePatch.modulation[31];
-    const auto legacyBytes=saved(legacyPatch);
-    std::istringstream matrixLegacy(legacyBytes);
-    check(legacyBytes.find("matrix0.source")==std::string::npos && virion::loadPreset(matrixLegacy,dense) &&
-          virion::samePatch(dense,legacyPatch),"older flat presets clear grouped settings and retain their routes");
+    legacyPatch.gain=.25;
+    const std::string retired="mod31.source 1\nmod31.destination 2\nmod31.amount .25\n";
+    for (const auto& legacyBytes : {saved(legacyPatch)+retired, "VirionPatch 3\ngain .25\n"+retired}) {
+        std::istringstream matrixLegacy(legacyBytes);
+        check(virion::loadPreset(matrixLegacy,dense) && virion::samePatch(dense,legacyPatch),
+              "older presets restore retained settings while discarding retired flat assignments");
+        check(saved(dense).find("mod31.")==std::string::npos,"full saves omit retired route keys");
+    }
     auto modified=sparseLoaded;modified.modulationMatrix[5].targets[2].amount=0;
     check(!virion::samePatch(modified,sparseLoaded),"changing one grouped amount invalidates the engine patch cache");
     modified=sparseLoaded;modified.tiModulation.filterOsc2PitchDepth=0;
@@ -69,6 +73,9 @@ int main() {
     rejected("VirionPatch 3\neffects.expanded 2\n");
     rejected("VirionPatch 3\nmatrix5.target2.destination 14\n");
     rejected("VirionPatch 3\nmod31.destination 13\n");
+    rejected("VirionPatch 3\nmod31.source 1\nmod31.source 2\n");
+    rejected("VirionPatch 3\nmod32.source 1\n");
+    rejected("VirionPatch 3\nmatrixMode 3\n");
     rejected("VirionPatch 3\ngain 0.5 extra\n");
     rejected("VirionPatch 3\noscillator3Routing 4\n");
     virion::Patch slave;
@@ -106,7 +113,8 @@ int main() {
         std::istringstream rows(document.str());std::ostringstream earlier;std::string line;
         while(std::getline(rows,line)) {
             if(line.rfind("pulseWidth2 ",0)==0 || line.rfind("tiModulation.filterOsc2PitchDepth ",0)==0 ||
-                line.rfind("tiModulation.pulseWidthVelocity ",0)==0 || (!advanced &&
+                line.rfind("tiModulation.pulseWidthVelocity ",0)==0 || line.rfind("matrixMode ",0)==0 ||
+                line.rfind("tiModulation.portableFixedLfo ",0)==0 || (!advanced &&
                 (line.rfind("oscillator1Semitones ",0)==0 || line.rfind("oscillator2Semitones ",0)==0))) continue;
             earlier << line << '\n';
         }
@@ -118,7 +126,7 @@ int main() {
     }
     for (const auto name : virion::presets::names) {
         auto patch = virion::presets::make(name);
-        patch.modulation[7] = {virion::ModSource::amplitudeEnvelope, virion::ModDestination::amplitude, 0.3};
+        patch.modulationMatrix[5] = {virion::ModSource::amplitudeEnvelope, {{{virion::ModDestination::amplitude,0.3}}}};
         patch.lfos[1].waveform = virion::LfoWave::sampleHold;
         patch.modulationEnvelopes[1] = {0.123, 0.456, 0.789, 1.234};
         const auto bytes = saved(patch); std::istringstream input(bytes); virion::Patch loaded;
@@ -144,7 +152,7 @@ int main() {
     rejected(canonical+"ti2FilterEnvelope3 127.5\n");
     auto text = saved(virion::Patch{});
     rejected(""); rejected("VirionPatch 2\n"); rejected(text + "gain 1\n");
-    rejected(text.substr(0, text.rfind("mod7.amount"))); rejected(text + "unknown 3\n");
+    rejected(text.substr(0, text.rfind("tiModulation.lfo2Depth0"))); rejected(text + "unknown 3\n");
     auto changed = text; changed.replace(changed.find("oscillator1 1"), 13, "oscillator1 99"); rejected(changed);
     changed = text; const auto value = changed.find("effects.delaySync 0");
     changed.replace(value, 19, "effects.delaySync 2"); rejected(changed);

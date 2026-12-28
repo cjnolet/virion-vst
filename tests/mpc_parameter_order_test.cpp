@@ -7,16 +7,19 @@
 void check(bool ok,const char* message){if(!ok){std::cerr<<"FAIL: "<<message<<'\n';std::exit(1);}}
 std::string folded(std::string value){for(char& c:value)if(c>='A' && c<='Z')c+=char('a'-'A');return value;}
 int main(int argc,char** argv){
-    check(argc==2,"pass --sorted or --legacy");
+    check(argc==2,"pass --grouped, --sorted, --legacy or --invalid");
     if(std::string_view(argv[1])=="--invalid"){
         auto* effect=createVirionEffect(nullptr);
         check(!effect,"malformed host projection is refused");
         std::cout<<"PASS: invalid host projection refused\n";return 0;
     }
     const bool sorted=std::string_view(argv[1])=="--sorted";
-    check(sorted || std::string_view(argv[1])=="--legacy","known mode");
+    const bool grouped=std::string_view(argv[1])=="--grouped";
+    const bool reordered=sorted || grouped;
+    check(reordered || std::string_view(argv[1])=="--legacy","known mode");
     auto plugin=std::make_unique<Virion>(true,false);
     check(plugin->sortedHostParameters()==sorted,"profile selects actual sorted host interface");
+    check(plugin->groupedHostParameters()==grouped,"profile selects prefix groups");
     AEffect effect{};effect.object=plugin.get();effect.numParams=plugin->publishedParameterCount();
     effect.dispatcher=&virionDispatcher;effect.setParameter=&virionSetParameter;effect.getParameter=&virionGetParameter;
     const std::array<std::string_view,16> groups{{"Main","Osc 1","Osc 2","Osc 3","Osc Mix","Filters","Envelopes","LFO 1","LFO 2","LFO 3","Modulation","Arpeggiator","Effects","Settings","Presets","Editor"}};
@@ -26,9 +29,11 @@ int main(int argc,char** argv){
     int lastGroup=-1,bound=0;std::string lastName;
     for(int host=0;host<effect.numParams;++host){
         const int canonical=plugin->canonicalHostParameter(host);
-        if(canonical<0){check(!sorted,"sorted interface has no empty slots");continue;}
+        if(canonical<0){check(!reordered,"reordered interface has no empty slots");continue;}
         ++bound;
-        if(sorted || effect.numParams<kParamCount)check(plugin->hostParameter(canonical)==host,"projected host/canonical mappings are bijective");
+        if(reordered || effect.numParams<kParamCount)check(plugin->hostParameter(canonical)==host,"projected host/canonical mappings are bijective");
+        if(grouped)check(!isRetiredLegacyModulationParameter(canonical) && !isInternalEnvelopeParameter(canonical),
+                         "grouped profile omits retired routes and internal envelope metadata");
         check(effect.getParameter(&effect,host)==plugin->hostParameterValue(canonical),"numeric slots read their intended canonical value");
         check(bool(effect.dispatcher(&effect,effCanBeAutomated,host,0,nullptr,0))==plugin->param(canonical).automatable,"automation eligibility is preserved");
         char name[32]{};VstParameterProperties props{};
@@ -55,7 +60,29 @@ int main(int argc,char** argv){
         }
     }
     for(size_t i=0;i<original.size();++i)check(original[i]==plugin->getNormalised(kEditableParameters[i]),"picker queries do not edit sound values");
-    if(sorted){check(bound==effect.numParams,"published surface is dense");check(plugin->canonicalHostParameter(0)!=0,"parameter enumeration was genuinely reordered");}
+    if(reordered)check(bound==effect.numParams,"published surface is dense");
+    if(sorted)check(plugin->canonicalHostParameter(0)!=0,"parameter enumeration was genuinely reordered");
+    if(grouped){
+        check(plugin->canonicalHostParameter(0)==0,"MPC initialization still addresses Patch at slot zero");
+        constexpr std::array<std::pair<std::string_view,std::string_view>,6> examples{{
+            {"classic0.shape","Osc 1 Classic Shape"},{"amplitude.attack","Env Amp Attack"},
+            {"cutoffHz","Filter 1 Cutoff"},{"lfo0.rateHz","LFO 1 Rate Hz"},
+            {"arpeggiator.mode","Arp mode"},{"effects.delayMix","FX Delay Mix"}
+        }};
+        int previousHost=0;
+        for(const auto& [id,expected]:examples){
+            int canonical=0;
+            while(canonical<kParamCount && plugin->param(canonical).id!=id)++canonical;
+            check(canonical<kParamCount,"representative control exists");
+            const int host=plugin->hostParameter(canonical);
+            check(host>previousHost,"representative controls follow prefix group order");
+            previousHost=host;
+            char name[32]{}; VstParameterProperties properties{};
+            effect.dispatcher(&effect,effGetParamName,host,0,name,0);
+            effect.dispatcher(&effect,effGetParameterProperties,host,0,&properties,0);
+            check(name==expected && properties.label==expected,"both host interfaces expose the requested prefix");
+        }
+    }
     for(int slot=0;slot<3;++slot){
         const int host=plugin->hostParameter(virion_ti_soft::knob(slot));check(host>=0,"every live Soft Knob is published");
         const std::string expected=(sorted?"Main / ":"")+std::string(virion_ti_soft::hostNames[size_t(slot)]);
@@ -72,5 +99,6 @@ int main(int argc,char** argv){
     }
     VstParameterProperties invalid{};
     check(effect.dispatcher(&effect,effGetParameterProperties,-1,0,&invalid,0)==0 && effect.dispatcher(&effect,effGetParameterProperties,effect.numParams,0,&invalid,0)==0,"invalid indices rejected");
-    std::cout<<"PASS: "<<(sorted?"physically sorted":"legacy")<<" host interface, "<<bound<<" entries, "<<(sorted?"actual alphabetical numeric order":"legacy alias behavior")<<", explicit Soft Knobs and correct read/write bindings\n";
+    std::cout<<"PASS: "<<(grouped?"prefix-grouped":sorted?"physically sorted":"legacy")<<" host interface, "<<bound
+             <<" entries, explicit Soft Knobs and correct read/write bindings\n";
 }

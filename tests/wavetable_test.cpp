@@ -48,9 +48,9 @@ int main(){
     check(engine.setClassicWaveforms(&classicLibrary)&&engine.setPatch(classic),"Classic spectral wave binds independently");
     engine.prepare(48000);engine.noteOn(60,100);engine.render(left.data(),right.data(),left.size());
     double classicEnergy=0;for(auto value:left)classicEnergy+=value*value;check(classicEnergy>1,"Classic spectral oscillator renders");
-    classic.modulation[31]={virion::ModSource::modWheel,virion::ModDestination::classicShape1,1};
-    check(engine.setPatch(classic),"Last of 32 modulation routes accepts classic-shape destination");
+    classic.modulationMatrix[5]={virion::ModSource::modWheel, {{{virion::ModDestination::classicShape1,1}}}};
+    check(engine.setPatch(classic),"Sixth modulation slot accepts a classic-shape destination");
     engine.modWheel(1);engine.render(left.data(),right.data(),left.size());
-    check(engine.patch().modulation[31].destination==virion::ModDestination::classicShape1,"Extended route retained");
+    check(engine.patch().modulationMatrix[5].targets[0].destination==virion::ModDestination::classicShape1,"Extended route retained");
     std::cout<<"PASS: 100-slot resources, frame/mip interpolation, harmonic limits, atomic parsing and zero-allocation native rendering\n";
 }

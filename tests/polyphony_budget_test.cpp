@@ -188,7 +188,7 @@ static void testArpeggiatorBankEligibility() {
     auto patch=simplePatch();
     patch.arpeggiator.pattern=0;
     patch.arpeggiator.mode=ArpMode::matrix;
-    patch.modulation[0]={ModSource::arpeggiator,ModDestination::pitch,.2};
+    patch.modulationMatrix[0]={ModSource::arpeggiator, {{{ModDestination::pitch,.2}}}};
     check(engine->setPatch(patch) && engine->supportsParallelVoiceBanks(),
           "the Matrix arp can share its output with multiple banks");
     patch.tiModulation.enabled=true;
@@ -201,7 +201,7 @@ static void testArpeggiatorBankEligibility() {
     patch.arpeggiator.mode=ArpMode::chord;
     check(engine->setPatch(patch) && !engine->supportsParallelVoiceBanks(),
           "a portable arp modulation source stays on one bank");
-    patch.modulation[0]={};
+    patch.modulationMatrix[0]={};
     patch.tiModulation.enabled=true;
     patch.tiModulation.slots[0].source=28;
     patch.tiModulation.slots[0].destinations[0]=20;

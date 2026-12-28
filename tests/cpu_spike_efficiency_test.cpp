@@ -46,12 +46,12 @@ void globalAndLocalMatrices() {
     auto global=std::make_unique<Engine>(),local=std::make_unique<Engine>();
     auto a=patch(4);a.oscillator1=a.oscillator2=virion::Waveform::pulse;
     a.lfos[0].rateHz=17;
-    a.modulation[0]={virion::ModSource::lfo1,virion::ModDestination::pulseWidth,.3};
-    a.modulation[1]={virion::ModSource::modWheel,virion::ModDestination::pitch,.2};
+    a.modulationMatrix[0]={virion::ModSource::lfo1, {{{virion::ModDestination::pulseWidth,.3}}}};
+    a.modulationMatrix[1]={virion::ModSource::modWheel, {{{virion::ModDestination::pitch,.2}}}};
     auto b=a;
     // Key is a local source. It contributes exact zero at C4, independently
     // forcing the original local path without altering the audible matrix.
-    b.modulation[2]={virion::ModSource::key,virion::ModDestination::pan,.9};
+    b.modulationMatrix[2]={virion::ModSource::key, {{{virion::ModDestination::pan,.9}}}};
     assert(global->setPatch(a) && local->setPatch(b));
     global->prepare(48000);local->prepare(48000);
     for(unsigned i=0;i<8;++i){global->noteOn(60,100);local->noteOn(60,100);}
@@ -148,8 +148,8 @@ void alreadyZeroEffectResets() {
 void partitionedControlWriters() {
     auto broad=std::make_unique<Engine>(),tiny=std::make_unique<Engine>();
     auto p=patch(4);p.oscillator2=virion::Waveform::pulse;
-    p.modulation[0]={virion::ModSource::modWheel,virion::ModDestination::pitch,.2};
-    p.modulation[1]={virion::ModSource::aftertouch,virion::ModDestination::pan,.4};
+    p.modulationMatrix[0]={virion::ModSource::modWheel, {{{virion::ModDestination::pitch,.2}}}};
+    p.modulationMatrix[1]={virion::ModSource::aftertouch, {{{virion::ModDestination::pan,.4}}}};
     assert(broad->setPatch(p) && tiny->setPatch(p));
     broad->prepare(48000);tiny->prepare(48000);
     for(int note:{60,64,67}){broad->noteOn(note,100);tiny->noteOn(note,100);}
@@ -180,7 +180,7 @@ void controlDestinationsRemainAudible() {
             p.filter2Mode=virion::FilterMode::lowpass12;p.cutoff2Hz=600;
         }
         auto changed=p;
-        changed.modulation[7]={virion::ModSource::velocity,destination,.7};
+        changed.modulationMatrix[5]={virion::ModSource::velocity, {{{destination,.7}}}};
         assert(routed->setPatch(changed) && plain->setPatch(p));
         routed->prepare(48000);plain->prepare(48000);
         routed->noteOn(60,100);plain->noteOn(60,100);
@@ -193,9 +193,9 @@ void interleavedRoutesAcrossBlocks() {
         ModDestination::pitch,ModDestination::pan,ModDestination::pulseWidth,
         ModDestination::cutoff2,ModDestination::amplitude,ModDestination::cutoff1,
         ModDestination::oscillatorMix}};
-    constexpr std::array<ModSource,7> sources{{ModSource::lfo1,ModSource::velocity,
+    constexpr std::array<ModSource,6> sources{{ModSource::lfo1,ModSource::velocity,
         ModSource::aftertouch,ModSource::filterEnvelope,ModSource::key,
-        ModSource::modWheel,ModSource::envelope1}};
+        ModSource::modWheel}};
     for(double rate:{44100.,48000.})for(unsigned lanes:{1u,8u}) {
         auto broad=std::make_unique<Engine>(),tiny=std::make_unique<Engine>();
         auto p=patch(lanes);p.oscillator2=virion::Waveform::pulse;
@@ -205,9 +205,15 @@ void interleavedRoutesAcrossBlocks() {
         p.filterEnvelope={.001,.02,.4,.03};
         p.modulationEnvelopes[0]={.002,.01,.3,.02};
         p.lfos[0].waveform=virion::LfoWave::sampleHold;p.lfos[0].rateHz=31;
-        for(unsigned i=0;i<p.modulation.size();++i)
-            p.modulation[i]={sources[i%sources.size()],destinations[i%destinations.size()],
-                             (i%2?-.003:.004)*(1+i%5)};
+        unsigned route=0;
+        for(unsigned row=0;row<p.modulationMatrix.size();++row) {
+            auto& slot=p.modulationMatrix[row];
+            slot.source=sources[row];
+            for(auto& target:slot.targets) {
+                target={destinations[route%destinations.size()],(route%2?-.003:.004)*(1+route%5)};
+                ++route;
+            }
+        }
         assert(broad->setPatch(p) && tiny->setPatch(p));
         broad->prepare(rate);tiny->prepare(rate);
         for(int note:{48,60,73}){broad->noteOn(note,100);tiny->noteOn(note,100);}
@@ -223,8 +229,8 @@ void interleavedRoutesAcrossBlocks() {
         broad->modWheel(.6);tiny->modWheel(.6);compare(2049);
         // Rebuild the mixed plan while notes remain held, including inactive
         // slots and a sparse control destination later in the original order.
-        p.modulation[0]={};p.modulation[1].amount=-0.0;
-        p.modulation[31]={ModSource::modWheel,ModDestination::cutoff2,.07};
+        p.modulationMatrix[0]={};p.modulationMatrix[1].targets[0].amount=-0.0;
+        p.modulationMatrix[5].targets[2]={ModDestination::cutoff2,.07};
         assert(broad->setPatch(p) && tiny->setPatch(p));compare(2049);
         broad->allNotesOff();tiny->allNotesOff();compare(4097);
     }

@@ -18,6 +18,13 @@ class NavigationTests(unittest.TestCase):
         cls.definitions={item['key']:item['value'] for item in cls.tui['componentDefinitions']['localComponentDefinitions']}
         cls.page_handle=f'Parameter {cls.byid["ui.page"]}'
         cls.open_handle=f'Parameter {cls.byid["ui.nav.open"]}'
+        cls.visible_pages=[page for page in cls.layout if not page.get('native_hidden')]
+        cls.visible_ordinals=[page['page_id'] for page in cls.visible_pages]
+
+    def _page_gate(self,ordinal):
+        if ordinal==11:
+            return f'RangedEnabling/11/18/23/{self.page_handle}'
+        return f'IndexedEnabling/{ordinal}/23/{self.page_handle}'
 
     def test_one_native_tab_has_exclusive_page_and_picker_roots(self):
         self.assertEqual(len(self.tui['tabs']),1)
@@ -25,13 +32,14 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual((root['tabName'],root['fnKeyIndex'],root['fnKeySubIndex']),('VIRION',0,0))
         self.assertEqual(root['qlinkBoundsData'],[])
         pages=root['componentDefinition']['componentsData']
-        self.assertEqual(len(pages),25)
+        self.assertEqual(len(pages),18)
         self.assertEqual([page['page_id'] for page in self.layout],list(range(23)))
-        for index,(node,page) in enumerate(zip(pages,self.layout)):
+        self.assertEqual(self.visible_ordinals,[*range(12),*range(19,23)])
+        for node,page in zip(pages,self.visible_pages):
             self.assertEqual(node['componentData']['type'],page['navigation_component'])
             self.assertEqual(node['bounds']['bounds'],'0 0 1280 628')
             self.assertEqual(node['bounds']['additionalInvalidatingHandles'],[
-                f'IndexedEnabling/{index}/23/{self.page_handle}',
+                self._page_gate(page['page_id']),
                 f'IndexedEnabling/0/2/{self.open_handle}'])
         self.assertEqual(pages[-2]['componentData']['type'],'NavigationPicker')
         self.assertEqual(pages[-2]['bounds']['additionalInvalidatingHandles'],
@@ -46,7 +54,9 @@ class NavigationTests(unittest.TestCase):
         children=self.definitions['NavigationPicker']['componentsData']
         buttons=[node for node in children if node['componentData']['type']=='Button']
         destinations=[node for node in buttons if node['componentData']['name'].startswith('Navigate page ')]
-        self.assertEqual(len(destinations),44)
+        self.assertEqual(len(destinations),30)
+        self.assertEqual({node['componentData']['data']['buttonId'] for node in destinations},
+                         set(self.visible_ordinals))
         for node in destinations:
             index=int(node['componentData']['name'].split()[2])
             data=node['componentData']['data']
@@ -68,17 +78,18 @@ class NavigationTests(unittest.TestCase):
     def test_current_page_selection_closes_without_a_same_value_write(self):
         children=self.definitions['NavigationPicker']['componentsData']
         current=[node for node in children if node['componentData']['name'].startswith('Close current page ')]
-        self.assertEqual(len(current),23)
-        for index,node in enumerate(current):
+        self.assertEqual(len(current),16)
+        for index,node in zip(self.visible_ordinals,current):
             data=node['componentData']['data']
             self.assertEqual((data['buttonId'],data['numButtonsInGroup']),(1,1))
             self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':self.open_handle}])
             self.assertEqual(node['bounds']['additionalInvalidatingHandles'],
-                             [f'IndexedEnabling/{index}/23/{self.page_handle}'])
+                             [self._page_gate(index)])
         radio=[node for node in children if node['componentData']['type']=='Button'
                and node['componentData']['name'].startswith('Navigate page ')]
         for selected in range(23):
-            for destination in range(23):
+            active=11 if 12<=selected<=18 else selected
+            for destination in self.visible_ordinals:
                 available=[]
                 for node in radio:
                     if node['componentData']['data']['buttonId']!=destination:continue
@@ -86,16 +97,16 @@ class NavigationTests(unittest.TestCase):
                     match=re.fullmatch(r'RangedEnabling/(\d+)/(\d+)/23/'+re.escape(self.page_handle),gate)
                     self.assertIsNotNone(match)
                     if int(match[1])<=selected<=int(match[2]):available.append(node)
-                self.assertEqual(len(available),int(selected!=destination))
+                self.assertEqual(len(available),int(active!=destination))
 
     def test_more_back_and_pages_buttons_preserve_existing_controls(self):
         links={1:('MORE  >',5),3:('MORE  >',5),6:('MORE  >',7),8:('MORE  >',9),
                20:('MORE  >',21),5:('<  BACK',1),7:('<  BACK',6),9:('<  BACK',8),21:('<  BACK',20)}
-        for page in self.layout:
+        for page in self.visible_pages:
             children=self.definitions[page['navigation_component']]['componentsData']
             pages=next(node for node in children if node['componentData']['name']=='PAGES')
             self.assertEqual(pages['handle remapping']['map'],[{'key':'Data','value':self.open_handle}])
-            expected_x=566 if page['page_id'] in (19,20) else 902
+            expected_x={11:610,19:566,20:566}.get(page['page_id'],902)
             self.assertEqual(pages['bounds']['bounds'],f'{expected_x} 12 150 48')
             if page['page_id'] not in links:continue
             name,destination=links[page['page_id']]
@@ -113,7 +124,11 @@ class NavigationTests(unittest.TestCase):
         rows=[list(map(int,row.split(','))) for row in re.findall(r'^    \{\{([\d,\-]+)\}\},',header,re.M)]
         self.assertEqual(rows,[page['qlink_targets'] for page in self.layout])
         self.assertEqual(len(rows),23)
-        for page in self.layout:
+        matrix_targets=[self.byid[f'ui.matrix.qlink{slot}'] for slot in range(16)]
+        self.assertEqual(rows[11:19],[matrix_targets]*8)
+        for page in self.visible_pages:
+            if page['page_id']==11:
+                continue
             self.assertTrue({target for target in page['qlink_targets'] if target>=0}
                             <= {slot['index'] for slot in page['slots']})
 
@@ -128,7 +143,14 @@ class NavigationTests(unittest.TestCase):
                 match=re.fullmatch(r'Parameter (\d+)',action['handleName'])
                 if not match or int(match[1]) not in proxy_indices:continue
                 slot=proxy_indices[int(match[1])]
-                self.assertEqual(inherited,f'Parameter {page["qlink_targets"][slot]}')
+                if page['page_id']==11:
+                    matrix_row=3-slot//4
+                    self.assertEqual(slot%4,0)
+                    target=int(inherited.split()[-1])
+                    self.assertIn(self.parameters[target]['id'],
+                                  (f'ui.tiMatrix.{matrix_row}.source',f'matrix{matrix_row}.source'))
+                else:
+                    self.assertEqual(inherited,f'Parameter {page["qlink_targets"][slot]}')
                 checked.append((page['page_id'],slot))
             for node in definition['componentsData']:
                 child=node['componentData'];data=child['data']
@@ -139,8 +161,21 @@ class NavigationTests(unittest.TestCase):
                     visit(child['type'],page,handle,stack|{key})
                 elif data.get('handleName','').startswith('Parameter '):
                     self.assertNotIn(int(data['handleName'].split()[-1]),proxy_indices)
-        for page in self.layout:visit(page['navigation_component'],page)
-        self.assertGreater(len(checked),100)
+        for page in self.visible_pages:visit(page['navigation_component'],page)
+        self.assertCountEqual([slot for page,slot in checked if page==11],[0,4,8,12]*2)
+        self.assertGreater(sum(page!=11 for page,_ in checked),70)
+
+    def test_matrix_depth_widgets_focus_the_shared_page_proxies(self):
+        matrix=self.definitions['NavigationPage11']['componentsData']
+        depths=[node for node in matrix if node['componentData']['type']=='MatrixDepth']
+        self.assertEqual(len(depths),6*3*2)
+        for node in depths:
+            identity=node['componentData']['name']
+            row,leg=map(int,re.findall(r'\d+',identity))
+            remap={pair['key']:pair['value'] for pair in node['handle remapping']['map']}
+            slot=(3-row)*4+leg+1
+            expected=f'Parameter {self.byid[f"ui.qlink.{slot}"]}' if row<4 else remap['Data']
+            self.assertEqual(remap['DepthQLink'],expected)
 
     def test_graph_shields_are_transparent_nonediting_and_above_curves(self):
         shield=self.definitions['NativeGraphReadOnlyShield']

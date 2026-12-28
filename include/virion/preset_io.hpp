@@ -9,6 +9,7 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <type_traits>
 
 // Versioned native patch settings only. These functions allocate and perform I/O:
@@ -29,7 +30,7 @@ template<class Visitor> void visitModulationMatrix(ModMatrix& matrix, const Visi
     }
 }
 inline bool isModulationMatrixField(const std::string& name) {
-    return name.rfind("matrix",0)==0;
+    return name.size()>6 && name.rfind("matrix",0)==0 && name[6]>='0' && name[6]<='5';
 }
 template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanced = true) {
 #define VIRION_FIELD(field) visit(#field, patch.field)
@@ -130,16 +131,12 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
         visit(prefix + ".waveform", lfo.waveform); visit(prefix + ".rateHz", lfo.rateHz);
         visit(prefix + ".tempoSync", lfo.tempoSync); visit(prefix + ".beatsPerCycle", lfo.beatsPerCycle);
     }
-    for (std::size_t i = 0; i < (advanced ? patch.modulation.size() : 8); ++i) {
-        const auto prefix = "mod" + std::to_string(i);
-        auto& slot = patch.modulation[i];
-        visit(prefix + ".source", slot.source); visit(prefix + ".destination", slot.destination);
-        visit(prefix + ".amount", slot.amount);
-    }
     if (advanced) visitModulationMatrix(patch.modulationMatrix,visit);
     if (advanced) {
         auto& ti = patch.tiModulation;
+        visit("matrixMode", patch.matrixMode);
         visit("tiModulation.enabled", ti.enabled);
+        visit("tiModulation.portableFixedLfo", ti.portableFixedLfo);
         for (unsigned row = 0; row < ti.slots.size(); ++row) {
             const auto prefix = "tiModulation.slot" + std::to_string(row);
             auto& slot = ti.slots[row];
@@ -185,6 +182,7 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
 }
 inline bool validDiscreteField(const std::string& name, double value) {
     if (name == "keyMode") return value >= 0 && value <= 5 && std::floor(value) == value;
+    if (name == "matrixMode") return value >= 0 && value <= int(MatrixMode::native) && std::floor(value)==value;
     if (name == "tiModulation.portamento" || name == "tiModulation.bendUp" || name == "tiModulation.bendDown")
         return value >= 0 && value <= 127 && std::floor(value) == value;
     if (name == "tiModulation.benderScale") return value == 0 || value == 1;
@@ -221,8 +219,6 @@ inline bool validDiscreteField(const std::string& name, double value) {
     if (name == "arpeggiator.octaves") return value >= 1 && value <= 4;
     if (name == "arpeggiator.clock") return value >= 0 && value <= 17;
     if (name == "arpeggiator.userLength") return value >= 1 && value <= 32;
-    if (name.rfind("mod",0)==0 && name.size()>12 && name.substr(name.size()-12)==".destination")
-        return value <= static_cast<int>(ModDestination::classicShape3);
     return true;
 }
 template<class T> constexpr int enumMaximum() {
@@ -234,6 +230,7 @@ template<class T> constexpr int enumMaximum() {
     else if constexpr (std::is_same_v<T, UnisonCount>) return 8;
     else if constexpr (std::is_same_v<T, FilterMode>) return static_cast<int>(FilterMode::analog4);
     else if constexpr (std::is_same_v<T, FilterRouting>) return static_cast<int>(FilterRouting::split);
+    else if constexpr (std::is_same_v<T, MatrixMode>) return static_cast<int>(MatrixMode::native);
     else if constexpr (std::is_same_v<T, LfoWave>) return 4;
     else if constexpr (std::is_same_v<T, ModSource>) return static_cast<int>(ModSource::arpeggiator);
     else return static_cast<int>(ModDestination::none);
@@ -259,6 +256,24 @@ inline bool readPresetField(const char* line, std::string& key, double& value) {
     row.imbue(std::locale::classic());
     std::string extra;
     return (row >> key >> value) && !(row >> extra);
+}
+
+inline std::string_view retiredFlatModulationField(std::string_view key) noexcept {
+    if (key.substr(0,3)!="mod") return {};
+    const auto dot=key.find('.',3);
+    if (dot!=4 && dot!=5) return {};
+    const auto first=key[3];
+    if (first<'0' || first>'9') return {};
+    if (dot==5 && (first<'1' || first>'3' || key[4]<'0' || key[4]>'9' || (first=='3' && key[4]>'1')))
+        return {};
+    const auto field=key.substr(dot+1);
+    return field=="source" || field=="destination" || field=="amount" ? field : std::string_view{};
+}
+
+inline bool validRetiredFlatModulationValue(std::string_view field, double value) noexcept {
+    if (field=="amount") return std::isfinite(value);
+    const int maximum = field=="source" ? int(ModSource::arpeggiator) : int(ModDestination::classicShape3);
+    return value>=0. && value<=maximum && std::floor(value)==value;
 }
 
 inline const std::map<std::string,double>& sparsePresetDefaults() {
@@ -322,12 +337,17 @@ inline bool readSparsePreset(std::istream& input, Patch& destination, std::strin
     const auto fail=[error](const char* reason){if(error)*error=reason;return false;};
     const auto& defaults=sparsePresetDefaults();
     std::map<std::string,double> overrides;
+    std::size_t retired=0;
     char line[256]{};
     while(input.getline(line,sizeof(line))) {
         std::string key;
         double value=0;
         if(!readPresetField(line,key,value))return fail("Malformed preset field");
-        if(defaults.find(key)==defaults.end())return fail("Unknown preset field");
+        const auto old=retiredFlatModulationField(key);
+        if (!old.empty()) {
+            if (!validRetiredFlatModulationValue(old,value)) return fail("Invalid legacy modulation field");
+            ++retired;
+        } else if(defaults.find(key)==defaults.end())return fail("Unknown preset field");
         if(!overrides.emplace(std::move(key),value).second)return fail("Duplicate preset field");
     }
     if(input.bad() || (!input.eof() && input.fail()))return fail("Preset read failed or line too long");
@@ -342,7 +362,7 @@ inline bool readSparsePreset(std::istream& input, Patch& destination, std::strin
         resolved+=override!=overrides.end();
         if(!validDiscreteField(name,value) || !assign(field,value))valid=false;
     });
-    if(!valid || resolved!=overrides.size())return fail("Unknown field or invalid value");
+    if(!valid || resolved!=overrides.size()-retired)return fail("Unknown field or invalid value");
     candidate.ti2FilterEnvelopeControls[3]=candidate.filterEnvelopeSlope;
     destination=sanitized(candidate,192000.0);
     if(error)error->clear();
@@ -366,11 +386,18 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     std::size_t expected = 0;
     detail::visitPatch(candidate, [&expected](const auto&, auto&) { ++expected; }, advanced);
     std::set<std::string> seen;
+    std::size_t retired=0;
     bool legacyFilterSlope=false;std::uint8_t legacySlope=64;
     while (input.getline(line, sizeof(line))) {
         std::string key; double value = 0;
         if (!detail::readPresetField(line,key,value)) return fail("Malformed preset field");
         if (!seen.insert(key).second) return fail("Duplicate preset field");
+        const auto old=detail::retiredFlatModulationField(key);
+        if (!old.empty()) {
+            if (!detail::validRetiredFlatModulationValue(old,value)) return fail("Invalid legacy modulation field");
+            ++retired;
+            continue;
+        }
         // Oscillator-branch presets stored raw57 in slot3 before the MPC
         // control became canonical. Accept that legacy name without creating
         // another serialized parameter or changing an existing MPC identity.
@@ -400,8 +427,10 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
         if (!seen.count("tiModulation.benderScale")) --expected;
         if (!seen.count("tiModulation.filterOsc2PitchDepth")) --expected;
         if (!seen.count("tiModulation.pulseWidthVelocity")) --expected;
+        if (!seen.count("tiModulation.portableFixedLfo")) --expected;
     }
     if (advanced && !seen.count("keyMode")) --expected;
+    if (advanced && !seen.count("matrixMode")) --expected;
     if (advanced && !seen.count("oscillator3Routing")) --expected;
     if (advanced && !seen.count("subWaveform")) --expected;
     if (advanced && !seen.count("amplitudeVelocityAmount")) --expected;
@@ -467,7 +496,7 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
         if(!fields)expected-=4;
         else if(fields!=4)return fail("Incomplete classic key follow controls");
     }
-    if (seen.size() != expected) return fail("Incomplete preset");
+    if (seen.size()-retired != expected) return fail("Incomplete preset");
     destination = sanitized(candidate, 192000.0);
     if (error) error->clear();
     return true;

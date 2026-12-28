@@ -21,8 +21,7 @@ PROJECT=ROOT/'mpc/Virion'
 OSCILLATOR_TYPES=['Classic','Hypersaw','Wavetable','Wavetable PWM','Simple Grain Table','Complex Grain Table','Simple Formant Table','Complex Formant Table']
 UI_PAGES=[('Main',0),('Osc Mix',7),('Osc 1',1),('Osc 2',2),('Osc 3',4),('Osc More',0),
           ('Filters',24),('Filter More',0),('Envelopes',0),('Envelope More',0),('LFOs',96),
-          ('Mod Matrix',0),('Legacy Routes 01-08',0),
-          *[(f'Legacy Routes {start+1:02d}-{start+4:02d}',0) for start in range(8,32,4)],
+          ('Matrix',0),*[('Reserved',0)]*7,
           ('Effects 1',0),('Effects 2',0),('Effects More',0),('Arpeggiator',0)]
 UI_GRAPH_REQUEST_PAGES={'oscMix':1,'osc1':2,'osc2':3,'osc3':4,'filters':6,'lfos':10}
 
@@ -39,14 +38,13 @@ TI_MATRIX_CHOICES={
 def ti_matrix_labels(table):
     text=(ROOT/'include/virion/virus_performance.hpp').read_text()
     codes=text.split(table+'{{',1)[1].split('}}',1)[0]
-    return [label or f'Reserved TI {code}' for code,(label,_) in
-            enumerate(re.findall(r'"([^"]+)"|(nullptr)',codes))]
+    return [label or None for label,_ in re.findall(r'"([^"]+)"|(nullptr)',codes)]
 
 
 for role,table in [('source','matrixSources'),('destination','matrixDestinations')]:
     existing={code for code,_ in TI_MATRIX_CHOICES[role]}
     TI_MATRIX_CHOICES[role].extend((code,label) for code,label in enumerate(ti_matrix_labels(table))
-                                   if code not in existing)
+                                   if label is not None and code not in existing)
 
 
 def add_ti_matrix_parameters(parameters):
@@ -177,7 +175,6 @@ def expression(key):
         (r'arpStep(\d+)\.(\w+)',r'arpeggiator.steps[\1].\2'),
         (r'modEnvelope(\d+)\.(\w+)',r'modulationEnvelopes[\1].\2'),
         (r'lfo(\d+)\.(\w+)',r'lfos[\1].\2'),
-        (r'mod(\d+)\.(\w+)',r'modulation[\1].\2'),
         (r'matrix(\d+)\.source',r'modulationMatrix[\1].source'),
         (r'matrix(\d+)\.target(\d+)\.(\w+)',r'modulationMatrix[\1].targets[\2].\3'),
     ]
@@ -187,22 +184,14 @@ def expression(key):
 
 
 def human(key):
-    aliases={'gain':'Patch','cutoffHz':'Cutoff 1','cutoff2Hz':'Cutoff 2','resonanceQ':'Resonance 1','resonance2Q':'Resonance 2',
-             'oscillator1':'Osc 1 Wave','oscillator2':'Osc 2 Wave','oscillator3':'Osc 3 Wave',
-             'oscillatorMix':'Osc 1/2 Balance','pulseWidth':'Pulse Width 1','pulseWidth2':'Pulse Width 2',
-             'ti2Amplitude':'TI2 Amp Mode'}
-    if key in aliases:return aliases[key]
+    if key in ENVELOPE_CONTROL_NAMES:return ENVELOPE_CONTROL_NAMES[key]
+    if key in SOURCE_FILTER_NAMES:return SOURCE_FILTER_NAMES[key]
+    if key=='gain':return 'Patch'
     key=re.sub(r'arpStep(\d+)\.',lambda m:f'Step {int(m[1])+1:02d} ',key)
-    key=re.sub(r'modEnvelope(\d+)\.',lambda m:f'Mod Env {int(m[1])+1} ',key)
-    key=re.sub(r'mod(\d+)\.',lambda m:f'Route {int(m[1])+1:02d} ',key)
     key=re.sub(r'matrix(\d+)\.(?:target(\d+)\.)?',lambda m:f'Slot {int(m[1])+1} '+(f'Target {int(m[2])+1} ' if m[2] is not None else ''),key)
     key=re.sub(r'lfo(\d+)\.',lambda m:f'LFO {int(m[1])+1} ',key)
-    key=re.sub(r'(wavetable|classic)(\d+)\.',lambda m:f'{m[1].title()} {int(m[2])+1} ',key)
-    key=re.sub(r'ti2FilterEnvelope(\d+)',lambda m:'TI2 Filter '+{0:'Attack',1:'Decay',2:'Sustain',4:'Release'}[int(m[1])],key)
-    key=re.sub(r'ti2Amplitude(\d+)',lambda m:'TI2 Amp '+['Attack','Decay','Sustain','Slope','Release'][int(m[1])],key)
-    key=key.replace('arpeggiator.','Arp ').replace('effects.','').replace('amplitude.','Amp ').replace('filterEnvelope.','Filter Env ')
+    key=key.replace('arpeggiator.','Arp ').replace('effects.','')
     key=re.sub(r'([a-z])([A-Z])',r'\1 \2',key)
-    key=re.sub(r'oscillator(\d)',r'Osc \1',key)
     return key[:1].upper()+key[1:]
 
 
@@ -216,13 +205,208 @@ def internal_dsp_metadata(key):
 
 
 def matrix_choice_group(identity):
-    if re.fullmatch(r'(?:mod|matrix)\d+\.source',identity):return 'source'
-    if re.fullmatch(r'mod\d+\.destination',identity):return 'destination'
+    if re.fullmatch(r'matrix\d+\.source',identity):return 'source'
     if re.fullmatch(r'matrix\d+\.target\d+\.destination',identity):return 'matrixDestination'
     return None
 
 
-MATRIX_CHOICE_GROUPS=('source','destination','matrixDestination')
+MATRIX_CHOICE_GROUPS=('source','matrixDestination')
+NATIVE_MATRIX_FIELD=re.compile(r'matrix[0-5]\.(?:source|target[0-2]\.(?:destination|amount))')
+ENVELOPE_STAGES=('Attack','Decay','Sustain','Slope','Release')
+ENVELOPE_PREFIXES={
+    'amplitude':'Env Amp',
+    'filterEnvelope':'Env Filter',
+    'modEnvelope0':'Env Mod 1',
+    'modEnvelope1':'Env Mode 2',
+}
+ENVELOPE_CONTROL_NAMES={
+    f'{key}.{stage.lower()}':f'{name} {stage}'
+    for key,name in ENVELOPE_PREFIXES.items()
+    for stage in ('Attack','Decay','Sustain','Release')
+}
+ENVELOPE_CONTROL_NAMES.update({
+    'ti2Amplitude3':f'{ENVELOPE_PREFIXES["amplitude"]} Slope',
+    'amplitudeVelocityAmount':f'{ENVELOPE_PREFIXES["amplitude"]} Velocity Amount',
+    'filterEnvelopeSlope':f'{ENVELOPE_PREFIXES["filterEnvelope"]} Slope',
+})
+ENVELOPE_STORED_PREFIXES={
+    'ti2Amplitude':ENVELOPE_PREFIXES['amplitude'],
+    'ti2FilterEnvelope':ENVELOPE_PREFIXES['filterEnvelope'],
+}
+ENVELOPE_STORED_FIELDS={
+    **{key:f'{name} Stored Bytes' for key,name in ENVELOPE_STORED_PREFIXES.items()},
+    **{f'{key}{stage}':f'{name} {ENVELOPE_STAGES[stage]} Byte'
+       for key,name in ENVELOPE_STORED_PREFIXES.items()
+       for stage in (0,1,2,4)},
+}
+
+SOURCE_FILTER_NAMES={
+    'cutoffHz':'Filter 1 Cutoff',
+    'resonanceQ':'Filter 1 Resonance',
+    'analogDriveRaw':'Filter 1 Analog Drive',
+    'cutoff2Hz':'Filter 2 Cutoff',
+    'resonance2Q':'Filter 2 Resonance',
+    'filter2OffsetSemitones':'Filter 2 Offset',
+    'ui.filter2.cutoffOrOffset':'Filter 2 Cutoff / Offset',
+    'filterRouting':'Filter Routing',
+    'filterBalance':'Filter Balance',
+    'filterCutoffLink':'Filter Cutoff Link',
+    'filterEnvelopeOctaves':'Filter Envelope Amount',
+    'keyTracking':'Filter Key Tracking',
+    'velocityToCutoff':'Filter Velocity to Cutoff',
+    'filterKeytrackBase':'Filter Key Tracking Base',
+    'filterSaturation':'Filter Saturation (stored)',
+    'ti2ClassicFilters':'Filter TI2 Coefficients',
+    'ti2ParallelMix':'Filter TI2 Parallel Mix',
+    'ti2Serial6':'Filter Serial 6 (legacy)',
+    'ui.filter.settings':'Filter Settings',
+    'pulseWidth':'Osc 1 Pulse Width',
+    'pulseWidth2':'Osc 2 Pulse Width',
+    'detuneCents':'Osc 2 Detune',
+    'oscillator3DetuneCents':'Osc 3 Detune',
+    'oscillator3Routing':'Osc 3 Routing',
+    'oscillatorMix':'Osc Mixer 1/2 Balance',
+    'oscillator12Level':'Osc Mixer 1+2 Volume',
+    'oscillator3Level':'Osc Mixer 3 Volume',
+    'oscillatorSectionGain':'Osc Mixer Section Volume',
+    'subLevel':'Osc Mixer Sub Level',
+    'subWaveform':'Osc Mixer Sub Waveform',
+    'ringModLevel':'Osc Mixer Ring Mod Level',
+    'oscillatorSync':'Osc 1+2 Sync',
+    'ti2OscInitPhase':'Osc Phase Init',
+    'tiModulation.filterOsc2PitchDepth':'Osc Filter Env to Pitch',
+    'tiModulation.pulseWidthVelocity':'Osc Pulse Width Velocity',
+    'tiModulation.portamento':'Osc Portamento / Glide',
+    'fmMode':'Osc FM Mode',
+    'fmAmount':'Osc FM Amount',
+    'tiModulation.classicFmSource':'Osc FM Classic Mode',
+    'tiModulation.classicFmAmount':'Osc FM Classic Amount',
+    'tiModulation.filterFmDepth':'Osc FM Filter Env',
+    'tiModulation.velocityFmDepth':'Osc FM Velocity',
+    'ti2WaveFmAmount':'Osc FM Wavetable Amount',
+    'ti2WaveFmMode':'Osc FM Wavetable Mode Byte',
+    'source1.wavetable.fmMode':'Osc FM Wavetable Mode',
+    'hyper1.sync':'Osc FM X-Sync',
+    'unison':'Osc Unison Mode',
+    'unisonDetuneCents':'Osc Unison Detune',
+    'unisonStereoSpread':'Osc Unison Pan Spread',
+    'unisonPhaseSpread':'Osc Unison Phase Spread',
+    'noiseLevel':'Osc Noise Level',
+    'tiModulation.noiseColor':'Osc Noise Color',
+    'tiModulation.punch':'Osc Punch Intensity',
+}
+SOURCE_FILTER_NAMES.update({
+    f'filter{channel}{suffix}':f'Filter {channel} {name}'
+    for channel in (1,2)
+    for suffix,name in (
+        ('Mode','Mode'),('EnvelopeOctaves','Envelope Amount'),
+        ('EnvelopePositive','Envelope Polarity'),('KeyTracking','Key Tracking'),
+        ('VelocityEnvelope','Velocity to Envelope'),('VelocityResonance','Velocity to Resonance'),
+    )
+})
+SOURCE_FILTER_NAMES.update({
+    key:f'Osc {osc+1} {name}'
+    for osc in range(3)
+    for key,name in (
+        (f'oscillator{osc+1}','Wave'),(f'oscillator{osc+1}Semitones','Semitones'),
+        (f'classic{osc}.id','Classic Wave Select'),(f'classic{osc}.shape','Classic Shape'),
+        (f'classic{osc}.blend','Classic Blend'),(f'classic{osc}.keyFollow','Classic Key Follow'),
+        (f'classic{osc}.keyFollowOverride','Classic Key Follow Override'),
+        (f'wavetable{osc}.id','Wavetable Select'),(f'wavetable{osc}.position','Wavetable Position'),
+        (f'wavetable{osc}.sharpness','Wavetable Interpolation'),
+        (f'wavetable{osc}.interpolate','Wavetable Interp Switch'),
+        (f'grain{osc}.mode','Grain Mode'),(f'grain{osc}.shift','Formant Shift'),
+        (f'grain{osc}.spread','Grain Spread'),(f'grain{osc}.detune','Grain Detune'),
+        (f'wavePWM{osc}.enabled','Wave PWM Enabled'),(f'wavePWM{osc}.width','Wave PWM Width'),
+        (f'wavePWM{osc}.detune','Wave PWM Detune'),(f'hyper{osc}.enabled','Hypersaw Enabled'),
+        (f'hyper{osc}.density','Hypersaw Density'),(f'hyper{osc}.spread','Hypersaw Spread'),
+        (f'hyper{osc}.sync','Hypersaw Sync'),
+    )
+    if key!='hyper1.sync'  # This shared FM control is called X-Sync in the OSC editor.
+})
+
+LFO_CONTROL_NAMES={
+    f'{scope}lfo{channel}.{field}':f'LFO {channel+1} {name}'
+    for channel in range(2)
+    for scope,fields in (
+        ('', (('waveform','Waveform'),('rateHz','Rate Hz'),('tempoSync','Tempo Sync'),
+              ('beatsPerCycle','Beats per Cycle'))),
+        ('ui.', (('waveform','Waveform'),)),
+        ('tiModulation.', (('envelope','Envelope Mode'),('mono','Mono'),('contour','Contour'),
+                           ('keyFollow','Key Follow'),('trigger','Trigger'),('fade','Fade'),
+                           ('destination','Destination'),('amount','Amount'),('extraWave','Extra Wave'))),
+    )
+    for field,name in fields
+}
+LFO_CONTROL_NAMES.update({
+    f'tiModulation.lfo{channel}Depth{index}':f'LFO {channel} {target} Depth'
+    for channel,targets in enumerate((
+        ('Osc 1 Pitch','Osc 2 Pitch','Pulse Width','Filter Resonance','Filter Env Gain'),
+        ('Osc Shape','FM Amount','Filter 1 Cutoff','Filter 2 Cutoff','Pan'),
+    ),start=1)
+    for index,target in enumerate(targets)
+})
+
+FX_FIELD_ALIASES={
+    'drive':'distortionDrive',
+    'frequencyShiftHz':'filterBankFrequencyShiftHz',
+    'combNote':'filterBankCombNote',
+    'vowelMorph':'filterBankVowelMorph',
+    'tapeRatio':'delayTapeRatio',
+    'tapeLeftClock':'delayTapeLeftClock',
+    'tapeRightClock':'delayTapeRightClock',
+}
+
+
+def fx_parameter_name(key):
+    if key=='ui.fx.details':return 'FX Details'
+    if not key.startswith('effects.'):return None
+    field=key.removeprefix('effects.')
+    field=FX_FIELD_ALIASES.get(field,field)
+    # The separate unit metadata already supplies Hz, ms, and dB.
+    field=re.sub(r'(Hz|Ms|Db)$','',field)
+    name=re.sub(r'([a-z])([A-Z])',r'\1 \2',field).title()
+    return 'FX '+name.replace('Eq ','EQ ',1)
+
+
+def arp_parameter_name(key,name):
+    if key.startswith(('ui.choice.arpeggiator.','ui.choice.arpStep')):
+        target,_,action=key.removeprefix('ui.choice.').rpartition('.')
+        return f"Arp {human(target).removeprefix('Arp ').title()} {action.title()}"
+    if key.startswith(('arpeggiator.','arpStep','ui.arp.')):
+        return 'Arp '+name.removeprefix('Arp ')
+    return None
+
+
+def envelope_host_metadata(parameter):
+    identity=parameter['id']
+    if identity in ENVELOPE_STORED_FIELDS:
+        # Preserve exact preset bytes, but expose one set of ADSR controls.
+        parameter.update(name=ENVELOPE_STORED_FIELDS[identity],
+                         readonly=True,hostHidden=True,reserveHostSlot=True)
+    elif identity.startswith(('ui.choice.ti2Amplitude.','ui.choice.ti2FilterEnvelope.')):
+        parameter.update(readonly=True,hostHidden=True)
+    elif identity in ('ti2AmplitudeVelocity','ti2AmplitudeVelocityDepth'):
+        suffix='Table' if identity=='ti2AmplitudeVelocity' else 'Depth Byte'
+        parameter.update(name=f'{ENVELOPE_PREFIXES["amplitude"]} Velocity {suffix}',readonly=True,hostHidden=True)
+    elif identity in ENVELOPE_CONTROL_NAMES:
+        parameter['name']=ENVELOPE_CONTROL_NAMES[identity]
+
+
+def retire_flat_modulation(parameters):
+    """Leave inert slots at the published indices of removed controls."""
+    for index,parameter in enumerate(parameters):
+        identity=parameter['id']
+        route=re.fullmatch(r'mod\d+\.(source|destination|amount)',identity)
+        picker=re.fullmatch(r'ui\.choice\.mod\d+\.(source|destination)\.(open|page|cursor|confirm)',identity)
+        if not (route or picker or identity in ('ui.modulation.destination.cursor','ui.modulation.destination.page')):
+            continue
+        spec=dict(id=f'retired.parameter.{index}',name='',kind='bool',min=0,max=1,
+                  default=0,scale=1,unit='',readonly=True,retired=True)
+        if route:
+            spec['reserveHostSlot']=True
+            if route[1]!='amount':spec['retiredChoiceTarget']=True
+        parameters[index]=spec
 
 
 def extended_effect_descriptor(field):
@@ -249,7 +433,7 @@ def descriptor(field):
     key=field['field'];kind=field['kind'];default=field['default']
     d=dict(id=key,name=human(key),field=key,expression=expression(key),kind=kind,default=default,min=0,max=1,scale=1,unit='')
     if key.startswith('tiModulation.'):
-        if key.endswith(('.enabled','.envelope','.mono')) or key=='tiModulation.lfo3Sync':
+        if key.endswith(('.enabled','.envelope','.mono')) or key in ('tiModulation.lfo3Sync','tiModulation.portableFixedLfo'):
             return dict(d,readonly=True)
         if key.endswith('.source'):d.update(max=39)
         elif key in ('tiModulation.lfo2.destination','tiModulation.classicFmSource'):d.update(max=6)
@@ -264,7 +448,7 @@ def descriptor(field):
             d.update(min=-64,max=63)
         else:d.update(max=127)
         return dict(d,readonly=True)
-    if internal_dsp_metadata(key):d['readonly']=True
+    if key=='matrixMode' or internal_dsp_metadata(key):d['readonly']=True
     if kind=='choice':
         d['choices']=field['choices'].split('|');d['max']=len(d['choices'])-1
         if key=='unison':d.update(kind='int',min=1,max=8);d.pop('choices')
@@ -411,7 +595,34 @@ def generate_header(parameters):
            f'constexpr int kSettingsNoteAllocationIndex={byid["visual.settings.noteAllocation"]};',
            f'constexpr int kSettingsAudioIssueIndex={byid["visual.settings.audioIssue"]};',
            f'constexpr int kSettingsMissedCallbacksIndex={byid["visual.settings.missedCallbacks"]};',
-           'constexpr int kMacroStart=1;', 'inline void declareParameters(mpc::Plugin& plugin) {']
+           'constexpr int kMacroStart=1;']
+    retired=[str(index) for index,p in enumerate(parameters) if p.get('retired')]
+    internal_envelopes=[str(index) for index,p in enumerate(parameters) if p.get('hostHidden')]
+    lines+=['inline constexpr auto kRetiredLegacyModulationParameters=[] {',
+            '    std::array<bool,kParamCount> result{};',
+            f'    for(const int index:std::array<int,{len(retired)}>{{'+','.join(retired)+'})result[index]=true;',
+            '    return result;',
+            '}();',
+            'constexpr bool isRetiredLegacyModulationParameter(int index) noexcept {',
+            '    return index>=0 && index<kParamCount && kRetiredLegacyModulationParameters[index];',
+            '}',
+            'inline constexpr auto kInternalEnvelopeParameters=[] {',
+            '    std::array<bool,kParamCount> result{};',
+            f'    for(const int index:std::array<int,{len(internal_envelopes)}>{{'+','.join(internal_envelopes)+'})result[index]=true;',
+            '    return result;',
+            '}();',
+            'constexpr bool isInternalEnvelopeParameter(int index) noexcept {',
+            '    return index>=0 && index<kParamCount && kInternalEnvelopeParameters[index];',
+            '}',
+            'constexpr const char* mpcParameterNameOverride(int index) noexcept {',
+            '    switch(index) {']
+    for index,parameter in enumerate(parameters):
+        if label:=parameter.get('hostName'):
+            lines.append(f'        case {index}: return {json.dumps(label)};')
+    lines+=['        default: return nullptr;',
+            '    }',
+            '}',
+            'inline void declareParameters(mpc::Plugin& plugin) {']
     for p in parameters:
         args=[json.dumps(p['id']),json.dumps(p['name'])]
         if p['kind']=='choice':args+=['{'+','.join(json.dumps(x) for x in p['choices'])+'}',str(int(p['default']))]
@@ -587,26 +798,41 @@ def generate_header(parameters):
         pulse=choices.index('PULSE WIDTH',1) if region else 0
         lines.append(f'    {{{byid[identity]},{caption},{byid[identity+".readout"]},{byid[selector]},{shape},{wave},{pulse},{{{{'+','.join(modes)+'}}},')
     lines.append('}};')
-    choice_opens=[byid.get('ui.choice.'+p['id']+'.open',-1) for p in parameters]
+    choice_opens=[-1 if p.get('hostHidden') else byid.get('ui.choice.'+p['id']+'.open',-1) for p in parameters]
     lines.append('inline constexpr std::array<int,kParamCount> kChoiceOpenForParameter{'+','.join(map(str,choice_opens))+'};')
     choice_panels=[]
+    stable_titles=[]
+    # Saved popup titles use their original one-based numbering. Live picker
+    # rows can still use a dense index because they are rebuilt on open.
+    panels_for_title=[-1]
     choice_controls=[-1]*len(parameters)
     modulation_groups=[]
+    first_ti_group=len(MATRIX_CHOICE_GROUPS)
     for index,parameter in enumerate(parameters):
         prefix='ui.choice.'+parameter['id']
+        if parameter.get('retiredChoiceTarget') or (parameter.get('hostHidden') and prefix+'.cursor' in byid):
+            panels_for_title.append(-1)
+            continue
         if prefix+'.cursor' not in byid:continue
         options=parameter.get('menuChoices',parameter.get('choices',['Off','On'] if parameter['kind']=='bool' else []))
         binding=[index,*[byid[prefix+'.'+suffix] for suffix in ('open','page','cursor','confirm')],len(options),parameter.get('menuValueCount',len(options))]
+        stable_titles.append(len(panels_for_title))
+        panels_for_title.append(len(choice_panels))
         for control in binding[1:5]:choice_controls[control]=len(choice_panels)
-        choice_panels.append('{'+','.join(map(str,binding))+'}')
         group=matrix_choice_group(parameter['id'])
+        values=',kNativeMatrixDestinationValues.data()' if parameter.get('menuValues') else ''
+        choice_panels.append('{'+','.join(map(str,binding))+values+'}')
         ti_route=re.fullmatch(r'ui\.tiMatrix\.\d+\.(source|dest[0-2])',parameter['id'])
-        modulation_groups.append((3 if ti_route[1]=='source' else 4) if ti_route else
+        modulation_groups.append((first_ti_group if ti_route[1]=='source' else first_ti_group+1) if ti_route else
                                  MATRIX_CHOICE_GROUPS.index(group) if group else -1)
+    if len(panels_for_title)>256:
+        raise ValueError('Saved picker titles exceed the shared title parameter range')
     lines.append(f'constexpr int kChoicePanelPageSize={PAGE_SIZE};')
     for field in ('open','cursor','confirm','command','page','title','count'):
         lines.append(f'constexpr int kSharedChoice{field.title()}={byid["ui.choice.shared."+field]};')
     lines.append(f'constexpr int kMatrixNativeView={byid["ui.matrix.native"]};')
+    lines.append(f'constexpr int kMatrixModeIndex={byid["matrixMode"]};')
+    lines.append(f'constexpr int kPortableFixedLfoIndex={byid["tiModulation.portableFixedLfo"]};')
     lines.append('inline constexpr std::array<int,16> kMatrixQLinks{'+
                  ','.join(str(byid[f'ui.matrix.qlink{link}']) for link in range(16))+'};')
     lines.append('inline constexpr std::array<std::array<int,16>,2> kMatrixQLinkTargets{{')
@@ -622,20 +848,25 @@ def generate_header(parameters):
 
     lines.append('inline constexpr std::array<int,kChoicePanelPageSize> kSharedChoiceRows{'+
                  ','.join(str(byid[f'ui.choice.shared.row{row}']) for row in range(PAGE_SIZE))+'};')
-    lines.append('struct ChoicePanelBinding { int target,open,page,cursor,confirm,count,valueCount; };')
+    native_destination_values=parameters[byid['matrix0.target0.destination']]['menuValues']
+    lines.append(f'inline constexpr std::array<int,{len(native_destination_values)}> kNativeMatrixDestinationValues{{'+
+                 ','.join(map(str,native_destination_values))+'};')
+    lines.append('struct ChoicePanelBinding { int target,open,page,cursor,confirm,count,valueCount; const int* menuValues=nullptr; };')
     lines.append(f'inline constexpr std::array<ChoicePanelBinding,{len(choice_panels)}> kChoicePanelBindings{{{{'+','.join(choice_panels)+'}};')
+    lines.append('inline constexpr std::array<int,kChoicePanelBindings.size()> kChoicePanelStableTitles{'+','.join(map(str,stable_titles))+'};')
+    lines.append(f'inline constexpr std::array<int,{len(panels_for_title)}> kChoicePanelsForStableTitle{{'+','.join(map(str,panels_for_title))+'};')
     lines.append('inline constexpr std::array<int,kParamCount> kChoicePanelForControl{'+','.join(map(str,choice_controls))+'};')
     lines.append('struct ChoiceControls { int cursor,page; };')
-    shared_keys=('ui.modulation.source','ui.modulation.destination','ui.modulation.matrixDestination',
+    shared_keys=('ui.modulation.source','ui.modulation.matrixDestination',
                  'ui.tiMatrix.shared.source','ui.tiMatrix.shared.destination')
     shared=','.join('{'+','.join(str(byid[f'{key}.{part}']) for part in ('cursor','page'))+'}' for key in shared_keys)
-    lines.append('inline constexpr std::array<ChoiceControls,5> kMatrixChoiceControls{{'+shared+'}};')
-    lines.append('constexpr int kTIFirstMatrixChoiceGroup=3;')
+    lines.append(f'inline constexpr std::array<ChoiceControls,{len(shared_keys)}> kMatrixChoiceControls{{{{'+shared+'}};')
+    lines.append(f'constexpr int kTIFirstMatrixChoiceGroup={len(MATRIX_CHOICE_GROUPS)};')
     lines.append(f'constexpr int kTIMatrixOptionPick={byid["ui.tiMatrix.shared.pick"]};')
     lines.append('inline constexpr std::array<int,kChoicePanelPageSize> kTIMatrixOptionRows{'+
                  ','.join(str(byid[f'ui.tiMatrix.shared.row{row}']) for row in range(PAGE_SIZE))+'};')
     lines.append('inline constexpr std::array<int,kChoicePanelBindings.size()> kMatrixChoiceGroup{'+','.join(map(str,modulation_groups))+'};')
-    matrix=[i for i,p in enumerate(parameters) if p['id'].startswith('matrix')]
+    matrix=[i for i,p in enumerate(parameters) if NATIVE_MATRIX_FIELD.fullmatch(p['id'])]
     lines.append(f'inline constexpr std::array<int,{len(matrix)}> kModulationMatrixParameters{{{{'+','.join(map(str,matrix))+'}};')
     lines.append('struct TIMatrixControl { int input, available, label; };')
     lines.append('struct TIMatrixSlotControls { TIMatrixControl source; std::array<TIMatrixControl,3> destinations; std::array<int,3> amounts; };')
@@ -672,10 +903,6 @@ def generate_header(parameters):
     for name, options in TI_MATRIX_CHOICES.items():
         lines.append(f'inline constexpr std::array<unsigned,{len(options)}> kTIMatrix{name.title()}Codes{{'+
                      ','.join(str(code) for code,_ in options)+'};')
-    lines.append('struct TIMatrixNativeRoute { int source, destination, amount; };')
-    lines.append('inline constexpr std::array<TIMatrixNativeRoute,32> kTIMatrixNativeRoutes{{'+
-                 ','.join('{'+','.join(str(byid[f'mod{route}.{field}']) for field in ('source','destination','amount'))+'}'
-                          for route in range(32))+'}};')
     if 'browser.category' in byid:
         for key,cpp in [('category','Category'),('page','Page'),('previous','Previous'),('next','Next'),('current','Current'),('count','Count'),('status','Status')]:
             lines.append(f'constexpr int kBrowser{cpp}Index={byid["browser."+key]};')
@@ -691,11 +918,16 @@ def generate_header(parameters):
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('fields',type=Path);args=ap.parse_args()
     fields=json.loads(args.fields.read_text());schema=PROJECT/'parameters.json'
+    native_source_labels=next(f['choices'].split('|') for f in fields if f['field']=='matrix0.source')
+    native_destination=next(f for f in fields if f['field']=='matrix0.target0.destination')
+    native_destination_labels=native_destination['choices'].split('|')
+    native_destination_values=native_destination['menuValues']
     if schema.exists():parameters=json.loads(schema.read_text())
     else:
         parameters=[descriptor(next(f for f in fields if f['field']=='gain'))]
         for name,default in [('Brightness',50),('Resonance',50),('Movement',50),('Character',0),('Attack',50),('Release',50),('Space',0),('Width',100)]:
             parameters.append(dict(id='macro.'+name.lower(),name=name,kind='float',min=0,max=100,default=default,scale=1,unit='%'))
+    retire_flat_modulation(parameters)
     present={p.get('field') for p in parameters}
     for field in fields:
         if field['field'] not in present:parameters.append(descriptor(field))
@@ -730,10 +962,18 @@ def main():
             extended=extended_effect_descriptor(next(f for f in fields if f['field']==parameter['field']))
             if extended:parameter.update(extended)
         key=parameter['id']
+        if NATIVE_MATRIX_FIELD.fullmatch(key):
+            parameter.update(readonly=True,reserveHostSlot=True)
+            group=matrix_choice_group(key)
+            if group:parameter['ui_control']=True
+            if group=='source':parameter['choices']=native_source_labels
+            elif group=='matrixDestination':
+                parameter.update(choices=native_destination_labels,
+                                 menuChoices=[native_destination_labels[v] for v in native_destination_values],
+                                 menuValues=native_destination_values,menuValueCount=len(native_destination_labels))
         if key=='keyMode':parameter.update(name='Key Mode / Legato')
-        if key=='tiModulation.portamento':parameter.update(name='Portamento / Glide',readonly=False,menuChoices=['Off']+[str(n) for n in range(1,128)])
-        if key=='tiModulation.noiseColor':parameter.update(name='Noise Color',readonly=False)
-        if key=='tiModulation.punch':parameter.update(name='Punch Intensity',readonly=False)
+        if key=='tiModulation.portamento':parameter.update(readonly=False,menuChoices=['Off']+[str(n) for n in range(1,128)])
+        if key in ('tiModulation.noiseColor','tiModulation.punch'):parameter['readonly']=False
         if key=='tiModulation.classicFmSource':
             parameter.update(ui_control=True,
                              menuChoices=['Pos Triangle','Triangle','Wave','Noise','In L','In L+R','In R'])
@@ -747,8 +987,8 @@ def main():
         if key=='filter1Mode':parameter.update(choices=['LP12','LP24','HP12','HP24','Bandpass','Notch','Bypass','Analog 1 Pole','Analog 2 Pole','Analog 3 Pole','Analog 4 Pole'],max=10)
         if key=='filterRouting':parameter.update(choices=['Serial 4','Parallel 4','Serial 6','Split (approx)'],max=3)
         if key in ('filter1EnvelopePositive','filter2EnvelopePositive'):parameter['menuChoices']=['Negative','Positive']
-        if key=='filterSaturation':parameter.update(name='Saturation (stored)',menuChoices=['Off','Light','Soft','Middle','Hard','Digital','Wave Shaper','Rectifier','Bit Reducer','Rate Reducer','Rate+Follow','Low Pass','Low+Follow','High Pass','High+Follow'])
-        if key=='filterEnvelopeSlope':parameter.update(name='Sustain Slope (TI2 Env)',menuChoices=['Fall '+str(64-n) for n in range(64)]+['Hold']+['Rise '+str(n-64) for n in range(65,128)])
+        if key=='filterSaturation':parameter['menuChoices']=['Off','Light','Soft','Middle','Hard','Digital','Wave Shaper','Rectifier','Bit Reducer','Rate Reducer','Rate+Follow','Low Pass','Low+Follow','High Pass','High+Follow']
+        if key=='filterEnvelopeSlope':parameter['menuChoices']=['Fall '+str(64-n) for n in range(64)]+['Hold']+['Rise '+str(n-64) for n in range(65,128)]
         if key=='unison':parameter['menuChoices']=[str(n) for n in range(1,9)]
         elif key=='oscillatorMix':parameter['menuChoices']=[str(n-64) for n in range(128)]
         elif key in ('oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel'):parameter['menuChoices']=[str(n) for n in range(128)]
@@ -815,11 +1055,6 @@ def main():
             parameter['name']='Retired Osc '+str(int(parameter['id'][6])+1)+' Trim';parameter['readonly']=True
     for parameter in parameters:
         if parameter['id']=='ui.filter.settings':parameter['menuChoices']=['Per-filter','Routing / Voice','Envelope / Legacy']
-        if parameter['id']=='oscillator12Level':parameter['name']='Osc 1+2 Volume'
-        if parameter['id']=='oscillatorMix':parameter['name']='Osc 1/2 Balance'
-        if parameter['id']=='oscillatorSectionGain':parameter['name']='Osc Section Volume'
-        if parameter['id']=='detuneCents':parameter['name']='Osc 2 Detune'
-        if parameter['id']=='oscillator3DetuneCents':parameter['name']='Osc 3 Detune'
     existing={p['id'] for p in parameters}
     for f in range(2):
         for key,kind,lo,hi,default,unit in [('available','bool',0,1,1,''),('cutoff','log',20,86400,1000,'Hz'),('q','float',.5,10,.707,'Q')]:
@@ -856,7 +1091,7 @@ def main():
             if identity not in existing:
                 parameters.append(dict(id=identity,name='UI '+identity[3:],kind=kind,min=0,max=maximum,default=0,scale=1,unit='',readonly=True))
     if 'source1.wavetable.fmMode' not in existing:
-        parameters.append(dict(id='source1.wavetable.fmMode',name='Osc 2 Wavetable FM Mode',kind='choice',min=0,max=1,default=0,choices=['Frequency','Phase'],scale=1,unit='',readonly=True,ui_control=True))
+        parameters.append(dict(id='source1.wavetable.fmMode',name=SOURCE_FILTER_NAMES['source1.wavetable.fmMode'],kind='choice',min=0,max=1,default=0,choices=['Frequency','Phase'],scale=1,unit='',readonly=True,ui_control=True))
     for suffix,kind in [('open','bool'),('page','int')]:
         identity='ui.choice.source1.wavetable.fmMode.'+suffix
         if identity not in existing:
@@ -885,7 +1120,11 @@ def main():
         if len(options)<2:raise ValueError('A choice panel needs at least two options: '+parameter['id'])
         for suffix,kind,maximum in [('cursor','choice',len(options)-1),('confirm','bool',1)]:
             identity=prefix+'.'+suffix
-            if identity in existing:continue
+            if identity in existing:
+                if suffix=='cursor' and matrix_choice_group(parameter['id']):
+                    cursor=next(p for p in parameters if p['id']==identity)
+                    cursor.update(choices=options.copy(),max=len(options)-1)
+                continue
             spec=dict(id=identity,name='UI '+identity[3:],kind=kind,min=0,max=maximum,default=0,
                       scale=1,unit='',readonly=True)
             if suffix=='cursor':spec['choices']=options.copy()
@@ -1057,7 +1296,14 @@ def main():
     add_soft_knob_settings_parameters(parameters)
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
-        if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095
+        identity=parameter['id']
+        if identity in graph_keys:parameter['default']=(32*64+32)/4095
+        envelope_host_metadata(parameter)
+        if identity in SOURCE_FILTER_NAMES:parameter['name']=SOURCE_FILTER_NAMES[identity]
+        # The parameter list can use group prefixes while the editor retains its own labels.
+        host_name=(LFO_CONTROL_NAMES.get(identity) or fx_parameter_name(identity)
+                   or arp_parameter_name(identity,parameter['name']))
+        if host_name and host_name!=parameter['name']:parameter['hostName']=host_name
     schema.write_text(json.dumps(parameters,indent=2)+'\n');generate_header(parameters)
     print(f'{len(fields)} native fields, {len(parameters)} total parameters; every native field bound.')
 

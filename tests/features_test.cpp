@@ -48,12 +48,12 @@ virion::Patch fullPatch() {
     patch.cutoffHz = 1000; patch.cutoff2Hz = 100;
     patch.filterEnvelopeOctaves = 3.0; patch.keyTracking = 0.5;
     patch.lfos[0].rateHz = 2.3; patch.lfos[1] = {virion::LfoWave::triangle, 0.25, true, 4.0};
-    patch.modulation[0] = {virion::ModSource::lfo1, virion::ModDestination::pulseWidth, 0.2};
-    patch.modulation[1] = {virion::ModSource::lfo2, virion::ModDestination::pan, 0.7};
-    patch.modulation[2] = {virion::ModSource::envelope1, virion::ModDestination::cutoff2, 0.6};
-    patch.modulation[3] = {virion::ModSource::envelope2, virion::ModDestination::pitch, 0.1};
-    patch.modulation[4] = {virion::ModSource::aftertouch, virion::ModDestination::cutoff1, 1.0};
-    patch.modulation[5] = {virion::ModSource::modWheel, virion::ModDestination::oscillatorMix, 0.2};
+    patch.modulationMatrix[0] = {virion::ModSource::lfo1, {{{virion::ModDestination::pulseWidth, 0.2}}}};
+    patch.modulationMatrix[1] = {virion::ModSource::lfo2, {{{virion::ModDestination::pan, 0.7}}}};
+    patch.modulationMatrix[2] = {virion::ModSource::envelope1, {{{virion::ModDestination::cutoff2, 0.6}}}};
+    patch.modulationMatrix[3] = {virion::ModSource::envelope2, {{{virion::ModDestination::pitch, 0.1}}}};
+    patch.modulationMatrix[4] = {virion::ModSource::aftertouch, {{{virion::ModDestination::cutoff1, 1.0}}}};
+    patch.modulationMatrix[5] = {virion::ModSource::modWheel, {{{virion::ModDestination::oscillatorMix, 0.2}}}};
     patch.effects.distortionMix = 0.15; patch.effects.drive = 3.0;
     patch.effects.chorusMix = 0.2; patch.effects.delayMix = 0.25; patch.effects.reverbMix = 0.2;
     return patch;
@@ -105,29 +105,86 @@ void fullMatrixCapacity() {
     Patch full,combined;
     full.oscillator1=full.oscillator2=Waveform::sine;full.gain=.02;
     full.amplitude={0,0,1,.02};full.filter1Mode=full.filter2Mode=FilterMode::bypass;
-    for(auto& route:full.modulation)route={ModSource::velocity,ModDestination::amplitude,1.0/128};
     for(auto& slot:full.modulationMatrix) {
         slot.source=ModSource::velocity;
         for(auto& target:slot.targets)target={ModDestination::amplitude,1.0/128};
     }
-    combined=full;combined.modulation={};combined.modulationMatrix={};
-    combined.modulation[0]={ModSource::velocity,ModDestination::amplitude,50.0/128};
-    check(grouped->setPatch(full)&&reference->setPatch(combined),"all fifty legacy/matrix routes configure");
+    combined=full;combined.modulationMatrix={};
+    combined.modulationMatrix[0]={ModSource::velocity, {{{ModDestination::amplitude,18.0/128}}}};
+    check(grouped->setPatch(full)&&reference->setPatch(combined),"all eighteen native matrix routes configure");
     for(auto* e:{grouped.get(),reference.get()}){e->prepare(48000);e->noteOn(69,127);}
     std::array<float,512> left{},right{},expectedLeft{},expectedRight{};
     allocations=0;trackAllocations=true;
     for(unsigned block=0;block<16;++block) {
         if(block==8) {
             full.modulationMatrix.back().targets.back()={ModDestination::none,20};
-            combined.modulation[0].amount=49.0/128;
+            combined.modulationMatrix[0].targets[0].amount=17.0/128;
             check(grouped->setPatch(full)&&reference->setPatch(combined),"NONE destination removes a held matrix route");
         }
         grouped->render(left.data(),right.data(),left.size());
         reference->render(expectedLeft.data(),expectedRight.data(),left.size());
-        check(left==expectedLeft&&right==expectedRight,"fifty prepared routes and live NONE edit preserve exact amplitude");
+        check(left==expectedLeft&&right==expectedRight,"eighteen prepared routes and live NONE edit preserve exact amplitude");
     }
     trackAllocations=false;
     check(allocations==0,"maximum matrix rendering and live update allocate nothing");
+}
+void matrixModeSelectsOneBank() {
+    using namespace virion;
+    Patch patch;
+    patch.oscillator1=patch.oscillator2=Waveform::sine;
+    patch.gain=.04;patch.amplitude={0.,0.,1.,.1};
+    patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+    patch.modulationMatrix[5]={ModSource::velocity, {{{ModDestination::pan,-.75}}}};
+    patch.tiModulation.slots[5]={24,{{3,0,0}},{{48,0,0}}};
+    const auto capture=[](const Patch& state) {
+        auto engine=std::make_unique<Engine>();
+        check(engine->setPatch(state),"matrix domain fixture loads");
+        engine->prepare(48000);engine->noteOn(69,127);
+        return render(*engine,2048);
+    };
+    for(bool imported:{false,true}) {
+        patch.tiModulation.enabled=imported;
+        for(auto mode:{MatrixMode::automatic,MatrixMode::ti,MatrixMode::native}) {
+            patch.matrixMode=mode;
+            const auto audio=capture(patch);
+            auto only=patch;
+            const bool raw=mode==MatrixMode::ti || (mode==MatrixMode::automatic && imported);
+            if(raw) only.modulationMatrix={};
+            else only.tiModulation.slots={};
+            const auto reference=capture(only);
+            check(audio.left==reference.left && audio.right==reference.right,
+                  "a populated matrix in the inactive domain contributes no audio");
+            const auto left=power(audio.left,0,audio.left.size());
+            const auto right=power(audio.right,0,audio.right.size());
+            check(raw ? right>3*left : left>3*right,
+                  "the selected matrix runs independently of TI import provenance");
+        }
+    }
+    patch.matrixMode=MatrixMode::native;
+    const auto noFixedLfo=capture(patch);
+    patch.tiModulation.lfo1Depths[0]=32;
+    const auto fixedLfo=capture(patch);
+    check(fixedLfo.left!=noFixedLfo.left,
+          "native matrix selection preserves fixed TI LFO modulation");
+
+    patch.modulationMatrix[2]={ModSource::lfo1,{{{ModDestination::wavetablePosition3,1.},
+                                               {ModDestination::classicShape3,1.},
+                                               {ModDestination::classicShape2,.25}}}};
+    const auto admitted=sanitized(patch,48000.);
+    check(admitted.modulationMatrix[2].targets[0].destination==ModDestination::none &&
+          admitted.modulationMatrix[2].targets[1].destination==ModDestination::none &&
+          admitted.modulationMatrix[2].targets[2].destination==ModDestination::classicShape2,
+          "older Native patches clear only their direct Oscillator 3 routes");
+    patch.matrixMode=MatrixMode::ti;
+    patch.tiModulation.slots[0]={24,{{88,0,0}},{{63,0,0}}};
+    patch.tiModulation.lfos[0].destination=88;
+    patch.tiModulation.lfos[0].amount=63;
+    const auto undefined=capture(patch);
+    patch.tiModulation.slots[0].destinations[0]=0;
+    patch.tiModulation.lfos[0].destination=0;
+    const auto disabled=capture(patch);
+    check(undefined.left==disabled.left && undefined.right==disabled.right,
+          "the undefined TI ordinal is inert in the matrix and assignable LFO route");
 }
 void tiSawEnvelope() {
     using namespace virion;
@@ -365,7 +422,7 @@ void staticPunchIntensity() {
 
 int main() {
     using namespace virion;
-    fullMatrixCapacity();
+    fullMatrixCapacity();matrixModeSelectsOneBank();
     tiSawEnvelope();
     tiAssignableLfoDepth();
     staticNoiseColor();
@@ -392,32 +449,30 @@ int main() {
     const auto sweep = render(envelope, 48000);
     check(power(sweep.left, 480, 4800) > 3 * power(sweep.left, 36000, 48000), "filter envelope opens then closes cutoff");
 
-    Engine panned; patch = Patch{}; patch.modulation[0] = {ModSource::modWheel, ModDestination::pan, 1.0};
+    Engine panned; patch = Patch{}; patch.modulationMatrix[0] = {ModSource::modWheel, {{{ModDestination::pan, 1.0}}}};
     panned.setPatch(patch); panned.modWheel(1.0); panned.noteOn(60, 100); render(panned, 16000);
     const auto pan = render(panned, 4096);
     check(power(pan.left, 0, 4096) < 1e-10 && power(pan.right, 0, 4096) > 0.001, "controller modulation pans voice");
 
-    auto grouped=std::make_unique<Engine>(),flat=std::make_unique<Engine>();
+    auto grouped=std::make_unique<Engine>(),separate=std::make_unique<Engine>();
     patch={};
     patch.modulationMatrix[5]={ModSource::modWheel,
         {{{ModDestination::pan,.6},{ModDestination::pitch,-4},{ModDestination::cutoff1,2}}}};
     check(grouped->setPatch(patch),"sixth modulation slot loads with all three targets");
-    for(std::size_t i=0;i<3;++i) {
-        const auto target=patch.modulationMatrix[5].targets[i];
-        patch.modulation[i]={ModSource::modWheel,target.destination,target.amount};
-    }
+    const auto targets=patch.modulationMatrix[5].targets;
     patch.modulationMatrix={};
-    check(flat->setPatch(patch),"reference loads the three independent routes");
-    for(auto* engine:{grouped.get(),flat.get()}){engine->modWheel(.8);engine->noteOn(60,100);}
-    const auto groupAudio=render(*grouped,4096),flatAudio=render(*flat,4096);
-    check(groupAudio.left==flatAudio.left && groupAudio.right==flatAudio.right &&
+    for(std::size_t i=0;i<targets.size();++i)
+        patch.modulationMatrix[i]={ModSource::modWheel,{{targets[i]}}};
+    check(separate->setPatch(patch),"reference loads the three separate slots");
+    for(auto* engine:{grouped.get(),separate.get()}){engine->modWheel(.8);engine->noteOn(60,100);}
+    const auto groupAudio=render(*grouped,4096),separateAudio=render(*separate,4096);
+    check(groupAudio.left==separateAudio.left && groupAudio.right==separateAudio.right &&
           power(groupAudio.right,0,4096)>power(groupAudio.left,0,4096),
-          "one source drives all three outputs exactly like three legacy routes");
+          "one source slot drives all three outputs exactly like three separate slots");
     check(grouped->setPatch(Patch{}),"a held-note edit clears the grouped matrix");
-    for(auto& route:patch.modulation)route={};
-    check(flat->setPatch(patch),"the equivalent held-note edit clears the legacy routes");
-    const auto clearedGroup=render(*grouped,1024),clearedFlat=render(*flat,1024);
-    check(clearedGroup.left==clearedFlat.left && clearedGroup.right==clearedFlat.right,
+    check(separate->setPatch(Patch{}),"the equivalent held-note edit clears the separate slots");
+    const auto clearedGroup=render(*grouped,1024),clearedSeparate=render(*separate,1024);
+    check(clearedGroup.left==clearedSeparate.left && clearedGroup.right==clearedSeparate.right,
           "reloading a patch with no matrix clears the live grouped route cache");
 
     Engine serial, parallel; patch = {}; patch.filter1Mode = FilterMode::lowpass24;
@@ -539,7 +594,8 @@ int main() {
     patch.effects.drive = patch.effects.distortionMix = patch.effects.chorusMix = patch.effects.delayMix = nan;
     patch.effects.reverbMix = patch.effects.delaySeconds = patch.effects.delayFeedback = patch.effects.delayBeats = nan;
     patch.effects.chorusDepthMs = patch.effects.chorusRateHz = patch.effects.reverbSize = patch.effects.reverbDamping = nan;
-    for (auto& slot : patch.modulation) slot.amount = nan;
+    for (auto& slot : patch.modulationMatrix)
+        for (auto& target : slot.targets) target.amount = nan;
     for (auto& lfo : patch.lfos) lfo.rateHz = lfo.beatsPerCycle = nan;
     for (auto& env : patch.modulationEnvelopes) env = {nan, nan, nan, nan};
     patch.filterEnvelope = {nan, nan, nan, nan};

@@ -1,4 +1,4 @@
-"""Six slots in the native matrix layout, with views of both saved route formats."""
+"""The six matrix slots, with mutually exclusive TI and native views."""
 
 from mpc_extra_panels import EDGE, MUTED, PANEL, WHITE
 
@@ -14,7 +14,8 @@ def build(c):
         return f'IndexedEnabling/{int(enabled)}/2/Parameter {index}'
 
     def matrix_link(row, field):
-        return c.byid[f'ui.matrix.qlink{(3-row)*4+field}'] if row<4 else None
+        indices='ui.matrix.qlink' if c.native_tabs else 'ui.qlink.'
+        return c.byid[f'{indices}{(3-row)*4+field}'] if row<4 else None
 
     def selector(identity, rect, native, link=None):
         index = c.byid[identity]

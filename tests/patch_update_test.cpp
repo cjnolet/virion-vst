@@ -13,7 +13,7 @@ std::vector<float> render(int note,unsigned frame,int edit) {
     virion::Patch p;p.oscillator1=p.oscillator2=virion::Waveform::sine;
     p.amplitude={0,0,1,0};p.gain=.02;
     p.filter1Mode=p.filter2Mode=virion::FilterMode::bypass;
-    p.lfos[0].rateHz=7;p.modulation[0]={virion::ModSource::lfo1,virion::ModDestination::pitch,3};
+    p.lfos[0].rateHz=7;p.modulationMatrix[0]={virion::ModSource::lfo1, {{{virion::ModDestination::pitch,3}}}};
     virion::Engine e;check(e.setPatch(p),"initial patch accepted");e.prepare(48000);e.noteOn(note,100);
     std::vector<float> left(12288),right(12288);e.render(left.data(),right.data(),frame);
     if(edit>=0){if(edit==1)p.oscillator2Semitones=12;

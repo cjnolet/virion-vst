@@ -595,7 +595,7 @@ private:
             (patch_.tiModulation.portamento != 0 || tiPortamento_))
             selected->tiGlide = previousPitch - note;
         previousVoice_ = voiceIndex;
-        if (patch_.tiModulation.enabled && tiRoutingActive_) {
+        if (tiRoutingActive_) {
             selected->tiRandom = Noise(static_cast<std::uint32_t>(serial_)).next();
             for (unsigned i = 0; i < selected->tiLfo.size(); ++i) {
                 const auto& control = patch_.tiModulation.lfos[i];
@@ -737,7 +737,8 @@ public:
         const std::array<Waveform,3> waves{{patch.oscillator1,patch.oscillator2,patch.oscillator3}};
         unsigned sourceCost = 0;
         for (unsigned i=0; i<waves.size(); ++i) {
-            if (i==2 && (!independentOscillator3(patch) || (patch.oscillator3Level==0 && !patch.tiModulation.enabled))) break;
+            if (i==2 && (!independentOscillator3(patch) ||
+                    (patch.oscillator3Level==0 && !patch.tiModulation.enabled && !usesTIMatrix(patch)))) break;
             sourceCost += 2;
             if (patch.ti2HyperSaw[i])
                 sourceCost += 1 + 8 * unsigned(patch.hyperDensity[i]) / 127;
@@ -748,13 +749,13 @@ public:
         sourceCost += patch.oscillatorSync ? 2 : 0;
         sourceCost += patch.fmMode != FmMode::off ? 2 : 0;
         sourceCost += patch.subLevel > 0 ? 1 : 0;
-        unsigned modulationCost = patch.tiModulation.enabled ? 4 : 0;
-        for (const auto& route : patch.modulation)
-            modulationCost += route.source != ModSource::none && route.amount != 0;
-        for (const auto& slot : patch.modulationMatrix)
-            if (slot.source != ModSource::none)
-                for (const auto& target : slot.targets)
-                    modulationCost += target.destination != ModDestination::none && target.amount != 0;
+        const bool rawMatrix = usesTIMatrix(patch);
+        unsigned modulationCost = (patch.tiModulation.enabled || rawMatrix ? 4 : 0) + portableLfoDepths(patch).routeCount();
+        if (!rawMatrix)
+            for (const auto& slot : patch.modulationMatrix)
+                if (slot.source != ModSource::none)
+                    for (const auto& target : slot.targets)
+                        modulationCost += target.destination != ModDestination::none && target.amount != 0;
         return 4 + lanes * sourceCost + modulationCost +
             filterPaths * (filterCost(patch.filter1Mode) + filterCost(patch.filter2Mode)) +
             (patch.filterRouting == FilterRouting::serial6 ? 2 * filterPaths : 0);
@@ -2706,6 +2707,22 @@ private:
         voice.filterEnvelope.stop(voice.tiFilterEnvPrepared ? voice.tiFilterEnv.release : patch_.filterEnvelope.release, sampleRate_);
         for (std::size_t i = 0; i < 2; ++i) voice.modEnvelopes[i].stop(patch_.modulationEnvelopes[i].release, sampleRate_);
     }
+    struct PortableLfoDepths {
+        double pulseWidth=0., cutoff1=0., cutoff2=0., pan=0., pitch=0.;
+        unsigned routeCount() const noexcept {
+            return unsigned(pulseWidth!=0.) + unsigned(cutoff1!=0.) + unsigned(cutoff2!=0.) +
+                unsigned(pan!=0.) + unsigned(pitch!=0.);
+        }
+    };
+    static PortableLfoDepths portableLfoDepths(const Patch& patch) noexcept {
+        const auto& settings = patch.tiModulation;
+        if (!settings.portableFixedLfo || settings.enabled) return {};
+        const auto& first = settings.lfo1Depths;
+        const auto& second = settings.lfo2Depths;
+        const auto width = patch.ti2ClassicPulseWidth ? ti2::classicPulseDepth(unsigned(int(first[2])+64)) : .45*(first[2]/64.);
+        const auto pitch = first[0] == first[1] ? 12.*(first[0]/64.) : 0.;
+        return {width, 8.*(second[2]/64.), 8.*(second[3]/64.), second[4]/64., pitch};
+    }
     void refreshModulation() {
         // These destinations are consumed only by updateVoice. Pitch must
         // remain audio-rate: the coupled Classic guard reads it every sample.
@@ -2719,7 +2736,6 @@ private:
                     amount != 0.0 && controlOnly(destination) == onControlTick)
                     modulationRoutes_[modulationCount_++] = {source,destination,amount};
             };
-            for (const auto& slot : patch_.modulation) add(slot.source,slot.destination,slot.amount);
             for (bool extension : {false,true}) {
                 for (std::size_t slot=0;slot<patch_.modulationMatrix.size();++slot) {
                     const auto& group=patch_.modulationMatrix[slot];
@@ -2730,10 +2746,12 @@ private:
                 }
             }
         };
-        modulationCount_ = 0;
-        appendRoutes(false);
-        modulationAudioCount_ = modulationCount_;
-        appendRoutes(true);
+        modulationCount_ = modulationAudioCount_ = 0;
+        if (!usesTIMatrix(patch_)) {
+            appendRoutes(false);
+            modulationAudioCount_ = modulationCount_;
+            appendRoutes(true);
+        }
         // Prepare type-safe scalar/array destinations once; preserve route order.
         for(std::size_t route=0;route<modulationCount_;++route) {
             auto& destination=modulationDestinations_[route];destination={};
@@ -2747,17 +2765,18 @@ private:
             case ModDestination::pan:destination.scalar=&Modulation::pan;break;
             case ModDestination::wavetablePosition1:destination.vector=&Modulation::wavetable;destination.index=0;break;
             case ModDestination::wavetablePosition2:destination.vector=&Modulation::wavetable;destination.index=1;break;
-            case ModDestination::wavetablePosition3:destination.vector=&Modulation::wavetable;destination.index=2;break;
             case ModDestination::classicShape1:destination.vector=&Modulation::classic;destination.index=0;break;
             case ModDestination::classicShape2:destination.vector=&Modulation::classic;destination.index=1;break;
-            case ModDestination::classicShape3:destination.vector=&Modulation::classic;destination.index=2;break;
             default:break;
             }
         }
 
         // Derive only value admission; all existing routes, clocks and RNG
         // advances remain unchanged, including control-only destinations.
-        lfoOutputNeeded_.fill(false);
+        portableLfoDepths_ = portableLfoDepths(patch_);
+        portableFixedLfoActive_ = portableLfoDepths_.routeCount()!=0;
+        lfoOutputNeeded_ = {{portableLfoDepths_.pulseWidth!=0. || portableLfoDepths_.pitch!=0.,
+            portableLfoDepths_.cutoff1!=0. || portableLfoDepths_.cutoff2!=0. || portableLfoDepths_.pan!=0.}};
         arpMatrixSourceUsed_=false;
         for (std::size_t route=0; route<modulationCount_; ++route) {
             const auto source=modulationRoutes_[route].source;
@@ -2770,6 +2789,8 @@ private:
 
     void refreshTIModulation() {
         const auto& settings = patch_.tiModulation;
+        const bool rawMatrix = usesTIMatrix(patch_);
+        const bool resetOffsets = settings.enabled || rawMatrix || tiRoutingActive_;
         if (tiEffectRoutes_) effects_.setTIMatrixModulation({});
         if (tiArpRoutes_) arpeggiator_.setTIMatrixModulation(0.,0.,0.);
         tiLfoNeeded_.fill(false);
@@ -2790,23 +2811,27 @@ private:
             if (voice.tiAmpPrepared) voice.envelope.updateTI2(ti2Amplitude_);
             if (voice.tiFilterEnvPrepared) voice.filterEnvelope.updateTI2(ti2FilterEnvelope_);
             voice.tiAmpPrepared = voice.tiFilterEnvPrepared = false;
-            if (settings.enabled) { voice.tiOffsets.fill(0.); voice.tiDepthOffsets.fill(0.); }
+            if (resetOffsets) { voice.tiOffsets.fill(0.); voice.tiDepthOffsets.fill(0.); }
         }
-        if (!settings.enabled) return;
+        if (!settings.enabled && !rawMatrix) return;
         bool routedPunch = false, routedFm = false;
-        for (const auto id : settings.softDestinations) {
-            tiLegacyEffectModules_ |= Effects::tiLegacyModuleForSoftDestination(id);
-            tiPortamento_ |= id == 18;
-            tiNoiseColor_ |= id == 83;
-            routedPunch |= id == 81;
-            routedFm |= id == 39 || id == 65;
+        if (settings.enabled) {
+            for (const auto id : settings.softDestinations) {
+                tiLegacyEffectModules_ |= Effects::tiLegacyModuleForSoftDestination(id);
+                tiPortamento_ |= id == 18;
+                tiNoiseColor_ |= id == 83;
+                routedPunch |= id == 81;
+                routedFm |= id == 39 || id == 65;
+            }
+            for (unsigned i = 0; i < 2; ++i)
+                tiLegacyEffectModules_ |= Effects::tiLegacyModuleForMatrixDestination(settings.lfos[i].destination);
         }
-        for (const auto& slot : settings.slots) {
-            if (slot.source) for (const auto id : slot.destinations)
-                tiLegacyEffectModules_ |= Effects::tiLegacyModuleForMatrixDestination(id);
+        if (rawMatrix) {
+            for (const auto& slot : settings.slots) {
+                if (slot.source) for (const auto id : slot.destinations)
+                    tiLegacyEffectModules_ |= Effects::tiLegacyModuleForMatrixDestination(id);
+            }
         }
-        for (unsigned i = 0; i < 2; ++i)
-            tiLegacyEffectModules_ |= Effects::tiLegacyModuleForMatrixDestination(settings.lfos[i].destination);
         const auto destination = [&](unsigned id) {
             tiEffectRoutes_ |= Effects::supportsTIMatrixDestination(id, patch_.effects.expanded,tiLegacyEffectModules_);
             tiArpRoutes_ |= patch_.arpeggiator.mode != ArpMode::off && id >= 114 && id <= 116;
@@ -2822,12 +2847,12 @@ private:
             if (id == 43 || id == 50 || id == 57) tiLfoRateModulated_[(id - 43) / 7] = true;
             if (id == 100 || id == 101) tiLfoNeeded_[id - 100] = true;
         };
-        for (unsigned row = 0; row < settings.slots.size(); ++row) {
+        for (unsigned row = 0; rawMatrix && row < settings.slots.size(); ++row) {
             const auto& slot = settings.slots[row];
             if (!slot.source) continue;
             for (unsigned leg = 0; leg < slot.destinations.size(); ++leg) {
                 const auto id = slot.destinations[leg];
-                if (!id) continue;
+                if (!id || !hasTIMatrixDestination(id)) continue;
                 // A zero base amount can receive a contribution from another
                 // slot. Prepare the leg so those edits can bring it in.
                 tiMatrixRoutes_[tiMatrixRouteCount_++] = 3 * row + leg;
@@ -2837,14 +2862,17 @@ private:
                 destination(id);
             }
         }
-        for (unsigned i = 0; i < settings.lfos.size(); ++i) {
-            const auto& lfo = settings.lfos[i];
-            if (lfo.destination && i < 2) destination(lfo.destination);
-            if (lfo.amount != 0 && (i == 2 || lfo.destination)) tiLfoNeeded_[i] = true;
-        }
-        for (unsigned i = 0; i < settings.lfo1Depths.size(); ++i) {
-            tiLfoNeeded_[0] |= settings.lfo1Depths[i] != 0;
-            tiLfoNeeded_[1] |= settings.lfo2Depths[i] != 0;
+        if (settings.enabled) {
+            for (unsigned i = 0; i < settings.lfos.size(); ++i) {
+                const auto& lfo = settings.lfos[i];
+                const bool assignable = i < 2 && lfo.destination && hasTIMatrixDestination(lfo.destination);
+                if (assignable) destination(lfo.destination);
+                if (lfo.amount != 0 && (i == 2 || assignable)) tiLfoNeeded_[i] = true;
+            }
+            for (unsigned i = 0; i < settings.lfo1Depths.size(); ++i) {
+                tiLfoNeeded_[0] |= settings.lfo1Depths[i] != 0;
+                tiLfoNeeded_[1] |= settings.lfo2Depths[i] != 0;
+            }
         }
         tiPunch_ |= routedPunch;
         tiClassicFm_ |= classicFmSupported && (routedFm || settings.lfo2Depths[1] != 0);
@@ -2981,7 +3009,7 @@ private:
                 amountOffsets[depthLeg] += sources[row] * depth;
             }
         }
-        for (unsigned i = 0; i < 2; ++i) {
+        for (unsigned i = 0; setup.enabled && i < 2; ++i) {
             const auto& lfo = setup.lfos[i];
             const auto depthLeg = tiMatrixDepthLeg(lfo.destination);
             if (depthLeg >= 0) amountOffsets[depthLeg] += voice.lfoOutput[i] *
@@ -3003,10 +3031,10 @@ private:
         // destinations retain their order relative to the fixed LFO outputs.
         std::array<unsigned, 2> lateDestinations{};
         std::array<double, 2> lateContributions{};
-        for (unsigned i = 0; i < 2; ++i) {
+        for (unsigned i = 0; setup.enabled && i < 2; ++i) {
             const auto& lfo = setup.lfos[i];
             const auto destination = lfo.destination;
-            if (!destination || tiMatrixDepthLeg(destination) >= 0) continue;
+            if (!destination || !hasTIMatrixDestination(destination) || tiMatrixDepthLeg(destination) >= 0) continue;
             const double contribution = voice.lfoOutput[i] *
                 std::clamp(lfo.amount/64. + offsets[100+i], -1., 1.);
             const bool fixedDepth = (destination >= 45 && destination <= 49) ||
@@ -3021,7 +3049,7 @@ private:
         }
         const auto depth = [&](unsigned i, unsigned n, unsigned id) {
             const auto& values = i ? setup.lfo2Depths : setup.lfo1Depths;
-            return std::clamp(values[n]/64. + offsets[id], -1., 1.);
+            return std::clamp((setup.enabled ? values[n]/64. : 0.) + offsets[id], -1., 1.);
         };
         offsets[9] += l1 * depth(0,0,45); offsets[14] += l1 * depth(0,1,46);
         const auto width = l1 * depth(0,2,47);
@@ -3042,7 +3070,7 @@ private:
         for (unsigned i = 0; i < 2; ++i) {
             if (lateDestinations[i]) offsets[lateDestinations[i]] += lateContributions[i];
         }
-        const auto fixed = l3 * std::clamp(setup.lfos[2].amount/127. + offsets[58], 0., 1.);
+        const auto fixed = l3 * std::clamp((setup.enabled ? setup.lfos[2].amount/127. : 0.) + offsets[58], 0., 1.);
         const auto lfo3Target = setup.lfos[2].destination;
         if (lfo3Target < 2) offsets[9] += fixed;
         if (lfo3Target == 1 || lfo3Target == 2) offsets[14] += fixed;
@@ -3068,7 +3096,7 @@ private:
     void advanceTIPortamento(Voice& voice) const {
         if (voice.tiGlide == 0.) return;
         const double raw = std::clamp(patch_.tiModulation.portamento +
-            (patch_.tiModulation.enabled ? 127 * voice.tiOffsets[5] : 0.),0.,127.);
+            (tiRoutingActive_ ? 127 * voice.tiOffsets[5] : 0.),0.,127.);
         if (raw == 0. || std::abs(voice.tiGlide) < 1e-5) { voice.tiGlide = 0.; return; }
         voice.tiGlide = dsp_lab::runtime::smooth(voice.tiGlide,0.,portamentoCoefficient(raw,sampleRate_,16));
     }
@@ -3192,6 +3220,16 @@ private:
         const std::array<double, 2>& env, double amp, double filterEnv, double wheelValue, double pressureValue, double arpMatrix, bool updateControls) const {
         Modulation result;
         result.glide = voice.tiGlide;
+        if (portableFixedLfoActive_) {
+            const auto& depths = portableLfoDepths_;
+            if (depths.pulseWidth!=0.) result.pulseWidth += lfo[0] * depths.pulseWidth;
+            if (depths.pitch!=0.) result.pitch += lfo[0] * depths.pitch;
+            if (updateControls) {
+                if (depths.cutoff1!=0.) result.cutoff1 += lfo[1] * depths.cutoff1;
+                if (depths.cutoff2!=0.) result.cutoff2 += lfo[1] * depths.cutoff2;
+                if (depths.pan!=0.) result.pan += lfo[1] * depths.pan;
+            }
+        }
         const auto count = updateControls ? modulationCount_ : modulationAudioCount_;
         for (std::size_t route = 0; route < count; ++route) {
             const auto& slot = modulationRoutes_[route];
@@ -3684,7 +3722,7 @@ private:
             !patch_.classicKeyFollowOverride[0] && !patch_.classicKeyFollowOverride[1] &&
             patch_.classicWaveBlends[0]==0 && patch_.classicWaveBlends[1]==0 &&
             patch_.oscillator1Semitones==expected1 && patch_.oscillator2Semitones==expected2 &&
-            std::abs(patch_.detuneCents-100.0*patch_.ti2FineRaw/127.0)<1e-10 && modulationCount_==0 &&
+            std::abs(patch_.detuneCents-100.0*patch_.ti2FineRaw/127.0)<1e-10 && modulationCount_==0 && !portableFixedLfoActive_ &&
             patch_.arpeggiator.mode==ArpMode::off;
     }
     bool fineDriftControlsSettled() const noexcept {
@@ -3766,8 +3804,13 @@ private:
     const WavetableLibrary* wavetables_ = nullptr;
     const ClassicWaveLibrary* classicWaves_ = nullptr;
     WavetableBackend wavetableBackend_=WavetableBackend::scalar;
-    static constexpr std::size_t modulationRouteCapacity=Patch{}.modulation.size()+ModMatrix{}.size()*ModMatrixSlot{}.targets.size();
-    std::array<ModSlot,modulationRouteCapacity> modulationRoutes_{};
+    static constexpr std::size_t modulationRouteCapacity=ModMatrix{}.size()*ModMatrixSlot{}.targets.size();
+    struct PreparedMatrixRoute {
+        ModSource source=ModSource::none;
+        ModDestination destination=ModDestination::none;
+        double amount=0.;
+    };
+    std::array<PreparedMatrixRoute,modulationRouteCapacity> modulationRoutes_{};
     struct PreparedModDestination {
         double Modulation::*scalar=nullptr;
         std::array<double,3> Modulation::*vector=nullptr;
@@ -3777,6 +3820,8 @@ private:
 
     // Keep the total for scope/admission guards, including control-only plans.
     std::size_t modulationCount_ = 0, modulationAudioCount_ = 0;
+    PortableLfoDepths portableLfoDepths_{};
+    bool portableFixedLfoActive_ = false;
     Patch patch_;
     double sampleRate_ = 48000.0, tempo_ = 120.0, tailDecay_ = 0.99;
     bool sustain_ = false;
