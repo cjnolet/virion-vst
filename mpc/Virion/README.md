@@ -559,7 +559,7 @@ and sustain slope sit beside the AMP ADSR knobs on ENV.
 
 Predefined choice lists open explicit option panels with radio buttons and native captions, page buttons for
 long lists, and a × close button. These replace the stock MenuOverlay editor, which
-showed blank pages on the MPC XL. Touch behavior still needs hardware verification. MAIN's preset grid shows 21 names in three columns, sorted by category/name, with
+showed blank pages on the MPC XL. Touch behavior still needs hardware verification. MAIN's preset grid shows 21 names in three columns, sorted alphabetically by preset name (case-insensitive), with
 Previous / Next controls. The original program indices remain stable. Browser
 controls are for browsing and stay outside MPC automation. Arp step toggles
 and the extra delay control use touch.

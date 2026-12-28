@@ -149,6 +149,9 @@ def main():
     for bank in (PROJECT/'Content/Presets').glob('*.mid'):shutil.copy2(bank,fixture/'Content/Presets'/bank.name)
     testenv=env.copy();testenv['MPC_PLUGIN_FOLDER']=str(fixture)
     run([ROOT/'build/mpc-adapter-test'],environment=testenv)
+    run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/preset_library_order_test.cpp',
+         '-o',ROOT/'build/preset-library-order-test'])
+    run([ROOT/'build/preset-library-order-test'],environment=testenv)
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/key_mode_adapter_test.cpp','-o',ROOT/'build/key-mode-adapter-test'])
     run([ROOT/'build/key-mode-adapter-test'],environment=testenv)
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/poly_glide_bank_test.cpp',

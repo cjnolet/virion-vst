@@ -32,6 +32,20 @@ struct VirionPresetLibrary {
         return 0;
     }
     static std::string categoryName(const VirionPresetEntry& entry){return categoryNames[categoryCode(entry)];}
+    static std::string title(const VirionPresetEntry& entry) {
+        const auto start=entry.user && entry.name.rfind("USER: ",0)!=0?entry.name.rfind(": ")+2:6;
+        return entry.name.substr(std::min(start,entry.name.size()));
+    }
+    static std::string searchTitle(const VirionPresetEntry& entry) {
+        auto text=title(entry);
+        for(auto& ch:text)if(ch>='A' && ch<='Z')ch=char(ch-'A'+'a');
+        return text;
+    }
+    void sortCategories() {
+        for(auto& group:categories)std::stable_sort(group.begin(),group.end(),[&](int a,int b){
+            return searchTitle(entries[size_t(a)])<searchTitle(entries[size_t(b)]);
+        });
+    }
     static std::string hostName(const VirionPresetEntry& entry) {
         const auto category=categoryCode(entry);
         const auto start=entry.user && entry.name.rfind("USER: ",0)!=0?entry.name.rfind(": ")+2:6;
@@ -102,7 +116,7 @@ struct VirionPresetLibrary {
                 else addEntry({"USER: "+file.stem().string(),{},true},patch,visit);
             } else if(!loadFile(file.string(),true,0,visit))++rejectedFiles;
         }
-        for(auto& group:categories)std::stable_sort(group.begin(),group.end(),[&](int a,int b){return hostName(entries[size_t(a)])<hostName(entries[size_t(b)]);});
+        sortCategories();
     }
 private:
     static std::string extension(const std::filesystem::path& file) {
