@@ -253,7 +253,8 @@ def descriptor(field):
             return dict(d,readonly=True)
         if key.endswith('.source'):d.update(max=39)
         elif key in ('tiModulation.lfo2.destination','tiModulation.classicFmSource'):d.update(max=6)
-        elif key in ('tiModulation.filterFmDepth','tiModulation.velocityFmDepth'):d.update(min=-64,max=63)
+        elif key in ('tiModulation.filterFmDepth','tiModulation.filterOsc2PitchDepth','tiModulation.velocityFmDepth'):
+            d.update(min=-64,max=63)
         elif key.endswith('.extraWave'):d.update(max=63)
         elif key=='tiModulation.lfo3Wave':d.update(max=67)
         elif key=='tiModulation.lfo3Rate':d.update(kind='log',min=.01,max=40,unit='Hz')
@@ -315,6 +316,7 @@ def generate_header(parameters):
            f'constexpr int kKeyModeIndex={byid["keyMode"]},kMonoSwitchIndex={byid["ui.voice.mono"]},kLastMonoModeIndex={byid["ui.voice.lastMonoMode"]};',
            'inline constexpr std::array<int,3> kPitchBendParameters{'+
                ','.join(str(byid[f'tiModulation.{field}']) for field in ('bendUp','bendDown','benderScale'))+'};',
+           f'constexpr int kFilterOsc2PitchDepthIndex={byid["tiModulation.filterOsc2PitchDepth"]};',
            f'inline constexpr std::array<int,{len(editable)}> kEditableParameters{{'+','.join(map(str,editable))+'};',
            f'inline constexpr std::array<int,{len(patch_parameters)}> kPatchParameters{{'+','.join(map(str,patch_parameters))+'};',
            'inline constexpr std::array<int,4> kAmpParameters{'+','.join(str(byid['amplitude.'+s]) for s in ['attack','decay','sustain','release'])+'};',

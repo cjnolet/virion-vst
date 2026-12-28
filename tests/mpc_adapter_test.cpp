@@ -17,12 +17,13 @@ int indexOf(const Virion& plugin,const char* id) {
     std::exit(2);
 }
 double energy(const float* input,size_t count){double sum=0;for(size_t i=0;i<count;++i)sum+=input[i]*input[i];return sum;}
-std::vector<uint8_t> parameterPrefixState(const Virion& plugin,int count) {
+std::vector<uint8_t> parameterPrefixState(const Virion& plugin,int count,int omitted=-1) {
     std::vector<uint8_t> state{'M','P','C','P'};
     const auto u32=[&](uint32_t value){for(unsigned shift=0;shift<32;shift+=8)state.push_back(uint8_t(value>>shift));};
     const auto f32=[&](float value){uint32_t bits=0;std::memcpy(&bits,&value,sizeof(bits));u32(bits);};
-    u32(2);u32(uint32_t(count));
+    u32(2);u32(uint32_t(count-(omitted>=0 && omitted<count)));
     for(int index=0;index<count;++index) {
+        if(index==omitted)continue;
         const auto& id=plugin.param(index).id;state.push_back(uint8_t(id.size()));state.insert(state.end(),id.begin(),id.end());
         f32(plugin.get(index));f32(plugin.getNormalised(index));
     }
@@ -538,8 +539,8 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+2,
-          "native fields include modulation, LFO state, independent effect bypass, Key Mode and Bender Scale");
+    check(kNativeFieldCount==455+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+3,
+          "native fields include modulation, LFO state, independent effect bypass, Key Mode, Bender Scale and OSC2 Pitch Depth");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
     for(size_t osc=0;osc<3;++osc) {
@@ -3397,7 +3398,7 @@ void testFilterReadoutsAndOffset() {
         // Legacy chunks contain stale display aliases without a pending-edit
         // extension. A current save intentionally preserves a new UI edit.
         const auto stale=parameterPrefixState(*plugin,kParamCount);
-        const auto oldState=parameterPrefixState(*plugin,kParamCount-1);
+        const auto oldState=parameterPrefixState(*plugin,kParamCount,kFilterGraphOffsetIndex);
         auto restored=std::make_unique<Virion>();
         check(restored->internalLoadState(stale.data(),stale.size()),"state with a stale offset UI value loads");
         restored->prepare(rate,128);step(*restored);
@@ -3410,6 +3411,17 @@ void testFilterReadoutsAndOffset() {
         restored->set(kFilterGraphOffsetIndex,-12);step(*restored);
         check(near(restored->get(kFilterOffsetIndex),-12)&&near(restored->get(kFilterCutoffParameters[1]),750*brightness),"explicit legal offset edits replace the old carrier and update linked filter readouts");
     }
+}
+
+void testFixedOsc2PitchState() {
+    auto plugin = std::make_unique<Virion>();
+    plugin->set(kFilterOsc2PitchDepthIndex, -48);
+    const auto full = plugin->internalSaveState();
+    const auto legacy = parameterPrefixState(*plugin,kFilterOsc2PitchDepthIndex);
+    check(plugin->internalLoadState(legacy.data(),legacy.size()) &&
+          plugin->getInt(kFilterOsc2PitchDepthIndex)==0,"a legacy chunk clears the prior dedicated OSC2 pitch depth");
+    check(plugin->internalLoadState(full.data(),full.size()) &&
+          plugin->getInt(kFilterOsc2PitchDepthIndex)==-48,"MPC state restores a stored signed OSC2 pitch depth");
 }
 
 void testClassicControls() {
@@ -4535,6 +4547,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--choice-ui-test"){testChoicePanelClose();testChoiceWheel();testChoiceRestoreDuringAudio();return 0;}
     if(argc==2 && std::string(argv[1])=="--idle-save-probe")return probeIdleSaveEdits()?0:1;
     if(argc==2 && std::string(argv[1])=="--canonical-ui-state-test"){testCanonicalUIExtras();return 0;}
+    if(argc==2 && std::string(argv[1])=="--filter-pitch-state-test"){testFixedOsc2PitchState();testFilterReadoutsAndOffset();return 0;}
     if(argc==2 && std::string(argv[1])=="--missing-native-wave"){testPartialNativeSelection();return 0;}
     auto plugin=std::make_unique<Virion>();
     check(plugin->numParams()==kParamCount && plugin->numPrograms()==256,"stable parameters and all 256 EDM programs");
@@ -4543,6 +4556,7 @@ int main(int argc,char** argv) {
     // All native fields survive direct bindings; float host storage has float precision.
     auto native=virion::presets::make("motion");native.arpeggiator.pattern=0;
     native.ti2PitchControls=true;native.ti2CoarseRaw={63,71};native.ti2KeyfollowRaw={96,127};
+    native.tiModulation.filterOsc2PitchDepth=-48;
     native.ti2FineRaw=17;native.ti2OscInitPhase=64;native.ti2WavePhase=true;
     native.ti2GrainMode[1]=7;native.hyperDensity[0]=96;native.wavetableSharpness[2]=127;
     native.arpeggiator.steps[31]={17,81,false};
@@ -4557,6 +4571,7 @@ int main(int argc,char** argv) {
         check(std::abs(double(value)-expected)<1e-5*std::max(1.0,std::abs(expected)),"every native field has a correct direct binding");
     });
     check(offset==kNativeFieldCount,"all native fields inspected");
+    testFixedOsc2PitchState();
     check(!plugin->param(indexOf(*plugin,"ti2PitchControls")).automatable&&
         !plugin->param(indexOf(*plugin,"grain1.mode")).automatable,
         "internal source metadata survives state binding without exposing automation controls");

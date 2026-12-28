@@ -318,6 +318,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         ti.benderScale = std::min(get(156),1u);
         ti.classicFmSource = std::min(get(162),6u);
         ti.classicFmAmount = get(27); ti.filterFmDepth = rawDepth(30); ti.velocityFmDepth = rawDepth(178);
+        ti.filterOsc2PitchDepth = rawDepth(29);
         ti.punch = get(164);
     }
     for (unsigned i = 0; i < 2; ++i) {

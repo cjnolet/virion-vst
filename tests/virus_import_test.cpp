@@ -15,6 +15,7 @@ virion::VirusSingle source() {
     virion::VirusSingle patch;patch.parameters[36]=64;
     patch.parameters[17]=patch.parameters[22]=64;
     patch.parameters[20]=patch.parameters[25]=patch.parameters[93]=64;
+    patch.parameters[29]=64;
     patch.parameters[130]=1;patch.parameters[133]=64;
     patch.parameters[145]=4;patch.parameters[144]=57;patch.parameters[383]=31;
     return patch;
@@ -22,6 +23,20 @@ virion::VirusSingle source() {
 }
 int main() {
     using namespace virion;
+    {
+        auto original = source();
+        original.parameterCount = 512;
+        for (const auto raw : {0, 40, 64, 96, 127}) {
+            original.parameters[29] = std::uint8_t(raw);
+            const auto imported = importVirusSingle(original);
+            check(imported.patch.tiModulation.filterOsc2PitchDepth == raw - 64 &&
+                  imported.source.parameters[29] == raw, "TI Filter Envelope to OSC2 Pitch preserves the signed depth");
+        }
+        check(tiFilterOsc2PitchSemitones(-64) == -64. && tiFilterOsc2PitchSemitones(0) == 0. &&
+              tiFilterOsc2PitchSemitones(16) == .625 && tiFilterOsc2PitchSemitones(32) == 4. &&
+              tiFilterOsc2PitchSemitones(52) == 24. && tiFilterOsc2PitchSemitones(63) == 64.,
+              "TI bipolar OSC2 pitch depths follow the measured response anchors");
+    }
     {
         auto original=source();
         original.parameterCount=512;
@@ -140,10 +155,11 @@ int main() {
     checkPerformance();
 
     // Measure the audible control relationship while leaving the note held.
-    const auto renderModulation = [](Patch patch, bool cc, unsigned block) {
+    const auto renderModulation = [](Patch patch, bool cc, unsigned block, bool settle = false) {
         Engine engine; engine.prepare(48000);
         check(engine.setPatch(patch), "modulation test patch loads");
-        engine.panic();
+        if (settle) engine.prepare(48000);
+        else engine.panic();
         engine.noteOn(57,127);
         std::array<float,4800> left{},right{};
         for (unsigned offset=0; offset<left.size();) {
@@ -155,6 +171,25 @@ int main() {
         }
         return left;
     };
+    {
+        Patch pitch;
+        pitch.oscillator1 = pitch.oscillator2 = Waveform::sine;
+        pitch.filter1Mode = pitch.filter2Mode = FilterMode::bypass;
+        pitch.amplitude = {0., 0., 1., .2};
+        pitch.filterEnvelope = {0., .06, 0., .1};
+        pitch.gain = .25;
+        pitch.tiModulation.enabled = true;
+        pitch.oscillatorMix = 1.;
+        const auto neutral = renderModulation(pitch, false, 64, true);
+        pitch.tiModulation.filterOsc2PitchDepth = 48;
+        const auto sweep = renderModulation(pitch, false, 64, true);
+        check(sweep != neutral && sweep == renderModulation(pitch, false, 37, true),
+              "dedicated filter-envelope pitch moves OSC2 independently of host block size");
+        pitch.oscillatorMix = 0.;
+        const auto first = renderModulation(pitch, false, 64, true);
+        pitch.tiModulation.filterOsc2PitchDepth = 0;
+        check(first == renderModulation(pitch, false, 64, true), "the fixed sweep leaves an isolated OSC1 unchanged");
+    }
     Patch test;
     test.oscillator1=test.oscillator2=Waveform::sine;
     test.filter1Mode=test.filter2Mode=FilterMode::bypass;
