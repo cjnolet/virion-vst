@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import sys
 
-from build_mpc_skin import dump_tui
+from build_mpc_skin import dump_tui, readable_size
 from mpc_choice_panels import PAGE_SIZE
 from mpc_graphics import NATIVE_MPC_PARAMETER_LIMIT, native_mpc_parameter_aliases
 from mpc_navigation import get
@@ -63,14 +63,14 @@ def install_shared_picker(ui, definitions, tabs, physical):
 
     def label(name, bounds, *, target=None, caption=None, size=23, align='left verticallyCentred', gates=None):
         return entry(name,'Label',ui.label_data('Value' if target else 'Text','fff4f3ef',
-                     size,align,text=caption),bounds,target,gates=gates)
+                     readable_size(size),align,text=caption),bounds,target,gates=gates)
 
     def button(name, command, bounds, style='row', *, gates=None):
         return entry(name,'Button',
                      ui.button_data(f'choice-{style}-on.png',f'choice-{style}-off.png',command,14),
                      bounds,handle('command'),gates=gates)
 
-    children=[label('Choice title','38 16 920 48',target=handle('title'),size=25),
+    children=[label('Choice title','38 16 920 48',target=handle('title'),size=27),
               label('Close caption','1176 12 64 64',caption='×',size=32,align='horizontallyCentred verticallyCentred'),
               button('Close',13,'1176 12 64 64','close')]
     for row in range(PAGE_SIZE):

@@ -68,7 +68,7 @@ def build(c):
         d.text((x + 12, PANEL_Y + 10), title, font=c.font(15, True), fill='#f4f3ef')
 
     panel(24, 322, 'SOFT KNOBS')
-    d.text((174, PANEL_Y + 12), 'Tap name to edit', font=c.font(13), fill='#aeb0b7')
+    d.text((176, PANEL_Y + 12), 'Tap name to edit', font=c.font(13), fill='#aeb0b7')
     for slot in range(3):
         dial = b[f'ui.qlink.{8 + slot}']
         caption = b[f'ui.qlink.{slot}']

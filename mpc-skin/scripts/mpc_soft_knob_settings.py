@@ -9,12 +9,12 @@ def build(c):
         ('actions',[ui.action('Focus Lost','Focus Lost','Focus Lost')]),('handleName','Data'))
     c.definitions.append(ui.obj(('key','Soft knob text keyboard'),('value',
         ui.overlay_component('TextEditOverlay',data,'ff141517'))))
-    name_label=c.label('Soft knob editable name',None,'12 0 344 42',18,'fff4f3ef',
+    name_label=c.label('Soft knob editable name',None,'12 0 344 42',20,'fff4f3ef',
                        kind='Value',align='horizontallyCentred verticallyCentred')
     c.define('SoftKnobNameField',[name_label],[
         ui.action('Mouse Down','Show Overlay','Data','Soft knob text keyboard'),
         ui.action('Enter Pressed','Show Overlay','Data','Soft knob text keyboard')])
-    c.draw.text((42,366),'SOFT KNOBS',font=c.font(17,True),fill='#f4f3ef')
+    c.draw.text((42,361),'SOFT KNOBS',font=c.font(20,True),fill='#f4f3ef')
     for slot in range(3):
         left=24+416*slot;center=left+200
         c.draw.rounded_rectangle((left,386,left+400,624),radius=8,fill='#212225')
@@ -35,7 +35,7 @@ def build(c):
             remap=[('Data','Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString \'0\' name \'Off\' value 0')],
             invalidating=[f'IndexedEnabling/0/2/Parameter {available}'])
         c.children.append(inactive)
-        value=c.label(f'Settings Soft Knob {slot+1} value',None,f'{left+16} 518 368 26',16,
+        value=c.label(f'Settings Soft Knob {slot+1} value',None,f'{left+16} 518 368 26',18,
                       'ffaeb0b7',kind='Value',align='horizontallyCentred verticallyCentred')
         remap=next(v for k,v in value if k=='handle remapping')
         remap[:]=ui.obj(('version',1),('map',[ui.obj(('key','Data'),('value',f'Parameter {readout}'))]))
@@ -43,7 +43,7 @@ def build(c):
         destination=c.byid[f'tiModulation.softDestination{slot}']
         dropdown=f'SoftKnobDestination{slot}'
         c.define(dropdown,[
-            c.label('Soft knob destination',None,'12 0 320 48',17,'fff4f3ef',kind='Value',align='left verticallyCentred'),
+            c.label('Soft knob destination',None,'12 0 320 48',19,'fff4f3ef',kind='Value',align='left verticallyCentred'),
             c.label('arrow','v','336 0 24 48',17,'ffaeb0b7',align='horizontallyCentred verticallyCentred')],
             [ui.action('Mouse Down','Show Overlay','Data','menu overlay'),
              ui.action('Enter Pressed','Show Overlay','Data','menu overlay')])
@@ -60,11 +60,11 @@ def render(c):
         snapshots=c.actual.get('soft_knobs',[])
         current=snapshots[slot] if slot<len(snapshots) else {}
         c.draw.text((center,419),current.get('label',f'Soft Knob {slot+1}'),
-                    font=c.font(18),fill='#f4f3ef',anchor='mm')
+                    font=c.font(20),fill='#f4f3ef',anchor='mm')
         c.paste(c.image,'knob-64-uni.png',center-32,450,
                 current.get('normal',0) if current.get('available') else 0)
-        c.draw.text((center,531),current.get('value',''),font=c.font(16),fill='#aeb0b7',anchor='mm')
+        c.draw.text((center,531),current.get('value',''),font=c.font(18),fill='#aeb0b7',anchor='mm')
         parameter=c.params[c.byid[f'tiModulation.softDestination{slot}']]
         code=round(parameter['default'])
         text=parameter['menuChoices'][code]
-        c.draw.text((left+28,582),text,font=c.font(17),fill='#f4f3ef',anchor='lm')
+        c.draw.text((left+28,582),text,font=c.font(19),fill='#f4f3ef',anchor='lm')

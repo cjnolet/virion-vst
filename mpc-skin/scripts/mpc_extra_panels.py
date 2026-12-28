@@ -179,6 +179,9 @@ def build(c):
                 index=byid['effects.'+key];p=c.params[index];xx=x+8+(i%columns)*cell;yy=150+(i//columns)*72
                 caption=fx_caption(key);options=p.get('menuChoices',p.get('choices',[]))
                 size=min(16,max(10,int((cell-16)/max(1,max(map(len,options),default=1))/.6)))
+                # The three-column chorus field must fit Random Glide beside its arrow.
+                if key=='chorusWaveform':
+                    size=min(size,12)
                 kids=[c.label('name',caption,f'0 0 {cell} 15',11,'ffb8bac0',align='horizontallyCentred verticallyCentred')]
                 choice=p['kind']=='choice' or p.get('menuChoices')
                 if p['kind']=='bool':kids.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(cell-100)//2} 20 100 48','Yes','Show','Always'))
@@ -208,7 +211,9 @@ def build(c):
         for n,index in enumerate(page['params'][:len(ARP_SETTINGS)]):
             p=c.params[index];x=28+122*n;y=90;caption=theme.title(p).replace('ARP ','').upper()
             kids=[c.label('name',caption,'4 0 104 20',12)]
-            if p['kind']=='choice' or p.get('menuChoices'):kids.extend([c.label('value',None,'4 24 90 40',17,'fff4f3ef','Value'),c.label('arrow','v','94 24 18 40',16,'fff4f3ef')])
+            if p['kind']=='choice' or p.get('menuChoices'):
+                size=15 if p['id']=='arpeggiator.mode' else 17
+                kids.extend([c.label('value',None,'4 24 90 40',size,'fff4f3ef','Value'),c.label('arrow','v','94 24 18 40',16,'fff4f3ef')])
             elif p['kind']=='bool':kids.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),'6 22 100 48','Yes','Show','Always'))
             else:kids.extend([c.label('value',None,'4 20 104 24',15,'fff4f3ef','Value',unit=p['unit']),ui.entry('fader','Knob',ui.knob_filmstrip_data('chip-fader.png',127,'Horizontal'),'6 22 100 48','No','Show','Always')])
             overlay='menu overlay' if p['kind']=='choice' else 'knob overlay'
@@ -230,13 +235,13 @@ def build(c):
             height=256 if banked else 112
             axes=ui.obj(('version',1),('xPositionHandle','StepLength'),
                         ('yPositionHandle','StepVelocity' if banked else 'Data'),('image','puck-red.png'))
-            readout=ui.label_data('Value','ffb8bac0',11,'horizontallyCentred verticallyCentred')
+            readout=ui.label_data('Value','ffb8bac0',11 if banked else 14,'horizontallyCentred verticallyCentred')
             readout=ui.Obj([(key,'WithPrefix[L ]/StepLength' if key=='handleName' else value) for key,value in readout])
             actions=[ui.action('Mouse Down','Q-Link','Data')] if banked else []
             children=[ui.entry('Step length velocity','XYPad',axes,f'0 0 72 {height}','No','Show','Always'),
                       ui.entry('Step length readout','Label',readout,f'0 {height} {36 if banked else 72} 18','No','Show','Always')]
             if banked:
-                value=ui.label_data('Value','fff4f3ef',11,'horizontallyCentred verticallyCentred')
+                value=ui.label_data('Value','fff4f3ef',14,'horizontallyCentred verticallyCentred')
                 children.append(ui.entry('Step velocity readout','Label',value,f'36 {height} 36 18','No','Show','Always'))
             c.define(editor,children,actions)
         for step,x,y,height in arp_step_geometry(page):
@@ -381,6 +386,7 @@ def render(c):
             paste(im,f'step-velocity-{state}.png',x,y+48,c.norm(velocity),height,128)
             paste(im,'puck-red.png',x+round(c.norm(length)*48),y+48+round((1-c.norm(velocity))*(height-24)))
             banked='arp_steps' in page
-            d.text((x+(18 if banked else 36),y+height+57),'L '+c.value(length),font=c.font(11),fill=MUTED,anchor='mm')
+            d.text((x+(18 if banked else 36),y+height+57),'L '+c.value(length),
+                   font=c.font_exact(11) if banked else c.font(11),fill=MUTED,anchor='mm')
             if banked:d.text((x+54,y+height+57),c.value(velocity) if on else 'OFF',
                              font=c.font(11),fill=WHITE,anchor='mm')

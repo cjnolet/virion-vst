@@ -24,8 +24,10 @@ def build(c):
                    ui.action('Enter Pressed', 'Show Overlay', 'Data', 'menu overlay')]
         if link is not None:
             actions.insert(0,ui.action('Mouse Down','Q-Link',f'Parameter {link}'))
+        # Long TI destination names share the field with a dropdown arrow.
+        size = 16 if not native and width > 180 else 17
         c.define(key, [c.label('Selected option', None, f'8 0 {width-16} {height}',
-                              17, 'fff4f3ef', 'Value')], actions)
+                              size, 'fff4f3ef', 'Value')], actions)
         visible = f'IndexedEnabling/{int(native)}/2/{view}'
         conditions = [visible]
         available = None if native else c.byid[identity+'.available']
