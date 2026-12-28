@@ -119,11 +119,11 @@ virion::Patch patch(unsigned lanes,bool moving,bool glide) {
         p.filter1EnvelopePositive=false;p.filter1VelocityEnvelope=.6;p.filter2VelocityEnvelope=-.7;
         p.filter1VelocityResonance=.3;p.filter2VelocityResonance=-.2;
         p.lfos[0].rateHz=19;p.lfos[1].rateHz=7;
-        p.modulation[0]={ModSource::lfo1,ModDestination::cutoff1,.6};
-        p.modulation[1]={ModSource::modWheel,ModDestination::cutoff2,-.8};
-        p.modulation[2]={ModSource::aftertouch,ModDestination::cutoff1,.5};
-        p.modulation[3]={ModSource::envelope1,ModDestination::cutoff2,.3};
-        p.modulation[4]={ModSource::key,ModDestination::pitch,.03};
+        p.modulationMatrix[0]={ModSource::lfo1, {{{ModDestination::cutoff1,.6}}}};
+        p.modulationMatrix[1]={ModSource::modWheel, {{{ModDestination::cutoff2,-.8}}}};
+        p.modulationMatrix[2]={ModSource::aftertouch, {{{ModDestination::cutoff1,.5}}}};
+        p.modulationMatrix[3]={ModSource::envelope1, {{{ModDestination::cutoff2,.3}}}};
+        p.modulationMatrix[4]={ModSource::key, {{{ModDestination::pitch,.03}}}};
         p.tiModulation.enabled=true;p.tiModulation.slots[0]={26,{{24,25,28}},{{13,-19,11}}};
         p.tiModulation.slots[1]={27,{{29,26,27}},{{-17,12,-8}}};
     }

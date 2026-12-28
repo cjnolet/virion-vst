@@ -57,9 +57,9 @@ void legatoEnvelopes() {
     // note must preserve phases and all four envelope histories in Mono3/4.
     for(auto mode:{KeyMode::mono1,KeyMode::mono2,KeyMode::mono3,KeyMode::mono4})for(unsigned env=0;env<4;++env) {
         auto p=tone(mode);p.amplitude={.05,.01,.7,.01};
-        if(env){p.amplitude={0,0,1,.01};p.modulation[0].destination=ModDestination::amplitude;
-            p.modulation[0].source=env==1?ModSource::filterEnvelope:env==2?ModSource::envelope1:ModSource::envelope2;
-            p.modulation[0].amount=-.7;
+        if(env){p.amplitude={0,0,1,.01};
+            const auto source=env==1?ModSource::filterEnvelope:env==2?ModSource::envelope1:ModSource::envelope2;
+            p.modulationMatrix[0]={source, {{{ModDestination::amplitude,-.7}}}};
             if(env==1)p.filterEnvelope={.05,.01,.7,.01};else p.modulationEnvelopes[env-2]={.05,.01,.7,.01};}
         Engine subject,control;check(subject.setPatch(p)&&control.setPatch(p),"envelope fixture");
         render(subject,16000);render(control,16000);

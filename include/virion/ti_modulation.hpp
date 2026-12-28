@@ -21,6 +21,8 @@ struct TILfoControls {
 // LFO 1 and 2 use signed amounts, while the fixed-target LFO 3 is unipolar.
 struct TIModulationSettings {
     bool enabled = false;
+    // Classic 256-byte imports retain these fixed targets independently of the matrix.
+    bool portableFixedLfo = false;
     std::array<TIMatrixSlot, 6> slots{};
     std::array<TILfoControls, 3> lfos{};
     std::array<std::uint8_t, 3> softDestinations{}, softNames{};
@@ -53,6 +55,11 @@ inline constexpr double tiFilterOsc2PitchSemitones(std::int8_t depth) noexcept {
 }
 
 inline constexpr std::array<unsigned, 16> tiMatrixControllers{{1,2,3,4,6,8,9,11,12,13,14,15,16,64,65,66}};
+
+// Ordinal 88 has no confirmed TI label or consumer in the current table.
+inline constexpr bool hasTIMatrixDestination(unsigned id) noexcept {
+    return id < 128 && id != 88;
+}
 
 inline constexpr bool tiMatrixCoreDestination(unsigned id) {
     if (id <= 60) return id > 0;

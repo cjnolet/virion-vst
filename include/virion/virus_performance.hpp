@@ -14,7 +14,6 @@ struct VirusSoftKnob {
 struct VirusMatrixLeg {
     std::uint8_t destination = 0;
     std::uint8_t amount = 64;
-    std::int8_t nativeRoute = -1;
 };
 
 struct VirusMatrixSlot {
@@ -22,32 +21,18 @@ struct VirusMatrixSlot {
     std::array<VirusMatrixLeg, 3> legs{};
 };
 
-// Original UI metadata describes the source preset. The playback Patch
-// keeps its usual routed slot order, independent of the original grouping.
+// Original UI metadata describes the source preset's raw assignments.
 struct VirusPerformance {
     bool present = false;
     std::array<VirusSoftKnob, 3> softKnobs{};
     std::array<VirusMatrixSlot, 6> matrix{};
-    std::uint8_t nativeRouteCount = 0;
-
-    bool routesFullyMapped(unsigned source) const {
-        if (!present || source == 0) return false;
-        bool found = false;
-        for (const auto& slot : matrix) {
-            if (slot.source != source) continue;
-            for (const auto& leg : slot.legs) {
-                if (leg.destination == 0 || leg.amount == 64) continue;
-                if (leg.nativeRoute < 0) return false;
-                found = true;
-            }
-        }
-        return found;
-    }
 };
 
 namespace virus_performance_detail {
 // TI ordinal/display-label data checked against OsTIrus's public
 // parameterDescriptions_TI.json at gearmulator 451e71abb1bd4c7edb35d7fc7d514456270c7218.
+// The Access Virus TI Reference also documents Phaser Spread, Reverb Feedback
+// and EQ Mid Q-Factor as destinations.
 inline constexpr std::array<const char*, 88> softKnobNames{{
     "~Para", "+3rds", "+4ths", "+5ths", "+7ths", "+Octave",
     "Access", "ArpMode", "ArpOct", "Attack", "Balance", "Chorus",
@@ -125,6 +110,11 @@ inline constexpr std::array<const char*, 128> matrixDestinations{{
     "Slot 4 Amount 1", "Slot 5 Amount 1", "Slot 6 Amount 1", "Osc 1 F-Shift", "Osc 2 F-Shift", "Osc 1 F-Spread",
     "Osc 2 F-Spread", "Distortion Mix",
 }};
+static_assert([] {
+    for (unsigned code = 0; code < matrixDestinations.size(); ++code)
+        if (hasTIMatrixDestination(code) != (matrixDestinations[code] != nullptr)) return false;
+    return true;
+}());
 
 template<std::size_t Count>
 constexpr const char* label(const std::array<const char*, Count>& names, unsigned code,

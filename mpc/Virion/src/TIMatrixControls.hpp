@@ -31,69 +31,27 @@ inline constexpr auto addresses = [] {
     return result;
 }();
 
-inline constexpr auto nativeInputs = [] {
-    std::array<bool,kParamCount> result{};
-    for(const auto& route:kTIMatrixNativeRoutes) {
-        result[route.source]=true;
-        result[route.destination]=true;
-        result[route.amount]=true;
-    }
-    for (const auto& slot : kTIRawMatrixSlots) {
-        result[slot.source] = true;
-        for (const auto destination : slot.destinations) result[destination] = true;
-        for (const auto amount : slot.amounts) result[amount] = true;
+inline constexpr auto rawParameters = [] {
+    std::array<int,kTIRawMatrixSlots.size()*(1+2*kTIRawMatrixSlots.front().destinations.size())> result{};
+    std::size_t i=0;
+    for(const auto& slot:kTIRawMatrixSlots) {
+        result[i++]=slot.source;
+        for(const int destination:slot.destinations)result[i++]=destination;
+        for(const int amount:slot.amounts)result[i++]=amount;
     }
     return result;
 }();
 
-using RouteAssignments=std::array<std::array<int,3>,6>;
-
-inline RouteAssignments routeAssignments(const virion::VirusPerformance& performance) {
-    RouteAssignments assignments{};
-    int unused=performance.nativeRouteCount;
-    for(std::size_t slot=0;slot<assignments.size();++slot) {
-        const auto& original=performance.matrix[slot];
-        for(std::size_t leg=0;leg<assignments[slot].size();++leg) {
-            const auto& route=original.legs[leg];
-            if(!performance.present) {
-                assignments[slot][leg]=int(3*slot+leg);
-            } else if(route.nativeRoute>=0) {
-                assignments[slot][leg]=route.nativeRoute;
-            } else if((original.source && virion::virusMatrixSource(original.source)==virion::ModSource::none)
-                      || (route.destination && !virion::virusMatrixDestination(route.destination))
-                      || unused>=int(kTIMatrixNativeRoutes.size())) {
-                assignments[slot][leg]=-1;
-            } else {
-                // Existing imported routes retain their flatter audio order.
-                // Only editable empty legs reserve canonical tail slots.
-                assignments[slot][leg]=unused++;
-            }
-        }
-    }
-    return assignments;
-}
-
-inline int sourceOption(virion::ModSource source) {
-    const auto it=std::find_if(kTIMatrixSourceCodes.begin(),kTIMatrixSourceCodes.end(),
-                              [source](unsigned code){return virion::virusMatrixSource(code)==source;});
-    return it==kTIMatrixSourceCodes.end()?-1:int(it-kTIMatrixSourceCodes.begin());
-}
-
-inline int destinationOption(virion::ModDestination destination) {
-    const auto it=std::find_if(kTIMatrixDestinationCodes.begin()+1,kTIMatrixDestinationCodes.end(),
-                              [destination](unsigned code){
-                                  const auto mapped=virion::virusMatrixDestination(code);
-                                  return mapped && mapped->destination==destination;
-                              });
-    return it==kTIMatrixDestinationCodes.end()?-1:int(it-kTIMatrixDestinationCodes.begin());
-}
+inline constexpr auto rawInputs = [] {
+    std::array<bool,kParamCount> result{};
+    for(const int index:rawParameters)result[index]=true;
+    return result;
+}();
 
 template<std::size_t Size>
 inline int originalOption(const std::array<unsigned,Size>& choices,unsigned code) {
     const auto it=std::find(choices.begin(),choices.end(),code);
     return it==choices.end()?-1:int(it-choices.begin());
 }
-
-inline constexpr int nativeLabelBase=128;
 
 } // namespace virion_ti_matrix

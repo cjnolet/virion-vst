@@ -29,6 +29,8 @@ def main():
     parser.add_argument('--dense-wavetable-paths',action='store_true',help='generate local 100-slice Path references from the installed wavetable resources')
     parser.add_argument('--scope-paths',action='store_true',help='opt-in OSC-only Path renderer experiment; requires --dense-wavetable-paths')
     parser.add_argument('--full-host-parameters',action='store_true',help='retain the legacy VST parameter list in the standalone MPC package')
+    parser.add_argument('--legacy-host-order',action='store_true',
+                        help='retain the previous numeric ordering in the compact MPC package')
     parser.add_argument('--ti2-oscillators',type=Path,help='private extracted 48 kHz oscillator tables')
     parser.add_argument('--ti2-waves',type=Path,help='private extracted original wave library')
     parser.add_argument('--ti2-envelopes',type=Path,help='private extracted envelope tables')
@@ -116,8 +118,9 @@ def main():
                  '--tui',runtime_skins/'TUI.json','--parameters',PROJECT/'parameters.json'])
             scope_profile.write_text('VIRION_SCOPE_PATHS_1\n')
         if compact_runtime:
+            order_args=[] if args.legacy_host_order else ['--group-by-prefix']
             run([sys.executable,ROOT/'mpc-skin/scripts/mpc_host_parameters.py','--sdk',sdk,
-                 '--plugin',runtime_skins.parent,'--parameters',PROJECT/'parameters.json'])
+                 '--plugin',runtime_skins.parent,'--parameters',PROJECT/'parameters.json',*order_args])
         spec=importlib.util.spec_from_file_location('virion_sdk_validation',sdk/'tools/validate.py')
         sdk_validation=importlib.util.module_from_spec(spec);spec.loader.exec_module(sdk_validation)
         tui=json.loads((runtime_skins/'TUI.json').read_text())
@@ -211,7 +214,8 @@ def main():
          ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-parameter-order-test'])
     run([ROOT/'build/mpc-parameter-order-test','--legacy'],environment=testenv)
     presentation_folder=runtime_skins.parent if args.target=='all' else PROJECT
-    run([ROOT/'build/mpc-parameter-order-test','--sorted' if compact_runtime else '--legacy'],
+    presentation_mode='--grouped' if compact_runtime and not args.legacy_host_order else '--legacy'
+    run([ROOT/'build/mpc-parameter-order-test',presentation_mode],
         environment=dict(env,MPC_PLUGIN_FOLDER=str(presentation_folder)))
     if args.target=='all':
         folder=PROJECT/'build/FreqHeads - VST - Virion'

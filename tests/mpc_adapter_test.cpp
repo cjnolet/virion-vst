@@ -36,6 +36,16 @@ void loadPatchFixture(Virion& plugin,const std::vector<float>& values) {
     for(int index=0;index<kParamCount;++index)plugin.set(index,values[size_t(index)]);
 }
 
+void resetEditableParameterFixture(Virion& plugin) {
+    for(const int index:kEditableParameters)plugin.set(index,plugin.param(index).def);
+    // A portable test patch cannot inherit an imported recovery mode or its
+    // saved ADSR bytes merely because those fields left the host editor.
+    for(const int index:{kTI2AmplitudeIndex,kTI2FilterEnvelopeIndex})
+        plugin.set(index,plugin.param(index).def);
+    for(const auto& raw:{kRawAmpParameters,kRawFilterEnvParameters})
+        for(const int index:raw)plugin.set(index,plugin.param(index).def);
+}
+
 // Model the MPC's cached parameter values: changes are visible only after the
 // plugin sends a VST host callback. Reading get() directly would miss this bug.
 struct CachedHost {
@@ -131,6 +141,7 @@ struct CachedHost {
             if(index>=kNativeMpcParameterLimit)host.highParameterCallbacks.fetch_add(1);
             auto* plugin=static_cast<Virion*>(effect->object);
             index=plugin->canonicalHostParameter(index);
+            check(index>=0,"host notifications never target an unbound slot");
             host.notificationCallbacks.fetch_add(1);
             host.parameterCallbacks[size_t(index)].fetch_add(1);
             if(graphParameters[size_t(index)])host.graphCallbacks.fetch_add(1);
@@ -320,6 +331,28 @@ void testMatrixMenuRestore() {
         for(const auto& binding:kChoicePanelBindings)if(binding.target==target)return binding;
         std::exit(2);
     };
+    const auto usesCanonicalTI=[&] {
+        virion::Patch patch;
+        patch.matrixMode=virion::MatrixMode(plugin.getInt(kMatrixModeIndex));
+        patch.tiModulation.enabled=plugin.getBool(kTIRawMatrixEnabledIndex);
+        return virion::usesTIMatrix(patch);
+    };
+    const auto checkNotAutomatable=[&](int index) {
+        const int physical=plugin.hostParameter(index);
+        check(!plugin.param(index).automatable && (physical<0 ||
+              !effect->dispatcher(effect,effCanBeAutomated,physical,0,nullptr,0)),
+              "matrix controls remain outside the VST automation surface");
+    };
+    for(const int index:kModulationMatrixParameters)checkNotAutomatable(index);
+    for(const int index:virion_ti_matrix::rawParameters)checkNotAutomatable(index);
+    for(const int index:kMatrixQLinks)checkNotAutomatable(index);
+    checkNotAutomatable(kMatrixModeIndex);
+    checkNotAutomatable(kMatrixNativeView);
+    for(int index=0;index<kParamCount;++index) {
+        if(virion_ti_matrix::addresses[size_t(index)].field!=virion_ti_matrix::Field::none)checkNotAutomatable(index);
+        if(isRetiredLegacyModulationParameter(index))check(plugin.hostParameter(index)==-1 && !plugin.param(index).automatable,
+            "retired flat matrix controls have no published or automatable host binding");
+    }
     plugin.internalResume();process();
     for(const bool native:{false,true}) {
         write(kMatrixNativeView,native?1.f:0.f);
@@ -335,6 +368,8 @@ void testMatrixMenuRestore() {
         process();
         const int cursor=std::min(last.count-1,12);
         write(compact?kSharedChoiceCursor:last.cursor,float(cursor));
+        if(compact)check(plugin.getInt(kSharedChoiceTitle)==kChoicePanelStableTitles[size_t(&last-kChoicePanelBindings.data())],
+              "the shared picker writes its original state token");
         check(plugin.getBool(last.open),"canonical matrix menu is open before saving");
         check(plugin.getBool(first.open)==!compact,"only the actual shared picker normalizes to a single owner");
         const auto before=plugin.audiblePatch();
@@ -346,7 +381,10 @@ void testMatrixMenuRestore() {
         write(first.open,0);write(last.open,0);
         check(effect->dispatcher(effect,effSetChunk,0,VstIntPtr(saved.size()),saved.data(),0)==1,"matrix menu state reloads through the VST chunk API");
         process();
-        check(plugin.getBool(kMatrixNativeView)==native,"late-restored matrix view survives readback refresh");
+        check(plugin.getBool(kMatrixNativeView)==native && usesCanonicalTI()!=native,
+              "restored matrix view follows the canonical sound representation");
+        if(plugin.getInt(kResourceStatusIndex)==0)
+            check(virion::usesTIMatrix(plugin.audiblePatch())!=native,"the render engine applies the restored matrix representation");
         check(plugin.getBool(last.open) && plugin.getBool(first.open)==!compact,"restoration preserves independent menus or the shared picker owner as appropriate");
         if(compact && native)check(plugin.getNormalised(last.confirm)==savedConfirm,"compact chunk restores the confirm toggle position");
         check(plugin.getInt(compact?kSharedChoiceCursor:last.cursor)==cursor,"the uncommitted matrix highlight survives restoration");
@@ -354,6 +392,37 @@ void testMatrixMenuRestore() {
         check(virion::samePatch(before,plugin.audiblePatch()),"restoring an uncommitted matrix menu does not apply its staged selection");
         write(first.open,0);write(last.open,0);
     }
+    const int nativeAmount=indexOf(plugin,"matrix0.target0.amount");
+    const auto& raw=kTIRawMatrixSlots.front();
+    check(plugin.getBool(kTIRawMatrixEnabledIndex),"switching to native routing preserves the TI sound provenance");
+    write(nativeAmount,-.75f);
+    write(kMatrixNativeView,0);
+    write(kTIMatrixSlots.front().amounts.front(),-24);
+    process();
+    check(plugin.getInt(raw.amounts.front())==-24 && std::abs(plugin.get(nativeAmount)+.75f)<1e-4f,
+          "each matrix editor retains the other representation's settings");
+    write(kMatrixNativeView,1);
+    const auto oldState=parameterPrefixState(plugin,kMatrixModeIndex);
+    plugin.set(kPortableFixedLfoIndex,1);
+    check(effect->dispatcher(effect,effSetChunk,0,VstIntPtr(oldState.size()),const_cast<uint8_t*>(oldState.data()),0)==1,
+          "a project saved before the matrix selector loads successfully");
+    process();
+    check(plugin.getInt(kMatrixModeIndex)==int(virion::MatrixMode::automatic) && !plugin.getBool(kPortableFixedLfoIndex) &&
+          !plugin.getBool(kMatrixNativeView) &&
+          usesCanonicalTI() && plugin.getInt(raw.amounts.front())==-24 &&
+          std::abs(plugin.get(nativeAmount)+.75f)<1e-4f,
+          "legacy TI presets derive the active mode from provenance and keep both stored representations");
+    std::vector<uint8_t> legacyExtra{'V','U','I','D',1,0,0,0,3,0,0,0};
+    for(const std::string_view id:std::array<std::string_view,3>{
+            "mod31.destination","ui.choice.mod31.destination.open",plugin.param(kFilterOffsetIndex).id}) {
+        legacyExtra.push_back(uint8_t(id.size()));legacyExtra.push_back(0);
+        legacyExtra.insert(legacyExtra.end(),id.begin(),id.end());
+        legacyExtra.insert(legacyExtra.end(),{0,0,0,0x3f}); // 0.5f
+    }
+    plugin.setNormalised(kFilterOffsetIndex,0);
+    plugin.loadExtraState(legacyExtra.data(),legacyExtra.size());
+    check(plugin.getNormalised(kFilterOffsetIndex)==.5f && plugin.getInt(raw.amounts.front())==-24,
+          "an old mixed pending-edit extension applies surviving values and ignores retired flat routes");
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
     std::cout<<"PASS: full/compact host matrix views, independent flags, shared owner and staged cursor/page round trips\n";
 }
@@ -455,10 +524,20 @@ void testChoiceWheel() {
     for(const auto& choice:kChoicePanelBindings) {
         check(plugin->internalLoadState(baseline.data(),baseline.size()) && reference->internalLoadState(baseline.data(),baseline.size()),"wheel oracle baseline loads");
         plugin->reset();reference->reset();plugin->process(ctx);reference->process(ctx);
-        const int current=std::clamp(int(std::lround(plugin->getNormalised(choice.target)*(choice.valueCount-1))),0,choice.count-1);
+        const int savedValue=int(std::lround(plugin->getNormalised(choice.target)*(choice.valueCount-1)));
+        int current=std::clamp(savedValue,0,choice.count-1);
+        if(choice.menuValues) {
+            const auto end=choice.menuValues+choice.count;
+            const auto found=std::find(choice.menuValues,end,savedValue);
+            current=found==end?choice.count-1:int(found-choice.menuValues);
+        }
         const int selected=(current+std::max(1,choice.count/2))%choice.count;
-        const float normal=float(selected)/float(choice.valueCount-1);
-        plugin->set(choice.open,1);plugin->set(choice.cursor,float(selected));confirm(choice);
+        const int selectedValue=choice.menuValues?choice.menuValues[selected]:selected;
+        const float normal=float(selectedValue)/float(choice.valueCount-1);
+        plugin->set(choice.open,1);
+        if(choice.menuValues)
+            check(plugin->getInt(choice.cursor)==current,"the wheel starts at the saved destination's menu row");
+        plugin->set(choice.cursor,float(selected));confirm(choice);
         const auto saved=plugin->internalSaveState();
         reference->setNormalised(choice.target,normal);reference->process(ctx);
         plugin->process(ctx);
@@ -539,8 +618,8 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+5,
-          "native fields include Key Mode, Bender Scale, OSC3 Routing and both fixed oscillator depths");
+    check(kNativeFieldCount==455-96+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+7,
+          "native fields exclude flat routes and include the matrix selector and portable fixed LFO settings");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
     for(size_t osc=0;osc<3;++osc) {
@@ -956,7 +1035,7 @@ void testGraphInputDirtyGating() {
 void testCachedHostRefresh() {
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
-    for(const int index:kEditableParameters)plugin->set(index,plugin->param(index).def);
+    resetEditableParameterFixture(*plugin);
     plugin->set(indexOf(*plugin,"oscillator1"),2);plugin->set(indexOf(*plugin,"pulseWidth"),20);
     plugin->set(indexOf(*plugin,"lfo0.tempoSync"),0);plugin->set(indexOf(*plugin,"lfo0.rateHz"),.5f);
     for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin->getNormalised(index));
@@ -1925,7 +2004,9 @@ void testPageQLinkProxies() {
         subject->set(kUIPageIndex,float(page));reference->set(kUIPageIndex,float(page));
         check(wait(settled),"each raw page binds its original hardware targets while idle");
         for(size_t slot=0;slot<16;++slot) {
-            const int proxy=kUIQLinkParameters[slot],target=kUIPageQLinkTargets[size_t(page)][slot];
+            const int proxy=kUIQLinkParameters[slot],pageTarget=kUIPageQLinkTargets[size_t(page)][slot];
+            const int matrix=Virion::matrixQLinkSlot(pageTarget);
+            const int target=matrix>=0?subject->matrixQLinkTarget(size_t(matrix)):pageTarget;
             check(subject->uiQLinkTarget(proxy)==target,"every original assigned Q-Link remains safe and assigned on its page");
             if(target<0) {
                 std::array<float,kPatchParameters.size()> before{};
@@ -1948,7 +2029,9 @@ void testPageQLinkProxies() {
             for(const int index:kPatchParameters)check(subject->getNormalised(index)==reference->getNormalised(index),"proxy control aliases reconcile exactly like direct controls");
             check(wait([&]{return subject->uiProxyMirrorsReady() && subject->getNormalised(proxy)==subject->getNormalised(target);}),"hardware readback mirrors the target normalized value without audio polling");
             char name[64]{};virionDispatcher(&effect,effGetParamName,proxy,0,name,0);
-            check(std::string(name)==reference->param(target).name.substr(0,31),"queried proxy labels resolve to immutable target metadata");
+            const char* hostName=mpcParameterNameOverride(target);
+            const std::string_view expectedName=hostName?hostName:reference->param(target).name.c_str();
+            check(std::string_view(name)==expectedName.substr(0,31),"queried proxy labels resolve to the target's host metadata");
             check(subject->param(proxy).kind==mpc::Param::Kind::Float,"proxy metadata storage remains fixed across page changes");
         }
     }
@@ -2608,8 +2691,14 @@ void testSoftKnobSettings() {
                                 0,const_cast<char*>(text),0);
     };
     plugin->set(kTIRawMatrixEnabledIndex,0);
+    plugin->set(kMatrixModeIndex,float(virion::MatrixMode::automatic));
+    const int nativeMatrixAmount=indexOf(*plugin,"matrix0.target0.amount");
+    plugin->set(nativeMatrixAmount,1.25f);
     plugin->set(kTISoftDestinationParameters[0],81);
     check(plugin->getBool(kTIRawMatrixEnabledIndex),"a Settings assignment enables the TI controls without a matrix slot");
+    check(plugin->getInt(kMatrixModeIndex)==int(virion::MatrixMode::native) && plugin->getBool(kMatrixNativeView) &&
+          std::abs(plugin->get(nativeMatrixAmount)-1.25f)<1e-4f,
+          "assigning a Soft Knob preserves the active native matrix and its route settings");
     const auto importedLabel=plugin->getInt(kTISoftNameParameters[0]);
     allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
     const auto renamed=rename(0,"007 Punch");
@@ -2927,6 +3016,136 @@ void testNativeSoftKnobs() {
     std::cout<<"PASS: TI Soft Knob effect captions, controller routes, direct edits and saved canonical value\n";
 }
 
+void testGroupedHostParameterNames(AEffect& effect,Virion& plugin) {
+    constexpr std::pair<const char*,const char*> controls[]={
+        {"cutoffHz","Filter 1 Cutoff"},{"resonanceQ","Filter 1 Resonance"},
+        {"filter1Mode","Filter 1 Mode"},{"filter1EnvelopePositive","Filter 1 Envelope Polarity"},
+        {"cutoff2Hz","Filter 2 Cutoff"},{"resonance2Q","Filter 2 Resonance"},
+        {"filter2Mode","Filter 2 Mode"},{"filter2VelocityResonance","Filter 2 Velocity to Resonance"},
+        {"filterRouting","Filter Routing"},{"filterBalance","Filter Balance"},
+        {"filterCutoffLink","Filter Cutoff Link"},{"filter1.graph.offset","Filter 2 Linked Offset"},
+        {"filterKeytrackBase","Filter Key Tracking Base"},{"filterSaturation","Filter Saturation (stored)"},
+        {"ui.filter.settings","Filter Settings"},
+        {"wavetable0.position","Osc 1 Wavetable Position"},{"classic0.keyFollow","Osc 1 Classic Key Follow"},
+        {"wavetable1.sharpness","Osc 2 Wavetable Interpolation"},{"detuneCents","Osc 2 Detune"},
+        {"oscillator3Mode","Osc 3 Mode"},{"oscillator3Semitones","Osc 3 Semitones"},
+        {"oscillatorMix","Osc Mixer 1/2 Balance"},{"oscillator3Level","Osc Mixer 3 Volume"},
+        {"tiModulation.portamento","Osc Portamento / Glide"},{"tiModulation.filterOsc2PitchDepth","Osc Filter Env to Pitch"},
+        {"source1.wavetable.fmMode","Osc FM Wavetable Mode"},{"hyper1.sync","Osc FM X-Sync"},
+        {"unisonStereoSpread","Osc Unison Pan Spread"},{"tiModulation.noiseColor","Osc Noise Color"},
+        {"tiModulation.punch","Osc Punch Intensity"},
+        {"lfo0.waveform","LFO 1 Waveform"},{"lfo0.rateHz","LFO 1 Rate Hz"},
+        {"lfo0.tempoSync","LFO 1 Tempo Sync"},{"lfo0.beatsPerCycle","LFO 1 Beats per Cycle"},
+        {"lfo1.waveform","LFO 2 Waveform"},{"lfo1.rateHz","LFO 2 Rate Hz"},
+        {"lfo1.tempoSync","LFO 2 Tempo Sync"},{"lfo1.beatsPerCycle","LFO 2 Beats per Cycle"},
+        {"ui.lfo0.waveform","LFO 1 Waveform"},{"ui.lfo1.waveform","LFO 2 Waveform"},
+        {"effects.expanded","FX Expanded"},{"ui.fx.details","FX Details"},
+        {"effects.drive","FX Distortion Drive"},{"effects.characterAmount","FX Character Amount"},
+        {"effects.frequencyShiftHz","FX Filter Bank Frequency Shift"},
+        {"effects.combNote","FX Filter Bank Comb Note"},{"effects.vowelMorph","FX Filter Bank Vowel Morph"},
+        {"effects.eqMidFrequencyHz","FX EQ Mid Frequency"},{"effects.chorusMix","FX Chorus Mix"},
+        {"effects.phaserEnabled","FX Phaser Enabled"},{"effects.tapeRatio","FX Delay Tape Ratio"},
+        {"effects.tapeLeftClock","FX Delay Tape Left Clock"},{"effects.tapeRightClock","FX Delay Tape Right Clock"},
+        {"effects.reverbMix","FX Reverb Mix"},{"effects.atomizerEnabled","FX Atomizer Enabled"},
+        {"arpeggiator.mode","Arp mode"},{"arpeggiator.pattern","Arp pattern"},
+        {"arpStep0.length","Arp Step 01 length"},{"arpStep0.enabled","Arp Step 01 enabled"},
+        {"arpStep31.velocity","Arp Step 32 velocity"},{"ui.arp.velocity.31","Arp Step 32 Velocity"},
+        {"ui.choice.arpeggiator.mode.open","Arp Mode Open"},
+        {"ui.choice.arpeggiator.pattern.confirm","Arp Pattern Confirm"},
+    };
+    for(const auto& [id,expectedName]:controls) {
+        const int physical=plugin.hostParameter(indexOf(plugin,id));
+        check(physical>=0,"a named control has a host binding");
+        char name[64]{};
+        effect.dispatcher(&effect,effGetParamName,physical,0,name,0);
+        check(std::string_view(name)==expectedName,"the host presents the control with its group prefix");
+        VstParameterProperties properties{};
+        check(effect.dispatcher(&effect,effGetParameterProperties,physical,0,&properties,0)==1 &&
+              std::string_view(properties.label)==expectedName,
+              "the host reports the same group prefix in parameter properties");
+    }
+    check(plugin.param(indexOf(plugin,"effects.delayType")).name=="Delay Type" &&
+          plugin.param(indexOf(plugin,"effects.frequencyShiftHz")).name=="Frequency Shift Hz",
+          "FX menu titles still use the existing skin names");
+}
+
+void testEnvelopeHostParameters(AEffect& effect,Virion& plugin,bool identity) {
+    constexpr std::array<std::pair<const char*,const char*>,19> publicControls{{
+        {"amplitude.attack","Env Amp Attack"},{"amplitude.decay","Env Amp Decay"},
+        {"amplitude.sustain","Env Amp Sustain"},{"amplitude.release","Env Amp Release"},
+        {"ti2Amplitude3","Env Amp Slope"},{"amplitudeVelocityAmount","Env Amp Velocity Amount"},
+        {"filterEnvelope.attack","Env Filter Attack"},{"filterEnvelope.decay","Env Filter Decay"},
+        {"filterEnvelope.sustain","Env Filter Sustain"},{"filterEnvelope.release","Env Filter Release"},
+        {"filterEnvelopeSlope","Env Filter Slope"},
+        {"modEnvelope0.attack","Env Mod 1 Attack"},{"modEnvelope0.decay","Env Mod 1 Decay"},
+        {"modEnvelope0.sustain","Env Mod 1 Sustain"},{"modEnvelope0.release","Env Mod 1 Release"},
+        {"modEnvelope1.attack","Env Mode 2 Attack"},{"modEnvelope1.decay","Env Mode 2 Decay"},
+        {"modEnvelope1.sustain","Env Mode 2 Sustain"},{"modEnvelope1.release","Env Mode 2 Release"},
+    }};
+    for(const auto& [id,expectedName]:publicControls) {
+        const int canonical=indexOf(plugin,id),physical=plugin.hostParameter(canonical);
+        check(physical>=0 && plugin.canonicalHostParameter(physical)==canonical,
+              "each envelope control has a reversible host binding");
+        char name[64]{};
+        effect.dispatcher(&effect,effGetParamName,physical,0,name,0);
+        const char* orderedName=plugin.orderedHostParameterName(physical);
+        check(std::string_view(name)==(orderedName?orderedName:expectedName) &&
+              effect.dispatcher(&effect,effCanBeAutomated,physical,0,nullptr,0),
+              "the host exposes the envelope control with its public name and editability");
+    }
+
+    const auto checkHidden=[&](int canonical) {
+        check(plugin.hostParameter(canonical)<0 && !plugin.param(canonical).automatable,
+              "envelope backing fields and retired mode pickers have no host binding or automation");
+        if(!identity)return;
+        const float stored=plugin.getNormalised(canonical);
+        char name[64]={'?'};
+        effect.dispatcher(&effect,effGetParamName,canonical,0,name,0);
+        effect.setParameter(&effect,canonical,stored==0.f?1.f:0.f);
+        check(plugin.canonicalHostParameter(canonical)<0 && !name[0] &&
+              !effect.dispatcher(&effect,effCanBeAutomated,canonical,0,nullptr,0) &&
+              effect.getParameter(&effect,canonical)==0 && plugin.getNormalised(canonical)==stored,
+              "full VST access through an obsolete envelope slot is inert");
+    };
+    constexpr std::array<std::pair<const char*,int>,12> backing{{
+        {"ti2Amplitude",1},{"ti2Amplitude0",17},{"ti2Amplitude1",41},
+        {"ti2Amplitude2",73},{"ti2Amplitude4",109},{"ti2AmplitudeVelocity",1},
+        {"ti2AmplitudeVelocityDepth",87},{"ti2FilterEnvelope",1},{"ti2FilterEnvelope0",23},
+        {"ti2FilterEnvelope1",53},{"ti2FilterEnvelope2",79},{"ti2FilterEnvelope4",113},
+    }};
+    for(const auto& field:backing)checkHidden(indexOf(plugin,field.first));
+    for(const std::string_view mode:{"ti2Amplitude","ti2FilterEnvelope"})
+        for(const std::string_view action:{"open","page","cursor","confirm"}) {
+            const auto id="ui.choice."+std::string(mode)+"."+std::string(action);
+            checkHidden(indexOf(plugin,id.c_str()));
+        }
+
+    const auto original=plugin.internalSaveState();
+    const auto changeMetadata=[&](bool authored) {
+        for(const auto& [id,value]:backing)plugin.set(indexOf(plugin,id),authored?float(value):0.f);
+    };
+    const auto checkMetadata=[&] {
+        for(const auto& [id,value]:backing)check(plugin.getInt(indexOf(plugin,id))==value,
+                                               "the state chunk preserves each hidden envelope field exactly");
+    };
+    changeMetadata(true);
+    const auto old=parameterPrefixState(plugin,kBrowserCommandIndex);
+    changeMetadata(false);
+    check(effect.dispatcher(&effect,effSetChunk,0,VstIntPtr(old.size()),const_cast<uint8_t*>(old.data()),0)==1,
+          "an older canonical-ID chunk still restores through the envelope facade");
+    checkMetadata();
+    void* chunk=nullptr;
+    const auto size=effect.dispatcher(&effect,effGetChunk,0,0,&chunk,0);
+    check(size>0 && chunk,"a project chunk saves the retained envelope state");
+    const auto* bytes=static_cast<const uint8_t*>(chunk);
+    auto saved=std::vector<uint8_t>(bytes,bytes+size);
+    changeMetadata(false);
+    check(effect.dispatcher(&effect,effSetChunk,0,VstIntPtr(saved.size()),saved.data(),0)==1,
+          "the current project chunk reloads through the envelope facade");
+    checkMetadata();
+    check(plugin.internalLoadState(original.data(),original.size()),"the envelope test restores its original fixture");
+}
+
 void testNativeParameterAliases() {
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(true,false);
@@ -2954,10 +3173,16 @@ void testNativeParameterAliases() {
     const auto text=[&](int canonical,int opcode) {
         char output[64]{};effect.dispatcher(&effect,opcode,physical(canonical),0,output,0);return std::string(output);
     };
-    std::array<bool,kNativeMpcParameterLimit> used{};
+    std::array<bool,kNativeMpcParameterLimit> used{},retiredAliases{};
     check(kNativeMpcParameterLimit==4096 && kNativeMpcParameterAliases.size()==size_t(kParamCount-4096),
           "native host alias table covers the complete canonical high-index suffix");
     for(int canonical=kNativeMpcParameterLimit;canonical<kParamCount;++canonical) {
+        if(isRetiredLegacyModulationParameter(canonical) || isInternalEnvelopeParameter(canonical)) {
+            check(plugin->hostParameter(canonical)==-1,"hidden high-index controls have no native alias");
+            const int oldAlias=kNativeMpcParameterAliases[size_t(canonical-kNativeMpcParameterLimit)];
+            if(oldAlias>=0)retiredAliases[size_t(oldAlias)]=true;
+            continue;
+        }
         const int alias=physical(canonical);
         check(!used[size_t(alias)] && std::find(kVisualBank1.begin(),kVisualBank1.end(),alias)!=kVisualBank1.end(),
               "native aliases uniquely borrow retired second-bank display slots");
@@ -2967,12 +3192,18 @@ void testNativeParameterAliases() {
     }
     for(int index=0;index<kNativeMpcParameterLimit;++index) {
         const int canonical=plugin->canonicalHostParameter(index);
+        if(canonical<0) {
+            check((isRetiredLegacyModulationParameter(index) || isInternalEnvelopeParameter(index) || retiredAliases[size_t(index)]) &&
+                  plugin->hostParameter(index)==-1,
+                  "a retired direct slot or old alias is inert in both mapping directions");
+            continue;
+        }
         host.values[size_t(canonical)].store(effect.getParameter(&effect,index));
         if(!used[size_t(index)])check(canonical==index && plugin->hostParameter(index)==index,
                                      "all unborrowed low host indices retain their original identity");
     }
-    check(plugin->canonicalHostParameter(-1)==-1 && plugin->hostParameter(kParamCount)==kParamCount,
-          "host mapping preserves invalid-index guards");
+    check(plugin->canonicalHostParameter(-1)==-1 && plugin->hostParameter(kParamCount)==-1,
+          "host mapping rejects invalid indices");
     process();check(wait([&]{return plugin->visualsReady();}),"native alias fixture starts with no graph demand");
     const int mode=kOscillatorTypeParameters[0],shape=kClassicUIShapeParameters[0];
     const int fx=indexOf(*plugin,"effects.delayMode");
@@ -2981,7 +3212,8 @@ void testNativeParameterAliases() {
           "mode, controls, FX, graph request and graph endpoint exercise the formerly inaccessible suffix");
     for(const int canonical:{4096,mode,shape,fx,request,endpoint,kNativeFilterPreviewIndex,kNativeFilterFrameIndex,
                             kNativeFilterPreviewParameters[0].front(),kNativeFilterPreviewParameters[1].back()}) {
-        check(text(canonical,effGetParamName)==plugin->param(canonical).name.substr(0,31) &&
+        const std::string_view expectedName=canonical==fx?"FX Delay Mode":plugin->param(canonical).name.c_str();
+        check(text(canonical,effGetParamName)==expectedName.substr(0,31) &&
               text(canonical,effGetParamDisplay)==plugin->displayText(canonical).substr(0,31) &&
               text(canonical,effGetParamLabel)==plugin->param(canonical).unit.substr(0,31),
               "low physical metadata queries return the canonical name, display and units");
@@ -3023,9 +3255,13 @@ void testNativeParameterAliases() {
     {
         auto legacy=std::make_unique<Virion>(false);AEffect oldEffect{};oldEffect.object=legacy.get();
         oldEffect.getParameter=&virionGetParameter;oldEffect.setParameter=&virionSetParameter;oldEffect.dispatcher=&virionDispatcher;
-        for(int canonical=0;canonical<kParamCount;++canonical)
-            check(legacy->hostParameter(canonical)==canonical && legacy->canonicalHostParameter(canonical)==canonical,
-                  "legacy host parameters retain identity across the entire existing schema");
+        for(int canonical=0;canonical<kParamCount;++canonical) {
+            const int expected=isRetiredLegacyModulationParameter(canonical) || isInternalEnvelopeParameter(canonical)?-1:canonical;
+            check(legacy->hostParameter(canonical)==expected && legacy->canonicalHostParameter(canonical)==expected,
+                  "legacy host parameters retain identity for every surviving parameter");
+        }
+        testEnvelopeHostParameters(oldEffect,*legacy,true);
+        testGroupedHostParameterNames(oldEffect,*legacy);
         const int alias=physical(shape);const float original=legacy->getNormalised(shape);
         oldEffect.setParameter(&oldEffect,alias,.231f);
         check(legacy->getNormalised(alias)==.231f && legacy->getNormalised(shape)==original &&
@@ -3081,9 +3317,9 @@ bool testHeldAmpEnvelopeEdits(bool reportOnly=false) {
         if(native && !hasTables)continue;
         const std::array<std::pair<const char*,float>,12> edits{{
             {"amplitude.attack",50},{"amplitude.decay",200},{"amplitude.sustain",70},{"amplitude.release",1000},
-            {"ti2Amplitude0",32},{"ti2Amplitude1",64},{"ti2Amplitude2",100},{"ti2Amplitude4",80},
-            {"macro.attack",60},{"macro.release",40},
-            {"filterEnvelope.release",900},{"modEnvelope0.release",700}}};
+            {"ti2Amplitude3",63},{"macro.attack",60},{"macro.release",40},
+            {"filterEnvelope.attack",40},{"filterEnvelope.decay",180},
+            {"filterEnvelope.sustain",50},{"filterEnvelope.release",900},{"modEnvelope0.release",700}}};
         for(const bool tail:{false,true})for(const auto& edit:edits) {
             virion::Patch patch;patch.oscillator1=patch.oscillator2=virion::Waveform::sine;
             patch.filter1Mode=patch.filter2Mode=virion::FilterMode::bypass;
@@ -3099,7 +3335,9 @@ bool testHeldAmpEnvelopeEdits(bool reportOnly=false) {
             if(tail){ctx.midi=&off;ctx.numMidiEvents=1;render(1);ctx.midi=nullptr;ctx.numMidiEvents=0;}
             const double before=render(2);const auto voices=plugin->activeVoices();
             const int index=indexOf(*plugin,edit.first);
-            effect.setParameter(&effect,index,plugin->param(index).toNormalised(edit.second));
+            const int physical=plugin->hostParameter(index);
+            check(physical>=0,"held envelope edits use an exposed host binding");
+            effect.setParameter(&effect,physical,plugin->param(index).toNormalised(edit.second));
             allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
             const double after=render(16);
             allocation_probe::trackAllocations=false;
@@ -3109,7 +3347,7 @@ bool testHeldAmpEnvelopeEdits(bool reportOnly=false) {
             all=all&&ok;++cases;
         }
     }
-    if(!reportOnly)check(all,"held AMP ADSR, raw controls and macros preserve active sounding voices without allocations");
+    if(!reportOnly)check(all,"held envelope controls and macros preserve active sounding voices without allocations");
     std::cout<<"AMP-HELD cases="<<cases<<", native_resource="<<hasTables<<'\n';
     return all;
 }
@@ -3200,7 +3438,8 @@ void testSharedKnobs() {
             const std::string caption=target<0?"":found->second;
             check(settled(binding,target,caption),"mode target, caption and readout mirror to the cached host");
             check(text(binding.caption)==caption,"shared caption reports the current physical-slot meaning");
-            const auto name=target<0?plugin->param(binding.knob).name:caption.empty()?std::string("SHAPE"):caption;
+            const auto name=target<0?plugin->param(binding.knob).name:
+                "Osc "+std::to_string(osc+1)+" "+(caption.empty()?"SHAPE":caption);
             check(text(binding.knob,effGetParamName)==name,"VST shared-knob name follows its active target");
             check(text(binding.knob)==targetText(target) && text(binding.readout)==targetText(target),"shared knob and readout retain canonical formatting and units");
             if(target<0) {
@@ -3237,10 +3476,12 @@ void testSharedKnobs() {
     const int cutoff=filter->modes[0].target,offset=filter->modes[1].target;
     plain(kFilterCutoffLinkIndex,0);set(cutoff,.5f);set(offset,.5f);process();
     check(settled(*filter,cutoff,"CUTOFF"),"unlinked Filter 2 mirrors the cutoff control");
+    check(text(filter->knob,effGetParamName)=="Filter 2 Cutoff","the shared host name identifies Filter 2 cutoff");
     const float firstReadout=host.values[size_t(filter->readout)].load();
     const auto firstNotifications=host.parameterNotifications[size_t(filter->readout)].load();
     plain(kFilterCutoffLinkIndex,1);process();
     check(settled(*filter,offset,"OFFSET"),"linked Filter 2 mirrors the offset control at the same dial position");
+    check(text(filter->knob,effGetParamName)=="Filter 2 Linked Offset","the shared host name identifies Filter 2 offset");
     check(plugin->getNormalised(filter->knob)==.5f && host.values[size_t(filter->readout)].load()!=firstReadout &&
           host.parameterNotifications[size_t(filter->readout)].load()>firstNotifications,
           "same-position target changes notify a distinct readout value despite native equal-value suppression");
@@ -3666,11 +3907,12 @@ void testLegacyClassicControls() {
 void testOscillatorTypes() {
     using namespace virion;
     auto plugin=std::make_unique<Virion>();
-    // Freeze the IDs and float range/default/skew bits of the complete
-    // pre-selector schema, including the normalized four-choice aliases.
+    // Freeze the original IDs and float range/default/skew bits, including
+    // the normalized four-choice aliases. Retired modulation IDs are inert.
     uint64_t fingerprint=14695981039346656037ULL;
     const auto byte=[&](uint8_t value){fingerprint=(fingerprint^value)*1099511628211ULL;};
     for(int index=0;index<4351;++index) {
+        if(isRetiredLegacyModulationParameter(index))continue;
         const auto& p=plugin->param(index);
         for(unsigned char value:p.id)byte(value);byte(0);
         for(float value:{p.min,p.max,p.def,p.skew}) {
@@ -3678,7 +3920,7 @@ void testOscillatorTypes() {
             for(unsigned shift=0;shift<32;shift+=8)byte(uint8_t(bits>>shift));
         }
     }
-    check(fingerprint==0xbe5482f7cc38e53fULL,"all original 4351 parameter IDs, ranges, defaults and skews remain stable");
+    check(fingerprint==0x26c1fba0b684b7bfULL,"surviving original parameter IDs, ranges, defaults and skews remain stable");
     for(int index=4351;index<4363;++index) {
         const auto& p=plugin->param(index);
         for(unsigned char value:p.id)byte(value);byte(0);
@@ -3687,7 +3929,7 @@ void testOscillatorTypes() {
             for(unsigned shift=0;shift<32;shift+=8)byte(uint8_t(bits>>shift));
         }
     }
-    check(fingerprint==0x03491151d652eecdULL,"all 4363 pre-FM parameter IDs, ranges, defaults and skews remain stable");
+    check(fingerprint==0x827a0ae93c4abc4dULL,"surviving pre-FM parameter IDs, ranges, defaults and skews remain stable");
     for(int index=4363;index<4366;++index) {
         const auto& p=plugin->param(index);
         for(unsigned char value:p.id)byte(value);byte(0);
@@ -3696,7 +3938,7 @@ void testOscillatorTypes() {
             for(unsigned shift=0;shift<32;shift+=8)byte(uint8_t(bits>>shift));
         }
     }
-    check(fingerprint==0xdd06b525a2cfb98fULL,"all 4366 pre-retention parameter IDs, ranges, defaults and skews remain stable");
+    check(fingerprint==0x872f3f8403df4c0fULL,"surviving pre-retention parameter IDs, ranges, defaults and skews remain stable");
     const std::array<const char*,8> labels{{"Classic","Hypersaw","Wavetable","Wavetable PWM","Simple Grain Table","Complex Grain Table","Simple Formant Table","Complex Formant Table"}};
     for(size_t osc=0;osc<3;++osc) {
         check(kOscillatorTypeParameters[osc]>=4351,"eight-type selector is appended after every existing parameter");
@@ -4214,6 +4456,12 @@ void testCompactChoicePicker(AEffect& effect,Virion& plugin) {
     const auto& tiRaw=kTIRawMatrixSlots.front();
     check(plugin.getBool(kTIRawMatrixEnabledIndex) && !plugin.getBool(kMatrixNativeView),
           "factory presets open the TI matrix view");
+    const int closedChoice=kChoiceOpenForParameter[size_t(ti.destinations[2].input)];
+    const int closedHost=plugin.hostParameter(closedChoice);
+    check(closedHost>=0 && !plugin.getBool(kSharedChoiceOpen),"the matrix picker starts closed");
+    effect.setParameter(&effect,closedHost,.006f);
+    check(plugin.getNormalised(closedChoice)==0.f && !plugin.getBool(kSharedChoiceOpen),
+          "a fractional host write to a closed picker saves the canonical Off value");
     auto source=choosePanel(ti.source.input);
     write(kSharedChoiceCursor,12);
     check(plugin.getInt(kSharedChoicePage)==2 &&
@@ -4229,6 +4477,9 @@ void testCompactChoicePicker(AEffect& effect,Virion& plugin) {
     check(!plugin.getBool(kSharedChoiceOpen) && plugin.getInt(tiRaw.source)==int(kTIMatrixSourceCodes[12]),
           "wheel confirmation applies the TI source to the canonical patch");
     auto destination=choosePanel(ti.destinations[0].input);
+    check(kTIMatrixDestinationCodes.size()==127 &&
+          std::find(kTIMatrixDestinationCodes.begin(),kTIMatrixDestinationCodes.end(),88)==kTIMatrixDestinationCodes.end(),
+          "the TI destination picker has no undefined ordinal");
     write(kSharedChoiceCursor,float(destination.count-1));
     const int valid=(destination.count-1)%kChoicePanelPageSize+1;
     check(plugin.getInt(kSharedChoiceCount)==valid &&
@@ -4238,6 +4489,14 @@ void testCompactChoicePicker(AEffect& effect,Virion& plugin) {
     check(!plugin.getBool(kSharedChoiceOpen) &&
           plugin.getInt(tiRaw.destinations[0])==int(kTIMatrixDestinationCodes.back()),
           "touch applies the selected canonical destination");
+    for(unsigned code:{114u,115u,116u}) {
+        const auto entry=std::find(kTIMatrixDestinationCodes.begin(),kTIMatrixDestinationCodes.end(),code);
+        check(entry!=kTIMatrixDestinationCodes.end(),"each documented Arp destination remains in the TI matrix");
+        choosePanel(ti.destinations[0].input);
+        write(kSharedChoiceCursor,float(entry-kTIMatrixDestinationCodes.begin()));
+        write(kSharedChoiceConfirm,1);process();
+        check(plugin.getInt(tiRaw.destinations[0])==int(code),"the Arp destination retains its TI ordinal");
+    }
 
     const int link=kMatrixQLinks[13];
     effect.setParameter(&effect,plugin.hostParameter(link),plugin.param(ti.amounts[0]).toNormalised(23));
@@ -4250,10 +4509,23 @@ void testCompactChoicePicker(AEffect& effect,Virion& plugin) {
     check(std::abs(plugin.audiblePatch().modulationMatrix[0].targets[0].amount+.75)<1e-4 &&
           plugin.getInt(tiRaw.amounts[0])==23,"the same Q-Link edits the native depth in its view");
     const int nativeDestination=indexOf(plugin,"matrix0.target0.destination");
+    const auto nativeChoice=choosePanel(nativeDestination);
+    const auto& nativeOptions=plugin.param(nativeChoice.cursor).choices;
+    check(nativeOptions.size()==11 && nativeOptions.back()=="Off" &&
+          std::find(nativeOptions.begin(),nativeOptions.end(),"WT Position 3")==nativeOptions.end() &&
+          std::find(nativeOptions.begin(),nativeOptions.end(),"Classic Shape 3")==nativeOptions.end(),
+          "the native picker offers only TI-compatible targets");
+    write(kSharedChoiceCursor,9);write(kSharedChoiceConfirm,1);process();
+    check(plugin.getInt(nativeDestination)==int(virion::ModDestination::classicShape2) &&
+          !plugin.getBool(kSharedChoiceOpen),
+          "wheel confirmation skips removed native ordinals and retains the target's encoding");
     choosePanel(nativeDestination);
-    write(kSharedChoiceCursor,6);write(kSharedChoiceConfirm,1);process();
-    check(plugin.getInt(nativeDestination)==6 && !plugin.getBool(kSharedChoiceOpen),
-          "the native matrix uses the same picker with its original destination range");
+    check(plugin.getInt(kSharedChoiceCursor)==9,"an existing sparse native destination seeds its menu position");
+    write(kSharedChoiceCursor,10);write(kSharedChoiceConfirm,1);
+    const auto pendingOff=plugin.internalSaveState();
+    check(plugin.internalLoadState(pendingOff.data(),pendingOff.size()) &&
+          plugin.getInt(nativeDestination)==int(virion::ModDestination::none),
+          "saving a pending sparse native choice restores its canonical value");
 
     const int filter=indexOf(plugin,"filter1Mode");
     auto filterChoice=choosePanel(filter);
@@ -4410,6 +4682,8 @@ void testCompactHostParameters() {
     auto* effect=createVirionEffect(nullptr);
     check(effect && effect->numParams<kParamCount,"packaged MPC effect advertises the compact parameter count");
     auto& plugin=*static_cast<Virion*>(effect->object);
+    const bool grouped=plugin.groupedHostParameters();
+    const bool reordered=grouped || plugin.sortedHostParameters();
     int holes=0,canonicalAliases=0,automation=0;
     for(int physical=0;physical<effect->numParams;++physical) {
         const int canonical=plugin.canonicalHostParameter(physical);
@@ -4430,27 +4704,46 @@ void testCompactHostParameters() {
         canonicalAliases+=canonical!=physical;
         if(canAutomate && plugin.param(canonical).id.rfind("browser.",0)!=0) {
             ++automation;
-            check(plugin.sortedHostParameters() || alias==physical,"legacy sound automation stays pinned; sorted profiles explicitly reindex it");
+            if(!reordered)check(alias==physical,"legacy MPC sound automation retains its existing numeric index");
         }
         check(plugin.hostParameter(canonical)==physical && effect->getParameter(effect,physical)==plugin.hostParameterValue(canonical),
               "published parameters have a reversible, readable canonical binding");
     }
-    check((plugin.sortedHostParameters()?holes==0:holes>0) && canonicalAliases && automation,"compact build exercises dense sorted or legacy sparse mappings and automation");
+    check(canonicalAliases && automation,"compact build exercises canonical editor aliases and sound automation");
+    check(reordered?holes==0:holes>0,"reordered host slots are dense and legacy slots preserve their holes");
+    if(grouped) {
+        int previous=-1;
+        for(const char* id:{"gain","oscillatorMix","amplitude.attack","cutoffHz","lfo0.rateHz",
+                            "matrix0.source","arpeggiator.pattern","effects.delayMix","keyMode",
+                            "browser.category","visual.settings.health"}) {
+            const int index=plugin.hostParameter(indexOf(plugin,id));
+            check(index>previous,"the actual host slots follow the parameter group order");
+            previous=index;
+        }
+    }
     check(plugin.hostParameter(indexOf(plugin,"source0.algorithm.nativeRequired"))==-1 &&
           plugin.hostParameter(kBrowserCommandIndex)==-1,"hidden engine routing metadata and the unused shared browser command leave the host surface");
+    testEnvelopeHostParameters(*effect,plugin,false);
+    if(!plugin.sortedHostParameters())testGroupedHostParameterNames(*effect,plugin);
+    for(const auto* readouts:{&kFilterAvailableParameters,&kFilterCutoffParameters,&kFilterQParameters}) {
+        for(int canonical:*readouts) {
+            const int physical=plugin.hostParameter(canonical);
+            check(physical>=0,"the native filter readout is published");
+            const float before=effect->getParameter(effect,physical);
+            effect->setParameter(effect,physical,before<.5f?1.f:0.f);
+            check(effect->getParameter(effect,physical)==before,"host writes cannot replace derived filter readouts");
+        }
+    }
     for(const int index:kBrowserLoads)check(plugin.hostParameter(index)>=0,"every preset row retains its direct MPC load action");
 
-    const int amount=indexOf(plugin,"mod31.amount");
-    const int amountHost=plugin.hostParameter(amount);
-    check(amountHost>=0,"the last modulation route is still editable");
     // This is the SDK's old ID-based state format without appended parameters.
     const auto state=parameterPrefixState(plugin,kBrowserCommandIndex);
-    const float saved=plugin.getNormalised(amount);
-    const float edit=plugin.param(amount).toNormalised(13);
-    effect->setParameter(effect,amountHost,edit);
-    check(effect->getParameter(effect,amountHost)==edit,"published automation still reaches the last modulation route");
+    const int gainHost=plugin.hostParameter(0);
+    const float saved=plugin.getNormalised(0);
+    effect->setParameter(effect,gainHost,.37f);
+    check(effect->getParameter(effect,gainHost)==.37f,"published automation still reaches an existing sound parameter");
     check(effect->dispatcher(effect,effSetChunk,1,VstIntPtr(state.size()),const_cast<uint8_t*>(state.data()),0)==1 &&
-          effect->getParameter(effect,amountHost)==saved,"an old ID-based chunk restores through the compact interface");
+          effect->getParameter(effect,gainHost)==saved,"an old ID-based chunk restores through the compact interface");
     const std::array<float,3> bendEdits{{76,0,1}};
     for(size_t i=0;i<bendEdits.size();++i) {
         const int canonical=kPitchBendParameters[i],physical=plugin.hostParameter(canonical);
@@ -4634,7 +4927,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--missing-native-wave"){testPartialNativeSelection();return 0;}
     auto plugin=std::make_unique<Virion>();
     check(plugin->numParams()==kParamCount && plugin->numPrograms()==256,"stable parameters and all 256 EDM programs");
-    const auto init=[](Virion& p){for(const int i:kEditableParameters)p.set(i,p.param(i).def);for(const int i:kSourceTypeParameters)p.set(i,0);p.reset();};
+    const auto init=[](Virion& p){resetEditableParameterFixture(p);for(const int i:kSourceTypeParameters)p.set(i,0);p.reset();};
     check(plugin->param(0).id=="gain","parameter 0 is the existing Patch gain");
     // All native fields survive direct bindings; float host storage has float precision.
     auto native=virion::presets::make("motion");native.arpeggiator.pattern=0;
@@ -4643,7 +4936,8 @@ int main(int argc,char** argv) {
     native.ti2FineRaw=17;native.ti2OscInitPhase=64;native.ti2WavePhase=true;
     native.ti2GrainMode[1]=7;native.hyperDensity[0]=96;native.wavetableSharpness[2]=127;
     native.arpeggiator.steps[31]={17,81,false};
-    native.modulation[31]={virion::ModSource::aftertouch,virion::ModDestination::classicShape3,2.125};
+    native.modulationMatrix.back().source=virion::ModSource::aftertouch;
+    native.modulationMatrix.back().targets.back()={virion::ModDestination::classicShape2,2.125};
     const auto values=valuesForPatch(native);
     virion::Patch copy;applyNative(copy,[&](int index){return double(values[size_t(index)]);});
     std::vector<double> original;
@@ -4660,7 +4954,9 @@ int main(int argc,char** argv) {
         "internal source metadata survives state binding without exposing automation controls");
     std::array<float,kParamCount> macroValues{};std::copy(values.begin(),values.end(),macroValues.begin());macroValues[3]=100;
     const auto macroPatch=Virion::makePatch(macroValues);
-    check(macroPatch.modulation[31].source==native.modulation[31].source && macroPatch.modulation[31].amount==native.modulation[31].amount,"macros do not steal the final modulation slot");
+    check(macroPatch.modulationMatrix.back().source==native.modulationMatrix.back().source &&
+          macroPatch.modulationMatrix.back().targets.back().amount==native.modulationMatrix.back().targets.back().amount,
+          "macros preserve the final typed matrix target");
     // Zero-ms stages and full FM amount are reachable through the adapter.
     check(plugin->param(indexOf(*plugin,"amplitude.attack")).min==0,"instant attack remains reachable");
     check(plugin->param(indexOf(*plugin,"fmAmount")).max==48,"full native FM range exposed");

@@ -249,12 +249,6 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         else warn("Serial crossfeed for this filter/saturation combination remains separately scoped.");
     }
 
-    std::size_t slots = 0;
-    const auto route = [&](ModSource from, ModDestination to, double amount) {
-        if (amount == 0.0 || from == ModSource::none) return;
-        if (slots == patch.modulation.size()) { warn("Native modulation-slot capacity exceeded; route retained only in source."); return; }
-        patch.modulation[slots++] = {from, to, amount};
-    };
     patch.filter1EnvelopeOctaves=8*normal(get(44));patch.filter2EnvelopeOctaves=8*normal(get(45));
     patch.filter1EnvelopePositive=get(158)!=0;patch.filter2EnvelopePositive=get(159)!=0;
     patch.filter1KeyTracking=2*bipolar(get(46));patch.filter2KeyTracking=2*bipolar(get(47));
@@ -346,99 +340,53 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         const auto clock = get(149);
         if(clock && clock < beats.size()) { ti.lfo3Sync = true; ti.lfo3Beats = beats[clock]; }
     } else {
-        route(ModSource::lfo1, ModDestination::pulseWidth, patch.ti2ClassicPulseWidth?ti2::classicPulseDepth(get(76)):0.45*bipolar(get(76)));
-        route(ModSource::lfo2, ModDestination::cutoff1, 8.0*bipolar(get(88)));
-        route(ModSource::lfo2, ModDestination::cutoff2, 8.0*bipolar(get(89)));
-        route(ModSource::lfo2, ModDestination::pan, bipolar(get(90)));
+        ti.portableFixedLfo = true;
+        ti.lfo1Depths[2] = rawDepth(76);
+        ti.lfo2Depths[2] = rawDepth(88);
+        ti.lfo2Depths[3] = rawDepth(89);
+        ti.lfo2Depths[4] = rawDepth(90);
         if(source.parameters[74] == source.parameters[75])
-            route(ModSource::lfo1, ModDestination::pitch, 12.0*bipolar(get(74)));
+            ti.lfo1Depths[0] = ti.lfo1Depths[1] = rawDepth(74);
     }
 
-    if (!ti.enabled) {
-        const auto matrixSource = [](unsigned from) {
-            switch (from) {
-            case 2: return ModSource::aftertouch;
-            case 3: return ModSource::modWheel;
-            case 19: return ModSource::amplitudeEnvelope;
-            case 20: return ModSource::filterEnvelope;
-            case 21: return ModSource::lfo1;
-            case 22: return ModSource::lfo2;
-            case 24: return ModSource::velocity;
-            case 26: return ModSource::key;
-            case 38: return ModSource::envelope1;
-            case 39: return ModSource::envelope2;
-            default: return ModSource::none;
+    struct MatrixOffsets { std::size_t source; std::array<std::size_t,3> destinations; };
+    constexpr std::array<MatrixOffsets,6> matrixOffsets{{
+        {192,{{193,346,348}}}, {195,{{196,198,350}}}, {200,{{201,203,205}}},
+        {231,{{232,352,354}}}, {234,{{235,356,358}}}, {237,{{238,360,362}}}
+    }};
+    for (std::size_t i=0;i<matrixOffsets.size();++i) {
+        const auto& offsets=matrixOffsets[i];
+        if (ti.enabled) {
+            auto& slot=ti.slots[i];
+            auto& original=result.performance.matrix[i];
+            original.source=slot.source=get(offsets.source);
+            for (std::size_t leg=0;leg<offsets.destinations.size();++leg) {
+                const auto offset=offsets.destinations[leg];
+                slot.destinations[leg]=get(offset);
+                slot.amounts[leg]=rawDepth(offset+1);
+                original.legs[leg]={slot.destinations[leg],source.parameters[offset+1]};
             }
-        };
-        struct MatrixOffsets { std::size_t source; std::array<std::size_t,3> destinations; };
-        constexpr std::array<MatrixOffsets,6> matrixOffsets{{
-            {192,{{193,346,348}}}, {195,{{196,198,350}}}, {200,{{201,203,205}}},
-            {231,{{232,352,354}}}, {234,{{235,356,358}}}, {237,{{238,360,362}}}
-        }};
-        const auto matrixTarget = [&](ModMatrixSlot& slot, std::size_t target, std::size_t sourceOffset, std::size_t destinationOffset) {
-            const auto from = source.parameters[sourceOffset], to = source.parameters[destinationOffset];
-            if (!to) return;
-            const double amount = bipolar(source.parameters[destinationOffset+1]);
-            ModDestination nativeDestination = ModDestination::none;
-            double scale = 1.0;
-            switch (to) {
-            case 1: nativeDestination = ModDestination::amplitude; break;
-            case 3: nativeDestination = ModDestination::pan; break;
-            case 4: nativeDestination = ModDestination::pitch; scale = 48; break;
-            case 20: nativeDestination = ModDestination::oscillatorMix; break;
-            case 24: nativeDestination = ModDestination::cutoff1; scale = 8; break;
-            case 25: nativeDestination = ModDestination::cutoff2; scale = 8; break;
-            default: break;
-            }
-            if (nativeDestination != ModDestination::none) slot.targets[target] = {nativeDestination,amount*scale};
-            if (from && amount!=0.0) {
-                if (slot.source==ModSource::none || nativeDestination==ModDestination::none)
-                    warn("Unsupported matrix source/destination " + std::to_string(from) + "/" + std::to_string(to));
-                else mapped[sourceOffset] = mapped[destinationOffset] = mapped[destinationOffset+1] = true;
-            }
-        };
-        for (std::size_t i=0;i<matrixOffsets.size();++i) {
-            const auto& offsets=matrixOffsets[i];
+        } else {
             auto& slot=patch.modulationMatrix[i];
-            slot.source=matrixSource(source.parameters[offsets.source]);
-            const auto targets=tiMatrixOriginalTargetCounts[i];
-            for (std::size_t n=0;n<targets;++n) matrixTarget(slot,n,offsets.source,offsets.destinations[n]);
+            const auto from=source.parameters[offsets.source];
+            slot.source=virusMatrixSource(from);
+            for (std::size_t leg=0;leg<tiMatrixOriginalTargetCounts[i];++leg) {
+                const auto offset=offsets.destinations[leg];
+                const auto to=source.parameters[offset];
+                if (!to) continue;
+                const auto amount=bipolar(source.parameters[offset+1]);
+                const auto destination=virusMatrixDestination(to);
+                if (destination) slot.targets[leg]={destination->destination,amount*destination->scale};
+                if (from && amount!=0.0) {
+                    if (slot.source==ModSource::none || !destination)
+                        warn("Unsupported matrix source/destination " + std::to_string(from) + "/" + std::to_string(to));
+                    else mapped[offsets.source]=mapped[offset]=mapped[offset+1]=true;
+                }
+            }
         }
-    } else {
-        // Retain route addresses for older project chunks that predate the raw matrix.
-        std::size_t legacySlots = 0;
-        for (unsigned offset : {76u,88u,89u,90u}) legacySlots += source.parameters[offset] != 64;
-        legacySlots += source.parameters[74] == source.parameters[75] && source.parameters[74] != 64;
-        struct MatrixRoute {
-            std::size_t sourceOffset, destinationOffset, amountOffset;
-            std::size_t slot, leg;
-        };
-        // Visit the original routes before the TI extensions, in wire-page order.
-        constexpr std::array<MatrixRoute,18> rows{{
-            {192,193,194,0,0}, {195,196,197,1,0}, {195,198,199,1,1},
-            {200,201,202,2,0}, {200,203,204,2,1}, {200,205,206,2,2},
-            {231,232,233,3,0}, {234,235,236,4,0}, {237,238,239,5,0},
-            {192,346,347,0,1}, {192,348,349,0,2}, {195,350,351,1,2},
-            {231,352,353,3,1}, {231,354,355,3,2}, {234,356,357,4,1},
-            {234,358,359,4,2}, {237,360,361,5,1}, {237,362,363,5,2}
-        }};
-        for (const auto& row : rows) {
-            const auto [sourceOffset,destinationOffset,amountOffset,slot,leg] = row;
-            auto& group = ti.slots[slot];
-            group.source = get(sourceOffset);
-            group.destinations[leg] = get(destinationOffset);
-            group.amounts[leg] = rawDepth(amountOffset);
-            auto& originalSlot = result.performance.matrix[slot];
-            originalSlot.source = group.source;
-            auto& originalLeg = originalSlot.legs[leg];
-            originalLeg.destination = group.destinations[leg];
-            originalLeg.amount = source.parameters[amountOffset];
-            if (originalLeg.amount != 64 && originalLeg.destination && virusMatrixDestination(originalLeg.destination) &&
-                virusMatrixSource(originalSlot.source) != ModSource::none)
-                originalLeg.nativeRoute = static_cast<std::int8_t>(legacySlots++);
-        }
+    }
+    if (ti.enabled) {
         patch.modulationEnvelopes[0] = envelope(336); patch.modulationEnvelopes[1] = envelope(341);
-        result.performance.nativeRouteCount = static_cast<std::uint8_t>(legacySlots);
     }
     if (patch.oscillator3Routing == Oscillator3Routing::classic && !oscillator3LevelInUse(patch))
         patch.oscillator3Routing = Oscillator3Routing::off;

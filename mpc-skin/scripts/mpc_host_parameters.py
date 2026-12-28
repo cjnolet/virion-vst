@@ -1,4 +1,4 @@
-"""Publish a physically sorted host interface for the standalone MPC skin."""
+"""Publish only the parameter handles used by the standalone MPC skin."""
 
 import argparse
 from collections import defaultdict
@@ -11,11 +11,13 @@ from build_mpc_skin import dump_tui, readable_size
 from mpc_choice_panels import PAGE_SIZE
 from mpc_graphics import NATIVE_MPC_PARAMETER_LIMIT, native_mpc_parameter_aliases
 from mpc_navigation import get
-from mpc_parameter_catalog import catalog, sort_key
+from mpc_parameter_catalog import sort_key
 
 
 PROFILE_NAME = 'virion-mpc-parameters.profile'
-PROFILE_VERSION = 'VIRION_MPC_PARAMETERS_2'
+PROFILE_VERSION = 'VIRION_MPC_PARAMETERS_1'
+# V2 stored separate picker names. V3 keeps the live host names and stores only the permutation.
+GROUPED_PROFILE_VERSION = 'VIRION_MPC_PARAMETERS_3'
 HANDLE = re.compile(r'\bParameter (\d+)\b')
 
 
@@ -120,8 +122,8 @@ def install_shared_picker(ui, definitions, tabs, physical):
             '0 0 1280 628',handle('cursor'),focus='Yes',gates=[f"IndexedEnabling/1/2/{handle('open')}"]))
 
 
-def project(ui, tui, qlinks, parameters):
-    """Assign section/alphabetic host indices and rewrite every skin/Q-Link reference."""
+def project(ui, tui, qlinks, parameters, *, grouped=False):
+    """Project the skin and Q-Links onto one shared host parameter ordering."""
     page = get(tui, 'pageData')
     definitions = get(get(page, 'componentDefinitions'), 'localComponentDefinitions')
     definitions[:] = reachable_definitions(page)
@@ -144,6 +146,9 @@ def project(ui, tui, qlinks, parameters):
              *(get(row, 'Q-Links') for row in get(get(qlinks, 'Screen Mode Q-Links'), 'map'))]
     link_indices = {index for mapping in links for _, index in mapping if index >= 0}
     used = bindings(tabs) | bindings(definitions) | link_indices
+    hidden = {physical[p['id']] for p in parameters if p.get('hostHidden') or p.get('retired')}
+    if used & hidden:
+        raise ValueError('MPC skin references an unpublished parameter')
     # Preserve the existing read-only diagnostic slot. The Settings lamps
     # use the older combined health handle for native visibility.
     used.add(physical['visual.settings.voiceSteal'])
@@ -154,14 +159,27 @@ def project(ui, tui, qlinks, parameters):
     canonical = {physical: index for index, physical in aliases.items()}
     sound = {aliases.get(index, index) for index, parameter in enumerate(parameters)
              if not parameter.get('readonly') and not parameter['id'].startswith(('browser.', 'ui.', 'visual.'))}
-    # Pre-release host interface: the numeric VST order is the picker order.
-    # Every skin handle and Q-Link is rewritten through this same permutation.
-    names=catalog(parameters)
-    ordered=sorted(used | sound,key=lambda old:sort_key(canonical.get(old,old),parameters,names))
-    count=len(ordered)
-    if count>NATIVE_MPC_PARAMETER_LIMIT or count>=len(parameters):
-        raise ValueError('The native skin exceeds the MPC parameter range')
-    remap={old:new for new,old in enumerate(ordered)}
+    published = used | sound
+    count = len(published) if grouped else max(max(sound) + 1, len(published))
+    if not all(0 <= index < NATIVE_MPC_PARAMETER_LIMIT for index in published) or count >= len(parameters):
+        raise ValueError('The full skin cannot be compacted within the MPC parameter range')
+    if grouped:
+        ordered = sorted(published, key=lambda old: sort_key(canonical.get(old, old), parameters))
+        remap = {old: new for new, old in enumerate(ordered)}
+    else:
+        # The legacy profile keeps sound automation and former automation slots pinned.
+        reserved = {aliases.get(index, index) for index, parameter in enumerate(parameters)
+                    if parameter.get('reserveHostSlot')}
+        browser_commands = {aliases.get(index, index) for index, parameter in enumerate(parameters)
+                            if parameter['id'] in ('browser.previous', 'browser.next') or
+                            parameter['id'].startswith('browser.load.')}
+        remap = {index: index for index in published if index < count}
+        free = (index for index in range(count) if index not in remap and index not in reserved and index not in browser_commands)
+        for index in sorted(used - remap.keys()):
+            slot = next(free, None)
+            if slot is None:
+                raise ValueError('No spare MPC handle for the remaining editor controls')
+            remap[index] = slot
 
     replacements = get(page, 'replacementStrings')
     replacements[:] = [row for row in replacements
@@ -176,21 +194,20 @@ def project(ui, tui, qlinks, parameters):
     return rewrite(tui, remap), projection
 
 
-def install(ui, plugin_folder, parameters_path):
+def install(ui, plugin_folder, parameters_path, *, grouped=False):
     skins = plugin_folder / 'Plugin Skins'
     tui_path = skins / 'TUI.json'
     links_path = skins / 'Q-Links.json'
     tui = json.loads(tui_path.read_text(), object_pairs_hook=ui.Obj)
     links = json.loads(links_path.read_text(), object_pairs_hook=ui.Obj)
     parameters = json.loads(parameters_path.read_text())
-    projected, mapping = project(ui, tui, links, parameters)
+    projected, mapping = project(ui, tui, links, parameters, grouped=grouped)
     tui_path.write_text(dump_tui(ui, projected) + '\n')
     links_path.write_text(ui.dump_json(links) + '\n')
     profile = plugin_folder / 'Content' / PROFILE_NAME
-    names=catalog(parameters)
-    profile.write_text(f'{PROFILE_VERSION} {len(parameters)} {len(mapping)}\n' +
-                       ' '.join(map(str,mapping))+'\n'+
-                       '\n'.join(names[index] for index in mapping)+'\n')
+    version = GROUPED_PROFILE_VERSION if grouped else PROFILE_VERSION
+    profile.write_text(f'{version} {len(parameters)} {len(mapping)}\n' +
+                       ' '.join(map(str, mapping)) + '\n')
     bound = sum(index >= 0 for index in mapping)
     print(f'MPC parameters: {len(mapping)} advertised slots, {bound} bound, from {len(parameters)} internal values.')
 
@@ -200,10 +217,12 @@ def main():
     parser.add_argument('--sdk', type=Path, required=True)
     parser.add_argument('--plugin', type=Path, required=True)
     parser.add_argument('--parameters', type=Path, required=True)
+    parser.add_argument('--group-by-prefix', action='store_true',
+                        help='Group the physical host order by parameter prefix')
     args = parser.parse_args()
     sys.path.insert(0, str(args.sdk / 'tools'))
     import gen_ui as ui
-    install(ui, args.plugin, args.parameters)
+    install(ui, args.plugin, args.parameters, grouped=args.group_by_prefix)
 
 
 if __name__ == '__main__':

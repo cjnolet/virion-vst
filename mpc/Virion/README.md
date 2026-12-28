@@ -8,7 +8,7 @@ of the latest build, including the filter frame update, is pending.
 
 ## Install
 
-Unzip `virion-0.1.30-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.31-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -207,16 +207,37 @@ aliases in retired graph slots for controls above that range. Presets and
 saved projects continue to use the original parameter IDs.
 
 Standalone MPC builds publish the handles used by reachable skin controls,
-plots, and Q-Links, plus the existing sound automation parameters. Unused
-indices below the last automation slot stay blank so older MPC automation
-keeps its numeric mapping. The SDK requires a contiguous index space.
-Desktop builds retain the full list. To build the standalone package with
-the original numeric interface, pass `--full-host-parameters` to `scripts/build_mpc.py`.
+plots, and Q-Links, plus the sound automation parameters. The compact host
+list groups parameters by their prefixes, including **Osc**, **Env**,
+**Filter**, **LFO**, **Arp**, and **FX**. The MPC pickers are flat lists.
+Virion groups the numeric slots directly and remaps its skin and factory
+Q-Links to the same controls.
+
+Plugin state and presets still use canonical parameter IDs. Existing MPC
+automation lanes and manual Q-Link assignments use numeric slots and need
+the previous ordering or reassignment. Build with `--legacy-host-order` to
+keep the previous compact ordering. Desktop builds and standalone builds
+with `--full-host-parameters` retain the full parameter list.
 
 The **MATRIX** page shows all six slots in a single matrix. Each row has one
-source and three destination and depth pairs. **TI** shows the original TI
-mapping. **Native** shows grouped routes saved by Virion. The same Q-Links
-edit the source and depths in the selected view.
+source and three destination and depth pairs. **TI** selects the original TI
+mapping. **Native** selects the grouped routes saved by Virion. The selected
+matrix is the one that plays. Use the screen and Q-Links to edit its controls.
+Matrix controls are excluded from host automation.
+
+**Arp Input** is a modulation source. The TI destination list includes
+**Arp Note Length**, **Arp Swing Factor**, and **Arp Pattern**. Other Arp
+settings are ordinary controls or Soft Knob assignments. The Native picker
+offers a subset of the TI destinations and keeps the original stored ordinals.
+Oscillator 3's direct wavetable-position and shape routes are inactive in
+older Native presets. In Slave mode, Oscillator 3 still follows Oscillator
+2's shape modulation. Older Native presets can retain their combined
+pulse-width route. Use the TI view for new oscillator-specific pulse-width
+assignments.
+
+The TI picker omits SysEx destination code 88. The Access manual describes
+Osc Initial Phase modulation, and its TI2 code and runtime behavior still
+need verification. A stored route to code 88 displays as Off and is inactive.
 
 The standalone skin shares one option picker on each tab. Tap a selector
 to open it, turn the data wheel to browse, then press the wheel or tap an
@@ -587,7 +608,7 @@ defaults. Older Virion formats still load. Files over
 
 Macros leave base parameter values intact and never consume a modulation slot.
 
-The MOD function key cycles through **ENV**, **LFO**, and **MOD**. The
+The MOD function key cycles through **ENV**, **LFO**, and **MATRIX**. The
 matrix has six slots. Each row has one source, three destinations, and three
 signed amounts. Set a destination to **Off** to disable that route. TI SysEx
 imports keep supported assignments in their original slot. Routing is saved
@@ -607,7 +628,7 @@ Place them inside the plugin folder's **Content** directory, with these names:
 | `ti-wavetables.vwt` | Native sampled wavetable playback |
 | `classic-waveforms.vcw` | Native classic spectral-wave playback |
 | `ti2-arpeggiator.patterns` | Factory arp-pattern data |
-| `ti2-envelope.tables` | Optional TI2 amplitude stages; valid version-2 tables required |
+| `ti2-envelope.tables` | Recovered TI2 amp and filter envelopes, required by TI presets, version 2 or later |
 
 Resources load when a new plugin instance is created. After adding a resource,
 remove and re-add the plugin instance. Preserve your project first. Project state
@@ -617,9 +638,7 @@ in the public source repository. No firmware is bundled.
 
 Selecting a mode requiring a missing resource silences the patch and reports
 which library is missing through the read-only Resource Status parameter.
-Return to a supported analytic waveform,
-user arp pattern 0, or ordinary amplitude mode to recover. There is no hidden saw
-fallback. Optional TI2 amplitude tables require 44.1 or 48 kHz operation.
+Recovered envelope stages run at a 44.1 or 48 kHz engine rate.
 
 ## Build and verification
 
@@ -638,7 +657,7 @@ setup. The local native adapter test needs a C++17 compiler.
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.30-mpc.zip` — candidate installable package.
+- `dist/virion-0.1.31-mpc.zip` — candidate installable package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 
@@ -649,9 +668,8 @@ visitor inside the audio callback.
 
 ## Current limits
 
-TI imports use six matrix slots with three destinations each and three
-playback LFOs. The two LFO plots update automatically. Older Virion projects
-retain their saved native modulation routes. Exact TI2 transfer functions,
+TI imports use three playback LFOs. The two LFO plots update automatically.
+Exact TI2 transfer functions,
 external audio-input modulation, vocoder, Atomizer input and 16-part multi
 mode remain open. TI SysEx and MIDI banks load through the drive-root Virion/Patches/
 folder or repository CLI. Host project and preset state preserve the original
@@ -685,12 +703,12 @@ are implemented with native approximations. Existing native field IDs and
 older preset loading are preserved. New SysEx imports populate these controls
 instead of hiding the envelope/keyfollow values in modulation slots.
 
-Saturation type remains stored only. With the envelope tables installed,
-both AMP and filter use the recovered TI2 envelopes. The regular ADSR controls
-edit the active envelopes. Filter Common contains the filter sustain slope,
-and the AMP panel contains its sustain slope and velocity amount. Fresh SysEx
-imports retain the original envelope bytes. Older MPC presets are adapted from
-their saved ADSR values when a recovered envelope was inactive.
+With valid envelope tables installed, Virion always uses the recovered TI2
+amp and filter envelopes. Each has one set of ADSR controls. Filter Common
+contains the filter sustain slope, and the amp panel contains its sustain
+slope and velocity amount. SysEx imports retain the original envelope bytes.
+Older MPC presets without stored envelope bytes derive them from their
+saved ADSR values.
 Split remains a parallel approximation, and analog modes require a
 private filter resource. The builder copies an existing local
 `private/filter-integration/ti2-filter-v2.tables` into ignored Content when present;

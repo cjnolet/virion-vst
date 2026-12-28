@@ -266,32 +266,18 @@ def build_pages(parameters,*,native_tabs=False):
     used.update(table[f'lfo{i}.waveform'] for i in range(2))  # Legacy automation remains published.
     page('LFO','LOW FREQUENCY OSCILLATORS',[key for i in range(2) for key in
          (f'ui.lfo{i}.waveform',f'lfo{i}.rateHz',f'lfo{i}.tempoSync',f'lfo{i}.beatsPerCycle')],'lfopanels')
-    def native_matrix():
-        page('MOD','NATIVE MATRIX',[
-            key for slot in range(6)
-            for key in [f'matrix{slot}.source',*(f'matrix{slot}.target{n}.{field}'
-                for n in range(3) for field in ('destination','amount'))]
-        ],'modmatrix')
-    if native_tabs:
-        used.update(table[f'mod{row}.{field}'] for row in range(32)
-                    for field in ('source','destination','amount'))
-        keys=[]
-        for slot in range(6):
-            prefix=f'ui.tiMatrix.{slot}'
-            keys.extend([prefix+'.source']+
-                        [f'{prefix}.{field}{leg}' for leg in range(3) for field in ('dest','amount')])
-            keys.extend([f'matrix{slot}.source']+
-                        [f'matrix{slot}.target{leg}.{field}' for leg in range(3) for field in ('destination','amount')])
-        page('MOD','MATRIX',keys,'tiMatrix')
-        for slot in range(1,8):
-            page('MOD',f'MODULATION {4*slot+1:02d} - {4*slot+4:02d}',[],'reserved')
-            pages[-1]['native_hidden']=True
-    else:
-        native_matrix()
-        for start,end in [(0,8),*((start,start+4) for start in range(8,32,4))]:
-            page('MOD',f'LEGACY ROUTES {start+1:02d} - {end:02d}',
-                 [f'mod{i}.{field}' for i in range(start,end) for field in ('source','destination','amount')],'modlist')
-            pages[-1]['first_route']=start
+    keys=[]
+    for slot in range(6):
+        prefix=f'ui.tiMatrix.{slot}'
+        keys.extend([prefix+'.source']+
+                    [f'{prefix}.{field}{leg}' for leg in range(3) for field in ('dest','amount')])
+        prefix=f'matrix{slot}'
+        keys.extend([prefix+'.source']+
+                    [f'{prefix}.target{leg}.{field}' for leg in range(3) for field in ('destination','amount')])
+    page('MOD','MATRIX',keys,'tiMatrix')
+    for ordinal in mpc_navigation.RETIRED_MATRIX_PAGES:
+        page('MOD',f'RESERVED {ordinal}',[],'reserved')
+        pages[-1]['native_hidden']=True
     for stage,groups in enumerate(mpc_extra_panels.FX_STAGES):
         page('FX',f'STEP {stage+1} / 2', ['effects.expanded']+['effects.'+key for _,keys in groups for key in keys],'effectpanels')
         pages[-1]['fx_stage']=stage
@@ -756,7 +742,7 @@ def build(sdk, *, native_tabs=False):
             pass
         elif mpc_source_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,rects=rects,define=define,label=label,control=control,definitions=definitions,line_segment=line_segment,graph_shield=graph_shield),native_tabs=native_tabs):
             pass
-        elif mpc_ti_matrix.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,rects=rects,define=define,label=label)):
+        elif mpc_ti_matrix.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,define=define,label=label,native_tabs=native_tabs)):
             pass
         elif mpc_extra_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,sub=sub,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,rects=rects,define=define,label=label,control=control,graph_image=graph_image,line_segment=line_segment,graph_shield=graph_shield)):
             pass
@@ -895,8 +881,6 @@ def build(sdk, *, native_tabs=False):
                 row,col=divmod(n,4);x=24+310*col
                 compact=page['kind'] in ('oscillators','filtergraph');y=(280+76*row if page['kind']=='oscillators' else 326+80*row) if compact else 94+122*row
                 if index is None:
-                    if page['kind'] in ('routes','steps'):
-                        d.text((x+144,y+50),('ROUTE ' if page['kind']=='routes' else 'STEP ')+f'{sub*4+row+1:02d}',font=font(25,True),fill=MUTED,anchor='mm')
                     continue
                 height=70 if compact else 110
                 d.rounded_rectangle((x-3,y-3,x+291,y+height+3),radius=8,fill=PANEL,outline=EDGE)
@@ -923,18 +907,20 @@ def build(sdk, *, native_tabs=False):
         qlinks.append(ui.obj(('Tab',section_names.index(section)+1),('SubTab',sub+1),('Bank Direction',bank_direction),('Q-Links',ui.Obj(list(mapping.items())))))
         layout.append(dict(**page,slots=slots,**panel,function_key=section_names.index(section),subtab=sub,qlink_rects=rects,bank_direction=bank_direction))
     selector_count=mpc_control_theme.install(ui,definitions,tabs,layout,params,out,label)
-    mpc_navigation.write_header(PROJECT/'src/Navigation.hpp',layout,qlinks,params,native_tabs=native_tabs)
+    page_qlink_targets=mpc_navigation.write_header(PROJECT/'src/Navigation.hpp',layout,qlinks,params,native_tabs=native_tabs)
     mpc_choice_panels.install(ui,definitions,tabs,params,label,out,font,native_tabs=native_tabs)
     native_controls(ui,definitions,tabs)
     if native_tabs:
         tabs,qlinks,section_names=mpc_navigation.install_native(ui,definitions,tabs,qlinks,layout,params,label)
         mpc_control_theme.install_parameter_focus(ui,definitions,tabs,params)
     else:
-        tabs,qlinks,section_names=mpc_navigation.install(ui,definitions,tabs,qlinks,layout,params,out,label)
+        tabs,qlinks,section_names=mpc_navigation.install(ui,definitions,tabs,page_qlink_targets,layout,params,out,label)
     replacements=[
-        ui.obj(('key',f'Parameter {i}'),('value',p.get('menuChoices',p.get('choices',['Off','On']))))
+        ui.obj(('key',f'Parameter {i}'),('value',p['choices'] if 'menuValues' in p else
+               p.get('menuChoices',p.get('choices',['Off','On']))))
         for i,p in enumerate(params)
-        if p['id'] not in ('visual.frame','visual.filter.preview','visual.filter.frame','visual.settings.voiceSteal')
+        if not (p.get('retired') or p.get('hostHidden'))
+        and p['id'] not in ('visual.frame','visual.filter.preview','visual.filter.frame','visual.settings.voiceSteal')
         and (p['kind'] in ('choice','bool') or p.get('menuChoices'))]
     if native_tabs:
         if not params[byid['visual.settings.health']].get('menuChoices'):
@@ -1057,7 +1043,7 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding):
             if slot.get('link_state') is not None and round(params[byid['filterCutoffLink']]['default'])!=slot['link_state']:continue
             if slot.get('filter_modes') is not None and round(params[byid[f"filter{slot['filter']+1}Mode"]]['default']) not in slot['filter_modes']:continue
             p=params[slot['index']];x=slot['x'];y=slot['y'];w=slot['w'];style=slot['style']
-            if style in ('mode','fxmini','fxheader','fxenable','chip','dropdown','amount','modSelect','modDepth','browser','source.mode','source.tableSelector','source.fmSelector','subWaveSwitch') or style.startswith('step.'):continue
+            if style in ('mode','fxmini','fxheader','fxenable','chip','modSelect','modDepth','browser','source.mode','source.tableSelector','source.fmSelector','subWaveSwitch') or style.startswith('step.'):continue
             if style in ('sourceFMMode','filterSelect'):
                 d.text((x+w/2,y+11),slot.get('caption') or theme.title(p),font=font(14),fill=WHITE,anchor='mm')
                 if page['kind']=='oscCommon':
@@ -1078,13 +1064,14 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding):
                 else:paste(im,f'knob-{diameter}-{"bi" if "component_index" not in slot and (p["min"]<0 or p["id"] in ("oscillatorMix","tiModulation.noiseColor")) else "uni"}.png',x+(w-diameter)//2,y+(20 if overview else 18 if tight else 22),norm(p))
                 if p['kind']!='bool' or page['kind']!='oscCommon':
                     d.text((x+w/2,y+(113 if overview else 75 if tight else 93)),value(p),font=font(14 if tight else 18 if overview or p['kind']=='bool' else 16),fill=WHITE,anchor='mm')
-            elif style in ('source','sourceWide','sourceTune') and (p['kind']=='choice' or p.get('menuChoices')):
+            elif (style in ('source','sourceWide','sourceTune') and p['id']!='tiModulation.portamento'
+                  and (p['kind']=='choice' or p.get('menuChoices'))):
                 paste(im,f'source-menu-{w}.png',x,y+24)
                 d.text((x+10,y+4),slot['caption'],font=font(15),fill=WHITE)
                 d.text((x+12,y+24+(slot['h']-24)/2),value(p),font=font(21),fill=WHITE,anchor='lm')
                 d.text((x+w-28,y+24+(slot['h']-24)/2),'v',font=font(19),fill=WHITE,anchor='lm')
             elif style=='sourceTune':
-                d.text((x+76,y+4),slot['caption'],font=font(15),fill=MUTED)
+                d.text((x+76,y+4),slot.get('caption') or theme.title(p),font=font(15),fill=MUTED)
                 paste(im,f'knob-64-{"bi" if p["min"]<0 else "uni"}.png',x,y+6,norm(p))
                 d.text((x+76,y+48),value(p),font=font(20),fill=WHITE,anchor='lm')
             elif style=='macro':

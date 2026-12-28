@@ -137,6 +137,10 @@ the oscillator pages. Filter Common holds
 the shared routing and legacy controls. The motion
 preview publishes 31 samples per filter. The settled response uses 157.
 
+**MATRIX** shows six modulation slots with three destinations per slot.
+**TI** and **NATIVE** switch between the two editors for those slots. In the
+single-root skin, an older saved route page opens Matrix.
+
 Classic oscillators use one continuous Shape knob: spectral at 0%, pure saw
 at 50%, and pulse at 100%. The same Wave Select / PW knob continuously
 crossfades the 64 recovered spectral identities below the midpoint; at and

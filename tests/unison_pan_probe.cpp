@@ -44,8 +44,7 @@ virion::Patch fixture(unsigned lanes,bool recovered,unsigned modulation) {
     p.filter1Mode=p.filter2Mode=FilterMode::bypass;
     if(modulation) {
         // Velocity forces cache misses between voices; LFO moves every tick.
-        p.modulation[0]={modulation==1?ModSource::velocity:ModSource::lfo1,
-            ModDestination::pan,.67};
+        p.modulationMatrix[0]={modulation==1?ModSource::velocity:ModSource::lfo1, {{{ModDestination::pan,.67}}}};
     }
     return p;
 }
@@ -60,7 +59,7 @@ int main(int argc,char** argv) {
             auto patch=fixture(lanes,recovered,modulation);
             // The legacy timing CLI sends velocity100 to every note. Key
             // modulation makes its per-note pan distinct without changing it.
-            if(modulation==1)patch.modulation[0].source=ModSource::key;
+            if(modulation==1)patch.modulationMatrix[0].source=ModSource::key;
             std::ofstream out(name);require(savePreset(out,patch));
         }
         return 0;

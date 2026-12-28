@@ -679,7 +679,7 @@ void testFactoryAquarionCoupledArp(double rate) {
             settings.lfos[0].destination == 116 || settings.lfos[1].destination == 116;
         check(plugin.nativeOscillatorsReady() && plugin.getInt(kResourceStatusIndex) == 0 &&
               patch.arpeggiator.mode == virion::ArpMode::chord && settings.enabled &&
-              patternFeedback,
+              virion::usesTIMatrix(patch) && patternFeedback,
               "stock AquarionKS loads its native resources and TI Pattern feedback");
         check(patch.oscillator3Routing == virion::Oscillator3Routing::slave &&
               patch.unison == virion::UnisonCount::two && virion::analogFilterMode(patch.filter1Mode),

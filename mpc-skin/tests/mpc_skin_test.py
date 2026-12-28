@@ -66,7 +66,7 @@ class MpcSkinTests(unittest.TestCase):
                 fnKeyIndex=page['logical_function_key'],fnKeySubIndex=page['logical_subtab'],
                 componentDefinition=cls.defs[page['navigation_component']],
                 qlinkBoundsData=page['qlink_rects'])
-                for page in cls.layout if not page.get('is_more')]
+                for page in cls.layout if not page.get('is_more') and not page.get('native_hidden')]
 
     def _page_tab(self,page):
         if NATIVE_TABS:
@@ -234,8 +234,10 @@ class MpcSkinTests(unittest.TestCase):
         for key in ['ti2PitchControls','ti2CoarseRaw0','ti2KeyfollowRaw1','ti2ClassicCoupled','grain1.mode','hyper0.enabled']:
             param=next(p for p in self.params if p['id']==key)
             self.assertTrue(param['readonly'],key)
+        obsolete=re.compile(r'(?:ui\.choice\.)?mod\d+\.(?:source|destination|amount)(?:\..*)?')
+        self.assertFalse(any(obsolete.fullmatch(parameter['id']) for parameter in self.params))
+        self.assertFalse(any(obsolete.fullmatch(field) for field in fields))
         for n in range(32):
-            for field in ['source','destination','amount']:self.assertIn(f'mod{n}.{field}',fields)
             for field in ['length','velocity','enabled']:self.assertIn(f'arpStep{n}.{field}',fields)
 
     def test_pages_and_touch_targets_fit_the_real_host_area(self):
@@ -253,7 +255,8 @@ class MpcSkinTests(unittest.TestCase):
             with Image.open(PROJECT/'skins'/page['background']) as im:self.assertEqual(im.size,(1280,628))
             self.assertEqual(page['native_background'],'')
             self.assertTrue(page['static_shapes']);self.assertTrue(page['static_text'])
-        self.assertEqual(len(self.logical_pages),sum(not p.get('is_more') for p in self.layout))
+        self.assertEqual(len(self.logical_pages),sum(not p.get('is_more') and not p.get('native_hidden')
+                                                    for p in self.layout))
         self.assertFalse(any(n['componentData']['name']=='Resource status' for n in self._components()))
         main=next(t for t in self.logical_pages if t['fnKeyIndex']==0)
         background=next(n for n in main['componentDefinition']['componentsData'] if n['componentData']['name']=='Native panel background')
@@ -415,6 +418,9 @@ class MpcSkinTests(unittest.TestCase):
                                ('LOW FREQUENCY OSCILLATORS',(3,1))]:
             page=pages[title]
             self.assertEqual((page['logical_function_key'],page['logical_subtab']),position)
+        matrix=pages['MATRIX']
+        self.assertEqual((matrix['page_id'],matrix['logical_function_key'],matrix['logical_subtab']),(11,3,2))
+        self.assertEqual(len(matrix['slots']),2*6*7)
         self.assertEqual(len(self.qlinks['Screen Mode Q-Links']['map']),1)
         for title,detail_title in [('DUAL FILTERS','FILTER COMMON'),('FOUR ENVELOPES','AMPLITUDE DETAIL')]:
             tab=self._page_tab(pages[title])
@@ -2187,6 +2193,23 @@ class MpcSkinTests(unittest.TestCase):
                                  native+f'target{leg}.destination',native+f'target{leg}.amount'])
         self.assertEqual(set(slots),expected)
         self.assertEqual({slot['y'] for slot in slots.values()},set(range(125,506,76)))
+        nodes=tab['componentDefinition']['componentsData']
+        view=f'Parameter {byid["ui.matrix.native"]}'
+        for identity,slot in slots.items():
+            self.assertTrue(self.params[slot['index']]['readonly'],identity)
+            node,=[node for node in nodes if node['componentData']['name']==identity]
+            gate=f'IndexedEnabling/{int(slot["matrix_native"])}/2/{view}'
+            self.assertIn(gate,node['bounds']['additionalInvalidatingHandles'])
+        toggles=[node for node in nodes if node['componentData']['type']=='Button'
+                 and node['componentData']['name'] in ('TI','NATIVE')]
+        self.assertEqual([(node['componentData']['data']['buttonId'],
+                           node['componentData']['data']['numButtonsInGroup']) for node in toggles],[(0,2),(1,2)])
+        self.assertTrue(all(node['handle remapping']['map']==[{'key':'Data','value':view}] for node in toggles))
+        retired={index for index,param in enumerate(self.params) if param['id'].startswith('retired.parameter.')}
+        self.assertTrue(retired)
+        used={int(handle) for _,value in self.sdk_validation.walk(self.tui) if isinstance(value,str)
+              for handle in re.findall(r'\bParameter (\d+)\b',value)}
+        self.assertFalse(used&retired)
         links=self._native_screen_qlinks(tab)
         self.assertEqual([links[f'Q-Link {n}'] for n in range(1,17)],
                          [byid[f'ui.matrix.qlink{n}'] for n in range(16)])
@@ -2734,7 +2757,9 @@ class MpcSkinTests(unittest.TestCase):
         self.assertNotIn('ui.graphRequest.lfos',published)
         for channel in range(2):
             self.assertTrue({f'lfo{channel}.waveform',f'ui.lfo{channel}.waveform',mpc_graphics.end_key('lfo',channel)}<=published)
-        self.assertTrue({'browser.previous','browser.next','mod0.source','mod31.destination'} <= published)
+        self.assertTrue({'browser.previous','browser.next'} <= published)
+        self.assertFalse(any(identity.startswith('retired.parameter.') for identity in published))
+        self.assertFalse(any(re.match(r'(?:ui\.choice\.)?mod\d+\.',identity) for identity in published))
         self.assertTrue({f'browser.load.{row}' for row in range(21)} <= published)
         for slot in range(6):
             for identity in [f'ui.tiMatrix.{slot}.{field}' for field in ('source','dest0','dest1','dest2')]+[
@@ -2769,6 +2794,62 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual({key:mapping[index] if index>=0 else -1 for key,index in row['Q-Links'].items()},
                              self._native_screen_qlinks(tab))
         self.assertLess(len(mapping),len(self.params))
+
+    def test_native_tab_grouped_projection_keeps_the_same_controls(self):
+        self._require_native_tabs()
+        sys.path.insert(0,str(Path(SDK or os.environ['MPC_PLUGIN_SDK'])/'tools'))
+        try:
+            import gen_ui as ui
+            import mpc_host_parameters as host
+            from mpc_parameter_catalog import group, host_name, GROUPS
+        finally:
+            sys.path.pop(0)
+
+        def project(grouped):
+            tui=json.loads((PROJECT/'skins/TUI.json').read_text(),object_pairs_hook=ui.Obj)
+            links=json.loads((PROJECT/'skins/Q-Links.json').read_text(),object_pairs_hook=ui.Obj)
+            tui,mapping=host.project(ui,tui,links,self.params,grouped=grouped)
+            return tui,json.loads(ui.dump_json(links)),mapping
+
+        def canonical_scene(value,mapping):
+            if isinstance(value,ui.Obj):
+                return ui.Obj([(key,canonical_scene(item,mapping)) for key,item in value])
+            if isinstance(value,list):
+                return [canonical_scene(item,mapping) for item in value]
+            if isinstance(value,str):
+                return host.HANDLE.sub(lambda match:f'Parameter {mapping[int(match[1])]}',value)
+            return value
+
+        def canonical_links(links,mapping):
+            rows=[links['Program Mode Q-Links']]
+            rows.extend(row['Q-Links'] for row in links['Screen Mode Q-Links']['map'])
+            for row in rows:
+                for key,index in row.items():
+                    if index>=0:row[key]=mapping[index]
+            return links
+
+        old_tui,old_links,old_mapping=project(False)
+        new_tui,new_links,new_mapping=project(True)
+        self.assertEqual(set(new_mapping),set(old_mapping)-{-1})
+        self.assertEqual(len(new_mapping),len(set(new_mapping)))
+        self.assertEqual(new_mapping[0],0)
+        self.assertNotEqual(new_mapping,[index for index in old_mapping if index>=0])
+        self.assertEqual(ui.dump_json(canonical_scene(new_tui,new_mapping)),
+                         ui.dump_json(canonical_scene(old_tui,old_mapping)))
+        self.assertEqual(canonical_links(new_links,new_mapping),canonical_links(old_links,old_mapping))
+
+        order=[(GROUPS.index(group(self.params[i])),i!=0,host_name(self.params[i]).casefold(),i)
+               for i in new_mapping]
+        self.assertEqual(order,sorted(order))
+        actual={self.params[i]['id']:group(self.params[i]) for i in new_mapping}
+        for identity,expected in {
+            'oscillator3Level':'Osc','tiModulation.portamento':'Osc','amplitude.attack':'Env',
+            'filterCutoffLink':'Filter','lfo0.rateHz':'LFO','ui.lfo1.waveform':'LFO',
+            'ui.arp.velocity.0':'Arp','ui.choice.arpeggiator.mode.open':'Arp',
+            'effects.frequencyShiftHz':'FX','ui.fx.details':'FX','matrix0.source':'Matrix',
+            'keyMode':'Settings','browser.category':'Presets','visual.settings.health':'Editor',
+        }.items():
+            self.assertEqual(actual[identity],expected,identity)
 
     def test_native_tab_dense_wavetable_paths_fit_the_main_and_source_editor_projections(self):
         self._require_native_tabs()

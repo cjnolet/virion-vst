@@ -11,15 +11,15 @@ enum class SubWaveform { sine, square, triangle };
 enum class Oscillator3Routing { legacy, off, slave, classic };
 enum class UnisonCount { one = 1, two, three, four, five, six, seven, eight };
 enum class FilterRouting { serial, parallel, serial6, split };
+enum class MatrixMode { automatic, ti, native };
 enum class ModSource { none, lfo1, lfo2, filterEnvelope, envelope1, envelope2,
                        velocity, key, modWheel, aftertouch, amplitudeEnvelope, arpeggiator };
 enum class ModDestination { pitch, cutoff1, cutoff2, pulseWidth, oscillatorMix, amplitude, pan,
     wavetablePosition1, wavetablePosition2, wavetablePosition3, classicShape1, classicShape2, classicShape3, none };
-struct ModSlot {
-    ModSource source = ModSource::none;
-    ModDestination destination = ModDestination::cutoff1;
-    double amount = 0.0;
-};
+inline constexpr bool hasNativeMatrixDestination(ModDestination destination) noexcept {
+    return destination >= ModDestination::pitch && destination <= ModDestination::none &&
+        destination != ModDestination::wavetablePosition3 && destination != ModDestination::classicShape3;
+}
 struct ModMatrixTarget {
     ModDestination destination = ModDestination::none;
     double amount = 0.0;
@@ -127,13 +127,17 @@ struct Patch {
     EnvelopeSettings filterEnvelope{0.005, 0.25, 0.0, 0.2};
     std::array<EnvelopeSettings, 2> modulationEnvelopes{};
     std::array<LfoSettings, 2> lfos{};
-    std::array<ModSlot, 32> modulation{};
     TIModulationSettings tiModulation;
     EffectsSettings effects;
     ArpSettings arpeggiator;
+    MatrixMode matrixMode = MatrixMode::automatic;
     ModMatrix modulationMatrix{};
 };
 
+inline bool usesTIMatrix(const Patch& patch) noexcept {
+    return patch.matrixMode==MatrixMode::ti ||
+        (patch.matrixMode==MatrixMode::automatic && patch.tiModulation.enabled);
+}
 
 inline bool independentOscillator3(const Patch& patch) noexcept {
     return patch.oscillator3Routing==Oscillator3Routing::classic || patch.oscillator3Routing==Oscillator3Routing::legacy;
@@ -146,12 +150,11 @@ inline bool oscillator3LevelInUse(const Patch& patch) noexcept {
     constexpr unsigned softKnobVolume = 89;
     if (std::find(ti.softDestinations.begin(),ti.softDestinations.end(),softKnobVolume) != ti.softDestinations.end())
         return true;
-    if (!ti.enabled) return false;
     // Matrix and assignable LFO depths can themselves be modulated.
     constexpr unsigned volumeDestination = 97;
-    if (ti.lfos[0].destination == volumeDestination || ti.lfos[1].destination == volumeDestination)
+    if (ti.enabled && (ti.lfos[0].destination==volumeDestination || ti.lfos[1].destination==volumeDestination))
         return true;
-    return std::any_of(ti.slots.begin(),ti.slots.end(),[&](const TIMatrixSlot& slot) {
+    return usesTIMatrix(patch) && std::any_of(ti.slots.begin(),ti.slots.end(),[&](const TIMatrixSlot& slot) {
         return slot.source &&
             std::find(slot.destinations.begin(),slot.destinations.end(),volumeDestination) != slot.destinations.end();
     });
@@ -254,6 +257,8 @@ inline double filterCutoffMaximum(const Patch& patch,double sampleRate,unsigned 
 }
 inline Patch sanitized(Patch patch, double sampleRate) {
     if (int(patch.keyMode) < 0 || int(patch.keyMode) > 5) patch.keyMode = KeyMode::poly;
+    if (patch.matrixMode<MatrixMode::automatic || patch.matrixMode>MatrixMode::native)
+        patch.matrixMode = MatrixMode::automatic;
     if (int(patch.oscillator3Routing) < 0 || patch.oscillator3Routing > Oscillator3Routing::classic)
         patch.oscillator3Routing=Oscillator3Routing::legacy;
     restrictClassicOscillator3(patch);
@@ -327,9 +332,11 @@ inline Patch sanitized(Patch patch, double sampleRate) {
         lfo.rateHz = bounded(lfo.rateHz, 0.01, 40.0, 1.0);
         lfo.beatsPerCycle = bounded(lfo.beatsPerCycle, 0.0625, 64.0, 1.0);
     }
-    for (auto& slot : patch.modulation) slot.amount = bounded(slot.amount, -48.0, 48.0, 0.0);
     for (auto& slot : patch.modulationMatrix)
-        for (auto& target : slot.targets) target.amount = bounded(target.amount, -48.0, 48.0, 0.0);
+        for (auto& target : slot.targets) {
+            if (!hasNativeMatrixDestination(target.destination)) target.destination = ModDestination::none;
+            target.amount = bounded(target.amount, -48.0, 48.0, 0.0);
+        }
     auto& ti = patch.tiModulation;
     ti.bendUp = std::min<unsigned>(ti.bendUp,127);
     ti.bendDown = std::min<unsigned>(ti.bendDown,127);

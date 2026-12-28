@@ -86,9 +86,10 @@ virion::Patch ordinary(unsigned lanes,bool moving,bool glide) {
     p.classicKeyFollowOverride={{true,true}};p.classicKeyFollow={{.5,-.5}};
     if(moving) {
         p.lfos[0].rateHz=17;
-        p.modulation[0]={ModSource::lfo1,ModDestination::pitch,.07};
-        p.modulation[1]={ModSource::key,ModDestination::pitch,.11};
-        p.modulation[2]={ModSource::modWheel,ModDestination::pitch,.2};
+        p.modulationMatrix[0]={ModSource::lfo1, {{{ModDestination::pitch,.07}}}};
+        p.modulationMatrix[1]={ModSource::key, {{{ModDestination::pitch,.11}}}};
+        p.modulationMatrix[2]={ModSource::modWheel, {{{ModDestination::pitch,.2}}}};
+        p.matrixMode=MatrixMode::native;
         p.tiModulation.enabled=true;
         p.tiModulation.slots[0]={26,{{9,14,98}},{{17,-23,11}}};
     }
@@ -104,7 +105,9 @@ void ordinaryCases() {
         render(*e,1024,block);e->pitchBend(-0.);render(*e,513,block);
         e->pitchBend(2.75);e->modWheel(.7);render(*e,1025,block);
         p.oscillator1Semitones=-13;p.oscillator2Semitones=2.5;p.oscillator3Semitones=-7;
-        p.detuneCents=-17;p.classicKeyFollow={{-1,2}};check(e->setPatch(p),"held pitch edit");
+        p.detuneCents=-17;p.classicKeyFollow={{-1,2}};
+        if(moving) p.matrixMode=virion::MatrixMode::ti;
+        check(e->setPatch(p),"held pitch edit");
         render(*e,1025,block);e->pitchBend(-3.125);render(*e,513,block);
         e->allNotesOff();render(*e,1024,block);e->panic();
         e->prepare(rate==48000?44100:48000);e->noteOn(64,90);render(*e,513,block);

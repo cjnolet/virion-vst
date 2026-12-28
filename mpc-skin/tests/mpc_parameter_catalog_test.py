@@ -6,37 +6,33 @@ import unittest
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
-from mpc_parameter_catalog import catalog, section, SECTIONS
+from mpc_parameter_catalog import GROUPS, group, host_name
 
 
 class ParameterCatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.parameters=json.loads((ROOT/'mpc/Virion/parameters.json').read_text())
-        cls.names=catalog(cls.parameters)
-
-    def test_names_are_unique_bounded_and_visible(self):
-        self.assertEqual(len(self.names),len({name.casefold() for name in self.names}))
-        for name in self.names:
-            self.assertLessEqual(len(name.encode('utf-8')),31)
-            self.assertEqual(name,name.strip())
-            self.assertIn(' / ',name)
-            self.assertTrue(all(ord(c)>=32 and ord(c)!=127 for c in name))
+        cls.by_id={parameter['id']:parameter for parameter in cls.parameters}
 
     def test_soft_knobs_are_explicit_without_patch_names(self):
-        byid={p['id']:self.names[i] for i,p in enumerate(self.parameters)}
         for knob in range(3):
-            self.assertEqual(byid[f'ui.qlink.{8+knob}'],f'Main / Soft Knob {knob+1}')
+            parameter=self.by_id[f'ui.qlink.{8+knob}']
+            self.assertEqual(host_name(parameter),f'Soft Knob {knob+1}')
+            self.assertEqual(group(parameter),'Main')
 
     def test_every_section_has_its_intended_prefix(self):
-        examples={'gain':'Main','classic0.shape':'Osc 1','wavetable1.position':'Osc 2',
-                  'oscillator3Level':'Osc 3','fmAmount':'Osc Mix','cutoffHz':'Filters',
-                  'amplitude.attack':'Envelopes','lfo0.rateHz':'LFO 1',
-                  'tiModulation.slot0.amount0':'Modulation','arpeggiator.mode':'Arpeggiator',
-                  'effects.delayMix':'Effects','keyMode':'Settings','browser.previous':'Presets'}
-        byid={p['id']:self.names[i] for i,p in enumerate(self.parameters)}
+        examples={'classic0.shape':'Osc 1','wavetable1.position':'Osc 2',
+                  'oscillator3Level':'Osc Mixer','fmAmount':'Osc FM','cutoffHz':'Filter 1',
+                  'amplitude.attack':'Env Amp','lfo0.rateHz':'LFO 1',
+                  'arpeggiator.mode':'Arp','effects.delayMix':'FX Delay'}
         for identity,prefix in examples.items():
-            self.assertTrue(byid[identity].startswith(prefix+' / '),identity)
+            parameter=self.by_id[identity]
+            self.assertTrue(host_name(parameter).startswith(prefix+' '),identity)
+            self.assertEqual(group(parameter),prefix.split()[0])
+        for identity,category in {'gain':'Main','tiModulation.slot0.amount0':'Matrix',
+                                  'keyMode':'Settings','browser.previous':'Presets'}.items():
+            self.assertEqual(group(self.by_id[identity]),category)
 
     def test_real_project_profile_rewrites_all_numeric_bindings(self):
         sdk=Path(__import__('os').environ['MPC_PLUGIN_SDK'])
@@ -45,16 +41,19 @@ class ParameterCatalogTests(unittest.TestCase):
         import mpc_host_parameters as host
         def read(path):return json.loads(path.read_text(),object_pairs_hook=ui.Obj)
         tui=read(ROOT/'mpc/Virion/skins/TUI.json');links=read(ROOT/'mpc/Virion/skins/Q-Links.json')
-        projected,mapping=host.project(ui,tui,links,self.parameters)
+        projected,mapping=host.project(ui,tui,links,self.parameters,grouped=True)
         self.assertEqual(len(mapping),len(set(mapping)))
         self.assertTrue(all(index>=0 for index in mapping))
         self.assertLessEqual(len(mapping),4096)
-        displayed=[self.names[index] for index in mapping]
-        # Derive expected order from the strings a host actually receives.
-        expected=sorted(displayed,key=lambda name:(SECTIONS.index(name.split(' / ',1)[0]),name.casefold()))
-        self.assertEqual(displayed,expected)
-        self.assertEqual(displayed[0],'Main / Attack')
-        self.assertNotEqual(mapping[0],0)
+        sections=[GROUPS.index(group(self.parameters[index])) for index in mapping]
+        self.assertEqual(sections,sorted(sections))
+        self.assertEqual(mapping[0],0)
+        for section in set(sections):
+            names=[host_name(self.parameters[index]).casefold() for index, item in zip(mapping,sections)
+                   if item==section and index!=0]
+            self.assertEqual(names,sorted(names))
+        self.assertFalse(any(self.parameters[index].get('retired') or
+                             self.parameters[index].get('hostHidden') for index in mapping))
         for handle in host.bindings(projected):self.assertLess(handle,len(mapping))
         maps=[dict(links)['Program Mode Q-Links']]
         maps += [dict(row)['Q-Links'] for row in dict(dict(links)['Screen Mode Q-Links'])['map']]

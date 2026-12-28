@@ -91,12 +91,18 @@ and later presets, and at B:1 in older presets. An Off mode can retain a
 pattern. Pattern 0 selects the saved User sequence.
 
 TI imports retain all six source ordinals and 18 destination/amount pairs.
+The matrix uses up to six slots with three targets per slot. Automatic mode
+chooses the TI representation for full TI imports and the native representation
+for native presets and 256-byte Classic imports. An explicit selection switches
+which six slots play while preserving the other representation's saved values.
 Sources include MIDI controllers and pressure, envelopes, all three LFOs,
 key follow, velocity, random, arpeggiator and constants. Dedicated LFO depths
 and matrix assignments share the oscillator, filter, envelope and effects
-controls. Earlier Virion files retain their flat matrix routes. Physical
-scaling, envelope and trigger rules, and feedback within matrix depth routes
-use native approximations. Classic FM supports the documented internal
+controls. The dedicated LFO controls in Classic imports also stay outside the
+matrix. Earlier native preset files load their other settings and discard old
+flat `mod0` through `mod31` assignments. New saves store only grouped routes.
+Physical scaling, envelope and trigger rules, and feedback within matrix depth
+routes use native approximations. Classic FM supports the documented internal
 modulators. Its depth transfer and the short-attack Punch response are
 approximated. A nonzero static Classic FM amount on the ordinary noncoupled
 internal-source path is applied without requiring a modulation assignment.

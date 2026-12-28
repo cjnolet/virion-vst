@@ -147,7 +147,7 @@ The [default preset library](presets/README.md) now contains both TI EDM banks
 and an index of all 256 patches. Native playback remains pending validation.
 
 Native expansion now includes oscillator 3, stereo unison, ring/FM/sync,
-32 modulation routes, a sample-based 100-slot wavetable player, classic spectral
+a six-slot modulation matrix, a sample-based 100-slot wavetable player, classic spectral
 morphing, and a native TI-pattern arpeggiator. Both default MIDI banks parse in
 C++ without Python. These components do not yet make all EDM patches play with
 correct TI2 sound: complete parameter conversion and several oscillator/effect

@@ -14,6 +14,7 @@ sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
 import mpc_choice_panels
 import mpc_graphics
 import mpc_static_panels
+from build_mpc_skin import readable_size
 
 
 class NativeChoicePanelTests(unittest.TestCase):
@@ -35,6 +36,7 @@ class NativeChoicePanelTests(unittest.TestCase):
         for index,panel in self.panels.items():
             parameter=self.params[index]
             choices=parameter.get('menuChoices',parameter.get('choices',['Off','On']))
+            values=parameter.get('menuValues',range(len(choices)))
             count=math.ceil(len(choices)/mpc_choice_panels.PAGE_SIZE)
             page_width=min(100,(1200-12*(count-1))//count)
             opened=self.byid['ui.choice.'+parameter['id']+'.open']
@@ -50,8 +52,10 @@ class NativeChoicePanelTests(unittest.TestCase):
                     target=page;button_id=int(name.split()[-1])-1;group=count;size=(page_width,48)
                     page_buttons.append(button_id)
                 else:
-                    style='row';target=index;button_id=int(name.split(' | ',1)[0].split()[-1]);group=parameter.get('menuValueCount',len(choices));size=(592,72)
-                    options.append((button_id,name.split(' | ',1)[1]))
+                    option,label=name.split(' | ',1)
+                    row=int(option.split()[-1]);button_id=values[row]
+                    style='row';target=index;group=parameter.get('menuValueCount',len(choices));size=(592,72)
+                    options.append((row,label))
                 with self.subTest(parameter=parameter['id'],button=name):
                     self.assertEqual((data['buttonId'],data['numButtonsInGroup']),(button_id,group))
                     self.assertEqual(data['gestureBehaviour'],'Instant')
@@ -127,7 +131,7 @@ class NativeChoicePanelTests(unittest.TestCase):
                     text='×' if name=='Close' else name.split()[-1] if name.startswith('Option page ') else name.split(' | ',1)[1]
                     self.assertEqual(data['text'],text)
                     expected_size=32 if name=='Close' else 21 if name.startswith('Option page ') else 23
-                    self.assertEqual(data['textStyle']['font']['height'],expected_size)
+                    self.assertEqual(data['textStyle']['font']['height'],readable_size(expected_size))
         self.assertGreater(checked,0)
 
     def test_shared_flat_button_art_preserves_readability_and_the_full_hit_rectangle(self):
@@ -160,21 +164,13 @@ class NativeChoicePanelTests(unittest.TestCase):
             index=self.byid[identity]
             return f'Parameter {self.aliases.get(index,index)}'
 
-        dedicated=any(self.params[index]['id'].startswith('ui.tiMatrix.') for index in self.panels)
-        if dedicated:
-            groups=[[f'ui.tiMatrix.{slot}.source' for slot in range(6)],
-                    [f'ui.tiMatrix.{slot}.dest{leg}' for slot in range(6) for leg in range(3)]]
-            amounts_expected=[handle(f'ui.tiMatrix.{slot}.amount{leg}')
-                              for slot in range(6) for leg in range(3)]
-        else:
-            groups=[[f'mod{route}.{field}' for route in range(32)] for field in ('source','destination')]
-            amounts_expected=[handle(f'mod{route}.amount') for route in range(32)]
-        typed=any(self.params[index]['id'].startswith('matrix') for index in self.panels)
-        if typed:
-            groups.extend([[f'matrix{slot}.source' for slot in range(6)],
-                           [f'matrix{slot}.target{leg}.destination' for slot in range(6) for leg in range(3)]])
-            amounts_expected.extend(handle(f'matrix{slot}.target{leg}.amount')
-                                    for slot in range(6) for leg in range(3))
+        groups=[[f'ui.tiMatrix.{slot}.source' for slot in range(6)],
+                [f'ui.tiMatrix.{slot}.dest{leg}' for slot in range(6) for leg in range(3)],
+                [f'matrix{slot}.source' for slot in range(6)],
+                [f'matrix{slot}.target{leg}.destination' for slot in range(6) for leg in range(3)]]
+        amounts_expected=[handle(identity) for slot in range(6) for leg in range(3)
+                          for identity in (f'ui.tiMatrix.{slot}.amount{leg}',
+                                           f'matrix{slot}.target{leg}.amount')]
         used_bodies=set()
         for group in groups:
             used=set()
@@ -191,10 +187,8 @@ class NativeChoicePanelTests(unittest.TestCase):
         self.assertEqual(bodies,used_bodies)
 
         scenes=[tab['componentDefinition'] for tab in self.tui['tabs']]+list(self.definitions.values())
-        amount_types={'ModulationDepth','ModulationAmount','MatrixDepth'}
         amounts=[node for scene in scenes for node in scene['componentsData']
-                 if node['componentData']['name']=='Modulation amount' or
-                    node['componentData']['type'].split('--')[-1] in amount_types]
+                 if node['componentData']['type'].split('--')[-1]=='MatrixDepth']
         amount_targets=[next(pair['value'] for pair in node['handle remapping']['map']
                              if pair['key']=='Data') for node in amounts]
         self.assertCountEqual(amount_targets,amounts_expected)

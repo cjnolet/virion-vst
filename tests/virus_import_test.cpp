@@ -96,10 +96,6 @@ int main() {
             {{193, 346, 348}}, {{196, 198, 350}}, {{201, 203, 205}},
             {{232, 352, 354}}, {{235, 356, 358}}, {{238, 360, 362}},
         }};
-        constexpr std::array<std::array<int, 3>, 6> nativeRoutes{{
-            {{1, 10, 11}}, {{2, 3, 12}}, {{4, 5, 6}}, {{7, 13, 14}},
-            {{8, 15, 16}}, {{9, 17, 18}},
-        }};
         for (std::size_t slot = 0; slot < sources.size(); ++slot) {
             original.parameters[sources[slot]] = static_cast<std::uint8_t>(sourceCodes[slot]);
             const auto code = slot < 3 ? 24 : 4;
@@ -110,8 +106,8 @@ int main() {
         }
 
         const auto imported = importVirusSingle(original);
-        check(imported.performance.present && imported.performance.nativeRouteCount == 19,
-              "TI matrix metadata tracks the unchanged implicit/native route order");
+        check(imported.performance.present && !imported.patch.tiModulation.portableFixedLfo,
+              "TI presets retain their raw performance metadata and use the TI fixed LFO path");
         const auto& knobs = imported.performance.softKnobs;
         check(std::string_view(virusSoftKnobLabel(knobs[0])) == "Cutoff" && knobs[0].destination == 42,
               "first Soft Knob uses the stored name and target");
@@ -121,10 +117,9 @@ int main() {
         for (std::size_t slot = 0; slot < sources.size(); ++slot) {
             const auto& performanceSlot = imported.performance.matrix[slot];
             check(performanceSlot.source == sourceCodes[slot], "TI matrix keeps each stored source code");
-            for (std::size_t leg = 0; leg < nativeRoutes[slot].size(); ++leg) {
+            for (std::size_t leg=0;leg<performanceSlot.legs.size();++leg) {
                 const auto& metadata = performanceSlot.legs[leg];
-                const auto route = nativeRoutes[slot][leg];
-                check(metadata.nativeRoute == route && metadata.amount == 80
+                check(metadata.amount == 80
                       && metadata.destination == (slot < 3 ? 24 : 4),
                       "TI matrix keeps all eighteen source-grouped destinations and original amounts");
                 const auto& canonical = imported.patch.tiModulation.slots[slot];
@@ -134,17 +129,16 @@ int main() {
             }
         }
 
-        check(imported.patch.tiModulation.enabled &&
-              std::none_of(imported.patch.modulation.begin(), imported.patch.modulation.end(),
+        check(usesTIMatrix(imported.patch) &&
+              std::none_of(imported.patch.modulationMatrix.begin(), imported.patch.modulationMatrix.end(),
                            [](const auto& slot){ return slot.source != ModSource::none; }),
-              "new TI routes avoid double-applying the legacy matrix");
-        original.parameters[346] = 26; // Original target missing from the legacy projection.
-        original.parameters[349] = 64; // A mapped target with neutral amounts is retained too.
+              "full TI imports load only the canonical raw matrix");
+        original.parameters[346] = 26;
+        original.parameters[349] = 64;
         const auto partial = importVirusSingle(original).performance;
-        check(partial.matrix[0].legs[1].destination == 26 && partial.matrix[0].legs[1].nativeRoute == -1
-              && partial.matrix[0].legs[2].destination == 24 && partial.matrix[0].legs[2].amount == 64
-              && partial.matrix[0].legs[2].nativeRoute == -1 && !partial.routesFullyMapped(3),
-              "legacy projection metadata retains its original limitations");
+        check(partial.matrix[0].legs[1].destination==26 && partial.matrix[0].legs[1].amount==80 &&
+              partial.matrix[0].legs[2].destination==24 && partial.matrix[0].legs[2].amount==64,
+              "raw metadata retains resonance and neutral-depth targets");
         check(importVirusSingle(original).patch.tiModulation.slots[0].destinations[1] == 26,
               "original resonance destination is present in the playback state");
         original.parameters[74] = 73; original.parameters[75] = 91;
@@ -156,7 +150,21 @@ int main() {
               lfos.lfo3Sync && lfos.lfo3Beats == 4 && lfos.lfos[2].amount == 127,
               "independent LFO pitch, assigned destination, and LFO 3 amount/clock survive import");
         original.parameterCount = 256;
-        check(!importVirusSingle(original).performance.present, "legacy layouts keep native fallback metadata");
+        original.parameters[74]=original.parameters[75]=96;
+        original.parameters[76]=80;original.parameters[88]=88;original.parameters[89]=52;original.parameters[90]=72;
+        const auto classic=importVirusSingle(original);
+        const auto& fixed=classic.patch.tiModulation;
+        check(!classic.performance.present && !usesTIMatrix(classic.patch) && fixed.portableFixedLfo &&
+              fixed.lfo1Depths==std::array<std::int8_t,5>{{32,32,16,0,0}} &&
+              fixed.lfo2Depths==std::array<std::int8_t,5>{{0,0,24,-12,8}},
+              "short Classic imports retain their dedicated LFO controls separately from matrix slots");
+        for (std::size_t row=0;row<sourceCodes.size();++row) {
+            const auto& slot=classic.patch.modulationMatrix[row];
+            check(slot.source==virusMatrixSource(sourceCodes[row]) && slot.targets[0].amount==(row<3 ? 2. : 12.),
+                  "short Classic imports preserve the original source in each of the six portable slots");
+            for (std::size_t leg=tiMatrixOriginalTargetCounts[row];leg<slot.targets.size();++leg)
+                check(slot.targets[leg].destination==ModDestination::none,"short imports leave TI-only extensions empty");
+        }
     };
     checkPerformance();
 
@@ -177,6 +185,25 @@ int main() {
         }
         return left;
     };
+    {
+        Patch fixed;
+        fixed.oscillator1=fixed.oscillator2=Waveform::pulse;
+        fixed.amplitude={0.,0.,1.,.2};
+        fixed.gain=.08;
+        fixed.lfos[0].rateHz=4.;fixed.lfos[1].rateHz=7.;
+        fixed.tiModulation.portableFixedLfo=true;
+        fixed.tiModulation.lfo1Depths={{32,32,16,0,0}};
+        fixed.tiModulation.lfo2Depths={{0,0,24,-12,8}};
+        auto equivalent=fixed;
+        equivalent.tiModulation.portableFixedLfo=false;
+        equivalent.modulationMatrix[0]={ModSource::lfo1,{{{ModDestination::pulseWidth,.45*.25},{ModDestination::pitch,6.}}}};
+        equivalent.modulationMatrix[1]={ModSource::lfo2,{{{ModDestination::cutoff1,3.},{ModDestination::cutoff2,-1.5},{ModDestination::pan,.125}}}};
+        const auto audio=renderModulation(fixed,false,64,true);
+        check(audio==renderModulation(equivalent,false,37,true),
+              "dedicated portable LFOs retain the former routes' transfer and callback independence");
+        fixed.matrixMode=MatrixMode::ti;
+        check(audio==renderModulation(fixed,false,64,true),"matrix selection does not change dedicated Classic LFOs");
+    }
     {
         Patch pitch;
         pitch.oscillator1 = pitch.oscillator2 = Waveform::sine;
