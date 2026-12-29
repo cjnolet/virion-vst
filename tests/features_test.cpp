@@ -265,6 +265,27 @@ void tiAssignableLfoDepth() {
     pitchAssigned.tiModulation.lfos[1].amount = 16;
     check(sameAudio(pitchOracle, capture(pitchAssigned)),
           "LFO 1 still updates the LFO 2 assignable amount before its contribution");
+
+    auto panAssigned = patch;
+    auto& pan = panAssigned.tiModulation.lfos[0];
+    auto& writer = panAssigned.tiModulation.lfos[1];
+    pan.destination = 3;
+    writer.destination = 100;
+    for (int8_t depth : {-32, 32}) {
+        writer.amount = depth;
+        auto direct = patch;
+        direct.tiModulation.lfos[0] = pan;
+        direct.tiModulation.lfos[0].amount = depth;
+        const auto directAudio = capture(direct);
+        check(!sameAudio(directAudio, capture(patch)) &&
+              sameAudio(directAudio, capture(panAssigned)),
+              "LFO 2 updates LFO 1's zero-base assignable amount on the same tick");
+    }
+    pan.destination = 0;
+    auto inactive = panAssigned;
+    inactive.tiModulation.lfos[1].amount = 0;
+    check(sameAudio(capture(inactive), capture(panAssigned)),
+          "LFO 2 assignable amount does not produce audio with the LFO 1 receiver off");
     auto cutoffFixed = patch;
     cutoffFixed.tiModulation.lfo2Depths[2] = -32;
     auto cutoffAssigned = patch;

@@ -3399,7 +3399,14 @@ private:
         // destinations retain their order relative to the fixed LFO outputs.
         std::array<unsigned, 2> lateDestinations{};
         std::array<double, 2> lateContributions{};
-        for (unsigned i = 0; setup.enabled && i < 2; ++i) {
+        // The one-way LFO2 amount writer must run before its LFO1 consumer.
+        // Retain the existing order when the assignments form a cycle.
+        const auto lfo1Destination=setup.lfos[0].destination;
+        const bool lfo2WritesLfo1Amount=setup.lfos[1].destination==100 &&
+            lfo1Destination && lfo1Destination!=100 && lfo1Destination!=101 &&
+            tiMatrixDepthLeg(lfo1Destination)<0;
+        for (unsigned position = 0; setup.enabled && position < 2; ++position) {
+            const unsigned i=lfo2WritesLfo1Amount ? 1-position : position;
             const auto& lfo = setup.lfos[i];
             const auto destination = lfo.destination;
             if (!destination || !hasTIMatrixDestination(destination) || tiMatrixDepthLeg(destination) >= 0) continue;
