@@ -186,6 +186,27 @@ On the MPC XL running MPC OS 3.11.0.12, selecting a factory preset in Virion's
 picker updates the name in the MPC's top preset selector. Virion saves full
 editable project state and lists user presets in its own browser.
 
+### Preset compatibility limitations
+
+External-audio **Input** patches and **Vocoder** patches are not supported in
+Virion and are excluded for now. When an instance opens, the preset loader
+skips TI patches tagged Input or Vocoder in either category, and patches whose
+Input Mode or Vocoder Mode is enabled even if their category tags differ.
+They do not appear in preset lists or contribute to the displayed counts.
+A mixed bank still loads its other supported patches; the original files are
+not modified.
+
+This applies to the built-in catalogue and to TI MIDI/SysEx files discovered
+recursively under `Virion/Patches/` at the root of mounted MPC drives.
+All 256 bundled EDM presets remain available: none has an excluded category
+or enabled Input/Vocoder mode. Presets named `Empty` or `Other / Empty` are
+also omitted, ignoring case and surrounding whitespace.
+
+Input channel selection or stored vocoder settings alone do not exclude a
+normal synth patch when both modes are off. Native `.virion` files do not
+retain the original TI category and mode metadata, so the loader cannot
+identify a previously converted Input/Vocoder patch from that metadata.
+
 The optional file-based catalogue puts 256 portable factory presets under the
 installed plugin's `Presets/` folder. Each file contains a 28-byte state chunk
 that refers to its original bank slot. Keep the two factory banks in their

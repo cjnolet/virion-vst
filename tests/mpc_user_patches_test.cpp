@@ -72,6 +72,28 @@ int main(int argc,char** argv) {
         check(virion::encodeVirusSingle(parsed.patches.front(),bytes),"encode valid sibling after empty preset");
         output.write(reinterpret_cast<const char*>(bytes.data()),std::streamsize(bytes.size()));
     }
+    // Exclusions apply to both category positions and to active, untagged modes.
+    std::vector<virion::VirusSingle> excluded;
+    for(const auto& category:std::array<std::array<unsigned,2>,4>{{{{12,0}},{{1,12}},{{13,1}},{{1,13}}}}) {
+        auto patch=parsed.patches.front();patch.parameters[251]=uint8_t(category[0]);patch.parameters[252]=uint8_t(category[1]);
+        excluded.push_back(patch);
+    }
+    for(const unsigned mode:{167u,508u}) {
+        auto patch=parsed.patches.front();patch.parameters[251]=patch.parameters[252]=0;patch.parameters[mode]=1;
+        excluded.push_back(patch);
+    }
+    {
+        std::ofstream allExcluded(sd/"Virion/Patches/External.syx",std::ios::binary);
+        std::ofstream mixed(sd/"Virion/Patches/Deep/Single.SYX",std::ios::binary);
+        check(virion::encodeVirusSingle(empty,bytes),"encode placeholder before excluded patches");
+        mixed.write(reinterpret_cast<const char*>(bytes.data()),std::streamsize(bytes.size()));
+        for(const auto& patch:excluded) {
+            check(virion::encodeVirusSingle(patch,bytes),"encode excluded category or active mode");
+            for(auto* output:{&allExcluded,&mixed})output->write(reinterpret_cast<const char*>(bytes.data()),std::streamsize(bytes.size()));
+        }
+        check(virion::encodeVirusSingle(parsed.patches.front(),bytes),"encode valid sibling after external-audio patches");
+        mixed.write(reinterpret_cast<const char*>(bytes.data()),std::streamsize(bytes.size()));
+    }
     // Neither a directory loop nor a link to an external bank should be followed.
     fs::create_directory_symlink(sd/"Virion/Patches",sd/"Virion/Patches/Deep/Loop");
     fs::create_symlink(bank,sd/"Virion/Patches/Linked.mid");
@@ -86,7 +108,11 @@ int main(int argc,char** argv) {
     check(library.entries.size()==515 && visits==515,"factory plus two 128-patch banks, two singles and one native patch");
     check(library.userCount==259 && library.categories[1].size()==259,"all extracted bank patches belong to User");
     check(library.categories[0].size()==515,"all imported patches are individually browsable");
-    check(library.rejectedFiles==3,"invalid and oversized files skipped without hiding valid siblings");
+    check(library.rejectedFiles==3,"valid excluded banks are skipped without being counted as malformed files");
+    check(library.categories[14].empty() && library.categories[15].empty(),"Input and Vocoder categories contain no browsable presets");
+    for(const auto& entry:library.entries)
+        check(!VirionPresetLibrary::isExternalAudioCategory(entry.categories[0]) &&
+              !VirionPresetLibrary::isExternalAudioCategory(entry.categories[1]),"external categories never reach the loaded list");
     check(restoredNative,"native patch settings survive recursive import");
     for(const int index:library.categories[1])check(index>=256 && library.entries[size_t(index)].user,"User excludes factory programs");
     std::vector<std::string> names;

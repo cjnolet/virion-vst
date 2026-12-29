@@ -27,6 +27,15 @@ struct VirionPresetLibrary {
         "Uncategorized","Lead","Bass","Pad","Decay","Pluck","Acid","Classic",
         "Arpeggiator","Effects","Drums","Percussion","Input","Vocoder",
         "Favourite 1","Favourite 2","Favourite 3","Organ","Piano","String","FM","Digital","Atomizer"}};
+    static bool isExternalAudioCategory(unsigned code) {return code==12 || code==13;}
+    static bool isExternalAudioPreset(const virion::VirusSingle& source) {
+        // TI2 B123/B124 categories, B39 Vocoder Mode and D124 Input Mode.
+        // Check mode selectors, never Input Select or retained vocoder settings.
+        return isExternalAudioCategory(source.parameters[251]) ||
+               isExternalAudioCategory(source.parameters[252]) ||
+               (source.parameterCount>167 && source.parameters[167]!=0) ||
+               (source.parameterCount>508 && source.parameters[508]!=0);
+    }
     static unsigned categoryCode(const VirionPresetEntry& entry) {
         for(const auto code:entry.categories)if(code>0 && code<categoryNames.size())return code;
         return 0;
@@ -140,8 +149,9 @@ private:
         return ext;
     }
     template<class Visitor> void addEntry(VirionPresetEntry entry,const virion::Patch& patch,Visitor& visit) {
-        // Omit placeholder slots before notifying the host or counting categories.
-        if(isPlaceholder(entry))return;
+        // Omit excluded slots before notifying the host or counting categories.
+        if(isPlaceholder(entry) || isExternalAudioCategory(entry.categories[0]) ||
+           isExternalAudioCategory(entry.categories[1]))return;
         const int index=int(entries.size());
         entries.push_back(std::move(entry));
         const auto& preset=entries.back();
@@ -157,8 +167,9 @@ private:
         std::ifstream input(path,std::ios::binary);virion::VirusBank data;
         if(!input || !virion::loadVirusBank(input,data) || data.patches.empty() || (!user && data.patches.size()!=patchesPerFactoryBank))return false;
         for(size_t i=0;i<data.patches.size();++i) {
-            if(entries.size()>=8192)return false;
             const auto& source=data.patches[i];
+            if(isExternalAudioPreset(source))continue;
+            if(entries.size()>=8192)return false;
             char prefix[16];std::snprintf(prefix,sizeof(prefix),"%d:%03u ",bank,unsigned(i+1));
             const auto name=user?"USER "+std::filesystem::path(path).stem().string().substr(0,12)+": "+source.name():std::string(prefix)+source.name();
             const auto imported=virion::importVirusSingle(source);

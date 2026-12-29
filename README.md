@@ -58,10 +58,14 @@ patch inside a MIDI or SysEx bank becomes an individual User entry. The filename
 supplies a native preset's browser label; native presets appear in the User and
 Uncategorized filters. Presets named `Empty` or `Other / Empty` are ignored
 when the library loads (case-insensitive, with surrounding whitespace ignored);
-they are not included in preset lists or counts. Preset lists sort alphabetically
+they are not included in preset lists or counts. TI presets tagged **Input** or
+**Vocoder** in either category, or with Input Mode or Vocoder Mode enabled, are
+also excluded before import and host registration. Dormant input selection and
+vocoder settings do not exclude an ordinary synth patch. Preset lists sort alphabetically
 by the full displayed `Category / Name`, using the first valid category, with
 case-insensitive ordering. Original bank IDs remain the identity used by saved
-states; host menu positions follow the displayed order.
+states; host menu positions follow the displayed order. See the
+[MPC user guide's preset compatibility limitations](mpc/Virion/README.md#preset-compatibility-limitations).
 
 ## Import native Virus TI patches
 

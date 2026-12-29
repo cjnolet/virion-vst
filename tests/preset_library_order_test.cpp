@@ -18,6 +18,22 @@ int main() {
         check(VirionPresetLibrary::isPlaceholder({name,{},std::string(name).rfind("USER",0)==0,{}}),"placeholder names ignore prefixes, case and padding");
     for(const auto& name:{"1:001 Empty Pad","USER: NotEmpty","USER bank: Other / Empty Space","USER: "})
         check(!VirionPresetLibrary::isPlaceholder({name,{},std::string(name).rfind("USER",0)==0,{}}),"only complete placeholder names are excluded");
+    virion::VirusSingle external;
+    for(const size_t category:{251u,252u})for(const unsigned code:{12u,13u}) {
+        external.parameters[category]=uint8_t(code);
+        check(VirionPresetLibrary::isExternalAudioPreset(external),"Input and Vocoder excluded in either category");
+        external.parameters[category]=0;
+    }
+    for(const size_t mode:{167u,508u}) {
+        external.parameters[mode]=1;
+        check(VirionPresetLibrary::isExternalAudioPreset(external),"active untagged Input and Vocoder modes excluded");
+        external.parameters[mode]=0;
+    }
+    external.parameters[509]=1; // Input Select defaults to a nonzero channel.
+    external.parameters[168]=64; // Retained vocoder settings do not enable it.
+    check(!VirionPresetLibrary::isExternalAudioPreset(external),"ordinary synth patches retain dormant input/vocoder controls");
+    external.parameterCount=256;external.parameters[508]=1;
+    check(!VirionPresetLibrary::isExternalAudioPreset(external),"absent long-dump input mode is not interpreted");
     VirionPresetLibrary fixture;
     fixture.entries={{"1:001 zeta",{{1,2}},false,{}},{"2:002 alpha",{{2,1}},false,{}},
                      {"USER: Beta",{{1,0}},true,{}},{"USER bank: ALPHA",{{2,0}},true,{}},
@@ -34,6 +50,9 @@ int main() {
     for(const auto& group:actual.categories) {
         std::string previous;
         for(const auto program:group) {
+            const auto& entry=actual.entries[size_t(program)];
+            check(!VirionPresetLibrary::isExternalAudioCategory(entry.categories[0]) &&
+                  !VirionPresetLibrary::isExternalAudioCategory(entry.categories[1]),"no external-audio category in factory catalogue");
             const auto title=lower(VirionPresetLibrary::hostName(actual.entries[size_t(program)]));
             check(previous<=title,"every actual preset category is alphabetical");previous=title;
         }

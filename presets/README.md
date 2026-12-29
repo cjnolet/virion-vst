@@ -11,4 +11,9 @@ Native playback is being implemented and remains marked `pending_validation`.
 Catalog inclusion does not establish correct playback: each patch must pass
 native import, required-feature checks and TI2 reference validation. The six
 existing native diagnostic patches remain available for engine tests.
+Input and Vocoder TI presets are temporarily excluded from the runtime preset
+library, including user banks under `Virion/Patches/`. This checks both category
+tags and active Input/Vocoder modes. All 256 bundled EDM presets remain available.
+See the [MPC user guide's preset compatibility limitations](../mpc/Virion/README.md#preset-compatibility-limitations).
+
 Firmware and reconstructed firmware data are not included.
