@@ -18,7 +18,8 @@ ti2::OscillatorTables mixTables() {
     t.density.back()=t.spread.back()=0x7fffff;
     check(t.valid(),"synthetic mix-only resource is valid without pitch tables");return t;
 }
-std::vector<float> render(Patch patch,bool resource,unsigned block=128,bool envelopes=false,unsigned loadOrder=3) {
+std::vector<float> render(Patch patch,bool resource,unsigned block=128,bool envelopes=false,unsigned loadOrder=3,
+                          std::vector<float>* rightOutput=nullptr) {
     auto engine=std::make_unique<Engine>();
     ti2::EnvelopeTables tables;tables.hasSustainSlope=true;
     tables.attack.fill(16384);tables.decay.fill(8192);
@@ -42,6 +43,7 @@ std::vector<float> render(Patch patch,bool resource,unsigned block=128,bool enve
     }
     allocation_probe::trackAllocations=false;
     check(allocation_probe::allocations==0,"additive source/unison rendering allocates nothing");
+    if(rightOutput)*rightOutput=std::move(right);
     return left;
 }
 Patch neutral();
@@ -153,5 +155,78 @@ void fixedPhaseAndPortableUnison() {
     auto invalid=neutral();invalid.ti2UnisonMix=true;
     auto engine=std::make_unique<Engine>();check(!engine->setPatch(invalid),"TI pan law still requires retained raw-control metadata");
 }
+void freePhaseSingleLanePan() {
+    auto preset=neutral();
+    preset.ti2PitchControls=preset.ti2OscillatorMix=preset.tiModulation.enabled=true;
+    const auto power=[](const std::vector<float>& samples) {
+        return std::inner_product(samples.begin()+512,samples.end(),samples.begin()+512,0.);
+    };
+    const auto position=[&](const Patch& patch,unsigned block) {
+        std::vector<float> right;
+        const auto left=render(patch,false,block,false,3,&right);
+        const auto leftPower=power(left),rightPower=power(right);
+        check(leftPower+rightPower>0.,"pan fixture renders an audible voice");
+        return (rightPower-leftPower)/(rightPower+leftPower);
+    };
+    const auto tiPosition=[](int32_t word) {
+        const auto gains=ti2::unisonPan(word,0,0);
+        const double left=gains.left,right=gains.right;
+        return (right*right-left*left)/(right*right+left*left);
+    };
+    for (const unsigned raw:{0u,16u,32u,48u,64u,80u,96u,112u,127u}) {
+        preset.ti2PanRaw=std::uint8_t(raw);
+        preset.pan=(int(raw)-64)/64.;
+        check(std::abs(position(preset,128)-tiPosition(ti2::rawPanWord(raw)))<1e-6,
+              "single free-phase TI voice applies the recovered stereo pan curve over the raw range");
+    }
+    preset.pan=0.;
+    check(position(preset,128)==0.,"centering Pan clears the saved hard-right endpoint adjustment");
+    preset.ti2PanRaw=64;
+    preset.lfos[1]={LfoWave::square,.01};
+    const std::array<std::pair<int8_t,unsigned>,9> depthPositions{{
+        {-64,0},{-48,32},{-32,48},{-16,60},{0,64},{16,68},{32,80},{48,96},{63,127}}};
+    for(const auto& [depth,expected]:depthPositions) {
+        preset.tiModulation.lfo2Depths[4]=depth;
+        check(std::abs(position(preset,37)-tiPosition(ti2::rawPanWord(expected)))<1e-6,
+              "LFO2 uses the original signed depth curve before Panorama");
+    }
+    preset.ti2PanRaw=32;
+    preset.pan=-.5;
+    preset.tiModulation.lfo2Depths[4]=32;
+    check(std::abs(position(preset,128)-tiPosition(ti2::rawPanWord(48)))<1e-6,
+          "LFO2 depth adds to the base Panorama before stereo gains");
+    preset.ti2OscillatorMix=preset.ti2PitchControls=preset.tiModulation.enabled=false;
+    preset.pan=.5;
+    check(std::abs(position(preset,128)-.5)<1e-6,"native-authored voices retain the equal-power curve");
 }
-int main(){additiveSources();oscillatorBalanceDepth();verifyTwoLaneSinePhase();fixedPhaseAndPortableUnison();sectionVolume();std::cout<<"PASS: TI additive ingress, source section law, fixed-phase import, portable unison sum/taper, state, partitions and realtime allocations\n";}
+void classicFixedOscillatorLfoDepths() {
+    auto pulse=neutral();
+    pulse.ti2ClassicPulseWidth=pulse.tiModulation.enabled=true;
+    pulse.oscillator1=Waveform::pulse;
+    pulse.classicShapes[0]=1.;
+    pulse.pulseWidth=ti2::classicPulseDuty(71);
+    pulse.lfos[0]={LfoWave::square,.01};
+    for (const int8_t signedDepth:{-18,18}) {
+        pulse.tiModulation.lfo1Depths[2]=signedDepth;
+        auto staticallyNarrowed=pulse;
+        staticallyNarrowed.tiModulation.lfo1Depths[2]=0;
+        staticallyNarrowed.pulseWidth-=signedDepth/128.;
+        check(render(pulse,false,37)==render(staticallyNarrowed,false,128),
+              "TI Classic LFO1 pulse width follows the signed duty direction");
+    }
+    auto shape=neutral();
+    shape.ti2ClassicPulseWidth=shape.tiModulation.enabled=true;
+    shape.oscillator1=Waveform::classic;
+    shape.classicShapes[0]=64./127.;
+    shape.lfos[1]={LfoWave::square,.01};
+    for (const int8_t signedDepth:{-32,32}) {
+        shape.tiModulation.lfo2Depths[0]=signedDepth;
+        auto fixedShape=shape;
+        fixedShape.tiModulation.lfo2Depths[0]=0;
+        fixedShape.classicShapes[0]+=signedDepth/128.;
+        check(render(shape,false,37)==render(fixedShape,false,128),
+              "TI Classic LFO2 Shape uses one half of the saved bipolar depth");
+    }
+}
+}
+int main(){additiveSources();oscillatorBalanceDepth();verifyTwoLaneSinePhase();fixedPhaseAndPortableUnison();sectionVolume();freePhaseSingleLanePan();classicFixedOscillatorLfoDepths();std::cout<<"PASS: TI additive ingress, source section law, single-lane Panorama, Classic LFO depth, fixed-phase import, portable unison sum/taper, partitions and realtime allocations\n";}

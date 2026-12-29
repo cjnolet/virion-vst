@@ -62,6 +62,28 @@ std::vector<Stereo> render(Profile profile, unsigned type, unsigned waveform,
     }
     return output;
 }
+
+unsigned firstClassicReturn(unsigned waveform) {
+    Effects effects;
+    effects.prepare(48000);
+    std::array<std::int32_t,37> curve{};
+    curve.fill(8000000);
+    effects.setTI2ClassicChorusRateCurve(curve);
+    EffectsSettings settings;
+    settings.chorusType=1;
+    settings.chorusWaveform=waveform;
+    settings.chorusMix=1;
+    settings.chorusDepthMs=0;
+    settings.chorusDelayMs=.05+39.95*25/127.;
+    settings.chorusFeedback=0;
+    settings.delayMix=settings.reverbMix=settings.distortionMix=0;
+    effects.setSettings(settings,120,true,true);
+    for(unsigned frame=0;frame<2048;++frame) {
+        const double input=frame==0?.125:0.;
+        if(std::abs(effects.process({input,input}).left)>1e-8)return frame;
+    }
+    return 2048;
+}
 }
 
 int main() {
@@ -79,5 +101,12 @@ int main() {
                         check(same == expectNull, "Classic chorus secondary-tap contract failed");
                         ++pairs;
                     }
-    std::cout << "PASS " << pairs << " Classic chorus secondary-tap pairs\n";
+    check(firstClassicReturn(0)==201 && firstClassicReturn(1)==201,
+          "TI Classic Chorus uses the original delay count for sine and triangle");
+    const auto sine=render(Profile::imported,1,0,0,true,48000);
+    const auto triangle=render(Profile::imported,1,1,0,true,48000);
+    check(!std::equal(sine.begin(),sine.end(),triangle.begin(),
+                      [](Stereo a,Stereo b){return a.left==b.left && a.right==b.right;}),
+          "TI Classic Chorus triangle modulates the same delay with its own waveform");
+    std::cout << "PASS " << pairs << " Classic Chorus secondary-tap pairs and recovered sine/triangle delays\n";
 }

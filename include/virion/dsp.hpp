@@ -219,6 +219,11 @@ public:
         // Exact identity second section: keep its complete histories advancing.
         cascade_=coefficients[5]!=4194304 || coefficients[6] || coefficients[7] || coefficients[8] || coefficients[9];
     }
+    void rescaleRecoveredHistory(double ratio) noexcept {
+        for (auto* history : {&recovered_.hx, &recovered_.hz, &recovered_.hy})
+            for (auto& sample : *history)
+                sample=static_cast<int32_t>(std::llround(std::clamp(sample*ratio,-8388608.,8388607.)));
+    }
     void configure(double cutoff, double q, double rate,bool cascade=false) {
         cascade_=cascade;
         recoveredEnabled_=false;

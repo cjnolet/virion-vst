@@ -212,11 +212,13 @@ private:
             delayTime=bounded(delayTime,.001,2.,.375);
         }
         const bool classicChorus = classicChorusRateCurveLoaded_ && importedTI_ && !expanded_ &&
-            !researchModels_ && settings.chorusType == 1 && settings.chorusWaveform == 0;
-        if (classicChorus != recoveredClassicChorus_) {
+            !researchModels_ && settings.chorusType == 1 && settings.chorusWaveform <= 1;
+        if (classicChorus != recoveredClassicChorus_ ||
+            (classicChorus && settings.chorusWaveform != classicChorusWaveform_)) {
             extended_.resetModule(EffectModule::chorus);
             resetChorus();
             recoveredClassicChorus_ = classicChorus;
+            classicChorusWaveform_ = settings.chorusWaveform;
         }
         double chorusRateHz = settings.chorusRateHz;
         if (recoveredClassicChorus_) {
@@ -519,7 +521,12 @@ private:
         // P:$50C43/$50C4D derive modulation span from the base delay.
         // Fractional reads interpolate the two neighboring history samples.
         const double span = classicChorusDelay_ * depthMs * (127.0 / (8.0 * 128.0));
-        const double offset = span == 0.0 ? 0.0 : span * .5 * (1.0 - std::cos(2.0 * pi * phase_));
+        double offset = 0.0;
+        if (span != 0.0) {
+            offset = classicChorusWaveform_ == 1
+                ? span * (1.0 - 2.0 * std::abs(phase_ - .5))
+                : span * .5 * (1.0 - std::cos(2.0 * pi * phase_));
+        }
         const double left = chorus_[0].read(1.0 + classicChorusDelay_ - offset);
         const double right = chorus_[1].read(1.0 + classicChorusDelay_ - span + offset);
         // The delayed input is multiplied by the bipolar feedback before
@@ -552,6 +559,7 @@ private:
     std::array<std::int32_t, 37> classicChorusRateCurve_{};
     double classicChorusDelay_ = 0.0, classicChorusFeedback_ = 0.0;
     bool classicChorusRateCurveLoaded_ = false, recoveredClassicChorus_ = false, classicChorusStarted_ = false;
+    std::uint8_t classicChorusWaveform_ = 0;
     bool expanded_ = false;
     bool researchModels_=false,importedTI_=false,staticEqualizer_=false;
     bool legacySendCurve_ = false;

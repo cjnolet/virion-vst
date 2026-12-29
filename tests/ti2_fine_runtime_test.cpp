@@ -54,8 +54,49 @@ std::vector<float> render(const virion::ti2::OscillatorTables&t,unsigned fine,bo
  for(auto x:l)check(std::isfinite(x),"finite audio");
  return l;
 }
+double intervalFrequency(const std::vector<float>& audio) {
+ double first=0,last=0;
+ unsigned cycles=0;
+ for(std::size_t i=8192;i<audio.size();++i) {
+  if(audio[i-1]<0 && audio[i]>=0) {
+   last=double(i-1)-audio[i-1]/(audio[i]-audio[i-1]);
+   if(cycles++==0)first=last;
+  }
+ }
+ check(cycles>100,"steady Classic has enough cycles for a pitch comparison");
+ return 48000.*(cycles-1)/(last-first);
+}
+void defaultClassicFine(const virion::ti2::OscillatorTables& tables) {
+ using namespace virion;
+ const auto frequency=[&](Patch p) {
+  auto engine=std::make_unique<Engine>();
+  check(engine->setTI2OscillatorTables(tables)&&engine->setPatch(p),"static Fine fixture loads");
+  engine->prepare(48000);
+  engine->noteOn(69,100);
+  std::vector<float> left(65537),right(left.size());
+  engine->render(left.data(),right.data(),left.size());
+  return intervalFrequency(left);
+ };
+ auto original=patch(49);
+ auto linear=original;
+ linear.ti2PitchControls=false;
+ const auto zero=frequency(patch(0));
+ const auto recovered=frequency(original);
+ check(std::abs(1200.*std::log2(recovered/zero))<12.,
+       "default imported Classic uses the recovered low Fine interval");
+ check(1200.*std::log2(frequency(linear)/recovered)>24.,
+       "native cents retain the linear interval");
+ auto mpc=original;
+ const auto normalized=static_cast<float>((static_cast<float>(mpc.detuneCents)+100.f)/200.f);
+ mpc.detuneCents=normalized*200.f-100.f;
+ check(mpc.detuneCents!=original.detuneCents && std::abs(frequency(mpc)-recovered)<.001,
+       "normalized MPC float roundtrip retains the imported Fine interval");
+ mpc.detuneCents=linear.detuneCents=42.;
+ check(frequency(mpc)==frequency(linear),"manual cents override the retained Fine carrier");
+}
 void actual(const char* path){
  using namespace virion;auto t=std::make_unique<ti2::OscillatorTables>();std::ifstream in(path);check(ti2::loadOscillatorTables(in,*t),"private raw resource");
+ defaultClassicFine(*t);
  const auto base=render(*t,47,false,256),on=render(*t,47,true,256);
  check(base!=on,"evolvingD reaches audible OSC2");check(on==render(*t,47,true,37)&&on==render(*t,47,true,1),"audio partition exact");
  check(render(*t,0,false,256)==render(*t,0,true,37),"fine0 evolves without audible detune");

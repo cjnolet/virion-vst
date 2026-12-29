@@ -22,6 +22,16 @@ int main(){
  const double first=filter.process(1),second=filter.process(0),third=filter.process(0);
  check(std::abs(first-.25)<2e-6 && std::abs(second-.5)<2e-6 && std::abs(third-.25)<2e-6,"audible adapter impulse response");
  check(filter.process(0)==0 && filter.process(.25,FilterMode::bypass)==.25,"finite impulse and exact bypass");
+ Filter scaledHistory;
+ scaledHistory.configureTI2({0,4194304,0,0,0,4194304,0,0,0,0});
+ (void)scaledHistory.processWord(-12345,FilterMode::lowpass12);
+ scaledHistory.rescaleRecoveredHistory(2.0);
+ check(scaledHistory.processWord(0,FilterMode::lowpass12)==-24690,
+       "a word-domain change carries the prior signed sample into the next output");
+ (void)scaledHistory.processWord(0x600000,FilterMode::lowpass12);
+ scaledHistory.rescaleRecoveredHistory(2.0);
+ check(scaledHistory.processWord(0,FilterMode::lowpass12)==0x7fffff,
+       "rescaled filter history stays within the signed 24-bit domain");
  std::ostringstream text;text<<"VirionFilterTables 1\nfeedback\n";
  for(auto v:tables.feedback)text<<v<<' ';
  text<<"\nfrequency\n";for(auto v:tables.frequency)text<<v<<' ';
