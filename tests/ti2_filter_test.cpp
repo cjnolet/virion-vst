@@ -191,6 +191,54 @@ int main(){
  suffix<<"\nparallelProfile\n";for(int v:{1048576,2097152,0,2097152,-1048576,0})suffix<<v<<' ';
  v3+=suffix.str();std::istringstream v3Input(v3);
  check(ti2::loadFilterTables(v3Input,loaded)&&loaded.hasAnalog&&loaded.hasParallelMix,"V3 resource parses");
+
+ // Serial6 Rectifier only opens the typed backend when the independently
+ // measured 48 kHz coefficients are available, without altering stored
+ // legacy provenance. Block partitioning must preserve its lane history.
+ {
+  Patch rectifier;
+  rectifier.tiModulation.enabled=true;
+  rectifier.ti2OscillatorMix=true;
+  rectifier.ti2ClassicFilters=false;
+  rectifier.ti2Serial6=true;
+  rectifier.filterRouting=FilterRouting::serial6;
+  rectifier.filterSaturation=7;
+  rectifier.oscillator1=Waveform::saw;
+  rectifier.oscillatorMix=0.;
+  rectifier.oscillatorSectionGain=95./64.;
+  rectifier.filter1Mode=FilterMode::lowpass24;
+  rectifier.filter2Mode=FilterMode::lowpass12;
+  rectifier.filterBalance=0.;
+  rectifier.cutoffHz=6000.;
+  rectifier.cutoff2Hz=3000.;
+  const auto capture=[&](double rate,const ti2::FilterTables* bank,unsigned block,bool shouldRecover) {
+   auto engine=std::make_unique<Engine>(rate);
+   check(!bank || engine->setTI2FilterTables(*bank),"Serial6 resource accepted");
+   check(engine->setPatch(rectifier),"Serial6 Rectifier patch accepted");
+   check(!engine->patch().ti2ClassicFilters,"Serial6 runtime selection retains serialized filter marker");
+   Filter probe;
+   check(engine->configureStaticFilter(probe,engine->patch(),0,rate)==shouldRecover,
+         "Serial6 Rectifier has explicit resource and sample-rate conditions");
+   engine->prepare(rate);
+   engine->noteOn(60,100);
+   std::array<std::array<float,2048>,2> audio{};
+   allocation_probe::allocations=0;
+   allocation_probe::trackAllocations=true;
+   for(unsigned i=0;i<audio[0].size();i+=block) {
+    const auto count=std::min<std::size_t>(block,audio[0].size()-i);
+    engine->render(audio[0].data()+i,audio[1].data()+i,count);
+   }
+   allocation_probe::trackAllocations=false;
+   check(allocation_probe::allocations==0,"Serial6 Rectifier playback allocates nothing");
+   return audio;
+  };
+  check(capture(48000,&loaded,256,true)==capture(48000,&loaded,37,true),
+        "Serial6 Rectifier state is block invariant");
+  check(capture(44100,&loaded,37,false)==capture(44100,nullptr,37,false),
+        "Serial6 Rectifier uses the exact resource-free PCM at unqualified rates");
+  check(capture(48000,&loaded,37,true)!=capture(48000,nullptr,37,false),
+        "Serial6 Rectifier has a positive audible resource contrast");
+ }
  const auto intact=loaded.parallelProfile;std::istringstream brokenV3(v3.substr(0,v3.size()-8));
  check(!ti2::loadFilterTables(brokenV3,loaded)&&loaded.parallelProfile==intact,"truncated V3 mixer data fails atomically");
 
@@ -319,5 +367,29 @@ int main(){
          "Digital is allocation-free and changes only the serial paths");
   }
  }
+ auto v7=v6;
+ v7.replace(0,std::string("VirionFilterTables 6").size(),"VirionFilterTables 7");
+ std::ostringstream soft;
+ soft<<"\nsoftOutputGain\n";
+ for(int i=0;i<9;++i)soft<<4194304-262144*i<<' ';
+ soft<<"\nsoftCurve\n";
+ for(int i=-256;i<=257;++i)soft<<8192*i<<' ';
+ v7+=soft.str();
+ const auto v6Tables=loaded;
+ std::istringstream softInput(v7);
+ check(ti2::loadFilterTables(softInput,loaded)&&loaded.hasSerialSoft&&!v6Tables.hasSerialSoft,
+       "V7 adds Soft and retains earlier resources");
+ const auto softNodes=loaded.softOutputGain;
+ std::istringstream truncatedV7(v7.substr(0,v7.size()-10));
+ check(!ti2::loadFilterTables(truncatedV7,loaded)&&loaded.softOutputGain==softNodes,
+       "incomplete Soft resource load is atomic");
+ a.panic();
+ check(a.setTI2FilterTables(loaded),"valid Soft tables install");
+ auto invalidSoft=loaded;
+ invalidSoft.softOutputGain[4]=0;
+ check(!a.setTI2FilterTables(invalidSoft),"Soft rejects nonpositive output gain");
+ invalidSoft=loaded;
+ invalidSoft.softCurve[256]=1;
+ check(!a.setTI2FilterTables(invalidSoft),"Soft rejects a transfer that offsets silence");
  std::cout<<"PASS: recovered filter impulse, engine audio, resources, metadata, blocks, allocation and rates\n";
 }

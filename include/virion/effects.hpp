@@ -69,6 +69,9 @@ public:
                                 baseSettings_.distortionHighCutHz);
         const auto effective = modulatedSettings();
         extended_.setTIEqualizerProfile(importedTI_&&!expanded_);
+        // The dual bandpass is verified after the TI Mint insert.
+        extended_.setTICabinetProfile(importedTI_ && !expanded_ && !researchModels_ &&
+                                     baseSettings_.characterType==8 && baseSettings_.distortionType==20);
         extended_.setTIVariSlopeProfile(importedTI_&&!expanded_&&!researchModels_);
         extended_.setSettings(equalizerSettings(effective), tempo);
         setLegacyControls(effective, immediate);
@@ -333,6 +336,7 @@ public:
             result.left = blend(result.left, std::tanh(c[drive] * result.left) / normal, c[distortionMix]);
             result.right = blend(result.right, std::tanh(c[drive] * result.right) / normal, c[distortionMix]);
         }
+        if (extended_.usesTICabinet()) result=extended_.processTICharacter(result);
         if (postDistortionGain != 1.0) {
             result.left *= postDistortionGain;
             result.right *= postDistortionGain;

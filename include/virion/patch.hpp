@@ -236,6 +236,11 @@ inline bool recoveredTI2Filter(const Patch& patch,unsigned which) noexcept {
     return patch.ti2ClassicFilters || (which==1 && independentTI2ParallelFilter2(patch)) ||
         (independentSplitFilters(patch) && patch.ti2OscillatorMix && patch.tiModulation.enabled);
 }
+inline bool usesTI2Serial6Rectifier(const Patch& patch) noexcept {
+    return patch.tiModulation.enabled && patch.ti2OscillatorMix &&
+        patch.filterSaturation==7 && patch.filterRouting==FilterRouting::serial6 &&
+        patch.ti2Serial6 && patch.filter1Mode<=FilterMode::notch && patch.filter2Mode<=FilterMode::notch;
+}
 inline bool usesTI2OrdinarySerialBalance(const Patch& patch) noexcept {
     // Both ordinary serial routes use the recovered balance crossfeed when
     // their routing and retained slope profile agree.

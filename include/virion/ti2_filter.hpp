@@ -20,13 +20,15 @@ struct FilterTables {
     std::array<int32_t,9> shaperOutputGain{};
     std::array<int32_t,130> shaperCurve{};
     std::array<int32_t,9> digitalOutputGain{};
-    bool hasParallelShaper=false, hasSerialDigital=false;
+    std::array<int32_t,9> softOutputGain{};
+    std::array<int32_t,514> softCurve{};
+    bool hasParallelShaper=false, hasSerialDigital=false, hasSerialSoft=false;
     bool hasAnalog=false,hasParallelMix=false,hasHardVoiceSaturation=false;
 };
 inline bool loadFilterTables(std::istream& input,FilterTables& output,std::string* error=nullptr) {
     const auto fail=[&](){if(error)*error="Invalid TI2 filter resource";return false;};
     std::string magic;unsigned version=0;
-    if(!(input>>magic>>version)||magic!="VirionFilterTables"||(version<1 || version>6))return fail();
+    if(!(input>>magic>>version)||magic!="VirionFilterTables"||(version<1 || version>7))return fail();
     FilterTables candidate;
     const auto section=[&](const std::string& expected,auto& data) {
         std::string name;if(!(input>>name)||name!=expected)return false;
@@ -57,6 +59,11 @@ inline bool loadFilterTables(std::istream& input,FilterTables& output,std::strin
     if(version>=6) {
         if(!section("digitalOutputGain",candidate.digitalOutputGain))return fail();
         candidate.hasSerialDigital=true;
+    }
+    if(version>=7) {
+        if(!section("softOutputGain",candidate.softOutputGain) ||
+           !section("softCurve",candidate.softCurve))return fail();
+        candidate.hasSerialSoft=true;
     }
     std::string extra;if(input>>extra||input.bad())return fail();
     output=candidate;if(error)error->clear();return true;
@@ -117,6 +124,19 @@ inline int32_t digitalVoiceSaturation(int32_t sample,const HardVoiceSaturationDr
     const auto scaled=filterWord(int64_t(narrowed)*(int64_t{1}<<28));
     return filterWord(8*int64_t(scaled)*drive.post);
 }
+
+struct VoiceRectifier {
+    int32_t input=0, output=0;
+    int32_t sample(int32_t source,int64_t gain,int64_t fold) {
+        auto driven=filterWord(4*source*gain);
+        if(driven>0)driven=filterWord(2*driven*fold);
+        constexpr int64_t head=4188777, tail=5527;
+        output=filterWord(4*(head*(driven-input)+(head-tail)*output));
+        input=driven;
+        return output;
+    }
+};
+
 // Helper $1BD, shared by the cutoff link, depth and balance controls.
 inline int64_t expandedFilterControl(int32_t rawQ23) {
     int64_t expanded=std::clamp(rawQ23,0,0x7f0000);

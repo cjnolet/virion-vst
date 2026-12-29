@@ -176,3 +176,14 @@ python3 research/extract_filter_tables.py \
 Older resources remain readable. A version 5 resource retains the earlier
 Digital playback path. The recorded full-preset comparisons still have level
 and spectral differences beyond the recovered transfer.
+
+Version 7 adds the Soft transfer and its drive-dependent output gain for
+imported Serial 4 patches with classic filters. Supply version 7 to the
+existing `--ti2-filters` option. Older versions retain the previous Soft
+playback path.
+
+```sh
+python3 research/extract_filter_tables.py \
+  private/firmware-analysis/private/vti_2/command.words private/ti2-filter-v7.tables \
+  --version 7
+```

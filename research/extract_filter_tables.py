@@ -47,6 +47,14 @@ def extract(words, version=2):
         result['digitalOutputGain'] = [signed(external[digital[3] + i]) for i in range(9)]
         if any(word <= 0 for word in result['digitalOutputGain']):
             raise ValueError('Invalid TI2 Digital output gain table')
+    if version >= 7:
+        cells, curve, entry, post_gain = [external[0x453E8 + i] for i in range(4)]
+        if cells != 256 or entry != 0xb62:
+            raise ValueError('Unrecognized TI2 Soft voice saturation record')
+        result['softOutputGain'] = [signed(external[post_gain + i]) for i in range(9)]
+        result['softCurve'] = [signed(external[curve + i]) for i in range(-cells, cells + 2)]
+        if any(word <= 0 for word in result['softOutputGain']) or result['softCurve'][cells] != 0:
+            raise ValueError('Invalid TI2 Soft gain or transfer table')
     return result, program
 
 
@@ -55,7 +63,7 @@ def main():
     parser.add_argument('command_words', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--verification-image', type=Path)
-    parser.add_argument('--version', type=int, choices=[2, 3, 4, 5, 6], default=2)
+    parser.add_argument('--version', type=int, choices=[2, 3, 4, 5, 6, 7], default=2)
     args = parser.parse_args()
     tables, program = extract([int(w, 16) for w in args.command_words.read_text().split()], args.version)
     lines = [f'VirionFilterTables {args.version}']

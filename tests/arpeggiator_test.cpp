@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <sstream>
 #include <tuple>
 #include <vector>
@@ -17,6 +18,48 @@ std::vector<Note> run(virion::Arpeggiator& arp,unsigned frames,double tempo=120)
 }
 std::vector<int> pitches(const std::vector<Note>& events){std::vector<int> result;for(const auto& e:events)if(std::get<1>(e))result.push_back(std::get<2>(e));return result;}
 virion::ArpSettings settings(virion::ArpMode mode){virion::ArpSettings s;s.mode=mode;s.pattern=0;s.userLength=1;return s;}
+
+void verifyTIArpInputPan() {
+    using namespace virion;
+    const auto render = [](double sampleRate, ArpMode mode, unsigned stepVelocity, bool routed) {
+        auto engine = std::make_unique<Engine>();
+        engine->prepare(sampleRate);
+        auto patch = engine->patch();
+        patch.oscillator1 = Waveform::sine;
+        patch.oscillatorMix = 0.;
+        patch.filter1Mode = patch.filter2Mode = FilterMode::bypass;
+        patch.arpeggiator = settings(mode);
+        patch.arpeggiator.steps[0].velocity = static_cast<std::uint8_t>(stepVelocity);
+        patch.tiModulation.enabled = true;
+        auto& slot = patch.tiModulation.slots[0];
+        slot.source = routed ? 28 : 0;
+        slot.destinations[0] = 3;
+        slot.amounts[0] = 16;
+        check(engine->setPatch(patch), "TI Arp Input pan fixture configures");
+        std::array<std::array<float, 512>, 2> audio{};
+        engine->noteOn(60,100);
+        engine->render(audio[0].data(),audio[1].data(),audio[0].size());
+        return audio;
+    };
+    const auto energy = [](const auto& channel) {
+        double sum = 0.;
+        for (const auto value : channel) sum += double(value)*value;
+        return sum;
+    };
+    for (const auto rate : {44100.,48000.}) {
+        const auto neutral = render(rate,ArpMode::up,64,false);
+        check(energy(neutral[0])>0. && neutral==render(rate,ArpMode::up,64,true),
+              "TI Arp Input centers exactly at step velocity 64");
+        const auto low = render(rate,ArpMode::up,11,true);
+        const auto high = render(rate,ArpMode::up,115,true);
+        const auto idle = render(rate,ArpMode::off,115,true);
+        check(energy(low[0])>energy(low[1]) && energy(high[0])<energy(high[1]),
+              "TI Arp Input pans in opposite directions across its MIDI midpoint");
+        check(energy(idle[0])>energy(idle[1]), "Inactive TI Arp Input keeps the original raw-zero value");
+        check(render(rate,ArpMode::up,0,true)==render(rate,ArpMode::up,1,true),
+              "Enabled zero-velocity steps keep the scheduler's one-byte floor");
+    }
+}
 
 void verifyHostTempo() {
     // The default clock division is a sixteenth note. Compare actual event
@@ -196,6 +239,7 @@ void verifyArpSchedulingFeedback() {
 int main(int argc,char** argv){
     using virion::ArpMode;
     verifyHostTempo();
+    verifyTIArpInputPan();
     for(const auto mode:{ArpMode::up,ArpMode::down,ArpMode::upDown,ArpMode::asPlayed,ArpMode::random,ArpMode::chord,ArpMode::matrix}){
         virion::Arpeggiator arp;check(arp.configure(settings(mode),nullptr),"User arp configures without firmware data");
         arp.noteOn(60,90);arp.noteOn(64,100);arp.noteOn(67,110);

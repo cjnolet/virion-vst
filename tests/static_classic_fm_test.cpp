@@ -113,13 +113,25 @@ int main(int argc,char** argv) {
     table.ti2WavePhase=true;table.ti2WaveFmMode=0;table.ti2OscInitPhase=1;
     depthControls(table,&sampled);
     table.ti2WaveFmMode=1;depthControls(table,&sampled);
-    table.ti2WavePWM[1]=true;table.ti2WavePWMWidth[1]=48;table.tiModulation.pulseWidthVelocity=32;
-    auto manual=table;manual.tiModulation.pulseWidthVelocity=0;
-    const auto zeroWidth=render(manual,64,48000,nullptr,&sampled);
-    manual.ti2WavePWMWidth[1]=std::uint8_t(std::lround(48.+32*(100./127)));
-    const auto modulatedWidth=render(table,37,48000,nullptr,&sampled);
-    check(modulatedWidth!=zeroWidth&&modulatedWidth==render(manual,64,48000,nullptr,&sampled),
-          "the same PWM Velocity depth reaches the sampled Wave PWM renderer");
+    table.ti2WavePWM[1]=true;
+    table.ti2WavePWMWidth[1]=48;
+    auto manual=table;
+    for (const int velocity : {16, 32, 64, 96}) {
+        for (const int depth : {-4, 4}) {
+            table.tiModulation.pulseWidthVelocity=std::int8_t(depth);
+            manual.ti2WavePWMWidth[1]=std::uint8_t(48 + depth*velocity/64);
+            check(render(table,37,48000,nullptr,&sampled,nullptr,nullptr,velocity)==
+                  render(manual,64,48000,nullptr,&sampled,nullptr,nullptr,velocity),
+                  "integer-equivalent TI Wave PWM velocity offsets match the static width");
+        }
+    }
+    table.tiModulation.pulseWidthVelocity=1;
+    const auto halfStep=render(table,37,48000,nullptr,&sampled,nullptr,nullptr,32);
+    for (const int width : {48, 49}) {
+        manual.ti2WavePWMWidth[1]=std::uint8_t(width);
+        check(halfStep!=render(manual,64,48000,nullptr,&sampled,nullptr,nullptr,32),
+              "fractional TI Wave PWM velocity is distinct from either adjacent width");
+    }
     if(argc==3) {
         ti2::WaveLibrary decoded;ti2::OscillatorTables oscillators;
         std::ifstream waveInput(argv[1]),oscillatorInput(argv[2]);

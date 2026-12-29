@@ -25,6 +25,53 @@ std::vector<Stereo> render(Effects& fx,unsigned length=12000){
     return out;
 }
 double difference(const std::vector<Stereo>& a,const std::vector<Stereo>& b){double sum=0;for(unsigned i=0;i<a.size();++i)sum+=std::abs(a[i].left-b[i].left)+std::abs(a[i].right-b[i].right);return sum;}
+void verifyMintCabinetOrder() {
+    for (const double rate : {44100., 48000., 96000.}) {
+        auto settings=dry();
+        settings.expanded=false;
+        settings.characterType=8;
+        settings.characterAmount=.4;
+        settings.characterTuneHz=56.;
+        settings.distortionType=20;
+        settings.distortionMix=1.;
+        settings.drive=15.;
+        Effects combined, mint;
+        ExtendedEffects cabinet;
+        combined.prepare(rate);
+        mint.prepare(rate);
+        cabinet.prepare(rate);
+        combined.setSettings(settings,120.,true,true);
+        auto mintOnly=settings;
+        mintOnly.characterEnabled=false;
+        mint.setSettings(mintOnly,120.,true,true);
+        cabinet.setTICabinetProfile(true);
+        cabinet.setSettings(settings,120.);
+
+        bool differs=false;
+        for (unsigned frame=0; frame<4096; ++frame) {
+            const Stereo input{.12*std::sin(2*pi*130.8*frame/rate),0.};
+            const auto distorted=mint.process(input);
+            const auto expected=cabinet.processTICharacter(distorted);
+            const auto actual=combined.process(input);
+            check(actual.left==expected.left && actual.right==0.,
+                  "TI Cabinet filters the Mint output with independent channels");
+            differs|=actual.left!=distorted.left;
+        }
+        check(differs,"Cabinet is audible with the legacy Mint profile");
+
+        combined.setSettings(mintOnly,120.,true,true);
+        combined.reset();
+        mint.reset();
+        for (unsigned frame=0; frame<512; ++frame) {
+            const Stereo input{frame==0 ? .1 : 0.,0.};
+            const auto bypassed=combined.process(input);
+            const auto expected=mint.process(input);
+            check(bypassed.left==expected.left && bypassed.right==expected.right,
+                  "disabling Cabinet leaves only the Mint response");
+        }
+    }
+}
+
 void verifyTIShifterBeforeOldRateReducer() {
     for (double rate : {44100.,48000.}) {
         for (bool useShifter : {false,true}) {
@@ -724,6 +771,7 @@ int main(){
     verifyTIVariSlope();
     verifyTriangleFold();
     verifyMintOverdrive();
+    verifyMintCabinetOrder();
     verifyDeferredDistortionPatchVolume();
     verifySelectiveTIModules();
     verifySelectiveTITailModules();

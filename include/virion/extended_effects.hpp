@@ -54,6 +54,13 @@ public:
     }
     void setPresets(const ti2::EffectPresets& presets){presets_=presets;hasPresets_=true;configureReverb();}
     bool hasPresets()const{return hasPresets_;}
+    void setTICabinetProfile(bool enabled) {
+        if(tiCabinetProfile_==enabled)return;
+        tiCabinetProfile_=enabled;
+        settingsPrepared_=false;
+        resetModule(EffectModule::character);
+    }
+    bool usesTICabinet() const noexcept {return tiCabinetProfile_;}
     void setTIEqualizerProfile(bool enabled) {
         if(enabled!=tiEqualizerProfile_){tiEqualizerProfile_=enabled;settingsPrepared_=false;}
     }
@@ -192,7 +199,10 @@ public:
     void resetModule(EffectModule module) {
         activeModules_&=~bit(module);
         switch(module) {
-        case EffectModule::character:characterLow_={};break;
+        case EffectModule::character:
+            characterLow_={};
+            for(auto& channel:cabinet_)for(auto& filter:channel)filter.reset();
+            break;
         case EffectModule::equalizer:for(auto& c:eq_)for(auto& f:c)f.reset();break;
         case EffectModule::distortion:
             low_={};distLow_={};distPrevious_={};rateHeld_={};rateCounter_={};
@@ -261,6 +271,7 @@ public:
         for(auto& c:eq_)for(auto& b:c)b.reset();
         for(auto& b:delayTone_)b.reset();
         for(auto& b:distTone_)b.reset();
+        for(auto& channel:cabinet_)for(auto& filter:channel)filter.reset();
         low_={};distLow_={};chorusLow_={};delayLow_={};characterLow_={};distPrevious_={};rateHeld_={};rateCounter_={};chorusFeedback_={};phaserState_={};phaserPrevious_={};bankLow_={};bankBand_={};bankPole_={};hilbertHistory_={};reverbDamp_={};reverbLast_={};delayPrevious_={delayL_,delayR_};atomizerWrites_=atomizerStart_=0;atomizerPhase_=0;atomizerAnchored_=false;phase_=delayPhase_=ringPhase_=phaserPhase_=0;sample_=0;noise_=0x68127531;activeModules_=0;
     }
     Stereo process(Stereo input){
@@ -306,6 +317,11 @@ private:
     }
     double character(double v,unsigned c){
         const auto& s=settings_;
+        if(tiCabinetProfile_) {
+            const auto amount=s.characterAmount*(127./128.);
+            return (3.-2.*amount)*cabinet_[c][0].process(v)+
+                   (1.+2.*amount)*cabinet_[c][1].process(v);
+        }
         characterLow_[c]+=characterPole_*(v-characterLow_[c]);
         const double bass=characterLow_[c],high=v-bass;
         double shaped=v;
@@ -471,6 +487,16 @@ private:
         const auto& s=settings_;
         const double characterTune=s.characterType>=1&&s.characterType<=6?100.:s.characterTuneHz;
         characterPole_=1-std::exp(-2*pi*std::min(characterTune,rate_*.4)/rate_);
+        if(tiCabinetProfile_) {
+            // The original controls select two bandpasses in parallel.
+            // Keep the imported 20..1000 Hz parameter carrier intact.
+            const auto raw=std::log(std::clamp(characterTune,20.,1000.)/20.)*(127./std::log(50.));
+            const auto center=2000.*std::exp2(raw/64.);
+            for(auto& channel:cabinet_) {
+                channel[0].set(120.,.696,0.,rate_,5);
+                channel[1].set(center,.697+raw*(.006/127.),0.,rate_,5);
+            }
+        }
         chorusPole_=1-std::exp(-2*pi*std::min(s.chorusCrossoverHz,rate_*.4)/rate_);
         configureFilterBank();
         configureDistortionDrive();
@@ -604,6 +630,8 @@ private:
     }
     bool settingsPrepared_=false;
     bool tiEqualizerProfile_=false,legacyClockedReverbIngress_=false;
+    bool tiCabinetProfile_=false;
+    std::array<std::array<Biquad,2>,2> cabinet_{};
     double legacyClockedReverbSamples_=0.;
     unsigned activeModules_=0;
     EffectsSettings settings_{};ti2::EffectPresets presets_{};bool hasPresets_=false,atomizerAnchored_=false;
