@@ -57,6 +57,7 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
         VIRION_FIELD(ti2Amplitude);
         for(std::size_t i=0;i<5;++i)visit("ti2Amplitude"+std::to_string(i),patch.ti2AmplitudeControls[i]);
         VIRION_FIELD(ti2UnisonMix);VIRION_FIELD(ti2PanRaw);VIRION_FIELD(ti2UnisonSpreadRaw);VIRION_FIELD(ti2ClassicCoupled);VIRION_FIELD(ti2PitchControls);VIRION_FIELD(ti2TransposeRaw);VIRION_FIELD(ti2FineRaw);VIRION_FIELD(ti2UnisonDetuneRaw);
+        VIRION_FIELD(ti2Filter1CarrierHz);
         for(unsigned i=0;i<2;++i){visit("ti2CoarseRaw"+std::to_string(i),patch.ti2CoarseRaw[i]);visit("ti2KeyfollowRaw"+std::to_string(i),patch.ti2KeyfollowRaw[i]);}
         VIRION_FIELD(ti2ClassicPulseWidth);VIRION_FIELD(ti2WaveBootstrap);VIRION_FIELD(ti2OutputHighpass);VIRION_FIELD(ti2LevelCalibration);VIRION_FIELD(ti2OscillatorMix);VIRION_FIELD(ti2ClassicSourceGain);
         VIRION_FIELD(ti2WavePhase);VIRION_FIELD(ti2WaveFmAmount);VIRION_FIELD(ti2WaveFmMode);VIRION_FIELD(ti2OscInitPhase);
@@ -176,6 +177,9 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
         visit("tiModulation.pulseWidthVelocity", ti.pulseWidthVelocity);
         visit("tiModulation.velocityFmDepth", ti.velocityFmDepth);
         visit("tiModulation.punch", ti.punch);
+        visit("tiModulation.shapeVelocity0",ti.shapeVelocity[0]);
+        visit("tiModulation.shapeVelocity1",ti.shapeVelocity[1]);
+        visit("tiModulation.panoramaVelocity",ti.panoramaVelocity);
         visit("tiModulation.lfo3Rate", ti.lfo3Rate); visit("tiModulation.lfo3Wave", ti.lfo3Wave);
         visit("tiModulation.lfo3Sync", ti.lfo3Sync); visit("tiModulation.lfo3Beats", ti.lfo3Beats);
     }
@@ -186,6 +190,8 @@ inline bool validDiscreteField(const std::string& name, double value) {
     if (name == "tiModulation.portamento" || name == "tiModulation.bendUp" || name == "tiModulation.bendDown")
         return value >= 0 && value <= 127 && std::floor(value) == value;
     if (name == "tiModulation.benderScale") return value == 0 || value == 1;
+    if (name=="tiModulation.shapeVelocity0" || name=="tiModulation.shapeVelocity1" || name=="tiModulation.panoramaVelocity")
+        return value>=0 && value<=127 && std::floor(value)==value;
     if (name.rfind("tiModulation.", 0) == 0) {
         if (name.find(".slot") != std::string::npos) {
             if (name.find(".source") != std::string::npos) return value >= 0 && value < 40;
@@ -286,6 +292,10 @@ inline const std::map<std::string,double>& sparsePresetDefaults() {
         while(input>>key>>value) values.emplace(key,value);
         values.emplace("keyMode",0);
         values.emplace("oscillator3Routing",0);
+        values.emplace("ti2Filter1CarrierHz",0);
+        values.emplace("tiModulation.shapeVelocity0",64);
+        values.emplace("tiModulation.shapeVelocity1",64);
+        values.emplace("tiModulation.panoramaVelocity",64);
         ModMatrix matrix{};
         visitModulationMatrix(matrix,[&](const auto& name,const auto& field) {
             values.emplace(name,static_cast<double>(field));
@@ -428,6 +438,8 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
         if (!seen.count("tiModulation.filterOsc2PitchDepth")) --expected;
         if (!seen.count("tiModulation.pulseWidthVelocity")) --expected;
         if (!seen.count("tiModulation.portableFixedLfo")) --expected;
+        for(const auto* key:{"tiModulation.shapeVelocity0","tiModulation.shapeVelocity1","tiModulation.panoramaVelocity"})
+            if(!seen.count(key))--expected;
     }
     if (advanced && !seen.count("keyMode")) --expected;
     if (advanced && !seen.count("matrixMode")) --expected;
@@ -483,6 +495,7 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     if(advanced&&!seen.count("ti2ClassicPulseWidth"))--expected;
     if(advanced&&!seen.count("ti2UnisonMix")&&!seen.count("ti2PanRaw")&&!seen.count("ti2UnisonSpreadRaw"))expected-=3;
     if(advanced&&!seen.count("ti2ClassicCoupled"))--expected;
+    if(advanced&&!seen.count("ti2Filter1CarrierHz"))--expected;
     if(advanced&&!seen.count("ti2PitchControls")&&!seen.count("ti2CoarseRaw0")&&!seen.count("ti2CoarseRaw1")&&!seen.count("ti2KeyfollowRaw0")&&!seen.count("ti2KeyfollowRaw1")&&!seen.count("ti2TransposeRaw")&&!seen.count("ti2FineRaw")&&!seen.count("ti2UnisonDetuneRaw"))expected-=8;
     if(advanced&&(seen.count("ti2AmplitudeVelocity")!=seen.count("ti2AmplitudeVelocityDepth")))return fail("Incomplete TI2 amplitude-velocity controls");
     if(advanced&&!seen.count("ti2AmplitudeVelocity"))expected-=2;

@@ -1,0 +1,1720 @@
+{
+  "schema": "virion-preset-feature-audit-v4",
+  "source_revision": "66054f43f453c24c4ce0e44d7bbf2e9f83c841dd",
+  "manifest_sha256": "1229bc92a07f5c3e4ba77f987c171899d88cc0e4061800c2cf8475662b311c1b",
+  "snapshot_sha256": "95cef5c0b793cd49fb90d8011fe56d81b372c808f8b8c982dcc51d735d1ccda6",
+  "source_occurrences": 3584,
+  "unique_payloads": 2891,
+  "scope": "all_snapshot_occurrences",
+  "sample_rate": 48000,
+  "block_frames": 32,
+  "fx_bus_settle_frames": 8192,
+  "fx_bus_probe_frames": 256,
+  "fx_bus_signal": "DSP Lab tones200/2000/8000Hz; peaks.01/.004/.002 left,.007/.003/.001 right;240-frame repeated period",
+  "meaning": "Activation and state audit; injected FX bus is not a reference/whole-patch sonic or CPU comparison",
+  "corpus_freshness": "Acquired snapshot only; no new device read",
+  "resource_sha256": {
+    "Presets/EDM-Soundbank-1.mid": "1a0897577b8a41bee1b59feecce6694cf8da8f18885a738e076c5434f4bedbf7",
+    "Presets/EDM-Soundbank-2.mid": "350de0ff6132babfcc68e1bf63820db38ccb455d0de254b1d574905493911052",
+    ".gitignore": "560abd84473f85b1b9c2a5a21b571fc6fd874660dd42ada02b4411ad17241125",
+    "README.txt": "86a955da7272a773d2e2c86da9b97feeab5fa4cc4561a5a2e078818ea73b4c67",
+    "SDK-LICENSE.txt": "b395c28b72e886a8fa4e7a7f317913750e53f5aad8937ef5dd348713a65a6ab9",
+    "classic-waveforms.vcw": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+    "ti-wavetables.vwt": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
+    "ti2-arpeggiator.patterns": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+    "ti2-effect-presets.tables": "02166c6860de9a45525de39053c612a38559d9deee87d31d75b1112bd2a79e2b",
+    "ti2-envelope.tables": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+    "ti2-filter.tables": "7828f1160b69a8165bb9e66666c3f352931a8b7c7c947b4f87c035a6948d568a",
+    "ti2-oscillators.tables": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+    "ti2-waves.t2w": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+    "virion-mpc-parameters.profile": "9451fe6dea2d461da48c0e4502f4d4d0fa37814e62cc0998ca65b7dbb87ac5b1"
+  },
+  "stimulus_header_sha256": "18b5310272d7fcc68ddb14679eb598742eabfe90ab6aa816c5e9c983096e3a3c",
+  "binary_sha256": "ed45c9441d4472b1e3553711c42676fc5d1174abc3a71f380137ece9d23e16a6",
+  "exit": 0,
+  "checked_mapping_and_state_pass": true,
+  "audited_admission_complete": false,
+  "admission_limit": "Wet-work counters identify executed code, not TI2 sonic fidelity. Character Analog Boost is not instrumented by this counter and requires its separate resource readiness check; missing observed work is reviewed per selector and ingress.",
+  "scratch_removed": true,
+  "source_sha256": {
+    "tests/preset_feature_audit.cpp": "7a5e77ac594452e97d352174f47c047c5c1ac78b2d56d1fc25fba9c542e1f302",
+    "comparison/preset_feature_audit.py": "39348b28e7d1f9ea812423be3583428ba9ec197350e3697989a1033016bd40a8",
+    "include/virion/engine.hpp": "b89a8c95a18b4a49b8bc05e887150eed3129ed7078405ff9e374db4f05c3d9c7",
+    "include/virion/virus_import.hpp": "c0f491b47e24357c65d61dca2f6051a194c325e35787a4374d1277261b341caa",
+    "include/virion/effects.hpp": "686c7ec4bab97831852b8fcd99aff37c986950ca4eda65fd5f7a00ae7a33bb32",
+    "mpc/Virion/src/Virion.cpp": "840bc505f3d60815b0c123c18a484c7adf53eb25000123d21e54f7534e0b6545",
+    "mpc/Virion/src/Parameters.hpp": "e3d00fdd436ff7edf7bf7d508cf458d43ee8078bb391a1d80bc06d71e27d9652"
+  },
+  "audit_command_exit": 2,
+  "audit_mode": "--require-fully-active",
+  "receipt_sha256": "b272a40099e83fb9f8c5e2edbb6aac9eb20154ccb3a0d360f3f33602a2dc3fea",
+  "records_sha256": "0e39445345d62d16c1bc5b43a4a69a1240478bad8369119f498a61c33aefd560",
+  "production_audio_behavior_changed": false,
+  "feature_semantics_exhaustively_verified": false,
+  "native_patch_files_in_snapshot": 0,
+  "native_fx_bypass_combinations": 512,
+  "normal_build_tests": {
+    "tests": [
+      {
+        "test": "effect_bypass_test",
+        "compile_exit": 0,
+        "compile_output": "",
+        "binary_sha256": "e47302ec66cfd1c52d33fc6d29cd3de47bbfbd876c5e880e6c69cbfa14f882e7",
+        "exit": 0,
+        "output": "PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, Classic Chorus, research routing and persistence\n"
+      },
+      {
+        "test": "preset_test",
+        "compile_exit": 0,
+        "compile_output": "",
+        "binary_sha256": "2ff7a7a0d6277824fc391ecab8717e92f6bd2903d7cbcf8a3c2952e369a45570",
+        "exit": 0,
+        "output": "PASS: native preset round-trips, versions, malformed input, atomic load\n"
+      },
+      {
+        "test": "virus_import_test",
+        "compile_exit": 0,
+        "compile_output": "",
+        "binary_sha256": "72c848420367cf1ee06bece835b68d1ce47d5943964ec3a2280e352401bf2d54",
+        "exit": 0,
+        "output": "PASS: TI wave/arp/unison/sync/ring/third/sub mappings and all 256 native imports; sound parity not established\n"
+      },
+      {
+        "test": "engine_test",
+        "compile_exit": 0,
+        "compile_output": "",
+        "binary_sha256": "c4eed34f632c9c30ee194a221f377e0fbf8fa8af871995e2ca4df825d3cb8ec9",
+        "exit": 0,
+        "output": "PASS: tuning, envelopes, sustain, voices, blocks, filter, rates, invalid inputs\n"
+      }
+    ],
+    "scratch_removed": true
+  },
+  "groups": {
+    "EDM": {
+      "occurrences": 256,
+      "excluded": 0,
+      "loaded": 256,
+      "mapping_error_presets": 0,
+      "snapshot_difference_presets": 0,
+      "serialization_difference_presets": 0,
+      "engine_difference_presets": 39,
+      "nonfinite_fx_bus": 0,
+      "unsupported_source_legs": 0,
+      "unsupported_destination_legs": 0,
+      "static_requested": {
+        "character": 236,
+        "equalizer": 182,
+        "distortion": 145,
+        "delay": 114,
+        "chorus": 91,
+        "phaser": 75,
+        "reverb": 87,
+        "filter_bank": 25
+      },
+      "wet_work_observed": {
+        "equalizer": 182,
+        "distortion": 145,
+        "delay": 114,
+        "chorus": 91,
+        "phaser": 19,
+        "reverb": 87,
+        "filter_bank": 19,
+        "character": 3
+      },
+      "no_wet_work": {
+        "character": 233,
+        "phaser": 56,
+        "filter_bank": 6
+      },
+      "snapshot_fields": {},
+      "engine_fields": {
+        "cutoffHz": 28,
+        "filter2OffsetSemitones": 6,
+        "effects.frequencyShiftHz": 5,
+        "oscillator2Semitones": 1,
+        "lfo0.rateHz": 4
+      },
+      "mapping_fields": {},
+      "unexpected_wet_work": {},
+      "input_dependencies": {
+        "input_follower_selected": 1
+      },
+      "material_engine_clamps": {
+        "cutoffHz": 28
+      },
+      "chorus_zero_ingress": 0,
+      "matrix_source_active_legs": {
+        "3": 464,
+        "13": 99,
+        "14": 72,
+        "15": 73,
+        "24": 107,
+        "5": 159,
+        "11": 83,
+        "2": 45,
+        "9": 117,
+        "28": 61,
+        "38": 8,
+        "7": 66,
+        "20": 22,
+        "21": 28,
+        "32": 1,
+        "19": 6,
+        "22": 24,
+        "4": 2,
+        "26": 20,
+        "1": 4,
+        "12": 38,
+        "27": 9,
+        "23": 31,
+        "31": 4,
+        "30": 1,
+        "29": 1,
+        "6": 2,
+        "33": 3
+      },
+      "chorus_upstream_distortion_controls": 0,
+      "unmapped_nonzero_named_controls": [
+        {
+          "offset": 0,
+          "occurrences": 256,
+          "descriptions": [
+            {
+              "name": "Version",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 1,
+          "occurrences": 150,
+          "descriptions": [
+            {
+              "name": "Modulation Wheel",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 2,
+          "occurrences": 138,
+          "descriptions": [
+            {
+              "name": "Breath Controller",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 3,
+          "occurrences": 181,
+          "descriptions": [
+            {
+              "name": "Contr 3",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 4,
+          "occurrences": 21,
+          "descriptions": [
+            {
+              "name": "Foot Controller",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 6,
+          "occurrences": 6,
+          "descriptions": [
+            {
+              "name": "Data Slider",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 7,
+          "occurrences": 22,
+          "descriptions": [
+            {
+              "name": "Channel Volume",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 8,
+          "occurrences": 11,
+          "descriptions": [
+            {
+              "name": "Balance",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 9,
+          "occurrences": 2,
+          "descriptions": [
+            {
+              "name": "Contr 9",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 11,
+          "occurrences": 22,
+          "descriptions": [
+            {
+              "name": "Expression",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 12,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "Contr 12",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 92,
+          "occurrences": 20,
+          "descriptions": [
+            {
+              "name": "A_Undefined92",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 97,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "A_Undefined97",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 98,
+          "occurrences": 4,
+          "descriptions": [
+            {
+              "name": "A_Undefined98",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 99,
+          "occurrences": 4,
+          "descriptions": [
+            {
+              "name": "A_Undefined99",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 100,
+          "occurrences": 127,
+          "descriptions": [
+            {
+              "name": "A_Undefined100",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 102,
+          "occurrences": 129,
+          "descriptions": [
+            {
+              "name": "A_Undefined102",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 123,
+          "occurrences": 95,
+          "descriptions": [
+            {
+              "name": "All Notes Off",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 128,
+          "occurrences": 5,
+          "descriptions": [
+            {
+              "name": "B_Undefined0",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 129,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "B_Undefined1",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 150,
+          "occurrences": 20,
+          "descriptions": [
+            {
+              "name": "B_Undefined22",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 153,
+          "occurrences": 250,
+          "descriptions": [
+            {
+              "name": "Control Smooth Mode",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 166,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "Input Follower Mode",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 170,
+          "occurrences": 121,
+          "descriptions": [
+            {
+              "name": "Osc3 Volume",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 171,
+          "occurrences": 133,
+          "descriptions": [
+            {
+              "name": "Osc3 Semitone",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 172,
+          "occurrences": 127,
+          "descriptions": [
+            {
+              "name": "Osc3 Detune",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 175,
+          "occurrences": 256,
+          "descriptions": [
+            {
+              "name": "Osc1 Shape Velocity",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 176,
+          "occurrences": 255,
+          "descriptions": [
+            {
+              "name": "Osc2 Shape Velocity",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 186,
+          "occurrences": 2,
+          "descriptions": [
+            {
+              "name": "Second Output Balance",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 187,
+          "occurrences": 20,
+          "descriptions": [
+            {
+              "name": "B_Undefined59",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 189,
+          "occurrences": 256,
+          "descriptions": [
+            {
+              "name": "Panorama Velocity",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 227,
+          "occurrences": 10,
+          "descriptions": [
+            {
+              "name": "Input Ringmodulator",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 230,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "B_Undefined102",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 250,
+          "occurrences": 111,
+          "descriptions": [
+            {
+              "name": "Filter Select",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 251,
+          "occurrences": 232,
+          "descriptions": [
+            {
+              "name": "Category1",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 252,
+          "occurrences": 100,
+          "descriptions": [
+            {
+              "name": "Category2",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 253,
+          "occurrences": 14,
+          "descriptions": [
+            {
+              "name": "B_Undefined125",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 254,
+          "occurrences": 2,
+          "descriptions": [
+            {
+              "name": "B_Undefined126",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 255,
+          "occurrences": 84,
+          "descriptions": [
+            {
+              "name": "Oscillators/Select",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 267,
+          "occurrences": 7,
+          "descriptions": [
+            {
+              "name": "6E_Undefined11",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 293,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "Osc1 Wavetable/Sync",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 298,
+          "occurrences": 222,
+          "descriptions": [
+            {
+              "name": "Osc1 Wavetable/FormantShift",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 299,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "Osc1 Wavetable/Internal Detune",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 300,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "Osc1 Wavetable/Interpolation",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 313,
+          "occurrences": 5,
+          "descriptions": [
+            {
+              "name": "Osc2 Wavetable/Sync",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 318,
+          "occurrences": 235,
+          "descriptions": [
+            {
+              "name": "Osc2 Wavetable/FormantShift",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 319,
+          "occurrences": 5,
+          "descriptions": [
+            {
+              "name": "Osc2 Wavetable/Internal Detune",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 320,
+          "occurrences": 4,
+          "descriptions": [
+            {
+              "name": "Osc2 Wavetable/Interpolation",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 339,
+          "occurrences": 6,
+          "descriptions": [
+            {
+              "name": "Envelope 3/Sustain Time",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 344,
+          "occurrences": 4,
+          "descriptions": [
+            {
+              "name": "Envelope 4/Sustain Time",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 366,
+          "occurrences": 6,
+          "descriptions": [
+            {
+              "name": "LFO 1/BackupShape",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 367,
+          "occurrences": 15,
+          "descriptions": [
+            {
+              "name": "LFO 2/BackupShape",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 372,
+          "occurrences": 39,
+          "descriptions": [
+            {
+              "name": "LFOs/Select",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 373,
+          "occurrences": 68,
+          "descriptions": [
+            {
+              "name": "FX Upper/Select",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 374,
+          "occurrences": 47,
+          "descriptions": [
+            {
+              "name": "FX Lower/Select",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 378,
+          "occurrences": 239,
+          "descriptions": [
+            {
+              "name": "Oscillators/BackupKeyMode",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 379,
+          "occurrences": 239,
+          "descriptions": [
+            {
+              "name": "Arpeggiator/BackupMode",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 380,
+          "occurrences": 237,
+          "descriptions": [
+            {
+              "name": "Osc 3/BackupMode",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 507,
+          "occurrences": 99,
+          "descriptions": [
+            {
+              "name": "Unison Lfo Phase",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 509,
+          "occurrences": 97,
+          "descriptions": [
+            {
+              "name": "Input Select",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 511,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "6F_Undefined127",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        }
+      ],
+      "untranslated_velocity_nonneutral_requests": {
+        "175": 27,
+        "176": 29,
+        "189": 1
+      }
+    },
+    "User": {
+      "occurrences": 3328,
+      "excluded": 682,
+      "loaded": 2646,
+      "mapping_error_presets": 0,
+      "snapshot_difference_presets": 0,
+      "serialization_difference_presets": 0,
+      "engine_difference_presets": 299,
+      "nonfinite_fx_bus": 0,
+      "unsupported_source_legs": 0,
+      "unsupported_destination_legs": 13,
+      "static_requested": {
+        "character": 1939,
+        "equalizer": 1082,
+        "delay": 1407,
+        "chorus": 1240,
+        "reverb": 1046,
+        "distortion": 1123,
+        "phaser": 920,
+        "filter_bank": 21
+      },
+      "wet_work_observed": {
+        "equalizer": 1082,
+        "delay": 1407,
+        "chorus": 1237,
+        "reverb": 1046,
+        "distortion": 1123,
+        "phaser": 332,
+        "filter_bank": 21
+      },
+      "no_wet_work": {
+        "character": 1939,
+        "phaser": 588,
+        "chorus": 3
+      },
+      "snapshot_fields": {},
+      "engine_fields": {
+        "cutoffHz": 206,
+        "oscillator3Semitones": 5,
+        "filter2OffsetSemitones": 62,
+        "oscillator3DetuneCents": 3,
+        "oscillator2Semitones": 20,
+        "oscillator1Semitones": 5,
+        "lfo1.rateHz": 1,
+        "effects.frequencyShiftHz": 6,
+        "lfo0.rateHz": 1
+      },
+      "mapping_fields": {},
+      "unexpected_wet_work": {},
+      "input_dependencies": {
+        "direct_external_fm_requested": 7,
+        "input_follower_selected": 4,
+        "atomizer_selected": 12
+      },
+      "material_engine_clamps": {
+        "cutoffHz": 206
+      },
+      "chorus_zero_ingress": 3,
+      "matrix_source_active_legs": {
+        "3": 4550,
+        "5": 1883,
+        "7": 1713,
+        "24": 1142,
+        "26": 383,
+        "12": 683,
+        "14": 334,
+        "11": 698,
+        "13": 431,
+        "2": 783,
+        "22": 469,
+        "15": 370,
+        "10": 5,
+        "19": 105,
+        "20": 460,
+        "4": 111,
+        "27": 349,
+        "21": 469,
+        "9": 456,
+        "23": 389,
+        "1": 101,
+        "6": 97,
+        "25": 8,
+        "16": 8,
+        "8": 2,
+        "33": 6,
+        "18": 1
+      },
+      "chorus_upstream_distortion_controls": 3,
+      "unmapped_nonzero_named_controls": [
+        {
+          "offset": 0,
+          "occurrences": 2646,
+          "descriptions": [
+            {
+              "name": "Version",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 1,
+          "occurrences": 1153,
+          "descriptions": [
+            {
+              "name": "Modulation Wheel",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 2,
+          "occurrences": 2433,
+          "descriptions": [
+            {
+              "name": "Breath Controller",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 3,
+          "occurrences": 2525,
+          "descriptions": [
+            {
+              "name": "Contr 3",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 4,
+          "occurrences": 1703,
+          "descriptions": [
+            {
+              "name": "Foot Controller",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 6,
+          "occurrences": 776,
+          "descriptions": [
+            {
+              "name": "Data Slider",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 7,
+          "occurrences": 1772,
+          "descriptions": [
+            {
+              "name": "Channel Volume",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 8,
+          "occurrences": 841,
+          "descriptions": [
+            {
+              "name": "Balance",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 9,
+          "occurrences": 171,
+          "descriptions": [
+            {
+              "name": "Contr 9",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 11,
+          "occurrences": 1725,
+          "descriptions": [
+            {
+              "name": "Expression",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 12,
+          "occurrences": 18,
+          "descriptions": [
+            {
+              "name": "Contr 12",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 13,
+          "occurrences": 7,
+          "descriptions": [
+            {
+              "name": "Contr 13",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 14,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "Contr 14",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 15,
+          "occurrences": 7,
+          "descriptions": [
+            {
+              "name": "Contr 15",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 16,
+          "occurrences": 8,
+          "descriptions": [
+            {
+              "name": "Contr 16",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 32,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "Bank Select",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 64,
+          "occurrences": 3,
+          "descriptions": [
+            {
+              "name": "Hold Pedal",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 92,
+          "occurrences": 1649,
+          "descriptions": [
+            {
+              "name": "A_Undefined92",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 100,
+          "occurrences": 2546,
+          "descriptions": [
+            {
+              "name": "A_Undefined100",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 101,
+          "occurrences": 3,
+          "descriptions": [
+            {
+              "name": "A_Undefined101",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 102,
+          "occurrences": 2594,
+          "descriptions": [
+            {
+              "name": "A_Undefined102",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 120,
+          "occurrences": 4,
+          "descriptions": [
+            {
+              "name": "A_Undefined120",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 123,
+          "occurrences": 2379,
+          "descriptions": [
+            {
+              "name": "All Notes Off",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 126,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "A_Undefined126",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 127,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "A_Undefined127",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 128,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "B_Undefined0",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 150,
+          "occurrences": 1649,
+          "descriptions": [
+            {
+              "name": "B_Undefined22",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 153,
+          "occurrences": 2559,
+          "descriptions": [
+            {
+              "name": "Control Smooth Mode",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 157,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "B_Undefined29",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 166,
+          "occurrences": 4,
+          "descriptions": [
+            {
+              "name": "Input Follower Mode",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 170,
+          "occurrences": 1613,
+          "descriptions": [
+            {
+              "name": "Osc3 Volume",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 171,
+          "occurrences": 1708,
+          "descriptions": [
+            {
+              "name": "Osc3 Semitone",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 172,
+          "occurrences": 1618,
+          "descriptions": [
+            {
+              "name": "Osc3 Detune",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 175,
+          "occurrences": 2645,
+          "descriptions": [
+            {
+              "name": "Osc1 Shape Velocity",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 176,
+          "occurrences": 2642,
+          "descriptions": [
+            {
+              "name": "Osc2 Shape Velocity",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 186,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "Second Output Balance",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 187,
+          "occurrences": 1652,
+          "descriptions": [
+            {
+              "name": "B_Undefined59",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 189,
+          "occurrences": 2645,
+          "descriptions": [
+            {
+              "name": "Panorama Velocity",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 219,
+          "occurrences": 2,
+          "descriptions": [
+            {
+              "name": "B_Undefined91",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 227,
+          "occurrences": 6,
+          "descriptions": [
+            {
+              "name": "Input Ringmodulator",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 230,
+          "occurrences": 25,
+          "descriptions": [
+            {
+              "name": "B_Undefined102",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 250,
+          "occurrences": 494,
+          "descriptions": [
+            {
+              "name": "Filter Select",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 251,
+          "occurrences": 2541,
+          "descriptions": [
+            {
+              "name": "Category1",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 252,
+          "occurrences": 849,
+          "descriptions": [
+            {
+              "name": "Category2",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 253,
+          "occurrences": 1410,
+          "descriptions": [
+            {
+              "name": "B_Undefined125",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 254,
+          "occurrences": 50,
+          "descriptions": [
+            {
+              "name": "B_Undefined126",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 255,
+          "occurrences": 2086,
+          "descriptions": [
+            {
+              "name": "Oscillators/Select",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 267,
+          "occurrences": 10,
+          "descriptions": [
+            {
+              "name": "6E_Undefined11",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 293,
+          "occurrences": 28,
+          "descriptions": [
+            {
+              "name": "Osc1 Wavetable/Sync",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 298,
+          "occurrences": 2455,
+          "descriptions": [
+            {
+              "name": "Osc1 Wavetable/FormantShift",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 299,
+          "occurrences": 8,
+          "descriptions": [
+            {
+              "name": "Osc1 Wavetable/Internal Detune",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 300,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "Osc1 Wavetable/Interpolation",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 313,
+          "occurrences": 12,
+          "descriptions": [
+            {
+              "name": "Osc2 Wavetable/Sync",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 314,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "6E_Undefined58",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 318,
+          "occurrences": 2489,
+          "descriptions": [
+            {
+              "name": "Osc2 Wavetable/FormantShift",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 319,
+          "occurrences": 8,
+          "descriptions": [
+            {
+              "name": "Osc2 Wavetable/Internal Detune",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 320,
+          "occurrences": 1,
+          "descriptions": [
+            {
+              "name": "Osc2 Wavetable/Interpolation",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 366,
+          "occurrences": 136,
+          "descriptions": [
+            {
+              "name": "LFO 1/BackupShape",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 367,
+          "occurrences": 168,
+          "descriptions": [
+            {
+              "name": "LFO 2/BackupShape",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 368,
+          "occurrences": 47,
+          "descriptions": [
+            {
+              "name": "LFO 3/BackupShape",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 372,
+          "occurrences": 493,
+          "descriptions": [
+            {
+              "name": "LFOs/Select",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 373,
+          "occurrences": 565,
+          "descriptions": [
+            {
+              "name": "FX Upper/Select",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 374,
+          "occurrences": 542,
+          "descriptions": [
+            {
+              "name": "FX Lower/Select",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 378,
+          "occurrences": 981,
+          "descriptions": [
+            {
+              "name": "Oscillators/BackupKeyMode",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 379,
+          "occurrences": 955,
+          "descriptions": [
+            {
+              "name": "Arpeggiator/BackupMode",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 380,
+          "occurrences": 997,
+          "descriptions": [
+            {
+              "name": "Osc 3/BackupMode",
+              "public": true
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        },
+        {
+          "offset": 511,
+          "occurrences": 22,
+          "descriptions": [
+            {
+              "name": "6F_Undefined127",
+              "public": false
+            }
+          ],
+          "status": "raw-import review required; nonzero does not imply active or missing behavior"
+        }
+      ],
+      "untranslated_velocity_nonneutral_requests": {
+        "175": 214,
+        "176": 259,
+        "189": 42
+      }
+    }
+  },
+  "external_runtime_headers": {
+    "qualification": "existing local runtime header checkout, not a fresh immutable-install validation; post-run checkout inventory, not compiler dependency closure",
+    "root": "dsp-lab-thread-placement/src/dsp_lab/include",
+    "sha256": {
+      "dsp_lab/benchmark.hpp": "999360312171044133976e05a3274ff095b0810fa94b51453c7a00b26b59fb30",
+      "dsp_lab/capture_pcm.hpp": "a4d562da35b3c0c32ea366d93b8a1f3842ad19b8c92bceb1d84ac77535f2653c",
+      "dsp_lab/rt_resource.hpp": "0984265b44f13cb159108de3265187c963b202e6daa19ea5d48ecd7500b35663",
+      "dsp_lab/rt_spsc_queue.hpp": "122cfddaa6a6bb87eaa6a6fdba75d2f706473da03f29d7c4fd83beb1dad8c70a",
+      "dsp_lab/runtime.hpp": "365534432c751eefcb6e2f7bd99eefbacb4bac13a8fbcb2f2dd546bcbe2b43a4",
+      "dsp_lab/runtime_blocks.hpp": "f66b5151a8d81854f0f4dca42549d4ef22c7d60ce61e8a4c6d1bfdeb3054f274",
+      "dsp_lab/runtime_clock.hpp": "626209ecb0ccd90fb6113ec04f785ef3a52bd32f28467fee66eaf4017d35ff0d",
+      "dsp_lab/runtime_cmsis_fir.hpp": "2a820c5ec25655f8102e450615d0784613e13bf6a8616758f2b652151221c963",
+      "dsp_lab/runtime_delay.hpp": "e6b794e843da649a20153871c96e3788633002c5f977e14684c14bebaf47ff95",
+      "dsp_lab/runtime_dynamics.hpp": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+      "dsp_lab/runtime_fft.hpp": "12dad5f26d2e8895f9b8a496305ea4f0719b8efed520326ca68bb89b5d709e9a",
+      "dsp_lab/runtime_filters.hpp": "8b4cf3475cfc4d3ae8c75e83544634b512351cc62f4ee7fb6042dfbfe0a32e62",
+      "dsp_lab/runtime_fir.hpp": "14821c2e84503493efc91d9a1ab69892a466248d8299017ac0848a0ca549f0dc",
+      "dsp_lab/runtime_integer.hpp": "52a5848d55e2870e247139ca065068b163c856e1ba0d5c2bc06a1022b1da2fea",
+      "dsp_lab/runtime_limiter.hpp": "3933995d31e9b3f1060db6bc4a16b49eb1e33f7223dad1a05dd4304784f2f9ae",
+      "dsp_lab/runtime_smoothing.hpp": "604a824ec3980adf16dd5854e87f898e5eea53d26c53f58ade0cafb61301ad13",
+      "dsp_lab/runtime_thread_placement.hpp": "490b59694a59ede11aff8b196a6f8402a4ad519c3b43d6361270b2c2727dfd5c",
+      "dsp_lab/runtime_vital.hpp": "343367d0afdc595ff68933e0d74556573bbeb655d11b56211d513fdb1aa9e81d",
+      "dsp_lab/ui_plotter.hpp": "0f5d91aef37d0de8fdb4b956005f23647d61925b1553520ebfe5408d94f41ddf",
+      "dsp_lab/ui_scalar_widgets.hpp": "ba9d4e97e658241d7fe669980f9e05c418f1203bad40dbe15ba9c49e1a1cf1c2",
+      "dsp_lab/ui_spectrum.hpp": "bfc8a40f0672716e2b27c1b7914f7e9f96f11b352d934ecd91ebafbaaa6f2aa4",
+      "dsp_lab/words.hpp": "ae1f633a277602cb2291b300171c0b476c5efa4f9b4a0ccf5cea8fb3b8663433"
+    },
+    "collected_after_run": true
+  }
+}

@@ -97,6 +97,8 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         }
         patch.ti2ClassicPulseWidth=true;patch.ti2WaveBootstrap=true;patch.ti2OutputHighpass=true;patch.ti2OscillatorMix=true;patch.ti2ClassicSourceGain=true;
         patch.ti2AmplitudeVelocity=true;patch.ti2AmplitudeVelocityDepth=static_cast<std::uint8_t>(get(188));
+        patch.tiModulation.shapeVelocity={{std::uint8_t(get(175)),std::uint8_t(get(176))}};
+        patch.tiModulation.panoramaVelocity=std::uint8_t(get(189));
         patch.ti2LevelCalibration=(source.parameters[286]>=1&&source.parameters[286]<=7)||(source.parameters[291]>=1&&source.parameters[291]<=7);
         if(patch.ti2LevelCalibration)warn("Original-resource oscillator playback uses a shared level calibration relative to the classic volume scale; the full firmware gain chain is not reconstructed.");
     }
@@ -204,6 +206,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     for(const unsigned stage:{0u,1u,2u,4u})patch.ti2FilterEnvelopeControls[stage]=static_cast<std::uint8_t>(get(54+stage));
     warn("TI2 filter envelope controls retained. The recovered filter envelope uses the private envelope resource.");
     patch.cutoffHz = virusFilterCutoff(get(40));
+    if(source.parameterCount==512)patch.ti2Filter1CarrierHz=patch.cutoffHz;
     const unsigned cutoff2Value = get(41);
     // A160 changes how A41 is read. Keep its absolute carrier for Link Off.
     patch.cutoff2Hz = virusFilterCutoff(cutoff2Value);

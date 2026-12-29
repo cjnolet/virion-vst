@@ -2,6 +2,18 @@
 #include "ti2_envelope_tables.hpp"
 #include "ti2_oscillator_mix.hpp"
 namespace virion::ti2 {
+// A175/A176/A189 call P:$1B4. Shape uses one MAC (P:$7BD-$7C2),
+// Panorama two (P:$BB7-$BBB). Preserve the expanded MIDI velocity and
+// product fraction through the signed-word transfer. No amplitude lookup.
+inline int64_t velocityControlAccumulator(int32_t base,unsigned rawDepth,unsigned rawVelocity,
+                                         unsigned macs=1) {
+    const auto depth=oscillatorMixCoordinate(int32_t(std::min(rawDepth,127u)*65536u));
+    const auto velocity=int32_t(std::min(rawVelocity,127u)*66052u);
+    return int64_t(base)*(int64_t{1}<<24)+2*int64_t(std::min(macs,2u))*depth*velocity;
+}
+inline int32_t velocityControlWord(int32_t base,unsigned rawDepth,unsigned rawVelocity,unsigned macs=1) {
+    return filterWord(velocityControlAccumulator(base,rawDepth,rawVelocity,macs));
+}
 // P:$5047A-$50481, $238-$243, $1B9-$1BC and $1A8-$1B3.
 // Depth uses the ordinary bipolar setter; velocity uses the MIDI-byte expansion u + u/128 + u/16384.
 inline int32_t amplitudeVelocityWord(const EnvelopeTables& tables,unsigned rawDepth,unsigned rawVelocity) {

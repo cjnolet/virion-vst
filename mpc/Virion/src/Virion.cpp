@@ -220,7 +220,8 @@ public:
         return index==kOscillatorSectionVolumeIndex || index==kFilterAnalogDriveIndex;
     }
     static bool isTIFilterCutoffParameter(int index) {
-        return index==kFilterBaseCutoffParameters[1] || index==kFilterOffsetIndex || index==kFilterGraphOffsetIndex;
+        return index==kFilterBaseCutoffParameters[0] || index==kTIFilter1CarrierIndex ||
+            index==kFilterBaseCutoffParameters[1] || index==kFilterOffsetIndex || index==kFilterGraphOffsetIndex;
     }
     static bool isTIFMAmountParameter(int index) {
         return std::find(kTIFMAmountParameters.begin(),kTIFMAmountParameters.end(),index)!=kTIFMAmountParameters.end();
@@ -266,6 +267,16 @@ public:
         syncTIFMMode(legacyWaveEdit?kTI2WaveFMModeIndex:kTIClassicFMModeIndex);
     }
     void syncTIFilterCutoff(int source) {
+        if(source==kFilterBaseCutoffParameters[0] || source==kTIFilter1CarrierIndex) {
+            const int knob=kFilterBaseCutoffParameters[0];
+            if(source==knob) {
+                const auto value=get(knob);
+                publishParameter(kTIFilter1CarrierIndex,value>=param(knob).max?20480.f:value);
+            } else if(get(kTIFilter1CarrierIndex)>0) {
+                publishParameter(knob,get(kTIFilter1CarrierIndex));
+            }
+            return;
+        }
         const int cutoff=kFilterBaseCutoffParameters[1];
         const auto value=get(source);
         if(!std::isfinite(value))return;
@@ -1376,6 +1387,12 @@ public:
         const auto found=std::find(order.begin(),order.end(),program);
         return found==order.end()?-1:int(found-order.begin());
     }
+#ifdef VIRION_PRESET_FEATURE_AUDIT
+    virion::Engine& presetEngineForAudit(){return engine_;}
+    std::array<bool,6> presetResourcesForAudit()const {
+        return {{oscillatorsReady_,wavesReady_,filtersReady_,envelopeReady_,arpReady_,analogBoostReady_}};
+    }
+#endif
     int presetCount()const {return int(presetLibrary_.entries.size());}
     std::string presetName(int program)const {
         return factoryPresetFiles_?VirionPresetLibrary::hostName(presetLibrary_.entries[size_t(program)]):programName(program);
@@ -1829,6 +1846,9 @@ public:
         // The legacy 18 kHz host knob caps the displayed carrier at its
         // historical range. A41 still retains all 128 original steps.
         if(virion::hasTI2VoiceFilterProvenance(patch)) {
+            const auto firstCarrier=patch.ti2Filter1CarrierHz;
+            if(firstCarrier>0 && std::abs(patch.cutoffHz-std::min(firstCarrier,18000.))<.02)
+                patch.cutoffHz=firstCarrier;
             const auto offset=virion::bounded(patch.filter2OffsetSemitones,-64.,63.,0.);
             patch.cutoff2Hz=virion::virusFilterCutoff(unsigned(std::lround(offset)+64));
         }

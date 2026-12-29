@@ -526,6 +526,27 @@ public:
         return true;
     }
     const Patch& patch() const { return patch_; }
+#ifdef VIRION_PRESET_FEATURE_AUDIT
+    struct PresetFeatureState {
+        unsigned matrixRoutes=0,legacyEffectModules=0;
+        std::array<bool,3> lfoNeeded{};
+        bool routing=false,effectRoutes=false,arpRoutes=false,classicFm=false;
+        bool ampTargets=false,filterEnvelopeTargets=false;
+    };
+    PresetFeatureState presetFeatureStateForAudit()const {
+        return {tiMatrixRouteCount_,tiLegacyEffectModules_,tiLfoNeeded_,tiRoutingActive_,
+                tiEffectRoutes_,tiArpRoutes_,tiClassicFm_,tiAmpTargets_,tiFilterEnvTargets_};
+    }
+    auto presetEffectWorkForAudit()const {return effects_.wetWorkCounts();}
+    int32_t presetInitialPhaseWordForAudit(size_t voice=0)const {return voices_[voice].lanes[0].initialPhaseWord;}
+    auto presetChorusNonzeroInputsForAudit()const {return effects_.presetChorusNonzeroInputsForAudit();}
+    const EffectsSettings& presetEffectSettingsForAudit()const {return effects_.presetBaseSettingsForAudit();}
+    Stereo processPresetEffectBusForAudit(Stereo input) {
+        effectsProcessed_=true;
+        return processEffects(input);
+    }
+#endif
+
     double sampleRate() const { return sampleRate_; }
     // Host routing augments the retained global policy; zero preserves it.
     void setSourcePhaseRoutingMask(unsigned mask) {sourcePhaseRoutingMask_=mask&7u;}
@@ -686,6 +707,7 @@ private:
             classicVoices_[voiceIndex * selected->lanes.size()] = {};
         setVoiceStealTail(*selected, tail);
         selected->note = note; selected->velocity = velocity / 127.0;
+        selected->initialPhasePending=selected->initialPhaseRouted=tiInitialPhaseRouted_;
         selected->held = true; selected->serial = ++serial_;
         selected->bankOrder = bankOrder;
         if (previousPitch >= 0. && (!legatoGlide(patch_.keyMode) || connected) &&
@@ -706,7 +728,7 @@ private:
             selected->frequency*std::exp2(patch_.oscillator2Semitones/12+patch_.detuneCents/1200),
             selected->frequency*std::exp2(patch_.oscillator3Semitones/12+patch_.oscillator3DetuneCents/1200)}};
         std::array<int32_t,8> allocation{};
-        if(patch_.ti2PitchControls&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasRawPitch)
+        if(!selected->initialPhasePending && patch_.ti2PitchControls&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasRawPitch)
             allocation=pitchAllocation_.allocate(ti2Oscillators_,patch_.ti2OscInitPhase,unsigned(patch_.unison));
         else allocation.fill(int32_t(patch_.ti2OscInitPhase)*65536);
         // The fixed A163 note-on word is signed and reversed for OSC3.
@@ -716,6 +738,7 @@ private:
         for (std::size_t lane = 0; lane < selected->lanes.size(); ++lane) {
             auto& state = selected->lanes[lane];
             state.allocationPhase=allocation[lane];
+            state.initialPhaseWord=int32_t(patch_.ti2OscInitPhase)*65536;
             state.noise = Noise(static_cast<std::uint32_t>(serial_ + lane * 104729));
             // Empirical constant-angle approximation for two coincident Classic sine lanes.
             const double phase = usesTIFreePhaseSineUnison(patch_) && lane == 1
@@ -2316,7 +2339,7 @@ private:
     };
     struct Lane {
         Oscillator osc1, osc2, osc3, sub;
-        int32_t allocationPhase=0;
+        int32_t allocationPhase=0,initialPhaseWord=0;
         std::array<int32_t,3> preparedPitch{{ti2::unpreparedOscillatorPitch,ti2::unpreparedOscillatorPitch,ti2::unpreparedOscillatorPitch}};
         bool rawPitchReady=false;
         bool source1CycleFraction=false;
@@ -2361,6 +2384,7 @@ private:
         EnvelopeSettings tiAmp{}, tiFilterEnv{};
         EnvelopeRates tiAmpRates{}, tiFilterEnvRates{};
         bool tiAmpPrepared = false, tiFilterEnvPrepared = false;
+        bool initialPhasePending=false,initialPhaseRouted=false;
         unsigned punchFrames = 0;
     };
     struct Voice : VoiceState {
@@ -2425,6 +2449,7 @@ private:
     struct Modulation { double glide = 0.0, pitch = 0.0, cutoff1 = 0.0, cutoff2 = 0.0, pulseWidth = 0.0,
         oscillatorMix = 0.0, amplitude = 0.0, pan = 0.0;
         std::array<double, 3> wavetable{}, classic{};
+        int32_t initialPhaseWord=0;
         const std::array<double, 128>* tiOffsets = nullptr;
         double ti(unsigned index) const { return tiOffsets ? (*tiOffsets)[index] : 0.; }
         double syncPhase = 0., filterGain = 0., fm = 0., classicFm = 0., velocityPulseWidth = 0.;
@@ -2914,7 +2939,7 @@ private:
         }
         const auto amount=ti2::wavetableFMAmount(waveFmAmount(index,mod));
         const auto phase=phaseState.sample(fmInput,grain.controls.baseIncrement,amount,patch_.ti2WaveFmMode+1,
-            ti2::wavetableInitialPhase(patch_.ti2OscInitPhase,index),oscillatorRandom_);
+            ti2::wavetableInitialPhaseWord(mod?mod->initialPhaseWord:int32_t(patch_.ti2OscInitPhase)*65536,index),oscillatorRandom_);
         if(boundary&&grain.controls.complex) {
             const auto detune=ti2::wavePWMDetuneControl(ti2Oscillators_,patch_.ti2GrainDetune[index]);
             for(unsigned j=0;j<2;++j)grain.shift[j].begin(grain.drift[j].advance(ti2Oscillators_,j?-detune:detune,grain.controls.increment[j],oscillatorRandom_));
@@ -2954,7 +2979,7 @@ private:
             const bool pwmBoundary=phaseState.cursor==phaseState.blockFrames||!pwm.active;
             const auto amount=ti2::wavetableFMAmount(waveFmAmount(index,mod));
             const auto phase=phaseState.sample(fmInput,incrementWord,amount,patch_.ti2WaveFmMode+1,
-                ti2::wavetableInitialPhase(patch_.ti2OscInitPhase,index),oscillatorRandom_);
+                ti2::wavetableInitialPhaseWord(mod?mod->initialPhaseWord:int32_t(patch_.ti2OscInitPhase)*65536,index),oscillatorRandom_);
             if(patch_.ti2WavePWM[index]) {
                 if(pwmBoundary) {
                     const auto detune=ti2::wavePWMDetuneControl(ti2Oscillators_,patch_.ti2WavePWMDetune[index]);
@@ -3119,6 +3144,7 @@ private:
         tiLfoRateModulated_.fill(false);
         tiMatrixRouteCount_ = 0;
         tiEffectRoutes_ = tiArpRoutes_ = tiAmpTargets_ = tiFilterEnvTargets_ = tiPortamento_ = false;
+        tiInitialPhaseRouted_=false;
         tiLegacyEffectModules_ = 0;
         tiNoiseColor_ = settings.noiseColor != 64;
         tiPunch_ = settings.punch != 0;
@@ -3185,6 +3211,7 @@ private:
             tiEffectRoutes_ |= Effects::supportsTIMatrixDestination(id, patch_.effects.expanded,tiLegacyEffectModules_);
             tiArpRoutes_ |= patch_.arpeggiator.mode != ArpMode::off && id >= 114 && id <= 116;
             tiPortamento_ |= id == 5;
+            tiInitialPhaseRouted_ |= id == 88;
             tiNoiseColor_ |= id == 91;
             routedPunch |= id == 89;
             routedFm |= id == 16 || id == 18 || id == 53;
@@ -3225,7 +3252,8 @@ private:
         }
         tiPunch_ |= routedPunch;
         tiClassicFm_ |= classicFmSupported && (routedFm || settings.lfo2Depths[1] != 0);
-        tiRoutingActive_ = tiMatrixRouteCount_ || tiPortamento_ || tiNoiseColor_ || routedPunch || routedFm ||
+        tiRoutingActive_ = (settings.enabled && (settings.shapeVelocity[0]!=64 ||
+            settings.shapeVelocity[1]!=64 || settings.panoramaVelocity!=64)) || tiMatrixRouteCount_ || tiPortamento_ || tiNoiseColor_ || routedPunch || routedFm ||
             std::any_of(tiLfoNeeded_.begin(), tiLfoNeeded_.end(), [](bool active){return active;});
     }
 
@@ -3519,6 +3547,18 @@ private:
         if (lfo3Target == 4 || lfo3Target == 5) offsets[12] += fixed;
         voice.tiSyncPhase = lfo3Target == 6 ? fixed : 0.;
         if (tiNoiseColor_) prepareNoiseColor(voice, offsets[91]);
+        if(setup.enabled) {
+            const auto velocity=unsigned(std::lround(voice.velocity*127.));
+            // Keep the accumulated offset unbounded until it joins the base
+            // Shape/Panorama control; early saturation loses opposing edits.
+            constexpr double accumulatorUnit=140737488355328.; // 2^47
+            for(unsigned source=0;source<2;++source)if(setup.shapeVelocity[source]!=64) {
+                const double offset=ti2::velocityControlAccumulator(0,setup.shapeVelocity[source],velocity)/accumulatorUnit;
+                offsets[source?11:6]+=offset;
+            }
+            if(setup.panoramaVelocity!=64)
+                offsets[3]+=ti2::velocityControlAccumulator(0,setup.panoramaVelocity,velocity,2)/accumulatorUnit;
+        }
         voice.tiOffsets = offsets;
         voice.tiDepthOffsets = amountOffsets;
     }
@@ -3679,9 +3719,31 @@ private:
         effects_.setTILegacyModules(tiLegacyEffectModules_);
         effects_.setSettings(patch_.effects, tempo_, immediate, patch_.tiModulation.enabled);
     }
-    Modulation modulation(const Voice& voice, const std::array<double, 3>& lfo,
-        const std::array<double, 2>& env, double amp, double filterEnv, double wheelValue, double pressureValue, double arpMatrix, bool updateControls) const {
+    void latchTIInitialPhase(Voice& voice) {
+        if(!voice.initialPhasePending)return;
+        voice.initialPhasePending=false;
+        const auto word=int32_t(std::clamp(std::llround(patch_.ti2OscInitPhase*65536.+
+            voice.tiOffsets[88]*8388608.),0LL,0x7fffffLL));
+        std::array<int32_t,8> allocation{};
+        if(!word && patch_.ti2PitchControls && ti2OscillatorsLoaded_ && ti2Oscillators_.hasRawPitch)
+            allocation=pitchAllocation_.allocate(ti2Oscillators_,0,unsigned(patch_.unison));
+        else allocation.fill(word);
+        const auto oldWord=int32_t(patch_.ti2OscInitPhase)*65536;
+        const double oldOffset=oldWord?(oldWord/65536.-64)/128.:0.;
+        const double nextOffset=word?(word/65536.-64)/128.:0.;
+        for(size_t index=0;index<voice.lanes.size();++index) {
+            auto& lane=voice.lanes[index];lane.initialPhaseWord=word;lane.allocationPhase=allocation[index];
+            if(word!=oldWord) {
+                lane.osc2.reset(lane.osc2.phase()+nextOffset-oldOffset);
+                lane.osc3.reset(lane.osc3.phase()-nextOffset+oldOffset);
+            }
+        }
+    }
+    Modulation modulation(Voice& voice, const std::array<double, 3>& lfo,
+        const std::array<double, 2>& env, double amp, double filterEnv, double wheelValue, double pressureValue, double arpMatrix, bool updateControls) {
+        latchTIInitialPhase(voice);
         Modulation result;
+        result.initialPhaseWord=voice.initialPhaseRouted?voice.lanes[0].initialPhaseWord:int32_t(patch_.ti2OscInitPhase)*65536;
         result.glide = voice.tiGlide;
         if (portableFixedLfoActive_) {
             const auto& depths = portableLfoDepths_;
@@ -4343,6 +4405,7 @@ private:
     unsigned tiMatrixRouteCount_ = 0, tiLegacyEffectModules_ = 0;
     bool tiRoutingActive_ = false, tiEffectRoutes_ = false, tiArpRoutes_ = false, arpMatrixSourceUsed_=false;
     bool tiAmpTargets_ = false, tiFilterEnvTargets_ = false, tiPortamento_ = false, tiNoiseColor_ = false;
+    bool tiInitialPhaseRouted_=false;
     bool tiPunch_ = false, tiFmDepths_ = false, tiClassicFm_ = false;
     double tiOsc2FilterPitchSemitones_ = 0., tiVelocityPulseWidth_ = 0., tiLfo2PanDepth_ = 0.;
     double tiLfo1ClassicWidthDepth_=0.,tiLfo2ClassicShapeDepth_=0.,tiLfo3TrianglePitchDepth_=0.;

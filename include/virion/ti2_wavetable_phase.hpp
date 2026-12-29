@@ -90,4 +90,10 @@ inline int32_t secondOscillatorInitialPhase(unsigned raw) {
 inline int32_t wavetableInitialPhase(unsigned raw,unsigned index=0) {
     return index==1?secondOscillatorInitialPhase(raw):(raw?-8388608:0);
 }
+// Same boundary with the original fractional Q16 control carrier retained.
+inline int32_t wavetableInitialPhaseWord(int32_t rawQ16,unsigned index=0) {
+    rawQ16=std::clamp(rawQ16,0,0x7fffff);
+    return index==1?(rawQ16?OscillatorRandom::wrap(2*int64_t(rawQ16)+0x800001):0):
+        (rawQ16?-8388608:0);
+}
 } // namespace virion::ti2

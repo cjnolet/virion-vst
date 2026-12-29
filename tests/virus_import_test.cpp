@@ -553,7 +553,9 @@ int main() {
         probe.parameters[21]=probe.parameters[31]=96;
         // The actual original sine fixture also neutralizes all three EQ
         // bands; zero raw gain is -16 dB rather than an inactive equalizer.
-        for(unsigned offset:{10u,46u,47u,48u,74u,75u,76u,88u,89u,90u,220u,223u,224u})probe.parameters[offset]=64;
+        // The original calibration's shape and panorama velocity controls are
+        // also64. Raw0 is full inverse depth, not a disabled/neutral control.
+        for(unsigned offset:{10u,46u,47u,48u,74u,75u,76u,88u,89u,90u,175u,176u,189u,220u,223u,224u})probe.parameters[offset]=64;
         probe.parameters[40]=probe.parameters[41]=127;probe.parameters[53]=2;probe.parameters[61]=127;
         probe.parameters[188]=64;probe.parameters[91]=static_cast<std::uint8_t>(anchor.first);
         const auto converted=importVirusSingle(probe);

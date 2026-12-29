@@ -176,15 +176,23 @@ void matrixModeSelectsOneBank() {
           admitted.modulationMatrix[2].targets[2].destination==ModDestination::classicShape2,
           "older Native patches clear only their direct Oscillator 3 routes");
     patch.matrixMode=MatrixMode::ti;
+    patch.ti2PitchControls=true;patch.ti2OscInitPhase=64;
+    patch.oscillatorMix=.5;patch.detuneCents=0;
+    patch.tiModulation.lfo1Depths={};
     patch.tiModulation.slots[0]={24,{{88,0,0}},{{63,0,0}}};
+    const auto matrixPhase=capture(patch);
+    patch.tiModulation.slots[0].destinations[0]=0;
+    const auto disabled=capture(patch);
+    check(matrixPhase.left!=disabled.left || matrixPhase.right!=disabled.right,
+          "recovered TI ordinal88 reaches note-on phase through the matrix");
     patch.tiModulation.lfos[0].destination=88;
     patch.tiModulation.lfos[0].amount=63;
-    const auto undefined=capture(patch);
-    patch.tiModulation.slots[0].destinations[0]=0;
-    patch.tiModulation.lfos[0].destination=0;
-    const auto disabled=capture(patch);
-    check(undefined.left==disabled.left && undefined.right==disabled.right,
-          "the undefined TI ordinal is inert in the matrix and assignable LFO route");
+    patch.tiModulation.lfos[0].trigger=33;
+    const auto lfoPhase=capture(patch);
+    check(lfoPhase.left!=disabled.left || lfoPhase.right!=disabled.right,
+          "recovered TI ordinal88 also receives the assignable LFO at note-on");
+    check(hasTIMatrixDestination(88)&&!hasTIMatrixDestination(128),
+          "recovered phase receiver is in the TI ordinal domain, out-of-range values are not");
 }
 void tiSawEnvelope() {
     using namespace virion;

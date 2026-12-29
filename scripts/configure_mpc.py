@@ -145,6 +145,7 @@ def add_soft_knob_settings_parameters(parameters):
 
 def expression(key):
     patterns=[
+        (r'tiModulation.shapeVelocity([01])',r'tiModulation.shapeVelocity[\1]'),
         (r'tiModulation.soft(Destination|Name)(\d+)',r'tiModulation.soft\1s[\2]'),
         (r'tiModulation.slot(\d+)\.(destination|amount)(\d+)',r'tiModulation.slots[\1].\2s[\3]'),
         (r'tiModulation.slot(\d+)\.source',r'tiModulation.slots[\1].source'),
@@ -201,7 +202,7 @@ def internal_dsp_metadata(key):
     # Preserve source semantics through program/chunk roundtrips without adding
     # raw implementation flags to the touch UI or changing existing control IDs.
     return bool(re.fullmatch(
-        r'ti2(?:ParallelMix|UnisonMix|PanRaw|UnisonSpreadRaw|ClassicCoupled|PitchControls|TransposeRaw|FineRaw|UnisonDetuneRaw|CoarseRaw[01]|KeyfollowRaw[01]|ClassicPulseWidth|WaveBootstrap|OutputHighpass|LevelCalibration|OscillatorMix|ClassicSourceGain|WavePhase|WaveFmAmount|WaveFmMode|OscInitPhase|AmplitudeVelocity|AmplitudeVelocityDepth)'
+        r'ti2(?:Filter1CarrierHz|ParallelMix|UnisonMix|PanRaw|UnisonSpreadRaw|ClassicCoupled|PitchControls|TransposeRaw|FineRaw|UnisonDetuneRaw|CoarseRaw[01]|KeyfollowRaw[01]|ClassicPulseWidth|WaveBootstrap|OutputHighpass|LevelCalibration|OscillatorMix|ClassicSourceGain|WavePhase|WaveFmAmount|WaveFmMode|OscInitPhase|AmplitudeVelocity|AmplitudeVelocityDepth)'
         r'|classic[01]\.keyFollowOverride|wavetable[0-2]\.sharpness|grain[0-2]\.(?:mode|spread|shift|detune)'
         r'|oscillator3Routing|wavePWM[0-2]\.(?:enabled|width|detune)|hyper[0-2]\.(?:enabled|density|spread|sync)', key))
 
@@ -466,6 +467,8 @@ def descriptor(field):
         if key=='filterSaturation':d.update(max=14)
     elif key.endswith(('.attack','.decay','.release')):
         d.update(kind='float',min=0,max=30000,scale=.001,unit='ms',default=default*1000,skew=.25)
+    elif key=='ti2Filter1CarrierHz':
+        d.update(min=0,max=20480,unit='Hz')
     elif key in ['cutoffHz','cutoff2Hz']:
         d.update(kind='log',min=20,max=18000,unit='Hz')
     elif key in ['resonanceQ','resonance2Q']:d.update(min=.5,max=10,unit='Q')
@@ -565,6 +568,7 @@ def generate_header(parameters):
            f'constexpr int kFilterGraphOffsetIndex={byid["filter1.graph.offset"]};',
            f'constexpr int kFilterOffsetIndex={byid["filter2OffsetSemitones"]};',
            f'constexpr int kFilterCutoffLinkIndex={byid["filterCutoffLink"]};',
+           f'constexpr int kTIFilter1CarrierIndex={byid["ti2Filter1CarrierHz"]};',
            'inline constexpr std::array<int,3> kScopeWindowParameters{'+','.join(str(byid[f'visual.scope.{i}.window']) for i in range(3))+'};',
            'struct LfoWaveBinding { int basic,extra,editor; };',
            'inline constexpr std::array<LfoWaveBinding,2> kLfoWaveBindings{{'+','.join(

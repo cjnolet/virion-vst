@@ -70,6 +70,18 @@ than claiming a recovered firmware gain formula or complete sound equivalence.
 
 ## Setup and native fixtures
 
+For an activation audit of an acquired EDM/User corpus, use
+`comparison/preset_feature_audit.py`. It verifies source provenance and exercises
+the actual importer, catalogue, saved controls, native serialization and runtime
+FX counters, without connecting to a device or rendering a reference. Supply a
+closed corpus manifest, matching resource manifest and explicit compiler recipe;
+the output directory must be new. See
+[preset feature activation](../docs/research/preset-feature-activation.md) for the
+command, confirmed gaps and interpretation limits. Default success covers the
+checked mapping/state contracts; `--require-fully-active` additionally fails for
+selected but unobserved processors, unsupported routes and material cutoff
+clamps. A successful scan does not establish TI2 sonic fidelity.
+
 ```sh
 make all test
 python3 -m venv build/comparison-venv
@@ -104,6 +116,28 @@ are validated before creating the output file. Notes at the final frame affect
 state after the audio. All tools can overwrite their requested outputs.
 
 ## Reference rendering
+
+The direct C++ adapter in `comparison/reference/render.cpp` accepts
+`render firmware patch events rate frames block output.wav [initial.syx [final.syx]]`.
+The optional initial state is requested at frame 49,152, so the block size must
+divide 49,152 and the render must extend past it. This is **not** an end-state
+snapshot. Optional final state is requested only after the audio file closes;
+use it to verify late edits. `readback firmware patch rate output.syx` instead
+boots/loads and saves the current upgraded program without rendering a note.
+Both outputs may contain multiple MIDI messages; use the maintained TI current
+program decoder and verify all 512 selected payload bytes. Build into an owned
+DSP Lab workspace; never overwrite a sealed historical reference executable.
+For a TI-specific controller-path probe, `frame ti_cc index raw` sends that
+page-A MIDI controller on the single part's channel. `parameter` uses direct
+edit-buffer SysEx instead. Preserve the distinction, exact event schedule and
+initial/final physical readbacks when comparing their behavior.
+
+`comparison/preset_control_semantics.py` provides declared original-control
+contrasts with fresh 512-byte readback, MMU/fault gates and per-case audio cleanup.
+It takes explicit `--reference`, `--firmware`, `--calibration`, a fresh `--output`
+and `--mode`; optional `--sample-rate` is 44,100 or 48,000 (default 48,000).
+See [the control-semantics follow-up](../docs/research/ti2-control-semantics.md)
+for recovered behavior, failed hypotheses and remaining runtime gaps.
 
 Use the official [Ostirus release](https://github.com/dsp56300/gearmulator/releases)
 and your own firmware. Put the `.bin` beside the local `.vst3` bundle. The
