@@ -15,6 +15,14 @@
 #include <stdexcept>
 
 namespace {
+// Keep original bank recipes valid with both old and sorted-menu fixtures.
+template<class Plugin>
+auto factoryHostSlot(const Plugin& plugin,int program,int)->decltype(plugin.presetHostSlot(program)) {
+    return plugin.presetHostSlot(program);
+}
+template<class Plugin>
+int factoryHostSlot(const Plugin&,int program,long) {return program;}
+
 using DeadlineClock = dsp_lab::benchmark::CallbackCadence::Clock;
 using DeadlineStats = Virion::EngineThreadDiagnostics;
 constexpr int maxChordNotes=64;
@@ -53,7 +61,7 @@ void deadlinePatch(Instance& instance,const std::string& scenario,int unison) {
     if(scenario.rfind("factory",0)==0) {
         const int program=std::stoi(scenario.substr(7));
         check(program>=0 && program<256,"factory index in original bank");
-        instance.dispatch(effSetProgram,0,program);
+        instance.dispatch(effSetProgram,0,factoryHostSlot(plugin,program,0));
         check(plugin.currentProgram()==program,"factory program selected through SDK dispatcher");
         // Zero explicitly retains the original factory Unison setting.
         if(unison)plugin.set(canonical(plugin,"unison"),float(unison));

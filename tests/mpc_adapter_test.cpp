@@ -306,7 +306,7 @@ void testChoiceRestoreDuringAudio() {
             "saved confirm zero and one remain inert while uncommitted browsing state restores");
     }
     ChoiceRestoreTestGate gate;gate.confirm=binding->confirm;ChoiceRestoreTestGate::active=&gate;plugin->setParameterObserver(&ChoiceRestoreTestGate::observe);
-    VstIntPtr programResult=-1;std::thread programLoader([&]{programResult=effect->dispatcher(effect,effSetProgram,0,1,nullptr,0);});waitForGate(gate);
+    VstIntPtr programResult=-1;std::thread programLoader([&]{programResult=effect->dispatcher(effect,effSetProgram,0,plugin->presetHostSlot(1),nullptr,0);});waitForGate(gate);
     check(!plugin->choiceCommandsPending(),"native program restore never stages its restored wheel controls");
     gate.resume.store(true,std::memory_order_release);programLoader.join();plugin->setParameterObserver(nullptr);ChoiceRestoreTestGate::active=nullptr;
     plugin->internalProcess(nullptr,outputs,128);
@@ -1353,7 +1353,7 @@ void testNativeGraphDemand() {
     auto idle=counts();plain(kFilterBaseCutoffParameters[0],300);process();quiet();
     check(counts()==idle,"restored native state leaves demand empty despite saved request flags and graph values");
     request(4);check(wait([&]{return plugin->visualsReady() && counts()!=idle;}),"a fresh changed edge can request filters again after restoration");
-    effect.dispatcher(&effect,effSetProgram,0,17,nullptr,0);process();quiet();
+    effect.dispatcher(&effect,effSetProgram,0,plugin->presetHostSlot(17),nullptr,0);process();quiet();
     idle=counts();plain(kOscillatorTypeParameters[0],0);plain(kClassicUIShapeParameters[0],25);process();quiet();
     check(plugin->currentProgram()==17 && counts()==idle,"external native program selection clears graph demand while keeping its selected sound");
     request(1);check(wait([&]{return plugin->visualsReady() && counts()!=idle;}),"native demand may be requested again after an external program change");
@@ -2150,7 +2150,7 @@ void testEngineProjectSettings() {
     plugin->set(kNeonVoiceBatchingIndex,0);
     plugin->set(kSharedUnisonFilterIndex,0);
     auto disabled=save(0);
-    virionDispatcher(&effect,effSetProgram,0,5,nullptr,0);
+    virionDispatcher(&effect,effSetProgram,0,plugin->presetHostSlot(5),nullptr,0);
     check(allSettingsAre(0),"factory program keeps engine settings");
     auto factory=factoryPresetReference(3);
     check(load(1,factory) && load(1,preset) && load(1,enabled) && allSettingsAre(0),
@@ -2224,7 +2224,7 @@ void testMasterVolume() {
     };
     check(containsMaster(project) && !containsMaster(preset),"only project chunks contain the Master setting");
     plugin->set(kMasterVolumeIndex,64);
-    virionDispatcher(&effect,effSetProgram,0,5,nullptr,0);
+    virionDispatcher(&effect,effSetProgram,0,plugin->presetHostSlot(5),nullptr,0);
     check(plugin->getInt(kMasterVolumeIndex)==64 && plugin->get(0)!=42,
           "the factory program restores Patch and keeps Master");
     auto factory=factoryPresetReference(3);
@@ -2304,7 +2304,7 @@ void testFactoryArpRestore(bool withResources=false) {
     };
     process();
     for(const auto& fixture:cases) {
-        effect->dispatcher(effect,effSetProgram,0,fixture.program,nullptr,0);
+        effect->dispatcher(effect,effSetProgram,0,plugin.presetHostSlot(fixture.program),nullptr,0);
         const auto matchesControls=[&] {
             return plugin.getInt(mode)==int(fixture.mode) && plugin.getInt(kArpPatternIndex)==fixture.pattern;
         };
@@ -2435,7 +2435,7 @@ void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
         if(filePreset) {
             auto chunk=factoryPresetReference(uint32_t(program));
             check(virionDispatcher(&factoryEffect,effSetChunk,1,chunk.size(),chunk.data(),0)==1,"each factory reference loads through the VST chunk dispatcher");
-        } else virionDispatcher(&factoryEffect,effSetProgram,0,program,nullptr,0);
+        } else virionDispatcher(&factoryEffect,effSetProgram,0,subject->presetHostSlot(program),nullptr,0);
         subject->setParameterObserver(nullptr);
         const auto mode=patch.keyMode;
         check(subject->getInt(kKeyModeIndex)==int(mode) && subject->getBool(kMonoSwitchIndex)==virion::monophonic(mode),
@@ -2598,7 +2598,7 @@ void testNativePresetHeaderRefresh() {
     };
     const auto expected=[&](int program) {
         const auto title=fileCatalogue?plugin->filePresetTitle(program):plugin->presetName(program);
-        return std::make_pair(fileCatalogue?0:program,title.substr(0,kVstMaxProgNameLen));
+        return std::make_pair(fileCatalogue?0:plugin->presetHostSlot(program),title.substr(0,kVstMaxProgNameLen));
     };
     const auto metadata=[&] {
         char name[64]{};
@@ -2635,7 +2635,7 @@ void testNativePresetHeaderRefresh() {
             auto chunk=factoryPresetReference(uint32_t(program));
             check(effect.dispatcher(&effect,effSetChunk,1,VstIntPtr(chunk.size()),chunk.data(),0)==1,
                   "native header probe selects a factory preset through its portable reference");
-        } else effect.dispatcher(&effect,effSetProgram,0,program,nullptr,0);
+        } else effect.dispatcher(&effect,effSetProgram,0,plugin->presetHostSlot(program),nullptr,0);
         process();
     };
     const auto beforeQueries=host.headerQueries.load();
@@ -2755,7 +2755,7 @@ void testNativeSoftKnobs() {
     const auto process=[&]{mpc::detail::processReplacing(&effect,nullptr,outputs,32);};
     const auto load=[&](const char* name) {
         for(int program=0;program<plugin->presetCount();++program)if(plugin->presetName(program).find(name)!=std::string::npos) {
-            effect.dispatcher(&effect,effSetProgram,0,program,nullptr,0);
+            effect.dispatcher(&effect,effSetProgram,0,plugin->presetHostSlot(program),nullptr,0);
             process();return;
         }
         check(false,"find TI Soft Knob fixture preset");
@@ -3091,7 +3091,7 @@ void testGroupedHostParameterNames(AEffect& effect,Virion& plugin) {
         {"filter2Mode","Filter 2 Mode"},{"filter2VelocityResonance","Filter 2 Velocity to Resonance"},
         {"filterRouting","Filter Routing"},{"filterBalance","Filter Balance"},
         {"filterCutoffLink","Filter Cutoff Link"},{"filter1.graph.offset","Filter 2 Linked Offset"},
-        {"filterKeytrackBase","Filter Key Tracking Base"},{"filterSaturation","Filter Saturation"},
+        {"filterKeytrackBase","Filter Key Tracking Base"},{"filterSaturation","Saturation Curve"},
         {"ui.filter.settings","Filter Settings"},
         {"wavetable0.position","Osc 1 Wavetable Position"},{"classic0.keyFollow","Osc 1 Classic Key Follow"},
         {"wavetable1.sharpness","Osc 2 Wavetable Interpolation"},{"detuneCents","Osc 2 Detune"},
@@ -3491,7 +3491,12 @@ void testNativePageQLinks() {
     change("source0.algorithm",0);
     verify("ui.oscCommon.link5","subWaveform","SUB SHAPE");
     change("source1.algorithm",1);
+    verify("ui.oscCommon.link5","subWaveform","SUB SHAPE");
+    // Sub availability follows OSC1, independently of OSC2's algorithm.
+    change("source0.algorithm",1);
     verify("ui.oscCommon.link5",nullptr,"Unassigned");
+    change("source0.algorithm",0);
+    verify("ui.oscCommon.link5","subWaveform","SUB SHAPE");
     verify("ui.oscCommon.link7",nullptr,"Unassigned");
     verify("ui.oscCommon.link16","hyper1.sync","X-SYNC");
     change("oscillator3Mode",1);
@@ -3505,6 +3510,10 @@ void testNativePageQLinks() {
     verify("ui.filterCommon.link16",nullptr,"Unassigned");
     change("ui.filter.settings",1);
     verify("ui.filterCommon.link13","filterRouting","ROUTING");
+    verify("ui.filterCommon.link14","filterBalance","FILTER BALANCE");
+    verify("ui.filterCommon.link15","filterCutoffLink","CUTOFF LINK");
+    verify("ui.filterCommon.link10","filterSaturation","SATURATION CURVE");
+    verify("ui.filterCommon.link12","tiModulation.filterFmDepth","FILTER ENVELOPE > FM");
     change("ui.filter.settings",2);
     verify("ui.filterCommon.link13","filterEnvelope.attack","ENV ATTACK");
     std::cout<<"PASS: native OSC and FILTER Q-Links follow visible controls, names, metadata and inactive positions\n";
@@ -5064,7 +5073,7 @@ void testCompactPresetCategories() {
     check(plugin.currentProgram()==selected,"touching PRESET loads the displayed matching preset");
     checkRows(lead,1);
     const auto project=plugin.internalSaveState();
-    effect->dispatcher(effect,effSetProgram,0,selected,nullptr,0);process();
+    effect->dispatcher(effect,effSetProgram,0,plugin.presetHostSlot(selected),nullptr,0);process();
     checkRows(lead,1);
     check(plugin.internalLoadState(oldPreset.data(),oldPreset.size(),false),"legacy preset chunk still loads");
     process();checkRows(lead,1);
@@ -5262,7 +5271,56 @@ void testCompactHostParameters() {
 
 #include "ti2_osc3_width_adapter_checks.hpp"
 
+void testPresetMenuOrder() {
+    auto* effect=createVirionEffect(nullptr);
+    auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
+    check(!plugin.usesFactoryPresetFiles() && effect->numPrograms==256,"test uses all 256 built-in factory presets");
+    std::string previous;
+    std::array<bool,256> seen{};
+    for(int slot=0;slot<effect->numPrograms;++slot) {
+        const int canonical=plugin.presetProgramAtHostSlot(slot);
+        check(canonical>=0 && canonical<256 && !seen[size_t(canonical)],"sorted host slots form a complete bank permutation");
+        seen[size_t(canonical)]=true;
+        auto title=plugin.presetName(canonical);
+        for(auto& ch:title)if(ch>='A' && ch<='Z')ch=char(ch-'A'+'a');
+        check(previous<=title,"all final Category / Name titles are alphabetical");previous=title;
+        char indexed[64]{},current[64]{};
+        check(effect->dispatcher(effect,effGetProgramNameIndexed,slot,0,indexed,0)==1 &&
+              std::string(indexed)==plugin.presetName(canonical).substr(0,kVstMaxProgNameLen),
+              "host indexed name uses its sorted slot");
+        plugin.setProgram(canonical);
+        std::array<float,kParamCount> expected{};
+        for(const int parameter:kPatchParameters)expected[size_t(parameter)]=plugin.get(parameter);
+        plugin.setProgram((canonical+1)%256);
+        effect->dispatcher(effect,effSetProgram,0,slot,nullptr,0);
+        check(plugin.currentProgram()==canonical && plugin.getInt(kBrowserCurrentIndex)==canonical &&
+              effect->dispatcher(effect,effGetProgram,0,0,nullptr,0)==slot,
+              "host selection loads the canonical patch and reports the sorted position");
+        for(const int parameter:kPatchParameters)
+            check(plugin.get(parameter)==expected[size_t(parameter)],"sorting preserves every loaded patch field");
+        effect->dispatcher(effect,effGetProgramName,0,0,current,0);
+        check(std::string(current)==indexed,"active and indexed host names agree");
+    }
+    const int canonical=plugin.currentProgram(),slot=plugin.presetHostSlot(canonical);
+    const auto saved=plugin.internalSaveState();
+    effect->dispatcher(effect,effSetProgram,0,(slot+1)%256,nullptr,0);
+    check(plugin.internalLoadState(saved.data(),saved.size()),"canonical project chunk restores after sorted selection");
+    // The SDK applies a loaded chunk's pending reset at the next process boundary.
+    plugin.reset();
+    check(plugin.currentProgram()==canonical && effect->dispatcher(effect,effGetProgram,0,0,nullptr,0)==slot,
+          "restored canonical bank ID maps back to the correct host menu slot");
+    char ignored[64]{};
+    check(!effect->dispatcher(effect,effGetProgramNameIndexed,-1,0,ignored,0) &&
+          !effect->dispatcher(effect,effGetProgramNameIndexed,256,0,ignored,0),"out-of-range host names are rejected");
+    effect->dispatcher(effect,effSetProgram,0,-1,nullptr,0);
+    effect->dispatcher(effect,effSetProgram,0,256,nullptr,0);
+    check(plugin.currentProgram()==canonical,"invalid menu selections leave the current patch intact");
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+    std::cout<<"PASS: all256 final category-prefixed host names sorted, exact patch fields, menu readback, state and bounds\n";
+}
+
 int main(int argc,char** argv) {
+    if(argc==2 && std::string(argv[1])=="--preset-menu-order-test"){testPresetMenuOrder();return 0;}
     if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testCompactHostParameters();testCompactPresetCategories();testArpVelocityKnobEcho();testMatrixMenuRestore();testEngineProjectSettings();return 0;}
     if(argc==2 && std::string(argv[1])=="--compact-preset-category-test"){testCompactPresetCategories();return 0;}
     if(argc==2 && std::string(argv[1])=="--mixed-preset-bank-test") {
@@ -5481,6 +5539,7 @@ int main(int argc,char** argv) {
     testMasterVolume();testEngineProjectSettings();testPatchComplexityReadbacks();testFactoryArpRestore();testFactoryPresetApply();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testNativeSoftKnobs();testSoftKnobSettings();testSharedKnobs();testHeldAmpEnvelopeEdits();
     testLazyGraphPages();testNativeGraphDemand();testNativeFilterLatestFrame();testSharedVisualCurveCache();testPageQLinkProxies();testImportedQLinkMirrorEcho();
     testAutomaticNativeOscillatorPlots();
+    testPresetMenuOrder();
     testPatchComplexityReadbacks();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";
 }

@@ -48774,7 +48774,7 @@
   },
   {
     "id": "filterSaturation",
-    "name": "Filter Saturation",
+    "name": "Saturation Curve",
     "field": "filterSaturation",
     "expression": "filterSaturation",
     "kind": "int",
@@ -48948,7 +48948,7 @@
     "kind": "int",
     "min": 0,
     "max": 2,
-    "default": 0,
+    "default": 1,
     "scale": 1,
     "unit": "",
     "readonly": true,
@@ -76442,7 +76442,7 @@
   },
   {
     "id": "tiModulation.filterFmDepth",
-    "name": "Osc FM Filter Env",
+    "name": "Filter Envelope > FM",
     "field": "tiModulation.filterFmDepth",
     "expression": "tiModulation.filterFmDepth",
     "kind": "int",
@@ -76451,7 +76451,7 @@
     "max": 63,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": false
   },
   {
     "id": "tiModulation.velocityFmDepth",

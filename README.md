@@ -56,7 +56,12 @@ root of any mounted MPC drive, alongside supported `.syx`, `.sysex`, `.mid` and
 `.midi` banks. Subfolders are scanned recursively when the plug-in starts; each
 patch inside a MIDI or SysEx bank becomes an individual User entry. The filename
 supplies a native preset's browser label; native presets appear in the User and
-Uncategorized filters.
+Uncategorized filters. Presets named `Empty` or `Other / Empty` are ignored
+when the library loads (case-insensitive, with surrounding whitespace ignored);
+they are not included in preset lists or counts. Preset lists sort alphabetically
+by the full displayed `Category / Name`, using the first valid category, with
+case-insensitive ordering. Original bank IDs remain the identity used by saved
+states; host menu positions follow the displayed order.
 
 ## Import native Virus TI patches
 

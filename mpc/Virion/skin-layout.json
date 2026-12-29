@@ -5282,6 +5282,7 @@
       4138,
       4146,
       1002,
+      5596,
       190,
       191,
       192,
@@ -5428,6 +5429,16 @@
         "h": 110,
         "style": "compact",
         "caption": "ANALOG DRIVE",
+        "detail_state": 1
+      },
+      {
+        "index": 5596,
+        "x": 962,
+        "y": 302,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "FILTER ENVELOPE > FM",
         "detail_state": 1
       },
       {

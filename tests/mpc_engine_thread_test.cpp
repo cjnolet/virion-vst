@@ -148,6 +148,11 @@ struct Instance {
         return effect->dispatcher(effect, opcode, index, value, data, option);
     }
 
+    // Workload recipes identify original bank slots, independently of menu order.
+    void selectFactoryProgram(int program) const {
+        dispatch(effSetProgram,0,virion().presetHostSlot(program));
+    }
+
     void requestThread(bool enabled) const {
         const int index = virion().hostParameter(kEngineThreadIndex);
         check(index >= 0 && index < effect->numParams, "Engine Thread is on the host parameter surface");
@@ -661,7 +666,7 @@ void testFactoryAquarionCoupledArp(double rate) {
     };
     const auto play = [&](Instance& instance, size_t workers) {
         auto& plugin = instance.virion();
-        instance.dispatch(effSetProgram, 0, program);
+        instance.selectFactoryProgram(program);
         std::array<char, 256> name{};
         instance.dispatch(effGetProgramName, 0, 0, name.data());
         check(std::string(name.data()).find("AquarionKS") != std::string::npos,
@@ -918,7 +923,7 @@ void testCumulativeCallbackCount() {
           plugin.getInt(kSettingsMissedCallbacksIndex)==0,"counter is readonly and excluded from saved parameter values");
     check(instance.dispatch(effSetChunk,1,VstIntPtr(preset.size()),preset.data())!=0 &&
           plugin.missedCallbacksForTest()==13,"preset restore does not reset the per-instance counter");
-    instance.dispatch(effSetProgram,0,11);
+    instance.selectFactoryProgram(11);
     check(plugin.missedCallbacksForTest()==13,"factory program changes do not reset the counter");
     instance.dispatch(effMainsChanged);
     instance.dispatch(effMainsChanged,0,1);
@@ -1689,7 +1694,7 @@ void testDisplayedCapacityWaitsForRender() {
 void testFactoryMwaveVoiceBudget() {
     Instance instance;
     auto& plugin=instance.virion();
-    instance.dispatch(effSetProgram,0,11);
+    instance.selectFactoryProgram(11);
     std::array<char,256> name{};
     instance.dispatch(effGetProgramName,0,0,name.data());
     check(std::string(name.data()).find("MwaveLd BB")!=std::string::npos,
@@ -1758,7 +1763,7 @@ void testFactoryMwaveVoiceBudget() {
 void testFactoryMwaveSequentialPlayback(int activeBanks) {
     Instance instance;
     auto& plugin=instance.virion();
-    instance.dispatch(effSetProgram,0,11);
+    instance.selectFactoryProgram(11);
     plugin.set(kEngineWorkerCountIndex,float(activeBanks));
     instance.start(48000,256,true);
     const auto render=[&](std::initializer_list<Midi> midi={}) {
@@ -1814,7 +1819,7 @@ void testFactoryMwaveSequentialPlayback(int activeBanks) {
 void testFactoryMwaveLiveWorkerSelection() {
     Instance instance;
     auto& plugin=instance.virion();
-    instance.dispatch(effSetProgram,0,11);
+    instance.selectFactoryProgram(11);
     instance.start(48000,256,true);
     const auto render=[&](std::initializer_list<Midi> midi={}) {
         instance.process(256,midi);
@@ -1864,7 +1869,7 @@ void testFactoryPacificSharedArp(double hostRate,int workers) {
     constexpr int notesPerBank = 4;
     Instance instance;
     auto& plugin=instance.virion();
-    instance.dispatch(effSetProgram,0,18);
+    instance.selectFactoryProgram(18);
     std::array<char,256> name{};
     instance.dispatch(effGetProgramName,0,0,name.data());
     check(std::string(name.data()).find("Pacific KS")!=std::string::npos,
@@ -1934,7 +1939,7 @@ enum class MwaveHostLifecycle { redundantHints, changedBlock, lateProjectRestore
 void testFactoryMwaveHostLifecycle(MwaveHostLifecycle lifecycle) {
     Instance instance;
     auto& plugin=instance.virion();
-    instance.dispatch(effSetProgram,0,11);
+    instance.selectFactoryProgram(11);
     plugin.set(kAdaptivePolyphonyIndex,1.f);
     plugin.set(kEngineWorkerCountIndex,lifecycle==MwaveHostLifecycle::lateProjectRestore?1.f:4.f);
     if(lifecycle==MwaveHostLifecycle::reentrantIoChanged)instance.resizeOnIoChanged.store(512);
@@ -1961,7 +1966,7 @@ void testFactoryMwaveHostLifecycle(MwaveHostLifecycle lifecycle) {
     } else if(lifecycle==MwaveHostLifecycle::lateProjectRestore) {
         check(plugin.activeVoiceBanksForTest()==1,"the late-restore fixture initially has one worker");
         Instance saved;
-        saved.dispatch(effSetProgram,0,11);
+        saved.selectFactoryProgram(11);
         saved.virion().set(kAdaptivePolyphonyIndex,1.f);
         saved.virion().set(kEngineWorkerCountIndex,4.f);
         saved.requestThread(true);
@@ -2020,7 +2025,7 @@ void testFactoryMwaveHostLifecycle(MwaveHostLifecycle lifecycle) {
 void testFactoryHappyVoiceBudget(int workers) {
     Instance instance;
     auto& plugin=instance.virion();
-    instance.dispatch(effSetProgram,0,15);
+    instance.selectFactoryProgram(15);
     std::array<char,256> name{};
     instance.dispatch(effGetProgramName,0,0,name.data());
     check(std::string(name.data()).find("HappyLd BB")!=std::string::npos,
@@ -2070,7 +2075,7 @@ void testFactoryPheonixVoiceBudget(int program, int workers) {
     constexpr int frames=256, firstNote=48, notesPerBank=2, lanesPerNote=3;
     Instance instance;
     auto& plugin=instance.virion();
-    instance.dispatch(effSetProgram,0,program);
+    instance.selectFactoryProgram(program);
     std::array<char,256> name{};
     instance.dispatch(effGetProgramName,0,0,name.data());
     check(plugin.currentProgram()==program && std::string(name.data()).find("Pheonix")!=std::string::npos,
@@ -2287,7 +2292,7 @@ void testFactoryKissMeReleaseReuse(double rate,size_t workers) {
     Instance instance(workers);
     auto& plugin=instance.virion();
     plugin.setHostCallbackDurationForTest(0ns);
-    instance.dispatch(effSetProgram,0,62);
+    instance.selectFactoryProgram(62);
     std::array<char,256> name{};
     instance.dispatch(effGetProgramName,0,0,name.data());
     check(std::string(name.data()).find("Kiss Me KS")!=std::string::npos,
@@ -2341,7 +2346,7 @@ void testFactoryKissMeReleaseReuse(double rate,size_t workers) {
 void testDenseFactoryVoiceBanks(double rate,bool adaptive=true) {
     Instance instance;
     auto& plugin=instance.virion();
-    instance.dispatch(effSetProgram,0,62);
+    instance.selectFactoryProgram(62);
     std::array<char,256> name{};
     instance.dispatch(effGetProgramName,0,0,name.data());
     check(std::string(name.data()).find("Kiss Me KS")!=std::string::npos,
@@ -2531,7 +2536,7 @@ void testPolyphonicGlideBanks() {
 void testFactoryHyperGlideBanks(double hostRate) {
     Instance instance(4);
     auto& plugin=instance.virion();
-    instance.dispatch(effSetProgram,0,148);
+    instance.selectFactoryProgram(148);
     std::array<char,256> name{};
     instance.dispatch(effGetProgramName,0,0,name.data());
     check(std::string(name.data()).find("HyperLd QR")!=std::string::npos,

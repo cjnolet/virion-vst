@@ -41,9 +41,24 @@ struct VirionPresetLibrary {
         for(auto& ch:text)if(ch>='A' && ch<='Z')ch=char(ch-'A'+'a');
         return text;
     }
+    static bool isPlaceholder(const VirionPresetEntry& entry) {
+        auto text=searchTitle(entry);
+        const auto whitespace=[](unsigned char ch){return std::isspace(ch)!=0;};
+        while(!text.empty() && whitespace(static_cast<unsigned char>(text.back())))text.pop_back();
+        const auto start=text.find_first_not_of(" \t\r\n\f\v");
+        if(start==std::string::npos)return false;
+        text.erase(0,start);
+        return text=="empty" || text=="other / empty";
+    }
     void sortCategories() {
+        std::vector<std::string> names;names.reserve(entries.size());
+        for(const auto& entry:entries) {
+            auto name=hostName(entry);
+            for(auto& ch:name)if(ch>='A' && ch<='Z')ch=char(ch-'A'+'a');
+            names.push_back(std::move(name));
+        }
         for(auto& group:categories)std::stable_sort(group.begin(),group.end(),[&](int a,int b){
-            return searchTitle(entries[size_t(a)])<searchTitle(entries[size_t(b)]);
+            return names[size_t(a)]<names[size_t(b)];
         });
     }
     static std::string hostName(const VirionPresetEntry& entry) {
@@ -125,6 +140,8 @@ private:
         return ext;
     }
     template<class Visitor> void addEntry(VirionPresetEntry entry,const virion::Patch& patch,Visitor& visit) {
+        // Omit placeholder slots before notifying the host or counting categories.
+        if(isPlaceholder(entry))return;
         const int index=int(entries.size());
         entries.push_back(std::move(entry));
         const auto& preset=entries.back();

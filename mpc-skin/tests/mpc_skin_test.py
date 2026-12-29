@@ -2391,6 +2391,12 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual({self.params[slot['index']]['id'] for slot in common['slots']},
                          {pair[0] for group in mpc_filter_panels.GROUPS for pair in group if pair})
         byid={parameter['id']:index for index,parameter in enumerate(self.params)}
+        self.assertEqual(self.params[byid['ui.filter.settings']]['default'],1)
+        shared=dict(mpc_filter_panels.GROUPS[1])
+        self.assertEqual(shared['filterSaturation'],'SATURATION CURVE')
+        self.assertEqual(shared['tiModulation.filterFmDepth'],'FILTER ENVELOPE > FM')
+        self.assertFalse(self.params[byid['tiModulation.filterFmDepth']].get('readonly',False))
+        self.assertEqual(mpc_filter_panels.q_link_id(7),'ui.filterCommon.link12')
         expected=['filter1KeyTracking','filter2KeyTracking','filter1VelocityEnvelope','filter2VelocityEnvelope',
                   'filter1EnvelopeOctaves','filter2EnvelopeOctaves','filter1VelocityResonance','filter2VelocityResonance',
                   'resonanceQ','resonance2Q','filter1EnvelopePositive','filter2EnvelopePositive',

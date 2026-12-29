@@ -140,7 +140,13 @@ legacy saved parameter. Curves and readouts include settled macro/link clamps.
 The two filters each expose type, cutoff, resonance, envelope amount/polarity,
 keyfollow and both velocity depths. **FILTER** and **FILTER COMMON** follow
 the oscillator pages. Filter Common holds
-the shared routing and legacy controls. The motion
+the shared routing and legacy controls. It initially opens **Routing / Voice**,
+with Routing, Filter Balance, Cutoff Link, bipolar Filter 2 Offset (-64 to +63),
+Keyfollow Base, Saturation Curve, Analog Drive and **Filter Envelope > FM**.
+The last control changes filter-envelope modulation of oscillator FM, not
+audio-rate modulation of filter cutoff. The saturation menu retains the TI2
+names (including **Middle**) and all 15 choices. Saturation uses the TI2 filter
+tables, with Oscillator Volume controlling drive. The motion
 preview publishes 31 samples per filter. The settled response uses 157.
 
 **MATRIX** shows six modulation slots with three destinations per slot.

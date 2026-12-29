@@ -51,6 +51,27 @@ int main(int argc,char** argv) {
     {std::ofstream output(usb/"Virion/Patches/Invalid.mid");output<<"not MIDI";}
     {std::ofstream output(usb/"Virion/Patches/Invalid.virion");output<<"not a patch";}
     {std::ofstream output(usb/"Virion/Patches/Oversized.syx",std::ios::binary);output.seekp(8*1024*1024);output.put(0);}
+    // Native and bank placeholder names are omitted before host registration.
+    for(const auto* name:{"Empty.virion","  eMpTy  .virion"}) {
+        std::ofstream output(nvme/"Virion/Patches/Native"/name);
+        check(virion::saveSparsePreset(output,native),"write native placeholder fixture");
+    }
+    auto empty=parsed.patches.front();
+    std::fill(empty.parameters.begin()+240,empty.parameters.begin()+250,' ');
+    const std::string emptyName="Empty";
+    std::copy(emptyName.begin(),emptyName.end(),empty.parameters.begin()+240);
+    check(virion::encodeVirusSingle(empty,bytes),"encode empty TI2 preset");
+    {
+        std::ofstream output(sd/"Virion/Patches/Empty.syx",std::ios::binary);
+        output.write(reinterpret_cast<const char*>(bytes.data()),std::streamsize(bytes.size()));
+    }
+    {
+        // Keep the original valid sibling after an ignored slot in one bank.
+        std::ofstream output(sd/"Virion/Patches/Deep/Single.SYX",std::ios::binary);
+        output.write(reinterpret_cast<const char*>(bytes.data()),std::streamsize(bytes.size()));
+        check(virion::encodeVirusSingle(parsed.patches.front(),bytes),"encode valid sibling after empty preset");
+        output.write(reinterpret_cast<const char*>(bytes.data()),std::streamsize(bytes.size()));
+    }
     // Neither a directory loop nor a link to an external bank should be followed.
     fs::create_directory_symlink(sd/"Virion/Patches",sd/"Virion/Patches/Deep/Loop");
     fs::create_symlink(bank,sd/"Virion/Patches/Linked.mid");

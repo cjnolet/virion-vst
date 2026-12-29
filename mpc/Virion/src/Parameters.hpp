@@ -8,7 +8,7 @@ inline constexpr std::array<int,7> kOscillatorCommonEditorParameters{4187,5779,5
 constexpr int kKeyModeIndex=5706,kMonoSwitchIndex=5707,kLastMonoModeIndex=5708;
 inline constexpr std::array<int,3> kPitchBendParameters{5592,5593,5730};
 constexpr int kFilterOsc2PitchDepthIndex=5779;
-inline constexpr std::array<int,200> kEditableParameters{0,13,15,16,17,18,20,21,22,23,25,26,27,28,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146,4226,4227,4228,4229,4230,4231,4232,4233,4234,4235,4236,4237,4238,4239,4240,4241,4242,4243,4244,4245,4246,4247,4248,4249,4250,4251,4252,4253,4254,4255,4256,4257,4258,4259,4260,4261,4262,4263,4264,4265,4266,4267,4268,4269,4270,4271,4272,4273,4274,4275,4276,4277,4278,4279,4280,4281,4282,4283,4284,4285,4286,4287,4288,4289,4290,4344,4345,4346,4347,4349,5590,5591,5592,5593,5598,5661,5662,5663,5664,5665,5666,5667,5668,5669,5706};
+inline constexpr std::array<int,201> kEditableParameters{0,13,15,16,17,18,20,21,22,23,25,26,27,28,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146,4226,4227,4228,4229,4230,4231,4232,4233,4234,4235,4236,4237,4238,4239,4240,4241,4242,4243,4244,4245,4246,4247,4248,4249,4250,4251,4252,4253,4254,4255,4256,4257,4258,4259,4260,4261,4262,4263,4264,4265,4266,4267,4268,4269,4270,4271,4272,4273,4274,4275,4276,4277,4278,4279,4280,4281,4282,4283,4284,4285,4286,4287,4288,4289,4290,4344,4345,4346,4347,4349,5590,5591,5592,5593,5596,5598,5661,5662,5663,5664,5665,5666,5667,5668,5669,5706};
 inline constexpr std::array<int,523> kPatchParameters{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146,4158,4159,4160,4161,4162,4165,4166,4167,4168,4169,4170,4171,4172,4173,4174,4175,4176,4177,4178,4179,4180,4181,4182,4183,4184,4185,4186,4187,4188,4189,4190,4191,4192,4193,4194,4195,4196,4197,4198,4199,4200,4201,4202,4203,4204,4205,4206,4207,4208,4209,4210,4211,4212,4213,4214,4215,4216,4217,4218,4219,4220,4221,4222,4223,4224,4225,4226,4227,4228,4229,4230,4231,4232,4233,4234,4235,4236,4237,4238,4239,4240,4241,4242,4243,4244,4245,4246,4247,4248,4249,4250,4251,4252,4253,4254,4255,4256,4257,4258,4259,4260,4261,4262,4263,4264,4265,4266,4267,4268,4269,4270,4271,4272,4273,4274,4275,4276,4277,4278,4279,4280,4281,4282,4283,4284,4285,4286,4287,4288,4289,4290,4344,4345,4346,4347,4348,4349,4350,5161,5162,5163,5164,5165,5166,5167,5168,5169,5170,5171,5172,5173,5174,5175,5176,5177,5178,5179,5180,5181,5182,5183,5184,5185,5186,5187,5188,5189,5190,5191,5192,5193,5194,5195,5196,5197,5198,5199,5200,5201,5202,5491,5492,5493,5494,5495,5496,5497,5498,5499,5500,5501,5502,5503,5504,5505,5506,5507,5508,5509,5510,5511,5512,5513,5514,5515,5516,5517,5518,5519,5520,5521,5522,5523,5524,5525,5526,5527,5528,5529,5530,5531,5532,5533,5534,5535,5536,5537,5538,5539,5540,5541,5542,5543,5544,5545,5546,5547,5548,5549,5550,5551,5552,5553,5554,5555,5556,5557,5558,5559,5560,5561,5562,5563,5564,5565,5566,5567,5568,5569,5570,5571,5572,5573,5584,5585,5586,5587,5588,5589,5590,5591,5592,5593,5594,5595,5596,5597,5598,5661,5662,5663,5664,5665,5666,5667,5668,5669,5706,5730,5779,5780,5786,5791,5792};
 inline constexpr std::array<int,4> kAmpParameters{186,187,188,189};
 inline constexpr std::array<int,4> kFilterEnvParameters{190,191,192,193};
@@ -4668,7 +4668,7 @@ inline void declareParameters(mpc::Plugin& plugin) {
     plugin.addParam(mpc::floatParam("filter1VelocityResonance","Filter 1 Velocity to Resonance",-100,100,0,"%",0,1));
     plugin.addParam(mpc::floatParam("filter2VelocityResonance","Filter 2 Velocity to Resonance",-100,100,0,"%",0,1));
     plugin.addParam(mpc::intParam("filterEnvelopeSlope","Env Filter Slope",0,127,64,""));
-    plugin.addParam(mpc::intParam("filterSaturation","Filter Saturation",0,14,0,""));
+    plugin.addParam(mpc::intParam("filterSaturation","Saturation Curve",0,14,0,""));
     {auto p=mpc::boolParam("ui.choice.filter1EnvelopePositive.open","UI choice.filter1EnvelopePositive.open",false);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("ui.choice.filter1EnvelopePositive.page","UI choice.filter1EnvelopePositive.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::boolParam("ui.choice.filter2EnvelopePositive.open","UI choice.filter2EnvelopePositive.open",false);p.automatable=false;plugin.addParam(p);}
@@ -4679,7 +4679,7 @@ inline void declareParameters(mpc::Plugin& plugin) {
     {auto p=mpc::intParam("ui.choice.filterEnvelopeSlope.page","UI choice.filterEnvelopeSlope.page",0,12,0,"");p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::boolParam("ui.choice.filterSaturation.open","UI choice.filterSaturation.open",false);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("ui.choice.filterSaturation.page","UI choice.filterSaturation.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
-    {auto p=mpc::intParam("ui.filter.settings","Filter Settings",0,2,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.filter.settings","Filter Settings",0,2,1,"");p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::boolParam("ti2FilterEnvelope","Env Filter Stored Bytes",false);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("ti2FilterEnvelope0","Env Filter Attack Byte",0,127,0,"");p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("ti2FilterEnvelope1","Env Filter Decay Byte",0,127,0,"");p.automatable=false;plugin.addParam(p);}
@@ -6118,7 +6118,7 @@ inline void declareParameters(mpc::Plugin& plugin) {
     plugin.addParam(mpc::intParam("tiModulation.bendDown","Bend Down",0,127,62,""));
     {auto p=mpc::intParam("tiModulation.classicFmSource","Osc FM Classic Mode",0,6,0,"");p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("tiModulation.classicFmAmount","Osc FM Classic Amount",0,127,0,"");p.automatable=false;plugin.addParam(p);}
-    {auto p=mpc::intParam("tiModulation.filterFmDepth","Osc FM Filter Env",-64,63,0,"");p.automatable=false;plugin.addParam(p);}
+    plugin.addParam(mpc::intParam("tiModulation.filterFmDepth","Filter Envelope > FM",-64,63,0,""));
     {auto p=mpc::intParam("tiModulation.velocityFmDepth","Osc FM Velocity",-64,63,0,"");p.automatable=false;plugin.addParam(p);}
     plugin.addParam(mpc::intParam("tiModulation.punch","Osc Punch Intensity",0,127,0,""));
     {auto p=mpc::boolParam("ui.choice.tiModulation.softName0.open","Soft Knob 1 Label open",false);p.automatable=false;plugin.addParam(p);}
@@ -11030,7 +11030,7 @@ inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     values[4154]=0;
     values[4155]=0;
     values[4156]=0;
-    values[4157]=0;
+    values[4157]=1;
     values[4158]=float(double(patch.ti2FilterEnvelope)/1);
     values[4159]=float(double(patch.ti2FilterEnvelopeControls[0])/1);
     values[4160]=float(double(patch.ti2FilterEnvelopeControls[1])/1);
@@ -12828,7 +12828,7 @@ inline constexpr std::array<SharedKnobBinding,61> kSharedKnobs{{
     {5819,-1,-1,4157,-1,-1,0,{{{4135,0,"F2 ENV POLARITY"},{4138,0,"KEYFOLLOW BASE"},{4145,0,"SUSTAIN SLOPE"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
     {5820,-1,-1,4157,-1,-1,0,{{{4142,0,"F2 VEL > ENV"},{4146,0,"SATURATION CURVE"},{169,0,"LEGACY COMMON ENV"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
     {5821,-1,-1,4157,-1,-1,0,{{{4144,0,"F2 VEL > RES"},{1002,0,"ANALOG DRIVE"},{170,0,"LEGACY KEYFOLLOW"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
-    {5822,-1,-1,4157,-1,-1,0,{{{-1,0},{-1,0},{171,0,"VELOCITY > CUTOFF"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
+    {5822,-1,-1,4157,-1,-1,0,{{{-1,0},{5596,0,"FILTER ENVELOPE > FM"},{171,0,"VELOCITY > CUTOFF"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
     {5823,-1,-1,4157,-1,-1,0,{{{-1,0},{-1,0},{1000,0,"TI2 COEFFICIENTS"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
     {5824,-1,-1,4157,-1,-1,0,{{{-1,0},{-1,0},{1001,0,"LEGACY SERIAL 6"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
     {5825,-1,-1,4157,-1,-1,0,{{{-1,0},{-1,0},{172,0,"PAN"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},

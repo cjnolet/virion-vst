@@ -1366,6 +1366,16 @@ public:
     size_t engineWorkerCountRequested()const {
         return size_t(std::clamp(getInt(kEngineWorkerCountIndex),1,int(VirionVoiceWorkers::maxBanks)));
     }
+    // Host menu positions are a presentation order; chunks keep canonical bank IDs.
+    int presetProgramAtHostSlot(int slot)const {
+        const auto& order=presetLibrary_.categories[0];
+        return slot>=0 && size_t(slot)<order.size()?order[size_t(slot)]:-1;
+    }
+    int presetHostSlot(int program)const {
+        const auto& order=presetLibrary_.categories[0];
+        const auto found=std::find(order.begin(),order.end(),program);
+        return found==order.end()?-1:int(found-order.begin());
+    }
     int presetCount()const {return int(presetLibrary_.entries.size());}
     std::string presetName(int program)const {
         return factoryPresetFiles_?VirionPresetLibrary::hostName(presetLibrary_.entries[size_t(program)]):programName(program);
@@ -5216,7 +5226,7 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
         auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
         // A host can select program zero when opening or restoring the
         // plug-in. In the file profile this is an ABI placeholder.
-        if(!plugin.usesFactoryPresetFiles())plugin.setProgram(int(value));
+        if(!plugin.usesFactoryPresetFiles())plugin.setProgram(plugin.presetProgramAtHostSlot(int(value)));
         return 0;
     }
     if(opcode==effGetProgramNameIndexed && effect && effect->object) {
@@ -5228,11 +5238,15 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
             mpc::copyString(static_cast<char*>(ptr),kVstMaxProgNameLen+1,plugin.filePresetTitle(plugin.currentProgram()).c_str());
             return 1;
         }
+        const int program=plugin.presetProgramAtHostSlot(index);
+        if(program<0 || !ptr)return 0;
+        mpc::copyString(static_cast<char*>(ptr),kVstMaxProgNameLen+1,plugin.programName(program));
+        return 1;
     }
     if((opcode==effGetProgram || opcode==effGetProgramName) && effect && effect->object) {
         const auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
         const int program=plugin.currentProgram();
-        if(opcode==effGetProgram)return plugin.usesFactoryPresetFiles()?0:program;
+        if(opcode==effGetProgram)return plugin.usesFactoryPresetFiles()?0:plugin.presetHostSlot(program);
         if(ptr) {
             if(plugin.usesFactoryPresetFiles())
                 mpc::copyString(static_cast<char*>(ptr),kVstMaxProgNameLen+1,plugin.filePresetTitle(program).c_str());

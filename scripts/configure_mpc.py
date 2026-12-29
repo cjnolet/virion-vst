@@ -257,7 +257,7 @@ SOURCE_FILTER_NAMES={
     'keyTracking':'Filter Key Tracking',
     'velocityToCutoff':'Filter Velocity to Cutoff',
     'filterKeytrackBase':'Filter Key Tracking Base',
-    'filterSaturation':'Filter Saturation',
+    'filterSaturation':'Saturation Curve',
     'ti2ClassicFilters':'Filter TI2 Coefficients',
     'ti2ParallelMix':'Filter TI2 Parallel Mix',
     'ti2Serial6':'Filter Serial 6 (legacy)',
@@ -283,7 +283,7 @@ SOURCE_FILTER_NAMES={
     'fmAmount':'Osc FM Amount',
     'tiModulation.classicFmSource':'Osc FM Classic Mode',
     'tiModulation.classicFmAmount':'Osc FM Classic Amount',
-    'tiModulation.filterFmDepth':'Osc FM Filter Env',
+    'tiModulation.filterFmDepth':'Filter Envelope > FM',
     'tiModulation.velocityFmDepth':'Osc FM Velocity',
     'ti2WaveFmAmount':'Osc FM Wavetable Amount',
     'ti2WaveFmMode':'Osc FM Wavetable Mode Byte',
@@ -1007,7 +1007,7 @@ def main():
                                  menuValues=native_destination_values,menuValueCount=len(native_destination_labels))
         if key=='keyMode':parameter.update(name='Key Mode / Legato')
         if key=='tiModulation.portamento':parameter.update(readonly=False,menuChoices=['Off']+[str(n) for n in range(1,128)])
-        if key in ('tiModulation.noiseColor','tiModulation.punch'):parameter['readonly']=False
+        if key in ('tiModulation.noiseColor','tiModulation.punch','tiModulation.filterFmDepth'):parameter['readonly']=False
         if key=='tiModulation.classicFmSource':
             parameter.update(ui_control=True,
                              menuChoices=['Pos Triangle','Triangle','Wave','Noise','In L','In L+R','In R'])
@@ -1088,7 +1088,8 @@ def main():
         if parameter['id'].startswith('source') and parameter['id'].endswith('.level'):
             parameter['name']='Retired Osc '+str(int(parameter['id'][6])+1)+' Trim';parameter['readonly']=True
     for parameter in parameters:
-        if parameter['id']=='ui.filter.settings':parameter['menuChoices']=['Per-filter','Routing / Voice','Envelope / Legacy']
+        if parameter['id']=='ui.filter.settings':
+            parameter.update(default=1,menuChoices=['Per-filter','Routing / Voice','Envelope / Legacy'])
     existing={p['id'] for p in parameters}
     for f in range(2):
         for key,kind,lo,hi,default,unit in [('available','bool',0,1,1,''),('cutoff','log',20,86400,1000,'Hz'),('q','float',.5,10,.707,'Q')]:
