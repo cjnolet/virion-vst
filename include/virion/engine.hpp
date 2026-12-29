@@ -110,7 +110,7 @@ public:
         ti2Tables_=tables;ti2TablesLoaded_=true;refreshTI2Envelope();
         effects_.setTI2ClassicChorusRateCurve(tables.decay);
         refreshTI2EffectSends();
-        if(ti2SectionGain_ || patch_.ti2OscillatorMix)setTargets(false);
+        if(ti2SectionGain_ || patch_.ti2OscillatorMix || tiLfo3TrianglePitchDepth_!=0.)setTargets(false);
         return true;
     }
     // Explicit, instance-local comparison override for the main/sub route,
@@ -3269,7 +3269,7 @@ private:
     double tiLfoRate(unsigned index, const std::array<double,controlCount>& c) const {
         if (index < 2) return c[lfoRate1 + index];
         const auto& ti = patch_.tiModulation;
-        return ti.lfo3Sync ? std::clamp(tempo_ / (60 * ti.lfo3Beats), .01, 40.) : ti.lfo3Rate;
+        return ti.lfo3Sync ? std::clamp(tempo_ / (60 * ti.lfo3Beats), .01, 40.) : preparedLfo3Rate_;
     }
     LfoWave tiLfoWave(unsigned index) const {
         return index < 2 ? tiLfoWaveform(patch_.lfos[index].waveform,patch_.tiModulation.lfos[index].extraWave) :
@@ -3679,6 +3679,23 @@ private:
     }
     void setTargets(bool immediate) {
         controlsSettled_=false;
+        const auto& ti=patch_.tiModulation;
+        preparedLfo3Rate_=ti.lfo3Rate;
+        // Keep authored continuous rates and unqualified receiver topologies
+        // on their existing path. All curve work stays outside rendering.
+        if(ti2TablesLoaded_ && tiLfo3TrianglePitchDepth_>0. && ti.lfos[2].destination<3 &&
+           !ti.lfo3Sync && !ti.lfos[2].keyFollow && !tiLfoRateModulated_[2]) {
+            const bool otherReceivers=std::any_of(ti.slots.begin(),ti.slots.end(),[](const auto& slot) {
+                return slot.source==23 || slot.source==31;
+            });
+            if(!otherReceivers) {
+                const double raw=127.*std::log(ti.lfo3Rate/.01)/std::log(4000.);
+                const auto index=unsigned(std::clamp(std::llround(raw),0LL,127LL));
+                const double carrier=.01*std::pow(4000.,index/127.);
+                if(std::abs(ti.lfo3Rate-carrier)<=5e-6*std::max(1.,carrier))
+                    preparedLfo3Rate_=2.*ti2::classicChorusRateHz(ti2Tables_.decay,index,sampleRate_);
+            }
+        }
         // The TI section coefficient saturates at raw64; higher raw values
         // remain available independently as filter drive. Keep the raw Patch
         // carrier intact for state, live edits and the analog filter setter.
@@ -4408,7 +4425,7 @@ private:
     bool tiInitialPhaseRouted_=false;
     bool tiPunch_ = false, tiFmDepths_ = false, tiClassicFm_ = false;
     double tiOsc2FilterPitchSemitones_ = 0., tiVelocityPulseWidth_ = 0., tiLfo2PanDepth_ = 0.;
-    double tiLfo1ClassicWidthDepth_=0.,tiLfo2ClassicShapeDepth_=0.,tiLfo3TrianglePitchDepth_=0.;
+    double tiLfo1ClassicWidthDepth_=0.,tiLfo2ClassicShapeDepth_=0.,tiLfo3TrianglePitchDepth_=0.,preparedLfo3Rate_=0.;
     HeldKeys heldKeys_;
     std::size_t previousVoice_ = std::numeric_limits<std::size_t>::max();
     double previousNotePitch_ = -1.;

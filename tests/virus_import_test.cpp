@@ -20,9 +20,58 @@ virion::VirusSingle source() {
     patch.parameters[145]=4;patch.parameters[144]=57;patch.parameters[383]=31;
     return patch;
 }
+void freeClassicLfo3Rate() {
+    using namespace virion;
+    ti2::EnvelopeTables tables;
+    tables.hasSustainSlope=true;
+    tables.attack.fill(16384);
+    tables.decay.fill(8192);
+    for(unsigned i=0;i<tables.sustain.size();++i)tables.sustain[i]=int(i*200000);
+
+    Patch patch;
+    patch.oscillator1=patch.oscillator2=Waveform::sine;
+    patch.detuneCents=0.;
+    patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+    patch.amplitude={0.,0.,1.,0.};
+    patch.ti2PitchControls=true;
+    patch.tiModulation.enabled=true;
+    patch.tiModulation.lfo3Wave=unsigned(LfoWave::triangle);
+    patch.tiModulation.lfos[2].destination=0;
+    patch.tiModulation.lfos[2].amount=64;
+    const auto render = [&](const Patch& settings, double sampleRate, bool loadCurve, bool lateResource) {
+        auto engine=std::make_unique<Engine>(sampleRate);
+        if(loadCurve && !lateResource)check(engine->setTI2EnvelopeTables(tables),"LFO 3 rate curve installs");
+        check(engine->setPatch(settings),"Classic LFO 3 rate patch loads");
+        if(loadCurve && lateResource)check(engine->setTI2EnvelopeTables(tables),"late LFO 3 rate curve installs");
+        engine->noteOn(69,100);
+        std::vector<float> left(16384),right(left.size());
+        engine->render(left.data(),right.data(),left.size());
+        return left;
+    };
+
+    for(const auto rate : {44100.,48000.}) {
+        constexpr unsigned raw=94;
+        patch.tiModulation.lfo3Rate=.01*std::pow(4000.,raw/127.);
+        auto expected=patch;
+        expected.tiModulation.lfo3Rate=2.*ti2::classicChorusRateHz(tables.decay,raw,rate);
+        const auto matched=render(expected,rate,false,false);
+        const auto withoutCurve=render(patch,rate,false,false);
+        check(withoutCurve!=matched,"a missing curve preserves the distinct portable LFO rate");
+        check(render(patch,rate,true,false)==matched && render(patch,rate,true,true)==matched,
+              "an imported free pitch LFO uses the prepared rate with either resource load order");
+        check(render(expected,rate,true,false)==matched,
+              "a continuous LFO rate outside the imported steps is preserved with resources");
+        auto clocked=patch;
+        clocked.tiModulation.lfo3Sync=true;
+        clocked.tiModulation.lfo3Beats=.375;
+        check(render(clocked,rate,true,false)==render(clocked,rate,false,false),
+              "tempo-synced LFO 3 is independent of the free rate curve");
+    }
+}
 }
 int main() {
     using namespace virion;
+    freeClassicLfo3Rate();
     for (const auto parameterCount : {256u,512u}) {
         auto original = source();
         original.parameterCount = parameterCount;
