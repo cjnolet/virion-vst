@@ -187,3 +187,83 @@ python3 research/extract_filter_tables.py \
   private/firmware-analysis/private/vti_2/command.words private/ti2-filter-v7.tables \
   --version 7
 ```
+
+### Complete voice saturation selector
+
+Version 8 extends the private filter resource to all 15 Saturation Curve
+choices. Generate it from the local TI2 loader stream.
+
+```sh
+python3 research/extract_filter_tables.py \
+  private/firmware-analysis/private/vti_2/command.words private/ti2-filter-v8.tables \
+  --version 8
+```
+
+Pass `--ti2-filters private/ti2-filter-v8.tables` to `render-sequence` or
+`scripts/build_mpc.py`. Resources 1–7 retain their published selector coverage.
+The loader also recognizes the earlier private full-selector version 7 by
+its section names. The MPC control and SysEx field 49 retain their existing
+IDs and enumeration. The post-voice Distortion effect is separate.
+
+| Selector | Recovered signal processing |
+| --- | --- |
+| Off | Bypass the saturation stage |
+| Light, Soft, Middle, Hard | Signed interpolated transfer, with individual curves and gains |
+| Digital | Fixed-point scaling and clipping |
+| Wave Shaper | Interpolated transfer with a wrapping signed coordinate |
+| Rectifier | Drive-dependent asymmetric fold followed by a high-pass stage |
+| Bit Reducer | Signed quantization with nearest-even rounding and truncated reconstruction gain |
+| Rate Reducer, Rate+Follow | Phase-accumulator sample and hold. A captured value is heard on the following sample |
+| Low Pass, Low+Follow | First-order low-pass with interpolated coefficients |
+| High Pass, High+Follow | First-order high-pass with interpolated coefficients |
+
+The classic voice stage runs after Filter 1 in Serial 4, Serial 6, Parallel
+and Split. Parallel Filter 2 receives the same unsaturated source mix as
+Filter 1. Split Filter 2 receives its own oscillator bus. The analog ladder
+uses its own drive. The Follow variants use the note and patch transpose.
+Original control reads showed that pitch bend and portamento do not drive
+these variants. Each Virion Unison lane carries its own saturation history.
+Selector changes reset that history. Stable independent Filter 2 branches
+keep their history.
+
+With pinned interpreter execution of the original routines, the new modes
+matched 704,512 signed output words and 27,136 final state words across the
+component fixtures. This includes all 128 drive settings for Light, Soft,
+Middle and Rectifier. The three softer curves also matched Hard's measured
+pre-drive placement in Serial 4 and Parallel. At 48 kHz, separate calibrated
+reference renders confirmed an audible Filter 1 effect for every active
+selector in Parallel and Split. Parallel Filter 2 endpoint renders were
+byte-identical to Off. The largest Split and Serial 6 endpoint residual was
+about −132.45 dBFS peak. Native integration tests exercise all 14 active
+modes in the four routings at 44.1 and 48 kHz, including render partitioning,
+resource rejection and allocation checks.
+
+The isolated saturation study on the `5a21d51` DSP base used all 256
+unedited EDM factory programs, their authored tempos and calibrated OsTIrus
+software captures at 48 kHz. The score is whole-render spectral-magnitude
+RMSE in dB, at zero offset with no fitted gain. From the version 6 baseline
+to the full selector the median fell from 12.40 to 11.06 dB. Forty-eight programs improved, 25 regressed and 183 produced
+identical Virion PCM. Near-full-scale sample counts fell from 28,594 to
+15,443. Every preset that reached that threshold with the full selector already
+reached it in the baseline.
+
+Two regressions led to additional Filter 2 corrections. In Heave HS, the
+recovered Serial 4 path exposed excess fixed LFO2 cutoff depth. Applying the
+measured 32-step depth reduced its near-full-scale samples from 12,097 in
+version 6 and 107,640 in the initial full-selector integration to 332 in the
+final replay. In Offline KS, the recovered Serial 6 path needed the linked
+Filter 2 cutoff to receive live Filter 1 cutoff modulation. Its spectral
+error fell from 17.59 to 10.57 dB, compared with 35.59 dB before that
+correction. The final bank still has whole-patch differences. In isolation,
+SpaceLift improves with its LFO2 cutoff depth neutralized, and ES Highpas
+improves with the wet processing bypassed in both engines. These controls
+leave other voice and effect differences beyond the saturation transfer
+itself.
+
+The integration replay against `3f9bcd2` confirmed byte-identical output
+for all 256 programs with the published version 7 tables. With version 8
+tables the median spectral error fell from 12.02 to 10.96 dB. Forty-six
+programs improved, 19 regressed and 191 remained byte-identical.
+Near-full-scale sample counts fell from 27,153 to 15,452. All presets
+that reached near-full-scale in the integration replay also did so in
+the baseline.

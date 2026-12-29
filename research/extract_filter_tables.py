@@ -47,7 +47,7 @@ def extract(words, version=2):
         result['digitalOutputGain'] = [signed(external[digital[3] + i]) for i in range(9)]
         if any(word <= 0 for word in result['digitalOutputGain']):
             raise ValueError('Invalid TI2 Digital output gain table')
-    if version >= 7:
+    if version == 7:
         cells, curve, entry, post_gain = [external[0x453E8 + i] for i in range(4)]
         if cells != 256 or entry != 0xb62:
             raise ValueError('Unrecognized TI2 Soft voice saturation record')
@@ -55,6 +55,26 @@ def extract(words, version=2):
         result['softCurve'] = [signed(external[curve + i]) for i in range(-cells, cells + 2)]
         if any(word <= 0 for word in result['softOutputGain']) or result['softCurve'][cells] != 0:
             raise ValueError('Invalid TI2 Soft gain or transfer table')
+    if version >= 8:
+        for mode, (name, center, gain) in enumerate((
+                ('light', 0x4555B, 0x45425),
+                ('soft', 0x4575D, 0x4542E),
+                ('middle', 0x4595F, 0x45437)), start=1):
+            descriptor = [external[0x453E0 + mode*4 + i] for i in range(4)]
+            if descriptor != [0x100, center, 0xB62, gain]:
+                raise ValueError(f'Unrecognized TI2 {name} voice saturation record')
+            result[name+'OutputGain'] = [signed(external[gain+i]) for i in range(9)]
+            result[name+'Curve'] = [signed(external[center+i]) for i in range(-256, 258)]
+        entries = (0x502E6, 0x50305, 0x50339, 0x50328, 0x5036D, 0x50376, 0x5037F, 0x50388)
+        for mode, entry in enumerate(entries, start=7):
+            descriptor = [external[0x453E0 + mode*4 + i] for i in range(4)]
+            if descriptor != [0, 1, entry, mode-6]:
+                raise ValueError(f'Unrecognized TI2 voice saturation record for mode {mode}')
+        result['voiceSaturationBitGain'] = [signed(external[0x46CA1+i]) for i in range(9)]
+        result['voiceSaturationRate'] = [signed(external[0x46CAA+i]) for i in range(23)]
+        result['voiceSaturationFilter'] = [signed(external[0x46CC1+i]) for i in range(64)]
+        result['voiceSaturationRateCompensation'] = [signed(external[i])
+                                                   for i in (0x484BD, 0x484BF, 0x484C1, 0x484C3)]
     return result, program
 
 
@@ -63,7 +83,7 @@ def main():
     parser.add_argument('command_words', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--verification-image', type=Path)
-    parser.add_argument('--version', type=int, choices=[2, 3, 4, 5, 6, 7], default=2)
+    parser.add_argument('--version', type=int, choices=[2, 3, 4, 5, 6, 7, 8], default=2)
     args = parser.parse_args()
     tables, program = extract([int(w, 16) for w in args.command_words.read_text().split()], args.version)
     lines = [f'VirionFilterTables {args.version}']
@@ -76,6 +96,7 @@ def main():
         if args.version >= 4:addresses += [*range(0xb62, 0xb8a), *range(0x5042a, 0x5043d)]
         if args.version >= 5:addresses.extend(range(0x50297,0x502CD))
         if args.version >= 6:addresses.extend(range(0x502CD,0x502E6))
+        if args.version >= 8:addresses.extend(range(0x502E6,0x5040F))
         args.verification_image.write_text(''.join(f'{a:x} {program[a]:06x}\n' for a in addresses))
     print('Prepared private filter resources; no firmware executes in native audio')
 

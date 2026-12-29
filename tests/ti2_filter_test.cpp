@@ -379,17 +379,234 @@ int main(){
  std::istringstream softInput(v7);
  check(ti2::loadFilterTables(softInput,loaded)&&loaded.hasSerialSoft&&!v6Tables.hasSerialSoft,
        "V7 adds Soft and retains earlier resources");
- const auto softNodes=loaded.softOutputGain;
+ const auto softNodes=loaded.softerOutputGain[1];
  std::istringstream truncatedV7(v7.substr(0,v7.size()-10));
- check(!ti2::loadFilterTables(truncatedV7,loaded)&&loaded.softOutputGain==softNodes,
+ check(!ti2::loadFilterTables(truncatedV7,loaded)&&loaded.softerOutputGain[1]==softNodes,
        "incomplete Soft resource load is atomic");
  a.panic();
  check(a.setTI2FilterTables(loaded),"valid Soft tables install");
  auto invalidSoft=loaded;
- invalidSoft.softOutputGain[4]=0;
+ invalidSoft.softerOutputGain[1][4]=0;
  check(!a.setTI2FilterTables(invalidSoft),"Soft rejects nonpositive output gain");
  invalidSoft=loaded;
- invalidSoft.softCurve[256]=1;
+ invalidSoft.softerCurve[1][256]=1;
  check(!a.setTI2FilterTables(invalidSoft),"Soft rejects a transfer that offsets silence");
+ // A complete resource uses synthetic curves and coefficient maps. These
+ // tests verify routing and state with no dependency on original resources.
+ std::string v8=v6;
+ v8.replace(0,std::string("VirionFilterTables 6").size(),"VirionFilterTables 8");
+ std::ostringstream full;
+ for(const auto* name:{"light","soft","middle"}) {
+  full<<'\n'<<name<<"OutputGain\n";
+  for(unsigned i=0;i<9;++i)full<<4194304-131072*i<<' ';
+  full<<'\n'<<name<<"Curve\n";
+  for(int i=-256;i<=257;++i)full<<131072*std::clamp(i,-5,5)<<' ';
+ }
+ full<<"\nvoiceSaturationBitGain\n";
+ for(unsigned i=0;i<9;++i)full<<131072-1024*i<<' ';
+ full<<"\nvoiceSaturationRate\n";
+ for(unsigned i=0;i<23;++i)full<<65536+65536*i<<' ';
+ full<<"\nvoiceSaturationFilter\n";
+ for(unsigned i=0;i<32;++i)full<<4194304-32768*i<<' '<<131072+32768*i<<' ';
+ full<<"\nvoiceSaturationRateCompensation\n4096000 -26908 4458231 69238\n";
+ v8+=full.str();
+ auto preview=v8;
+ preview[preview.find('\n')-1]='7';
+ std::istringstream previewInput(preview);
+ check(ti2::loadFilterTables(previewInput,loaded)&&loaded.hasFullVoiceSaturation,
+       "private full V7 preview remains readable");
+ auto mislabelled=v7;
+ mislabelled[mislabelled.find('\n')-1]='8';
+ std::istringstream mislabelledInput(mislabelled);
+ check(!ti2::loadFilterTables(mislabelledInput,loaded)&&loaded.hasFullVoiceSaturation,
+       "V8 cannot omit the additional saturation sections");
+ std::istringstream fullInput(v8);
+ check(ti2::loadFilterTables(fullInput,loaded)&&loaded.hasFullVoiceSaturation&&loaded.hasSerialDigital,
+       "V8 complete saturation resource parses");
+ const auto bitNodes=loaded.voiceSaturationBitGain;
+ std::istringstream truncatedV8(v8.substr(0,v8.find("voiceSaturationRateCompensation")+15));
+ check(!ti2::loadFilterTables(truncatedV8,loaded)&&loaded.hasFullVoiceSaturation&&loaded.voiceSaturationBitGain==bitNodes,
+       "truncated V8 rejects without modifying the previous resource");
+ auto invalidV8=loaded;
+ invalidV8.voiceSaturationBitGain.back()=0;
+ a.panic();
+ check(a.setTI2FilterTables(loaded)&&!a.setTI2FilterTables(invalidV8),"V8 rejects zero Bit Reducer table nodes");
+ invalidV8=loaded;
+ invalidV8.voiceSaturationRate.front()=-1;
+ check(!a.setTI2FilterTables(invalidV8),"V8 rejects negative Rate Reducer table nodes");
+ invalidV8=loaded;
+ invalidV8.voiceSaturationRateCompensation[0]=0;
+ check(!a.setTI2FilterTables(invalidV8),"V8 rejects a zero Rate Reducer multiplier");
+ std::vector<float> offLeft(2048),offRight(2048),modeLeft(2048),modeRight(2048),
+                    chunkLeft(2048),chunkRight(2048);
+ const auto record=[](Engine& engine,auto& left,auto& right,size_t block) {
+  for(size_t frame=0;frame<left.size();frame+=block) {
+   const auto frames=std::min(block,left.size()-frame);
+   engine.render(left.data()+frame,right.data()+frame,frames);
+  }
+ };
+ const auto finite=[](const auto& samples) {
+  return std::all_of(samples.begin(),samples.end(),[](float sample){return std::isfinite(sample);});
+ };
+ auto saturationPatch=hardPatch;
+ saturationPatch.ti2ClassicFilters=true;
+ saturationPatch.ti2OscillatorMix=true;
+ saturationPatch.ti2ParallelMix=true;
+ saturationPatch.oscillator2=Waveform::triangle;
+ saturationPatch.oscillatorMix=.42;
+ saturationPatch.oscillatorSectionGain=1.4;
+ saturationPatch.subLevel=saturationPatch.noiseLevel=saturationPatch.ringModLevel=0;
+ saturationPatch.oscillator3Level=0;
+ for(double rate:{44100.,48000.}) {
+  for(auto routing:{FilterRouting::serial,FilterRouting::serial6,FilterRouting::parallel,FilterRouting::split}) {
+   saturationPatch.filterRouting=routing;
+   saturationPatch.ti2Serial6=routing==FilterRouting::serial6;
+   saturationPatch.filter1Mode=saturationPatch.ti2Serial6?FilterMode::lowpass24:FilterMode::lowpass12;
+   saturationPatch.filterSaturation=0;
+   saturationPatch.filterBalance=0;
+   a.panic();b.panic();a.prepare(rate);b.prepare(rate);
+   check(a.setTI2FilterTables(loaded)&&b.setTI2FilterTables(loaded)&&a.setPatch(saturationPatch),
+         "V8 installs for every route and native rate");
+   a.prepare(rate);
+   a.noteOn(69,100);
+   record(a,offLeft,offRight,offLeft.size());
+   check(std::any_of(offLeft.begin(),offLeft.end(),[](float sample){return sample!=0;}),
+         "V8 Off control is audible");
+   for(unsigned mode=1;mode<=14;++mode) {
+    saturationPatch.filterSaturation=uint8_t(mode);
+    a.panic();b.panic();
+    check(a.setPatch(saturationPatch)&&b.setPatch(saturationPatch),"V8 accepts every saturation selector");
+    a.prepare(rate);b.prepare(rate);
+    a.noteOn(69,100);b.noteOn(69,100);
+    allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+    record(a,modeLeft,modeRight,modeLeft.size());
+    record(b,chunkLeft,chunkRight,37);
+    allocation_probe::trackAllocations=false;
+    if(modeLeft==offLeft && modeRight==offRight)
+     std::cerr<<"V8 unexpectedly matched Off at selector "<<mode<<", route "<<int(routing)<<", rate "<<rate<<'\n';
+    check(modeLeft!=offLeft || modeRight!=offRight,"every selector is audible on Filter 1");
+    check(modeLeft==chunkLeft&&modeRight==chunkRight&&finite(modeLeft)&&finite(modeRight)&&
+          allocation_probe::allocations==0,"saturation renders finite, block independent and allocation free");
+   }
+   if(routing!=FilterRouting::parallel && routing!=FilterRouting::split)continue;
+   // At the F2 endpoint the F1 effect can change while notes are held. The
+   // independent F2 branch should keep its original audio and filter history.
+   saturationPatch.unison=UnisonCount::one;
+   saturationPatch.filterBalance=1;
+   saturationPatch.filterSaturation=0;
+   if(routing==FilterRouting::split)saturationPatch.oscillatorMix=1;
+   a.panic();b.panic();
+   check(a.setPatch(saturationPatch)&&b.setPatch(saturationPatch),"independent Filter 2 configures");
+   a.prepare(rate);b.prepare(rate);
+   a.noteOn(69,100);b.noteOn(69,100);
+   record(a,modeLeft,modeRight,37);
+   record(b,chunkLeft,chunkRight,37);
+   check(modeLeft==chunkLeft && modeRight==chunkRight,"independent Filter 2 warms identically");
+   for(unsigned mode=1;mode<=14;++mode) {
+    saturationPatch.filterSaturation=uint8_t(mode);
+    check(a.setPatch(saturationPatch),"active F1 saturation changes independently of F2");
+    record(a,modeLeft,modeRight,37);
+    record(b,chunkLeft,chunkRight,37);
+    if(modeLeft!=chunkLeft || modeRight!=chunkRight)
+     std::cerr<<"V8 changed F2 at selector "<<mode<<", route "<<int(routing)<<", rate "<<rate<<'\n';
+    check(modeLeft==chunkLeft&&modeRight==chunkRight,"held independent F2 stays exact through F1 mode changes");
+   }
+   saturationPatch.unison=UnisonCount::two;
+   saturationPatch.oscillatorMix=.42;
+  }
+ }
+ auto nativeSaturation=saturationPatch;
+ nativeSaturation.tiModulation.enabled=false;
+ nativeSaturation.ti2OscillatorMix=false;
+ nativeSaturation.ti2ParallelMix=false;
+ nativeSaturation.filterRouting=FilterRouting::serial;
+ nativeSaturation.filterBalance=0;
+ nativeSaturation.filterSaturation=0;
+ a.panic();b.panic();
+ check(a.setPatch(nativeSaturation),"native-authored Off control configures");
+ nativeSaturation.filterSaturation=8;
+ check(b.setPatch(nativeSaturation)&&!b.patch().tiModulation.enabled,
+       "native Bit Reducer configures without enabling TI modulation");
+ a.prepare(48000);b.prepare(48000);
+ a.noteOn(69,100);b.noteOn(69,100);
+ record(a,offLeft,offRight,37);
+ record(b,modeLeft,modeRight,37);
+ check(modeLeft!=offLeft || modeRight!=offRight,"native-authored Bit Reducer is audible with V8");
+ nativeSaturation.ti2ClassicFilters=false;
+ nativeSaturation.cutoffHz=nativeSaturation.cutoff2Hz=20480;
+ a.panic();a.prepare(44100);
+ check(a.setPatch(nativeSaturation)&&a.patch().cutoffHz==20480&&a.patch().cutoff2Hz==20480,
+       "V8 Serial preserves both recovered cutoff endpoints when the patch is applied at 44.1 kHz");
+ a.prepare(44100);
+ check(a.patch().cutoffHz==20480&&a.patch().cutoff2Hz==20480,
+       "V8 Serial preserves both recovered cutoff endpoints when the engine is prepared again");
+ b.panic();b.prepare(48000);
+ check(b.setPatch(nativeSaturation),"V8 Serial endpoint patch configures before a rate change");
+ b.prepare(44100);
+ check(b.patch().cutoffHz==20480&&b.patch().cutoff2Hz==20480,
+       "V8 Serial preserves both recovered cutoff endpoints across the 48 to 44.1 kHz rate change");
+
+ nativeSaturation.filterRouting=FilterRouting::parallel;
+ nativeSaturation.filterBalance=1;
+ nativeSaturation.unison=UnisonCount::one;
+ check(a.setPatch(nativeSaturation)&&a.patch().cutoffHz==20480&&a.patch().cutoff2Hz==19845,
+       "V8 Parallel preserves the recovered F1 endpoint and the generic F2 cutoff limit");
+ nativeSaturation.cutoffHz=3000;
+ nativeSaturation.cutoff2Hz=6000;
+ nativeSaturation.filterSaturation=0;
+ for(double rate:{44100.,48000.}) {
+  a.panic();b.panic();a.prepare(rate);b.prepare(rate);
+  check(a.setPatch(nativeSaturation)&&b.setPatch(nativeSaturation),"unmarked Parallel control patches configure");
+  a.prepare(rate);b.prepare(rate);
+  a.noteOn(69,100);b.noteOn(69,100);
+  record(a,offLeft,offRight,37);
+  record(b,chunkLeft,chunkRight,37);
+  check(offLeft==chunkLeft&&offRight==chunkRight&&
+        std::any_of(offLeft.begin(),offLeft.end(),[](float sample){return sample!=0;}),
+        "unmarked Parallel F2 endpoint is audible and warms identically");
+  for(unsigned mode:{8u,14u,0u}) {
+   auto edited=nativeSaturation;
+   edited.filterSaturation=uint8_t(mode);
+   check(a.setPatch(edited),"native Parallel saturation toggles on a held note");
+   record(a,modeLeft,modeRight,37);
+   record(b,chunkLeft,chunkRight,37);
+   check(modeLeft==chunkLeft&&modeRight==chunkRight,
+         "held generic Parallel F2 stays exact when F1 saturation changes backend");
+  }
+ }
+
+ auto linkTables=loaded;
+ linkTables.frequency=varying.frequency;
+ // Mute the Serial 6 band-pass F1 so no residual near the F2 endpoint
+ // can account for a positive result when the Link switch is active.
+ linkTables.gain[3].fill(0);
+ auto serialCutoff=nativeSaturation;
+ serialCutoff.tiModulation.enabled=true;
+ serialCutoff.ti2Serial6=true;
+ serialCutoff.filterRouting=FilterRouting::serial6;
+ serialCutoff.filterSaturation=8;
+ serialCutoff.filter1Mode=FilterMode::bandpass;
+ serialCutoff.filter2Mode=FilterMode::lowpass12;
+ serialCutoff.filter2OffsetSemitones=0;
+ serialCutoff.cutoffHz=serialCutoff.cutoff2Hz=1500;
+ a.panic();b.panic();a.prepare(48000);b.prepare(48000);
+ check(a.setTI2FilterTables(linkTables)&&b.setTI2FilterTables(linkTables),
+       "Serial 6 cutoff-link fixture resources install");
+ for(bool linked:{false,true}) {
+  serialCutoff.filterCutoffLink=linked;
+  auto modulated=serialCutoff;
+  modulated.tiModulation.slots[0]={24,{{24,0,0}},{{-24,0,0}}};
+  a.panic();b.panic();
+  check(a.setPatch(serialCutoff)&&b.setPatch(modulated),"Serial 6 cutoff-link matrix controls configure");
+  a.prepare(48000);b.prepare(48000);
+  a.noteOn(69,100);b.noteOn(69,100);
+  record(a,offLeft,offRight,37);
+  record(b,modeLeft,modeRight,37);
+  check(std::any_of(offLeft.begin(),offLeft.end(),[](float sample){return sample!=0;})&&
+        std::any_of(modeLeft.begin(),modeLeft.end(),[](float sample){return sample!=0;}),
+        "Serial 6 cutoff-link comparison has audible Filter 2 output");
+  check((offLeft==modeLeft&&offRight==modeRight)==!linked,
+        "Serial 6 Filter 2 follows the Filter 1 cutoff matrix route only with Cutoff Link enabled");
+ }
  std::cout<<"PASS: recovered filter impulse, engine audio, resources, metadata, blocks, allocation and rates\n";
 }

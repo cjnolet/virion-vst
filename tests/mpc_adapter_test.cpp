@@ -3028,7 +3028,7 @@ void testGroupedHostParameterNames(AEffect& effect,Virion& plugin) {
         {"filter2Mode","Filter 2 Mode"},{"filter2VelocityResonance","Filter 2 Velocity to Resonance"},
         {"filterRouting","Filter Routing"},{"filterBalance","Filter Balance"},
         {"filterCutoffLink","Filter Cutoff Link"},{"filter1.graph.offset","Filter 2 Linked Offset"},
-        {"filterKeytrackBase","Filter Key Tracking Base"},{"filterSaturation","Filter Saturation (stored)"},
+        {"filterKeytrackBase","Filter Key Tracking Base"},{"filterSaturation","Filter Saturation"},
         {"ui.filter.settings","Filter Settings"},
         {"wavetable0.position","Osc 1 Wavetable Position"},{"classic0.keyFollow","Osc 1 Classic Key Follow"},
         {"wavetable1.sharpness","Osc 2 Wavetable Interpolation"},{"detuneCents","Osc 2 Detune"},

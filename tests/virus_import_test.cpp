@@ -98,17 +98,19 @@ int main() {
     }
     {
         auto original=source();original.parameterCount=512;original.parameters[0]=12;
-        for (unsigned saturation : {5u,6u}) {
+        for(unsigned saturation=1;saturation<=14;++saturation) {
             original.parameters[49]=std::uint8_t(saturation);
-            const auto resource=saturation==5?
-                "Serial Digital voice saturation uses the private version 6 filter tables when installed.":
-                "Serial voice Shaper uses the private version 5 filter tables when installed.";
-            for (unsigned routing=0;routing<4;++routing) {
+            for(unsigned routing=0;routing<4;++routing)for(unsigned analog:{0u,4u}) {
                 original.parameters[53]=std::uint8_t(routing);
+                original.parameters[51]=std::uint8_t(analog);
                 const auto imported=importVirusSingle(original);
                 const auto& warnings=imported.warnings;
-                check((std::find(warnings.begin(),warnings.end(),resource)!=warnings.end())==(routing<2),
-                      "the saturation resource warning follows the supported serial routing");
+                const char* resource=analog?
+                    "Analog filters bypass the separate voice-saturation selector; their own ladder drive remains active.":
+                    "All voice saturation curves and routings require the private version 8 filter tables.";
+                check(imported.patch.filterSaturation==saturation &&
+                      std::find(warnings.begin(),warnings.end(),resource)!=warnings.end(),
+                      "all original selectors survive import with the correct resource warning");
             }
         }
     }

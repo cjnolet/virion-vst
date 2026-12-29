@@ -5417,7 +5417,7 @@
         "w": 288,
         "h": 110,
         "style": "compact",
-        "caption": "SATURATION (STORED)",
+        "caption": "SATURATION CURVE",
         "detail_state": 1
       },
       {
@@ -5820,7 +5820,7 @@
           {
             "name": "name",
             "kind": "Text",
-            "text": "SATURATION (STORED)",
+            "text": "SATURATION CURVE",
             "bounds": [
               10,
               0,

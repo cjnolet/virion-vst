@@ -59192,7 +59192,7 @@
                     },
                     "type": "Text",
                     "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "SATURATION (STORED)"
+                    "text": "SATURATION CURVE"
                   }
                 },
                 "handle remapping": {
@@ -60149,7 +60149,7 @@
                     },
                     "type": "Text",
                     "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "SATURATION (STORED)"
+                    "text": "SATURATION CURVE"
                   }
                 },
                 "handle remapping": {
@@ -60276,7 +60276,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "FILTER SATURATION (STORED)",
+                  "name": "FILTER SATURATION",
                   "type": "WheelOriginal28--p4146-compact-qlink5820",
                   "data": {
                     "version": 1,
@@ -60501,7 +60501,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Wheel selector: FILTER SATURATION (STORED)",
+                  "name": "Wheel selector: FILTER SATURATION",
                   "type": "WheelSelector29",
                   "data": {
                     "version": 1,
@@ -60577,7 +60577,7 @@
                     },
                     "type": "Text",
                     "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Split routing is approximate. Saturation selection is stored; its DSP is not implemented."
+                    "text": "Filter saturation uses the TI2 filter tables. Oscillator Volume controls drive."
                   }
                 },
                 "handle remapping": {
@@ -184154,7 +184154,7 @@
                     },
                     "type": "Text",
                     "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "FILTER SATURATION (STORED)"
+                    "text": "FILTER SATURATION"
                   }
                 },
                 "handle remapping": {

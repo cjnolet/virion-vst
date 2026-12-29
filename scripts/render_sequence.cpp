@@ -167,7 +167,9 @@ int main(int argc, char** argv) {
                 throw std::runtime_error("Analog filter modes require version 2 filter resources");
             if(virion::analogFilterMode(patch.filter1Mode)||virion::analogFilterMode(patch.filter2Mode))
                 std::cerr<<"Native TI2 analog ladder kernel enabled; full gain/routing matching remains unverified.\n";
-            if(tables.hasHardVoiceSaturation && virion::usesTI2HardVoiceSaturation(patch))
+            if(tables.hasFullVoiceSaturation && virion::usesTI2VoiceSaturation(patch))
+                std::cerr<<"Native TI2 voice saturation enabled with the version 8 filter resource.\n";
+            else if(tables.hasHardVoiceSaturation && virion::usesTI2HardVoiceSaturation(patch))
                 std::cerr<<"Native TI2 Hard voice saturation and serial filters enabled.\n";
             else if(tables.hasParallelShaper && virion::usesTI2ParallelShaper(patch))
                 std::cerr<<"Native TI2 Parallel voice Shaper enabled.\n";

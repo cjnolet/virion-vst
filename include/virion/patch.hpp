@@ -252,10 +252,14 @@ inline bool usesTI2OrdinarySerialBalance(const Patch& patch) noexcept {
 inline bool usesTI2ParallelShaper(const Patch& patch) noexcept {
     return patch.filterSaturation==6 && independentTI2ParallelFilter2(patch);
 }
-inline bool usesTI2SerialVoiceSaturation(const Patch& patch, unsigned mode) noexcept {
-    return patch.tiModulation.enabled && patch.filterSaturation==mode &&
-        (patch.filterRouting==FilterRouting::serial || patch.filterRouting==FilterRouting::serial6) &&
+inline bool usesTI2VoiceSaturation(const Patch& patch) noexcept {
+    return patch.filterSaturation>0 && patch.filterSaturation<=14 &&
+        patch.filterRouting<=FilterRouting::split &&
         patch.filter1Mode<=FilterMode::notch && patch.filter2Mode<=FilterMode::notch;
+}
+inline bool usesTI2SerialVoiceSaturation(const Patch& patch,unsigned mode) noexcept {
+    return patch.tiModulation.enabled && patch.filterSaturation==mode && usesTI2VoiceSaturation(patch) &&
+        (patch.filterRouting==FilterRouting::serial || patch.filterRouting==FilterRouting::serial6);
 }
 inline bool usesTI2HardVoiceSaturation(const Patch& patch) noexcept {
     return usesTI2SerialVoiceSaturation(patch,4);

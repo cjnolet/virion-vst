@@ -23,6 +23,7 @@
 #include "ti2_velocity.hpp"
 #include "ti2_section_gain.hpp"
 #include "ti2_output_highpass.hpp"
+#include "ti2_voice_saturation.hpp"
 #include <cstring>
 #include <memory>
 #include <new>
@@ -78,7 +79,7 @@ public:
         voiceStealPending_=VoiceSteal::none;
         for (auto& control : controls_) control.prepare(sampleRate_);
         tailDecay_ = std::exp(-1.0 / (0.003 * sampleRate_));
-        patch_ = sanitized(patch_, sampleRate_);
+        patch_ = sanitizeFilterPatch(patch_);
         refreshPatchComplexity();
         refreshEnvelopeRates();
         if(ti2OscillatorsLoaded_&&ti2Oscillators_.hasRawPitch)pitchAllocation_.initialize(ti2Oscillators_);
@@ -231,13 +232,33 @@ public:
             !valid(tables.digitalOutputGain) ||
             std::any_of(tables.digitalOutputGain.begin(),tables.digitalOutputGain.end(),
                         [](int32_t gain){return gain<=0;})))return false;
-        if(tables.hasSerialSoft && (!tables.hasHardVoiceSaturation || !tables.hasParallelMix ||
-            !valid(tables.softCurve) || tables.softCurve[256]!=0 || !valid(tables.softOutputGain) ||
-            std::any_of(tables.softOutputGain.begin(),tables.softOutputGain.end(),
-                        [](int32_t gain){return gain<=0;})))return false;
+        if(tables.hasSerialSoft) {
+            const auto& curve=tables.softerCurve[1];
+            const auto& gain=tables.softerOutputGain[1];
+            if(!tables.hasHardVoiceSaturation || !tables.hasParallelMix ||
+               !valid(curve) || curve[256]!=0 || !valid(gain) ||
+               std::any_of(gain.begin(),gain.end(),[](int32_t word){return word<=0;}))return false;
+        }
+        if(tables.hasFullVoiceSaturation) {
+            if(!tables.hasSerialDigital || !tables.hasParallelShaper ||
+               !valid(tables.voiceSaturationBitGain) || !valid(tables.voiceSaturationRate) ||
+               !valid(tables.voiceSaturationFilter) || !valid(tables.voiceSaturationRateCompensation) ||
+               std::any_of(tables.voiceSaturationBitGain.begin(),tables.voiceSaturationBitGain.end(),
+                           [](int32_t gain){return gain<=0;}) ||
+               tables.voiceSaturationRate.front()<=0 ||
+               !std::is_sorted(tables.voiceSaturationRate.begin(),tables.voiceSaturationRate.end()) ||
+               tables.voiceSaturationRateCompensation[0]<=0 ||
+               tables.voiceSaturationRateCompensation[2]<=0)return false;
+            for(unsigned i=0;i<tables.softerCurve.size();++i) {
+                const auto& curve=tables.softerCurve[i];
+                const auto& gain=tables.softerOutputGain[i];
+                if(!valid(curve) || curve[256]!=0 || !valid(gain) || gain.back()<=0 ||
+                   !std::is_sorted(gain.rbegin(),gain.rend()))return false;
+            }
+        }
         ti2FilterTables_=tables;ti2FiltersLoaded_=true;
         ++filterTableGeneration_;invalidateFilterDesignCache();
-        for(auto& voice:voices_)for(auto& lane:voice.lanes){lane.filter1={};lane.filter2={};lane.rectifier={};}
+        for(auto& voice:voices_)for(auto& lane:voice.lanes){lane.filter1={};lane.filter2={};lane.saturation={};}
         refreshPatchComplexity();
         setTargets(false);
         return true;
@@ -290,15 +311,7 @@ public:
             (!ti2FiltersLoaded_||!ti2FilterTables_.hasAnalog))return false;
         for (auto identity : patch.wavetableIds) if (identity > 99) return false;
         for (auto identity : patch.classicWaveIds) if (identity > 63) return false;
-        const bool voiceSaturation=useSerialVoiceSaturation(patch)||useParallelShaper(patch)||useSplitShaper(patch)||useSerial6Rectifier(patch);
-        const auto cutoff1=patch.cutoffHz,cutoff2=patch.cutoff2Hz;
-        patch = sanitized(patch, sampleRate_);
-        if(voiceSaturation) {
-            // Preserve the full cutoff carrier for the recovered TI2 filters.
-            const auto maximum=std::max(20480.0,sampleRate_*.45);
-            patch.cutoffHz=bounded(cutoff1,20.,maximum,1000.);
-            patch.cutoff2Hz=bounded(cutoff2,20.,maximum,1200.);
-        }
+        patch=sanitizeFilterPatch(patch);
         // Unison pan/taper uses retained raw controls and static arithmetic,
         // not the optional oscillator/pitch lookup resources.
         if(patch.ti2UnisonMix&&!patch.ti2PitchControls)return false;
@@ -345,30 +358,26 @@ public:
         const bool keyModeChanged = patch.keyMode != patch_.keyMode;
         const bool arpChanged = patch.arpeggiator.mode != patch_.arpeggiator.mode;
         const bool addedUnisonLanes = unsigned(patch.unison) > unsigned(patch_.unison);
+        const auto saturationMode=voiceSaturationMode(patch);
+        const auto previousSaturation=voiceSaturationMode(patch_);
         const bool topologyChanged=useSharedUnisonFilter(patch)!=useSharedUnisonFilter(patch_) ||
-            patch.filterRouting!=patch_.filterRouting ||
-            useSplitFilters(patch)!=useSplitFilters(patch_) ||
-            useHardVoiceSaturation(patch)!=useHardVoiceSaturation(patch_) ||
-            useSerialShaper(patch)!=useSerialShaper(patch_) ||
-            useSerialDigital(patch)!=useSerialDigital(patch_) ||
-            useSerialSoft(patch)!=useSerialSoft(patch_) ||
-            useSerial6Rectifier(patch)!=useSerial6Rectifier(patch_) ||
-            useSplitShaper(patch)!=useSplitShaper(patch_);
+            patch.filterRouting!=patch_.filterRouting || useSplitFilters(patch)!=useSplitFilters(patch_) ||
+            (!ti2FilterTables_.hasFullVoiceSaturation && patch.filterRouting!=FilterRouting::parallel &&
+             saturationMode!=previousSaturation);
         std::array<bool,2> filterModesChanged{{
             topologyChanged || patch.filter1Mode!=patch_.filter1Mode ||
                 useRecoveredFilter(patch,0)!=useRecoveredFilter(patch_,0) || patch.ti2Serial6!=patch_.ti2Serial6,
             topologyChanged || patch.filter2Mode!=patch_.filter2Mode ||
                 useRecoveredFilter(patch,1)!=useRecoveredFilter(patch_,1)}};
-        // Preserve F2 history only for the proven imported TI saturation-only
-        // backend transition. All other edits retain historical global resets.
+        // A saturation-only edit must not reset an independent F2 history.
+        const bool independentSecond=patch.filterRouting==FilterRouting::split ? useSplitFilters(patch) :
+            patch.filterRouting==FilterRouting::parallel && (ti2FilterTables_.hasFullVoiceSaturation ||
+                independentTI2ParallelFilter2(patch) || independentTI2ParallelFilter2(patch_));
         const bool independentSaturationBackendEdit=
-            patch.ti2OscillatorMix && patch_.ti2OscillatorMix &&
-            patch.tiModulation.enabled && patch_.tiModulation.enabled &&
-            !topologyChanged && patch.filterRouting==FilterRouting::parallel &&
+            !topologyChanged && independentSecond &&
             patch.filter1Mode==patch_.filter1Mode && patch.filter2Mode==patch_.filter2Mode &&
             patch.ti2Serial6==patch_.ti2Serial6 && patch.filterSaturation!=patch_.filterSaturation &&
-            (independentTI2ParallelFilter2(patch) || independentTI2ParallelFilter2(patch_)) &&
-            recoveredTI2Filter(patch,1)==recoveredTI2Filter(patch_,1);
+            useRecoveredFilter(patch,1)==useRecoveredFilter(patch_,1);
         if((filterModesChanged[0] || filterModesChanged[1]) && !independentSaturationBackendEdit)
             filterModesChanged.fill(true);
         const bool modesChanged=filterModesChanged[0] || filterModesChanged[1];
@@ -420,15 +429,13 @@ public:
         if(refreshRouting)refreshModulation();
         if(classicChanged)std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
         if(modesChanged)invalidateFilterDesignCache();
-        if (modesChanged) for (auto& voice : voices_) {
-            for (auto& lane : voice.lanes) {
-                if(filterModesChanged[0]){
-                    lane.filter1={};
-                    lane.rectifier={};
-                }
+        if(modesChanged || saturationMode!=previousSaturation)for(auto& voice:voices_) {
+            for(auto& lane:voice.lanes) {
+                if(filterModesChanged[0])lane.filter1={};
                 if(filterModesChanged[1])lane.filter2={};
+                if(filterModesChanged[0] || saturationMode!=previousSaturation)lane.saturation={};
             }
-            voice.tick = 0;
+            voice.tick=0;
         }
         if (keyModeChanged) {
             // Voice assignment changes must not clear shared effect tails or
@@ -1022,8 +1029,7 @@ private:
         }
 #if defined(__aarch64__) && defined(__ARM_NEON)
         // Only ordinary recovered filters can use the shared integer kernel.
-        const bool eligible=!useSharedUnisonFilter(patch_) && !useSplitFilters(patch_) &&
-            !useParallelShaper(patch_) && !useSerial6Rectifier(patch_) &&
+        const bool eligible=!useSharedUnisonFilter(patch_) && !useSplitFilters(patch_) && !voiceSaturationMode(patch_) &&
             (pairedFilterProcessing_ || neonVoiceBatching_) &&
             ti2FiltersLoaded_ && patch_.ti2ClassicFilters &&
             patch_.filter1Mode!=FilterMode::bypass && patch_.filter2Mode!=FilterMode::bypass &&
@@ -1043,7 +1049,7 @@ private:
 #endif
         // Choose the portable Classic/lowpass24 kernel once per render span.
         // Keep the per-lane dispatch for other patches on its existing path.
-        const bool portableClassic24=!ti2FiltersLoaded_ && !ti2OscillatorsLoaded_ && !useSplitFilters(patch_) &&
+        const bool portableClassic24=!ti2FiltersLoaded_ && !ti2OscillatorsLoaded_ && !independentSplitFilters(patch_) &&
             patch_.oscillator1==Waveform::classic && patch_.oscillator2==Waveform::classic &&
             patch_.filter1Mode==FilterMode::lowpass24 && patch_.filter2Mode==FilterMode::lowpass24;
         if(portableClassic24)renderScalar<true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains,externalArpMatrix);
@@ -1064,77 +1070,68 @@ private:
         // Rate Reducer precedes this bus only when the EQ path is inactive.
         return effects_.process(ingress,highpass,postDistortionGain);
     }
-    bool useHardVoiceSaturation(const Patch& patch) const noexcept {
-        return ti2FiltersLoaded_ && ti2FilterTables_.hasHardVoiceSaturation &&
-            usesTI2HardVoiceSaturation(patch);
-    }
-    bool useSerialShaper(const Patch& patch) const noexcept {
-        return ti2FiltersLoaded_ && ti2FilterTables_.hasParallelShaper &&
-            usesTI2SerialVoiceSaturation(patch,6);
-    }
-    bool useSerialDigital(const Patch& patch) const noexcept {
-        return ti2FiltersLoaded_ && ti2FilterTables_.hasSerialDigital &&
-            usesTI2SerialVoiceSaturation(patch,5);
-    }
-    bool useSerialSoft(const Patch& patch) const noexcept {
-        return ti2FiltersLoaded_ && ti2FilterTables_.hasSerialSoft &&
-            patch.filterRouting==FilterRouting::serial && usesTI2SerialVoiceSaturation(patch,2);
-    }
-    ti2::HardVoiceSaturationDrive softVoiceDrive(const Patch& patch) const noexcept {
-        const auto raw=unsigned(std::llround(bounded(patch.oscillatorSectionGain,0.,127./64,1.)*64));
-        return ti2::voiceSaturationDrive(ti2FilterTables_,ti2FilterTables_.softOutputGain,raw);
+    unsigned voiceSaturationMode(const Patch& patch) const noexcept {
+        if(!ti2FiltersLoaded_ || !usesTI2VoiceSaturation(patch))return 0;
+        const unsigned mode=patch.filterSaturation;
+        if(ti2FilterTables_.hasFullVoiceSaturation)return mode;
+        // Older resources keep the qualified topology and rate of each transfer.
+        if(mode==7 && sampleRate_==48000 && ti2FilterTables_.hasParallelMix &&
+           usesTI2Serial6Rectifier(patch))return mode;
+        if(ti2FilterTables_.hasParallelShaper &&
+           (usesTI2ParallelShaper(patch) || (mode==6 && sampleRate_==48000 &&
+            patch.filterRouting==FilterRouting::split && patch.ti2OscillatorMix &&
+            patch.tiModulation.enabled)))return mode;
+        if(!usesTI2SerialVoiceSaturation(patch,mode))return 0;
+        if(mode==2 && ti2FilterTables_.hasSerialSoft && patch.filterRouting==FilterRouting::serial)return mode;
+        if(mode==4 && ti2FilterTables_.hasHardVoiceSaturation)return mode;
+        if(mode==5 && ti2FilterTables_.hasSerialDigital)return mode;
+        if(mode==6 && ti2FilterTables_.hasParallelShaper)return mode;
+        return 0;
     }
     bool useSerialVoiceSaturation(const Patch& patch) const noexcept {
-        return useHardVoiceSaturation(patch) || useSerialShaper(patch) || useSerialDigital(patch) || useSerialSoft(patch);
-    }
-    bool useSerial6Rectifier(const Patch& patch) const noexcept {
-        return sampleRate_==48000 && ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix &&
-            usesTI2Serial6Rectifier(patch);
-    }
-    bool useSplitShaper(const Patch& patch) const noexcept {
-        return sampleRate_==48000 && ti2FiltersLoaded_ && ti2FilterTables_.hasParallelShaper &&
-            patch.tiModulation.enabled && patch.ti2OscillatorMix && patch.filterSaturation==6 &&
-            patch.filterRouting==FilterRouting::split &&
-            patch.filter1Mode<=FilterMode::notch && patch.filter2Mode<=FilterMode::notch;
+        return voiceSaturationMode(patch) &&
+            (patch.filterRouting==FilterRouting::serial || patch.filterRouting==FilterRouting::serial6);
     }
     bool useSplitFilters(const Patch& patch) const noexcept {
-        return independentSplitFilters(patch) || useSplitShaper(patch);
-    }
-    bool useParallelShaper(const Patch& patch) const noexcept {
-        return ti2FiltersLoaded_ && ti2FilterTables_.hasParallelShaper && usesTI2ParallelShaper(patch);
+        return independentSplitFilters(patch) ||
+            (patch.filterRouting==FilterRouting::split && voiceSaturationMode(patch));
     }
     bool useRecoveredFilter(const Patch& patch,unsigned which) const noexcept {
-        return ti2FiltersLoaded_ && (recoveredTI2Filter(patch,which)||useSerialVoiceSaturation(patch)||useSplitShaper(patch)||
-                                     useSerial6Rectifier(patch)||
-                                     (!which&&useParallelShaper(patch)));
+        if(!ti2FiltersLoaded_)return false;
+        if(recoveredTI2Filter(patch,which))return true;
+        if(!voiceSaturationMode(patch))return false;
+        return !which || patch.filterRouting==FilterRouting::serial || patch.filterRouting==FilterRouting::serial6 ||
+            (patch.filterRouting==FilterRouting::split && patch.ti2OscillatorMix && patch.tiModulation.enabled);
+    }
+    Patch sanitizeFilterPatch(const Patch& patch) const {
+        auto result=sanitized(patch,sampleRate_);
+        if(voiceSaturationMode(patch)) {
+            // Keep the original cutoff coordinate through setPatch and rate changes.
+            const auto maximum=std::max(20480.0,sampleRate_*.45);
+            result.cutoffHz=bounded(patch.cutoffHz,20.,maximum,1000.);
+            if(useRecoveredFilter(patch,1))result.cutoff2Hz=bounded(patch.cutoff2Hz,20.,maximum,1200.);
+        }
+        return result;
+    }
+    static unsigned voiceSaturationRawDrive(const Patch& patch) noexcept {
+        return unsigned(std::llround(bounded(patch.oscillatorSectionGain,0.,127./64,1.)*64));
+    }
+    ti2::HardVoiceSaturationDrive voiceSaturationDrive(unsigned mode,unsigned raw) const noexcept {
+        const auto& tables=ti2FilterTables_;
+        const auto& post=mode<=3?tables.softerOutputGain[mode-1]:
+            mode==4?tables.hardOutputGain:mode==5?tables.digitalOutputGain:tables.shaperOutputGain;
+        return ti2::voiceSaturationDrive(tables,post,raw);
     }
     int32_t voiceFilterIngressGain(const Patch& patch) const noexcept {
-        if(useSerialSoft(patch))return softVoiceDrive(patch).pre;
-        if(useSerialDigital(patch))return digitalVoiceDrive(patch).pre;
-        if(useHardVoiceSaturation(patch))return hardVoiceDrive(patch).pre;
-        if(useParallelShaper(patch)||useSerialShaper(patch)||useSplitShaper(patch))return shaperVoiceDrive(patch).pre;
-        return 0x7fffff;
-    }
-    ti2::HardVoiceSaturationDrive hardVoiceDrive(const Patch& patch) const noexcept {
-        const auto raw=unsigned(std::llround(bounded(patch.oscillatorSectionGain,0.,127./64,1.)*64));
-        return ti2::hardVoiceSaturationDrive(ti2FilterTables_,raw);
-    }
-    ti2::HardVoiceSaturationDrive shaperVoiceDrive(const Patch& patch) const noexcept {
-        const auto raw=unsigned(std::llround(bounded(patch.oscillatorSectionGain,0.,127./64,1.)*64));
-        return ti2::shaperVoiceSaturationDrive(ti2FilterTables_,raw);
-    }
-    ti2::HardVoiceSaturationDrive digitalVoiceDrive(const Patch& patch) const noexcept {
-        const auto raw=unsigned(std::llround(bounded(patch.oscillatorSectionGain,0.,127./64,1.)*64));
-        return ti2::voiceSaturationDrive(ti2FilterTables_,ti2FilterTables_.digitalOutputGain,raw);
+        const auto mode=voiceSaturationMode(patch);
+        return mode>0 && mode<=6?voiceSaturationDrive(mode,voiceSaturationRawDrive(patch)).pre:0x7fffff;
     }
     bool useOrdinarySerialBalance(const Patch& patch) const noexcept {
-        return ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix &&
-            (usesTI2OrdinarySerialBalance(patch) || useSerial6Rectifier(patch));
+        return ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix && usesTI2OrdinarySerialBalance(patch);
     }
     bool useSharedUnisonFilter(const Patch& patch) const noexcept {
         return sharedUnisonFilter_ && patch.unison != UnisonCount::one &&
-            !useSplitFilters(patch) && !useSerialVoiceSaturation(patch) &&
-            !useParallelShaper(patch) && !useSerial6Rectifier(patch) &&
+            !useSplitFilters(patch) && !voiceSaturationMode(patch) &&
             (patch.filter1Mode != FilterMode::bypass || patch.filter2Mode != FilterMode::bypass);
     }
     bool useTI2FilterControls(unsigned which) const noexcept {
@@ -1146,37 +1143,44 @@ private:
         patchComplexity_=estimatePatchComplexity(patch_,useSharedUnisonFilter(patch_));
         adaptiveNoteLimit_=adaptiveNoteLimit(estimatePolyphonyBudget(patch_));
     }
-    template<bool PortableClassic24,bool HardVoiceSaturation=false>
+    template<bool PortableClassic24,bool SerialSaturation=false>
     void renderScalar(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects,
                       bool externalArpClock,bool firstPhaseAdvanced,
                       double insertReferenceLevel,double* postDistortionGains,double externalArpMatrix) {
         if(frames && !dry)effectsProcessed_=true;
         // A releasing voice can still own shared effects or arpeggiator modulation.
         const bool retireQuietAmpRelease = !tiEffectRoutes_ && !tiArpRoutes_;
-        const bool splitFilters = !HardVoiceSaturation && useSplitFilters(patch_);
-        const bool sharedFilter = !HardVoiceSaturation && useSharedUnisonFilter(patch_);
-        const bool rectifier=useSerial6Rectifier(patch_);
-        const auto drive=rectifier ?
-            unsigned(std::llround(bounded(patch_.oscillatorSectionGain,0.,127./64,1.)*64)) : 0u;
-        const int64_t coordinate=drive==127?0x800000:int64_t(drive)<<16;
-        const auto aboveHalf=std::max(int64_t{0},coordinate-0x400000);
-        const auto rectifierGain=std::min(int64_t{0x7fffff},0x400000+aboveHalf);
-        const auto rectifierFold=std::min(int64_t{0x7fffff},0x800000-4*aboveHalf);
-        const bool serialDigital = HardVoiceSaturation && useSerialDigital(patch_);
-        const auto digitalDrive = serialDigital ? digitalVoiceDrive(patch_) : ti2::HardVoiceSaturationDrive{};
-        const bool serialShaper = HardVoiceSaturation && useSerialShaper(patch_);
-        const bool serialSoft = HardVoiceSaturation && useSerialSoft(patch_);
-        int32_t serialPostGain = 0;
-        if constexpr(HardVoiceSaturation) {
-            serialPostGain = serialSoft ? softVoiceDrive(patch_).post :
-                serialShaper ? shaperVoiceDrive(patch_).post : hardVoiceDrive(patch_).post;
+        const bool splitFilters=!SerialSaturation && useSplitFilters(patch_);
+        const bool sharedFilter=!SerialSaturation && useSharedUnisonFilter(patch_);
+        const unsigned saturation=voiceSaturationMode(patch_);
+        const auto rawDrive=saturation?voiceSaturationRawDrive(patch_):0;
+        const auto tableDrive=saturation>0 && saturation<=6 ?
+            voiceSaturationDrive(saturation,rawDrive):ti2::HardVoiceSaturationDrive{};
+        const auto rectifierDrive=saturation==7 ? ti2::rectifierVoiceSaturationDrive(rawDrive):
+            ti2::RectifierVoiceSaturationDrive{};
+        const auto driveQ16=int32_t(rawDrive*65536u);
+        const auto bitDrive=saturation==8 ?
+            ti2::bitReducerVoiceSaturationDrive(ti2FilterTables_.voiceSaturationBitGain,driveQ16):
+            ti2::BitReducerVoiceSaturationDrive{};
+        const unsigned rateIndex=sampleRate_==44100 ? 2 : 0;
+        const auto rateMultiplier=ti2FilterTables_.voiceSaturationRateCompensation[rateIndex];
+        const auto cutoffOffset=ti2FilterTables_.voiceSaturationRateCompensation[rateIndex+1];
+        ti2::VoiceSaturationFilterCoefficients rectifierFilter{};
+        if(saturation==7) {
+            // The legacy Serial 6 path uses the 48 kHz clamped-zero cutoff.
+            rectifierFilter=ti2FilterTables_.hasFullVoiceSaturation ?
+                ti2::voiceSaturationFilterCoefficients(ti2FilterTables_.voiceSaturationFilter,cutoffOffset,true) :
+                ti2::VoiceSaturationFilterCoefficients{4188777,4183250};
         }
-        const bool splitShaper=useSplitShaper(patch_);
-        const auto splitShaperGain=splitShaper ? shaperVoiceDrive(patch_).post : 0;
-        const bool parallelShaper=useParallelShaper(patch_);
-        const int32_t shaperPostGain=parallelShaper?shaperVoiceDrive(patch_).post:0;
-        const bool hardSerialBalance=HardVoiceSaturation && patch_.filterRouting==FilterRouting::serial &&
-            ti2FilterTables_.hasParallelMix;
+        const auto rateIncrement=saturation==9 ?
+            ti2::rateReducerVoiceSaturationIncrement(ti2FilterTables_.voiceSaturationRate,driveQ16,0,rateMultiplier):0;
+        const bool highpass=saturation>=13;
+        const auto postFilter=saturation==11 || saturation==13 ?
+            ti2::voiceSaturationFilterCoefficients(ti2FilterTables_.voiceSaturationFilter,
+                ti2::voiceSaturationCutoff(driveQ16,0,cutoffOffset,highpass),highpass):
+            ti2::VoiceSaturationFilterCoefficients{};
+        const bool serialSaturationBalance=SerialSaturation && ti2FilterTables_.hasParallelMix &&
+            (patch_.filterRouting==FilterRouting::serial || ti2FilterTables_.hasFullVoiceSaturation || saturation==7);
 #if defined(__aarch64__) && defined(__ARM_NEON)
         const bool pairedSharedFilter = sharedFilter && (pairedFilterProcessing_ || neonVoiceBatching_) &&
             ti2FiltersLoaded_ && patch_.ti2ClassicFilters &&
@@ -1309,7 +1313,20 @@ private:
                     }
                     if (updateControls) advanceTIPortamento(voice);
                     const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure], arpMatrix, updateControls);
-                    if (updateControls) updateVoice(voice, c, mod, filterEnv,detuneRatios);
+                    if(updateControls) {
+                        updateVoice(voice,c,mod,filterEnv,detuneRatios);
+                        if(saturation==10 || saturation==12 || saturation==14) {
+                            const auto transpose=patch_.ti2PitchControls?ti2::rawTransposeWord(patch_.ti2TransposeRaw):0;
+                            const auto follow=ti2::voiceSaturationFollowPitch(unsigned(voice.note),transpose);
+                            if(saturation==10)
+                                voice.saturationRate=ti2::rateReducerVoiceSaturationIncrement(
+                                    ti2FilterTables_.voiceSaturationRate,driveQ16,follow,rateMultiplier);
+                            else
+                                voice.saturationFilter=ti2::voiceSaturationFilterCoefficients(
+                                    ti2FilterTables_.voiceSaturationFilter,
+                                    ti2::voiceSaturationCutoff(driveQ16,follow,cutoffOffset,highpass),highpass);
+                        }
+                    }
                     // Initialize every note immediately, then spread subsequent
                     // control passes across the 16-sample interval.
                     voice.tick = (voice.tick + 1 + voice.controlPhase) % 16;
@@ -1391,46 +1408,51 @@ private:
                     }();
                     const auto firstLane=std::size_t(&voice-voices_.data())*voice.lanes.size();
                     auto* hyperSawCoefficients=hyperSawCoefficients_.empty()?nullptr:hyperSawCoefficients_.data()+firstLane;
-                    const auto hardBalanceQ23=hardSerialBalance?ti2::filterBalanceCoordinate(ti2FilterTables_,
+                    const auto saturationBalance=serialSaturationBalance?ti2::filterBalanceCoordinate(ti2FilterTables_,
                         int32_t(std::llround(balanceVoice*127.0*65536))):0;
+                    const auto saturate=[&](Lane& lane,int32_t word) {
+                        switch(saturation) {
+                        case 1:case 2:case 3:
+                            return ti2::voiceSaturationLookup(ti2FilterTables_.softerCurve[saturation-1],word,tableDrive.post);
+                        case 4:return ti2::hardVoiceSaturation(ti2FilterTables_,word,tableDrive.post);
+                        case 5:return ti2::digitalVoiceSaturation(word,tableDrive);
+                        case 6:return ti2::shaperVoiceSaturation(ti2FilterTables_,word,tableDrive.post);
+                        case 7:return ti2::rectifierVoiceSaturation(lane.saturation,rectifierDrive,rectifierFilter,word);
+                        case 8:return ti2::bitReducerVoiceSaturation(word,bitDrive);
+                        case 9:case 10:
+                            return ti2::rateReducerVoiceSaturation(lane.saturation,
+                                saturation==9?rateIncrement:voice.saturationRate,word);
+                        case 11:case 12:
+                            return ti2::voiceSaturationFilter<false>(lane.saturation,
+                                saturation==11?postFilter:voice.saturationFilter,word);
+                        case 13:case 14:
+                            return ti2::voiceSaturationFilter<true>(lane.saturation,
+                                saturation==13?postFilter:voice.saturationFilter,word);
+                        default:return word;
+                        }
+                    };
                     const auto filterLane = [&](Lane& lane, double input) {
                         double first,second;
-                        if constexpr(HardVoiceSaturation) {
+                        if constexpr(SerialSaturation) {
                             const auto word=Filter::inputWord(input);
-                            const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
-                            int32_t shaped;
-                            if(serialDigital)shaped=ti2::digitalVoiceSaturation(firstWord,digitalDrive);
-                            else if(serialShaper)shaped=ti2::shaperVoiceSaturation(ti2FilterTables_,firstWord,serialPostGain);
-                            else if(serialSoft)shaped=ti2::voiceSaturationLookup(ti2FilterTables_.softCurve,firstWord,serialPostGain);
-                            else shaped=ti2::hardVoiceSaturation(ti2FilterTables_,firstWord,serialPostGain);
+                            const auto shaped=saturate(lane,lane.filter1.processWord(word,patch_.filter1Mode));
                             first=shaped/1048576.0;
-                            if(hardSerialBalance) {
-                                constexpr int32_t unity=0x800000;
-                                if(hardBalanceQ23==-unity) {
-                                    // Continue the native F2 history while the output is F1-only.
-                                    (void)lane.filter2.processWord(shaped,patch_.filter2Mode);
-                                    return first;
-                                }
-                                // Up to center, the original blends the F1 tap against the
-                                // cascade. Past center, it introduces the raw input into F2.
-                                const auto direct=std::max(hardBalanceQ23,0);
-                                const auto through=unity-std::abs(hardBalanceQ23);
-                                const auto word2=ti2::filterWord(2*(int64_t(shaped)*through+int64_t(word)*direct));
-                                second=lane.filter2.processWord(word2,patch_.filter2Mode)/1048576.0;
-                                return second+first*(-std::min(hardBalanceQ23,0)/double(unity));
-                            }
-                            second=lane.filter2.processWord(shaped,patch_.filter2Mode)/1048576.0;
+                            const auto word2=serialSaturationBalance?
+                                ti2::serialFilter2Input(word,shaped,saturationBalance):shaped;
+                            second=lane.filter2.processWord(word2,patch_.filter2Mode)/1048576.0;
+                            if(serialSaturationBalance)return ti2::serialFilterOutput(first,second,saturationBalance);
                         } else if constexpr(PortableClassic24) {
                             first=lane.filter1.processGenericLowpass24(input);
                             second=lane.filter2.processGenericLowpass24(parallelFilters?input:first);
+                        } else if(saturation) {
+                            const auto word=Filter::inputWord(input);
+                            first=saturate(lane,lane.filter1.processWord(word,patch_.filter1Mode))/1048576.0;
+                            second=lane.filter2.process(input,patch_.filter2Mode);
                         } else if(lane.filter1.wordKernel(patch_.filter1Mode)&&lane.filter2.wordKernel(patch_.filter2Mode)) {
                             const auto word=Filter::inputWord(input);
                             const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
-                            const auto firstOutput=parallelShaper?
-                                ti2::shaperVoiceSaturation(ti2FilterTables_,firstWord,shaperPostGain):
-                                rectifier?lane.rectifier.sample(firstWord,rectifierGain,rectifierFold):firstWord;
-                            first=firstOutput/1048576.0;
-                            const auto secondInput=serialBalance?ti2::serialFilter2Input(word,firstOutput,serialCoordinate):
+                            first=firstWord/1048576.0;
+                            const auto secondInput=serialBalance?ti2::serialFilter2Input(word,firstWord,serialCoordinate):
                                 (parallelFilters?word:firstWord);
                             second=lane.filter2.processWord(secondInput,patch_.filter2Mode)/1048576.0;
                         } else {
@@ -1517,12 +1539,10 @@ private:
                             const double oscillator2Bus=section * mainVoice*weights[1]*audibleB;
                             const double input2 = (slaveThird ? oscillator2Bus+oscillator2Bus : oscillator2Bus) +
                                 c[sectionLevel]*thirdVoice*audibleThird + noiseGain*noiseSample;
-                            const auto firstSample = splitShaper ?
-                                ti2::shaperVoiceSaturation(ti2FilterTables_,
-                                    lane.filter1.processWord(Filter::inputWord(gain*input1),patch_.filter1Mode),
-                                    splitShaperGain)/1048576.0 :
+                            const double firstSample=saturation?
+                                saturate(lane,lane.filter1.processWord(Filter::inputWord(gain*input1),patch_.filter1Mode))/1048576.0:
                                 lane.filter1.process(gain*input1,patch_.filter1Mode);
-                            const double first = splitWeights[0] * firstSample;
+                            const double first=splitWeights[0]*firstSample;
                             const double second = splitWeights[1] * lane.filter2.process(gain*input2,patch_.filter2Mode);
                             sample.left += first*lane.panLeft + second*lane.splitPan2.left;
                             sample.right += first*lane.panRight + second*lane.splitPan2.right;
@@ -2166,7 +2186,7 @@ private:
         std::array<unsigned,3> waveControlIds{{100,100,100}};
         std::array<DecodedWaveLookup,3> decodedWave{};
         Filter filter1, filter2;
-        ti2::VoiceRectifier rectifier;
+        ti2::VoiceSaturationState saturation;
         Noise noise;
         double dt1 = 0.0, dt2 = 0.0, dt3 = 0.0, dtSub = 0.0, noiseLow = 0.;
         double panLeft = 1.0, panRight = 1.0, syncCorrection = 0.0;
@@ -2182,6 +2202,8 @@ private:
         Stereo tail{}, last{};
         unsigned tick = 0, controlPhase = 0, ti2VelocityDepth=128;
         double ti2VelocityGain=1.0;
+        int32_t saturationRate=0;
+        ti2::VoiceSaturationFilterCoefficients saturationFilter;
         std::uint64_t serial = 0, bankOrder = 0;
         double releaseVelocity = 0, tiRandom = 0;
         std::array<Lfo, 3> tiLfo{};
@@ -3181,7 +3203,12 @@ private:
             !lfo2.envelope && !lfo2.keyFollow && !patch_.lfos[1].tempoSync;
         const double cutoffLfo2 = measuredFixedCutoff ? l2*.5 : l2;
         offsets[24] += cutoffLfo2 * depth(1,2,54);
-        offsets[25] += cutoffLfo2 * depth(1,3,55);
+        // Fixed LFO2 depth for the recovered Serial 4 Rectifier route is
+        // 32 raw cutoff steps. The generic receiver represents 8 octaves.
+        constexpr double fixedFilter2Depth=32.*10./(127.*8.);
+        const bool recoveredRectifier=patch_.filterRouting==FilterRouting::serial &&
+            !patch_.ti2Serial6 && voiceSaturationMode(patch_)==7;
+        offsets[25] += cutoffLfo2 * depth(1,3,55) * (recoveredRectifier?fixedFilter2Depth:1.);
         offsets[3] += l2 * depth(1,4,56);
         for (unsigned i = 0; i < 2; ++i) {
             if (lateDestinations[i]) offsets[lateDestinations[i]] += lateContributions[i];
@@ -3290,7 +3317,7 @@ private:
         prepared = true;
     }
     double cutoffMaximum(unsigned which) const {
-        if(useSerialVoiceSaturation(patch_)||useParallelShaper(patch_))return std::max(20480.0,sampleRate_*.45);
+        if(voiceSaturationMode(patch_) && useRecoveredFilter(patch_,which))return std::max(20480.0,sampleRate_*.45);
         return ti2FiltersLoaded_?filterCutoffMaximum(patch_,sampleRate_,which):sampleRate_*.45;
     }
     void setTargets(bool immediate) {
@@ -3538,11 +3565,15 @@ private:
         const double envSample1 = ti2Controls1 ? cutoffEnvelope : filterEnv;
         const double envSample2 = ti2Controls2 ? cutoffEnvelope : filterEnv;
         const double hz1 = std::clamp(c[cutoff1] * filterCutoffRatio(voiceIndex,0,std::clamp(common + env1*envSample1+c[filterKey1]*key + mod.cutoff1, -16.0, 16.0)), 20.0, cutoffMaximum(0));
-        const double linkedCutoff = patch_.filterCutoffLink && ti2Controls2 && useSerial6Rectifier(patch_) ? 8 * mod.ti(24) : 0.;
-        const double filter2Octaves = common + env2*envSample2 + c[filterKey2]*key + mod.cutoff2;
+        const auto saturation=voiceSaturationMode(patch_);
+        // The linked Serial 6 cascade follows live F1 cutoff routing as well
+        // as its base cutoff. Filter 2 keeps its own envelope and modulation.
+        const bool recoveredSerial6=patch_.filterRouting==FilterRouting::serial6 &&
+            (saturation==7 || (saturation && ti2FilterTables_.hasFullVoiceSaturation));
+        const double linkedCutoff=recoveredSerial6 && ti2Controls2 && patch_.filterCutoffLink ? 8*mod.ti(24) : 0.;
+        const double filter2Octaves=common + env2*envSample2+c[filterKey2]*key + mod.cutoff2;
         const double hz2 = std::clamp(c[cutoff2] * filterCutoffRatio(voiceIndex,1,
-            std::clamp(linkedCutoff == 0. ? filter2Octaves : filter2Octaves + linkedCutoff, -16., 16.)),
-            20., cutoffMaximum(1));
+            std::clamp(linkedCutoff==0.?filter2Octaves:filter2Octaves+linkedCutoff,-16.,16.)),20.,cutoffMaximum(1));
         const auto count = static_cast<std::size_t>(patch_.unison);
         const bool splitFiltersForVoice = useSplitFilters(patch_);
         const auto lanePosition=[count](size_t index) {
@@ -3562,7 +3593,8 @@ private:
         const auto cacheBase=voiceIndex*2;
         const auto& firstFilter=filterDesign(cacheBase,hz1,q1,patch_.filter1Mode,
                                              patch_.ti2Serial6 || patch_.filterRouting==FilterRouting::serial6);
-        const bool coupleResonance=useHardVoiceSaturation(patch_) && patch_.filterRouting==FilterRouting::serial &&
+        const bool coupleResonance=(saturation==4 || (ti2FilterTables_.hasFullVoiceSaturation && saturation)) &&
+            patch_.filterRouting==FilterRouting::serial &&
             !patch_.ti2Serial6 && patch_.filter1Mode==FilterMode::lowpass12 && patch_.filter2Mode==FilterMode::lowpass12;
         const std::array<const FilterDesignEntry*,2> filterTemplates{{&firstFilter,
             &filterDesign(cacheBase+1,hz2,q2,patch_.filter2Mode,false,

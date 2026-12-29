@@ -7,7 +7,7 @@ GROUPS=[
     [('filter1EnvelopePositive','F1 ENV POLARITY'),('filter1VelocityEnvelope','F1 VEL > ENV'),('filter1VelocityResonance','F1 VEL > RES'),None,
      ('filter2EnvelopePositive','F2 ENV POLARITY'),('filter2VelocityEnvelope','F2 VEL > ENV'),('filter2VelocityResonance','F2 VEL > RES'),None],
     [('filterRouting','ROUTING'),('filterBalance','FILTER BALANCE'),('filterCutoffLink','CUTOFF LINK'),('filter1.graph.offset','FILTER 2 OFFSET'),
-     ('filterKeytrackBase','KEYFOLLOW BASE'),('filterSaturation','SATURATION (STORED)'),('analogDriveRaw','ANALOG DRIVE')],
+     ('filterKeytrackBase','KEYFOLLOW BASE'),('filterSaturation','SATURATION CURVE'),('analogDriveRaw','ANALOG DRIVE')],
     [('filterEnvelope.attack','ENV ATTACK'),('filterEnvelope.decay','ENV DECAY'),('filterEnvelope.sustain','ENV SUSTAIN'),('filterEnvelope.release','ENV RELEASE'),
      ('filterEnvelopeSlope','SUSTAIN SLOPE'),('filterEnvelopeOctaves','LEGACY COMMON ENV'),('keyTracking','LEGACY KEYFOLLOW'),('velocityToCutoff','VELOCITY > CUTOFF'),
      ('ti2ClassicFilters','TI2 COEFFICIENTS'),('ti2Serial6','LEGACY SERIAL 6'),('pan','PAN')]
@@ -64,7 +64,7 @@ def build(c,*,native_tabs=False):
             c.slots.append(dict(index=index,x=x,y=y,w=288,h=110,style='compact',caption=title,detail_state=state))
             if identity=='filter1.graph.offset':c.slots[-1]['targets']=[c.byid['filter2OffsetSemitones']]
         note=['Independent envelope polarity and velocity depths for each filter.',
-              'Split routing is approximate. Saturation selection is stored; its DSP is not implemented.',
+              'Filter saturation uses the TI2 filter tables. Oscillator Volume controls drive.',
               'Sustain slope uses the TI2 envelope tables. Legacy controls preserve existing projects.'][state]
         children.append(c.label('support note',note,'40 554 1192 24',14,'ffb8bac0'))
         name=f'FilterSettingsState{state}';c.define(name,children,[])

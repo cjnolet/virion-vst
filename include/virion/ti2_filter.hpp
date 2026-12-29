@@ -20,20 +20,29 @@ struct FilterTables {
     std::array<int32_t,9> shaperOutputGain{};
     std::array<int32_t,130> shaperCurve{};
     std::array<int32_t,9> digitalOutputGain{};
-    std::array<int32_t,9> softOutputGain{};
-    std::array<int32_t,514> softCurve{};
+    std::array<std::array<int32_t,9>,3> softerOutputGain{};
+    std::array<std::array<int32_t,514>,3> softerCurve{};
+    std::array<int32_t,9> voiceSaturationBitGain{};
+    std::array<int32_t,23> voiceSaturationRate{};
+    std::array<int32_t,64> voiceSaturationFilter{};
+    // Rate clock and filter cutoff corrections for 48 kHz then 44.1 kHz.
+    std::array<int32_t,4> voiceSaturationRateCompensation{};
+    bool hasFullVoiceSaturation=false;
     bool hasParallelShaper=false, hasSerialDigital=false, hasSerialSoft=false;
     bool hasAnalog=false,hasParallelMix=false,hasHardVoiceSaturation=false;
 };
 inline bool loadFilterTables(std::istream& input,FilterTables& output,std::string* error=nullptr) {
     const auto fail=[&](){if(error)*error="Invalid TI2 filter resource";return false;};
     std::string magic;unsigned version=0;
-    if(!(input>>magic>>version)||magic!="VirionFilterTables"||(version<1 || version>7))return fail();
+    if(!(input>>magic>>version)||magic!="VirionFilterTables"||(version<1 || version>8))return fail();
     FilterTables candidate;
-    const auto section=[&](const std::string& expected,auto& data) {
-        std::string name;if(!(input>>name)||name!=expected)return false;
+    const auto words=[&](auto& data) {
         for(auto& word:data){int64_t value=0;if(!(input>>value)||value< -8388608||value>8388607)return false;word=int32_t(value);}
         return true;
+    };
+    const auto section=[&](const std::string& expected,auto& data) {
+        std::string name;
+        return (input>>name) && name==expected && words(data);
     };
     if(!section("feedback",candidate.feedback)||!section("frequency",candidate.frequency))return fail();
     for(unsigned i=0;i<4;++i)if(!section("gain"+std::to_string(i),candidate.gain[i]))return fail();
@@ -61,9 +70,27 @@ inline bool loadFilterTables(std::istream& input,FilterTables& output,std::strin
         candidate.hasSerialDigital=true;
     }
     if(version>=7) {
-        if(!section("softOutputGain",candidate.softOutputGain) ||
-           !section("softCurve",candidate.softCurve))return fail();
-        candidate.hasSerialSoft=true;
+        std::string first;
+        if(!(input>>first))return fail();
+        if(version==7 && first=="softOutputGain") {
+            if(!words(candidate.softerOutputGain[1]) || !section("softCurve",candidate.softerCurve[1]))return fail();
+            candidate.hasSerialSoft=true;
+        } else {
+            // The private preview used V7 with the same labeled body as V8.
+            if(first!="lightOutputGain" || !words(candidate.softerOutputGain[0]) ||
+               !section("lightCurve",candidate.softerCurve[0]))return fail();
+            constexpr std::array<const char*,3> curves{{"light","soft","middle"}};
+            for(unsigned i=1;i<curves.size();++i) {
+                const std::string name=curves[i];
+                if(!section(name+"OutputGain",candidate.softerOutputGain[i]) ||
+                   !section(name+"Curve",candidate.softerCurve[i]))return fail();
+            }
+            if(!section("voiceSaturationBitGain",candidate.voiceSaturationBitGain) ||
+               !section("voiceSaturationRate",candidate.voiceSaturationRate) ||
+               !section("voiceSaturationFilter",candidate.voiceSaturationFilter) ||
+               !section("voiceSaturationRateCompensation",candidate.voiceSaturationRateCompensation))return fail();
+            candidate.hasFullVoiceSaturation=true;
+        }
     }
     std::string extra;if(input>>extra||input.bad())return fail();
     output=candidate;if(error)error->clear();return true;
@@ -124,19 +151,6 @@ inline int32_t digitalVoiceSaturation(int32_t sample,const HardVoiceSaturationDr
     const auto scaled=filterWord(int64_t(narrowed)*(int64_t{1}<<28));
     return filterWord(8*int64_t(scaled)*drive.post);
 }
-
-struct VoiceRectifier {
-    int32_t input=0, output=0;
-    int32_t sample(int32_t source,int64_t gain,int64_t fold) {
-        auto driven=filterWord(4*source*gain);
-        if(driven>0)driven=filterWord(2*driven*fold);
-        constexpr int64_t head=4188777, tail=5527;
-        output=filterWord(4*(head*(driven-input)+(head-tail)*output));
-        input=driven;
-        return output;
-    }
-};
-
 // Helper $1BD, shared by the cutoff link, depth and balance controls.
 inline int64_t expandedFilterControl(int32_t rawQ23) {
     int64_t expanded=std::clamp(rawQ23,0,0x7f0000);

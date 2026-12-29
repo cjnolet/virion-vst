@@ -257,7 +257,7 @@ SOURCE_FILTER_NAMES={
     'keyTracking':'Filter Key Tracking',
     'velocityToCutoff':'Filter Velocity to Cutoff',
     'filterKeytrackBase':'Filter Key Tracking Base',
-    'filterSaturation':'Filter Saturation (stored)',
+    'filterSaturation':'Filter Saturation',
     'ti2ClassicFilters':'Filter TI2 Coefficients',
     'ti2ParallelMix':'Filter TI2 Parallel Mix',
     'ti2Serial6':'Filter Serial 6 (legacy)',

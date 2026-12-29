@@ -136,23 +136,20 @@ A Classic source imports as Off when its volume is zero and no Soft Knob,
 matrix route or assignable LFO can raise it. Virion keeps the imported waveform
 and tuning settings. Older native presets without a mode field show Off under
 the same conditions and retain their independent OSC 3 playback behavior.
-All eight filter-1 modes, including the four analog pole modes, and all four
-filter-2 modes preserve their identities. The recovered native filter paths use
-local resources; analog playback requires version 2 data and rejects missing
-resources. See [filter validation](research/ti2-filter-integration.md). Private
-version 4 filter tables add Hard voice saturation to ordinary serial TI imports,
-using the original drive tables and the signed curve between the filters.
-Imported ordinary Serial4 filters with voice saturation Off use the recovered
-balance curve when the private filter resource is installed. Below center,
-balance blends the Filter1 tap with the cascade; above center, it introduces
-the source directly into Filter2. Balance0 keeps Filter2 history advancing
-while selecting Filter1. Analog, Serial6, unsupported saturation and portable
-fallback paths keep their separately scoped behavior.
+All eight Filter 1 modes and all four Filter 2 modes retain their SysEx
+identities. The [recovered filter resources](research/ti2-filter-integration.md)
+supply the classic filter coefficients and the four analog ladder modes.
+Version 8 adds the complete 15-choice Saturation Curve selector for
+classic-filter patches. Saturation acts on Filter 1's output. The Oscillator
+Volume control also sets its drive or cutoff, depending on the curve. The
+three Follow choices track the played note and patch transpose. The analog
+ladder has its own drive.
 
-Other voice-saturation curves, complete envelope slopes, remaining serial crossfeed,
-keyfollow anchors, poly LFO phase and effect algorithms retain their earlier
-coverage. Split routing becomes parallel with a warning. Engine ranges still
-clamp the translated controls.
+In Serial 4 and Serial 6, Filter 2 follows Filter 1. In Parallel, both filters
+receive the same source mix. In Split, oscillator 1 and its sub feed Filter 1,
+and oscillator 2, FM, oscillator 3 and noise feed Filter 2. Older table versions
+retain their existing narrower saturation support. Analog ladder playback
+requires at least version 2.
 
 Patch-volume settings use the [measured TI2 sine-output curve](research/ti2-volume-calibration.json).
 This replaces the previous linear gain approximation. Amp velocity raw 64 is

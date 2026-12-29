@@ -224,8 +224,6 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     patch.ti2ParallelMix=routing==2 && source.parameters[51]<4 && source.parameters[52]<4;
     patch.filterRouting = routing==3?FilterRouting::split:routing==2?FilterRouting::parallel:routing==1?FilterRouting::serial6:FilterRouting::serial;
     patch.filterBalance = normal(get(48));
-    if (routing == 3 && !independentSplitFilters(patch))
-        warn("Split routing with analog filters or voice saturation retains the parallel approximation.");
     if (routing > 3) warn("Unknown filter routing; using parallel fallback.");
     patch.analogDriveRaw=static_cast<std::uint8_t>(get(36));
     const auto filter = [&](unsigned mode, bool first) {
@@ -243,11 +241,11 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         }
     };
     patch.filter1Mode = filter(get(51), true); patch.filter2Mode = filter(get(52), false);
-    if (routing < 2) {
-        if(routing==0 && get(49)==0 && source.parameters[51]<4 && source.parameters[52]<4)
-            warn("Ordinary Serial4 balance requires the private filter resource; portable playback remains approximate.");
-        else warn("Serial crossfeed for this filter/saturation combination remains separately scoped.");
-    }
+    if(routing==3 && analogSaturationBypass)
+        warn("Split routing with an analog ladder retains the parallel approximation.");
+    if(routing==0 && get(49)==0 && source.parameters[51]<4 && source.parameters[52]<4)
+        warn("Ordinary Serial4 balance requires the private filter resource.");
+
 
     patch.filter1EnvelopeOctaves=8*normal(get(44));patch.filter2EnvelopeOctaves=8*normal(get(45));
     patch.filter1EnvelopePositive=get(158)!=0;patch.filter2EnvelopePositive=get(159)!=0;
@@ -295,17 +293,11 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     ti.classicFmAmount = get(27); ti.filterFmDepth = rawDepth(30); ti.velocityFmDepth = rawDepth(178);
     ti.enabled = source.parameterCount == 512;
     if(patch.filterSaturation) {
-        if(analogSaturationBypass && patch.ti2ClassicFilters)
+        if(analogSaturationBypass)
             warn("Analog filters bypass the separate voice-saturation selector; their own ladder drive remains active.");
-        else if (usesTI2HardVoiceSaturation(patch))
-            warn("Serial Hard voice saturation uses the private version 4 filter tables when installed.");
-        else if (usesTI2SerialVoiceSaturation(patch,5))
-            warn("Serial Digital voice saturation uses the private version 6 filter tables when installed.");
-        else if (usesTI2SerialVoiceSaturation(patch,6))
-            warn("Serial voice Shaper uses the private version 5 filter tables when installed.");
-        else if (usesTI2ParallelShaper(patch))
-            warn("Parallel voice Shaper uses the private version 5 filter tables when installed.");
-        else warn("Voice saturation selection is retained but not implemented by the native filter path.");
+        else if(usesTI2VoiceSaturation(patch))
+            warn("All voice saturation curves and routings require the private version 8 filter tables.");
+        else warn("The voice saturation selector is preserved for this preset.");
     }
     if (ti.enabled) {
         ti.noiseColor = get(39); ti.bendUp = get(154); ti.bendDown = get(155);

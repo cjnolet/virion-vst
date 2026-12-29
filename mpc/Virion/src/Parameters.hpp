@@ -4664,7 +4664,7 @@ inline void declareParameters(mpc::Plugin& plugin) {
     plugin.addParam(mpc::floatParam("filter1VelocityResonance","Filter 1 Velocity to Resonance",-100,100,0,"%",0,1));
     plugin.addParam(mpc::floatParam("filter2VelocityResonance","Filter 2 Velocity to Resonance",-100,100,0,"%",0,1));
     plugin.addParam(mpc::intParam("filterEnvelopeSlope","Env Filter Slope",0,127,64,""));
-    plugin.addParam(mpc::intParam("filterSaturation","Filter Saturation (stored)",0,14,0,""));
+    plugin.addParam(mpc::intParam("filterSaturation","Filter Saturation",0,14,0,""));
     {auto p=mpc::boolParam("ui.choice.filter1EnvelopePositive.open","UI choice.filter1EnvelopePositive.open",false);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("ui.choice.filter1EnvelopePositive.page","UI choice.filter1EnvelopePositive.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::boolParam("ui.choice.filter2EnvelopePositive.open","UI choice.filter2EnvelopePositive.open",false);p.automatable=false;plugin.addParam(p);}
@@ -12822,7 +12822,7 @@ inline constexpr std::array<SharedKnobBinding,61> kSharedKnobs{{
     {5817,-1,-1,4157,-1,-1,0,{{{4143,0,"F1 VEL > RES"},{4139,0,"CUTOFF LINK"},{192,0,"ENV SUSTAIN"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
     {5818,-1,-1,4157,-1,-1,0,{{{-1,0},{4369,0,"FILTER 2 OFFSET"},{193,0,"ENV RELEASE"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
     {5819,-1,-1,4157,-1,-1,0,{{{4135,0,"F2 ENV POLARITY"},{4138,0,"KEYFOLLOW BASE"},{4145,0,"SUSTAIN SLOPE"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
-    {5820,-1,-1,4157,-1,-1,0,{{{4142,0,"F2 VEL > ENV"},{4146,0,"SATURATION (STORED)"},{169,0,"LEGACY COMMON ENV"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
+    {5820,-1,-1,4157,-1,-1,0,{{{4142,0,"F2 VEL > ENV"},{4146,0,"SATURATION CURVE"},{169,0,"LEGACY COMMON ENV"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
     {5821,-1,-1,4157,-1,-1,0,{{{4144,0,"F2 VEL > RES"},{1002,0,"ANALOG DRIVE"},{170,0,"LEGACY KEYFOLLOW"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
     {5822,-1,-1,4157,-1,-1,0,{{{-1,0},{-1,0},{171,0,"VELOCITY > CUTOFF"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
     {5823,-1,-1,4157,-1,-1,0,{{{-1,0},{-1,0},{1000,0,"TI2 COEFFICIENTS"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},

@@ -48774,7 +48774,7 @@
   },
   {
     "id": "filterSaturation",
-    "name": "Filter Saturation (stored)",
+    "name": "Filter Saturation",
     "field": "filterSaturation",
     "expression": "filterSaturation",
     "kind": "int",
