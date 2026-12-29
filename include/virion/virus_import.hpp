@@ -210,13 +210,18 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     patch.resonanceQ = 0.5 + 9.5 * std::pow(normal(get(42)), 2);
     patch.resonance2Q = 0.5 + 9.5 * std::pow(normal(get(43)), 2);
     const unsigned routing = get(53);
+    const unsigned saturation = get(49);
+    // TI singles retain reserved A49 values in the dump and play them as Off.
+    const bool reservedSaturation = source.parameterCount == 512 && saturation > 14;
+    patch.filterSaturation = static_cast<std::uint8_t>(reservedSaturation ? 0 : std::min(saturation, 14u));
+    if (reservedSaturation) warn("Reserved TI voice saturation selector plays as Off.");
     patch.ti2Serial6=routing==1;
     // Analog1..4 skip the separate classic voice-saturation dispatcher.
     // Its stored selector must not change Filter2's backend. The ladder's
     // own raw36 drive remains active and is retained independently below.
     const bool analogSaturationBypass=source.parameters[51]>=4 && source.parameters[51]<8;
     patch.ti2ClassicFilters=source.parameters[51]<8 && source.parameters[52]<4 && routing<3 &&
-        (source.parameters[49]==0 || analogSaturationBypass);
+        (patch.filterSaturation==0 || analogSaturationBypass);
     patch.ti2ParallelMix=routing==2 && source.parameters[51]<4 && source.parameters[52]<4;
     patch.filterRouting = routing==3?FilterRouting::split:routing==2?FilterRouting::parallel:routing==1?FilterRouting::serial6:FilterRouting::serial;
     patch.filterBalance = normal(get(48));
@@ -239,7 +244,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     patch.filter1Mode = filter(get(51), true); patch.filter2Mode = filter(get(52), false);
     if(routing==3 && analogSaturationBypass)
         warn("Analog Split uses independent oscillator feeds with the private version 8 filter tables.");
-    if(routing==0 && get(49)==0 && source.parameters[51]<4 && source.parameters[52]<4)
+    if(routing==0 && patch.filterSaturation==0 && source.parameters[51]<4 && source.parameters[52]<4)
         warn("Ordinary Serial4 balance requires the private filter resource.");
 
 
@@ -250,7 +255,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     patch.filterCutoffLink=get(160)!=0;patch.filter2OffsetSemitones=double(cutoff2Value)-64;
     patch.filter1VelocityEnvelope=bipolar(get(182));patch.filter2VelocityEnvelope=bipolar(get(183));
     patch.filter1VelocityResonance=bipolar(get(184));patch.filter2VelocityResonance=bipolar(get(185));
-    patch.filterEnvelopeSlope=static_cast<std::uint8_t>(get(57));patch.filterSaturation=static_cast<std::uint8_t>(std::min(get(49),14u));
+    patch.filterEnvelopeSlope=static_cast<std::uint8_t>(get(57));
     // Firmware relocates the old Ring Mod field. Enable it where the
     // independent wet mixer has a supported filter path.
     // Field identity is independent of filter/saturation algorithm admission.

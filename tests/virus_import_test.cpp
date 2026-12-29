@@ -132,6 +132,27 @@ int main() {
             }
         }
     }
+    for (const auto version : {9u, 12u}) {
+        auto original = source();
+        original.parameterCount = 512;
+        original.parameters[0] = std::uint8_t(version);
+        for (unsigned routing = 0; routing <= 3; ++routing) {
+            original.parameters[53] = std::uint8_t(routing);
+            for (unsigned filter : {0u, 4u}) {
+                original.parameters[51] = std::uint8_t(filter);
+                original.parameters[49] = 0;
+                const auto off = importVirusSingle(original);
+                for (unsigned raw = 15; raw <= 127; ++raw) {
+                    original.parameters[49] = std::uint8_t(raw);
+                    const auto imported = importVirusSingle(original);
+                    check(samePatch(imported.patch, off.patch),
+                          "reserved TI voice saturation shares the full Off filter backend");
+                    check(imported.source.parameters == original.parameters,
+                          "reserved saturation leaves the original TI SysEx bytes intact");
+                }
+            }
+        }
+    }
     const auto checkPerformance = [] {
         auto original = source();
         for (const auto offset : {74, 75, 76, 88, 89, 90}) original.parameters[offset] = 64;
