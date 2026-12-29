@@ -146,10 +146,10 @@ accepts `--filter-library` and `--envelope-library` and records both hashes.
 In a host, call `Engine::setTI2FilterTables` outside rendering before selecting an
 analog patch. It copies its data and refuses replacement during active notes.
 
-### Parallel voice Shaper
+### Voice Shaper and Digital saturation
 
 Generate the version 5 resource from the same local loader stream to enable
-voice Shaper on the recovered TI2 parallel route.
+voice Shaper on the recovered ordinary TI2 serial and parallel routes.
 
 ```sh
 python3 research/extract_filter_tables.py \
@@ -162,3 +162,17 @@ Pass the version 5 file to `render-sequence` or `scripts/build_mpc.py` using
 with the recovered drive-dependent gain. Filter 2 keeps its own input and
 coefficients. Version 4 resources are still supported and use the earlier
 playback path.
+
+Version 6 adds Digital voice saturation for imported ordinary Serial 4 and
+Serial 6 patches with classic filters. Generate it from the same local loader
+stream and supply it as the filter resource using the existing flag:
+
+```sh
+python3 research/extract_filter_tables.py \
+  private/firmware-analysis/private/vti_2/command.words private/ti2-filter-v6.tables \
+  --version 6
+```
+
+Older resources remain readable. A version 5 resource retains the earlier
+Digital playback path. The recorded full-preset comparisons still have level
+and spectral differences beyond the recovered transfer.

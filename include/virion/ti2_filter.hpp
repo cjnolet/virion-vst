@@ -19,13 +19,14 @@ struct FilterTables {
     std::array<int32_t,514> hardCurve{};
     std::array<int32_t,9> shaperOutputGain{};
     std::array<int32_t,130> shaperCurve{};
-    bool hasParallelShaper=false;
+    std::array<int32_t,9> digitalOutputGain{};
+    bool hasParallelShaper=false, hasSerialDigital=false;
     bool hasAnalog=false,hasParallelMix=false,hasHardVoiceSaturation=false;
 };
 inline bool loadFilterTables(std::istream& input,FilterTables& output,std::string* error=nullptr) {
     const auto fail=[&](){if(error)*error="Invalid TI2 filter resource";return false;};
     std::string magic;unsigned version=0;
-    if(!(input>>magic>>version)||magic!="VirionFilterTables"||(version<1 || version>5))return fail();
+    if(!(input>>magic>>version)||magic!="VirionFilterTables"||(version<1 || version>6))return fail();
     FilterTables candidate;
     const auto section=[&](const std::string& expected,auto& data) {
         std::string name;if(!(input>>name)||name!=expected)return false;
@@ -52,6 +53,10 @@ inline bool loadFilterTables(std::istream& input,FilterTables& output,std::strin
         if(!section("shaperOutputGain",candidate.shaperOutputGain)||
            !section("shaperCurve",candidate.shaperCurve))return fail();
         candidate.hasParallelShaper=true;
+    }
+    if(version>=6) {
+        if(!section("digitalOutputGain",candidate.digitalOutputGain))return fail();
+        candidate.hasSerialDigital=true;
     }
     std::string extra;if(input>>extra||input.bad())return fail();
     output=candidate;if(error)error->clear();return true;
@@ -105,6 +110,12 @@ inline int32_t shaperVoiceSaturation(const FilterTables& tables,int32_t sample,i
     // The left shift wraps in the signed 24-bit table coordinate.
     const auto coordinate=dsp_lab::sign_extend((uint32_t(sample)<<6)&0xffffff,24);
     return voiceSaturationLookup(tables.shaperCurve,coordinate,postGain);
+}
+// Digital uses the measured pre-drive twice and a separate post-drive table.
+inline int32_t digitalVoiceSaturation(int32_t sample,const HardVoiceSaturationDrive& drive) {
+    const auto narrowed=filterWord(128*int64_t(sample)*drive.pre);
+    const auto scaled=filterWord(int64_t(narrowed)*(int64_t{1}<<28));
+    return filterWord(8*int64_t(scaled)*drive.post);
 }
 // Helper $1BD, shared by the cutoff link, depth and balance controls.
 inline int64_t expandedFilterControl(int32_t rawQ23) {

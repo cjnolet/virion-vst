@@ -299,6 +299,10 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
             warn("Analog filters bypass the separate voice-saturation selector; their own ladder drive remains active.");
         else if (usesTI2HardVoiceSaturation(patch))
             warn("Serial Hard voice saturation uses the private version 4 filter tables when installed.");
+        else if (usesTI2SerialVoiceSaturation(patch,5))
+            warn("Serial Digital voice saturation uses the private version 6 filter tables when installed.");
+        else if (usesTI2SerialVoiceSaturation(patch,6))
+            warn("Serial voice Shaper uses the private version 5 filter tables when installed.");
         else if (usesTI2ParallelShaper(patch))
             warn("Parallel voice Shaper uses the private version 5 filter tables when installed.");
         else warn("Voice saturation selection is retained but not implemented by the native filter path.");
@@ -402,7 +406,12 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     fx.delayMix = normal(get(113));
     fx.delaySeconds = std::max(0.001, 0.6936 * normal(get(114))); fx.delayFeedback = 0.95 * normal(get(115));
     const auto delayClock = get(148);
-    if (delayClock && delayClock < 17) { fx.delaySync = true; fx.delayBeats = beats[delayClock]; }
+    const bool classicClock17=delayClock==17 && source.parameterCount==512 &&
+        source.parameters[266]==0 && source.parameters[112]>=1 && source.parameters[112]<=5;
+    if ((delayClock && delayClock<17) || classicClock17) {
+        fx.delaySync=true;
+        fx.delayBeats=beats[delayClock];
+    }
     else if (delayClock) warn("Unsupported delay clock divider; using free delay time.");
     if (fx.delayMix > 0.0) warn("Ordinary imported Classic Simple/2:1 delay has recovered static mono routing, ratio, feedback and resource-backed send controls; other algorithms, color, modulation and full-chain parity remain approximate.");
     fx.drive = 1.0 + 19.0 * normal(get(229));

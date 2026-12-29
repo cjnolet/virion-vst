@@ -175,8 +175,20 @@ public:
     }
 private:
     void setLegacyControls(const EffectsSettings& settings, bool immediate) {
-        const double delayTime = settings.delaySync ? bounded(60.0 * settings.delayBeats /
-            bounded(tempo_, 20.0, 300.0, 120.0), 0.001, 2.0, 0.375) : settings.delaySeconds;
+        double delayTime=settings.delaySeconds;
+        if (settings.delaySync) {
+            delayTime=60.0*settings.delayBeats/bounded(tempo_,20.0,300.0,120.0);
+            const bool classicClock17=importedTI_ && !expanded_ && !researchModels_ &&
+                !(legacyModules_ & delayModule) && settings.delayType==0 && settings.delayMode>=1 &&
+                settings.delayMode<=5 && settings.delayBeats==4. && (rate_==44100. || rate_==48000.);
+            if (classicClock17) {
+                // The measured long clock repeatedly halves the period
+                // before applying the mode's right/left tap ratio.
+                constexpr double maximumClassicFrames=32512.;
+                while (delayTime*rate_>maximumClassicFrames) delayTime*=.5;
+            }
+            delayTime=bounded(delayTime,.001,2.,.375);
+        }
         const bool classicChorus = classicChorusRateCurveLoaded_ && importedTI_ && !expanded_ &&
             !researchModels_ && settings.chorusType == 1 && settings.chorusWaveform == 0;
         if (classicChorus != recoveredClassicChorus_) {

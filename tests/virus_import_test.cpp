@@ -81,6 +81,37 @@ int main() {
         const auto out=effect.process({.125,-.0625});
         check(out.left==.125&&out.right==-.0625,"imported Off effects remain dry with retained settings");
     }
+    {
+        auto original=source();
+        original.parameterCount=512;
+        original.parameters[148]=17;
+        for (unsigned type=0;type<=3;++type)for (unsigned mode : {0u,1u,5u,6u}) {
+            original.parameters[112]=std::uint8_t(mode);
+            original.parameters[266]=std::uint8_t(type);
+            const auto imported=importVirusSingle(original);
+            const auto qualified=type==0 && mode>=1 && mode<=5;
+            check(imported.patch.effects.delaySync==qualified,
+                  "Clock 17 is consumed only by the measured Classic delay modes");
+            if (qualified)check(imported.patch.effects.delayBeats==4.,"Clock 17 retains the four-beat carrier");
+            check(imported.source.parameters==original.parameters,"Clock 17 import keeps original SysEx bytes");
+        }
+    }
+    {
+        auto original=source();original.parameterCount=512;original.parameters[0]=12;
+        for (unsigned saturation : {5u,6u}) {
+            original.parameters[49]=std::uint8_t(saturation);
+            const auto resource=saturation==5?
+                "Serial Digital voice saturation uses the private version 6 filter tables when installed.":
+                "Serial voice Shaper uses the private version 5 filter tables when installed.";
+            for (unsigned routing=0;routing<4;++routing) {
+                original.parameters[53]=std::uint8_t(routing);
+                const auto imported=importVirusSingle(original);
+                const auto& warnings=imported.warnings;
+                check((std::find(warnings.begin(),warnings.end(),resource)!=warnings.end())==(routing<2),
+                      "the saturation resource warning follows the supported serial routing");
+            }
+        }
+    }
     const auto checkPerformance = [] {
         auto original = source();
         for (const auto offset : {74, 75, 76, 88, 89, 90}) original.parameters[offset] = 64;

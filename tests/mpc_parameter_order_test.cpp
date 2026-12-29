@@ -93,7 +93,8 @@ int main(int argc,char** argv){
         plugin->setProgram((slot+1)%plugin->presetCount());
         effect.dispatcher(&effect,effGetParamName,host,0,name,0);check(name==expected,"preset change leaves picker identity stable");
     }
-    for(int canonical:{0,1}){
+    check(plugin->hostParameter(1)<0,"retired Brightness macro remains unpublished");
+    for(int canonical:{0,kFilterBaseCutoffParameters[0]}){
         const int host=plugin->hostParameter(canonical);check(host>=0,"probe is published");
         effect.setParameter(&effect,host,.25f);check(effect.getParameter(&effect,host)==plugin->getNormalised(canonical),"reordered write reaches its intended sound parameter");
     }

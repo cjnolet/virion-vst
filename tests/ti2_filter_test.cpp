@@ -277,5 +277,47 @@ int main(){
   allocation_probe::trackAllocations=false;
   check(allocation_probe::allocations==0&&al!=bl,"parallel Shaper processes F1 without allocations");
  }
+ const auto v5Tables=loaded;
+ check(!v5Tables.hasSerialDigital, "V5 keeps the Digital fallback");
+ std::string v6=v5;
+ v6.replace(0,std::string("VirionFilterTables 5").size(),"VirionFilterTables 6");
+ // The nodes need to be positive without being monotonic.
+ v6+="\ndigitalOutputGain\n2097152 2097152 1966080 2097152 1966080 1835008 1835008 1703936 1703936\n";
+ std::istringstream digitalInput(v6);
+ check(ti2::loadFilterTables(digitalInput,loaded)&&loaded.hasSerialDigital&&loaded.hasParallelShaper,
+       "V6 installs Digital and retains Shaper");
+ const auto digitalNodes=loaded.digitalOutputGain;
+ std::istringstream truncatedV6(v6.substr(0,v6.size()-12));
+ check(!ti2::loadFilterTables(truncatedV6,loaded)&&loaded.digitalOutputGain==digitalNodes,
+       "incomplete Digital resource load is atomic");
+ const ti2::HardVoiceSaturationDrive digitalDrive{131072,2097152};
+ check(ti2::digitalVoiceSaturation(-131072,digitalDrive)==-2097152 &&
+       ti2::digitalVoiceSaturation(131072,digitalDrive)==2097152 &&
+       ti2::digitalVoiceSaturation(-524288,digitalDrive)==-8388608 &&
+       ti2::digitalVoiceSaturation(524288,digitalDrive)==8388607,
+       "Digital preserves signed expansion and clips at asymmetric hardware endpoints");
+ auto digitalPatch=hardPatch;
+ digitalPatch.filterSaturation=5;
+ auto invalidDigital=loaded;
+ invalidDigital.digitalOutputGain[4]=0;
+ a.panic();
+ check(!a.setTI2FilterTables(invalidDigital),"Digital rejects an invalid gain without replacing tables");
+ for(double rate:{44100.,48000.}) {
+  for(auto routing:{FilterRouting::serial,FilterRouting::serial6,FilterRouting::parallel}) {
+   digitalPatch.filterRouting=routing;
+   digitalPatch.filter1Mode=routing==FilterRouting::serial6?FilterMode::lowpass24:FilterMode::lowpass12;
+   a.panic();b.panic();a.prepare(rate);b.prepare(rate);
+   check(a.setTI2FilterTables(loaded)&&b.setTI2FilterTables(v5Tables),"Digital and V5 resources coexist");
+   check(a.setPatch(digitalPatch)&&b.setPatch(digitalPatch),"both resources accept an imported Digital patch");
+   a.noteOn(69,100);b.noteOn(69,100);
+   allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+   a.render(al.data(),ar.data(),al.size());
+   b.render(bl.data(),br.data(),bl.size());
+   allocation_probe::trackAllocations=false;
+   const bool equal=al==bl&&ar==br;
+   check(allocation_probe::allocations==0 && equal==(routing==FilterRouting::parallel),
+         "Digital is allocation-free and changes only the serial paths");
+  }
+ }
  std::cout<<"PASS: recovered filter impulse, engine audio, resources, metadata, blocks, allocation and rates\n";
 }

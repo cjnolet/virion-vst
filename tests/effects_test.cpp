@@ -105,6 +105,48 @@ void verifyTITapeClocks() {
         }
     }
 }
+void verifyTIClassicClock17() {
+    for (const double rate : {44100.,48000.}) {
+        Effects effects;
+        effects.prepare(rate);
+        auto settings=dry();
+        settings.expanded=false;
+        settings.delayType=0;
+        settings.delayMode=2;
+        settings.delaySync=true;
+        settings.delayBeats=4.;
+        settings.delayFeedback=0.;
+        settings.delayMix=1.;
+        const auto firstReturn=[&](double tempo) {
+            effects.reset();
+            effects.setSettings(settings,tempo,true,true);
+            const auto end=static_cast<unsigned>(rate);
+            std::array<unsigned,2> first{end,end};
+            for (unsigned frame=0;frame<end;++frame) {
+                const auto input=frame==0?.125:0.;
+                const auto wet=effects.process({input,input});
+                if (first[0]==end && std::abs(wet.left)>.0005)first[0]=frame;
+                if (first[1]==end && std::abs(wet.right)>.0005)first[1]=frame;
+                if (first[0]!=end && first[1]!=end)break;
+            }
+            return first;
+        };
+        const auto expected=std::array<unsigned,2>{static_cast<unsigned>(rate/2),static_cast<unsigned>(rate/4)};
+        check(firstReturn(120.)==expected,"TI Classic Clock 17 folds before applying stereo ratios");
+        settings.delaySeconds=.2;
+        check(firstReturn(120.)==expected,"TI Classic Clock 17 ignores the free Time control");
+        const auto late=firstReturn(177.);
+        if (rate==44100.) {
+            check(late[0]>29896 && late[0]<29901 && late[1]>14946 && late[1]<14953,
+                  "44.1 kHz Clock 17 retains the longer period at the boundary");
+        } else {
+            check(late[0]>16268 && late[0]<16274 && late[1]>8133 && late[1]<8139,
+                  "48 kHz Clock 17 reaches the next fold at the same tempo");
+        }
+        settings.delayMix=0.;
+        check(firstReturn(120.)==std::array<unsigned,2>{0,0},"Clock 17 keeps exact dry bypass");
+    }
+}
 void verifyTIVariSlope() {
     Effects fx, reference;
     fx.prepare(48000);
@@ -631,6 +673,7 @@ void verifySelectiveTITailModules() {
 }
 int main(){
     verifyTITapeClocks();
+    verifyTIClassicClock17();
     verifyTIShifterBeforeOldRateReducer();
     using namespace virion;
     DelayLine boundary;boundary.prepare(4);boundary.write(.25);
