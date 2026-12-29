@@ -29,6 +29,124 @@ virion::ti2::OscillatorTables oscillators(){
  for(unsigned i=0;i<128;++i)t.impulse[i]=0x7fffff;
  return t;
 }
+void hyperSyncControls(const virion::ti2::OscillatorTables& tables) {
+ using namespace virion::ti2;
+ constexpr int32_t rawUnit=65536, full=0x7fffff;
+ check(hyperSyncWithFilterEnvelope(0,63,full)==0x7ffffa &&
+       hyperSyncWithFilterEnvelope(0,62,full)==0x77fffe,
+       "HyperSaw envelope depth retains the measured upper endpoint fractions");
+ check(hyperSyncWithFilterEnvelope(32,16,full)==40*rawUnit-1 &&
+       hyperSyncWithFilterEnvelope(32,32,full)==64*rawUnit-1,
+       "HyperSaw envelope uses the signed FM taper and Q23 truncation");
+ check(hyperSyncWithFilterEnvelope(32,32,4227584)==48*rawUnit+8320 &&
+       hyperSyncWithFilterEnvelope(32,32,256)==32*rawUnit+64,
+       "HyperSaw cross-sync retains fractional controls at partial envelope levels");
+ check(hyperSyncWithFilterEnvelope(8,-16,full)==7*rawUnit &&
+       hyperSyncWithFilterEnvelope(24,-16,full)==21*rawUnit &&
+       hyperSyncWithFilterEnvelope(32,-64,full)==28*rawUnit &&
+       hyperSyncWithFilterEnvelope(72,-64,full)==52*rawUnit &&
+       hyperSyncWithFilterEnvelope(127,-64,full)==64*rawUnit,
+       "HyperSaw downward limit follows the base Cross-Sync curve");
+ check(hyperSyncWithFilterEnvelope(32,0,0,32,100)==32*rawUnit+1651300 &&
+       hyperSyncWithFilterEnvelope(96,0,0,-32,127)==64*rawUnit+1,
+       "HyperSaw velocity modulation retains the firmware's full-range note velocity word");
+ check(hyperSyncWithFilterEnvelope(64,16,full,-16,1)==64*rawUnit+520159 &&
+       hyperSyncWithFilterEnvelope(64,16,full,16,1)==64*rawUnit+528416 &&
+       hyperSyncWithFilterEnvelope(112,32,full,-32,127)==112*rawUnit,
+       "HyperSaw adds full-precision modulation before narrowing and clamping");
+ for(unsigned raw=0;raw<128;++raw) {
+  const auto expected=raw==127?full:int32_t(raw)*rawUnit;
+  check(hyperSyncWithFilterEnvelope(raw,0,full)==expected &&
+        hyperSyncWithFilterEnvelope(raw,32,0)==expected,
+        "Neutral envelope and neutral amount both preserve the legacy sync word");
+  HyperSawVoice standard,precise;
+  OscillatorRandom standardSeed,preciseSeed;
+  HyperSawVoice::Coefficients cache;
+  for(unsigned i=0;i<128;++i)
+   check(standard.process(tables,440./48000.,64,32,0,raw,standardSeed)==
+         precise.processWithSyncControl(tables,440./48000.,64,32,0,expected,preciseSeed,
+                                        unpreparedOscillatorPitch,&cache),
+         "Full-word HyperSaw reproduces the legacy integer control with and without cache");
+ }
+ HyperSawVoice voice;
+ OscillatorRandom seed;
+ HyperSawVoice::Coefficients cache;
+ for(const int32_t word : {32*rawUnit,32*rawUnit+63}) {
+  for(unsigned i=0;i<64;++i)
+   voice.processWithSyncControl(tables,440./48000.,64,32,0,word,seed,unpreparedOscillatorPitch,&cache);
+  check(cache.syncWord==word,"HyperSaw coefficient cache distinguishes fractional cross-sync");
+ }
+}
+
+void hyperSyncEnvelopeRouting(const virion::ti2::OscillatorTables& tables) {
+ using namespace virion;
+ Patch patch;
+ patch.oscillator1=Waveform::sine;
+ patch.oscillator2=Waveform::saw;
+ patch.ti2HyperSaw[1]=true;
+ patch.hyperDensity[1]=58;
+ patch.hyperSpread[1]=24;
+ patch.ti2OscillatorMix=true;
+ patch.tiModulation.enabled=true;
+ patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+ patch.amplitude={0,0,1,.02};
+ patch.filterEnvelope={.012,.02,.8,.03};
+ patch.gain=.1;
+ const auto render=[&](double mix,int8_t depth,unsigned block,bool liveEdit,int8_t velocityDepth=0) {
+  auto engine=std::make_unique<Engine>();
+  check(engine->setTI2OscillatorTables(tables),"HyperSaw filter-envelope resource binds");
+  auto selected=patch;
+  selected.oscillatorMix=mix;
+  // The analytic endpoint isolates OSC 1 independently of TI mixer quantization.
+  if(mix==0.) selected.ti2OscillatorMix=false;
+  selected.tiModulation.filterFmDepth=liveEdit?0:depth;
+  selected.tiModulation.velocityFmDepth=velocityDepth;
+  check(engine->setPatch(selected),"HyperSaw filter-envelope patch binds");
+  engine->prepare(48000);
+  engine->noteOn(69,100);
+  std::array<std::array<float,4096>,2> output{};
+  allocation_probe::allocations=0;
+  allocation_probe::trackAllocations=true;
+  for(unsigned offset=0;offset<output[0].size();) {
+   if(offset==1024 && liveEdit) {
+    selected.tiModulation.filterFmDepth=depth;
+    check(engine->setPatch(selected) && engine->activeVoices()==1,
+          "A held HyperSaw note stays active while enabling filter-envelope cross-sync");
+   }
+   const auto boundary=offset<1024?1024u:unsigned(output[0].size());
+   const auto frames=std::min(block,boundary-offset);
+   engine->render(output[0].data()+offset,output[1].data()+offset,frames);
+   offset+=frames;
+  }
+  allocation_probe::trackAllocations=false;
+  check(allocation_probe::allocations==0,"HyperSaw cross-sync rendering and live A30 edit allocate nothing");
+  return output;
+ };
+ const auto dry=render(1.,0,128,false);
+ const auto wet=render(1.,40,128,false);
+ check(dry!=wet && wet==render(1.,40,37,false),
+       "Filter envelope changes OSC 2 HyperSaw audio independently of callback sizes");
+ const auto velocity=render(1.,0,128,false,40);
+ check(velocity!=dry && velocity!=wet && velocity==render(1.,0,37,false,40),
+       "Velocity independently changes HyperSaw cross-sync without callback dependence");
+ check(render(0.,0,128,false)==render(0.,40,128,false),
+       "The OSC 2 cross-sync control leaves a soloed OSC 1 unchanged");
+ const auto edited=render(1.,40,128,true);
+ check(std::equal(dry[0].begin(),dry[0].begin()+1024,edited[0].begin()) &&
+       !std::equal(dry[0].begin()+1024,dry[0].end(),edited[0].begin()+1024),
+       "The cross-sync edit reaches the already-sounding note");
+ auto older=tables;
+ older.hasGrain=older.hasPitchWarp=false;
+ auto engine=std::make_unique<Engine>();
+ check(engine->setTI2OscillatorTables(older) && engine->setPatch(patch),
+       "Older resources still render a HyperSaw with zero Cross-Sync and depth");
+ patch.tiModulation.filterFmDepth=32;
+ check(!engine->setPatch(patch),"A30 with base Cross-Sync zero still needs the recovered pitch curve");
+ patch.tiModulation.filterFmDepth=0;
+ patch.tiModulation.velocityFmDepth=32;
+ check(!engine->setPatch(patch),"A178 with base Cross-Sync zero still needs the recovered pitch curve");
+}
+
 void classicAuxiliaryMixer(const virion::ti2::OscillatorTables& sources) {
  using namespace virion;
  ti2::EnvelopeTables envelope;
@@ -141,6 +259,8 @@ int main(int argc,char** argv){
  check(badFrames&&shortPhase.phase==savedPhase,"oversized phase vectors fail before modifying state");
  auto library=waves();check(library.valid(),"synthetic two-frame original wave is valid");
  classicAuxiliaryMixer(oscillators());
+ hyperSyncControls(oscillators());
+ hyperSyncEnvelopeRouting(oscillators());
  auto aOwner=std::make_unique<Engine>();auto& a=*aOwner;auto bOwner=std::make_unique<Engine>();auto& b=*bOwner;check(a.setTI2Waves(library)&&b.setTI2Waves(library),"original waves install without sampled-wave fallback");
  library.waves[1].samples.assign(10,0);
  Patch p;p.oscillator1=p.oscillator2=Waveform::wavetable;p.wavetableIds={1,1,0};p.wavetablePositions={.25,.25,0};p.amplitude={0,0,1,.02};p.gain=.2;

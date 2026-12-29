@@ -882,20 +882,23 @@ void testNativeGraphScalars() {
     // A stored TI parallel marker changes the F2 model without changing F1.
     // Preview cache identity must track that effective model, not one global flag.
     {
+        auto engine=std::make_unique<virion::Engine>();
+        check(engine->setTI2FilterTables(virion::ti2::FilterTables{}),"legacy filter tables support preview model selection");
+        const auto key=[&](const virion::Patch& patch,unsigned which){return engine->staticFilterDisplay(patch,which,48000.).key();};
         virion::Patch generic;generic.ti2OscillatorMix=true;generic.tiModulation.enabled=true;
         generic.ti2ClassicFilters=false;generic.ti2ParallelMix=false;
         generic.filterRouting=virion::FilterRouting::parallel;generic.filterSaturation=5;
         generic.filter1Mode=generic.filter2Mode=virion::FilterMode::lowpass12;
         auto marked=generic;marked.ti2ParallelMix=true;
-        check(inputs(generic,4,48000,120)!=inputs(marked,4,48000,120),"F2 preview key tracks persisted independent backend");
-        check(inputs(generic,3,48000,120)==inputs(marked,3,48000,120),"F1 preview key ignores independent F2 marker");
+        check(key(generic,1)!=key(marked,1),"F2 preview key tracks persisted independent backend");
+        check(key(generic,0)==key(marked,0),"F1 preview key ignores independent F2 marker");
         auto storedOff=marked;storedOff.filterSaturation=0;
-        check(inputs(marked,4,48000,120)==inputs(storedOff,4,48000,120),"stored saturation edit preserves F2 preview model key");
+        check(key(marked,1)==key(storedOff,1),"stored saturation edit preserves F2 preview model key");
         generic.tiModulation.enabled=marked.tiModulation.enabled=false;
-        check(inputs(generic,4,48000,120)==inputs(marked,4,48000,120),"native preview key retains generic policy");
+        check(key(generic,1)==key(marked,1),"native preview key retains generic policy");
         generic.tiModulation.enabled=marked.tiModulation.enabled=true;
         generic.filterRouting=marked.filterRouting=virion::FilterRouting::serial;
-        check(inputs(generic,4,48000,120)==inputs(marked,4,48000,120),"serial preview key retains generic policy");
+        check(key(generic,1)==key(marked,1),"serial preview key retains generic policy");
     }
 
     check(graphCount==7 && pointCount==1063 && parameters().size()==1063,"seven scalar graphs retain every point and their final endpoints");
@@ -3569,6 +3572,9 @@ void testSharedKnobs() {
     check(filter!=kSharedKnobs.end() && filter->selector==kFilterCutoffLinkIndex &&
           filter->modes[0].target==kFilterBaseCutoffParameters[1] && filter->modes[1].target==kFilterGraphOffsetIndex,
           "Filter 2 shared slot routes independently specified cutoff and legal offset aliases");
+    // This presentation fixture exercises the portable independent values.
+    // Imported TI patches' shared raw A41 behavior has its own host test.
+    plugin->set(kClassicOriginalMixIndex,0);
     const int cutoff=filter->modes[0].target,offset=filter->modes[1].target;
     plain(kFilterCutoffLinkIndex,0);set(cutoff,.5f);set(offset,.5f);process();
     check(settled(*filter,cutoff,"CUTOFF"),"unlinked Filter 2 mirrors the cutoff control");
@@ -3681,12 +3687,179 @@ void testSharedKnobs() {
     std::cout<<"PASS: "<<active<<" active and "<<inactive<<" inactive source shared-knob routes, all 8 modes, canonical filter routing, dynamic captions, equal-position units and synchronous stale VST echo\n";
 }
 
+void testTIOscillatorDrive() {
+    CachedHost host;AEffect effect{};effect.user=&host;
+    auto plugin=std::make_unique<Virion>(true,false);
+    effect.object=plugin.get();effect.setParameter=&virionSetParameter;effect.dispatcher=&virionDispatcher;
+    plugin->effect_=&effect;plugin->host_=&CachedHost::callback;
+    const int volume=kOscillatorSectionVolumeIndex,drive=kFilterAnalogDriveIndex;
+    const auto set=[&](int index,float value) {
+        const int physical=plugin->hostParameter(index);
+        check(physical>=0,"TI alias test targets mapped MPC controls");
+        effect.setParameter(&effect,physical,plugin->param(index).toNormalised(value));
+    };
+    const auto same=[&](int value) {
+        return plugin->getInt(volume)==value && plugin->getInt(drive)==value;
+    };
+    const auto wait=[&](auto predicate) {
+        for(unsigned attempt=0;attempt<1000;++attempt) {
+            if(predicate())return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return false;
+    };
+    virion::Patch patch;
+    patch.oscillator1=patch.oscillator2=virion::Waveform::sine;
+    patch.oscillatorMix=0;
+    patch.ti2OscillatorMix=true;patch.tiModulation.enabled=true;
+    patch.amplitude={0,0,1,.1};patch.gain=.1;
+    patch.analogDriveRaw=99;
+    patch.filter1Mode=patch.filter2Mode=virion::FilterMode::bypass;
+    loadPatchFixture(*plugin,valuesForPatch(patch));
+    check(same(64),"restoring conflicting legacy TI slots takes Osc Volume as the A36 source");
+    plugin->prepare(48000,128);
+    const auto sound=[&] {
+        plugin->reset();
+        std::array<float,128> left{},right{};float* outputs[]{left.data(),right.data()};
+        const auto note=mpc::MidiEvent::noteOn(0,69,100);
+        mpc::ProcessContext ctx;ctx.outputs=outputs;ctx.numOutputs=2;ctx.numFrames=128;ctx.sampleRate=48000;
+        double sum=0;
+        allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+        // Apply the new patch and settle the oscillator gain before starting
+        // the isolated note. The previous volume fades out on a live edit.
+        for(unsigned block=0;block<128;++block)plugin->process(ctx);
+        ctx.midi=&note;ctx.numMidiEvents=1;
+        for(unsigned block=0;block<24;++block) {
+            plugin->process(ctx);
+            sum+=energy(left.data(),left.size())+energy(right.data(),right.size());
+            ctx.midi=nullptr;ctx.numMidiEvents=0;
+        }
+        allocation_probe::trackAllocations=false;
+        check(plugin->ready() && allocation_probe::allocations==0,"A36 audio fixture is ready and allocation free");
+        return sum;
+    };
+    check(sound()>1e-7,"Osc Volume 64 drives a sounding source");
+    set(drive,0);check(same(0),"the Analog Drive host edit changes Osc Volume");
+    check(sound()<1e-12,"the shared TI control mutes an isolated oscillator at zero");
+    set(volume,87);check(same(87),"the Osc Volume host edit changes Analog Drive");
+    check(sound()>1e-7,"restoring Osc Volume restores oscillator ingress");
+
+    // The host can echo the old drive update after accepting a new volume
+    // gesture during the same automate callback.
+    host.sharedEchoSelector.store(plugin->hostParameter(volume));
+    host.sharedEchoSelection.store(plugin->param(volume).toNormalised(79));
+    host.echoSharedKnob.store(drive);
+    set(volume,43);
+    check(wait([&]{return host.sharedEchoes.load()==1 && same(79);}),
+          "an old A36 readback echo cannot reverse a newer edit on the paired control");
+
+    const auto saved=plugin->internalSaveState();
+    set(drive,28);check(same(28),"the paired value can change before project reload");
+    check(plugin->internalLoadState(saved.data(),saved.size()) && same(79),
+          "both existing parameter IDs round-trip the TI A36 edit");
+    patch.ti2OscillatorMix=false;
+    loadPatchFixture(*plugin,valuesForPatch(patch));
+    set(drive,32);set(volume,77);
+    check(plugin->getInt(drive)==32 && plugin->getInt(volume)==77,
+          "portable native patches retain independently authored drive and section volume");
+
+    const int cutoff=kFilterBaseCutoffParameters[1],offset=kFilterOffsetIndex,graphOffset=kFilterGraphOffsetIndex;
+    const auto cutoffHz=[](unsigned raw){return float(virion::virusFilterCutoff(raw));};
+    const auto matchingCutoff=[&](int raw){
+        const auto label=std::min(cutoffHz(unsigned(raw)),plugin->param(cutoff).max);
+        return plugin->getInt(offset)==raw-64 && plugin->getInt(graphOffset)==raw-64 && std::abs(plugin->get(cutoff)-label)<.01f;
+    };
+    patch.ti2OscillatorMix=true;
+    patch.filterCutoffLink=true;patch.filter2OffsetSemitones=-51;
+    patch.cutoff2Hz=2000.; // Old linked chunks stored a derived, unusable absolute value.
+    loadPatchFixture(*plugin,valuesForPatch(patch));
+    check(matchingCutoff(13),"TI2 linked recall restores the shared A41 raw 13 to the inactive absolute knob");
+    set(kFilterCutoffLinkIndex,0);
+    (void)sound();
+    check(!plugin->audiblePatch().filterCutoffLink && std::abs(plugin->audiblePatch().cutoff2Hz-cutoffHz(13))<.01,
+          "toggling TI2 Link off uses the original A41 byte as absolute cutoff");
+    set(cutoff,cutoffHz(76));check(matchingCutoff(76),"a TI2 absolute cutoff edit also updates its signed offset");
+    set(kFilterCutoffLinkIndex,1);check(matchingCutoff(76),"toggling TI2 Link on retains the A41 byte");
+    set(graphOffset,63);check(matchingCutoff(127),"the TI2 linked editor retains A41 maximum above the legacy knob cap");
+    set(kFilterCutoffLinkIndex,0);(void)sound();
+    check(std::abs(plugin->audiblePatch().cutoff2Hz-cutoffHz(127))<.01,
+          "the original A41 maximum reaches DSP with Link off");
+
+    const auto cutoffState=plugin->internalSaveState();
+    set(offset,-8);check(matchingCutoff(56),"the canonical TI2 offset edit updates both editors");
+    check(plugin->internalLoadState(cutoffState.data(),cutoffState.size()) && matchingCutoff(127),
+          "A41 maximum and both MPC controls survive saved-state recall");
+    host.sharedEchoes.store(0);
+    host.sharedEchoSelector.store(plugin->hostParameter(cutoff));
+    host.sharedEchoSelection.store(plugin->param(cutoff).toNormalised(cutoffHz(71)));
+    host.echoSharedKnob.store(graphOffset);
+    set(offset,-12);
+    check(wait([&]{return host.sharedEchoes.load()==1 && matchingCutoff(71);}),
+          "a stale A41 linked readback cannot undo a newer absolute cutoff gesture");
+
+    patch.filterCutoffLink=false;patch.cutoff2Hz=cutoffHz(40);
+    loadPatchFixture(*plugin,valuesForPatch(patch));
+    check(matchingCutoff(40),"legacy TI chunks saved with Link off retain a separately edited absolute cutoff");
+    patch.ti2OscillatorMix=false;patch.filter2OffsetSemitones=7;
+    loadPatchFixture(*plugin,valuesForPatch(patch));
+    set(cutoff,440);set(offset,-12);
+    check(std::abs(plugin->get(cutoff)-440.)<.01 && plugin->getInt(offset)==-12,
+          "portable patches keep independent absolute and linked filter values");
+    std::cout<<"PASS: TI2 A36/A41 share their MPC controls, preserve original endpoints, guard stale echoes and round-trip state\n";
+}
+
+void testRecoveredFilterReadouts() {
+    std::ifstream input(mpc::contentPath("ti2-filter.tables"));
+    virion::ti2::FilterTables tables;
+    if(!virion::ti2::loadFilterTables(input,tables) || !tables.hasFullVoiceSaturation)return;
+    auto plugin=std::make_unique<Virion>(true,false);
+    virion::Patch patch;
+    patch.ti2OscillatorMix=true;patch.tiModulation.enabled=true;
+    patch.filter1Mode=patch.filter2Mode=virion::FilterMode::lowpass12;
+    patch.cutoffHz=1500.;patch.cutoff2Hz=2200.;patch.filterCutoffLink=true;
+    loadPatchFixture(*plugin,valuesForPatch(patch));
+    plugin->prepare(48000,128);
+    std::array<float,128> left{},right{};float* outputs[]{left.data(),right.data()};
+    mpc::ProcessContext ctx;ctx.outputs=outputs;ctx.numOutputs=2;ctx.numFrames=128;ctx.sampleRate=48000;
+    for(const int offset:{-12,12}) {
+        plugin->set(kFilterGraphOffsetIndex,float(offset));
+        plugin->process(ctx);
+        constexpr double wordPerOctave=127.*65536./10.;
+        const auto word=virion::ti2::filterSignedOffset((64+offset)*65536);
+        const double expected=1500.*std::exp2(word/wordPerOctave);
+        check(plugin->ready() && plugin->getInt(kFilterOffsetIndex)==offset &&
+            std::abs(plugin->get(kFilterCutoffParameters[1])-expected)<.02,
+            "TI2 linked filter readout applies the original signed cutoff curve");
+        check(std::abs(plugin->audiblePatch().cutoff2Hz-virion::virusFilterCutoff(unsigned(64+offset)))<.02,
+            "TI2 linked offsets retain the same raw carrier for absolute cutoff");
+    }
+    auto engine=std::make_unique<virion::Engine>();
+    check(engine->setTI2FilterTables(tables),"recovered filter-key fixture installs original tables");
+    const auto key=[&](unsigned which){return engine->staticFilterDisplay(patch,which,48000.).key();};
+    const auto serialKey=key(1);
+    patch.resonanceQ=3.;
+    check(key(1)!=serialKey,"recovered serial F2 graph tracks preceding resonance");
+    patch.filterRouting=virion::FilterRouting::parallel;
+    const auto parallelKey=key(1);
+    patch.resonanceQ=4.;
+    check(key(1)==parallelKey,"parallel F2 graph ignores independent F1 resonance edits");
+    patch.ti2Serial6=true;
+    const auto serial4First=key(0);
+    patch.filterRouting=virion::FilterRouting::serial6;
+    check(key(0)!=serial4First,"F1 preview cache follows live routing instead of the original Serial 6 marker");
+    std::cout<<"PASS: TI2 linked readouts use the recovered signed law and cache follows only effective coupling\n";
+}
+
 void testFilterReadoutsAndOffset() {
     for(const double rate:{44100.,48000.}) {
         CachedHost host;AEffect effect{};effect.user=&host;
         auto plugin=std::make_unique<Virion>();
-        for(const int index:kPatchParameters)plugin->set(index,plugin->param(index).def);
-        plugin->set(indexOf(*plugin,"filter1Mode"),0);plugin->set(indexOf(*plugin,"filter2Mode"),0);
+        {
+            Virion::ChoiceRestoreScope restore(*plugin);
+            for(const int index:kPatchParameters)plugin->set(index,plugin->param(index).def);
+            plugin->set(indexOf(*plugin,"ti2ClassicFilters"),0);
+            plugin->set(indexOf(*plugin,"filter1Mode"),0);plugin->set(indexOf(*plugin,"filter2Mode"),0);
+        }
         for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin->getNormalised(index));
         effect.object=plugin.get();plugin->effect_=&effect;plugin->host_=&CachedHost::callback;
         plugin->prepare(rate,128);
@@ -5025,7 +5198,9 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--master-volume-test"){testMasterVolume();return 0;}
     if(argc==2 && std::string(argv[1])=="--engine-project-settings-test"){testEngineProjectSettings();return 0;}
     if(argc==2 && std::string(argv[1])=="--factory-preset-test"){testFactoryArpRestore();testFactoryPresetApply();testPresetNotificationCoalescing();return 0;}
-    if(argc==2 && std::string(argv[1])=="--factory-preset-resources-test"){testFactoryPresetApply(false,true);return 0;}
+    if(argc==2 && std::string(argv[1])=="--factory-preset-resources-test"){
+        testRecoveredFilterReadouts();testFactoryPresetApply(false,true);return 0;
+    }
     if(argc==2 && std::string(argv[1])=="--factory-arp-test"){testFactoryArpRestore(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--factory-xpl-test"){testFactoryPresetFiles();testFactoryPresetApply(true);testNativePresetHeaderRefresh();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-preset-header-test"){testNativePresetHeaderRefresh();return 0;}
@@ -5040,7 +5215,8 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--choice-ui-test"){testChoicePanelClose();testChoiceWheel();testChoiceRestoreDuringAudio();return 0;}
     if(argc==2 && std::string(argv[1])=="--idle-save-probe")return probeIdleSaveEdits()?0:1;
     if(argc==2 && std::string(argv[1])=="--canonical-ui-state-test"){testCanonicalUIExtras();return 0;}
-    if(argc==2 && std::string(argv[1])=="--filter-pitch-state-test"){testFixedOsc2PitchState();testFilterReadoutsAndOffset();return 0;}
+    if(argc==2 && std::string(argv[1])=="--ti-oscillator-drive-test"){testTIOscillatorDrive();return 0;}
+    if(argc==2 && std::string(argv[1])=="--filter-pitch-state-test"){testFixedOsc2PitchState();testFilterReadoutsAndOffset();testRecoveredFilterReadouts();return 0;}
     if(argc==2 && std::string(argv[1])=="--missing-native-wave"){testPartialNativeSelection();return 0;}
     auto plugin=std::make_unique<Virion>();
     check(plugin->numParams()==kParamCount && plugin->numPrograms()==256,"stable parameters and all 256 EDM programs");
@@ -5161,7 +5337,7 @@ int main(int argc,char** argv) {
         plugin->process(ctx);
         check(std::abs(plugin->get(normal)-displayed)<.02,"simultaneous ADSR reconciliation remains stable on the next callback");
     }
-    testFilterReadoutsAndOffset();
+    testFilterReadoutsAndOffset();testRecoveredFilterReadouts();testTIOscillatorDrive();
     testClassicControls();
     check(osc3_width_regression::run()==0,"imported OSC3 effective width, pending state, previews and shared knob");
     testHeldNoteLiveEdits();

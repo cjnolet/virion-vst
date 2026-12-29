@@ -117,9 +117,10 @@
     }
   },
   "limitations": [
-    "Split with classic filters uses separate Filter 1 and Filter 2 feeds. Split with an analog ladder uses the parallel approximation.",
+    "Split uses separate Filter 1 and Filter 2 feeds. Analog Split requires the private version 8 filter resource.",
     "Analog modes require the private native filter resource, loaded only when the local resource is present.",
-    "All 15 Saturation Curve choices are supported by the private version 8 filter resource. The analog ladder uses its own drive.",
-    "Per-filter envelope, keyfollow and velocity laws are native musical approximations, not TI sound parity."
+    "All 15 Saturation Curve choices are supported by the private version 8 filter resource. The analog ladder uses its own transfer and shares A36 with Oscillator Volume on TI presets.",
+    "TI imports share one Filter 2 cutoff value between the absolute cutoff and Cutoff Link offset.",
+    "The recovered control laws cover cutoff link, key tracking and the measured velocity and envelope receivers. Modulation timing can still differ."
   ]
 }

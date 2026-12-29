@@ -14,7 +14,6 @@
 #include "NativeGraph.hpp"
 #include "ScopePaths.hpp"
 #include "Navigation.hpp"
-#include "FilterControls.hpp"
 #include "TIMatrixControls.hpp"
 #include "PatchComplexity.hpp"
 #include <array>
@@ -217,7 +216,50 @@ public:
         if(mono)publishParameter(kLastMonoModeIndex,float(mode));
         publishParameter(kMonoSwitchIndex,mono?1.f:0.f);
     }
+    static bool isTIOscillatorDriveParameter(int index) {
+        return index==kOscillatorSectionVolumeIndex || index==kFilterAnalogDriveIndex;
+    }
+    static bool isTIFilterCutoffParameter(int index) {
+        return index==kFilterBaseCutoffParameters[1] || index==kFilterOffsetIndex || index==kFilterGraphOffsetIndex;
+    }
+    bool usesTIControlAliases() const {
+        return getBool(kClassicOriginalMixIndex) && getBool(kTIRawMatrixEnabledIndex);
+    }
+    bool isMirroredTIControl(int index) const {
+        return (isTIOscillatorDriveParameter(index) || isTIFilterCutoffParameter(index)) && usesTIControlAliases();
+    }
+    bool ignoreTIControlEcho(int index) const {
+        // Reject a stale readback before the SDK stores it. A linked
+        // control may already carry a newer gesture.
+        return isMirroredTIControl(index) && hostProxyEcho(index);
+    }
+    void syncTIOscillatorDrive(int source) {
+        const int target=source==kOscillatorSectionVolumeIndex?kFilterAnalogDriveIndex:kOscillatorSectionVolumeIndex;
+        const int value=getInt(source);
+        if(getInt(target)!=value)publishParameter(target,float(value));
+    }
+    void syncTIFilterCutoff(int source) {
+        const int cutoff=kFilterBaseCutoffParameters[1];
+        const auto value=get(source);
+        if(!std::isfinite(value))return;
+        const auto raw=source==cutoff?
+            (value>=param(cutoff).max?127:int(std::lround(12.7*std::log2(value/20.)))):
+            std::clamp(int(std::lround(value))+64,0,127);
+        publishParameter(kFilterOffsetIndex,float(raw-64));
+        writeChoiceUI(kFilterGraphOffsetIndex,float(raw-64));
+        publishParameter(cutoff,float(virion::virusFilterCutoff(unsigned(raw))));
+    }
+    void restoreTIFilterCutoff() {
+        const int cutoff=kFilterBaseCutoffParameters[1];
+        const auto offset=unsigned(std::clamp(getInt(kFilterOffsetIndex)+64,0,127));
+        const auto absolute=param(cutoff).toNormalised(float(virion::virusFilterCutoff(offset)));
+        // Link-on legacy chunks stored the derived cutoff in the absolute
+        // field. Link-off legacy chunks may contain an independent dial edit.
+        const bool useOffset=getBool(kFilterCutoffLinkIndex) || sameNormal(absolute,getNormalised(cutoff));
+        syncTIFilterCutoff(useOffset?kFilterOffsetIndex:cutoff);
+    }
     void parameterChanged(int index,float plain) override {
+        const bool tiControl=isMirroredTIControl(index);
         if(isRetiredLegacyModulationParameter(index)) {
             values_[size_t(index)]->store(0,std::memory_order_relaxed);
 #ifdef VIRION_ADAPTER_TEST
@@ -496,7 +538,7 @@ public:
                     !sameNormal(visualObserved_[size_t(index)].load(std::memory_order_acquire),param(index).toNormalised(plain)))
                     publishParameter(kOscillator3RoutingIndex,float(mode+1));
             }
-            if(index==kFilterGraphOffsetIndex)pendingFilterOffset_.store(true);
+            if(index==kFilterGraphOffsetIndex && !tiControl)pendingFilterOffset_.store(true);
             for(size_t osc=0;osc<2;++osc)if(index==kClassicKeyFollowParameters[osc])pendingClassicFollow_[osc].store(true);
             for(size_t osc=0;osc<3;++osc)if(index==kSourceTypeParameters[osc]){pendingSourceType_[osc].store(true);displayEdit=true;}
             for(size_t osc=0;osc<3;++osc)if(index==kWavetableSharpnessParameters[osc])pendingNativeWavetableControl_[osc].store(true);
@@ -525,6 +567,10 @@ public:
         }
         const float normal=matrixOpen?getNormalised(index):param(index).toNormalised(plain);
         const bool changed=visualObserved_[size_t(index)].exchange(normal,std::memory_order_acq_rel)!=normal;
+        if(changed && tiControl && !loadingBrowser_ && !choiceRestoreInProgress() && index!=publishingParameter_.load()) {
+            if(isTIOscillatorDriveParameter(index))syncTIOscillatorDrive(index);
+            else syncTIFilterCutoff(index);
+        }
         if(changed && virion_ti_matrix::rawInputs[size_t(index)] &&
            !(tiMatrixEditSequence_.load(std::memory_order_relaxed)&1u))tiMatrixReadbacksDirty_.store(true,std::memory_order_release);
         if(changed && kArpKnobForParameter[size_t(index)]>=0 && !loadingBrowser_ && !choiceRestoreInProgress())
@@ -911,7 +957,7 @@ public:
                 }
             }
             const auto patch=makePatch(snapshot_,envelopeReady_);
-            const auto displayPatch=virion_filter_ui::settled(patch,visualRate_.load(),filtersReady_);
+            const auto displayPatch=engine_.settledFilterDisplay(patch,visualRate_.load());
             for(size_t f=0;f<2;++f) {
                 publishParameter(kFilterAvailableParameters[f],(virion::analogFilterMode(f?displayPatch.filter2Mode:displayPatch.filter1Mode)&&!filtersReady_)?0.f:1.f);
                 publishParameter(kFilterCutoffParameters[f],float(f?displayPatch.cutoff2Hz:displayPatch.cutoffHz));
@@ -927,7 +973,8 @@ public:
                     missingNative=missingNative || !oscillatorsReady_ ||
                         (type>=2 && !nativeWaveAvailable_[patch.wavetableIds[osc]]) ||
                         (type>=4 && (!oscillatorVisualTables_ || !oscillatorVisualTables_->hasGrain)) ||
-                        (type==1 && patch.hyperSync[osc] && (!oscillatorVisualTables_ || !oscillatorVisualTables_->hasPitchWarp));
+                        (type==1 && virion::hyperSawNeedsPitchWarp(patch,unsigned(osc)) &&
+                         (!oscillatorVisualTables_ || !oscillatorVisualTables_->hasPitchWarp));
                 }
             }
             nativeResourcesMissing_.store(missingNative,std::memory_order_relaxed);
@@ -1740,6 +1787,12 @@ public:
             }
             patch.ti2Amplitude=patch.ti2FilterEnvelope=true;
         }
+        // The legacy 18 kHz host knob caps the displayed carrier at its
+        // historical range. A41 still retains all 128 original steps.
+        if(virion::hasTI2VoiceFilterProvenance(patch)) {
+            const auto offset=virion::bounded(patch.filter2OffsetSemitones,-64.,63.,0.);
+            patch.cutoff2Hz=virion::virusFilterCutoff(unsigned(std::lround(offset)+64));
+        }
         patch.cutoffHz*=std::exp2((read(1)-50)*.08);
         patch.cutoff2Hz*=std::exp2((read(1)-50)*.08);
         patch.resonanceQ+=(read(2)-50)*.10;
@@ -1756,7 +1809,6 @@ public:
         }
         patch.effects.delayMix=std::max(patch.effects.delayMix,read(7)*.0035);
         patch.effects.reverbMix=std::max(patch.effects.reverbMix,read(7)*.005);
-        if(patch.filterCutoffLink)patch.cutoff2Hz=patch.cutoffHz*std::exp2(patch.filter2OffsetSemitones/12);
         return patch;
     }
     bool ready()const{return ready_.load(std::memory_order_acquire);}
@@ -1901,6 +1953,12 @@ private:
         visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
         choiceCommandGate_.clear(std::memory_order_release);
         if(choiceRestoreDepth_.fetch_sub(1,std::memory_order_acq_rel)==1) {
+            // Historic chunks can store different values for these two IDs.
+            // Restore every field first, then display the canonical A36 value.
+            if(usesTIControlAliases()) {
+                syncTIOscillatorDrive(kOscillatorSectionVolumeIndex);
+                restoreTIFilterCutoff();
+            }
             syncMatrixView();
             refreshTIMatrixOptionRows();
             syncSharedKnobs(!nativeTabs_);
@@ -3037,6 +3095,7 @@ private:
                     (kChoicePanelForControl[size_t(index)]>=0 && hostParameter(kSharedChoiceOpen)>=0);
                 const bool proxy=picker || matrixQLinkSlot(index)>=0 || index==kMatrixNativeView ||
                     shared>=0 || arpVelocityKnobStep(index)>=0 || matrixChoiceHostMirror(index) || isLfoWaveParameter(index) ||
+                    isMirroredTIControl(index) ||
                     virion_ti_matrix::addresses[size_t(index)].field!=virion_ti_matrix::Field::none ||
                     std::find(kUIQLinkParameters.begin(),kUIQLinkParameters.end(),index)!=kUIQLinkParameters.end();
                 if(proxy){publishingProxyIndex_.store(index,std::memory_order_relaxed);publishingProxyThread_.store(std::this_thread::get_id(),std::memory_order_release);}
@@ -3350,19 +3409,16 @@ private:
             },true,true);
         }
         for(int filter=0;filter<2;++filter)if(graphs&(1u<<(filter+3))) {
-            const auto mode=filter?patch.filter2Mode:patch.filter1Mode;
-            const auto cutoff=filter?patch.cutoff2Hz:patch.cutoffHz;
-            const auto resonance=filter?patch.resonance2Q:patch.resonanceQ;
-            const bool cascade=filter==0 && (patch.ti2Serial6 || patch.filterRouting==virion::FilterRouting::serial6);
+            const auto model=engine_.staticFilterDisplay(patch,unsigned(filter),rate);
             // Main, preview and detail all address this same normalized grid.
             // Keep its pure display model across page requests and reuse the
             // preview's already-solved bins when detail is requested later.
             auto& cache=filterVisualCache_[size_t(filter)];
-            const auto key=virion_native_graph::inputs(patch,filter+3,rate,tempo);
+            const auto key=model.key();
             if(!cache.valid || cache.key!=key) {
                 virion::Filter measuredFilter;
-                cache.measured=engine_.configureStaticFilter(measuredFilter,patch,filter,rate);
-                cache.configured.emplace(measuredFilter,mode,rate);
+                cache.measured=engine_.configureStaticFilter(measuredFilter,model);
+                cache.configured.emplace(measuredFilter,model.mode,rate);
                 cache.key=key;cache.present.fill(false);cache.valid=true;
 #ifdef VIRION_ADAPTER_TEST
                 visualFilterConfigurations_[size_t(filter)].fetch_add(1,std::memory_order_release);
@@ -3373,7 +3429,7 @@ private:
                 if(reusable && cache.present[size_t(point)])return cache.values[size_t(point)];
                 const double frequency=20*std::pow(900.0,double(point)/count);
                 const double magnitude=cache.measured?(*cache.configured)(frequency):
-                    virion_visual::response(mode,cutoff,resonance,frequency,rate,cascade);
+                    virion_visual::response(model.mode,model.cutoff,model.resonance,frequency,rate,model.cascade);
                 const double result=std::clamp((20*std::log10(std::max(1e-6,magnitude))-virion_visual::filterDbMin)/(virion_visual::filterDbMax-virion_visual::filterDbMin),0.0,1.0);
                 if(reusable){cache.values[size_t(point)]=result;cache.present[size_t(point)]=true;}
 #ifdef VIRION_ADAPTER_TEST
@@ -3631,7 +3687,7 @@ private:
                     for(const int index:kOscillatorNativeRequiredParameters)values[size_t(index)]=get(index);
                 }
                 const double rate=visualRate_.load(),tempo=visualTempo_.load();
-                const auto patch=virion_filter_ui::settled(makePatch(values,envelopeReady_),rate,filtersReady_);
+                const auto patch=engine_.settledFilterDisplay(makePatch(values,envelopeReady_),rate);
                 const auto renderBudget=renderNoteBudget_.load(std::memory_order_acquire);
                 const bool voiceBudget=renderBudget.adaptive;
                 const auto complexity=virion_patch_complexity::estimate(patch,voiceBudget,false,
@@ -3643,7 +3699,9 @@ private:
                         if(values[size_t(kOscillatorNativeRequiredParameters[osc])]!=0)nativeRequired|=1u<<osc;
                     if(nativeTabs_) {
                         for(int graph=0;graph<virion_native_graph::graphCount;++graph)if(graphs&(1u<<graph)) {
-                            frameInputs[size_t(graph)]=virion_native_graph::inputs(patch,graph,rate,tempo);
+                            frameInputs[size_t(graph)]=(virion_native_graph::nativeFilterMask&(1u<<graph))?
+                                engine_.staticFilterDisplay(patch,unsigned(graph-3),rate).key():
+                                virion_native_graph::scopeInputs(patch,graph,tempo);
                             if((cachedGraphs&(1u<<graph)) && ((nativeRequired^cachedNativeRequired)&(1u<<graph))==0 &&
                                 frameInputs[size_t(graph)]==cachedInputs[size_t(graph)])recalculate&=~(1u<<graph);
                         }
@@ -5148,7 +5206,7 @@ static void virionSetParameter(AEffect* effect,VstInt32 index,float value) {
     auto* plugin=effect?static_cast<Virion*>(mpc::detail::self(effect)):nullptr;
     if(!plugin)return;
     index=plugin->canonicalHostParameter(index);
-    if(index<0)return;
+    if(index<0 || plugin->ignoreTIControlEcho(index))return;
     if(!plugin->handleNativeGraphParameter(index,value) && !plugin->setArpVelocityKnob(index,value) && !plugin->setMatrixQLink(index,value) && !plugin->setSoftKnob(index,value) && !plugin->setSharedKnob(index,value))
         mpc::detail::setParameter(effect,index,value);
 }

@@ -29,6 +29,10 @@ inline double virusEqGainDb(unsigned raw) {
     raw=std::min(raw,127u);
     return .25*(static_cast<int>(raw==127?128:raw)-64);
 }
+// Filter cutoff carriers hold the original 7-bit control on a ten-octave scale.
+inline double virusFilterCutoff(unsigned raw) {
+    return 20.0*std::exp2(10.0*(std::min(raw,127u)/127.0));
+}
 // Nominal TI2 Low EQ frequencies (Hz), one value per pair of raw steps.
 // The original gain-dependent shelf shape is separate from this import unit conversion.
 inline double virusEqLowFrequencyHz(unsigned raw) {
@@ -147,7 +151,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
             patch.ti2HyperSaw[index]=true;patch.hyperDensity[index]=static_cast<std::uint8_t>(shape);
             patch.hyperSpread[index]=static_cast<std::uint8_t>(get(index==0?18:23));
             patch.hyperSync[index]=index==1?static_cast<uint8_t>(get(27)):0;
-            warn("HyperSaw requires native TI2 oscillator resources; without them the earlier saw approximation remains. Sync, sub and transitions remain unverified.");
+            warn("HyperSaw requires native TI2 oscillator resources; without them the earlier saw approximation remains. Full HyperSaw voice and transition parity remain unverified.");
             return Waveform::saw;
         }
         if (mode != 0) {
@@ -208,9 +212,10 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     patch.ti2FilterEnvelope=true;
     for(const unsigned stage:{0u,1u,2u,4u})patch.ti2FilterEnvelopeControls[stage]=static_cast<std::uint8_t>(get(54+stage));
     warn("TI2 filter envelope controls retained. The recovered filter envelope uses the private envelope resource.");
-    patch.cutoffHz = cutoff(get(40));
+    patch.cutoffHz = virusFilterCutoff(get(40));
     const unsigned cutoff2Value = get(41);
-    patch.cutoff2Hz = get(160) ? patch.cutoffHz * std::exp2((static_cast<double>(cutoff2Value) - 64.0) / 12.0) : cutoff(cutoff2Value);
+    // A160 changes how A41 is read. Keep its absolute carrier for Link Off.
+    patch.cutoff2Hz = virusFilterCutoff(cutoff2Value);
     patch.resonanceQ = 0.5 + 9.5 * std::pow(normal(get(42)), 2);
     patch.resonance2Q = 0.5 + 9.5 * std::pow(normal(get(43)), 2);
     const unsigned routing = get(53);
@@ -224,7 +229,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     patch.ti2ParallelMix=routing==2 && source.parameters[51]<4 && source.parameters[52]<4;
     patch.filterRouting = routing==3?FilterRouting::split:routing==2?FilterRouting::parallel:routing==1?FilterRouting::serial6:FilterRouting::serial;
     patch.filterBalance = normal(get(48));
-    if (routing > 3) warn("Unknown filter routing; using parallel fallback.");
+    if (routing > 3) warn("Unknown filter routing; using Serial 4 fallback.");
     patch.analogDriveRaw=static_cast<std::uint8_t>(get(36));
     const auto filter = [&](unsigned mode, bool first) {
         if(first && mode>=4) {
@@ -242,7 +247,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     };
     patch.filter1Mode = filter(get(51), true); patch.filter2Mode = filter(get(52), false);
     if(routing==3 && analogSaturationBypass)
-        warn("Split routing with an analog ladder retains the parallel approximation.");
+        warn("Analog Split uses independent oscillator feeds with the private version 8 filter tables.");
     if(routing==0 && get(49)==0 && source.parameters[51]<4 && source.parameters[52]<4)
         warn("Ordinary Serial4 balance requires the private filter resource.");
 
@@ -260,7 +265,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     // Field identity is independent of filter/saturation algorithm admission.
     // All124 observed v9/v10 firmware upgrades copy raw38 to modern raw50.
     patch.ringModLevel = normal(get(legacyLayout ? 38 : 50));
-    warn("Per-filter envelope, keyfollow and velocity controls use native musical approximations, not calibrated TI transfer laws.");
+    warn("The private version 8 filter tables enable recovered per-filter envelope, keyfollow and velocity controls. Earlier paths retain approximations.");
 
     constexpr std::array<double, 22> beats{{0, 0.0625, 0.125, 0.25, 0.5, 1, 2, 0.1875,
         0.375, 0.75, 1.5, 1.0/6, 1.0/3, 2.0/3, 4.0/3, 8.0/3, 3, 4, 8, 16, 32, 64}};
@@ -294,7 +299,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     ti.enabled = source.parameterCount == 512;
     if(patch.filterSaturation) {
         if(analogSaturationBypass)
-            warn("Analog filters bypass the separate voice-saturation selector; their own ladder drive remains active.");
+            warn("Analog filters bypass the separate voice-saturation selector and use Oscillator Volume for their ladder drive.");
         else if(usesTI2VoiceSaturation(patch))
             warn("All voice saturation curves and routings require the private version 8 filter tables.");
         else warn("The voice saturation selector is preserved for this preset.");

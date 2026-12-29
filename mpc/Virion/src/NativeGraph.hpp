@@ -83,7 +83,7 @@ inline constexpr auto kParameters=[] {
     return result;
 }();
 constexpr const std::array<int,pointCount>& parameters(){return kParameters;}
-using Inputs=std::array<double,9>;
+using Inputs=std::array<double,12>;
 
 inline double lfoFrequency(const virion::LfoSettings& settings,double tempo) {
     return settings.tempoSync?std::clamp(tempo/(60.0*settings.beatsPerCycle),0.01,40.0):settings.rateHz;
@@ -93,9 +93,9 @@ inline virion::LfoWave lfoWave(const virion::Patch& patch,size_t channel) {
     return virion::tiLfoWaveform(patch.lfos[channel].waveform,patch.tiModulation.lfos[channel].extraWave);
 }
 
-// Match the static render inputs so edits only recalculate requested graphs
-// whose waveform, small-signal response or LFO curve has changed.
-inline Inputs inputs(const virion::Patch& patch,int graph,double rate,double tempo) {
+// Filter graphs use Engine::StaticFilterDisplay::key() so their cache follows
+// the same model selection as the coefficient response.
+inline Inputs scopeInputs(const virion::Patch& patch,int graph,double tempo) {
     if(graph<3) {
         const size_t osc=size_t(virion_visual::waveformSource(patch,graph));
         const auto wave=osc==0?patch.oscillator1:osc==1?patch.oscillator2:patch.oscillator3;
@@ -114,13 +114,6 @@ inline Inputs inputs(const virion::Patch& patch,int graph,double rate,double tem
             key[5]=patch.wavetableSharpness[osc];key[6]=patch.ti2WavePWM[osc]?1+patch.ti2WavePWMWidth[osc]:0;
         }
         return key;
-    }
-    if(graph<5) {
-        const bool second=graph==4;
-        const auto mode=second?patch.filter2Mode:patch.filter1Mode;
-        return {double(mode),second?patch.cutoff2Hz:patch.cutoffHz,second?patch.resonance2Q:patch.resonanceQ,rate,
-                double(!second && (patch.ti2Serial6 || patch.filterRouting==virion::FilterRouting::serial6)),
-                double(virion::recoveredTI2Filter(patch,second?1u:0u)),double(virion::analogFilterMode(mode)?patch.analogDriveRaw:0)};
     }
     const size_t channel=size_t(graph-5);
     return {double(lfoWave(patch,channel)),lfoFrequency(patch.lfos[channel],tempo)};

@@ -44,6 +44,24 @@ int main() {
           tiFilterOsc2PitchSemitones(52)==24. && tiFilterOsc2PitchSemitones(63)==64.,
           "OSC2 Filter Envelope depth preserves the measured bipolar response anchors");
     {
+        auto original=source();original.parameterCount=512;original.parameters[0]=12;
+        original.parameters[40]=69;
+        for(const unsigned raw:{0u,13u,64u,127u}) {
+            original.parameters[41]=uint8_t(raw);
+            original.parameters[160]=0;
+            const auto unlinked=importVirusSingle(original);
+            original.parameters[160]=1;
+            const auto linked=importVirusSingle(original);
+            const double absolute=20.*std::exp2(10.*(raw/127.));
+            check(linked.patch.filterCutoffLink && linked.patch.cutoff2Hz==absolute &&
+                  linked.patch.filter2OffsetSemitones==int(raw)-64,
+                  "A41 absolute cutoff and signed offset are preserved with Link on");
+            auto toggled=linked.patch;toggled.filterCutoffLink=false;
+            check(samePatch(unlinked.patch,toggled) && linked.source.parameters==original.parameters,
+                  "toggling imported Cutoff Link off matches the same raw A41 imported as absolute cutoff");
+        }
+    }
+    {
         auto original=source();
         original.parameterCount=512;
         original.parameters[0]=12;
@@ -106,7 +124,7 @@ int main() {
                 const auto imported=importVirusSingle(original);
                 const auto& warnings=imported.warnings;
                 const char* resource=analog?
-                    "Analog filters bypass the separate voice-saturation selector; their own ladder drive remains active.":
+                    "Analog filters bypass the separate voice-saturation selector and use Oscillator Volume for their ladder drive.":
                     "All voice saturation curves and routings require the private version 8 filter tables.";
                 check(imported.patch.filterSaturation==saturation &&
                       std::find(warnings.begin(),warnings.end(),resource)!=warnings.end(),

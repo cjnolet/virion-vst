@@ -608,5 +608,122 @@ int main(){
   check((offLeft==modeLeft&&offRight==modeRight)==!linked,
         "Serial 6 Filter 2 follows the Filter 1 cutoff matrix route only with Cutoff Link enabled");
  }
+ // Compare live-edited TI metadata to a fresh patch in each routing.
+ const auto sameAudio=[&](const Patch& first,const Patch& second,double rate,int note) {
+  a.panic();b.panic();a.prepare(rate);b.prepare(rate);
+  check(a.setPatch(first)&&b.setPatch(second),"filter control comparison patches configure");
+  a.prepare(rate);b.prepare(rate);
+  a.noteOn(note,100);b.noteOn(note,100);
+  record(a,offLeft,offRight,37);record(b,modeLeft,modeRight,256);
+  check(finite(offLeft)&&finite(modeLeft),"filter control comparisons remain finite");
+  return offLeft==modeLeft&&offRight==modeRight;
+ };
+ a.panic();b.panic();
+ auto routingTables=loaded;
+ for(unsigned i=0;i<routingTables.frequency.size();++i)routingTables.frequency[i]=-3000000+160000*int(i);
+ check(a.setTI2FilterTables(routingTables)&&b.setTI2FilterTables(routingTables),"complete resource for live TI2 routing");
+ auto edited=saturationPatch;
+ edited.filterBalance=.48;
+ edited.ti2Serial6=true;
+ edited.ti2ClassicFilters=false;
+ edited.ti2ParallelMix=false;
+ edited.filter1Mode=FilterMode::lowpass24;
+ edited.cutoffHz=1234;
+ edited.cutoff2Hz=1357;
+ const auto carrier=[](unsigned raw){return 20.*std::exp2(raw*10./127.);};
+ for(double rate:{44100.,48000.}) {
+  for(auto routing:{FilterRouting::serial,FilterRouting::serial6,FilterRouting::parallel,FilterRouting::split}) {
+   edited.filterRouting=routing;
+   auto canonical=edited;
+   canonical.ti2Serial6=routing==FilterRouting::serial6;
+   canonical.ti2ClassicFilters=routing==FilterRouting::serial||routing==FilterRouting::serial6;
+   canonical.ti2ParallelMix=routing==FilterRouting::parallel;
+   canonical.filter1Mode=canonical.ti2Serial6?FilterMode::lowpass24:FilterMode::lowpass12;
+   for(uint8_t selector:{0,4,7,14}) {
+    edited.filterSaturation=canonical.filterSaturation=selector;
+    check(sameAudio(edited,canonical,rate,69),"live routing and saturation edits match the current TI2 route");
+   }
+
+   // The direct cutoff destinations update A40 and A41 before Cutoff Link.
+   // Arp Input is raw zero at rest, or -1 in the bipolar matrix.
+   auto linked=canonical;
+   linked.filterSaturation=0;
+   linked.filterBalance=1.;
+   linked.filterCutoffLink=true;
+   linked.filter2OffsetSemitones=0.;
+   linked.cutoffHz=carrier(80);
+   linked.cutoff2Hz=carrier(64);
+   auto firstDestination=linked;
+   firstDestination.tiModulation.slots[0]={28,{{24,0,0}},{{24,0,0}}};
+   auto secondDestination=linked;
+   secondDestination.tiModulation.slots[0]={28,{{25,0,0}},{{24,0,0}}};
+   auto staticFirst=linked;
+   staticFirst.cutoffHz=carrier(56);
+   auto staticSecond=linked;
+   staticSecond.filter2OffsetSemitones=-24;
+   check(sameAudio(firstDestination,staticFirst,rate,69),"linked A40 modulation matches the equivalent static cutoff");
+   check(sameAudio(secondDestination,staticSecond,rate,69),"linked A41 modulation precedes the nonlinear offset");
+   check(!sameAudio(secondDestination,staticFirst,rate,69),"A41 offset uses its own nonlinear control law");
+   for(const int depth:{-8,16}) {
+    auto oneShot=linked;
+    oneShot.lfos[1].waveform=LfoWave::saw;
+    oneShot.tiModulation.lfos[1].mono=true;
+    oneShot.tiModulation.lfos[1].envelope=true;
+    oneShot.tiModulation.lfos[1].destination=24;
+    oneShot.tiModulation.lfos[1].amount=int8_t(depth);
+    auto equivalent=linked;
+    equivalent.cutoffHz=carrier(80+2*depth);
+    a.panic();b.panic();a.prepare(rate);b.prepare(rate);
+    check(a.setPatch(oneShot)&&b.setPatch(equivalent),"assignable saw LFO2 cutoff controls configure");
+    a.prepare(rate);b.prepare(rate);
+    a.noteOn(69,100);b.noteOn(69,100);
+    a.render(offLeft.data(),offRight.data(),16);
+    b.render(modeLeft.data(),modeRight.data(),16);
+    check(std::equal(offLeft.begin(),offLeft.begin()+16,modeLeft.begin()) &&
+          std::equal(offRight.begin(),offRight.begin()+16,modeRight.begin()) &&
+          std::any_of(offLeft.begin(),offLeft.begin()+16,[](float sample){return sample!=0;}),
+          "the first linked cutoff tick uses twice the signed assignable saw-envelope depth");
+   }
+  }
+
+  auto tracked=edited;
+  tracked.filterRouting=FilterRouting::parallel;
+  tracked.filterSaturation=0;
+  tracked.filterBalance=0.;
+  tracked.filterCutoffLink=false;
+  tracked.cutoffHz=carrier(64);
+  tracked.filterKeytrackBase=60;
+  tracked.filter1KeyTracking=2.;
+  auto staticTracked=tracked;
+  staticTracked.filter1KeyTracking=0;
+  staticTracked.cutoffHz=tracked.cutoffHz*std::exp2(12.*70272.*10./(65536.*127.));
+  check(sameAudio(tracked,staticTracked,rate,72),"TI2 maximum key tracking matches the measured raw steps");
+
+  auto ladder=edited;
+  ladder.filterRouting=FilterRouting::serial;
+  ladder.filter1Mode=FilterMode::analog2;
+  ladder.filterSaturation=0;
+  ladder.filterBalance=0.;
+  ladder.oscillatorSectionGain=95./64.;
+  auto redundantDrive=ladder;
+  redundantDrive.analogDriveRaw=10;
+  check(sameAudio(ladder,redundantDrive,rate,69),"TI oscillator volume owns the analog drive");
+  auto otherCutoff=ladder;
+  otherCutoff.cutoff2Hz=5200.;
+  check(sameAudio(ladder,otherCutoff,rate,69),"analog serial F1-only excludes F2 at both rates");
+  ladder.filterBalance=otherCutoff.filterBalance=.65;
+  check(!sameAudio(ladder,otherCutoff,rate,69),"analog serial includes the audible F2 path off the endpoint");
+  ladder.filterRouting=otherCutoff.filterRouting=FilterRouting::split;
+  ladder.oscillatorMix=otherCutoff.oscillatorMix=0.;
+  check(sameAudio(ladder,otherCutoff,rate,69),"analog Split OSC1 stays on F1");
+  ladder.oscillatorMix=otherCutoff.oscillatorMix=1.;
+  check(!sameAudio(ladder,otherCutoff,rate,69),"analog Split OSC2 stays on F2");
+ }
+ check(ti2::serialResonance(1710,0x400000,1710,0x400000,true)==3211264 &&
+       ti2::serialResonance(1710,0x400000,1966,0x400000,true)==0x400000,
+       "Serial 6 uses the measured wide resonance window and four-pole Q scaling");
+ check(ti2::analogSerialResonance(1710,1710,0x400000)==0 &&
+       ti2::analogSerialResonance(1710,1966,0x700000)==0x640000,
+       "analog serial resonance uses its independent damping and upper cap");
  std::cout<<"PASS: recovered filter impulse, engine audio, resources, metadata, blocks, allocation and rates\n";
 }

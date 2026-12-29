@@ -235,12 +235,21 @@ inline std::array<double,2> splitMixWeights(const FilterTables& tables,int32_t r
     return {std::max(left,0)/8388608.0,std::max(right,0)/8388608.0};
 }
 // P:$9E2-$9FF, recovered ordinary serial near-cutoff resonance damping.
-inline int32_t serialResonance(unsigned cutoff1,int32_t resonance1,unsigned cutoff2,int32_t resonance2) {
-    const auto separation=std::abs(int(cutoff1)-int(cutoff2))-128;
+inline int32_t serialResonance(unsigned cutoff1,int32_t resonance1,unsigned cutoff2,int32_t resonance2,
+                              bool serial6=false) {
+    const auto separation=std::abs(int(cutoff1)-int(cutoff2))-(serial6?256:128);
     if(separation>=0)return resonance2;
     const auto tilt=separation*24576;
     const auto reduction=filterWord(2*int64_t(resonance2)*tilt);
+    // The four-pole filter feeds its already-scaled resonance to F2.
+    if(serial6)resonance1=filterWord(2*int64_t(resonance1)*0x500000);
     return filterWord(int64_t(resonance2)*16777216+2*int64_t(reduction)*resonance1);
+}
+// P:$5011D-$50139. The analog stage supplies cutoff, without the classic Q1 factor.
+inline int32_t analogSerialResonance(unsigned cutoff1,unsigned cutoff2,int32_t resonance2) {
+    const auto separation=std::min(std::abs(int(cutoff1)-int(cutoff2))-256,0);
+    const auto tilt=separation*32768;
+    return std::min(0x640000,filterWord(int64_t(resonance2)*16777216+2*int64_t(resonance2)*tilt));
 }
 inline int32_t filterGain(const FilterTables& tables,FilterShape shape,int32_t resonance,bool cascade,
                           int32_t ingressGain=0x7fffff) {

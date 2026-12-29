@@ -143,13 +143,17 @@ Version 8 adds the complete 15-choice Saturation Curve selector for
 classic-filter patches. Saturation acts on Filter 1's output. The Oscillator
 Volume control also sets its drive or cutoff, depending on the curve. The
 three Follow choices track the played note and patch transpose. The analog
-ladder has its own drive.
+ladder uses a distinct saturation transfer, driven by the same Oscillator
+Volume value on TI imports.
 
-In Serial 4 and Serial 6, Filter 2 follows Filter 1. In Parallel, both filters
-receive the same source mix. In Split, oscillator 1 and its sub feed Filter 1,
-and oscillator 2, FM, oscillator 3 and noise feed Filter 2. Older table versions
-retain their existing narrower saturation support. Analog ladder playback
-requires at least version 2.
+In Serial 4 and Serial 6, Filter 2 follows Filter 1 with a dry feed and
+Filter 1 tap governed by Filter Balance. In Parallel, both filters receive the
+same source mix. In Split, oscillator 1 and its sub feed Filter 1, and
+oscillator 2, FM, oscillator 3 and noise feed Filter 2. With Cutoff Link on,
+the original Filter 2 cutoff value acts as a relative offset. With Link off,
+it acts as the absolute cutoff. Version 8 applies the live Routing choice
+with any Saturation Curve, including Off. Analog ladder playback requires
+at least version 2, and analog Split requires version 8.
 
 Patch-volume settings use the [measured TI2 sine-output curve](research/ti2-volume-calibration.json).
 This replaces the previous linear gain approximation. Amp velocity raw 64 is

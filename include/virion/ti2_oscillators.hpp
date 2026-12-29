@@ -351,6 +351,29 @@ template<std::size_t N> inline int32_t oscillatorCurveWord(const std::array<int3
 template<std::size_t N> inline int32_t oscillatorCurve(const std::array<int32_t,N>& curve,unsigned raw) {
     return oscillatorCurveWord(curve,int32_t(std::min(raw,127u)*66052u));
 }
+inline int32_t hyperSyncControlWord(unsigned rawSync) {
+    return int32_t(expandedFilterControl(int32_t(std::min(rawSync,127u)*65536u)));
+}
+
+// The HyperSaw selector uses A30 and A178 as bipolar filter-envelope and
+// note-velocity depths into Cross-Sync. A27 sets the base and the maximum
+// downward excursion. Add both products before narrowing the accumulator.
+inline int32_t hyperSyncWithFilterEnvelope(unsigned rawSync,int envelopeDepth,int32_t filterEnvelopeQ23,
+                                            int velocityDepth=0,unsigned rawVelocity=0) {
+    const auto base=hyperSyncControlWord(rawSync);
+    constexpr int32_t rawUnit=65536;
+    constexpr std::array<int32_t,5> downwardRange{{0,4*rawUnit,16*rawUnit,32*rawUnit,64*rawUnit}};
+    const auto lower=base-oscillatorCurveWord(downwardRange,base);
+    const auto envelopeAmount=filterSignedOffset((64+std::clamp(envelopeDepth,-64,63))*rawUnit);
+    auto sum=int64_t(envelopeAmount)*std::clamp(filterEnvelopeQ23,0,0x7fffff);
+    if(velocityDepth!=0) {
+        const auto velocityAmount=filterSignedOffset((64+std::clamp(velocityDepth,-64,63))*rawUnit);
+        sum+=int64_t(velocityAmount)*filterVelocityWord(rawVelocity);
+    }
+    const auto offset=filterFloor(sum,0x800000);
+    return int32_t(std::clamp(base+offset,int64_t(lower),int64_t{0x7fffff}));
+}
+
 struct HyperSawVoice {
     struct NodeCoefficients {
         int32_t period=0,resetPeriod=0,amplitude=0,otherAmplitude=0;
@@ -361,8 +384,8 @@ struct HyperSawVoice {
         std::array<NodeCoefficients,9> nodes{};
         const OscillatorTables* tables=nullptr;
         double increment=0;
-        int32_t preparedPitch=0,pitch=0,syncPitch=0,density=0,dc=0,phaseIncrement=0;
-        uint8_t sync=0,spread=0,subMix=0;
+        int32_t preparedPitch=0,pitch=0,syncPitch=0,density=0,dc=0,phaseIncrement=0,syncWord=0;
+        uint8_t spread=0,subMix=0;
     };
     HyperSawBlock block;
     std::array<HyperEventState,9> events{};
@@ -371,29 +394,35 @@ struct HyperSawVoice {
     double process(const OscillatorTables& t,double increment,unsigned rawDensity,unsigned rawSpread,
                    unsigned rawSub,unsigned rawSync,OscillatorRandom& random,int32_t preparedPitch=unpreparedOscillatorPitch,
                    Coefficients* cache=nullptr) {
+        if(cursor!=64)return block.buffer[cursor++]/8388608.0;
+        return processWithSyncControl(t,increment,rawDensity,rawSpread,rawSub,
+                                      hyperSyncControlWord(rawSync),random,preparedPitch,cache);
+    }
+    double processWithSyncControl(const OscillatorTables& t,double increment,unsigned rawDensity,unsigned rawSpread,
+                                  unsigned rawSub,int32_t syncWord,OscillatorRandom& random,
+                                  int32_t preparedPitch=unpreparedOscillatorPitch,Coefficients* cache=nullptr) {
         if(cursor==64) {
-            if(cache)generateBlock(t,increment,rawDensity,rawSpread,rawSub,rawSync,random,preparedPitch,*cache);
+            syncWord=std::clamp(syncWord,0,0x7fffff);
+            if(cache)generateBlock(t,increment,rawDensity,rawSpread,rawSub,syncWord,random,preparedPitch,*cache);
             else {
                 Coefficients scratch;
-                generateBlock(t,increment,rawDensity,rawSpread,rawSub,rawSync,random,preparedPitch,scratch);
+                generateBlock(t,increment,rawDensity,rawSpread,rawSub,syncWord,random,preparedPitch,scratch);
             }
         }
         return block.buffer[cursor++]/8388608.0;
     }
 private:
     void generateBlock(const OscillatorTables& t,double increment,unsigned rawDensity,unsigned rawSpread,
-                       unsigned rawSub,unsigned rawSync,OscillatorRandom& random,int32_t preparedPitch,
+                       unsigned rawSub,int32_t syncWord,OscillatorRandom& random,int32_t preparedPitch,
                        Coefficients& coefficients) {
         const bool sameTables=coefficients.tables==&t;
         const bool samePitchInput=sameTables&&coefficients.preparedPitch==preparedPitch&&
             (preparedPitch!=unpreparedOscillatorPitch||coefficients.increment==increment);
         const auto pitch=samePitchInput?coefficients.pitch:
             preparedPitch==unpreparedOscillatorPitch?oscillatorWorkingPitch(increment):preparedPitch;
-        const auto sync=std::min(rawSync,127u);
         const auto spread=std::min(rawSpread,127u);
         const auto subMix=std::min(rawSub,127u);
-        const bool samePitch=sameTables&&coefficients.pitch==pitch&&coefficients.sync==sync;
-        const auto syncWord=sync==127?0x7fffff:int32_t(sync*65536u);
+        const bool samePitch=sameTables&&coefficients.pitch==pitch&&coefficients.syncWord==syncWord;
         const auto syncPitch=samePitch?coefficients.syncPitch:
             t.hasPitchWarp?oscillatorPitchControl(t,pitch,syncWord):pitch;
         const auto requested=hyperDensityLimit(syncPitch,int32_t(std::min(rawDensity,127u)*66052u));
@@ -404,7 +433,7 @@ private:
             coefficients.pitch=pitch;
             coefficients.syncPitch=syncPitch;
             coefficients.density=densityState;
-            coefficients.sync=static_cast<uint8_t>(sync);
+            coefficients.syncWord=syncWord;
             coefficients.spread=static_cast<uint8_t>(spread);
             coefficients.subMix=static_cast<uint8_t>(subMix);
         }

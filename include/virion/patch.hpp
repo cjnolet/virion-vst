@@ -204,6 +204,18 @@ inline EffectsSettings sanitized(EffectsSettings fx) {
 #undef VIRION_SANITIZE_FX
     return fx;
 }
+inline bool hyperSawNeedsPitchWarp(const Patch& patch,unsigned index) noexcept {
+    return patch.hyperSync[index] || (index==1 &&
+        (patch.tiModulation.filterFmDepth!=0 || patch.tiModulation.velocityFmDepth!=0));
+}
+inline bool hasTI2VoiceFilterProvenance(const Patch& patch) noexcept {
+    return patch.ti2OscillatorMix && patch.tiModulation.enabled;
+}
+inline FilterMode ti2ClassicFilterShape(FilterMode mode) noexcept {
+    if(mode==FilterMode::lowpass24)return FilterMode::lowpass12;
+    if(mode==FilterMode::highpass24)return FilterMode::highpass12;
+    return mode;
+}
 inline bool independentTI2RingMix(const Patch& patch) noexcept {
     const bool ordinary=patch.filter1Mode<=FilterMode::notch && patch.filter2Mode<=FilterMode::notch;
     const bool retained=patch.ti2ClassicFilters && patch.filterSaturation==0;

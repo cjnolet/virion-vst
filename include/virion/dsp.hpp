@@ -283,10 +283,15 @@ struct TI2FilterCoordinates {
     unsigned cutoff=0;
     int32_t resonance=0;
 };
+inline unsigned ti2FilterCutoffCoordinate(int32_t raw,double rate) {
+    return ti2::filterCutoff(raw,rate==44100?69238:-26908);
+}
+inline int32_t ti2FilterResonanceCoordinate(double q) {
+    return int32_t(std::llround(std::sqrt(std::clamp((q-.5)/9.5,0.0,1.0))*127.0*65536));
+}
 inline TI2FilterCoordinates ti2FilterCoordinates(double hz,double q,double rate) {
     const auto cutoffRaw=int32_t(std::llround(std::clamp(std::log2(hz/20.0)*127.0/10.0,0.0,127.0)*65536));
-    const auto resonance=int32_t(std::llround(std::sqrt(std::clamp((q-.5)/9.5,0.0,1.0))*127.0*65536));
-    return {ti2::filterCutoff(cutoffRaw,rate==44100?69238:-26908),resonance};
+    return {ti2FilterCutoffCoordinate(cutoffRaw,rate),ti2FilterResonanceCoordinate(q)};
 }
 inline void configureTI2FilterModelAtCoordinates(Filter& filter,const ti2::FilterTables& tables,
                                                 TI2FilterCoordinates coordinates,FilterMode mode,
