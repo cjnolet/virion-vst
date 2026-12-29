@@ -16,6 +16,15 @@ virion::ti2::FilterTables fixture(){
 }
 int main(){
  using namespace virion;const auto tables=fixture();
+ check(ti2::assignedLfo2Cutoff1Offset(-5280670./8388608.,53)==-2186568 &&
+       ti2::assignedLfo2Cutoff1Offset(-5280670./8388608.,16)==-660096 &&
+       ti2::assignedLfo2Cutoff1Offset(-5280670./8388608.,-16)==660096,
+       "assignable LFO 2 uses the observed signed cutoff offset");
+ check(ti2::assignedLfo2Cutoff1Offset(-1.,63)==-4194304 &&
+       ti2::assignedLfo2Cutoff1Offset(1.,63)==4193791 &&
+       ti2::assignedLfo2Cutoff1Offset(-.00001,16)==-128 &&
+       ti2::assignedLfo2Cutoff1Offset(1.,0)==0,
+       "assignable LFO 2 expands its highest setting and floors signed products");
  const auto c=ti2::filterSection(tables,0,0,0x7fffff,ti2::FilterShape::lowpass);
  check(c==std::array<int32_t,5>{1048575,2097151,1048575,0,0},"synthetic table generates expected moving average");
  Filter filter;filter.configureTI2(ti2::filterCoefficients(tables,0,0,ti2::FilterShape::lowpass,false));

@@ -40,18 +40,35 @@ struct TIModulationSettings {
     double lfo3Beats = 1.0;
 };
 
+namespace ti_modulation_detail {
+inline constexpr int pitchDepthNumerator(unsigned value,unsigned step) noexcept {
+    constexpr std::array<int,9> knots{{0,3,10,26,64,128,256,512,1024}};
+    const auto segment=value/step;
+    const auto fraction=int(value%step);
+    return knots[segment]*int(step)+(knots[segment+1]-knots[segment])*fraction;
+}
+}
 // Fixed Filter Envelope → OSC2 Pitch. Knots are in sixteenths of
 // a semitone at each eight-value distance from MIDI neutral. The positive
 // terminal MIDI value expands to the full +64 semitone endpoint.
 inline constexpr double tiFilterOsc2PitchSemitones(std::int8_t depth) noexcept {
-    constexpr std::array<int, 9> knots{{0, 3, 10, 26, 64, 128, 256, 512, 1024}};
     if (depth >= 63) return 64.;
     if (depth <= -64) return -64.;
-    const int magnitude = depth < 0 ? -depth : depth;
-    const auto interval = unsigned(magnitude / 8);
-    const int fraction = magnitude % 8;
-    const double value = (knots[interval] * 8 + (knots[interval + 1] - knots[interval]) * fraction) / 128.;
+    const auto magnitude=unsigned(depth<0?-depth:depth);
+    const double value=ti_modulation_detail::pitchDepthNumerator(magnitude,8)/128.;
     return depth < 0 ? -value : value;
+}
+
+// The fixed LFO 3 pitch destinations use the same curve with separate
+// scaling. The original triangle is half scale and pitch uses 4096 words
+// per semitone, so this is the depth for a normalized ±1 triangle.
+inline constexpr double tiLfo3TrianglePitchSemitones(unsigned amount) noexcept {
+    const auto coefficient=amount>=126?65535:4*ti_modulation_detail::pitchDepthNumerator(amount,16);
+    return coefficient/8192.;
+}
+// Original P:$363/$305 triangle for a signed 24-bit phase accumulator.
+inline constexpr int32_t tiLfo3TriangleWord(int32_t phase) noexcept {
+    return phase<0?0x3fffff+phase-(phase+0x800000+254)/256:0x3fffff-phase;
 }
 
 inline constexpr std::array<unsigned, 16> tiMatrixControllers{{1,2,3,4,6,8,9,11,12,13,14,15,16,64,65,66}};

@@ -3124,6 +3124,16 @@ private:
         tiPunch_ = settings.punch != 0;
         tiOsc2FilterPitchSemitones_ = tiFilterOsc2PitchSemitones(settings.filterOsc2PitchDepth);
         tiVelocityPulseWidth_ = settings.pulseWidthVelocity/64.;
+        const auto& lfo3=settings.lfos[2];
+        // The measured pitch path uses ordinary Classic oscillators. Sync,
+        // FM and the advanced sources have separate pitch consumers.
+        const bool classicPitchLfo=settings.enabled && patch_.ti2PitchControls && !patch_.ti2ClassicCoupled &&
+            !patch_.oscillatorSync && patch_.fmMode==FmMode::off && !patch_.ti2HyperSaw[0] && !patch_.ti2HyperSaw[1] &&
+            patch_.oscillator1!=Waveform::wavetable && patch_.oscillator2!=Waveform::wavetable &&
+            settings.classicFmAmount==0 && settings.filterFmDepth==0 && settings.velocityFmDepth==0 &&
+            !lfo3.envelope && tiLfoWave(2)==LfoWave::triangle;
+        const auto lfo3Amount=unsigned(std::max(0,int(lfo3.amount)));
+        tiLfo3TrianglePitchDepth_=classicPitchLfo?tiLfo3TrianglePitchSemitones(lfo3Amount)/12.:0.;
         const int panDepth=settings.enabled?settings.lfo2Depths[4]:0;
         // The A90 setter uses the same signed interpolation as the TI filter controls.
         tiLfo2PanDepth_ = patch_.ti2PitchControls?
@@ -3237,6 +3247,10 @@ private:
         return index < 2 ? tiLfoWaveform(patch_.lfos[index].waveform,patch_.tiModulation.lfos[index].extraWave) :
             LfoWave(patch_.tiModulation.lfo3Wave);
     }
+    bool tiLfoShared(unsigned index) const {
+        const auto& setup=patch_.tiModulation.lfos[index];
+        return setup.mono && !setup.envelope && !setup.trigger && !setup.keyFollow && !tiLfoRateModulated_[index];
+    }
 
     std::array<double, 3> advanceLfos(const std::array<double,controlCount>& c) {
         std::array<double, 3> result{};
@@ -3263,8 +3277,7 @@ private:
             if (!tiLfoNeeded_[i]) continue;
             const auto& setup = ti.lfos[i];
             const auto rateMod = voice.tiOffsets[rateDestinations[i]];
-            const bool shared = setup.mono && !setup.envelope && !setup.trigger &&
-                                !setup.keyFollow && !tiLfoRateModulated_[i];
+            const bool shared = tiLfoShared(i);
             double value = global[i];
             if (!shared) {
                 if (voice.lfoComplete[i] && setup.envelope) value = 0.;
@@ -3424,7 +3437,17 @@ private:
                 if(sectionModulation && i==1 && destination==22) {
                     receiverScale=.5;
                 } else if(recoveredControls && i==1 && (destination==24 || destination==25)) {
-                    if(!lfo.envelope)receiverScale=cutoffCoordinateScale;
+                    if(!lfo.envelope) {
+                        const auto wave=tiLfoWave(1);
+                        if(destination==24 && patch_.ti2PitchControls && offsets[101]==0. &&
+                           (wave==LfoWave::sine || wave==LfoWave::triangle ||
+                            wave==LfoWave::square || wave==LfoWave::sampleHold)) {
+                            constexpr double cutoffOffsetScale=10./(8.*127.*65536.);
+                            lateContributions[i]=ti2::assignedLfo2Cutoff1Offset(voice.lfoOutput[i],lfo.amount)*cutoffOffsetScale;
+                            continue;
+                        }
+                        receiverScale=cutoffCoordinateScale;
+                    }
                     // The untriggered one-shot saw writes twice the signed
                     // depth to A40 at a full-scale envelope value.
                     else if(destination==24 && lfo.mono && !lfo.trigger && !lfo.keyFollow &&
@@ -3478,10 +3501,20 @@ private:
             if(destination)offsets[destination]+=lateContributions[i];
             if(destination==24 || destination==25)voice.tiCutoffDestinations[destination-24]+=lateContributions[i];
         }
-        const auto fixed = l3 * std::clamp((setup.enabled ? setup.lfos[2].amount/127. : 0.) + offsets[58], 0., 1.);
-        const auto lfo3Target = setup.lfos[2].destination;
-        if (lfo3Target < 2) offsets[9] += fixed;
-        if (lfo3Target == 1 || lfo3Target == 2) offsets[14] += fixed;
+        const auto& lfo3=setup.lfos[2];
+        const auto fixed = l3 * std::clamp((setup.enabled ? lfo3.amount/127. : 0.) + offsets[58], 0., 1.);
+        const auto lfo3Target = lfo3.destination;
+        if (lfo3Target < 3) {
+            double pitch=fixed;
+            if(tiLfo3TrianglePitchDepth_!=0. && offsets[58]==0.) {
+                const auto phase=tiLfoShared(2)?lfos_[2].phase():voice.tiLfo[2].phase();
+                const auto waveform=tiLfo3TriangleWord(ti2::oscillatorPhaseWord(phase))/4194304.;
+                const auto fade=lfo3.fade?std::min(1.,voice.lfoAge[2]/(4.*lfo3.fade/127.)):1.;
+                pitch=waveform*fade*tiLfo3TrianglePitchDepth_;
+            }
+            if (lfo3Target < 2) offsets[9] += pitch;
+            if (lfo3Target > 0) offsets[14] += pitch;
+        }
         if (lfo3Target == 3 || lfo3Target == 4) offsets[7] += fixed;
         if (lfo3Target == 4 || lfo3Target == 5) offsets[12] += fixed;
         voice.tiSyncPhase = lfo3Target == 6 ? fixed : 0.;
@@ -4312,7 +4345,7 @@ private:
     bool tiAmpTargets_ = false, tiFilterEnvTargets_ = false, tiPortamento_ = false, tiNoiseColor_ = false;
     bool tiPunch_ = false, tiFmDepths_ = false, tiClassicFm_ = false;
     double tiOsc2FilterPitchSemitones_ = 0., tiVelocityPulseWidth_ = 0., tiLfo2PanDepth_ = 0.;
-    double tiLfo1ClassicWidthDepth_=0.,tiLfo2ClassicShapeDepth_=0.;
+    double tiLfo1ClassicWidthDepth_=0.,tiLfo2ClassicShapeDepth_=0.,tiLfo3TrianglePitchDepth_=0.;
     HeldKeys heldKeys_;
     std::size_t previousVoice_ = std::numeric_limits<std::size_t>::max();
     double previousNotePitch_ = -1.;

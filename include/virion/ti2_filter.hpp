@@ -102,6 +102,13 @@ inline int64_t filterFloor(int64_t value,int64_t divisor) {
 inline int32_t filterWord(int64_t accumulator) {
     return int32_t(std::clamp(dsp_lab::sign_extend(uint64_t(accumulator)>>24,40),int64_t{-8388608},int64_t{8388607}));
 }
+// The free, assignable LFO 2 → Filter 1 receiver truncates its waveform
+// to Q13, then rounds the bipolar depth product down in raw cutoff units.
+inline int32_t assignedLfo2Cutoff1Offset(double waveform,int depth) noexcept {
+    const auto wave=int32_t(std::floor(std::clamp(waveform,-1.,0x7fffff/8388608.)*8192.));
+    const auto depthWord=depth==63?0x7fffff:depth*0x20000;
+    return int32_t(filterFloor(int64_t(wave)*depthWord,0x4000));
+}
 struct HardVoiceSaturationDrive { int32_t pre=0,post=0; };
 
 // Hard and Shaper share the section drive's pre-filter curve.

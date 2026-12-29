@@ -43,6 +43,52 @@ int main() {
           tiFilterOsc2PitchSemitones(16)==.625 && tiFilterOsc2PitchSemitones(32)==4. &&
           tiFilterOsc2PitchSemitones(52)==24. && tiFilterOsc2PitchSemitones(63)==64.,
           "OSC2 Filter Envelope depth preserves the measured bipolar response anchors");
+    check(tiLfo3TrianglePitchSemitones(0)==0. && tiLfo3TrianglePitchSemitones(16)==192./8192. &&
+          tiLfo3TrianglePitchSemitones(31)==612./8192. && tiLfo3TrianglePitchSemitones(64)==.5 &&
+          tiLfo3TrianglePitchSemitones(96)==2. && tiLfo3TrianglePitchSemitones(126)==65535./8192. &&
+          tiLfo3TrianglePitchSemitones(127)==65535./8192.,
+          "LFO 3 fixed pitch depth uses the original nonlinear curve and top endpoint");
+    check(tiLfo3TriangleWord(0)==4194303 && tiLfo3TriangleWord(6122145)==-1927842 &&
+          tiLfo3TriangleWord(-8388608)==-4194305 && tiLfo3TriangleWord(-4194304)==-16385,
+          "LFO 3 triangle peaks at zero phase and preserves the signed-half correction");
+    {
+        Patch patch;
+        patch.ti2PitchControls=true;
+        patch.tiModulation.enabled=true;
+        patch.tiModulation.lfo3Wave=unsigned(LfoWave::triangle);
+        patch.tiModulation.lfo3Rate=1.;
+        patch.tiModulation.lfos[2].destination=2;
+        patch.tiModulation.lfos[2].amount=31;
+        patch.tiModulation.slots[0]={7,{{53,0,0}},{{32,0,0}}};
+        patch.oscillator1=patch.oscillator2=Waveform::sine;
+        patch.oscillatorMix=1.;
+        patch.detuneCents=0.;
+        patch.ti2FineRaw=0;
+        patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+        patch.amplitude={0.,0.,1.,.2};
+        auto engine=std::make_unique<Engine>();
+        check(engine->setPatch(patch),"imported Classic triangle pitch fixture loads");
+        engine->prepare(48000);
+        engine->noteOn(69,100);
+        std::vector<float> left(48000),right(left.size());
+        engine->render(left.data(),right.data(),left.size());
+        double previous=0.,minimum=0.,maximum=0.;
+        unsigned count=0;
+        for(std::size_t i=512;i<left.size();++i) {
+            if(left[i-1]>=0 || left[i]<0)continue;
+            const auto crossing=double(i-1)-left[i-1]/double(left[i]-left[i-1]);
+            if(previous!=0.) {
+                const auto cents=1200.*std::log2((48000./(crossing-previous))/440.);
+                minimum=std::min(minimum,cents);
+                maximum=std::max(maximum,cents);
+                ++count;
+            }
+            previous=crossing;
+        }
+        const bool calibrated=count>400 && minimum<-6. && minimum>-9. && maximum>6. && maximum<9.;
+        if(!calibrated)std::cerr<<"LFO 3 excursion in cents: "<<minimum<<" to "<<maximum<<" over "<<count<<" periods\n";
+        check(calibrated,"Classic OSC2 renders the calibrated LFO 3 pitch excursion with an idle FM route");
+    }
     {
         auto original=source();original.parameterCount=512;original.parameters[0]=12;
         original.parameters[40]=69;
