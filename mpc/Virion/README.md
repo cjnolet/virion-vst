@@ -132,14 +132,20 @@ The MPC still paints each visible widget; shared definitions do not imply
 one shared framebuffer or fewer native widget instances. Hardware rendering
 acceptance is separate from the local binding, geometry and host checks.
 
-### 0.1.17 native paths and filter display
+### Wavetable display
 
-A local build with `--dense-wavetable-paths` renders 100 wavetable reference
-slices per view with one native Path per surface. The live Position trace
-continues to use the oscillator's current shape. The HyperSaw preview renders
-a short reference from its current Density, Spread and Sync controls. The builder derives the
-reference geometry from the local wavetable resources and stages it in the
-package only. A regular build uses the 17-slice native skin.
+MPC packages built with wavetable resources draw 51 reference slices on MAIN
+and the OSC 1 and OSC 2 pages. Each surface uses one native Path for the
+background. The red trace follows Position, using the same taller amplitude
+scale and twelve phase intervals per cycle as the background. Both display
+two cycles. Single-frame tables display one trace.
+
+The builder derives the reference geometry from local resources and stages it
+in the package. `--dense-wavetable-paths` increases the stack to 100 slices.
+Builds without wavetable resources retain the scalar skin. The HyperSaw preview
+uses its current Density, Spread and Sync controls.
+
+### 0.1.17 filter display
 
 The filter display uses the same frequency points as before. It evaluates
 only the preview points during movement and calculates the full response when

@@ -49,8 +49,14 @@ class Projection:
 
     def geometry(self, depth, intervals):
         left=round(self.rear_offset*(1-depth))
-        average=(self.rear_width+(self.period_width-self.rear_width)*depth)/intervals
-        steps=tuple(round((cell+1)*average)-round(cell*average) for cell in range(intervals//3))
+        # Share phase positions between the six-interval fallback and the
+        # twelve-interval live trace, including at intermediate depths.
+        coarse_intervals=graphics.NATIVE_TABLE_REFERENCE_POINTS-1
+        subdivisions=intervals//coarse_intervals
+        spacing=self.active_intervals//intervals
+        average=(self.rear_width+(self.period_width-self.rear_width)*depth)/self.active_intervals
+        steps=tuple((round((cell+1)*average)-round(cell*average))*spacing
+                    for cell in range(coarse_intervals//3) for _ in range(subdivisions))
         return left,steps
 
     def guides(self):
@@ -60,10 +66,10 @@ class Projection:
 
 
 DETAIL=Projection('',416,15,264,144,2,18)
-OVERVIEW=Projection('Overview',316,8,144,72,4,16)
+OVERVIEW=Projection('Overview',316,8,144,72,2,16)
 MAIN_OVERVIEW=replace(OVERVIEW,height=240)
 OSC_EDITOR=replace(OVERVIEW,suffix='Editor',height=204)
-OSC_DETAIL=replace(DETAIL,suffix='EditorDetail',active_stride=OSC_EDITOR.active_stride)
+OSC_DETAIL=replace(DETAIL,suffix='EditorDetail')
 
 
 def editor_projection(osc):

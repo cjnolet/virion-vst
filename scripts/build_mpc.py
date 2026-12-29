@@ -26,7 +26,8 @@ def main():
     parser.add_argument('--sdk',type=Path,required=True)
     parser.add_argument('--target',choices=['native','all'],default='all')
     parser.add_argument('--package',action='store_true')
-    parser.add_argument('--dense-wavetable-paths',action='store_true',help='generate local 100-slice Path references from the installed wavetable resources')
+    parser.add_argument('--dense-wavetable-paths',action='store_true',
+                        help='use the 100-slice wavetable Path profile')
     parser.add_argument('--scope-paths',action='store_true',help='opt-in OSC-only Path renderer experiment; requires --dense-wavetable-paths')
     parser.add_argument('--full-host-parameters',action='store_true',help='retain the legacy VST parameter list in the standalone MPC package')
     parser.add_argument('--legacy-host-order',action='store_true',
@@ -42,6 +43,8 @@ def main():
     if args.dense_wavetable_paths and args.target!='all':parser.error('--dense-wavetable-paths requires --target all')
     if args.scope_paths and not args.dense_wavetable_paths:parser.error('--scope-paths requires --dense-wavetable-paths')
     if not (sdk/'framework/mpc_plugin.h').exists():parser.error('SDK framework not found')
+    sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
+    from mpc_dense_table_paths import DEFAULT_DEPTH_COUNT, HIGH_DEPTH_COUNT
     (ROOT/'build').mkdir(exist_ok=True)
     (PROJECT/'build').mkdir(exist_ok=True)
     order_profile=PROJECT/'Content/virion-parameter-order.profile'
@@ -101,19 +104,29 @@ def main():
     # resources. Reuse the SDK's JSON walker for its native skin format.
     runtime_skins=PROJECT/'build/FreqHeads - VST - Virion/Plugin Skins'
     compact_runtime=args.target=='all' and not args.full_host_parameters
+    table_paths=False
     if args.target=='all' and runtime_skins.is_dir():
-        runtime_order_profile=runtime_skins.parent/'Content/virion-parameter-order.profile'
+        content=runtime_skins.parent/'Content'
+        runtime_order_profile=content/'virion-parameter-order.profile'
         runtime_order_profile.unlink(missing_ok=True)
-        profile=runtime_skins.parent/'Content/virion-wavetable-paths.profile'
+        profile=content/'virion-wavetable-paths.profile'
         profile.unlink(missing_ok=True)
-        if args.dense_wavetable_paths:
+        table_paths=(content/'ti-wavetables.vwt').is_file() or all(
+            (content/name).is_file() for name in ('ti2-oscillators.tables','ti2-waves.t2w'))
+        if args.dense_wavetable_paths and not table_paths:
+            raise ValueError('Wavetable Path generation needs packaged wavetable resources')
+        if table_paths:
+            slices=str(HIGH_DEPTH_COUNT if args.dense_wavetable_paths else DEFAULT_DEPTH_COUNT)
             samples=ROOT/'build/dense-wavetable-samples.json'
+            table_env=dict(env,MPC_PLUGIN_FOLDER=str(runtime_skins.parent))
             with samples.open('w') as file:
-                subprocess.run([str(ROOT/'build/render-mpc-preview'),'--dense-table-samples'],env=env,stdout=file,check=True)
+                subprocess.run([str(ROOT/'build/render-mpc-preview'),'--dense-table-samples',slices],
+                               env=table_env,stdout=file,check=True)
             run([sys.executable,ROOT/'mpc-skin/scripts/mpc_dense_skin.py','--sdk',sdk,
-                 '--tui',runtime_skins/'TUI.json','--parameters',PROJECT/'parameters.json','--samples',samples])
+                 '--tui',runtime_skins/'TUI.json','--parameters',PROJECT/'parameters.json',
+                 '--samples',samples,'--slices',slices])
             profile.write_text('VIRION_WAVETABLE_PATHS_1\n')
-        scope_profile=runtime_skins.parent/'Content/virion-scope-paths.profile'
+        scope_profile=content/'virion-scope-paths.profile'
         scope_profile.unlink(missing_ok=True)
         if args.scope_paths:
             run([sys.executable,ROOT/'mpc-skin/scripts/mpc_scope_path_skin.py','--sdk',sdk,
@@ -189,7 +202,7 @@ def main():
         run([ROOT/'build/mpc-adapter-test','--factory-preset-resources-test'],environment=native_env)
         for test in ('--held-wavetable-position-test','--native-wavetable-surface-test'):
             run([ROOT/'build/mpc-adapter-test',test],environment=native_env)
-        if args.dense_wavetable_paths:
+        if table_paths:
             dense_env=env.copy();dense_env['MPC_PLUGIN_FOLDER']=str(runtime_skins.parent)
             run([ROOT/'build/mpc-adapter-test','--native-wavetable-path-test'],environment=dense_env)
         if args.scope_paths:

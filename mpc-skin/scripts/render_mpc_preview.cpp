@@ -1,17 +1,18 @@
 #define VIRION_ADAPTER_TEST
 #include "../../mpc/Virion/src/Virion.cpp"
+#include <charconv>
 #include <iostream>
 #include <iomanip>
-static int emitDenseTableSamples() {
+#include <string_view>
+static int emitDenseTableSamples(unsigned slices) {
     auto plugin=std::make_unique<Virion>(false);
-    constexpr unsigned slices=100,intervals=12;
+    constexpr unsigned intervals=12;
     const virion::Patch reference;
     std::cout<<std::setprecision(9)<<'[';
     for(unsigned id=0;id<virion::WavetableLibrary::tableCount;++id) {
         const auto table=plugin->previewTableReference(id);
-        if(!table.frames()){std::cerr<<"Missing reference for wavetable "<<id<<'\n';return 6;}
         if(id)std::cout<<',';
-        if(table.frames()==1){std::cout<<"null";continue;}
+        if(table.frames()<=1){std::cout<<"null";continue;}
         std::cout<<'[';
         for(unsigned layer=0;layer<slices;++layer) {
             if(layer)std::cout<<',';
@@ -19,7 +20,10 @@ static int emitDenseTableSamples() {
             const double depth=double(layer)/(slices-1);
             for(unsigned point=0;point<=intervals;++point) {
                 if(point)std::cout<<',';
-                std::cout<<table.sample(reference,0,double(point)/intervals,depth,true);
+                const double sample=table.sample(reference,0,double(point)/intervals,depth,true);
+                const double level=virion_native_graph::tableProjection(sample,depth);
+                constexpr int levels=virion_native_graph::levels;
+                std::cout<<float(virion_visual::quantize(level,levels))/float(levels-1);
             }
             std::cout<<']';
         }
@@ -30,7 +34,15 @@ static int emitDenseTableSamples() {
 }
 
 int main(int argc,const char* argv[]) {
-    if(argc==2 && std::string(argv[1])=="--dense-table-samples")return emitDenseTableSamples();
+    if(argc>=2 && std::string_view(argv[1])=="--dense-table-samples") {
+        unsigned slices=100;
+        if(argc==3) {
+            const std::string_view count=argv[2];
+            const auto parsed=std::from_chars(count.data(),count.data()+count.size(),slices);
+            if(parsed.ec!=std::errc{} || parsed.ptr!=count.data()+count.size() || slices<2)return 6;
+        } else if(argc!=2) return 6;
+        return emitDenseTableSamples(slices);
+    }
     // Capture canonical graph samples by visiting the logical preview pages.
     auto plugin=std::make_unique<Virion>(false);plugin->prepare(48000,128);
     std::array<float,128> l{},r{};float* outputs[]{l.data(),r.data()};

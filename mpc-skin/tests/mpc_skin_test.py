@@ -2731,18 +2731,20 @@ class MpcSkinTests(unittest.TestCase):
                             expected_cells+=2*cells
                         self.assertEqual(len(curves),expected_cells)
                         total_cells+=expected_cells
-                    self.assertEqual(total_cells,104)
+                    self.assertEqual(total_cells,140)
                     for layer in range(reference_layers):
                         position=layer/(reference_layers-1)
                         depth=focus_depths[int(position*8+.5)]
                         _,ref_left,ref_steps,_=mpc_native_table_surface._trace(projection,layer,None)
                         _,active_left,active_steps,_=mpc_native_table_surface._trace(projection,None,depth)
-                        self.assertEqual((ref_left,ref_steps),(active_left,active_steps))
-                    for row in range(mpc_dense_table_paths.DEPTH_COUNT):
-                        position=row/(mpc_dense_table_paths.DEPTH_COUNT-1)
+                        self.assertEqual(ref_left,active_left)
+                        self.assertEqual(ref_steps,tuple(a+b for a,b in zip(active_steps[::2],active_steps[1::2])))
+                    depth_count=mpc_dense_table_paths.DEFAULT_DEPTH_COUNT
+                    for row in range(depth_count):
+                        position=row/(depth_count-1)
                         depth=focus_depths[int(position*(len(focus_depths)-1)+.5)]
                         points,left,steps,_=mpc_native_table_surface._trace(projection,None,depth)
-                        path_x,_,_=mpc_dense_table_paths._geometry(projection,position)
+                        path_x=mpc_dense_table_paths._geometry(projection,position)
                         cell_x=[left]
                         for step in steps:
                             cell_x.extend([cell_x[-1]+offset*step for offset in (1,2,3)])
@@ -2913,9 +2915,12 @@ class MpcSkinTests(unittest.TestCase):
         finally:
             sys.path.pop(0)
         tui=json.loads((PROJECT/'skins/TUI.json').read_text(),object_pairs_hook=ui.Obj)
-        samples=[[((point%4)-1.5)/1.5 for point in range(mpc_dense_table_paths.POINTS_PER_CYCLE)]
-                 for _ in range(mpc_dense_table_paths.DEPTH_COUNT)]
-        tables=[samples]+[None]*(mpc_dense_table_paths.TABLE_COUNT-1)
+        depth_count=mpc_dense_table_paths.DEFAULT_DEPTH_COUNT
+        self.assertEqual(depth_count,51)
+        intervals=mpc_dense_table_paths.POINTS_PER_CYCLE-1
+        samples=[[.5+.2*math.sin(math.tau*point/intervals) for point in range(intervals+1)]
+                 for _ in range(depth_count)]
+        tables=[None,samples]+[None]*(mpc_dense_table_paths.TABLE_COUNT-2)
         mpc_dense_skin.install(ui,tui,self.params,tables)
         page=get(tui,'pageData')
         definitions={get(entry,'key'):get(entry,'value')
@@ -2926,8 +2931,15 @@ class MpcSkinTests(unittest.TestCase):
         for osc in range(2):
             for overview,projection in ((True,mpc_native_table_surface.MAIN_OVERVIEW),
                                         (False,mpc_native_table_surface.editor_projection(osc))):
-                expected=mpc_dense_table_paths.encode_table_paths(tables,projection)[0]
-                self.assertEqual(expected.count(' z'),100)
+                self.assertEqual(projection.active_intervals,12)
+                expected=mpc_dense_table_paths.encode_table_paths(tables,projection)[1]
+                self.assertEqual(expected.count(' z'),depth_count)
+                # Each drawn period must show a distinct sine peak. The old
+                # six-interval grid joined two equal samples into a plateau.
+                ribbon=expected.split(' z',1)[0].replace('m ','').replace(' l ',' ').split()
+                levels=list(map(int,ribbon[1::2]))
+                upper=levels[:len(levels)//2]
+                self.assertEqual(upper.count(min(upper)),2)
                 key=f'{mpc_native_table_surface.TABLE_COMPONENT}{projection.suffix}{osc}'
                 surface=get(definitions[key],'componentsData')
                 dense=next(node for node in surface
@@ -2935,12 +2947,13 @@ class MpcSkinTests(unittest.TestCase):
                 groups=[get(get(node,'componentData'),'type') for node in surface
                         if get(get(node,'componentData'),'name').startswith('Wavetable focus ')]
                 self.assertEqual(len(groups),9)
-                self.assertEqual(sum(len(get(definitions[group],'componentsData')) for group in groups),36)
+                self.assertEqual(sum(len(get(definitions[group],'componentsData')) for group in groups),72)
                 self.assertEqual(get(get(dense,'bounds'),'bounds'),f'0 0 {projection.span} {projection.height}')
                 handle=get(get(get(dense,'componentData'),'data'),'handleName')
                 index=byid[mpc_graphics.native_table_path_key(osc,overview)]
                 self.assertEqual(handle,f'Parameter {self.native_aliases.get(index,index)}')
-                self.assertEqual(replacements[handle][0],expected)
+                self.assertEqual(replacements[handle][0],'')
+                self.assertEqual(replacements[handle][1],expected)
                 handles.add(handle)
         self.assertEqual(len(handles),4)
 

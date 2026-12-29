@@ -1591,6 +1591,12 @@ void testSharedVisualCurveCache() {
 
 void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths=false) {
     using namespace virion;
+    for(double depth:{0.,.5,1.}) {
+        const double low=virion_native_graph::tableProjection(-1.,depth);
+        const double high=virion_native_graph::tableProjection(1.,depth);
+        check(low>0. && high<1. && high-low>=.299,
+              "wavetable projection increases the wave height at every depth with room for the stroke");
+    }
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(true);
     const bool hasTables=plugin->nativeOscillatorsReady() || bool(std::ifstream(mpc::contentPath("ti-wavetables.vwt")));
@@ -1767,7 +1773,7 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
         for(size_t point=0;point<ids.size();++point) {
             const int index=ids[point],physical=plugin->hostParameter(index);
             const bool used=point==virion_native_graph::tableFocusDepth ||
-                (point>=activeOffset && (point-activeOffset)%4==0);
+                (point>=activeOffset && (point-activeOffset)%2==0);
             if(compactDense && scopePaths && point<size_t(virion_scope_paths::intervals))
                 check(physical>=0 && physical<kNativeMpcParameterLimit && callbacks(index)==0,
                       "the opt-in OSC Path carriers stay bound and quiet while their wavetable surface is visible");

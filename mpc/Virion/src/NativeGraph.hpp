@@ -153,7 +153,7 @@ struct TableSource {
 
 inline double tableProjection(double sample,double position) {
     const double center=.76-.52*position;
-    const double amplitude=.11+.06*position;
+    const double amplitude=.15+.06*position;
     return center+amplitude*std::clamp(sample,-1.0,1.0);
 }
 // Keep the source control count aligned with mpc_source_grid.controls().

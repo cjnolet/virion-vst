@@ -4,13 +4,13 @@ import json
 from pathlib import Path
 import sys
 
-from mpc_dense_table_paths import DEPTH_COUNT, TABLE_COUNT, encode_table_paths
+from mpc_dense_table_paths import DEFAULT_DEPTH_COUNT, HIGH_DEPTH_COUNT, TABLE_COUNT, encode_table_paths
 from mpc_graphics import NATIVE_MPC_PARAMETER_LIMIT, native_mpc_parameter_aliases, native_table_path_key
 from mpc_navigation import get
 from mpc_native_table_surface import DETAIL, OSC_EDITOR, OVERVIEW, TABLE_COMPONENT, TABLE_REFERENCE_COMPONENT, editor_projection, overview_projection
 
 
-def install(ui, tui, parameters, samples):
+def install(ui, tui, parameters, samples, depth_count=DEFAULT_DEPTH_COUNT):
     page=get(tui,'pageData')
     definitions=get(get(page,'componentDefinitions'),'localComponentDefinitions')
     definitions_by_key={get(item,'key'):get(item,'value') for item in definitions}
@@ -43,9 +43,9 @@ def install(ui, tui, parameters, samples):
             raise ValueError(f'Incomplete editor and overview geometry for OSC {osc+1}')
         for projection in (detail,overview):
             if projection not in paths_by_projection:
-                paths=encode_table_paths(samples,projection)
+                paths=encode_table_paths(samples,projection,depth_count)
                 for table,path in zip(samples,paths,strict=True):
-                    if path.count(' z')!=(0 if table is None else DEPTH_COUNT):
+                    if path.count(' z')!=(0 if table is None else depth_count):
                         raise ValueError('Incomplete wavetable reference geometry')
                 paths_by_projection[projection]=paths
             paths=paths_by_projection[projection]
@@ -85,20 +85,23 @@ def main():
     parser.add_argument('--tui',type=Path,required=True)
     parser.add_argument('--parameters',type=Path,required=True)
     parser.add_argument('--samples',type=Path,required=True)
+    # Keep the standalone exporter/installer pair's 100-slice default. The
+    # release wrapper passes the package's slice count explicitly.
+    parser.add_argument('--slices',type=int,choices=(DEFAULT_DEPTH_COUNT,HIGH_DEPTH_COUNT),default=HIGH_DEPTH_COUNT)
     args=parser.parse_args()
     sys.path.insert(0,str(args.sdk/'tools'))
     import gen_ui as ui
 
     base=args.tui.read_text()
     tui=json.loads(base,object_pairs_hook=ui.Obj)
-    paths=install(ui,tui,json.loads(args.parameters.read_text()),json.loads(args.samples.read_text()))
+    paths=install(ui,tui,json.loads(args.parameters.read_text()),json.loads(args.samples.read_text()),args.slices)
     # The SDK escapes newlines inside strings. Remove only its layout padding,
     # preserving the ordered keys and repeated version fields in the skin.
     result=''.join(line.lstrip(' ') for line in ui.dump_json(tui).split('\n'))+'\n'
     temporary=args.tui.with_name('.dense-TUI.json')
     temporary.write_text(result)
     temporary.replace(args.tui)
-    print(f'Dense wavetable skin: {DEPTH_COUNT} reference slices, {paths} native Path bindings, {len(result.encode()):,} TUI bytes')
+    print(f'Dense wavetable skin: {args.slices} reference slices, {paths} native Path bindings, {len(result.encode()):,} TUI bytes')
 
 
 if __name__=='__main__':
