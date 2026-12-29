@@ -3752,7 +3752,7 @@ private:
                 const auto renderBudget=renderNoteBudget_.load(std::memory_order_acquire);
                 const bool voiceBudget=renderBudget.adaptive;
                 const auto complexity=virion_patch_complexity::estimate(patch,voiceBudget,false,
-                    envelopeReady_?&envelopeVisualTables_:nullptr,rate);
+                    envelopeReady_?&envelopeVisualTables_:nullptr,rate,analogBoostReady_);
                 if(graphs) {
                     unsigned recalculate=graphs;
                     unsigned nativeRequired=0;
@@ -3949,6 +3949,13 @@ private:
             std::ifstream input(mpc::contentPath("ti2-effect-presets.tables"));
             virion::ti2::EffectPresets presets;
             if(input && virion::ti2::loadEffectPresets(input,presets))engine_.setTI2EffectPresets(presets);
+        }
+        {
+            std::ifstream input(mpc::contentPath("ti2-analog-boost.bin"),std::ios::binary);
+            if(input) {
+                auto tables=std::make_shared<virion::ti2::AnalogBoostTables>();
+                analogBoostReady_=tables->load(input) && engine_.setTI2AnalogBoostResource(std::move(tables));
+            }
         }
         {
             std::ifstream input(mpc::contentPath("ti2-filter.tables"));virion::ti2::FilterTables tables;
@@ -4892,7 +4899,7 @@ private:
     std::atomic<UsableNotesReadout> usableNoteReadout_{UsableNotesReadout{}};
     std::atomic<bool> voiceBankBlockSupported_{false};
     bool wasPlaying_=false;
-    bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false;
+    bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false,analogBoostReady_=false;
     inline static constexpr auto kFactoryTransientParameters=[] {
         std::array<bool,kParamCount> result{};
         for(const int index:kVisualBank0)result[size_t(index)]=true;

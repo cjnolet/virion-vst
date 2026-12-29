@@ -59,8 +59,28 @@ void verifyMintCabinetOrder() {
         }
         check(differs,"Cabinet is audible with the legacy Mint profile");
 
+        auto cabinetOnly=settings;
+        cabinetOnly.distortionType=0;
+        auto dryMint=settings;
+        dryMint.distortionMix=0.;
+        combined.setSettings(cabinetOnly,120.,true,true);
+        combined.reset();
+        mint.setSettings(dryMint,120.,true,true);
+        mint.reset();
+        differs=false;
+        for (unsigned frame=0; frame<1024; ++frame) {
+            const Stereo input{frame==0?.1:0.,frame==40?-.07:0.};
+            const auto off=combined.process(input);
+            const auto zeroMix=mint.process(input);
+            check(off.left==zeroMix.left && off.right==zeroMix.right,
+                  "Cabinet sounds the same with Distortion Off or Mint Mix zero");
+            differs|=off.left!=input.left || off.right!=input.right;
+        }
+        check(differs,"Cabinet stays active when Distortion is Off");
+
         combined.setSettings(mintOnly,120.,true,true);
         combined.reset();
+        mint.setSettings(mintOnly,120.,true,true);
         mint.reset();
         for (unsigned frame=0; frame<512; ++frame) {
             const Stereo input{frame==0 ? .1 : 0.,0.};
@@ -87,10 +107,10 @@ void verifyTIShifterBeforeOldRateReducer() {
 
                 Effects effects;
                 effects.prepare(rate);
-                effects.setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(96));
                 effects.setSettings(settings,120.,true,true);
                 ExtendedEffects shifter;
                 shifter.prepare(rate);
+                shifter.setTICarrierFilterBankProfile(true);
                 shifter.setSettings(settings,120.);
                 ti2::LegacyDistortion reducer;
                 reducer.prepare(rate);
@@ -109,6 +129,183 @@ void verifyTIShifterBeforeOldRateReducer() {
         }
     }
 }
+void verifyTICarrierControls() {
+    auto settings=dry();
+    settings.expanded=false;
+    settings.filterBankType=2;
+    settings.filterBankMix=1.;
+    settings.frequencyShiftHz=144.;
+    const auto capture=[](EffectsSettings settings,unsigned legacyMask=0) {
+        Effects effects;
+        effects.prepare(48000.);
+        effects.setTILegacyModules(legacyMask);
+        effects.setSettings(settings,120.,true,true);
+        std::vector<Stereo> result(16800);
+        for(unsigned i=0;i<result.size();++i) {
+            const double input=.1*std::cos(2*pi*440*i/48000.);
+            result[i]=effects.process({input,input});
+        }
+        return result;
+    };
+    const auto component=[](const std::vector<Stereo>& pcm,double hz) {
+        double real=0.,imaginary=0.;
+        for(unsigned i=4800;i<pcm.size();++i) {
+            const double phase=2*pi*hz*i/48000.;
+            real+=pcm[i].left*std::cos(phase);
+            imaginary+=pcm[i].left*std::sin(phase);
+        }
+        return std::hypot(real,imaginary);
+    };
+    settings.filterBankShapeL=-1.;
+    const auto down=capture(settings);
+    const auto withRoute=capture(settings,Effects::tiLegacyModuleForMatrixDestination(96));
+    check(difference(down,withRoute)==0.,"static TI Frequency Shifter works without a target assignment");
+    settings.filterBankShapeL=1.;
+    const auto up=capture(settings);
+    check(component(down,296.)>3.*component(down,584.) && component(up,584.)>3.*component(up,296.),
+          "left Shape selects the lower or upper sideband in the recovered carrier profile");
+    for(unsigned i=0;i<up.size();++i)
+        check(up[i].right==down[i].right,"shifter left Shape leaves the right channel unchanged");
+
+    settings.filterBankType=1;
+    settings.filterBankFrequencyHz=20.*std::exp2(10.*94./127.);
+    const auto ring=capture(settings);
+    check(component(ring,295.43)>100.*component(ring,440.),"static TI Ring uses the A277 carrier");
+    settings.filterBankMix=0.;
+    const auto mixZero=capture(settings);
+    settings.filterBankType=0;
+    check(difference(mixZero,capture(settings))==0.,"Ring Mix zero preserves the bypass PCM");
+    settings.filterBankType=1;
+    settings.filterBankMix=1.;
+    settings.filterBankFrequencyHz=20.*std::exp2(10.*64./127.);
+    check(difference(mixZero,capture(settings))==0.,"center Ring carrier keeps the native dry level");
+
+    Effects switched;
+    switched.prepare(48000.);
+    settings.filterBankType=2;
+    switched.setSettings(settings,120.,true,true);
+    switched.process({.2,-.1});
+    settings.filterBankType=1;
+    switched.setSettings(settings,120.,true,true);
+    switched.process({});
+    settings.filterBankType=2;
+    switched.setSettings(settings,120.,true,true);
+    for(unsigned frame=0;frame<128;++frame) {
+        const auto sample=switched.process({});
+        check(sample.left==0. && sample.right==0.,"wet Ring and Shifter transitions discard old quadrature history");
+    }
+}
+
+void verifyTIEqualizerAfterCarrier() {
+    for(unsigned type:{1u,2u}) {
+        auto settings=dry();
+        settings.expanded=false;
+        settings.filterBankType=static_cast<uint8_t>(type);
+        settings.filterBankMix=1.;
+        settings.filterBankFrequencyHz=20.*std::exp2(10.*127./127.);
+        settings.frequencyShiftHz=10626.63;
+        settings.filterBankShapeL=settings.filterBankShapeR=1.;
+        settings.eqHighFrequencyHz=3000.;
+        settings.eqHighGainDb=6.;
+        Effects full;
+        full.prepare(48000.);
+        full.setSettings(settings,120.,true,true);
+        ExtendedEffects stages;
+        stages.prepare(48000.);
+        stages.setTICarrierFilterBankProfile(true);
+        stages.setTIEqualizerProfile(true);
+        stages.setSettings(settings,120.);
+        for(unsigned i=0;i<2048;++i) {
+            const Stereo input{.1*std::sin(2*pi*440*i/48000.),.05*std::cos(2*pi*550*i/48000.)};
+            const auto expected=stages.processTIEqualizer(stages.processTIFilterBank(input));
+            const auto actual=full.process(input);
+            check(actual.left==expected.left && actual.right==expected.right,
+                  "original EQ receives the output of the Ring and Frequency Shifter inserts");
+        }
+    }
+}
+
+void verifyTIRotaryMix() {
+    auto settings=dry();
+    settings.expanded=false;
+    settings.chorusType=6;
+    settings.chorusDepthMs=3.;
+    settings.chorusDelayMs=.05+39.95*64./127.;
+    const auto capture=[](const EffectsSettings& value) {
+        Effects effects;
+        effects.prepare(48000.);
+        effects.setSettings(value,120.,true,true);
+        return render(effects);
+    };
+    const auto dryBatch=capture(settings);
+    settings.chorusMix=1.;
+    check(difference(dryBatch,capture(settings))==0.,"Rotary ignores the ordinary Chorus Mix A105");
+    settings.chorusSecondaryMix=1.;
+    const auto wetBatch=capture(settings);
+    check(difference(dryBatch,wetBatch)>1.,"Rotary plays with A104 wet and no modulation assignment");
+    settings.chorusMix=0.;
+    check(difference(wetBatch,capture(settings))==0.,"wet Rotary still ignores A105");
+    const auto micAngle=[](EffectsSettings values) {
+        Effects fx;
+        fx.prepare(48000.);
+        fx.setSettings(values,120.,true,true);
+        double side=0.;
+        for(unsigned i=0;i<2048;++i) {
+            const double signal=.1*std::sin(2*pi*440*i/48000.);
+            const auto output=fx.process({signal,signal});
+            side+=std::abs(output.left-output.right);
+        }
+        return side;
+    };
+    check(micAngle(settings)<1.e-10,"central TI mic angle keeps mono input centered");
+    settings.chorusDelayMs=40.;
+    check(micAngle(settings)>1.e-3,"moving TI mic angle changes the channel relationship");
+}
+
+void verifyTIAnalogBoostResource() {
+    std::string data="VIRABQ22";
+    const auto append=[&](std::uint32_t word) {
+        for(unsigned shift=0;shift<32;shift+=8)data.push_back(char((word>>shift)&255));
+    };
+    for(std::uint32_t word:{1u,64u,48000u,0u,128u,128u,3u,22u,49152u,196608u,0u,0u,1u,0u})append(word);
+    for(unsigned i=0;i<virion::ti2::AnalogBoostTables::count;++i) {
+        append(1u<<21);append(0);append(1u<<20);
+    }
+    auto resource=std::make_shared<ti2::AnalogBoostTables>();
+    std::istringstream input(data);
+    check(resource->load(input),"valid synthetic Analog Boost resource loads");
+    std::istringstream trailing(data+"x");
+    check(!resource->load(trailing) && resource->ready(),"invalid resource cannot replace a valid table");
+    Effects fx;
+    fx.prepare(48000.);
+    check(fx.setTI2AnalogBoostResource(resource),"Analog Boost accepts an immutable resource");
+    auto settings=dry();
+    settings.expanded=false;
+    settings.characterType=0;
+    settings.characterAmount=1.;
+    fx.setSettings(settings,120.,true,true);
+    auto sample=fx.process({.5,-.25});
+    check(sample.left==.25 && sample.right==-.125,"Analog Boost scales both original input words independently");
+    sample=fx.process({0.,0.});
+    check(sample.left==.0625 && sample.right==-.03125,"Analog Boost carries the signed output feedback");
+    settings.characterAmount=0.;
+    fx.setSettings(settings,120.,true,true);
+    sample=fx.process({.5,-.25});
+    check(sample.left==.5 && sample.right==-.25,"Analog Boost Amount zero bypasses the insert");
+    settings.characterAmount=1.;
+    fx.setSettings(settings,120.,true,true);
+    sample=fx.process({0.,0.});
+    check(sample.left==0. && sample.right==0.,"Analog Boost bypass clears history before re-enable");
+    fx.prepare(44100.);
+    fx.setSettings(settings,120.,true,true);
+    sample=fx.process({.5,-.25});
+    check(sample.left==.5 && sample.right==-.25,"Analog Boost bypasses a nonqualified DSP rate");
+    fx.prepare(48000.);
+    fx.setSettings(settings,120.,true,true);
+    sample=fx.process({0.,0.});
+    check(sample.left==0. && sample.right==0.,"returning to the qualified DSP rate starts with empty history");
+}
+
 void verifyTITapeClocks() {
     for (const double rate : {44100.,48000.}) {
         Effects effects;
@@ -772,6 +969,10 @@ int main(){
     verifyTriangleFold();
     verifyMintOverdrive();
     verifyMintCabinetOrder();
+    verifyTICarrierControls();
+    verifyTIEqualizerAfterCarrier();
+    verifyTIRotaryMix();
+    verifyTIAnalogBoostResource();
     verifyDeferredDistortionPatchVolume();
     verifySelectiveTIModules();
     verifySelectiveTITailModules();

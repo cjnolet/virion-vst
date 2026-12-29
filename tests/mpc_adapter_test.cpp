@@ -4307,7 +4307,11 @@ void testOscillatorTypes() {
         if(isRetiredLegacyModulationParameter(index))continue;
         const auto& p=plugin->param(index);
         for(unsigned char value:p.id)byte(value);byte(0);
-        for(float value:{p.min,p.max,p.def,p.skew}) {
+        // FILTER now opens on Common. Verify that UI default separately and
+        // retain the original fingerprint for the remaining parameter fields.
+        const bool filterSettings=p.id=="ui.filter.settings";
+        if(filterSettings)check(p.def==1,"FILTER opens on its Common page");
+        for(float value:{p.min,p.max,filterSettings?0.f:p.def,p.skew}) {
             uint32_t bits=0;std::memcpy(&bits,&value,sizeof(bits));
             for(unsigned shift=0;shift<32;shift+=8)byte(uint8_t(bits>>shift));
         }

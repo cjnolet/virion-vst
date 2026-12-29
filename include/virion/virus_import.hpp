@@ -4,24 +4,13 @@
 #include "virus_calibration.hpp"
 #include "virus_performance.hpp"
 #include "ti2_classic_controls.hpp"
+#include "ti2_filterbank_carrier.hpp"
 
 namespace virion {
 // Filter Bank carrier measurements follow a two-step exponential table.
 // The center interval interpolates between zero and the first 8-step anchor.
 inline double virusFilterBankShiftHz(unsigned raw) {
-    const int signedDistance=static_cast<int>(std::min(raw,127u))-64;
-    const unsigned distance=unsigned(std::abs(signedDistance));
-    const auto anchor=[](unsigned index) {
-        return 12000.*std::exp2((static_cast<int>(index)-64)*(3./16.));
-    };
-    double carrier;
-    if (distance<8) carrier=anchor(8)*(distance/8.);
-    else {
-        const unsigned base=distance & ~1u;
-        carrier=anchor(base);
-        if (distance!=base) carrier=.5*(carrier+anchor(base+2));
-    }
-    return signedDistance<0?-carrier:carrier;
+    return ti2::filterBankCarrierHz(raw);
 }
 // TI EQ gain controls use quarter-dB steps and expand the final MIDI value
 // to +16 dB. This maps imported controls only; native EQ keeps its wider range.
@@ -433,7 +422,8 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         if(unison) warn(patch.ti2UnisonMix?
             "Fixed-phase unison uses coherent lane starts and the recovered sum/pan/taper law; complete tuning and voice parity remain unvalidated.":
             "Free-phase unison uses native detune/pan distributions; TI allocation and LFO-phase offsets remain uncalibrated.");
-        if (source.parameters[508] || source.parameters[510]) warn("External input/Atomizer modes are not synthesized.");
+        if (source.parameters[508]) warn("Original external-input routing requires an audio input.");
+        if (source.parameters[510]) warn("Original key-triggered external Atomizer is unavailable. Expanded Effects offers a separate synth-bus loop.");
     }
     // Preserve the established render path until Expanded Effects is enabled.
     // These physical mappings are native approximations, not recovered TI laws.

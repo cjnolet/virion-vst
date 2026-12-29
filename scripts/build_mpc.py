@@ -36,6 +36,7 @@ def main():
     parser.add_argument('--ti2-envelopes',type=Path,help='private extracted envelope tables')
     parser.add_argument('--ti2-filters',type=Path,help='private extracted filter tables')
     parser.add_argument('--ti2-arp',type=Path,help='private extracted arpeggiator patterns')
+    parser.add_argument('--ti2-analog-boost',type=Path,help='private extracted 48 kHz Analog Boost tables')
     args=parser.parse_args();sdk=args.sdk.resolve()
     if args.package and args.target!='all':parser.error('--package requires --target all')
     if args.dense_wavetable_paths and args.target!='all':parser.error('--dense-wavetable-paths requires --target all')
@@ -52,7 +53,8 @@ def main():
     if effect_resource.exists():shutil.copy2(effect_resource,PROJECT/'Content/ti2-effect-presets.tables')
     if bool(args.ti2_oscillators)!=bool(args.ti2_waves):parser.error('--ti2-oscillators and --ti2-waves must be supplied together')
     resources=[(args.ti2_oscillators,'ti2-oscillators.tables'),(args.ti2_waves,'ti2-waves.t2w'),
-               (args.ti2_envelopes,'ti2-envelope.tables'),(args.ti2_filters,'ti2-filter.tables'),(args.ti2_arp,'ti2-arpeggiator.patterns')]
+               (args.ti2_envelopes,'ti2-envelope.tables'),(args.ti2_filters,'ti2-filter.tables'),(args.ti2_arp,'ti2-arpeggiator.patterns'),
+               (args.ti2_analog_boost,'ti2-analog-boost.bin')]
     for source,_ in resources:
         if source and not source.is_file():parser.error(f'resource not found: {source}')
     for source,name in resources:

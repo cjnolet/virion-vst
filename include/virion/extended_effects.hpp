@@ -5,6 +5,7 @@
 #include "ti2_effect_presets.hpp"
 #include "ti2_effect_send.hpp"
 #include "ti2_equalizer_controls.hpp"
+#include "ti2_filterbank_carrier.hpp"
 #include "ti2_vari_slope.hpp"
 #include <complex>
 
@@ -74,6 +75,15 @@ public:
     bool usesTIVariSlope() const {
         return tiVariSlopeProfile_ && settings_.filterBankType==ti2::bpVariSlopeType;
     }
+    void setTICarrierFilterBankProfile(bool enabled) {
+        if(tiCarrierFilterBankProfile_==enabled)return;
+        tiCarrierFilterBankProfile_=enabled;
+        settingsPrepared_=false;
+        resetModule(EffectModule::filterBank);
+    }
+    bool usesTICarrierFilterBank() const noexcept {
+        return tiCarrierFilterBankProfile_ && (settings_.filterBankType==1 || settings_.filterBankType==2);
+    }
     // Copy the table for both return paths. Expanded Effects remains an
     // independent comparison option.
     void setTI2SendCurve(const std::array<std::int32_t,33>* sustain, bool expanded){
@@ -97,7 +107,9 @@ public:
         settingsPrepared_=true;
 
         if(next.atomizerMode!=settings_.atomizerMode || next.atomizerBeats!=settings_.atomizerBeats){atomizerAnchored_=false;atomizerPhase_=0;}
-        if(tiVariSlopeProfile_ && (next.filterBankType==ti2::bpVariSlopeType)!=usesTIVariSlope())
+        if((tiVariSlopeProfile_ && (next.filterBankType==ti2::bpVariSlopeType)!=usesTIVariSlope()) ||
+           (tiCarrierFilterBankProfile_ && next.filterBankType!=settings_.filterBankType &&
+            (usesTICarrierFilterBank() || next.filterBankType==1 || next.filterBankType==2)))
             resetModule(EffectModule::filterBank);
         else if(usesTIVariSlope() && !next.filterBankEnabled)
             resetVariSlope();
@@ -128,7 +140,10 @@ public:
         const bool filterBankChanged = next.filterBankFrequencyHz != settings_.filterBankFrequencyHz ||
             next.filterBankResonanceQ != settings_.filterBankResonanceQ || next.combNote != settings_.combNote ||
             (usesTIVariSlope() && (next.filterBankShapeL!=settings_.filterBankShapeL ||
-                                   next.filterBankSlope!=settings_.filterBankSlope));
+                                   next.filterBankSlope!=settings_.filterBankSlope)) ||
+            (usesTICarrierFilterBank() && (next.filterBankMix!=settings_.filterBankMix ||
+                next.frequencyShiftHz!=settings_.frequencyShiftHz || next.filterBankShapeL!=settings_.filterBankShapeL ||
+                next.filterBankShapeR!=settings_.filterBankShapeR));
         const bool driveChanged = next.drive != settings_.drive;
         settings_ = next;
         if (midEqChanged)
@@ -174,8 +189,8 @@ public:
         if(active(EffectModule::phaser))phaserPhase_=fract(phaserPhase_+settings_.phaserRateHz/rate_);
         return {result[0],result[1]};
     }
-    Stereo processTIChorus(Stereo input,std::array<DelayLine,2>& history,double phase,double depth,double mix) {
-        const auto result=chorus({input.left,input.right},history,phase,depth,mix);
+    Stereo processTIChorus(Stereo input,std::array<DelayLine,2>& history,double phase,double depth,double mix,bool rotaryMix=false) {
+        const auto result=chorus({input.left,input.right},history,phase,depth,mix,rotaryMix);
         return {result[0],result[1]};
     }
     Stereo processTIDelay(Stereo input,std::array<DelayLine,2>& history,double seconds,double feedback,double mix,bool sendCurve,bool classicBandwidthBypass=false) {
@@ -346,19 +361,23 @@ private:
         const double mid=(x[0]+x[1])*.5,side=(x[0]-x[1])*.5*(1+2*settings_.characterAmount);
         x={mid+side,mid-side};
     }
-    std::array<double,2> chorus(std::array<double,2> x,std::array<DelayLine,2>& history,double phase,double depth,double mix) {
+    std::array<double,2> chorus(std::array<double,2> x,std::array<DelayLine,2>& history,double phase,double depth,double mix,bool rotaryMix=false) {
         const auto& s=settings_;
         if(admit(EffectModule::chorus,s.chorusEnabled&&s.chorusType&&mix>0)){
             recordWetWork(EffectModule::chorus);
+            const double rotaryAngle=rotaryMix?((s.chorusDelayMs-.05)*(127./39.95)-64.)/128.:0.;
             for(unsigned c=0;c<2;++c){double wet=0;unsigned voices=s.chorusType==3?4:s.chorusType==4?3:1;
-                for(unsigned n=0;n<voices;++n){const double offset=c*.25+n/double(voices);double mod=wave(s.chorusWaveform,phase+offset);
-                    const double age=rate_*std::clamp(.001*s.chorusDelayMs+.001*depth*mod,.00002,.08);
+                for(unsigned n=0;n<voices;++n){const double offset=c*(rotaryMix?rotaryAngle:.25)+n/double(voices);double mod=wave(s.chorusWaveform,phase+offset);
+                    const double age=rate_*std::clamp((rotaryMix?.012:.001*s.chorusDelayMs)+.001*depth*mod,.00002,.08);
                     wet+=history[c].read(age)/voices;}
                 history[c].write(softLimit(x[c]+s.chorusFeedback*chorusFeedback_[c]));chorusFeedback_[c]=wet;
                 if(s.chorusType==2)wet=std::tanh(1.4*wet)/1.4;
                 if(s.chorusType==4){const double a=chorusPole_;chorusLow_[c]+=a*(wet-chorusLow_[c]);wet=chorusLow_[c]*(1-s.chorusBalance)+ (wet-chorusLow_[c])*(1+s.chorusBalance);}
-                if(s.chorusType==6)wet*=.7+.3*std::sin(2*pi*(phase+c*.5));
-                const double mixed=s.chorusType==5?wet:blend(x[c],wet,mix);x[c]=mixed+s.chorusSecondaryMix*.25*history[c].read(rate_*.0037);
+                if(s.chorusType==6)wet*=.7+.3*std::sin(2*pi*(phase+c*(rotaryMix?rotaryAngle:.5)));
+                const double mixed=s.chorusType==5?wet:blend(x[c],wet,mix);
+                // With the original Rotary selector, secondary mix is its
+                // main wet control (A104). There is no second mix at A105.
+                x[c]=rotaryMix?mixed:mixed+s.chorusSecondaryMix*.25*history[c].read(rate_*.0037);
             }
         }
         return x;
@@ -424,6 +443,7 @@ private:
     std::array<double,2> filterBank(std::array<double,2> x){
         const auto& s=settings_;if(!admit(EffectModule::filterBank,s.filterBankEnabled&&s.filterBankType&&s.filterBankMix>0))return x;
         recordWetWork(EffectModule::filterBank);
+        if(usesTICarrierFilterBank())return carrierFilterBank(x);
         const double shift=s.frequencyShiftHz,ringHz=s.filterBankFrequencyHz;
         ringPhase_=fract(ringPhase_+(s.filterBankType==2?shift:ringHz)/rate_);
         for(unsigned c=0;c<2;++c){const double dry=x[c],p=ringPhase_+c*s.filterBankStereoPhase/360;double wet=dry;
@@ -440,6 +460,34 @@ private:
             }
             x[c]=blend(dry,finite(wet),s.filterBankMix);
         }++sample_;return x;
+    }
+    std::array<double,2> carrierFilterBank(std::array<double,2> x) {
+        const bool shifting=settings_.filterBankType==2;
+        if(carrierHz_==0.)return x;
+        ringPhase_=fract(ringPhase_+carrierHz_/rate_);
+        for(unsigned channel=0;channel<2;++channel) {
+            const double phase=2*pi*(ringPhase_+channel*settings_.filterBankStereoPhase/360.);
+            const double cosine=std::cos(phase);
+            double wet;
+            if(shifting) {
+                // Retain the existing quadrature FIR and its delay. Shape
+                // controls the blend between the two analytic sidebands.
+                auto& history=hilbertHistory_[channel];
+                history[sample_%63]=x[channel];
+                double quadrature=0.;
+                for(unsigned n=0;n<63;++n)quadrature+=hilbert_[n]*history[(sample_+63-n)%63];
+                const double inPhase=history[(sample_+63-31)%63]*cosine;
+                const double rotated=quadrature*std::sin(phase);
+                const auto& shape=shifterShapeWeights_[channel];
+                wet=shape[0]*(inPhase+rotated)+shape[1]*(inPhase-rotated);
+            } else {
+                constexpr double equalRms=1.4142135623730950488;
+                wet=equalRms*x[channel]*cosine;
+            }
+            x[channel]=carrierMix_[0]*x[channel]+carrierMix_[1]*finite(wet);
+        }
+        ++sample_;
+        return x;
     }
     std::array<double,2> delay(std::array<double,2> x,std::array<DelayLine,2>& history,bool applySendCurve,double seconds,double feedback,double mix,bool classicBandwidthBypass=false){
         const auto& s=settings_;
@@ -550,6 +598,17 @@ private:
     }
     void configureFilterBank() {
         const auto& s=settings_;
+        if(usesTICarrierFilterBank()) {
+            const bool shifting=s.filterBankType==2;
+            carrierHz_=shifting?s.frequencyShiftHz:ti2::ringCarrierHz(s.filterBankFrequencyHz);
+            carrierMix_=ti2::filterBankCarrierMix(s.filterBankMix,shifting);
+            for(unsigned channel=0;channel<2;++channel) {
+                double shape=channel?s.filterBankShapeR:s.filterBankShapeL;
+                if(shape>0.)shape=std::min(1.,shape*(64./63.));
+                const double angle=(1.+shape)*pi/4.;
+                shifterShapeWeights_[channel]={std::cos(angle),std::sin(angle)};
+            }
+        }
         if(usesTIVariSlope() && s.filterBankEnabled)configureVariSlope();
         bankPoleCoefficient_=1-std::exp(-2*pi*std::min(s.filterBankFrequencyHz,rate_*.4)/rate_);
         const double frequency=16.3515978313*std::exp2(s.combNote/12);combAge_=rate_/frequency;
@@ -655,6 +714,10 @@ private:
     std::array<unsigned,2> rateCounter_{};std::array<std::array<double,6>,2> phaserState_{},bankPole_{};
     std::array<std::array<double,3>,2> bankLow_{},bankBand_{};
     std::array<std::array<double,63>,2> hilbertHistory_{};std::array<double,63> hilbert_{};
+    double carrierHz_=0.;
+    std::array<double,2> carrierMix_{};
+    std::array<std::array<double,2>,2> shifterShapeWeights_{};
+    bool tiCarrierFilterBankProfile_=false;
     std::array<std::array<double,4>,2> reverbDamp_{},reverbLengths_{},diffuserLengths_{};
 };
 } // namespace virion
