@@ -140,10 +140,13 @@ inline int32_t voiceSaturationLookup(const std::array<int32_t,N>& curve,int64_t 
 inline int32_t hardVoiceSaturation(const FilterTables& tables,int32_t sample,int32_t postGain) {
     return voiceSaturationLookup(tables.hardCurve,std::clamp(sample,-8388608,8388607),postGain);
 }
-inline int32_t shaperVoiceSaturation(const FilterTables& tables,int32_t sample,int32_t postGain) {
+inline int32_t shaperSaturation(const std::array<int32_t,130>& curve,int32_t sample,int32_t postGain) {
     // The left shift wraps in the signed 24-bit table coordinate.
     const auto coordinate=dsp_lab::sign_extend((uint32_t(sample)<<6)&0xffffff,24);
-    return voiceSaturationLookup(tables.shaperCurve,coordinate,postGain);
+    return voiceSaturationLookup(curve,coordinate,postGain);
+}
+inline int32_t shaperVoiceSaturation(const FilterTables& tables,int32_t sample,int32_t postGain) {
+    return shaperSaturation(tables.shaperCurve,sample,postGain);
 }
 // Digital uses the measured pre-drive twice and a separate post-drive table.
 inline int32_t digitalVoiceSaturation(int32_t sample,const HardVoiceSaturationDrive& drive) {

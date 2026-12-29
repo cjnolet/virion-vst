@@ -261,6 +261,7 @@ public:
             }
         }
         ti2FilterTables_=tables;ti2FiltersLoaded_=true;
+        effects_.setTI2WaveShaperTables(tables);
         ++filterTableGeneration_;invalidateFilterDesignCache();
         for(auto& voice:voices_)for(auto& lane:voice.lanes){lane.filter1={};lane.filter2={};lane.saturation={};}
         refreshPatchComplexity();
@@ -711,7 +712,9 @@ private:
             auto& state = selected->lanes[lane];
             state.allocationPhase=allocation[lane];
             state.noise = Noise(static_cast<std::uint32_t>(serial_ + lane * 104729));
-            const double phase = std::fmod(lane * 0.6180339887498948, 1.0) * patch_.unisonPhaseSpread;
+            // Empirical constant-angle approximation for two coincident Classic sine lanes.
+            const double phase = usesTIFreePhaseSineUnison(patch_) && lane == 1
+                ? 113.0 / 128.0 : std::fmod(lane * 0.6180339887498948, 1.0) * patch_.unisonPhaseSpread;
             const bool freeClassic=!patch_.ti2PitchControls && patch_.ti2OscInitPhase==0;
             const auto initial=[&](Waveform wave,size_t osc){return freeClassic&&wave==Waveform::classic?phase+classicFreePhase_[osc]:phase;};
             state.osc1.reset(initial(patch_.oscillator1,0));state.osc2.reset(initial(patch_.oscillator2,1)+phaseOffset);

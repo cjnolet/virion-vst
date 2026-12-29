@@ -310,6 +310,17 @@ inline double filterCutoffMaximum(const Patch& patch,double sampleRate,unsigned 
     const bool recovered=recoveredTI2Filter(patch,which) || analogFilterMode(which?patch.filter2Mode:patch.filter1Mode);
     return recovered?std::max(20480.0,sampleRate*.45):sampleRate*.45;
 }
+inline bool usesTIFreePhaseSineUnison(const Patch& patch) {
+    const bool source1 = patch.oscillatorMix == 0.0 && patch.oscillator1 == Waveform::sine;
+    const bool source2 = patch.oscillatorMix == 1.0 && patch.oscillator2 == Waveform::sine;
+    return patch.ti2PitchControls && patch.ti2OscInitPhase == 0 &&
+           patch.unison == UnisonCount::two && patch.unisonDetuneCents == 0.0 &&
+           patch.unisonPhaseSpread == 0.75 && (source1 || source2) &&
+           !patch.oscillatorSync && patch.ringModLevel == 0.0 &&
+           patch.subLevel == 0.0 && patch.noiseLevel == 0.0 &&
+           patch.oscillator3Routing == Oscillator3Routing::off;
+}
+
 inline Patch sanitized(Patch patch, double sampleRate) {
     if (int(patch.keyMode) < 0 || int(patch.keyMode) > 5) patch.keyMode = KeyMode::poly;
     if (patch.matrixMode<MatrixMode::automatic || patch.matrixMode>MatrixMode::native)

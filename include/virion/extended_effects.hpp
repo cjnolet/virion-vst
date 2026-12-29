@@ -189,8 +189,10 @@ public:
         if(active(EffectModule::phaser))phaserPhase_=fract(phaserPhase_+settings_.phaserRateHz/rate_);
         return {result[0],result[1]};
     }
-    Stereo processTIChorus(Stereo input,std::array<DelayLine,2>& history,double phase,double depth,double mix,bool rotaryMix=false) {
-        const auto result=chorus({input.left,input.right},history,phase,depth,mix,rotaryMix);
+    enum class ChorusProfile { native, importedClassic, importedRotary };
+    Stereo processTIChorus(Stereo input,std::array<DelayLine,2>& history,double phase,double depth,double mix,
+                           ChorusProfile profile = ChorusProfile::native) {
+        const auto result=chorus({input.left,input.right},history,phase,depth,mix,profile);
         return {result[0],result[1]};
     }
     Stereo processTIDelay(Stereo input,std::array<DelayLine,2>& history,double seconds,double feedback,double mix,bool sendCurve,bool classicBandwidthBypass=false) {
@@ -361,10 +363,12 @@ private:
         const double mid=(x[0]+x[1])*.5,side=(x[0]-x[1])*.5*(1+2*settings_.characterAmount);
         x={mid+side,mid-side};
     }
-    std::array<double,2> chorus(std::array<double,2> x,std::array<DelayLine,2>& history,double phase,double depth,double mix,bool rotaryMix=false) {
+    std::array<double,2> chorus(std::array<double,2> x,std::array<DelayLine,2>& history,double phase,double depth,double mix,
+                                ChorusProfile profile = ChorusProfile::native) {
         const auto& s=settings_;
         if(admit(EffectModule::chorus,s.chorusEnabled&&s.chorusType&&mix>0)){
             recordWetWork(EffectModule::chorus);
+            const bool rotaryMix = profile == ChorusProfile::importedRotary;
             const double rotaryAngle=rotaryMix?((s.chorusDelayMs-.05)*(127./39.95)-64.)/128.:0.;
             for(unsigned c=0;c<2;++c){double wet=0;unsigned voices=s.chorusType==3?4:s.chorusType==4?3:1;
                 for(unsigned n=0;n<voices;++n){const double offset=c*(rotaryMix?rotaryAngle:.25)+n/double(voices);double mod=wave(s.chorusWaveform,phase+offset);
@@ -375,9 +379,9 @@ private:
                 if(s.chorusType==4){const double a=chorusPole_;chorusLow_[c]+=a*(wet-chorusLow_[c]);wet=chorusLow_[c]*(1-s.chorusBalance)+ (wet-chorusLow_[c])*(1+s.chorusBalance);}
                 if(s.chorusType==6)wet*=.7+.3*std::sin(2*pi*(phase+c*(rotaryMix?rotaryAngle:.5)));
                 const double mixed=s.chorusType==5?wet:blend(x[c],wet,mix);
-                // With the original Rotary selector, secondary mix is its
-                // main wet control (A104). There is no second mix at A105.
-                x[c]=rotaryMix?mixed:mixed+s.chorusSecondaryMix*.25*history[c].read(rate_*.0037);
+                // Classic ignores A104, and Rotary uses it as the main wet mix.
+                x[c]=profile == ChorusProfile::native
+                    ? mixed+s.chorusSecondaryMix*.25*history[c].read(rate_*.0037) : mixed;
             }
         }
         return x;

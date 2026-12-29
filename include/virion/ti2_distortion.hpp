@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <dsp_lab/runtime_delay.hpp>
 #include <dsp_lab/runtime_filters.hpp>
+#include "ti2_filter.hpp"
 
 namespace virion::ti2 {
 // Analytic approximations of the TI2 insert's selector-specific transfers.
@@ -30,9 +31,21 @@ public:
         reset();
     }
 
-    void configure(unsigned type, double highCutHz) {
+    void setWaveShaperTables(const FilterTables& tables) {
+        waveShaperLoaded_=tables.hasParallelShaper;
+        if(waveShaperLoaded_) {
+            waveShaperCurve_=tables.shaperCurve;
+            waveShaperPreGain_=tables.hardInputGain;
+            waveShaperPostGain_=tables.shaperOutputGain;
+        }
+        if(type_==6)reset();
+    }
+
+    void configure(unsigned type, double highCutHz, bool ordinaryImported = false) {
+        const bool waveShaper = type == 6 && ordinaryImported && waveShaperLoaded_ &&
+            rate_ == 48000.0;
         const auto next = (type >= 1 && type <= 5) || (type >= 7 && type <= 12) ||
-            type == 16 || type == 20 ? type : 0;
+            type == 16 || type == 20 || waveShaper ? type : 0;
         const bool changedType = next != type_;
         if (changedType) reset();
         type_ = next;
@@ -41,6 +54,7 @@ public:
 
     bool enabled() const { return type_ != 0; }
     bool oldRateReducer() const { return type_ == 9; }
+    bool waveShaper() const noexcept { return type_ == 6; }
     bool volumeFollowsShaper() const noexcept { return type_ == 4 || modern(); }
 
     static double mixWeight(double mix) {
@@ -82,6 +96,14 @@ public:
             if (!std::isfinite(value)) value = 0.0;
             if (modern()) {
                 out[channel] = processModern(value, channel);
+            } else if (type_ == 6) {
+                const auto sample = std::clamp(std::floor(value*modernBusScale_*8388608.0),
+                                               -8388608.0,8388607.0);
+                // The insert doubles the interpolated pre-drive before the
+                // shared wrapped table. Its output multiplier is half scale.
+                const auto driven = filterWord(4*int64_t(sample)*waveShaperPreWord_);
+                const auto wet = shaperSaturation(waveShaperCurve_,driven,waveShaperPostWord_);
+                out[channel] = applyHighCut(wet/(8388608.0*modernBusScale_),channel);
             } else if (type_ <= 4) {
                 const auto& curve = curveBank()[type_ - 1][value < 0.0 ? 0 : 1];
                 const double coordinate = std::min(std::abs(value * preGain_), 256.0);
@@ -179,6 +201,10 @@ private:
             const auto normalized=std::copysign(postGain_*magnitude,input);
             wet=mintFilter(mintFilter(normalized,channel,2),channel,3)/modernBusScale_;
         }
+        return applyHighCut(wet,channel);
+    }
+
+    double applyHighCut(double wet,unsigned channel) {
         if (!cutActive_) return wet;
         auto& state=cutState_[channel];
         return dsp_lab::runtime::biquadTransposed(wet,cutB0_,2.0*cutB0_,cutB0_,
@@ -189,9 +215,9 @@ private:
         highCutHz_ = hz;
         const auto position = hz >= 20000.0 ? 127.0 :
             std::clamp(12.7 * std::log2(hz / 20.0), 0.0, 127.0);
-        if (modern()) {
-            // The modern graph places a two-pole Butterworth low pass
-            // after the shaper. High Cut increases as its corner falls.
+        if (modern() || type_ == 6) {
+            // These inserts use a two-pole Butterworth low pass after
+            // shaping. Higher High Cut values lower its corner frequency.
             constexpr auto pi = 3.14159265358979323846;
             const auto corner = 33400.0 * std::exp2(-position / 24.0);
             cutActive_ = position >= 12.0 && corner < rate_ * .5;
@@ -262,6 +288,17 @@ private:
 
     void update(double raw) {
         const double q = raw / 128.0;
+        if (type_ == 6) {
+            const double position = 8.0*q;
+            const auto index = std::min(7u,unsigned(position));
+            const double fraction = position-index;
+            const auto interpolate = [index,fraction](const auto& nodes) {
+                return nodes[index]+fraction*(nodes[index+1]-nodes[index]);
+            };
+            waveShaperPreWord_=int32_t(std::floor(interpolate(waveShaperPreGain_)));
+            waveShaperPostWord_=int32_t(std::floor(.5*interpolate(waveShaperPostGain_)));
+            return;
+        }
         if (modern()) {
             // Continuous form of the original powers-of-two gain setup.
             // Convert the input to the fold coordinate where four units
@@ -333,6 +370,10 @@ private:
     }
 
     std::array<double, 32> low_{};
+    std::array<int32_t,130> waveShaperCurve_{};
+    std::array<int32_t,9> waveShaperPreGain_{},waveShaperPostGain_{};
+    int32_t waveShaperPreWord_=0,waveShaperPostWord_=0;
+    bool waveShaperLoaded_=false;
     std::array<double, 23> rateNodes_{};
     std::array<double, 2> previousInput_{}, previousOutput_{}, held_{};
     std::array<std::array<double,2>,2> cutState_{};

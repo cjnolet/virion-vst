@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <memory>
+#include <numeric>
 #include <sstream>
 
 namespace {
@@ -110,6 +111,26 @@ void oscillatorBalanceDepth() {
               "Oscillator Balance matrix amount uses original raw balance steps");
     }
 }
+void verifyTwoLaneSinePhase() {
+    for(double balance:{0.,1.}) {
+        auto p=neutral();
+        p.oscillatorMix=balance;
+        p.oscillator3Routing=Oscillator3Routing::off;
+        p.ti2PitchControls=true;
+        p.unisonDetuneCents=p.unisonStereoSpread=0.;
+        const auto one=render(p,false);
+        p.unison=UnisonCount::two;
+        const auto two=render(p,false);
+        const auto energy=[](const auto& samples) {
+            return std::inner_product(samples.begin()+512,samples.end(),samples.begin()+512,0.);
+        };
+        const auto ratio=energy(two)/energy(one);
+        check(ratio>.82 && ratio<.92,"free-phase TI sine lanes use the measured noncancelling angle");
+        check(two==render(p,false,37),"the two-lane sine phase is callback independent");
+        p.ti2PitchControls=false;
+        check(energy(render(p,false))/energy(one)<.05,"native two-lane phase spread remains selectable");
+    }
+}
 void fixedPhaseAndPortableUnison() {
     VirusSingle raw;raw.parameters[0]=12;raw.parameters[163]=127;
     const auto fixed=importVirusSingle(raw);
@@ -133,4 +154,4 @@ void fixedPhaseAndPortableUnison() {
     auto engine=std::make_unique<Engine>();check(!engine->setPatch(invalid),"TI pan law still requires retained raw-control metadata");
 }
 }
-int main(){additiveSources();oscillatorBalanceDepth();fixedPhaseAndPortableUnison();sectionVolume();std::cout<<"PASS: TI additive ingress, source section law, fixed-phase import, portable unison sum/taper, state, partitions and realtime allocations\n";}
+int main(){additiveSources();oscillatorBalanceDepth();verifyTwoLaneSinePhase();fixedPhaseAndPortableUnison();sectionVolume();std::cout<<"PASS: TI additive ingress, source section law, fixed-phase import, portable unison sum/taper, state, partitions and realtime allocations\n";}

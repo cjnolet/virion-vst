@@ -77,7 +77,7 @@ public:
         // research profile is independent of this already implemented slot.
         // Unsupported selectors still select the existing generic fallback.
         tiDistortion_.configure(importedTI && !expanded_ ? baseSettings_.distortionType : 0u,
-                                baseSettings_.distortionHighCutHz);
+                                baseSettings_.distortionHighCutHz,importedTI && !expanded_ && !researchModels_);
         const auto effective = modulatedSettings();
         extended_.setTIEqualizerProfile(importedTI_&&!expanded_);
         // Cabinet is an independent insert. The dual bandpass is verified
@@ -161,6 +161,9 @@ private:
     }
 public:
     void setPresets(const ti2::EffectPresets& value) { extended_.setPresets(value); }
+    void setTI2WaveShaperTables(const ti2::FilterTables& tables) {
+        tiDistortion_.setWaveShaperTables(tables);
+    }
     void setTI2ClassicChorusRateCurve(const std::array<std::int32_t, 37>& decay) {
         classicChorusRateCurve_ = decay;
         classicChorusRateCurveLoaded_ = true;
@@ -329,6 +332,8 @@ public:
         const bool carrierBank=extended_.usesTICarrierFilterBank();
         const bool wetCarrierBank=carrierBank && baseSettings_.filterBankEnabled && baseSettings_.filterBankMix>0;
         const bool equalizerAfterCarrier=equalizer && wetCarrierBank;
+        // The imported Wave Shaper generates harmonics before the EQ bands.
+        const bool equalizerAfterShaper=equalizer && distortion && tiDistortion_.waveShaper() && !equalizerAfterCarrier;
         // Original static shifter and reducer work with or without a route
         // assignment. Their combined output reaches EQ after both inserts.
         const bool shifterBeforeOldRate = distortion && tiDistortion_.oldRateReducer() &&
@@ -340,7 +345,7 @@ public:
         if (rateBeforeHighpass) input = processTIDistortion(input, c[drive], c[distortionMix]);
         input = busHighpass(input);
         Stereo result=researchModels_?extended_.processTICharacter(input):input;
-        if(equalizer && !equalizerAfterCarrier)result=extended_.processTIEqualizer(result);
+        if(equalizer && !equalizerAfterCarrier && !equalizerAfterShaper)result=extended_.processTIEqualizer(result);
         if (distortion&&tiDistortion_.enabled()) {
             if (!rateBeforeHighpass && !shifterBeforeOldRate) result = processTIDistortion(result, c[drive], c[distortionMix]);
         } else if (distortion) {
@@ -354,6 +359,7 @@ public:
             result.left = blend(result.left, std::tanh(c[drive] * result.left) / normal, c[distortionMix]);
             result.right = blend(result.right, std::tanh(c[drive] * result.right) / normal, c[distortionMix]);
         }
+        if(equalizerAfterShaper)result=extended_.processTIEqualizer(result);
         if (extended_.usesTICabinet()) result=extended_.processTICharacter(result);
         result=analogBoost_.process(result);
         if (postDistortionGain != 1.0) {
@@ -369,7 +375,11 @@ public:
         if (chorus && recoveredClassicChorus_) {
             result = processClassicChorus(result, c[chorusDepth], c[chorusMix]);
         } else if (chorus && (rotary || researchModels_ || (legacyModules_ & chorusModule))) {
-            result = extended_.processTIChorus(result,chorus_,phase_,c[chorusDepth],c[chorusMix],rotary);
+            auto profile = ExtendedEffects::ChorusProfile::native;
+            if (rotary) profile = ExtendedEffects::ChorusProfile::importedRotary;
+            if (importedTI_ && !expanded_ && !researchModels_ && baseSettings_.chorusType == 1)
+                profile = ExtendedEffects::ChorusProfile::importedClassic;
+            result = extended_.processTIChorus(result,chorus_,phase_,c[chorusDepth],c[chorusMix],profile);
         } else if(chorus) {
             recordWetWork(EffectModule::chorus);
             const double modLeft=std::sin(2*pi*phase_);

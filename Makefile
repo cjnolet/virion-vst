@@ -7,6 +7,8 @@ PYTHON ?= python3
 
 .PHONY: all test demo clean comparison-test comparison-suite source-packet-test phase-consistency-test vital-test vital-prototype vital-source-check
 all test: build/effect-bypass-test
+all test: build/imported-classic-chorus-test
+all test: build/ti2-effect-wave-shaper-test
 all test: build/static-equalizer-test build/independent-filter2-test
 all test: build/ti-mix-gain-test
 all test: build/ti2-osc3-pwm-test build/ti2-osc3-transition-test
@@ -215,7 +217,9 @@ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2
 	./build/legacy-unison-import-test
 	./build/serial-filter-balance-test
 	./build/effects-test
+	./build/imported-classic-chorus-test
 	./build/effect-bypass-test
+	./build/ti2-effect-wave-shaper-test
 	./build/rhythm-delay-stability-test
 	./build/unison-efficiency-test
 	./build/unison-audio-sharing-test
@@ -302,6 +306,12 @@ build/ti2-classic-test: tests/ti2_classic_test.cpp $(HEADERS) | build
 
 build/effects-test: tests/effects_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/imported-classic-chorus-test: tests/imported_classic_chorus_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+
+build/ti2-effect-wave-shaper-test: tests/ti2_effect_wave_shaper_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
 build/effect-bypass-test: tests/effect_bypass_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@

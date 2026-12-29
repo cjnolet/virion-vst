@@ -4227,11 +4227,20 @@ void testLegacyClassicControls() {
     plugin->process(ctx);
     std::array<float,kParamCount> legacyNormals{};
     for(int index=0;index<kParamCount;++index)legacyNormals[size_t(index)]=plugin->getNormalised(index);
+    std::array<std::string,kSoftKnobNameEditors.size()> legacySoftNames{};
+    std::transform(kSoftKnobNameEditors.begin(),kSoftKnobNameEditors.end(),legacySoftNames.begin(),
+        [&](int editor){return plugin->displayText(editor);});
     const auto legacyPatch=plugin->audiblePatch();const auto legacyState=plugin->internalSaveState();
     check(plugin->internalLoadState(legacyState.data(),legacyState.size()),"valid noncanonical normalized legacy choices reload");
     plugin->reset();plugin->process(ctx);plugin->process(ctx);
+    for(size_t slot=0;slot<kSoftKnobNameEditors.size();++slot)
+        check(plugin->displayText(kSoftKnobNameEditors[slot])==legacySoftNames[slot],
+            "legacy choice state retains Soft Knob name text");
     for(int index=0;index<kParamCount;++index)if(plugin->param(index).id.rfind("visual.",0)!=0 &&
         (!kUISkinUsesNativeTabs || virion_ti_soft::forHandle(index)<0) &&
+        // Name editor values are runtime display-cache tokens. The actual
+        // label and its stored name words are checked independently.
+        std::find(kSoftKnobNameEditors.begin(),kSoftKnobNameEditors.end(),index)==kSoftKnobNameEditors.end() &&
         virion_ti_matrix::addresses[size_t(index)].field==virion_ti_matrix::Field::none &&
         plugin->param(index).id.rfind("ui.lfo",0)!=0 &&
         plugin->getNormalised(index)!=legacyNormals[size_t(index)]) {
@@ -4310,7 +4319,7 @@ void testOscillatorTypes() {
         // FILTER now opens on Common. Verify that UI default separately and
         // retain the original fingerprint for the remaining parameter fields.
         const bool filterSettings=p.id=="ui.filter.settings";
-        if(filterSettings)check(p.def==1,"FILTER opens on its Common page");
+        if(filterSettings)check(p.def==1.0f && !p.automatable,"FILTER opens on its Common page");
         for(float value:{p.min,p.max,filterSettings?0.f:p.def,p.skew}) {
             uint32_t bits=0;std::memcpy(&bits,&value,sizeof(bits));
             for(unsigned shift=0;shift<32;shift+=8)byte(uint8_t(bits>>shift));
