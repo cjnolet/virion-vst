@@ -92,6 +92,24 @@ void additiveSources() {
                 "TI source ingress adds signals; native-authored normalization remains unchanged");
     }
 }
+void oscillatorBalanceDepth() {
+    auto patch=neutral();
+    patch.ti2OscillatorMix=true;
+    patch.tiModulation.enabled=true;
+    patch.oscillator2=Waveform::saw;
+    patch.oscillator2Semitones=7.;
+    patch.oscillatorMix=64./127.;
+    const auto center=render(patch,true);
+    for(const int8_t depth:{-12,12}) {
+        auto modulated=patch;
+        modulated.tiModulation.slots[0]={28,{{20,0,0}},{{depth,0,0}}};
+        auto manual=patch;
+        manual.oscillatorMix=double(64-depth)/127.;
+        const auto changed=render(modulated,true,37);
+        check(changed!=center && changed==render(manual,true),
+              "Oscillator Balance matrix amount uses original raw balance steps");
+    }
+}
 void fixedPhaseAndPortableUnison() {
     VirusSingle raw;raw.parameters[0]=12;raw.parameters[163]=127;
     const auto fixed=importVirusSingle(raw);
@@ -115,4 +133,4 @@ void fixedPhaseAndPortableUnison() {
     auto engine=std::make_unique<Engine>();check(!engine->setPatch(invalid),"TI pan law still requires retained raw-control metadata");
 }
 }
-int main(){additiveSources();fixedPhaseAndPortableUnison();sectionVolume();std::cout<<"PASS: TI additive ingress, source section law, fixed-phase import, portable unison sum/taper, state, partitions and realtime allocations\n";}
+int main(){additiveSources();oscillatorBalanceDepth();fixedPhaseAndPortableUnison();sectionVolume();std::cout<<"PASS: TI additive ingress, source section law, fixed-phase import, portable unison sum/taper, state, partitions and realtime allocations\n";}

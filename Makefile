@@ -21,6 +21,7 @@ all test: build/unison-audio-sharing-test
 all test: build/legacy-ring-import-test
 all test: build/ti2-equalizer-controls-test build/ti2-classic-delay-test build/ti2-routed-delay-test
 all test: build/static-classic-fm-test build/ti2-noise-curve-test
+all test: build/ti2-oscillator-volume-modulation-test
 # Keep shared-header edits/pin upgrades visible to incremental make builds.
 # Escape spaces in each dependency path, preserving the list separators.
 dsp_lab_empty :=
@@ -42,6 +43,9 @@ all: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2-
 
 build:
 	mkdir -p $@
+
+build/ti2-oscillator-volume-modulation-test: tests/ti2_oscillator_volume_modulation_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/legacy-ring-import-test: tests/legacy_ring_import_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
@@ -206,6 +210,7 @@ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2
 	./build/classic-keyfollow-test
 	./build/native-output-rate-test
 	./build/ti2-section-gain-test
+	./build/ti2-oscillator-volume-modulation-test
 	./build/patch-update-test
 	./build/legacy-unison-import-test
 	./build/serial-filter-balance-test

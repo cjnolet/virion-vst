@@ -222,11 +222,18 @@ public:
     static bool isTIFilterCutoffParameter(int index) {
         return index==kFilterBaseCutoffParameters[1] || index==kFilterOffsetIndex || index==kFilterGraphOffsetIndex;
     }
+    static bool isTIFMAmountParameter(int index) {
+        return std::find(kTIFMAmountParameters.begin(),kTIFMAmountParameters.end(),index)!=kTIFMAmountParameters.end();
+    }
+    static bool isTIFMModeParameter(int index) {
+        return index==kTIClassicFMModeIndex || index==kTI2WaveFMModeIndex || index==kWavetableFMModeUIIndex;
+    }
     bool usesTIControlAliases() const {
         return getBool(kClassicOriginalMixIndex) && getBool(kTIRawMatrixEnabledIndex);
     }
     bool isMirroredTIControl(int index) const {
-        return (isTIOscillatorDriveParameter(index) || isTIFilterCutoffParameter(index)) && usesTIControlAliases();
+        return (isTIOscillatorDriveParameter(index) || isTIFilterCutoffParameter(index) ||
+                isTIFMAmountParameter(index) || isTIFMModeParameter(index)) && usesTIControlAliases();
     }
     bool ignoreTIControlEcho(int index) const {
         // Reject a stale readback before the SDK stores it. A linked
@@ -237,6 +244,26 @@ public:
         const int target=source==kOscillatorSectionVolumeIndex?kFilterAnalogDriveIndex:kOscillatorSectionVolumeIndex;
         const int value=getInt(source);
         if(getInt(target)!=value)publishParameter(target,float(value));
+    }
+    void syncTIFMAmount(int source) {
+        const int raw=getInt(source);
+        for(const int target:kTIFMAmountParameters)
+            if(getInt(target)!=raw)publishParameter(target,float(raw));
+    }
+    void syncTIFMMode(int source) {
+        const int raw=getInt(source);
+        const int wave=std::min(raw,1);
+        if(getInt(kTIClassicFMModeIndex)!=raw)publishParameter(kTIClassicFMModeIndex,float(raw));
+        if(getInt(kTI2WaveFMModeIndex)!=wave)publishParameter(kTI2WaveFMModeIndex,float(wave));
+        if(getInt(kWavetableFMModeUIIndex)!=wave)publishParameter(kWavetableFMModeUIIndex,float(wave));
+    }
+    void restoreTIFM() {
+        const int type=nativeOscillatorType(1);
+        syncTIFMAmount(kTIFMAmountParameters[size_t(std::min(type,2))]);
+        // Older chunks could store independent mode edits. A Wave edit is
+        // authoritative only if it disagrees with the Classic projection.
+        const bool legacyWaveEdit=type>=2 && getInt(kTI2WaveFMModeIndex)!=std::min(getInt(kTIClassicFMModeIndex),1);
+        syncTIFMMode(legacyWaveEdit?kTI2WaveFMModeIndex:kTIClassicFMModeIndex);
     }
     void syncTIFilterCutoff(int source) {
         const int cutoff=kFilterBaseCutoffParameters[1];
@@ -569,7 +596,9 @@ public:
         const bool changed=visualObserved_[size_t(index)].exchange(normal,std::memory_order_acq_rel)!=normal;
         if(changed && tiControl && !loadingBrowser_ && !choiceRestoreInProgress() && index!=publishingParameter_.load()) {
             if(isTIOscillatorDriveParameter(index))syncTIOscillatorDrive(index);
-            else syncTIFilterCutoff(index);
+            else if(isTIFilterCutoffParameter(index))syncTIFilterCutoff(index);
+            else if(isTIFMAmountParameter(index))syncTIFMAmount(index);
+            else syncTIFMMode(index);
         }
         if(changed && virion_ti_matrix::rawInputs[size_t(index)] &&
            !(tiMatrixEditSequence_.load(std::memory_order_relaxed)&1u))tiMatrixReadbacksDirty_.store(true,std::memory_order_release);
@@ -1958,6 +1987,7 @@ private:
             if(usesTIControlAliases()) {
                 syncTIOscillatorDrive(kOscillatorSectionVolumeIndex);
                 restoreTIFilterCutoff();
+                restoreTIFM();
             }
             syncMatrixView();
             refreshTIMatrixOptionRows();
@@ -2195,8 +2225,18 @@ private:
             const size_t oscillator=code==35?0:1;
             return nativeOscillatorType(oscillator)==0?kClassicKeyFollowParameters[oscillator]:unavailable;
         }
-        if((code==39 || code==65) &&
-           (nativeOscillatorType(1)!=0 || getInt(kTISoftClassicFMModeIndex)>3))return unavailable;
+        if(code==39 || code==65) {
+            const int osc2=nativeOscillatorType(1);
+            const bool hyper1=getBool(kOscillatorSyncIndex) && nativeOscillatorType(0)==1;
+            const bool classicFM=osc2==0 && !hyper1 && getInt(kTISoftClassicFMModeIndex)<=3;
+            const auto* tables=oscillatorVisualTables_.get();
+            // Synced OSC1 HyperSaw takes precedence over OSC2 Wavetable FM.
+            const bool hyperSync=tables && tables->hasPitchWarp && (osc2==1 || hyper1);
+            const bool waveFM=tables && !hyper1 && osc2>=2 &&
+                (getBool(kTI2WavePhaseIndex) || getBool(kOscillatorNativeRequiredParameters[1])) &&
+                nativeWaveAvailable_[size_t(getInt(kWavetableIdParameters[1]))] && (osc2<4 || tables->hasGrain);
+            if(!classicFM && !hyperSync && !waveFM)return unavailable;
+        }
         const bool expanded=getBool(kTIExpandedFXIndex);
         const bool hasSelectedModule=getBool(kTIRawMatrixEnabledIndex) &&
             virion::Effects::tiLegacyModuleForSoftDestination(code);
@@ -3236,7 +3276,18 @@ private:
             }
             for(size_t osc=0;osc<2;++osc)if(target==kClassicKeyFollowParameters[osc])edits.follow[osc]=true;
             if(target==kFilterGraphOffsetIndex)edits.offset=true;
-            if(target==kWavetableFMModeUIIndex){edits.fm=true;edits.sources[1].nativePending=true;}
+            const bool tiFM=values[size_t(kClassicOriginalMixIndex)]>=.5f &&
+                            values[size_t(kTIRawMatrixEnabledIndex)]>=.5f;
+            if(target==kWavetableFMModeUIIndex) {
+                edits.fm=true;
+                edits.sources[1].nativePending=true;
+                if(tiFM)assign(kTIClassicFMModeIndex,values[size_t(target)]);
+            }
+            if(tiFM && target==kTIClassicFMModeIndex) {
+                const auto wave=float(std::min(integer(target),1));
+                assign(kTI2WaveFMModeIndex,wave);
+                assign(kWavetableFMModeUIIndex,wave);
+            }
             if(target==kTI2WaveFMAmountIndex)edits.sources[1].nativePending=true;
             for(size_t step=0;step<kArpStepParameters.size();++step)if(target==kArpStepParameters[step]) {
                 const float previous=processedArpNormals_[step].load(std::memory_order_acquire);

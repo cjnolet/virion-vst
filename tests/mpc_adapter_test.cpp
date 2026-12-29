@@ -2976,6 +2976,28 @@ void testNativeSoftKnobs() {
     edit(2,.75f);
     check(plugin->get(vibratoDepth)==plugin->param(vibratoDepth).toPlain(.75f),
           "the Soft Knob updates the canonical LFO 3 assignment depth");
+    std::ifstream oscillatorResource(mpc::contentPath("ti2-oscillators.tables"));
+    const auto oscillatorTables=std::make_unique<virion::ti2::OscillatorTables>();
+    const bool nativeTables=plugin->nativeOscillatorsReady() && oscillatorResource &&
+        virion::ti2::loadOscillatorTables(oscillatorResource,*oscillatorTables);
+    const bool nativeCrossSync=nativeTables && oscillatorTables->hasPitchWarp;
+    const auto fmUnavailable=[&]{return host.values[enabled(2)].load()==0.f &&
+        text(readout(2),effGetParamDisplay)=="Unavailable";};
+    const auto checkNativeFm=[&](bool available,unsigned previous,const char* caption,int depth,float gesture) {
+        const int before=plugin->getInt(depth);
+        if(available) {
+            check(waitForAssignment(2,previous,caption,depth) && before<0 &&
+                  text(readout(2),effGetParamDisplay)==std::to_string(before),
+                  "native oscillator Soft Knob exposes its signed FM depth");
+            edit(2,gesture);
+            check(plugin->get(depth)==plugin->param(depth).toPlain(gesture),
+                  "native oscillator Soft Knob writes its canonical FM depth");
+        } else {
+            check(wait(fmUnavailable),"FM Soft Knob is unavailable without the active native receiver");
+            edit(2,gesture);
+            check(plugin->getInt(depth)==before,"an unavailable FM Soft Knob leaves the depth alone");
+        }
+    };
     prior=host.parameterCallbacks[readout(2)].load();
     load("JB TriLead");
     const int filterFmDepth=indexOf(*plugin,"tiModulation.filterFmDepth");
@@ -2986,9 +3008,13 @@ void testNativeSoftKnobs() {
           "the Classic Soft Knob updates the filter-envelope FM amount");
     plugin->set(kTISoftClassicFMModeIndex,4.f);
     process();
-    check(wait([&]{return host.values[enabled(2)].load()==0.f &&
-                         text(readout(2),effGetParamDisplay)=="Unavailable";}),
+    check(wait(fmUnavailable),
           "the FM Soft Knob disables when the source switches to external audio");
+    prior=host.parameterCallbacks[readout(2)].load();
+    plugin->set(kOscillatorTypeParameters[1],1.f);
+    process();
+    check(plugin->getInt(kTISoftClassicFMModeIndex)==4,"OSC2 HyperSaw retains the Classic FM selector");
+    checkNativeFm(nativeCrossSync,prior,"Sharpen",filterFmDepth,.875f);
     prior=host.parameterCallbacks[readout(2)].load();
     load("Tech   UXS");
     const int velocityFmDepth=indexOf(*plugin,"tiModulation.velocityFmDepth");
@@ -2997,6 +3023,40 @@ void testNativeSoftKnobs() {
     edit(2,.75f);
     check(plugin->get(velocityFmDepth)==plugin->param(velocityFmDepth).toPlain(.75f),
           "the Classic Soft Knob updates the velocity FM depth");
+    plugin->set(velocityFmDepth,-27.f);
+    plugin->set(kOscillatorSyncIndex,0.f);
+    plugin->set(kTI2WavePhaseIndex,0.f);
+    plugin->set(kOscillatorTypeParameters[0],1.f);
+    plugin->set(kOscillatorTypeParameters[1],2.f);
+    plugin->set(kWavetableIdParameters[1],1.f);
+    process();
+    check(wait(fmUnavailable),"unsynced OSC1 HyperSaw and portable OSC2 Wavetable leave the FM Soft Knob unavailable");
+    prior=host.parameterCallbacks[readout(2)].load();
+    plugin->set(kOscillatorSyncIndex,1.f);
+    process();
+    checkNativeFm(nativeCrossSync,prior,"FM",velocityFmDepth,.625f);
+    prior=host.parameterCallbacks[readout(2)].load();
+    plugin->set(velocityFmDepth,-28.f);
+    plugin->set(kOscillatorTypeParameters[1],0.f);
+    process();
+    checkNativeFm(nativeCrossSync,prior,"FM",velocityFmDepth,.625f);
+    std::ifstream waveResource(mpc::contentPath("ti2-waves.t2w"));
+    const auto waveLibrary=std::make_unique<virion::ti2::WaveLibrary>();
+    const bool nativeWave=nativeTables && waveResource &&
+        virion::ti2::loadWaveLibrary(waveResource,*waveLibrary) && waveLibrary->has(1);
+    plugin->set(kOscillatorSyncIndex,0.f);
+    plugin->set(kOscillatorTypeParameters[0],0.f);
+    for(int type=2;type<=7;++type) {
+        const int depth=type%2?velocityFmDepth:filterFmDepth;
+        prior=host.parameterCallbacks[readout(2)].load();
+        plugin->set(kTISoftDestinationParameters[2],type%2?65.f:39.f);
+        plugin->set(depth,float(-28-type));
+        plugin->set(kTI2WavePhaseIndex,type==2?1.f:0.f);
+        plugin->set(kOscillatorTypeParameters[1],float(type));
+        process();
+        check(plugin->getInt(kOscillatorTypeParameters[1])==type,"the test selected the requested Wavetable-family type");
+        checkNativeFm(nativeWave && (type<4 || oscillatorTables->hasGrain),prior,"FM",depth,.75f);
+    }
     prior=host.parameterCallbacks[readout(0)].load();
     load("Lift   UXS");
     const int punch=indexOf(*plugin,"tiModulation.punch");
@@ -3685,6 +3745,60 @@ void testSharedKnobs() {
     }
     check(host.rebuilds.load()==0,"shared knob mode and value updates need no broad host display rebuild");
     std::cout<<"PASS: "<<active<<" active and "<<inactive<<" inactive source shared-knob routes, all 8 modes, canonical filter routing, dynamic captions, equal-position units and synchronous stale VST echo\n";
+}
+
+void testTICommonOscillatorFM() {
+    AEffect effect{};
+    auto plugin=std::make_unique<Virion>(true,false);
+    effect.object=plugin.get();
+    const auto set=[&](int index,int value) {
+        const int physical=plugin->hostParameter(index);
+        check(physical>=0,"Common FM uses existing MPC bindings");
+        virionSetParameter(&effect,physical,plugin->param(index).toNormalised(float(value)));
+    };
+    const auto amountsEqual=[&](int value) {
+        return std::all_of(kTIFMAmountParameters.begin(),kTIFMAmountParameters.end(),
+                           [&](int index){return plugin->getInt(index)==value;});
+    };
+    const auto modeEquals=[&](int raw,int wave) {
+        return plugin->getInt(kTIClassicFMModeIndex)==raw && plugin->getInt(kTI2WaveFMModeIndex)==wave &&
+            plugin->getInt(kWavetableFMModeUIIndex)==wave;
+    };
+    virion::Patch patch;
+    patch.oscillator2=virion::Waveform::saw;
+    patch.ti2OscillatorMix=patch.tiModulation.enabled=true;
+    patch.tiModulation.classicFmAmount=21;
+    patch.hyperSync[1]=43;
+    patch.ti2WaveFmAmount=67;
+    patch.tiModulation.classicFmSource=5;
+    loadPatchFixture(*plugin,valuesForPatch(patch));
+    check(amountsEqual(21)&&modeEquals(5,1),"Legacy TI Classic restore takes audible FM and retains raw A162");
+    for(size_t algorithm=0;algorithm<kTIFMAmountParameters.size();++algorithm) {
+        const auto value=32+int(algorithm)*17;
+        set(kTIFMAmountParameters[algorithm],value);
+        check(amountsEqual(value),"A27 gestures update all three TI algorithm projections");
+    }
+    const auto project=plugin->internalSaveState();
+    set(kWavetableFMModeUIIndex,0);
+    check(modeEquals(0,0),"A Wave FM mode edit is reflected in the Classic selector");
+    set(kTIClassicFMModeIndex,6);
+    check(modeEquals(6,1),"Classic mode 6 maps to Wave Phase Modulation without losing its number");
+    check(plugin->internalLoadState(project.data(),project.size()) && amountsEqual(66) && modeEquals(5,1),
+          "TI FM amount and mode survive a project save and restore");
+
+    patch.ti2HyperSaw[1]=true;
+    loadPatchFixture(*plugin,valuesForPatch(patch));
+    check(amountsEqual(43),"Legacy TI HyperSaw restore preserves the active Cross-Sync value");
+    patch.ti2HyperSaw[1]=false;
+    patch.oscillator2=virion::Waveform::wavetable;
+    loadPatchFixture(*plugin,valuesForPatch(patch));
+    check(amountsEqual(67)&&modeEquals(0,0),"Legacy TI Wavetable restore preserves active FM and mode edits");
+
+    patch.ti2OscillatorMix=patch.tiModulation.enabled=false;
+    loadPatchFixture(*plugin,valuesForPatch(patch));
+    set(kTIFMAmountParameters[1],17);
+    check(plugin->getInt(kTIFMAmountParameters[0])==21 && plugin->getInt(kTIFMAmountParameters[2])==67,
+          "Native authored FM fields retain their independent behavior");
 }
 
 void testTIOscillatorDrive() {
@@ -5215,6 +5329,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--choice-ui-test"){testChoicePanelClose();testChoiceWheel();testChoiceRestoreDuringAudio();return 0;}
     if(argc==2 && std::string(argv[1])=="--idle-save-probe")return probeIdleSaveEdits()?0:1;
     if(argc==2 && std::string(argv[1])=="--canonical-ui-state-test"){testCanonicalUIExtras();return 0;}
+    if(argc==2 && std::string(argv[1])=="--ti-common-oscillator-fm-test"){testTICommonOscillatorFM();return 0;}
     if(argc==2 && std::string(argv[1])=="--ti-oscillator-drive-test"){testTIOscillatorDrive();return 0;}
     if(argc==2 && std::string(argv[1])=="--filter-pitch-state-test"){testFixedOsc2PitchState();testFilterReadoutsAndOffset();testRecoveredFilterReadouts();return 0;}
     if(argc==2 && std::string(argv[1])=="--missing-native-wave"){testPartialNativeSelection();return 0;}
@@ -5337,7 +5452,7 @@ int main(int argc,char** argv) {
         plugin->process(ctx);
         check(std::abs(plugin->get(normal)-displayed)<.02,"simultaneous ADSR reconciliation remains stable on the next callback");
     }
-    testFilterReadoutsAndOffset();testRecoveredFilterReadouts();testTIOscillatorDrive();
+    testFilterReadoutsAndOffset();testRecoveredFilterReadouts();testTIOscillatorDrive();testTICommonOscillatorFM();
     testClassicControls();
     check(osc3_width_regression::run()==0,"imported OSC3 effective width, pending state, previews and shared knob");
     testHeldNoteLiveEdits();

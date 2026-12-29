@@ -1262,7 +1262,7 @@ class MpcSkinTests(unittest.TestCase):
         tab=self._page_tab(page)
         switches=[node for node in self._graphic_children(tab['componentDefinition']['componentsData'])
                   if node['componentData']['name']=='Sub waveform']
-        self.assertEqual(len(switches),2)
+        self.assertEqual(len(switches),1)
         byid={parameter['id']:index for index,parameter in enumerate(self.params)}
         first=byid['source0.algorithm'];second=byid['source1.algorithm']
         for node in switches:
@@ -1288,7 +1288,7 @@ class MpcSkinTests(unittest.TestCase):
                         enabled &= minimum<=values[index]<=maximum
                     if enabled:active.append(node)
                 with self.subTest(osc1=first_mode,osc2=second_mode):
-                    self.assertEqual(len(active),int(first_mode==0 and second_mode!=1))
+                    self.assertEqual(len(active),int(first_mode==0))
 
     def _native_dropdowns(self,pages=None):
         """Discover selectors from native actions, independent of layout metadata."""
@@ -2155,20 +2155,12 @@ class MpcSkinTests(unittest.TestCase):
         self.assertIn(f'IndexedEnabling/2/3/Parameter {byid["oscillator3Mode"]}',
                       level['bounds']['additionalInvalidatingHandles'])
         switches=[node for node in children if node['componentData']['name']=='Sub waveform']
-        self.assertEqual(len(switches),2)
+        self.assertEqual(len(switches),1)
         first=byid['source0.algorithm']
-        second=byid['source1.algorithm']
-        details=byid['ui.osc.details']
-        second_ranges=[]
         for node in switches:
             self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':f'Parameter {sub_index}'}])
-            gates=node['bounds']['additionalInvalidatingHandles']
-            self.assertEqual(len(gates),2)
-            self.assertIn(f'IndexedEnabling/0/8/Parameter {first}',gates)
-            self.assertFalse(any(gate.endswith(f'/Parameter {details}') for gate in gates))
-            second_ranges.extend(gate for gate in gates if gate.endswith(f'/Parameter {second}'))
-        self.assertCountEqual(second_ranges,[f'IndexedEnabling/0/8/Parameter {second}',
-                                            f'RangedEnabling/2/7/8/Parameter {second}'])
+            self.assertEqual(node['bounds']['additionalInvalidatingHandles'],
+                             [f'IndexedEnabling/0/8/Parameter {first}'])
 
     def test_native_tab_mod_matrix_has_six_slots_with_three_routes_each(self):
         self._require_native_tabs()
@@ -2447,7 +2439,7 @@ class MpcSkinTests(unittest.TestCase):
                 modes=slot.get('osc2_modes')
                 if modes and not modes[0]<=osc2<=modes[1]:continue
                 if identity=='oscillator3Level' and osc3!=2:continue
-                if identity=='subWaveform' and (osc1!=0 or osc2==1):continue
+                if identity=='subWaveform' and osc1!=0:continue
                 visible.append(identity)
             self.assertCountEqual(resolve(common,{'source0.algorithm':osc1,'source1.algorithm':osc2,
                                                   'oscillator3Mode':osc3}),visible,(osc1,osc2,osc3))

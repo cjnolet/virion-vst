@@ -351,20 +351,27 @@ template<std::size_t N> inline int32_t oscillatorCurveWord(const std::array<int3
 template<std::size_t N> inline int32_t oscillatorCurve(const std::array<int32_t,N>& curve,unsigned raw) {
     return oscillatorCurveWord(curve,int32_t(std::min(raw,127u)*66052u));
 }
-inline int32_t hyperSyncControlWord(unsigned rawSync) {
-    return int32_t(expandedFilterControl(int32_t(std::min(rawSync,127u)*65536u)));
+inline int32_t hyperSyncControlWord(unsigned rawSync,int32_t syncMatrixOffset=0) {
+    const auto raw=int32_t(std::clamp<int64_t>(int64_t(std::min(rawSync,127u))*65536+
+                                               syncMatrixOffset,0,127*65536));
+    return int32_t(expandedFilterControl(raw));
 }
 
 // The HyperSaw selector uses A30 and A178 as bipolar filter-envelope and
-// note-velocity depths into Cross-Sync. A27 sets the base and the maximum
-// downward excursion. Add both products before narrowing the accumulator.
+// note-velocity depths into Cross-Sync. The matrix writes A27 and A30 in
+// signed Q16 units before either setter's endpoint conversion. Effective
+// A27 determines both the base and the maximum downward excursion.
 inline int32_t hyperSyncWithFilterEnvelope(unsigned rawSync,int envelopeDepth,int32_t filterEnvelopeQ23,
-                                            int velocityDepth=0,unsigned rawVelocity=0) {
-    const auto base=hyperSyncControlWord(rawSync);
+                                            int velocityDepth=0,unsigned rawVelocity=0,
+                                            int32_t syncMatrixOffset=0,int32_t envelopeMatrixOffset=0) {
+    const auto base=hyperSyncControlWord(rawSync,syncMatrixOffset);
     constexpr int32_t rawUnit=65536;
     constexpr std::array<int32_t,5> downwardRange{{0,4*rawUnit,16*rawUnit,32*rawUnit,64*rawUnit}};
     const auto lower=base-oscillatorCurveWord(downwardRange,base);
-    const auto envelopeAmount=filterSignedOffset((64+std::clamp(envelopeDepth,-64,63))*rawUnit);
+    const auto envelopeInput=int32_t(std::clamp<int64_t>(
+        int64_t(64+std::clamp(envelopeDepth,-64,63))*rawUnit+envelopeMatrixOffset,0,127*rawUnit));
+    const auto envelopeAmount=filterSignedOffset(envelopeInput);
+    // Add both products before narrowing the accumulator.
     auto sum=int64_t(envelopeAmount)*std::clamp(filterEnvelopeQ23,0,0x7fffff);
     if(velocityDepth!=0) {
         const auto velocityAmount=filterSignedOffset((64+std::clamp(velocityDepth,-64,63))*rawUnit);

@@ -21,6 +21,8 @@ inline constexpr std::array<int,3> kWavetablePositionParameters{18,23,28};
 inline constexpr std::array<int,3> kWavetableInterpolateParameters{19,24,29};
 inline constexpr std::array<int,3> kWavetableSharpnessParameters{4190,4202,4214};
 constexpr int kTI2WaveFMAmountIndex=4185;
+inline constexpr std::array<int,3> kTIFMAmountParameters{5595,4213,4185};
+constexpr int kTIClassicFMModeIndex=5594;
 constexpr int kTI2WaveFMModeIndex=4186;
 constexpr int kWavetableFMModeUIIndex=4363;
 inline constexpr std::array<int,3> kWavetableNativeOptInParameters{4366,4367,4368};
@@ -66,6 +68,7 @@ inline constexpr std::array<int,3> kClassicPulseRegionParameters{4334,4337,4340}
 inline constexpr std::array<int,3> kClassicDualParameters{4341,4342,4343};
 constexpr int kClassicNarrowWidthIndex=4178;
 constexpr int kClassicOriginalMixIndex=4182;
+constexpr int kOscillatorSyncIndex=40;
 constexpr int kOscillatorSectionVolumeIndex=3318,kFilterAnalogDriveIndex=1002;
 constexpr int kNativeFieldCount=515;
 constexpr int kResourceStatusIndex=306;
@@ -12817,7 +12820,7 @@ inline constexpr std::array<SharedKnobBinding,61> kSharedKnobs{{
     {5811,-1,-1,4352,-1,-1,0,{{{5595,0,"FM"},{4213,0,"X-SYNC"},{4185,0,"FM"},{4185,0,"FM"},{4185,0,"FM"},{4185,0,"FM"},{4185,0,"FM"},{4185,0,"FM"}}},-1,-1},
     {5812,-1,-1,4352,-1,-1,0,{{{5594,0,"FM MODE"},{-1,0},{4363,0,"FM MODE"},{4363,0,"FM MODE"},{4363,0,"FM MODE"},{4363,0,"FM MODE"},{4363,0,"FM MODE"},{4363,0,"FM MODE"}}},-1,-1},
     {5813,-1,-1,5781,-1,-1,0,{{{-1,0},{-1,0},{33,0,"OSC 3"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
-    {5814,-1,-1,4352,-1,-1,0,{{{15,0,"SUB SHAPE"},{-1,0},{15,0,"SUB SHAPE"},{15,0,"SUB SHAPE"},{15,0,"SUB SHAPE"},{15,0,"SUB SHAPE"},{15,0,"SUB SHAPE"},{15,0,"SUB SHAPE"}}},4351,1},
+    {5814,-1,-1,4351,-1,-1,0,{{{15,0,"SUB SHAPE"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
     {5815,-1,-1,4157,-1,-1,0,{{{4134,0,"F1 ENV POLARITY"},{167,0,"ROUTING"},{190,0,"ENV ATTACK"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
     {5816,-1,-1,4157,-1,-1,0,{{{4141,0,"F1 VEL > ENV"},{168,0,"FILTER BALANCE"},{191,0,"ENV DECAY"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
     {5817,-1,-1,4157,-1,-1,0,{{{4143,0,"F1 VEL > RES"},{4139,0,"CUTOFF LINK"},{192,0,"ENV SUSTAIN"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},

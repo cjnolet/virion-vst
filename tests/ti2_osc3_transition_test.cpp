@@ -108,6 +108,118 @@ bool shouldChange(unsigned flags,Waveform wave,double shape,unsigned edit) {
     if(!widthAudible(wave,shape))return false;
     return flags==3?(edit==2||edit==4):(edit==1||edit==3);
 }
+// Original TI oscillator 3 uses a Classic recurrence in Slave mode. A163
+// sets an opposite fixed phase to OSC2, and A170/171/172 belong to Classic.
+void slaveSignalChain() {
+    using StereoBlock=std::array<std::array<float,frames>,2>;
+    Patch patch;
+    patch.oscillator1=Waveform::sine;
+    patch.oscillator2=Waveform::sine;
+    patch.oscillator3Routing=Oscillator3Routing::slave;
+    patch.ti2OscillatorMix=true;
+    patch.ti2PitchControls=true;
+    patch.ti2OscInitPhase=64;
+    patch.ti2FineRaw=0;
+    patch.detuneCents=0.;
+    patch.tiModulation.enabled=true;
+    patch.oscillatorMix=1.;
+    patch.gain=.025;
+    patch.amplitude={0.,0.,1.,.02};
+    patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+    auto capture=[](const Patch& p,unsigned block,const WavetableLibrary* library=nullptr) {
+        auto synth=std::make_unique<Engine>(48000);
+        if(library&&!synth->setWavetables(library))throw std::runtime_error("Slave oscillator tables failed setup");
+        if(!synth->setPatch(p))throw std::runtime_error("Slave fixture rejected");
+        synth->prepare(48000);
+        StereoBlock output{};
+        std::size_t allocations=0;
+        {
+            Tracking tracking;
+            synth->noteOn(60,100);
+            for(unsigned i=0;i<frames;i+=block)
+                synth->render(output[0].data()+i,output[1].data()+i,std::min(block,frames-i));
+            allocations=allocation_probe::allocations;
+        }
+        ++allocationChecks;
+        allocationErrors+=allocations!=0;
+        return output;
+    };
+    auto power=[](const auto& channel) {
+        double sum=0.;
+        for(float sample:channel)sum+=double(sample)*sample;
+        return sum;
+    };
+    auto unlinked=patch;
+    unlinked.oscillator3Routing=Oscillator3Routing::off;
+    const auto positive=capture(patch,256);
+    const auto primary=capture(unlinked,256);
+    check(power(primary[0])>1.e-6&&power(positive[0])>power(primary[0]),
+          "TI Slave contributes a Classic source at Phase Init 64");
+    check(capture(patch,37)==positive,"TI Slave phase and audio are invariant to callback partition");
+    auto edited=patch;
+    edited.oscillator3Level=1.;
+    edited.oscillator3Semitones=24;
+    edited.oscillator3DetuneCents=-100.;
+    check(capture(edited,37)==positive,"TI Slave ignores independent OSC3 volume and tuning");
+    auto opposing=patch;
+    opposing.ti2OscInitPhase=32;
+    check(power(capture(opposing,37)[0])<.0625*power(positive[0]),
+          "TI Slave can cancel the primary sine when Phase Init offsets it by half a cycle");
+    for(const auto route:{FilterRouting::serial,FilterRouting::serial6,FilterRouting::parallel,FilterRouting::split}) {
+        auto f=patch;
+        f.filterRouting=route;
+        f.oscillatorMix=0.;
+        f.filterBalance=route==FilterRouting::split?0.:.5;
+        auto off=f;
+        off.oscillator3Routing=Oscillator3Routing::off;
+        check(capture(f,37)==capture(off,256),"TI Slave leaves OSC1-only routing unchanged");
+        if(route==FilterRouting::split) {
+            f.oscillatorMix=1.;
+            off=f;
+            off.oscillator3Routing=Oscillator3Routing::off;
+            check(capture(f,37)==capture(off,256),"Split keeps the TI Slave off Filter 1 input");
+            f.filterBalance=1.;
+            off.filterBalance=1.;
+            check(capture(f,37)!=capture(off,256),"Split sends the TI Slave to Filter 2 input");
+        }
+    }
+
+    WavetableLibrary waveA,waveB;
+    std::vector<float> sine(64),triangle(64);
+    for(std::size_t i=0;i<sine.size();++i) {
+        const double phase=double(i)/sine.size();
+        sine[i]=float(std::sin(2*pi*phase));
+        triangle[i]=float(Oscillator::raw(Waveform::triangle,phase,.5));
+    }
+    if(!waveA.tables[1].prepare({sine,sine})||!waveB.tables[1].prepare({triangle,triangle}))
+        throw std::runtime_error("Slave waveform fixtures failed");
+    auto advanced=patch;
+    advanced.oscillator2=Waveform::wavetable;
+    advanced.wavetableIds[1]=1;
+    advanced.wavetablePositions[1]=64./127.;
+    advanced.classicShapes[1]=64./127.;
+    auto advancedOff=advanced;
+    advancedOff.oscillator3Routing=Oscillator3Routing::off;
+    const auto a=capture(advanced,37,&waveA),aOff=capture(advancedOff,256,&waveA);
+    const auto b=capture(advanced,256,&waveB),bOff=capture(advancedOff,37,&waveB);
+    check(aOff!=bOff,"changing the table changes the primary OSC2 waveform");
+    double maxResidual=0.,energy=0.;
+    for(unsigned channel=0;channel<2;++channel)for(unsigned i=0;i<frames;++i) {
+        const double first=double(a[channel][i])-aOff[channel][i];
+        const double second=double(b[channel][i])-bOff[channel][i];
+        maxResidual=std::max(maxResidual,std::abs(first-second));
+        energy+=first*first;
+    }
+    check(energy>1.e-6 && maxResidual<2.e-8,
+          "TI Slave adds a separate Classic saw when the primary wavetable samples change");
+    auto shapeMod=advanced;
+    shapeMod.tiModulation.slots[0]={24,{{11,0,0}},{{32,0,0}}};
+    auto positionMod=shapeMod;
+    positionMod.tiModulation.slots[0].destinations[0]=74;
+    const auto modulated=capture(shapeMod,37,&waveA);
+    check(modulated!=a && modulated==capture(positionMod,256,&waveA),
+          "TI Slave sees the shared Shape and wavetable-position modulation receivers");
+}
 using Transition=std::array<std::vector<float>,4>;
 // All paths edit at absolute samples512,1536,2560,3584. Each segment
 // deliberately ends at the edit boundary even when block37 leaves a remainder.
@@ -132,6 +244,7 @@ int main(int argc,char** argv) {
     portableClassicPrimary=argc==2 && std::string(argv[1])=="--portable-classic";
     if(argc!=1 && !portableClassicPrimary)return 2;
     try {
+        if(!portableClassicPrimary)slaveSignalChain();
         // Pulse once, then Classic spanning spectral/saw and pulse-bearing sides.
         const std::array<double,5> shapes{{0,.25,64.0/127.0,.75,1}};
         for(unsigned mode=0;mode<4;++mode)for(unsigned flags=0;flags<4;++flags)

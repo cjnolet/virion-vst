@@ -139,6 +139,15 @@ inline bool usesTIMatrix(const Patch& patch) noexcept {
         (patch.matrixMode==MatrixMode::automatic && patch.tiModulation.enabled);
 }
 
+inline bool ti2WavetableOscillator(const Patch& patch,unsigned source) noexcept {
+    return (source==0?patch.oscillator1:patch.oscillator2)==Waveform::wavetable &&
+        (patch.ti2PitchControls || patch.ti2WavePhase || patch.ti2WavePWM[source] || patch.ti2GrainMode[source]);
+}
+
+inline bool oscillator2AcceptsHardSync(const Patch& patch) noexcept {
+    return !(patch.oscillator2==Waveform::saw && patch.ti2HyperSaw[1]) && !ti2WavetableOscillator(patch,1);
+}
+
 inline bool independentOscillator3(const Patch& patch) noexcept {
     return patch.oscillator3Routing==Oscillator3Routing::classic || patch.oscillator3Routing==Oscillator3Routing::legacy;
 }
@@ -204,9 +213,30 @@ inline EffectsSettings sanitized(EffectsSettings fx) {
 #undef VIRION_SANITIZE_FX
     return fx;
 }
+inline bool hyperSaw1ReceivesCommonSync(const Patch& patch) noexcept {
+    return patch.oscillatorSync && patch.ti2HyperSaw[0] && patch.oscillator1==Waveform::saw;
+}
+
+inline unsigned commonOscillatorFmAmount(const Patch& patch) noexcept {
+    if(patch.oscillator2==Waveform::wavetable)return patch.ti2WaveFmAmount;
+    if(patch.oscillator2==Waveform::saw && patch.ti2HyperSaw[1])return patch.hyperSync[1];
+    return patch.tiModulation.classicFmAmount;
+}
+
 inline bool hyperSawNeedsPitchWarp(const Patch& patch,unsigned index) noexcept {
-    return patch.hyperSync[index] || (index==1 &&
-        (patch.tiModulation.filterFmDepth!=0 || patch.tiModulation.velocityFmDepth!=0));
+    if(index>=2 || (!index && !hyperSaw1ReceivesCommonSync(patch)))return patch.hyperSync[index]!=0;
+    const auto raw=index?patch.hyperSync[1]:commonOscillatorFmAmount(patch);
+    const auto& settings=patch.tiModulation;
+    if(raw || settings.filterFmDepth!=0 || settings.velocityFmDepth!=0)return true;
+    const auto fmDestination=[](unsigned destination){
+        // Destination 53 changes the fixed LFO2 FM depth.
+        return destination==16 || destination==18 || destination==53;
+    };
+    if(settings.enabled && (settings.lfo2Depths[1]!=0 || fmDestination(settings.lfos[0].destination) ||
+                           fmDestination(settings.lfos[1].destination)))return true;
+    return usesTIMatrix(patch) && std::any_of(settings.slots.begin(),settings.slots.end(),[&](const TIMatrixSlot& slot){
+        return slot.source && std::any_of(slot.destinations.begin(),slot.destinations.end(),fmDestination);
+    });
 }
 inline bool hasTI2VoiceFilterProvenance(const Patch& patch) noexcept {
     return patch.ti2OscillatorMix && patch.tiModulation.enabled;

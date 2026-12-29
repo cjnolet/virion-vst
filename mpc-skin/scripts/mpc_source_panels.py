@@ -134,7 +134,7 @@ def native_q_link_routes():
         yield common_link_id(slot),'source1.algorithm',None,targets,None,-1
     yield common_link_id(3),mpc_source_grid.OSC3_MODE_ID,None,[None,None,('oscillator3Level','OSC 3')],None,-1
     sub=('subWaveform','SUB SHAPE')
-    yield common_link_id(5),'source1.algorithm',None,[sub,None]+[sub]*6,'source0.algorithm',1
+    yield common_link_id(5),'source0.algorithm',None,[sub]+[None]*7,None,-1
 
 
 def source_plot_geometry(osc,algorithm,*,fixed=False):

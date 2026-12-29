@@ -128,10 +128,13 @@ uncalibrated. Unsupported oscillator modes use a saw fallback and warn. The
 importer selects native square/triangle sub shapes.
 
 OSC 3 mode comes from byte 169. Value 0 is Off, 1 is Slave, and 2–67 select
-Classic waveforms. Slave feeds OSC 2's live waveform at the OSC 2 mix balance.
-It follows pitch and shape modulation, including when OSC 2 uses a wavetable.
-Bytes 170–172 retain OSC 3's separate volume, coarse tuning and fine detune for
-Classic. Slave reuses OSC 2's phase, an approximation of the original voice.
+Classic waveforms. Slave renders a separate Classic waveform at the OSC 2
+mix balance, using OSC 2's effective Shape, spectral selector, pitch and
+width even when OSC 2 uses an advanced model. Phase Init sets opposite
+fixed phases for OSC 2 and OSC 3. Bytes 170–172 supply separate volume,
+coarse tuning and fine detune in Classic mode. See the
+[oscillator signal-chain verification](research/ti2-oscillator-signal-chain.md)
+for firmware comparisons and remaining approximations.
 A Classic source imports as Off when its volume is zero and no Soft Knob,
 matrix route or assignable LFO can raise it. Virion keeps the imported waveform
 and tuning settings. Older native presets without a mode field show Off under

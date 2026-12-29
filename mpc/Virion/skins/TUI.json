@@ -402894,41 +402894,7 @@
                 "boundsType": "Absolute",
                 "bounds": "732 478 160 124",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/0/8/Parameter 2193",
-                  "IndexedEnabling/0/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Sub waveform",
-                "type": "SubWaveSwitch",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 15"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "732 478 160 124",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/0/8/Parameter 2193",
-                  "RangedEnabling/2/7/8/Parameter 2194"
+                  "IndexedEnabling/0/8/Parameter 2193"
                 ]
               }
             },

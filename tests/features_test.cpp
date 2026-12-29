@@ -310,59 +310,6 @@ void staticNoiseColor() {
 }
 void oscillator3Modes() {
     using namespace virion;
-    auto original=std::make_unique<Engine>();
-    auto slave=std::make_unique<Engine>();
-    Patch patch;
-    patch.oscillator2=Waveform::classic;
-    patch.oscillator3=Waveform::wavetable; // Neither Off nor Slave needs this inactive source.
-    patch.wavetableIds[2]=99;
-    patch.classicShapes[1]=.32;
-    patch.oscillatorMix=1.;
-    patch.gain=.06;
-    patch.amplitude={0.,0.,1.,.02};
-    patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
-    patch.tiModulation.enabled=true;
-    patch.tiModulation.slots[0].source=2; // Channel pressure.
-    patch.tiModulation.slots[0].destinations={{97,14,11}}; // OSC3 volume, OSC2 pitch and shape.
-    patch.tiModulation.slots[0].amounts={{42,21,17}};
-    const auto configure=[&](double level) {
-        patch.oscillator3Routing=Oscillator3Routing::off;
-        patch.oscillator3Level=level;
-        check(original->setPatch(patch),"Off ignores the independent OSC3 resource");
-        patch.oscillator3Routing=Oscillator3Routing::slave;
-        patch.oscillator3Level=1.-level;
-        patch.oscillator3Semitones=19;
-        patch.oscillator3DetuneCents=-36;
-        check(slave->setPatch(patch),"Slave uses OSC2 without an independent OSC3 resource");
-    };
-    original->prepare(48000.);
-    slave->prepare(48000.);
-    configure(1.);
-    render(*original,4096);render(*slave,4096);
-    original->noteOn(60,112);
-    slave->noteOn(60,112);
-    const auto checkMirror=[&] {
-        const auto base=render(*original,1024),mirrored=render(*slave,1024);
-        check(power(base.left,0,base.left.size())>1.e-6,"OSC2 is audible in the reference");
-        for(size_t i=0;i<base.left.size();++i)
-            check(std::abs(mirrored.left[i]-2*base.left[i])<1.e-7f &&
-                  std::abs(mirrored.right[i]-2*base.right[i])<1.e-7f,
-                  "Slave mirrors the rendered OSC2 waveform, pitch, shape and modulation");
-    };
-    checkMirror();
-    patch.oscillator2Semitones=12;
-    patch.classicShapes[1]=.81;
-    configure(0.);
-    original->aftertouch(.48);
-    slave->aftertouch(.48);
-    checkMirror();
-    patch.oscillatorMix=0.;
-    configure(1.);
-    render(*original,8192);render(*slave,8192);
-    const auto muted=render(*original,512),mutedSlave=render(*slave,512);
-    check(muted.left==mutedSlave.left && muted.right==mutedSlave.right,
-          "Slave is silent when OSC2 is off in the oscillator balance");
-
     WavetableLibrary tables;
     std::vector<float> sine(64),triangle(64);
     for(size_t i=0;i<sine.size();++i) {
@@ -370,22 +317,95 @@ void oscillator3Modes() {
         triangle[i]=float(Oscillator::raw(Waveform::triangle,double(i)/sine.size(),.5));
     }
     check(tables.tables[1].prepare({sine,triangle}),"Slave wavetable fixture prepares");
-    check(original->setWavetables(&tables) && slave->setWavetables(&tables),"OSC2 libraries install");
-    patch.oscillator2=Waveform::wavetable;
-    patch.wavetableIds[1]=1;
-    patch.oscillatorMix=1.;
-    configure(1.);
-    render(*original,8192);render(*slave,8192);
-    checkMirror();
-    patch.wavetablePositions[1]=1.;
-    configure(0.);
-    checkMirror();
 
+    Patch patch;
+    patch.oscillator2=Waveform::classic;
+    patch.oscillator3=Waveform::wavetable; // Neither Off nor Slave uses this independent source.
+    patch.wavetableIds[2]=99;
+    patch.classicShapes[1]=.32;
+    patch.oscillatorMix=1.;
+    patch.detuneCents=0.;
+    patch.ti2FineRaw=0;
+    patch.ti2OscInitPhase=32;
+    patch.gain=.06;
+    patch.amplitude={0.,0.,1.,.02};
+    patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+    patch.tiModulation.enabled=true;
+    patch.tiModulation.slots[0]={2,{{97,0,0}},{{42,0,0}}}; // Pressure targets the independent OSC3 volume.
+
+    const auto held=[&](Patch initial,Patch edited,Oscillator3Routing mode,double pressure=0.) {
+        auto synth=std::make_unique<Engine>();
+        check(synth->setWavetables(&tables),"OSC2 library installs");
+        initial.oscillator3Routing=edited.oscillator3Routing=mode;
+        check(synth->setPatch(initial),"Off and Slave ignore the inactive independent OSC3 resource");
+        synth->prepare(48000.);
+        synth->noteOn(60,112);
+        render(*synth,2048);
+        check(synth->setPatch(edited)&&synth->activeVoices()==1,"OSC3 controls update on the held note");
+        synth->aftertouch(pressure);
+        render(*synth,8192);
+        return render(*synth,1024);
+    };
+    const auto contribution=[&](const Patch& initial,const Patch& edited,double pressure=0.) {
+        const auto primary=held(initial,edited,Oscillator3Routing::off,pressure);
+        auto combined=held(initial,edited,Oscillator3Routing::slave,pressure);
+        for(size_t i=0;i<combined.left.size();++i) {
+            combined.left[i]-=primary.left[i];
+            combined.right[i]-=primary.right[i];
+        }
+        return combined;
+    };
+    const auto equal=[](const Audio& a,const Audio& b) {
+        return a.left==b.left&&a.right==b.right;
+    };
+    const auto audible=[](const Audio& audio) {
+        return power(audio.left,0,audio.left.size())>1.e-6;
+    };
+
+    const auto baseline=contribution(patch,patch);
+    check(audible(baseline),"Slave adds a Classic voice when OSC2 is audible");
+    auto local=patch;
+    local.oscillator3Level=1.;
+    local.oscillator3Semitones=19.;
+    local.oscillator3DetuneCents=-36.;
+    check(equal(contribution(patch,local,.48),baseline),
+          "Local OSC3 edits and its volume modulation leave the held Slave unchanged");
+
+    auto pitched=patch;
+    pitched.oscillator2Semitones=12.;
+    check(!equal(contribution(patch,pitched),baseline),"Held OSC2 pitch edits reach the Classic Slave");
+    auto reshaped=patch;
+    reshaped.classicShapes[1]=.81;
+    check(!equal(contribution(patch,reshaped),baseline),"Held OSC2 shape edits reach the Classic Slave");
+    auto modulated=patch;
+    modulated.tiModulation.slots[0]={2,{{14,11,0}},{{21,17,0}}};
+    check(!equal(contribution(patch,modulated,.48),baseline),
+          "OSC2 pitch and shape pressure assignments reach the Classic Slave");
+
+    auto muted=patch;
+    muted.oscillatorMix=0.;
+    check(equal(held(patch,muted,Oscillator3Routing::off),held(patch,muted,Oscillator3Routing::slave)),
+          "Settled OSC2 balance mute removes the held Slave contribution");
+
+    auto advanced=patch;
+    advanced.oscillator2=Waveform::wavetable;
+    advanced.wavetableIds[1]=1;
+    auto advancedPhase=advanced;
+    advancedPhase.ti2OscInitPhase=64;
+    check(audible(contribution(advanced,advanced)),"Slave stays audible with an advanced OSC2 source");
+    check(!equal(contribution(advanced,advanced),contribution(advancedPhase,advancedPhase)),
+          "The advanced OSC2 Slave has its own Phase Init response");
+    auto repositioned=advanced;
+    repositioned.wavetablePositions[1]=1.;
+    check(!equal(contribution(advanced,advanced),contribution(advanced,repositioned)),
+          "The held wavetable position changes the Classic Slave shape");
+
+    auto original=std::make_unique<Engine>();
     patch.oscillator3Routing=Oscillator3Routing::classic;
     patch.oscillator3Level=.7;
     patch.oscillator12Level=0.;
     check(original->setPatch(patch),"Classic can be selected with an old third wavetable setting");
-    check(original->patch().oscillator3==Waveform::classic,"Classic never renders its own wavetable");
+    check(original->patch().oscillator3==Waveform::classic,"Classic resolves its own source to a Classic waveform");
 }
 void staticPunchIntensity() {
     using namespace virion;

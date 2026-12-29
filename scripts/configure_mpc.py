@@ -532,6 +532,9 @@ def generate_header(parameters):
            'inline constexpr std::array<int,3> kWavetableInterpolateParameters{'+','.join(str(byid[f'wavetable{i}.interpolate']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kWavetableSharpnessParameters{'+','.join(str(byid[f'wavetable{i}.sharpness']) for i in range(3))+'};',
            f'constexpr int kTI2WaveFMAmountIndex={byid["ti2WaveFmAmount"]};',
+           'inline constexpr std::array<int,3> kTIFMAmountParameters{'+
+               ','.join(str(byid[key]) for key in ('tiModulation.classicFmAmount','hyper1.sync','ti2WaveFmAmount'))+'};',
+           f'constexpr int kTIClassicFMModeIndex={byid["tiModulation.classicFmSource"]};',
            f'constexpr int kTI2WaveFMModeIndex={byid["ti2WaveFmMode"]};',
            f'constexpr int kWavetableFMModeUIIndex={byid["source1.wavetable.fmMode"]};',
            'inline constexpr std::array<int,3> kWavetableNativeOptInParameters{'+','.join(str(byid[f'source{i}.wavetable.nativeOptIn']) for i in range(3))+'};',
@@ -579,6 +582,7 @@ def generate_header(parameters):
            'inline constexpr std::array<int,3> kClassicDualParameters{'+','.join(str(byid[f'source{i}.classic.waveOrWidth']) for i in range(3))+'};',
            f'constexpr int kClassicNarrowWidthIndex={byid["ti2ClassicPulseWidth"]};',
            f'constexpr int kClassicOriginalMixIndex={byid["ti2OscillatorMix"]};',
+           f'constexpr int kOscillatorSyncIndex={byid["oscillatorSync"]};',
            f'constexpr int kOscillatorSectionVolumeIndex={byid["oscillatorSectionGain"]},kFilterAnalogDriveIndex={byid["analogDriveRaw"]};',
            f'constexpr int kNativeFieldCount={sum("expression" in p for p in parameters)};',
            f'constexpr int kResourceStatusIndex={byid["resource.status"]};',

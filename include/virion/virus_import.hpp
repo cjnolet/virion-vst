@@ -111,9 +111,12 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         patch.ti2LevelCalibration=(source.parameters[286]>=1&&source.parameters[286]<=7)||(source.parameters[291]>=1&&source.parameters[291]<=7);
         if(patch.ti2LevelCalibration)warn("Original-resource oscillator playback uses a shared level calibration relative to the classic volume scale; the full firmware gain chain is not reconstructed.");
     }
-    if(source.parameterCount==512&&((source.parameters[286]>=2&&source.parameters[286]<=7)||(source.parameters[291]>=2&&source.parameters[291]<=7))) {
-        patch.ti2WavePhase=true;patch.ti2WaveFmAmount=static_cast<uint8_t>(get(27));
-        patch.ti2WaveFmMode=static_cast<uint8_t>(std::min(get(162),1u));patch.ti2OscInitPhase=static_cast<uint8_t>(get(163));
+    if(source.parameterCount==512) {
+        patch.ti2WavePhase=(source.parameters[286]>=2&&source.parameters[286]<=7) ||
+                          (source.parameters[291]>=2&&source.parameters[291]<=7);
+        // A27 and A162 keep their values when OSC2 changes algorithm.
+        patch.ti2WaveFmAmount=patch.hyperSync[1]=static_cast<uint8_t>(get(27));
+        patch.ti2WaveFmMode=static_cast<uint8_t>(std::min(get(162),1u));
     }
     const auto normal = [](unsigned value) { return value / 127.0; };
     const auto bipolar = [](unsigned value) { return (static_cast<double>(value) - 64.0) / 64.0; };
@@ -148,9 +151,10 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
             return Waveform::wavetable;
         }
         if(mode==1) {
+            // OSC3 Slave still reads OSC2's shared spectral selector.
+            if(index==1)patch.classicWaveIds[index]=static_cast<uint8_t>(wave<64?wave:0);
             patch.ti2HyperSaw[index]=true;patch.hyperDensity[index]=static_cast<std::uint8_t>(shape);
             patch.hyperSpread[index]=static_cast<std::uint8_t>(get(index==0?18:23));
-            patch.hyperSync[index]=index==1?static_cast<uint8_t>(get(27)):0;
             warn("HyperSaw requires native TI2 oscillator resources; without them the earlier saw approximation remains. Full HyperSaw voice and transition parity remain unverified.");
             return Waveform::saw;
         }
@@ -179,11 +183,9 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     patch.subLevel = normal(get(34)); patch.noiseLevel = normal(get(37));
     patch.subWaveform = get(35) ? SubWaveform::triangle : SubWaveform::square;
     patch.oscillatorSectionGain = get(36)/64.0; // TI raw 64 is the neutral section-volume setting.
-    const auto sync = get(28);
-    if (sync && (source.parameterCount != 512 || source.parameters[291] != 1)) {
-        patch.oscillatorSync = true;
-        warn("Hard sync uses native fractional reset correction; TI discontinuity/phase behavior remains uncalibrated.");
-    }
+    patch.oscillatorSync = get(28)!=0;
+    if(patch.oscillatorSync && oscillator2AcceptsHardSync(patch))
+        warn("Classic hard sync uses native fractional reset correction; TI discontinuity and phase behavior remain uncalibrated.");
     const auto third = get(169);
     patch.oscillator3Routing = third==0 ? Oscillator3Routing::off :
         third==1 ? Oscillator3Routing::slave : Oscillator3Routing::classic;

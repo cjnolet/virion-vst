@@ -120,12 +120,9 @@ def build_mixer(c,*,compact=False,section_gain=False,mode_links=None):
     actions=[ui.action('Mouse Down','Q-Link',f'Parameter {sub_link}')] if sub_link is not None else []
     c.define('SubWaveSwitch',buttons,actions)
     if sub_link is not None:c.mapping['Q-Link 5']=sub_link
-    # OSC2 HyperSaw alone disables the Classic sub-shape choices. Its allowed
-    # families are two disjoint ranges; each needs only one native switch.
-    for second_gate in (f'IndexedEnabling/0/8/Parameter {b["source1.algorithm"]}',
-                        f'RangedEnabling/2/7/8/Parameter {b["source1.algorithm"]}'):
-        gates=[f'IndexedEnabling/0/8/Parameter {b["source0.algorithm"]}',second_gate]
-        c.children.append(ui.entry('Sub waveform','SubWaveSwitch',ui.obj(('version',1),('handleName','Data')),f'{x} {y} {w} {h}','Yes' if compact else 'Children','Hide','Always',remap=[('Data',f'Parameter {b["subWaveform"]}')],invalidating=gates))
+    # A Classic OSC1 can supply the shaped sub even when OSC2 has HyperSub.
+    gates=[f'IndexedEnabling/0/8/Parameter {b["source0.algorithm"]}']
+    c.children.append(ui.entry('Sub waveform','SubWaveSwitch',ui.obj(('version',1),('handleName','Data')),f'{x} {y} {w} {h}','Yes' if compact else 'Children','Hide','Always',remap=[('Data',f'Parameter {b["subWaveform"]}')],invalidating=gates))
     c.slots.append(dict(index=b['subWaveform'],x=x,y=y,w=w,h=h,style='subWaveSwitch',caption=None,source=None,family=None))
 
 

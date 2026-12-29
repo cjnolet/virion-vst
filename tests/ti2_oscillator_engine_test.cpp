@@ -54,6 +54,27 @@ void hyperSyncControls(const virion::ti2::OscillatorTables& tables) {
        hyperSyncWithFilterEnvelope(64,16,full,16,1)==64*rawUnit+528416 &&
        hyperSyncWithFilterEnvelope(112,32,full,-32,127)==112*rawUnit,
        "HyperSaw adds full-precision modulation before narrowing and clamping");
+ // These words come from the original Cross-Sync input observer. Matrix
+ // controls enter as Q16 words and the envelope holds its DSP control word.
+ constexpr int32_t halfEnvelope=4227584;
+ check(hyperSyncWithFilterEnvelope(64,0,full,0,127,131071)==4325375 &&
+       hyperSyncWithFilterEnvelope(64,0,full,0,127,-131072)==4063232,
+       "HyperSaw matrix destination 16 offsets the raw A27 control");
+ check(hyperSyncWithFilterEnvelope(64,0,full,0,127,0,131071)==4259838 &&
+       hyperSyncWithFilterEnvelope(64,0,full,0,127,0,-131072)==4128768 &&
+       hyperSyncWithFilterEnvelope(64,0,halfEnvelope,0,127,0,580608)==4340607,
+       "HyperSaw destination 18 reaches the signed A30 taper before the envelope");
+ check(hyperSyncWithFilterEnvelope(64,-32,full,0,127,1048575)==3670016 &&
+       hyperSyncWithFilterEnvelope(32,-32,full,0,127,-1048576)==917504 &&
+       hyperSyncWithFilterEnvelope(2,16,full,0,127,-4194304)==524287,
+       "HyperSaw derives its negative limit from the matrix-adjusted A27");
+ check(hyperSyncWithFilterEnvelope(127,0,full,0,127,-131072)==8192000 &&
+       hyperSyncWithFilterEnvelope(126,0,full,0,127,32768)==8323072,
+       "HyperSaw matrix adjustments precede both A27 endpoint expansion and clamping");
+ check(hyperSyncWithFilterEnvelope(112,32,full,0,127,-2097152)==7340031 &&
+       hyperSyncWithFilterEnvelope(64,0,full,0,127,-2097152,2097151)==4194301 &&
+       hyperSyncWithFilterEnvelope(64,16,halfEnvelope,16,127,-258048,580608)==5163678,
+       "HyperSaw sums the routed and stored controls at the original receiver boundaries");
  for(unsigned raw=0;raw<128;++raw) {
   const auto expected=raw==127?full:int32_t(raw)*rawUnit;
   check(hyperSyncWithFilterEnvelope(raw,0,full)==expected &&
@@ -92,14 +113,19 @@ void hyperSyncEnvelopeRouting(const virion::ti2::OscillatorTables& tables) {
  patch.amplitude={0,0,1,.02};
  patch.filterEnvelope={.012,.02,.8,.03};
  patch.gain=.1;
- const auto render=[&](double mix,int8_t depth,unsigned block,bool liveEdit,int8_t velocityDepth=0) {
+ const auto render=[&](double mix,int8_t depth,unsigned block,bool liveEdit,
+                       int8_t velocityDepth=0,uint8_t matrixDestination=0) {
   auto engine=std::make_unique<Engine>();
   check(engine->setTI2OscillatorTables(tables),"HyperSaw filter-envelope resource binds");
   auto selected=patch;
   selected.oscillatorMix=mix;
   // The analytic endpoint isolates OSC 1 independently of TI mixer quantization.
   if(mix==0.) selected.ti2OscillatorMix=false;
-  selected.tiModulation.filterFmDepth=liveEdit?0:depth;
+  const auto enableModulation=[&] {
+   selected.tiModulation.filterFmDepth=depth;
+   if(matrixDestination)selected.tiModulation.slots[0]={24,{{matrixDestination,0,0}},{{16,0,0}}};
+  };
+  if(!liveEdit)enableModulation();
   selected.tiModulation.velocityFmDepth=velocityDepth;
   check(engine->setPatch(selected),"HyperSaw filter-envelope patch binds");
   engine->prepare(48000);
@@ -109,9 +135,9 @@ void hyperSyncEnvelopeRouting(const virion::ti2::OscillatorTables& tables) {
   allocation_probe::trackAllocations=true;
   for(unsigned offset=0;offset<output[0].size();) {
    if(offset==1024 && liveEdit) {
-    selected.tiModulation.filterFmDepth=depth;
+    enableModulation();
     check(engine->setPatch(selected) && engine->activeVoices()==1,
-          "A held HyperSaw note stays active while enabling filter-envelope cross-sync");
+          "A held HyperSaw note stays active while enabling cross-sync modulation");
    }
    const auto boundary=offset<1024?1024u:unsigned(output[0].size());
    const auto frames=std::min(block,boundary-offset);
@@ -135,6 +161,13 @@ void hyperSyncEnvelopeRouting(const virion::ti2::OscillatorTables& tables) {
  check(std::equal(dry[0].begin(),dry[0].begin()+1024,edited[0].begin()) &&
        !std::equal(dry[0].begin()+1024,dry[0].end(),edited[0].begin()+1024),
        "The cross-sync edit reaches the already-sounding note");
+ for(const uint8_t destination:{16,18,53}) {
+  const auto routed=render(1.,0,128,true,0,destination);
+  check(routed==render(1.,0,37,true,0,destination) &&
+        std::equal(dry[0].begin(),dry[0].begin()+1024,routed[0].begin()) &&
+        !std::equal(dry[0].begin()+1024,dry[0].end(),routed[0].begin()+1024),
+        "A live HyperSaw matrix route changes cross-sync independently of callback sizes");
+ }
  auto older=tables;
  older.hasGrain=older.hasPitchWarp=false;
  auto engine=std::make_unique<Engine>();
@@ -145,6 +178,187 @@ void hyperSyncEnvelopeRouting(const virion::ti2::OscillatorTables& tables) {
  patch.tiModulation.filterFmDepth=0;
  patch.tiModulation.velocityFmDepth=32;
  check(!engine->setPatch(patch),"A178 with base Cross-Sync zero still needs the recovered pitch curve");
+ patch.tiModulation.velocityFmDepth=0;
+ patch.tiModulation.slots[0]={24,{{53,0,0}},{{16,0,0}}};
+ check(!engine->setPatch(patch),"A matrix route to fixed LFO2 FM depth needs the pitch curve");
+ patch.tiModulation.slots={};
+ patch.tiModulation.lfos[0].destination=53;
+ patch.tiModulation.lfos[0].amount=16;
+ check(!engine->setPatch(patch),"An assignable LFO route to fixed LFO2 FM depth needs the pitch curve");
+}
+
+
+void hyperSaw1CommonSync(const virion::ti2::OscillatorTables& tables) {
+ using namespace virion;
+ auto endpointTables=tables;
+ endpointTables.mixProfile={0x400000,0x400000,-0x400000,0x400000,-0x400000,0x400000};
+ const auto render=[&](const Patch& patch,unsigned block=128) {
+  auto engine=std::make_unique<Engine>(48000.);
+  check(engine->setTI2OscillatorTables(endpointTables)&&engine->setPatch(patch),
+        "Oscillator 1 Cross-Sync endpoint resources and patch bind");
+  engine->prepare(48000.);
+  engine->noteOn(69,100);
+  std::array<std::array<float,4096>,2> output{};
+  allocation_probe::allocations=0;
+  allocation_probe::trackAllocations=true;
+  for(unsigned offset=0;offset<output[0].size();offset+=block)
+   engine->render(output[0].data()+offset,output[1].data()+offset,
+                  std::min<unsigned>(block,unsigned(output[0].size())-offset));
+  allocation_probe::trackAllocations=false;
+  check(allocation_probe::allocations==0,"Oscillator 1 Cross-Sync renders without allocations");
+  check(std::any_of(output[0].begin(),output[0].end(),[](float value){return value!=0.f;}),
+        "The selected Cross-Sync endpoint renders audible audio");
+  return output;
+ };
+ Patch patch;
+ patch.oscillator1=Waveform::saw;
+ patch.oscillator2=Waveform::sine;
+ patch.ti2HyperSaw[0]=true;
+ patch.hyperDensity[0]=58;
+ patch.hyperSpread[0]=24;
+ patch.ti2OscillatorMix=true;
+ patch.tiModulation.enabled=true;
+ patch.tiModulation.classicFmSource=2;
+ patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+ patch.amplitude={0,0,1,.02};
+ patch.filterEnvelope={.012,.02,.8,.03};
+ patch.gain=.1;
+ const auto activeControls=[](Patch selected) {
+  selected.tiModulation.classicFmAmount=48;
+  selected.tiModulation.filterFmDepth=24;
+  selected.tiModulation.velocityFmDepth=16;
+  return selected;
+ };
+ patch.oscillatorMix=0.;
+ check(render(patch)==render(activeControls(patch)),
+       "The common FM controls leave a soloed Oscillator 1 HyperSaw unchanged with Sync off");
+ patch.oscillatorSync=true;
+ const auto sync1=activeControls(patch);
+ check(render(patch)!=render(sync1) && render(sync1)==render(sync1,37),
+       "The common FM controls reach Oscillator 1 HyperSaw with Sync on, across callback partitions");
+ patch.oscillatorMix=1.;
+ patch.oscillatorSync=false;
+ check(render(patch)!=render(activeControls(patch)),
+       "A soloed Classic Oscillator 2 responds to its FM controls with Sync off");
+ patch.oscillatorSync=true;
+ check(render(patch)==render(activeControls(patch)),
+       "Oscillator 1 HyperSaw with Sync on diverts the common FM controls away from Classic Oscillator 2");
+}
+
+void ti2SubRouting(const virion::ti2::OscillatorTables& tables) {
+ using namespace virion;
+ enum class Source { classic, hyperSaw, wavetable };
+ constexpr auto classic=Source::classic, hyperSaw=Source::hyperSaw, wavetable=Source::wavetable;
+ const auto render=[&](Source source1,Source source2,double mix,double sub,SubWaveform shape,
+                       unsigned block=128,bool embedded=true,
+                       FilterRouting route=FilterRouting::serial,double filterBalance=0.,int8_t depth=0) {
+  auto engine=std::make_unique<Engine>();
+  auto resource=tables;
+  resource.hasSubMix=embedded;
+  check(engine->setTI2OscillatorTables(resource),"Sub routing oscillator resource binds");
+  Patch patch;
+  const auto wave=[&](Source source) {
+   if(source==hyperSaw)return Waveform::saw;
+   return source==wavetable?Waveform::wavetable:Waveform::sine;
+  };
+  patch.oscillator1=wave(source1);
+  patch.oscillator2=wave(source2);
+  patch.ti2HyperSaw={source1==hyperSaw,source2==hyperSaw,false};
+  if(source1==wavetable || source2==wavetable) {
+   check(engine->setTI2Waves(waves()),"Sub routing wavetable fixture binds");
+   patch.wavetableIds={1,1,0};
+   patch.ti2WavePhase=true;
+   patch.ti2OscInitPhase=1;
+  }
+  patch.hyperDensity={58,58,0};
+  patch.hyperSpread={24,24,0};
+  patch.ti2OscillatorMix=true;
+  patch.tiModulation.enabled=true;
+  patch.oscillatorMix=mix;
+  patch.subLevel=sub;
+  if(depth!=0) patch.tiModulation.slots[0]={28,{{21,0,0}},{{depth,0,0}}};
+  patch.subWaveform=shape;
+  patch.filterRouting=route;
+  patch.filterBalance=filterBalance;
+  patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+  patch.amplitude={0,0,1,.02};
+  patch.gain=.1;
+  check(engine->setPatch(patch),"Sub routing patch binds");
+  engine->prepare(48000);
+  engine->noteOn(69,100);
+  std::array<std::array<float,4096>,2> output{};
+  allocation_probe::allocations=0;
+  allocation_probe::trackAllocations=true;
+  for(unsigned offset=0;offset<output[0].size();offset+=block) {
+   const auto frames=std::min<unsigned>(block,unsigned(output[0].size())-offset);
+   engine->render(output[0].data()+offset,output[1].data()+offset,frames);
+  }
+  allocation_probe::trackAllocations=false;
+  check(allocation_probe::allocations==0,"Sub routing allocates nothing while rendering");
+  return output;
+ };
+ constexpr auto square=SubWaveform::square;
+ constexpr auto triangle=SubWaveform::triangle;
+ constexpr double level=64./127.,middle=64./127.;
+ const auto leftSquare=render(classic,hyperSaw,0.,level,square);
+ const auto leftTriangle=render(classic,hyperSaw,0.,level,triangle);
+ check(leftSquare!=leftTriangle && leftSquare!=render(classic,hyperSaw,0.,0.,square),
+       "The Classic sub is active and shape-sensitive when OSC 1 is soloed");
+ const auto rightSquare=render(classic,hyperSaw,1.,level,square);
+ check(rightSquare!=render(classic,hyperSaw,1.,0.,square) &&
+       rightSquare==render(classic,hyperSaw,1.,level,triangle),
+       "The soloed OSC 2 HyperSaw embeds the sub with its own waveform");
+ check(render(hyperSaw,classic,1.,level,square)==render(hyperSaw,classic,1.,0.,square),
+       "A muted OSC 1 HyperSaw takes its sub with it");
+ for(double mix:{0.,middle,1.}) {
+  const auto pair=render(hyperSaw,hyperSaw,mix,level,square);
+  check(pair!=render(hyperSaw,hyperSaw,mix,0.,square) && pair==render(hyperSaw,hyperSaw,mix,level,triangle),
+        "Both HyperSaw carriers take Sub Volume independently of the Classic sub shape");
+  check(pair==render(hyperSaw,hyperSaw,mix,level,square,37),
+        "Both embedded sub streams survive irregular callback partitions exactly");
+ }
+ const auto middleSquare=render(classic,hyperSaw,middle,level,square);
+ const auto middleTriangle=render(classic,hyperSaw,middle,level,triangle);
+ const auto spread=[](const auto& first,const auto& second) {
+  double sum=0;
+  for(unsigned i=0;i<first[0].size();++i) {
+   const double difference=double(first[0][i])-second[0][i];
+   sum+=difference*difference;
+  }
+  return std::sqrt(sum);
+ };
+ const double weight=ti2::oscillatorMixWeights(tables,64<<16)[0];
+ check(std::abs(spread(middleTriangle,middleSquare)/spread(leftTriangle,leftSquare)-weight)<1e-5,
+       "The mixed Classic sub follows OSC 1 balance alongside OSC 2 HyperSaw");
+ check(render(classic,classic,1.,level,square)!=render(classic,classic,1.,level,triangle),
+       "The ordinary Classic sub remains available at both Classic balances");
+ check(render(classic,hyperSaw,1.,level,square,128,false)!=render(classic,hyperSaw,1.,level,triangle,128,false),
+       "Older oscillator tables keep the portable separate sub waveform");
+ for(double mix:{0.,1.}) {
+  check(render(wavetable,classic,mix,level,square)==render(wavetable,classic,mix,0.,square),
+        "OSC 1 wavetable has no separate Sub signal at either balance endpoint");
+ }
+ check(render(classic,wavetable,0.,level,square)!=render(classic,wavetable,0.,level,triangle) &&
+       render(classic,wavetable,1.,level,square)==render(classic,wavetable,1.,0.,square),
+       "OSC 2 wavetable leaves the Classic sub on the OSC 1 side and has no embedded sub");
+ const auto tableLeft=render(classic,wavetable,0.,level,square);
+ const auto tableLeftTriangle=render(classic,wavetable,0.,level,triangle);
+ const auto tableCenter=render(classic,wavetable,middle,level,square);
+ const auto tableCenterTriangle=render(classic,wavetable,middle,level,triangle);
+ check(std::abs(spread(tableCenterTriangle,tableCenter)/spread(tableLeftTriangle,tableLeft)-weight)<1e-5,
+       "The Classic sub follows OSC 1 balance alongside OSC 2 wavetable");
+ constexpr auto split=FilterRouting::split;
+ check(render(classic,hyperSaw,1.,level,square,128,true,split,0.)==
+       render(classic,hyperSaw,1.,0.,square,128,true,split,0.) &&
+       render(classic,hyperSaw,1.,level,square,128,true,split,1.)!=
+       render(classic,hyperSaw,1.,0.,square,128,true,split,1.),
+       "Split sends OSC 2's embedded sub to Filter 2");
+ constexpr auto serial=FilterRouting::serial;
+ for(const int8_t depth:{-12,12}) {
+  const auto modulated=render(classic,hyperSaw,1.,level,square,37,true,serial,0.,depth);
+  const auto manual=render(classic,hyperSaw,1.,double(64-depth)/127.,square);
+  check(modulated==manual,"Sub matrix amount uses original raw level steps on OSC 2 HyperSaw");
+ }
 }
 
 void classicAuxiliaryMixer(const virion::ti2::OscillatorTables& sources) {
@@ -259,8 +473,10 @@ int main(int argc,char** argv){
  check(badFrames&&shortPhase.phase==savedPhase,"oversized phase vectors fail before modifying state");
  auto library=waves();check(library.valid(),"synthetic two-frame original wave is valid");
  classicAuxiliaryMixer(oscillators());
+ ti2SubRouting(oscillators());
  hyperSyncControls(oscillators());
  hyperSyncEnvelopeRouting(oscillators());
+ hyperSaw1CommonSync(oscillators());
  auto aOwner=std::make_unique<Engine>();auto& a=*aOwner;auto bOwner=std::make_unique<Engine>();auto& b=*bOwner;check(a.setTI2Waves(library)&&b.setTI2Waves(library),"original waves install without sampled-wave fallback");
  library.waves[1].samples.assign(10,0);
  Patch p;p.oscillator1=p.oscillator2=Waveform::wavetable;p.wavetableIds={1,1,0};p.wavetablePositions={.25,.25,0};p.amplitude={0,0,1,.02};p.gain=.2;
