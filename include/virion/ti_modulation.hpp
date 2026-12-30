@@ -44,6 +44,13 @@ struct TIModulationSettings {
     double lfo3Beats = 1.0;
 };
 
+// Assignable LFO setters expand saved raw127 to Q23 maximum. Keep the
+// separately qualified LFO1 Noise receiver endpoint at exactly one.
+inline constexpr double tiAssignableLfoStaticDepth(unsigned lfo,unsigned destination,std::int8_t amount) noexcept {
+    return lfo==0 && destination==23 && amount==63 ? 1. :
+        amount==63 ? 8388607./8388608. : amount/64.;
+}
+
 namespace ti_modulation_detail {
 inline constexpr int pitchDepthNumerator(unsigned value,unsigned step) noexcept {
     constexpr std::array<int,9> knots{{0,3,10,26,64,128,256,512,1024}};

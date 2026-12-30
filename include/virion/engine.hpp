@@ -3567,7 +3567,7 @@ private:
             const auto& lfo = setup.lfos[i];
             const auto depthLeg = tiMatrixDepthLeg(lfo.destination);
             if (depthLeg >= 0) amountOffsets[depthLeg] += voice.lfoOutput[i] *
-                std::clamp(lfo.amount/64. + voice.tiOffsets[100+i], -1., 1.);
+                std::clamp(tiAssignableLfoStaticDepth(i,lfo.destination,lfo.amount) + voice.tiOffsets[100+i], -1., 1.);
         }
         for (unsigned i = 0; i < tiMatrixRouteCount_; ++i) {
             const auto address = tiMatrixRoutes_[i];
@@ -3619,7 +3619,7 @@ private:
             const auto& lfo = setup.lfos[i];
             const auto destination = lfo.destination;
             if (!destination || !hasTIMatrixDestination(destination) || tiMatrixDepthLeg(destination) >= 0) continue;
-            const double baseDepth=i==0 && destination==23 && lfo.amount==63?1.:lfo.amount/64.;
+            const double baseDepth=tiAssignableLfoStaticDepth(i,destination,lfo.amount);
             const double contribution = voice.lfoOutput[i] *
                 std::clamp(baseDepth + offsets[100+i], -1., 1.);
             const bool fixedDepth = (destination >= 45 && destination <= 49) ||

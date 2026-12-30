@@ -62,8 +62,14 @@ public:
                      bool importedTI = false) {
         const bool equalizerWasAdmitted=equalizerAdmitted();
         const bool rotaryWasSelected=usesTIRotary();
+        const bool staticPhaserWasAdmitted=staticPhaserProfile_;
         baseSettings_ = sanitized(settings);
         importedTI_=importedTI;
+        staticPhaserProfile_=importedTI_ && !baseSettings_.expanded &&
+            !researchModels_ && !(legacyModules_ & phaserModule);
+        if(staticPhaserWasAdmitted && !importedTI_ && !baseSettings_.expanded &&
+           !researchModels_ && !(legacyModules_ & phaserModule))
+            extended_.resetModule(EffectModule::phaser);
         // Static EQ is audible without a matrix/Soft Knob assignment. Those
         // assignments select modulation consumers, not the preset's FX gates.
         staticEqualizer_=baseSettings_.eqEnabled &&
@@ -371,8 +377,12 @@ public:
                 normalizationDrive_=c[drive];normalization_=std::tanh(c[drive]);normalizationValid_=true;
             }
             const double normal=normalization_;
-            result.left = blend(result.left, std::tanh(c[drive] * result.left) / normal, c[distortionMix]);
-            result.right = blend(result.right, std::tanh(c[drive] * result.right) / normal, c[distortionMix]);
+            // Preserve imported carriers and already-correct Legacy consumers.
+            const auto weight=importedTI_ && !researchModels_ &&
+                (baseSettings_.distortionType==6 || baseSettings_.distortionType==18)
+                ? ti2::LegacyDistortion::mixWeight(c[distortionMix]) : c[distortionMix];
+            result.left = blend(result.left, std::tanh(c[drive] * result.left) / normal, weight);
+            result.right = blend(result.right, std::tanh(c[drive] * result.right) / normal, weight);
         }
         if(equalizerAfterShaper)result=extended_.processTIEqualizer(result);
         if (extended_.usesTICabinet()) result=extended_.processTICharacter(result);
@@ -392,7 +402,9 @@ public:
         const bool chorus=admit(EffectModule::chorus,baseSettings_.chorusEnabled&&baseSettings_.chorusType&&c[chorusMix]>0);
         if (chorus && recoveredClassicChorus_) {
             result = processClassicChorus(result, c[chorusDepth], c[chorusMix]);
-        } else if (chorus && (rotary || researchModels_ || (legacyModules_ & chorusModule))) {
+        } else if (chorus && (rotary || researchModels_ || (legacyModules_ & chorusModule) ||
+                   (importedTI_ && !expanded_ && !researchModels_ &&
+                    baseSettings_.chorusType==1 && baseSettings_.chorusWaveform==1))) {
             auto profile = ExtendedEffects::ChorusProfile::native;
             if (rotary) profile = ExtendedEffects::ChorusProfile::importedRotary;
             if (importedTI_ && !expanded_ && !researchModels_ && baseSettings_.chorusType == 1)
@@ -415,7 +427,11 @@ public:
         if(const auto native=phaser_.process(result)) {
             result=*native;
             if(phaser_.wetWork())recordWetWork(EffectModule::phaser);
-        } else if(researchModels_ || (legacyModules_ & phaserModule))result=extended_.processTIPhaser(result);
+        } else if(importedTI_ || researchModels_ || (legacyModules_ & phaserModule)) {
+            // Keep main's resource-backed processor first; this admits the
+            // authored static phaser only on the existing fallback path.
+            result=extended_.processTIPhaser(result);
+        }
 
         const bool delay=admit(EffectModule::delay,baseSettings_.delayEnabled&&(baseSettings_.delayMode||baseSettings_.delayType)&&c[delayMix]>0);
         if (delay && (researchModels_ || (legacyModules_ & delayModule))) {
@@ -589,7 +605,7 @@ private:
 #ifdef VIRION_PRESET_FEATURE_AUDIT
     std::uint64_t presetChorusNonzeroInputs_=0;
 #endif
-    bool researchModels_=false,importedTI_=false,staticEqualizer_=false;
+    bool researchModels_=false,importedTI_=false,staticEqualizer_=false,staticPhaserProfile_=false;
     bool legacySendCurve_ = false;
     double legacyDelayMix_=-1.;std::array<double,2> legacyDelaySend_{};
     double legacyFeedbackReverbMix_=-1.;std::array<double,2> legacyReverbWeights_{};

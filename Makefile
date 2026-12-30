@@ -231,6 +231,10 @@ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2
 	./build/legacy-unison-import-test
 	./build/serial-filter-balance-test
 	./build/effects-test
+	./build/assignable-lfo-endpoint-test
+	./build/ti2-fallback-mix-consumer-test --verify /dev/null
+	./build/static-classic-chorus-dispatch-test
+	./build/static-phaser-admission-test
 	./build/imported-classic-chorus-test
 	./build/effect-bypass-test
 	./build/ti2-effect-wave-shaper-test
@@ -396,3 +400,23 @@ build/independent-filter2-test: tests/independent_filter2_test.cpp tests/allocat
 .PHONY: test-independent-filter2
 test-independent-filter2: build/independent-filter2-test
 	./build/independent-filter2-test
+
+all test: build/static-phaser-admission-test
+
+build/static-phaser-admission-test: tests/static_phaser_admission_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+all test: build/static-classic-chorus-dispatch-test
+
+build/static-classic-chorus-dispatch-test: tests/static_classic_chorus_dispatch_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+all test: build/ti2-fallback-mix-consumer-test
+
+build/ti2-fallback-mix-consumer-test: tests/ti2_fallback_mix_consumer_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+all test: build/assignable-lfo-endpoint-test
+
+build/assignable-lfo-endpoint-test: tests/assignable_lfo_endpoint_test.cpp tests/ti2_oscillator_volume_modulation_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@

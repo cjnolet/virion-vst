@@ -73,8 +73,8 @@ std::vector<float> render(Patch p,unsigned block=256,unsigned profile=0,unsigned
  if(mode==4)e->noteOn(48,127);
  std::vector<float> out;renderInto(*e,out,block);return out;
 }
-double energy(const std::vector<float>& a){double sum=0;for(float x:a)sum+=double(x)*x;return sum;}
-void compatibility(unsigned profile,unsigned rate){
+[[maybe_unused]] double energy(const std::vector<float>& a){double sum=0;for(float x:a)sum+=double(x)*x;return sum;}
+[[maybe_unused]] void compatibility(unsigned profile,unsigned rate){
  auto p=patch();p.oscillatorSectionGain=.5;p.filterEnvelope={.01,.1,.4,.05};
  if(profile!=0)route(p,-8);
  auto e=engine(p,profile,rate);e->noteOn(60,127);
@@ -88,6 +88,7 @@ void compatibility(unsigned profile,unsigned rate){
  std::cout.write(reinterpret_cast<const char*>(result.data()),std::streamsize(result.size()*sizeof(float)));
 }
 }
+#ifndef VIRION_OSC_VOLUME_FIXTURE_ONLY
 int main(int argc,char**argv){
  if(argc==4&&std::string(argv[1])=="--compat"){compatibility(unsigned(std::atoi(argv[2])),unsigned(std::atoi(argv[3])));return 0;}
  for(unsigned source=0;source<4;++source)for(unsigned mode=0;mode<5;++mode){
@@ -154,3 +155,5 @@ int main(int argc,char**argv){
 #endif
  std::cout<<"PASS: routed section volume, independent static controls, scalar/paired-lane/paired-note/shared/split paths, source groups, depth/LFO writers, nulls, reset, block and allocation\n";
 }
+
+#endif // VIRION_OSC_VOLUME_FIXTURE_ONLY
