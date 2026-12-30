@@ -19768,12 +19768,56 @@
                   "map": []
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "14 20 230 34"
+                  "bounds": "14 20 230 34",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1194"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Favorites filter",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 24.0
+                      },
+                      "colour": "ffffcf67",
+                      "justification": "left",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Favorites"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "14 20 230 34",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1194"
+                  ]
                 }
               },
               {
@@ -19874,7 +19918,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 20 800 36"
+                  "bounds": "0 20 736 36"
                 }
               },
               {
@@ -19912,7 +19956,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "14 0 460 20"
+                  "bounds": "14 0 396 20"
                 }
               },
               {
@@ -19949,7 +19993,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "14 20 734 34"
+                  "bounds": "14 20 670 34"
                 }
               },
               {
@@ -19991,7 +20035,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "480 0 260 20",
+                  "bounds": "416 0 260 20",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/2/Parameter 1263"
                   ]
@@ -20032,57 +20076,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "762 20 24 32"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "PresetSearchIcon",
-          "value": {
-            "version": 2,
-            "actions": [],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": true,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Magnifying glass",
-                  "type": "Image",
-                  "data": {
-                    "version": 2,
-                    "imageType": "Regular",
-                    "colour": "0",
-                    "image": "preset-search-icon.png"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 20 20"
+                  "bounds": "698 20 24 32"
                 }
               }
             ]
@@ -20112,42 +20106,18 @@
               "version": 1,
               "focussed": {
                 "version": 1,
-                "colour": "ff212225",
-                "image": ""
+                "colour": "00000000",
+                "image": "preset-search-box.png"
               },
               "unfocussed": {
                 "version": 1,
-                "colour": "ff212225",
-                "image": ""
+                "colour": "00000000",
+                "image": "preset-search-box.png"
               }
             },
             "ignoreMousePresses": false,
             "disableCoarseDataWheel": false,
             "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "PresetSearchIcon",
-                  "type": "PresetSearchIcon",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "16 14 20 20"
-                }
-              },
               {
                 "version": 2,
                 "componentData": {
@@ -20182,7 +20152,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "48 0 1070 48"
+                  "bounds": "54 0 1064 48"
                 }
               },
               {
@@ -20296,7 +20266,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 0 774 44"
+                  "bounds": "16 0 688 44"
                 }
               },
               {
@@ -20338,7 +20308,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "806 0 336 44"
+                  "bounds": "720 0 336 44"
                 }
               },
               {
@@ -20363,7 +20333,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 44 1135 1"
+                  "bounds": "16 44 1040 1"
                 }
               }
             ]
@@ -20439,7 +20409,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 0 774 44"
+                  "bounds": "16 0 688 44"
                 }
               },
               {
@@ -20481,7 +20451,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "806 0 336 44"
+                  "bounds": "720 0 336 44"
                 }
               },
               {
@@ -20506,7 +20476,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 44 1135 1"
+                  "bounds": "16 44 1040 1"
                 }
               }
             ]
@@ -20582,7 +20552,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 0 774 44"
+                  "bounds": "16 0 688 44"
                 }
               },
               {
@@ -20624,7 +20594,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "806 0 336 44"
+                  "bounds": "720 0 336 44"
                 }
               },
               {
@@ -20649,7 +20619,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 44 1135 1"
+                  "bounds": "16 44 1040 1"
                 }
               }
             ]
@@ -20725,7 +20695,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 0 774 44"
+                  "bounds": "16 0 688 44"
                 }
               },
               {
@@ -20767,7 +20737,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "806 0 336 44"
+                  "bounds": "720 0 336 44"
                 }
               },
               {
@@ -20792,7 +20762,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 44 1135 1"
+                  "bounds": "16 44 1040 1"
                 }
               }
             ]
@@ -20868,7 +20838,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 0 774 44"
+                  "bounds": "16 0 688 44"
                 }
               },
               {
@@ -20910,7 +20880,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "806 0 336 44"
+                  "bounds": "720 0 336 44"
                 }
               },
               {
@@ -20935,7 +20905,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 44 1135 1"
+                  "bounds": "16 44 1040 1"
                 }
               }
             ]
@@ -21011,7 +20981,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 0 774 44"
+                  "bounds": "16 0 688 44"
                 }
               },
               {
@@ -21053,7 +21023,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "806 0 336 44"
+                  "bounds": "720 0 336 44"
                 }
               },
               {
@@ -21078,7 +21048,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 44 1135 1"
+                  "bounds": "16 44 1040 1"
                 }
               }
             ]
@@ -21154,7 +21124,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 0 774 44"
+                  "bounds": "16 0 688 44"
                 }
               },
               {
@@ -21196,7 +21166,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "806 0 336 44"
+                  "bounds": "720 0 336 44"
                 }
               },
               {
@@ -21221,7 +21191,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 44 1135 1"
+                  "bounds": "16 44 1040 1"
                 }
               }
             ]
@@ -26647,7 +26617,45 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 32 240 40"
+                  "bounds": "4 32 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Favorites caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Favorites"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "4 78 194 40"
                 }
               },
               {
@@ -26685,7 +26693,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 78 240 40"
+                  "bounds": "4 124 194 40"
                 }
               },
               {
@@ -26723,197 +26731,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 124 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Lead caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Lead"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 170 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Bass caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Bass"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 216 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Pad caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Pad"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "248 32 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Decay caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Decay"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "248 78 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Pluck caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Pluck"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "248 124 240 40"
+                  "bounds": "4 170 194 40"
                 }
               },
               {
@@ -26951,45 +26769,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "248 170 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Classic caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Classic"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "248 216 240 40"
+                  "bounds": "4 216 194 40"
                 }
               },
               {
@@ -27027,501 +26807,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "496 32 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Effects caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Effects"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "496 78 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Drums caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Drums"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "496 124 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Percussion caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Percussion"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "496 170 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Input caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Input"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "496 216 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Vocoder caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Vocoder"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "744 32 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Favourite 1 caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Favourite 1"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "744 78 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Favourite 2 caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Favourite 2"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "744 124 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Favourite 3 caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Favourite 3"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "744 170 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Organ caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Organ"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "744 216 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Piano caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Piano"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "992 32 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle String caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "String"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "992 78 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle FM caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "FM"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "992 124 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Digital caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Digital"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "992 170 240 40"
+                  "bounds": "210 32 194 40"
                 }
               },
               {
@@ -27559,7 +26845,729 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "992 216 240 40"
+                  "bounds": "210 78 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Bass caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Bass"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "210 124 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Classic caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Classic"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "210 170 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Decay caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Decay"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "210 216 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Digital caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Digital"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "416 32 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Drums caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Drums"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "416 78 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Effects caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Effects"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "416 124 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Favourite 1 caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Favourite 1"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "416 170 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Favourite 2 caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Favourite 2"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "416 216 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Favourite 3 caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Favourite 3"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "622 32 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle FM caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "FM"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "622 78 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Input caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Input"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "622 124 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Lead caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Lead"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "622 170 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Organ caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Organ"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "622 216 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Pad caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Pad"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "828 32 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Percussion caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Percussion"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "828 78 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Piano caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Piano"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "828 124 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Pluck caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Pluck"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "828 170 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle String caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "String"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "828 216 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Vocoder caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Vocoder"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "1034 32 194 40"
                 }
               }
             ]
@@ -27733,10 +27741,10 @@
                   "type": "Button",
                   "data": {
                     "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
                     "buttonId": 1,
-                    "numButtonsInGroup": 26,
+                    "numButtonsInGroup": 27,
                     "handleName": "Data",
                     "gestureBehaviour": "Instant"
                   }
@@ -27756,7 +27764,81 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 32 240 40"
+                  "bounds": "4 32 194 40"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Favorites",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 26,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "4 78 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1194"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Favorites selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 26,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "4 78 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1194"
+                  ]
                 }
               },
               {
@@ -27767,10 +27849,10 @@
                   "type": "Button",
                   "data": {
                     "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
                     "buttonId": 2,
-                    "numButtonsInGroup": 26,
+                    "numButtonsInGroup": 27,
                     "handleName": "Data",
                     "gestureBehaviour": "Instant"
                   }
@@ -27785,12 +27867,52 @@
                   ]
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 78 240 40"
+                  "bounds": "4 124 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1196"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle User selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 2,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "4 124 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1196"
+                  ]
                 }
               },
               {
@@ -27801,10 +27923,10 @@
                   "type": "Button",
                   "data": {
                     "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
                     "buttonId": 3,
-                    "numButtonsInGroup": 26,
+                    "numButtonsInGroup": 27,
                     "handleName": "Data",
                     "gestureBehaviour": "Instant"
                   }
@@ -27819,26 +27941,29 @@
                   ]
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 124 240 40"
+                  "bounds": "4 170 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1197"
+                  ]
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Category toggle Lead",
+                  "name": "Category toggle Uncategorized selected",
                   "type": "Button",
                   "data": {
                     "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 4,
-                    "numButtonsInGroup": 26,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 3,
+                    "numButtonsInGroup": 27,
                     "handleName": "Data",
                     "gestureBehaviour": "Instant"
                   }
@@ -27853,148 +27978,15 @@
                   ]
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 170 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Bass",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 5,
-                    "numButtonsInGroup": 26,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 1170"
-                    }
+                  "bounds": "4 170 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1197"
                   ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 216 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Pad",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 6,
-                    "numButtonsInGroup": 26,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 1170"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "248 32 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Decay",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 7,
-                    "numButtonsInGroup": 26,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 1170"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "248 78 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Pluck",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 8,
-                    "numButtonsInGroup": 26,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 1170"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "248 124 240 40"
                 }
               },
               {
@@ -28005,10 +27997,10 @@
                   "type": "Button",
                   "data": {
                     "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
                     "buttonId": 9,
-                    "numButtonsInGroup": 26,
+                    "numButtonsInGroup": 27,
                     "handleName": "Data",
                     "gestureBehaviour": "Instant"
                   }
@@ -28023,26 +28015,29 @@
                   ]
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "248 170 240 40"
+                  "bounds": "4 216 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1203"
+                  ]
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Category toggle Classic",
+                  "name": "Category toggle Acid selected",
                   "type": "Button",
                   "data": {
                     "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 10,
-                    "numButtonsInGroup": 26,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 9,
+                    "numButtonsInGroup": 27,
                     "handleName": "Data",
                     "gestureBehaviour": "Instant"
                   }
@@ -28057,12 +28052,15 @@
                   ]
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "248 216 240 40"
+                  "bounds": "4 216 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1203"
+                  ]
                 }
               },
               {
@@ -28073,10 +28071,10 @@
                   "type": "Button",
                   "data": {
                     "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
                     "buttonId": 11,
-                    "numButtonsInGroup": 26,
+                    "numButtonsInGroup": 27,
                     "handleName": "Data",
                     "gestureBehaviour": "Instant"
                   }
@@ -28091,26 +28089,29 @@
                   ]
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "496 32 240 40"
+                  "bounds": "210 32 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1205"
+                  ]
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Category toggle Effects",
+                  "name": "Category toggle Arpeggiator selected",
                   "type": "Button",
                   "data": {
                     "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 12,
-                    "numButtonsInGroup": 26,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 11,
+                    "numButtonsInGroup": 27,
                     "handleName": "Data",
                     "gestureBehaviour": "Instant"
                   }
@@ -28125,420 +28126,15 @@
                   ]
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "496 78 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Drums",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 13,
-                    "numButtonsInGroup": 26,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 1170"
-                    }
+                  "bounds": "210 32 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1205"
                   ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "496 124 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Percussion",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 14,
-                    "numButtonsInGroup": 26,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 1170"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "496 170 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Input",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 15,
-                    "numButtonsInGroup": 26,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 1170"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "496 216 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Vocoder",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 16,
-                    "numButtonsInGroup": 26,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 1170"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "744 32 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Favourite 1",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 17,
-                    "numButtonsInGroup": 26,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 1170"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "744 78 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Favourite 2",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 18,
-                    "numButtonsInGroup": 26,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 1170"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "744 124 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Favourite 3",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 19,
-                    "numButtonsInGroup": 26,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 1170"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "744 170 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Organ",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 20,
-                    "numButtonsInGroup": 26,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 1170"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "744 216 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Piano",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 21,
-                    "numButtonsInGroup": 26,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 1170"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "992 32 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle String",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 22,
-                    "numButtonsInGroup": 26,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 1170"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "992 78 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle FM",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 23,
-                    "numButtonsInGroup": 26,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 1170"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "992 124 240 40"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Category toggle Digital",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
-                    "buttonId": 24,
-                    "numButtonsInGroup": 26,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 1170"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "992 170 240 40"
                 }
               },
               {
@@ -28549,10 +28145,10 @@
                   "type": "Button",
                   "data": {
                     "version": 2,
-                    "onImage": "preset-key-240-40.png",
-                    "offImage": "preset-key-240-40.png",
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
                     "buttonId": 25,
-                    "numButtonsInGroup": 26,
+                    "numButtonsInGroup": 27,
                     "handleName": "Data",
                     "gestureBehaviour": "Instant"
                   }
@@ -28567,12 +28163,1458 @@
                   ]
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "992 216 240 40"
+                  "bounds": "210 78 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1219"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Atomizer selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 25,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "210 78 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1219"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Bass",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 5,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "210 124 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1199"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Bass selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 5,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "210 124 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1199"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Classic",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 10,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "210 170 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1204"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Classic selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 10,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "210 170 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1204"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Decay",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 7,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "210 216 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1201"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Decay selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 7,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "210 216 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1201"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Digital",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 24,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "416 32 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1218"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Digital selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 24,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "416 32 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1218"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Drums",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 13,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "416 78 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1207"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Drums selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 13,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "416 78 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1207"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Effects",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 12,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "416 124 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1206"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Effects selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 12,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "416 124 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1206"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Favourite 1",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 17,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "416 170 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1211"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Favourite 1 selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 17,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "416 170 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1211"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Favourite 2",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 18,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "416 216 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1212"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Favourite 2 selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 18,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "416 216 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1212"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Favourite 3",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 19,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "622 32 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1213"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Favourite 3 selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 19,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "622 32 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1213"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle FM",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 23,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "622 78 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1217"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle FM selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 23,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "622 78 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1217"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Input",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 15,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "622 124 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1209"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Input selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 15,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "622 124 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1209"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Lead",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 4,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "622 170 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1198"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Lead selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 4,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "622 170 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1198"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Organ",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 20,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "622 216 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1214"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Organ selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 20,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "622 216 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1214"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Pad",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 6,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "828 32 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1200"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Pad selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 6,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "828 32 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1200"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Percussion",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 14,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "828 78 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1208"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Percussion selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 14,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "828 78 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1208"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Piano",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 21,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "828 124 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1215"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Piano selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 21,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "828 124 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1215"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Pluck",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 8,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "828 170 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1202"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Pluck selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 8,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "828 170 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1202"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle String",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 22,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "828 216 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1216"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle String selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 22,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "828 216 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1216"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Vocoder",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-key-194-40.png",
+                    "offImage": "preset-key-194-40.png",
+                    "buttonId": 16,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "1034 32 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1210"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Category toggle Vocoder selected",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "preset-category-favorites-selected.png",
+                    "offImage": "preset-category-favorites-selected.png",
+                    "buttonId": 16,
+                    "numButtonsInGroup": 27,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1170"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "1034 32 194 40",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1210"
+                  ]
                 }
               },
               {
@@ -28617,6 +29659,47 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
+                  "name": "Selected Favorites",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 20.0
+                      },
+                      "colour": "ffffcf67",
+                      "justification": "left verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Favorites"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "8 281 128 32",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1194"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
                   "name": "Selected category names",
                   "type": "Label",
                   "data": {
@@ -28647,12 +29730,61 @@
                   ]
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "8 281 1000 32"
+                  "bounds": "8 281 1000 32",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1194"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Selected category names with Favorites",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 18.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "left verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Value",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1171"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "152 281 856 32",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 1194",
+                    "NonZero/Parameter 1171"
+                  ]
                 }
               },
               {
@@ -28766,7 +29898,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 64 1158 46",
+                  "bounds": "0 64 1072 46",
                   "additionalInvalidatingHandles": [
                     "NonZero/Parameter 993",
                     "IndexedEnabling/0/2/Parameter 1168",
@@ -28800,7 +29932,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 110 1158 46",
+                  "bounds": "0 110 1072 46",
                   "additionalInvalidatingHandles": [
                     "NonZero/Parameter 994",
                     "IndexedEnabling/0/2/Parameter 1168",
@@ -28834,7 +29966,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 156 1158 46",
+                  "bounds": "0 156 1072 46",
                   "additionalInvalidatingHandles": [
                     "NonZero/Parameter 995",
                     "IndexedEnabling/0/2/Parameter 1168",
@@ -28868,7 +30000,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 202 1158 46",
+                  "bounds": "0 202 1072 46",
                   "additionalInvalidatingHandles": [
                     "NonZero/Parameter 996",
                     "IndexedEnabling/0/2/Parameter 1168",
@@ -28902,7 +30034,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 248 1158 46",
+                  "bounds": "0 248 1072 46",
                   "additionalInvalidatingHandles": [
                     "NonZero/Parameter 997",
                     "IndexedEnabling/0/2/Parameter 1168",
@@ -28936,7 +30068,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 294 1158 46",
+                  "bounds": "0 294 1072 46",
                   "additionalInvalidatingHandles": [
                     "NonZero/Parameter 998",
                     "IndexedEnabling/0/2/Parameter 1168",
@@ -28970,7 +30102,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 340 1158 46",
+                  "bounds": "0 340 1072 46",
                   "additionalInvalidatingHandles": [
                     "NonZero/Parameter 999",
                     "IndexedEnabling/0/2/Parameter 1168",
@@ -29004,10 +30136,54 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "1174 64 52 318",
+                  "bounds": "1084 64 148 322",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/2/Parameter 1168",
-                    "IndexedEnabling/0/2/Parameter 1172"
+                    "IndexedEnabling/0/2/Parameter 1172",
+                    "RangedEnabling/8/32767/32768/Parameter 991"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Preset scroll instructions",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 16.0
+                      },
+                      "colour": "ffb8bac0",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "DRAG TO SCROLL"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "1084 392 148 34",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1168",
+                    "IndexedEnabling/0/2/Parameter 1172",
+                    "RangedEnabling/8/32767/32768/Parameter 991"
                   ]
                 }
               },
@@ -378406,7 +379582,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "392 88 801 57"
+                  "bounds": "456 88 737 57"
                 }
               },
               {
@@ -378431,7 +379607,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "392 88 801 1"
+                  "bounds": "456 88 737 1"
                 }
               },
               {
@@ -378456,7 +379632,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "392 144 801 1"
+                  "bounds": "456 144 737 1"
                 }
               },
               {
@@ -378481,7 +379657,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "392 88 1 57"
+                  "bounds": "456 88 1 57"
                 }
               },
               {
@@ -414757,6 +415933,188 @@
         ]
       },
       {
+        "key": "Parameter 1194",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1195",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1196",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1197",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1198",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1199",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1200",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1201",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1202",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1203",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1204",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1205",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1206",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1207",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1208",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1209",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1210",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1211",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1212",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1213",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1214",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1215",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1216",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1217",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1218",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "key": "Parameter 1219",
+        "value": [
+          "Off",
+          "On"
+        ]
+      },
+      {
         "key": "Parameter 4023",
         "value": [
           "Healthy",
@@ -427684,6 +429042,80 @@
               "version": 2,
               "componentData": {
                 "version": 1,
+                "name": "Favorite current preset",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "preset-favorite-outline.png",
+                  "offImage": "preset-favorite-outline.png",
+                  "buttonId": 3,
+                  "numButtonsInGroup": 128,
+                  "handleName": "Data",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 1166"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "392 88 56 56",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/0/2/Parameter 1195"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Unfavorite current preset",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "preset-favorite-filled.png",
+                  "offImage": "preset-favorite-filled.png",
+                  "buttonId": 3,
+                  "numButtonsInGroup": 128,
+                  "handleName": "Data",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 1166"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "392 88 56 56",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/1/2/Parameter 1195"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
                 "name": "BrowserCurrent",
                 "type": "BrowserCurrent",
                 "data": {
@@ -427706,7 +429138,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "392 88 800 56"
+                "bounds": "456 88 736 56"
               }
             },
             {

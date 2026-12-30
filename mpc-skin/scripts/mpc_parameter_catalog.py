@@ -36,7 +36,12 @@ def group(parameter):
 
 def sort_key(index, parameters):
     parameter = parameters[index]
-    # Append the derived browser labels without renumbering existing host slots.
-    appended = parameter['id'].startswith('visual.browserRowCategory.')
+    # Keep editor-only additions after the previously published host slots.
+    identity = parameter['id']
+    appended = 1 if identity.startswith('visual.browserRowCategory.') else 0
+    if identity in ('browser.favoritesFilter', 'visual.browserFavorite'):
+        appended = 2
+    if identity.startswith('visual.browserCategorySelected.'):
+        appended = 3
     # Keep Patch at its existing host index 0.
     return appended, GROUPS.index(group(parameter)), index != 0, host_name(parameter).casefold(), index

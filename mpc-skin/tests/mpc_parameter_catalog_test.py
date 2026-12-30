@@ -136,6 +136,8 @@ class ParameterCatalogTests(unittest.TestCase):
                           for page,(direction,links) in screens.items()}
         soft_knobs=[by_id[f'ui.qlink.{8+knob}'] for knob in range(3)]
         row_categories=[by_id[f'visual.browserRowCategory.{row}'] for row in range(7)]
+        favorite_controls=[by_id['browser.favoritesFilter'],by_id['visual.browserFavorite']]
+        category_selection=[by_id[f'visual.browserCategorySelected.{bit}'] for bit in range(24)]
 
         for grouped in (True,False):
             with self.subTest(grouped=grouped):
@@ -147,8 +149,9 @@ class ParameterCatalogTests(unittest.TestCase):
                 self.assertEqual(mapping[0],0)
                 if grouped:
                     self.assertEqual(len(bound),len(mapping))
-                    self.assertEqual(mapping[-len(row_categories):],row_categories)
-                    existing=mapping[:-len(row_categories)]
+                    appended=row_categories+favorite_controls+category_selection
+                    self.assertEqual(mapping[-len(appended):],appended)
+                    existing=mapping[:-len(appended)]
                     sections=[GROUPS.index(group(self.parameters[index])) for index in existing]
                     self.assertEqual(sections,sorted(sections))
                     for section in set(sections):
@@ -157,6 +160,7 @@ class ParameterCatalogTests(unittest.TestCase):
                         self.assertEqual(names,sorted(names))
                 self.assertFalse(any(self.parameters[index].get('retired') or
                                      self.parameters[index].get('hostHidden') for index in bound))
+                self.assertTrue(set(category_selection)<=set(bound))
                 for osc in (0,1):
                     self.assertIn(by_id[f'wavetable{osc}.sharpness'],bound)
                 for handle in host.bindings(projected):self.assertLess(handle,len(mapping))

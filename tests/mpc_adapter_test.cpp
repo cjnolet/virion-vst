@@ -2475,6 +2475,9 @@ void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
     for(const auto& source:kNativeTablePathParameters)for(const int index:source)transient[size_t(index)]=true;
     for(const int index:kBrowserRows)transient[size_t(index)]=true;
     for(const int index:kBrowserRowCategories)transient[size_t(index)]=true;
+    for(const int index:kBrowserCategorySelectionParameters)transient[size_t(index)]=true;
+    transient[kBrowserFavoriteIndex]=true;
+    transient[kBrowserFavoritesFilterIndex]=true;
     transient[size_t(kBrowserCategoryIndex)]=true;transient[size_t(kBrowserPageIndex)]=true;
     transient[size_t(kBrowserCountIndex)]=true;transient[size_t(kBrowserStatusIndex)]=true;
     transient[size_t(kBrowserCommandIndex)]=true;
@@ -5270,6 +5273,16 @@ void testCompactPresetCategories() {
     const int scrollbar=plugin.hostParameter(kBrowserScrollIndex);
     check(scrollbar>=0,"the native scrollbar has a published MPC handle");
     const auto drag=[&](float normal){effect->setParameter(effect,scrollbar,normal);};
+    const auto selectionMatches=[&](uint32_t mask) {
+        for(size_t bit=0;bit<kBrowserCategorySelectionParameters.size();++bit) {
+            const int index=kBrowserCategorySelectionParameters[bit];
+            const int physical=plugin.hostParameter(index);
+            const float selected=(mask&(uint32_t(1)<<bit))?1.f:0.f;
+            if(physical<0 || host.values[size_t(index)].load()!=selected ||
+               effect->getParameter(effect,physical)!=selected)return false;
+        }
+        return true;
+    };
     const auto save=[&](int selector) {
         void* chunk=nullptr;
         const auto size=effect->dispatcher(effect,effGetChunk,selector,0,&chunk,0);
@@ -5314,15 +5327,31 @@ void testCompactPresetCategories() {
     };
     write(kUIBrowserOpenIndex,1);
     check(wait([&]{return viewMatches(ordered,0);}),"the compact host receives the first seven titles and the total count");
+    check(selectionMatches(0),"all category selections are initially off");
     check(plugin.displayText(kBrowserCountIndex)==std::to_string(ordered.size())+" presets",
           "the unfiltered browser displays its total preset count");
     check(effect->getParameter(effect,scrollbar)==1.f,"the initial native thumb sits at the top");
+    const int markedProgram=plugin.currentProgram();
+    const std::vector<int> markedOnly{markedProgram};
+    write(kBrowserSearchCommandIndex,float(VirionPresetSearch::toggleFavorite));
+    write(kBrowserCategoryCommandIndex,float(VirionPresetSearch::favoritesCategoryCommand));
+    check(wait([&]{return viewMatches(markedOnly,0) &&
+                         host.values[kBrowserFavoriteIndex].load()==1.f &&
+                         host.values[kBrowserFavoritesFilterIndex].load()==1.f;}),
+          "the compact host displays the active preset with a filled star in Favorites");
+    write(kBrowserSearchCommandIndex,float(VirionPresetSearch::toggleFavorite));
+    check(wait([&]{return viewMatches({},0) && host.values[kBrowserFavoriteIndex].load()==0.f;}),
+          "the compact host clears the star and favorite result when the same button is tapped again");
+    write(kBrowserCategoryCommandIndex,1);
+    check(wait([&]{return viewMatches(ordered,0) && host.values[kBrowserFavoritesFilterIndex].load()==0.f;}),
+          "All / Clear resets the compact Favorites filter");
     auto preset=save(1);
     drag(.5f);
     check(wait([&]{return viewMatches(ordered,(bottom(ordered)+1)/2);}),"the native thumb drags to the middle of the list");
     drag(0.f);
     check(wait([&]{return viewMatches(ordered,bottom(ordered));}) && effect->getParameter(effect,scrollbar)==0.f,
           "dragging the thumb down reaches the final seven presets");
+    check(plugin.currentProgram()==markedProgram,"dragging the browser scroll control does not load presets");
 
     const int lead=int(std::find(categoryNames.begin(),categoryNames.end(),"Lead")-categoryNames.begin());
     const int bass=int(std::find(categoryNames.begin(),categoryNames.end(),"Bass")-categoryNames.begin());
@@ -5335,9 +5364,16 @@ void testCompactPresetCategories() {
     check(combined.size()>visibleRows,"Lead and Bass span a scrollable viewport");
     const auto toggle=[&](int category) {write(kBrowserCategoryCommandIndex,float(category+1));};
     write(kBrowserCategoriesOpenIndex,1);
-    toggle(lead);toggle(bass);
+    toggle(lead);
+    check(wait([&]{return selectionMatches(1u<<(lead-1));}),"selecting Lead highlights only Lead");
+    toggle(bass);
+    check(wait([&]{return selectionMatches(mask);}),"selecting Bass highlights both categories");
+    toggle(lead);
+    check(wait([&]{return selectionMatches(1u<<(bass-1));}),"deselecting Lead leaves Bass highlighted");
+    toggle(lead);
     write(kBrowserCategoriesOpenIndex,0);
-    check(wait([&]{return uint32_t(plugin.getInt(kBrowserCategoriesIndex))==mask && viewMatches(combined,0);}),
+    check(wait([&]{return uint32_t(plugin.getInt(kBrowserCategoriesIndex))==mask &&
+                          selectionMatches(mask) && viewMatches(combined,0);}),
           "both categories form one alphabetic, duplicate-free result list and reset the scroll");
 
     std::vector<int> matching;
@@ -5410,22 +5446,34 @@ void testCompactPresetCategories() {
               std::search(preset.begin(),preset.end(),id.begin(),id.end())==preset.end(),
               "derived row category labels do not enter project or preset chunks");
     }
+    for(const int category:kBrowserCategorySelectionParameters) {
+        const auto& id=plugin.param(category).id;
+        check(std::search(project.begin(),project.end(),id.begin(),id.end())==project.end() &&
+              std::search(preset.begin(),preset.end(),id.begin(),id.end())==preset.end(),
+              "derived category selections do not enter project or preset chunks");
+    }
 
     restore(1,preset);
     write(kUIBrowserOpenIndex,1);
     check(wait([&]{return uint32_t(plugin.getInt(kBrowserCategoriesIndex))==mask &&
-                          plugin.get(kBrowserScrollIndex)==1.f && viewMatches(combined,last);}),
+                          selectionMatches(mask) && plugin.get(kBrowserScrollIndex)==1.f && viewMatches(combined,last);}),
           "recalling a preset preserves the project's multi-category filter and scroll position");
     write(kBrowserCategoriesOpenIndex,1);
+    toggle(VirionPresetSearch::favoritesCategoryCommand-1);
+    check(wait([&]{return host.values[kBrowserFavoritesFilterIndex].load()==1.f &&
+                          selectionMatches(mask);}),
+          "selecting Favorites retains both ordinary category highlights");
     toggle(0);
     write(kBrowserCategoriesOpenIndex,0);
-    check(wait([&]{return viewMatches(ordered,0);}),"All clears the filter and returns to the first viewport");
+    check(wait([&]{return viewMatches(ordered,0) && selectionMatches(0) &&
+                          host.values[kBrowserFavoritesFilterIndex].load()==0.f;}),
+          "All clears every highlight and returns to the first viewport");
     restore(0,project);
     write(kUIBrowserOpenIndex,1);
     check(wait([&]{return uint32_t(plugin.getInt(kBrowserCategoriesIndex))==mask &&
                           plugin.get(kBrowserScrollIndex)==1.f && plugin.currentProgram()==selected &&
-                          viewMatches(combined,last);}),
-          "reloading a project restores the exact multi-category viewport");
+                          viewMatches(combined,last) && selectionMatches(mask);}),
+          "reloading a project restores the exact multi-category viewport and highlights");
 
     const auto step=[&](int command){write(kBrowserSearchCommandIndex,float(command));};
     step(VirionPresetSearch::previousPreset);step(VirionPresetSearch::previousPreset);
@@ -5518,7 +5566,8 @@ void testCompactHostParameters() {
     for(const int index:{kUIBrowserOpenIndex,kBrowserCurrentIndex,kBrowserCountIndex,kBrowserScrollIndex,
                          kBrowserSearchCommandIndex,kBrowserSearchTextIndex,kBrowserSearchOpenIndex,
                          kBrowserCategoriesIndex,kBrowserCategoryCommandIndex,kBrowserCategorySummaryIndex,
-                         kBrowserCategoriesOpenIndex})checkBrowserControl(index);
+                         kBrowserCategoriesOpenIndex,kBrowserFavoritesFilterIndex,kBrowserFavoriteIndex})
+        checkBrowserControl(index);
     const int countHost=plugin.hostParameter(kBrowserCountIndex);
     const float presetCount=effect->getParameter(effect,countHost);
     effect->setParameter(effect,countHost,1.f);
@@ -5541,6 +5590,13 @@ void testCompactHostParameters() {
         effect->dispatcher(effect,effGetParamDisplay,physical,0,after,0);
         check(effect->getParameter(effect,physical)==normal && std::strcmp(before,after)==0,
               "host writes cannot alter a preset row category readback");
+    }
+    for(const int index:kBrowserCategorySelectionParameters) {
+        checkBrowserControl(index);
+        const int physical=plugin.hostParameter(index);
+        const float normal=effect->getParameter(effect,physical);
+        effect->setParameter(effect,physical,1.f-normal);
+        check(effect->getParameter(effect,physical)==normal,"host writes cannot alter a category highlight");
     }
     for(const int index:{kBrowserCategoryIndex,kBrowserPageIndex,kBrowserPreviousIndex,kBrowserNextIndex,kBrowserCommandIndex})
         check(plugin.hostParameter(index)<0,"legacy category and paging actions remain internal");

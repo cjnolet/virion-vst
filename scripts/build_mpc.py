@@ -190,6 +190,8 @@ def main():
          '-o',ROOT/'build/mpc-user-patches-test'])
     # DSP Lab owns the disposable multi-drive fixture and its cleanup.
     run([sys.executable,'-m','dsp_lab','run','--',ROOT/'build/mpc-user-patches-test','{audio_dir}'])
+    run([compiler,*flags,ROOT/'tests/preset_favorites_store_test.cpp','-o',ROOT/'build/preset-favorites-store-test'])
+    run([sys.executable,'-m','dsp_lab','run','--',ROOT/'build/preset-favorites-store-test','{audio_dir}'])
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_adapter_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-adapter-test'])
     fixture=ROOT/'build/mpc-test-fixture';(fixture/'Content/Presets').mkdir(parents=True,exist_ok=True)
     for bank in (PROJECT/'Content/Presets').glob('*.mid'):shutil.copy2(bank,fixture/'Content/Presets'/bank.name)

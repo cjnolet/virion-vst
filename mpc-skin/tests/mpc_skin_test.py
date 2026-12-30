@@ -852,20 +852,23 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(scroll['componentData']['data']['direction'],'Vertical')
         self.assertEqual(scroll['componentData']['data']['handleName'],f'Parameter {byid["browser.scroll"]}')
         self.assertEqual(scroll['handle remapping']['map'],[])
-        self.assertEqual(gates(scroll),list_gates)
+        scroll_gates=list_gates+[f'RangedEnabling/8/32767/32768/{count}']
+        self.assertEqual(gates(scroll),scroll_gates)
+        self.assertEqual(gates(nodes['Preset scroll instructions']),scroll_gates)
+        scroll_x,scroll_y,scroll_width,scroll_height=map(int,scroll['bounds']['bounds'].split())
+        self.assertGreaterEqual(scroll_width,120)
         self.assertEqual(gates(nodes['Preset search keyboard']),
                          [f'IndexedEnabling/1/2/{search}',f'IndexedEnabling/0/2/{categories}'])
         self.assertEqual(gates(nodes['Preset categories picker']),
                          [f'IndexedEnabling/1/2/{categories}'])
-        search_icon=self.defs['PresetSearchIcon']
-        self.assertTrue(search_icon['ignoreMousePresses'])
-        self.assertEqual(search_icon['actions'],[])
-        icon,=search_icon['componentsData']
-        self.assertEqual(icon['componentData']['data']['image'],'preset-search-icon.png')
-        self.assertIn('preset-search-icon.png',self._image_references())
-        search_box={node['componentData']['name']:node for node in self.defs['PresetSearchBox']['componentsData']}
-        self.assertEqual(search_box['PresetSearchIcon']['bounds']['bounds'],'16 14 20 20')
-        self.assertEqual(search_box['Search text']['bounds']['bounds'],'48 0 1070 48')
+        search_box=self.defs['PresetSearchBox']
+        for state in ('focussed','unfocussed'):
+            self.assertEqual(search_box['backgroundData'][state]['image'],'preset-search-box.png')
+        self.assertIn('preset-search-box.png',self._image_references())
+        self.assertEqual(nodes['PresetSearchBox']['bounds']['bounds'],'0 4 1232 48')
+        self.assertFalse(search_box['ignoreMousePresses'])
+        search_labels={node['componentData']['name']:node for node in search_box['componentsData']}
+        self.assertEqual(search_labels['Search text']['bounds']['bounds'],'54 0 1064 48')
 
         rows=[node for node in panel if node['componentData']['name'].startswith('BrowserRow')]
         self.assertEqual(len(rows),7)
@@ -878,19 +881,23 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(node['componentData']['name'],key)
             self.assertEqual(node['handle remapping']['map'],data_binding(identity))
             self.assertEqual(gates(node),[f'NonZero/Parameter {byid[identity]}',*list_gates])
-            self.assertEqual(node['bounds']['bounds'],f'0 {64+46*row} 1158 46')
+            x,y,width,height=map(int,node['bounds']['bounds'].split())
+            self.assertEqual((x,y,height),(0,64+46*row,46))
+            self.assertLess(x+width,scroll_x)
+            self.assertLessEqual(scroll_y,y)
+            self.assertGreaterEqual(scroll_y+scroll_height,y+height)
             self.assertEqual(node['bounds']['acceptsHWFocus'],'Yes')
             title,category,divider=self.defs[key]['componentsData']
             self.assertEqual([child['componentData']['type'] for child in (title,category,divider)],
                              ['Label','Label','Separator'])
-            self.assertEqual(title['bounds']['bounds'],'16 0 774 44')
-            self.assertEqual(category['bounds']['bounds'],'806 0 336 44')
+            self.assertEqual(title['bounds']['bounds'],'16 0 688 44')
+            self.assertEqual(category['bounds']['bounds'],'720 0 336 44')
             self.assertEqual(category['componentData']['name'],'preset category')
             self.assertEqual(category['componentData']['data']['type'],'Value')
             self.assertEqual(category['bounds']['acceptsHWFocus'],'No')
             self.assertEqual(category['handle remapping']['map'],data_binding(f'visual.browserRowCategory.{row}'))
             self.assertTrue(self.params[byid[f'visual.browserRowCategory.{row}']]['readonly'])
-            self.assertEqual(divider['bounds']['bounds'],'16 44 1135 1')
+            self.assertEqual(divider['bounds']['bounds'],f'16 44 {width-32} 1')
             self.assertEqual(self.defs[key]['backgroundData']['unfocussed']['colour'],'00000000')
             actions=self.defs[key]['actions']
             self.assertEqual(len(actions),2)
@@ -960,10 +967,38 @@ class MpcSkinTests(unittest.TestCase):
                     self.assertTrue(x+w<=ax or ax+aw<=x or y+h<=ay or ay+ah<=y,
                                     ('Overlapping search keys',which,(x,y,w,h),(ax,ay,aw,ah)))
 
-        main={node['componentData']['name']:node for node in self._components()
-              if node['componentData']['name'] in ('Previous preset','BrowserCurrent','Next preset')}
+        main_page=next(page for page in self.layout if page['section']=='MAIN')
+        main={node['componentData']['name']:node
+              for node in self._page_tab(main_page)['componentDefinition']['componentsData']}
         dropdown=main['BrowserCurrent']
         x,y,width,height=map(int,dropdown['bounds']['bounds'].split())
+        favorite_handle=f'Parameter {byid["visual.browserFavorite"]}'
+        command_binding=data_binding('browser.searchCommand')
+        star_names=('Favorite current preset','Unfavorite current preset')
+        self.assertTrue(self.params[byid['visual.browserFavorite']]['readonly'])
+        star_images=[]
+        for state,name in enumerate(star_names):
+            button=main[name]
+            self.assertEqual(button['componentData']['type'],'Button')
+            art=button['componentData']['data']
+            self.assertEqual((art['buttonId'],art['numButtonsInGroup']),(3,128))
+            self.assertEqual(art['onImage'],art['offImage'])
+            star_images.append(art['offImage'])
+            self.assertEqual(button['handle remapping']['map'],command_binding)
+            self.assertEqual(gates(button),[f'IndexedEnabling/{state}/2/{favorite_handle}'])
+            bx,by,bw,bh=map(int,button['bounds']['bounds'].split())
+            self.assertEqual((by,bh),(y,height))
+            self.assertEqual((bw,x-bx-bw),(56,8))
+        self.assertNotIn(3,key_codes.values())
+        self.assertEqual(star_images,['preset-favorite-outline.png','preset-favorite-filled.png'])
+        with Image.open(PROJECT/'skins'/star_images[0]) as empty, Image.open(PROJECT/'skins'/star_images[1]) as filled:
+            self.assertEqual(empty.size,(56,56))
+            self.assertEqual(filled.size,empty.size)
+            self.assertNotEqual(empty.getpixel((28,28)),filled.getpixel((28,28)))
+        card=self.defs['BrowserCurrent']
+        self.assertFalse(any(node['componentData']['name'] in star_names for node in card['componentsData']))
+        self.assertEqual({action['handleName'] for action in card['actions']},{opened})
+
         for name,command in (('Previous preset',1),('Next preset',2)):
             button=main[name]
             self.assertEqual(button['componentData']['type'],'Button')
@@ -973,7 +1008,8 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(button['handle remapping']['map'],data_binding('browser.searchCommand'))
             bx,by,bw,bh=map(int,button['bounds']['bounds'].split())
             self.assertEqual((by,bh),(y,height))
-            self.assertEqual(x-bx-bw if command==1 else bx-x-width,8)
+            previous_target=int(main[star_names[0]]['bounds']['bounds'].split()[0])
+            self.assertEqual(previous_target-bx-bw if command==1 else bx-x-width,8)
 
         self.assertEqual(sum(p['id'].startswith('browser.row.') for p in self.params),21)
         self.assertEqual(sum(p['id'].startswith('browser.load.') for p in self.params),21)
@@ -987,14 +1023,59 @@ class MpcSkinTests(unittest.TestCase):
 
         picker={node['componentData']['name']:node for node in self.defs['PresetCategoriesPicker']['componentsData']}
         buttons=[node for node in picker.values() if node['componentData']['type']=='Button']
-        self.assertEqual(len(buttons),25)
+        self.assertEqual(len(buttons),51)  # All / Clear plus two faces for each filter.
         check_touch_targets('PresetCategoriesPicker','PresetCategoryCaptions',buttons)
-        self.assertEqual([node['componentData']['data']['buttonId'] for node in buttons],list(range(1,26)))
+        favorites_filter=f'Parameter {byid["browser.favoritesFilter"]}'
+        favorites_gates=[f'IndexedEnabling/{state}/2/{favorites_filter}' for state in (0,1)]
+        choices=self.params[byid['browser.category']]['choices']
+        original_ids={choice:index+1 for index,choice in enumerate(choices)}
+        ordered=['All','Favorites','User','Uncategorized',*sorted(choices[3:],key=str.casefold)]
         for button in buttons:
             self.assertEqual(button['handle remapping']['map'],data_binding('browser.categoryCommand'))
-            self.assertEqual(button['componentData']['data']['numButtonsInGroup'],26)
-        self.assertEqual(picker['Selected category names']['handle remapping']['map'],
-                         data_binding('browser.categorySummary'))
+            self.assertEqual(button['componentData']['data']['numButtonsInGroup'],27)
+        off_buttons=[button for button in buttons if not button['componentData']['name'].endswith(' selected')]
+        self.assertEqual([button['componentData']['name'].removeprefix('Category toggle ')
+                          for button in off_buttons],ordered)
+        for position,name in enumerate(ordered):
+            button_name='Category toggle '+name
+            button=picker[button_name]
+            command=original_ids.get(name,26)
+            self.assertEqual(button['componentData']['data']['buttonId'],command)
+            column,row=divmod(position,5)
+            bounds=f'{4+206*column} {32+46*row} 194 40'
+            self.assertEqual(button['bounds']['bounds'],bounds)
+            self.assertEqual(button['componentData']['data']['offImage'],'preset-key-194-40.png')
+            if name=='All':
+                self.assertFalse(button['bounds'].get('additionalInvalidatingHandles'))
+                continue
+            if name=='Favorites':
+                selected_handle=favorites_filter
+            else:
+                index=byid[f'visual.browserCategorySelected.{command-2}']
+                self.assertTrue(self.params[index]['readonly'])
+                selected_handle=f'Parameter {index}'
+            selected=picker[button_name+' selected']
+            self.assertEqual(selected['componentData']['data']['buttonId'],command)
+            self.assertEqual(selected['bounds']['bounds'],bounds)
+            self.assertEqual(gates(button),[f'IndexedEnabling/0/2/{selected_handle}'])
+            self.assertEqual(gates(selected),[f'IndexedEnabling/1/2/{selected_handle}'])
+            self.assertEqual(selected['componentData']['data']['offImage'],
+                             'preset-category-favorites-selected.png')
+        summary=picker['Selected category names']
+        active_summary=picker['Selected category names with Favorites']
+        self.assertEqual(summary['handle remapping']['map'],data_binding('browser.categorySummary'))
+        self.assertEqual(active_summary['handle remapping']['map'],data_binding('browser.categorySummary'))
+        self.assertEqual(gates(summary),[favorites_gates[0]])
+        self.assertEqual(gates(active_summary),
+                         [favorites_gates[1],f'NonZero/Parameter {byid["browser.categorySummary"]}'])
+        badge=picker['Selected Favorites']
+        self.assertEqual(gates(badge),[favorites_gates[1]])
+        badge_x,_,badge_width,_=map(int,badge['bounds']['bounds'].split())
+        summary_x=int(active_summary['bounds']['bounds'].split()[0])
+        self.assertLessEqual(badge_x+badge_width,summary_x)
+        category_header={node['componentData']['name']:node for node in self.defs['BrowserCategory']['componentsData']}
+        self.assertEqual(gates(category_header['value']),[favorites_gates[0]])
+        self.assertEqual(gates(category_header['Favorites filter']),[favorites_gates[1]])
         for dialog,opener,handle in (('PresetSearchDone','PresetSearchBox',search),
                                      ('PresetCategoriesDone','BrowserCategory',categories)):
             self.assertEqual({action['handleName'] for action in self.defs[opener]['actions']},{handle})
@@ -3063,21 +3144,27 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(canonical_links(new_links,new_mapping),canonical_links(old_links,old_mapping))
 
         browser_ids={self.params[i]['id'] for i in new_mapping
-                     if self.params[i]['id'].startswith(('browser.','ui.presets.','visual.browserRowCategory.'))}
+                     if self.params[i]['id'].startswith(('browser.','ui.presets.','visual.browserRowCategory.',
+                                                         'visual.browserCategorySelected.'))
+                     or self.params[i]['id']=='visual.browserFavorite'}
         expected_browser_ids={'browser.current','browser.count','ui.presets.open',
+                              'browser.favoritesFilter','visual.browserFavorite',
                               'browser.scroll','browser.searchCommand','browser.searchText',
                               'browser.categories','browser.categoryCommand','browser.categorySummary',
                               'ui.presets.searchOpen','ui.presets.categoriesOpen'}
         expected_browser_ids.update(f'browser.{kind}.{row}' for kind in ('row','load') for row in range(7))
         expected_browser_ids.update(f'visual.browserRowCategory.{row}' for row in range(7))
+        expected_browser_ids.update(f'visual.browserCategorySelected.{bit}' for bit in range(24))
         self.assertEqual(browser_ids,expected_browser_ids)
         for row in new_links['Screen Mode Q-Links']['map']:
             for index in row['Q-Links'].values():
                 if index>=0:
                     self.assertNotIn(self.params[index]['id'],browser_ids)
 
+        appended={'browser.favoritesFilter','visual.browserFavorite'}
         order=[(GROUPS.index(group(self.params[i])),i!=0,host_name(self.params[i]).casefold(),i)
-               for i in new_mapping if not self.params[i]['id'].startswith('visual.browserRowCategory.')]
+               for i in new_mapping if self.params[i]['id'] not in appended
+               and not self.params[i]['id'].startswith(('visual.browserRowCategory.','visual.browserCategorySelected.'))]
         self.assertEqual(order,sorted(order))
         actual={self.params[i]['id']:group(self.params[i]) for i in new_mapping}
         for identity,expected in {

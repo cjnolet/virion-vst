@@ -15,8 +15,10 @@ struct VirionPresetEntry {
     std::array<unsigned,2> categories{};
     bool user=false;
     virion::VirusPerformance performance{};
+    std::string favoriteKey{};
 };
 struct VirionPresetLibrary {
+    inline static constexpr size_t maxPresets=8192;
     inline static constexpr size_t patchesPerFactoryBank=128;
     inline static constexpr size_t factoryCount=2*patchesPerFactoryBank;
     std::vector<VirionPresetEntry> entries;
@@ -148,13 +150,18 @@ struct VirionPresetLibrary {
             if(error || size>8*1024*1024)++rejectedFiles;
             else if(extension(file)==".virion") {
                 std::ifstream input(file,std::ios::binary);virion::Patch patch;
-                if(entries.size()>=8192 || !input || !virion::loadPreset(input,patch))++rejectedFiles;
-                else addEntry({"USER: "+file.stem().string(),{},true},patch,visit);
-            } else if(!loadFile(file.string(),true,0,visit))++rejectedFiles;
+                if(entries.size()>=maxPresets || !input || !virion::loadPreset(input,patch))++rejectedFiles;
+                else addEntry({"USER: "+file.stem().string(),{},true,{},userFavoriteKey(file,0)},patch,visit);
+            } else if(!loadFile(file,true,0,visit))++rejectedFiles;
         }
         sortCategories();
     }
 private:
+    static std::string userFavoriteKey(const std::filesystem::path& file,size_t record) {
+        // The scan starts at a canonical Patches directory and skips symlinks.
+        return "user:"+std::to_string(record)+':'+file.generic_u8string();
+    }
+
     static std::string extension(const std::filesystem::path& file) {
         auto ext=file.extension().string();
         for(auto& ch:ext)ch=char(std::tolower(static_cast<unsigned char>(ch)));
@@ -175,17 +182,19 @@ private:
         if(b>0 && b<23 && b!=a){categories[b+2].push_back(index);classified=true;}
         if(!classified)categories[2].push_back(index);
     }
-    template<class Visitor> bool loadFile(const std::string& path,bool user,int bank,Visitor& visit) {
+    template<class Visitor> bool loadFile(const std::filesystem::path& path,bool user,int bank,Visitor& visit) {
         std::ifstream input(path,std::ios::binary);virion::VirusBank data;
         if(!input || !virion::loadVirusBank(input,data) || data.patches.empty() || (!user && data.patches.size()!=patchesPerFactoryBank))return false;
         for(size_t i=0;i<data.patches.size();++i) {
             const auto& source=data.patches[i];
             if(isExternalAudioPreset(source))continue;
-            if(entries.size()>=8192)return false;
+            if(entries.size()>=maxPresets)return false;
             char prefix[16];std::snprintf(prefix,sizeof(prefix),"%d:%03u ",bank,unsigned(i+1));
-            const auto name=user?"USER "+std::filesystem::path(path).stem().string().substr(0,12)+": "+source.name():std::string(prefix)+source.name();
+            const auto name=user?"USER "+path.stem().string().substr(0,12)+": "+source.name():std::string(prefix)+source.name();
             const auto imported=virion::importVirusSingle(source);
-            addEntry({name,{{source.parameters[251],source.parameters[252]}},user,imported.performance},imported.patch,visit);
+            // Use the original slot before any filtering or sorting changes the catalogue index.
+            auto favoriteKey=user?userFavoriteKey(path,i):"factory:edm:"+std::to_string(bank)+':'+std::to_string(i);
+            addEntry({name,{{source.parameters[251],source.parameters[252]}},user,imported.performance,std::move(favoriteKey)},imported.patch,visit);
         }
         return true;
     }

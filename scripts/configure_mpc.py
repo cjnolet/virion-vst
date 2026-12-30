@@ -947,6 +947,10 @@ def generate_header(parameters):
             lines.append(f'constexpr int kBrowser{cpp}Index={byid["browser."+key]};')
         lines.append('inline constexpr std::array<int,21> kBrowserRows{'+','.join(str(byid[f'browser.row.{i}']) for i in range(21))+'};')
         lines.append('inline constexpr std::array<int,7> kBrowserRowCategories{'+','.join(str(byid[f'visual.browserRowCategory.{i}']) for i in range(7))+'};')
+        lines.append(f'constexpr int kBrowserFavoritesFilterIndex={byid["browser.favoritesFilter"]};')
+        lines.append(f'constexpr int kBrowserFavoriteIndex={byid["visual.browserFavorite"]};')
+        lines.append('inline constexpr std::array<int,24> kBrowserCategorySelectionParameters{'+
+                     ','.join(str(byid[f'visual.browserCategorySelected.{bit}']) for bit in range(24))+'};')
         lines.append('inline constexpr std::array<int,21> kBrowserLoads{'+','.join(str(byid[f'browser.load.{i}']) for i in range(21))+'};')
         lines.append(f'constexpr int kBrowserCommandIndex={byid["browser.command"]};')
         lines.append(f'constexpr int kBrowserSearchOpenIndex={byid["ui.presets.searchOpen"]};')
@@ -1376,7 +1380,7 @@ def main():
             ('browser.searchText','Preset Search Text','int',1048575),
             ('ui.presets.searchOpen','Preset Search Keyboard','bool',1),
             ('browser.categories','Preset Categories','int',16777215),
-            ('browser.categoryCommand','Preset Category Toggle','int',25),
+            ('browser.categoryCommand','Preset Category Toggle','int',26),
             ('browser.categorySummary','Selected Categories','int',16777215),
             ('ui.presets.categoriesOpen','Preset Category Picker','bool',1)]:
         if not any(p['id']==identity for p in parameters):
@@ -1388,6 +1392,20 @@ def main():
         if identity not in existing:
             parameters.append(dict(id=identity,name=f'Preset Row {row+1} Categories',kind='float',
                                    min=0,max=8192,default=0,scale=1,unit='',readonly=True))
+    # Category 26 is Favorites. Command values are momentary and never applied from saved state.
+    next(p for p in parameters if p['id']=='browser.categoryCommand')['max']=26
+    for identity,name in [('browser.favoritesFilter','Favorites Filter'),
+                          ('visual.browserFavorite','Active Preset Favorite')]:
+        if identity not in existing:
+            parameters.append(dict(id=identity,name=name,kind='bool',min=0,max=1,
+                                   default=0,scale=1,unit='',readonly=True))
+    # The native skin gates each category face independently. The browser's
+    # category mask stays the only saved selection state.
+    for bit in range(24):
+        identity=f'visual.browserCategorySelected.{bit}'
+        if identity not in existing:
+            parameters.append(dict(id=identity,name=f'Preset Category {bit+1:02} Selected',kind='bool',
+                                   min=0,max=1,default=0,scale=1,unit='',readonly=True))
     schema.write_text(json.dumps(parameters,indent=2)+'\n');generate_header(parameters)
     print(f'{len(fields)} native fields, {len(parameters)} total parameters; every native field bound.')
 

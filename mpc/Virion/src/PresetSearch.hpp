@@ -4,13 +4,16 @@
 #include <mutex>
 #include <optional>
 #include <cmath>
+#include <set>
+#include <utility>
 
 // Virion browser semantics. The display worker owns all matching and steps
 // through the same order it presents in the preset list.
 class VirionPresetSearch {
 public:
     static constexpr size_t visibleRows=7, rowBindings=21, maxText=48;
-    static constexpr int previousPreset=1, nextPreset=2;
+    static constexpr int previousPreset=1, nextPreset=2, toggleFavorite=3;
+    static constexpr int favoritesCategoryCommand=26;
     struct View {
         std::array<int,rowBindings> rows{};
         int count=0,top=0;
@@ -22,6 +25,7 @@ public:
         order_=library.categories[0];
         std::stable_sort(order_.begin(),order_.end(),[&](int a,int b){return titles_[size_t(a)]<titles_[size_t(b)];});
         categoryMasks_.resize(library.entries.size());
+        favorites_.resize(library.entries.size());
         for(unsigned category=1;category<library.categories.size();++category)
             for(const auto program:library.categories[category])categoryMasks_[size_t(program)]|=1u<<(category-1);
         matches_.reserve(library.entries.size());
@@ -38,6 +42,21 @@ public:
         std::lock_guard<std::mutex> guard(textMutex_);
         return displayText_;
     }
+    bool replaceFavorites(const VirionPresetLibrary& library,const std::set<std::string>& keys) {
+        bool changed=false;
+        for(size_t program=0;program<favorites_.size();++program) {
+            const bool favorite=keys.count(library.entries[program].favoriteKey)!=0;
+            if(favorites_[program]!=favorite) {
+                favorites_[program]=favorite;
+                changed=true;
+            }
+        }
+        favoritesDirty_|=changed;
+        return changed;
+    }
+    bool isFavorite(int program) const noexcept {
+        return program>=0 && size_t(program)<favorites_.size() && favorites_[size_t(program)];
+    }
     int step(int program,int delta) const {
         if(matches_.empty() || !delta)return -1;
         const auto found=std::find(matches_.begin(),matches_.end(),program);
@@ -46,7 +65,7 @@ public:
         const int target=(origin+delta%size)%size;
         return matches_[size_t(target<0?target+size:target)];
     }
-    std::optional<View> update(uint32_t categories,float scroll,bool force=false,bool reset=false) {
+    std::optional<View> update(uint32_t categories,float scroll,bool force=false,bool reset=false,bool favoritesOnly=false) {
         bool edited=reset && !query_.empty();
         if(reset)query_.clear();
         while(const auto* command=commands_.tryPeek()) {
@@ -57,7 +76,8 @@ public:
             else if(query_.size()<maxText){query_+=char(value);edited=true;}
         }
         categories&=0xffffffu;
-        const bool categoryChanged=categories!=categories_;
+        const bool categoryChanged=categories!=categories_ || favoritesOnly!=favoritesOnly_;
+        const bool favoritesChanged=std::exchange(favoritesDirty_,false) && favoritesOnly;
         if(edited) {
             std::lock_guard<std::mutex> guard(textMutex_);
             displayText_=query_;
@@ -65,19 +85,21 @@ public:
             // string even when it ignores tiny changes to the numeric value.
             textRevision_=(textRevision_+648055u)%1048576u;
         }
-        if(edited || categoryChanged) {
+        if(edited || categoryChanged || favoritesChanged) {
             auto needle=query_;
             for(auto& ch:needle)if(ch>='A' && ch<='Z')ch=char(ch-'A'+'a');
             matches_.clear();
             // List order uses the title alone; the MPC host catalogue retains
             // its category-prefixed names and original program identities.
             for(const auto program:order_)
-                if((!categories || (categoryMasks_[size_t(program)]&categories)) &&
+                if((!favoritesOnly || isFavorite(program)) &&
+                        (!categories || (categoryMasks_[size_t(program)]&categories)) &&
                         titles_[size_t(program)].find(needle)!=std::string::npos)matches_.push_back(program);
             categories_=categories;
+            favoritesOnly_=favoritesOnly;
         }
         scroll=std::isfinite(scroll)?std::clamp(scroll,0.f,1.f):0.f;
-        if(!force && initialized_ && !edited && !categoryChanged && scroll==scroll_)return {};
+        if(!force && initialized_ && !edited && !categoryChanged && !favoritesChanged && scroll==scroll_)return {};
         initialized_=true;scroll_=scroll;
         View view;view.count=int(matches_.size());view.textRevision=textRevision_;
         const auto maximum=matches_.size()>visibleRows?matches_.size()-visibleRows:0;
@@ -92,6 +114,7 @@ private:
     dsp_lab::rt::SpscQueue<unsigned,256> commands_;
     std::vector<std::string> titles_;
     std::vector<uint32_t> categoryMasks_;
+    std::vector<bool> favorites_;
     std::vector<int> order_,matches_;
     std::string query_;
     mutable std::mutex textMutex_;
@@ -99,5 +122,5 @@ private:
     uint32_t categories_=0xffffffffu;
     unsigned textRevision_=0;
     float scroll_=-1;
-    bool initialized_=false;
+    bool initialized_=false,favoritesOnly_=false,favoritesDirty_=false;
 };

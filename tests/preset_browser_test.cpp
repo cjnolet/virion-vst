@@ -32,6 +32,8 @@ int main() {
         }
         library.sortCategories();
         library.categories[3]={0,1,2};library.categories[4]={1,2,3};
+        library.entries[1].favoriteKey="favorite-one";
+        library.entries[3].favoriteKey="favorite-three";
         VirionPresetSearch search;search.prepare(library);
         const auto last=search.update(0,1);
         check(last && last->count==8192 && last->rows[6]==8192 && last->rows[7]==0,
@@ -44,6 +46,16 @@ int main() {
               "previous and next use the filtered order and wrap at each end");
         check(search.step(99,1)==0 && search.step(99,-1)==3 && search.step(3,2)==1,
               "stepping from outside the filter enters at the matching end, including repeated presses");
+        check(search.replaceFavorites(library,{"favorite-one","favorite-three"}),"favorites change the search index");
+        const auto favorites=search.update((1u<<2)|(1u<<3),0,false,false,true);
+        check(favorites && favorites->count==2 && favorites->rows[0]==2 && favorites->rows[1]==4 &&
+              search.step(1,1)==3,"Favorites intersects the category selection and steps within the result");
+        const auto limitedFavorites=search.update(1u<<2,0,false,false,true);
+        check(limitedFavorites && limitedFavorites->count==1 && limitedFavorites->rows[0]==2,
+              "Favorites can narrow a single category");
+        check(search.replaceFavorites(library,{"favorite-three"}),"unfavoriting updates the search index");
+        const auto emptyFavorites=search.update(1u<<2,0,false,false,true);
+        check(emptyFavorites && emptyFavorites->count==0,"removing a favorite updates the open results");
         for(char ch:std::string("PrEsEt-000"))check(search.type(unsigned(ch)),"query input is queued");
         const auto matches=search.update(0,0);
         check(matches && matches->count==10 && matches->top==0,
@@ -103,6 +115,29 @@ int main() {
     std::array<bool,256> included{};
     for(const int category:{lead,bass})for(const int program:reference.categories[size_t(category)])included[size_t(program)]=true;
     const auto unionCount=int(std::count(included.begin(),included.end(),true));
+    const int marked=order[0],unmarked=order[1];
+    plugin->setProgram(marked);
+    plugin->set(kBrowserSearchCommandIndex,float(VirionPresetSearch::toggleFavorite));
+    plugin->setProgram(unmarked);
+    plugin->set(kBrowserCategoryCommandIndex,float(VirionPresetSearch::favoritesCategoryCommand));
+    check(pump([&]{return plugin->getBool(kBrowserFavoritesFilterIndex) &&
+                        plugin->getInt(kBrowserCountIndex)==1 && plugin->getInt(kBrowserRows[0])==marked+1 &&
+                        !plugin->getBool(kBrowserFavoriteIndex);}),
+          "a star tap marks the preset active at the tap and filters the list without selecting it");
+    plugin->setProgram(marked);
+    check(pump([&]{return plugin->getBool(kBrowserFavoriteIndex);}),"the marked current preset shows its filled star");
+    const auto favoriteProject=plugin->internalSaveState();
+    toggle(0);
+    check(pump([&]{return !plugin->getBool(kBrowserFavoritesFilterIndex) && plugin->getInt(kBrowserCountIndex)==256;}),
+          "All / Clear removes the Favorites filter without removing the mark");
+    check(plugin->internalLoadState(favoriteProject.data(),favoriteProject.size()),"the project restores the Favorites filter");
+    check(pump([&]{return plugin->getBool(kBrowserFavoritesFilterIndex) && plugin->getInt(kBrowserCountIndex)==1;}),
+          "the restored filter uses library favorites");
+    plugin->set(kBrowserSearchCommandIndex,float(VirionPresetSearch::toggleFavorite));
+    check(pump([&]{return !plugin->getBool(kBrowserFavoriteIndex) && plugin->getInt(kBrowserCountIndex)==0;}),
+          "tapping the filled star removes the mark and clears the only result");
+    toggle(0);
+    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==256;}),"clearing Favorites restores the catalogue");
     toggle(lead);toggle(bass);
     const auto mask=(1u<<(lead-1))|(1u<<(bass-1));
     check(pump([&]{return plugin->getInt(kBrowserCountIndex)==unionCount;}),"Lead and Bass can be selected together");

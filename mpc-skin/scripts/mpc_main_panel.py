@@ -170,6 +170,8 @@ def build(c, *, native_tabs):
 def render(c):
     for _,command,x,_ in mpc_extra_panels.PRESET_STEPPERS:
         c.paste(c.image,f'preset-step-{command}.png',x,88)
+    favorite=c.params[c.byid['visual.browserFavorite']]['default']>=.5
+    c.paste(c.image,mpc_extra_panels.preset_favorite_face(favorite),mpc_extra_panels.PRESET_FAVORITE_X,88)
     mpc_osc_overview.render(c)
     for f, x in enumerate(FILTER_X):
         if not c.params[c.byid[f'visual.filter{f}.available']]['default']:

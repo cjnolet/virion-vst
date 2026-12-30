@@ -31,6 +31,7 @@
 #include <chrono>
 #include <utility>
 #include "PresetLibrary.hpp"
+#include "PresetFavorites.hpp"
 #include "PresetSearch.hpp"
 #include "../../../include/virion/ti2_phaser_resource.hpp"
 #include "TISoftControls.hpp"
@@ -51,6 +52,7 @@ public:
         engine_.setNeonVoiceBatching(virion::Engine::supportsNeonVoiceBatching());
         engine_.setSharedUnisonFilter(sharedUnisonFilterPolicy);
         for(auto& pending:pendingHostUpdates_)pending.store(false);
+        for(auto& pending:pendingFavoriteToggles_)pending.store(0,std::memory_order_relaxed);
         for(auto& selected:pendingWavetableSelection_)selected.store(false);
         for(auto& requested:pendingOscillatorType_)requested.store(-1);
         declareParameters(*this);
@@ -82,8 +84,10 @@ public:
         });
         compactPrograms_.shrink_to_fit();programOverrides_.shrink_to_fit();
         presetSearch_.prepare(presetLibrary_);
+        presetFavorites_=VirionPresetFavorites::open(mpc::pluginFolder());
         loadingBrowser_=true;setProgram(0);loadingBrowser_=false;
         reset();
+        updatePresetFavorites();
         syncSharedKnobs(false);
         visualThread_=std::thread([this]{visualWorker();});
     }
@@ -1170,7 +1174,7 @@ public:
         // state and the catalogue still store zero for the first row.
         if(index==kBrowserScrollIndex)return 1.f-getNormalised(index);
         if(const int row=browserCategoryRow(index);row>=0)return getNormalised(kBrowserRows[size_t(row)]);
-        if(runtimeSettingsReadout(index))
+        if(runtimeSettingsReadout(index) || isBrowserCategorySelection(index))
             return visualObserved_[size_t(index)].load(std::memory_order_acquire);
         if(isNativePageQLink(index)) {
             const int target=nativePageQLinkTarget(index);
@@ -1573,6 +1577,7 @@ public:
             }
             closeBrowserSubpanels();
             storeBrowserValue(kBrowserCategoriesIndex,get(kBrowserCategoriesIndex));
+            storeBrowserValue(kBrowserFavoritesFilterIndex,get(kBrowserFavoritesFilterIndex));
             writeBrowserValue(kBrowserCategorySummaryIndex,get(kBrowserCategoriesIndex));
             browserSearchReset_.store(true,std::memory_order_release);
             const auto scrollRecord=std::find(kProjectSettings.begin(),kProjectSettings.end(),kBrowserScrollIndex);
@@ -2006,9 +2011,10 @@ private:
     }();
     struct StateRecord { size_t begin=0,end=0; };
     // Keep the retired NEON and shared-filter values in existing project records.
-    inline static constexpr std::array<int,11> kProjectSettings{
+    inline static constexpr std::array<int,12> kProjectSettings{
         kMasterVolumeIndex,kEngineThreadIndex,kNeonVoiceBatchingIndex,kSharedUnisonFilterIndex,kAdaptivePolyphonyIndex,
-        kBrowserCategoryIndex,kBrowserPageIndex,kLegacyEngineWorkerCountIndex,kEngineWorkerCountIndex,kBrowserScrollIndex,kBrowserCategoriesIndex};
+        kBrowserCategoryIndex,kBrowserPageIndex,kLegacyEngineWorkerCountIndex,kEngineWorkerCountIndex,
+        kBrowserScrollIndex,kBrowserCategoriesIndex,kBrowserFavoritesFilterIndex};
     struct ProjectStateRecords {
         std::array<StateRecord,kProjectSettings.size()> settings{};
         std::vector<StateRecord> plots;
@@ -3313,15 +3319,58 @@ private:
         writeBrowserValue(kBrowserSearchOpenIndex,0);
         writeBrowserValue(kBrowserCategoriesOpenIndex,0);
     }
-    void setBrowserCategories(uint32_t mask) {
+    void setBrowserCategories(uint32_t mask,bool favoritesOnly) {
         int single=0;
         if(mask && !(mask&(mask-1)))
             for(int i=1;i<=24;++i)if(mask==(1u<<(i-1)))single=i;
         writeBrowserValue(kBrowserCategoryIndex,float(single));
         writeBrowserValue(kBrowserCategoriesIndex,float(mask));
+        writeBrowserValue(kBrowserFavoritesFilterIndex,favoritesOnly?1.f:0.f);
         writeBrowserValue(kBrowserCategorySummaryIndex,float(mask));
         writeBrowserValue(kBrowserScrollIndex,0);
         requestBrowserView();
+    }
+    void updateBrowserCategorySelection() {
+        if(choiceRestoreInProgress())return;
+        const auto mask=uint32_t(getInt(kBrowserCategoriesIndex));
+        const auto changed=mask^displayedBrowserCategoryMask_;
+        if(!changed)return;
+        for(size_t bit=0;bit<kBrowserCategorySelectionParameters.size();++bit) {
+            const uint32_t flag=uint32_t(1)<<bit;
+            if(!(changed&flag))continue;
+            const int index=kBrowserCategorySelectionParameters[bit];
+            storeBrowserValue(index,(mask&flag)?1.f:0.f);
+            queueHostUpdate(index);
+        }
+        displayedBrowserCategoryMask_=mask;
+    }
+    void requestFavoriteToggle() noexcept {
+        const int program=currentProgram();
+        if(program<0 || program>=presetCount())return;
+        // Capture the active preset at the tap. No lock or file I/O is needed
+        // in the host's parameter callback, including when it runs on audio.
+        pendingFavoriteToggles_[size_t(program)/64].fetch_xor(uint64_t(1)<<(unsigned(program)%64),
+                                                             std::memory_order_relaxed);
+        favoriteTogglesPending_.store(true,std::memory_order_release);
+    }
+    void updatePresetFavorites() {
+        if(favoriteTogglesPending_.exchange(false,std::memory_order_acq_rel)) {
+            for(size_t block=0;block<pendingFavoriteToggles_.size();++block) {
+                const auto toggles=pendingFavoriteToggles_[block].exchange(0,std::memory_order_acq_rel);
+                if(!toggles)continue;
+                for(unsigned bit=0;bit<64;++bit)
+                    if(toggles&(uint64_t(1)<<bit))
+                        presetFavorites_->toggle(presetLibrary_.entries[block*64+bit].favoriteKey);
+            }
+        }
+        const auto revision=presetFavorites_->revision();
+        if(revision!=favoritesRevision_) {
+            favoritesRevision_=revision;
+            if(presetSearch_.replaceFavorites(presetLibrary_,presetFavorites_->snapshot()) &&
+               getBool(kBrowserFavoritesFilterIndex))requestBrowserView();
+        }
+        const bool favorite=presetSearch_.isFavorite(currentProgram());
+        if(getBool(kBrowserFavoriteIndex)!=favorite)writeBrowserValue(kBrowserFavoriteIndex,favorite?1.f:0.f);
     }
     bool editPresetBrowser(int index,float plain) {
         const bool live=!choiceRestoreInProgress() && !loadingBrowser_;
@@ -3329,6 +3378,12 @@ private:
             values_[size_t(index)]->store(0,std::memory_order_relaxed);
             if(!std::isfinite(plain) || plain<=0)return true;
             const int command=int(std::lround(plain));
+            if(index==kBrowserSearchCommandIndex && command==VirionPresetSearch::toggleFavorite) {
+                if(stateRestoreThread_.load(std::memory_order_acquire)!=std::this_thread::get_id())
+                    requestFavoriteToggle();
+                queueHostUpdate(index);
+                return true;
+            }
             if(index==kBrowserSearchCommandIndex &&
                (command==VirionPresetSearch::previousPreset || command==VirionPresetSearch::nextPreset)) {
                 // Accept another tap during audio application, but never
@@ -3347,9 +3402,12 @@ private:
                     requestBrowserView();
                 }
             } else {
-                const int category=std::clamp(command-1,0,24);
                 const auto mask=uint32_t(getInt(kBrowserCategoriesIndex));
-                setBrowserCategories(category?mask^(1u<<(category-1)):0u);
+                const bool favoritesOnly=getBool(kBrowserFavoritesFilterIndex);
+                if(command==VirionPresetSearch::favoritesCategoryCommand)
+                    setBrowserCategories(mask,!favoritesOnly);
+                else if(command==1)setBrowserCategories(0,false);
+                else if(command>=2 && command<=25)setBrowserCategories(mask^(1u<<(command-2)),favoritesOnly);
             }
             queueHostUpdate(index);
             return true;
@@ -3365,14 +3423,16 @@ private:
         if(index==kBrowserCategoriesIndex) {
             if(live && std::isfinite(plain) &&
                getNormalised(index)!=visualObserved_[size_t(index)].load(std::memory_order_acquire))
-                setBrowserCategories(uint32_t(getInt(index)));
+                setBrowserCategories(uint32_t(getInt(index)),getBool(kBrowserFavoritesFilterIndex));
             return true;
         }
         if(index==kBrowserScrollIndex) {
             if(live && publishingParameter_.load()!=index)requestBrowserView();
             return true;
         }
-        if(index==kBrowserSearchTextIndex || index==kBrowserCategorySummaryIndex || index==kBrowserCountIndex ||
+        if(index==kBrowserFavoritesFilterIndex && choiceRestoreInProgress())return true;
+        if(index==kBrowserFavoriteIndex || index==kBrowserFavoritesFilterIndex || isBrowserCategorySelection(index) ||
+           index==kBrowserSearchTextIndex || index==kBrowserCategorySummaryIndex || index==kBrowserCountIndex ||
            (browserSearchActive_.load(std::memory_order_acquire) &&
             std::find(kBrowserRows.begin(),kBrowserRows.end(),index)!=kBrowserRows.end())) {
             values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),std::memory_order_relaxed);
@@ -3382,6 +3442,7 @@ private:
             const int category=std::clamp(getInt(index),0,24);
             const auto mask=category?1u<<(category-1):0u;
             writeBrowserValue(kBrowserCategoriesIndex,float(mask));
+            writeBrowserValue(kBrowserFavoritesFilterIndex,0);
             writeBrowserValue(kBrowserCategorySummaryIndex,float(mask));
             browserSearchActive_.store(false,std::memory_order_release);
         }
@@ -3440,7 +3501,8 @@ private:
         if(!viewChanged && (!pendingBrowserSteps_.load(std::memory_order_acquire) ||
                            pendingBrowserProgram_.load(std::memory_order_acquire)>=0))return;
         const bool reset=browserSearchReset_.exchange(false,std::memory_order_acq_rel);
-        const auto view=presetSearch_.update(uint32_t(getInt(kBrowserCategoriesIndex)),get(kBrowserScrollIndex),true,reset);
+        const auto view=presetSearch_.update(uint32_t(getInt(kBrowserCategoriesIndex)),get(kBrowserScrollIndex),
+                                             true,reset,getBool(kBrowserFavoritesFilterIndex));
         if(!browserSearchActive_.load(std::memory_order_acquire) || choiceRestoreInProgress() ||
            revision!=browserViewRevision_.load(std::memory_order_acquire))return;
         int idle=-1;
@@ -3870,6 +3932,8 @@ private:
         };
         while(!stopVisuals_.load(std::memory_order_relaxed)) {
             provisionSelectedVoiceBanks();
+            updatePresetFavorites();
+            updateBrowserCategorySelection();
             updatePresetBrowser();
 #ifdef VIRION_ADAPTER_TEST
             visualWorkerTicks_.fetch_add(1,std::memory_order_release);
@@ -4208,6 +4272,7 @@ private:
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(16));
         }
+        updatePresetFavorites();
     }
     void loadResources() {
         {
@@ -5105,9 +5170,23 @@ private:
     std::atomic<bool> loadingBrowser_{false},browserDisplayDirty_{false};
     int browserCategory_=0,browserPage_=0;
     VirionPresetSearch presetSearch_;
+    std::shared_ptr<VirionPresetFavorites> presetFavorites_;
+    std::array<std::atomic<uint64_t>,(VirionPresetLibrary::maxPresets+63)/64> pendingFavoriteToggles_{};
+    std::atomic<bool> favoriteTogglesPending_{false};
+    uint64_t favoritesRevision_=~uint64_t(0);
     std::atomic<bool> browserSearchActive_{false},browserSearchReset_{false};
     std::atomic<unsigned> browserViewRevision_{0};
     unsigned publishedBrowserRevision_=0;
+    uint32_t displayedBrowserCategoryMask_=0;
+    static bool isBrowserCategorySelection(int index) noexcept {
+        return index>=kBrowserCategorySelectionParameters.front() && index<=kBrowserCategorySelectionParameters.back();
+    }
+    static_assert([] {
+        for(size_t bit=0;bit<kBrowserCategorySelectionParameters.size();++bit)
+            if(kBrowserCategorySelectionParameters[bit]!=kBrowserCategorySelectionParameters.front()+int(bit))
+                return false;
+        return true;
+    }(),"Preset category selection outputs must have contiguous canonical parameter IDs");
     static int browserCategoryRow(int index) noexcept {
         return index>=kBrowserRowCategories.front() && index<=kBrowserRowCategories.back()?
             index-kBrowserRowCategories.front():-1;
@@ -5236,6 +5315,8 @@ private:
         // The browser derives these outputs from its current page and library.
         for(const int index:kBrowserRows)result[size_t(index)]=true;
         for(const int index:kBrowserRowCategories)result[size_t(index)]=true;
+        for(const int index:kBrowserCategorySelectionParameters)result[size_t(index)]=true;
+        result[kBrowserFavoriteIndex]=true;
         result[kBrowserCountIndex]=true;result[kBrowserStatusIndex]=true;
         result[kBrowserCommandIndex]=true;
         result[kBrowserSearchCommandIndex]=true;result[kBrowserSearchTextIndex]=true;
