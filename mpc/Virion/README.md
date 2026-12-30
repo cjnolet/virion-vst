@@ -21,6 +21,16 @@ This instrument does **not** run on the MPC Sample.
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
 
+### Waveform and wavetable previews
+
+Plots follow the relevant waveform, shape, pulse-width, table and position
+controls. Projects save those controls, rather than the generated plot points.
+The skin uses read-only, nonautomatable parameters to display the plots. These
+display outputs are excluded from Virion's Q-Link assignments.
+When a project loads, Virion rebuilds the previews from the restored controls
+and available waveform resources. Older projects still load; their saved plot
+data is ignored. Previews may refresh shortly after the controls are restored.
+
 ### Arpeggiator voice allocation
 
 Eligible polyphonic arpeggiators run one clock and distribute their generated

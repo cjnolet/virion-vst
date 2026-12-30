@@ -34,6 +34,10 @@ def put(node,key,value):
 def write_header(path,layout,qlinks,params,*,native_tabs=False):
     """Export the original single-root page assignments for the adapter."""
     if len(qlinks)!=len(layout):raise ValueError('Mismatched layout and Q-Link counts')
+    for mapping in qlinks:
+        for label,index in get(mapping,'Q-Links'):
+            if index>=0 and params[index]['id'].startswith('visual.'):
+                raise ValueError(f'Plot/display output cannot be a Q-Link target: {label} -> {params[index]["id"]}')
     legacy=[(page,mapping) for page,mapping in zip(layout,qlinks)
             if page['kind'] not in ('settings','settingsadvanced') and page.get('arp_steps',(0,))[0]==0]
     if len(legacy)!=23:

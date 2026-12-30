@@ -1404,11 +1404,18 @@ public:
         const auto start=name.find_first_not_of(' ',6);
         return start==std::string::npos?std::string{}:name.substr(start);
     }
+    const std::vector<uint8_t>& internalSaveState() {
+        const auto& chunk=mpc::Plugin::internalSaveState();
+        const auto records=projectStateRecords(chunk.data(),chunk.size());
+        if(!records || records->plots.empty())return chunk;
+        omitStateRecords(chunk.data(),chunk.size(),*records,false,projectState_);
+        return projectState_;
+    }
     const std::vector<uint8_t>& savePresetState() {
         const auto& chunk=internalSaveState();
         const auto settings=projectStateRecords(chunk.data(),chunk.size());
         if(!settings || !hasProjectRecords(*settings))return chunk;
-        omitProjectRecords(chunk.data(),chunk.size(),*settings,presetState_);
+        omitStateRecords(chunk.data(),chunk.size(),*settings,true,presetState_);
         return presetState_;
     }
     bool internalLoadState(const uint8_t* data,size_t size,bool project=true) {
@@ -1425,9 +1432,11 @@ public:
         const auto settings=projectStateRecords(data,size);
         if(!settings)return false;
         std::vector<uint8_t> preset;
-        if(!project && hasProjectRecords(*settings)) {
-            // Strip project settings before the SDK writes any live values.
-            omitProjectRecords(data,size,*settings,preset);
+        if(!settings->plots.empty() || (!project && hasProjectRecords(*settings))) {
+            // Old chunks may contain display geometry. Ignore it before the
+            // SDK writes live values; the normal restore epoch rebuilds plots
+            // from canonical controls and resources. Presets also omit settings.
+            omitStateRecords(data,size,*settings,!project,preset);
             data=preset.data();
             size=preset.size();
         }
@@ -1504,9 +1513,9 @@ public:
             values_[size_t(kSoftKnobNameWords[slot][byte])]->store(priorSoftNames[slot][byte],std::memory_order_relaxed);
         if(restored && project) {
             const auto legacy=std::find(kProjectSettings.begin(),kProjectSettings.end(),kLegacyEngineWorkerCountIndex);
-            const bool hasLegacyWorkers=(*settings)[size_t(legacy-kProjectSettings.begin())].begin!=0;
+            const bool hasLegacyWorkers=settings->settings[size_t(legacy-kProjectSettings.begin())].begin!=0;
             for(size_t i=0;i<kProjectSettings.size();++i) {
-                if((*settings)[i].begin)continue;
+                if(settings->settings[i].begin)continue;
                 const int index=kProjectSettings[i];
                 const float initial=index==kEngineWorkerCountIndex && hasLegacyWorkers ?
                     float(1u<<std::clamp(getInt(kLegacyEngineWorkerCountIndex),0,2)) : param(index).def;
@@ -1927,7 +1936,10 @@ private:
     inline static constexpr std::array<int,9> kProjectSettings{
         kMasterVolumeIndex,kEngineThreadIndex,kNeonVoiceBatchingIndex,kSharedUnisonFilterIndex,kAdaptivePolyphonyIndex,
         kBrowserCategoryIndex,kBrowserPageIndex,kLegacyEngineWorkerCountIndex,kEngineWorkerCountIndex};
-    using ProjectStateRecords=std::array<StateRecord,kProjectSettings.size()>;
+    struct ProjectStateRecords {
+        std::array<StateRecord,kProjectSettings.size()> settings{};
+        std::vector<StateRecord> plots;
+    };
     static uint32_t stateWord(const uint8_t* bytes) {
         return uint32_t(bytes[0]) | uint32_t(bytes[1])<<8 | uint32_t(bytes[2])<<16 | uint32_t(bytes[3])<<24;
     }
@@ -1964,18 +1976,27 @@ private:
             if(length+valueBytes>size-offset)return std::nullopt;
             const std::string_view id(reinterpret_cast<const char*>(data+offset),length);
             offset+=length+valueBytes;
+            // The complete derived display namespace includes obsolete table
+            // banks no longer bound by today's skin. Drop those records too,
+            // without matching musical wavetable*/shape/width controls.
+            if(id.rfind("visual.",0)==0) {
+                settings.plots.push_back({start,offset});
+                continue;
+            }
             const auto match=std::find(ids.begin(),ids.end(),id);
             if(match==ids.end())continue;
-            auto& record=settings[size_t(match-ids.begin())];
+            auto& record=settings.settings[size_t(match-ids.begin())];
             if(record.begin)return std::nullopt;
             record={start,offset};
         }
         return settings;
     }
     static bool hasProjectRecords(const ProjectStateRecords& records) {
-        return std::any_of(records.begin(),records.end(),[](StateRecord record){return record.begin!=0;});
+        return std::any_of(records.settings.begin(),records.settings.end(),[](StateRecord record){return record.begin!=0;});
     }
-    static void omitProjectRecords(const uint8_t* data,size_t size,ProjectStateRecords records,std::vector<uint8_t>& out) {
+    static void omitStateRecords(const uint8_t* data,size_t size,const ProjectStateRecords& parsed,bool omitSettings,std::vector<uint8_t>& out) {
+        auto records=parsed.plots;
+        if(omitSettings)for(const auto record:parsed.settings)if(record.begin)records.push_back(record);
         std::sort(records.begin(),records.end(),[](StateRecord a,StateRecord b){return a.begin<b.begin;});
         out.clear();
         size_t begin=0;
@@ -4801,7 +4822,7 @@ private:
     }
     // Resource libraries outlive the engine pointers installed above.
     VirionPresetLibrary presetLibrary_;
-    std::vector<uint8_t> presetState_;
+    std::vector<uint8_t> presetState_,projectState_;
     std::array<int,3> sourceTypes_{},sourceShapes_{},sourceModes_{};
     std::array<std::atomic<uint32_t>,3> sourceCache_{};
     std::array<std::atomic<bool>,3> pendingWavetableSelection_{},pendingWavetableChoice_{},pendingNativeWavetableControl_{},pendingSourceType_{},pendingClassicShape_{},pendingClassicWidth_{},pendingClassicDual_{};
@@ -5281,9 +5302,9 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
         }
         return 0;
     }
-    if(effect && effect->object && opcode==effGetChunk && index!=0 && ptr) {
+    if(effect && effect->object && opcode==effGetChunk && ptr) {
         auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
-        const auto& chunk=plugin.savePresetState();
+        const auto& chunk=index!=0?plugin.savePresetState():plugin.internalSaveState();
         *static_cast<void**>(ptr)=const_cast<uint8_t*>(chunk.data());
         return VstIntPtr(chunk.size());
     }

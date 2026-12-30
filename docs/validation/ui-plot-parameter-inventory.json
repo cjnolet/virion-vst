@@ -1,0 +1,38 @@
+{
+  "source_revision": "af53f65a1b45105ec363dddca02485a228572c15",
+  "schema_sha256": "bce58d1e0e11c2e7782046098b01b08f4d2a99aae7fde823ec4a9b6a150f3769",
+  "tui_sha256": "634fa893ea28f62ce833624d745a1e0aa5e0d582cbc26846b8bd67120e045968",
+  "internal_parameter_count": 5830,
+  "current_compact_host_count": 2076,
+  "declared_plot_parameter_families": {
+    "oscillator_waveform_display": 291,
+    "wavetable_display": 1434,
+    "legacy_plot_carrier_slots": 288
+  },
+  "published_plot_parameter_families": {
+    "oscillator_waveform_display": 291,
+    "wavetable_display": 270
+  },
+  "warning_on_counts": "Wavetable family includes selectors/availability flags and unused historical carriers, not1434 active samples. Canonical mapping resolves reused legacy slots.",
+  "plot_parameters_automatable": false,
+  "factory_presets": "Graph carriers are skipped by the compact factory program records.",
+  "project_chunks_at_source_revision": "SDK internalSaveState serialized every declared parameter, including display points.",
+  "project_chunks_in_working_tree": "Virion filters the complete read-only visual.* namespace from project/preset chunks and ignores those records in older chunks. Canonical controls and optional canonical UI edits remain; the restore epoch rebuilds plot data.",
+  "user_constraint": "Read-only plot parameters are approved. Accurate live updates must be preserved; visual outputs must be nonautomatable, absent from Virion Q-Link assignments, omitted from saved project/preset state, and regenerated from restored controls/resources.",
+  "current_supported_binding_limit": "Documented SDK native skin binds dynamic values through plugin parameters; Local state is UI-owned, and no supported arbitrary plugin-to-skin plot buffer interface found.",
+  "migration_status": "existing_readonly_parameter_transport_approved; transient_state_implemented; no_automation_or_qlinks_verified",
+  "validation_status": "Nine catalogue checks, 31 native skin checks and focused C++ VST automation/Q-Link/state regression pass. Prior full adapter and actual-resource plot tests passed; prior unmodified native SDK host had 61 readback mismatches (unresolved). No push/install.",
+  "source_evidence": {
+    "parameter_generation": "scripts/configure_mpc.py:1086",
+    "sample_ids": "mpc-skin/scripts/mpc_graphics.py:38",
+    "native_cells": "mpc-skin/scripts/mpc_native_curves.py:50",
+    "wavetable_cells": "mpc-skin/scripts/mpc_native_table_surface.py:100",
+    "factory_exclusion": "mpc/Virion/src/Virion.cpp:4923",
+    "sdk_state": "framework/mpc_plugin.h:488",
+    "sdk_vendor_specific": "framework/mpc_plugin.h:746",
+    "sdk_native_handles": "docs/ui-reference.md sections7.1-7.3"
+  },
+  "plot_outputs_in_generated_qlinks": false,
+  "generated_qlink_assignments_checked": 178,
+  "policy_report": "visual-parameter-policy.json"
+}

@@ -1,0 +1,74 @@
+{
+  "base_revision": "293a1f9ffa3755543886f2bc4951504c5fd831fa",
+  "objective": "Main integration of transient nonautomatable non-Q-Link plot parameters preserving the newer TI2 LFO3 rate correction",
+  "checks": [
+    {
+      "name": "catalogue-nine-checks",
+      "exit": 0,
+      "output": ".........\n----------------------------------------------------------------------\nRan 9 tests in 1.014s\n\nOK\n"
+    },
+    {
+      "name": "native-skin31checks",
+      "exit": 0,
+      "output": "...............................\n----------------------------------------------------------------------\nRan 31 tests in 3.637s\n\nOK\n"
+    },
+    {
+      "name": "compile-final-state-adapter",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "name": "--transient-plot-state-test",
+      "exit": 0,
+      "output": "PASS: transient plot state, legacy chunks and project/preset separation; project 70337 bytes, preset 70066 bytes, legacy all-parameter chunk 187802 bytes\n"
+    },
+    {
+      "name": "--canonical-ui-state-test",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "name": "--engine-project-settings-test",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "name": "--native-parameter-alias-test",
+      "exit": 0,
+      "output": "PASS: all 1734 native low-index aliases, VST metadata/input/choice gestures/FX/graph endpoint, legacy identity and canonical older chunks\n"
+    },
+    {
+      "name": "compile-import-regression",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "name": "import-regression-including-new-LFO3-rate",
+      "exit": 1,
+      "output": "FAIL: default bank parses for import integration\n"
+    },
+    {
+      "name": "compile-import-regression-final",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "name": "import-regression-with-maintained-bank-fixture",
+      "exit": 0,
+      "output": "PASS: TI wave/arp/unison/sync/ring/third/sub mappings and all 256 native imports; sound parity not established\n"
+    }
+  ],
+  "known_limit": "Earlier unmodified full-view native SDK host reported61readback mismatches; not waived, no device/release acceptance",
+  "workspace": "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-v9redhdj",
+  "workspace_removed": true,
+  "dsp_lab_header_pin": "d3e846f065775c83675aef5d7430f9ff16f81b85",
+  "source_sha256": {
+    "include/virion/engine.hpp": "d6f8fa0dfd60059fbce62d8ef7d281d5d95a0d84ff79f4af3e1922864c19383a",
+    "mpc/Virion/src/Virion.cpp": "047304dc7002e3bef2772bf2437476f22997f0a9ec42f3bd7918a5afcd2e243f",
+    "scripts/configure_mpc.py": "fbf2cb7343117cfa54e102353d813a18ecfb4af55dbd07583b75ed3140419034",
+    "tests/mpc_adapter_test.cpp": "29923f9ad423b4121bcebeb2d4aaa18114b93cf164e5ae1394da2e3868b0d235"
+  },
+  "fixture_correction": "Importer regression expects presets/ti-edm relative to its cwd; copied maintained MIDI inputs into owned workspace. Original missing-input failure retained.",
+  "import_workspace": "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9lp5np7k",
+  "import_workspace_removed": true
+}

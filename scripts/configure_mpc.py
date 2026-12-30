@@ -504,6 +504,10 @@ def native_q_link_routes():
 
 
 def generate_header(parameters):
+    for parameter in parameters:
+        if parameter['id'].startswith('visual.') and (not parameter.get('readonly') or
+                parameter.get('ui_control') or 'expression' in parameter):
+            raise ValueError(f'Plot/display output must remain read-only and nonautomatable: {parameter["id"]}')
     editable=[i for i,p in enumerate(parameters) if not p.get('readonly') and not p['id'].startswith('browser.')]
     # Old projects can still carry macro values that affect the rendered sound.
     patch_parameters=[i for i,p in enumerate(parameters)

@@ -1,5 +1,7 @@
 """Check the actual VST index permutation, not optional display hints."""
 import json
+import copy
+import importlib.util
 from pathlib import Path
 import sys
 import unittest
@@ -15,6 +17,55 @@ class ParameterCatalogTests(unittest.TestCase):
     def setUpClass(cls):
         cls.parameters=json.loads((ROOT/'mpc/Virion/parameters.json').read_text())
         cls.by_id={parameter['id']:parameter for parameter in cls.parameters}
+
+    def test_visual_outputs_are_nonautomatable_and_absent_from_q_links(self):
+        header=(ROOT/'mpc/Virion/src/Parameters.hpp').read_text().splitlines()
+        declarations={line.split('("',1)[1].split('"',1)[0]:line for line in header
+                      if 'plugin.addParam' in line and '("' in line}
+        visuals=[p for p in self.parameters if p['id'].startswith('visual.')]
+        self.assertTrue(visuals)
+        for parameter in visuals:
+            with self.subTest(identity=parameter['id']):
+                self.assertTrue(parameter['readonly'])
+                self.assertFalse(parameter.get('ui_control',False))
+                self.assertNotIn('expression',parameter)
+                self.assertIn('p.automatable=false',declarations[parameter['id']])
+        aliases={slot:index for index,slot in native_mpc_parameter_aliases(self.parameters).items()}
+        links=json.loads((ROOT/'mpc/Virion/skins/Q-Links.json').read_text())
+        rows=[links['Program Mode Q-Links'],*(row['Q-Links'] for row in links['Screen Mode Q-Links']['map'])]
+        for row in rows:
+            for index in row.values():
+                if index>=0:self.assertFalse(self.parameters[aliases.get(index,index)]['id'].startswith('visual.'))
+
+    def test_generation_rejects_editable_visual_outputs(self):
+        spec=importlib.util.spec_from_file_location('virion_schema',ROOT/'scripts/configure_mpc.py')
+        schema=importlib.util.module_from_spec(spec);spec.loader.exec_module(schema)
+        visual=next(i for i,p in enumerate(self.parameters) if p['id'].startswith('visual.'))
+        for change in ({'readonly':False},{'ui_control':True},{'expression':'gain'}):
+            with self.subTest(change=change):
+                parameters=copy.deepcopy(self.parameters);parameters[visual].update(change)
+                with self.assertRaisesRegex(ValueError,'must remain read-only and nonautomatable'):
+                    schema.generate_header(parameters)
+
+    def test_navigation_rejects_plot_q_link_targets(self):
+        import mpc_navigation
+        index=next(i for i,p in enumerate(self.parameters) if p['id'].startswith('visual.'))
+        mappings=[[('Q-Links',[('Q-Link 1',index)])]]
+        with self.assertRaisesRegex(ValueError,'cannot be a Q-Link target'):
+            mpc_navigation.write_header(None,[{'kind':'grid'}],mappings,self.parameters)
+
+    def test_compaction_rejects_aliased_plot_q_link_targets(self):
+        sdk=Path(__import__('os').environ['MPC_PLUGIN_SDK']);sys.path.insert(0,str(sdk/'tools'))
+        import gen_ui as ui
+        import mpc_host_parameters as host
+        def read(name):return json.loads((ROOT/'mpc/Virion/skins'/name).read_text(),object_pairs_hook=ui.Obj)
+        aliases=native_mpc_parameter_aliases(self.parameters)
+        visual=next(i for i in aliases if self.parameters[i]['id'].startswith('visual.'))
+        for grouped in (False,True):
+            links=read('Q-Links.json');program=host.get(links,'Program Mode Q-Links')
+            program[0]=(program[0][0],aliases[visual])
+            with self.assertRaisesRegex(ValueError,'cannot be a Q-Link target'):
+                host.project(ui,read('TUI.json'),links,self.parameters,grouped=grouped)
 
     def test_soft_knobs_are_explicit_without_patch_names(self):
         for knob in range(3):
@@ -111,6 +162,7 @@ class ParameterCatalogTests(unittest.TestCase):
                 for row in [program,*(slots for _,slots in screens.values())]:
                     for index in row.values():
                         self.assertTrue(index==-1 or 0<=index<len(mapping))
+                        if index>=0:self.assertFalse(self.parameters[mapping[index]]['id'].startswith('visual.'))
                 actual_program=canonical_links(program,mapping.__getitem__)
                 actual_screens={page:(direction,canonical_links(slots,mapping.__getitem__))
                                 for page,(direction,slots) in screens.items()}

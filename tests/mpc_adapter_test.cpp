@@ -36,6 +36,92 @@ void loadPatchFixture(Virion& plugin,const std::vector<float>& values) {
     for(int index=0;index<kParamCount;++index)plugin.set(index,values[size_t(index)]);
 }
 
+void testTransientPlotState() {
+    auto plugin=std::make_unique<Virion>(false,false);
+    AEffect effect{};effect.object=plugin.get();
+    const auto save=[&](int preset) {
+        void* data=nullptr;
+        const auto size=virionDispatcher(&effect,effGetChunk,preset,0,&data,0);
+        check(size>16 && data,"project and preset chunk dispatch return state");
+        return std::vector<uint8_t>(static_cast<uint8_t*>(data),static_cast<uint8_t*>(data)+size);
+    };
+    const auto ids=[](const std::vector<uint8_t>& chunk) {
+        const auto word=[&](size_t offset) {uint32_t n=0;for(unsigned i=0;i<4;++i)n|=uint32_t(chunk.at(offset+i))<<(8*i);return n;};
+        std::vector<std::string> names;size_t offset=12;
+        const size_t bytes=word(4)>=2?8:4;
+        for(uint32_t n=word(8);n>0;--n) {
+            const size_t length=chunk.at(offset++);
+            names.emplace_back(reinterpret_cast<const char*>(chunk.data()+offset),length);
+            offset+=length+bytes;
+            check(offset<=chunk.size(),"filtered state record boundaries remain valid");
+        }
+        check(offset+4<=chunk.size() && offset+4+word(offset)==chunk.size(),
+              "filtered record count and optional canonical extension remain coherent");
+        return names;
+    };
+    const auto contains=[](const auto& names,const std::string& id) {
+        return std::find(names.begin(),names.end(),id)!=names.end();
+    };
+    plugin->set(kClassicWidthParameters[0],23);
+    plugin->set(kWavetableIdParameters[0],17);
+    plugin->set(kWavetablePositionParameters[0],37);
+    plugin->set(kMasterVolumeIndex,73);
+    const auto project=save(0),preset=save(1);
+    const auto projectIds=ids(project),presetIds=ids(preset);
+    for(int index=0;index<kParamCount;++index) {
+        const auto& id=plugin->param(index).id;
+        check(contains(projectIds,id)==(id.rfind("visual.",0)!=0),
+              "project snapshots retain every nonvisual field and omit every derived visual field");
+        if(id.rfind("visual.",0)==0)
+            check(!plugin->param(index).automatable && virionDispatcher(&effect,effCanBeAutomated,index,0,nullptr,0)==0,
+                  "all visual outputs reject host automation eligibility");
+    }
+    for(const auto& page:kUIPageQLinkTargets)for(const int index:page)if(index>=0)
+        check(plugin->param(index).id.rfind("visual.",0)!=0,"page Q-Links never target visual outputs");
+    for(const auto& knob:kSharedKnobs)for(const auto& mode:knob.modes)if(mode.target>=0)
+        check(plugin->param(mode.target).id.rfind("visual.",0)!=0,"dynamic Q-Link destinations never target visual outputs");
+    for(const auto* names:{&projectIds,&presetIds}) {
+        check(std::none_of(names->begin(),names->end(),[](const auto& id){return id.rfind("visual.",0)==0;}),
+              "all generated waveform, wavetable, filter and LFO geometry is absent from saved chunks");
+        for(const int index:{kClassicWidthParameters[0],kClassicShapeParameters[0],kWavetableIdParameters[0],kWavetablePositionParameters[0]})
+            check(contains(*names,plugin->param(index).id),"musical shape, width, table and position controls remain serialized");
+    }
+    check(contains(projectIds,plugin->param(kMasterVolumeIndex).id) &&
+          !contains(presetIds,plugin->param(kMasterVolumeIndex).id),
+          "projects keep their master setting while portable presets still omit it");
+    for(const int index:{kVisualBank0[0],kVisualBank1[0],kNativeCurveEndParameters[0],kNativeTableParameters[0][0],kNativeTablePathParameters[0][0]})
+        plugin->setNormalised(index,.17f);
+    check(save(0)==project && save(1)==preset,"display-only changes cannot change project or preset bytes");
+    // Explicitly use the old all-parameter SDK encoder to model existing projects.
+    const auto legacy=plugin->mpc::Plugin::internalSaveState();
+    auto restored=std::make_unique<Virion>(false,false);
+    const int wave=kVisualBank0[0],table=kNativeTableParameters[0][0];
+    restored->setNormalised(wave,.83f);restored->setNormalised(table,.79f);
+    check(restored->internalLoadState(legacy.data(),legacy.size()),"old full SDK chunks still load");
+    check(restored->getNormalised(wave)==.83f && restored->getNormalised(table)==.79f,
+          "old geometry never overwrites the destination's transient frame");
+    for(const int index:{kClassicWidthParameters[0],kWavetableIdParameters[0],kWavetablePositionParameters[0],kMasterVolumeIndex})
+        check(restored->getNormalised(index)==plugin->getNormalised(index),"old chunks retain canonical controls and project settings");
+    const auto resaved=ids(restored->internalSaveState());
+    check(std::none_of(resaved.begin(),resaved.end(),[](const auto& id){return id.rfind("visual.",0)==0;}),
+          "loading and resaving an old project removes its display cache");
+    // Version-one records have only a plain value, including obsolete points.
+    std::vector<uint8_t> v1{'M','P','C','P'};
+    const auto put=[&](uint32_t n){for(unsigned i=0;i<4;++i)v1.push_back(uint8_t(n>>(8*i)));};
+    put(1);put(3);
+    for(const int index:{wave,table,kWavetablePositionParameters[0]}) {
+        const auto& id=plugin->param(index).id;v1.push_back(uint8_t(id.size()));v1.insert(v1.end(),id.begin(),id.end());
+        const float value=index==kWavetablePositionParameters[0]?61.f:.05f;
+        uint32_t bits;std::memcpy(&bits,&value,4);put(bits);
+    }
+    put(0);
+    check(restored->internalLoadState(v1.data(),v1.size()) && restored->get(kWavetablePositionParameters[0])==61.f &&
+          restored->getNormalised(wave)==.83f && restored->getNormalised(table)==.79f,
+          "version-one state discards geometry while restoring its musical values");
+    std::cout<<"PASS: transient plot state, legacy chunks and project/preset separation; project "
+             <<project.size()<<" bytes, preset "<<preset.size()<<" bytes, legacy all-parameter chunk "<<legacy.size()<<" bytes\n";
+}
+
 void resetEditableParameterFixture(Virion& plugin) {
     for(const int index:kEditableParameters)plugin.set(index,plugin.param(index).def);
     // A portable test patch cannot inherit an imported recovery mode or its
@@ -655,7 +741,9 @@ void testSourceLayoutAliases() {
     const auto full=plugin->internalSaveState();
     const std::string serialized(reinterpret_cast<const char*>(full.data()),full.size());
     const uint32_t count=uint32_t(full[8])|(uint32_t(full[9])<<8)|(uint32_t(full[10])<<16)|(uint32_t(full[11])<<24);
-    check(count==uint32_t(kParamCount),"full snapshots include all appended display parameters");
+    uint32_t durableCount=0;
+    for(int index=0;index<kParamCount;++index)if(plugin->param(index).id.rfind("visual.",0)!=0)++durableCount;
+    check(count==durableCount,"full snapshots include every nonvisual field while omitting derived plot data");
     auto restored=std::make_unique<Virion>(false);
     check(restored->internalLoadState(full.data(),full.size()),"snapshots with source layouts load");
     for(const int layout:kSourceLayoutParameters) {
@@ -1820,6 +1908,19 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
         effect.setParameter(&effect,plugin->hostParameter(kWavetablePositionParameters[0]),.12f);
         check(wait([&]{return plugin->visualsReady();}) && surface()==single,
               "moving Position does not invent another waveform in a one-frame table");
+        effect.setParameter(&effect,plugin->hostParameter(kWavetableIdParameters[0]),plugin->param(kWavetableIdParameters[0]).toNormalised(1.f));
+        effect.setParameter(&effect,plugin->hostParameter(kWavetablePositionParameters[0]),.35f);
+        check(wait([&]{return plugin->visualsReady() && cached(kNativeTableSingleParameters[0])==0.f;}),
+              "project reload probe starts with a multi-frame table");
+        mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+        const auto tableState=plugin->internalSaveState();const auto savedSurface=surface();
+        effect.setParameter(&effect,plugin->hostParameter(kWavetablePositionParameters[0]),.75f);
+        check(wait([&]{return plugin->visualsReady() && surface()!=savedSurface;}),"position changes the transient reload probe");
+        check(effect.dispatcher(&effect,effSetChunk,0,VstIntPtr(tableState.size()),const_cast<uint8_t*>(tableState.data()),0)==1,
+              "project containing only table controls reloads");
+        mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+        check(wait([&]{return plugin->visualsReady() && surface()==savedSurface;}),
+              "table geometry is rebuilt from restored controls without saved points");
         const int type=kOscillatorTypeParameters[0];
         effect.setParameter(&effect,plugin->hostParameter(type),0.f);
         mpc::detail::processReplacing(&effect,nullptr,outputs,32);
@@ -1914,6 +2015,16 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
     }
     check(host.highParameterCallbacks.load()==0 && host.audioCallbacks.load()==0 && host.maxTickNotifications.load()<=16,
           "automatic oscillator plots retain low handles and a bounded off-audio callback queue");
+    const auto savedWave=graphPoints(1);const auto waveState=plugin->internalSaveState();
+    const int mode=kOscillatorModeParameters[1];
+    effect.setParameter(&effect,plugin->hostParameter(mode),plugin->param(mode).toNormalised(float(Waveform::triangle)));
+    mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+    check(wait([&]{return plugin->visualsReady() && graphPoints(1)!=savedWave;}),"waveform reload probe changes the visible curve");
+    check(effect.dispatcher(&effect,effSetChunk,0,VstIntPtr(waveState.size()),const_cast<uint8_t*>(waveState.data()),0)==1,
+          "project containing only waveform controls reloads");
+    mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+    check(wait([&]{return plugin->visualsReady() && graphPoints(1)==savedWave;}),
+          "waveform geometry is rebuilt from restored controls without saved points");
     std::cout<<"PASS: automatic native oscillator plots"<<(hasTables?", full cached surface and live Position highlight":" with no optional table resource")<<"\n";
 }
 
@@ -2384,8 +2495,13 @@ void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
     }
     const auto state=[&](Virion& plugin) {
         auto bytes=plugin.internalSaveState();size_t position=12;
-        for(int index=0;index<kParamCount;++index) {
-            const size_t length=bytes[position++];position+=length;
+        const uint32_t count=uint32_t(bytes[8])|(uint32_t(bytes[9])<<8)|(uint32_t(bytes[10])<<16)|(uint32_t(bytes[11])<<24);
+        for(uint32_t record=0;record<count;++record) {
+            check(position<bytes.size(),"factory state comparison reads the encoded record count");
+            const size_t length=bytes[position++];
+            check(length+8<=bytes.size()-position,"factory state comparison has a complete ID/value record");
+            const std::string id(reinterpret_cast<const char*>(bytes.data()+position),length);position+=length;
+            const int index=indexOf(plugin,id.c_str());
             if(transient[size_t(index)])std::fill_n(bytes.begin()+std::ptrdiff_t(position),8,uint8_t(0));
             position+=8;
         }
@@ -3344,18 +3460,20 @@ void testNativeParameterAliases() {
         mpc::ProcessContext context;context.outputs=outputs;context.numOutputs=2;context.numFrames=32;context.sampleRate=48000;
         legacy->process(context);
         const auto oldState=parameterPrefixState(*legacy,4366);
-        const float expectedRetired=legacy->getNormalised(alias);
+        const float expectedRetired=plugin->getNormalised(alias);
         check(effect.dispatcher(&effect,effSetChunk,1,VstIntPtr(oldState.size()),const_cast<uint8_t*>(oldState.data()),0)==1,
               "older canonical-ID chunks load through the native facade without parameter-index rewriting");
         process();
         check(plugin->getInt(mode)==0 && std::abs(plugin->get(shape)-29)<1e-4 && plugin->getInt(fx)==5 &&
               plugin->getNormalised(alias)==expectedRetired && read(shape)==plugin->getNormalised(shape),
-              "older chunks restore canonical high controls and borrowed low display state independently");
+              "older chunks restore canonical high controls while ignoring borrowed low display cache records");
     }
     const auto state=plugin->internalSaveState();size_t position=12;
     for(int canonical=0;canonical<kParamCount;++canonical) {
+        if(plugin->param(canonical).id.rfind("visual.",0)==0)continue;
+        check(position<state.size(),"native alias state retains every nonvisual record");
         const size_t length=state[position++];const std::string id(state.begin()+std::ptrdiff_t(position),state.begin()+std::ptrdiff_t(position+length));
-        check(id==plugin->param(canonical).id,"native aliasing leaves serialized canonical parameter IDs and ordering unchanged");
+        check(id==plugin->param(canonical).id,"native aliasing preserves canonical nonvisual IDs and relative state ordering");
         position+=length+8;
     }
     const int layout=kSourceLayoutParameters[2];
@@ -5402,6 +5520,7 @@ int main(int argc,char** argv) {
                  <<" ("<<plugin->presetLibraryStorageEstimate()<<" bytes including estimated metadata)\n";
         return 0;
     }
+    if(argc==2 && std::string(argv[1])=="--transient-plot-state-test"){testTransientPlotState();return 0;}
     if(argc==2 && std::string(argv[1])=="--held-note-live-edit-test"){testHeldNoteLiveEdits(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--held-wavetable-position-test"){testHeldWavetablePosition(true);return 0;}
     if(argc==2 && (std::string(argv[1])=="--runtime-graph-test" || std::string(argv[1])=="--native-graph-test")){testNativeGraphScalars();testGraphInputDirtyGating();testCachedHostRefresh();return 0;}
@@ -5575,7 +5694,7 @@ int main(int argc,char** argv) {
         check(virion::ti2::loadWaveLibrary(waveInput,*library) && virion::ti2::loadOscillatorTables(tableInput,*tables),"optional actual source-routing resources load");
         testSourcePhaseRouting(*library,*tables);
     }
-    testCanonicalUIExtras();
+    testTransientPlotState();testCanonicalUIExtras();
     check(probeIdleSaveEdits(),"all thirteen idle-save control families retain their processed semantics");
     testChoicePanelClose();
     testChoiceWheel();

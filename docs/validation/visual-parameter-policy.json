@@ -1,0 +1,65 @@
+{
+  "objective": "Visual parameters nonautomatable via actual VST dispatcher, no static/dynamic Q-Link destinations, transient chunk state retained",
+  "dsp_lab_header_pin": "d3e846f065775c83675aef5d7430f9ff16f81b85",
+  "prior_fixture_setup_failure": {
+    "objective": "Visual parameters nonautomatable via actual VST dispatcher, no static/dynamic Q-Link destinations, transient chunk state retained",
+    "dsp_lab_header_pin": "d3e846f065775c83675aef5d7430f9ff16f81b85",
+    "checks": [
+      {
+        "name": "compile-O0-adapter",
+        "exit": 0,
+        "output": ""
+      },
+      {
+        "name": "visual-parameter-policy-and-state",
+        "exit": -6,
+        "output": "libc++abi: terminating due to uncaught exception of type std::runtime_error: Missing or invalid EDM bank: /private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9nyxotby/Content/Presets/EDM-Soundbank-1.mid\n"
+      }
+    ],
+    "owned_workspace": "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9nyxotby",
+    "workspace_removed": true,
+    "source_sha256": {
+      "mpc/Virion/src/Virion.cpp": "047304dc7002e3bef2772bf2437476f22997f0a9ec42f3bd7918a5afcd2e243f",
+      "tests/mpc_adapter_test.cpp": "29923f9ad423b4121bcebeb2d4aaa18114b93cf164e5ae1394da2e3868b0d235",
+      "scripts/configure_mpc.py": "fbf2cb7343117cfa54e102353d813a18ecfb4af55dbd07583b75ed3140419034",
+      "mpc-skin/scripts/mpc_navigation.py": "5a0c15341b19f7f3187af5761a08041242cdbd44c4aed9c849bbbaa564f88bb0",
+      "mpc-skin/scripts/mpc_host_parameters.py": "ccf702c49e7883ecf8d148d9ad9840662e7a42cc8119a5f0930f659a3a8a8493"
+    }
+  },
+  "checks": [
+    {
+      "name": "compile-O0-adapter",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "name": "visual-parameter-policy-and-state",
+      "exit": 0,
+      "output": "PASS: transient plot state, legacy chunks and project/preset separation; project 70337 bytes, preset 70066 bytes, legacy all-parameter chunk 187802 bytes\n"
+    }
+  ],
+  "owned_workspace": "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-twr2hozw",
+  "workspace_removed": true,
+  "source_sha256": {
+    "mpc/Virion/src/Virion.cpp": "047304dc7002e3bef2772bf2437476f22997f0a9ec42f3bd7918a5afcd2e243f",
+    "tests/mpc_adapter_test.cpp": "29923f9ad423b4121bcebeb2d4aaa18114b93cf164e5ae1394da2e3868b0d235",
+    "scripts/configure_mpc.py": "fbf2cb7343117cfa54e102353d813a18ecfb4af55dbd07583b75ed3140419034",
+    "mpc-skin/scripts/mpc_navigation.py": "5a0c15341b19f7f3187af5761a08041242cdbd44c4aed9c849bbbaa564f88bb0",
+    "mpc-skin/scripts/mpc_host_parameters.py": "ccf702c49e7883ecf8d148d9ad9840662e7a42cc8119a5f0930f659a3a8a8493"
+  },
+  "catalogue_checks": {
+    "passed": 9,
+    "failed": 0,
+    "command": "MPC_PLUGIN_SDK=<sdk> PYTHONDONTWRITEBYTECODE=1 <python> mpc-skin/tests/mpc_parameter_catalog_test.py -v"
+  },
+  "native_skin_checks": {
+    "passed": 31,
+    "failed": 0,
+    "command": "PYTHONDONTWRITEBYTECODE=1 <python> mpc-skin/tests/mpc_skin_test.py --native-tabs --sdk <sdk>"
+  },
+  "visual_fields_checked": 3773,
+  "generated_qlink_assignments_checked": 178,
+  "schema_sha256": "bce58d1e0e11c2e7782046098b01b08f4d2a99aae7fde823ec4a9b6a150f3769",
+  "tui_sha256": "634fa893ea28f62ce833624d745a1e0aa5e0d582cbc26846b8bd67120e045968",
+  "limits": "Prior unmodified native SDK host state/readback failure remains unresolved; no release/ARM/device acceptance claim."
+}

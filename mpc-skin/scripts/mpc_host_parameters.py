@@ -145,6 +145,11 @@ def project(ui, tui, qlinks, parameters, *, grouped=False):
     links = [get(qlinks, 'Program Mode Q-Links'),
              *(get(row, 'Q-Links') for row in get(get(qlinks, 'Screen Mode Q-Links'), 'map'))]
     link_indices = {index for mapping in links for _, index in mapping if index >= 0}
+    canonical = {physical: index for index, physical in aliases.items()}
+    for index in link_indices:
+        identity=parameters[canonical.get(index,index)]['id']
+        if identity.startswith('visual.'):
+            raise ValueError(f'Plot/display output cannot be a Q-Link target: {identity}')
     used = bindings(tabs) | bindings(definitions) | link_indices
     backing_slots=set(aliases.values())
     hidden = {physical[p['id']] for index,p in enumerate(parameters)
@@ -158,7 +163,6 @@ def project(ui, tui, qlinks, parameters, *, grouped=False):
     # the new combined reason/cumulative-count readout.
     used.add(physical['visual.settings.audioIssue'])
 
-    canonical = {physical: index for index, physical in aliases.items()}
     sound = {aliases.get(index, index) for index, parameter in enumerate(parameters)
              if not parameter.get('readonly') and not parameter['id'].startswith(('browser.', 'ui.', 'visual.'))}
     published = used | sound

@@ -1,0 +1,542 @@
+{
+  "objective": "Transient derived UI output omitted from project/preset chunks, ignored in old chunks and rebuilt from controls/resources.",
+  "base_revision": "af53f65a1b45105ec363dddca02485a228572c15",
+  "prior_setup_failure": {
+    "checks": [
+      {
+        "name": "compile-O2-adapter",
+        "exit": 1,
+        "seconds": 1.206,
+        "output": "In file included from /Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-poly-glide-banks/tests/mpc_adapter_test.cpp:2:\nIn file included from /Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-poly-glide-banks/tests/../mpc/Virion/src/Virion.cpp:34:\n/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-poly-glide-banks/tests/../mpc/Virion/src/VoiceWorkers.hpp:5:10: fatal error: 'dsp_lab/runtime_thread_placement.hpp' file not found\n    5 | #include <dsp_lab/runtime_thread_placement.hpp>\n      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1 error generated.\n",
+        "command": [
+          "c++",
+          "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/dsp-lab-r6-effect-bypass/src/dsp_lab/include",
+          "-std=c++17",
+          "-O2",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic",
+          "-isystem",
+          "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+          "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+          "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-poly-glide-banks/tests/mpc_adapter_test.cpp",
+          "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-poly-glide-banks/tests/allocation_probe.cpp",
+          "-o",
+          "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-4mkhm9nr/adapter"
+        ]
+      }
+    ],
+    "workspace_removed": true
+  },
+  "attempts": [
+    {
+      "checks": [
+        {
+          "name": "compile-O2-adapter",
+          "exit": 0,
+          "seconds": 75.197,
+          "output": "",
+          "command": [
+            "c++",
+            "-I/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-0v2vpi90/headers",
+            "-std=c++17",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-isystem",
+            "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+            "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+            "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-poly-glide-banks/tests/mpc_adapter_test.cpp",
+            "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-poly-glide-banks/tests/allocation_probe.cpp",
+            "-o",
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-0v2vpi90/adapter"
+          ]
+        },
+        {
+          "name": "--transient-plot-state-test",
+          "exit": 1,
+          "seconds": 0.242,
+          "output": "FAIL: all generated waveform, wavetable, filter and LFO geometry is absent from saved chunks\n"
+        }
+      ],
+      "source_sha256": {
+        "mpc/Virion/src/Virion.cpp": "bfde17f28f610596f0d80bd8f6337be56925c18566b1cbb9f650d7d90fd494a3",
+        "tests/mpc_adapter_test.cpp": "be2512a6d6aaaf909235fb9ad59a675206ec04e2dec05b0413e796884db43aba"
+      },
+      "workspace_removed": true
+    },
+    {
+      "checks": [
+        {
+          "name": "compile-adapter",
+          "exit": 0,
+          "seconds": 5.24,
+          "output": "",
+          "command": [
+            "c++",
+            "-I/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-7mt4ceoc/headers",
+            "-std=c++17",
+            "-O0",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-isystem",
+            "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+            "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+            "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-poly-glide-banks/tests/mpc_adapter_test.cpp",
+            "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-poly-glide-banks/tests/allocation_probe.cpp",
+            "-o",
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-7mt4ceoc/adapter"
+          ]
+        },
+        {
+          "name": "--transient-plot-state-test",
+          "exit": 0,
+          "seconds": 0.525,
+          "output": "PASS: transient plot state, legacy chunks and project/preset separation\n",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-7mt4ceoc/adapter",
+            "--transient-plot-state-test"
+          ]
+        },
+        {
+          "name": "--engine-project-settings-test",
+          "exit": 0,
+          "seconds": 0.645,
+          "output": "",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-7mt4ceoc/adapter",
+            "--engine-project-settings-test"
+          ]
+        },
+        {
+          "name": "--canonical-ui-state-test",
+          "exit": 0,
+          "seconds": 10.364,
+          "output": "",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-7mt4ceoc/adapter",
+            "--canonical-ui-state-test"
+          ]
+        },
+        {
+          "name": "--choice-restore-test",
+          "exit": 0,
+          "seconds": 0.444,
+          "output": "PASS: full/compact host matrix views, independent flags, shared owner and staged cursor/page round trips\n",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-7mt4ceoc/adapter",
+            "--choice-restore-test"
+          ]
+        },
+        {
+          "name": "--native-filter-latest-frame-test",
+          "exit": 0,
+          "seconds": 2.995,
+          "output": "PASS: native hidden A/B filter snapshots, complete selector commits, no visible-layer callbacks, motion fairness, canceled-frame ownership and final detailed endpoints\n",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-7mt4ceoc/adapter",
+            "--native-filter-latest-frame-test"
+          ]
+        },
+        {
+          "name": "actual-resource-live-plots-and-reload",
+          "exit": 0,
+          "seconds": 16.437,
+          "output": "PASS: automatic native oscillator plots, full cached surface and live Position highlight\n",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-7mt4ceoc/adapter",
+            "--native-wavetable-surface-test"
+          ]
+        }
+      ],
+      "source_sha256": {
+        "mpc/Virion/src/Virion.cpp": "047304dc7002e3bef2772bf2437476f22997f0a9ec42f3bd7918a5afcd2e243f",
+        "tests/mpc_adapter_test.cpp": "be2512a6d6aaaf909235fb9ad59a675206ec04e2dec05b0413e796884db43aba"
+      },
+      "workspace_removed": true
+    },
+    {
+      "checks": [
+        {
+          "name": "compile-adapter",
+          "exit": 0,
+          "seconds": 75.948,
+          "output": "",
+          "command": [
+            "c++",
+            "-I/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-udhq4o04/headers",
+            "-std=c++17",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-isystem",
+            "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+            "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+            "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-poly-glide-banks/tests/mpc_adapter_test.cpp",
+            "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-poly-glide-banks/tests/allocation_probe.cpp",
+            "-o",
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-udhq4o04/adapter"
+          ]
+        },
+        {
+          "name": "--transient-plot-state-test",
+          "exit": 0,
+          "seconds": 0.269,
+          "output": "PASS: transient plot state, legacy chunks and project/preset separation; project 70337 bytes, preset 70066 bytes, legacy all-parameter chunk 187802 bytes\n",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-udhq4o04/adapter",
+            "--transient-plot-state-test"
+          ]
+        },
+        {
+          "name": "--engine-project-settings-test",
+          "exit": 0,
+          "seconds": 0.073,
+          "output": "",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-udhq4o04/adapter",
+            "--engine-project-settings-test"
+          ]
+        },
+        {
+          "name": "--canonical-ui-state-test",
+          "exit": 0,
+          "seconds": 1.049,
+          "output": "",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-udhq4o04/adapter",
+            "--canonical-ui-state-test"
+          ]
+        },
+        {
+          "name": "--choice-restore-test",
+          "exit": 0,
+          "seconds": 0.081,
+          "output": "PASS: full/compact host matrix views, independent flags, shared owner and staged cursor/page round trips\n",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-udhq4o04/adapter",
+            "--choice-restore-test"
+          ]
+        },
+        {
+          "name": "--native-filter-latest-frame-test",
+          "exit": 0,
+          "seconds": 2.7,
+          "output": "PASS: native hidden A/B filter snapshots, complete selector commits, no visible-layer callbacks, motion fairness, canceled-frame ownership and final detailed endpoints\n",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-udhq4o04/adapter",
+            "--native-filter-latest-frame-test"
+          ]
+        },
+        {
+          "name": "actual-resource-live-plots-and-reload",
+          "exit": 0,
+          "seconds": 6.953,
+          "output": "PASS: automatic native oscillator plots, full cached surface and live Position highlight\n",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-udhq4o04/adapter",
+            "--native-wavetable-surface-test"
+          ]
+        },
+        {
+          "name": "full-adapter-missing-resource-fixture",
+          "exit": 1,
+          "seconds": 11.425,
+          "output": "PASS: TI2 A36/A41 share their MPC controls, preserve original endpoints, guard stale echoes and round-trip state\n{\"checks\":160,\"errors\":0,\"schema_count\":5830}\nPASS: held-note live edits 7/9 (Shape, Wave Select/PW, cutoff/resonance, Mix/Detune, native source/FM require oscillator resources)\nPASS: transient plot state, legacy chunks and project/preset separation; project 70337 bytes, preset 70066 bytes, legacy all-parameter chunk 187802 bytes\nIDLE-SAVE Shape25: PASS, canonical differences=0, first=\nIDLE-SAVE SpectralHalf: PASS, canonical differences=0, first=\nIDLE-SAVE PW75: PASS, canonical differences=0, first=\nIDLE-SAVE Width90: PASS, canonical differences=0, first=\nIDLE-SAVE TypePWM: PASS, canonical differences=0, first=\nIDLE-SAVE LinkedOffset12: PASS, canonical differences=0, first=\nIDLE-PREVIEW LinkedOffset12: MATCH\nIDLE-SAVE KeyFollowNorm: PASS, canonical differences=0, first=\nIDLE-SAVE WavetableOptIn: PASS, canonical differences=0, first=\nIDLE-SAVE FMMode: PASS, canonical differences=0, first=\nIDLE-SAVE TableSelection: PASS, canonical differences=0, first=\nIDLE-SAVE ExplicitClassic: PASS, canonical differences=0, first=\nIDLE-SAVE HyperSawType: PASS, canonical differences=0, first=\nIDLE-SAVE GrainType: PASS, canonical differences=0, first=\nChoice cursor/page echo policy=changed-only five_ticks=[2,0,0,0,0] target_unchanged=1\nChoice cursor/page echo policy=every-notification five_ticks=[2,0,0,0,0] target_unchanged=1\nPASS: full/compact host matrix views, independent flags, shared owner and staged cursor/page round trips\nFAIL: full snapshots include all appended display parameters\n",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-udhq4o04/adapter"
+          ]
+        }
+      ],
+      "source_sha256": {
+        "mpc/Virion/src/Virion.cpp": "047304dc7002e3bef2772bf2437476f22997f0a9ec42f3bd7918a5afcd2e243f",
+        "tests/mpc_adapter_test.cpp": "4c5e3bd2040a37da2436c3ac58e0b098342e194c603e66e278623b26d3b3f5b1"
+      },
+      "workspace_removed": true
+    },
+    {
+      "checks": [
+        {
+          "name": "compile-adapter",
+          "exit": 0,
+          "seconds": 69.384,
+          "output": "",
+          "command": [
+            "c++",
+            "-I/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-v3ghpxuc/headers",
+            "-std=c++17",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-isystem",
+            "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+            "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+            "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-poly-glide-banks/tests/mpc_adapter_test.cpp",
+            "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-poly-glide-banks/tests/allocation_probe.cpp",
+            "-o",
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-v3ghpxuc/adapter"
+          ]
+        },
+        {
+          "name": "--transient-plot-state-test",
+          "exit": 0,
+          "seconds": 0.28,
+          "output": "PASS: transient plot state, legacy chunks and project/preset separation; project 70337 bytes, preset 70066 bytes, legacy all-parameter chunk 187802 bytes\n",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-v3ghpxuc/adapter",
+            "--transient-plot-state-test"
+          ]
+        },
+        {
+          "name": "--engine-project-settings-test",
+          "exit": 0,
+          "seconds": 0.078,
+          "output": "",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-v3ghpxuc/adapter",
+            "--engine-project-settings-test"
+          ]
+        },
+        {
+          "name": "--canonical-ui-state-test",
+          "exit": 0,
+          "seconds": 1.061,
+          "output": "",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-v3ghpxuc/adapter",
+            "--canonical-ui-state-test"
+          ]
+        },
+        {
+          "name": "--choice-restore-test",
+          "exit": 0,
+          "seconds": 0.083,
+          "output": "PASS: full/compact host matrix views, independent flags, shared owner and staged cursor/page round trips\n",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-v3ghpxuc/adapter",
+            "--choice-restore-test"
+          ]
+        },
+        {
+          "name": "--native-filter-latest-frame-test",
+          "exit": 0,
+          "seconds": 2.782,
+          "output": "PASS: native hidden A/B filter snapshots, complete selector commits, no visible-layer callbacks, motion fairness, canceled-frame ownership and final detailed endpoints\n",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-v3ghpxuc/adapter",
+            "--native-filter-latest-frame-test"
+          ]
+        },
+        {
+          "name": "actual-resource-live-plots-and-reload",
+          "exit": 0,
+          "seconds": 6.883,
+          "output": "PASS: automatic native oscillator plots, full cached surface and live Position highlight\n",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-v3ghpxuc/adapter",
+            "--native-wavetable-surface-test"
+          ]
+        },
+        {
+          "name": "full-adapter-missing-resource-fixture",
+          "exit": 1,
+          "seconds": 16.755,
+          "output": "PASS: TI2 A36/A41 share their MPC controls, preserve original endpoints, guard stale echoes and round-trip state\n{\"checks\":160,\"errors\":0,\"schema_count\":5830}\nPASS: held-note live edits 7/9 (Shape, Wave Select/PW, cutoff/resonance, Mix/Detune, native source/FM require oscillator resources)\nPASS: transient plot state, legacy chunks and project/preset separation; project 70337 bytes, preset 70066 bytes, legacy all-parameter chunk 187802 bytes\nIDLE-SAVE Shape25: PASS, canonical differences=0, first=\nIDLE-SAVE SpectralHalf: PASS, canonical differences=0, first=\nIDLE-SAVE PW75: PASS, canonical differences=0, first=\nIDLE-SAVE Width90: PASS, canonical differences=0, first=\nIDLE-SAVE TypePWM: PASS, canonical differences=0, first=\nIDLE-SAVE LinkedOffset12: PASS, canonical differences=0, first=\nIDLE-PREVIEW LinkedOffset12: MATCH\nIDLE-SAVE KeyFollowNorm: PASS, canonical differences=0, first=\nIDLE-SAVE WavetableOptIn: PASS, canonical differences=0, first=\nIDLE-SAVE FMMode: PASS, canonical differences=0, first=\nIDLE-SAVE TableSelection: PASS, canonical differences=0, first=\nIDLE-SAVE ExplicitClassic: PASS, canonical differences=0, first=\nIDLE-SAVE HyperSawType: PASS, canonical differences=0, first=\nIDLE-SAVE GrainType: PASS, canonical differences=0, first=\nChoice cursor/page echo policy=changed-only five_ticks=[2,0,0,0,0] target_unchanged=1\nChoice cursor/page echo policy=every-notification five_ticks=[2,0,0,0,0] target_unchanged=1\nPASS: full/compact host matrix views, independent flags, shared owner and staged cursor/page round trips\nPASS: project-only Master, unchanged Patch identity, unity, +12 dB and mute\nPASS: readonly Settings release-aware complexity, actual adaptive policy and idle notification gating\nPASS: readonly Settings release-aware complexity, actual adaptive policy and idle notification gating\nPASS: host factory presets restore active User and Factory Arps and preserve deliberate Off\nFAIL: all 256 factory saved states differ only in explicitly transient graph displays\n",
+          "command": [
+            "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-v3ghpxuc/adapter"
+          ]
+        }
+      ],
+      "source_sha256": {
+        "mpc/Virion/src/Virion.cpp": "047304dc7002e3bef2772bf2437476f22997f0a9ec42f3bd7918a5afcd2e243f",
+        "tests/mpc_adapter_test.cpp": "7e52e86299dcb06c84701e8c302c78e26a210a23ad74f00c83f9d501fbff6d56"
+      },
+      "workspace_removed": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "compile-adapter",
+      "exit": 0,
+      "seconds": 4.996,
+      "output": "",
+      "command": [
+        "c++",
+        "-I/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-uqn7uz1c/headers",
+        "-std=c++17",
+        "-O0",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-poly-glide-banks/tests/mpc_adapter_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-poly-glide-banks/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-uqn7uz1c/adapter"
+      ]
+    },
+    {
+      "name": "--transient-plot-state-test",
+      "exit": 0,
+      "seconds": 0.674,
+      "output": "PASS: transient plot state, legacy chunks and project/preset separation; project 70337 bytes, preset 70066 bytes, legacy all-parameter chunk 187802 bytes\n",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-uqn7uz1c/adapter",
+        "--transient-plot-state-test"
+      ]
+    },
+    {
+      "name": "--engine-project-settings-test",
+      "exit": 0,
+      "seconds": 0.729,
+      "output": "",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-uqn7uz1c/adapter",
+        "--engine-project-settings-test"
+      ]
+    },
+    {
+      "name": "--canonical-ui-state-test",
+      "exit": 0,
+      "seconds": 10.381,
+      "output": "",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-uqn7uz1c/adapter",
+        "--canonical-ui-state-test"
+      ]
+    },
+    {
+      "name": "--choice-restore-test",
+      "exit": 0,
+      "seconds": 0.442,
+      "output": "PASS: full/compact host matrix views, independent flags, shared owner and staged cursor/page round trips\n",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-uqn7uz1c/adapter",
+        "--choice-restore-test"
+      ]
+    },
+    {
+      "name": "--native-filter-latest-frame-test",
+      "exit": 0,
+      "seconds": 2.98,
+      "output": "PASS: native hidden A/B filter snapshots, complete selector commits, no visible-layer callbacks, motion fairness, canceled-frame ownership and final detailed endpoints\n",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-uqn7uz1c/adapter",
+        "--native-filter-latest-frame-test"
+      ]
+    },
+    {
+      "name": "actual-resource-live-plots-and-reload",
+      "exit": 0,
+      "seconds": 16.768,
+      "output": "PASS: automatic native oscillator plots, full cached surface and live Position highlight\n",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-uqn7uz1c/adapter",
+        "--native-wavetable-surface-test"
+      ]
+    },
+    {
+      "name": "full-adapter-missing-resource-fixture",
+      "exit": 0,
+      "seconds": 207.755,
+      "output": "PASS: TI2 A36/A41 share their MPC controls, preserve original endpoints, guard stale echoes and round-trip state\n{\"checks\":160,\"errors\":0,\"schema_count\":5830}\nPASS: held-note live edits 7/9 (Shape, Wave Select/PW, cutoff/resonance, Mix/Detune, native source/FM require oscillator resources)\nPASS: transient plot state, legacy chunks and project/preset separation; project 70337 bytes, preset 70066 bytes, legacy all-parameter chunk 187802 bytes\nIDLE-SAVE Shape25: PASS, canonical differences=0, first=\nIDLE-SAVE SpectralHalf: PASS, canonical differences=0, first=\nIDLE-SAVE PW75: PASS, canonical differences=0, first=\nIDLE-SAVE Width90: PASS, canonical differences=0, first=\nIDLE-SAVE TypePWM: PASS, canonical differences=0, first=\nIDLE-SAVE LinkedOffset12: PASS, canonical differences=0, first=\nIDLE-PREVIEW LinkedOffset12: STALE\nIDLE-SAVE KeyFollowNorm: PASS, canonical differences=0, first=\nIDLE-SAVE WavetableOptIn: PASS, canonical differences=0, first=\nIDLE-SAVE FMMode: PASS, canonical differences=0, first=\nIDLE-SAVE TableSelection: PASS, canonical differences=0, first=\nIDLE-SAVE ExplicitClassic: PASS, canonical differences=0, first=\nIDLE-SAVE HyperSawType: PASS, canonical differences=0, first=\nIDLE-SAVE GrainType: PASS, canonical differences=0, first=\nChoice cursor/page echo policy=changed-only five_ticks=[2,0,0,0,0] target_unchanged=1\nChoice cursor/page echo policy=every-notification five_ticks=[2,0,0,0,0] target_unchanged=1\nPASS: full/compact host matrix views, independent flags, shared owner and staged cursor/page round trips\nPASS: project-only Master, unchanged Patch identity, unity, +12 dB and mute\nPASS: readonly Settings release-aware complexity, actual adaptive policy and idle notification gating\nPASS: readonly Settings release-aware complexity, actual adaptive policy and idle notification gating\nPASS: host factory presets restore active User and Factory Arps and preserve deliberate Off\nPreset value storage: 220036 bytes for 256 programs (previously 5969920 bytes)\nProgram setter calls: 1632 -> 179.105 average, 275 maximum\nPASS: all 256 programs match full-setter persistent states, native patches and note-on audio; transient graphs retained, no allocations\nPASS: native preset header program metadata, committed burst coalescing, same-identity suppression and host/chunk cancellation off audio\nPASS: all 1734 native low-index aliases, VST metadata/input/choice gestures/FX/graph endpoint, legacy identity and canonical older chunks\nPASS: TI Soft Knob effect captions, controller routes, direct edits and saved canonical value\nPASS: three Soft Knob assignments, native text callback, numeric-looking/UTF-8 names, saved presets/projects and old-state migration\nPASS: 129 active and 87 inactive source shared-knob routes, all 8 modes, canonical filter routing, dynamic captions, equal-position units and synchronous stale VST echo\nAMP-HELD legacy amplitude.attack: PASS, voices=1->1, energy=0.289375->1.98218\nAMP-HELD legacy amplitude.decay: PASS, voices=1->1, energy=0.28505->1.97155\nAMP-HELD legacy amplitude.sustain: PASS, voices=1->1, energy=0.285045->1.50946\nAMP-HELD legacy amplitude.release: PASS, voices=1->1, energy=0.285045->1.97154\nAMP-HELD legacy ti2Amplitude3: PASS, voices=1->1, energy=0.285045->1.97154\nAMP-HELD legacy macro.attack: PASS, voices=1->1, energy=0.285045->1.97154\nAMP-HELD legacy macro.release: PASS, voices=1->1, energy=0.285045->1.97154\nAMP-HELD legacy filterEnvelope.attack: PASS, voices=1->1, energy=0.285045->1.97154\nAMP-HELD legacy filterEnvelope.decay: PASS, voices=1->1, energy=0.285045->1.97154\nAMP-HELD legacy filterEnvelope.sustain: PASS, voices=1->1, energy=0.285045->1.97154\nAMP-HELD legacy filterEnvelope.release: PASS, voices=1->1, energy=0.285045->1.97154\nAMP-HELD legacy modEnvelope0.release: PASS, voices=1->1, energy=0.285045->1.97154\nAMP-TAIL legacy amplitude.attack: PASS, voices=1->1, energy=0.216386->1.97481\nAMP-TAIL legacy amplitude.decay: PASS, voices=1->1, energy=0.216386->1.97481\nAMP-TAIL legacy amplitude.sustain: PASS, voices=1->1, energy=0.216386->1.97481\nAMP-TAIL legacy amplitude.release: PASS, voices=1->1, energy=0.216386->1.97481\nAMP-TAIL legacy ti2Amplitude3: PASS, voices=1->1, energy=0.216386->1.97481\nAMP-TAIL legacy macro.attack: PASS, voices=1->1, energy=0.216386->1.97481\nAMP-TAIL legacy macro.release: PASS, voices=1->1, energy=0.216386->1.97481\nAMP-TAIL legacy filterEnvelope.attack: PASS, voices=1->1, energy=0.216386->1.97481\nAMP-TAIL legacy filterEnvelope.decay: PASS, voices=1->1, energy=0.216386->1.97481\nAMP-TAIL legacy filterEnvelope.sustain: PASS, voices=1->1, energy=0.216386->1.97481\nAMP-TAIL legacy filterEnvelope.release: PASS, voices=1->1, energy=0.216386->1.97481\nAMP-TAIL legacy modEnvelope0.release: PASS, voices=1->1, energy=0.216386->1.97481\nAMP-HELD cases=24, native_resource=0\nPASS: six explicit native graph request pages, empty cold/restore/preset demand, changed edges, targeted scalar callbacks and16-callback worker cap\nPASS: native hidden A/B filter snapshots, complete selector commits, no visible-layer callbacks, motion fairness, canceled-frame ownership and final detailed endpoints\nPASS: shared Main/detail curve cache, preview-bin reuse, independent invalidation, unchanged page geometry and rate/reset behavior\nPASS: all 256 imported programs survive all 3 source pages and synchronous cross-page proxy echoes\nPASS: automatic native oscillator plots with no optional table resource\nPASS: all256 final category-prefixed host names sorted, exact patch fields, menu readback, state and bounds\nPASS: readonly Settings release-aware complexity, actual adaptive policy and idle notification gating\nPASS: readonly Settings release-aware complexity, actual adaptive policy and idle notification gating\nPASS: cached-host graphic refresh and notifications, all 519 bindings, 201 editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-uqn7uz1c/adapter"
+      ]
+    },
+    {
+      "name": "compile-native-plugin-O2",
+      "exit": 0,
+      "seconds": 62.326,
+      "output": "",
+      "failures": [],
+      "command": [
+        "c++",
+        "-I/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-3pg38klk/headers",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+        "-dynamiclib",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-poly-glide-banks/mpc/Virion/src/Virion.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-3pg38klk/virion.dylib"
+      ]
+    },
+    {
+      "name": "native-sdk-host-actual-resources",
+      "exit": 1,
+      "seconds": 1.122,
+      "output": "as an empty name\nWARN  parameter 4533 has an empty name\nWARN  parameter 4534 has an empty name\nWARN  parameter 4535 has an empty name\nWARN  parameter 4536 has an empty name\nWARN  parameter 4537 has an empty name\nWARN  parameter 4538 has an empty name\nWARN  parameter 4539 has an empty name\nWARN  parameter 4540 has an empty name\nWARN  parameter 4541 has an empty name\nWARN  parameter 4542 has an empty name\nWARN  parameter 4543 has an empty name\nWARN  parameter 4544 has an empty name\nWARN  parameter 4545 has an empty name\nWARN  parameter 4546 has an empty name\nWARN  parameter 4547 has an empty name\nWARN  parameter 4548 has an empty name\nWARN  parameter 4549 has an empty name\nWARN  parameter 4550 has an empty name\nWARN  parameter 4551 has an empty name\nWARN  parameter 4552 has an empty name\nWARN  parameter 4553 has an empty name\nWARN  parameter 4554 has an empty name\nWARN  parameter 4555 has an empty name\nWARN  parameter 4556 has an empty name\nWARN  parameter 4557 has an empty name\nWARN  parameter 4558 has an empty name\nWARN  parameter 4559 has an empty name\nWARN  parameter 4560 has an empty name\nWARN  parameter 4561 has an empty name\nWARN  parameter 4562 has an empty name\nWARN  parameter 4563 has an empty name\nWARN  parameter 4564 has an empty name\nWARN  parameter 4565 has an empty name\nWARN  parameter 4566 has an empty name\nWARN  parameter 4567 has an empty name\nWARN  parameter 4568 has an empty name\nWARN  parameter 4569 has an empty name\nWARN  parameter 4570 has an empty name\nWARN  parameter 4571 has an empty name\nWARN  parameter 4572 has an empty name\nWARN  parameter 4573 has an empty name\nWARN  parameter 4574 has an empty name\nWARN  parameter 4575 has an empty name\nWARN  parameter 4576 has an empty name\nWARN  parameter 4577 has an empty name\nWARN  parameter 4578 has an empty name\nWARN  parameter 4579 has an empty name\nWARN  parameter 4580 has an empty name\nWARN  parameter 4581 has an empty name\nWARN  parameter 4582 has an empty name\nWARN  parameter 4583 has an empty name\nWARN  parameter 4584 has an empty name\nWARN  parameter 4585 has an empty name\nWARN  parameter 4586 has an empty name\nWARN  parameter 4587 has an empty name\nWARN  parameter 4588 has an empty name\nWARN  parameter 4589 has an empty name\nWARN  parameter 4590 has an empty name\nWARN  parameter 4591 has an empty name\nWARN  parameter 4592 has an empty name\nWARN  parameter 4593 has an empty name\nWARN  parameter 4594 has an empty name\nWARN  parameter 4595 has an empty name\nWARN  parameter 4596 has an empty name\nWARN  parameter 4597 has an empty name\nWARN  parameter 4598 has an empty name\nWARN  parameter 4599 has an empty name\nWARN  parameter 4600 has an empty name\nWARN  parameter 4601 has an empty name\nWARN  parameter 4602 has an empty name\nWARN  parameter 4603 has an empty name\nWARN  parameter 4604 has an empty name\nWARN  parameter 4605 has an empty name\nWARN  parameter 4606 has an empty name\nWARN  parameter 4607 has an empty name\nWARN  parameter 4608 has an empty name\nWARN  parameter 4609 has an empty name\nWARN  parameter 4610 has an empty name\nWARN  parameter 4611 has an empty name\nWARN  parameter 4612 has an empty name\nWARN  parameter 4613 has an empty name\nWARN  parameter 4614 has an empty name\nWARN  parameter 4615 has an empty name\nWARN  parameter 4616 has an empty name\nWARN  parameter 4617 has an empty name\nWARN  parameter 4618 has an empty name\nWARN  parameter 4619 has an empty name\nWARN  parameter 4620 has an empty name\nWARN  parameter 4621 has an empty name\nWARN  parameter 4622 has an empty name\nWARN  parameter 4623 has an empty name\nWARN  parameter 4624 has an empty name\nWARN  parameter 4625 has an empty name\nWARN  parameter 4626 has an empty name\nWARN  parameter 4627 has an empty name\nWARN  parameter 4628 has an empty name\nWARN  parameter 4629 has an empty name\nWARN  parameter 4630 has an empty name\nWARN  parameter 4631 has an empty name\nWARN  parameter 4632 has an empty name\nWARN  parameter 4633 has an empty name\nWARN  parameter 4634 has an empty name\nWARN  parameter 4635 has an empty name\nWARN  parameter 4636 has an empty name\nWARN  parameter 4667 has an empty name\nWARN  parameter 4668 has an empty name\nWARN  parameter 5127 has an empty name\nWARN  parameter 5128 has an empty name\nPASS  MPC load sequence: \"Virion\" by \"FreqHeads\", instrument, 256 program(s), first program \"Acid / 303Friends\"\n\n== Prepare ==\nPASS  prepare: speaker arrangement, sample rate 44100, block size 128, resume, parameter-0 toggle quirk, start\nINFO  initialDelay changed during prepare: 0 -> 376 samples\nINFO  latency: 376 samples\n\n== Render ==\nINFO  main pass: 345 blocks, peak -19.10 dBFS, rms -30.74 dBFS\nPASS  instrument produced sound in response to MIDI notes\nPASS  main pass: no NaN/Inf in the output\n\n== Check 1: block sizes 32 and 512 (re-prepare like the MPC) ==\nPASS  block size 32 (told 128): 690 blocks ok, peak -24.75 dBFS\nPASS  block size 512 (told 512): 44 blocks ok, peak -200.00 dBFS\n\n== Check 2: random parameter sweep (200 setParameter calls between blocks) ==\nPASS  parameter sweep: 200 random setParameter calls round-trip through getParameter (some values quantised by the plugin, text unchanged - fine)\nINFO  167 parameter(s) hold a quantised value after the sweep\nPASS  parameter sweep: audio stayed finite while parameters changed\n\n== Check 3: state round-trip (effGetChunk -> randomise -> effSetChunk) ==\nINFO  state chunk is 70242 bytes\nFAIL  param 306 \"Resource Status\": saved 0.00000 but after effSetChunk it is 1.00000 (\"PATCH RESOURCE ERROR\")\nFAIL  param 1938 \"visual.segment.1.filter.1.258\": saved 0.50794 but after effSetChunk it is 0.03817 (\"0.04\")\nFAIL  param 1939 \"visual.segment.1.filter.1.259\": saved 0.50794 but after effSetChunk it is 0.60795 (\"0.61\")\nFAIL  param 1940 \"visual.segment.1.filter.1.260\": saved 0.50794 but after effSetChunk it is 0.29906 (\"0.30\")\nFAIL  param 1941 \"visual.segment.1.filter.1.261\": saved 0.50794 but after effSetChunk it is 0.20904 (\"0.21\")\nFAIL  state round-trip: 61 parameter(s) did not come back from the saved chunk\nWARN  state round-trip: re-saved chunk differs from the original (70242 vs 70242 bytes) - fine if your state has non-parameter content\nPASS  effSetChunk tolerated invalid data without crashing (returned 0)\n\n== Check 4: all-notes-off and 0.5 s of silence ==\nPASS  instrument went quiet after all-notes-off (peak -200.0 dBFS in the last 100 ms)\n\n== Check 5: output sanity (all passes) ==\nPASS  no NaN/Inf anywhere in the main pass\nPASS  no clipping in the main pass (peak -19.10 dBFS)\nPASS  no denormals in the main pass\n\n== Check 6: timing ==\nINFO  block of 128 frames = 2.90 ms; processReplacing took on average 2.53% of that, worst block 12.87% (desktop CPU, for orientation only)\nPASS  timing: average 2.53% CPU per block\n\n== Host callbacks seen ==\nINFO  audioMasterGetTime 1463, Automate 64, UpdateDisplay 0, IOChanged 3, ProcessEvents 0 calls (0 MIDI events out)\n\n== Teardown ==\nPASS  effStopProcess, effMainsChanged(0), effClose\n\nResult: FAIL  (17 passed, 511 warnings, 6 failures)\n",
+      "failures": [
+        "FAIL  param 306 \"Resource Status\": saved 0.00000 but after effSetChunk it is 1.00000 (\"PATCH RESOURCE ERROR\")",
+        "FAIL  param 1938 \"visual.segment.1.filter.1.258\": saved 0.50794 but after effSetChunk it is 0.03817 (\"0.04\")",
+        "FAIL  param 1939 \"visual.segment.1.filter.1.259\": saved 0.50794 but after effSetChunk it is 0.60795 (\"0.61\")",
+        "FAIL  param 1940 \"visual.segment.1.filter.1.260\": saved 0.50794 but after effSetChunk it is 0.29906 (\"0.30\")",
+        "FAIL  param 1941 \"visual.segment.1.filter.1.261\": saved 0.50794 but after effSetChunk it is 0.20904 (\"0.21\")",
+        "FAIL  state round-trip: 61 parameter(s) did not come back from the saved chunk",
+        "Result: FAIL  (17 passed, 511 warnings, 6 failures)"
+      ],
+      "command": [
+        "/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/.sdk-tools/host_sim",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-3pg38klk/virion.dylib",
+        "test",
+        "--seconds",
+        "1"
+      ]
+    }
+  ],
+  "dependency_mode": "C++ headers read-only export of exact declared DSP Lab pin; existing editable Python used only for workspace cleanup",
+  "dsp_lab_header_pin": "d3e846f065775c83675aef5d7430f9ff16f81b85",
+  "non_parameter_drawing_transport": "unresolved; runtime parameter handles still used",
+  "optimization": "-O0",
+  "owned_workspace": "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-uqn7uz1c",
+  "resource_sha256": {
+    "ti2-oscillators.tables": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+    "classic-waveforms.vcw": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+    "ti2-filter.tables": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+    "ti2-effect-presets.tables": "02166c6860de9a45525de39053c612a38559d9deee87d31d75b1112bd2a79e2b",
+    "ti2-arpeggiator.patterns": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+    "ti2-envelope.tables": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+    "ti2-waves.t2w": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+    "ti-wavetables.vwt": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756"
+  },
+  "workspace_removed": true,
+  "source_sha256": {
+    "mpc/Virion/src/Virion.cpp": "047304dc7002e3bef2772bf2437476f22997f0a9ec42f3bd7918a5afcd2e243f",
+    "tests/mpc_adapter_test.cpp": "86eb14df9e27505a4aff97052ee5aab9d99c4abc860dcef135e87ccdb848db6d"
+  },
+  "sdk_framework_sha256": "d77aaf02e97d1e25ca852e4577c22f1a3edbae06d7c597fcb3c69ea296e27492",
+  "native_workspace": "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-3pg38klk",
+  "native_workspace_removed": true,
+  "release_status": "NOT_RELEASE_READY: native SDK host state/readback check failed; read-only parameter transport is now approved and no longer a dependency",
+  "native_host_failure_scope": "61 mismatched readbacks. Host reports only first five individually: Resource Status and four visual.segment entries. Remaining mismatches not individually classified; do not claim all are derived outputs.",
+  "schema_namespace_scan": {
+    "visual_entries": 3773,
+    "all_visual_entries_readonly": true,
+    "unchanged_total_parameters": 5830
+  },
+  "remaining_limits": [
+    "Native SDK host readback mismatches remain unresolved",
+    "No ARM/hardware/deployment validation for this change",
+    "Full adapter passed at O0; focused state/live plot checks also passed at O2"
+  ],
+  "followup_policy_report": "visual-parameter-policy.json"
+}
