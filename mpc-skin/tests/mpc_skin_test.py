@@ -2111,7 +2111,7 @@ class MpcSkinTests(unittest.TestCase):
             adaptive={0:(1,2,3,4,7,15),1:(1,2,3,4,7,8,15,16),2:(1,2,7,11)}
             expected.update({slot:f'ui.osc{osc+1}.link{slot}' for slot in adaptive[osc]})
             if osc==2:
-                expected.update({5:'noiseLevel',
+                expected.update({5:'noiseLevel',6:'tiModulation.unisonLfoPhase',
                                  9:'unisonDetuneCents',10:'unisonStereoSpread',12:'tiModulation.noiseColor',
                                  13:'unisonPhaseSpread',14:'tiModulation.punch',15:'oscillator3Mode',16:'unison'})
             self.assertEqual(links,{f'Q-Link {slot}':byid[expected[slot]] if slot in expected else -1
@@ -2210,7 +2210,7 @@ class MpcSkinTests(unittest.TestCase):
             slot,=[slot for slot in osc3['slots'] if slot['index']==byid[key]]
             self.assertEqual(slot['caption'],caption)
 
-        unison_keys=('unison','unisonDetuneCents','unisonStereoSpread','unisonPhaseSpread')
+        unison_keys=('unison','unisonDetuneCents','unisonStereoSpread','unisonPhaseSpread','tiModulation.unisonLfoPhase')
         unison_indices={byid[key] for key in unison_keys}
         unison=[slot for slot in osc3['slots'] if slot['index'] in unison_indices]
         self.assertEqual([slot['index'] for slot in unison],[byid[key] for key in unison_keys])

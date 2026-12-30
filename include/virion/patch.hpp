@@ -410,6 +410,7 @@ inline Patch sanitized(Patch patch, double sampleRate) {
     auto& ti = patch.tiModulation;
     for(auto& value:ti.shapeVelocity)value=std::min<unsigned>(value,127);
     ti.panoramaVelocity=std::min<unsigned>(ti.panoramaVelocity,127);
+    ti.unisonLfoPhase=std::min<unsigned>(ti.unisonLfoPhase,127);
     ti.bendUp = std::min<unsigned>(ti.bendUp,127);
     ti.bendDown = std::min<unsigned>(ti.bendDown,127);
     ti.benderScale = std::min<unsigned>(ti.benderScale,1);

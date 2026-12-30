@@ -37,6 +37,7 @@ struct TIModulationSettings {
     // Original A175/A176/A189 use the expanded bipolar setter, neutral64.
     std::array<std::uint8_t,2> shapeVelocity{{64,64}};
     std::uint8_t panoramaVelocity=64;
+    std::uint8_t unisonLfoPhase=64;
     double lfo3Rate = .01;
     unsigned lfo3Wave = 0;
     bool lfo3Sync = false;
@@ -82,7 +83,7 @@ inline constexpr bool hasTIMatrixDestination(unsigned id) noexcept {
 }
 
 inline constexpr bool tiMatrixCoreDestination(unsigned id) {
-    if (id <= 60) return id > 0;
+    if (id <= 61) return id > 0;
     switch (id) {
     case 73: case 74: case 89: case 90: case 91: case 97: case 98: case 99: case 100: case 101:
     case 114: case 115: case 116: case 123: case 124: case 125: case 126:

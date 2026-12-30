@@ -397,7 +397,7 @@ def build(sdk, *, native_tabs=False):
             defined.add(key)
             title=caption or theme.title(p)
             bipolar=p['min']<0 or p['id'] in mpc_pitch_bend_settings.RANGES or (
-                style in ('sourceRow','mixer','mixerMain') and p['id'] in ('oscillatorMix','tiModulation.noiseColor'))
+                style in ('sourceRow','mixer','mixerMain') and p['id'] in ('oscillatorMix','tiModulation.noiseColor','tiModulation.unisonLfoPhase'))
             has_options=(p['kind']=='choice' or p.get('menuChoices')) and p['id']!='tiModulation.portamento'
             opens_menu=has_options and p['id'] not in (
                 'unison','oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel')
@@ -1047,7 +1047,7 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding):
                 d.text((x+w/2,y+(9 if tight else 11)),caption,
                        font=font_at_size(label_size(title_size,w,18 if tight else 22,caption)),fill=WHITE,anchor='mm')
                 if p['kind']=='bool':paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+(w-100)//2,y+26)
-                else:paste(im,f'knob-{diameter}-{"bi" if "component_index" not in slot and (p["min"]<0 or p["id"] in ("oscillatorMix","tiModulation.noiseColor")) else "uni"}.png',x+(w-diameter)//2,y+(20 if overview else 18 if tight else 22),norm(p))
+                else:paste(im,f'knob-{diameter}-{"bi" if "component_index" not in slot and (p["min"]<0 or p["id"] in ("oscillatorMix","tiModulation.noiseColor","tiModulation.unisonLfoPhase")) else "uni"}.png',x+(w-diameter)//2,y+(20 if overview else 18 if tight else 22),norm(p))
                 if p['kind']!='bool' or page['kind']!='oscCommon':
                     d.text((x+w/2,y+(113 if overview else 75 if tight else 93)),value(p),font=font(14 if tight else 18 if overview or p['kind']=='bool' else 16),fill=WHITE,anchor='mm')
             elif (style in ('source','sourceWide','sourceTune') and p['id']!='tiModulation.portamento'

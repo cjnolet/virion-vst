@@ -143,6 +143,7 @@ def run(args):
         source_paths={ROOT/f for f in ('tests/preset_feature_audit.cpp','comparison/preset_feature_audit.py',
             'scripts/configure_mpc.py','mpc/Virion/src/Virion.cpp','mpc/Virion/src/Parameters.hpp','mpc/Virion/parameters.json')}
         source_paths.update((ROOT/'include/virion').rglob('*.hpp'))
+        source_paths.update((ROOT/'mpc/Virion/src').rglob('*.hpp'))
         receipt['source_sha256']={str(p.relative_to(ROOT)):sha256(p) for p in sorted(source_paths)}
         write_json(output/'receipt.json',receipt)
     print(json.dumps(receipt.get('groups',{}),indent=2))

@@ -42,6 +42,16 @@ int main(int argc,char** argv) {
     }
     virion::VirusBank parsed;
     {std::ifstream input(bank,std::ios::binary);check(virion::loadVirusBank(input,parsed),"read source MIDI bank");}
+    for(unsigned version:{9u,10u,11u,12u}) {
+        auto patch=parsed.patches.front();patch.parameters[0]=std::uint8_t(version);
+        patch.parameters[251]=patch.parameters[252]=patch.parameters[167]=0;
+        patch.parameters[101]=2;patch.parameters[508]=0;
+        check(VirionPresetLibrary::isExternalAudioPreset(patch)==(version<11),
+              "Input Mode follows legacy relocation, not an overwritten modern byte");
+        patch.parameters[101]=0;patch.parameters[508]=2;
+        check(VirionPresetLibrary::isExternalAudioPreset(patch)==(version>=11),
+              "modern Input Mode is authoritative only in the modern layout");
+    }
     std::vector<uint8_t> bytes;
     check(virion::encodeVirusSingle(parsed.patches.front(),bytes),"encode individual TI2 patch");
     for(const auto* name:{"Single.SYX","Other.sysex"}) {

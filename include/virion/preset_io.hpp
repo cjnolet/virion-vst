@@ -180,6 +180,7 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
         visit("tiModulation.shapeVelocity0",ti.shapeVelocity[0]);
         visit("tiModulation.shapeVelocity1",ti.shapeVelocity[1]);
         visit("tiModulation.panoramaVelocity",ti.panoramaVelocity);
+        visit("tiModulation.unisonLfoPhase",ti.unisonLfoPhase);
         visit("tiModulation.lfo3Rate", ti.lfo3Rate); visit("tiModulation.lfo3Wave", ti.lfo3Wave);
         visit("tiModulation.lfo3Sync", ti.lfo3Sync); visit("tiModulation.lfo3Beats", ti.lfo3Beats);
     }
@@ -190,7 +191,7 @@ inline bool validDiscreteField(const std::string& name, double value) {
     if (name == "tiModulation.portamento" || name == "tiModulation.bendUp" || name == "tiModulation.bendDown")
         return value >= 0 && value <= 127 && std::floor(value) == value;
     if (name == "tiModulation.benderScale") return value == 0 || value == 1;
-    if (name=="tiModulation.shapeVelocity0" || name=="tiModulation.shapeVelocity1" || name=="tiModulation.panoramaVelocity")
+    if (name=="tiModulation.shapeVelocity0" || name=="tiModulation.shapeVelocity1" || name=="tiModulation.panoramaVelocity" || name=="tiModulation.unisonLfoPhase")
         return value>=0 && value<=127 && std::floor(value)==value;
     if (name.rfind("tiModulation.", 0) == 0) {
         if (name.find(".slot") != std::string::npos) {
@@ -296,6 +297,7 @@ inline const std::map<std::string,double>& sparsePresetDefaults() {
         values.emplace("tiModulation.shapeVelocity0",64);
         values.emplace("tiModulation.shapeVelocity1",64);
         values.emplace("tiModulation.panoramaVelocity",64);
+        values.emplace("tiModulation.unisonLfoPhase",64);
         ModMatrix matrix{};
         visitModulationMatrix(matrix,[&](const auto& name,const auto& field) {
             values.emplace(name,static_cast<double>(field));
@@ -438,7 +440,7 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
         if (!seen.count("tiModulation.filterOsc2PitchDepth")) --expected;
         if (!seen.count("tiModulation.pulseWidthVelocity")) --expected;
         if (!seen.count("tiModulation.portableFixedLfo")) --expected;
-        for(const auto* key:{"tiModulation.shapeVelocity0","tiModulation.shapeVelocity1","tiModulation.panoramaVelocity"})
+        for(const auto* key:{"tiModulation.shapeVelocity0","tiModulation.shapeVelocity1","tiModulation.panoramaVelocity","tiModulation.unisonLfoPhase"})
             if(!seen.count(key))--expected;
     }
     if (advanced && !seen.count("keyMode")) --expected;

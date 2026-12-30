@@ -736,7 +736,7 @@ def generate_header(parameters):
     lines.append('inline constexpr std::array<int,16> kUIQLinkParameters{'+','.join(str(byid[f'ui.qlink.{i}']) for i in range(16))+'};')
     # TI destination ordinals. Only map controls with an existing sound path.
     soft_targets={
-        14:'gain',16:'pan',17:'ti2TransposeRaw',18:'tiModulation.portamento',19:'unisonDetuneCents',20:'unisonStereoSpread',
+        14:'gain',16:'pan',17:'ti2TransposeRaw',18:'tiModulation.portamento',19:'unisonDetuneCents',20:'unisonStereoSpread',21:'tiModulation.unisonLfoPhase',
         22:'effects.chorusMix',23:'effects.chorusRateHz',24:'effects.chorusDepthMs',
         25:'effects.chorusDelayMs',26:'effects.chorusFeedback',
         27:'effects.delayMix',28:'effects.delaySeconds',29:'effects.delayFeedback',
@@ -1017,6 +1017,8 @@ def main():
                                  menuValues=native_destination_values,menuValueCount=len(native_destination_labels))
         if key=='keyMode':parameter.update(name='Key Mode / Legato')
         if key=='tiModulation.portamento':parameter.update(readonly=False,menuChoices=['Off']+[str(n) for n in range(1,128)])
+        if key=='tiModulation.unisonLfoPhase':
+            parameter.update(name='Osc Unison LFO Phase',readonly=False,menuChoices=[str(n-64) for n in range(128)])
         if key in ('tiModulation.noiseColor','tiModulation.punch','tiModulation.filterFmDepth'):parameter['readonly']=False
         if key=='tiModulation.classicFmSource':
             parameter.update(ui_control=True,

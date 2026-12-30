@@ -2804,6 +2804,7 @@
       148,
       149,
       150,
+      5838,
       157,
       5591,
       5598
@@ -2881,9 +2882,9 @@
       {
         "index": 147,
         "x": 852,
-        "y": 140,
+        "y": 130,
         "w": 192,
-        "h": 128,
+        "h": 104,
         "style": "sourceRow",
         "caption": "UNISON MODE",
         "osc2_modes": null
@@ -2891,9 +2892,9 @@
       {
         "index": 148,
         "x": 1052,
-        "y": 140,
+        "y": 130,
         "w": 192,
-        "h": 128,
+        "h": 104,
         "style": "sourceRow",
         "caption": "DETUNE",
         "osc2_modes": null
@@ -2901,9 +2902,9 @@
       {
         "index": 149,
         "x": 852,
-        "y": 302,
+        "y": 244,
         "w": 192,
-        "h": 128,
+        "h": 104,
         "style": "sourceRow",
         "caption": "PAN SPREAD",
         "osc2_modes": null
@@ -2911,11 +2912,21 @@
       {
         "index": 150,
         "x": 1052,
-        "y": 302,
+        "y": 244,
         "w": 192,
-        "h": 128,
+        "h": 104,
         "style": "sourceRow",
         "caption": "PHASE SPREAD",
+        "osc2_modes": null
+      },
+      {
+        "index": 5838,
+        "x": 852,
+        "y": 358,
+        "w": 192,
+        "h": 104,
+        "style": "sourceRow",
+        "caption": "LFO PHASE",
         "osc2_modes": null
       },
       {

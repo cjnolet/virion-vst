@@ -40,5 +40,12 @@ int main() {
     check(latched>64*65536,"positive route reaches note-on phase carrier");
     patch.tiModulation.slots[0].amounts[0]=-64;check(engine->setPatch(patch),"opposite amount loads");engine->render(left,right,32);
     check(engine->presetInitialPhaseWordForAudit()==latched,"per-note carrier persists through held route edits");
+    engine->panic();patch.tiModulation.slots[0]={24,{{88,0,0}},{{31,0,0}}};
+    check(engine->setPatch(patch),"polyphonic velocity-to-phase route accepted");
+    engine->noteOn(60,32);engine->render(left,right,32);
+    const auto first=engine->presetInitialPhaseWordForAudit(0);
+    engine->noteOn(67,100);engine->render(left,right,32);
+    check(engine->presetInitialPhaseWordForAudit(0)==first,"second note does not replace first note's phase latch");
+    check(engine->presetInitialPhaseWordForAudit(1)>first,"simultaneous notes retain independent velocity-driven phase latches");
     std::cout<<"PASS: initial phase receiver, static compatibility, note-on latch and callback partition\n";
 }

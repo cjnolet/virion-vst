@@ -39,6 +39,7 @@ OSC_COMMON = (
 UNISON_CONTROLS = (
     ('unison','UNISON MODE',16), ('unisonDetuneCents','DETUNE',9),
     ('unisonStereoSpread','PAN SPREAD',10), ('unisonPhaseSpread','PHASE SPREAD',13),
+    ('tiModulation.unisonLfoPhase','LFO PHASE',6),
 )
 NOISE_CONTROLS = (('noiseLevel','VOLUME',5), ('tiModulation.noiseColor','COLOR',12))
 PUNCH_CONTROL = ('tiModulation.punch','INTENSITY',14)
@@ -442,7 +443,7 @@ def build_unison(c):
     c.draw.text((856,93),'UNISON',font=c.font(20,True),fill='#f4f3ef')
     for slot,(key,title,link) in enumerate(UNISON_CONTROLS):
         row,col=divmod(slot,2)
-        panel_control(c,key,title,link,852+200*col,140+162*row,192,128)
+        panel_control(c,key,title,link,852+200*col,130+114*row,192,104)
 
 
 def build_noise_and_punch(c):

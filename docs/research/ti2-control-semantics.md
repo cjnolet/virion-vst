@@ -28,7 +28,7 @@ snapshots, tables and audio are not distributed.
 | Filter Bank Mix, A276 | Types 5 through 11 process as inserts and ignore stored Mix in the declared original contrasts. | Audit expectation corrected for all seven selectors. Existing native models/admission are not automatically promoted by this finding. |
 | Character types 1 through 6 | Original contrasts show fixed profiles rather than a universal Amount wet/dry blend. | Existing approximations are not generally qualified. Type 3 has the separate result below. |
 | Character type 3, Vintage 3 | Selector reaches a copy-only template. Six waveform/level pairs have identical sustained output to dry, but three complete-buffer pairs differ slightly. Repeats locate the reproduced difference after note-off. | Narrow imported-TI candidate prevents native nonlinear coloration. Native-authored transfer is preserved. Tail nuance remains unresolved; this is not a claim of exact whole-effect equivalence. |
-| Unison LFO Phase, canonical 507 / legacy 100 | Ordinary linked-copy offset is `(raw - 64) * 131072`, added modulo 24 bits to the source phase. Raw 127 is unexpanded. Fraction/history and adjacent state remain unchanged. | Recovered original component semantics only. Current per-note shared LFO is insufficient for a general per-lane port; no no-op parameter or guessed implementation added. |
+| Unison LFO Phase, canonical 507 / legacy 100 | Ordinary linked-copy offset is `(raw - 64) * 131072`, added modulo 24 bits to the source phase. Raw 127 is unexpanded. Fraction/history and adjacent state remain unchanged. | Independent native lane modulation is now implemented; see the [follow-up checkpoint](ti2-capability-completion.md#independent-unison-lfo-phase-follow-up). Original component/audio evidence below remains the same limited cohort; it does not establish complete multi-lane timing or waveform fidelity. |
 | Control Smooth Mode, A153 | TI2 names Off, On, Auto, Note and 17 musical quantization selections. Firmware queues parameter changes; the quantized path consumes the musical clock/countdown state. | Seven live-cutoff conditions inspected. Exact smoothing/Note laws and quantized startup/clock behavior remain open; do not replace them with one guessed smoothing time. |
 
 ## Differential and audio evidence
@@ -135,7 +135,7 @@ identify executed processing, not TI2 sonic fidelity.
 
 The strict audit intentionally exits 2 because runtime coverage is incomplete;
 the compiled probe exits 0. Analog Boost resource/input-level cascades, other
-Character transfers, Filter Bank algorithms, full Phaser audio and per-lane LFO
+Character transfers, Filter Bank algorithms, full Phaser audio and complete original qualification of the new per-lane LFO
 integration remain open. Control Smooth Mode and remaining nonzero unmapped
 fields also require separate semantic review; a no-op setter alone does not
 prove that a stored field has no later consumer. Nothing here justifies enabling

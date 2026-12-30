@@ -704,8 +704,8 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455-96+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+7+4,
-          "native fields include matrix/portable LFO settings plus three TI velocity controls and the cutoff carrier");
+    check(kNativeFieldCount==455-96+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+7+5,
+          "native fields include matrix/portable LFO settings, TI velocity controls, cutoff carrier and linked LFO phase");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
     for(size_t osc=0;osc<3;++osc) {
@@ -4186,6 +4186,7 @@ void testPresetFeatureState() {
     virion::Patch patch;patch.ti2OscillatorMix=true;patch.tiModulation.enabled=true;
     patch.cutoffHz=patch.ti2Filter1CarrierHz=20480.;
     patch.tiModulation.shapeVelocity={{0,127}};patch.tiModulation.panoramaVelocity=96;
+    patch.tiModulation.unisonLfoPhase=96;
     loadPatchFixture(*plugin,valuesForPatch(patch));plugin->reset();step();
     check(plugin->param(kFilterBaseCutoffParameters[0]).max==18000,"existing cutoff automation range stays fixed");
     if(std::abs(plugin->get(kFilterBaseCutoffParameters[0])-18000)>=.02 ||
@@ -4197,11 +4198,16 @@ void testPresetFeatureState() {
           std::abs(plugin->audiblePatch().cutoffHz-20480)<.02,"original high cutoff survives capped display");
     check(plugin->audiblePatch().tiModulation.shapeVelocity==patch.tiModulation.shapeVelocity&&
           plugin->audiblePatch().tiModulation.panoramaVelocity==96,"velocity controls survive host snapshot conversion");
+    const auto phase=indexOf(*plugin,"tiModulation.unisonLfoPhase");
+    check(plugin->audiblePatch().tiModulation.unisonLfoPhase==96 && plugin->param(phase).automatable,
+          "linked phase is an editable native control with host state");
+    check(kTISoftSoundTargets[21]==phase,"original Soft Knob destination21 reaches linked LFO phase");
     const auto saved=plugin->internalSaveState();
     plugin->set(kFilterBaseCutoffParameters[0],4000);step();
     check(std::abs(plugin->audiblePatch().cutoffHz-4000)<.02,"live cutoff edit supersedes retained carrier");
     check(plugin->internalLoadState(saved.data(),saved.size()),"high cutoff project restores");step();
     check(std::abs(plugin->audiblePatch().cutoffHz-20480)<.02,"high cutoff survives project state roundtrip");
+    check(plugin->audiblePatch().tiModulation.unisonLfoPhase==96,"linked LFO phase survives project state roundtrip");
     patch.ti2Filter1CarrierHz=0;patch.cutoffHz=17000;
     loadPatchFixture(*plugin,valuesForPatch(patch));plugin->reset();step();
     check(std::abs(plugin->audiblePatch().cutoffHz-17000)<.02,"legacy patch without carrier retains its saved cutoff");

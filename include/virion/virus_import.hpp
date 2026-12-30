@@ -41,14 +41,32 @@ inline bool usesLegacyTIParameterLayout(const VirusSingle& source) {
     return source.parameterCount==512 && (source.parameters[0]==9 || source.parameters[0]==10);
 }
 
-// Partial parameter view for TI2 playback, not a complete firmware preset upgrade.
-// Preset layout versions9/10 store unison at97..100; the TI layout uses504..507.
-// Keep the source version and caller payload intact for lossless SysEx export.
-inline VirusSingle unisonParameterView(VirusSingle source) {
-    if(usesLegacyTIParameterLayout(source))
-        for(unsigned i=0;i<4;++i)source.parameters[504+i]=source.parameters[97+i];
+// Playback view of the recovered TI2 OS5.1.7 v9/v10/v11 -> v12 upgrade.
+// Never rewrite the caller's source or infer upgrades for other versions.
+inline VirusSingle canonicalTIParameterView(VirusSingle source) {
+    auto& p=source.parameters;
+    if(source.parameterCount!=512 || p[0]<9 || p[0]>11)return source;
+    if(p[0]<10) {
+        p[0]=10;
+        if(p[255]>=2)p[255]=0;
+        if(p[228]<18)p[329]=127;
+        if(p[228]<20)p[330]=64;
+        if(p[275]<3)p[281]=64;
+    }
+    if(p[0]<11) {
+        p[0]=11;
+        p[103]=1;p[104]=127;p[128]=64;p[50]=p[38];
+        for(unsigned i=0;i<6;++i)p[504+i]=p[97+i];
+        p[143]=p[129];
+    }
+    if(p[0]<12) {
+        p[0]=12;
+        constexpr std::array<std::uint8_t,10> envelopes{{20,70,0,64,70,20,70,0,64,70}};
+        std::copy(envelopes.begin(),envelopes.end(),p.begin()+336);
+    }
     return source;
 }
+inline VirusSingle unisonParameterView(VirusSingle source) {return canonicalTIParameterView(source);}
 struct VirusImport {
     VirusSingle source; // Retain every original parameter for lossless SysEx export.
     Patch patch;
@@ -61,18 +79,23 @@ struct VirusImport {
 // Musical approximations, not recovered Virus DSP transfer functions.
 inline VirusImport importVirusSingle(const VirusSingle& original) {
     VirusImport result; result.source = original;
-    const auto source = unisonParameterView(original);
+    const auto source = canonicalTIParameterView(original);
     auto& patch = result.patch;
     std::array<bool, 512> mapped{};
     const bool legacyLayout=usesLegacyTIParameterLayout(original);
-    if(legacyLayout)for(unsigned i:{97u,98u,99u})mapped[i]=true;
-    // Legacy field100 is retained but remains unmapped: LFO-phase behavior is not ported.
     const auto get = [&](std::size_t offset) -> unsigned {
         if (offset >= source.parameterCount || offset >= source.parameters.size()) return 0;
-        mapped[offset] = true; return source.parameters[offset];
+        std::size_t origin=offset;
+        if(legacyLayout) {
+            if(offset==50)origin=38;
+            else if(offset==143)origin=129;
+            else if(offset>=504 && offset<=509)origin=97+offset-504;
+        }
+        mapped[origin] = true; return source.parameters[offset];
     };
     const auto warn = [&](const std::string& message) { result.warnings.push_back(message); };
-    if(legacyLayout)warn("Legacy v9/v10 unison parameter locations normalized; full firmware preset migration and LFO phase remain unimplemented.");
+    if(original.parameterCount==512 && original.parameters[0]>=9 && original.parameters[0]<=11)
+        warn("Legacy TI encoding upgraded through the recovered v12 parameter view; native DSP remains approximate.");
     warn("Approximate playback: native Virion algorithms and scales do not reproduce the Virus TI DSP.");
     warn("Only the documented subset is mapped; unhandled parameters remain in the retained SysEx source.");
     if(source.parameterCount==512) {
@@ -85,6 +108,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
             result.performance.softKnobs[i] = {std::uint8_t(name), std::uint8_t(target)};
         }
         patch.ti2PanRaw=static_cast<uint8_t>(get(10));patch.ti2UnisonSpreadRaw=static_cast<uint8_t>(get(506));
+        patch.tiModulation.unisonLfoPhase=static_cast<std::uint8_t>(get(507));
         patch.ti2PitchControls=true;patch.ti2TransposeRaw=static_cast<uint8_t>(get(93));patch.ti2FineRaw=static_cast<uint8_t>(get(26));patch.ti2UnisonDetuneRaw=static_cast<uint8_t>(get(505));patch.ti2OscInitPhase=static_cast<uint8_t>(get(163));
         patch.ti2CoarseRaw={static_cast<uint8_t>(get(20)),static_cast<uint8_t>(get(25))};
         patch.ti2KeyfollowRaw={static_cast<uint8_t>(get(21)),static_cast<uint8_t>(get(31))};
@@ -263,7 +287,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     // independent wet mixer has a supported filter path.
     // Field identity is independent of filter/saturation algorithm admission.
     // All124 observed v9/v10 firmware upgrades copy raw38 to modern raw50.
-    patch.ringModLevel = normal(get(legacyLayout ? 38 : 50));
+    patch.ringModLevel = normal(get(50));
     warn("The private version 8 filter tables enable recovered per-filter envelope, keyfollow and velocity controls. Earlier paths retain approximations.");
 
     constexpr std::array<double, 22> beats{{0, 0.0625, 0.125, 0.25, 0.5, 1, 2, 0.1875,
@@ -429,16 +453,15 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         patch.unisonDetuneCents = 100.0*normal(get(505));patch.unisonStereoSpread = normal(get(506));
         if(unison) warn(patch.ti2UnisonMix?
             "Fixed-phase unison uses coherent lane starts and the recovered sum/pan/taper law; complete tuning and voice parity remain unvalidated.":
-            "Free-phase unison uses native detune/pan distributions; TI allocation and LFO-phase offsets remain uncalibrated.");
+            "Free-phase unison uses native detune/pan distributions and recovered linked-LFO phase offsets; complete TI allocation remains uncalibrated.");
         if (source.parameters[508]) warn("Original external-input routing requires an audio input.");
         if (source.parameters[510]) warn("Original key-triggered external Atomizer is unavailable. Expanded Effects offers a separate synth-bus loop.");
     }
     // Preserve the established render path until Expanded Effects is enabled.
     // These physical mappings are native approximations, not recovered TI laws.
-    // v9/v10 store the old Classic chorus ordinal zero. The firmware upgrade
-    // moves it to modern Classic (one); v11/v12 zero remains actual Off.
-    // Keep the original source bytes and modern user-selected Off intact.
-    fx.chorusType=static_cast<std::uint8_t>(usesLegacyTIParameterLayout(source)&&get(103)==0?1:std::min(get(103),6u));
+    // The canonical view applies the legacy Chorus replacement once;
+    // explicit modern Off remains authoritative.
+    fx.chorusType=static_cast<std::uint8_t>(std::min(get(103),6u));
     fx.chorusSecondaryMix=normal(get(104));fx.chorusDelayMs=.05+39.95*normal(get(108));
     fx.chorusFeedback=.95*bipolar(get(109));fx.chorusBalance=bipolar(source.parameters[109]);
     fx.chorusWaveform=static_cast<std::uint8_t>(std::min(get(110),5u));fx.chorusCrossoverHz=cutoff(get(111));

@@ -164,6 +164,7 @@ def main():
     for bank in (PROJECT/'Content/Presets').glob('*.mid'):shutil.copy2(bank,fixture/'Content/Presets'/bank.name)
     testenv=env.copy();testenv['MPC_PLUGIN_FOLDER']=str(fixture)
     run([ROOT/'build/mpc-adapter-test'],environment=testenv)
+    run([ROOT/'build/mpc-adapter-test','--preset-feature-state-test'],environment=testenv)
     run([compiler,*flags,'-I'+str(sdk/'framework'),'-I'+str(ROOT/'include'),
          ROOT/'tests/preset_library_order_test.cpp',
          '-o',ROOT/'build/preset-library-order-test'])

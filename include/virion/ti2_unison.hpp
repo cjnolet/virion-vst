@@ -1,6 +1,15 @@
 #pragma once
 #include "ti2_filter.hpp"
 namespace virion::ti2 {
+// Ordinary linked-LFO copy: raw127 is deliberately not expanded. The linked
+// voice adds this signed24 offset modulo2^24 while retaining fractional/history
+// state (OS5.1.7 P:$4F627-$4F62F, setter P:$4F6D3).
+inline constexpr int32_t unisonLfoPhaseOffset(unsigned raw) noexcept {
+    return (int32_t(raw>127?127:raw)-64)*131072;
+}
+inline constexpr uint32_t linkedUnisonLfoPhase(uint32_t phase,unsigned raw,unsigned lane=1) noexcept {
+    return (phase+uint32_t(unisonLfoPhaseOffset(raw))*lane)&0xffffffu;
+}
 // Per-voice amplitude stage before stereo pan. The original operation retains
 // the input accumulator fraction; only the feedback multiplicand is a word.
 inline int32_t unisonAmplitude(int64_t amplitude, int32_t signedIndex) {

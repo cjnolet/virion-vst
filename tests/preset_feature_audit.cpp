@@ -54,12 +54,13 @@ int main(int argc,char** argv) {
         if(!std::getline(row,id,'\t')||!std::getline(row,group,'\t')||!std::getline(row,path))return 3;
         std::ifstream sourceFile(path,std::ios::binary);virion::VirusBank bank;
         if(!sourceFile || !virion::loadVirusBank(sourceFile,bank)||bank.patches.size()!=1)return 4;
-        const auto& raw=bank.patches[0];++occurrences;
-        const VirionPresetEntry named{"USER: "+raw.name(),{{raw.parameters[251],raw.parameters[252]}},true,{}};
-        const bool skip=VirionPresetLibrary::isExternalAudioPreset(raw)||VirionPresetLibrary::isPlaceholder(named);
-        out<<"{\"id\":"<<std::quoted(id)<<",\"group\":"<<std::quoted(group)<<",\"name\":"<<std::quoted(raw.name())<<",\"excluded\":"<<(skip?"true":"false");
+        const auto& wire=bank.patches[0];++occurrences;
+        const VirionPresetEntry named{"USER: "+wire.name(),{{wire.parameters[251],wire.parameters[252]}},true,{}};
+        const bool skip=VirionPresetLibrary::isExternalAudioPreset(wire)||VirionPresetLibrary::isPlaceholder(named);
+        out<<"{\"id\":"<<std::quoted(id)<<",\"group\":"<<std::quoted(group)<<",\"name\":"<<std::quoted(wire.name())<<",\"excluded\":"<<(skip?"true":"false");
         if(skip){++excluded;out<<"}\n";continue;}
-        auto imported=virion::importVirusSingle(raw);const auto& patch=imported.patch;
+        const auto raw=virion::canonicalTIParameterView(wire);
+        auto imported=virion::importVirusSingle(wire);const auto& patch=imported.patch;
         auto expected=valuesForPatch(patch);
         const int canonical=int(eligible++);
         expected[kBrowserCurrentIndex]=float(canonical);
@@ -119,6 +120,7 @@ int main(int argc,char** argv) {
         verify(ti.portamento==raw.parameters[5],"tiModulation.portamento");
         verify(ti.shapeVelocity[0]==raw.parameters[175] && ti.shapeVelocity[1]==raw.parameters[176],"tiModulation.shapeVelocity");
         verify(ti.panoramaVelocity==raw.parameters[189],"tiModulation.panoramaVelocity");
+        verify(ti.unisonLfoPhase==raw.parameters[507],"tiModulation.unisonLfoPhase");
         verify(same(patch.ti2Filter1CarrierHz,virion::virusFilterCutoff(raw.parameters[40])),"ti2Filter1CarrierHz");
         verify(ti.filterFmDepth==int(raw.parameters[30])-64 && ti.velocityFmDepth==int(raw.parameters[178])-64,"tiModulation.fm_depths");
         for(unsigned i=0;i<2;++i) {
@@ -204,8 +206,8 @@ int main(int argc,char** argv) {
            <<",\"chorus_distortion_restored_ingress\":"<<restoredIngress
            <<",\"chorus_distortion_restored_work\":"<<restoredWork;
         out<<",\"unmapped_nonzero\":[";bool firstUnmapped=true;
-        for(const auto offset:imported.unmappedParameters)if(raw.parameters[offset]) {
-            if(!firstUnmapped)out<<',';firstUnmapped=false;out<<'['<<offset<<','<<unsigned(raw.parameters[offset])<<']';
+        for(const auto offset:imported.unmappedParameters)if(wire.parameters[offset]) {
+            if(!firstUnmapped)out<<',';firstUnmapped=false;out<<'['<<offset<<','<<unsigned(wire.parameters[offset])<<']';
         }
         out<<"],\"atomizer_selected\":"<<(raw.parameters[510]?"true":"false")
            <<",\"input_follower_selected\":"<<(raw.parameters[166]?"true":"false")
