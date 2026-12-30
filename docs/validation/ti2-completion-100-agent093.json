@@ -1,0 +1,120 @@
+{
+  "investigator": "093",
+  "status": "component-qualified; integration dependencies explicitly open",
+  "normal_ordinals": 170,
+  "selectors": 26,
+  "ordinary_total": 196,
+  "original_destination_catalog_entries": 128,
+  "actual_pre512_descriptors": [
+    "0x47b4e",
+    "0x47b50"
+  ],
+  "dsp_lab_pin": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "reports": {
+    "sealed-depth": {
+      "receipt_sha256": "2f9ca4401ea0e350ebb3ee6a94aaea109f7be16b9f01d565524c8725498fe393",
+      "source_stable": null,
+      "scratch_removed": true,
+      "results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS matrix_visits=65536 compared_words=53477376 independent_visits=32768 continued_visits=32768 max_word_error=0 seed=540054",
+        "PASS canonical matrix sources, route aliases, feedback ordering, explicit receivers, source-owner rollback and zero allocations",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS matrix_visits=65536 compared_words=53477376 independent_visits=32768 continued_visits=32768 max_word_error=0 seed=540054",
+        "PASS canonical matrix sources, route aliases, feedback ordering, explicit receivers, source-owner rollback and zero allocations"
+      ]
+    },
+    "sealed-raw": {
+      "receipt_sha256": "c547ad42e3b09a2c3e4a7400b8e63d94f299e4305c127c597cda8d7c4431a942",
+      "source_stable": true,
+      "scratch_removed": true,
+      "results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=6144 supported_callbacks=170 original_catalog_entries=128 compared_words=84170277 max_word_error=0 seed=610061",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=6144 supported_callbacks=170 original_catalog_entries=128 compared_words=84170277 max_word_error=0 seed=610061"
+      ]
+    },
+    "sealed-selectors": {
+      "receipt_sha256": "59f90a26d68e7a6c58a016c3caa65d16d8647f3248427a4d031c6ab3770cf2e9",
+      "source_stable": true,
+      "scratch_removed": true,
+      "results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=6656 supported_callbacks=26 original_catalog_entries=128 compared_words=91399661 max_word_error=0 seed=610061",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=6656 supported_callbacks=26 original_catalog_entries=128 compared_words=91399661 max_word_error=0 seed=610061"
+      ]
+    },
+    "sealed-prototype-selectors": {
+      "receipt_sha256": "f12c5a04673efbd0658abc2ead872731963d183a4ba4f24693ded7ad02bce6a2",
+      "source_stable": true,
+      "scratch_removed": true,
+      "results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=6656 supported_callbacks=26 original_catalog_entries=128 compared_words=91397966 max_word_error=0 seed=610061",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=6656 supported_callbacks=26 original_catalog_entries=128 compared_words=91397966 max_word_error=0 seed=610061"
+      ]
+    },
+    "sealed-performance": {
+      "receipt_sha256": "4c6f3b153d4136f889924706f90bdc252daa2bb201deb604b0d5554ed6c4bcae",
+      "source_stable": true,
+      "scratch_removed": true,
+      "results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=4096 supported_callbacks=170 original_catalog_entries=128 compared_words=56115755 max_word_error=0 seed=610061",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=4096 supported_callbacks=170 original_catalog_entries=128 compared_words=56115755 max_word_error=0 seed=610061"
+      ]
+    },
+    "sealed-prototype": {
+      "receipt_sha256": "a7d621a042f9aa268b5eb2cb0033580c4a7128d6b8412e00d214899e327f0476",
+      "source_stable": true,
+      "scratch_removed": true,
+      "results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=4096 supported_callbacks=170 original_catalog_entries=128 compared_words=56108440 max_word_error=0 seed=610061",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=4096 supported_callbacks=170 original_catalog_entries=128 compared_words=56108440 max_word_error=0 seed=610061"
+      ]
+    },
+    "final-double-count-v4": {
+      "receipt_sha256": "8d0ffffe98f551627c2724ee5311c93cdeec80b9427f28a03396f5a3fe15eea7",
+      "source_stable": true,
+      "scratch_removed": true,
+      "results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=8416 supported_callbacks=170 original_catalog_entries=128 compared_words=112513772 max_word_error=0 seed=610061",
+        "PASS canonical bank, projected/raw boundary, no-expanded-before-note, copy, late rollback, journal exhaustion, depth cycle and zero allocations",
+        "PASS actual primary/LFO/envelope destinations, signed flags, canonical row projection, owned source histories, unsafe-API rejection, copy/late rollback and zero allocations",
+        "PASS actual primary destination policy, value-owned physical state, metadata guards, late rollback, source-owner integration and zero allocations",
+        "PASS canonical matrix sources, route aliases, feedback ordering, explicit receivers, source-owner rollback and zero allocations",
+        "PASS original primary raw control bounds, waveform fraction retention/base wrap, physical mix signs, parser/late-owner rejection and zero allocations",
+        "PASS LFO descriptor validation atomicity and no allocation",
+        "PASS actual envelope receivers/shared DSP descriptors/sustain scan, part/expanded distinction, external aliases and physical packing; no allocation",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=8416 supported_callbacks=170 original_catalog_entries=128 compared_words=112513772 max_word_error=0 seed=610061",
+        "PASS canonical bank, projected/raw boundary, no-expanded-before-note, copy, late rollback, journal exhaustion, depth cycle and zero allocations",
+        "PASS actual primary/LFO/envelope destinations, signed flags, canonical row projection, owned source histories, unsafe-API rejection, copy/late rollback and zero allocations",
+        "PASS actual primary destination policy, value-owned physical state, metadata guards, late rollback, source-owner integration and zero allocations",
+        "PASS canonical matrix sources, route aliases, feedback ordering, explicit receivers, source-owner rollback and zero allocations",
+        "PASS original primary raw control bounds, waveform fraction retention/base wrap, physical mix signs, parser/late-owner rejection and zero allocations",
+        "PASS LFO descriptor validation atomicity and no allocation",
+        "PASS actual envelope receivers/shared DSP descriptors/sustain scan, part/expanded distinction, external aliases and physical packing; no allocation"
+      ]
+    },
+    "final-queue-sealed-v2": {
+      "receipt_sha256": "81bf281b1a268d22a65d7ffc56a0ef0e7c17d33c437f4b8de34d338fc013f26c",
+      "source_stable": true,
+      "scratch_removed": true,
+      "results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS actual_MIDI_pitch_pairs=16384 pressure_bytes=128 no_ordinal_alias=1\nPASS signed_descriptor_receives=21504 nested_retirement_cases=256 future_cancellation_cases=85 checks=2475136 max_word_error=0 seed=930093",
+        "PASS before-callback queue snapshot, new-store-only adoption, future cancellation, rollback, exhaustion and zero allocations",
+        "PASS live-control transaction, copy, wire512, legacy, canonical forwarding, Smooth/replay, note, rollback, noalloc",
+        "PASS canonical bank, projected/raw boundary, no-expanded-before-note, copy, late rollback, journal exhaustion, depth cycle and zero allocations",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS actual_MIDI_pitch_pairs=16384 pressure_bytes=128 no_ordinal_alias=1\nPASS signed_descriptor_receives=21504 nested_retirement_cases=256 future_cancellation_cases=85 checks=2475136 max_word_error=0 seed=930093",
+        "PASS before-callback queue snapshot, new-store-only adoption, future cancellation, rollback, exhaustion and zero allocations",
+        "PASS live-control transaction, copy, wire512, legacy, canonical forwarding, Smooth/replay, note, rollback, noalloc",
+        "PASS canonical bank, projected/raw boundary, no-expanded-before-note, copy, late rollback, journal exhaustion, depth cycle and zero allocations"
+      ]
+    }
+  },
+  "open_contracts": [
+    "Canonical live reads for mutable table neighborhoods after upper-range case93 stores; bootstrap resource arrays are not authoritative runtime state.",
+    "Full actual P51AA9 note-wrapper X0/L3/Y481A2 scratch and register-context composition in098.",
+    "Actual P535A3 sustain continuation from096 must be composed by live facade; ordinal64 is intentionally unsupported alone."
+  ],
+  "excluded": [
+    "Multi",
+    "external-input-dependent functions",
+    "full renderer/playback/sonic/MPC/hardware completion claim"
+  ]
+}

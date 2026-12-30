@@ -7,6 +7,8 @@
 #include <array>
 #include <cstdint>
 #include <cstdlib>
+#include <type_traits>
+#include <utility>
 namespace virion::ti2::classic_detail {
 using I = int64_t;
 constexpr I Q = I(1) << 24, LO = -(I(1) << 23), HI = (I(1) << 23) - 1;
@@ -26,6 +28,10 @@ inline I rnd(I v) {
 }
 inline bool ext(I v) { return v < LO * Q || v > (HI * Q + Q - 1); }
 inline I low(I v) { return s24(v); }
+// Optional canonical observation of original refresh scratch/program stores.
+// Compact historical adapters retain their existing exposed-memory contract.
+template<class Memory,class=void>struct HasSourceObserver:std::false_type {};
+template<class Memory>struct HasSourceObserver<Memory,std::void_t<decltype(std::declval<Memory&>().observeSource(0u,0,I{}))>>:std::true_type {};
 template <class Memory> struct ClassicSpectralLoop {
     Memory &memory;
     explicit ClassicSpectralLoop(Memory &view) : memory(view) {}
@@ -61,6 +67,7 @@ template <class Memory> struct ClassicSpectralLoop {
         a = rnd(mul(y0, x0));
         x0 = Y(r[2]++);
         int n2 = Y(r[2]++);
+        if constexpr(HasSourceObserver<Memory>::value)memory.observeSource(4u,n2,0);
         r[2] = word(b) & 0xffffff;
         a >>= 12;
         a = logicalleft(a, 2);
@@ -117,9 +124,7 @@ template <class Memory> struct ClassicSpectralLoop {
         X(r[5]--, word(a));
         --r[5];
     }
-    void deferredPitchUpdate() {
-        I savedFraction = low(b);
-        int savedR2 = r[2];
+    void initializeFirstPitch() {
         r[2] = 0x469da;
         a = Y(0x46a5a) * Q;
         x0 = Y(0x46a5e);
@@ -159,10 +164,12 @@ template <class Memory> struct ClassicSpectralLoop {
         Y(r[0], word(b));
         r[0] -= 6;
         Y(r[0], x1);
-        r[2] = savedR2;
-        b = (b & ~(Q - 1)) + (savedFraction & (Q - 1));
-        x0 = 0;
-        init = false;
+    }
+    void deferredPitchUpdate() {
+        const I savedFraction=low(b);const int savedR2=r[2];
+        if constexpr(HasSourceObserver<Memory>::value)memory.observeSource(0u,savedR2,savedFraction);
+        initializeFirstPitch();r[2]=savedR2;b=(b&~(Q-1))+(savedFraction&(Q-1));x0=0;init=false;
+        if constexpr(HasSourceObserver<Memory>::value)memory.observeSource(1u,savedR2,savedFraction);
     }
     // Conditional deferred refresh for the second oscillator, reached only by an extended residue.
     void deferredSecondPitchUpdate() {
@@ -208,6 +215,7 @@ template <class Memory> struct ClassicSpectralLoop {
         X(0xb21, word(a));
         if (a == 0)
             b = s24(0x801000) * Q;
+        if constexpr(HasSourceObserver<Memory>::value)memory.observeSource(2u,0,0);
     }
     void refreshSecondAtCrossing() {
         ++r[1];
@@ -490,6 +498,7 @@ template <class Memory> struct ClassicSpectralLoop {
         x0 = 0;
         if (a <= 0x100000 * Q)
             init = false;
+        if constexpr(HasSourceObserver<Memory>::value)memory.observeSource(3u,0,0);
     }
     void sawFirstPhase() {
         a = wrap(a + y1 * Q);

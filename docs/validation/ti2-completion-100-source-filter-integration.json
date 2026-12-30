@@ -1,0 +1,30 @@
+{
+  "scope": "Integrated original source and ordinary filter coefficient owner native regressions; not full original audio",
+  "runs": [
+    {
+      "name": "ti2_source_owner-o2",
+      "exit": 0,
+      "source_sha256": "549cf5b90de0860abea5b15bf8e1585214f2778a5217f40ef020e97004301a06",
+      "log_sha256": "db0d7a8e0297d5d1f4baba8b6fc8142132c4f0c32941ee28c87120a969e646f7"
+    },
+    {
+      "name": "ti2_source_owner-ubsan",
+      "exit": 0,
+      "source_sha256": "549cf5b90de0860abea5b15bf8e1585214f2778a5217f40ef020e97004301a06",
+      "log_sha256": "db0d7a8e0297d5d1f4baba8b6fc8142132c4f0c32941ee28c87120a969e646f7"
+    },
+    {
+      "name": "ti2_filter_coefficient_owner-o2",
+      "exit": 0,
+      "source_sha256": "f9f2ee59df6f7c25593f8171e8512b97127611ab88f6b4d88b205306ce282df1",
+      "log_sha256": "9f6124c4581fce8d4f362af9fe19eb88bc909fa1bd1f28710a0e59e3cfdf0dc0"
+    },
+    {
+      "name": "ti2_filter_coefficient_owner-ubsan",
+      "exit": 0,
+      "source_sha256": "f9f2ee59df6f7c25593f8171e8512b97127611ab88f6b4d88b205306ce282df1",
+      "log_sha256": "9f6124c4581fce8d4f362af9fe19eb88bc909fa1bd1f28710a0e59e3cfdf0dc0"
+    }
+  ],
+  "scratch_removed": true
+}

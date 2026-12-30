@@ -1,0 +1,57 @@
+{
+  "agent": "agent020_filterbank_xfade",
+  "status": "exact_native_component_processor_and_qualified_original_static_controls",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "components": {
+    "control_contexts": 82432,
+    "coefficient_words": 412160,
+    "audio_words": 85952,
+    "history_words": 14336,
+    "max_word_error": 0,
+    "mmu_mappings_per_process": 1,
+    "selectors": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "sample_rate_table_contexts": [
+      44100,
+      48000
+    ]
+  },
+  "original_audio": {
+    "renders": 16,
+    "sample_rate": 48000,
+    "frames": 163840,
+    "block_frames": 256,
+    "note": 65,
+    "velocity": 100,
+    "mmu_mappings_per_process": 2,
+    "emulator_faults": 0,
+    "initial_and_final_readback_bytes": 512,
+    "resonance_endpoint_nulls": 4,
+    "shape_right_endpoint_nulls": 4,
+    "shape_left_positive_controls": 4,
+    "reference_sha256": "257600152622a1e2443df9fd48faa87f1a76d62b8c2c7974701b909b10c5a1da"
+  },
+  "native_tests": {
+    "asan_ubsan": "pass",
+    "python_methods": 4
+  },
+  "limits": [
+    "Live graph allocator input/output aliasing not observed",
+    "Original vector/admission/reset/selector lifecycle not qualified",
+    "No native float ingress/egress or full-instrument native parity claim",
+    "No Engine/effects/build integration in this patch"
+  ],
+  "receipts": {
+    "final_components_sha256": "856e79300680cefbdc6fc69558316564c2d08323e10c5e3ece254d81c8df49d5",
+    "original_audio_protocol_sha256": "0fea51808e345e994a0081c6978f451ef6f177d233c4ba5be6543d81587e0b6b"
+  },
+  "cleanup": {
+    "generated_audio_retained": false,
+    "build_scratch_removed": true,
+    "private_original_lookup_resources_retained_for_replay": true
+  }
+}

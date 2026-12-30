@@ -1,0 +1,323 @@
+{
+  "scope": "Original partition, gain, split-source and ring arithmetic; native Engine collection/copy; no automatic graph or hardware claim",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "requested_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "vcs": "git"
+    }
+  },
+  "headers_sha256": {
+    "ti2_voice_vector_context.hpp": "aefc9562df5900a4f1a478254c3904366b9c9534294f26a2f30c268415bb5057",
+    "ti2_voice_gain.hpp": "e470a9fdab6e4a39d097edc91e20bef16c10615f2ccab4805dec20e938f33300",
+    "ti2_voice_two_pass.hpp": "85e335aba7c7c0496ed3b1d146a43ceb569406edbf22cbb5e0cc41abb065756c",
+    "ti2_insert_bus.hpp": "29dfcc42824136e28d4d66f4d7c2b24be0fdee70471e82abf68314fb63fde3f8",
+    "ti2_split_filter_words.hpp": "b3e25c50dc82ae2bbbbf236c3080cd3da98fac47cfe734d0187dad92bb122182",
+    "ti2_filter_routing_words.hpp": "3e2001ae286471200af9d29268e529060a9ccc9f6bea290eb4f299ea8d1f6df4",
+    "ti2_engine_word_bus.hpp": "4067830e6b4efd126569a1d58d2f47dac259ed2fda93737f15ee5e50c8f667ed",
+    "engine.hpp": "f482e0b4e0571b64dd9ee8d20539bb3c77f798ebc79e91176336347f13f43e4b"
+  },
+  "driver_sha256": "ade3583631976099493f850687c4cb69342f164b08649e093ea601da856ea353",
+  "oracles_sha256": {
+    "voice_vector_context": "b124721246eb5df3e4b224f43473c6adb7448b45fdd01c28c1aaf8bcfd9d2d0f",
+    "insert_bus": "667736d7255a549d363810ec3f93b2e48cc7759a2309adf4fdd11d9b5b375cb9",
+    "voice_two_pass": "c757b2a13aae4113fc22b401355f99ec101cb4fe7d5bfa8cdf6714663d36c724",
+    "filter_routing_words": "e174f80e97ab247198c7500c7eecb2eef0f13216f0180206a4e30b44509105a7"
+  },
+  "native_sources_sha256": {
+    "ti2_voice_vector_context": "00c52afcdbd99f11b940e002f125a55938fd976cb1bb4995d8fbd3f347b4bf7b",
+    "ti2_insert_bus": "558c980d147e04286632f9e448143e2bfa8769644f3957ec276855f5cae7c3c1",
+    "ti2_voice_gain": "53a45381d95d181b76e99be3183c252dc1bda3227693ce5c6a15f5af8ddf7e73",
+    "ti2_voice_two_pass": "00c4c4d06f5e7286a6ec5b7508ded82610166a816efe245d1b51144e53aaff38",
+    "ti2_filter_routing_words": "1451414e70e1cf9e219d15f27f5c0d8a9179e622d6a2421ebb3a4a8b9b453303",
+    "ti2_engine_word_bus": "69eeedc0c80aa7041d68a3abee37f4a9898d343635159c9d5fe249948ca8390e",
+    "ti2_word_output": "4ec5895cee3feec40636f26cee9bf031b782c2dfcc4224382f1fd91aa77d4e05",
+    "ti2_analog_boost_word": "dff12ccfcc23c4b9d5f429726aadf7885a65e11e9642fee77a46c0c1227c9c34"
+  },
+  "scratch_removed": true,
+  "checks": [
+    {
+      "name": "voice_vector_context-o2-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "voice_vector_context-o2-legacy",
+      "exit": 0,
+      "result": "PASS voice_context_cases=65536 global_context_cases=4096 partition_advances=1221082 checked_words=3126196 max_error=0 seed=290057"
+    },
+    {
+      "name": "voice_vector_context-o2-large",
+      "exit": 0,
+      "result": "PASS voice_context_cases=65536 global_context_cases=4096 partition_advances=918592 checked_words=2521216 max_error=0 seed=290057"
+    },
+    {
+      "name": "insert_bus-o2-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "insert_bus-o2-legacy",
+      "exit": 0,
+      "result": "PASS blocks=4096 voice_outputs=175616 histories=4096 literal_copy_clear_words=1536 max_word_error=0"
+    },
+    {
+      "name": "insert_bus-o2-large",
+      "exit": 0,
+      "result": "PASS blocks=4096 voice_outputs=454518 histories=4096 literal_copy_clear_words=1536 max_word_error=0"
+    },
+    {
+      "name": "voice_two_pass-o2-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "voice_two_pass-o2-legacy",
+      "exit": 0,
+      "result": "PASS two_pass_vectors=8192 ordinary_vectors=8192 active_passes=23281 checked_words=52707202 sizes=2..128 max_word_error=0 seed=240057"
+    },
+    {
+      "name": "voice_two_pass-o2-large",
+      "exit": 0,
+      "result": "PASS two_pass_vectors=8192 ordinary_vectors=8192 active_passes=23281 checked_words=58983456 sizes=2..512 max_word_error=0 seed=240057"
+    },
+    {
+      "name": "filter_routing_words-o2-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "filter_routing_words-o2-legacy",
+      "exit": 0,
+      "result": "PASS vectors=32768 control_cases=24960 words=4531344 max_word_error=0 seed=300057"
+    },
+    {
+      "name": "filter_routing_words-o2-large",
+      "exit": 0,
+      "result": "PASS vectors=32768 control_cases=24960 words=17068416 max_word_error=0 seed=300057"
+    },
+    {
+      "name": "ti2_voice_vector_context-o2-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "ti2_voice_vector_context-o2-test",
+      "exit": 0,
+      "result": "PASS original graph partition bounds, no host block clock, transactional exhaustion"
+    },
+    {
+      "name": "ti2_insert_bus-o2-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "ti2_insert_bus-o2-test",
+      "exit": 0,
+      "result": "PASS native ring word guards, per-voice rounding collision, wrap prefetch, saturation and sentinel"
+    },
+    {
+      "name": "ti2_voice_gain-o2-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "ti2_voice_gain-o2-test",
+      "exit": 0,
+      "result": "PASS voice gain history, source ramp, sentinel, bounds, private resource parser"
+    },
+    {
+      "name": "ti2_voice_two_pass-o2-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "ti2_voice_two_pass-o2-test",
+      "exit": 0,
+      "result": "PASS two-pass control restore, source replacement, dirty sharing, invalid atomicity, ordinary source/gain null"
+    },
+    {
+      "name": "ti2_filter_routing_words-o2-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "ti2_filter_routing_words-o2-test",
+      "exit": 0,
+      "result": "PASS endpoint history, invalid atomicity, Split SR/rounding, accumulator saturation, physical histories"
+    },
+    {
+      "name": "ti2_engine_word_bus-o2-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "ti2_engine_word_bus-o2-test",
+      "exit": 0,
+      "result": "PASS Engine literal filter endpoint -> original per-voice gain/ring; scalar/paired and block invariance; native audio unchanged; no render allocation"
+    },
+    {
+      "name": "ti2_word_output-o2-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "ti2_word_output-o2-test",
+      "exit": 0,
+      "result": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation"
+    },
+    {
+      "name": "ti2_analog_boost_word-o2-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "ti2_analog_boost_word-o2-test",
+      "exit": 0,
+      "result": "PASS Analog Boost continuous controls, retained guard/history, atomic runtime admission and zero allocations"
+    },
+    {
+      "name": "voice_vector_context-ubsan-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "voice_vector_context-ubsan-legacy",
+      "exit": 0,
+      "result": "PASS voice_context_cases=65536 global_context_cases=4096 partition_advances=1221082 checked_words=3126196 max_error=0 seed=290057"
+    },
+    {
+      "name": "voice_vector_context-ubsan-large",
+      "exit": 0,
+      "result": "PASS voice_context_cases=65536 global_context_cases=4096 partition_advances=918592 checked_words=2521216 max_error=0 seed=290057"
+    },
+    {
+      "name": "insert_bus-ubsan-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "insert_bus-ubsan-legacy",
+      "exit": 0,
+      "result": "PASS blocks=4096 voice_outputs=175616 histories=4096 literal_copy_clear_words=1536 max_word_error=0"
+    },
+    {
+      "name": "insert_bus-ubsan-large",
+      "exit": 0,
+      "result": "PASS blocks=4096 voice_outputs=454518 histories=4096 literal_copy_clear_words=1536 max_word_error=0"
+    },
+    {
+      "name": "voice_two_pass-ubsan-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "voice_two_pass-ubsan-legacy",
+      "exit": 0,
+      "result": "PASS two_pass_vectors=8192 ordinary_vectors=8192 active_passes=23281 checked_words=52707202 sizes=2..128 max_word_error=0 seed=240057"
+    },
+    {
+      "name": "voice_two_pass-ubsan-large",
+      "exit": 0,
+      "result": "PASS two_pass_vectors=8192 ordinary_vectors=8192 active_passes=23281 checked_words=58983456 sizes=2..512 max_word_error=0 seed=240057"
+    },
+    {
+      "name": "filter_routing_words-ubsan-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "filter_routing_words-ubsan-legacy",
+      "exit": 0,
+      "result": "PASS vectors=32768 control_cases=24960 words=4531344 max_word_error=0 seed=300057"
+    },
+    {
+      "name": "filter_routing_words-ubsan-large",
+      "exit": 0,
+      "result": "PASS vectors=32768 control_cases=24960 words=17068416 max_word_error=0 seed=300057"
+    },
+    {
+      "name": "ti2_voice_vector_context-ubsan-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "ti2_voice_vector_context-ubsan-test",
+      "exit": 0,
+      "result": "PASS original graph partition bounds, no host block clock, transactional exhaustion"
+    },
+    {
+      "name": "ti2_insert_bus-ubsan-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "ti2_insert_bus-ubsan-test",
+      "exit": 0,
+      "result": "PASS native ring word guards, per-voice rounding collision, wrap prefetch, saturation and sentinel"
+    },
+    {
+      "name": "ti2_voice_gain-ubsan-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "ti2_voice_gain-ubsan-test",
+      "exit": 0,
+      "result": "PASS voice gain history, source ramp, sentinel, bounds, private resource parser"
+    },
+    {
+      "name": "ti2_voice_two_pass-ubsan-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "ti2_voice_two_pass-ubsan-test",
+      "exit": 0,
+      "result": "PASS two-pass control restore, source replacement, dirty sharing, invalid atomicity, ordinary source/gain null"
+    },
+    {
+      "name": "ti2_filter_routing_words-ubsan-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "ti2_filter_routing_words-ubsan-test",
+      "exit": 0,
+      "result": "PASS endpoint history, invalid atomicity, Split SR/rounding, accumulator saturation, physical histories"
+    },
+    {
+      "name": "ti2_engine_word_bus-ubsan-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "ti2_engine_word_bus-ubsan-test",
+      "exit": 0,
+      "result": "PASS Engine literal filter endpoint -> original per-voice gain/ring; scalar/paired and block invariance; native audio unchanged; no render allocation"
+    },
+    {
+      "name": "ti2_word_output-ubsan-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "ti2_word_output-ubsan-test",
+      "exit": 0,
+      "result": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation"
+    },
+    {
+      "name": "ti2_analog_boost_word-ubsan-build",
+      "exit": 0,
+      "result": "build passed"
+    },
+    {
+      "name": "ti2_analog_boost_word-ubsan-test",
+      "exit": 0,
+      "result": "PASS Analog Boost continuous controls, retained guard/history, atomic runtime admission and zero allocations"
+    }
+  ],
+  "private_receipt_sha256": "be08f589a80f93ed5c09e762465deeed7fdc75408598ed449005fb5648d3e3e4"
+}

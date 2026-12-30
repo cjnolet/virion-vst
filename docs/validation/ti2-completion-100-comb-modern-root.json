@@ -1,0 +1,44 @@
+{
+  "status": "development integration pending immutable divider dependency",
+  "root_suites": {
+    "receipt": "canonical-comb-grain-first-development/receipt.json",
+    "suites": 8,
+    "modes": [
+      "O2",
+      "O1+UBSan"
+    ],
+    "passed": true
+  },
+  "expanded_shared_prefix": {
+    "receipt": "canonical-comb-modern-prefix-records-development/receipt.json",
+    "cohorts": 7,
+    "vectors_per_cohort": 16,
+    "covers": [
+      "Comb to Raw",
+      "Comb to Classic Chorus to Raw",
+      "Comb to EQ/Phaser to Classic Chorus to Raw",
+      "Comb to EQ/Phaser to Classic Chorus to Delay to Reverb to Raw",
+      "disjoint negative-control null",
+      "Comb to modern Chorus to Raw",
+      "Comb to EQ/Phaser to modern Rotary-admission fixture to Raw"
+    ],
+    "positive_negative_controls": 6,
+    "disjoint_null_controls": 1,
+    "complete_heap_and_retained_state": true,
+    "late_rollback": true,
+    "mismatched_aperture_rejection": true,
+    "processing_allocations": 0,
+    "borrowed_pointers_cleared": true,
+    "modes": [
+      "O2",
+      "O1+UBSan"
+    ],
+    "passed": true
+  },
+  "fixture_failures_retained": [
+    "canonical-comb-modern-prefix-first-development/receipt.json: incorrect Node field name in new fixture",
+    "canonical-comb-modern-prefix-args-development/receipt.json: fixture supplied random canonical compiled records while separately restoring a coherent snapshot; initialized physical records at their actual addresses before replay"
+  ],
+  "boundary": "Synthetic native composition and original component gates remain separate. The modern contract fixtures do not establish original Rotary whole-renderer parity; original 078 component evidence has its own cohorts. Automatic compiler, cache/bootstrap, scheduling and normal renderer remain open.",
+  "scratch_removed": true
+}

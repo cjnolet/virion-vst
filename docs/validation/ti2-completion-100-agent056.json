@@ -1,0 +1,166 @@
+{
+  "scope": "Original P8F5 56-bit accumulator/publication and full raw coarse/fine/keyfollow continued ordinary/coupled source; not complete instrument or alternate quality",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "include/virion/ti2_primary_control_frontend.hpp": "171249c4220364faad79ac5f6cc8649b88b2b097e0117653b057c15531cb8af0",
+    "include/virion/ti2_primary_control_receivers.hpp": "93576971cdf5ebd8c2e2550928439cf874babac2f349aebb8fd0423a798729b0",
+    "include/virion/ti2_primary_control_source.hpp": "528b38656139b06fbcd93d9be4c6c63ecd5a0ad9770131a12196a245417efb72",
+    "include/virion/ti2_primary_coupled_loop.hpp": "268a4e95f283aa3c886b1b0fd4caa6a233d6e20390ccca95e493e4177dc38436",
+    "include/virion/ti2_primary_saw_loop.hpp": "89dcd18d88f69acba157230f2b0f106857b2b7cbbd15aadaed18eeea43adb57a",
+    "include/virion/ti2_primary_word_ingress.hpp": "d6e342d3a029436a84f01136b4bb912cbac4833e10f6555b4286d01e1ac39f26",
+    "include/virion/ti2_primary_word_source.hpp": "f31ad82a195ab699eb09b3155b8a9de63819461f272b7c6765c6f5b6abc142f7",
+    "comparison/reference/primary_pitch_range_check.cpp": "cf91957662f6d6286991c587a667a39b596e12caaed2320b0cce16571091bd2b",
+    "comparison/reference/primary_saw_source_check.cpp": "90dbc02b0f29b14c6f8e559fce6d8370bfd2e438bc1f04e59275c9143c34eff0",
+    "comparison/reference/primary_coupled_source_check.cpp": "228952ae4960f026600f5b675865669e08b8c52241af0996596046586828aceb",
+    "comparison/reference/primary_coupled_word_check.cpp": "2eaf248aa38dc00f80dc5e3dbca8e344bdbf387743477bc1024e57cde8e51f41",
+    "comparison/reference/primary_saw_word_check.cpp": "70a99cf629e69f398cb3b0d621da079fc54a736725cfa28063fda757a90e28f2",
+    "tests/ti2_primary_pitch_range_test.cpp": "8ba05a81e109505d57efd9a3804929ae73a9c1cccdffd2cadcfa3ba985eb63da",
+    "research/check_primary_pitch_range.py": "ed863de3622b0038936bfb3c6c673570ac80d1ee73472531c989da7717ee8423"
+  },
+  "dsp_lab": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "requested_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "vcs": "git"
+    }
+  },
+  "libraries_sha256": {
+    "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+    "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+    "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+  },
+  "resources_sha256": {
+    "metadata.bin": "9b6365933a286bc10b3e8530bb9738788ce542a4cd98412adedc7b005f083b60",
+    "primary.bin": "58033c493a5882ff0d47afada57bb6112af41b8475c8e2a43946ea3e4b6cb9c5"
+  },
+  "source_stable": true,
+  "scratch_removed": true,
+  "base_tree": "9710791fb596dca620aaeb5a5822df35e2ca4c57",
+  "original_comparisons_per_optimization": 117506048,
+  "maximum_error": 0,
+  "original_optimizations": [
+    "O2",
+    "O1 UBSan"
+  ],
+  "native_suites_per_optimization": 8,
+  "render_allocations": 0,
+  "private_receipt_sha256": "e9cf14d12b526c3529db976fe90f3d3452df10457aa8eb5c7a4b6d124fc8c6ef",
+  "original_cohorts": [
+    {
+      "name": "primary_pitch_range-o2-original",
+      "exit": 0,
+      "result": "PASS pitch_cases=262144 retained_high=125351 clamped_low=120402 compared_words=786432 max_error=0 seed=560056"
+    },
+    {
+      "name": "primary_saw_source-o2-original",
+      "exit": 0,
+      "result": "PASS original primary saw/pulse prefixes and continued source vectors=16384 compared_words=9404416 max_error=0"
+    },
+    {
+      "name": "legacy-receivers-o2-original",
+      "exit": 0,
+      "result": "receiver_nonzero_vectors=16384 receiver_chain=1 PASS original primary saw/pulse prefixes and continued source vectors=16384 compared_words=21266432 max_error=0"
+    },
+    {
+      "name": "high-fine-o2-original",
+      "exit": 0,
+      "result": "receiver_nonzero_vectors=16384 high_pitch=1 receiver_chain=1 PASS original primary saw/pulse prefixes and continued source vectors=16384 compared_words=21266432 max_error=0"
+    },
+    {
+      "name": "full-pitch-o2-original",
+      "exit": 0,
+      "result": "receiver_nonzero_vectors=16050 high_pitch=1 receiver_chain=1 PASS original primary saw/pulse prefixes and continued source vectors=16384 compared_words=21266432 max_error=0"
+    },
+    {
+      "name": "coupled-pitch-o2-original",
+      "exit": 0,
+      "result": "receiver_nonzero_vectors=16384 coupled_pitch=1 high_pitch=1 receiver_chain=1 PASS original primary saw/pulse prefixes and continued source vectors=16384 compared_words=21266432 max_error=0"
+    },
+    {
+      "name": "primary_coupled_source-o2-original",
+      "exit": 0,
+      "result": "PASS original coupled primary prefixes and continued source vectors=16384 compared_words=9404416 max_error=0"
+    },
+    {
+      "name": "primary_coupled_word-o2-original",
+      "exit": 0,
+      "result": "PASS original coupled primary vectors=16384 words=6422528 silent=0 crossings=139466 max_error=0"
+    },
+    {
+      "name": "primary_saw_word-o2-original",
+      "exit": 0,
+      "result": "PASS original primary saw/pulse vectors=16384 words=6422528 silent=2048 crossings=123724 max_error=0"
+    },
+    {
+      "name": "primary_pitch_range-ubsan-original",
+      "exit": 0,
+      "result": "PASS pitch_cases=262144 retained_high=125351 clamped_low=120402 compared_words=786432 max_error=0 seed=560056"
+    },
+    {
+      "name": "primary_saw_source-ubsan-original",
+      "exit": 0,
+      "result": "PASS original primary saw/pulse prefixes and continued source vectors=16384 compared_words=9404416 max_error=0"
+    },
+    {
+      "name": "legacy-receivers-ubsan-original",
+      "exit": 0,
+      "result": "receiver_nonzero_vectors=16384 receiver_chain=1 PASS original primary saw/pulse prefixes and continued source vectors=16384 compared_words=21266432 max_error=0"
+    },
+    {
+      "name": "high-fine-ubsan-original",
+      "exit": 0,
+      "result": "receiver_nonzero_vectors=16384 high_pitch=1 receiver_chain=1 PASS original primary saw/pulse prefixes and continued source vectors=16384 compared_words=21266432 max_error=0"
+    },
+    {
+      "name": "full-pitch-ubsan-original",
+      "exit": 0,
+      "result": "receiver_nonzero_vectors=16050 high_pitch=1 receiver_chain=1 PASS original primary saw/pulse prefixes and continued source vectors=16384 compared_words=21266432 max_error=0"
+    },
+    {
+      "name": "coupled-pitch-ubsan-original",
+      "exit": 0,
+      "result": "receiver_nonzero_vectors=16384 coupled_pitch=1 high_pitch=1 receiver_chain=1 PASS original primary saw/pulse prefixes and continued source vectors=16384 compared_words=21266432 max_error=0"
+    },
+    {
+      "name": "primary_coupled_source-ubsan-original",
+      "exit": 0,
+      "result": "PASS original coupled primary prefixes and continued source vectors=16384 compared_words=9404416 max_error=0"
+    },
+    {
+      "name": "primary_coupled_word-ubsan-original",
+      "exit": 0,
+      "result": "PASS original coupled primary vectors=16384 words=6422528 silent=0 crossings=139466 max_error=0"
+    },
+    {
+      "name": "primary_saw_word-ubsan-original",
+      "exit": 0,
+      "result": "PASS original primary saw/pulse vectors=16384 words=6422528 silent=2048 crossings=123724 max_error=0"
+    }
+  ],
+  "retained_failures": [
+    {
+      "receipt": "initial.json",
+      "cause": "New isolated helper initially used wrapped sign instead of original ASL6 N xor V predicate.",
+      "input_pitch": 36028797018963967,
+      "native_B": 809240558043200,
+      "original_B": 0,
+      "receipt_sha256": "b6c8aa38f1808f600d9cec78e90c12dcfb3656adf8813e050186e4a967d2025c"
+    },
+    {
+      "receipt": "coupled-initial.json",
+      "cause": "Existing frontend omitted ring working-mix normalization while retaining authored XB1B/YB1A.",
+      "case": 0,
+      "turn": 1,
+      "field": "XB1F",
+      "native": 426834,
+      "original": 454638,
+      "receipt_sha256": "cb48a906f03679fa4e4bb2199e32c14f0fffe31213e30b9f2fb0e0cd3cfeef10"
+    },
+    {
+      "receipt": "native-fixture-failure.json",
+      "cause": "New native test fixture wrote secondary key-follow Y offset-3 instead of coarse X offset-3. Corrected address; no production threshold changed.",
+      "receipt_sha256": "912239445f64cc5cf778138e8484dca99fe14e8293d96a7b79c52710d27b7b70"
+    }
+  ]
+}

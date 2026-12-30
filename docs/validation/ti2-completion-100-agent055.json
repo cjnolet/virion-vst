@@ -1,0 +1,81 @@
+{
+  "agent": 55,
+  "identity": "/root/agent055_filterbank_resonant",
+  "base_tree": "b09fa85f505e999bfe12a6bd4fb176035b365dd4",
+  "scope": "Original Vowel selector3 control/coefficient/word graph and explicit word-output admission; not complete Single playback",
+  "dsp_lab_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "resource_sha256": "b15573aeb8d23178a880bf4d392e9edf87a53609a5f930b07addbb40b48205bf",
+  "source_sha256": {
+    "include/virion/ti2_filterbank_vowel.hpp": "97cd8454fc448db9d76973c7f7d6a8ed47dff0fc28608f6a51f820ac9dc86943",
+    "include/virion/ti2_character_graph.hpp": "0fb9e7330cf1f65a0c7ed441afda735a546b90f77c4660a5b4bca15bf5374c9f",
+    "include/virion/ti2_word_output_resources.hpp": "63402fe1cb96929624de81ade8cfd4066392c3a9554501b0aa352ae084fba350",
+    "include/virion/ti2_word_output_runtime.hpp": "53f7456ff84c69bea21befa716ae8eb5ca22f9acbb394fd8315ba02ee2e25753",
+    "include/virion/ti2_word_output_plan.hpp": "f0861edf97b0df71b8888aed7741e5ef20f195c3c10f582524ede24249969c23",
+    "comparison/reference/filterbank_vowel_check.cpp": "01d05a308bdb4dfcff93d9c246dddda789c222c57ee00cb42da5ee316b6a26f6",
+    "research/extract_filterbank_vowel.py": "b2dff6757fab051865056d1d87bbb472ade63b84cfb5d2ead1ad11cc99deff9a",
+    "research/check_filterbank_vowel.py": "25a19052f1e12a73b77c4c66022cd85f5e655d26e94397cf0efc21bdf0875bae",
+    "tests/ti2_filterbank_vowel_test.cpp": "0eb186bfe0cec8d7e980bd83af2135801b8d39fe5ee0034732d4bee67720046a",
+    "tests/ti2_word_output_test.cpp": "10229bbe3cc89fdef829c93d1a62514086713461b66de6e3dd836b9e01a8f9cc"
+  },
+  "words_compared_per_original_run": 22554344,
+  "original_runs": [
+    {
+      "mode": "O2",
+      "mmu_mappings": 1,
+      "counts": {
+        "constructor_words": 23552,
+        "contexts": 32768,
+        "high_fraction_contexts": 524280,
+        "control_words": 7798672,
+        "coefficient_words": 11140960,
+        "audio_words": 2804728,
+        "state_words": 786432,
+        "max_word_error": 0,
+        "seed": 550055
+      },
+      "native_tests": [
+        "ti2_filterbank_vowel-test",
+        "ti2_character_graph-test",
+        "ti2_character_runtime-test",
+        "ti2_word_output-test",
+        "ti2_analog_boost_word-test"
+      ],
+      "private_receipt_sha256": "a8eb0d9a47513054b4fe3ae12d05a2c96823098c032f033e4294278cee2bd3fb",
+      "scratch_removed": true
+    },
+    {
+      "mode": "ubsan",
+      "mmu_mappings": 1,
+      "counts": {
+        "constructor_words": 23552,
+        "contexts": 32768,
+        "high_fraction_contexts": 524280,
+        "control_words": 7798672,
+        "coefficient_words": 11140960,
+        "audio_words": 2804728,
+        "state_words": 786432,
+        "max_word_error": 0,
+        "seed": 550055
+      },
+      "native_tests": [
+        "ti2_filterbank_vowel-test",
+        "ti2_character_graph-test",
+        "ti2_character_runtime-test",
+        "ti2_word_output-test",
+        "ti2_analog_boost_word-test"
+      ],
+      "private_receipt_sha256": "994f349f6572f85970defa3b17f6c167e4857e4cf86a346432e713988b0b4c02",
+      "scratch_removed": true
+    }
+  ],
+  "allocations_in_tracked_processing": 0,
+  "explicit_alias_layouts": 4,
+  "missing_context_rejects": true,
+  "late_output_failure_rolls_back": true,
+  "limits": [
+    "Actual live allocator/alias, full source/graph/host streaming integration remains required.",
+    "No full-preset, two-DSP playback, ARM/MPC cost or hardware claim.",
+    "Selectors1/2/4 and9..11 remain separate original Filter Bank families."
+  ]
+}

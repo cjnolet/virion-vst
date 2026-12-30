@@ -1,0 +1,276 @@
+{
+  "schema": "virion-ti2-completion-100-agent008-v1",
+  "investigator": "/root/agent008_character_coefficients",
+  "baseline_tree": "a836afed1eb8697cdb7944f0a6bd7d4fdec7f630",
+  "scope": "Original-instruction-generated fixed Character coefficient resources; no whole-plugin fidelity claim",
+  "selectors": [
+    1,
+    2,
+    4,
+    5,
+    6
+  ],
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "include/virion/ti2_character_coefficients.hpp": "deeced6763c7f97ee9e9a973872bf9a7b2cf6e2a2661f58d8e46919152da82ac",
+    "research/extract_character_coefficients.py": "0adf943053249257505a70bdbda0579105f0d0742ed6afdb3562ac0ba10d333c",
+    "comparison/reference/character_coefficient_context.cpp": "988bac9c0640624d1fadb2eb9a76f1f985fd0099d616f363b396cbff7d749b3d",
+    "comparison/reference/character_coefficients_capture.cpp": "42e7f80264bd8e0a14d96d359183f47c4053c49e5ae614bb209f81a95c9749de",
+    "tests/ti2_character_coefficients_test.cpp": "e23e199d650cbd769e4aaef7a549ffab6af9905e1255df1c9c4754ad8c184f2a",
+    "tests/ti2_character_coefficient_extraction_test.py": "9fc43ca2d664220a3b699d407439b41006a4790bacbd290d1db7cc7785320c83"
+  },
+  "context_build": {
+    "compile": [
+      "/usr/bin/c++",
+      "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-acid-distortion/private/modern-fx/observer/overlay",
+      "-DDSP56300_DEBUGGER=0",
+      "-I/Users/cnolet/Documents/New project 2/virion-mpc/private/gearmulator/source/axel/virusLib/..",
+      "-I/Users/cnolet/Documents/New project 2/virion-mpc/private/gearmulator/source/framework/synthLib/..",
+      "-I/Users/cnolet/Documents/New project 2/virion-mpc/private/gearmulator/source/3rdparty/libresample/..",
+      "-I/Users/cnolet/Documents/New project 2/virion-mpc/private/gearmulator/source/cpu/dsp56300/source/dsp56kBase/..",
+      "-I/Users/cnolet/Documents/New project 2/virion-mpc/private/gearmulator/source/framework/baseLib/..",
+      "-I/Users/cnolet/Documents/New project 2/virion-mpc/private/gearmulator/source/cpu/dsp56300/source/dsp56kEmu/..",
+      "-I/Users/cnolet/Documents/New project 2/virion-mpc/private/gearmulator/source/cpu/dsp56300/source/asmjit/src",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-O3",
+      "-DNDEBUG",
+      "-std=gnu++17",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-DASMJIT_STATIC",
+      "-o",
+      "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-d12yrdzs/context.o",
+      "-c",
+      "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-100-slot-b/comparison/reference/character_coefficient_context.cpp"
+    ],
+    "link": [
+      "/usr/bin/c++",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-O3",
+      "-DNDEBUG",
+      "-Wl,-search_paths_first",
+      "-Wl,-headerpad_max_install_names",
+      "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-d12yrdzs/context.o",
+      "-o",
+      "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-d12yrdzs/context",
+      "virus/libvirusLib.a",
+      "synth/libsynthLib.a",
+      "resample/libresample.a",
+      "base/libbaseLib.a",
+      "-ldl",
+      "-framework",
+      "CoreAudio",
+      "dsp/dsp56kEmu/libdsp56kEmu.a",
+      "dsp/dsp56kBase/libdsp56kBase.a",
+      "dsp/asmjit/libasmjit.a",
+      "-lpthread"
+    ],
+    "binary_sha256": "022d0915c86084ccc3f68e41009cb694f8174f52453df92eb691e5f096c877d2",
+    "source_sha256": "988bac9c0640624d1fadb2eb9a76f1f985fd0099d616f363b396cbff7d749b3d"
+  },
+  "runner_build": {
+    "command": [
+      "c++",
+      "-std=c++17",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pedantic",
+      "-DDSP56300_DEBUGGER=0",
+      "-DASMJIT_STATIC",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-isystem",
+      "/Users/cnolet/Documents/New project 2/virion-mpc/private/gearmulator/source/cpu/dsp56300/source",
+      "-isystem",
+      "/Users/cnolet/Documents/New project 2/virion-mpc/private/gearmulator/source/cpu/dsp56300/source/asmjit/src",
+      "comparison/reference/character_coefficients_capture.cpp",
+      "/Users/cnolet/Documents/New project 2/virion-mpc/build/reference/dsp/dsp56kEmu/libdsp56kEmu.a",
+      "/Users/cnolet/Documents/New project 2/virion-mpc/build/reference/dsp/dsp56kBase/libdsp56kBase.a",
+      "/Users/cnolet/Documents/New project 2/virion-mpc/build/reference/dsp/asmjit/libasmjit.a",
+      "-lpthread",
+      "-o",
+      "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-b8ge4tqf/coefficients"
+    ],
+    "binary_sha256": "e26f3c1641b4d64ad83a96d8009638b87f1ff896cea5ad8298b0f31a730538cc",
+    "source_sha256": "42e7f80264bd8e0a14d96d359183f47c4053c49e5ae614bb209f81a95c9749de"
+  },
+  "rates": [
+    {
+      "sample_rate": 44100,
+      "resource_bytes": 272,
+      "resource_sha256": "6401573d37c6328d825e1824a62f84ba948f5efd0125c43c87cc2db2ef2ba880",
+      "context_sha256": "bee246681fb558a9b08c122141f566384ee5e81b580648ac3641b97d6c3b7261",
+      "seed_sha256": "fe7774319f7e4f17659d361ec82e0afbb00c2900f411f2516e9eb79bdac35dfc",
+      "plan_sha256": "a2b725f0d04188ecdfbcfdfc0a19e811a519bce6e4d6e8be4456cba889b54ba4",
+      "curve_results": 10,
+      "filter_stages": 13,
+      "diagnostics": {
+        "sha256": "963438da27737f9b09f2b6621b6a3d4f050a70d1f54538f8a3ac76df3ac90833",
+        "emulator_faults": 0,
+        "mmu_mappings": 2
+      },
+      "scratch_removed": true
+    },
+    {
+      "sample_rate": 48000,
+      "resource_bytes": 272,
+      "resource_sha256": "e2cf65de98215f3e46550e44ec891af6762a3965513c4de4f8e11eced33ad5b6",
+      "context_sha256": "7e4d1f376fea32963bafc761078b47a7b70a2a5881a8ecd405440b2b956ebfbb",
+      "seed_sha256": "c6ca0b63cb5636553936a8af4cf51ebbf8765c309e294597a803850442bdfd9b",
+      "plan_sha256": "a2b725f0d04188ecdfbcfdfc0a19e811a519bce6e4d6e8be4456cba889b54ba4",
+      "curve_results": 10,
+      "filter_stages": 13,
+      "diagnostics": {
+        "sha256": "e5e7f5206ae4fe367f34c2223eac9fd4eb7f68d3d8dfd60eef7c383d4eb76791",
+        "emulator_faults": 0,
+        "mmu_mappings": 2
+      },
+      "scratch_removed": true
+    }
+  ],
+  "validation": {
+    "runs": [
+      {
+        "name": "o2-build",
+        "exit": 0,
+        "seconds": 0.7830885839939583,
+        "command": [
+          "c++",
+          "-std=c++17",
+          "-O2",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic",
+          "-Iinclude",
+          "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/dsp-lab-ti2-completion-100/src/dsp_lab/include",
+          "tests/ti2_character_coefficients_test.cpp",
+          "-o",
+          "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-zodfn1tb/o2"
+        ],
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "o2-synthetic",
+        "exit": 0,
+        "seconds": 0.15164504200220108,
+        "command": [
+          "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-zodfn1tb/o2"
+        ],
+        "log_sha256": "5f07d13f55669256834e49f76d77a6741e3d344370e31e101c2b1dd5e614d765"
+      },
+      {
+        "name": "o2-actual-44100",
+        "exit": 0,
+        "seconds": 0.0046761670091655105,
+        "command": [
+          "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-zodfn1tb/o2",
+          "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-100-slot-b/private/ti2-completion-100/agent008/character-fixed-44100.bin"
+        ],
+        "log_sha256": "5f07d13f55669256834e49f76d77a6741e3d344370e31e101c2b1dd5e614d765"
+      },
+      {
+        "name": "o2-actual-48000",
+        "exit": 0,
+        "seconds": 0.004183207987807691,
+        "command": [
+          "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-zodfn1tb/o2",
+          "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-100-slot-b/private/ti2-completion-100/agent008/character-fixed-48000.bin"
+        ],
+        "log_sha256": "5f07d13f55669256834e49f76d77a6741e3d344370e31e101c2b1dd5e614d765"
+      },
+      {
+        "name": "ubsan-build",
+        "exit": 0,
+        "seconds": 0.8088134590070695,
+        "command": [
+          "c++",
+          "-std=c++17",
+          "-O2",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pedantic",
+          "-Iinclude",
+          "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/dsp-lab-ti2-completion-100/src/dsp_lab/include",
+          "-fsanitize=undefined",
+          "-fno-sanitize-recover=all",
+          "tests/ti2_character_coefficients_test.cpp",
+          "-o",
+          "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-zodfn1tb/ubsan"
+        ],
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "ubsan-synthetic",
+        "exit": 0,
+        "seconds": 0.1610813750012312,
+        "command": [
+          "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-zodfn1tb/ubsan"
+        ],
+        "log_sha256": "5f07d13f55669256834e49f76d77a6741e3d344370e31e101c2b1dd5e614d765"
+      },
+      {
+        "name": "ubsan-actual-44100",
+        "exit": 0,
+        "seconds": 0.012705707980785519,
+        "command": [
+          "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-zodfn1tb/ubsan",
+          "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-100-slot-b/private/ti2-completion-100/agent008/character-fixed-44100.bin"
+        ],
+        "log_sha256": "5f07d13f55669256834e49f76d77a6741e3d344370e31e101c2b1dd5e614d765"
+      },
+      {
+        "name": "ubsan-actual-48000",
+        "exit": 0,
+        "seconds": 0.008209374995203689,
+        "command": [
+          "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-zodfn1tb/ubsan",
+          "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-100-slot-b/private/ti2-completion-100/agent008/character-fixed-48000.bin"
+        ],
+        "log_sha256": "5f07d13f55669256834e49f76d77a6741e3d344370e31e101c2b1dd5e614d765"
+      },
+      {
+        "name": "extraction-tests",
+        "exit": 0,
+        "seconds": 0.08038591701188125,
+        "command": [
+          "/Users/cnolet/Documents/New project 2/shared-runtime-dsp/.venv/bin/python",
+          "tests/ti2_character_coefficient_extraction_test.py"
+        ],
+        "log_sha256": "6273232de4d3ef7acd4ecafa5c86beeeb974f56586b21089a2990b3f72facbe6"
+      }
+    ],
+    "scratch_removed": true
+  },
+  "cleanup": {
+    "context": {
+      "scratch_removed": true
+    },
+    "runner": {
+      "scratch_removed": true
+    }
+  },
+  "retained_private_root": "private/ti2-completion-100/agent008",
+  "retained_failures": [
+    {
+      "name": "rejected-absolute-table-hypothesis.log",
+      "sha256": "c8685d89c59fd2e863751a3adbe3db9f6942edfc19458fcbe5fdb8d98dbc89b5"
+    },
+    {
+      "name": "rejected-rate-row-stride.log",
+      "sha256": "9a50529beb0ed408d66af9bd9c358e6f32e826cdaf5c50a312c525445a524e08"
+    }
+  ],
+  "limits": [
+    "Only 44100 and 48000 contexts measured and accepted",
+    "No new native analytic coefficient generator",
+    "Lifecycle and wholegraph evidence owned by agent009",
+    "Float conversion, engine routing and full-patch/device qualification remain separate"
+  ]
+}

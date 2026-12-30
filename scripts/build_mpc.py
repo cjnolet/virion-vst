@@ -208,6 +208,15 @@ def main():
     run([ROOT/'build/mpc-adapter-test','--soft-destination-picker-test'],environment=testenv)
     run([compiler,*flags,ROOT/'tests/soft_destination_picker_test.cpp','-o',ROOT/'build/soft-destination-picker-test'])
     run([ROOT/'build/soft-destination-picker-test'])
+    run([ROOT/'build/mpc-adapter-test','--patch-volume-state-test'],environment=testenv)
+    run([compiler,*flags,'-I'+str(sdk/'framework'),
+         ROOT/'tests/ti2_performance_matrix_adapter_test.cpp',ROOT/'tests/allocation_probe.cpp',
+         '-o',ROOT/'build/ti2-performance-matrix-adapter-test'])
+    run([ROOT/'build/ti2-performance-matrix-adapter-test'],environment=testenv)
+    run([compiler,*flags,'-I'+str(sdk/'framework'),
+         ROOT/'tests/ti2_controller_lifecycle_adapter_test.cpp',ROOT/'tests/allocation_probe.cpp',
+         '-o',ROOT/'build/ti2-controller-lifecycle-adapter-test'])
+    run([ROOT/'build/ti2-controller-lifecycle-adapter-test'],environment=testenv)
     run([compiler,*flags,'-I'+str(sdk/'framework'),'-I'+str(ROOT/'include'),
          ROOT/'tests/preset_library_order_test.cpp',
          '-o',ROOT/'build/preset-library-order-test'])

@@ -1,0 +1,20 @@
+{
+  "scope": "Exact original scalar governor, ring meter and accounting; graph/source/retirement side-effect ownership separately required",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "include/virion/ti2_graph_budget.hpp": "b358fa32abc6025cc8b4cb44852c2b3fa93601184c4e02ba1c941d62fd6db30b",
+    "comparison/reference/graph_budget_check.cpp": "c18006e7a2d2e2ba8984471bd4ad14eb9eb99995378aa1e1e9fc6a390b34f582",
+    "tests/ti2_graph_budget_test.cpp": "1b87f42cd94ef6f117ec744d0a01fd7cd649de073b4079ed44d2e432a0e52ea6"
+  },
+  "native_o2": true,
+  "ubsan": true,
+  "allocation_check": true,
+  "original_cases": 303104,
+  "maximum_word_error": 0,
+  "original_mmu_mappings": 1,
+  "original_stderr": "",
+  "private_resource_sha256": "af2cf7729e3b9a3145d11ee29c7dc497673d6873bc0d9445176a6a1541f26e89",
+  "receipt_sha256": "eaf826387206739af01ce198aea6451a09f33009db34b2926d81374f40a76dae",
+  "scratch_removed": true,
+  "limits": "Original graph/retirement/quality side effects and full source/ring-service ownership remain integration dependencies; no whole audio or hardware claim."
+}

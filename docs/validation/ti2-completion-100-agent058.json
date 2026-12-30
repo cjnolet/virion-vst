@@ -1,0 +1,70 @@
+{
+  "scope": "Original dedicated Ring Modulator1 and common fixed-shape FX oscillator components with explicit shared/alias context; not complete Single playback",
+  "base_tree": "c50291b65f0a7f5eec6fd128ef97b81be224a34e",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "source_sha256": {
+    "include/virion/ti2_filterbank_ring.hpp": "7995e556d29007cca8cabf11d0ffe140577913b8ec521c332d65a5e4d3e3b151",
+    "include/virion/ti2_fx_oscillator.hpp": "b550b125c7a68fe413d668ca16102455779bf6409cc3555346a0497db3afde79",
+    "include/virion/ti2_character_graph.hpp": "28cbe284a83436f99cd5a3cb4330d53a873fed20f221349d96419c97ebc3e416",
+    "include/virion/ti2_word_output_resources.hpp": "8e6ebe09a2c32bc6d3092d99023a7bf5ba94a78994c1cd0bfd632165bbe3c0a5",
+    "include/virion/ti2_word_output_runtime.hpp": "cb9b9e8e2b27fb1eee42f01210f27171897c22343b7bdbc018e37873d9603758",
+    "include/virion/ti2_word_output_plan.hpp": "ac75fd834c4f612470de6162d963783f7c466e69961ee17d88934e5fdcdc490b",
+    "comparison/reference/filterbank_ring_check.cpp": "73d390d648b9347252d913a017912cf2912dd07d04248dcca2f952123242f538",
+    "research/check_filterbank_ring.py": "1761d7c06471d8d85fcc698a133b0174d52e92a5c1c996026aaac2c83a953844",
+    "research/extract_filterbank_ring.py": "7b4b2535045b574c6eeb36ba9df9c92cfffa00f63727f3fc84bb3e052d7ce22a",
+    "tests/ti2_filterbank_ring_test.cpp": "acbe535cdc8861926a54b24c152026cc3542d6f492a34ac5185520a472cc9c65",
+    "tests/ti2_word_output_test.cpp": "917daa02377f29d25c5b3c4f85bc9dcd8ab1366f9f9d04b7b8978db69b7dcd3e"
+  },
+  "resource_sha256": "d01e4fc3e71dfafeb7a22bc37d3b0263fb22740f36768d5880aa9b5a567d5b3c",
+  "original_libraries_sha256": {
+    "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+    "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+    "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+  },
+  "native_optimization": [
+    "O2",
+    "O1 UBSan"
+  ],
+  "render_allocations": 0,
+  "private_live_contexts": 16,
+  "live_context_sha256": {
+    "44100": "8876da2c518c5d14a175aefb408e8430c70cbe1c9b5d33b642b82f1df3733861",
+    "48000": "21e8f4a4dbb86d4871b56b96ce03dd990796a003aa5fa1d159ef59e79374d920"
+  },
+  "original_cohorts": [
+    {
+      "optimization": "O2",
+      "name": "original-test",
+      "mmu_mappings": 1,
+      "result": "PASS constructors=25941 visits=32768 control_words=3407600 phase_words=2802544 audio_words=2804728 state_words=327484 raw_primitive_words=8742380 high_fraction_contexts=393210 max_word_error=0 seed=580058",
+      "max_word_error": 0
+    },
+    {
+      "optimization": "O2",
+      "name": "original-live-test",
+      "mmu_mappings": 1,
+      "result": "PASS constructors=25941 visits=32768 control_words=3407600 phase_words=2802544 audio_words=2804728 state_words=327484 raw_primitive_words=8742380 high_fraction_contexts=393210 max_word_error=0 seed=580058",
+      "max_word_error": 0
+    },
+    {
+      "optimization": "O1 UBSan",
+      "name": "original-test",
+      "mmu_mappings": 1,
+      "result": "PASS constructors=25941 visits=32768 control_words=3407600 phase_words=2802544 audio_words=2804728 state_words=327484 raw_primitive_words=8742380 high_fraction_contexts=393210 max_word_error=0 seed=580058",
+      "max_word_error": 0
+    },
+    {
+      "optimization": "O1 UBSan",
+      "name": "original-live-test",
+      "mmu_mappings": 1,
+      "result": "PASS constructors=25941 visits=32768 control_words=3407600 phase_words=2802544 audio_words=2804728 state_words=327484 raw_primitive_words=8742380 high_fraction_contexts=393210 max_word_error=0 seed=580058",
+      "max_word_error": 0
+    }
+  ],
+  "scratch_removed": true,
+  "receipts_sha256": {
+    "final-o2.json": "ca8d0591a83cae409b269cf83c2c9db37f47e7a6e57c52452e307778a614cfde",
+    "final-ubsan.json": "89c0a1971b40f924fd6cfdc83b6efd1cadbd30e70c2aad971f9b6f2677cf6470"
+  }
+}

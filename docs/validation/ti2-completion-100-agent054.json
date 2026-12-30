@@ -1,0 +1,52 @@
+{
+  "agent": 54,
+  "identity": "/root/agent054_matrix_word_sources",
+  "base_tree": "50ab1cb83a5a9a9daa202cd81143bf96683d327f",
+  "scope": "Original dynamic/assigned matrix source scheduling and fixedpoint target updates; no-op destination callback cohort, not complete receiver/audio qualification",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "source_sha256": {
+    "include/virion/ti2_matrix_word_source.hpp": "d82867c5d20fb603eeef710f25d0569f8f4c5248238ebd50293230c5df54f9a6",
+    "include/virion/ti2_source_owner.hpp": "8adeaa8c54fbfd0b7b157898b43f7150b0fd3408d8c94f27f6f052d4814e9c59",
+    "comparison/reference/matrix_word_sources_check.cpp": "419c57de49befc7a32f62d44f88105566c9e26f122c42c529451e86d63efe556",
+    "research/extract_matrix_word_resources.py": "c96ebdcab6b28210ce8b695afc39f3a13bd02831f74be869cd9e5806a61c70cf",
+    "tests/ti2_matrix_word_source_test.cpp": "e718ab00fed1976176a4c677ff781a4ddfc2e3da5bbce4db8efe94f722bb1b76"
+  },
+  "original": {
+    "o2": true,
+    "ubsan": true,
+    "mmu_mappings": [
+      1,
+      1
+    ],
+    "independent_visits_per_run": 32768,
+    "continued_visits_per_run": 32768,
+    "compared_words_per_run": 53411840,
+    "maximum_word_error": 0,
+    "seed": 540054,
+    "destination_cohort": "Original no-op target callback; complete destination receiver algorithms remain unqualified"
+  },
+  "native": {
+    "o2": true,
+    "ubsan": true,
+    "checked_suites": [
+      "matrix_word_source",
+      "source_owner",
+      "lfo_remaining_wave"
+    ],
+    "allocation_tracked_transactions": 4096,
+    "allocations": 0,
+    "transactional_rejection": true,
+    "malformed_resources": true,
+    "callback_policy_test": "Native callback double; not original receiver evidence"
+  },
+  "scratch_removed": true,
+  "private_receipt_sha256": "827d3b852b111aeae10fb9a113e04c19b9fed004986246421e0fc1595bcb174c",
+  "remaining": [
+    "Full destination receiver and recursive feedback ownership",
+    "Live negative-note source cell publication",
+    "Complete P5648D receiver/audio continuation",
+    "Filter Repeat",
+    "Automatic normal streaming and MPC/hardware qualification"
+  ]
+}

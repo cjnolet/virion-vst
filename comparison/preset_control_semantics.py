@@ -41,6 +41,13 @@ def conditions(mode):
                   213:0,228:kind,229:64,257:0,258:0,275:0,282:0,
                   225:0,326:0,328:127,329:127,330:64,331:0},100)
                 for kind in ((0,20,21,22,23,24,25) if mode=='distortion-spice-static' else (0,13,15,17,18,19))]
+    if mode == 'single-channel-volume':
+        return [(f'channel-volume-{value}',{7:value,91:80,153:0},100)
+                for value in (127,96,64,32,1)]
+    if mode in ('single-balance','single-balance-source','single-balance-midi-source'):
+        route={192:8,193:3,194:127} if mode.endswith('-source') else {}
+        return [(f'balance-{value}',{8:value,91:80,153:0,504:1,505:0,506:127}|route,100)
+                for value in (64,0,32,96,127)]
     if mode in ('cabinet-distortion-order','cabinet-distortion-order-all'):
         return [(f'cabinet-order-d{kind}-c{character}',
                  {17:0,33:0,36:64,91:80,103:0,104:0,153:0,163:1,
@@ -128,7 +135,7 @@ def conditions(mode):
     raise ValueError('Unknown declared mode')
 
 
-def capture(args, identity, edits, velocity):
+def capture(args, identity, edits, velocity, *, final_readback=False):
     message=sine_patch();_,raw=decode_single(message);raw=bytearray(raw)
     controls=BASE | edits
     # The shared physical setters and their timing are identical for all arms.
@@ -146,6 +153,12 @@ def capture(args, identity, edits, velocity):
     if primed:
         assert max(int(row.split()[0]) for row in rows)<47104
         rows += [f'47104 parameter 153 {raw[153]}']
+    if args.mode=='single-balance-midi-source':
+        # Real MIDI CC8 and direct edit-buffer parameter8 are distinct ingress
+        # paths. Keep the target patch/readbacks identical while testing CC8's
+        # performance-controller source state before note-on.
+        assert max(int(row.split()[0]) for row in rows)<47104
+        rows += [f'47104 ti_cc 8 {raw[8]}']
     assert max(int(row.split()[0]) for row in rows)<ENTRY
     rows += [f'{ENTRY} note_on 65 {velocity}',f'{RELEASE} note_off 65 0']
     expected=bytearray(raw)
@@ -175,10 +188,13 @@ def capture(args, identity, edits, velocity):
                      load_program_overrides={153:0} if primed else {},
                      delayed_smooth_mode_frame=47104 if primed else None,
                      patch_sha256=sha256(patch),events_sha256=sha256(tape),status='starting')
+        if args.mode=='single-balance-midi-source':receipt['setup_midi_cc']={8:raw[8]}
         try:
             command=[args.reference,'render',args.firmware,patch,tape,RATE,FRAMES,BLOCK,wav,state]
             final_state=scratch/'final-state.syx'
-            final_readback=live or args.mode in ('distortion-dc-static','distortion-spice-static','distortion-spice-transfer','distortion-modern-static') or args.mode.startswith('cabinet-distortion-order')
+            final_readback=(final_readback or live or args.mode in ('distortion-dc-static','distortion-spice-static','distortion-spice-transfer','distortion-modern-static')
+                            or args.mode.startswith(('cabinet-distortion-order','single-'))
+                            or getattr(args,'require_final_readback',False))
             if final_readback:command.append(final_state)
             with log.open('w') as stream:
                 result=run_case(list(map(str,command)),stdout=stream,stderr=stream,timeout=120,check=False)
@@ -243,7 +259,7 @@ def main():
     parser.add_argument('--firmware',type=Path,required=True)
     parser.add_argument('--calibration',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
-    parser.add_argument('--mode',choices=('pilot','velocity','static-fx','matrix88','matrix88-live','phaser-mix','unison-lfo-phase','character-vintage3','character3-cascade','control-smooth-live','control-smooth-observe','control-smooth-startup','control-smooth-midi','control-smooth-pan','distortion-dc-live','distortion-dc-static','cabinet-distortion-order'),required=True)
+    parser.add_argument('--mode',choices=('pilot','velocity','static-fx','matrix88','matrix88-live','phaser-mix','unison-lfo-phase','character-vintage3','character3-cascade','control-smooth-live','control-smooth-observe','control-smooth-startup','control-smooth-midi','control-smooth-pan','distortion-dc-live','distortion-dc-static','cabinet-distortion-order','single-channel-volume','single-balance','single-balance-source','single-balance-midi-source'),required=True)
     parser.add_argument('--sample-rate',type=int,choices=(44100,48000),default=48000)
     args=parser.parse_args()
     RATE=args.sample_rate

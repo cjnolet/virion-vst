@@ -1,0 +1,89 @@
+{
+  "dependency_commit": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "scope": "Canonical storage/resource/startup components, explicit16-iteration original loop context, program selectors and frame save/load; not complete default callback replay, normal MIDI rendering or full-preset parity",
+  "builds": [
+    "O2",
+    "O1+UBSan"
+  ],
+  "checks_per_build": {
+    "startup": 25952085,
+    "resource_retirement": 75497280,
+    "linked_allocation": 4096,
+    "program_context": 36864,
+    "program_frame": 3805184
+  },
+  "original_loop_qualification": "Documented original DO-entry LA/LC and return stack followed by sixteen actual instruction-body visits and actual epilogue; separate from an unmodified whole-entry oracle.",
+  "unmodified_whole_entry_JIT": "Unresolved original backend null generated-code target; failed runs are retained and not counted as passes.",
+  "root_replay": [
+    {
+      "private_receipt": "agent095/root-canonical_startup-o2.json",
+      "sha256": "6f26b6cc628caf18e3b1ea96d171e071a5337d5d7b323ee7c51209243015a66b",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true
+    },
+    {
+      "private_receipt": "agent095/root-canonical_startup-ubsan.json",
+      "sha256": "df82b770ae966672f86531bb71b78e39c40c9d488819dbaddfa8891afea11999",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true
+    },
+    {
+      "private_receipt": "agent095/root-canonical_resource_chain-o2.json",
+      "sha256": "3d5cfd60b8fddeac11bf1c5a2c923995f2743927b6d1d59341bf532c5e5b9b29",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true
+    },
+    {
+      "private_receipt": "agent095/root-canonical_resource_chain-ubsan.json",
+      "sha256": "8035425ac78d15a784e4f6f976e4d4764556e38b6ff7b6168d235c415ffbbcd2",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true
+    },
+    {
+      "private_receipt": "agent095/root-program-frame-o2.json",
+      "sha256": "6a41bbc4252b814ae916239db5ccb5ee5b016b7d629cd4c9a63ca9b0d1e5b97e",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true
+    },
+    {
+      "private_receipt": "agent095/root-program-frame-ubsan.json",
+      "sha256": "431674a5226695264b2fdb61499b731b41c1c6d93879d6c948eb8dca2dfe003d",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true
+    },
+    {
+      "private_receipt": "root-linked-allocation/root-o2.json",
+      "sha256": "af6319e73514c4ad38e8124552dd00ce6b2113b6377a04b61d85cf4f42b79df3",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true
+    },
+    {
+      "private_receipt": "root-linked-allocation/root-ubsan.json",
+      "sha256": "afef547d553e4042d5084655cd5bb242c8c812079056a513c7b91f04d3c43d93",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true
+    },
+    {
+      "private_receipt": "agent096/root-context-o2.json",
+      "sha256": "c4c0f3cc327f71ac12b60146871ab1876f113ce09ea2f5d83f307bb3e649001e",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true
+    },
+    {
+      "private_receipt": "agent096/root-context-ubsan.json",
+      "sha256": "4e269448cf7073504875755e4c1d8e7ebd09b5f26522e0ed4be39c141a46afc1",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true
+    }
+  ]
+}

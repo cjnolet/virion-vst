@@ -1,0 +1,280 @@
+{
+  "scope": "Actual C79/37B dynamic matrix -> primary destination receiver callbacks and canonical physical side effects; no complete renderer or other destination-family claim",
+  "baseline_tree": "c22a8e7bd8025452d7617d65452d92cc831241fc",
+  "seed": 590059,
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "requested_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "vcs": "git"
+    }
+  },
+  "source_sha256": {
+    "include/virion/ti2_matrix_primary_receivers.hpp": "84b75f84e3d434886743b7fd44690ed843accd447f6e01b2fc002d839ee53628",
+    "comparison/reference/matrix_primary_receivers_check.cpp": "fdd75425182ab67c145876bad66a63718da9b9ac526d9b4471229b5f8dc46dad",
+    "research/check_matrix_primary_receivers.py": "d13e8bbf9551e209694cb66991212f68b141613d56d30b03e913d9dc89ff6c49",
+    "comparison/reference/primary_saw_source_check.cpp": "2fe9f2444671dfc9873e120184704603f22b27770f62c55a6b2c72752e1d7aa6",
+    "include/virion/ti2_matrix_word_source.hpp": "d82867c5d20fb603eeef710f25d0569f8f4c5248238ebd50293230c5df54f9a6",
+    "include/virion/ti2_primary_control_receivers.hpp": "93576971cdf5ebd8c2e2550928439cf874babac2f349aebb8fd0423a798729b0",
+    "include/virion/ti2_primary_control_frontend.hpp": "171249c4220364faad79ac5f6cc8649b88b2b097e0117653b057c15531cb8af0",
+    "tests/ti2_matrix_primary_receivers_test.cpp": "1ad1368ebd3785ca4ad7bb4131587fcf899965a1fbbbc36002d3681a35117d22"
+  },
+  "private_resources_sha256": {
+    "matrix.bin": "2dd9cf3d16e189495ce3d8651d254b738a33aee4155f70968e2cfbc84aa58c50",
+    "primary.bin": "58033c493a5882ff0d47afada57bb6112af41b8475c8e2a43946ea3e4b6cb9c5",
+    "metadata.bin": "9b6365933a286bc10b3e8530bb9738788ce542a4cd98412adedc7b005f083b60"
+  },
+  "libraries_sha256": {
+    "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+    "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+    "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+  },
+  "source_stable": true,
+  "scratch_removed": true,
+  "live_context_sha256": {
+    "context-44100.json": "8876da2c518c5d14a175aefb408e8430c70cbe1c9b5d33b642b82f1df3733861",
+    "context-48000.json": "21e8f4a4dbb86d4871b56b96ce03dd990796a003aa5fa1d159ef59e79374d920"
+  },
+  "new_original_words_per_optimization": 448135168,
+  "physical_rows": 55,
+  "primary_receivers": [
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    31,
+    33
+  ],
+  "native_optimization_modes": [
+    "O2",
+    "O1 UBSan"
+  ],
+  "render_allocations": 0,
+  "checks": [
+    {
+      "name": "o2-original-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "o2-original-test",
+      "exit": 0,
+      "diagnostics": {
+        "sha256": "49e74449d6faba8ef5de18594dc78dc2cfa5ae6905a5cbb6d61bf327368f6924",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "results": [
+        "PASS matrix_visits=32768 compared_words=206962688 independent_visits=16384 continued_visits=16384 live_contexts=0 max_word_error=0 seed=590059"
+      ]
+    },
+    {
+      "name": "o2-live-context-matrix-test",
+      "exit": 0,
+      "diagnostics": {
+        "sha256": "d4a84e224b3463be35a8457cbd3e4b32c9dd85acf51b130957eaf189b54e71de",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "results": [
+        "PASS matrix_visits=32768 compared_words=206962688 independent_visits=16384 continued_visits=16384 live_contexts=16 max_word_error=0 seed=590059"
+      ]
+    },
+    {
+      "name": "o2-continued-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "preserved-default-source",
+      "exit": 0,
+      "diagnostics": {
+        "sha256": "4f80c6fa77825066073269454e2a512b24cd9686114b4b29ed64ddb0aaaa8d74",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "results": [
+        "PASS original primary saw/pulse prefixes and continued source vectors=16384 compared_words=9404416 max_error=0"
+      ]
+    },
+    {
+      "name": "preserved-coupled-pitch-source",
+      "exit": 0,
+      "diagnostics": {
+        "sha256": "8443455c503984acbbbb0b61706a3042715d513cf02e7e5a662f766d76d3ced6",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "results": [
+        "receiver_nonzero_vectors=16384 coupled_pitch=1 high_pitch=1 receiver_chain=1 PASS original primary saw/pulse prefixes and continued source vectors=16384 compared_words=21266432 max_error=0"
+      ]
+    },
+    {
+      "name": "o2-continued-matrix-source",
+      "exit": 0,
+      "diagnostics": {
+        "sha256": "5d55984e6be08df022f4723c0582ff1bf1fdf1ff62ce2c0529cb1f70097ea5ec",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "results": [
+        "receiver_nonzero_vectors=16384 matrix_primary=1 coupled_pitch=1 high_pitch=1 receiver_chain=1 PASS original primary saw/pulse prefixes and continued source vectors=16384 compared_words=34209792 max_error=0"
+      ]
+    },
+    {
+      "name": "ti2_matrix_primary_receivers-o2-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ti2_matrix_primary_receivers-o2-test",
+      "exit": 0,
+      "results": [
+        "PASS actual primary destination policy, value-owned physical state, metadata guards, late rollback, source-owner integration and zero allocations"
+      ]
+    },
+    {
+      "name": "ti2_matrix_word_source-o2-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ti2_matrix_word_source-o2-test",
+      "exit": 0,
+      "results": [
+        "PASS canonical matrix sources, route aliases, feedback ordering, explicit receivers, source-owner rollback and zero allocations"
+      ]
+    },
+    {
+      "name": "ti2_primary_control_receivers-o2-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ti2_primary_control_receivers-o2-test",
+      "exit": 0,
+      "results": [
+        "PASS original primary raw control bounds, waveform fraction retention/base wrap, physical mix signs, parser/late-owner rejection and zero allocations"
+      ]
+    },
+    {
+      "name": "ti2_source_owner-o2-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ti2_source_owner-o2-test",
+      "exit": 0,
+      "results": [
+        "PASS original source-owner initialization/release/service/controls, zero allocations, unsupported branch atomicity"
+      ]
+    },
+    {
+      "name": "ubsan-original-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ubsan-original-test",
+      "exit": 0,
+      "diagnostics": {
+        "sha256": "49e74449d6faba8ef5de18594dc78dc2cfa5ae6905a5cbb6d61bf327368f6924",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "results": [
+        "PASS matrix_visits=32768 compared_words=206962688 independent_visits=16384 continued_visits=16384 live_contexts=0 max_word_error=0 seed=590059"
+      ]
+    },
+    {
+      "name": "ubsan-live-context-matrix-test",
+      "exit": 0,
+      "diagnostics": {
+        "sha256": "d4a84e224b3463be35a8457cbd3e4b32c9dd85acf51b130957eaf189b54e71de",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "results": [
+        "PASS matrix_visits=32768 compared_words=206962688 independent_visits=16384 continued_visits=16384 live_contexts=16 max_word_error=0 seed=590059"
+      ]
+    },
+    {
+      "name": "ubsan-continued-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ubsan-continued-matrix-source",
+      "exit": 0,
+      "diagnostics": {
+        "sha256": "5d55984e6be08df022f4723c0582ff1bf1fdf1ff62ce2c0529cb1f70097ea5ec",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "results": [
+        "receiver_nonzero_vectors=16384 matrix_primary=1 coupled_pitch=1 high_pitch=1 receiver_chain=1 PASS original primary saw/pulse prefixes and continued source vectors=16384 compared_words=34209792 max_error=0"
+      ]
+    },
+    {
+      "name": "ti2_matrix_primary_receivers-ubsan-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ti2_matrix_primary_receivers-ubsan-test",
+      "exit": 0,
+      "results": [
+        "PASS actual primary destination policy, value-owned physical state, metadata guards, late rollback, source-owner integration and zero allocations"
+      ]
+    },
+    {
+      "name": "ti2_matrix_word_source-ubsan-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ti2_matrix_word_source-ubsan-test",
+      "exit": 0,
+      "results": [
+        "PASS canonical matrix sources, route aliases, feedback ordering, explicit receivers, source-owner rollback and zero allocations"
+      ]
+    },
+    {
+      "name": "ti2_primary_control_receivers-ubsan-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ti2_primary_control_receivers-ubsan-test",
+      "exit": 0,
+      "results": [
+        "PASS original primary raw control bounds, waveform fraction retention/base wrap, physical mix signs, parser/late-owner rejection and zero allocations"
+      ]
+    },
+    {
+      "name": "ti2_source_owner-ubsan-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ti2_source_owner-ubsan-test",
+      "exit": 0,
+      "results": [
+        "PASS original source-owner initialization/release/service/controls, zero allocations, unsupported branch atomicity"
+      ]
+    }
+  ],
+  "private_receipt_sha256": "02c51437c3bebdff9d44048ba52fd66f1d66ff0b7e561a9b22dd3e2740ab09fc",
+  "primary_original_words_per_optimization": 241172480,
+  "repeated_live_context_words_per_optimization": 206962688,
+  "observed_live_context_records": 16,
+  "distinct_live_note_table_pairs": 1
+}

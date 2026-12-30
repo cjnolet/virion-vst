@@ -1,0 +1,81 @@
+{
+  "investigator": "096",
+  "status": "canonical_note_word_owners_qualified_source_and_router_bindings_remain",
+  "baseline_tree": "4f2d0926dd5466ff5310e2f2ec01149e0ecd0c8c",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_commit": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "original": {
+    "builds": [
+      "O2",
+      "O1+UBSan"
+    ],
+    "note_checks_per_build": 186936250,
+    "note_scenarios_per_build": 27776,
+    "arp_checks_per_build": 34366022,
+    "arp_scenarios_per_build": 40802,
+    "program_selector_checks_per_build": 36864,
+    "program_selector_scenarios_per_build": 12288,
+    "physical_control_checks_per_build": 2844672,
+    "physical_control_scenarios_per_build": 6144,
+    "genuine_mmu": true,
+    "stderr_empty": true,
+    "exact_unfitted_words_and_ordered_source_requests": true,
+    "source_entry_context": [
+      "physical",
+      "part",
+      "partY",
+      "Y1",
+      "Y0",
+      "X49238",
+      "N5",
+      "R5",
+      "M0",
+      "M6",
+      "M5",
+      "R6",
+      "M1",
+      "R3"
+    ],
+    "source_observation_cut": "P564CB only in source-dependent rows; other executed owners have no endpoint cuts"
+  },
+  "native": {
+    "zero_processing_allocations": true,
+    "canonical_memory_owner": true,
+    "eight_raw_counts": true,
+    "synchronous_arp_consumer": true,
+    "atomic_word_and_dependency_rollback": true,
+    "missing_memory_and_capacity_rollback": true,
+    "copy_reset_heap_rebinding": true,
+    "source_initializer": "explicit observation/rejection probe; not a synth"
+  },
+  "corrections": [
+    "actual P113/P24C selected/callee program identity",
+    "mutable raw Y1/Y0/context request return",
+    "nonempty P517A6 end-word visit",
+    "user-pattern R3 cursor propagation"
+  ],
+  "concrete_composition": [
+    "physical and direct-work admission/release",
+    "mono/hold/pedal/duplicate/retained keys",
+    "outer-Unison pairing/spread/phase cache",
+    "linked/raw allocation and work lists",
+    "original budget placement and stealing/retirement",
+    "P53BEB/P53BDC real resource plans and DMA arm/fill",
+    "P5419E with real P56119 clock owner",
+    "P53CDC queued playback/cancellation",
+    "P53292/P532AF private scale resources",
+    "P523EB/P523ED ring and pending peripheral"
+  ],
+  "remaining_bindings": {
+    "P564CB": "097 actual source initializer",
+    "P51AA9": "093 LiveOwner plus098 canonical scratch/context coordinator",
+    "P52CAD": "actual queued MIDI/control router"
+  },
+  "engine_endpoint_changes": false,
+  "normal_renderer_activation": false,
+  "full_audio_parity_claim": false,
+  "hardware_tested": false,
+  "cpu_measured": false,
+  "installed_or_restarted": false,
+  "private_evidence": "private/ti2-completion-100/agent096/"
+}

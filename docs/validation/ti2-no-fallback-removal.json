@@ -1,0 +1,232 @@
+{
+  "goal_complete": false,
+  "source_matrix_default_binding_complete": true,
+  "ordinary_midi_renderer_complete": false,
+  "scope": "Removed the canonical source initializer rejecting matrix default; bound native C79 source/destination processing into canonical Engine setup. Includes the earlier live custom-LFO physical lookup correction.",
+  "candidate_base_commit": "86c8168175c1c34a732f7e26135c4bc843c6597f",
+  "candidate_source_snapshot_sha256": "460f66d6ff4c1d5ee18e52dde97731d883723f583809efc264c7184ca30e7b01",
+  "dependency_commit": "22502a639b0f92634b7be846572f1e33f7096d29",
+  "source_sha256": {
+    "Makefile": "8978e872e12ac3618a661e4e5396a5d8ced7cf8feec2a56809e617721ee1391c",
+    "include/virion/engine.hpp": "5152ad7e6bf1e9e48818f72013966b0179c0051b9ad59c4021c48e8addceddea",
+    "include/virion/ti2_lfo_word_source.hpp": "f67e981f270fbff31117ac5a33ebb028c911b52616425611b2473b06e730f40e",
+    "include/virion/ti2_canonical_source_voice_init.hpp": "5e9a990b86dd5efd6770a5a0e8f81def1f0c9a816f76c60d7768acfe4b19471e",
+    "research/check_canonical_source_voice_init.py": "3d6f8eba8014cb71d42e0c672c36f0ad83162514639c47bbf1191fe9a166aa2b",
+    "comparison/reference/lfo_custom_canonical_check.cpp": "571261420187fac7a26ba857aecade97562dd15af387d0870ff8ae1041e5faeb",
+    "comparison/reference/canonical_source_matrix_check.cpp": "e614aab4d71052d946ddd032375dcd775d3df5e31ab14240b0f90a8b9c7d3984",
+    "tests/ti2_lfo_custom_canonical_test.cpp": "46edf32be4a29c95a51aab479c5ccafad053938c879f810192b09c6f95ae426f",
+    "tests/ti2_canonical_source_voice_init_test.cpp": "9149c2e1f101781e73366f3e843caa8701fa825737fa3d398c44524dfe7f5620",
+    "tests/ti2_canonical_control_receivers_test.cpp": "4090e763e81d7c0f1149699a2ef5adee1393301b54cc4d736abae1b4c039819b",
+    "docs/RUNTIME_DSP.md": "9af793c857b2c8c387c73aefc3d4cd399ef4e82fabb0618cfa1613012fa1ea8d",
+    "docs/research/ti2-no-fallback-removal.md": "e819495e49ffe3c0bbab7211d6154e5aab8647890ec1eb948bae5bdd67f4b492",
+    "docs/research/ti2-source-matrix-binding.md": "5a5565730717d97fcbaac28c491e420cd5f97bf4b9ea21a9fab7f5dbbb026405"
+  },
+  "qualified": [
+    {
+      "name": "custom-final-o2",
+      "scope": "Actual P4F579 with physical low16 descriptor aliases and current sample words; not complete source/matrix rendering",
+      "receipt_sha256": "80f02a4e6012a40001916390173f9ec33c44d3903d107b52ccf7b0b1802cd7ab",
+      "source_stable": true,
+      "scratch_removed": true,
+      "diagnostics": {
+        "sha256": "25e0669c9b1f2cd7341d4f53e0c029ed4011003eb31a5477da80bd09ccb9a0b9",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "results": [
+        "PASS canonical custom LFO exact_checks=81920 beyond_64_records=10240 outside_loader_atlas=12288 max_error=0"
+      ]
+    },
+    {
+      "name": "custom-final-ubsan",
+      "scope": "Actual P4F579 with physical low16 descriptor aliases and current sample words; not complete source/matrix rendering",
+      "receipt_sha256": "cfc445fbf82df4321d6e6cd60d34293e281c689be65bf267260758143b902d40",
+      "source_stable": true,
+      "scratch_removed": true,
+      "diagnostics": {
+        "sha256": "25e0669c9b1f2cd7341d4f53e0c029ed4011003eb31a5477da80bd09ccb9a0b9",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "results": [
+        "PASS canonical custom LFO exact_checks=81920 beyond_64_records=10240 outside_loader_atlas=12288 max_error=0"
+      ]
+    },
+    {
+      "name": "bound-controllers-o2",
+      "scope": "Actual uncut P564CB with fourteen controller/LFO/Panorama destinations and explicitly authored current custom-selector0; not all program states or ordinary playback",
+      "receipt_sha256": "9b3c764862ff716d7d84552b1c80fce650a006915d6904e14579d9fb4a6c4d6a",
+      "source_stable": true,
+      "scratch_removed": true,
+      "diagnostics": {
+        "sha256": "54faf9fadae19430ce04aeb272d1ba5b5e001533ac771e8c6aa8e3311511439d",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "results": [
+        "PASS actual uncut564CB with enabled/null C79 destinations=14 custom_selector=0 physical/shared seven-wave source initialization scenarios=4096 exact_checks=6649753 max_error=0"
+      ]
+    },
+    {
+      "name": "bound-controllers-ubsan",
+      "scope": "Actual uncut P564CB with fourteen controller/LFO/Panorama destinations and explicitly authored current custom-selector0; not all program states or ordinary playback",
+      "receipt_sha256": "642946acec1d76ed366d27fbad094cb11bff1fdccabacc356f66e2723a485aa8",
+      "source_stable": true,
+      "scratch_removed": true,
+      "diagnostics": {
+        "sha256": "54faf9fadae19430ce04aeb272d1ba5b5e001533ac771e8c6aa8e3311511439d",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "results": [
+        "PASS actual uncut564CB with enabled/null C79 destinations=14 custom_selector=0 physical/shared seven-wave source initialization scenarios=4096 exact_checks=6649753 max_error=0"
+      ]
+    },
+    {
+      "name": "bound-pan-o2",
+      "scope": "Actual uncut P564CB with positive/null C79 source-to-pan routes; not all matrix destinations or ordinary playback",
+      "receipt_sha256": "70912b53e322bae85146bbb8a8fef5975967222b1f87447cefba852a3eec4069",
+      "source_stable": true,
+      "scratch_removed": true,
+      "diagnostics": {
+        "sha256": "08c2fd36a074a9e777c1b7e5e5c177592afc040502fe8b239457ef20cdbde21f",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "results": [
+        "PASS actual uncut564CB with enabled/null C79 destinations=1 custom_selector=declared_pan_fixture physical/shared seven-wave source initialization scenarios=4096 exact_checks=6648935 max_error=0"
+      ]
+    },
+    {
+      "name": "bound-pan-ubsan",
+      "scope": "Actual uncut P564CB with positive/null C79 source-to-pan routes; not all matrix destinations or ordinary playback",
+      "receipt_sha256": "5bc07b7ce8c7ef4267478bc7ef2780aa539f1cfbd24bc2ba66ab313b9958cdd5",
+      "source_stable": true,
+      "scratch_removed": true,
+      "diagnostics": {
+        "sha256": "08c2fd36a074a9e777c1b7e5e5c177592afc040502fe8b239457ef20cdbde21f",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "results": [
+        "PASS actual uncut564CB with enabled/null C79 destinations=1 custom_selector=declared_pan_fixture physical/shared seven-wave source initialization scenarios=4096 exact_checks=6648935 max_error=0"
+      ]
+    },
+    {
+      "name": "bound-source-o2",
+      "scope": "Actual uncut564CB canonical source initializer with zeroC79 dispatch gate; enabled matrix join remains distinct",
+      "receipt_sha256": "fe9cd78fb8f3be0292b824173bd95e388df96092e1a13dc70c790cc1cc75c7ee",
+      "source_stable": true,
+      "scratch_removed": true,
+      "diagnostics": {
+        "sha256": "ea8859cb689ba67b320482292d1f48edbc5a63de789e74fe3b367f0bb0f9db6b",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "results": [
+        "PASS actual uncut564CB physical/shared seven-wave source initialization, pitch/noise/velocity/filter/envelopes scenarios=4096 exact_checks=6644839 max_error=0"
+      ]
+    },
+    {
+      "name": "bound-source-ubsan",
+      "scope": "Actual uncut564CB canonical source initializer with zeroC79 dispatch gate; enabled matrix join remains distinct",
+      "receipt_sha256": "c43d2a90efaaeca6512ec812f7bfa8717d6b839628d96a4517c040a1ecc7eaac",
+      "source_stable": true,
+      "scratch_removed": true,
+      "diagnostics": {
+        "sha256": "ea8859cb689ba67b320482292d1f48edbc5a63de789e74fe3b367f0bb0f9db6b",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "results": [
+        "PASS actual uncut564CB physical/shared seven-wave source initialization, pitch/noise/velocity/filter/envelopes scenarios=4096 exact_checks=6644839 max_error=0"
+      ]
+    }
+  ],
+  "combined_native_and_adapter": {
+    "receipt_sha256": "77e915061aaba2575f2f25ab6cd62fdc4f9d85abf8878345689c61684a69401a",
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true,
+    "checks": [
+      {
+        "name": "native-suite",
+        "exit": 0,
+        "log_sha256": "1c9eb66c69cafb6e967c0b7d4428cb7432d9fa4283cbb367481ce19dc7823709"
+      },
+      {
+        "name": "mpc_adapter-build",
+        "exit": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "mpc_adapter-test",
+        "exit": 0,
+        "log_sha256": "8a4b8f69d67b2fcda54bb33dbeed63b538b68056ece5a27d98fe046742fe1524"
+      },
+      {
+        "name": "mpc_parameter_order-build",
+        "exit": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "mpc_parameter_order-test",
+        "exit": 0,
+        "log_sha256": "0ee57b7a8b6433b22e0a93a6bf54731125885c709b42f9b4e8192db7ad6cbce8"
+      },
+      {
+        "name": "ti2_performance_matrix_adapter-build",
+        "exit": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "ti2_performance_matrix_adapter-test",
+        "exit": 0,
+        "log_sha256": "1ff7938ef0e8b5ff494c8f7f3c1a6786f7bfc30fe6f6896fafa621f4dfeec1dd"
+      },
+      {
+        "name": "ti2_controller_lifecycle_adapter-build",
+        "exit": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "ti2_controller_lifecycle_adapter-test",
+        "exit": 0,
+        "log_sha256": "1ff7938ef0e8b5ff494c8f7f3c1a6786f7bfc30fe6f6896fafa621f4dfeec1dd"
+      }
+    ]
+  },
+  "retained_failures": [
+    {
+      "receipt": "lfo-custom-o2-initial.json",
+      "sha256": "497e467988cb5a9ebc7fb184591c877d34f3001fb7ddcefe34dd1babc5c2fbbc",
+      "meaning": "Sandbox prevents genuine MMU mapping; not a qualified reference."
+    },
+    {
+      "receipt": "lfo-custom-o2-mmu.json",
+      "sha256": "30cd2007fabdea14e987454925079066cd7ef789e58a9dbefbaef42bee7dcd7b",
+      "meaning": "Authored sample data overwrite their descriptor through the original shared map; fixture corrected without changing DSP."
+    },
+    {
+      "receipt": "native-suite.json",
+      "sha256": "41d7d14f1990abcd2f1b5fb1d93b9910a89968341117d550281fc26d38cf2136",
+      "meaning": "Inherited control test omitted the implementation header for its register-aware interface; include corrected, assertions preserved, passing rerun retained."
+    },
+    {
+      "receipt": "engine-matrix-o2-initial.json",
+      "sha256": "127763b957b6cfa0925fc0226f209610557b6c93e0288bdb4c98e51863311693",
+      "meaning": "Engine fixture supplied an on-chip part where live-control setup requires an external retained part; actual external mapping tested afterward."
+    },
+    {
+      "receipt": "source-matrix-wide-o2.json",
+      "sha256": "db02ecb2fae16fd55e310b16617a0d73a4bf39e7a393c03e6d3d41a38e5c5e49",
+      "meaning": "Exploratory fourteen-target random-selector fixture faults the original at800000/800001 and rejects native case119. Its inherited scope label says pan; the retained source patch/replay records the actual fourteen targets. Not passing evidence."
+    }
+  ],
+  "limits": [
+    "The controller/LFO cohort explicitly authors current custom-selector0; it is not qualification of every program state.",
+    "The retained prior enabled-matrix case512 is not universally closed by these cohorts.",
+    "Complete ordinary MIDI-to-output integration, remaining engine-wide fallbacks, full-preset fidelity, SDK release-host and physical-device qualification remain open.",
+    "Changes are isolated; the existing recovery checkout is changing independently and was not overwritten."
+  ]
+}

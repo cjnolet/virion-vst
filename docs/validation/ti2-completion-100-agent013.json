@@ -1,0 +1,68 @@
+{
+  "schema": "virion-ti2-completion-100-agent013-v1",
+  "baseline_tree": "90553fe68a5f4d9aef030a8e99f46b6b609cfc3b",
+  "cohort": "isolated-original-interpreter-component",
+  "status": "bounded-exact-component-not-engine-admitted",
+  "original_equalities": {
+    "producer": 500000,
+    "phase": 100000,
+    "tempo": 7119,
+    "lifecycle": 40048,
+    "ordered_sequence": 65536,
+    "total": 712703
+  },
+  "source_sha256": {
+    "include/virion/ti2_musical_clock.hpp": "2a7e12f90acec96dd2e21b4720b427bbc8a8a6f5779261e1276012130c795a76",
+    "comparison/reference/musical_clock_check.cpp": "0e4624228330c6033cc8bf703c4eb70e9cfd1bd25234d17dd1083c4a7baa0703",
+    "tests/ti2_musical_clock_test.cpp": "1feb6524a4446148d4dfb59e44f88aa5c5692eb2c57479e7b979b4a10cc6825f"
+  },
+  "input_sha256": {
+    "internal.words": "684fe54fb4ca8f842337bee2bec2b2388776fc9519c08494626f30a8348893cd",
+    "program.words": "c191336af675992286adb1bfbefa06f813487a441e23e9282dee2d151a5acf82",
+    "Access Virus TI.bin": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a"
+  },
+  "checks": [
+    {
+      "name": "native-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "native-test",
+      "exit": 0,
+      "log_sha256": "c4dac101c486b49acd351d38a58548287c4f8a63dd37b23025d724d17a25dfc8"
+    },
+    {
+      "name": "ubsan-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ubsan-test",
+      "exit": 0,
+      "log_sha256": "c4dac101c486b49acd351d38a58548287c4f8a63dd37b23025d724d17a25dfc8"
+    },
+    {
+      "name": "oracle-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "oracle-test",
+      "exit": 0,
+      "log_sha256": "22867a23aaf28325378a77e0a35719dcd6df09dd9dc95e230c3905dbd4f91c36"
+    }
+  ],
+  "single_interpreter_mmu_setup": true,
+  "fullaudio_render": false,
+  "live_program_readbacks": false,
+  "scratch_removed": true,
+  "dependency": "explicit-development-override ../dsp-lab-ti2-completion-100/src/dsp_lab/include",
+  "limits": [
+    "Engine and scheduler ownership not integrated",
+    "No booted Y44 context captured here",
+    "MIDI-clock acquisition and internal dispatcher reciprocal outputs remain separate"
+  ],
+  "gearmulator_head": "451e71abb1bd4c7edb35d7fc7d514456270c7218",
+  "dsp_lab_head": "7fdcc3e4ae6e773a8223a68c13a86b2e2f5671ad"
+}

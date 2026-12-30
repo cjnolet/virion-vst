@@ -56,7 +56,9 @@ struct AnalogState {
  std::array<int32_t,5> value{}; // previous input, pre-shaper stage 1, stages 2/3/4
  int32_t substep(int32_t input,int32_t feedback,const AnalogCoefficients& c,unsigned poles){
   value[1]=filterWord(2*(int64_t(c.input)*input-int64_t(c.feedback)*feedback+int64_t(c.retain)*value[1]));
-  const auto x=filterWord(2*int64_t(c.drive)*value[1]*32768);
+  // Original ASL15 wraps the56-bit accumulator before its word transfer.
+  const auto driven=dsp_lab::sign_extend((uint64_t(2*int64_t(c.drive)*value[1])<<15)&0xffffffffffffffULL,56);
+  const auto x=filterWord(driven);
   const auto magnitude=x<0?-int64_t(x):int64_t(x);
   const auto shaped=filterWord(2*int64_t(x)*(int64_t{1}<<24)-2*int64_t(x)*magnitude);
   value[2]=filterWord(2*(int64_t(c.retain)*value[2]+int64_t(c.coupling)*shaped));

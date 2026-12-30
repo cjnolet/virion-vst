@@ -1,0 +1,47 @@
+{
+  "agent": 3,
+  "base_revision": "86c8168175c1c34a732f7e26135c4bc843c6597f",
+  "status": "bounded-recovered-control-implementation",
+  "implemented": "exact Filter Bank stored receiver words, including continuous signed24 endpoint law; model-topology classification",
+  "original_instruction_checks": {
+    "raw": 896,
+    "fractional_and_signed": 589824,
+    "pass_all": true
+  },
+  "original_audio_checks": {
+    "fresh_captures": 14,
+    "rate": 48000,
+    "types": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "mix": [
+      0,
+      127
+    ],
+    "all_initial_final_readbacks_match": true,
+    "all_two_mmu_zero_fault": true,
+    "full_stereo_endpoint_pairs_exact": 7,
+    "distinct_model_wav_hashes": 6,
+    "protocol_sha256": "6197162c5af71047ee3155262cafedc071fff25ad70e05c2feb7fb95e938b1fa"
+  },
+  "source_sha256": {
+    "include/virion/ti2_filterbank_controls.hpp": "c23ffdd731aa4da329c9af34665f331c082269ab93d37f2cac99653daa19239a",
+    "tests/ti2_filterbank_controls_test.cpp": "d512f70f5c196c1f06d6bb7d4d654e2be8e8f4a26a3eea8bd77aa7cbf557387f",
+    "comparison/reference/filterbank_controls_check.cpp": "dc65c79e37630b3d605f4ee8af2af39302f7e2ff026513d6fe174a76aa51828c",
+    "comparison/filterbank_receiver_probe.py": "a1642bf111c1256f5c68ceccab36f236d25c7152f76652cb4ff7f558dad64717",
+    "comparison/preset_control_semantics.py": "e1d59f53724d0960e66d458a5f303b4f19e0c814b1da51eb3f5e48e94b28db78"
+  },
+  "source_limits": [
+    "No Filter Bank audio algorithm replaced or approximate processor promoted",
+    "Fractional receiver-body equivalence does not establish original automation producer/scheduling",
+    "Insert Mix contrasts are one static control fixture per model; not whole-model sound equivalence",
+    "No hardware/CPU/listening qualification"
+  ],
+  "scratch_removed": true
+}

@@ -1,0 +1,51 @@
+{
+  "scope": "Original P938/P98D ordinary owner controls and A05 shapes; not full original voice/audio",
+  "loader_sha256": "1fd456eb3d3f6f9ec3048a68886a84ac1f98a4ef68a9beabbccb36af06f3ae13",
+  "source_sha256": "7eb0398341d8e270499b1238713321c62330d61d449cc198e16c275fd6431dcd",
+  "header_sha256": "475d2de6b2f7ca647062056727c95d2f3ff569f8f45fd9d09eb07eab7d219cd5",
+  "compile_status": 0,
+  "compile_stderr": "",
+  "status": 0,
+  "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS initializations=65536 A05_sections=32768 F1=32768 F2=32768 continued_pairs=2048 words=2749568 max_word_error=0 seed=380038\n",
+  "stderr": "",
+  "mmu_mappings": 1,
+  "scratch_removed": true,
+  "native": {
+    "scope": "Native filter owner lifecycle/gates and coefficient/routing composition, not original full voice/audio",
+    "runs": [
+      {
+        "name": "o2-compile",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "name": "o2",
+        "exit": 0,
+        "stdout": "PASS original filter-owner initialization/gates and generated F1/F2 callback composition; zero allocation\n",
+        "stderr": ""
+      },
+      {
+        "name": "ubsan-compile",
+        "exit": 0,
+        "stderr": ""
+      },
+      {
+        "name": "ubsan",
+        "exit": 0,
+        "stdout": "PASS original filter-owner initialization/gates and generated F1/F2 callback composition; zero allocation\n",
+        "stderr": ""
+      }
+    ],
+    "scratch_removed": true,
+    "source_sha256": "f9f2ee59df6f7c25593f8171e8512b97127611ab88f6b4d88b205306ce282df1"
+  },
+  "original_cases": {
+    "initializations": 65536,
+    "coefficient_sets": 32768,
+    "first_owners": 32768,
+    "second_owners": 32768,
+    "continued_pairs": 2048,
+    "compared_words": 2749568,
+    "maximum_word_error": 0
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "scope": "Original shared phase/64-cell-clear/feedback core and white-color source mix; not colored-noise processing or complete renderer",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "requested_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "vcs": "git"
+    }
+  },
+  "source_sha256": {
+    "include/virion/ti2_shared_noise_owner.hpp": "875cce70e6fbd503bc7ed8ca553440a4acd268ff3e546e08f35100ec9264f245",
+    "comparison/reference/shared_noise_owner_check.cpp": "aa5e3d4649b4ff23094ee6f57c60f4e9f4592ab33722345d24879da680ed45a7",
+    "tests/ti2_shared_noise_owner_test.cpp": "746bc2ed857b66a27b99ccab55c04fbeba1b86bb05d667106c47e3e80a130bce",
+    "research/check_shared_noise_owner.py": "07b46e59e1716e5529965d564fb335c7a44822837def648d3686b9991322ad4d"
+  },
+  "libraries_sha256": {
+    "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+    "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+    "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+  },
+  "scratch_removed": true,
+  "checks": [
+    {
+      "name": "o2-native-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "o2-native-test",
+      "exit": 0,
+      "results": [
+        "PASS shared noise ownership, phase wrap, exact64-cell clear, zero-amount null, rollback and zero allocations"
+      ]
+    },
+    {
+      "name": "o2-original-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "o2-original-test",
+      "exit": 0,
+      "results": [
+        "PASS operations=32768 phase=6554 clear=6554 feedback_external=6554 feedback_inplace=6553 white_mix=6553 checked_words=21527744 max_word_error=0 seed=560056"
+      ]
+    },
+    {
+      "name": "ubsan-native-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ubsan-native-test",
+      "exit": 0,
+      "results": [
+        "PASS shared noise ownership, phase wrap, exact64-cell clear, zero-amount null, rollback and zero allocations"
+      ]
+    },
+    {
+      "name": "ubsan-original-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ubsan-original-test",
+      "exit": 0,
+      "results": [
+        "PASS operations=32768 phase=6554 clear=6554 feedback_external=6554 feedback_inplace=6553 white_mix=6553 checked_words=21527744 max_word_error=0 seed=560056"
+      ]
+    }
+  ],
+  "private_receipt_sha256": "511b5ec4a96364d3eaedef63a6dbddc401cf7f183ef6ff8160c4ca09f2da0cf9"
+}

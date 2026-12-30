@@ -1,0 +1,33 @@
+{
+  "scope": "P938/P98D/P500CC complete current-word filter calls, A05, first and second source callbacks. Component boundary; normal Engine rendering qualification belongs to coordinator.",
+  "source_sha256": {
+    "include/virion/ti2_canonical_filter_voice.hpp": "8270a892b541bb36069595cd7059362e4859fd6ec378ec29d903430001facdea",
+    "include/virion/ti2_canonical_classic_filter.hpp": "e760dd2f61004b83cd53aea6a57dd64af7db60b862a02a4289684958f5e6570c",
+    "comparison/reference/canonical_classic_filter_check.cpp": "9a5491deea1bb273506f7faae9d5c2049fa813bb76359d6df829265c89062cec",
+    "research/check_canonical_classic_filter.py": "8800c1544b65b64e91d403022452757a9d36cc5517baf2788fd9eb7b34218691",
+    "tests/ti2_canonical_classic_filter_test.cpp": "9ee750a9931b1ef9f433ca14d0ccc676248efd985f092aa066bf8126cd9b0e4d"
+  },
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dependency_install": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "22502a639b0f92634b7be846572f1e33f7096d29",
+      "requested_revision": "22502a639b0f92634b7be846572f1e33f7096d29",
+      "vcs": "git"
+    }
+  },
+  "scratch_removed": true,
+  "scenarios": 16384,
+  "exact_checks": 15703842,
+  "max_error": 0,
+  "optimization": [
+    "O2",
+    "O1 UBSan"
+  ],
+  "boundary": "ordinary SR0 entry; all R/M/N/data/A/B output registers and current writable words; flags and stack not exported",
+  "retained_failures": [
+    "missing parallel final prefetch",
+    "TFR A,B fraction lost after ASR",
+    "ASL15 overflow condition evaluated by wrapped sign only"
+  ]
+}

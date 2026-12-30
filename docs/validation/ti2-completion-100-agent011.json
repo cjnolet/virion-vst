@@ -1,0 +1,38 @@
+{
+  "schema": "virion-ti2-character-runtime-boundary-v1",
+  "scope": "Original64-frame/shift6 gain context and native word-domain resource/vector ownership; normal float-bus/lifecycle admission remains open.",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "probe_sha256": "d3a58d1ac6cf2ff5c1524b6f9a07c2c4814ef29735287c7b6ec8efd1be542c8b",
+  "runtime_sha256": "9d7477f2e61a2a58a75ecee402dbc9fac918cf482f267bf17e57190446c17e7e",
+  "original": [
+    {
+      "rate": 44100,
+      "receipt_sha256": "c907502e98c12e921aaded96a94d0739040c1f6dc947fe69a8d337bf60e6dbc6",
+      "golden_sha256": "2a37453de073810d041842faf6229b3cd848ed1452e35cde9cec6335107c64aa",
+      "observed_sha256": "3326c49fe10d73d5d617bee339e20583e3f2e669a1116fb047359f27aaac8192",
+      "full_audio_exact": true,
+      "bass_target_records": 1536,
+      "all_dual_mmu_zero_fault": true
+    },
+    {
+      "rate": 48000,
+      "receipt_sha256": "4faf0785aab3af7af30ca913386b9baf7caf16f708abd8c478d5da33b6732d47",
+      "golden_sha256": "2a37453de073810d041842faf6229b3cd848ed1452e35cde9cec6335107c64aa",
+      "observed_sha256": "3326c49fe10d73d5d617bee339e20583e3f2e669a1116fb047359f27aaac8192",
+      "full_audio_exact": true,
+      "bass_target_records": 1536,
+      "all_dual_mmu_zero_fault": true
+    }
+  ],
+  "native": {
+    "receipt_sha256": "825c9e20976c018a15b4fa15d233e2b6bd982ec940bf2e0e6cb265e18861dec5",
+    "O2": true,
+    "UBSan": true,
+    "processing_allocations": 0
+  },
+  "open_gates": [
+    "Native FX float to original signed24 internal bus headroom/transfer",
+    "Original selector/program allocation, reuse, reset and tail policy",
+    "Full-chain placement/fidelity and host/MPC qualification"
+  ]
+}

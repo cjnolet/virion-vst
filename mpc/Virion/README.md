@@ -138,3 +138,9 @@ If every preset is silent, check the track's MIDI input and volume first.
 ## Build and verification
 
 See [Build Virion for MPC Standalone](../../docs/build.md#mpc-standalone).
+
+## Native DSP development
+
+The recovered native TI2 source/matrix binding and its verification are described
+in [the source/matrix report](../../docs/research/ti2-source-matrix-binding.md). The complete ordinary MIDI renderer and engine-wide
+fallback removal remain unfinished.

@@ -1,0 +1,56 @@
+{
+  "scope": "Original cache producer components and authentic static source0; not complete renderer or event-interleaved background service",
+  "published_dsp_lab": "cfa5e042513a51581ed205c051ff0a9b3a9352dc",
+  "modes": [
+    "O2",
+    "O1+UBSan"
+  ],
+  "exact_checks_per_mode": 110814073,
+  "cohorts": {
+    "lookup": 4096,
+    "pointer_invalidation": 64,
+    "aging": 256,
+    "pending_selection": 256,
+    "packed_decode": 313,
+    "metadata": 198,
+    "workspace_pairs": 64,
+    "source0_selector_sampler_vectors": 512
+  },
+  "rom_domain": {
+    "table_rows": 100,
+    "packed_nonzero_indices": [
+      1,
+      99
+    ],
+    "index0": "Authentic static5FB87 data; not silence",
+    "pending": "Distinct original5FB90, not a completed decoded entry"
+  },
+  "native_modes": [
+    "synthetic",
+    "authenticated private resource"
+  ],
+  "processing_allocations": 0,
+  "genuine_mmu": true,
+  "emulator_faults": 0,
+  "scratch_removed": true,
+  "source_sha256": {
+    "include/virion/ti2_wave_cache_producer.hpp": "3c68b92ebcf5c0694f3b7117cfd790e46a8227808329ae5233513fa6128ef9d9",
+    "include/virion/ti2_wave_cache_resources.hpp": "824630d4b5f8e5c39604ac15a6b826c8108b82ece2cc0c445800e9313a020b23",
+    "research/extract_wave_cache_producer.py": "7dbb9c88fc29d05d51fc70d9432d78d8514db56c2c57cb9911b10a34c593736b",
+    "tests/ti2_wave_cache_producer_test.cpp": "539b46885f67898b3afe436bfae345b95dabd48d10c0ece8382f90d4f026c98b",
+    "comparison/reference/wave_cache_producer_check.cpp": "3d0eae037ca2531d350b3d9d9093a50523c4f88238130de4ef75dec0e5534215",
+    "research/check_wave_cache_producer.py": "48eec14678884f171e6b856796f4fb68c2eff95a351df8c0f447e3e8c4bf8745"
+  },
+  "resource_and_reference_libraries_private": true,
+  "remaining": [
+    "Original event-interleaved multi-eviction DMA/resource scheduling",
+    "Full background budget loop and automatic renderer/compiler/cache integration",
+    "User-table loading producer not established by the ROM cohort",
+    "ARM/device stack, CPU and full preset acceptance"
+  ],
+  "private_receipts": [
+    "maintained-o2.json",
+    "maintained-ubsan.json"
+  ],
+  "failures_retained": true
+}

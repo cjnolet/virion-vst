@@ -81538,5 +81538,50 @@
     "hostName": "FX Ti2Distortion Quality Raw",
     "hostHidden": true,
     "nativeStorageOnly": true
+  },
+  {
+    "id": "ti2ControlSmoothMode",
+    "name": "Ti2Control Smooth Mode",
+    "field": "ti2ControlSmoothMode",
+    "expression": "ti2ControlSmoothMode",
+    "kind": "int",
+    "default": 0,
+    "min": 0,
+    "max": 20,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "hostHidden": true,
+    "nativeStorageOnly": true
+  },
+  {
+    "id": "ti2PatchVolumeControls",
+    "name": "Ti2Patch Volume Controls",
+    "field": "ti2PatchVolumeControls",
+    "expression": "ti2PatchVolumeControls",
+    "kind": "bool",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "hostHidden": true,
+    "nativeStorageOnly": true
+  },
+  {
+    "id": "ti2PatchVolumeRaw",
+    "name": "Ti2Patch Volume Raw",
+    "field": "ti2PatchVolumeRaw",
+    "expression": "ti2PatchVolumeRaw",
+    "kind": "int",
+    "default": 127,
+    "min": 0,
+    "max": 127,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "hostHidden": true,
+    "nativeStorageOnly": true
   }
 ]

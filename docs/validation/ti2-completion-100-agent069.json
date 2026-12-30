@@ -1,0 +1,166 @@
+{
+  "status": "passed",
+  "investigator": "069",
+  "baseline_tree": "ea4375ef0d80cbef1bc666cbc5b2200f1dea5e7b",
+  "scope": "Original negative-X64 Classic Reverb components, canonical PART+0x1B word-output ownership and ordered physical heap transactions; not complete Single playback",
+  "dependency_commit": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+  "published_install": true,
+  "development_include_override": false,
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "builds": [
+    {
+      "mode": "O2",
+      "private_receipt_sha256": "4d20b29231d8dbfad354f98d02763e838754dbef4e5ab3af00ef16008837e6f7",
+      "original_cohorts": [
+        {
+          "exact_words_or_full_register_values": 107156928,
+          "max_error": 0,
+          "mmu_mappings": 1,
+          "emulator_faults": 0,
+          "stderr_empty": true,
+          "aliased_heap_words": 8380416,
+          "forwarding_discriminating_controls": 64
+        },
+        {
+          "exact_words_or_full_register_values": 107156928,
+          "max_error": 0,
+          "mmu_mappings": 1,
+          "emulator_faults": 0,
+          "stderr_empty": true,
+          "aliased_heap_words": 8380416,
+          "forwarding_discriminating_controls": 64
+        }
+      ],
+      "actual_two_dsp_rate_contexts": 16,
+      "all_runs_exit_zero": true,
+      "native_suites": 11,
+      "private_resource_and_synthetic_contract_modes": true,
+      "scratch_removed": true,
+      "shared_headers_sha256": {
+        "runtime_addressing.hpp": "dd827994046c023069818cdb98d0acf2b1380a9175b97db0518ddc99d0e91083",
+        "runtime_memory.hpp": "cc7672e7f5d73645b093593c638bd003b87cbe9120a448dd6e215a740ee6cac6",
+        "runtime_integer.hpp": "4a0b6c4678f182580b98d7e7e8c677414eb2dd018e817fc8e7cd23b7a685ee0c",
+        "runtime_fixed_interpolation.hpp": "576b33cfdcd70f89a04172aa5cc569973727a212246d0a2442fd244c905db251"
+      },
+      "live_context_sha256": {
+        "44100": "ee65a6a7f084a880aa7fe1c902857c85abf30906da75eae5f4d757d3dab0b1e3",
+        "48000": "ecd13b24a97d2c7c4b046d1e30745f9df449a770a78cc224c9b07df45f68ac5b"
+      }
+    },
+    {
+      "mode": "O2+UBSan",
+      "private_receipt_sha256": "e209fa03ff2a979da0723db76a75ac272a7593508465a7421d531fb0427194b8",
+      "original_cohorts": [
+        {
+          "exact_words_or_full_register_values": 107156928,
+          "max_error": 0,
+          "mmu_mappings": 1,
+          "emulator_faults": 0,
+          "stderr_empty": true,
+          "aliased_heap_words": 8380416,
+          "forwarding_discriminating_controls": 64
+        },
+        {
+          "exact_words_or_full_register_values": 107156928,
+          "max_error": 0,
+          "mmu_mappings": 1,
+          "emulator_faults": 0,
+          "stderr_empty": true,
+          "aliased_heap_words": 8380416,
+          "forwarding_discriminating_controls": 64
+        }
+      ],
+      "actual_two_dsp_rate_contexts": 16,
+      "all_runs_exit_zero": true,
+      "native_suites": 11,
+      "private_resource_and_synthetic_contract_modes": true,
+      "scratch_removed": true,
+      "shared_headers_sha256": {
+        "runtime_addressing.hpp": "dd827994046c023069818cdb98d0acf2b1380a9175b97db0518ddc99d0e91083",
+        "runtime_memory.hpp": "cc7672e7f5d73645b093593c638bd003b87cbe9120a448dd6e215a740ee6cac6",
+        "runtime_integer.hpp": "4a0b6c4678f182580b98d7e7e8c677414eb2dd018e817fc8e7cd23b7a685ee0c",
+        "runtime_fixed_interpolation.hpp": "576b33cfdcd70f89a04172aa5cc569973727a212246d0a2442fd244c905db251"
+      },
+      "live_context_sha256": {
+        "44100": "ee65a6a7f084a880aa7fe1c902857c85abf30906da75eae5f4d757d3dab0b1e3",
+        "48000": "ecd13b24a97d2c7c4b046d1e30745f9df449a770a78cc224c9b07df45f68ac5b"
+      }
+    }
+  ],
+  "source_sha256": {
+    "include/virion/ti2_classic_reverb.hpp": "e72ff3d94ec89a99fc4319589b44decc44e2a6624f68ca302df8a30cb8d42cdd",
+    "include/virion/ti2_classic_delay.hpp": "4368075100b313cc88ee45d5492af654811687bc2e129e90c7b96d1cc18dfdcc",
+    "include/virion/ti2_word_output_runtime.hpp": "c5f974bd9b1c4da28df14a6e814ed8057892e23f07a04bf5aceec1d27be343e3",
+    "include/virion/ti2_word_output_resources.hpp": "30ac466f2ab893a3806b3fda1dde748b7da35d5538fc42116f96015cfd314fa5",
+    "include/virion/ti2_word_output_plan.hpp": "57dd67af44f03af8d3f45730dd9edca17c7fb26e84db4959d18704e55a8bb815",
+    "include/virion/ti2_main_graph_plan.hpp": "63774ad54fd2c664b2e9f2ddfdfe643fec5dc4297e26150ec3284dde79c029ca",
+    "research/extract_classic_reverb.py": "72a796280948232d9c1ecb94cb1467925487dcf16e2981957c010844d008441c",
+    "research/check_classic_reverb.py": "bc060b346b205dcde53acc5d1ea8d1f794e1e248ce213702cbbd21b636b8075a",
+    "comparison/reference/classic_reverb_check.cpp": "68ce577f9e2bcbdb68eadeb64cb2f36558a6f82a3f5dbbb8d7cf32038f8c9813",
+    "tests/ti2_classic_reverb_test.cpp": "25f7af1b9f8cc1df944add3e8aa49e9066242d84e2f3467b58aff19ca7b84f24",
+    "tests/ti2_word_output_test.cpp": "7f35836c68d997785b54e76445c76603d0e1adbfd9f3bf4965dd7c742ec920e8",
+    "tests/ti2_character_vintage3_test.cpp": "3d25055c0a0840aa21f81db872875cc0a4901c7ce524955bd286700edb65a7b3",
+    "tests/ti2_analog_boost_word_test.cpp": "4fe9fad7c764e085d39c836b1bdba50321ebb093de018579bae88b5108296a51",
+    "tests/ti2_character_widener_test.cpp": "bc88ca4682e49c0a3daab8331dd3d9c6737e4585d7efa9454c5548c5d477b699",
+    "tests/ti2_character_cabinet_test.cpp": "c7228f8c01a1c135ddaa74afe84da3398253506d1bf17c458ac2142674c0a5a2"
+  },
+  "cohorts": {
+    "whole_part_constructors": 4096,
+    "immediate_null_vectors": 4096,
+    "full_56_bit_predelay_ramp_contexts": 65536,
+    "complete_control_contexts_per_each_of_seven_producers": 131200,
+    "standalone_decay_and_damping_contexts": 131200,
+    "mode_contexts": 262272,
+    "lattice_vectors": 256,
+    "retained_full_64_frame_visits": 2048,
+    "ordered_delay_then_reverb_alias_cases": 64,
+    "raw511_producer_contexts": 131200,
+    "classic_only_callback_gate_preservation_contexts_per_body": 131200,
+    "actual_sample_rates": [
+      44100,
+      48000
+    ],
+    "all_high_fractional_words_distributed_over_four_profiles": true,
+    "retained_mix_zero_max_full_fraction_transitions": true,
+    "retained_mode_and_type_transitions": true,
+    "mono_stereo_silence_tails": true
+  },
+  "native_contracts": {
+    "unique_suites": 11,
+    "isolated_allocation_tracked_visits": 1024,
+    "aliasing_runtime_allocation_tracked_visits": 128,
+    "render_allocations": 0,
+    "reverb_graph_bytes": 66824,
+    "reverb_owner_bytes": 24,
+    "reverb_setup_buffers": 2,
+    "late_postmix_failure_rolls_back_entire_heap": true,
+    "ordered_forwarding_and_both_cache_refreshes": true,
+    "independent_copies": true,
+    "strict_observed_null_or_full_context": true,
+    "constructor_invalidates_both_allocation_caches": true,
+    "legacy_delay_effects_test_untouched": true
+  },
+  "placement": {
+    "descriptor": "563A9",
+    "main_site": "56576",
+    "callback": "50C8F",
+    "part_subregion_offset": 27,
+    "before_character": true,
+    "separate_later_signal_delay_receiver": 511,
+    "later_signal_delay_explicitly_unsupported": true,
+    "status_ordinal_preserved": 11,
+    "stage_ordinal_preserved": 14
+  },
+  "limits": [
+    "Actual allocator/DMA completion and automatic producer/scheduler integration remain explicit external inputs.",
+    "Positive audio markers arising from fractional Reverb-mode inputs are explicitly unsupported by this negative-branch Graph.",
+    "The separate raw511 late signal-delay graph remains unimplemented and is not an external-input exclusion.",
+    "Captured rate cells do not establish complete original global timing, preset audio, streaming or host equivalence.",
+    "No ARM/MPC CPU, hardware, release, installation or universal preset claim."
+  ],
+  "cleanup": {
+    "original_resources_seeds_binaries_and_scratch_removed": true,
+    "audio_files_written": false,
+    "private_failure_receipts_and_recipes_retained": true
+  }
+}

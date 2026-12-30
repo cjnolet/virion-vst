@@ -1,0 +1,249 @@
+{
+  "agent": "/root/agent065_character_cabinet",
+  "baseline_tree": "52b33a39852650497d374795c36b7d5cf48cda77",
+  "scope": "Exact Character8 Speaker Cabinet word graph and explicit word-output admission; not complete Single renderer",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "cohorts": {
+    "o2": {
+      "original_stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS contexts=32768 highFractionContexts=262140 controlWords=1179632 coefficientWords=2949080 audioWords=2804728 stateWords=720896 constructorWords=19456 maxError=0\n",
+      "original_stderr": "",
+      "source_sha256": "31bd6547e26f3d9e8b52c95f023bad1c47cb3bbd27d66a427c89dbb8cbd58fa3",
+      "binary_sha256": "594517e96b630cb6aa64d1c7f79b179dd74c5a2fce2c6c582130cdfa007706e3",
+      "resource_sha256": "720f29525099f1a8027674c987bf62e67f6352fb595f56b87febeaab0915fbca",
+      "libraries_sha256": {
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+      },
+      "actual_rate_contexts": 16,
+      "live_context_sha256": {
+        "44100": "8876da2c518c5d14a175aefb408e8430c70cbe1c9b5d33b642b82f1df3733861",
+        "48000": "21e8f4a4dbb86d4871b56b96ce03dd990796a003aa5fa1d159ef59e79374d920"
+      }
+    },
+    "ubsan": {
+      "original_stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS contexts=32768 highFractionContexts=262140 controlWords=1179632 coefficientWords=2949080 audioWords=2804728 stateWords=720896 constructorWords=19456 maxError=0\n",
+      "original_stderr": "",
+      "source_sha256": "31bd6547e26f3d9e8b52c95f023bad1c47cb3bbd27d66a427c89dbb8cbd58fa3",
+      "binary_sha256": "3e221c2dce6c28b822a537a60207ff87da2e71059196840fe84bf43780f9ecb6",
+      "resource_sha256": "720f29525099f1a8027674c987bf62e67f6352fb595f56b87febeaab0915fbca",
+      "libraries_sha256": {
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+      },
+      "actual_rate_contexts": 16,
+      "live_context_sha256": {
+        "44100": "8876da2c518c5d14a175aefb408e8430c70cbe1c9b5d33b642b82f1df3733861",
+        "48000": "21e8f4a4dbb86d4871b56b96ce03dd990796a003aa5fa1d159ef59e79374d920"
+      }
+    }
+  },
+  "native_suites": {
+    "o2": [
+      {
+        "name": "ti2_character_cabinet-build",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_character_cabinet-test",
+        "exit": 0,
+        "stdout": "PASS Speaker Cabinet controls, retained parallel histories, runtime rollback/copy and zero allocations\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_character_graph-build",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_character_graph-test",
+        "exit": 0,
+        "stdout": "PASS: original fixed-Character graph construction, persistent histories, gain lifecycle, vector-copy continuation, guarded updates and zero allocations\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_character_runtime-build",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_character_runtime-test",
+        "exit": 0,
+        "stdout": "PASS: fixed Character owned resources, original64 vectors, partition/copy continuation, guarded explicit construction and zero allocations\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_filterbank_vowel-build",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_filterbank_vowel-test",
+        "exit": 0,
+        "stdout": "PASS Vowel resources, full-range controls, ignored shapes, lifecycle/rollback and zero allocations\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_filterbank_ring-build",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_filterbank_ring-test",
+        "exit": 0,
+        "stdout": "PASS Ring1 controls/resources, retained guard/shared phase, dry first-word rounding, alias outputs, rollback and zero allocations\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_filterbank_frequency_shift-build",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_filterbank_frequency_shift-test",
+        "exit": 0,
+        "stdout": "PASS Frequency Shifter2 controls/resources,20 retained allpass sections, shared phase, alias outputs, rollback and zero allocations\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_analog_boost_word-build",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_analog_boost_word-test",
+        "exit": 0,
+        "stdout": "PASS Analog Boost continuous controls, retained guard/history, atomic runtime admission and zero allocations\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_word_output-build",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_word_output-test",
+        "exit": 0,
+        "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+        "stderr": ""
+      }
+    ],
+    "ubsan": [
+      {
+        "name": "ti2_character_cabinet-build",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_character_cabinet-test",
+        "exit": 0,
+        "stdout": "PASS Speaker Cabinet controls, retained parallel histories, runtime rollback/copy and zero allocations\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_character_graph-build",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_character_graph-test",
+        "exit": 0,
+        "stdout": "PASS: original fixed-Character graph construction, persistent histories, gain lifecycle, vector-copy continuation, guarded updates and zero allocations\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_character_runtime-build",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_character_runtime-test",
+        "exit": 0,
+        "stdout": "PASS: fixed Character owned resources, original64 vectors, partition/copy continuation, guarded explicit construction and zero allocations\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_filterbank_vowel-build",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_filterbank_vowel-test",
+        "exit": 0,
+        "stdout": "PASS Vowel resources, full-range controls, ignored shapes, lifecycle/rollback and zero allocations\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_filterbank_ring-build",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_filterbank_ring-test",
+        "exit": 0,
+        "stdout": "PASS Ring1 controls/resources, retained guard/shared phase, dry first-word rounding, alias outputs, rollback and zero allocations\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_filterbank_frequency_shift-build",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_filterbank_frequency_shift-test",
+        "exit": 0,
+        "stdout": "PASS Frequency Shifter2 controls/resources,20 retained allpass sections, shared phase, alias outputs, rollback and zero allocations\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_analog_boost_word-build",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_analog_boost_word-test",
+        "exit": 0,
+        "stdout": "PASS Analog Boost continuous controls, retained guard/history, atomic runtime admission and zero allocations\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_word_output-build",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_word_output-test",
+        "exit": 0,
+        "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+        "stderr": ""
+      }
+    ]
+  },
+  "scratch_removed": true,
+  "no_audio_or_tables_shipped": true,
+  "source_sha256": {
+    "include/virion/ti2_character_cabinet.hpp": "70d64f5753b05c58ed86d2ae7409b755f8730915097c227c331bf88c995c2bb5",
+    "research/extract_character_cabinet.py": "d029ac12ec2c8c83d624e66a0ee30e847cae2c5c5777870f9e0a1d5425fc68db",
+    "research/check_character_cabinet.py": "6984d36016b6383c5cfb57d0b1a27d8cbdcf0530808cb45781326f45912a24dc",
+    "comparison/reference/character_cabinet_check.cpp": "31bd6547e26f3d9e8b52c95f023bad1c47cb3bbd27d66a427c89dbb8cbd58fa3",
+    "tests/ti2_character_cabinet_test.cpp": "16658cf30e9b9ebf2704fbb94a2fc3f66116e0eefc5dc47e4df78320fd968583"
+  }
+}

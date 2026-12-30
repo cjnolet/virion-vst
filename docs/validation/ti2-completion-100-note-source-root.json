@@ -1,0 +1,105 @@
+{
+  "scope": "Integrated canonical note/Unison, corrected arpeggiator and voice initialization components; no normal renderer or enabled C79 provider claim.",
+  "dependency_commit": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "components": [
+    {
+      "name": "note-owner",
+      "exact_checks_per_build": 186936250,
+      "scenarios_per_build": 27776,
+      "root_replay": [
+        {
+          "build": "o2",
+          "private_receipt": "agent096/root-note-o2.json",
+          "sha256": "5617518c8f56cc8c79b6ab264e43e5f4be5885824faaf187d993ea5afe4647f8",
+          "source_stable": true,
+          "scratch_removed": true,
+          "passed": true
+        },
+        {
+          "build": "ubsan",
+          "private_receipt": "agent096/root-note-ubsan.json",
+          "sha256": "f1541aab27880210958a5e8ba8dfde7f2d1cc9b8b78a0e95117520d99b587939",
+          "source_stable": true,
+          "scratch_removed": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "arpeggiator",
+      "exact_checks_per_build": 34366022,
+      "scenarios_per_build": 40802,
+      "root_replay": [
+        {
+          "build": "o2",
+          "private_receipt": "agent096/root-arp-o2.json",
+          "sha256": "424d9b519ceb61d4148b35cc683e515849081d87d92a768e9787053ef523aab4",
+          "source_stable": true,
+          "scratch_removed": true,
+          "passed": true
+        },
+        {
+          "build": "ubsan",
+          "private_receipt": "agent096/root-arp-ubsan.json",
+          "sha256": "7021775d130c98e0c2dc93162a5ca854a8d75fe2d2c05f9f18f1db906d625712",
+          "source_stable": true,
+          "scratch_removed": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "LFO-initialization",
+      "exact_checks_per_build": 18313216,
+      "scenarios_per_build": 12288,
+      "root_replay": [
+        {
+          "build": "o2",
+          "private_receipt": "agent097/root-canonical_lfo_initialization-o2.json",
+          "sha256": "5cc22c7deebd0cb2c92f9fbde639629c3e17ad268dbb235b042292193ebf4613",
+          "source_stable": true,
+          "scratch_removed": true,
+          "passed": true
+        },
+        {
+          "build": "ubsan",
+          "private_receipt": "agent097/root-canonical_lfo_initialization-ubsan.json",
+          "sha256": "a450e7be42542cdea454359336201ca560344321c02c63c35a7cd4351fb8a699",
+          "source_stable": true,
+          "scratch_removed": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "voice-initialization",
+      "exact_checks_per_build": 6644839,
+      "scenarios_per_build": 4096,
+      "root_replay": [
+        {
+          "build": "o2",
+          "private_receipt": "agent097/root-canonical_source_voice_init-o2.json",
+          "sha256": "49ab24fe69fa117ae964feba83276c4929ad91b052b5638399721f3e968b7d73",
+          "source_stable": true,
+          "scratch_removed": true,
+          "passed": true
+        },
+        {
+          "build": "ubsan",
+          "private_receipt": "agent097/root-canonical_source_voice_init-ubsan.json",
+          "sha256": "d40b2ab1cd2039532b0e43b81526d3cd49e04aaff63db4c1c1cd47a43001c7ac",
+          "source_stable": true,
+          "scratch_removed": true,
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "remaining_contracts": [
+    "Enabled C79 dynamic matrix provider and callback scratch propagation",
+    "Exact shared note-flush and queued router binding",
+    "Complete canonical frame/program/voice/effects/output renderer",
+    "Remaining filter and control families",
+    "Full preset and wrapper qualification"
+  ]
+}

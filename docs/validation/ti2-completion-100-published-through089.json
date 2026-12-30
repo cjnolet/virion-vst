@@ -1,0 +1,53 @@
+{
+  "dependency_commit": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "dependency_version": "1.2.0.dev8",
+  "fresh_remote_install_all_headers_verified": true,
+  "shared_qualification": {
+    "private_receipt": "addressing-combined-shared-final/receipt.json",
+    "unittests": 172,
+    "optional_skips": 3,
+    "cmake_tests": 21,
+    "wheel_sdist": true,
+    "installed_Virion_FFT": true,
+    "installed_find_package": true,
+    "source_stable": true,
+    "scratch_removed": true
+  },
+  "installed_pin_component_replay": [
+    {
+      "private_receipt": "agent087/root-published-both.json",
+      "sha256": "7afb59968b71a2f41fd91c503be4b443a1b3a75fb119f5bce3cff906a347b4da",
+      "passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "agent089/root-published-o2.json",
+      "sha256": "c8e539538c4c6cdb62a13c2c39334148d24207ea91d1fd5f1d2256d5ae2deaf0",
+      "passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "agent089/root-published-ubsan.json",
+      "sha256": "3a55b1982d5726074bbaffbc001a8e981a030759a88a8579af34aeea5fe02441",
+      "passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    }
+  ],
+  "original_checks_per_build": {
+    "addressing_FFT_frame_actual_ROM_pipeline": 365203471,
+    "program_allocation_relocation_bootstrap": 103769600
+  },
+  "actual_ROM_pipeline": {
+    "packed_sources": 99,
+    "authored_frames": 1014,
+    "exact_word_and_state_comparisons": 312240207,
+    "stores": 14946704,
+    "max_stores_per_frame": 19993
+  },
+  "authentic_source_zero": "Separately supplied by086 static1025-word firmware waveform; not included in99 packed-source frame count.",
+  "scope": "Original component and native transaction equivalence. Complete compiler/resource/event orchestration, normal source/voice renderer, live control/matrix/quality/Unison/MIDI and full-preset/hardware acceptance remain under integration.",
+  "cleanup": "Temporary builds/packages removed. Absorbed isolated shared-helper linked worktree removed after reverse-patch verification; common Git store preserved."
+}

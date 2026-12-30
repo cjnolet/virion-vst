@@ -1,0 +1,43 @@
+{
+  "status": "development_component_pass_pending_published_divider",
+  "word_error": 0,
+  "original_words_per_cohort_per_build": 22222848,
+  "builds": [
+    "O2",
+    "O1+UBSan"
+  ],
+  "cohorts": [
+    "generated",
+    "16 actual Y43 words; generated other state"
+  ],
+  "coherent_graph_visits_per_cohort": 2048,
+  "generated_conditional_evaluations": 9039,
+  "generated_conditional_skips": 1849,
+  "generated_saw_visits": 9238,
+  "sampled_y43_conditional_evaluations": 9019,
+  "sampled_y43_conditional_skips": 1880,
+  "sampled_y43_saw_visits": 9187,
+  "native_modes": [
+    "synthetic",
+    "actual private resources"
+  ],
+  "allocation_tracked_visits_per_native_mode": 512,
+  "allocation_count": 0,
+  "shared_divider_header_sha256": "faa6f997498304fe734611d29bb1e08f62cebad857f2d3867dfedd0412b797b9",
+  "source_sha256": {
+    "include/virion/ti2_hypersaw_word_source.hpp": "e4af6c4a1ff7dbe335fc5e071cba59d3bab3750e7e15076e12a0d92da80e10c2",
+    "include/virion/ti2_advanced_control_descriptors.hpp": "2b46c20d33b9ef6ea960ae9c2c4cec0aad1907087a68c1ad05c5eeadf391a1c6",
+    "include/virion/ti2_wavetable_word_source.hpp": "845b337e0bc5f73e42beed01b95283d4d8d02ab8e2bda39376735766277ec4e5",
+    "comparison/reference/hypersaw_word_source_check.cpp": "ffcaa04889a3d1f5e034a801d919949271242993e55e5871c5ed32a23013d1fa",
+    "research/check_hypersaw_word_source.py": "c8c1fe793cf5b03f5ef9a560f756280e237956a54b167176db66bbbba16c3a18",
+    "research/extract_hypersaw_word_source.py": "ad6967513722f3bbcde4554225e9e749a0465f3360b2f6ed67a7905633622b8c",
+    "tests/ti2_control_hypersaw_source_test.cpp": "96a06ade159ffdfe045b6622d65511bd8d9e1253ebffeb780c7e03ffe26209de"
+  },
+  "receipts": {
+    "qualified-o2.json": "58e524e00c6477d22bba3bbd14f57b55854e1749c75dc32f655cd93a9c2736c5",
+    "qualified-ubsan.json": "cfa80ecaeb894172fc2107ad46c83101f501f4dbbeb32100c201b4bbe81e8e38",
+    "wavetable-common-pitch-regression.json": "5457ef8fe604af1dfa1c4c1c47c8cc770e2dbf3ee41f7c8ac73fe53b89c9fe37"
+  },
+  "no_full_normal_playback_claim": true,
+  "normal_dispatch_quality_unison_scheduling_pending": true
+}

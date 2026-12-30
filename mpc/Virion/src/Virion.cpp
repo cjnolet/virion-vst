@@ -350,6 +350,13 @@ public:
             return;
         }
         const bool tiControl=isMirroredTIControl(index);
+        // Explicit native level edits replace original A91 provenance. Bulk
+        // state/program replay and unchanged host echoes preserve authored raw
+        // controls; the Engine snapshot API treats that metadata as authority.
+        if(index==kPatchGainIndex && !loadingBrowser_ && !choiceRestoreInProgress() &&
+           index!=publishingParameter_.load() &&
+           getNormalised(index)!=visualObserved_[size_t(index)].load(std::memory_order_acquire))
+            publishParameter(kTIPatchVolumeControlsIndex,0);
         if(isRetiredLegacyModulationParameter(index)) {
             values_[size_t(index)]->store(0,std::memory_order_relaxed);
 #ifdef VIRION_ADAPTER_TEST
@@ -1118,6 +1125,9 @@ public:
             audioSettings_.pendingControllers[i]=pending;
             if(pending>=0)softControllers_[i].store(pending,std::memory_order_release);
         }
+        for(size_t row=0;row<tiMatrixSourceEvents_.size();++row)
+            audioSettings_.matrixSourceEvents[row]=tiMatrixSourceEvents_[row].load(std::memory_order_acquire);
+        audioSettings_.singleProgramLoadEvent=singleProgramLoadEvents_.load(std::memory_order_acquire);
         audioSettings_.bpm=ctx.transport.tempoValid?ctx.transport.bpm:120;
         audioSettings_.playing=ctx.transport.playing;
         audioSettings_.workers=uint8_t(engineWorkerCountRequested());
@@ -1690,6 +1700,7 @@ public:
         if(restored && savedSharedChoiceOpen_ && savedSharedChoiceOwner_>=0 &&
            savedSharedChoiceOwner_<int(kChoicePanelBindings.size()))
             openSharedChoice(savedSharedChoiceOwner_,savedSharedChoiceCursor_);
+        if(restored)singleProgramLoadEvents_.fetch_add(1,std::memory_order_release);
         tiMatrixEditSequence_.fetch_add(1,std::memory_order_release);
         return restored;
     }
@@ -1760,6 +1771,7 @@ public:
     }
 #ifdef VIRION_ADAPTER_TEST
     const virion::Patch& audiblePatch() const {return engine_.patch();}
+    auto audibleMatrixControllerSlot(unsigned slot) const {return engine_.tiMatrixControllerSlot(slot);}
     unsigned audiblePatchComplexity() const {return engine_.patchComplexity();}
     float previewSoftKnobNormal(int slot)const {return softKnobNormal(softSoundTarget(slot));}
     bool previewSoftKnobEnabled(int slot)const {return softSoundTarget(slot)!=virion_ti_soft::unavailable;}
@@ -2284,6 +2296,7 @@ private:
             syncMonoSwitch();
             stateLoadPending_.store(true,std::memory_order_release);
         }
+        singleProgramLoadEvents_.fetch_add(1,std::memory_order_release);
         committedProgram_.store(program,std::memory_order_release);
         syncMatrixView();
         tiMatrixReadbacksDirty_.store(false,std::memory_order_release);
@@ -2666,11 +2679,14 @@ private:
         queueHostUpdate(kTISoftTransposeIndex);
         tiMatrixEditSequence_.fetch_add(1,std::memory_order_release);
     }
-    void applySoftController(size_t index, int value) {
+    void applySoftController(size_t index, int value,bool notifyMatrix=true) {
         forEachRenderBank([&](virion::Engine& bank) {
             if(index==13)bank.aftertouch(value/127.0);
-            else if(index==14)bank.midiController(7,value/127.0);
-            else bank.midiController(virion::tiMatrixControllers[index],value/127.0);
+            else {
+                const auto controller=index==14?7:virion::tiMatrixControllers[index];
+                if(notifyMatrix)bank.midiControllerByte(controller,unsigned(value));
+                else bank.restoreNativeControllerByte(controller,unsigned(value));
+            }
         });
     }
     float softKnobNormal(int target)const {
@@ -2942,7 +2958,7 @@ private:
             if(available) {
                 const bool changed=param(index).toNormalised(plain)!=visualObserved_[size_t(index)].load(std::memory_order_acquire);
                 writeChoiceUI(index,plain);
-                if(changed || (!sourceEdit && fromChoice &&
+                if(sourceEdit || changed || (!sourceEdit && fromChoice &&
                     !virion::hasTIMatrixDestination(unsigned(getInt(kTIRawMatrixSlots[target.slot].destinations[target.leg])))))
                     writeTIMatrixRaw(target);
             } else restoreMirror();
@@ -2964,8 +2980,10 @@ private:
             [this](int index,float plain){publishParameter(index,plain);});
         const auto& controls=kTIMatrixSlots[target.slot];
         const auto& raw=kTIRawMatrixSlots[target.slot];
-        if(target.field==virion_ti_matrix::Field::source)
+        if(target.field==virion_ti_matrix::Field::source) {
             writeChoiceUI(controls.source.label,get(raw.source));
+            tiMatrixSourceEvents_[target.slot].fetch_add(1,std::memory_order_release);
+        }
         else if(target.field==virion_ti_matrix::Field::destination)
             writeChoiceUI(controls.destinations[target.leg].label,get(raw.destinations[target.leg]));
         tiMatrixEditSequence_.fetch_add(1,std::memory_order_release);
@@ -5084,6 +5102,8 @@ private:
     using ControllerValues=std::array<int,15>;
     struct AudioSettings {
         ControllerValues controllers{},pendingControllers{};
+        std::array<uint64_t,6> matrixSourceEvents{};
+        uint64_t singleProgramLoadEvent=0;
         double bpm=120,width=1;
         int master=kMasterVolumeUnity,patchStatus=0;
         unsigned sourceMask=0;
@@ -5356,8 +5376,10 @@ private:
             bool nextReady=status==0;
             forEachRenderBank([&](virion::Engine& bank) {
                 bank.setSourcePhaseRoutingMask(settings.sourceMask);
-                if(status==0 && !bank.setPatch(*patch))nextReady=false;
+                if(status==0 && !(settings.singleProgramLoadEvent!=renderSingleProgramLoadEvent_?
+                    bank.loadSingleProgram(*patch):bank.setPatch(*patch)))nextReady=false;
             });
+            if(nextReady)renderSingleProgramLoadEvent_=settings.singleProgramLoadEvent;
             if(!nextReady && status==0)status=5;
             resourceStatus_.store(status,std::memory_order_release);
             const bool eligible=nextReady && engine_.supportsParallelVoiceBanksWithSharedArpeggiator(true);
@@ -5379,12 +5401,22 @@ private:
             }
             if(!nextReady || !ready_.load(std::memory_order_relaxed)) {
                 panicRenderBanks();
-                for(size_t i=0;i<settings.controllers.size();++i)applySoftController(i,settings.controllers[i]);
+                for(size_t i=0;i<settings.controllers.size();++i)applySoftController(i,settings.controllers[i],false);
                 outputRate_.reset();
             }
             ready_.store(nextReady,std::memory_order_release);
             publishRenderNoteBudget(eligible);
         }
+        // A source editor receiver is an event even when its source ID is
+        // unchanged. Consume it once on the render owner, after the snapshot
+        // and before MIDI, and fan out to the same banks as controller bytes.
+        for(size_t row=0;row<settings.matrixSourceEvents.size();++row)
+            if(renderMatrixSourceEvents_[row]!=settings.matrixSourceEvents[row]) {
+                forEachRenderBank([&](virion::Engine& bank) {
+                    bank.assignTIMatrixSource(unsigned(row),bank.patch().tiModulation.slots[row].source);
+                });
+                renderMatrixSourceEvents_[row]=settings.matrixSourceEvents[row];
+            }
         for(size_t i=0;i<settings.pendingControllers.size();++i)
             if(settings.pendingControllers[i]>=0)applySoftController(i,settings.pendingControllers[i]);
         if(settings.bpm!=renderTempo_) {
@@ -5403,10 +5435,7 @@ private:
         return it<virion::tiMatrixControllers.begin()+13?int(it-virion::tiMatrixControllers.begin()):-1;
     }
     void observeSoftMidi(const mpc::MidiEvent& event,int controller) {
-        if(event.isAllNotesOff() && event.controller()==120) {
-            for(auto& value:softControllers_)value.store(0,std::memory_order_release);
-            softControllers_.back().store(127,std::memory_order_release);
-        } else if(controller>=0) {
+        if(controller>=0) {
             softControllers_[size_t(controller)].store(event.isAftertouch()?event.data[1]:event.controllerValue(),
                                                        std::memory_order_release);
         }
@@ -5434,12 +5463,15 @@ private:
             }
             else if(event.isAllNotesOff()) {
                 if(event.controller()==120) {
-                    panicRenderBanks();
-                    outputRate_.clearHistory();
-                } else releaseRenderBanks();
+                    forEachRenderBank([](virion::Engine& bank){bank.allSoundOff();});
+                    clearRoutedNotes();
+                } else {
+                    forEachRenderBank([&](virion::Engine& bank){bank.midiAllNotesOff(event.controllerValue());});
+                    clearRoutedNotes();
+                }
             } else if(controller>=0)applySoftController(size_t(controller),event.isAftertouch()?event.data[1]:event.controllerValue());
             else if(event.isController())
-                forEachRenderBank([&](virion::Engine& bank){bank.midiController(event.controller(),event.controllerValue()/127.0);});
+                forEachRenderBank([&](virion::Engine& bank){bank.midiControllerByte(event.controller(),event.controllerValue());});
         }
         span(position,frames);
         // Sample only at display cadence, on the owner of the synthesis banks.
@@ -5629,7 +5661,7 @@ private:
             const auto* request=audio.requests.tryPeek();
             if(request && request->start>=oldest && request->frames>0 && request->frames<=32 &&
                !request->reset && !request->updatePatch && engine_.polyphonicNoteLimit()<=16 &&
-               // All Sound Off resets the effects bus and SRC history.
+               // Keep channel-mode note cleanup on the ordinary request path.
                std::none_of(request->midi.begin(),request->midi.begin()+request->eventCount,
                    [](const mpc::MidiEvent& event){return event.isAllNotesOff() && event.controller()==120;})) {
                 std::array<float,32> left{},right{};
@@ -5988,6 +6020,10 @@ private:
     std::mutex voiceProvisionMutex_;
     ThreadedAudio* voiceProvisionAudio_=nullptr;
     AudioSettings audioSettings_{};
+    std::array<std::atomic<uint64_t>,6> tiMatrixSourceEvents_{};
+    std::array<uint64_t,6> renderMatrixSourceEvents_{};
+    std::atomic<uint64_t> singleProgramLoadEvents_{0};
+    uint64_t renderSingleProgramLoadEvent_=0;
     virion::Patch audioPatch_{};
     bool audioPatchPending_=false,audioPatchKnown_=false,audioResetPending_=false,adaptivePolyphony_=false;
     bool hostAudioResumed_=false,resumedEngineThread_=false,preparingHostAudio_=false;

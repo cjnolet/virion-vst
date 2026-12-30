@@ -1,6 +1,7 @@
 #pragma once
 #include "patch.hpp"
 #include "ti2_analog_boost.hpp"
+#include "ti2_character_runtime.hpp"
 #include "effects_common.hpp"
 #include "extended_effects.hpp"
 #include "ti2_classic_chorus.hpp"
@@ -27,6 +28,21 @@ public:
         if(!analogBoost_.setResource(std::move(resource)))return false;
         configureAnalogBoost();
         return true;
+    }
+    // Setup ownership for the recovered fixed Character banks. Normal audio
+    // admission remains open until its native bus and original allocation
+    // boundaries are qualified; the status never claims an approximate path
+    // implements the selected TI2 profile.
+    bool setTI2FixedCharacterResource(const ti2::character::FixedCoefficientBank& bank) noexcept {
+        return fixedCharacter_.setResource(bank);
+    }
+    enum class TI2FixedCharacterStatus { notSelected, unsupportedRate, missingResource, unqualifiedBoundary };
+    TI2FixedCharacterStatus ti2FixedCharacterStatus()const noexcept {
+        if(expanded_ || researchModels_ || !baseSettings_.characterEnabled ||
+           !ti2::character::fixedTopology(baseSettings_.characterType))return TI2FixedCharacterStatus::notSelected;
+        if(rate_!=44100. && rate_!=48000.)return TI2FixedCharacterStatus::unsupportedRate;
+        if(!fixedCharacter_.resource(unsigned(rate_)))return TI2FixedCharacterStatus::missingResource;
+        return TI2FixedCharacterStatus::unqualifiedBoundary;
     }
     // Instance-only research profile. New whole-chain models remain opt-in
     // while their full-preset fidelity and stage placement are investigated.
@@ -659,6 +675,7 @@ private:
     ExtendedEffects extended_;
     ti2::LegacyDistortion tiDistortion_;
     ti2::AnalogBoost analogBoost_;
+    ti2::character::FixedRuntime fixedCharacter_;
     ti2_phaser::Runtime phaser_;
     ti2::room::Runtime room_;
     std::array<std::int32_t, 37> classicChorusRateCurve_{};

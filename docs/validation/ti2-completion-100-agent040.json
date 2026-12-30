@@ -1,0 +1,53 @@
+{
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "scope": "Original MAIN HP coefficient producer, actual shared source/curve contexts and existing-helper comparison; not full Single audio or hardware qualification",
+  "seed": 400040,
+  "original_cases": 73728,
+  "original_words": 294912,
+  "maximum_word_error": 0,
+  "original_mmu_mappings": 1,
+  "original_stderr": "",
+  "legacy_helper_matching_actual_rate_contexts": 2,
+  "native_o2": true,
+  "native_ubsan": true,
+  "zero_allocation": true,
+  "two_dsp_boot_contexts": {
+    "rates": [
+      44100,
+      48000
+    ],
+    "snapshots": 16,
+    "checkpoints": [
+      "boot",
+      "two held notes",
+      "real CC7/74/1",
+      "release"
+    ],
+    "mmu_mappings_per_boot": 2,
+    "emulator_faults": 0,
+    "all_cells_and_258_curve_words_match_loader": true,
+    "all_actual_coordinates_index_zero_fraction_zero": true,
+    "finite_nonsilent_audio": true,
+    "full_audio_or_512_byte_readback_equivalence": false
+  },
+  "resource_sha256": "706ca0db9fca0b671ea4c67f3e137a48eff4028d0123bcbfb141a794d031c2ff",
+  "source_sha256": {
+    "include/virion/ti2_main_highpass.hpp": "cf16c35227326cef0bab7cf635f35d43f63e0917205df63a98cd39723d1a32e1",
+    "include/virion/ti2_main_highpass_output.hpp": "b9a7c37fa74ad94b1ae65f8a38e4bec96513962b79e1df1fa167208feb4867f7",
+    "comparison/reference/main_highpass_check.cpp": "8fdb45d128fcdfd20cccd6cad7bc759c684e9c04ac976816b888163de52a1c47",
+    "comparison/reference/main_highpass_context.cpp": "895e196da5ba1954cff506dad8e407da4aa63a7682ddd763513f975be903c5c3",
+    "tests/ti2_main_highpass_test.cpp": "31836df37d94ca276050f4fbd0885ce09b999916427017075342a9112309b59f",
+    "research/extract_main_highpass.py": "69bcb4254435fc32dd312ffbb8a8313bdc1011adbd97ede130fd19c37bbd260e",
+    "research/check_main_highpass.py": "50cfe36ace2d18cc1fc442d138d0b100baf118344103c61b3e37f3e28cc6f163",
+    "research/check_main_highpass_context.py": "2e076c5e17c19c53d206f7c951c2ecd5de0e86fc3bce4eda717df8ac5029ad28"
+  },
+  "private_original_receipt_sha256": "b6a2409a17674de7efdebca636e8e104308c25119fd1fb8e9b8af88f0441cd04",
+  "private_context_receipt_sha256": "0deec818355af3424fd17101bd6aaa442615365c5189a95bb3fd5fabfb7e0b89",
+  "scratch_removed": true,
+  "limits": [
+    "Source publication and service epoch remain owned by the actual backend.",
+    "No universal absence of mutation outside the declared context cohort is inferred.",
+    "The existing entry-zero helper is preserved; it matches the original for the declared actual contexts.",
+    "Binding setup does not claim live updates to an already constructed word-output Runtime."
+  ]
+}

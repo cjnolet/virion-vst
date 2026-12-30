@@ -1,0 +1,35 @@
+{
+  "agent": "agent026",
+  "baseline_tree": "8f25a9f449590447243c83d2f294d7ae616aaf23",
+  "scope": "Original retained matrix receiver/controller integration; native authoring regression. Full imported postmix audio pending root integration.",
+  "original": {
+    "successful_mmu": true,
+    "assignments": 128,
+    "depths": 128,
+    "source_amount_updates": 65536,
+    "high_fractional_volume_words": 131072,
+    "attach_base_cases": 32768
+  },
+  "native": {
+    "matrix_target": true,
+    "performance_matrix_engine": true,
+    "virus_import_unchanged_silence": true,
+    "channel_volume": true,
+    "ubsan": true,
+    "controller_allocations": 0
+  },
+  "owned_sources": {
+    "include/virion/engine.hpp": "29134a06f29f7b9757c575f613cd4ff2a8b42c71927ed148e49b3a066f2fb1f3",
+    "include/virion/ti2_matrix_target.hpp": "0495f258a86e3402354e30d03dcfbd604c46bf315fe30987c7974740ffb2b85b",
+    "include/virion/ti2_performance_controllers.hpp": "726d54b49e9c78c2a1bd26f59e6beda1a2cdbb8b45a1e4d6ef4b39c761dc6ed2",
+    "include/virion/ti2_channel_volume.hpp": "cdd8ad4a303a39b5e234a3af1138f28136ac980d9096624ebeaa44060720b682",
+    "comparison/reference/matrix_target_check.cpp": "956c21a0597c773eb1fd03f7f199a061fe9da68254ba50b56de0434493903479",
+    "research/check_matrix_target_binding.py": "3f3cc21c3e477b743797b5b89e0a34acd3a5c6154e13cd30e85bdbfe1645e4c7",
+    "tests/ti2_matrix_target_test.cpp": "448d36e997bafa26afe56fa33cc197d31e1c5bd71868e491f1f9cd8aa206c03f",
+    "tests/ti2_channel_volume_test.cpp": "e060c79fdb13efe95d10eacd54fd114158af88def03bb3f3d35589216963873b",
+    "docs/research/ti2-completion-100/agent026.md": "92a004a2f5517e55f3aa5fb5ef220cbcfbf7d17073dc991cd9752944d907f6d1"
+  },
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "private_receipts": "private/ti2-completion-100/agent026",
+  "scratch_removed": true
+}

@@ -27,3 +27,9 @@ are unsupported. [EDM preset library](presets/README.md)
 ## Build from source
 
 [Build the desktop and MPC plugins](docs/build.md).
+
+## Native DSP development
+
+The recovered native TI2 source/matrix binding and its verification are described
+in [the source/matrix report](docs/research/ti2-source-matrix-binding.md). The complete ordinary MIDI renderer and engine-wide
+fallback removal remain unfinished.

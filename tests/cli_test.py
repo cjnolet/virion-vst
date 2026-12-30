@@ -86,6 +86,33 @@ def main():
         run(RENDER, work / "invalid.wav", syx, 9999, success=False)
         assert not (work / "invalid.wav").exists()
         events=work/'events.tsv';events.write_text('0 note_on 69 100\n16000 note_off 69 0\n')
+        cc_preset=work/'cc-matrix.virion'
+        cc_preset.write_text('VirionPatch 3\ntiModulation.enabled 1\n'
+                             'tiModulation.slot0.source 8\n'
+                             'tiModulation.slot0.destination0 4\n'
+                             'tiModulation.slot0.amount0 32\n')
+        cc_events=work/'cc-events.tsv'
+        cc_output=work/'cc-output.wav'
+        cc_audio={}
+        for label,controller,value,block in [('zero',8,0,256),('unrelated',9,127,256),
+                                              ('high',8,126,256),('full',8,127,256),
+                                              ('split',8,127,37)]:
+            cc_events.write_text(f'0 note_on 69 100\n1024 cc {controller} {value}\n')
+            run(SEQUENCE,cc_output,cc_preset,cc_events,48000,4096,block)
+            with wave.open(str(cc_output)) as audio:
+                frame_bytes=audio.getnchannels()*audio.getsampwidth()
+                assert frame_bytes==6
+                cc_audio[label]=audio.readframes(audio.getnframes())
+        assert cc_audio['zero']==cc_audio['unrelated']
+        assert cc_audio['full']==cc_audio['split']
+        assert cc_audio['zero'][:1024*frame_bytes]==cc_audio['full'][:1024*frame_bytes]
+        assert cc_audio['zero'][1024*frame_bytes:]!=cc_audio['full'][1024*frame_bytes:]
+        assert cc_audio['high']!=cc_audio['full']
+        for controller,value in [(-1,0),(128,0),(8,-1),(8,128),(8,1.5)]:
+            cc_events.write_text(f'0 cc {controller} {value}\n')
+            before=cc_output.read_bytes()
+            run(SEQUENCE,cc_output,cc_preset,cc_events,48000,4096,256,success=False)
+            assert cc_output.read_bytes()==before
         # Synthetic format fixture, never firmware-derived data. Exercise the
         # actual CLI's optional Phaser resource and output-preservation guards.
         phaser_words=[0]*654

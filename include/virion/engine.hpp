@@ -4,6 +4,10 @@
 #include "effects.hpp"
 #include "virus_calibration.hpp"
 #include "patch_equal.hpp"
+#include "ti2_control_runtime.hpp"
+#include "ti2_canonical_live_controls.hpp"
+#include "ti2_canonical_source_voice_init.hpp"
+#include "ti2_matrix_target.hpp"
 #include "polyphony_budget.hpp"
 #include "arpeggiator.hpp"
 #include "wavetable.hpp"
@@ -22,8 +26,14 @@
 #include "ti2_oscillator_mix.hpp"
 #include "ti2_velocity.hpp"
 #include "ti2_section_gain.hpp"
+#include "ti2_channel_volume.hpp"
+#include "ti2_performance_controllers.hpp"
 #include "ti2_output_highpass.hpp"
 #include "ti2_voice_saturation.hpp"
+#include "ti2_engine_word_bus.hpp"
+#include "ti2_compiled_source.hpp"
+#include "ti2_word_output_runtime.hpp"
+#include "ti2_engine_word_output_pending.hpp"
 #include <cstring>
 #include <memory>
 #include <new>
@@ -34,12 +44,12 @@
 #include <vector>
 
 namespace virion {
-enum class EventType { noteOn, noteOff, sustain, pitchBend, modWheel, aftertouch, allNotesOff, panic };
+enum class EventType { noteOn, noteOff, sustain, pitchBend, modWheel, aftertouch, allNotesOff, panic, midiController };
 struct Event {
     std::size_t offset = 0;
     EventType type = EventType::noteOn;
     int note = 60;
-    double value = 100.0; // Velocity 0..127, bend in semitones, controllers 0..1.
+    double value = 100.0; // Velocity/raw MIDI CC0..127, bend semitones, other controls0..1.
 };
 
 // Original portable synthesis engine; no firmware emulation in the audio path.
@@ -55,6 +65,130 @@ public:
     // Compatibility name: existing callers used voiceCount for note slots.
     static constexpr std::size_t voiceCount = maxPolyphonicNotes;
     enum class VoiceLimit { adaptiveOnly, perBank };
+    using TI2WordBus=ti2::engine_word_bus::Bus<maxSynthesisVoices>;
+    // Explicit stage endpoint for an original owner integration. Caller
+    // supplies literal ring/history/control/schedule words, never fitted
+    // native gains. Native MIDI allocation and FX output are separate owners.
+    // Setup allocates; subsequent voice visits and source consumption do not.
+    bool setTI2WordBus(const ti2::voice_gain::PanCoefficients& pan,
+                       const TI2WordBus::Rings& originalRings) {
+        if(activeVoices()||ti2PendingWordOutput_)return false;
+        for(auto x:pan.x)if(!ti2::voice_gain::word(x))return false;
+        for(auto x:pan.y)if(!ti2::voice_gain::word(x))return false;
+        for(const auto& ring:originalRings)for(auto x:ring)if(!ti2::voice_gain::word(x))return false;
+        ti2WordBus_=std::make_unique<TI2WordBus>(pan,originalRings);return true;
+    }
+    std::optional<std::uint64_t> ti2WordVoiceGeneration(unsigned voice,unsigned lane=0)const noexcept {
+        if(voice>=voices_.size() || lane>=voices_[voice].usedLanes || !voices_[voice].active())return std::nullopt;
+        const auto& v=voices_[voice];
+        return lane && lane<v.linkedCount?v.linked[lane-1].serial:v.serial;
+    }
+    // Explicit original compiler/source service hook. The canonical graph owner
+    // supplies its published manifest and memory access, and publishes the
+    // returned journal atomically. Ordinary native rendering does not produce
+    // that original compiler/control/cache schedule on its own.
+    bool bindTI2CompiledSource(unsigned voice,unsigned lane,
+            const ti2::descriptor_compiler::Emission& manifest,unsigned source,
+            ti2::compiled_source::Owner& owner)const noexcept {
+        const auto generation=ti2WordVoiceGeneration(voice,lane);
+        return generation&&owner.bind(manifest,source,reinterpret_cast<std::uintptr_t>(this),
+            voice*maxUnisonVoicesPerNote+lane,*generation,ti2CompiledSourceEpoch_.value);
+    }
+    template<class Read>
+    ti2::compiled_source::Status processTI2CompiledSource(unsigned voice,unsigned lane,
+            const ti2::compiled_source::Owner& owner,const Read& canonicalRead,
+            ti2::compiled_source::Journal& writes,ti2::compiled_source::Result& result)const noexcept {
+        const auto generation=ti2WordVoiceGeneration(voice,lane);
+        if(!generation)return ti2::compiled_source::Status::ownerMismatch;
+        return owner.process(reinterpret_cast<std::uintptr_t>(this),
+            voice*maxUnisonVoicesPerNote+lane,*generation,canonicalRead,writes,result,ti2CompiledSourceEpoch_.value);
+    }
+    bool initializeTI2WordVoice(unsigned voice,unsigned lane,
+                               const ti2::voice_gain::History& originalHistory) noexcept {
+        const auto generation=ti2WordVoiceGeneration(voice,lane);
+        return ti2WordBus_ && generation && ti2WordBus_->initialize(
+            voice*maxUnisonVoicesPerNote+lane,*generation,originalHistory);
+    }
+    bool armTI2WordVoiceVisit(unsigned voice,unsigned lane,
+                             const ti2::engine_word_bus::Visit& originalVisit) noexcept {
+        if(!ti2FiltersLoaded_ || !useOrdinarySerialBalance(patch_) ||
+           useSplitFilters(patch_) || useSharedUnisonFilter(patch_) || voiceSaturationMode(patch_))return false;
+        const auto generation=ti2WordVoiceGeneration(voice,lane);
+        return ti2WordBus_ && generation && ti2WordBus_->arm(
+            voice*maxUnisonVoicesPerNote+lane,*generation,originalVisit);
+    }
+    TI2WordBus::Result ti2WordVoiceResult(unsigned voice,unsigned lane=0)const noexcept {
+        return ti2WordBus_ && voice<voices_.size() && lane<maxUnisonVoicesPerNote?
+            ti2WordBus_->result(voice*maxUnisonVoicesPerNote+lane):TI2WordBus::Result{};
+    }
+    template<std::size_t N>
+    bool copyTI2WordVoiceSource(unsigned voice,unsigned lane,
+                               std::array<std::int32_t,N>& words)const noexcept {
+        return ti2WordBus_ && voice<voices_.size() && lane<maxUnisonVoicesPerNote &&
+            ti2WordBus_->copySource(voice*maxUnisonVoicesPerNote+lane,words);
+    }
+    bool takeTI2InsertWords(unsigned originalRingOffset,
+                           std::array<ti2::insert_bus::InsertVector,2>& words) noexcept {
+        return ti2WordBus_ && ti2WordBus_->take(originalRingOffset,words);
+    }
+    // Actual word-ring consumer. The concrete original program owner supplies
+    // its retained runtime and visit. This is a complete64 scheduler endpoint,
+    // not a quantization of processEffects/native audio. Ring source ownership
+    // and the ordinary final-source callback remain upstream admission gates.
+    // A failed FX/output visit retains drained words for retry; it never falls
+    // back to native audio, clears another owner, or consumes the ring twice.
+    ti2::word_output::Status processTI2WordOutput(ti2::word_output::Runtime& owner,
+            unsigned originalRingOffset,const ti2::word_output::Visit& visit,
+            ti2::word_output::SingleOutputOwner& output,ti2::word_output::Result& result) noexcept {
+        return processTI2WordOutputImpl(owner,originalRingOffset,visit,output,result,nullptr);
+    }
+    // All retained graphs on one executing DSP share its actual FX globals.
+    // The runtime publishes them only with a successful complete output visit.
+    ti2::word_output::Status processTI2WordOutput(ti2::word_output::Runtime& owner,
+            unsigned originalRingOffset,const ti2::word_output::Visit& visit,
+            ti2::word_output::SingleOutputOwner& output,ti2::word_output::Result& result,
+            ti2::fx_global::Owner& globals) noexcept {
+        return processTI2WordOutputImpl(owner,originalRingOffset,visit,output,result,&globals);
+    }
+private:
+    ti2::word_output::Status processTI2WordOutputImpl(ti2::word_output::Runtime& owner,
+            unsigned originalRingOffset,const ti2::word_output::Visit& visit,
+            ti2::word_output::SingleOutputOwner& output,ti2::word_output::Result& result,
+            ti2::fx_global::Owner* globals) noexcept {
+        using Status=ti2::word_output::Status;
+        if(originalRingOffset%64||originalRingOffset>=ti2::insert_bus::ringFrames)return Status::invalidInput;
+        if(!owner.initialized())return Status::uninitialized;
+        if(globals&&!globals->initialized())return Status::uninitialized;
+        if(double(owner.sampleRate())!=sampleRate_)return Status::unsupportedRate;
+        if(owner.owner()!=visit.owner||owner.generation()!=visit.generation)return Status::ownerMismatch;
+        if(ti2PendingWordOutput_) {
+            if(ti2PendingWordOutput_->owner!=visit.owner ||ti2PendingWordOutput_->generation!=visit.generation ||
+               ti2PendingWordOutput_->offset!=originalRingOffset)return Status::ownerMismatch;
+            if(ti2PendingWordOutput_->insertCopied!=owner.needsInsert(visit))return Status::invalidInput;
+        } else {
+            ti2::word_output::PendingEngineVector::Value pending;pending.owner=visit.owner;pending.generation=visit.generation;pending.offset=originalRingOffset;
+            pending.insertCopied=owner.needsInsert(visit);
+            if(pending.insertCopied&&!takeTI2InsertWords(originalRingOffset,pending.words))return Status::sourceUnavailable;
+            ti2PendingWordOutput_=pending;
+        }
+        const auto status=globals?owner.process(ti2PendingWordOutput_->words,visit,output,result,*globals):
+                                  owner.process(ti2PendingWordOutput_->words,visit,output,result);
+        if(status==Status::applied)ti2PendingWordOutput_.reset();
+        return status;
+    }
+public:
+    // Finish once AFTER every retained program graph has contributed to this
+    // Single output epoch. Literal signed24 /2^23 decoding only after POSTMIX.
+    // Exactly64 floats written on success, none on failure. Host collection
+    // latency is external; this complete-vector API adds no sample buffering.
+    static ti2::word_output::Status finishTI2WordOutput(
+            ti2::word_output::SingleOutputOwner& output,float* left,float* right) noexcept {
+        if(!left||!right)return ti2::word_output::Status::invalidInput;
+        ti2::word_output::Stereo words;
+        const auto status=output.finishEpoch(words);
+        if(status==ti2::word_output::Status::applied)ti2::word_output::Runtime::decode(words,left,right);
+        return status;
+    }
     explicit Engine(double sampleRate = 48000.0, VoiceLimit voiceLimit = VoiceLimit::adaptiveOnly)
         : voiceLimit_(voiceLimit) { prepare(sampleRate); }
     // Experimental portable-table lookup profile. Configuration survives
@@ -114,6 +248,7 @@ public:
         // Nonzero coefficients are required to leave attack/release stages.
         if(tables.attack.back()==0 || tables.decay[32]==0)return false;
         ti2Tables_=tables;ti2TablesLoaded_=true;refreshTI2Envelope();
+        setChannelVolume(channelVolumeInput_);
         effects_.setTI2ClassicChorusRateCurve(tables.decay);
         refreshTI2EffectSends();
         if(ti2SectionGain_ || patch_.ti2OscillatorMix || tiLfo3TrianglePitchDepth_!=0. || patch_.tiModulation.enabled)setTargets(false);
@@ -379,6 +514,7 @@ public:
         arpPatterns_ = patterns; return true;
     }
     bool setPatch(Patch patch) {
+        if(patch.ti2ControlSmoothMode>20)return false;
         if((analogFilterMode(patch.filter1Mode)||analogFilterMode(patch.filter2Mode)) &&
             (!ti2FiltersLoaded_||!ti2FilterTables_.hasAnalog))return false;
         for (auto identity : patch.wavetableIds) if (identity > 99) return false;
@@ -403,6 +539,13 @@ public:
         if(ti2OscillatorsLoaded_&&!oscillatorResourcesReady(patch,ti2Oscillators_))return false;
         if (!waveResourcesReady(patch, wavetables_, classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)) return false;
         if(samePatch(patch,patch_))return true;
+        const auto nextSmoothMode=patch.ti2ControlSmoothMode;
+        patch.ti2ControlSmoothMode=patch_.ti2ControlSmoothMode;
+        if(samePatch(patch,patch_)) {
+            setTI2ControlSmoothMode(nextSmoothMode);
+            return true;
+        }
+        patch.ti2ControlSmoothMode=nextSmoothMode;
         // The linked phase carrier changes neither the parent LFO clock nor
         // held envelopes. Applying this edit must not restart control ticks.
         const auto nextLfoPhase=patch.tiModulation.unisonLfoPhase;
@@ -494,7 +637,16 @@ public:
             !detail::patchValueEqual(patch.filterEnvelope,patch_.filterEnvelope) ||
             !detail::patchValueEqual(patch.modulationEnvelopes,patch_.modulationEnvelopes);
         const bool sendProvenanceChanged = patch.tiModulation.enabled!=patch_.tiModulation.enabled;
+        const bool smoothModeChanged=patch.ti2ControlSmoothMode!=patch_.ti2ControlSmoothMode;
+        unsigned matrixSourceSelections=0;
+        for(unsigned row=0;row<patch.tiModulation.slots.size();++row)
+            if(patch.tiModulation.slots[row].source!=patch_.tiModulation.slots[row].source) {
+                tiControllerSlots_.bindSource(row,patch.tiModulation.slots[row].source);
+                matrixSourceSelections|=1u<<row;
+            }
         patch_ = patch;
+        refreshTI2PatchVolumeTarget(matrixSourceSelections);
+        if(smoothModeChanged)controlRuntime_.setMode(patch_.ti2ControlSmoothMode);
         for(auto& voice:voices_)voice.linkedCount=std::min(voice.linkedCount,unsigned(patch_.unison));
         refreshPatchComplexity();
         if (sendProvenanceChanged) refreshTI2EffectSends();
@@ -544,7 +696,23 @@ public:
         if(ti2FineDrift_ && !effectsOnly)fineRuntime_.stopForUnsupportedScope();
         return true;
     }
+    // A complete Single load replays every descriptor (P:$561AA/$52F75),
+    // including all six matrix source receivers even when bytes are unchanged.
+    // setPatch remains the incremental/snapshot API and does not imply this event.
+    bool loadSingleProgram(Patch patch) {
+        if(!setPatch(patch))return false;
+        for(unsigned row=0;row<patch_.tiModulation.slots.size();++row)
+            tiControllerSlots_.bindSource(row,patch_.tiModulation.slots[row].source);
+        tiPatchVolumeTarget_.reset();refreshTI2PatchVolumeTarget();
+        return true;
+    }
     const Patch& patch() const { return patch_; }
+    // Raw receiver coordinate for the recovered part/output gain consumer.
+    // nullopt explicitly marks native authoring or an unqualified source graph.
+    std::optional<std::int32_t> ti2PatchVolumeCoordinate() const noexcept {
+        return patch_.ti2PatchVolumeControls?tiPatchVolumeTarget_.coordinate():std::nullopt;
+    }
+    std::int64_t ti2PatchVolumeRetainedForAudit() const noexcept {return tiPatchVolumeTarget_.retained();}
 #ifdef VIRION_PRESET_FEATURE_AUDIT
     struct PresetFeatureState {
         unsigned matrixRoutes=0,legacyEffectModules=0;
@@ -579,18 +747,72 @@ public:
     void setTempo(double bpm) {
         tempo_ = bounded(bpm, 20.0, 300.0, 120.0); setTargets(false);
     }
-    void modWheel(double value) { controlsSettled_=false; controls_[wheel].target(bounded(value, 0.0, 1.0, 0.0)); }
+    void modWheel(double value) {
+        const auto normalized=bounded(value,0.,1.,0.);
+        tiControllerSlots_.receiveRawQ16(1,std::int32_t(std::llround(normalized*127.*65536.)));
+        refreshTI2PatchVolumeTarget(tiControllerNotificationMask(1));
+        controlsSettled_=false;controls_[wheel].target(normalized);
+    }
+    ti2::ChannelVolumeStatus channelVolumeStatus() const noexcept {
+        if(!patch_.tiModulation.enabled)return ti2::ChannelVolumeStatus::nativeAuthored;
+        if(!ti2TablesLoaded_)return ti2::ChannelVolumeStatus::missingResource;
+        return ti2::channelVolumeWord(ti2Tables_,127)>0?ti2::ChannelVolumeStatus::originalCoefficientLaw:
+            ti2::ChannelVolumeStatus::invalidResource;
+    }
+    // Performance state, not stored raw program byte7. Preserve requests until
+    // the original table becomes available; report unavailability explicitly.
+    ti2::ChannelVolumeStatus setChannelVolume(double value) {
+        channelVolumeInput_=bounded(value,0.,1.,1.);
+        const auto status=channelVolumeStatus();
+        if(status==ti2::ChannelVolumeStatus::missingResource || status==ti2::ChannelVolumeStatus::invalidResource)
+            return status;
+        const double gain=status==ti2::ChannelVolumeStatus::nativeAuthored?channelVolumeInput_:
+            *ti2::channelVolumeGainAtControl(ti2Tables_,std::int32_t(std::llround(channelVolumeInput_*(127.*65536.))));
+        controlsSettled_=false;controls_[channelGain].target(gain);
+        return status;
+    }
+    // Actual receiver event, including same-source reselection. setPatch is a
+    // snapshot API: identical snapshots do not imply a hardware receiver call.
+    bool assignTIMatrixSource(unsigned slot,unsigned sourceId) {
+        if(slot>=patch_.tiModulation.slots.size() || sourceId>127)return false;
+        auto next=patch_;
+        next.tiModulation.slots[slot].source=sourceId;
+        if(!setPatch(next))return false;
+        const auto accepted=tiControllerSlots_.bindSource(slot,sourceId);
+        refreshTI2PatchVolumeTarget(1u<<slot);
+        return accepted;
+    }
+    std::optional<ti2::PerformanceMatrixSlotWord> tiMatrixControllerSlot(unsigned slot) const noexcept {
+        return tiControllerSlots_.slot(slot);
+    }
+    // Byte-preserving MIDI ingress. Controller fanout precedes native special
+    // routes, so TI matrix source3 never observes the smoothed wheel target.
+    void midiControllerByte(unsigned controller,unsigned value) {
+        if(controller>127 || value>127)return;
+        if(controller==120){allSoundOff();return;}
+        if(controller==121)return; // Original descriptor P:$519B0 is NOP/RTS.
+        if(controller==123){midiAllNotesOff(value);return;}
+        tiControllerSlots_.receiveMidi(controller,value);
+        refreshTI2PatchVolumeTarget(tiControllerNotificationMask(controller));
+        restoreNativeControllerByte(controller,value);
+    }
+    // Compatibility control restoration is not a new MIDI notification and
+    // must never seed TI matrix slots from a global last-value snapshot.
+    void restoreNativeControllerByte(unsigned controller,unsigned value) {
+        if(controller>127 || value>127)return;
+        const double normalized=value/127.;
+        if(controller==1){controlsSettled_=false;controls_[wheel].target(normalized);}
+        else if(controller==7)setChannelVolume(normalized);
+        else if(controller==64)sustain(value>=64);
+    }
+    // Convenience API for callers that only own a normalized MIDI coordinate.
     void midiController(unsigned controller, double value) {
-        if (controller == 1) { modWheel(value); return; }
-        if (controller == 7) {
-            controlsSettled_ = false;
-            controls_[channelGain].target(bounded(value,0.,1.,1.));
-            return;
-        }
-        const auto it = std::find(tiMatrixControllers.begin(), tiMatrixControllers.end(), controller);
-        if (it != tiMatrixControllers.end())
-            tiControllers_[std::size_t(it - tiMatrixControllers.begin())] = bounded(value, 0., 1., 0.);
-        if (controller == 64) sustain(value >= .5);
+        const auto normalized=bounded(value,0.,1.,0.);
+        tiControllerSlots_.receiveMidi(controller,unsigned(std::llround(normalized*127.)));
+        refreshTI2PatchVolumeTarget(tiControllerNotificationMask(controller));
+        if(controller==1)modWheel(value);
+        else if(controller==7)setChannelVolume(value);
+        else if(controller==64)sustain(value>=.5);
     }
     void aftertouch(double value) { controlsSettled_=false; controls_[pressure].target(bounded(value, 0.0, 1.0, 0.0)); }
     void midiPitchBend(double wheelValue) {
@@ -683,6 +905,7 @@ private:
                     std::optional<double> bankPreviousPitch=std::nullopt) {
         if (note < 0 || note > 127 || velocity < 0 || velocity > 127) return;
         if (velocity == 0) { stopVoice(note); return; }
+        if(controlRuntime_.configured() && !ti2ControlExternal_ && sampleRate_==48000.)controlRuntime_.noteOn();
         const bool connected = !heldKeys_.empty();
         const bool mono = monophonic(patch_.keyMode);
         if (patch_.keyMode == KeyMode::hold && !connected)
@@ -826,12 +1049,29 @@ public:
     }
     // Clear note ownership while keeping post-mix tails and MIDI controls.
     void resetVoiceAssignment() {
+        ++ti2CompiledSourceEpoch_.value;
         invalidateFilterDesignCache();
         std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
         for(auto& voice:voices_) ::new (static_cast<void*>(&voice)) Voice{};
         heldKeys_.clear();seedPreviousNotePitch(-1.);arpeggiator_.reset();
     }
+    // MIDI CC120's P:$53629 path removes notes without replaying controller
+    // descriptors or resetting the post-mix processing. Native panic below is
+    // a separate host/setup operation with its established stronger reset.
+    void allSoundOff() { resetVoiceAssignment(); }
+    // P:$535DF resets note queues for every accepted CC123 value. Zero
+    // enters the release-status loop; $55 additionally destroys owner voices.
+    // Other values leave sounding voice status untouched. Sustain is not reset.
+    void midiAllNotesOff(unsigned value=0) {
+        if(value>127)return;
+        arpeggiator_.reset();heldKeys_.clear();
+        if(value==85){allSoundOff();return;}
+        if(value==0)for(auto& voice:voices_){voice.held=false;release(voice);}
+    }
     void panic() {
+        ++ti2CompiledSourceEpoch_.value;
+        ti2CanonicalControls_.reset();
+        if(ti2WordBus_)ti2WordBus_->invalidateBindings();
         controlsSettled_=false;
         invalidateFilterDesignCache();
         std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
@@ -843,8 +1083,9 @@ public:
                       "Voice reset requires nonthrowing construction and trivial destruction");
         for (auto& voice : voices_) ::new (static_cast<void*>(&voice)) Voice{};
         linkedGlobalReady_=false;linkedGlobalCount_=1;renderLane_=maxUnisonVoicesPerNote;
-        lfos_ = {}; heldKeys_.clear(); seedPreviousNotePitch(-1.); tiControllers_.fill(0); effects_.reset(effectsProcessed_); effectsProcessed_=false; arpeggiator_.reset(); sustain_ = false; serial_ = 0;
+        lfos_ = {}; heldKeys_.clear(); seedPreviousNotePitch(-1.); effects_.reset(effectsProcessed_); effectsProcessed_=false; arpeggiator_.reset(); sustain_ = false; serial_ = 0;
         controls_[bend].reset(0.0); controls_[wheel].reset(0.0); controls_[pressure].reset(0.0); controls_[channelGain].reset(1.0);
+        channelVolumeInput_=1.;
         midiBendValue_ = 0.; controls_[bendWheel].reset(0.);
         resetFineDriftLifetime();
     }
@@ -953,9 +1194,174 @@ public:
         return std::exchange(voiceStealPending_,VoiceSteal::none);
     }
     bool consumeVoiceSteal() noexcept {return consumeVoiceStealKind()!=VoiceSteal::none;}
+    using TI2CanonicalControlResult=ti2::live_controls::Result;
+    using TI2CanonicalControlJournal=ti2::live_controls::Journal;
+    // Canonical graph coordinator endpoint. Reads and journals use exactly the
+    // same bank identities as compiled-source visits. Setup never captures a
+    // part/voice/control snapshot and cannot reset a sounding native owner.
+    bool configureFreshTI2CanonicalControls(const ti2::canonical_control::Resources& resources,
+            const ti2_control_receivers::Metadata& metadata,unsigned part,unsigned expanded,
+            const VirusSingle& carrier,const ti2::matrix_words::Resources* matrix=nullptr)noexcept {
+        if(activeVoices()||sampleRate_!=48000.)return false;
+        ti2::canonical_control::Receiver receiver;
+        if(matrix?!receiver.initialize(resources,metadata,*matrix):!receiver.initialize(resources,metadata))return false;
+        ti2::live_controls::CanonicalOwner next;if(!next.initialize(receiver,metadata,part,expanded,carrier))return false;
+        std::optional<ti2::canonical_source_init::VoiceOwner<>> source;
+        if(matrix){source.emplace();if(!source->initialize(receiver,*matrix))return false;}
+        ti2CanonicalControls_=next;ti2CanonicalControls_.source=std::move(source);return true;
+    }
+    // Actual P564CB/P56119 source calls use the same receiver/resources as
+    // canonical control ingress. The executing caller supplies original
+    // identities/registers and the provisional canonical word journal.
+    bool ti2CanonicalSourceInitializationConfigured()const noexcept {
+        return bool(ti2CanonicalControls_.source)&&sampleRate_==48000.;
+    }
+    template<class Call,class Read> bool initializeTI2CanonicalSource(Call& invocation,
+            const Read& read,TI2CanonicalControlJournal& writes)noexcept {
+        return ti2CanonicalSourceInitializationConfigured()&&
+            (*ti2CanonicalControls_.source)(invocation,read,writes);
+    }
+    const ti2::live_controls::CanonicalOwner* ti2CanonicalControls()const noexcept {
+        return ti2CanonicalControls_?&*ti2CanonicalControls_:nullptr;
+    }
+    template<class Read> TI2CanonicalControlResult receiveTI2CanonicalParameterByte(unsigned ordinal,unsigned value,
+            const Read& read,TI2CanonicalControlJournal& writes)noexcept {
+        if(!ti2CanonicalControls_||sampleRate_!=48000.)return unavailableTI2CanonicalControls();
+        return ti2CanonicalControls_->editByte(ordinal,value,read,writes);
+    }
+    template<class Read> TI2CanonicalControlResult receiveTI2CanonicalParameterQ16(unsigned ordinal,std::int32_t value,
+            const Read& read,TI2CanonicalControlJournal& writes)noexcept {
+        if(!ti2CanonicalControls_||sampleRate_!=48000.)return unavailableTI2CanonicalControls();
+        return ti2CanonicalControls_->editQ16(ordinal,value,read,writes);
+    }
+    template<class Read> TI2CanonicalControlResult receiveTI2CanonicalNativeParameter(std::string_view id,double plain,
+            const Read& read,TI2CanonicalControlJournal& writes)noexcept {
+        if(!ti2CanonicalControls_||sampleRate_!=48000.)return unavailableTI2CanonicalControls();
+        return ti2CanonicalControls_->editNativeParameter(id,plain,read,writes);
+    }
+    template<class Read> TI2CanonicalControlResult receiveTI2CanonicalMidiController(unsigned cc,unsigned value,
+            const Read& read,TI2CanonicalControlJournal& writes)noexcept {
+        if(!ti2CanonicalControls_||sampleRate_!=48000.)return unavailableTI2CanonicalControls();
+        return ti2CanonicalControls_->midiControllerByte(cc,value,read,writes);
+    }
+    template<class Read> TI2CanonicalControlResult beginTI2CanonicalControlPrimary(const Read& read,TI2CanonicalControlJournal& writes)noexcept {
+        if(!ti2CanonicalControls_||sampleRate_!=48000.)return unavailableTI2CanonicalControls();
+        return ti2CanonicalControls_->primary(read,writes);
+    }
+    template<class Read> TI2CanonicalControlResult serviceTI2CanonicalControlNoteOn(const Read& read,TI2CanonicalControlJournal& writes)noexcept {
+        if(!ti2CanonicalControls_||sampleRate_!=48000.)return unavailableTI2CanonicalControls();
+        return ti2CanonicalControls_->noteOn(read,writes);
+    }
+    template<class Read> TI2CanonicalControlResult serviceTI2CanonicalControlMusical(ti2_control_smooth::MusicalClockWords clock,
+            const Read& read,TI2CanonicalControlJournal& writes)noexcept {
+        if(!ti2CanonicalControls_||sampleRate_!=48000.)return unavailableTI2CanonicalControls();
+        return ti2CanonicalControls_->musical(clock,read,writes);
+    }
+    ti2_control_runtime::Status elapseTI2CanonicalControlFrames(unsigned frames)noexcept {
+        return ti2CanonicalControls_&&sampleRate_==48000.?ti2CanonicalControls_->elapse(frames):
+            sampleRate_!=48000.?ti2_control_runtime::Status::unsupportedRate:ti2_control_runtime::Status::missingMetadata;
+    }
+    std::optional<ti2_control_smooth::ReplayBank> makeTI2CanonicalControlReplay(ti2_control_smooth::BlockLayout layout)const noexcept {
+        return ti2CanonicalControls_&&sampleRate_==48000.?ti2CanonicalControls_->replay(layout):std::nullopt;
+    }
+    template<class Read> TI2CanonicalControlResult replayTI2CanonicalControls(ti2_control_smooth::ReplayBank& bank,std::int32_t gate,
+            const Read& read,TI2CanonicalControlJournal& writes,ti2_control_smooth::ReplayStep& step)noexcept {
+        if(!ti2CanonicalControls_||sampleRate_!=48000.)return unavailableTI2CanonicalControls();
+        return ti2CanonicalControls_->replayNext(bank,gate,read,writes,step);
+    }
+    template<class Read> TI2CanonicalControlResult selectTI2CanonicalControlPart(unsigned part,const VirusSingle& carrier,
+            const Read& read,const TI2CanonicalControlJournal& writes)noexcept {
+        if(!ti2CanonicalControls_||sampleRate_!=48000.)return unavailableTI2CanonicalControls();
+        return ti2CanonicalControls_->selectPart(part,carrier,read,writes);
+    }
+    template<class Read> TI2CanonicalControlResult retireTI2CanonicalControlPart(unsigned part,
+            const Read& read,TI2CanonicalControlJournal& writes)noexcept {
+        if(!ti2CanonicalControls_||sampleRate_!=48000.)return unavailableTI2CanonicalControls();
+        return ti2CanonicalControls_->retirePart(part,read,writes);
+    }
+    template<class Read> TI2CanonicalControlResult invalidateTI2CanonicalPartReceiver(unsigned part,unsigned ordinal,
+            const Read& read,TI2CanonicalControlJournal& writes)noexcept {
+        if(!ti2CanonicalControls_||sampleRate_!=48000.)return unavailableTI2CanonicalControls();
+        return ti2CanonicalControls_->invalidatePartReceiver(part,ordinal,read,writes);
+    }
+    TI2CanonicalControlResult unavailableTI2CanonicalControls()const noexcept {
+        return {ti2::live_controls::Status::uninitialized,sampleRate_!=48000.?
+            ti2_control_runtime::Status::unsupportedRate:ti2_control_runtime::Status::missingMetadata};
+    }
+    using TI2ControlStatus=ti2_control_runtime::Status;
+    using TI2ControlConsumer=ti2_control_runtime::Consumer;
+    // Fresh setup only. Ordinary mode/patch edits never call this operation.
+    TI2ControlStatus configureFreshTI2Controls(const ti2_control_receivers::Metadata& metadata)noexcept {
+        if(activeVoices())return TI2ControlStatus::busy;
+        const auto result=controlRuntime_.configureFresh(metadata);
+        if(result!=TI2ControlStatus::applied)return result;
+        return controlRuntime_.setMode(patch_.ti2ControlSmoothMode);
+    }
+    TI2ControlStatus updateTI2ControlMetadata(const ti2_control_receivers::Metadata& metadata)noexcept {
+        if(activeVoices())return TI2ControlStatus::busy;
+        return controlRuntime_.updateMetadata(metadata);
+    }
+    TI2ControlStatus setTI2ControlConsumer(unsigned ordinal,TI2ControlConsumer consume,void* context)noexcept {
+        if(activeVoices())return TI2ControlStatus::busy;
+        return controlRuntime_.setConsumer(ordinal,consume,context);
+    }
+    TI2ControlStatus setTI2ControlSmoothMode(unsigned mode)noexcept {
+        if(mode>20)return TI2ControlStatus::invalidMode;
+        patch_.ti2ControlSmoothMode=std::uint8_t(mode);
+        return controlRuntime_.setMode(mode);
+    }
+    ti2_control_runtime::ReceiveResult receiveTI2Control(unsigned ordinal,std::int32_t word,
+                                                       std::int32_t partYMinusTwo=0)noexcept {
+        if(ordinal==ti2_control_receivers::modeOrdinal) {
+            if(word<0 || (word&0xffff) || word>(20<<16))return {TI2ControlStatus::invalidMode};
+            return {setTI2ControlSmoothMode(unsigned(word)>>16)};
+        }
+        if(sampleRate_!=48000.)return {TI2ControlStatus::unsupportedRate};
+        return controlRuntime_.receive(ordinal,word,partYMinusTwo);
+    }
+    const ti2_control_runtime::Runtime& ti2ControlRuntime()const noexcept {return controlRuntime_;}
+    TI2ControlStatus ti2ControlServiceStatus()const noexcept {
+        if(!controlRuntime_.configured())return TI2ControlStatus::missingMetadata;
+        if(sampleRate_!=48000.)return TI2ControlStatus::unsupportedRate;
+        return ti2ControlExternal_?TI2ControlStatus::externalServiceRequired:TI2ControlStatus::applied;
+    }
+    // Shared voice-bank callers service one coordinator before each rendered
+    // span. They must not run independent primary clocks in helper Engines.
+    void setTI2ControlExternalService(bool external)noexcept {ti2ControlExternal_=external;}
+    TI2ControlStatus beginTI2ControlPrimary()noexcept {
+        if(sampleRate_!=48000.)return TI2ControlStatus::unsupportedRate;
+        return controlRuntime_.beginPrimary();
+    }
+    TI2ControlStatus elapseTI2ControlFrames(unsigned frames)noexcept {
+        if(sampleRate_!=48000.)return TI2ControlStatus::unsupportedRate;
+        return controlRuntime_.elapse(frames);
+    }
+    TI2ControlStatus serviceTI2MusicalControl(ti2_control_smooth::MusicalClockWords clock)noexcept {
+        if(sampleRate_!=48000.)return TI2ControlStatus::unsupportedRate;
+        return controlRuntime_.musical(clock);
+    }
+    TI2ControlStatus serviceTI2ControlNoteOn()noexcept {
+        if(sampleRate_!=48000.)return TI2ControlStatus::unsupportedRate;
+        return controlRuntime_.noteOn();
+    }
+    std::optional<ti2_control_smooth::ReplayBank> makeTI2ControlReplay(ti2_control_smooth::BlockLayout layout)const noexcept {
+        return sampleRate_==48000.?controlRuntime_.replay(layout):std::nullopt;
+    }
+    ti2_control_smooth::ReplayStep replayTI2Controls(ti2_control_smooth::ReplayBank& bank,std::int32_t gate)noexcept {
+        return sampleRate_==48000.?controlRuntime_.replayNext(bank,gate):ti2_control_smooth::ReplayStep::unavailable;
+    }
     // Overwrite separate L/R float buffers. No allocation, locks or file I/O.
     void render(float* left,float* right,std::size_t frames) {
-        renderOutput(left,right,frames,nullptr,nullptr);
+        if(!controlRuntime_.configured() || ti2ControlExternal_ || sampleRate_!=48000.) {
+            renderOutput(left,right,frames,nullptr,nullptr);return;
+        }
+        while(frames) {
+            controlRuntime_.beginPrimary();
+            const auto count=std::min(frames,std::size_t(controlRuntime_.untilPrimary()));
+            renderOutput(left,right,count,nullptr,nullptr);
+            controlRuntime_.elapse(unsigned(count));
+            left+=count;right+=count;frames-=count;
+        }
     }
     bool supportsParallelVoiceBanks(bool sharedPolyphonicGlide=false) const noexcept {
         const auto arp=patch_.arpeggiator.mode;
@@ -1021,9 +1427,11 @@ public:
         setTempo(primary.tempo_);
         setSourcePhaseRoutingMask(primary.sourcePhaseRoutingMask_);
         controls_=primary.controls_;
+        channelVolumeInput_=primary.channelVolumeInput_;
         controlsSettled_=primary.controlsSettled_;
         settledControls_=primary.settledControls_;
-        tiControllers_=primary.tiControllers_;
+        tiControllerSlots_=primary.tiControllerSlots_;
+        tiPatchVolumeTarget_=primary.tiPatchVolumeTarget_;
         midiBendValue_=primary.midiBendValue_;
         sustain_=primary.sustain_;
         lfos_=primary.lfos_;
@@ -1648,6 +2056,7 @@ private:
                     const auto filterLane = [&](Lane& lane, double input) {
                         double first,second;
                         if constexpr(SerialSaturation) {
+                            consumeTI2WordSource(voice,lane,0,false);
                             const auto word=Filter::inputWord(input*filterWordScale);
                             const auto shaped=saturate(lane,lane.filter1.processWord(word,patch_.filter1Mode));
                             first=shaped/1048576.0/filterWordScale;
@@ -1656,20 +2065,26 @@ private:
                             second=lane.filter2.processWord(word2,patch_.filter2Mode)/1048576.0/filterWordScale;
                             if(serialSaturationBalance)return ti2::serialFilterOutput(first,second,saturationBalance);
                         } else if constexpr(PortableClassic24) {
+                            consumeTI2WordSource(voice,lane,0,false);
                             first=lane.filter1.processGenericLowpass24(input);
                             second=lane.filter2.processGenericLowpass24(parallelFilters?input:first);
                         } else if(saturation) {
+                            consumeTI2WordSource(voice,lane,0,false);
                             const auto word=Filter::inputWord(input);
                             first=saturate(lane,lane.filter1.processWord(word,patch_.filter1Mode))/1048576.0;
                             second=lane.filter2.process(input,patch_.filter2Mode);
                         } else if(lane.filter1.wordKernel(patch_.filter1Mode)&&lane.filter2.wordKernel(patch_.filter2Mode)) {
                             const auto word=Filter::inputWord(input);
                             const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
+                            consumeTI2WordSource(voice,lane,firstWord,
+                                serialBalance && serialCoordinate==-8388608 &&
+                                lane.filter1.recoveredWordKernel(patch_.filter1Mode));
                             first=firstWord/1048576.0;
                             const auto secondInput=serialBalance?ti2::serialFilter2Input(word,firstWord,serialCoordinate):
                                 (parallelFilters?word:firstWord);
                             second=lane.filter2.processWord(secondInput,patch_.filter2Mode)/1048576.0;
                         } else {
+                            consumeTI2WordSource(voice,lane,0,false);
                             first=lane.filter1.process(input,patch_.filter1Mode);
                             second=lane.filter2.process(parallelFilters?input:first,patch_.filter2Mode);
                         }
@@ -1745,6 +2160,7 @@ private:
                             (preparedShape[2]?oscillatorClassicLevelPrepared(third,thirdPhase,lane.dt3,thirdWidth,classicThirdPtr,preparedGain[2],*preparedShape[2]):oscillatorLevel(2,wave3,third,thirdPhase,lane.dt3,thirdWidth,c,&mod,classicThirdPtr,preparedGain[2])):scalarSourceLevel(sourceLevels[2],third)):0.0;
                         const auto slave=slaveThird?oscillatorSlaveSample(lane,carrierStep,width2,weights[1],slaveShape):0.;
                         if (splitFilters) {
+                            consumeTI2WordSource(voice,lane,0,false);
                             // Split keeps the OSC1/Sub and OSC2/OSC3/Noise buses
                             // separate through filter processing and stereo pan.
                             const double section = ti2SectionGain_ ? c[sourceSectionLevel] : sectionVoice;
@@ -1787,6 +2203,7 @@ private:
                         }
                         const double input=mixed*dryReciprocal*filterGain;
                         if (sharedFilter) {
+                            consumeTI2WordSource(voice,lane,0,false);
                             sample.left += input * lane.panLeft;
                             sample.right += input * lane.panRight;
                         } else {
@@ -2005,6 +2422,9 @@ private:
                 sum.right += sample.right;
             };
             const auto finishFilteredVoice = [&](const FilterVoice& note, int32_t firstWord, int32_t secondWord) {
+                consumeTI2WordSource(*note.voice,note.voice->lanes[0],firstWord,
+                    serialBalance && note.serialCoordinate==-8388608 &&
+                    note.voice->lanes[0].filter1.recoveredWordKernel(patch_.filter1Mode));
                 const double first = firstWord / 1048576.0;
                 const double second = secondWord / 1048576.0;
                 double filtered;
@@ -2231,11 +2651,15 @@ private:
                         if(lane.filter1.wordKernel(patch_.filter1Mode)&&lane.filter2.wordKernel(patch_.filter2Mode)) {
                             const auto word=Filter::inputWord(input);
                             const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
+                            consumeTI2WordSource(voice,lane,firstWord,
+                                serialBalance && serialCoordinate==-8388608 &&
+                                lane.filter1.recoveredWordKernel(patch_.filter1Mode));
                             first=firstWord/1048576.0;
                             const auto secondInput=serialBalance?ti2::serialFilter2Input(word,firstWord,serialCoordinate):
                                 (parallelFilters?word:firstWord);
                             second=lane.filter2.processWord(secondInput,patch_.filter2Mode)/1048576.0;
                         } else {
+                            consumeTI2WordSource(voice,lane,0,false);
                             first=lane.filter1.process(input,patch_.filter1Mode);
                             second=lane.filter2.process(parallelFilters?input:first,patch_.filter2Mode);
                         }
@@ -2266,9 +2690,12 @@ private:
                             const auto g=Filter::processRecoveredPair(a.filter2,b.filter2,
                                 serialBalance?ti2::serialFilter2Input(x0,f[0],serialCoordinate):(parallelFilters?x0:f[0]),
                                 serialBalance?ti2::serialFilter2Input(x1,f[1],serialCoordinate):(parallelFilters?x1:f[1]));
+                            consumeTI2WordSource(voice,a,f[0],serialBalance && serialCoordinate==-8388608);
+                            consumeTI2WordSource(voice,b,f[1],serialBalance && serialCoordinate==-8388608);
                             for(unsigned j=0;j<2;++j){first[j]=f[j]/1048576.0;second[j]=g[j]/1048576.0;}
                         } else {
                             const auto f=a.filter1.processWord(x0,patch_.filter1Mode);
+                            consumeTI2WordSource(voice,a,f,serialBalance && serialCoordinate==-8388608);
                             first[0]=f/1048576.0;
                             second[0]=a.filter2.processWord(serialBalance?ti2::serialFilter2Input(x0,f,serialCoordinate):
                                 (parallelFilters?x0:f),patch_.filter2Mode)/1048576.0;
@@ -2473,6 +2900,13 @@ private:
             return sounding;
         }
     };
+    void consumeTI2WordSource(Voice& voice,Lane& lane,std::int32_t originalFilterWord,
+                             bool firstFilterSerialEndpoint) noexcept {
+        if(!ti2WordBus_)return;
+        const auto id=std::size_t(&voice-voices_.data())*maxUnisonVoicesPerNote+
+            std::size_t(&lane-voice.lanes.data());
+        ti2WordBus_->append(id,voice.serial,originalFilterWord,firstFilterSerialEndpoint);
+    }
     // TI linked voices have distinct control/envelope histories. Reuse the
     // existing voice kernels with a fixed-storage state scope; oscillator,
     // filter and noise histories stay in their physical lane throughout.
@@ -3269,6 +3703,41 @@ private:
         refreshTIModulation();
     }
 
+    unsigned tiControllerNotificationMask(unsigned controller) const noexcept {
+        unsigned mask=0;
+        for(unsigned row=0;row<patch_.tiModulation.slots.size();++row) {
+            const auto source=patch_.tiModulation.slots[row].source;
+            if(source>=3 && source<=18 && ti2::performanceMatrixControllers[source-3]==controller)mask|=1u<<row;
+        }
+        return mask;
+    }
+    void refreshTI2PatchVolumeTarget(unsigned sourceNotifications=0) noexcept {
+        if(!patch_.ti2PatchVolumeControls) {tiPatchVolumeTarget_.reset();return;}
+        std::array<ti2::PatchVolumeMatrixRoute,18> routes{};
+        bool supported=true;
+        for(unsigned row=0;row<patch_.tiModulation.slots.size();++row) {
+            const auto& slot=patch_.tiModulation.slots[row];
+            for(unsigned leg=0;leg<3;++leg)if(slot.destinations[leg]==1) {
+                auto& route=routes[row*3+leg];route.active=true;
+                route.amount=ti2::matrixDepthWord(slot.amounts[leg]);
+                const auto controller=tiControllerSlots_.slot(row);
+                if(slot.source==0)route.source=0;
+                else if(controller && controller->sourceId==slot.source)route.source=controller->word;
+                else supported=false;
+                // Modulating an amount needs the actual original producer and
+                // receiver clock. Do not quantize an interim floating source.
+                for(const auto& writer:patch_.tiModulation.slots)if(writer.source)
+                    for(const auto destination:writer.destinations)
+                        if(tiMatrixDepthLeg(destination)==int(row*3+leg))supported=false;
+                for(const auto& lfo:patch_.tiModulation.lfos)
+                    if(tiMatrixDepthLeg(lfo.destination)==int(row*3+leg))supported=false;
+            }
+        }
+        for(unsigned i=0;i<2;++i)
+            if(patch_.tiModulation.enabled && patch_.tiModulation.lfos[i].destination==1)supported=false;
+        tiPatchVolumeTarget_.update(patch_.ti2PatchVolumeRaw,routes,supported,sourceNotifications);
+    }
+
     void refreshTIModulation() {
         const auto& settings = patch_.tiModulation;
         const bool rawMatrix = usesTIMatrix(patch_);
@@ -3517,10 +3986,14 @@ private:
         }
     }
 
-    double tiSource(unsigned id, const Voice& voice, double amp, double filterEnv,
+    double tiSource(unsigned row, unsigned id, const Voice& voice, double amp, double filterEnv,
                     const std::array<double,2>& env, const std::array<double,controlCount>& c, double arpMatrix) const {
-        if (id == 3) return c[wheel];
-        if (id >= 4 && id <= 18) return tiControllers_[id - 3];
+        if(id>=3 && id<=18) {
+            const auto slot=tiControllerSlots_.slot(row);
+            // Exact recovered Q23 view; subsequent native matrix arithmetic
+            // is still floating and is not the original fixed-point MAC.
+            return slot && slot->sourceId==id?double(slot->word)/8388608.:0.;
+        }
         if (id >= 21 && id <= 23) return voice.lfoOutput[id - 21];
         if (id >= 29 && id <= 31) return (1 + voice.lfoOutput[id - 29]) * .5;
         switch (id) {
@@ -3563,7 +4036,7 @@ private:
             const unsigned row = address / 3, leg = address % 3;
             const auto& slot = setup.slots[row];
             if (row != previousRow) {
-                sources[row] = tiSource(slot.source, voice, amp, filterEnv, env, c, arpMatrix);
+                sources[row] = tiSource(row, slot.source, voice, amp, filterEnv, env, c, arpMatrix);
                 previousRow = row;
             }
             const auto destination = slot.destinations[leg];
@@ -3593,7 +4066,14 @@ private:
             const double baseDepth=amount==63 && (fullSyncPressure || fullNoiseLfo || fullSplitSpreadWheel)
                 ? 1. : amount/64.;
             const auto depth=std::clamp(baseDepth+amountOffsets[address],-1.,1.);
-            const auto contribution=sources[row]*depth;
+            auto source=sources[row];
+            if(destination==1 && !patch_.ti2PatchVolumeControls && slot.source>=3 && slot.source<=18) {
+                const auto controller=tiControllerSlots_.slot(row);
+                // Preserve the native-authored amplitude coordinate using its
+                // original unexpanded notification, alongside the TI Q23 word.
+                source=controller?controller->rawQ16/(127.*65536.):0.;
+            }
+            const auto contribution=source*depth;
             // These receivers add a signed depth to the raw filter control.
             const bool rawCutoff=(slot.source==28 && destination==24) ||
                 (recoveredControls && (destination==24 || destination==25) &&
@@ -3858,6 +4338,7 @@ private:
     }
     void setTargets(bool immediate) {
         controlsSettled_=false;
+        setChannelVolume(channelVolumeInput_);
         const auto& ti=patch_.tiModulation;
         preparedLfo3Rate_=ti.lfo3Rate;
         preparedClassicLfoRateScale_.fill(1.);
@@ -4012,7 +4493,8 @@ private:
             result.filterGain = voice.tiFilterGain;
             result.fm = result.ti(16) + filterEnv*result.ti(18);
             result.pitch += 48 * result.ti(4);
-            result.amplitude += result.ti(1);
+            // Original raw91 owns a part/output receiver, never the per-voice VCA.
+            if(!patch_.ti2PatchVolumeControls)result.amplitude += result.ti(1);
             result.pan += result.ti(3);
             result.oscillatorMix += result.ti(20)*(64./127.);
             result.cutoff1 += 8 * result.ti(24);
@@ -4583,6 +5065,11 @@ private:
         case EventType::aftertouch: aftertouch(event.value); break;
         case EventType::allNotesOff: allNotesOff(); break;
         case EventType::panic: panic(); break;
+        case EventType::midiController:
+            if(event.note>=0 && event.note<=127 && std::isfinite(event.value) &&
+               event.value>=0 && event.value<=127 && event.value==std::floor(event.value))
+                midiControllerByte(unsigned(event.note),unsigned(event.value));
+            break;
         default: break;
         }
     }
@@ -4630,7 +5117,8 @@ private:
     std::array<bool,4> sourcePitchReady_{};
     std::array<Voice, maxPolyphonicNotes> voices_{};
     std::array<Lfo, 3> lfos_{};
-    std::array<double, tiMatrixControllers.size()> tiControllers_{};
+    ti2::PerformanceMatrixSlots tiControllerSlots_{{}};
+    ti2::PatchVolumeMatrixTarget tiPatchVolumeTarget_{};
     std::array<bool, 3> tiLfoNeeded_{}, tiLfoRateModulated_{};
     std::array<std::uint8_t, 18> tiMatrixRoutes_{};
     unsigned tiMatrixRouteCount_ = 0, tiLegacyEffectModules_ = 0;
@@ -4654,6 +5142,7 @@ private:
     std::size_t previousVoice_ = std::numeric_limits<std::size_t>::max();
     double previousNotePitch_ = -1.;
     double midiBendValue_ = 0.;
+    double channelVolumeInput_=1.;
     std::array<bool, 2> lfoOutputNeeded_{{false,false}};
     std::array<Smoother, controlCount> controls_{};
     std::array<double, controlCount> settledControls_{};
@@ -4685,6 +5174,36 @@ private:
     bool ti2HighFinePitch_=false;
     bool ti2ResidentWave_=false;
     bool ti2OscillatorsLoaded_=false;
+    // A copied native worker is not another owner of the original Single graph.
+    // Keep its explicit word binding empty; setup must supply its own original
+    // rings/visits. Moving an Engine transfers that binding intact.
+    struct TI2CompiledSourceEpoch {
+        std::uint64_t value=1;
+        TI2CompiledSourceEpoch()=default;
+        TI2CompiledSourceEpoch(const TI2CompiledSourceEpoch&) noexcept {}
+        TI2CompiledSourceEpoch& operator=(const TI2CompiledSourceEpoch& other) noexcept {
+            if(this!=&other)++value;
+            return *this;
+        }
+    } ti2CompiledSourceEpoch_;
+    struct TI2WordBusOwner {
+        std::unique_ptr<TI2WordBus> bus;
+        TI2WordBusOwner()=default;
+        TI2WordBusOwner(const TI2WordBusOwner&) noexcept {}
+        TI2WordBusOwner& operator=(const TI2WordBusOwner& other) noexcept {
+            if(this!=&other)bus.reset();
+            return *this;
+        }
+        TI2WordBusOwner(TI2WordBusOwner&&) noexcept=default;
+        TI2WordBusOwner& operator=(TI2WordBusOwner&&) noexcept=default;
+        TI2WordBusOwner& operator=(std::unique_ptr<TI2WordBus> value) noexcept {
+            bus=std::move(value);return *this;
+        }
+        explicit operator bool()const noexcept {return bool(bus);}
+        TI2WordBus* operator->() noexcept {return bus.get();}
+        const TI2WordBus* operator->()const noexcept {return bus.get();}
+    } ti2WordBus_;
+    ti2::word_output::PendingEngineVector ti2PendingWordOutput_;
     ti2::WaveLibrary ti2Waves_;
     bool ti2WavesLoaded_=false;
     std::array<std::uint8_t,100> waveWarmupFrames_{};
@@ -4713,6 +5232,31 @@ private:
     PortableLfoDepths portableLfoDepths_{};
     bool portableFixedLfoActive_ = false;
     Patch patch_;
+    ti2_control_runtime::Runtime controlRuntime_;
+    // A copied native worker cannot fork the executing DSP's control queue.
+    // An explicit Engine move transfers it; fresh setup binds a copied worker.
+    struct TI2CanonicalControlBinding {
+        std::optional<ti2::live_controls::CanonicalOwner> owner;
+        std::optional<ti2::canonical_source_init::VoiceOwner<>> source;
+        TI2CanonicalControlBinding()=default;
+        TI2CanonicalControlBinding(const TI2CanonicalControlBinding&)noexcept {}
+        TI2CanonicalControlBinding& operator=(const TI2CanonicalControlBinding& other)noexcept {
+            if(this!=&other)reset();return *this;
+        }
+        TI2CanonicalControlBinding(TI2CanonicalControlBinding&& other)noexcept:
+            owner(std::move(other.owner)),source(std::move(other.source)){other.reset();}
+        TI2CanonicalControlBinding& operator=(TI2CanonicalControlBinding&& other)noexcept {
+            if(this!=&other){owner=std::move(other.owner);source=std::move(other.source);other.reset();}return *this;
+        }
+        TI2CanonicalControlBinding& operator=(const ti2::live_controls::CanonicalOwner& next)noexcept {owner=next;return *this;}
+        explicit operator bool()const noexcept{return bool(owner);}
+        ti2::live_controls::CanonicalOwner* operator->()noexcept{return &*owner;}
+        const ti2::live_controls::CanonicalOwner* operator->()const noexcept{return &*owner;}
+        ti2::live_controls::CanonicalOwner& operator*()noexcept{return *owner;}
+        const ti2::live_controls::CanonicalOwner& operator*()const noexcept{return *owner;}
+        void reset()noexcept{owner.reset();source.reset();}
+    } ti2CanonicalControls_;
+    bool ti2ControlExternal_=false;
     double sampleRate_ = 48000.0, tempo_ = 120.0, tailDecay_ = 0.99;
     bool sustain_ = false;
     VoiceSteal voiceStealPending_ = VoiceSteal::none;

@@ -1,0 +1,29 @@
+{
+  "scope": "Original load/quality owner component; not complete original oscillator or instrument audio",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "original_cases": 139266,
+  "compared_words": 57795390,
+  "maximum_word_error": 0,
+  "mmu_mappings": 1,
+  "emulator_faults": 0,
+  "native_o2": true,
+  "native_ubsan": true,
+  "render_allocations": 0,
+  "source_sha256": {
+    "include/virion/ti2_quality_owner.hpp": "5bea229c38a568c507ca576427f91cb596cefb266c328dad919d74126cef9f22",
+    "comparison/reference/quality_owner_check.cpp": "abddc491cc5c95cf907c87f22b19c800709ca82f7010fd7a65b88dc98a9af86c",
+    "tests/ti2_quality_owner_test.cpp": "3ba9569779ba65ecebf880022ca220ad92973cb2b017d96a2fcd19ee95386b50"
+  },
+  "recipe_sha256": {
+    "research/check_quality_owner.py": "8383b7b94e92ed530d177f482d2564189280dda6f97789d7a759330c67edb144",
+    "research/extract_quality_owner.py": "e0b98025ccaa671825077cce4440c9eac83ddf1408eeeba15c61cd4568c0fff2"
+  },
+  "resource_sha256": "a9b537051d3c63c662491f6a180efcd1edeba2d11a48f77f2071f5e873eff0f7",
+  "shared_header_sha256": {
+    "runtime_integer.hpp": "4a0b6c4678f182580b98d7e7e8c677414eb2dd018e817fc8e7cd23b7a685ee0c",
+    "words.hpp": "ae1f633a277602cb2291b300171c0b476c5efa4f9b4a0ccf5cea8fb3b8663433"
+  },
+  "scratch_removed": true,
+  "full_two_dsp_audio": false
+}

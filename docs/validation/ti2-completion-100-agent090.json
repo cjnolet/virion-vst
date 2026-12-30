@@ -1,0 +1,43 @@
+{
+  "scope": "Actual cache budget/event service component; normal renderer/hardware remain separate",
+  "published_dsp_lab": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "builds": [
+    "O2",
+    "O1+UBSan"
+  ],
+  "exact_checks_per_build": 638446660,
+  "budget_cases": 1024,
+  "age_rows": 12900,
+  "genuine_dma_interrupts": 727,
+  "cpu_reclamations": 405,
+  "source_identities": 100,
+  "frames": 1014,
+  "service_invocations": 373,
+  "budget_pauses": 273,
+  "max_error": 0,
+  "source_sha256": {
+    "include/virion/ti2_wave_cache_service.hpp": "e0dd3e53d874fe24d30e007986ca519d39cff2d9537b74498d242dcf451721d1",
+    "comparison/reference/wave_cache_service_check.cpp": "455f5886b164fcfa276865cf79eefeed15c68c5cf9086b8f25755cc1e983f636",
+    "tests/ti2_wave_cache_service_test.cpp": "7b0735eff4a22164f08aa528782bf2439165d7e68f94e6b351b02d80b7333042",
+    "research/check_wave_cache_service.py": "4cf4791c674b95e2a000c458b66923f53ecb6ba65720cef6ee25405c622c1891",
+    "docs/research/ti2-completion-100/agent090.md": "cd2510d77d0b59bf3d9529db1f22271f596e35c305a01b948f491ca65ee29947"
+  },
+  "native": {
+    "synthetic": true,
+    "authenticated": true,
+    "late_failure_rollback": true,
+    "stale_busy_dma_rejection": true,
+    "payload_publication_guard": true,
+    "independent_copies": true,
+    "processing_allocations": 0
+  },
+  "genuine_mmu": true,
+  "stderr_empty": true,
+  "source_stable": true,
+  "scratch_removed": true,
+  "retained_private_receipts": [
+    "agent090/maintained-o2-mmu.json",
+    "agent090/maintained-ubsan-mmu.json"
+  ],
+  "rejected_sandbox_reference": "agent090/maintained-o2.json"
+}

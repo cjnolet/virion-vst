@@ -90,6 +90,8 @@ template<class T,std::size_t N> inline bool patchValueEqual(const std::array<T,N
 // Compare values explicitly: object padding is not part of patch identity.
 // The preset field coverage test checks every serialized field independently.
 inline bool samePatch(const Patch& a,const Patch& b) {
+    if(a.ti2ControlSmoothMode!=b.ti2ControlSmoothMode)return false;
+    if(a.ti2PatchVolumeControls!=b.ti2PatchVolumeControls || a.ti2PatchVolumeRaw!=b.ti2PatchVolumeRaw)return false;
     return detail::patchValueEqual(a.keyMode,b.keyMode) &&
         detail::patchValueEqual(a.oscillator1,b.oscillator1) &&
         detail::patchValueEqual(a.oscillator2,b.oscillator2) &&

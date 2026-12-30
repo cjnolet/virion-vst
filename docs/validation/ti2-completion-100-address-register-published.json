@@ -1,0 +1,32 @@
+{
+  "scope": "Published shared full-register address helper; generic word/register qualification, not TI2 audio/hardware parity.",
+  "dependency_commit": "22502a639b0f92634b7be846572f1e33f7096d29",
+  "dependency_branch": "codex/ti2-completion-100",
+  "fresh_remote_install": {
+    "headers_verified": 27,
+    "source_header_sha256": "e5e391ae3da3d46610d6f5d99c10371d09da62c35008ff7569445678affb941d",
+    "private_receipt": "root-address-register/published-install.json",
+    "sha256": "5f1b4f40769964314ba7bf3d7330e89acdc306dfa39692680e628eebd317fe75",
+    "passed": true,
+    "scratch_removed": true
+  },
+  "generic_original_per_build": {
+    "modifiers": 164000,
+    "exact_checks": 7872000,
+    "builds": [
+      "O2",
+      "O1+candidate/driver UBSan"
+    ],
+    "oracle_limit": "Original inline AGU is compiled separately without sanitizer; candidate and driver remain instrumented. Five reserved/non-power-of-two modifier diagnostics are explicitly separate from physical-hardware validity."
+  },
+  "shared_suite": {
+    "tests": 174,
+    "skipped": 5,
+    "passed": true,
+    "private_receipt": "root-address-register/full-suite.json",
+    "sha256": "70e33517c3ee97818395c5729655acaf7c836cd87e90d7e988581e7ca6d24dda"
+  },
+  "package_and_cmake": "Wheel/sdist, fresh wheel installation, all packaged headers, CMake installed headers and runnable example passed; private receipts retain acquisition and cleanup.",
+  "failures": "Missing local SDK include/build/CMake tools and external signed-shift UB are retained in root-address-register/development.json; final configured checks passed.",
+  "signing": "One user-approved unsigned dependency commit; no global Git configuration change."
+}

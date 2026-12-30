@@ -1,0 +1,72 @@
+{
+  "agent": "/root/agent063_filterbank_comb",
+  "baseline_tree": "52b33a39852650497d374795c36b7d5cf48cda77",
+  "implemented": "Authenticated original Filter Bank Comb4 bounded word signal graph, recursive scheduler and typed word-output admission",
+  "complete_single_preset_parity": false,
+  "runs": {
+    "o2": {
+      "receipt_sha256": "c39bf2c352a9a4107bf3497498d49a242d21d73b50773e1cbc805f0b8beafcb5",
+      "original_cohorts": {
+        "original-test": "PASS control_cases=655360 words=448847693 null_words=45790 constructor_words=19800 graph_words=369913312 schedule_words=164255 delay_words=73461642 rejected_missing_memory_context=7 max_word_error=0 seed=630063",
+        "original-live-test": "PASS control_cases=655360 words=448847693 null_words=45790 constructor_words=19800 graph_words=369913312 schedule_words=164255 delay_words=73461642 rejected_missing_memory_context=7 max_word_error=0 seed=630063"
+      },
+      "native_suites": 8,
+      "native_allocation_checks": true
+    },
+    "ubsan": {
+      "receipt_sha256": "87b5692f52429b85efba8cd2ef9b4538dfccd9b94255ce9267da437b7f039e03",
+      "original_cohorts": {
+        "original-test": "PASS control_cases=655360 words=448847693 null_words=45790 constructor_words=19800 graph_words=369913312 schedule_words=164255 delay_words=73461642 rejected_missing_memory_context=7 max_word_error=0 seed=630063",
+        "original-live-test": "PASS control_cases=655360 words=448847693 null_words=45790 constructor_words=19800 graph_words=369913312 schedule_words=164255 delay_words=73461642 rejected_missing_memory_context=7 max_word_error=0 seed=630063"
+      },
+      "native_suites": 8,
+      "native_allocation_checks": true
+    }
+  },
+  "live_rate_contexts": {
+    "snapshots": 16,
+    "rates": [
+      44100,
+      48000
+    ],
+    "observer_receipt_sha256": "da9a5f79d95535c1aab852486d59646cbda9d51b38f2e13879341a14a647fce3",
+    "private_active_fixtures": true
+  },
+  "memory": {
+    "graph_bytes": 524368,
+    "owner_bytes": 24,
+    "graph_buffers": 2,
+    "setup_allocated_graph_bytes": 1048736,
+    "render_allocations": 0,
+    "large_render_stack_clone": false,
+    "graph_bytes_copied_per_visit": 524368
+  },
+  "missing_memory_contexts": {
+    "per_raw_cohort": 7,
+    "atomic_rejection": true,
+    "original_out_of_bank_instruction_trace": true
+  },
+  "remaining": [
+    "Aligned original allocator and asynchronous DMA completion ownership",
+    "Authentic neighboring heap aperture for out-of-bank raw AGU contexts",
+    "Live service/retirement ownership and automatic renderer",
+    "Full preset, streaming host and ARM/MPC cost qualification"
+  ],
+  "source_sha256": {
+    "comparison/reference/rate_context.cpp": "affa9b2c8b4cd6c644798887cc452b8c36cafad5a0433345c4e89b5bed564d71",
+    "include/virion/ti2_word_output_plan.hpp": "7d5e69727de7e5a9ca58ee6e39d77590c80971be243f6e7e1e3b1095368157ca",
+    "include/virion/ti2_word_output_resources.hpp": "f8bc430bc9fdc1773254821feb986b1cca287a55b364ecc7cc009d59a1b31727",
+    "include/virion/ti2_word_output_runtime.hpp": "0528cd79b5e92e5a52ff20cb9f294b0f2ea974d284c7d72a03b82612b38f6e77",
+    "tests/ti2_word_output_test.cpp": "a55ca96e34ed1c70f1b04d834791d0f989597671bd2e1ec5df49b92d08c353f6",
+    "include/virion/ti2_filterbank_comb.hpp": "e89233ec5d61fd2e8424ae707fe94f1cd1356630368bb0c10ea078aa17aa3116",
+    "research/extract_filterbank_comb.py": "01669d7f8cf5547e87add22ccd0fdf3baeb170e1ad51f61030e2f4e8ba201a00",
+    "research/check_filterbank_comb.py": "06f24c6c6ecf59c113987af96251a4210c1706efe1cb8e477297df253807f70c",
+    "comparison/reference/filterbank_comb_check.cpp": "1f80f8f61529ee0e313c31b756f43489c874a772ca65f9b3f54c9a6ef47405b8",
+    "tests/ti2_filterbank_comb_test.cpp": "bf0b3c8d04db009ae7fd4ffbc97c91295caa70c19fe3fae45463aa3aaed43178",
+    "docs/research/ti2-completion-100/agent063.md": "78010d455f24f924547c51554bbd5084679e6aa81367c4377a35919ef90ba917"
+  },
+  "cleanup_receipt_sha256": "315ef38bb5ff5429f23f5efc64d3eed54c36c2d39153801236485cc6f382fa8a",
+  "commits": false,
+  "pushes": false,
+  "device_actions": false
+}

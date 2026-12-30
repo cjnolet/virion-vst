@@ -1,0 +1,25 @@
+{
+  "status": "development_only_pending_published_divider_dependency",
+  "scope": "Maintained advanced oscillator components: HyperSaw1, Wavetable2, WavePWM3, Grain4/5, Formant6/7; no complete automatic renderer claim",
+  "combined_native": {
+    "receipt": "advanced-sources-through084-development/receipt.json",
+    "suites": 8,
+    "modes": [
+      "O2",
+      "O1+UBSan"
+    ],
+    "passed": true,
+    "source_stable": true,
+    "scratch_removed": true
+  },
+  "original_component_evidence": [
+    "ti2-completion-100-agent076.json",
+    "ti2-completion-100-agent081.json",
+    "ti2-completion-100-agent082.json",
+    "ti2-completion-100-agent083-development.json",
+    "ti2-completion-100-agent084.json"
+  ],
+  "geometry_compatibility": "WavePWM extends the existing Character GainVector admitted geometry to512/shift9, preserving arithmetic and prior Character tests.",
+  "remaining": "Actual source compiler/descriptor allocation, waveform cache decode/FFT/bootstrap, quality/outer Unison, canonical scratch scheduling, automatic full voice renderer and normal playback remain separate required integrations.",
+  "dependency": "Current maintained candidate requires local dev7 non-restoring divider; final installation from published immutable commit remains pending."
+}

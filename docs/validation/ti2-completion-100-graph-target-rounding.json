@@ -1,0 +1,60 @@
+{
+  "scope": "Graph-clock target ties-even correction; no complete original audio claim",
+  "counterexample": {
+    "scope": "Retained native counterexample before ties-even fix; firmware values independently recovered by041",
+    "loads": [
+      1064960,
+      1097728
+    ],
+    "old_native_targets": [
+      203,
+      224
+    ],
+    "original_targets": [
+      202,
+      224
+    ],
+    "old_header_sha256": "2e1a19f9a7c2b7f75699107291899c0c6ed0c88de7a44fb78834f1423bb20bae",
+    "probe": "#include \"virion/ti2_graph_clock.hpp\"\n#include <iostream>\nint main(){for(int load:{0x104000,0x10c000}){virion::ti2_control_smooth::GraphClockState s;virion::ti2_control_smooth::graphClockLoad(s,load,1,0);std::cout<<s.target<<\"\\n\";}}\n",
+    "scratch_removed": true
+  },
+  "checks": [
+    {
+      "name": "native-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "native-test",
+      "exit": 0,
+      "log_sha256": "970312af1403d8ef8f3071f1f8055624b18cc280229b7e339ccdf54ac75e0841"
+    },
+    {
+      "name": "ubsan-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ubsan-test",
+      "exit": 0,
+      "log_sha256": "970312af1403d8ef8f3071f1f8055624b18cc280229b7e339ccdf54ac75e0841"
+    },
+    {
+      "name": "oracle-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "oracle-test",
+      "exit": 0,
+      "log_sha256": "a57d861b73631bf3e9120cd920b5fca331c5e1fa023799ce04b23e5f278caa9d"
+    }
+  ],
+  "source_sha256": {
+    "include/virion/ti2_graph_clock.hpp": "fd837adef3a7d734f4b9fec4674d3aef2fea838c2c4a128769fd5bdf20c31d37",
+    "comparison/reference/graph_clock_check.cpp": "de22fdfd9579f6028c59e61f0483cd7db477df394a467519f07feb478e36c8ab",
+    "tests/ti2_graph_clock_test.cpp": "84c47659407d89880248f3e6f40200cf38a7ec220fa92ae9f525a7c333f64bcc"
+  },
+  "original_result": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\noriginal scheduler words 866360 exact",
+  "scratch_removed": true
+}

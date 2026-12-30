@@ -220,6 +220,12 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         }
     }
     patch.pan = bipolar(get(10)); patch.gain = virusPatchVolume(get(91));
+    if(source.parameterCount==512) {
+        patch.ti2PatchVolumeControls=true;
+        patch.ti2PatchVolumeRaw=static_cast<std::uint8_t>(get(91));
+        patch.ti2ControlSmoothMode=static_cast<std::uint8_t>(get(153));
+        if(patch.ti2ControlSmoothMode>20)warn("Undefined original Control Smooth mode is retained and requires explicit rejection.");
+    }
     patch.amplitudeVelocityAmount = bipolar(get(188));
     if(patch.amplitudeVelocityAmount!=0) warn("TI2 amplitude-velocity controls use the recovered native lookup law when version-3 envelope tables are installed; portable playback retains the linear approximation.");
     patch.ti2Amplitude=true;

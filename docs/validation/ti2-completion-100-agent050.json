@@ -1,0 +1,23 @@
+{
+  "scope": "Original Character0 coefficient/receiver/stereo retained vector/guard instruction differential; no complete preset or hardware claim",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "seed": 500050,
+  "source_sha256": {
+    "include/virion/ti2_analog_boost_word.hpp": "bbf9398c4a5e4f4ab4405cd34ffeec05ddb267cee76bddda112a97fcb257fd2f",
+    "comparison/reference/analog_boost_word_check.cpp": "2f2de566b4c2d6ba77ccf30ffee9f289401d370ee33fc9ddda9ed8f6981f9acc",
+    "tests/ti2_analog_boost_word_test.cpp": "dff12ccfcc23c4b9d5f429726aadf7885a65e11e9642fee77a46c0c1227c9c34",
+    "research/extract_analog_boost_word.py": "66f29ada85724451421b798124e75df67b01489c916a254bb29defcf965eb87a"
+  },
+  "dsp_lab_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "control_range": [
+    0,
+    8388607
+  ],
+  "original_o2_ubsan_words_each": 2431214,
+  "max_word_error": 0,
+  "native_o2": true,
+  "native_ubsan": true,
+  "render_allocations": 0,
+  "scratch_removed": true,
+  "private_receipt_sha256": "bdef93effe3451019d6f0c154916288116317ff74062549d7914c126f081e41c"
+}

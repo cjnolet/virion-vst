@@ -1,0 +1,53 @@
+{
+  "schema": "virion-ti2-completion-agent006-v1",
+  "status": "bounded-raw-ingress-component",
+  "base_tree": "eb2558234a7c6bab5df2fd3903ce821467e56e8a",
+  "checks": {
+    "extraction-tests": 0,
+    "actual-firmware-extraction": 0,
+    "native-build": 0,
+    "native-test": 0,
+    "ubsan-build": 0,
+    "ubsan-test": 0,
+    "original-dispatch-build": 0,
+    "original-dispatch-test": 0
+  },
+  "canonical_receivers": 512,
+  "eligible_loader_bindings": 172,
+  "distinct_callbacks": 270,
+  "callback_code_aliases": 242,
+  "original_raw_dispatch_state_comparisons": 80451,
+  "original_special_descriptor_contexts": 64,
+  "original_diagnostics": {
+    "mmu_mappings": 1,
+    "emulator_faults": 0
+  },
+  "native_allocation_count": 0,
+  "scratch_removed": true,
+  "source_sha256": {
+    "include/virion/ti2_control_receivers.hpp": "30465d37b6942132a852c5330ef034a864a00bf1898d2e213168e439dea43312",
+    "research/extract_control_receivers.py": "36465dec86a545c895087d5b90321455cf7c63efd3f8369c09373b1aac9db41e",
+    "tests/ti2_control_receiver_extraction_test.py": "0df53f04d67af8bbf08d525a7eff259d5c6a6065a6858063229420b4a5ebd15b",
+    "tests/ti2_control_receivers_test.cpp": "64ac765ef8684ee1e396489ea01c0370b2f3465b26adafcccef9f5f8d20c9fd3",
+    "comparison/reference/control_receivers_check.cpp": "5735a29191ecedd6e12071b8db7d30a6b44b79321e95af955e46f64f3fd6fbbf"
+  },
+  "resource_manifest": {
+    "schema": "virion-ti2-control-receivers-v1",
+    "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+    "f_image_sha256": "f33b85ed4c95dba4113f0c4354eefcdfcc04f628e4282d0cbb7e5fa9a7eed2fe",
+    "extractor_sha256": "36465dec86a545c895087d5b90321455cf7c63efd3f8369c09373b1aac9db41e",
+    "resource_sha256": "9b6365933a286bc10b3e8530bb9738788ce542a4cd98412adedc7b005f083b60",
+    "receivers": 512,
+    "eligible": 172,
+    "distinct_callbacks": 270,
+    "canonical_special_descriptors": 0,
+    "scope": "Loader-state bindings only; no original code/lookup samples in resource, no runtime mutation or cadence qualification"
+  },
+  "qualifications_open": [
+    "Runtime callback-map mutation observations",
+    "Original global/working service cadence and clock resets",
+    "Original downstream receiver transfers and native-unit mapping",
+    "Engine/MPC authored state and control exposure",
+    "Repeated-edit actual OsTIrus full audio and wrapper/worker/hardware qualification"
+  ]
+}

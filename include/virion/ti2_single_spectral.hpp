@@ -42,8 +42,9 @@ template <class Memory> struct SingleSpectralLoop : ClassicSpectralLoop<Memory> 
         bool crossing = ext(a);
         r[2] = word(b) & 0xffffff;
         if (crossing && init) {
-            Y(0x46a58, r[2]);
-            Y(0x46a59, low(b));
+            if constexpr(!HasSourceObserver<Memory>::value){
+                Y(0x46a58, r[2]);Y(0x46a59, low(b));
+            }
             deferredPitchUpdate();
         }
         // Word-only logical shift preserves B0; following full ASR halves its fractional part.

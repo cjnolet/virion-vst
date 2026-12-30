@@ -1,0 +1,430 @@
+{
+  "scope": "Modern Chorus2\u20136 original-node topology over authenticated private tables, controlled resolved records/allocations, exact scalar/buffer ordering and native original-vector transactions; automatic compiler/allocation, live normal playback and hardware qualification remain separate",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "status": "development qualification passed; immutable published DIV dependency qualification pending",
+  "development_include_override": true,
+  "maintained_sha256": {
+    "research/check_modern_chorus.py": "29eeca901981b4cfe05cf6dadf7cb01bb6ce7e65c46011af001bb9ba94855035",
+    "research/extract_modern_chorus.py": "0eaa94d672f44bf205826f2377c31bb512342fbb7ae014330a0f3512fa7147c6",
+    "include/virion/ti2_modern_chorus_word.hpp": "fccff24818f2d9d6e8d5b5b5f35fd15c6af2d96e13eb9d346b8aa662df455f24",
+    "include/virion/ti2_modern_chorus_resources.hpp": "d735b79096c6f2c5995c16cdc29bf600b6435045fe2d66306c8c5e83d61499cf",
+    "include/virion/ti2_modern_chorus_graph.hpp": "f310bcea46eeb33f793c2acfea33ecda13e8e205616e041aeebe8ee0ab2873a6",
+    "include/virion/ti2_modern_chorus_runtime.hpp": "270a180590450d2991d89aa1f5839e369ccf05b7f02f2901a3f3cd120f014a5f",
+    "include/virion/ti2_chorus_filter_buffer.hpp": "7d5b8666fadf1b66c0cd4727d51c15ee6dc9094a5c8b40074bfa62f7a5c4e5ef",
+    "include/virion/ti2_gain_buffer.hpp": "2a6b9ca3f095a5dbec9f31ccfe4b5e59c7229f5e9d7905e76160f76a568debc0",
+    "include/virion/ti2_delay_buffer.hpp": "3da28dfa417c94bba552b4da4dc4b92ba3cdbd0a4e527faa96ce7f43f7a57ea9",
+    "include/virion/ti2_tape_delay_memory.hpp": "7a06ea0d0a16f3bec9a0062cbc973d4a59448d625372496d4d7f37e32f9e46cf",
+    "include/virion/ti2_tape_delay_word.hpp": "49216e3ac1d6d9417967c643a0e5b9f5d55e8c8417f5304a367b8c85eecc6948",
+    "include/virion/ti2_tape_delay_graph.hpp": "e87fac1dc867827a72e1082461e7edab9ea110d771dde503eb0636a060e9a3f7",
+    "include/virion/ti2_chorus_multirate.hpp": "49aed3b5288d38dc9602dce1ee67352d5cf2e1b51ef52c393dcd70e02e5bee2c",
+    "include/virion/ti2_classic_delay.hpp": "4b3c2429f7765acd0a8e2473cf19831deaf26d9f62d170e16c0c6c6295bf5d45",
+    "include/virion/ti2_classic_reverb.hpp": "412e16f8a6a98f2ae2024ac68cd9fd9e975e3e91fa1570496342d9da1b45e179",
+    "include/virion/ti2_word_output_plan.hpp": "139fec6eeeeb6e8e0fa0c163247e56bd729c0e96074beb509b8ed286d2e2b8d7",
+    "include/virion/ti2_word_output_resources.hpp": "2d92a823ff2af17c339967d071ca8e7b23c339cff7940336976dee91d71e34b8",
+    "include/virion/ti2_word_output_runtime.hpp": "00a5846905a6a3bdd15251addbfec7cac51e721cdc4a3fad49273c4151b35bd2",
+    "comparison/reference/modern_chorus_word_check.cpp": "8a4df3cb4199cb1e49fbb669745aa7f42364dd0d768ac9d38aa3302d9a40c846",
+    "comparison/reference/modern_chorus_constructor_check.cpp": "d6e47099da30bd2e1d8a1c31f887642155a91f3ee5ed15dc7acd2af8b71b27ae",
+    "comparison/reference/modern_chorus_memory_check.cpp": "c9a0dd7d7fa13dca46ea6ec5fddc628143af4d73babf43fd70f6a84cce1c93cf",
+    "comparison/reference/modern_chorus_filter_buffer_check.cpp": "53a3059cbf67159e4cca39a93047ec518bb4499239ad2a3d211f776a3bf6d53f",
+    "comparison/reference/modern_chorus_nearest_delay_check.cpp": "d724a830b7b3a7cae6f250562224a53430d21507407e00aa839823934c1ea3a8",
+    "comparison/reference/modern_chorus_graph_check.cpp": "660b140cadc3d3d0ea7bb358021b0c1c06dfa2f21fd21d120e4cd3937afcb758",
+    "tests/ti2_control_modern_chorus_test.cpp": "16bfebbe583f8afd4747c7858589f91784ff35913b99a6ee511293fc6a09d33d"
+  },
+  "shared_headers_sha256": {
+    "runtime_division.hpp": "faa6f997498304fe734611d29bb1e08f62cebad857f2d3867dfedd0412b797b9",
+    "runtime_addressing.hpp": "dd827994046c023069818cdb98d0acf2b1380a9175b97db0518ddc99d0e91083",
+    "runtime_memory.hpp": "cc7672e7f5d73645b093593c638bd003b87cbe9120a448dd6e215a740ee6cac6",
+    "runtime_fixed_filters.hpp": "aa8b37d12cde8a7bcf45eb0e272485bf5f585557ada36aada1451f2ec329f777",
+    "runtime_fixed_interpolation.hpp": "576b33cfdcd70f89a04172aa5cc569973727a212246d0a2442fd244c905db251"
+  },
+  "resource_sha256": "df75dc9aa8593c1f41c3822756769390fb8e279a475ddf93b3e0b7a42b771a7e",
+  "resource_recipe": {
+    "schema": "virion-modern-chorus-v1",
+    "selectors": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "node_counts": [
+      32,
+      55,
+      26,
+      26,
+      148
+    ],
+    "template_sha256": {
+      "2": "f4e3d5a466d1047171c8acf3ba1ce4eac21fd45de4a1633b53e855e76ef11932",
+      "3": "0c5fb1e0d315a1eaba6e1895db918fe3f350c4bfdf03146dc7cadb2a26cc4ddf",
+      "4": "9fd508f4af747bf3fa60548416350b8c96fa9f67e5e2fc837ddd0bcaf9fcc4ac",
+      "5": "f05323e5d0f10b3eeb1bd4c301af7af3e7e40b50e25e2891e2cb3ef745024895",
+      "6": "d03931d168d49a13422ed3a40eeb6f26d1c64131c30e1f1204db4fa2076e84b4"
+    },
+    "scope": "Private typed Chorus graph and coefficient resources; native execution/ownership qualification is separate"
+  },
+  "cohorts": [
+    {
+      "mode": "O2",
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "word-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "word-original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS Modern Chorus scalar controls exact words=1048576 max_error=0\n",
+          "stderr": ""
+        },
+        {
+          "name": "constructor-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "constructor-original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS Modern Chorus constructors exact_words=1175552 max_error=0\n",
+          "stderr": ""
+        },
+        {
+          "name": "memory-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "memory-original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS Modern Chorus variable-span memory words=302049280 max_error=0\n",
+          "stderr": ""
+        },
+        {
+          "name": "filter_buffer-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "filter_buffer-original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS Chorus filter buffer aliases exact_words=268435456 max_error=0\n",
+          "stderr": ""
+        },
+        {
+          "name": "nearest_delay-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "nearest_delay-original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS nearest cases=768 memory_words=503377920 descriptor_zero=7 retunes=0 max_error=0\n",
+          "stderr": ""
+        },
+        {
+          "name": "graph-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "graph-original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS Modern Chorus graphs2\u20136 exact_words=105303488 max_error=0\n",
+          "stderr": ""
+        },
+        {
+          "name": "tape-regression-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "tape-regression-original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS Tape complete graph vectors=3072 graphChecks=403138560 totalChecks=674349056 maxError=0\nPASS Tape memory cases=2048 memoryChecks=268589056 maxError=0\nPASS Tape control kernels contexts=65536 exactChecks=2621440 maxError=0\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_modern_chorus-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_modern_chorus-synthetic",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture: PASS modern Chorus2\u20136 typed admission, retained owner transactions, late rollback, independent copies, complete plan binding and zero render allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_modern_chorus-original-resources",
+          "exit": 0,
+          "stdout": "Original resources plus synthetic contract fixture: PASS modern Chorus2\u20136 typed admission, retained owner transactions, late rollback, independent copies, complete plan binding and zero render allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_classic_chorus-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_classic_chorus-synthetic",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture: PASS Classic Chorus typed pre-HP admission, retained canonical PART, retries, old/new graph sharing, independent copies, dormancy and zero processing allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_word_output-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_word_output-synthetic",
+          "exit": 0,
+          "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_delay_word-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_delay_word-synthetic",
+          "exit": 0,
+          "stdout": "PASS Classic Delay retained physical part, old/new graph sharing, staged/late rollback, copy isolation and no processing allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_reverb-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_reverb-synthetic",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture; PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX rollback/retry and1024 allocation-free visits; Graph bytes=72744 Owner bytes=24\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_raw511_late_delay-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_raw511_late_delay-synthetic",
+          "exit": 0,
+          "stdout": "PASS synthetic Raw511 contract; no original-resource claim\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_filterbank_comb-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_filterbank_comb-synthetic",
+          "exit": 0,
+          "stdout": "PASS Comb4 resources,controls,recursive subvector scheduler,retained two-bank delays,transaction rollback,independent copies,empty descriptors and zero render allocations; Graph bytes=524368 Owner bytes=24\n",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "mode": "O1+UBSan",
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "word-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "word-original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS Modern Chorus scalar controls exact words=1048576 max_error=0\n",
+          "stderr": ""
+        },
+        {
+          "name": "constructor-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "constructor-original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS Modern Chorus constructors exact_words=1175552 max_error=0\n",
+          "stderr": ""
+        },
+        {
+          "name": "memory-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "memory-original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS Modern Chorus variable-span memory words=302049280 max_error=0\n",
+          "stderr": ""
+        },
+        {
+          "name": "filter_buffer-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "filter_buffer-original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS Chorus filter buffer aliases exact_words=268435456 max_error=0\n",
+          "stderr": ""
+        },
+        {
+          "name": "nearest_delay-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "nearest_delay-original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS nearest cases=768 memory_words=503377920 descriptor_zero=7 retunes=0 max_error=0\n",
+          "stderr": ""
+        },
+        {
+          "name": "graph-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "graph-original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS Modern Chorus graphs2\u20136 exact_words=105303488 max_error=0\n",
+          "stderr": ""
+        },
+        {
+          "name": "tape-regression-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "tape-regression-original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS Tape complete graph vectors=3072 graphChecks=403138560 totalChecks=674349056 maxError=0\nPASS Tape memory cases=2048 memoryChecks=268589056 maxError=0\nPASS Tape control kernels contexts=65536 exactChecks=2621440 maxError=0\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_modern_chorus-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_modern_chorus-synthetic",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture: PASS modern Chorus2\u20136 typed admission, retained owner transactions, late rollback, independent copies, complete plan binding and zero render allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_modern_chorus-original-resources",
+          "exit": 0,
+          "stdout": "Original resources plus synthetic contract fixture: PASS modern Chorus2\u20136 typed admission, retained owner transactions, late rollback, independent copies, complete plan binding and zero render allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_classic_chorus-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_classic_chorus-synthetic",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture: PASS Classic Chorus typed pre-HP admission, retained canonical PART, retries, old/new graph sharing, independent copies, dormancy and zero processing allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_word_output-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_word_output-synthetic",
+          "exit": 0,
+          "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_delay_word-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_delay_word-synthetic",
+          "exit": 0,
+          "stdout": "PASS Classic Delay retained physical part, old/new graph sharing, staged/late rollback, copy isolation and no processing allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_reverb-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_reverb-synthetic",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture; PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX rollback/retry and1024 allocation-free visits; Graph bytes=72744 Owner bytes=24\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_raw511_late_delay-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_raw511_late_delay-synthetic",
+          "exit": 0,
+          "stdout": "PASS synthetic Raw511 contract; no original-resource claim\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_filterbank_comb-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_filterbank_comb-synthetic",
+          "exit": 0,
+          "stdout": "PASS Comb4 resources,controls,recursive subvector scheduler,retained two-bank delays,transaction rollback,independent copies,empty descriptors and zero render allocations; Graph bytes=524368 Owner bytes=24\n",
+          "stderr": ""
+        }
+      ]
+    }
+  ]
+}

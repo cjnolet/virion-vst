@@ -1,0 +1,64 @@
+{
+  "schema": "virion-ti2-completion-100-agent018-v1",
+  "baseline_tree": "78faec77619685fad41645e0632766b1ad5adb7a",
+  "cohort": "isolated-original-interpreter-component",
+  "status": "bounded-exact-scheduler-composition-not-engine-admitted",
+  "original_equalities": {
+    "random_scheduler": 767288,
+    "ordered_sequence": 98304,
+    "total": 865592
+  },
+  "seed": "0x54ab6",
+  "source_sha256": {
+    "include/virion/ti2_graph_clock.hpp": "2e1a19f9a7c2b7f75699107291899c0c6ed0c88de7a44fb78834f1423bb20bae",
+    "comparison/reference/graph_clock_check.cpp": "b0f474882d83219211ac39061a4be4cae0357be21a932755b13a63cc58bb0ec0",
+    "tests/ti2_graph_clock_test.cpp": "4782cb4b76a476e8b81d3106dc8c7cb2b66333d273ba4899ef9e2eab8b91961c"
+  },
+  "input_sha256": {
+    "internal.words": "684fe54fb4ca8f842337bee2bec2b2388776fc9519c08494626f30a8348893cd",
+    "program.words": "c191336af675992286adb1bfbefa06f813487a441e23e9282dee2d151a5acf82",
+    "Access Virus TI.bin": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a"
+  },
+  "checks": [
+    {
+      "name": "native-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "native-test",
+      "exit": 0,
+      "log_sha256": "970312af1403d8ef8f3071f1f8055624b18cc280229b7e339ccdf54ac75e0841"
+    },
+    {
+      "name": "ubsan-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ubsan-test",
+      "exit": 0,
+      "log_sha256": "970312af1403d8ef8f3071f1f8055624b18cc280229b7e339ccdf54ac75e0841"
+    },
+    {
+      "name": "oracle-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "oracle-test",
+      "exit": 0,
+      "log_sha256": "122feedf7d82b791d28a0259cb28b45e027df6b71a10fd1b3e7de6cd63c4f863"
+    }
+  ],
+  "single_interpreter_mmu_setup": true,
+  "fullaudio_render": false,
+  "scratch_removed": true,
+  "initial_timeout_owned_binary_removed": true,
+  "dependency": "explicit-development-override ../dsp-lab-ti2-completion-100/src/dsp_lab/include",
+  "limits": [
+    "Authentic native Q16 graph-load producer remains open",
+    "No absolute native frame-zero phase or boot lifecycle proved",
+    "No host/MIDI clock ownership fabricated"
+  ]
+}

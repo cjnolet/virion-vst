@@ -1,0 +1,35 @@
+{
+  "scope": "Native component composition; not complete renderer or TI2 playback parity",
+  "dependency": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+  "combined": {
+    "suites": 22,
+    "modes": [
+      "O2",
+      "O1+UBSan"
+    ],
+    "passed": true,
+    "private_receipt": "effects-through079-published-integration/receipt.json"
+  },
+  "phaser_chorus": {
+    "retained_vectors": 64,
+    "modes": [
+      "O2",
+      "O1+UBSan"
+    ],
+    "passed": true,
+    "negative_control_discriminates": true,
+    "late_rollback": true,
+    "aperture_mismatch": true,
+    "processing_allocations": 0,
+    "private_receipt": "phaser-chorus-prefix-qualified/receipt.json"
+  },
+  "fixture_corrections": [
+    "Initial golden cache restore allocated during the processing allocation probe; replaced by a preconstructed standalone Chorus owner.",
+    "Initial negative control read already committed golden memory; corrected to the uncommitted actual aperture so it represents missing staged forwarding."
+  ],
+  "private_failed_receipts": [
+    "phaser-chorus-prefix-integration/receipt.json",
+    "phaser-chorus-prefix-negative-control/receipt.json"
+  ],
+  "scratch_removed": true
+}

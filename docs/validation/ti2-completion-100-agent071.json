@@ -1,0 +1,76 @@
+{
+  "investigator": 71,
+  "original_assigned_baseline": "2da3f20cf04ba751a39d0bfe8ae223c656f76e13",
+  "updated_staged_baseline": "2e346e6070394604ee9938f96251c824ba9a78a8",
+  "selectors": [
+    8,
+    9,
+    10,
+    11,
+    18,
+    19
+  ],
+  "body": "56BD5",
+  "dsp_lab_commit": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+  "dsp_lab_version": "1.2.0.dev6",
+  "builds": [
+    "O2",
+    "O2+UBSan"
+  ],
+  "word_error_max": 0,
+  "original_per_build": {
+    "legacy_contexts": 4096,
+    "legacy_audio_words": 524288,
+    "legacy_state_words": 16384,
+    "legacy_control_words": 4096,
+    "modern_kernel_contexts": 8192,
+    "modern_audio_words": 524288,
+    "modern_state_words": 12288,
+    "producer_contexts": 32768,
+    "producer_words": 65536,
+    "high_fraction_producer_contexts": 16384,
+    "graph_vectors": 6144,
+    "graph_audio_words": 786432,
+    "graph_state_words": 49122,
+    "total_audio_words": 1835008,
+    "total_state_words": 77794,
+    "total_control_words": 69632,
+    "mmu_mappings": 1,
+    "emulator_faults": 0,
+    "stderr_empty": true
+  },
+  "native": {
+    "synthetic_no_argument": true,
+    "original_resource_mode": true,
+    "malformed_resources": true,
+    "before_highpass": true,
+    "allocation_count": 0,
+    "postmix_rollback_retry": true,
+    "retained_graph_interleaving": true,
+    "canonical_part_history": true,
+    "copy_and_dormant": true,
+    "affected_regressions": 7
+  },
+  "receipts": {
+    "final-rates-o2.json": "a25b2af0c21ace4a955941fa6428137a3cc6cc053da8c323c490309d60a87064",
+    "final-rates-ubsan.json": "81b05a936d122279bff4d62d06aa201ff7ef53020e2a52b573fac32cfc6c8393"
+  },
+  "headers_sha256": {
+    "include/virion/ti2_distortion_classic_controls.hpp": "75f91fc51691449fb55696cf739209a16bab887b8fc4422f81c450a715d85d26",
+    "include/virion/ti2_distortion_classic_graph.hpp": "8382c2aabc08c2a83c729ef418736eab6ab7485a702de504f99c1ee778f9727f",
+    "include/virion/ti2_distortion_classic_word.hpp": "d3a901466f18163242fd55a43488889978733f2a542ca42ea49c9ac2e51cdb85",
+    "include/virion/ti2_distortion_common_word.hpp": "61db6fb5d48928843a3428a2545f4167072fa0478b1cf3261cc687d13c9564f8",
+    "include/virion/ti2_distortion_rate_graph.hpp": "5af100681b2fff024fec8bf2f230e9fe3484e7b3e9355b302b43cd26327179ef",
+    "include/virion/ti2_distortion_rate_word.hpp": "b7fa22b0f62cde8afa03366cc617c464b47ed0faf5e0b711ddde443600882afa"
+  },
+  "sources": {
+    "original_checker": "e6ea73a344638bd83647388105dc78c9ca4fdd4c02b2c4b86520e9aff05aab93",
+    "native": "2db12a64a670799b929ad0eed001dcd068b267f2b945405c7d4100d725d71586",
+    "driver": "e5ffce7df6a97a99adf549ced377b629b7522c61498e4d47aab1cae625fa8518",
+    "extractor": "040a684e07623c4fe56af95a27cdb170010c6f5d0ab617990305d7d23219051f"
+  },
+  "scope": "Exact explicit component qualification; actual control scheduling/resource epoch publication/full-preset/host/device/CPU remain unqualified",
+  "private_resources_published": false,
+  "no_commit_push_install": true,
+  "independent_selector_rate_axes": true
+}

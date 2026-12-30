@@ -1,0 +1,162 @@
+{
+  "investigator": "/root/agent015_character_selector",
+  "baseline_staged_tree": "e3d2c139744bf75968cc78c7d75e7bdb44034163",
+  "native_checks": [
+    {
+      "name": "O2",
+      "passed": true,
+      "result": "PASS Character received-event reconstruction, fresh/retired continuation, vector activation, resource/rate guards and zero allocations\n"
+    },
+    {
+      "name": "ubsan",
+      "passed": true,
+      "result": "PASS Character received-event reconstruction, fresh/retired continuation, vector activation, resource/rate guards and zero allocations\n"
+    },
+    {
+      "name": "original-interpreter",
+      "passed": true,
+      "result": "createBackingStore@246: MmuHelper: shm_open failed, err 1\nJit@154: No profiler detected\nPASS original owner identity decisions=8192 old-owner state updates=256 fade updates=8192\n"
+    }
+  ],
+  "full_original": [
+    {
+      "name": "main-44100",
+      "status": "pass",
+      "rate": 44100,
+      "site": 348559,
+      "complete_golden_repeat_observed_audio_exact": true,
+      "scratch_removed": true,
+      "audio_retained": false,
+      "original_arms": [
+        {
+          "sha256": "208ed65144f45af205902771c86e8f769b6496bcfeaa08eb18a53b8004136e44",
+          "emulator_faults": 0,
+          "mmu_mappings": 2
+        },
+        {
+          "sha256": "2cb1538deb49adeaa09748b2de7301b3b5a265a1916b227290aa59097219df0e",
+          "emulator_faults": 0,
+          "mmu_mappings": 2
+        },
+        {
+          "sha256": "cad14c2f6e11ede25416a58fe3f137b88f049f678f8c7c2c7e9ace759682c3a2",
+          "emulator_faults": 0,
+          "mmu_mappings": 2
+        }
+      ],
+      "constructed_graphs_per_core": [
+        13,
+        13
+      ],
+      "initialized_history_words_per_core": [
+        434,
+        434
+      ]
+    },
+    {
+      "name": "main-48000",
+      "status": "pass",
+      "rate": 48000,
+      "site": 348559,
+      "complete_golden_repeat_observed_audio_exact": true,
+      "scratch_removed": true,
+      "audio_retained": false,
+      "original_arms": [
+        {
+          "sha256": "19ddfbacc41294d019e091438822179559bb15952883b320bf9078087986852b",
+          "emulator_faults": 0,
+          "mmu_mappings": 2
+        },
+        {
+          "sha256": "22bb6fc694b69fa4c73045152363af8cc1cb9b898923a6c81651e4b3878a910f",
+          "emulator_faults": 0,
+          "mmu_mappings": 2
+        },
+        {
+          "sha256": "61c2040c667be235b4ebf85f4805e253308698def759c1e6a0abe7fd399bd913",
+          "emulator_faults": 0,
+          "mmu_mappings": 2
+        }
+      ],
+      "constructed_graphs_per_core": [
+        13,
+        13
+      ],
+      "initialized_history_words_per_core": [
+        434,
+        434
+      ]
+    },
+    {
+      "name": "final-retirement-44100",
+      "status": "pass",
+      "rate": 44100,
+      "site": 372599,
+      "complete_golden_repeat_observed_audio_exact": true,
+      "scratch_removed": true,
+      "audio_retained": false,
+      "original_arms": [
+        {
+          "sha256": "e744cc69f9773929508011a5413dcbf0fcfa13b77758b6ef1969a51b96908537",
+          "emulator_faults": 0,
+          "mmu_mappings": 2
+        },
+        {
+          "sha256": "8d2e68cefecea44ff31c291a02d006115ce7edbdcf9f7fcedc0c73f80739c9bd",
+          "emulator_faults": 0,
+          "mmu_mappings": 2
+        },
+        {
+          "sha256": "1b331e52e039217c2f781bfc69cf4c3ec835b87ec288633835b05cf6748640c4",
+          "emulator_faults": 0,
+          "mmu_mappings": 2
+        }
+      ],
+      "gain_calls_per_core": [
+        13002,
+        0
+      ],
+      "overlap_callback_contexts": [
+        461,
+        0
+      ],
+      "probe_sha256": "f645094e85cda15823ee698c44f61fbde64de994cf61760d4f56bd4c0e61db67"
+    },
+    {
+      "name": "final-retirement-48000",
+      "status": "pass",
+      "rate": 48000,
+      "site": 372599,
+      "complete_golden_repeat_observed_audio_exact": true,
+      "scratch_removed": true,
+      "audio_retained": false,
+      "original_arms": [
+        {
+          "sha256": "6e8f19c34e5f90e3acea51d27aeb7f1f524108f279405c308f98dca8a51cd5b7",
+          "emulator_faults": 0,
+          "mmu_mappings": 2
+        },
+        {
+          "sha256": "419fda56e54cbb6acf53d81b35b49e1af6f68f2220e47614a4c2c0c401ed8531",
+          "emulator_faults": 0,
+          "mmu_mappings": 2
+        },
+        {
+          "sha256": "6e8a47b26600751f120afd0bfe35a953b51e9ddd38df99bf2b7fc0af2fa66884",
+          "emulator_faults": 0,
+          "mmu_mappings": 2
+        }
+      ],
+      "gain_calls_per_core": [
+        12948,
+        0
+      ],
+      "overlap_callback_contexts": [
+        459,
+        0
+      ],
+      "probe_sha256": "f645094e85cda15823ee698c44f61fbde64de994cf61760d4f56bd4c0e61db67"
+    }
+  ],
+  "scope": "Original construction and received-event/old-owner continuation; no complete native audio equivalence or immediate global FX reset claim"
+}

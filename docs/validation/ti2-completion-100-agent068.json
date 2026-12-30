@@ -1,0 +1,98 @@
+{
+  "schema": "virion-ti2-completion-100-agent068-v1",
+  "scope": "Classic Delay0 positive allocated64-word branch, actual part/control/LFO/single-wrap memory semantics; not Tape1..3 or distinct Reverb subregion, normal MIDI or hardware parity",
+  "baseline_tree": "275cf9db9a65a9ee79953e9e0919ba9ca25d1443",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_python": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+      "requested_revision": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+      "vcs": "git"
+    }
+  },
+  "cpp_dependency": {
+    "qualification": "installed immutable published package; get_include only, no override",
+    "published_pin_qualification_pending": false,
+    "published_revision": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+    "headers_sha256": {
+      "runtime_addressing.hpp": "dd827994046c023069818cdb98d0acf2b1380a9175b97db0518ddc99d0e91083",
+      "runtime_memory.hpp": "cc7672e7f5d73645b093593c638bd003b87cbe9120a448dd6e215a740ee6cac6",
+      "runtime_integer.hpp": "4a0b6c4678f182580b98d7e7e8c677414eb2dd018e817fc8e7cd23b7a685ee0c",
+      "runtime_fixed_interpolation.hpp": "576b33cfdcd70f89a04172aa5cc569973727a212246d0a2442fd244c905db251"
+    }
+  },
+  "optimized_pass": true,
+  "ubsan_pass": true,
+  "maximum_word_error": 0,
+  "metrics": {
+    "words": 33622016,
+    "graphWords": 67393536,
+    "lfoAccumulators": 65536,
+    "addressing": 262144,
+    "namedMissingMemoryControls": 3,
+    "controlWords": 5406665,
+    "firstMissingVector": 449,
+    "firstMissingAddress": 506185,
+    "neighborReads": 6,
+    "modeWords": 160770,
+    "lfoControlWords": 163840,
+    "timeWords": 196608,
+    "replayedStores": 262144,
+    "maxError": 0,
+    "channel_words": 33622016,
+    "rampWords": 131072,
+    "existing_lfo_words_per_build": 13812736
+  },
+  "maintained_sha256": {
+    "include/virion/ti2_classic_delay.hpp": "609d83e71ce713bcf0812b14339b5a444fa61d7db94f389f3de10a52c7818da3",
+    "include/virion/ti2_lfo_word_source.hpp": "67392799134feee2e984fc5fd9fd36d86f111dc7c59c087fe59937ad3151ef10",
+    "include/virion/ti2_word_output_runtime.hpp": "5cba3d7905a40c984ead5fd7d844e627ed33e0162b82b2f8a5da7fa8651729d1",
+    "include/virion/ti2_word_output_resources.hpp": "508c9d18968db209f520a17426bfd797ff24c4a477ddd659a7e516fe700796cd",
+    "comparison/reference/classic_delay_check.cpp": "2e5d32f9e14905e7f8b87415ee7bd3cb9191b4d5cc57f6f3640759143a38aae4",
+    "research/check_classic_delay.py": "b5781a6adf657e7800041239dd9742319cfd44b1e3deed5bfbbb3b6f37a6801b",
+    "research/extract_classic_delay.py": "bdc3b14ae9fa06bf65aad2b394eed2bd398a5a67dde1240c58379a676e39cfb6",
+    "tests/ti2_classic_delay_test.cpp": "75c837eafa9e708dabc885ce58c68c411ddb27111fe56e6ea92f23936856982f"
+  },
+  "resources_sha256": {
+    "controls": "1e65594feaa0c0e8682e0f26f082935f3326f2379c36833b4ad50f04d63069b1",
+    "lfo": "091f5b9451d05e36d950c8a46f5dc4cf926b0bf80dec609815cbb2673d8c3d1f"
+  },
+  "original_admission": {
+    "successful_mmu_mappings_per_process": 1,
+    "stderr_empty": true,
+    "emulator_faults": 0,
+    "qualified_original_processes": 4
+  },
+  "native_pass": [
+    "classic_delay",
+    "word_output",
+    "lfo_remaining_wave",
+    "lfo_word_source"
+  ],
+  "render_allocations": 0,
+  "scratch_removed": true,
+  "raw_disassembly_removed": true,
+  "limits": [
+    "Tape1..3 and distinct Reverb subregion are separate investigator work",
+    "Actual allocation/DMA state, borrowed-memory lifetime and canonical control dispatch remain explicit prerequisites",
+    "No normal streaming MIDI/full-preset/MPC/ARM or listening parity claim"
+  ],
+  "regressions_original_optimized_ubsan_pass": true,
+  "publication_qualification": {
+    "production_patch_sha256": "c141931657053d33105589acc01538a4a96aab65550ada68915f809829402b21",
+    "source_overlay_from_frozen_baseline_and_patch": true,
+    "source_hashes_unchanged": true,
+    "overlay_removed": true,
+    "all_temporary_resources_removed": true,
+    "optimized_pass": true,
+    "ubsan_pass": true,
+    "existing_lfo_optimized_ubsan_pass": true
+  },
+  "integration_test_relocation": {
+    "frozen_source": "tests/ti2_classic_delay_test.cpp",
+    "root_source": "tests/ti2_classic_delay_word_test.cpp",
+    "root_plan_preserves_legacy_effects_test": true,
+    "renamed_combined_gate_owned_by_root": true
+  }
+}

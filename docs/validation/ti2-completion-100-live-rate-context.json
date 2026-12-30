@@ -1,0 +1,46 @@
+{
+  "scope": "Read-only original two-DSP rate/noise/note source-cell contexts; no audio parity, exact retirement timestamp or hardware claim",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "observer_sha256": "3f5eb414afd79e6aa9ca0fb9e5a2b69c954d2894b0ec1ab5f89d02cc26747e4e",
+  "diagnostic_header_sha256": "c78ed91b78d9a356960b081a56081463a7d69335ecb2f7c90a8088a0e70685ab",
+  "binary_sha256": "58cf8d14810d2023a54f8b1df33bf2281b4565d7518b20c445952673260846c7",
+  "private_receipt_sha256": "a7dcc16c88881ff9b403d0848fb5481608ee0f1452f05abc9ea8f8bad38401af",
+  "linked_libraries_count": 7,
+  "runs": [
+    {
+      "sample_rate": 44100,
+      "snapshots": 8,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "finite_nonzero_audio": true,
+      "x484b5_stable": true,
+      "x484b7_stable": true,
+      "y43_stable": true,
+      "negative_note_context_hashes": [
+        "cf6d35defd2142da363f7455202aba253bc5503a796ff96ba614a606b4052559"
+      ],
+      "private_context_sha256": "8876da2c518c5d14a175aefb408e8430c70cbe1c9b5d33b642b82f1df3733861"
+    },
+    {
+      "sample_rate": 48000,
+      "snapshots": 8,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "finite_nonzero_audio": true,
+      "x484b5_stable": true,
+      "x484b7_stable": true,
+      "y43_stable": true,
+      "negative_note_context_hashes": [
+        "cf6d35defd2142da363f7455202aba253bc5503a796ff96ba614a606b4052559"
+      ],
+      "private_context_sha256": "21e8f4a4dbb86d4871b56b96ce03dd990796a003aa5fa1d159ef59e79374d920"
+    }
+  ],
+  "scratch_removed": true,
+  "private_contexts_retained_reason": "live-rate-context-final contains small actual inputs used by active colored-noise/ring-modulator oracles. The current observer rerun has been reduced to scalar equality findings and hashes.",
+  "snapshot_storage_owned_on_timeout": true,
+  "actual_fixture_receipt_sha256": "7a6b6596bd0e07dd90f5cf60562f9366d99445c1e0c69abbe32ef0b50babd1b7",
+  "current_observer_raw_contexts_removed": true,
+  "active_fixture_static_cells_equal_to_current_observer": true,
+  "owned_observer_rerun_receipt_sha256": "a7dcc16c88881ff9b403d0848fb5481608ee0f1452f05abc9ea8f8bad38401af"
+}

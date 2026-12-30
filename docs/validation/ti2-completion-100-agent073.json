@@ -1,0 +1,51 @@
+{
+  "investigator": 73,
+  "base_tree": "e79edd06cc373739006dc35752012012a7a1f883",
+  "dsp_lab_commit": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+  "scope": "Raw511 producer/audio and explicit late MAIN transaction, restored actual allocation descriptors",
+  "original_raw511": {
+    "checks_per_build": 537723776,
+    "audio_words": 524288,
+    "canonical_heap_words": 536870912,
+    "producer_contexts": 131200,
+    "max_word_error": 0
+  },
+  "reverb_journal": {
+    "original_words_per_cohort": 107156928,
+    "generated_and_actual_cohorts_per_build": 2,
+    "actual_two_dsp_contexts": 16,
+    "native_suites": 11
+  },
+  "builds": [
+    "O2",
+    "UBSan"
+  ],
+  "receipts": {
+    "qualified-o2.json": {
+      "sha256": "41d3a38408d5f8ba73d963187ffc571561a160cc4f819aa25510627437861953",
+      "all_pass": true,
+      "scratch_removed": true
+    },
+    "qualified-ubsan.json": {
+      "sha256": "6bcf0949c75f986cf65b3f25dd35a5c5574772befa79c08ec00f85024badee54",
+      "all_pass": true,
+      "scratch_removed": true
+    },
+    "reverb-journal-o2.json": {
+      "sha256": "b6c5b99471648665d98d11019d33e1bd48f70e19f186821376621e958b786e2f",
+      "all_pass": true,
+      "scratch_removed": true
+    },
+    "reverb-journal-ubsan.json": {
+      "sha256": "83af1e479ad119e9301720d76741839a857a9934428e25798789ee3caeff2fb3",
+      "all_pass": true,
+      "scratch_removed": true
+    }
+  },
+  "remaining": [
+    "automatic aligned allocation service",
+    "normal source/streaming integration",
+    "MPC hardware acceptance"
+  ],
+  "no_processing_allocations": true
+}
