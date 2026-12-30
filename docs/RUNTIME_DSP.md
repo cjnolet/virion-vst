@@ -12,6 +12,15 @@ This extraction shares processing mechanisms while retaining this plugin's sound
 
 ## Independent integer filter lanes
 
+Phaser also uses DSP Lab's signed24/Q22 first- and
+second-order fixed filters from `runtime_fixed_filters.hpp` and integer transfer
+policies from `runtime_integer.hpp`. The pinned, published revision is
+`7fdcc3e4ae6e773a8223a68c13a86b2e2f5671ad`; installation from that exact remote
+commit has been verified. No generic filter implementation is copied into
+Virion. Virion owns the recovered coefficient tables, topology, 64-frame vector
+cadence, native float bridge, control projection, resource ownership and bus
+placement. See [the integration contract and remaining qualification](research/ti2-phaser-integration.md).
+
 `ti2::Cascade::stepPair` uses `dsp_lab::runtime::dot5I32x2` from
 `<dsp_lab/runtime_integer.hpp>`, supplied by the immutable DSP Lab revision
 `37bac0f92baed862bcf12d641eea78cb0faa24bb`. The shared operation returns two

@@ -6,6 +6,7 @@
 #include "ti2_classic_chorus.hpp"
 #include "ti2_distortion.hpp"
 #include "ti2_equalizer_controls.hpp"
+#include "ti2_phaser_runtime.hpp"
 
 namespace virion {
 // Original stereo algorithmic effects, not a model of Virus effects.
@@ -16,6 +17,11 @@ class Effects : public EffectWork {
     }};
 public:
     using TIMatrixValues = std::array<double, matrixDestinations_.size()>;
+    void setTI2PhaserTables(const ti2_phaser::words::Tables* tables) noexcept {
+        phaser_.setTables(tables);
+        phaser_.setBase(baseSettings_,expanded_,researchModels_);
+        phaser_.setMatrix(matrixOffsets_,(legacyModules_ & phaserModule)!=0);
+    }
     bool setTI2AnalogBoostResource(ti2::AnalogBoost::Resource resource) noexcept {
         if(!analogBoost_.setResource(std::move(resource)))return false;
         configureAnalogBoost();
@@ -48,6 +54,7 @@ public:
         for (auto& value : controls_) value.prepare(rate_);
         extended_.prepare(rate_);
         tiDistortion_.prepare(rate_);
+        phaser_.prepare(rate_);
         matrixOffsets_ = {};
         setSettings(EffectsSettings{}, 120.0, true); reset();
     }
@@ -79,6 +86,8 @@ public:
         tiDistortion_.configure(importedTI && !expanded_ ? baseSettings_.distortionType : 0u,
                                 baseSettings_.distortionHighCutHz,importedTI && !expanded_ && !researchModels_);
         const auto effective = modulatedSettings();
+        phaser_.setBase(baseSettings_,expanded_,researchModels_);
+        phaser_.setMatrix(matrixOffsets_,(legacyModules_ & phaserModule)!=0);
         extended_.setTIEqualizerProfile(importedTI_&&!expanded_);
         extended_.setTICharacterProfile(importedTI_&&!expanded_);
         // Cabinet is an independent insert. The dual bandpass is verified
@@ -119,6 +128,7 @@ public:
     void setTILegacyModules(unsigned mask) {
         const bool equalizerWasAdmitted=equalizerAdmitted();
         legacyModules_ = mask;
+        phaser_.setMatrix(matrixOffsets_,(legacyModules_ & phaserModule)!=0);
         if(equalizerWasAdmitted && !equalizerAdmitted())extended_.resetModule(EffectModule::equalizer);
     }
     static constexpr bool supportsTIMatrixDestination(unsigned destination, bool expanded, unsigned legacyModules = 0) {
@@ -188,6 +198,7 @@ public:
         extended_.reset(clearDelayBuffers);
         analogBoost_.reset();
         tiDistortion_.reset();
+        phaser_.reset();
         if(clearDelayBuffers) {
             for (auto& line : chorus_) line.reset();
             for (auto& line : delay_) line.reset();
@@ -240,6 +251,7 @@ private:
     }
     void applyMatrixModulation(bool immediate) {
         const auto effective = modulatedSettings();
+        phaser_.setMatrix(matrixOffsets_,(legacyModules_ & phaserModule)!=0);
         extended_.setModulatedSettings(equalizerSettings(effective));
         if (!expanded_) setLegacyControls(effective, immediate);
     }
@@ -400,7 +412,10 @@ public:
             phase_ += c[chorusRate] / rate_;
             if (phase_ >= 1.0) phase_ -= 1.0;
         }
-        if(researchModels_ || (legacyModules_ & phaserModule))result=extended_.processTIPhaser(result);
+        if(const auto native=phaser_.process(result)) {
+            result=*native;
+            if(phaser_.wetWork())recordWetWork(EffectModule::phaser);
+        } else if(researchModels_ || (legacyModules_ & phaserModule))result=extended_.processTIPhaser(result);
 
         const bool delay=admit(EffectModule::delay,baseSettings_.delayEnabled&&(baseSettings_.delayMode||baseSettings_.delayType)&&c[delayMix]>0);
         if (delay && (researchModels_ || (legacyModules_ & delayModule))) {
@@ -483,6 +498,8 @@ public:
     const EffectsSettings& presetBaseSettingsForAudit()const {return baseSettings_;}
 #endif
 #ifdef VIRION_EFFECTS_TEST_COUNTERS
+    bool ti2PhaserAllocatedForTest()const noexcept {return phaser_.allocated();}
+    auto ti2PhaserPhaseForTest()const noexcept {return phaser_.phase();}
     auto wetWorkCounts()const {
         auto counts=wetWork;
         for(std::size_t i=0;i<counts.size();++i)counts[i]+=extended_.wetWork[i];
@@ -563,6 +580,7 @@ private:
     ExtendedEffects extended_;
     ti2::LegacyDistortion tiDistortion_;
     ti2::AnalogBoost analogBoost_;
+    ti2_phaser::Runtime phaser_;
     std::array<std::int32_t, 37> classicChorusRateCurve_{};
     double classicChorusDelay_ = 0.0, classicChorusFeedback_ = 0.0;
     bool classicChorusRateCurveLoaded_ = false, recoveredClassicChorus_ = false, classicChorusStarted_ = false;

@@ -1,4 +1,6 @@
 #define VIRION_ADAPTER_TEST
+#define VIRION_EFFECTS_TEST_COUNTERS
+#define VIRION_PRESET_FEATURE_AUDIT
 #include "../mpc/Virion/src/Virion.cpp"
 #include "allocation_probe.hpp"
 
@@ -171,13 +173,19 @@ struct Instance {
         dispatch(effMainsChanged, 0, 1);
     }
 
-    void loadTone(virion::UnisonCount unison = virion::UnisonCount::one, bool linkedLfo = false) {
+    void loadTone(virion::UnisonCount unison = virion::UnisonCount::one, bool linkedLfo = false, bool phaser = false) {
         virion::Patch tone;
         tone.oscillator1 = tone.oscillator2 = virion::Waveform::sine;
         tone.filter1Mode = tone.filter2Mode = virion::FilterMode::bypass;
         tone.unison = unison;
         tone.amplitude = {.002, .051, .8, .076};
         tone.gain = .05;
+        if(phaser) {
+            tone.effects.phaserMix=.5;
+            tone.effects.phaserDepth=.7;
+            tone.effects.phaserRateHz=.8;
+            tone.effects.phaserFeedback=.2;
+        }
         if(linkedLfo) {
             tone.tiModulation.enabled=true;
             tone.tiModulation.unisonLfoPhase=96;
@@ -255,11 +263,11 @@ void append(Stream& stream, const Block& block, int frames) {
     stream[1].insert(stream[1].end(), block.right.begin(), block.right.begin() + frames);
 }
 
-void testAlignedPlayback(double rate, bool requireNative, bool linkedLfo = false) {
+void testAlignedPlayback(double rate, bool requireNative, bool linkedLfo = false, bool phaser = false) {
     Instance direct, threaded;
     check(threaded.virion().engineThreadRequested(), "the real factory defaults Engine Thread to On");
-    direct.loadTone(linkedLfo?virion::UnisonCount::four:virion::UnisonCount::one,linkedLfo);
-    threaded.loadTone(linkedLfo?virion::UnisonCount::four:virion::UnisonCount::one,linkedLfo);
+    direct.loadTone(linkedLfo?virion::UnisonCount::four:virion::UnisonCount::one,linkedLfo,phaser);
+    threaded.loadTone(linkedLfo?virion::UnisonCount::four:virion::UnisonCount::one,linkedLfo,phaser);
     direct.start(rate, maxFrames, false);
     threaded.start(rate, maxFrames, true);
     if (requireNative) {
@@ -309,6 +317,10 @@ void testAlignedPlayback(double rate, bool requireNative, bool linkedLfo = false
     render(255, {{251, 0x80, 57, 0}});
     render(512);
     render(256);
+
+    if(phaser)for(auto* instance:{&direct,&threaded})
+        check(instance->virion().presetEngineForAudit().presetEffectWorkForAudit()[size_t(virion::EffectModule::phaser)]>0,
+              "private Phaser resource loads and performs shared bus work through the real wrapper");
 
     const size_t compared = reference[0].size() - size_t(delay);
     for (size_t channel = 0; channel < candidate.size(); ++channel) {
@@ -2596,6 +2608,12 @@ void testUnpacedHost() {
 } // namespace
 
 int main(int argc, char** argv) {
+    if(argc==2 && std::strcmp(argv[1],"--phaser-resource")==0) {
+        testAlignedPlayback(48000,false,false,true);
+        testAlignedPlayback(44100,true,true,true);
+        std::cout<<"PASS: resource-backed Phaser has exact direct/worker audio at declared latency\n";
+        return 0;
+    }
     if(argc==2 && std::strcmp(argv[1],"--unison-lfo")==0) {
         testAlignedPlayback(48000,false,true);
         testAlignedPlayback(44100,false,true);

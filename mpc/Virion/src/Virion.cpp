@@ -32,6 +32,7 @@
 #include <utility>
 #include "PresetLibrary.hpp"
 #include "PresetSearch.hpp"
+#include "../../../include/virion/ti2_phaser_resource.hpp"
 #include "TISoftControls.hpp"
 #include "VoiceWorkers.hpp"
 
@@ -621,6 +622,9 @@ public:
         }
         const float normal=matrixOpen?getNormalised(index):param(index).toNormalised(plain);
         const bool changed=visualObserved_[size_t(index)].exchange(normal,std::memory_order_acq_rel)!=normal;
+        if(changed && index==kPhaserFrequencyIndex && !loadingBrowser_ &&
+           !choiceRestoreInProgress() && index!=publishingParameter_.load())
+            publishParameter(kPhaserFrequencyEditedIndex,1);
         if(changed && tiControl && !loadingBrowser_ && !choiceRestoreInProgress() && index!=publishingParameter_.load()) {
             if(isTIOscillatorDriveParameter(index))syncTIOscillatorDrive(index);
             else if(isTIFilterCutoffParameter(index))syncTIFilterCutoff(index);
@@ -1464,6 +1468,15 @@ public:
         ChoiceRestoreScope scope(*this);
         tiMatrixEditSequence_.fetch_add(1,std::memory_order_acq_rel);
         std::atomic_thread_fence(std::memory_order_release);
+        // The SDK restores only records present in a chunk. Old projects must
+        // not inherit later TI playback controls from the previously loaded
+        // patch; all defaults here are frozen native compatibility defaults.
+        std::array<float,kTIPlaybackMetadataParameters.size()> priorTIPlayback{};
+        for(size_t i=0;i<priorTIPlayback.size();++i) {
+            const int index=kTIPlaybackMetadataParameters[i];
+            priorTIPlayback[i]=getNormalised(index);
+            setNormalised(index,param(index).toNormalised(param(index).def));
+        }
         std::array<std::array<float,11>,3> priorSoftNames{};
         for(size_t slot=0;slot<3;++slot)for(size_t byte=0;byte<11;++byte) {
             const int index=kSoftKnobNameWords[slot][byte];
@@ -1530,6 +1543,8 @@ public:
         savedSharedChoiceCursor_=0;
         stateRestoreThread_.store(std::this_thread::get_id(),std::memory_order_release);
         const bool restored=mpc::Plugin::internalLoadState(data,size);
+        if(!restored)for(size_t i=0;i<priorTIPlayback.size();++i)
+            setNormalised(kTIPlaybackMetadataParameters[i],priorTIPlayback[i]);
         if(!restored)for(size_t slot=0;slot<3;++slot)for(size_t byte=0;byte<11;++byte)
             values_[size_t(kSoftKnobNameWords[slot][byte])]->store(priorSoftNames[slot][byte],std::memory_order_relaxed);
         if(restored && project) {
@@ -4169,6 +4184,13 @@ private:
             if(input) {
                 auto tables=std::make_shared<virion::ti2::AnalogBoostTables>();
                 analogBoostReady_=tables->load(input) && engine_.setTI2AnalogBoostResource(std::move(tables));
+            }
+        }
+        {
+            std::ifstream input(mpc::contentPath("ti2-phaser.bin"),std::ios::binary);
+            if(input) {
+                const auto tables=virion::ti2_phaser::loadTables(input);
+                if(tables)engine_.setTI2PhaserTables(&*tables);
             }
         }
         {

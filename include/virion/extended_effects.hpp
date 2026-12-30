@@ -400,6 +400,7 @@ private:
     static bool sameSettings(const EffectsSettings& a,const EffectsSettings& b){
 #define VIRION_SAME_FX(type,name,initial,minimum,maximum) if(!sameControl(a.name,b.name))return false;
         VIRION_EXTENDED_EFFECT_FIELDS(VIRION_SAME_FX)
+        VIRION_TI_PHASER_FIELDS(VIRION_SAME_FX)
 #undef VIRION_SAME_FX
         if(!sameControl(a.drive,b.drive))return false;
         if(!sameControl(a.distortionMix,b.distortionMix))return false;

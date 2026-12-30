@@ -149,7 +149,7 @@ These are outstanding requirements, not additional exceptions to the requested s
 |---|---|
 | Unison LFO Phase qualification | Independent lane modulation, waveform/history, native/TI routes, mono/poly/trigger/envelope and live phase/lane edits are implemented. Complete original multi-lane timing/lifecycle and MPC CPU qualification remain required. |
 | Control Smooth Mode | Recover and implement Off/On/Auto/Note and musical-clock quantization semantics, including startup, queue consumption and affected control laws. Prior live-edit observations do not identify these laws. |
-| Phaser | Complete the original second-order processor, resource/control integration, stereo scheduling, lifecycle and host/bus behavior. Other isolated work has recovered useful boundaries, but its float bridge, allocation and automation hypotheses are not a shipping implementation. |
+| Phaser | The [Phaser integration](ti2-phaser-integration.md) connects the recovered processor, controls, private resource and shared stereo bus. Original lifecycle/fractional automation equivalence, full-chain fidelity and MPC qualification remain open. |
 | Character | Implement and qualify the nonneutral profiles and Widener on the normal imported path, respecting the copy-only Vintage 3 evidence and Cabinet's distinct topology. Analog Boost already has a resource-backed 48 kHz path; missing resources are not a new algorithm implementation. |
 | Filter Bank | Complete normal static admission and actual model/control laws for the remaining selectors, then investigate resulting level/clipping/CPU cascades. |
 | Remaining effect variants | Qualify type-specific Delay/Reverb/Chorus and other feedback, modulation and state behavior; execution counters alone do not prove original algorithms. |

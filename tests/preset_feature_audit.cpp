@@ -98,6 +98,14 @@ int main(int argc,char** argv) {
         }
         const bool legacy=raw.parameters[0]==9 || raw.parameters[0]==10;
         const auto& fx=patch.effects;
+        verify(fx.ti2PhaserRawValid && !fx.ti2PhaserFrequencyEdited,"effects.phaser_raw_flags");
+        verify(fx.ti2PhaserFrequencyRaw==raw.parameters[216],"effects.phaser_frequency_raw");
+        verify(fx.ti2PhaserDepthRaw==raw.parameters[215],"effects.phaser_depth_raw");
+        verify(fx.ti2PhaserSpreadRaw==raw.parameters[218],"effects.phaser_spread_raw");
+        verify(fx.ti2PhaserRateRaw==raw.parameters[214],"effects.phaser_rate_raw");
+        verify(fx.ti2PhaserMixRaw==raw.parameters[213],"effects.phaser_mix_raw");
+        verify(fx.ti2PhaserFeedbackRaw==raw.parameters[217],"effects.phaser_feedback_raw");
+        verify(fx.ti2PhaserStageRaw==std::min(unsigned(raw.parameters[212]),5u),"effects.phaser_stage_raw");
         verify(fx.chorusType==(legacy&&raw.parameters[103]==0?1:std::min(unsigned(raw.parameters[103]),6u)),"effects.chorusType");
         verify(fx.distortionType==std::min(unsigned(raw.parameters[228]),25u),"effects.distortionType");
         verify(fx.delayType==std::min(unsigned(raw.parameters[266]),3u),"effects.delayType");

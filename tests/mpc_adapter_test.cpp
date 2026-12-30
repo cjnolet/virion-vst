@@ -704,7 +704,7 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455-96+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+7+5,
+    check(kNativeFieldCount==455-96+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+7+5+int(virion::ti2PhaserFieldCount),
           "native fields include matrix/portable LFO settings, TI velocity controls, cutoff carrier and linked LFO phase");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
@@ -4211,6 +4211,28 @@ void testPresetFeatureState() {
     patch.ti2Filter1CarrierHz=0;patch.cutoffHz=17000;
     loadPatchFixture(*plugin,valuesForPatch(patch));plugin->reset();step();
     check(std::abs(plugin->audiblePatch().cutoffHz-17000)<.02,"legacy patch without carrier retains its saved cutoff");
+    virion::VirusSingle phaserSource;phaserSource.parameters[0]=12;
+    phaserSource.parameters[212]=5;phaserSource.parameters[213]=64;phaserSource.parameters[214]=37;
+    phaserSource.parameters[215]=80;phaserSource.parameters[216]=127;phaserSource.parameters[217]=64;phaserSource.parameters[218]=64;
+    patch.effects=virion::importVirusSingle(phaserSource).patch.effects;
+    loadPatchFixture(*plugin,valuesForPatch(patch));plugin->reset();step();
+    check(plugin->audiblePatch().effects.ti2PhaserFrequencyRaw==127 &&
+          !plugin->audiblePatch().effects.ti2PhaserFrequencyEdited,"original high Phaser coordinate survives a clipped display");
+    const auto phaserSaved=plugin->internalSaveState();
+    plugin->set(kPhaserFrequencyIndex,9000);step();
+    check(plugin->audiblePatch().effects.ti2PhaserFrequencyEdited,"a live Phaser frequency gesture supersedes the retained coordinate");
+    plugin->set(kPhaserFrequencyIndex,18000);step();
+    check(plugin->audiblePatch().effects.ti2PhaserFrequencyEdited,"returning to the display ceiling does not silently restore the original high coordinate");
+    check(plugin->internalLoadState(phaserSaved.data(),phaserSaved.size()),"original Phaser state restores");step();
+    check(plugin->audiblePatch().effects.ti2PhaserFrequencyRaw==127 &&
+          !plugin->audiblePatch().effects.ti2PhaserFrequencyEdited,"state restore keeps the original coordinate authoritative");
+    const auto oldState=parameterPrefixState(*plugin,5826);
+    check(plugin->internalLoadState(oldState.data(),oldState.size()),"pre-recovered-control project loads");step();
+    const auto& old=plugin->audiblePatch();
+    check(!old.effects.ti2PhaserRawValid && old.tiModulation.unisonLfoPhase==64 &&
+          old.tiModulation.shapeVelocity==std::array<std::uint8_t,2>{{64,64}} &&
+          old.tiModulation.panoramaVelocity==64 && old.ti2Filter1CarrierHz==0,
+          "old project omissions reset later TI playback metadata instead of inheriting the preceding patch");
 }
 
 void testFixedOsc2PitchState() {

@@ -24,7 +24,7 @@ compatibility target, not a claim that the current build implements it fully.**
 See [current implementation work and remaining gaps](docs/research/ti2-capability-completion.md)
 and the [MPC user guide](mpc/Virion/README.md#single-mode-and-multiple-instances).
 
-**The experimental standalone MPC plugin and native skin are in [mpc/Virion](mpc/Virion/README.md).** This checkpoint binds 520 native fields, including 202 editable parameters. The adapter has ARM32 and ARM64 build targets; current validation is described in the capability checkpoint. OSC and FILTER have separate sections, and SETTINGS is last. The [complexity meter and note budget](docs/research/patch-capacity.md) distinguish 16 polyphonic note slots from up to eight Unison synthesis voices per note. The capacity estimate combines documented Access factors using an explicitly approximate Virion policy; it is not a CPU percentage or a recovered TI2 allocation formula.
+**The experimental standalone MPC plugin and native skin are in [mpc/Virion](mpc/Virion/README.md).** This checkpoint binds 529 native fields, including 202 editable parameters. The adapter has ARM32 and ARM64 build targets; current validation is described in the capability checkpoint. OSC and FILTER have separate sections, and SETTINGS is last. The [complexity meter and note budget](docs/research/patch-capacity.md) distinguish 16 polyphonic note slots from up to eight Unison synthesis voices per note. The capacity estimate combines documented Access factors using an explicitly approximate Virion policy; it is not a CPU percentage or a recovered TI2 allocation formula.
 
 The native engine includes resource-backed oscillators, filters and envelopes, modulation, stereo effects, sample-accurate events, preset persistence and Virus TI SysEx/MIDI import. Playback remains approximate, and there is no VST3 wrapper yet. The [100-investigator CPU study](docs/research/cpu-shared-work-100.md) retains exact-output checks, mixed timing results and the preset-buffer survey. Full TI2 sound matching and the latest candidate's MPC hardware performance remain unqualified.
 
@@ -33,6 +33,11 @@ covers all 256 EDM presets and 44 eligible user presets. Its
 [gain and Cabinet investigation](docs/research/level-cascade-corrections.md)
 retains supported control-law corrections and connected headroom regressions;
 the DSP candidates remain isolated and are not a qualified release.
+
+The resource-backed Phaser runs at 48 kHz on the
+shared effects bus, with imported controls and project restoration. It requires
+the optional private `ti2-phaser.bin` resource and the published DSP Lab revision
+pinned in `requirements-dsp-lab.txt`. See [Phaser integration and limits](docs/research/ti2-phaser-integration.md).
 
 ## Signal chain
 

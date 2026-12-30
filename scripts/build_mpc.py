@@ -40,6 +40,7 @@ def main():
                         help='diagnostic package only: allow older filter tables with incomplete TI2 saturation coverage')
     parser.add_argument('--ti2-arp',type=Path,help='private extracted arpeggiator patterns')
     parser.add_argument('--ti2-analog-boost',type=Path,help='private extracted 48 kHz Analog Boost tables')
+    parser.add_argument('--ti2-phaser',type=Path,help='private extracted v2/48 kHz Phaser resource')
     args=parser.parse_args();sdk=args.sdk.resolve()
     if args.package and args.target!='all':parser.error('--package requires --target all')
     if args.dense_wavetable_paths and args.target!='all':parser.error('--dense-wavetable-paths requires --target all')
@@ -62,7 +63,7 @@ def main():
     if bool(args.ti2_oscillators)!=bool(args.ti2_waves):parser.error('--ti2-oscillators and --ti2-waves must be supplied together')
     resources=[(args.ti2_oscillators,'ti2-oscillators.tables'),(args.ti2_waves,'ti2-waves.t2w'),
                (args.ti2_envelopes,'ti2-envelope.tables'),(args.ti2_filters,'ti2-filter.tables'),(args.ti2_arp,'ti2-arpeggiator.patterns'),
-               (args.ti2_analog_boost,'ti2-analog-boost.bin')]
+               (args.ti2_analog_boost,'ti2-analog-boost.bin'),(args.ti2_phaser,'ti2-phaser.bin')]
     for source,_ in resources:
         if source and not source.is_file():parser.error(f'resource not found: {source}')
     for source,name in resources:

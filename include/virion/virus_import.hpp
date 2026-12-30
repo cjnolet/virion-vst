@@ -468,6 +468,14 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     fx.phaserStages=static_cast<std::uint8_t>(std::min(get(212),5u)+1);fx.phaserMix=normal(get(213));
     fx.phaserRateHz=.01*std::pow(2000.,normal(get(214)));fx.phaserDepth=normal(get(215));
     fx.phaserFrequencyHz=cutoff(get(216));fx.phaserFeedback=.95*bipolar(get(217));fx.phaserSpread=normal(get(218));
+    fx.ti2PhaserRawValid=true;
+    fx.ti2PhaserFrequencyRaw=static_cast<std::uint8_t>(source.parameters[216]);
+    fx.ti2PhaserDepthRaw=static_cast<std::uint8_t>(source.parameters[215]);
+    fx.ti2PhaserSpreadRaw=static_cast<std::uint8_t>(source.parameters[218]);
+    fx.ti2PhaserRateRaw=static_cast<std::uint8_t>(source.parameters[214]);
+    fx.ti2PhaserMixRaw=static_cast<std::uint8_t>(source.parameters[213]);
+    fx.ti2PhaserFeedbackRaw=static_cast<std::uint8_t>(source.parameters[217]);
+    fx.ti2PhaserStageRaw=static_cast<std::uint8_t>(std::min(unsigned(source.parameters[212]),5u));
     fx.eqLowFrequencyHz=source.parameterCount==512?virusEqLowFrequencyHz(get(173)):20*std::pow(100.,normal(get(173)));
     fx.eqHighFrequencyHz=1000*std::pow(20.,normal(get(174)));
     fx.eqMidGainDb=virusEqGainDb(get(220));fx.eqMidFrequencyHz=cutoff(get(221));fx.eqMidQ=.1*std::pow(120.,normal(get(222)));

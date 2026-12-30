@@ -9,6 +9,7 @@ PYTHON ?= python3
 all test: build/effect-bypass-test
 all test: build/ti-velocity-controls-test
 all test: build/ti-unison-lfo-phase-test
+all test: build/ti2-phaser-words-test build/ti2-phaser-tables-test build/ti2-phaser-control-words-test build/ti2-phaser-test build/ti2-phaser-runtime-test
 all test: build/ti-initial-phase-modulation-test
 all test: build/legacy-parameter-upgrade-test
 all test: build/imported-classic-chorus-test
@@ -33,7 +34,7 @@ all test: build/ti2-oscillator-volume-modulation-test
 dsp_lab_empty :=
 dsp_lab_space := $(dsp_lab_empty) $(dsp_lab_empty)
 dsp_lab_dependency_dir := $(subst $(dsp_lab_space),\$(dsp_lab_space),$(DSP_LAB_INCLUDE))/dsp_lab
-DSP_LAB_RUNTIME_HEADERS := runtime_integer.hpp runtime_clock.hpp runtime.hpp runtime_delay.hpp runtime_dynamics.hpp runtime_fft.hpp runtime_filters.hpp runtime_limiter.hpp runtime_smoothing.hpp
+DSP_LAB_RUNTIME_HEADERS := runtime_integer.hpp runtime_clock.hpp runtime.hpp runtime_delay.hpp runtime_dynamics.hpp runtime_fft.hpp runtime_filters.hpp runtime_fixed_filters.hpp runtime_limiter.hpp runtime_smoothing.hpp
 HEADERS := $(wildcard include/virion/*.hpp) $(addprefix $(dsp_lab_dependency_dir)/,$(DSP_LAB_RUNTIME_HEADERS))
 # The external GPL-3.0 Vital dependency is explicit and opt-in. These flags are
 # passed only to the named prototype binaries, never to the default targets.
@@ -191,6 +192,11 @@ build/sysex-test: tests/sysex_test.cpp $(HEADERS) | build
 
 test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2-fine-state-test build/ti2-classic-pitch-test build/classic-keyfollow-test build/legacy-unison-import-test build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/benchmark build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/render-sequence build/virus-import-test build/sysex-test build/render-demo build/preset-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/triangle-test build/engine-test build/features-test build/preset-test build/classic-shape-test build/wave-tool
 	./build/ti-velocity-controls-test
+	./build/ti2-phaser-words-test
+	./build/ti2-phaser-tables-test
+	./build/ti2-phaser-control-words-test
+	./build/ti2-phaser-test
+	./build/ti2-phaser-runtime-test
 	./build/ti-unison-lfo-phase-test
 	./build/ti-initial-phase-modulation-test
 	./build/legacy-parameter-upgrade-test
@@ -335,6 +341,21 @@ build/ti-initial-phase-modulation-test: tests/ti_initial_phase_modulation_test.c
 
 build/legacy-parameter-upgrade-test: tests/legacy_parameter_upgrade_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+
+build/ti2-phaser-words-test: tests/ti2_phaser_words_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+
+build/ti2-phaser-tables-test: tests/ti2_phaser_tables_test.cpp tests/allocation_probe.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2-phaser-control-words-test: tests/ti2_phaser_control_words_test.cpp tests/allocation_probe.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2-phaser-test: tests/ti2_phaser_test.cpp tests/allocation_probe.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2-phaser-runtime-test: tests/ti2_phaser_runtime_test.cpp tests/allocation_probe.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/rhythm-delay-stability-test: tests/rhythm_delay_stability_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@

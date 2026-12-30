@@ -86,6 +86,30 @@ def main():
         run(RENDER, work / "invalid.wav", syx, 9999, success=False)
         assert not (work / "invalid.wav").exists()
         events=work/'events.tsv';events.write_text('0 note_on 69 100\n16000 note_off 69 0\n')
+        # Synthetic format fixture, never firmware-derived data. Exercise the
+        # actual CLI's optional Phaser resource and output-preservation guards.
+        phaser_words=[0]*654
+        for index in range(128):
+            phaser_words[257+index]=1000+1000*index
+            phaser_words[385+index]=0x200000
+        phaser=work/'phaser.bin'
+        phaser_bytes=struct.pack('<8I',0x52504856,2,48000,654,224,32,128,3)+b''.join(
+            (word & 0xffffff).to_bytes(3,'little') for word in phaser_words)
+        phaser.write_bytes(phaser_bytes)
+        phaser_output=work/'phaser.wav'
+        run(SEQUENCE,phaser_output,native,events,48000,24000,32,'--ti2-phaser',phaser)
+        assert phaser_output.is_file()
+        run(SEQUENCE,phaser,native,events,48000,24000,32,'--ti2-phaser',phaser,success=False)
+        assert phaser.read_bytes()==phaser_bytes
+        phaser_alias=work/'phaser-alias.bin';phaser_alias.symlink_to(phaser)
+        run(SEQUENCE,phaser_alias,native,events,48000,24000,32,'--ti2-phaser',phaser,success=False)
+        assert phaser.read_bytes()==phaser_bytes
+        bad_phaser_output=work/'bad-phaser.wav'
+        run(SEQUENCE,bad_phaser_output,native,events,44100,24000,32,'--ti2-phaser',phaser,success=False)
+        for payload in (phaser_bytes[:-1],phaser_bytes+b'x',b'invalid'):
+            malformed=work/'malformed-phaser.bin';malformed.write_bytes(payload)
+            run(SEQUENCE,bad_phaser_output,native,events,48000,24000,32,'--ti2-phaser',malformed,success=False)
+            assert not bad_phaser_output.exists()
         sequence_direct=work/'sequence-direct.wav';sequence_native=work/'sequence-native.wav'
         run(SEQUENCE,sequence_direct,midi,events,48000,24000,256,'-','-','-',0)
         run(SEQUENCE,sequence_native,native,events,48000,24000,256)

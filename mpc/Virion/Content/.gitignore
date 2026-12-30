@@ -4,5 +4,6 @@
 *.tables
 *.patterns
 ti2-analog-boost.bin
+ti2-phaser.bin
 # The two user-selected EDM banks are already distributed by this repository.
 !Presets/*.mid

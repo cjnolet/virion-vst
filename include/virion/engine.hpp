@@ -93,6 +93,11 @@ public:
     bool setTI2AnalogBoostResource(ti2::AnalogBoost::Resource resource) noexcept {
         return !activeVoices() && effects_.setTI2AnalogBoostResource(std::move(resource));
     }
+    bool setTI2PhaserTables(const ti2_phaser::words::Tables* tables) noexcept {
+        if(activeVoices())return false;
+        effects_.setTI2PhaserTables(tables);
+        return true;
+    }
     bool setTI2EnvelopeTables(const ti2::EnvelopeTables& tables) {
         if(activeVoices() || (sampleRate_!=44100 && sampleRate_!=48000))return false;
         const auto valid=[](const auto& data,bool ascending) {

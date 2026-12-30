@@ -611,8 +611,18 @@ classic delay modes/patterns, four reverb modes and four recovered room presets
 These are algorithm/profile selectors, not newly recovered banks of effect-only
 patches. No separate factory preset bank has been verified for each effect.
 The native extended processors approximate the TI topology; full TI DSP recovery
-and sound parity remain unfinished. Phaser stages 1–6 select native allpass
-stages. Atomizer processes Virion's synth output; TI external-input/MIDI
+and sound parity remain unfinished.
+
+An optional private `Content/ti2-phaser.bin` resource enables the recovered Phaser at Virion's internal 48 kHz rate in the
+normal effects profile. It processes the shared stereo sum after Chorus and
+before Delay, including when Engine Workers render the voices. Without that
+resource, the existing profile-dependent Phaser paths remain. Expanded and
+research profiles retain their previous processors. Imported raw controls and
+subsequent knob edits survive project saves; existing automation IDs are stable.
+Full original automation and lifecycle equivalence and hardware performance
+remain unqualified. See [setup and limits](../../docs/research/ti2-phaser-integration.md).
+
+Atomizer processes Virion's synth output; TI external-input/MIDI
 performance behavior has not been recovered.
 
 OSC COMMON, FILTER and FILTER COMMON are native steps under OSC. AMP velocity
