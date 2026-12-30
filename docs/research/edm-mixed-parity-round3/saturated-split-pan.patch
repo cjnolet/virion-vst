@@ -1,0 +1,15 @@
+--- a/include/virion/engine.hpp
++++ b/include/virion/engine.hpp
+@@ -1257,8 +1257,10 @@
+         return patch.filterRouting==FilterRouting::serial6 ||
+             (!useCurrentTI2FilterModel(patch) && patch.ti2Serial6);
+     }
+-    static bool usesRecoveredSplitPan(const Patch& patch) noexcept {
+-        return independentSplitFilters(patch) && patch.ti2OscillatorMix && patch.ti2PitchControls;
++    bool usesRecoveredSplitPan(const Patch& patch) const noexcept {
++        if (!patch.ti2OscillatorMix || !patch.ti2PitchControls ||
++            patch.filterRouting!=FilterRouting::split) return false;
++        return independentSplitFilters(patch) || voiceSaturationMode(patch)!=0;
+     }
+     bool useSplitFilters(const Patch& patch) const noexcept {
+         return independentSplitFilters(patch) ||

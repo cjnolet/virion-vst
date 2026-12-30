@@ -50,6 +50,69 @@ void same(const Audio& a, const Audio& b, const char* message) {
     for (std::size_t i=0; i<a.size(); ++i)
         check(a[i].left==b[i].left && a[i].right==b[i].right, message);
 }
+void verifyClockedSimpleDelay() {
+    for (const double rate : {44100., 48000.}) {
+        Effects fx;
+        fx.prepare(rate);
+        Case c;
+        c.mode=1;
+        auto s=settings(c);
+        s.delaySync=true;
+        s.delayBeats=3.;
+        fx.setSettings(s,90.,true,true);
+        const auto expected=unsigned(rate*.5);
+        for (unsigned frame=0;frame<=expected+1;++frame) {
+            const auto result=fx.process(frame==0 ? c.input : Stereo{});
+            const double sample=frame==expected ? .1875 : 0.;
+            check(near(result.left,sample) && near(result.right,sample),
+                  "three-beat imported Classic Simple folds twice into the delay buffer");
+        }
+        fx.reset();
+        fx.setSettings(s,90.,true,false);
+        for (unsigned frame=0;frame<=expected+1;++frame) {
+            const auto result=fx.process(frame==0 ? c.input : Stereo{});
+            check(result.left==0. && result.right==0.,
+                  "native-authored Classic keeps its complete clock period");
+        }
+    }
+}
+
+double earlyDryGain(double rate, Case c, unsigned type, bool routed) {
+    Effects fx;
+    fx.prepare(rate);
+    std::array<std::int32_t,33> curve{};
+    fx.setTI2SendCurve(c.curve ? &curve : nullptr);
+    fx.setTILegacyModules(routed ? Effects::tiLegacyModuleForMatrixDestination(70) : 0);
+    auto s=settings(c);
+    s.delayType=static_cast<std::uint8_t>(type);
+    fx.setSettings(s,120.,true,c.imported);
+    return fx.process(c.input).left/c.input.left;
+}
+void verifySelectiveClassicSend() {
+    for (const double rate : {44100., 48000., 96000.}) {
+        Case c;
+        c.curve=true;
+        for (unsigned mode : {1u, 2u, 3u, 4u, 5u}) {
+            c.mode=mode;
+            for (unsigned raw : {0u, 32u, 90u, 96u, 126u, 127u}) {
+                c.mix=raw/127.;
+                check(near(earlyDryGain(rate,c,0,true),earlyDryGain(rate,c,0,false)),
+                      "selective Simple and Ping Pong keep the Classic dry Send gain");
+            }
+        }
+        c.mix=90./127.;
+        const double linearDry=1.-c.mix;
+        c.mode=6;
+        check(near(earlyDryGain(rate,c,0,true),linearDry),"selective pattern keeps its dry gain");
+        c.mode=1;
+        check(near(earlyDryGain(rate,c,1,true),linearDry),"selective Tape keeps its dry gain");
+        c.imported=false;
+        check(near(earlyDryGain(rate,c,0,true),linearDry),"native-authored delay keeps its dry gain");
+        c.imported=true;
+        c.curve=false;
+        check(near(earlyDryGain(rate,c,0,true),linearDry),"missing Send table keeps the fallback");
+    }
+}
 }
 
 int main() {
@@ -157,5 +220,7 @@ int main() {
     }
     allocation_probe::trackAllocations=false;
     check(!allocation_probe::allocations,"held Classic mode edit allocates nothing");
+    verifyClockedSimpleDelay();
+    verifySelectiveClassicSend();
     std::cout << "PASS: imported Classic mono send, 2:1 timing, Q7 feedback, shared send curve, profile nulls and allocation-free held edits\n";
 }

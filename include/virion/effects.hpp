@@ -107,7 +107,13 @@ public:
         configureAnalogBoost();
         setLegacyControls(effective, immediate);
     }
-    bool distortionBeforePatchVolume(bool hasMatrixEffectRoutes) const noexcept {
+    bool distortionBeforePatchVolume(bool hasMatrixEffectRoutes, bool hasDistortionMixRoute) const noexcept {
+        // The imported modern Bit Reducer runs before Patch Volume. Only a
+        // Distortion Mix route can wake the insert when its authored Mix is zero.
+        // The existing fallback transfer is independent of this bus ordering.
+        if (importedTI_ && !expanded_ && !researchModels_ && baseSettings_.distortionType == 19)
+            return baseSettings_.distortionEnabled &&
+                (hasDistortionMixRoute || !controls_[distortionMix].settledAt(0.0));
         return baseSettings_.distortionEnabled && tiDistortion_.volumeFollowsShaper() &&
             (hasMatrixEffectRoutes || !controls_[distortionMix].settledAt(0.0));
     }
@@ -218,11 +224,12 @@ private:
         double delayTime=settings.delaySeconds;
         if (settings.delaySync) {
             delayTime=60.0*settings.delayBeats/bounded(tempo_,20.0,300.0,120.0);
-            const bool classicClock17=importedTI_ && !expanded_ && !researchModels_ &&
+            const bool foldsClassicClock=importedTI_ && !expanded_ && !researchModels_ &&
                 !(legacyModules_ & delayModule) && settings.delayType==0 && settings.delayMode>=1 &&
-                settings.delayMode<=5 && settings.delayBeats==4. && (rate_==44100. || rate_==48000.);
-            if (classicClock17) {
-                // The measured long clock repeatedly halves the period
+                settings.delayMode<=5 && (settings.delayMode==1 || settings.delayBeats==4.) &&
+                (rate_==44100. || rate_==48000.);
+            if (foldsClassicClock) {
+                // Simple and the qualified four-beat ping-pong cases halve the period
                 // before applying the mode's right/left tap ratio.
                 constexpr double maximumClassicFrames=32512.;
                 while (delayTime*rate_>maximumClassicFrames) delayTime*=.5;
@@ -435,11 +442,13 @@ public:
 
         const bool delay=admit(EffectModule::delay,baseSettings_.delayEnabled&&(baseSettings_.delayMode||baseSettings_.delayType)&&c[delayMix]>0);
         if (delay && (researchModels_ || (legacyModules_ & delayModule))) {
-            // Keep the recovered ordinary-Classic return-gain profile within
-            // its qualified scope; algorithm unification does not qualify
-            // Tape/rhythm or selectively modulated return laws.
+            // A selective modulation route must not replace the measured
+            // Classic Simple/Ping Pong Send law with a linear crossfade.
+            const bool ordinaryClassic=baseSettings_.delayMode>=1 && baseSettings_.delayMode<=5;
+            const bool recoveredLegacy=importedTI_ && !expanded_ && !researchModels_ && ordinaryClassic;
+            const bool establishedResearch=baseSettings_.delayMode==1 && !(legacyModules_ & delayModule);
             const bool sendCurve=legacySendCurve_ && baseSettings_.delayType==0 &&
-                baseSettings_.delayMode==1 && !(legacyModules_ & delayModule);
+                (recoveredLegacy || establishedResearch);
             // A selective control assignment does not make Tape Bandwidth
             // active in a Classic algorithm. Keep the research profile separate.
             result = extended_.processTIDelay(result,delay_,c[delayTime],c[delayFeedback],c[delayMix],sendCurve,importedTI_ && !researchModels_);

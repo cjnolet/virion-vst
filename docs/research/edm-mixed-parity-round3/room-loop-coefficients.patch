@@ -1,0 +1,109 @@
+diff --git a/include/virion/effects.hpp b/include/virion/effects.hpp
+index 1b8cffb..6e09f40 100644
+--- a/include/virion/effects.hpp
++++ b/include/virion/effects.hpp
+@@ -466,12 +466,18 @@ public:
+             extended_.endLegacyClockedReverbIngress();
+             if (useTIReverb) reverbInput=extended_.processTIReverbIngress(result,c[reverbMix]);
+         }
+-        const double feedback=.55+.4*c[reverbSize];std::array<double,2> wet{};
++        double feedback=.55+.4*c[reverbSize], retention=c[reverbDamping];
++        if (importedTI_ && baseSettings_.reverbMode==1 && extended_.hasPresets()) {
++            const auto& loop=extended_.legacyRoomLoop(c[reverbSize],retention);
++            feedback=loop[0];
++            retention=loop[1];
++        }
++        std::array<double,2> wet{};
+         for(std::size_t channel=0;channel<2;++channel) {
+             const double signal=channel==0?reverbInput.left:reverbInput.right;
+             for(std::size_t i=0;i<4;++i) {
+                 const double delayed=comb_[channel][i].read(combLength_[channel][i]);
+-                auto& damp=damping_[channel][i];damp=delayed*(1-c[reverbDamping])+damp*c[reverbDamping];
++                auto& damp=damping_[channel][i];damp=delayed*(1-retention)+damp*retention;
+                 if(std::abs(damp)<1e-20)damp=0;
+                 comb_[channel][i].write(signal*.2+damp*feedback);wet[channel]+=delayed*.25;
+             }
+diff --git a/include/virion/extended_effects.hpp b/include/virion/extended_effects.hpp
+index c49408a..cf8cd1d 100644
+--- a/include/virion/extended_effects.hpp
++++ b/include/virion/extended_effects.hpp
+@@ -53,8 +53,29 @@ public:
+         for(size_t n=0;n<hilbert_.size();++n){const int k=int(n)-31;hilbert_[n]=k&&std::abs(k)%2?2./(pi*k)*(.54-.46*std::cos(2*pi*n/62)):0;}
+         setSettings(EffectsSettings{},120);reset();
+     }
+-    void setPresets(const ti2::EffectPresets& presets){presets_=presets;hasPresets_=true;configureReverb();}
++    void setPresets(const ti2::EffectPresets& presets) {
++        presets_=presets;
++        hasPresets_=true;
++        roomLoopSize_=-1.;
++        configureReverb();
++    }
+     bool hasPresets()const{return hasPresets_;}
++    const std::array<double,2>& legacyRoomLoop(double size,double damping) noexcept {
++        const auto type=settings_.reverbType;
++        if (roomLoopSize_!=size || roomLoopDamping_!=damping || roomLoopType_!=type) {
++            const auto controlWord=[](double value) {
++                return int32_t(std::llround(std::clamp(value,0.0,1.0)*127.*65536.));
++            };
++            const auto coefficients=ti2::roomLoopCoefficients(presets_.reverb[type],
++                controlWord(size),controlWord(damping/.95));
++            constexpr double scale=1./8388608.;
++            roomLoop_={{coefficients.feedback*scale,coefficients.retention*scale}};
++            roomLoopSize_=size;
++            roomLoopDamping_=damping;
++            roomLoopType_=type;
++        }
++        return roomLoop_;
++    }
+     void setTICharacterProfile(bool enabled) {
+         if(tiCharacterProfile_==enabled)return;
+         tiCharacterProfile_=enabled;
+@@ -708,6 +729,9 @@ private:
+     double legacyClockedReverbSamples_=0.;
+     unsigned activeModules_=0;
+     EffectsSettings settings_{};ti2::EffectPresets presets_{};bool hasPresets_=false,atomizerAnchored_=false;
++    std::array<double,2> roomLoop_{};
++    double roomLoopSize_=-1.,roomLoopDamping_=-1.;
++    unsigned roomLoopType_=0;
+     double rate_=48000,tempo_=120,phase_=0,delayPhase_=0,ringPhase_=0,phaserPhase_=0,delayTime_=.375,delayL_=.375,delayR_=.375,reverbGain_=.8,predelaySeconds_=.02;
+     double characterPole_=0,chorusPole_=0,bankPoleCoefficient_=0,combAge_=0,combFeedback_=0,bankFeedback_=0;
+     double bitSteps_=0,distortionPole_=0,distortionBias_=0,distortionK_=0,distortionBiasTanh_=0,distortionBiasDenominator_=1;
+diff --git a/include/virion/ti2_effect_presets.hpp b/include/virion/ti2_effect_presets.hpp
+index cbbe4df..dd7c271 100644
+--- a/include/virion/ti2_effect_presets.hpp
++++ b/include/virion/ti2_effect_presets.hpp
+@@ -5,6 +5,7 @@
+ #include <istream>
+ #include <string>
+ #include <string_view>
++#include "ti2_filter.hpp"
+
+ namespace virion::ti2 {
+ // Private extracted data only. These profiles do not implement the reverb DSP.
+@@ -12,6 +13,26 @@ struct ReverbProfile {
+     std::array<std::int32_t,43> geometry{};
+     std::array<std::int32_t,9> decayCurve{};
+ };
++struct RoomLoopCoefficients {
++    int32_t feedback = 0;
++    int32_t dampedFeedback = 0;
++    int32_t retention = 0;
++};
++// Original static Room controls, with 16 fractional bits per raw control unit.
++inline RoomLoopCoefficients roomLoopCoefficients(const ReverbProfile& room,
++                                                 int32_t size, int32_t damping) noexcept {
++    constexpr int64_t one = 1 << 23;
++    const auto decay = filterWord(filterControlInterpolation(room.decayCurve,
++                                                              expandedFilterControl(size) * 16));
++    const auto square = filterWord(2 * int64_t(decay) * decay);
++    const auto feedback = std::min(one - 1, (int64_t(square) * 0x810200) >> 23);
++    constexpr std::array<int32_t, 5> dampingWarp{0, one / 16, one / 4, one / 2, one - 1};
++    const auto warp = filterWord(filterControlInterpolation(dampingWarp,
++        expandedFilterControl(int32_t(one) - damping) * 8));
++    const auto damped = filterWord(filterControlInterpolation(room.decayCurve, int64_t(warp) * 16));
++    const auto retention = std::max<int64_t>(1, one - ((int64_t(damped) * 127) >> 7) - one / 32);
++    return {int32_t(feedback), int32_t((feedback * (one - retention)) >> 23), int32_t(retention)};
++}
+ struct EffectPresets {
+     std::array<ReverbProfile,4> reverb{};
+     std::array<std::array<std::int32_t,2>,26> sharedDelayRecords{};

@@ -1082,7 +1082,9 @@ public:
     };
     bool hasSharedEffectModulation() const noexcept {return tiEffectRoutes_;}
     bool hasSharedModulation() const noexcept {return hasSharedEffectModulation() || tiArpRoutes_;}
-    bool effectsUseDeferredPatchVolume() const noexcept {return effects_.distortionBeforePatchVolume(tiEffectRoutes_);}
+    bool effectsUseDeferredPatchVolume() const noexcept {
+        return effects_.distortionBeforePatchVolume(tiEffectRoutes_,tiDistortionMixRouted_);
+    }
     void renderVoiceBank(Stereo* output,std::size_t frames,BankEffectFrame* sharedEffects=nullptr,
                          bool externalArpClock=false,bool firstPhaseAdvanced=false,
                          bool deferPatchVolume=false,double* postDistortionGains=nullptr,
@@ -3277,6 +3279,7 @@ private:
         tiMatrixRouteCount_ = 0;
         tiEffectRoutes_ = tiArpRoutes_ = tiAmpTargets_ = tiFilterEnvTargets_ = tiPortamento_ = false;
         tiInitialPhaseRouted_=false;
+        tiDistortionMixRouted_=false;
         tiUnisonPhaseRouted_=false;
         tiLegacyEffectModules_ = 0;
         tiNoiseColor_ = settings.noiseColor != 64;
@@ -3345,6 +3348,7 @@ private:
             tiArpRoutes_ |= patch_.arpeggiator.mode != ArpMode::off && id >= 114 && id <= 116;
             tiPortamento_ |= id == 5;
             tiInitialPhaseRouted_ |= id == 88;
+            tiDistortionMixRouted_ |= id == 127;
             tiUnisonPhaseRouted_ |= id == 61;
             tiNoiseColor_ |= id == 91;
             routedPunch |= id == 89;
@@ -4600,6 +4604,7 @@ private:
     std::array<bool, 3> tiLfoNeeded_{}, tiLfoRateModulated_{};
     std::array<std::uint8_t, 18> tiMatrixRoutes_{};
     unsigned tiMatrixRouteCount_ = 0, tiLegacyEffectModules_ = 0;
+    bool tiDistortionMixRouted_ = false;
     bool tiRoutingActive_ = false, tiEffectRoutes_ = false, tiArpRoutes_ = false, arpMatrixSourceUsed_=false;
     bool tiAmpTargets_ = false, tiFilterEnvTargets_ = false, tiPortamento_ = false, tiNoiseColor_ = false;
     bool tiInitialPhaseRouted_=false;

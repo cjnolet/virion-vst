@@ -631,7 +631,7 @@ void verifyDeferredDistortionPatchVolume() {
     std::array<float,frames> left{},right{},bankLeft{},bankRight{},quietLeft{},quietRight{};
     std::array<Stereo,frames> signal{};
     std::array<double,frames> patchVolumes{};
-    for (const auto type : {4u,16u,20u}) {
+    for (const auto type : {4u,16u,19u,20u}) {
         for (auto* engine : {direct.get(),bank.get(),quiet.get()}) {
             engine->panic();
             Patch patch;
@@ -666,6 +666,35 @@ void verifyDeferredDistortionPatchVolume() {
             }
         }
     }
+}
+
+void verifyBitReducerMixRouting() {
+    auto engine=std::make_unique<Engine>();
+    Patch patch;
+    patch.effects=dry();
+    patch.effects.expanded=false;
+    patch.effects.distortionType=19;
+    patch.effects.distortionMix=0.;
+    patch.tiModulation.enabled=true;
+    auto& slot=patch.tiModulation.slots[0];
+    slot.source=13;
+    slot.destinations[0]=102;
+    slot.amounts[0]=8;
+    const auto checkRouting=[&](bool deferred) {
+        check(engine->setPatch(patch),"prepare Bit Reducer Mix routing");
+        engine->prepare(48000);
+        check(engine->hasSharedEffectModulation(),"keep imported FX route active");
+        check(engine->effectsUseDeferredPatchVolume()==deferred,"defer volume only for an active Bit Reducer send");
+    };
+    checkRouting(false);
+    slot.destinations[0]=127;
+    checkRouting(true);
+    patch.effects.distortionEnabled=false;
+    checkRouting(false);
+    patch.effects.distortionEnabled=true;
+    slot.destinations[0]=102;
+    patch.effects.distortionMix=.5;
+    checkRouting(true);
 }
 
 void verifyTIMatrixEffects() {
@@ -974,6 +1003,7 @@ int main(){
     verifyTIRotaryMix();
     verifyTIAnalogBoostResource();
     verifyDeferredDistortionPatchVolume();
+    verifyBitReducerMixRouting();
     verifySelectiveTIModules();
     verifySelectiveTITailModules();
     std::cout<<"PASS: "<<variants<<" native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations\n";
