@@ -15,17 +15,16 @@ def render(skins,out,params,actual,font):
     draw=ImageDraw.Draw(image)
     draw.rectangle((24,150,1255,619),fill='#141517')
     draw.rounded_rectangle((24,154,1255,202),radius=6,fill='#212225',outline='#747882')
-    draw.text((40,178),'Search presets...',font=font(21),fill='#f4f3ef',anchor='lm')
+    draw.text((40,178),'Search presets...',font=font(26),fill='#f4f3ef',anchor='lm')
     draw.text((1236,178),'ABC',font=font(16),fill='#aeb0b7',anchor='rm')
 
-    cell=Image.open(skins/'browser-cell.png').convert('RGBA')
     for row in range(7):
         program=round(values[byid[f'browser.row.{row}']])-1
         if 0<=program<len(program_names):
             title=program_names[program].partition(' / ')[2] or program_names[program]
             y=214+46*row
-            image.alpha_composite(cell,(24,y))
-            draw.text((40,y+21),title,font=font(21),fill='#f4f3ef',anchor='lm')
+            draw.text((40,y+22),title,font=font(21),fill='#f4f3ef',anchor='lm')
+            draw.line((40,y+44,1174,y+44),fill='#303236',width=1)
     if count>7:
         thumb=Image.open(skins/'preset-scroll-thumb.png').convert('RGBA')
         draw.rounded_rectangle((1220,214,1228,532),radius=3,fill='#393b40')

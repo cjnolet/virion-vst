@@ -5,11 +5,12 @@
 #include <optional>
 #include <cmath>
 
-// Virion browser semantics. Text commands have one serialized UI producer;
-// the display worker consumes them and owns all string matching/allocation.
+// Virion browser semantics. The display worker owns all matching and steps
+// through the same order it presents in the preset list.
 class VirionPresetSearch {
 public:
     static constexpr size_t visibleRows=7, rowBindings=21, maxText=48;
+    static constexpr int previousPreset=1, nextPreset=2;
     struct View {
         std::array<int,rowBindings> rows{};
         int count=0,top=0;
@@ -37,6 +38,14 @@ public:
         std::lock_guard<std::mutex> guard(textMutex_);
         return displayText_;
     }
+    int step(int program,int delta) const {
+        if(matches_.empty() || !delta)return -1;
+        const auto found=std::find(matches_.begin(),matches_.end(),program);
+        const int size=int(matches_.size());
+        const int origin=found==matches_.end()?(delta>0?-1:0):int(found-matches_.begin());
+        const int target=(origin+delta%size)%size;
+        return matches_[size_t(target<0?target+size:target)];
+    }
     std::optional<View> update(uint32_t categories,float scroll,bool force=false,bool reset=false) {
         bool edited=reset && !query_.empty();
         if(reset)query_.clear();
@@ -52,7 +61,9 @@ public:
         if(edited) {
             std::lock_guard<std::mutex> guard(textMutex_);
             displayText_=query_;
-            textRevision_=(textRevision_+1)%1048576;
+            // Send a visible-sized value change so the MPC refreshes the
+            // string even when it ignores tiny changes to the numeric value.
+            textRevision_=(textRevision_+648055u)%1048576u;
         }
         if(edited || categoryChanged) {
             auto needle=query_;

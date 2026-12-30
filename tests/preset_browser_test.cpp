@@ -30,6 +30,10 @@ int main() {
         const auto combined=search.update((1u<<2)|(1u<<3),0);
         check(combined && combined->count==4 && combined->rows[0]==1 && combined->rows[3]==4,
               "multiple categories form an alphabetical union without duplicated presets");
+        check(search.step(1,1)==2 && search.step(1,-1)==0 && search.step(3,1)==0 && search.step(0,-1)==3,
+              "previous and next use the filtered order and wrap at each end");
+        check(search.step(99,1)==0 && search.step(99,-1)==3 && search.step(3,2)==1,
+              "stepping from outside the filter enters at the matching end, including repeated presses");
         for(char ch:std::string("PrEsEt-000"))check(search.type(unsigned(ch)),"query input is queued");
         const auto matches=search.update(0,0);
         check(matches && matches->count==10 && matches->top==0,
@@ -38,6 +42,7 @@ int main() {
         for(int i=0;i<60;++i)check(search.type('A'),"bounded text input queued");
         search.update(0,0);
         check(search.text().size()==VirionPresetSearch::maxText,"query length is bounded");
+        check(search.step(0,1)<0 && search.step(0,-1)<0,"previous and next leave the preset intact when no results match");
     }
     AEffect effect{};
     auto plugin=std::make_unique<Virion>(false,false);
