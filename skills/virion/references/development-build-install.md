@@ -2,13 +2,20 @@
 
 ## Prepare the right checkout and dependencies
 
-Inspect the working tree and applicable instructions before editing, and preserve other chats' work. Use `include/virion/` for native DSP/schema/import changes and `mpc/Virion/src/` for its adapter. Parameter schema, UI generation and resource loading have different owners during campaigns; coordinate before touching shared files.
+Use `include/virion/` for shared native DSP, schema, and import changes,
+`desktop/` for the VST3 wrapper, and `mpc/Virion/src/` for the MPC adapter.
+Check the affected wrappers when changing shared behavior. Preserve unrelated
+work in the checkout.
 
-Read the DSP Lab skill before any reusable infrastructure work. Locate the real SDK by its `framework/mpc_plugin.h` and `tools/build.py`, then read its `.agents/skills/mpc-plugin-build/SKILL.md` and `mpc-plugin-test/SKILL.md`. For installation also read `mpc-plugin-deploy/SKILL.md`; packaging has its own skill. A verified SDK location was `Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk` beneath the user's home, but do not hardcode it into project configuration.
+Read the DSP Lab skill before changing reusable infrastructure. Install the
+repository's pin from `requirements-dsp-lab.txt` into the interpreter used
+for the build and tests.
 
-For a migrated consumer, install its `requirements-dsp-lab.txt` into the experiment interpreter. If absent, inspect the existing integration proposal and current dependency state; absence does not waive the mandatory DSP Lab boundary or authorize a migration. Follow DSP Lab's own editable-development and immutable-pin validation workflow for a requested shared change.
+For MPC work, locate the MPC Plugin Builder SDK by its `framework/mpc_plugin.h`
+and `tools/build.py`. Read the applicable build, test, packaging, or deploy
+skills in the SDK's `.agents/skills/` directory.
 
-## Build and check native code
+## Build and check the shared engine
 
 From Virion root, the Makefile defines:
 
@@ -22,13 +29,34 @@ make comparison-suite
 
 Run checks appropriate to the change: DSP audible/lifecycle/allocation tests for audio behavior, importer/preset compatibility for schema changes, and sanitizers for memory/undefined-behavior concerns. Existing evidence does not replace tests of the final combined code. New Patch/FX fields need semantic `samePatch` equality/mutation coverage, serialization, and native MPC snapshot bindings; preserve stable parameter IDs/order and append fields through `scripts/configure_mpc.py`. Keep noneditable native metadata in snapshots as well as editable controls. Do not copy another branch's complete Engine/Patch over local changes.
 
+## Build and validate Desktop VST3
+
+Follow `docs/build.md#desktop-vst3` for the current CMake, Steinberg VST3 SDK,
+and pinned DSP Lab setup. Configure from `desktop/`. On macOS the documented
+build produces `build/desktop/VST3/Release/Virion.vst3` for Apple Silicon and
+Intel. Use an explicit `VIRION_CONTENT_DIR` only when packaging local TI2
+resources.
+
+Run CTest for Steinberg's validator and use `desktop/tests/test_host.py` for
+MIDI, automation, and state recall checks on the actual bundle. Add `--edm`
+when testing a bundle with the complete local EDM resource set. Desktop
+validation covers the tested host and build architecture. Check the MPC
+wrapper or hardware separately when the task depends on it.
+
+When installation is authorized, copy the whole bundle to the selected VST3
+folder. The macOS user location is `~/Library/Audio/Plug-Ins/VST3/`. Rescan
+from the DAW and use `desktop/README.md#install-and-play` for playback and
+resource troubleshooting. Building and running the validator leave installed
+plugins alone.
+
 ## Build MPC artifacts
 
 Use Virion's wrapper rather than a guessed SDK project path. The following commands and flags are defined by `scripts/build_mpc.py`; substitute the current interpreter and SDK path:
 
 ```sh
 python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk --target native
-python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk --target all --package
+python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk \
+  --target all --package --ti2-filters /path/to/ti2-filter-v8.tables
 ```
 
 The build interpreter needs Pillow. The SDK needs its compiler/toolchain; first-run downloads may require network permission. `--package` requires `--target all`. The wrapper regenerates schema and skins, compiles native and requested ARM libraries, runs adapter/resource/rate/visual/skin and host tests, and writes `build/mpc-validation.txt`. Coordinate before regeneration during shared UI work.
@@ -44,7 +72,7 @@ Outputs are under `mpc/Virion/build/` and `mpc/Virion/dist/`. Verify native plus
 
 Use `.so`/`.dll` and `host_sim.exe` where appropriate. Investigate failures and explain unresolved warnings. Do not treat host-state byte differences, semantic patch equality and audio equality as interchangeable checks.
 
-## Install only within authorization
+## Install on MPC only within authorization
 
 After a reviewable, validated package exists, check whether the current conversation already explicitly authorizes this install/update, device and destination. If not, ask before mutating a drive/device. Reuse authorization within its actual scope; a previous build or unrelated install is not authorization. Manual folder installation does not require SSH or firmware modifications.
 

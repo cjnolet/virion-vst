@@ -1,11 +1,20 @@
 ---
 name: virion
-description: Use, build, install, develop, or compare the FreqHeads Virion synthesizer and MPC plugin, including TI SysEx playback, source isolation, and native versus TI2 reference experiments.
+description: Use, build, install, or develop Virion for desktop VST3 and MPC Standalone, including the shared native synth engine, TI preset playback, and comparisons with the TI2.
 ---
 
 # Virion
 
-Help with the requested usage, development, build/install, or comparison task. Locate the current Virion checkout and read its applicable repository instructions; paths below are relative to that checkout unless stated otherwise. Do not infer current implementation coverage, package versions, or hardware performance from old README counts or campaign summaries.
+Locate the current [Virion repository](https://github.com/freqheads/virion-vst) checkout and read its applicable instructions. Paths below are relative to that checkout unless stated otherwise. Check current source and tests before reporting feature coverage, package versions, or performance.
+
+## Native engine requirement
+
+Desktop VST3 and MPC Standalone must use Virion's shared native DSP engine in
+`include/virion/`. Keep the production signal path native on x86 and ARM.
+Use TI2 firmware and OsTIrus only as references for analysis and verification.
+Recover algorithms and compatible resource tables when needed, then implement
+the processing in native code. Never ship a firmware emulator or execute TI2
+firmware in either Virion plugin.
 
 ## Clean up completed runs
 
@@ -49,8 +58,8 @@ Virion owns synth DSP composition and specialized voice kernels, TI import/migra
 
 ## Route by objective
 
-- Playing, loading presets, resources, missing sound or MPC controls: read [usage](references/usage.md).
-- Source changes, native/MPC builds, packages or installation: read [development, build and install](references/development-build-install.md). Read the SDK's relevant build/test/deploy skills before those operations.
+- Playing, loading presets, troubleshooting or operating DAW and MPC controls: read [usage](references/usage.md).
+- Source changes, desktop VST3 or MPC Standalone builds, packages and installation: read [development, build and install](references/development-build-install.md). For MPC work, read the applicable MPC SDK skills.
 - Original/native experiments, bank regressions or performance: read [comparison](references/comparison.md), plus the DSP Lab skill. Retain the task's predeclared hypothesis and protocol.
 
 ## Evidence and scope

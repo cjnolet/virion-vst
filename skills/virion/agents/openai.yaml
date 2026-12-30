@@ -1,4 +1,4 @@
 interface:
   display_name: "Virion"
-  short_description: "Use, build and compare the Virion synthesizer"
-  default_prompt: "Use $virion to work on Virion with its build, comparison and shared DSP Lab workflows."
+  short_description: "Use and build Virion for desktop VST3 and MPC"
+  default_prompt: "Use $virion to work on the desktop VST3 or MPC Standalone plugin and its shared native synth engine."

@@ -1,6 +1,22 @@
 # Usage and resources
 
-Start with the current `README.md`, `docs/engine.md`, `docs/virus-sysex.md` and `mpc/Virion/README.md`; reconcile stale prose against current source/tests before asserting a feature is available. Virion is an experimental native synthesizer with partial TI import/playback. UI coverage, stored controls and sonic implementation are different claims. Do not promise a desktop wrapper without checking current build targets.
+Start with the repository's `README.md` and the guide for the requested target.
+Use `docs/engine.md` and `docs/virus-sysex.md` for engine and import details.
+
+## Desktop VST3
+
+Use `desktop/README.md` for macOS installation, DAW controls, and troubleshooting.
+Virion is a stereo instrument with one patch per instance. Load it on an
+instrument track and use the DAW's generic editor and automation. The standard
+bundle has six native presets. Use **Init** to test MIDI and audio routing
+before diagnosing a silent imported preset.
+
+For the full EDM library, use the compatible local TI2 resources listed in
+the desktop guide and place both bank files under `Presets/` inside the
+content folder. The desktop wrapper can use bundled Content or read a local
+folder from the DAW process's `VIRION_VST3_CONTENT_DIR` environment variable.
+Quit and relaunch the DAW after changing the folder or files. Keep the
+resource set available when reopening projects that use those sounds.
 
 ## Native listening and presets
 
@@ -24,7 +40,11 @@ The installable unit is the entire generated `FreqHeads - VST - Virion` folder, 
 
 The plugin appears under External Plugins after the MPC rescans. Preserve the project before removing/re-adding an instance or restarting. The adaptive FX UI groups editors into two states; its layout does not define DSP effect order. Expanded FX and experimental recovered adapters are opt-in; visible algorithm labels are not proof of recovered TI algorithms or additional factory preset banks.
 
-Personal `.syx`, `.sysex`, `.mid` and `.midi` files are loaded from the drive-root `Virion/` directory associated with the standard plugin installation. Check current scanning limits and lifecycle in `mpc/Virion/src`; do not assume recursive discovery. Reopen the instance after adding files, preserving the project first. Exported MPC category presets may embed installation paths; verify/regenerate for the intended drive rather than silently distributing a machine-specific path.
+Personal `.virion`, `.syx`, `.sysex`, `.mid` and `.midi` files are loaded from
+`Virion/Patches/` at the root of mounted MPC drives, including subfolders.
+Save the project and reopen the instance after adding files. Exported MPC
+category presets may embed installation paths. Verify the target path and
+regenerate the export for the intended drive when needed.
 
 ## Resource diagnosis
 
