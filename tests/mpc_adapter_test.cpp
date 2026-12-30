@@ -618,8 +618,8 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455-96+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+7,
-          "native fields exclude flat routes and include the matrix selector and portable fixed LFO settings");
+    check(kNativeFieldCount==455-96+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+7+5,
+          "native fields include matrix/portable LFO settings, TI velocity controls, cutoff carrier and linked LFO phase");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
     for(size_t osc=0;osc<3;++osc) {
@@ -4051,6 +4051,41 @@ void testFilterReadoutsAndOffset() {
     }
 }
 
+void testPresetFeatureState() {
+    auto plugin=std::make_unique<Virion>(true,false);
+    plugin->set(kEngineThreadIndex,0);plugin->internalSetSampleRate(48000);plugin->internalSetBlockSize(32);plugin->internalResume();
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    const auto step=[&]{for(unsigned i=0;i<4;++i)plugin->internalProcess(nullptr,outputs,32);};
+    virion::Patch patch;patch.ti2OscillatorMix=true;patch.tiModulation.enabled=true;
+    patch.cutoffHz=patch.ti2Filter1CarrierHz=20480.;
+    patch.tiModulation.shapeVelocity={{0,127}};patch.tiModulation.panoramaVelocity=96;
+    patch.tiModulation.unisonLfoPhase=96;
+    loadPatchFixture(*plugin,valuesForPatch(patch));plugin->reset();step();
+    check(plugin->param(kFilterBaseCutoffParameters[0]).max==18000,"existing cutoff automation range stays fixed");
+    if(std::abs(plugin->get(kFilterBaseCutoffParameters[0])-18000)>=.02 ||
+       std::abs(plugin->audiblePatch().cutoffHz-20480)>=.02)
+        std::cerr<<"F1 carrier diagnostic: knob="<<plugin->get(kFilterBaseCutoffParameters[0])
+                 <<" retained="<<plugin->get(kTIFilter1CarrierIndex)<<" engine="<<plugin->audiblePatch().cutoffHz
+                 <<" engine-retained="<<plugin->audiblePatch().ti2Filter1CarrierHz<<'\n';
+    check(std::abs(plugin->get(kFilterBaseCutoffParameters[0])-18000)<.02&&
+          std::abs(plugin->audiblePatch().cutoffHz-20480)<.02,"original high cutoff survives capped display");
+    check(plugin->audiblePatch().tiModulation.shapeVelocity==patch.tiModulation.shapeVelocity&&
+          plugin->audiblePatch().tiModulation.panoramaVelocity==96,"velocity controls survive host snapshot conversion");
+    const auto phase=indexOf(*plugin,"tiModulation.unisonLfoPhase");
+    check(plugin->audiblePatch().tiModulation.unisonLfoPhase==96 && plugin->param(phase).automatable,
+          "linked phase is an editable native control with host state");
+    check(kTISoftSoundTargets[21]==phase,"original Soft Knob destination21 reaches linked LFO phase");
+    const auto saved=plugin->internalSaveState();
+    plugin->set(kFilterBaseCutoffParameters[0],4000);step();
+    check(std::abs(plugin->audiblePatch().cutoffHz-4000)<.02,"live cutoff edit supersedes retained carrier");
+    check(plugin->internalLoadState(saved.data(),saved.size()),"high cutoff project restores");step();
+    check(std::abs(plugin->audiblePatch().cutoffHz-20480)<.02,"high cutoff survives project state roundtrip");
+    check(plugin->audiblePatch().tiModulation.unisonLfoPhase==96,"linked LFO phase survives project state roundtrip");
+    patch.ti2Filter1CarrierHz=0;patch.cutoffHz=17000;
+    loadPatchFixture(*plugin,valuesForPatch(patch));plugin->reset();step();
+    check(std::abs(plugin->audiblePatch().cutoffHz-17000)<.02,"legacy patch without carrier retains its saved cutoff");
+}
+
 void testFixedOsc2PitchState() {
     auto plugin = std::make_unique<Virion>();
     plugin->set(kFilterOsc2PitchDepthIndex, -48);
@@ -4888,9 +4923,10 @@ void testCompactChoicePicker(AEffect& effect,Virion& plugin) {
     check(!plugin.getBool(kSharedChoiceOpen) && plugin.getInt(tiRaw.source)==int(kTIMatrixSourceCodes[12]),
           "wheel confirmation applies the TI source to the canonical patch");
     auto destination=choosePanel(ti.destinations[0].input);
-    check(kTIMatrixDestinationCodes.size()==127 &&
-          std::find(kTIMatrixDestinationCodes.begin(),kTIMatrixDestinationCodes.end(),88)==kTIMatrixDestinationCodes.end(),
-          "the TI destination picker has no undefined ordinal");
+    const auto initialPhase=std::find(kTIMatrixDestinationCodes.begin(),kTIMatrixDestinationCodes.end(),88);
+    check(kTIMatrixDestinationCodes.size()==128 && initialPhase!=kTIMatrixDestinationCodes.end() &&
+          plugin.param(destination.cursor).choices[size_t(initialPhase-kTIMatrixDestinationCodes.begin())]=="Osc Initial Phase",
+          "the TI destination picker includes the recovered original initial-phase receiver");
     write(kSharedChoiceCursor,float(destination.count-1));
     const int valid=(destination.count-1)%kChoicePanelPageSize+1;
     check(plugin.getInt(kSharedChoiceCount)==valid &&
@@ -5402,6 +5438,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--canonical-ui-state-test"){testCanonicalUIExtras();return 0;}
     if(argc==2 && std::string(argv[1])=="--ti-common-oscillator-fm-test"){testTICommonOscillatorFM();return 0;}
     if(argc==2 && std::string(argv[1])=="--ti-oscillator-drive-test"){testTIOscillatorDrive();return 0;}
+    if(argc==2 && std::string(argv[1])=="--preset-feature-state-test"){testPresetFeatureState();return 0;}
     if(argc==2 && std::string(argv[1])=="--filter-pitch-state-test"){testFixedOsc2PitchState();testFilterReadoutsAndOffset();testRecoveredFilterReadouts();return 0;}
     if(argc==2 && std::string(argv[1])=="--missing-native-wave"){testPartialNativeSelection();return 0;}
     auto plugin=std::make_unique<Virion>();
@@ -5523,7 +5560,7 @@ int main(int argc,char** argv) {
         plugin->process(ctx);
         check(std::abs(plugin->get(normal)-displayed)<.02,"simultaneous ADSR reconciliation remains stable on the next callback");
     }
-    testFilterReadoutsAndOffset();testRecoveredFilterReadouts();testTIOscillatorDrive();testTICommonOscillatorFM();
+    testFilterReadoutsAndOffset();testRecoveredFilterReadouts();testTIOscillatorDrive();testTICommonOscillatorFM();testPresetFeatureState();
     testClassicControls();
     check(osc3_width_regression::run()==0,"imported OSC3 effective width, pending state, previews and shared knob");
     testHeldNoteLiveEdits();

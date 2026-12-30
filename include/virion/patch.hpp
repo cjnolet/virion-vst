@@ -92,6 +92,9 @@ struct Patch {
     UnisonCount unison = UnisonCount::one;
     double unisonDetuneCents = 12.0, unisonStereoSpread = 0.7, unisonPhaseSpread = 0.75;
     double cutoffHz = 5000.0, resonanceQ = 0.707, gain = 0.18;
+    // Optional original carrier retained across the legacy18kHz host knob.
+    // Zero means absent (native/older state). This does not widen automation.
+    double ti2Filter1CarrierHz=0;
     double amplitudeVelocityAmount = 1.0;
     bool ti2AmplitudeVelocity=false;
     std::uint8_t ti2AmplitudeVelocityDepth=64;
@@ -371,6 +374,7 @@ inline Patch sanitized(Patch patch, double sampleRate) {
     patch.unisonStereoSpread = bounded(patch.unisonStereoSpread, 0.0, 1.0, 0.7);
     patch.unisonPhaseSpread = bounded(patch.unisonPhaseSpread, 0.0, 1.0, 0.75);
     patch.cutoffHz = bounded(patch.cutoffHz, 20.0, filterCutoffMaximum(patch,sampleRate,0), 1000.0);
+    patch.ti2Filter1CarrierHz=bounded(patch.ti2Filter1CarrierHz,0.,20480.,0.);
     patch.cutoff2Hz = bounded(patch.cutoff2Hz, 20.0, filterCutoffMaximum(patch,sampleRate,1), 1200.0);
     patch.resonanceQ = bounded(patch.resonanceQ, 0.5, 10.0, 0.707);
     patch.resonance2Q = bounded(patch.resonance2Q, 0.5, 10.0, 0.707);
@@ -404,6 +408,9 @@ inline Patch sanitized(Patch patch, double sampleRate) {
             target.amount = bounded(target.amount, -48.0, 48.0, 0.0);
         }
     auto& ti = patch.tiModulation;
+    for(auto& value:ti.shapeVelocity)value=std::min<unsigned>(value,127);
+    ti.panoramaVelocity=std::min<unsigned>(ti.panoramaVelocity,127);
+    ti.unisonLfoPhase=std::min<unsigned>(ti.unisonLfoPhase,127);
     ti.bendUp = std::min<unsigned>(ti.bendUp,127);
     ti.bendDown = std::min<unsigned>(ti.bendDown,127);
     ti.benderScale = std::min<unsigned>(ti.benderScale,1);

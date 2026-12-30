@@ -30,6 +30,8 @@ inline bool patchValueEqual(const TIModulationSettings& a, const TIModulationSet
         patchValueEqual(a.lfos, b.lfos) && a.softDestinations == b.softDestinations &&
         a.softNames == b.softNames && a.lfo1Depths == b.lfo1Depths && a.lfo2Depths == b.lfo2Depths &&
         a.portamento == b.portamento && a.noiseColor == b.noiseColor &&
+        a.shapeVelocity==b.shapeVelocity && a.panoramaVelocity==b.panoramaVelocity &&
+        a.unisonLfoPhase==b.unisonLfoPhase &&
         a.bendUp == b.bendUp && a.bendDown == b.bendDown && a.benderScale == b.benderScale &&
         a.classicFmSource == b.classicFmSource && a.classicFmAmount == b.classicFmAmount &&
         a.filterOsc2PitchDepth == b.filterOsc2PitchDepth && a.pulseWidthVelocity == b.pulseWidthVelocity &&
@@ -154,6 +156,7 @@ inline bool samePatch(const Patch& a,const Patch& b) {
         detail::patchValueEqual(a.unisonStereoSpread,b.unisonStereoSpread) &&
         detail::patchValueEqual(a.unisonPhaseSpread,b.unisonPhaseSpread) &&
         detail::patchValueEqual(a.cutoffHz,b.cutoffHz) &&
+        detail::patchValueEqual(a.ti2Filter1CarrierHz,b.ti2Filter1CarrierHz) &&
         detail::patchValueEqual(a.resonanceQ,b.resonanceQ) &&
         detail::patchValueEqual(a.gain,b.gain) &&
         detail::patchValueEqual(a.amplitudeVelocityAmount,b.amplitudeVelocityAmount) &&

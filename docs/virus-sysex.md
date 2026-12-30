@@ -11,6 +11,21 @@ Complete sound equivalence for HyperSaw, Wave PWM, grain/formant and Virus
 FM-source behavior remains unverified.
 Unsupported modes and routes produce warnings. Sound equivalence remains unverified.
 
+Virion targets TI2 **Single mode**, one patch per instance. Multi mode and
+multitimbral part routing are intentionally excluded; use separate instances
+for multiple patches. External-audio-dependent features, including vocoder,
+input follower, external FM/ring inputs and Atomizer's input workflow, are also
+outside the target. Other Single-mode gaps remain implementation work, not
+additional exclusions. See the [capability checkpoint](research/ti2-capability-completion.md).
+
+Unison LFO Phase imports from canonical byte 507, including legacy byte 100
+through the program upgrade view. The native control stores 0–127 with 64
+neutral, and displays −64 to +63. It drives independent lane modulation rather
+than oscillator initialization. Original source bytes remain unchanged on
+SysEx export. Native presets saved before this field was introduced load its
+neutral value. See [LFO behavior](engine.md#lfos-and-modulation) for current
+qualification limits.
+
 ## Usage
 
 ```sh
@@ -37,7 +52,7 @@ overwrite outputs but reject paths that refer to the source bank, including
 symlink/hardlink aliases. Parsing/translation performs allocation outside audio.
 
 The MPC user library accepts `.virion`, `.syx`, `.sysex`, `.mid` and `.midi`
-files in the `Virion/` folder at the root of the plugin's drive. A native file's
+files recursively in `Virion/Patches/` at the root of any mounted MPC drive. A native file's
 filename supplies its browser label, and native presets appear in the User and
 Uncategorized filters. SysEx/MIDI banks retain their imported patch names,
 categories and lossless original export behavior.
@@ -50,7 +65,7 @@ categories and lossless original export behavior.
 | 524-byte TI/TI2/Snow single | Four parameter pages, two checksums |
 | Raw concatenated SysEx | Loads valid singles; counts skipped non-single messages |
 | SMF format 0/1 | Reads F0 events and fragmented F7 continuations; skips channel/meta events |
-| Multi/arrangement | Extracts embedded single messages; ignores Multi settings |
+| Multi/arrangement | Extracts embedded singles; Multi settings are intentionally unsupported. Use one Virion instance per patch. |
 
 Manufacturer/family/command, device ID 0..16, 7-bit data, lengths, checksums and
 termination are checked. Corrupt singles fail the entire bank load atomically.

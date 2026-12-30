@@ -55,6 +55,12 @@ public:
     }
     void setPresets(const ti2::EffectPresets& presets){presets_=presets;hasPresets_=true;configureReverb();}
     bool hasPresets()const{return hasPresets_;}
+    void setTICharacterProfile(bool enabled) {
+        if(tiCharacterProfile_==enabled)return;
+        tiCharacterProfile_=enabled;
+        settingsPrepared_=false;
+        resetModule(EffectModule::character);
+    }
     void setTICabinetProfile(bool enabled) {
         if(tiCabinetProfile_==enabled)return;
         tiCabinetProfile_=enabled;
@@ -328,6 +334,9 @@ private:
         return enabled;
     }
     bool characterActive()const{
+        // OS5.1.7 Vintage3 selects the copy-only four-relocation template.
+        // Keep the native-authored approximation outside the imported profile.
+        if(tiCharacterProfile_&&settings_.characterType==3)return false;
         // Amount is Analog Boost intensity, not a universal wet/dry control.
         // Fixed presets and the other algorithms can remain active at zero.
         return settings_.characterEnabled&&(settings_.characterType!=0||settings_.characterAmount>0);
@@ -692,7 +701,7 @@ private:
         return {blend(x[0],wet[0],s.atomizerMix),blend(x[1],wet[1],s.atomizerMix)};
     }
     bool settingsPrepared_=false;
-    bool tiEqualizerProfile_=false,legacyClockedReverbIngress_=false;
+    bool tiEqualizerProfile_=false,tiCharacterProfile_=false,legacyClockedReverbIngress_=false;
     bool tiCabinetProfile_=false;
     std::array<std::array<Biquad,2>,2> cabinet_{};
     double legacyClockedReverbSamples_=0.;

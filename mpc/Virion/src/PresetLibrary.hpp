@@ -31,10 +31,13 @@ struct VirionPresetLibrary {
     static bool isExternalAudioPreset(const virion::VirusSingle& source) {
         // TI2 B123/B124 categories, B39 Vocoder Mode and D124 Input Mode.
         // Check mode selectors, never Input Select or retained vocoder settings.
-        return isExternalAudioCategory(source.parameters[251]) ||
-               isExternalAudioCategory(source.parameters[252]) ||
-               (source.parameterCount>167 && source.parameters[167]!=0) ||
-               (source.parameterCount>508 && source.parameters[508]!=0);
+        // Legacy v9/v10 stores Input Mode at101. Use the same canonical
+        // playback view as the importer; stale destination bytes have no say.
+        const auto effective=virion::canonicalTIParameterView(source);
+        return isExternalAudioCategory(effective.parameters[251]) ||
+               isExternalAudioCategory(effective.parameters[252]) ||
+               (effective.parameterCount>167 && effective.parameters[167]!=0) ||
+               (effective.parameterCount>508 && effective.parameters[508]!=0);
     }
     static unsigned categoryCode(const VirionPresetEntry& entry) {
         for(const auto code:entry.categories)if(code>0 && code<categoryNames.size())return code;

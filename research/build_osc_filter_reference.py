@@ -10,9 +10,11 @@ method='''    void saveProgram(const char* path) {
         if(!file)throw std::runtime_error("Cannot save readback");
     }
 '''
-source=source.replace('    void process(size_t frames) {',method+'    void process(size_t frames) {')
+if '    void saveProgram(' not in source:
+    source=source.replace('    void process(size_t frames) {',method+'    void process(size_t frames) {')
 source=source.replace('mode=="render"&&argc==9','mode=="render"&&(argc==9||argc==10)')
-source=source.replace('                const auto count=std::min(block,frames-position);','                if(argc==10 && position==49152)reference.saveProgram(argv[9]);\n                const auto count=std::min(block,frames-position);',1)
+if 'position==49152' not in source:
+    source=source.replace('                const auto count=std::min(block,frames-position);','                if(argc==10 && position==49152)reference.saveProgram(argv[9]);\n                const auto count=std::min(block,frames-position);',1)
 path=out/'reference.cpp';path.write_text(source)
 commands=subprocess.check_output([str(root/'build/comparison-venv/bin/ninja'),'-C',str(root/'build/reference'),'-t','commands','ti2-reference'],text=True).splitlines();args=shlex.split(next(c for c in commands if ' -c ' in c and 'render.cpp' in c));obj=out/'reference.o';args[args.index('-c')+1]=str(path);args[args.index('-o')+1]=str(obj)
 link=shlex.split(commands[-1].split('&&')[1]);link[link.index('CMakeFiles/ti2-reference.dir/render.cpp.o')]=str(obj);link[link.index('-o')+1]=str(out/'reference')

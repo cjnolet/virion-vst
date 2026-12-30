@@ -37,6 +37,53 @@ EffectsSettings enabled(const Case& c,bool expanded){
     return s;
 }
 void process(Effects& fx,unsigned frames,Stereo input){for(unsigned i=0;i<frames;++i)fx.process(input);}
+void combinationPersistenceContracts(){
+    // Native User patches can store any combination of the nine bypass flags.
+    // Keep nonzero amounts so a false flag, rather than a dry control, is tested.
+    Effects fx;fx.prepare(48000);
+    auto base=dry(true);
+    for(const auto& c:cases)base.*c.amount=.4;
+    base.eqMidGainDb=3;base.filterBankType=4;base.atomizerMode=1;
+    for(unsigned mask=0;mask<(1u<<std::size(cases));++mask){
+        Patch patch;patch.effects=base;
+        for(unsigned i=0;i<std::size(cases);++i)patch.effects.*cases[i].enabled=(mask&(1u<<i))!=0;
+        std::ostringstream text;check(saveSparsePreset(text,patch),"combined bypass flags save in native User format");
+        Patch restored;std::istringstream input(text.str());check(loadPreset(input,restored),"combined bypass flags reload");
+        for(const auto& c:cases)check(restored.effects.*c.enabled==patch.effects.*c.enabled,"each combined bypass flag retains its exact value");
+        fx.setSettings(restored.effects,120,true);
+        const auto before=fx.wetWorkCounts();process(fx,32,{.125,-.0625});const auto after=fx.wetWorkCounts();
+        for(unsigned i=0;i<std::size(cases);++i)
+            check((after[unsigned(cases[i].module)]>before[unsigned(cases[i].module)])==bool(mask&(1u<<i)),
+                  "all512 native bypass combinations enter exactly the enabled wet processors");
+    }
+}
+void importedVintage3Contracts(){
+    // Original TI2 type3 has no sustained coloration in the declared contrasts;
+    // its recovered selector points to a four-relocation copy-only template.
+    // Do not substitute the native tanh/color approximation for that insert.
+    for(const double rate:{44100.,48000.}) {
+        Effects fx;fx.prepare(rate);fx.setTI2ResearchModels(true);
+        auto settings=dry(false);settings.characterType=3;
+        for(const double amount:{0.,64./127.,1.})for(const double tune:{20.,200.,1000.}) {
+            settings.characterAmount=amount;settings.characterTuneHz=tune;
+            fx.setSettings(settings,120,true,true);
+            const auto before=fx.wetWorkCounts();
+            for(unsigned i=0;i<128;++i) {
+                const Stereo input{.125*std::sin(.21*i),-.0625*std::cos(.17*i)};
+                const auto output=fx.process(input);
+                check(output.left==input.left&&output.right==input.right,"imported Vintage3 preserves original copy-only behavior");
+            }
+            check(fx.wetWorkCounts()[unsigned(EffectModule::character)]==before[unsigned(EffectModule::character)],
+                  "copy-only original selector does not report wet processing");
+        }
+        settings.characterAmount=1.;fx.setSettings(settings,120,true,false);
+        const auto authored=fx.process({.125,-.0625});
+        check(authored.left!=.125||authored.right!=-.0625,"native-authored Vintage3 keeps its established transfer");
+        settings.characterType=2;fx.setSettings(settings,120,true,true);
+        const auto adjacent=fx.process({.125,-.0625});
+        check(adjacent.left!=.125||adjacent.right!=-.0625,"adjacent imported Character model remains a positive control");
+    }
+}
 void sleepContracts(){
     for(bool expanded:{false,true})for(const auto& c:cases){
         Effects fx;fx.prepare(48000);fx.setTILegacyModules(~0u);
@@ -277,4 +324,4 @@ void importedClassicChorusContracts() {
     check(lateResource.process({}).left == 0.0, "switching Classic waveform models drops stale histories");
 }
 }
-int main(){sleepContracts();typeContracts();smoothContracts();topologyContracts();persistenceContracts();characterControlContracts();selectiveResetContracts();algorithmRoutingContracts();defaultAdmissionContracts();importedClassicChorusContracts();std::cout<<"PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, Classic Chorus, research routing and persistence\n";}
+int main(){importedVintage3Contracts();combinationPersistenceContracts();sleepContracts();typeContracts();smoothContracts();topologyContracts();persistenceContracts();characterControlContracts();selectiveResetContracts();algorithmRoutingContracts();defaultAdmissionContracts();importedClassicChorusContracts();std::cout<<"PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, Classic Chorus, research routing and persistence\n";}

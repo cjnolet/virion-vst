@@ -397,6 +397,16 @@ public:
         if(ti2OscillatorsLoaded_&&!oscillatorResourcesReady(patch,ti2Oscillators_))return false;
         if (!waveResourcesReady(patch, wavetables_, classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)) return false;
         if(samePatch(patch,patch_))return true;
+        // The linked phase carrier changes neither the parent LFO clock nor
+        // held envelopes. Applying this edit must not restart control ticks.
+        const auto nextLfoPhase=patch.tiModulation.unisonLfoPhase;
+        patch.tiModulation.unisonLfoPhase=patch_.tiModulation.unisonLfoPhase;
+        if(samePatch(patch,patch_)) {
+            patch_.tiModulation.unisonLfoPhase=nextLfoPhase;
+            refreshPatchComplexity();
+            return true;
+        }
+        patch.tiModulation.unisonLfoPhase=nextLfoPhase;
         // FX edits do not change source/control routing. In particular, do
         // not restore base AMP targets for one tick or restart every voice's
         // control cadence while changing an unrelated, possibly dry effect.
@@ -479,6 +489,7 @@ public:
             !detail::patchValueEqual(patch.modulationEnvelopes,patch_.modulationEnvelopes);
         const bool sendProvenanceChanged = patch.tiModulation.enabled!=patch_.tiModulation.enabled;
         patch_ = patch;
+        for(auto& voice:voices_)voice.linkedCount=std::min(voice.linkedCount,unsigned(patch_.unison));
         refreshPatchComplexity();
         if (sendProvenanceChanged) refreshTI2EffectSends();
         if (!filterEnvelopeOnly && midiBendValue_ != 0.) midiPitchBend(midiBendValue_);
@@ -487,13 +498,15 @@ public:
         if(ti2TablesLoaded_ && envelopeReset)panic();
         else {
             if(ti2TablesLoaded_ && patch_.ti2Amplitude && amplitudeControlsChanged)
-                for(auto& voice:voices_)if(voice.envelope.active())voice.envelope.updateTI2(ti2Amplitude_);
-            if(liveFilterEdit)for(auto& voice:voices_)if(voice.envelope.active()) {
-                // A filter-only edit retains the last matrix offsets and
-                // control tick. Reapply those offsets before the next ramp.
+                for(auto& owner:voices_)eachLinkedVoice(owner,[&](Voice& voice) {
+                    if(voice.envelope.active())voice.envelope.updateTI2(ti2Amplitude_);
+                });
+            if(liveFilterEdit)for(auto& owner:voices_)eachLinkedVoice(owner,[&](Voice& voice) {
+                if(!voice.envelope.active())return;
+                // Preserve each linked lane's independent envelope offsets.
                 if(filterEnvelopeOnly && voice.tiFilterEnvPrepared)prepareTIModulatedEnvelope(voice,false);
                 else voice.filterEnvelope.updateTI2(ti2FilterEnvelope_);
-            }
+            });
         }
         if(refreshRouting)refreshModulation();
         if(classicChanged)std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
@@ -517,8 +530,8 @@ public:
         if (addedUnisonLanes && (adaptivePolyphony_ || voiceLimit_ == VoiceLimit::perBank))
             trimSynthesisVoiceBudget();
         if(refreshRouting)for (auto& voice : voices_) {
-            voice.tick = 0;
-            if (addedUnisonLanes && voice.envelope.active())
+            eachLinkedVoice(voice,[](Voice& state){state.tick=0;});
+            if (addedUnisonLanes && voice.active())
                 voice.usedLanes = std::max(voice.usedLanes, std::uint8_t(patch_.unison));
         }
         if(!filterEnvelopeOnly)setTargets(false);
@@ -526,6 +539,33 @@ public:
         return true;
     }
     const Patch& patch() const { return patch_; }
+#ifdef VIRION_PRESET_FEATURE_AUDIT
+    struct PresetFeatureState {
+        unsigned matrixRoutes=0,legacyEffectModules=0;
+        std::array<bool,3> lfoNeeded{};
+        bool routing=false,effectRoutes=false,arpRoutes=false,classicFm=false;
+        bool ampTargets=false,filterEnvelopeTargets=false;
+    };
+    PresetFeatureState presetFeatureStateForAudit()const {
+        return {tiMatrixRouteCount_,tiLegacyEffectModules_,tiLfoNeeded_,tiRoutingActive_,
+                tiEffectRoutes_,tiArpRoutes_,tiClassicFm_,tiAmpTargets_,tiFilterEnvTargets_};
+    }
+    auto presetEffectWorkForAudit()const {return effects_.wetWorkCounts();}
+    int32_t presetInitialPhaseWordForAudit(size_t voice=0)const {return voices_[voice].lanes[0].initialPhaseWord;}
+    auto presetLaneLfoValuesForAudit(size_t voice,size_t lane)const {
+        return lane?voices_[voice].linked[lane-1].lfoOutput:voices_[voice].lfoOutput;
+    }
+    double presetLaneLfoPhaseForAudit(size_t voice,size_t lane,size_t lfo)const {
+        return lane?voices_[voice].linked[lane-1].tiLfo[lfo].phase():voices_[voice].tiLfo[lfo].phase();
+    }
+    auto presetChorusNonzeroInputsForAudit()const {return effects_.presetChorusNonzeroInputsForAudit();}
+    const EffectsSettings& presetEffectSettingsForAudit()const {return effects_.presetBaseSettingsForAudit();}
+    Stereo processPresetEffectBusForAudit(Stereo input) {
+        effectsProcessed_=true;
+        return processEffects(input);
+    }
+#endif
+
     double sampleRate() const { return sampleRate_; }
     // Host routing augments the retained global policy; zero preserves it.
     void setSourcePhaseRoutingMask(unsigned mask) {sourcePhaseRoutingMask_=mask&7u;}
@@ -613,7 +653,9 @@ private:
     std::array<EnvelopeRates,4> envelopeRates_{};
     bool ti2TablesLoaded_=false;
     void retargetMono(int note, int velocity, bool retrigger) {
-        auto& voice = voices_[0];
+        auto& owner = voices_[0];
+        const auto nextSerial=++serial_;
+        eachLinkedVoice(owner,[&](Voice& voice) {
         const double previous = voice.note + voice.tiGlide;
         voice.tiGlide = previous - note;
         voice.note = note;
@@ -621,7 +663,7 @@ private:
         if (voice.velocity != nextVelocity) voice.ti2VelocityDepth = 128;
         voice.velocity = nextVelocity;
         voice.frequency = 440. * std::exp2((note - 69.) / 12.);
-        voice.held = true; voice.releaseVelocity = 0.; voice.serial = ++serial_;
+        voice.held = true; voice.releaseVelocity = 0.; voice.serial = nextSerial;
         voice.tick = 0; voice.controlPhase = 0;
         if (patch_.tiModulation.portamento == 0 && !tiPortamento_) voice.tiGlide = 0.;
         if (retrigger) {
@@ -629,6 +671,7 @@ private:
             for (auto& env : voice.modEnvelopes) env.start();
             voice.punchFrames = 0;
         }
+        });
     }
     void startVoice(int note, int velocity, std::uint64_t bankOrder=0,
                     std::optional<double> bankPreviousPitch=std::nullopt) {
@@ -656,10 +699,10 @@ private:
         Voice* selected = mono ? &voices_[0] : nullptr;
         const auto limit=polyphonicNoteLimit();
         if (!selected && (limit==maxPolyphonicNotes || activeVoices()<limit)) {
-            for (auto& voice : voices_) if (!voice.envelope.active()) { selected = &voice; break; }
+            for (auto& voice : voices_) if (!voice.active()) { selected = &voice; break; }
         }
         if (!selected) selected = &voices_[voiceStealIndex(bankOrder!=0)];
-        if (!mono && selected->envelope.active()) recordVoiceSteal(*selected);
+        if (!mono && selected->active()) recordVoiceSteal(*selected);
         const Stereo tail = selected->last;
         // Only lanes admitted by the old note can contain oscillator or
         // filter histories. Every lane still receives the new phase, noise
@@ -677,6 +720,7 @@ private:
                 ::new (static_cast<void*>(&selected->lanes[lane])) Lane{};
         }
         selected->usedLanes = std::uint8_t(patch_.unison);
+        selected->linkedCount=0;selected->linkedFreeAllocationReady=false;
         const auto voiceIndex = std::size_t(selected - voices_.data());
         if (adaptivePolyphony_) selected->controlPhase = unsigned(voiceIndex);
         filterCopyStamps_[voiceIndex] = {};
@@ -686,6 +730,7 @@ private:
             classicVoices_[voiceIndex * selected->lanes.size()] = {};
         setVoiceStealTail(*selected, tail);
         selected->note = note; selected->velocity = velocity / 127.0;
+        selected->initialPhasePending=selected->initialPhaseRouted=tiInitialPhaseRouted_;
         selected->held = true; selected->serial = ++serial_;
         selected->bankOrder = bankOrder;
         if (previousPitch >= 0. && (!legatoGlide(patch_.keyMode) || connected) &&
@@ -698,6 +743,9 @@ private:
                 const auto& control = patch_.tiModulation.lfos[i];
                 const double phase = control.trigger ? (control.trigger - 1) / 127.0 :
                     (control.envelope ? 0.0 : lfos_[i].phase());
+                if((patch_.tiModulation.unisonLfoPhase!=64 || tiUnisonPhaseRouted_) &&
+                   control.mono && !control.trigger && !control.envelope && !control.keyFollow)
+                    selected->tiLfo[i]=lfos_[i];
                 selected->tiLfo[i].resetPhase(phase);
             }
         }
@@ -706,7 +754,7 @@ private:
             selected->frequency*std::exp2(patch_.oscillator2Semitones/12+patch_.detuneCents/1200),
             selected->frequency*std::exp2(patch_.oscillator3Semitones/12+patch_.oscillator3DetuneCents/1200)}};
         std::array<int32_t,8> allocation{};
-        if(patch_.ti2PitchControls&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasRawPitch)
+        if(!selected->initialPhasePending && patch_.ti2PitchControls&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasRawPitch)
             allocation=pitchAllocation_.allocate(ti2Oscillators_,patch_.ti2OscInitPhase,unsigned(patch_.unison));
         else allocation.fill(int32_t(patch_.ti2OscInitPhase)*65536);
         // The fixed A163 note-on word is signed and reversed for OSC3.
@@ -716,6 +764,7 @@ private:
         for (std::size_t lane = 0; lane < selected->lanes.size(); ++lane) {
             auto& state = selected->lanes[lane];
             state.allocationPhase=allocation[lane];
+            state.initialPhaseWord=int32_t(patch_.ti2OscInitPhase)*65536;
             state.noise = Noise(static_cast<std::uint32_t>(serial_ + lane * 104729));
             // Empirical constant-angle approximation for two coincident Classic sine lanes.
             const double phase = usesTIFreePhaseSineUnison(patch_) && lane == 1
@@ -743,6 +792,7 @@ private:
             }
             voice.held = false;
             voice.releaseVelocity = bounded(releaseVelocity,0.,127.,0.) / 127.;
+            mirrorLinkedGate(voice);
             if (!sustain_) release(voice);
             return;
         }
@@ -755,6 +805,7 @@ private:
         if (selected) {
             selected->held = false;
             selected->releaseVelocity = bounded(releaseVelocity, 0., 127., 0.) / 127.0;
+            mirrorLinkedGate(*selected);
             if (!sustain_) release(*selected);
         }
     }
@@ -785,6 +836,7 @@ public:
                       std::is_nothrow_default_constructible<Voice>::value,
                       "Voice reset requires nonthrowing construction and trivial destruction");
         for (auto& voice : voices_) ::new (static_cast<void*>(&voice)) Voice{};
+        linkedGlobalReady_=false;linkedGlobalCount_=1;renderLane_=maxUnisonVoicesPerNote;
         lfos_ = {}; heldKeys_.clear(); seedPreviousNotePitch(-1.); tiControllers_.fill(0); effects_.reset(effectsProcessed_); effectsProcessed_=false; arpeggiator_.reset(); sustain_ = false; serial_ = 0;
         controls_[bend].reset(0.0); controls_[wheel].reset(0.0); controls_[pressure].reset(0.0); controls_[channelGain].reset(1.0);
         midiBendValue_ = 0.; controls_[bendWheel].reset(0.);
@@ -882,7 +934,7 @@ public:
     }
     std::size_t activePolyphonicNotes() const {
         std::size_t count = 0;
-        for (const auto& voice : voices_) if (voice.envelope.active()) ++count;
+        for (const auto& voice : voices_) if (voice.active()) ++count;
         return count;
     }
     std::size_t unisonVoicesPerNote() const noexcept { return std::size_t(patch_.unison); }
@@ -952,7 +1004,7 @@ public:
     }
     bool voiceBankIdle() const noexcept {
         return std::none_of(voices_.begin(),voices_.end(),[](const auto& voice) {
-            return voice.envelope.active() || voice.fade>0;
+            return voice.active() || voice.fade>0;
         });
     }
     // Render owner only, before admitting notes into a newly enabled bank.
@@ -969,6 +1021,8 @@ public:
         midiBendValue_=primary.midiBendValue_;
         sustain_=primary.sustain_;
         lfos_=primary.lfos_;
+        linkedGlobalLfos_=primary.linkedGlobalLfos_;linkedGlobalValues_=primary.linkedGlobalValues_;
+        linkedGlobalOffset_=primary.linkedGlobalOffset_;linkedGlobalReady_=primary.linkedGlobalReady_;linkedGlobalCount_=primary.linkedGlobalCount_;
         classicFreePhase_=primary.classicFreePhase_;
         classicFreeFrequency_=primary.classicFreeFrequency_;
         return true;
@@ -1100,6 +1154,12 @@ private:
         const bool deferPatchVolume=dry ? deferBankPatchVolume : effectsUseDeferredPatchVolume();
         // Use the same input level at which the native inserts were calibrated.
         const double insertReferenceLevel=deferPatchVolume ? virusPatchVolume(123) : 0.0;
+        if(needsLinkedLfos()) {
+            if(useSerialVoiceSaturation(patch_))
+                renderScalar<false,true,true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains,externalArpMatrix);
+            else renderScalar<false,false,true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains,externalArpMatrix);
+            return;
+        }
         if(useSerialVoiceSaturation(patch_)) {
             renderScalar<false,true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains,externalArpMatrix);
             return;
@@ -1256,6 +1316,7 @@ private:
     }
     bool useSharedUnisonFilter(const Patch& patch) const noexcept {
         return sharedUnisonFilter_ && patch.unison != UnisonCount::one &&
+            !needsLinkedLfos() &&
             !useSplitFilters(patch) && !voiceSaturationMode(patch) &&
             (patch.filter1Mode != FilterMode::bypass || patch.filter2Mode != FilterMode::bypass);
     }
@@ -1268,7 +1329,7 @@ private:
         patchComplexity_=estimatePatchComplexity(patch_,useSharedUnisonFilter(patch_));
         adaptiveNoteLimit_=adaptiveNoteLimit(estimatePolyphonyBudget(patch_));
     }
-    template<bool PortableClassic24,bool SerialSaturation=false>
+    template<bool PortableClassic24,bool SerialSaturation=false,bool LinkedLfos=false>
     void renderScalar(float* left,float* right,std::size_t frames,Stereo* dry,BankEffectFrame* sharedEffects,
                       bool externalArpClock,bool firstPhaseAdvanced,
                       double insertReferenceLevel,double* postDistortionGains,double externalArpMatrix) {
@@ -1416,10 +1477,16 @@ private:
             // rounding bit; the private reciprocal trial screens raw audio.
             const double inputReciprocal=1.0/inputDenominator;
             Stereo sum{};
-            Voice* newestGlobalVoice = nullptr;
+            const VoiceState* newestGlobalVoice = nullptr;
             bool globalTick = false;
             for (auto& voice : voices_) {
-                if (!voice.envelope.active() && voice.fade == 0.0) continue;
+                if (!(LinkedLfos?voice.active():voice.envelope.active()) && voice.fade == 0.0) continue;
+                if constexpr(LinkedLfos)prepareLinkedVoice(voice);
+                Stereo groupSample{};
+                const unsigned runtimeCount=LinkedLfos?std::max(1u,voice.linkedCount):1u;
+                for(unsigned runtime=0;runtime<runtimeCount;++runtime) {
+                LinkedVoiceScope runtimeScope(voice,runtime);
+                if constexpr(LinkedLfos)renderLane_=runtime;
                 Stereo sample{};
                 if (voice.envelope.active()) {
                     const double amp = voice.tiAmpPrepared ?
@@ -1439,12 +1506,13 @@ private:
                             if (tiFilterEnvTargets_) prepareTIModulatedEnvelope(voice, false);
                         }
                         if ((tiEffectRoutes_ || tiArpRoutes_) && (!newestGlobalVoice || voice.serial > newestGlobalVoice->serial)) {
-                            newestGlobalVoice = &voice;
+                            newestGlobalVoice = runtime?&voice.linked[runtime-1]:static_cast<const VoiceState*>(&voice);
                             globalTick = updateControls;
                         }
                     }
                     if (updateControls) advanceTIPortamento(voice);
-                    const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure], arpMatrix, updateControls);
+                    const auto& laneLfo=(LinkedLfos && runtime)?linkedGlobalValues_[runtime]:lfo;
+                    const Modulation mod = modulation(voice, laneLfo, modEnv, amp, filterEnv, c[wheel], c[pressure], arpMatrix, updateControls);
                     if(updateControls) {
                         updateVoice(voice,c,mod,filterEnv,detuneRatios);
                         if(saturation==10 || saturation==12 || saturation==14) {
@@ -1608,7 +1676,7 @@ private:
                         }
                         return filtered;
                     };
-                    for (std::size_t index = 0; index < count; ++index) {
+                    for (std::size_t index = LinkedLfos?runtime:0; index < (LinkedLfos?runtime+1:count); ++index) {
                         auto& lane = voice.lanes[index];
                         const double masterPhase = lane.osc1.phase();
                         auto* classicVoice=classicVoices_.empty()?nullptr:&classicVoices_[firstLane+index];
@@ -1774,7 +1842,11 @@ private:
                 voice.fade *= tailDecay_; if (voice.fade < 1e-9) voice.fade = 0.0;
                 voice.last = sample;
                 sum.left += sample.left; sum.right += sample.right;
+                if constexpr(LinkedLfos) {groupSample.left+=sample.left;groupSample.right+=sample.right;}
+                }
+                if constexpr(LinkedLfos)voice.last=groupSample;
             }
+            if constexpr(LinkedLfos)renderLane_=maxUnisonVoicesPerNote;
             // A cold shared wave identity returns the dimension-zero lookup for one
             // observed vector. Reads from multiple oscillators/voices share it.
             for(unsigned j=0;j<wavePendingCount_;++j) {
@@ -2316,7 +2388,7 @@ private:
     };
     struct Lane {
         Oscillator osc1, osc2, osc3, sub;
-        int32_t allocationPhase=0;
+        int32_t allocationPhase=0,initialPhaseWord=0;
         std::array<int32_t,3> preparedPitch{{ti2::unpreparedOscillatorPitch,ti2::unpreparedOscillatorPitch,ti2::unpreparedOscillatorPitch}};
         bool rawPitchReady=false;
         bool source1CycleFraction=false;
@@ -2353,6 +2425,7 @@ private:
         std::array<double, 3> lfoOutput{{0., 0., 0.}};
         std::array<double, 3> lfoAge{};
         std::array<bool, 3> lfoComplete{};
+        std::array<double,3> appliedUnisonLfoPhase{};
         std::array<double, 128> tiOffsets{};
         std::array<double,2> tiCutoffDestinations{};
         double tiArpResonance1=0.;
@@ -2361,12 +2434,83 @@ private:
         EnvelopeSettings tiAmp{}, tiFilterEnv{};
         EnvelopeRates tiAmpRates{}, tiFilterEnvRates{};
         bool tiAmpPrepared = false, tiFilterEnvPrepared = false;
+        bool initialPhasePending=false,initialPhaseRouted=false;
         unsigned punchFrames = 0;
     };
     struct Voice : VoiceState {
         std::array<Lane, maxUnisonVoicesPerNote> lanes{};
+        std::array<VoiceState,maxUnisonVoicesPerNote-1> linked{};
+        unsigned linkedCount=0;
+        std::array<int32_t,maxUnisonVoicesPerNote> linkedFreeAllocation{};
+        bool linkedFreeAllocationReady=false;
+        bool active() const noexcept {
+            if(envelope.active())return true;
+            for(unsigned i=1;i<linkedCount;++i)if(linked[i-1].envelope.active())return true;
+            return false;
+        }
+        double peakEnvelope() const noexcept {
+            double value=envelope.level();
+            for(unsigned i=1;i<linkedCount;++i)value=std::max(value,linked[i-1].envelope.level());
+            return value;
+        }
+        bool releasing() const noexcept {
+            bool sounding=envelope.active();
+            if(sounding && !envelope.releasing())return false;
+            for(unsigned i=1;i<linkedCount;++i)if(linked[i-1].envelope.active()) {
+                sounding=true;if(!linked[i-1].envelope.releasing())return false;
+            }
+            return sounding;
+        }
     };
-    void publishGlobalModulation(const Voice* newest,bool tick,BankEffectFrame* shared) {
+    // TI linked voices have distinct control/envelope histories. Reuse the
+    // existing voice kernels with a fixed-storage state scope; oscillator,
+    // filter and noise histories stay in their physical lane throughout.
+    struct LinkedVoiceScope {
+        Voice& voice;unsigned lane;
+        LinkedVoiceScope(Voice& value,unsigned index):voice(value),lane(index) {
+            if(lane)std::swap(static_cast<VoiceState&>(voice),voice.linked[lane-1]);
+        }
+        ~LinkedVoiceScope() {
+            if(lane)std::swap(static_cast<VoiceState&>(voice),voice.linked[lane-1]);
+        }
+        LinkedVoiceScope(const LinkedVoiceScope&)=delete;
+        LinkedVoiceScope& operator=(const LinkedVoiceScope&)=delete;
+    };
+    template<class Function> void eachLinkedVoice(Voice& voice,Function&& function) {
+        function(voice);
+        for(unsigned lane=1;lane<voice.linkedCount;++lane) {
+            LinkedVoiceScope scope(voice,lane);function(voice);
+        }
+    }
+    static void mirrorLinkedGate(Voice& voice) noexcept {
+        for(unsigned lane=1;lane<voice.linkedCount;++lane) {
+            voice.linked[lane-1].held=voice.held;
+            voice.linked[lane-1].releaseVelocity=voice.releaseVelocity;
+        }
+    }
+    bool needsLinkedLfos() const noexcept {
+        if(patch_.unison==UnisonCount::one)return false;
+        for(const auto& voice:voices_)if(voice.linkedCount>1 && voice.active())return true;
+        return (patch_.tiModulation.unisonLfoPhase!=64 || tiUnisonPhaseRouted_) &&
+            (std::any_of(tiLfoNeeded_.begin(),tiLfoNeeded_.end(),[](bool value){return value;}) ||
+             std::any_of(lfoOutputNeeded_.begin(),lfoOutputNeeded_.end(),[](bool value){return value;}));
+    }
+    void prepareLinkedVoice(Voice& voice) {
+        if(!voice.active())return;
+        const unsigned count=unsigned(patch_.unison);
+        const VoiceState* model=&voice;
+        if(!voice.envelope.active())for(unsigned lane=1;lane<voice.linkedCount;++lane)
+            if(voice.linked[lane-1].envelope.active()){model=&voice.linked[lane-1];break;}
+        for(unsigned lane=std::max(1u,voice.linkedCount);lane<count;++lane) {
+            voice.linked[lane-1]=*model;
+            voice.linked[lane-1].tail={};voice.linked[lane-1].fade=0;
+        }
+        voice.linkedCount=count;
+    }
+    static void shiftLinkedLfo(Lfo& lfo,double offset) {
+        const double next=lfo.phase()+offset;lfo.resetPhase(next-std::floor(next));
+    }
+    void publishGlobalModulation(const VoiceState* newest,bool tick,BankEffectFrame* shared) {
         if(shared) {
             shared->active=newest!=nullptr;
             shared->order=newest?newest->bankOrder:0;
@@ -2384,21 +2528,21 @@ private:
         if(tiArpRoutes_)arpeggiator_.setTIMatrixModulation(offsets[114],offsets[115],offsets[116]);
     }
     static BankVoicePriority bankVoicePriority(const Voice& voice) noexcept {
-        return {voice.envelope.releasing(),voice.envelope.level(),voice.bankOrder};
+        return {voice.releasing(),voice.peakEnvelope(),voice.bankOrder};
     }
     std::size_t voiceStealIndex(bool banked=false) const noexcept {
         const auto none=voices_.size();
         auto selected=none;
         for(std::size_t i=0;i<none;++i) {
             const auto& voice=voices_[i];
-            if(!voice.envelope.active())continue;
+            if(!voice.active())continue;
             if(selected==none) {selected=i;continue;}
             const auto& incumbent=voices_[selected];
             if(banked) {
                 if(bankVoicePriority(voice).precedes(bankVoicePriority(incumbent)))selected=i;
-            } else if(voice.envelope.releasing()) {
-                if(!incumbent.envelope.releasing() || voice.envelope.level()<incumbent.envelope.level())selected=i;
-            } else if(!incumbent.envelope.releasing() && voice.serial<incumbent.serial)selected=i;
+            } else if(voice.releasing()) {
+                if(!incumbent.releasing() || voice.peakEnvelope()<incumbent.peakEnvelope())selected=i;
+            } else if(!incumbent.releasing() && voice.serial<incumbent.serial)selected=i;
         }
         return selected;
     }
@@ -2407,7 +2551,7 @@ private:
         voice.fade = std::max(std::abs(tail.left), std::abs(tail.right)) > 1e-12 ? 1.0 : 0.0;
     }
     void recordVoiceSteal(const Voice& voice) noexcept {
-        const auto kind=voice.envelope.releasing()?VoiceSteal::releaseTail:VoiceSteal::heldOrSustained;
+        const auto kind=voice.releasing()?VoiceSteal::releaseTail:VoiceSteal::heldOrSustained;
         voiceStealPending_=std::max(voiceStealPending_,kind);
     }
     void trimSynthesisVoiceBudget() noexcept {
@@ -2418,13 +2562,14 @@ private:
             // any lanes. Keep physical key history for subsequent note-offs.
             setVoiceStealTail(voice, voice.last);
             recordVoiceSteal(voice);
-            voice.envelope = {};
+            voice.envelope = {};voice.linkedCount=0;
             voice.held = false;
         }
     }
     struct Modulation { double glide = 0.0, pitch = 0.0, cutoff1 = 0.0, cutoff2 = 0.0, pulseWidth = 0.0,
         oscillatorMix = 0.0, amplitude = 0.0, pan = 0.0;
         std::array<double, 3> wavetable{}, classic{};
+        int32_t initialPhaseWord=0;
         const std::array<double, 128>* tiOffsets = nullptr;
         double ti(unsigned index) const { return tiOffsets ? (*tiOffsets)[index] : 0.; }
         double syncPhase = 0., filterGain = 0., fm = 0., classicFm = 0., velocityPulseWidth = 0.;
@@ -2914,7 +3059,7 @@ private:
         }
         const auto amount=ti2::wavetableFMAmount(waveFmAmount(index,mod));
         const auto phase=phaseState.sample(fmInput,grain.controls.baseIncrement,amount,patch_.ti2WaveFmMode+1,
-            ti2::wavetableInitialPhase(patch_.ti2OscInitPhase,index),oscillatorRandom_);
+            ti2::wavetableInitialPhaseWord(mod?mod->initialPhaseWord:int32_t(patch_.ti2OscInitPhase)*65536,index),oscillatorRandom_);
         if(boundary&&grain.controls.complex) {
             const auto detune=ti2::wavePWMDetuneControl(ti2Oscillators_,patch_.ti2GrainDetune[index]);
             for(unsigned j=0;j<2;++j)grain.shift[j].begin(grain.drift[j].advance(ti2Oscillators_,j?-detune:detune,grain.controls.increment[j],oscillatorRandom_));
@@ -2954,7 +3099,7 @@ private:
             const bool pwmBoundary=phaseState.cursor==phaseState.blockFrames||!pwm.active;
             const auto amount=ti2::wavetableFMAmount(waveFmAmount(index,mod));
             const auto phase=phaseState.sample(fmInput,incrementWord,amount,patch_.ti2WaveFmMode+1,
-                ti2::wavetableInitialPhase(patch_.ti2OscInitPhase,index),oscillatorRandom_);
+                ti2::wavetableInitialPhaseWord(mod?mod->initialPhaseWord:int32_t(patch_.ti2OscInitPhase)*65536,index),oscillatorRandom_);
             if(patch_.ti2WavePWM[index]) {
                 if(pwmBoundary) {
                     const auto detune=ti2::wavePWMDetuneControl(ti2Oscillators_,patch_.ti2WavePWMDetune[index]);
@@ -3024,10 +3169,14 @@ private:
         else oscillator.advance(increment);
         return sample;
     }
-    void release(Voice& voice) {
+    void release(Voice& owner) {
+        const auto held=owner.held;const auto velocity=owner.releaseVelocity;
+        eachLinkedVoice(owner,[&](Voice& voice) {
+        voice.held=held;voice.releaseVelocity=velocity;
         voice.envelope.stop(voice.tiAmpPrepared ? voice.tiAmp.release : patch_.amplitude.release, sampleRate_);
         voice.filterEnvelope.stop(voice.tiFilterEnvPrepared ? voice.tiFilterEnv.release : patch_.filterEnvelope.release, sampleRate_);
         for (std::size_t i = 0; i < 2; ++i) voice.modEnvelopes[i].stop(patch_.modulationEnvelopes[i].release, sampleRate_);
+        });
     }
     struct PortableLfoDepths {
         double pulseWidth=0., cutoff1=0., cutoff2=0., pan=0., pitch=0.;
@@ -3119,6 +3268,8 @@ private:
         tiLfoRateModulated_.fill(false);
         tiMatrixRouteCount_ = 0;
         tiEffectRoutes_ = tiArpRoutes_ = tiAmpTargets_ = tiFilterEnvTargets_ = tiPortamento_ = false;
+        tiInitialPhaseRouted_=false;
+        tiUnisonPhaseRouted_=false;
         tiLegacyEffectModules_ = 0;
         tiNoiseColor_ = settings.noiseColor != 64;
         tiPunch_ = settings.punch != 0;
@@ -3151,7 +3302,7 @@ private:
             settings.classicFmSource < 4 && patch_.fmMode == FmMode::off;
         tiClassicFm_ = classicFmSupported && (settings.classicFmAmount != 0 || tiFmDepths_);
         tiRoutingActive_ = false;
-        for (auto& voice : voices_) {
+        for (auto& owner : voices_) eachLinkedVoice(owner,[&](Voice& voice) {
             if (voice.tiAmpPrepared) voice.envelope.updateTI2(ti2Amplitude_);
             if (voice.tiFilterEnvPrepared) voice.filterEnvelope.updateTI2(ti2FilterEnvelope_);
             voice.tiAmpPrepared = voice.tiFilterEnvPrepared = false;
@@ -3161,7 +3312,7 @@ private:
                 voice.tiCutoffDestinations={};
                 voice.tiArpResonance1=0.;
             }
-        }
+        });
         if (!settings.enabled && !rawMatrix) return;
         bool routedPunch = false, routedFm = false;
         if (settings.enabled) {
@@ -3185,6 +3336,8 @@ private:
             tiEffectRoutes_ |= Effects::supportsTIMatrixDestination(id, patch_.effects.expanded,tiLegacyEffectModules_);
             tiArpRoutes_ |= patch_.arpeggiator.mode != ArpMode::off && id >= 114 && id <= 116;
             tiPortamento_ |= id == 5;
+            tiInitialPhaseRouted_ |= id == 88;
+            tiUnisonPhaseRouted_ |= id == 61;
             tiNoiseColor_ |= id == 91;
             routedPunch |= id == 89;
             routedFm |= id == 16 || id == 18 || id == 53;
@@ -3225,7 +3378,8 @@ private:
         }
         tiPunch_ |= routedPunch;
         tiClassicFm_ |= classicFmSupported && (routedFm || settings.lfo2Depths[1] != 0);
-        tiRoutingActive_ = tiMatrixRouteCount_ || tiPortamento_ || tiNoiseColor_ || routedPunch || routedFm ||
+        tiRoutingActive_ = (settings.enabled && (settings.shapeVelocity[0]!=64 ||
+            settings.shapeVelocity[1]!=64 || settings.panoramaVelocity!=64)) || tiMatrixRouteCount_ || tiPortamento_ || tiNoiseColor_ || routedPunch || routedFm ||
             std::any_of(tiLfoNeeded_.begin(), tiLfoNeeded_.end(), [](bool active){return active;});
     }
 
@@ -3249,11 +3403,31 @@ private:
     }
     bool tiLfoShared(unsigned index) const {
         const auto& setup=patch_.tiModulation.lfos[index];
-        return setup.mono && !setup.envelope && !setup.trigger && !setup.keyFollow && !tiLfoRateModulated_[index];
+        return setup.mono && !setup.envelope && !setup.trigger && !setup.keyFollow && !tiLfoRateModulated_[index] &&
+            !(renderLane_<maxUnisonVoicesPerNote && tiUnisonPhaseRouted_);
     }
 
     std::array<double, 3> advanceLfos(const std::array<double,controlCount>& c) {
         std::array<double, 3> result{};
+        if(needsLinkedLfos()) {
+            const auto count=unsigned(patch_.unison);
+            const double offset=ti2::unisonLfoPhaseOffset(patch_.tiModulation.unisonLfoPhase)/16777216.;
+            for(unsigned lane=1;lane<count;++lane) {
+                auto& linked=linkedGlobalLfos_[lane-1];
+                if(!linkedGlobalReady_ || lane>=linkedGlobalCount_) {
+                    linked=lfos_;
+                    for(auto& oscillator:linked)shiftLinkedLfo(oscillator,offset*lane);
+                } else if(offset!=linkedGlobalOffset_)
+                    for(auto& oscillator:linked)shiftLinkedLfo(oscillator,(offset-linkedGlobalOffset_)*lane);
+                for(unsigned i=0;i<3;++i) {
+                    const auto rate=tiLfoRate(i,c);
+                    if(tiLfoNeeded_[i] || (i<lfoOutputNeeded_.size() && lfoOutputNeeded_[i]))
+                        linkedGlobalValues_[lane][i]=sampleLfo(linked[i],tiLfoWave(i),rate);
+                    else if(i<2)linked[i].advance(rate,sampleRate_);
+                }
+            }
+            linkedGlobalOffset_=offset;linkedGlobalReady_=true;linkedGlobalCount_=count;
+        } else {linkedGlobalReady_=false;linkedGlobalCount_=1;}
         if (tiRoutingActive_) {
             for (unsigned i = 0; i < lfos_.size(); ++i) {
                 const auto rate = tiLfoRate(i, c);
@@ -3279,6 +3453,18 @@ private:
             const auto rateMod = voice.tiOffsets[rateDestinations[i]];
             const bool shared = tiLfoShared(i);
             double value = global[i];
+            if(renderLane_<maxUnisonVoicesPerNote) {
+                const double phase=std::clamp(double(ti2::unisonLfoPhaseOffset(ti.unisonLfoPhase))+
+                    voice.tiOffsets[61]*8388608.,-8388608.,8388607.)/16777216.*renderLane_;
+                if(shared) {
+                    if(renderLane_)value=linkedGlobalValues_[renderLane_][i];
+                    voice.tiLfo[i]=renderLane_?linkedGlobalLfos_[renderLane_-1][i]:lfos_[i];
+                    voice.appliedUnisonLfoPhase[i]=phase;
+                } else {
+                    shiftLinkedLfo(voice.tiLfo[i],phase-voice.appliedUnisonLfoPhase[i]);
+                    voice.appliedUnisonLfoPhase[i]=phase;
+                }
+            }
             if (!shared) {
                 if (voice.lfoComplete[i] && setup.envelope) value = 0.;
                 else {
@@ -3507,7 +3693,8 @@ private:
         if (lfo3Target < 3) {
             double pitch=fixed;
             if(tiLfo3TrianglePitchDepth_!=0. && offsets[58]==0.) {
-                const auto phase=tiLfoShared(2)?lfos_[2].phase():voice.tiLfo[2].phase();
+                const auto phase=renderLane_<maxUnisonVoicesPerNote?voice.tiLfo[2].phase():
+                    (tiLfoShared(2)?lfos_[2].phase():voice.tiLfo[2].phase());
                 const auto waveform=tiLfo3TriangleWord(ti2::oscillatorPhaseWord(phase))/4194304.;
                 const auto fade=lfo3.fade?std::min(1.,voice.lfoAge[2]/(4.*lfo3.fade/127.)):1.;
                 pitch=waveform*fade*tiLfo3TrianglePitchDepth_;
@@ -3519,6 +3706,18 @@ private:
         if (lfo3Target == 4 || lfo3Target == 5) offsets[12] += fixed;
         voice.tiSyncPhase = lfo3Target == 6 ? fixed : 0.;
         if (tiNoiseColor_) prepareNoiseColor(voice, offsets[91]);
+        if(setup.enabled) {
+            const auto velocity=unsigned(std::lround(voice.velocity*127.));
+            // Keep the accumulated offset unbounded until it joins the base
+            // Shape/Panorama control; early saturation loses opposing edits.
+            constexpr double accumulatorUnit=140737488355328.; // 2^47
+            for(unsigned source=0;source<2;++source)if(setup.shapeVelocity[source]!=64) {
+                const double offset=ti2::velocityControlAccumulator(0,setup.shapeVelocity[source],velocity)/accumulatorUnit;
+                offsets[source?11:6]+=offset;
+            }
+            if(setup.panoramaVelocity!=64)
+                offsets[3]+=ti2::velocityControlAccumulator(0,setup.panoramaVelocity,velocity,2)/accumulatorUnit;
+        }
         voice.tiOffsets = offsets;
         voice.tiDepthOffsets = amountOffsets;
     }
@@ -3679,9 +3878,39 @@ private:
         effects_.setTILegacyModules(tiLegacyEffectModules_);
         effects_.setSettings(patch_.effects, tempo_, immediate, patch_.tiModulation.enabled);
     }
-    Modulation modulation(const Voice& voice, const std::array<double, 3>& lfo,
-        const std::array<double, 2>& env, double amp, double filterEnv, double wheelValue, double pressureValue, double arpMatrix, bool updateControls) const {
+    void latchTIInitialPhase(Voice& voice) {
+        if(!voice.initialPhasePending)return;
+        voice.initialPhasePending=false;
+        const auto word=int32_t(std::clamp(std::llround(patch_.ti2OscInitPhase*65536.+
+            voice.tiOffsets[88]*8388608.),0LL,0x7fffffLL));
+        std::array<int32_t,8> allocation{};
+        if(!word && patch_.ti2PitchControls && ti2OscillatorsLoaded_ && ti2Oscillators_.hasRawPitch) {
+            if(renderLane_<maxUnisonVoicesPerNote) {
+                if(!voice.linkedFreeAllocationReady) {
+                    voice.linkedFreeAllocation=pitchAllocation_.allocate(ti2Oscillators_,0,unsigned(patch_.unison));
+                    voice.linkedFreeAllocationReady=true;
+                }
+                allocation=voice.linkedFreeAllocation;
+            } else allocation=pitchAllocation_.allocate(ti2Oscillators_,0,unsigned(patch_.unison));
+        }
+        else allocation.fill(word);
+        const auto oldWord=int32_t(patch_.ti2OscInitPhase)*65536;
+        const double oldOffset=oldWord?(oldWord/65536.-64)/128.:0.;
+        const double nextOffset=word?(word/65536.-64)/128.:0.;
+        for(size_t index=renderLane_<maxUnisonVoicesPerNote?renderLane_:0;
+            index<(renderLane_<maxUnisonVoicesPerNote?renderLane_+1:voice.lanes.size());++index) {
+            auto& lane=voice.lanes[index];lane.initialPhaseWord=word;lane.allocationPhase=allocation[index];
+            if(word!=oldWord) {
+                lane.osc2.reset(lane.osc2.phase()+nextOffset-oldOffset);
+                lane.osc3.reset(lane.osc3.phase()-nextOffset+oldOffset);
+            }
+        }
+    }
+    Modulation modulation(Voice& voice, const std::array<double, 3>& lfo,
+        const std::array<double, 2>& env, double amp, double filterEnv, double wheelValue, double pressureValue, double arpMatrix, bool updateControls) {
+        latchTIInitialPhase(voice);
         Modulation result;
+        result.initialPhaseWord=voice.initialPhaseRouted?voice.lanes[renderLane_<maxUnisonVoicesPerNote?renderLane_:0].initialPhaseWord:int32_t(patch_.ti2OscInitPhase)*65536;
         result.glide = voice.tiGlide;
         if (portableFixedLfoActive_) {
             const auto& depths = portableLfoDepths_;
@@ -4011,8 +4240,8 @@ private:
             static_cast<std::uint8_t>(filterTemplates[0]-filterDesignCache_.data()),
             static_cast<std::uint8_t>(filterTemplates[1]-filterDesignCache_.data())}};
         const std::array<bool,2> copyTemplates{{
-            stamp.count!=filterCount || stamp.indices[0]!=designIndices[0] || stamp.versions[0]!=filterTemplates[0]->version,
-            stamp.count!=filterCount || stamp.indices[1]!=designIndices[1] || stamp.versions[1]!=filterTemplates[1]->version}};
+            renderLane_<count || stamp.count!=filterCount || stamp.indices[0]!=designIndices[0] || stamp.versions[0]!=filterTemplates[0]->version,
+            renderLane_<count || stamp.count!=filterCount || stamp.indices[1]!=designIndices[1] || stamp.versions[1]!=filterTemplates[1]->version}};
         const std::array<bool,2> applyTemplates{{
             copyTemplates[0] || analogFilterMode(patch_.filter1Mode),
             copyTemplates[1] || analogFilterMode(patch_.filter2Mode)}};
@@ -4060,7 +4289,7 @@ private:
             c[staticFineBlend]>0 && count==1 && !patch_.ti2ClassicCoupled && !hardSync &&
             patch_.fmMode==FmMode::off && c[fmDepth]==0 &&
             !ti2ClassicPitch_ && !ti2HighFinePitch_;
-        for (std::size_t index = 0; index < count; ++index) {
+        for (std::size_t index = renderLane_<count?renderLane_:0; index < (renderLane_<count?renderLane_+1:count); ++index) {
             auto& lane = voice.lanes[index];
             lane.source1CycleFraction=false;
             const double position=lanePosition(index);
@@ -4343,6 +4572,14 @@ private:
     unsigned tiMatrixRouteCount_ = 0, tiLegacyEffectModules_ = 0;
     bool tiRoutingActive_ = false, tiEffectRoutes_ = false, tiArpRoutes_ = false, arpMatrixSourceUsed_=false;
     bool tiAmpTargets_ = false, tiFilterEnvTargets_ = false, tiPortamento_ = false, tiNoiseColor_ = false;
+    bool tiInitialPhaseRouted_=false;
+    bool tiUnisonPhaseRouted_=false;
+    unsigned renderLane_=maxUnisonVoicesPerNote;
+    std::array<std::array<Lfo,3>,maxUnisonVoicesPerNote-1> linkedGlobalLfos_{};
+    std::array<std::array<double,3>,maxUnisonVoicesPerNote> linkedGlobalValues_{};
+    double linkedGlobalOffset_=0.;
+    bool linkedGlobalReady_=false;
+    unsigned linkedGlobalCount_=1;
     bool tiPunch_ = false, tiFmDepths_ = false, tiClassicFm_ = false;
     double tiOsc2FilterPitchSemitones_ = 0., tiVelocityPulseWidth_ = 0., tiLfo2PanDepth_ = 0.;
     double tiLfo1ClassicWidthDepth_=0.,tiLfo2ClassicShapeDepth_=0.,tiLfo3TrianglePitchDepth_=0.;

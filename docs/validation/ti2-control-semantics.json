@@ -1,0 +1,250 @@
+{
+  "schema": "virion-ti2-control-semantics-v1",
+  "status": "in_progress_not_release_qualified",
+  "source_base": "c3bfd472acb982660b8b9d1e86a2abd56824d7be",
+  "claims": {
+    "original_velocity_accumulators_exact": 131072,
+    "original_phaser_stored_control_words_exact": 33280,
+    "original_phaser_section_coefficient_pairs_exact": 163840,
+    "original_linked_lfo_phase_copies_exact": 8192,
+    "new_original_audio_captures_completed": 75,
+    "new_original_audio_scope": "Declared per-campaign original synthetic controls; two MMUs and exact stored readbacks. Silent observations explicitly excluded from reference admission. Tuning calibrations counted separately.",
+    "character_type3_exact_fullbuffer_pairs": 3,
+    "character_type3_total_wave_level_pairs": 6,
+    "character_type3_repeat_lifetime_finding": "sameconditionrepeats exact; four pre-release regions exact; release-only residual retained",
+    "native_focused_tests_pass": 7,
+    "native_test_caveat": "Initial combined run retained obsolete ordinal88-is-undefined failure. Replaced with independent matrix/LFO positive contracts based on original evidence; focused rerun passes.",
+    "device_action": false,
+    "hardware_or_cpu_claim": false,
+    "new_original_audio_qualified_captures": 70,
+    "nonqualified_silent_observations": 5,
+    "native_focused_test_note": "Seven test families pass after replacing obsolete ordinal88 undefined assertion; final Character regression covers44100/48000. Initial failed assertions/setup attempts retained.",
+    "character_type3_44100": "All pre-release regions exact; shape64 fullbuffer exact, shape127 release residual -120.9726dBFS. Samecondition repeats exact.",
+    "control_smooth_causal_finding": "Modes8/20 silence depends on setup history: prime Off then activate requestedmode before note restores sound with exact initial/final targetreadbacks. CutoffCC40/PanCC10 mode regions still null; general smoothing law unproven.",
+    "main_push_during_measurement": false
+  },
+  "audit": {
+    "receipt_sha256": "fba96cecbe6ae607afee5e47116be9bb74d69f904ae53d3938d855f7ac9c4278",
+    "compiled_probe_exit": 0,
+    "strict_audit_command_exit": 2,
+    "checked_mapping_and_state_pass": true,
+    "audited_admission_complete": false,
+    "scratch_removed": true,
+    "groups": {
+      "EDM": {
+        "occurrences": 256,
+        "excluded": 0,
+        "loaded": 256,
+        "mapping_error_presets": 0,
+        "snapshot_difference_presets": 0,
+        "serialization_difference_presets": 0,
+        "unsupported_source_legs": 0,
+        "unsupported_destination_legs": 0,
+        "material_engine_clamps": {},
+        "nonfinite_fx_bus": 0,
+        "no_wet_work": {
+          "character": 215,
+          "phaser": 56,
+          "filter_bank": 6
+        }
+      },
+      "User": {
+        "occurrences": 3328,
+        "excluded": 682,
+        "loaded": 2646,
+        "mapping_error_presets": 0,
+        "snapshot_difference_presets": 0,
+        "serialization_difference_presets": 0,
+        "unsupported_source_legs": 0,
+        "unsupported_destination_legs": 0,
+        "material_engine_clamps": {},
+        "nonfinite_fx_bus": 0,
+        "no_wet_work": {
+          "character": 1939,
+          "phaser": 588,
+          "chorus": 3
+        }
+      }
+    },
+    "control_smooth_source_mode_histogram": {
+      "EDM": {
+        "1": 247,
+        "3": 2,
+        "0": 6,
+        "2": 1
+      },
+      "User": {
+        "3": 11,
+        "1": 2536,
+        "0": 87,
+        "6": 3,
+        "2": 6,
+        "7": 1,
+        "5": 2
+      }
+    }
+  },
+  "local_evidence_receipt_sha256": {
+    "velocity-instructions-final.json": "f8d6c9a3ad3dc65445e5b0b819fdc736dd7b163aef3b8a7634a8300ab8d53656",
+    "phaser-control-instructions.json": "77dbdcaed204f6552a06a29513a067668291460401bb251caa3ffb1569f38952",
+    "phaser-section-instructions.json": "cfc18ee2f1ec6e7c767bace931439657657141007c618db282beeceffa8e7ff4",
+    "unison-lfo-phase-instructions.json": "da11674601f8a19078f7113b6a13a35e497dc65ae8f5ecf9a93ecd3232b95d0b",
+    "combined-native-o2.json": "2043c3ebcc9afc28e31f0a90ef7d1ffa03a469fa9bcc81adeefb25cd4d7dba63",
+    "features-phase88-contract.json": "7ee773d3a4d98d9c335b3095f0de2ae135571814fe977d33af43a0278375ab6d",
+    "reference-readback-cli.json": "c7282bae3340f501abccd6761b496040b14d7ec57e7594bd43c6dd94bb37a327",
+    "vintage3-native-before-qualified-build.json": "5516c59cc67849e58f9cfa32c3d91ff8c376ffda4226399733a39ae297036d20",
+    "vintage3-native-after.json": "409342323689bdd5692331b364fba79259313eabd6416904188defbb4ae2a040",
+    "unison-lfo-phase-complete/protocol.json": "85ede4d77bacc7b83b5f37bcad77dc223c2be7f4cd44a97b36ac76c713a3f61d",
+    "unison-lfo-phase-complete/group-null-controls.json": "9cdd74c21671d4f565361e4f9f8e22f124e3b0508145cd7ac68c1318cc08cd18",
+    "character-vintage3/protocol.json": "b1b6b561fcbbe2c1974eb14fe47066e9c2f23839e30381b9dbe3f0f2e77f6dc7",
+    "character-vintage3/null-controls.json": "78b251fe067e0e0f97947158449315c506ac09c90888d35aeb42d24c7b7b76bb",
+    "character3-cascade/protocol.json": "6da001d9202c35e4eb3ba2ba8b687a7d83d6976868ab2144c9fb17ed4257c12f",
+    "matrix88-live-final-readback/protocol.json": "43b9b7c8733c64277d19d18ccd337da34ac5d17bd8c43dfd288edea029d46a85",
+    "matrix88-original-upgrades.json": "348031cba72e35420f9d764a840eecab78b4a12ad489395977ccb03bc3b00c2b",
+    "phaser-section-final.json": "b38dcb9248ef12686129e2405b5797f98b80388a893f3774190649a3d88fe2d8",
+    "vintage3-native-final-rates.json": "45e021500fd16651942c733a56e538dc5f077d62b210bf4b8536e765a9f65ea1",
+    "character3-cascade-44100/protocol.json": "69c75e577eacc92834b8c74328e465a3e883957c1375b62ef81cdcff8cd3ee24",
+    "control-smooth-reference-run.json": "6b1bafde5eb78af76debd1f3e01517422e2778bf8b1bae311fbfc38950db573d",
+    "control-smooth-live/protocol.json": "0b18c0de4c54dcfca030914bd994dbe7d6c2dd90a5b5dcd1d116dc0b9b475121",
+    "control-smooth-live/smooth-live-mode8.json": "e1d06197677200756d58d4d700fa3b14e6744fb9fbe6abb9660c85dbe525d03c",
+    "control-smooth-observe-reference-run.json": "56852f3e4ddc20722d063a4cb5819e10e73366c8eb9540a945978531603dc83e",
+    "control-smooth-observe/protocol.json": "395362f3384057b7d74c542dc973caab235f603a3bff95d4a7b7c55086c72cb5",
+    "control-smooth-observe/smooth-live-mode8.json": "eac78310ec462ceff5c5eb141c31cf78a59f06dec7c70e5fee250bc33da235b8",
+    "control-smooth-observe/smooth-live-mode20.json": "f35f96258bc0178104f12f43f859af0f7703d866c952da589b77257509e33a06",
+    "control-smooth-startup-reference-run.json": "48b86e4929bbbca1dae16d1ad226c6ef554fc27bd6281f77a6c9da81c22c78ab",
+    "control-smooth-startup/protocol.json": "67914eb480cbf09ed1d432494d67d4bfd94e4534162fb908f1932f2a00e3cca9",
+    "control-smooth-startup-final-run.json": "9eff3baecbcb94851d5ae533b971ad236390573cacf906decbe4309bd4e2289f",
+    "control-smooth-startup-qualified-setup/protocol.json": "a4f01db6525fb98605c86cb82a229e9d0ae9842657c0e426ad6bc7bfdf20353f",
+    "control-smooth-midi-reference-run.json": "738b7fdd4005799dd65e521ad955a58d699ca76ceab2ac027d22e38361f07efc",
+    "control-smooth-midi/protocol.json": "2fda615b4b1adc8c26320c482f1f8f18768f00eabdf9f8015d121af42d6c9c58",
+    "control-smooth-pan-reference-run.json": "6cda7b85f8d2d084e201d14c62b18941c5048a2f3159b5c51fbc8722bc97826c",
+    "control-smooth-pan/protocol.json": "2d82862c797481a4e1cfea8eb968cc435b311d5433f41e34204b0978d101737e",
+    "control-smooth-live/termination-review.json": "43c69d9f4658492c29f6437e2b075e07a6fa7b905063dd368f9f4e3c44a8d9ad"
+  },
+  "remaining": [
+    "Phaser complete integer audio/update/state integration",
+    "Character profiles and AnalogBoost input/gain cascade",
+    "FilterBank insert algorithm/admission and controls",
+    "Unison per-lane LFO implementation and full mode coverage",
+    "Destination88 resource-backed allocation/order and coupled Classic qualification",
+    "ControlSmooth queue/clock/startup semantics and remaining unmapped-field review",
+    "Published immutable DSP Lab integration and full SDK/ARM release gates"
+  ],
+  "cleanup": "All completed case workspaces/builds/audio and exactly identified interrupted-probe scratch removed. One failed priming schedule completed no primed capture and is retained. Shared originals/resources/libraries/releases untouched.",
+  "source_sha256": {
+    "include/virion/ti2_classic_phaser.hpp": "97e62c5ee60ae47241a8a9d0ea0c1f55dad33931c1eae79faa7b852fcb8edd96",
+    "include/virion/extended_effects.hpp": "5659c042266e4354d4c225810798c30fc91e19edf5339df9883393e8b8887691",
+    "comparison/preset_control_semantics.py": "26680685e84d8e3f5adf0777232cd7be951c9ca580b63a0ba821e3166b870e22",
+    "comparison/reference/phaser_controls_check.cpp": "3c80b8df2bee106edeb443a87ac59040a95cd6d0e22743277aa152f5fcf5efdd",
+    "comparison/reference/unison_lfo_phase_check.cpp": "18ae46a98b5f2473b93461153fee9884a7332f50ca7212963e7296f54d8aaf00",
+    "tests/features_test.cpp": "e59b5e7ed7ddb000899cba00ab65ab75f81ba89071961f32bdbacfe221e4f41a",
+    "tests/effect_bypass_test.cpp": "bf108631ac1ca7b4af3b2fb67777cbe6860ee70839f2445a46ebbdc43ce44c08",
+    "comparison/reference/render.cpp": "ee87f8206f8388946424f68715c5585adf2e76c5978a73d6ec3b4090bf90c923"
+  },
+  "audio_campaigns": {
+    "unison-lfo-phase-complete": {
+      "planned": 16,
+      "qualified": 16,
+      "silent_control_observation": 0,
+      "failed": 0,
+      "unrun": 0
+    },
+    "character-vintage3": {
+      "planned": 12,
+      "qualified": 12,
+      "silent_control_observation": 0,
+      "failed": 0,
+      "unrun": 0
+    },
+    "character3-cascade": {
+      "planned": 8,
+      "qualified": 8,
+      "silent_control_observation": 0,
+      "failed": 0,
+      "unrun": 0
+    },
+    "character3-cascade-44100": {
+      "planned": 8,
+      "qualified": 8,
+      "silent_control_observation": 0,
+      "failed": 0,
+      "unrun": 0
+    },
+    "control-smooth-live": {
+      "planned": 7,
+      "qualified": 5,
+      "silent_control_observation": 0,
+      "failed": 1,
+      "unrun": 1
+    },
+    "control-smooth-observe": {
+      "planned": 7,
+      "qualified": 5,
+      "silent_control_observation": 2,
+      "failed": 0,
+      "unrun": 0
+    },
+    "control-smooth-startup": {
+      "planned": 4,
+      "qualified": 0,
+      "silent_control_observation": 1,
+      "failed": 0,
+      "unrun": 3
+    },
+    "control-smooth-startup-qualified-setup": {
+      "planned": 4,
+      "qualified": 2,
+      "silent_control_observation": 2,
+      "failed": 0,
+      "unrun": 0
+    },
+    "control-smooth-midi": {
+      "planned": 7,
+      "qualified": 7,
+      "silent_control_observation": 0,
+      "failed": 0,
+      "unrun": 0
+    },
+    "control-smooth-pan": {
+      "planned": 7,
+      "qualified": 7,
+      "silent_control_observation": 0,
+      "failed": 0,
+      "unrun": 0
+    }
+  },
+  "source_integration": {
+    "base": "c414703034c62670bac2172f59c6cafd411a79b1",
+    "meaning": "User-requested source checkpoint; full sonic parity and release qualification remain open",
+    "native_families_pass": 8,
+    "full_adapter_O2": "PASS; missing-resource fixture plus four actual-resource cases including all256 factory presets",
+    "compact_adapter_O0": "PASS; regenerated2064-slot grouped profile plus preset-feature state",
+    "skin_checks_pass": 31,
+    "parameter_catalog_checks_pass": 5,
+    "existing_parameter_indices_preserved": 5826,
+    "total_parameters": 5830,
+    "new_metadata_fields": 4,
+    "automatable_ranges_preserved": true,
+    "readonly_derived_matrix_choices": "Includes recovered destination88; derived UI menus expand, original raw ordinals unchanged",
+    "fresh_corpus_audit": {
+      "receipt_sha256": "f117515dbc52f71af292cc84c125bfad7a87d441cdcaeece4d1b0d407aebb306",
+      "mapping_state_pass": true,
+      "activation_complete": false,
+      "compiled_probe_exit": 0,
+      "strict_command_exit": 2,
+      "eligible": 2902,
+      "scratch_removed": true
+    },
+    "private_receipt_sha256": {
+      "main-integration-validation.json": "8b6b6b080e1e9558b1da948a89986cd98b42ae48cffeb704618579cce5ed39a3",
+      "main-integration-adapter-qualified.json": "4fa2ba5e244c56f626a5005868aa581306f96f7599860bbb2598b3201179482e",
+      "main-integration-adapter-final.json": "1ca9eb68111775b2f426d2fd7eba7fb759c4d74cea96091c8e1854b97d5d0f3d",
+      "main-integration-compact.json": "e03638a06783d65acec8db629298f6aea31576e6e08939ca445c0e561baf2712",
+      "main-integration-skin-tests.json": "5cdfa57cea2c7655ea075b2f25a2b196db801b2f128700286c4153c601a6b9c1",
+      "main-integration-skin-qualified.json": "1f0ad0e8c54554518c366fd33a07459d75cdf9b1dda1c2120eb91d6c167af129",
+      "main-integration-parameter-compatibility.json": "c360a26793d681c04f936801ff6dd3eb5b7df24b88a3c08cba9d345f4fa90ffe"
+    },
+    "initial_test_setup_failures": "Missing SDK environment/native-tab flag and omitted allocation-probe link fixed in test invocations; stale native-count and destination88 assertions corrected without changing production DSP or weakening parity gates. All initial receipts retained.",
+    "install_or_device_action": false
+  }
+}

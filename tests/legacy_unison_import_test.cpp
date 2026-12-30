@@ -52,10 +52,11 @@ int main(int argc,char** argv){
         check(std::abs(p.unisonStereoSpread-source.parameters[99]/127.)<1e-12,"legacy spread adapter mapped");
         const auto view=unisonParameterView(source);
         for(unsigned i=0;i<4;++i)check(view.parameters[504+i]==source.parameters[97+i],"four canonical fields match original firmware relocation");
-        check(view.parameters[0]==version,"partial view does not falsely upgrade whole program version");
+        check(view.parameters[0]==12,"qualified legacy view upgrades to canonical v12");
         check(result.source.parameters==source.parameters,"original legacy payload preserved losslessly");
         for(unsigned i:{97u,98u,99u})check(std::find(result.unmappedParameters.begin(),result.unmappedParameters.end(),i)==result.unmappedParameters.end(),"used legacy field marked mapped");
-        check(std::find(result.unmappedParameters.begin(),result.unmappedParameters.end(),100)!=result.unmappedParameters.end(),"unsupported legacy LFO phase remains reported");
+        check(std::find(result.unmappedParameters.begin(),result.unmappedParameters.end(),100)==result.unmappedParameters.end() &&
+              result.patch.tiModulation.unisonLfoPhase==source.parameters[100],"legacy LFO phase is consumed and retained");
     }
     for(unsigned version:{0u,11u,12u,127u}){
         const auto source=fixture(version,2);const auto p=importVirusSingle(source).patch;

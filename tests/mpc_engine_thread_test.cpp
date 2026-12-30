@@ -171,13 +171,21 @@ struct Instance {
         dispatch(effMainsChanged, 0, 1);
     }
 
-    void loadTone(virion::UnisonCount unison = virion::UnisonCount::one) {
+    void loadTone(virion::UnisonCount unison = virion::UnisonCount::one, bool linkedLfo = false) {
         virion::Patch tone;
         tone.oscillator1 = tone.oscillator2 = virion::Waveform::sine;
         tone.filter1Mode = tone.filter2Mode = virion::FilterMode::bypass;
         tone.unison = unison;
         tone.amplitude = {.002, .051, .8, .076};
         tone.gain = .05;
+        if(linkedLfo) {
+            tone.tiModulation.enabled=true;
+            tone.tiModulation.unisonLfoPhase=96;
+            tone.tiModulation.lfo1Depths[0]=24;
+            tone.tiModulation.lfos[0].trigger=1;
+            tone.lfos[0].waveform=virion::LfoWave::triangle;
+            tone.lfos[0].rateHz=7;
+        }
         const auto values = valuesForPatch(tone);
         const Virion::ChoiceRestoreScope scope(virion());
         for (int index = 0; index < kParamCount; ++index)
@@ -247,11 +255,11 @@ void append(Stream& stream, const Block& block, int frames) {
     stream[1].insert(stream[1].end(), block.right.begin(), block.right.begin() + frames);
 }
 
-void testAlignedPlayback(double rate, bool requireNative) {
+void testAlignedPlayback(double rate, bool requireNative, bool linkedLfo = false) {
     Instance direct, threaded;
     check(threaded.virion().engineThreadRequested(), "the real factory defaults Engine Thread to On");
-    direct.loadTone();
-    threaded.loadTone();
+    direct.loadTone(linkedLfo?virion::UnisonCount::four:virion::UnisonCount::one,linkedLfo);
+    threaded.loadTone(linkedLfo?virion::UnisonCount::four:virion::UnisonCount::one,linkedLfo);
     direct.start(rate, maxFrames, false);
     threaded.start(rate, maxFrames, true);
     if (requireNative) {
@@ -271,6 +279,10 @@ void testAlignedPlayback(double rate, bool requireNative) {
         threaded.waitForWorker();
     };
     render(37, {{11, 0x90, 60, 104}, {5, 0xb0, 1, 127}});
+    if(linkedLfo)
+        check(direct.virion().audiblePatch().tiModulation.unisonLfoPhase==96 &&
+              threaded.virion().audiblePatch().tiModulation.unisonLfoPhase==96,
+              "direct and worker paths retain the linked LFO phase control");
     // Dispatched in both halves of a callback, including the exact split.
     render(512, {{256, 0x90, 67, 96}, {470, 0xe0, 0, 72}});
     render(1);
@@ -2584,6 +2596,12 @@ void testUnpacedHost() {
 } // namespace
 
 int main(int argc, char** argv) {
+    if(argc==2 && std::strcmp(argv[1],"--unison-lfo")==0) {
+        testAlignedPlayback(48000,false,true);
+        testAlignedPlayback(44100,false,true);
+        std::cout<<"PASS: independent Unison LFO phase has exact direct/worker audio at declared latency\n";
+        return 0;
+    }
     if(argc==2 && std::strcmp(argv[1],"--poly-glide")==0) {
         testPolyphonicGlideBanks();
         std::cout<<"PASS: polyphonic glide uses selected render banks\n";
@@ -2682,6 +2700,8 @@ int main(int argc, char** argv) {
     check(argc == 1 || requireNative, "optional argument is --actual-resources");
     testAlignedPlayback(48000, requireNative);
     testAlignedPlayback(44100, requireNative);
+    testAlignedPlayback(48000, requireNative, true);
+    testAlignedPlayback(44100, requireNative, true);
     testMatrixArpAlignedPlayback(48000);
     testMatrixArpAlignedPlayback(44100);
     for (double rate : {48000., 44100.}) {

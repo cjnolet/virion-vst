@@ -34,6 +34,10 @@ struct TIModulationSettings {
     std::uint8_t classicFmSource = 0, classicFmAmount = 0, punch = 0;
     std::int8_t filterFmDepth = 0, velocityFmDepth = 0;
     std::int8_t filterOsc2PitchDepth = 0, pulseWidthVelocity = 0;
+    // Original A175/A176/A189 use the expanded bipolar setter, neutral64.
+    std::array<std::uint8_t,2> shapeVelocity{{64,64}};
+    std::uint8_t panoramaVelocity=64;
+    std::uint8_t unisonLfoPhase=64;
     double lfo3Rate = .01;
     unsigned lfo3Wave = 0;
     bool lfo3Sync = false;
@@ -73,13 +77,13 @@ inline constexpr int32_t tiLfo3TriangleWord(int32_t phase) noexcept {
 
 inline constexpr std::array<unsigned, 16> tiMatrixControllers{{1,2,3,4,6,8,9,11,12,13,14,15,16,64,65,66}};
 
-// Ordinal 88 has no confirmed TI label or consumer in the current table.
+// The original destination table maps88 to the A163 initial-phase handler.
 inline constexpr bool hasTIMatrixDestination(unsigned id) noexcept {
-    return id < 128 && id != 88;
+    return id < 128;
 }
 
 inline constexpr bool tiMatrixCoreDestination(unsigned id) {
-    if (id <= 60) return id > 0;
+    if (id <= 61) return id > 0;
     switch (id) {
     case 73: case 74: case 89: case 90: case 91: case 97: case 98: case 99: case 100: case 101:
     case 114: case 115: case 116: case 123: case 124: case 125: case 126:

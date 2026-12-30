@@ -6,6 +6,20 @@ plugin SDK. An [experimental MPC adapter and native skin](../mpc/Virion/README.m
 now expose the native engine on standalone hardware. A VST3 adapter, MPC XL hardware
 validation and full Virus sound compatibility remain outstanding.
 
+## Single-mode scope
+
+Each Virion instance plays one patch, with polyphony and Unison inside that
+patch. TI2 Multi mode and multitimbral part routing are intentionally out of
+scope. To play several patches, load a separate Virion instance on each host
+track and route MIDI to those tracks. Engine Workers distribute voices of the
+same patch; they are not separate TI2 Parts.
+
+The implementation target is every TI2 Single-mode capability except functions
+that require external audio input, including vocoder, input follower, external
+FM/ring inputs and Atomizer's input workflow. This target remains incomplete;
+[the capability checkpoint](research/ti2-capability-completion.md) distinguishes
+implemented controls from remaining DSP and behavior work.
+
 ## Build, listen and save patches
 
 Requires Make and a C++17 compiler on Linux or macOS, plus Python 3 for CLI tests:
@@ -49,9 +63,9 @@ bend, host tempo or controller positions. Native Virus SysEx/MIDI banks also
 load through the separate [SysEx importer](virus-sysex.md), with partial playback
 mapping and lossless original export.
 
-For MPC, place `.virion` presets in the `Virion/` directory at the root of the
-plugin's drive. This directory also accepts `.syx`, `.sysex`, `.mid` and `.midi`
-banks. The native preset's filename supplies its browser label; it appears in
+For MPC, place `.virion` presets in `Virion/Patches/` at the root of any mounted
+MPC drive. Subfolders are scanned recursively. This directory also accepts
+`.syx`, `.sysex`, `.mid` and `.midi` banks. The native preset's filename supplies its browser label; it appears in
 the User and Uncategorized filters. Native files carry no Virus category or
 original SysEx payload.
 
@@ -88,7 +102,9 @@ occupancy, using a reference note duration. [Patch complexity and note capacity]
 | Gain | 0–1 | Scales the voice sum before effects. The final output clamps to ±1. |
 
 The oscillators clamp increments to 0.45 × sample rate. Tuning ceases to be exact
-beyond that limit. Oversampling and TI-specific HyperSaw, grain and formant oscillator models remain unimplemented.
+beyond that limit on the portable path. Resource-backed TI2 paths include
+HyperSaw, Wave PWM and grain/formant models; their full sound equivalence remains
+unverified. Oscillator oversampling remains unimplemented.
 Native wavetable/classic-morph, FM, hard sync and stereo unison paths are described below; TI sound equivalence is unverified. The output clamp and oscillator
 correction do not eliminate aliasing. High resonance, distortion and polyphony
 can clip; lower gain when necessary.
@@ -174,6 +190,17 @@ Voice and global effect controls update during playback. Where two matrix
 amount routes feed back into one another, playback uses the previous control
 tick to keep that feedback causal. Physical transfer laws for the recovered
 controls remain approximate.
+
+Unison **LFO Phase** offsets the LFOs between the lanes of a note. Its displayed
+range is −64 to +63; zero aligns them. It is separate from oscillator Phase
+Spread. Each lane retains its own modulation and envelope history, so phase
+changes can affect pitch, shape, filters, panorama, volume and envelope targets
+independently. The control works with all three TI LFOs and native LFO matrix
+routes; matrix destination 61 modulates the linked phase carrier. A single lane,
+or a patch without active LFO modulation, has no audible phase-spread effect.
+The independent path uses preallocated state and disables the shared Unison
+filter optimization while needed. Full TI2 timing equivalence and MPC CPU cost
+remain unqualified.
 
 Native presets and legacy Virion projects also support the original flat
 routing format described below.

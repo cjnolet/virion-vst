@@ -59,6 +59,13 @@ public:
         renderSilence(rate_);
         if (std::abs(device_->getSamplerate()-static_cast<float>(rate_))>.1f) throw std::runtime_error("Device rate differs from requested rate");
     }
+    void saveProgram(const char* path) {
+        std::vector<uint8_t> state;
+        if(!device_->getState(state,synthLib::StateTypeCurrentProgram))throw std::runtime_error("Readback unavailable");
+        std::ofstream file(path,std::ios::binary);
+        file.write(reinterpret_cast<const char*>(state.data()),std::streamsize(state.size()));
+        if(!file)throw std::runtime_error("Cannot save readback");
+    }
     void process(size_t frames) {
         response_.clear();device_->process(inputs_,outputs_,frames,events,response_);events.clear();
     }
@@ -85,11 +92,18 @@ std::vector<Timed> loadEvents(const char* path,size_t frames) {
         if(kind=="note_on"||kind=="note_off") {
             if(note<0||note>127||value<0||value>127||value!=std::floor(value))throw std::runtime_error("Invalid note");
             item.event.a=kind=="note_on"?0x90:0x80;item.event.b=static_cast<uint8_t>(note);item.event.c=static_cast<uint8_t>(value);
-        } else if(kind=="parameter") {
-            if(note<0||note>511||value<0||value>127||value!=std::floor(value))throw std::runtime_error("Invalid TI parameter probe");
-            constexpr std::uint8_t pages[]{0x70,0x71,0x6e,0x6f};
-            item.event.sysex={0xf0,0,0x20,0x33,1,0x10,pages[note/128],0x40,
-                static_cast<std::uint8_t>(note%128),static_cast<std::uint8_t>(value),0xf7};
+        } else if(kind=="parameter"||kind=="ti_cc") {
+            if(note<0||note>(kind=="ti_cc"?127:511)||value<0||value>127||value!=std::floor(value))throw std::runtime_error("Invalid TI parameter probe");
+            if(kind=="ti_cc") {
+                // TI page-A physical controller path, deliberately distinct
+                // from the direct single-edit-buffer SysEx parameter path.
+                item.event=synthLib::SMidiEvent(synthLib::MidiEventSource::Host,0xb0,
+                    static_cast<std::uint8_t>(note),static_cast<std::uint8_t>(value));
+            } else {
+                constexpr std::uint8_t pages[]{0x70,0x71,0x6e,0x6f};
+                item.event.sysex={0xf0,0,0x20,0x33,1,0x10,pages[note/128],0x40,
+                    static_cast<std::uint8_t>(note%128),static_cast<std::uint8_t>(value),0xf7};
+            }
         } else if(kind=="bend") {
             if(value < -2 || value > 2)throw std::runtime_error("Reference fixture bend range is +/-2 semitones");
             const int bend=std::clamp(static_cast<int>(std::lround(value*8192/2))+8192,0,16383);
@@ -108,10 +122,17 @@ std::vector<Timed> loadEvents(const char* path,size_t frames) {
 }
 int main(int argc,char** argv) {
     try {
-        if(argc<2)throw std::runtime_error("Usage: ti2-reference render firmware patch events rate frames block output.wav | bench firmware patch rate block voices seconds trials output.json [first-note]");
+        if(argc<2)throw std::runtime_error("Usage: ti2-reference render firmware patch events rate frames block output.wav [initial.syx [final.syx]] | readback firmware patch rate output.syx | bench firmware patch rate block voices seconds trials output.json [first-note]");
         const std::string mode(argv[1]);
-        if(mode=="render"&&argc==9) {
+        if(mode=="readback" && argc==6) {
+            const auto rate=number(argv[4],44100,48000);
+            Reference reference(argv[2],argv[3],rate,256);reference.reset();
+            reference.saveProgram(argv[5]);return 0;
+        }
+        if(mode=="render"&&(argc==9||argc==10||argc==11)) {
             const auto rate=number(argv[5],44100,48000),frames=number(argv[6],1,48000*600),block=number(argv[7],1,65536);
+            if(argc>=10 && (frames<=49152 || 49152%block!=0))
+                throw std::runtime_error("Initial readback requires frames >49152 and a block size dividing49152");
             const auto sequence=loadEvents(argv[4],frames);
             Reference reference(argv[2],argv[3],rate,block);reference.reset();
             std::ofstream output(argv[8],std::ios::binary|std::ios::trunc);if(!output)throw std::runtime_error("Cannot create WAV");
@@ -121,6 +142,7 @@ int main(int argc,char** argv) {
             little(output,static_cast<uint32_t>(rate*6),4);little(output,6,2);little(output,24,2);output.write("data",4);little(output,bytes,4);
             size_t next=0;double peak=0;
             for(size_t position=0;position<frames;) {
+                if(argc>=10 && position==49152)reference.saveProgram(argv[9]);
                 const auto count=std::min(block,frames-position);
                 while(next<sequence.size()&&sequence[next].frame<position+count) {
                     auto event=sequence[next].event;event.offset=static_cast<uint32_t>(sequence[next].frame-position);reference.events.push_back(event);++next;
@@ -134,6 +156,9 @@ int main(int argc,char** argv) {
                 position+=count;
             }
             output.close();if(!output)throw std::runtime_error("WAV write failed");
+            // End-of-render readback verifies late parameter edits without
+            // introducing any request into the measured audio interval.
+            if(argc==11)reference.saveProgram(argv[10]);
             if(peak<1e-8)throw std::runtime_error("Silent reference");
             std::cout<<"RENDERED peak="<<peak<<'\n';return 0;
         }

@@ -1,0 +1,102 @@
+{
+  "schema": "virion-single-mode-capability-checkpoint-v1",
+  "base": "c414703034c62670bac2172f59c6cafd411a79b1",
+  "scope": {
+    "single_mode": true,
+    "multi_mode": false,
+    "external_audio_features": false
+  },
+  "complete_support": false,
+  "preset_occurrences": 3584,
+  "eligible": 2899,
+  "excluded": 685,
+  "checked_mapping_and_state_pass": true,
+  "strict_feature_coverage_pass": false,
+  "strict_feature_coverage_exit": 2,
+  "groups": {
+    "EDM": {
+      "loaded": 256,
+      "excluded": 0,
+      "mapping_error_presets": 0,
+      "snapshot_difference_presets": 0,
+      "serialization_difference_presets": 0,
+      "nonfinite_fx_bus": 0,
+      "unsupported_source_legs": 0,
+      "unsupported_destination_legs": 0,
+      "material_engine_clamps": {},
+      "no_wet_work": {
+        "character": 215,
+        "phaser": 56,
+        "filter_bank": 6
+      }
+    },
+    "User": {
+      "loaded": 2643,
+      "excluded": 685,
+      "mapping_error_presets": 0,
+      "snapshot_difference_presets": 0,
+      "serialization_difference_presets": 0,
+      "nonfinite_fx_bus": 0,
+      "unsupported_source_legs": 0,
+      "unsupported_destination_legs": 0,
+      "material_engine_clamps": {},
+      "no_wet_work": {
+        "character": 1936,
+        "phaser": 588,
+        "chorus": 3
+      }
+    }
+  },
+  "native_suite_exit": 0,
+  "final_checks": [
+    {
+      "label": "final-install-dsp",
+      "exit": 0
+    },
+    {
+      "label": "final-loader-compile",
+      "exit": 0
+    },
+    {
+      "label": "final-loader-test",
+      "exit": 0
+    },
+    {
+      "label": "final-mpc_skin_test",
+      "exit": 0
+    },
+    {
+      "label": "final-mpc_static_panels_test",
+      "exit": 0
+    },
+    {
+      "label": "final-mpc_parameter_catalog_test",
+      "exit": 0
+    },
+    {
+      "label": "final-native-build",
+      "exit": 0
+    },
+    {
+      "label": "final-native-host",
+      "exit": 0
+    },
+    {
+      "label": "final-corpus-audit",
+      "exit": 2
+    }
+  ],
+  "header_source_hashes_match": true,
+  "dsp_lab_pin": "d3e846f065775c83675aef5d7430f9ff16f81b85",
+  "manifest_sha256": "1229bc92a07f5c3e4ba77f987c171899d88cc0e4061800c2cf8475662b311c1b",
+  "probe_binary_sha256": "10ccba6dcbd116706267859de86ea14eaa11dd9c76515a7433d214ac7b75665b",
+  "provenance_sha256": "9333e344d1691007df7934ffd325e197401aaa19a856f38f36d6554b1f66bf11",
+  "limits": [
+    "State/activation checks do not establish full TI2 sonic parity.",
+    "Analog Boost was not in the acquired resource cohort; Character counts require resource-specific interpretation.",
+    "Three Chorus no-work cases retain the upstream zero-ingress diagnosis.",
+    "Desktop host reported 510 empty-name warnings from retained hidden/reserved parameter slots; no host failures, clipping or nonfinite output.",
+    "ARM and hardware qualification were not run.",
+    "Source remains staged: local commit signing requires an interactive GPG terminal."
+  ]
+}

@@ -80,6 +80,7 @@ public:
                                 baseSettings_.distortionHighCutHz,importedTI && !expanded_ && !researchModels_);
         const auto effective = modulatedSettings();
         extended_.setTIEqualizerProfile(importedTI_&&!expanded_);
+        extended_.setTICharacterProfile(importedTI_&&!expanded_);
         // Cabinet is an independent insert. The dual bandpass is verified
         // with Distortion Off and after the TI Mint insert.
         extended_.setTICabinetProfile(importedTI_ && !expanded_ && !researchModels_ &&
@@ -372,6 +373,9 @@ public:
             result=extended_.processTIFilterBank(result);
         if (shifterBeforeOldRate) result = processTIDistortion(result, c[drive], c[distortionMix]);
         if(equalizerAfterCarrier)result=extended_.processTIEqualizer(result);
+#ifdef VIRION_PRESET_FEATURE_AUDIT
+        if(result.left!=0.0 || result.right!=0.0)++presetChorusNonzeroInputs_;
+#endif
         const bool rotary=usesTIRotary();
         const bool chorus=admit(EffectModule::chorus,baseSettings_.chorusEnabled&&baseSettings_.chorusType&&c[chorusMix]>0);
         if (chorus && recoveredClassicChorus_) {
@@ -475,6 +479,10 @@ public:
         }
         return {blend(result.left,wetReturn.left,c[reverbMix]),blend(result.right,wetReturn.right,c[reverbMix])};
     }
+#ifdef VIRION_PRESET_FEATURE_AUDIT
+    std::uint64_t presetChorusNonzeroInputsForAudit()const {return presetChorusNonzeroInputs_;}
+    const EffectsSettings& presetBaseSettingsForAudit()const {return baseSettings_;}
+#endif
 #ifdef VIRION_EFFECTS_TEST_COUNTERS
     auto wetWorkCounts()const {
         auto counts=wetWork;
@@ -561,6 +569,9 @@ private:
     bool classicChorusRateCurveLoaded_ = false, recoveredClassicChorus_ = false, classicChorusStarted_ = false;
     std::uint8_t classicChorusWaveform_ = 0;
     bool expanded_ = false;
+#ifdef VIRION_PRESET_FEATURE_AUDIT
+    std::uint64_t presetChorusNonzeroInputs_=0;
+#endif
     bool researchModels_=false,importedTI_=false,staticEqualizer_=false;
     bool legacySendCurve_ = false;
     double legacyDelayMix_=-1.;std::array<double,2> legacyDelaySend_{};

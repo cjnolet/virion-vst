@@ -6,6 +6,21 @@ implementation**. Native oscillator controls and live oscillator and filter
 traces were checked on an MPC XL during the repair. Full hardware acceptance
 of the latest build, including the filter frame update, is pending.
 
+## Single mode and multiple instances
+
+Virion plays **one patch per instance**, with polyphony and Unison for that
+patch. TI2 Multi mode and multitimbral part routing are intentionally outside
+the project scope. For several sounds, put a separate Virion instance on each
+MPC plugin track and route your sequences or MIDI to those tracks. Engine
+Workers share the work of one patch; they do not create different Parts.
+
+The target is all other TI2 Single-mode synthesis, modulation, effects,
+arpeggiator and performance capabilities, except features requiring external
+audio input. Vocoder, input follower, external-input FM/ring modulation and
+Atomizer's external-input workflow are excluded. **The current experimental
+build has not reached that target**; see
+[implemented controls and remaining work](../../docs/research/ti2-capability-completion.md).
+
 ## Install
 
 Unzip `virion-0.1.31-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
@@ -189,9 +204,11 @@ editable project state and lists user presets in its own browser.
 ### Preset compatibility limitations
 
 External-audio **Input** patches and **Vocoder** patches are not supported in
-Virion and are excluded for now. When an instance opens, the preset loader
+Virion and are outside its compatibility target. When an instance opens, the preset loader
 skips TI patches tagged Input or Vocoder in either category, and patches whose
 Input Mode or Vocoder Mode is enabled even if their category tags differ.
+Legacy TI versions 9/10 use their upgraded Input Mode, so inactive or stale
+bytes at modern addresses do not change that decision.
 They do not appear in preset lists or contribute to the displayed counts.
 A mixed bank still loads its other supported patches; the original files are
 not modified.
@@ -485,7 +502,14 @@ icon-only square/triangle sub-wave switch, Noise, and Ring Mod. The switch
 is enabled only when OSC1 is Classic and OSC2 is not Hypersaw. Existing Sine
 sub-wave states remain stored until edited. Osc 1+2 Vol controls the existing
 OSC1/2 gain field. The broader oscillator section gain is available in OSC COMMON.
-Mixer levels and tuning have Q-Link assignments. Unison is in the OSC header.
+Mixer levels and tuning have Q-Link assignments. The OSC **Osc 3 / Unison /
+Noise / Punch** page includes **LFO Phase** on Q-Link 6. It displays −64 to +63;
+zero aligns the LFOs across Unison lanes. This is separate from oscillator
+Phase Spread. It affects all three TI LFOs and native LFO routes, including
+per-lane pitch, filters and envelope modulation. A one-lane patch or inactive
+LFO modulation produces no phase-spread effect. Preset Soft Knob assignment
+**Unison LFO Phase** also controls this parameter. Independent lane processing
+can cost more CPU; MPC hardware performance remains unqualified.
 Rotaries and bars use the MPC's native rendering, with native full-resolution
 labels and simple panel fills. Buttons share small backgrounds and native
 captions; the frontmost button remains the touch target.
@@ -693,9 +717,10 @@ visitor inside the audio callback.
 ## Current limits
 
 TI imports use three playback LFOs. The two LFO plots update automatically.
-Exact TI2 transfer functions,
-external audio-input modulation, vocoder, Atomizer input and 16-part multi
-mode remain open. TI SysEx and MIDI banks load through the drive-root Virion/Patches/
+Complete TI2 Single-mode implementation and exact transfer-function coverage
+remain unfinished. External audio-input functions and TI2 Multi mode are
+intentionally excluded; use separate instances for different patches.
+TI SysEx and MIDI banks load through the drive-root Virion/Patches/
 folder or repository CLI. Host project and preset state preserve the original
 TI assignments.
 

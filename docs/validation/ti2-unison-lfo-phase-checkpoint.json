@@ -1,0 +1,166 @@
+{
+  "schema": "virion-unison-lfo-phase-checkpoint-v1",
+  "base": "c414703034c62670bac2172f59c6cafd411a79b1",
+  "scope": {
+    "single_mode": true,
+    "multi_mode": false,
+    "external_audio_features": false
+  },
+  "complete_ti2_support": false,
+  "implemented": {
+    "field": "tiModulation.unisonLfoPhase",
+    "raw_range": [
+      0,
+      127
+    ],
+    "native_default": 64,
+    "display_range": [
+      -64,
+      63
+    ],
+    "canonical_ti_byte": 507,
+    "legacy_ti_byte": 100,
+    "matrix_destination": 61,
+    "soft_knob_destination": 21,
+    "adjacent_phase_offset_words": "(raw - 64) * 131072 modulo 2^24",
+    "independent_lanes": true,
+    "real_time_allocation_checks_pass": true
+  },
+  "schema_counts": {
+    "native_fields": 520,
+    "internal_parameters": 5835,
+    "editable_parameters": 202,
+    "grouped_mpc_parameters": 2068,
+    "native_field_parameter_index": 5830
+  },
+  "checks": {
+    "full_native_suite_exit": 0,
+    "extended_lfo_modes": {
+      "extended-modes-build": 0,
+      "extended-modes-test": 0,
+      "extended-modes-ubsan-build": 0,
+      "extended-modes-ubsan-test": 0
+    },
+    "full_adapter_exit": 0,
+    "adapter_state_exit": 0,
+    "skin_tests": 31,
+    "static_panel_tests": 9,
+    "catalogue_tests": 5,
+    "neutral_native_compatibility": {
+      "equal": true,
+      "bytes": 15360480,
+      "meaning": "Declared native neutral-phase cohort only; no original-firmware sonic claim"
+    },
+    "real_worker_actual_resources": {
+      "worker-actual-linked-phase": 0,
+      "worker-actual-suite": 0
+    },
+    "real_worker_no_optional_resources": {
+      "worker-native-final-build": 0,
+      "worker-native-final-linked-phase": 0,
+      "worker-native-final-suite": 0,
+      "worker-native-final-unpaced-host": 0
+    },
+    "synchronous_sdk_host": {
+      "sync-resource-full-native-host": 0,
+      "sync-resource-grouped-profile": 0,
+      "sync-resource-grouped-native-host": 0
+    },
+    "source_closure_matches_corpus_receipt": true
+  },
+  "corpus": {
+    "source_occurrences": 3584,
+    "manifest_sha256": "1229bc92a07f5c3e4ba77f987c171899d88cc0e4061800c2cf8475662b311c1b",
+    "eligible": 2899,
+    "excluded": 685,
+    "checked_mapping_and_state_pass": true,
+    "strict_feature_coverage_pass": false,
+    "strict_exit": 2,
+    "groups": {
+      "EDM": {
+        "loaded": 256,
+        "excluded": 0,
+        "mapping_error_presets": 0,
+        "snapshot_difference_presets": 0,
+        "serialization_difference_presets": 0,
+        "nonfinite_fx_bus": 0,
+        "unsupported_source_legs": 0,
+        "unsupported_destination_legs": 0,
+        "material_engine_clamps": {},
+        "no_wet_work": {
+          "character": 215,
+          "phaser": 56,
+          "filter_bank": 6
+        }
+      },
+      "User": {
+        "loaded": 2643,
+        "excluded": 685,
+        "mapping_error_presets": 0,
+        "snapshot_difference_presets": 0,
+        "serialization_difference_presets": 0,
+        "nonfinite_fx_bus": 0,
+        "unsupported_source_legs": 0,
+        "unsupported_destination_legs": 0,
+        "material_engine_clamps": {},
+        "no_wet_work": {
+          "character": 1936,
+          "phaser": 588,
+          "chorus": 3
+        }
+      }
+    }
+  },
+  "qualification_limits": [
+    "Complete TI2 sonic/timing equivalence is unqualified.",
+    "MPC hardware and CPU qualification remain open.",
+    "Unpaced asynchronous SDK host showed a Resource Status mismatch after restore and a silent block-size pass; the same fixture passes in the existing synchronous offline-host mode. Real paced worker suites pass independently."
+  ],
+  "remaining_required_capabilities": [
+    "Control Smooth Mode",
+    "Original Phaser processor and lifecycle integration",
+    "Remaining Character and Filter Bank profiles/admission",
+    "Remaining effect variants and transfer laws",
+    "Remaining named Single-mode/controller/global semantics and complete inventory review"
+  ],
+  "retained_failures": [
+    "Unsettled hard-pan fixture produced a false parent-channel mismatch; corrected setup precedes prepare.",
+    "Constant10% matrix assertion incorrectly expected .25 rather than .025 cycles; corrected exact oracle.",
+    "Extended test used sync instead of the existing tempoSync member; compilation setup corrected.",
+    "Zig default cache was not writable; successful retry uses owned temporary caches.",
+    "Archived MPC profile described an older ABI; current grouped profile regenerated in scratch.",
+    "Initial grouped-host fixture omitted Q-Links.json.",
+    "Initial no-optional-resource worker fixture omitted mandatory EDM MIDI banks.",
+    "Unpaced asynchronous host status/state failure remains retained and unqualified."
+  ],
+  "evidence": {
+    "round3-validation.json": "53debc9ba40b32a737fcee0575fffe151cd0a7f5644cea30b31f40e5ecbfef43",
+    "extended-modes-validation.json": "261a5e3ce59d98741977a2887a5d01156edaa522d44ed5cb08f32c3b337108ac",
+    "validation.json": "04114bbc589bfde7512704f8b0d20cbc711b46b01a6478bf647e2010d169d5d9",
+    "final-native-validation.json": "bf2154e2767bb36c91af05c12858d4d5f18b85cdfc157e26221cb05913df621b",
+    "actual-resource-final-native-host.json": "6a0bdbe786695da7092cfd0a181abc58e66fbda9a6fba5b93d22632422d2e5a7",
+    "sync-resource-final-native-host.json": "82e70b91f035ce8d7fb2dca7841155ce37d4ea28c03343154349b8703997fbee",
+    "worker-validation.json": "4c3f6c07df9cdb06904580102e6d55e517e88d1222f30fcf2168465d486e40d0",
+    "worker-native-final-validation.json": "591cb600275811ea7a06e5b40126216c3086cb4b9d0016a4b01397b3cc7e2df8",
+    "round3-corpus/receipt.json": "8f46f00d2b51fe71c2d1938bae61639fa9cbde9ebd58047624a6fa9d88b96b53",
+    "round3-unchanged-native-audio.json": "ad2fdd57c702a4ae97bc32c87e7179370c85a86de265db38f3a5c5d386b17fbf"
+  },
+  "source_closure_sha256": "fb16ca66ebe4cbc4b897e0eb49c4408608a5652d46ddaed0ca56a6e2a3b3802a",
+  "source_sha256": {
+    "include/virion/engine.hpp": "792b0e1a1c746a3deb94c8460bdce9740de39c09beb84d1e0f26c13d87257d40",
+    "include/virion/ti2_unison.hpp": "fc14b9a3fbbf2da0b3ba5de8a5f0462ec58f892a4b5b567901d90c297cf33cc2",
+    "include/virion/ti_modulation.hpp": "2ad919f0f4d9f1cd1bbdf1fa202f54201e2eae31b702ef9d3234d8138b2a4726",
+    "include/virion/virus_import.hpp": "19f2debb552408e92a5c884ce2130f0b0fd97984ebb8039aa639fa2b10ef712a",
+    "include/virion/preset_io.hpp": "c7cf1fd2b0cea4bb9af5924a44c331b9b45efec225cec269600a27701cccbaf7",
+    "scripts/configure_mpc.py": "abd539a2bacd13bc93f9e4acfdc469cab912a0ed387d242b59e2c5c2b19de7b8",
+    "mpc/Virion/parameters.json": "5d63d6fb84edc5613447f893dd44a953f24129d927e1359a88176109fccbf7e8",
+    "mpc/Virion/skins/TUI.json": "d84dd309cc9ef2612f91feafc2fbefb99c0efa033024ad582505e8fc6e01996d",
+    "tests/ti_unison_lfo_phase_test.cpp": "d2379f7a47e0b21e63d23de72b26236c69a1074065e40cdd5fa936b2a10afd7c",
+    "tests/mpc_engine_thread_test.cpp": "91270f0a286e5c84115f10d01c80140766e88f0ddbe039c7058a8c32f2bdc49a"
+  },
+  "cleanup": {
+    "scratch_removed": true,
+    "disposable_builds_removed": true,
+    "receipt_sha256": "d320c1080e6561cb377ba0b8f11edbc9b047a974e8f5869a80e0e06fca4d1777"
+  }
+}
