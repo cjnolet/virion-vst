@@ -80684,5 +80684,82 @@
     "unit": "",
     "readonly": true,
     "hostName": "FX Ti2Phaser Frequency Edited"
+  },
+  {
+    "id": "visual.browserRowCategory.0",
+    "name": "Preset Row 1 Categories",
+    "kind": "float",
+    "min": 0,
+    "max": 8192,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.browserRowCategory.1",
+    "name": "Preset Row 2 Categories",
+    "kind": "float",
+    "min": 0,
+    "max": 8192,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.browserRowCategory.2",
+    "name": "Preset Row 3 Categories",
+    "kind": "float",
+    "min": 0,
+    "max": 8192,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.browserRowCategory.3",
+    "name": "Preset Row 4 Categories",
+    "kind": "float",
+    "min": 0,
+    "max": 8192,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.browserRowCategory.4",
+    "name": "Preset Row 5 Categories",
+    "kind": "float",
+    "min": 0,
+    "max": 8192,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.browserRowCategory.5",
+    "name": "Preset Row 6 Categories",
+    "kind": "float",
+    "min": 0,
+    "max": 8192,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.browserRowCategory.6",
+    "name": "Preset Row 7 Categories",
+    "kind": "float",
+    "min": 0,
+    "max": 8192,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
   }
 ]

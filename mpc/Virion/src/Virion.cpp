@@ -184,6 +184,7 @@ private:
 public:
     bool handleNativeGraphParameter(int index,float normal) {
         if(softNameWordSlot(index)>=0 || softNameEditorSlot(index)>=0)return true;
+        if(browserCategoryRow(index)>=0)return true;
         if(runtimeSettingsReadout(index))return true;
         if(!nativeTabs_ || index<0 || index>=kParamCount)return false;
         if(index==kPatchComplexityIndex || index==kPatchCapacityIndex || index==kPatchFxIndex || index==kPatchNoteLimitIndex)return true;
@@ -606,7 +607,7 @@ public:
                 if(index==kWavetableOpenParameters[osc])choicePreviewEdit=true;else displayEdit=true;
             }
             for(const int row:kBrowserRows)if(index==row)browserRowsDirty_.store(true,std::memory_order_release);
-            if(index==kBrowserCountIndex || index==kBrowserStatusIndex || index==kBrowserPageIndex || index==kBrowserCategoryIndex)
+            if(index==kBrowserStatusIndex || index==kBrowserPageIndex || index==kBrowserCategoryIndex)
                 browserRowsDirty_.store(true,std::memory_order_release);
             for(size_t row=0;row<kBrowserLoads.size();++row)if(index==kBrowserLoads[row] && plain>=.5f) {
                 values_[size_t(index)]->store(0,std::memory_order_relaxed);
@@ -1168,6 +1169,7 @@ public:
         // The native vertical slider puts its maximum at the top. Project
         // state and the catalogue still store zero for the first row.
         if(index==kBrowserScrollIndex)return 1.f-getNormalised(index);
+        if(const int row=browserCategoryRow(index);row>=0)return getNormalised(kBrowserRows[size_t(row)]);
         if(runtimeSettingsReadout(index))
             return visualObserved_[size_t(index)].load(std::memory_order_acquire);
         if(isNativePageQLink(index)) {
@@ -1426,6 +1428,9 @@ public:
     }
 #endif
     int presetCount()const {return int(presetLibrary_.entries.size());}
+    std::string browserCategoryText(int program) const {
+        return program>=0 && program<presetCount()?VirionPresetLibrary::categoryText(presetLibrary_.entries[size_t(program)]):"";
+    }
     std::string presetName(int program)const {
         return factoryPresetFiles_?VirionPresetLibrary::hostName(presetLibrary_.entries[size_t(program)]):programName(program);
     }
@@ -1880,6 +1885,10 @@ public:
         }
         if(index==kBrowserStatusIndex){out="256 EDM / "+std::to_string(presetLibrary_.userCount)+" user / drives: Virion/Patches/";if(presetLibrary_.rejectedFiles)out+=" / rejected files: "+std::to_string(presetLibrary_.rejectedFiles);return true;}
         for(const int row:kBrowserRows)if(index==row){const int program=int(std::lround(plain))-1;out=program>=0 && program<presetCount()?VirionPresetLibrary::title(presetLibrary_.entries[size_t(program)]):"";return true;}
+        if(const int row=browserCategoryRow(index);row>=0) {
+            out=browserCategoryText(getInt(kBrowserRows[size_t(row)])-1);
+            return true;
+        }
         if(id=="resource.status") {
             if(resourceStatus_.load(std::memory_order_relaxed)==5 && nativeResourcesMissing_.load(std::memory_order_relaxed)){out="MISSING NATIVE OSCILLATOR TABLES";return true;}
             static constexpr const char* names[]{"READY","MISSING ENVELOPE TABLES","MISSING WAVETABLE LIBRARY","MISSING CLASSIC WAVE LIBRARY","MISSING ARP PATTERN LIBRARY","PATCH RESOURCE ERROR"};
@@ -3249,7 +3258,15 @@ private:
             const int index=hostUpdateCursor_;hostUpdateCursor_=(hostUpdateCursor_+1)%kParamCount;
             if(!kWorkerVisualParameters[size_t(index)] && pendingHostUpdates_[size_t(index)].exchange(false,std::memory_order_acq_rel)) {
                 const int row=index-kBrowserRows.front();
+                int categoryHost=-1;
                 if(row>=0 && size_t(row)<pendingBrowserRows_.size()) {
+                    categoryHost=hostParameter(kBrowserRowCategories[size_t(row)]);
+                    if(categoryHost>=0 && sent+1==budget) {
+                        // Keep the title, category text and tap target on the same delivered row.
+                        pendingHostUpdates_[size_t(index)].store(true,std::memory_order_release);
+                        hostUpdateCursor_=index;
+                        break;
+                    }
                     const int value=std::exchange(pendingBrowserRows_[size_t(row)],-1);
                     if(value>=0 && browserSearchActive_.load(std::memory_order_acquire) &&
                        publishedBrowserRevision_==browserViewRevision_.load(std::memory_order_acquire))
@@ -3269,6 +3286,10 @@ private:
                 const float delivered=hostParameterValue(index);
                 if(proxy)armSoftKnob(index,delivered,generation);
                 host_(effect_,audioMasterAutomate,hostParameter(index),0,nullptr,delivered);++sent;
+                if(categoryHost>=0) {
+                    host_(effect_,audioMasterAutomate,categoryHost,0,nullptr,delivered);
+                    ++sent;
+                }
                 if(proxy)publishingProxyThread_.store(std::thread::id{},std::memory_order_release);
                 armSharedKnob(shared,index,delivered,sharedMode);
             }
@@ -3351,9 +3372,9 @@ private:
             if(live && publishingParameter_.load()!=index)requestBrowserView();
             return true;
         }
-        if(index==kBrowserSearchTextIndex || index==kBrowserCategorySummaryIndex ||
-           (browserSearchActive_.load(std::memory_order_acquire) && (index==kBrowserCountIndex ||
-            std::find(kBrowserRows.begin(),kBrowserRows.end(),index)!=kBrowserRows.end()))) {
+        if(index==kBrowserSearchTextIndex || index==kBrowserCategorySummaryIndex || index==kBrowserCountIndex ||
+           (browserSearchActive_.load(std::memory_order_acquire) &&
+            std::find(kBrowserRows.begin(),kBrowserRows.end(),index)!=kBrowserRows.end())) {
             values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),std::memory_order_relaxed);
             return true;
         }
@@ -3383,7 +3404,7 @@ private:
 #endif
         const auto& entries=filteredPrograms();
         const int page=std::clamp(getInt(kBrowserPageIndex),0,int(entries.empty()?0:(entries.size()-1)/21));
-        publishParameter(kBrowserPageIndex,float(page));publishParameter(kBrowserCountIndex,float(entries.size()));
+        publishParameter(kBrowserPageIndex,float(page));writeBrowserValue(kBrowserCountIndex,float(entries.size()));
         publishParameter(kBrowserStatusIndex,float(presetLibrary_.userCount));
         for(size_t row=0;row<21;++row){const size_t index=size_t(page)*21+row;publishParameter(kBrowserRows[row],index<entries.size()?float(entries[index]+1):0);}
         browserCategory_=getInt(kBrowserCategoryIndex);browserPage_=page;
@@ -5087,9 +5108,15 @@ private:
     std::atomic<bool> browserSearchActive_{false},browserSearchReset_{false};
     std::atomic<unsigned> browserViewRevision_{0};
     unsigned publishedBrowserRevision_=0;
+    static int browserCategoryRow(int index) noexcept {
+        return index>=kBrowserRowCategories.front() && index<=kBrowserRowCategories.back()?
+            index-kBrowserRowCategories.front():-1;
+    }
     static_assert([] {
+        if(kBrowserRowCategories.size()!=VirionPresetSearch::visibleRows)return false;
         for(size_t row=0;row<VirionPresetSearch::visibleRows;++row)
-            if(kBrowserRows[row]!=kBrowserRows.front()+int(row))return false;
+            if(kBrowserRows[row]!=kBrowserRows.front()+int(row) ||
+               kBrowserRowCategories[row]!=kBrowserRowCategories.front()+int(row))return false;
         return true;
     }(),"Visible browser rows must have contiguous canonical parameter IDs");
     std::array<int,VirionPresetSearch::visibleRows> pendingBrowserRows_{{-1,-1,-1,-1,-1,-1,-1}};
@@ -5208,6 +5235,7 @@ private:
         for(const auto& binding:kLfoWaveBindings)result[size_t(binding.editor)]=true;
         // The browser derives these outputs from its current page and library.
         for(const int index:kBrowserRows)result[size_t(index)]=true;
+        for(const int index:kBrowserRowCategories)result[size_t(index)]=true;
         result[kBrowserCountIndex]=true;result[kBrowserStatusIndex]=true;
         result[kBrowserCommandIndex]=true;
         result[kBrowserSearchCommandIndex]=true;result[kBrowserSearchTextIndex]=true;

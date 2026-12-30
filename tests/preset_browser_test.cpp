@@ -13,6 +13,16 @@ std::string lower(std::string text) {
 }
 }
 int main() {
+    check(VirionPresetLibrary::categoryText({"",{{3,21}}})=="Pad / Digital",
+          "both preset category names appear in their stored order");
+    check(VirionPresetLibrary::categoryText({"",{{0,21}}})=="Digital" &&
+          VirionPresetLibrary::categoryText({"",{{3,255}}})=="Pad" &&
+          VirionPresetLibrary::categoryText({"",{{0,255}}}).empty(),
+          "missing and invalid tags do not produce separators or placeholder text");
+    for(unsigned first=0;first<VirionPresetLibrary::categoryNames.size();++first)
+        for(unsigned second=0;second<VirionPresetLibrary::categoryNames.size();++second)
+            check(VirionPresetLibrary::categoryText({"",{{first,second}}}).size()<=31,
+                  "every pair fits the MPC parameter display buffer");
     {
         VirionPresetLibrary library;
         for(int i=0;i<8192;++i) {

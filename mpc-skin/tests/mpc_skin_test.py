@@ -857,6 +857,15 @@ class MpcSkinTests(unittest.TestCase):
                          [f'IndexedEnabling/1/2/{search}',f'IndexedEnabling/0/2/{categories}'])
         self.assertEqual(gates(nodes['Preset categories picker']),
                          [f'IndexedEnabling/1/2/{categories}'])
+        search_icon=self.defs['PresetSearchIcon']
+        self.assertTrue(search_icon['ignoreMousePresses'])
+        self.assertEqual(search_icon['actions'],[])
+        icon,=search_icon['componentsData']
+        self.assertEqual(icon['componentData']['data']['image'],'preset-search-icon.png')
+        self.assertIn('preset-search-icon.png',self._image_references())
+        search_box={node['componentData']['name']:node for node in self.defs['PresetSearchBox']['componentsData']}
+        self.assertEqual(search_box['PresetSearchIcon']['bounds']['bounds'],'16 14 20 20')
+        self.assertEqual(search_box['Search text']['bounds']['bounds'],'48 0 1070 48')
 
         rows=[node for node in panel if node['componentData']['name'].startswith('BrowserRow')]
         self.assertEqual(len(rows),7)
@@ -871,9 +880,16 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(gates(node),[f'NonZero/Parameter {byid[identity]}',*list_gates])
             self.assertEqual(node['bounds']['bounds'],f'0 {64+46*row} 1158 46')
             self.assertEqual(node['bounds']['acceptsHWFocus'],'Yes')
-            label,divider=self.defs[key]['componentsData']
-            self.assertEqual([label['componentData']['type'],divider['componentData']['type']],
-                             ['Label','Separator'])
+            title,category,divider=self.defs[key]['componentsData']
+            self.assertEqual([child['componentData']['type'] for child in (title,category,divider)],
+                             ['Label','Label','Separator'])
+            self.assertEqual(title['bounds']['bounds'],'16 0 774 44')
+            self.assertEqual(category['bounds']['bounds'],'806 0 336 44')
+            self.assertEqual(category['componentData']['name'],'preset category')
+            self.assertEqual(category['componentData']['data']['type'],'Value')
+            self.assertEqual(category['bounds']['acceptsHWFocus'],'No')
+            self.assertEqual(category['handle remapping']['map'],data_binding(f'visual.browserRowCategory.{row}'))
+            self.assertTrue(self.params[byid[f'visual.browserRowCategory.{row}']]['readonly'])
             self.assertEqual(divider['bounds']['bounds'],'16 44 1135 1')
             self.assertEqual(self.defs[key]['backgroundData']['unfocussed']['colour'],'00000000')
             actions=self.defs[key]['actions']
@@ -1814,8 +1830,8 @@ class MpcSkinTests(unittest.TestCase):
             alpha=asset.getchannel('A')
         # The empty center leaves room for page titles and header controls.
         # Each end of the strip must contain artwork.
-        self.assertIsNotNone(alpha.crop((0,0,192,size[1])).getbbox())
-        self.assertIsNone(alpha.crop((192,0,size[0]-172,size[1])).getbbox())
+        self.assertIsNotNone(alpha.crop((0,0,196,size[1])).getbbox())
+        self.assertIsNone(alpha.crop((196,0,size[0]-172,size[1])).getbbox())
         self.assertIsNotNone(alpha.crop((size[0]-172,0,*size)).getbbox())
         scenes=[(tab['tabName'],tab['componentDefinition']) for tab in self.logical_pages]
         scenes.extend((name,scene) for name,scene in self.defs.items() if name.startswith('NativeMoreScene'))
@@ -1833,7 +1849,7 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertEqual(node['handle remapping']['map'],[])
                 self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
                 x,y,w,h=map(int,node['bounds']['bounds'].split())
-                self.assertEqual((x,x+w),(24,1256))
+                self.assertEqual((x,x+w),(22,1256))
                 self.assertEqual((w,h),size)
                 self.assertLessEqual(y+h,72)
                 self.assertGreaterEqual(y,0)
@@ -3047,12 +3063,13 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(canonical_links(new_links,new_mapping),canonical_links(old_links,old_mapping))
 
         browser_ids={self.params[i]['id'] for i in new_mapping
-                     if self.params[i]['id'].startswith(('browser.','ui.presets.'))}
+                     if self.params[i]['id'].startswith(('browser.','ui.presets.','visual.browserRowCategory.'))}
         expected_browser_ids={'browser.current','browser.count','ui.presets.open',
                               'browser.scroll','browser.searchCommand','browser.searchText',
                               'browser.categories','browser.categoryCommand','browser.categorySummary',
                               'ui.presets.searchOpen','ui.presets.categoriesOpen'}
         expected_browser_ids.update(f'browser.{kind}.{row}' for kind in ('row','load') for row in range(7))
+        expected_browser_ids.update(f'visual.browserRowCategory.{row}' for row in range(7))
         self.assertEqual(browser_ids,expected_browser_ids)
         for row in new_links['Screen Mode Q-Links']['map']:
             for index in row['Q-Links'].values():
@@ -3060,7 +3077,7 @@ class MpcSkinTests(unittest.TestCase):
                     self.assertNotIn(self.params[index]['id'],browser_ids)
 
         order=[(GROUPS.index(group(self.params[i])),i!=0,host_name(self.params[i]).casefold(),i)
-               for i in new_mapping]
+               for i in new_mapping if not self.params[i]['id'].startswith('visual.browserRowCategory.')]
         self.assertEqual(order,sorted(order))
         actual={self.params[i]['id']:group(self.params[i]) for i in new_mapping}
         for identity,expected in {

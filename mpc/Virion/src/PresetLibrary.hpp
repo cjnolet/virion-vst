@@ -44,6 +44,15 @@ struct VirionPresetLibrary {
         return 0;
     }
     static std::string categoryName(const VirionPresetEntry& entry){return categoryNames[categoryCode(entry)];}
+    static std::string categoryText(const VirionPresetEntry& entry) {
+        std::string text;
+        for(const auto code:entry.categories) {
+            if(code==0 || code>=categoryNames.size())continue;
+            if(!text.empty())text+=" / ";
+            text+=categoryNames[code];
+        }
+        return text;
+    }
     static std::string title(const VirionPresetEntry& entry) {
         const auto start=entry.user && entry.name.rfind("USER: ",0)!=0?entry.name.rfind(": ")+2:6;
         return entry.name.substr(std::min(start,entry.name.size()));

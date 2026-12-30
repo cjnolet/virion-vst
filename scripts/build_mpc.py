@@ -14,11 +14,28 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from zipfile import ZipFile
 
 from package_mpc_factory_xpl import FACTORY_PROGRAMS, PROFILE_FILE, PROFILE_MARKER
 
 ROOT=Path(__file__).resolve().parents[1]
 PROJECT=ROOT/'mpc/Virion'
+
+
+def runtime_skin_images(tui, walk):
+    image_keys=('/filmStrip','/image','/onImage','/offImage','/foregroundImage','/backgroundImage',
+                '/thumbImage','/revealedImage','/inactiveImage','/peakImage','/rmsImage')
+    return {value for path,value in walk(tui) if isinstance(value,str) and value and path.endswith(image_keys)}
+
+
+def verify_packaged_skin(archive, folder_name, walk):
+    prefix=f'{folder_name}/Plugin Skins/'
+    with ZipFile(archive) as package:
+        tui=json.loads(package.read(prefix+'TUI.json'))
+        names=set(package.namelist())
+        missing=sorted(name for name in runtime_skin_images(tui,walk) if prefix+name not in names)
+    if missing:
+        raise ValueError(f'{archive.name} is missing native skin images: '+', '.join(missing))
 
 
 def main():
@@ -156,8 +173,7 @@ def main():
         tui=json.loads((runtime_skins/'TUI.json').read_text())
         if tui['pageData']['componentDefinitions']['importFiles']:
             raise ValueError('The Virion native image budget requires its self-contained generated TUI')
-        image_keys=('/filmStrip','/image','/onImage','/offImage','/foregroundImage','/backgroundImage','/thumbImage','/revealedImage','/inactiveImage','/peakImage','/rmsImage')
-        images={value for path,value in sdk_validation.walk(tui) if isinstance(value,str) and value and path.endswith(image_keys)}
+        images=runtime_skin_images(tui,sdk_validation.walk)
         for image in runtime_skins.rglob('*.png'):
             if image.relative_to(runtime_skins).as_posix() not in images:image.unlink()
         from PIL import Image
@@ -275,11 +291,18 @@ def main():
         # Preserve the framework's required notice with the compiled plugin.
         shutil.copy2(PROJECT/'README.md',folder/'README.md')
     if args.package:
-        run([sys.executable,sdk/'tools/package.py',PROJECT])
+        version=json.loads((PROJECT/'plugin.json').read_text())['version']
+        dist=PROJECT/'dist'
+        dist.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=dist,prefix='.package-') as staging:
+            run([sys.executable,sdk/'tools/package.py',PROJECT,'--out',staging])
+            archive=Path(staging)/f'virion-{version}-mpc.zip'
+            verify_packaged_skin(archive,folder.name,sdk_validation.walk)
+            release=archive.replace(dist/archive.name)
+        print(f'Validated native skin assets in {release}')
         exporter=ROOT/'build/export-mpc-presets';states=ROOT/'build/mpc-preset-states'
         run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'scripts/export_mpc_presets.cpp','-o',exporter])
         run([exporter,states])
-        version=json.loads((PROJECT/'plugin.json').read_text())['version']
         run([sys.executable,ROOT/'scripts/package_mpc_presets.py','--states',states,
              '--plugin-folder','/media/Samsung USB/VST2 Plugins/FreqHeads - VST - Virion',
              '--out',PROJECT/'dist'/f'virion-{version}-category-presets.zip'])

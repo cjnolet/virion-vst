@@ -1,11 +1,13 @@
-"""Release preflight must preserve complete TI2 saturation resources."""
+"""Verify required resources in Virion builds and release archives."""
 import contextlib
 import importlib.util
 import io
+import json
 from pathlib import Path
 import sys
 import unittest
 from unittest import mock
+from zipfile import ZipFile
 
 from dsp_lab.workspace import audio_workspace
 
@@ -17,6 +19,23 @@ build=importlib.util.module_from_spec(spec);spec.loader.exec_module(build)
 
 
 class ResourcePreflightTests(unittest.TestCase):
+    def test_finished_archive_contains_slider_images(self):
+        images={'thumbImage':'preset-scroll-thumb.png','revealedImage':''}
+        # The SDK walker supplies the path of each field to the reference scan.
+        def walk(tui):
+            return (('/componentData/data/'+key,value) for key,value in tui.items())
+
+        with audio_workspace() as tmp:
+            archive=tmp/'virion-mpc.zip'
+            prefix='Virion/Plugin Skins/'
+            with ZipFile(archive,'w') as package:
+                package.writestr(prefix+'TUI.json',json.dumps(images))
+            with self.assertRaisesRegex(ValueError,'missing native skin images: preset-scroll-thumb.png'):
+                build.verify_packaged_skin(archive,'Virion',walk)
+            with ZipFile(archive,'a') as package:
+                package.writestr(prefix+'preset-scroll-thumb.png',b'test asset')
+            build.verify_packaged_skin(archive,'Virion',walk)
+
     def scenario(self,*,retained=None,fallback=None,explicit=None,legacy=False):
         with audio_workspace() as tmp:
             root=tmp/'source';project=root/'mpc/Virion';content=project/'Content';content.mkdir(parents=True)

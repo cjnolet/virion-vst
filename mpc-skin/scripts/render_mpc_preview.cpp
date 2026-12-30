@@ -69,6 +69,11 @@ int main(int argc,const char* argv[]) {
     for(const int page:{1,6,10})if(!capturePage(page)){std::cerr<<"Visual frame did not settle\n";return 2;}
     std::cout<<"{\"presets_checked\":"<<plugin->numPrograms()<<",\"program\":"<<std::quoted(plugin->programName(0))<<",\"browser_count\":"<<std::quoted(plugin->displayText(kBrowserCountIndex))<<",\"program_names\":[";
     for(int i=0;i<plugin->numPrograms();++i){if(i)std::cout<<',';std::cout<<std::quoted(plugin->programName(i));}
+    std::cout<<"],\"program_categories\":[";
+    for(int i=0;i<plugin->numPrograms();++i) {
+        if(i)std::cout<<',';
+        std::cout<<std::quoted(plugin->browserCategoryText(i));
+    }
     std::cout<<"],\"values\":[";
     for(int i=0;i<plugin->numParams();++i){if(i)std::cout<<',';std::cout<<std::setprecision(10)<<plugin->get(i);}
     std::cout<<"],\"soft_knobs\":[";

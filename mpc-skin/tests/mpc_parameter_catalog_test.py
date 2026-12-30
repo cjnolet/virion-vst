@@ -135,6 +135,7 @@ class ParameterCatalogTests(unittest.TestCase):
         expected_screens={page:(direction,canonical_links(links,source_index))
                           for page,(direction,links) in screens.items()}
         soft_knobs=[by_id[f'ui.qlink.{8+knob}'] for knob in range(3)]
+        row_categories=[by_id[f'visual.browserRowCategory.{row}'] for row in range(7)]
 
         for grouped in (True,False):
             with self.subTest(grouped=grouped):
@@ -146,10 +147,12 @@ class ParameterCatalogTests(unittest.TestCase):
                 self.assertEqual(mapping[0],0)
                 if grouped:
                     self.assertEqual(len(bound),len(mapping))
-                    sections=[GROUPS.index(group(self.parameters[index])) for index in mapping]
+                    self.assertEqual(mapping[-len(row_categories):],row_categories)
+                    existing=mapping[:-len(row_categories)]
+                    sections=[GROUPS.index(group(self.parameters[index])) for index in existing]
                     self.assertEqual(sections,sorted(sections))
                     for section in set(sections):
-                        names=[host_name(self.parameters[index]).casefold() for index,item in zip(mapping,sections)
+                        names=[host_name(self.parameters[index]).casefold() for index,item in zip(existing,sections)
                                if item==section and index!=0]
                         self.assertEqual(names,sorted(names))
                 self.assertFalse(any(self.parameters[index].get('retired') or

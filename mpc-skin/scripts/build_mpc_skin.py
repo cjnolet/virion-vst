@@ -31,7 +31,7 @@ import mpc_osc_overview
 import mpc_pitch_bend_settings
 import mpc_ti_matrix
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT=Path(__file__).resolve().parents[2]
 PROJECT=ROOT/'mpc/Virion'
@@ -337,16 +337,22 @@ def make_header_branding(out):
 
     virion = fitted_logo('virion-logo.png', (192, 56))
     freqheads = fitted_logo('freqheads-logo.png', (172, 44))
+    stroke = 2
+    mask = Image.new('L', (virion.width + 2 * stroke, virion.height + 2 * stroke))
+    mask.paste(virion.getchannel('A'), (stroke, stroke))
+    outlined = Image.new('RGBA', mask.size)
+    outlined.putalpha(mask.filter(ImageFilter.MaxFilter(2 * stroke + 1)))
+    outlined.alpha_composite(virion, (stroke, stroke))
 
     # The existing title slot becomes one inert image for both logos. Keep its
-    # center transparent so page titles and live Settings readouts can cross it.
+    # center transparent and pad just enough to keep both marks in place.
     left, right = 24, 1256
     height = max(virion.height, freqheads.height)
-    strip = Image.new('RGBA', (right - left, height))
-    strip.alpha_composite(virion, (0, (height - virion.height) // 2))
-    strip.alpha_composite(freqheads, (strip.width - freqheads.width, (height - freqheads.height) // 2))
+    strip = Image.new('RGBA', (right - left + stroke, height + 2 * stroke))
+    strip.alpha_composite(outlined, (0, (height - virion.height) // 2))
+    strip.alpha_composite(freqheads, (strip.width - freqheads.width, stroke + (height - freqheads.height) // 2))
     strip.save(out / HEADER_BRANDING, optimize=True)
-    return left, (72 - height) // 2, strip.width, height
+    return left - stroke, (72 - height) // 2 - stroke, strip.width, strip.height
 
 
 def build(sdk, *, native_tabs=False):

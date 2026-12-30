@@ -946,6 +946,7 @@ def generate_header(parameters):
         for key,cpp in [('category','Category'),('page','Page'),('previous','Previous'),('next','Next'),('current','Current'),('count','Count'),('status','Status'),('scroll','Scroll'),('searchCommand','SearchCommand'),('searchText','SearchText'),('categories','Categories'),('categoryCommand','CategoryCommand'),('categorySummary','CategorySummary')]:
             lines.append(f'constexpr int kBrowser{cpp}Index={byid["browser."+key]};')
         lines.append('inline constexpr std::array<int,21> kBrowserRows{'+','.join(str(byid[f'browser.row.{i}']) for i in range(21))+'};')
+        lines.append('inline constexpr std::array<int,7> kBrowserRowCategories{'+','.join(str(byid[f'visual.browserRowCategory.{i}']) for i in range(7))+'};')
         lines.append('inline constexpr std::array<int,21> kBrowserLoads{'+','.join(str(byid[f'browser.load.{i}']) for i in range(21))+'};')
         lines.append(f'constexpr int kBrowserCommandIndex={byid["browser.command"]};')
         lines.append(f'constexpr int kBrowserSearchOpenIndex={byid["ui.presets.searchOpen"]};')
@@ -1381,6 +1382,12 @@ def main():
         if not any(p['id']==identity for p in parameters):
             parameters.append(dict(id=identity,name=name,kind=kind,min=0,max=maximum,
                                    default=0,scale=1,unit='',readonly=True))
+    existing={p['id'] for p in parameters}
+    for row in range(7):
+        identity=f'visual.browserRowCategory.{row}'
+        if identity not in existing:
+            parameters.append(dict(id=identity,name=f'Preset Row {row+1} Categories',kind='float',
+                                   min=0,max=8192,default=0,scale=1,unit='',readonly=True))
     schema.write_text(json.dumps(parameters,indent=2)+'\n');generate_header(parameters)
     print(f'{len(fields)} native fields, {len(parameters)} total parameters; every native field bound.')
 

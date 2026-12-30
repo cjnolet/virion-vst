@@ -2474,6 +2474,7 @@ void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
     for(const int index:kNativeTableSingleParameters)transient[size_t(index)]=true;
     for(const auto& source:kNativeTablePathParameters)for(const int index:source)transient[size_t(index)]=true;
     for(const int index:kBrowserRows)transient[size_t(index)]=true;
+    for(const int index:kBrowserRowCategories)transient[size_t(index)]=true;
     transient[size_t(kBrowserCategoryIndex)]=true;transient[size_t(kBrowserPageIndex)]=true;
     transient[size_t(kBrowserCountIndex)]=true;transient[size_t(kBrowserStatusIndex)]=true;
     transient[size_t(kBrowserCommandIndex)]=true;
@@ -2513,8 +2514,11 @@ void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
     auto subject=std::make_unique<Virion>(false),reference=std::make_unique<Virion>(false);
     std::array<float,kParamCount> preserved{};
     for(int index=0;index<kUIPageIndex;++index)if(transient[size_t(index)]) {
-        preserved[size_t(index)]=float((index%13)+1)/16;
-        subject->setNormalised(index,preserved[size_t(index)]);
+        if(index==kBrowserCountIndex)preserved[size_t(index)]=subject->getNormalised(index);
+        else {
+            preserved[size_t(index)]=float((index%13)+1)/16;
+            subject->setNormalised(index,preserved[size_t(index)]);
+        }
     }
     subject->set(kUIPageIndex,2);subject->set(kUINavigationOpenIndex,1);
     subject->setProgram(17);
@@ -5278,15 +5282,33 @@ void testCompactPresetCategories() {
               "the compact plugin restores the saved state chunk");
     };
     constexpr size_t visibleRows=7;
+    const auto& categoryNames=plugin.param(kBrowserCategoryIndex).choices;
+    const auto categoryName=[&](unsigned code)->std::string {
+        const size_t index=size_t(code)+2;
+        return code && index<categoryNames.size()?categoryNames[index]:"";
+    };
+    const auto expectedCategory=[&](int program)->std::string {
+        if(program<0)return {};
+        const auto codes=library.entries[size_t(program)].categories;
+        const auto first=categoryName(codes[0]),second=categoryName(codes[1]);
+        if(first.empty())return second;
+        return second.empty()?first:first+" / "+second;
+    };
     const auto bottom=[](const auto& entries) {return entries.size()>visibleRows?entries.size()-visibleRows:0;};
     const auto viewMatches=[&](const std::vector<int>& entries,size_t top) {
         if(plugin.getInt(kBrowserCountIndex)!=int(entries.size()) ||
            host.values[kBrowserCountIndex].load()!=plugin.getNormalised(kBrowserCountIndex))return false;
         for(size_t row=0;row<visibleRows;++row) {
-            const int index=kBrowserRows[row];
+            const int index=kBrowserRows[row],category=kBrowserRowCategories[row];
             const size_t offset=top+row;
             const int value=offset<entries.size()?entries[offset]+1:0;
-            if(plugin.getInt(index)!=value || host.values[size_t(index)].load()!=plugin.param(index).toNormalised(float(value)))return false;
+            const float normal=plugin.param(index).toNormalised(float(value));
+            if(plugin.getInt(index)!=value || host.values[size_t(index)].load()!=normal ||
+               host.values[size_t(category)].load()!=normal)return false;
+            const int physical=plugin.hostParameter(category);
+            char categoryText[64]{};
+            effect->dispatcher(effect,effGetParamDisplay,physical,0,categoryText,0);
+            if(effect->getParameter(effect,physical)!=normal || categoryText!=expectedCategory(value-1))return false;
         }
         return true;
     };
@@ -5302,7 +5324,6 @@ void testCompactPresetCategories() {
     check(wait([&]{return viewMatches(ordered,bottom(ordered));}) && effect->getParameter(effect,scrollbar)==0.f,
           "dragging the thumb down reaches the final seven presets");
 
-    const auto& categoryNames=plugin.param(kBrowserCategoryIndex).choices;
     const int lead=int(std::find(categoryNames.begin(),categoryNames.end(),"Lead")-categoryNames.begin());
     const int bass=int(std::find(categoryNames.begin(),categoryNames.end(),"Bass")-categoryNames.begin());
     check(lead>0 && bass>0 && size_t(std::max(lead,bass))<library.categories.size(),"the factory catalogue has Lead and Bass categories");
@@ -5340,6 +5361,20 @@ void testCompactPresetCategories() {
           "a case-insensitive search narrows the category results through the compact host");
     check(plugin.displayText(kBrowserCountIndex)==std::to_string(matching.size())+" of "+std::to_string(ordered.size())+" presets" &&
           plugin.currentProgram()==original,"search displays both counts without selecting a preset");
+    const std::string emptyQuery="~!~";
+    check(std::none_of(combined.begin(),combined.end(),[&](int program) {
+        return VirionPresetLibrary::searchTitle(library.entries[size_t(program)]).find(emptyQuery)!=std::string::npos;
+    }),"the blank-row fixture has no matching title");
+    write(kBrowserSearchOpenIndex,1);
+    write(kBrowserSearchCommandIndex,127);
+    for(unsigned char letter:emptyQuery)write(kBrowserSearchCommandIndex,letter);
+    write(kBrowserSearchOpenIndex,0);
+    check(wait([&]{return viewMatches({},0);}),"no matches clear all seven native title and category labels");
+    for(size_t row=0;row<visibleRows;++row)
+        check(host.parameterCallbacks[size_t(kBrowserRows[row])].load()==
+              host.parameterCallbacks[size_t(kBrowserRowCategories[row])].load(),
+              "each title notification has a matching category notification");
+
     write(kBrowserSearchOpenIndex,1);
     write(kBrowserSearchCommandIndex,127);
     write(kBrowserSearchOpenIndex,0);
@@ -5358,7 +5393,8 @@ void testCompactPresetCategories() {
     drag(1.f);
     const auto scrolled=plugin.visualWorkerTick();
     check(wait([&]{return plugin.visualWorkerTick()>=scrolled+3;}),"the display worker prepares the scrolled rows");
-    check(viewMatches(combined,last),"pending rows remain at the last display values until the host receives the update");
+    check(viewMatches(combined,last),
+          "pending rows and their category text remain at the last delivered viewport until the host receives the update");
     write(action,1);
     drag(0.f);
     plugin.deferHostUpdatesForTest(false);
@@ -5368,6 +5404,12 @@ void testCompactPresetCategories() {
     drag(0.f);
     check(wait([&]{return viewMatches(combined,last);}),"the filtered view can be reopened and scrolled after a selection");
     auto project=save(0);
+    for(const int category:kBrowserRowCategories) {
+        const auto& id=plugin.param(category).id;
+        check(std::search(project.begin(),project.end(),id.begin(),id.end())==project.end() &&
+              std::search(preset.begin(),preset.end(),id.begin(),id.end())==preset.end(),
+              "derived row category labels do not enter project or preset chunks");
+    }
 
     restore(1,preset);
     write(kUIBrowserOpenIndex,1);
@@ -5477,12 +5519,28 @@ void testCompactHostParameters() {
                          kBrowserSearchCommandIndex,kBrowserSearchTextIndex,kBrowserSearchOpenIndex,
                          kBrowserCategoriesIndex,kBrowserCategoryCommandIndex,kBrowserCategorySummaryIndex,
                          kBrowserCategoriesOpenIndex})checkBrowserControl(index);
+    const int countHost=plugin.hostParameter(kBrowserCountIndex);
+    const float presetCount=effect->getParameter(effect,countHost);
+    effect->setParameter(effect,countHost,1.f);
+    check(effect->getParameter(effect,countHost)==presetCount,
+          "the catalogue count rejects host writes before the browser opens");
     for(size_t row=0;row<kBrowserRows.size();++row) {
         if(row<7) {
             checkBrowserControl(kBrowserRows[row]);
             checkBrowserControl(kBrowserLoads[row]);
         } else check(plugin.hostParameter(kBrowserRows[row])<0 && plugin.hostParameter(kBrowserLoads[row])<0,
                      "legacy row pairs beyond the seven visible results remain internal");
+    }
+    for(const int index:kBrowserRowCategories) {
+        checkBrowserControl(index);
+        const int physical=plugin.hostParameter(index);
+        const float normal=effect->getParameter(effect,physical);
+        char before[64]{},after[64]{};
+        effect->dispatcher(effect,effGetParamDisplay,physical,0,before,0);
+        effect->setParameter(effect,physical,normal<.5f?1.f:0.f);
+        effect->dispatcher(effect,effGetParamDisplay,physical,0,after,0);
+        check(effect->getParameter(effect,physical)==normal && std::strcmp(before,after)==0,
+              "host writes cannot alter a preset row category readback");
     }
     for(const int index:{kBrowserCategoryIndex,kBrowserPageIndex,kBrowserPreviousIndex,kBrowserNextIndex,kBrowserCommandIndex})
         check(plugin.hostParameter(index)<0,"legacy category and paging actions remain internal");

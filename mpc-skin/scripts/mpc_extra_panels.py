@@ -126,8 +126,13 @@ def browser(c):
         c.draw.rounded_rectangle((x,88,x+w,144),radius=7,fill=PANEL,outline=EDGE)
     c.slots.append(dict(index=category,x=24,y=88,w=280,h=56,style='browser'))
 
+    search_icon=ui.entry('Magnifying glass','Image',
+                         ui.obj(('version',2),('imageType','Regular'),('colour','0'),
+                                ('image','preset-search-icon.png')),
+                         '0 0 20 20','No','Show','Always')
     search=entry(b['browser.searchText'],'PresetSearchBox',[
-        c.label('Search text',None,'16 0 1102 48',26,'fff4f3ef','Value'),
+        caption_layer('PresetSearchIcon',[search_icon],'16 14 20 20'),
+        c.label('Search text',None,'48 0 1070 48',26,'fff4f3ef','Value'),
         c.label('Keyboard hint','ABC','1148 0 64 48',16,'ffb8bac0',align='right verticallyCentred')],
         '0 4 1232 48',toggle(search_open),background='ff212225')
     when(search,categories_closed,ui)
@@ -137,7 +142,10 @@ def browser(c):
         load=b[f'browser.load.{row}']
         y=64+46*row
         key=f'BrowserRow{row}'
-        kids=[c.label('preset name',None,'16 0 1126 44',21,'fff4f3ef','Value'),
+        row_category=f"Parameter {b[f'visual.browserRowCategory.{row}']}"
+        kids=[c.label('preset name',None,'16 0 774 44',21,'fff4f3ef','Value'),
+              ui.entry('preset category','Label',ui.label_data('Value','ffaeb0b7',18,'right verticallyCentred'),
+                       '806 0 336 44','No','Show','Always',remap=[('Data',row_category)]),
               ui.entry('preset divider','Separator',
                        ui.obj(('version',1),('colour','ff303236'),('separatorType',1)),
                        '16 44 1135 1','No','Show','Always')]
@@ -235,6 +243,13 @@ def browser(c):
 
 
 def assets(out,font):
+    # Supersample the thin outline to keep it readable at native screen size.
+    search_icon=Image.new('RGBA',(80,80))
+    draw=ImageDraw.Draw(search_icon)
+    draw.line((48,48,67,67),fill=MUTED,width=9)
+    draw.ellipse((63,63,71,71),fill=MUTED)
+    draw.ellipse((9,9,54,54),outline=MUTED,width=8)
+    search_icon.resize((20,20),Image.Resampling.LANCZOS).save(out/'preset-search-icon.png')
     thumb=Image.new('RGBA',(32,60),'#747882')
     ImageDraw.Draw(thumb).rounded_rectangle((1,1,30,58),radius=7,fill='#c3c6ce')
     thumb.save(out/'preset-scroll-thumb.png')
