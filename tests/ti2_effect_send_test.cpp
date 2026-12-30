@@ -62,38 +62,70 @@ int main(){
             assert(x.left==y.left&&x.right==y.right);
         }
     }
-    // The imported Feedback modes alter only the dry gain. A baseline with
-    // the same input and mix witnesses the unchanged wet response, including
-    // the selective reverb model and its history across live Send edits.
+
+    // A full-wet twin witnesses the same wet history during Send smoothing.
+    // Swap only the table at an unchanged Send to exercise cache invalidation.
     for(double rate:{44100.,48000.})for(unsigned mode:{1u,2u,3u})
       for(bool imported:{false,true})for(bool selective:{false,true}){
-        Effects baseline,candidate;
-        baseline.prepare(rate);candidate.prepare(rate);
+        Effects candidate, pureWet;
+        candidate.prepare(rate);pureWet.prepare(rate);
         candidate.setTI2SendCurve(&t.sustain);
-        if(selective){
-            const auto module=Effects::tiLegacyModuleForMatrixDestination(110);
-            baseline.setTILegacyModules(module);candidate.setTILegacyModules(module);
-        }
+        const auto module=selective?Effects::tiLegacyModuleForMatrixDestination(110):0u;
+        candidate.setTILegacyModules(module);pureWet.setTILegacyModules(module);
         EffectsSettings s;
         s.chorusMix=s.distortionMix=s.delayMix=0.;
         s.reverbMode=std::uint8_t(mode);
         s.reverbType=3;
-        for(unsigned raw:{0u,96u,29u,113u,127u,0u,65u}){
-            s.reverbMix=raw/127.;
-            baseline.setSettings(s,120,true,imported);candidate.setSettings(s,120,true,imported);
-            const auto dryWeight=ti2::effectSendWeights(t.sustain,s.reverbMix,false)[0];
-            const bool changed=imported && mode>=2 && raw>0;
-            for(unsigned i=0;i<4096;++i){
-                const Stereo input{.04*std::sin(i*.17),.03*std::cos(i*.09)};
-                const auto old=baseline.process(input),actual=candidate.process(input);
-                if(changed){
-                    const double delta=dryWeight-(1.-s.reverbMix);
-                    assert(std::abs(actual.left-(old.left+input.left*delta))<1e-15);
-                    assert(std::abs(actual.right-(old.right+input.right*delta))<1e-15);
-                } else {
-                    assert(actual.left==old.left&&actual.right==old.right);
-                }
+        s.reverbPredelayMs=13.;
+        s.reverbFeedback=.27;
+        s.reverbMix=1.;
+        pureWet.setSettings(s,120,true,imported);
+        s.reverbMix=56./127.;
+        candidate.setSettings(s,120,true,imported);
+        Smoother send;
+        send.prepare(rate);
+        send.reset(s.reverbMix);
+        auto other=t.sustain;
+        for(unsigned i=1;i+1<other.size();++i)other[i]/=2;
+        const auto* table=&t.sustain;
+        bool wetHeard=false;
+        for(unsigned i=0;i<12000;++i){
+            if(i==3000){
+                table=&other;
+                candidate.setTI2SendCurve(table);
             }
+            if(i==5000 || i==9000){
+                s.reverbMix=(i==5000?110.:24.)/127.;
+                send.target(s.reverbMix);
+                candidate.setSettings(s,120,false,imported);
+            }
+            const Stereo input{.04*std::sin(i*.17),.03*std::cos(i*.09)};
+            const auto wet=pureWet.process(input);
+            const auto actual=candidate.process(input);
+            const double mix=send.next();
+            const auto w=ti2::effectSendWeights(*table,mix,false);
+            const Stereo expected=imported
+                ? Stereo{input.left*w[0]+wet.left*w[1],input.right*w[0]+wet.right*w[1]}
+                : Stereo{input.left+mix*(wet.left-input.left),input.right+mix*(wet.right-input.right)};
+            if(std::abs(actual.left-expected.left)>1e-15 ||
+               std::abs(actual.right-expected.right)>1e-15){
+                std::cerr<<"Room Send oracle mismatch at "<<rate<<" Hz, mode "<<mode
+                         <<", imported "<<imported<<", selective "<<selective
+                         <<", frame "<<i<<"\n";
+                return 2;
+            }
+            wetHeard|=std::abs(wet.left)+std::abs(wet.right)>1e-5;
+        }
+        assert(wetHeard);
+        s.reverbMix=0.;
+        candidate.setSettings(s,120,true,imported);
+        const auto bypass=candidate.process({.125,-.25});
+        assert(bypass.left==.125 && bypass.right==-.25);
+        s.reverbMix=64./127.;
+        candidate.setSettings(s,120,true,imported);
+        for(unsigned i=0;i<4096;++i){
+            const auto quiet=candidate.process({});
+            assert(quiet.left==0. && quiet.right==0.);
         }
     }
     // A clocked imported room delays the wet input. An ordinary room fed the
@@ -178,5 +210,5 @@ int main(){
     assert(e.setTI2EffectSends(true));e.prepare(48000);e.noteOn(60,100);
     assert(!e.setTI2EffectSends(false));assert(e.activeVoices()==1);
     e.panic();assert(e.setTI2EffectSends(false));
-    std::cout<<"PASS: Send signed endpoints, continuous controls, Feedback reverb dry gain, excluded modes and setup guards\n";
+    std::cout<<"PASS: Send signed endpoints, continuous controls, Room and Feedback reverb Send weights, excluded modes and setup guards\n";
 }

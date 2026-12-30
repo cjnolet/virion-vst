@@ -466,16 +466,15 @@ public:
             }
         }
         const Stereo wetReturn=useTIReverb?extended_.processTIReverbColor({wet[0],wet[1]}):Stereo{wet[0],wet[1]};
-        if (legacySendCurve_ && importedTI_ &&
-            (baseSettings_.reverbMode==2 || baseSettings_.reverbMode==3)) {
-            // The Feedback modes use the recovered dry coefficient. The
-            // existing wet response and its gain are independent of this law.
+        if (legacySendCurve_ && importedTI_) {
+            // The paired TI weights scale the dry and existing wet outputs.
             if (legacyFeedbackReverbMix_!=c[reverbMix]) {
                 legacyFeedbackReverbMix_=c[reverbMix];
-                legacyFeedbackReverbDry_=extended_.tiReverbDryWeight(legacyFeedbackReverbMix_);
+                legacyReverbWeights_=extended_.tiReverbSendWeights(legacyFeedbackReverbMix_);
             }
-            return {result.left*legacyFeedbackReverbDry_+wetReturn.left*c[reverbMix],
-                    result.right*legacyFeedbackReverbDry_+wetReturn.right*c[reverbMix]};
+            const double wetWeight=legacyReverbWeights_[1];
+            return {result.left*legacyReverbWeights_[0]+wetReturn.left*wetWeight,
+                    result.right*legacyReverbWeights_[0]+wetReturn.right*wetWeight};
         }
         return {blend(result.left,wetReturn.left,c[reverbMix]),blend(result.right,wetReturn.right,c[reverbMix])};
     }
@@ -575,7 +574,7 @@ private:
     bool researchModels_=false,importedTI_=false,staticEqualizer_=false;
     bool legacySendCurve_ = false;
     double legacyDelayMix_=-1.;std::array<double,2> legacyDelaySend_{};
-    double legacyFeedbackReverbMix_=-1.,legacyFeedbackReverbDry_=1.;
+    double legacyFeedbackReverbMix_=-1.;std::array<double,2> legacyReverbWeights_{};
     enum Control : std::size_t { drive, distortionMix, chorusRate, chorusDepth, chorusMix,
         delayTime, delayFeedback, delayMix, reverbSize, reverbDamping, reverbMix, controlCount };
     static double blend(double dry, double wet, double mix) { return dry + mix * (wet - dry); }

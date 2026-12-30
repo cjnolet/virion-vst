@@ -1215,6 +1215,9 @@ private:
         return patch.filterRouting==FilterRouting::serial6 ||
             (!useCurrentTI2FilterModel(patch) && patch.ti2Serial6);
     }
+    static bool usesRecoveredSplitPan(const Patch& patch) noexcept {
+        return independentSplitFilters(patch) && patch.ti2OscillatorMix && patch.ti2PitchControls;
+    }
     bool useSplitFilters(const Patch& patch) const noexcept {
         return independentSplitFilters(patch) ||
             (patch.filterRouting==FilterRouting::split &&
@@ -3411,9 +3414,11 @@ private:
             const bool fullSyncPressure=hyperSync && slot.source==2 &&
                 (destination==16 || destination==18);
             const bool fullNoiseLfo=slot.source==22 && destination==23;
+            const bool fullSplitSpreadWheel=slot.source==3 && destination==60 && usesRecoveredSplitPan(patch_);
             // These original depth writers expand their positive endpoint.
             const auto amount=slot.amounts[leg];
-            const double baseDepth=amount==63 && (fullSyncPressure || fullNoiseLfo)?1.:amount/64.;
+            const double baseDepth=amount==63 && (fullSyncPressure || fullNoiseLfo || fullSplitSpreadWheel)
+                ? 1. : amount/64.;
             const auto depth=std::clamp(baseDepth+amountOffsets[address],-1.,1.);
             const auto contribution=sources[row]*depth;
             // These receivers add a signed depth to the raw filter control.
@@ -4320,15 +4325,18 @@ private:
             const auto spread = std::clamp(c[unisonSpread] + mod.ti(60), 0., 1.);
             const double voicePan = c[pan] + mod.pan;
             if(splitFiltersForVoice) {
-                const double panPosition = std::clamp(voicePan + position * spread, -1.0, 1.0);
+                const bool recoveredPan = usesRecoveredSplitPan(patch_);
+                const double panPosition = std::clamp(voicePan + (recoveredPan ? 0.0 : position * spread), -1.0, 1.0);
                 constexpr int32_t panCenter=0x50c49c;
-                // $50444 supplies a quarter-scale left/right offset to the
-                // same piecewise pan profile used by the ordinary voice mixer.
+                // Ordinary TI Split applies opposite twice-Spread offsets to
+                // the two filter outputs, independent of the unison lane index.
                 const double panOffset = patch_.ti2OscillatorMix ?
                     ti2::rawPanWord(patch_.ti2PanRaw)/8388608.0-(int(patch_.ti2PanRaw)-64)/64.0 : 0.0;
                 const auto basePan=int32_t(std::llround(std::clamp(panPosition+panOffset,-1.0,0x7fffff/8388608.0)*8388608.0));
-                const auto firstPan=ti2::unisonPan(basePan,0x400000,-0x200000);
-                const auto secondPan=ti2::unisonPan(basePan,0x400000,0x200000);
+                const auto spreadWord = recoveredPan ? int32_t(std::llround(spread * 8388608.0)) : 0x400000;
+                const int32_t splitIndex = recoveredPan ? 0x800000 : 0x200000;
+                const auto firstPan=ti2::unisonPan(basePan,spreadWord,-splitIndex);
+                const auto secondPan=ti2::unisonPan(basePan,spreadWord,splitIndex);
                 const auto indexWord=ti2::rawUnisonIndex(unsigned(count),unsigned(index));
                 const double taper=patch_.ti2UnisonMix ? ti2::unisonAmplitude(int64_t{0x400000}*(int64_t{1}<<24),indexWord)/4194304.0 : 1.0;
                 lane.panLeft=taper*firstPan.left/panCenter;

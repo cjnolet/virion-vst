@@ -181,6 +181,51 @@ int main(){
   check(second!=renderSplit(split,false,37),"Filter 2 cutoff changes the OSC2 Split output");
   split.unison=UnisonCount::two;
   check(renderSplit(split,false,256)==renderSplit(split,true,37),"shared filter preference preserves Split lane histories");
+
+  split.ti2OscillatorMix=true;
+  split.ti2PitchControls=true;
+  split.tiModulation.enabled=true;
+  split.ti2PanRaw=64;
+  split.ti2UnisonSpreadRaw=0;
+  split.unisonStereoSpread=0.;
+  split.unison=UnisonCount::one;
+  split.filterBalance=.5;
+  split.cutoffHz=split.cutoff2Hz=16000.;
+  split.gain=.0625;
+  split.tiModulation.slots[0]={3,{{60,0,0}},{{63,0,0}}};
+  for(double rate:{44100.,48000.})for(unsigned source:{0u,1u}){
+   split.oscillatorMix=double(source);
+   auto live=std::make_unique<Engine>();
+   check(live->setPatch(split),"TI Split live Spread patch configures");
+   live->prepare(rate);
+   live->noteOn(69,100);
+   std::array<float,256> left{},right{};
+   const auto settled=[&](double wheel){
+    live->modWheel(wheel);
+    for(unsigned block=0;block<64;++block)live->render(left.data(),right.data(),left.size());
+   };
+   settled(0.);
+   check(left==right && energy(left)>1e-12,"live TI Split Spread starts at center");
+   const auto& audible=source==0?left:right;
+   const auto& quiet=source==0?right:left;
+   const auto checkQuarter=[&](int depth,double scale,const char* message){
+    split.tiModulation.slots[0].amounts[0]=int8_t(depth);
+    check(live->setPatch(split),"live Split depth transition configures");
+    constexpr auto wheel=32./127.;
+    settled(wheel);
+    constexpr double center=0x50c49c;
+    const double offset=2.*wheel*scale;
+    const double expected=(1.-offset)/(1.+offset*(8388608.-center)/center);
+    check(std::abs(std::sqrt(energy(quiet)/energy(audible))-expected)<1e-5,message);
+   };
+   checkQuarter(62,62./64.,"TI Split ordinary wheel depth keeps the signed /64 scale");
+   checkQuarter(63,1.,"TI Split maximum wheel depth reaches the full measured quarter-wheel response");
+   settled(1.);
+   check(energy(audible)>1e-12 && energy(quiet)<1e-14,
+         "live TI Split Spread pushes the held source to its pan endpoint");
+   settled(0.);
+   check(left==right && energy(left)>1e-12,"live TI Split Spread returns to center");
+  }
  }
  Engine routedA,routedB,legacyMix;
  check(routedA.setTI2FilterTables(mixTables)&&routedB.setTI2FilterTables(mixTables)&&
