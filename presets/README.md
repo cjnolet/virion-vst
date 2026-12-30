@@ -1,19 +1,15 @@
-# Default preset library
+# Virion presets
 
-`factory.json` selects **Virus TI EDM Soundbank 2015** as the default bank and
-indexes all 256 original patch names/program numbers. Both MIDI banks in
-`ti-edm/` are unmodified copies from the user-supplied
-`Virus_TI_EDM_Soundbank_2015.zip`; source and file checksums are recorded in the
-index. Both banks contain 128 TI single-preset dumps. All framing and both
-checksums of every patch have been validated.
+The **Virus TI EDM Soundbank 2015** library contains 256 presets in
+[EDM Soundbank 1](ti-edm/EDM-Soundbank-1.mid) and
+[EDM Soundbank 2](ti-edm/EDM-Soundbank-2.mid). The native factory sounds are
+Init, Pluck, Pad, Bass, Brass, and Motion.
 
-Native playback is being implemented and remains marked `pending_validation`.
-Catalog inclusion does not establish correct playback: each patch must pass
-native import, required-feature checks and TI2 reference validation. The six
-existing native diagnostic patches remain available for engine tests.
-Input and Vocoder TI presets are temporarily excluded from the runtime preset
-library, including user banks under `Virion/Patches/`. This checks both category
-tags and active Input/Vocoder modes. All 256 bundled EDM presets remain available.
-See the [MPC user guide's preset compatibility limitations](../mpc/Virion/README.md#preset-compatibility-limitations).
+- **Desktop VST3.** The native sounds are in the DAW's **Preset** selector.
+  [Enable the EDM library](../desktop/README.md#optional-ti2-resources-and-edm-presets).
+- **MPC Standalone.** Browse the factory library in Virion's preset selector.
+  To add your own presets, use the **Virion/Patches** folder on your MPC drive.
+  [Presets and user files](../mpc/Virion/README.md#presets-and-user-files).
 
-Firmware and reconstructed firmware data are not included.
+Some TI presets require local resource files or sound different from the
+original. [Preset compatibility](../mpc/Virion/README.md#preset-compatibility-limitations)
