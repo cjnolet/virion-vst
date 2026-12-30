@@ -1,10 +1,15 @@
 # Virion native sound engine
 
-Virion has an original C++17 subtractive synthesis engine with a complete signal
-path from note events through stereo effects. It renders without firmware or a
-plugin SDK. An [experimental MPC adapter and native skin](../mpc/Virion/README.md)
-now expose the native engine on standalone hardware. A VST3 adapter, MPC XL hardware
-validation and full Virus sound compatibility remain outstanding.
+Virion has a shared C++17 subtractive synthesis engine with a signal path
+from note events through stereo effects. It renders independently of a plugin
+host, firmware or a plugin SDK.
+
+- **MPC Standalone** uses the engine through the existing MPC external plugin
+  adapter. The device package contains ARM32 and ARM64 binaries and a native
+  touchscreen skin. See the [MPC Standalone guide](../mpc/Virion/README.md).
+- **Desktop VST3** exposes the same engine as a stereo DAW instrument with
+  MIDI, host parameter automation, tempo sync, and patch state. See the
+  [desktop VST3 guide](../desktop/README.md) for build and installation.
 
 ## Single-mode scope
 
@@ -22,7 +27,8 @@ implemented controls from remaining DSP and behavior work.
 
 ## Build, listen and save patches
 
-Requires Make and a C++17 compiler on Linux or macOS, plus Python 3 for CLI tests:
+Requires Make and a C++17 compiler on Linux or macOS, plus Python 3 for CLI
+tests and the [pinned DSP Lab headers](DSP_LAB.md#install-the-experiment-tools).
 
 ```sh
 make all test demo
@@ -310,10 +316,19 @@ CI compiles all checks with AddressSanitizer/UndefinedBehaviorSanitizer and expo
 the listening WAVs. Local sanitizer runs disable LeakSanitizer because this
 environment uses ptrace; memory-access and undefined-behavior checks remain on.
 
-Remaining work includes MPC hardware UI/control validation, a VST3 adapter,
-target-device performance tests, remaining TI oscillator/effect models, smoother
-discrete changes, and complete Virus-to-native parameter conversion and sound matching. The native engine's
-complete signal path does not establish complete Virus TI feature compatibility.
+### Plugin validation
+
+The MPC build exercises parameter state, preset loading, native audio rendering,
+and the Engine Thread in the SDK test host. Device playback, touchscreen behavior,
+and callback deadlines are qualified separately. See the
+[MPC build and verification guide](../mpc/Virion/README.md#build-and-verification).
+
+The desktop build runs Steinberg's validator against the VST3 bundle. Its
+adapter segments rendering at MIDI and automation offsets and applies project
+state through the shared preset parser. It uses a streaming output converter
+when a local resource profile requires a 48 kHz synthesis rate. See
+[desktop VST3 build and validation](../desktop/README.md#build-from-source).
+Full Virus TI2 sound compatibility remains in development.
 
 ## Reference and CPU comparison
 

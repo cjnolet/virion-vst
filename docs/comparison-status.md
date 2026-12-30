@@ -156,8 +156,8 @@ Validation on 2026-12-18:
   formula-generated lookup entries match; three model command streams parse;
   six malformed inputs are rejected. This is not an audio equivalence test.
 - Official Ostirus 2.2.30 test console produces non-silent TI2 audio with the
-  supplied firmware. The offline VST3 path initially returned silence and is
-  not used as evidence of CPU savings.
+  supplied firmware. The offline OsTIrus VST3 path initially returned silence and provides no
+  evidence of CPU savings.
 
 ## Initial native CPU baseline (before oscillator/arp/wavetable expansion)
 
@@ -180,7 +180,7 @@ not peak callback timings or MPC results. A calibrated matching native patch
 is required before claiming a sound-matched reduction. CPU differences at the current
 unequal feature sets do not establish lower CPU at the same sound.
 
-## Still required for TI2 compatibility
+## Historical TI2 compatibility gaps
 
 Reference parameter/time/gain calibration and repeatable matching-patch audio
 comparisons are unfinished. Firmware-compatible filter coefficients, nonlinear
@@ -189,8 +189,10 @@ HyperSaw, grain/formant/Wave PWM oscillator transformations, vocoder, complete
 modulation and effects parity, multitimbral operation, and accurate Virus-to-native
 parameter conversion remain development work. Native FM/sync/unison and a wavetable
 player now exist, but their TI transfer functions remain unverified. Native effects are original
-algorithms, not verified TI models. MPC/VST3 adapters and target hardware
-measurements are also outstanding.
+algorithms with incomplete TI model verification. This early checkpoint predates
+the MPC Standalone and desktop VST3 adapters. The historic reference-host
+results below concern OsTIrus. Virion's
+[current platform guides](../README.md#plugin-platforms) describe its wrappers.
 
 See [comparison instructions](../comparison/README.md) for reproduction.
 
@@ -202,8 +204,8 @@ banks are included as requested; extracted edit-buffer SysEx stays local. The ca
 unsupported synthesis modes rather than substituting other sounds.
 
 A renderer linked directly to the Ostirus 2.2.30 TI2 core successfully loads
-these patches. This avoids the failing plugin hosts: VST3 returned silence;
-the approved out-of-sandbox Audio Unit run crashed during initialization.
+these patches. This uses the OsTIrus core for both reference audio and timing. The OsTIrus VST3
+host returned silence, and its Audio Unit run crashed during initialization.
 The direct core runs with offline processing enabled and the original patch
 settings. It excludes plugin GUI/host/resampler overhead.
 

@@ -1,12 +1,46 @@
 # FreqHeads Virion
 
-The current [Single-mode capability checkpoint](docs/research/ti2-capability-completion.md)
-adds recovered velocity controls, matrix initial-phase routing, independent
-Unison LFO phase and legacy TI patch upgrading. All 256 EDM presets remain available; complete TI2 Single-mode
-coverage and sound matching remain unfinished. Firmware and sampled resources
-stay local.
+Virion is a native synthesizer inspired by the Access Virus TI. It plays and
+converts Virus TI presets and uses one C++17 synthesis engine for its plugin
+targets. The repository is [freqheads/virion-vst](https://github.com/freqheads/virion-vst).
 
-Virion aims to recreate the Virus TI DSP for native CPU platforms on x86 and ARM architectures, targeting standalone Akai MPC hardware and desktop VST3. Its goal is to provide the same level of sonic closeness as DSP emulators like OSTirus at a fraction of the CPU cost. Virion can also read and write Virus TI patches.
+## Plugin platforms
+
+### Akai MPC Standalone
+
+The MPC Standalone plugin runs the Virion engine in an MPC-native touchscreen
+skin. It includes the 256-preset EDM library, user preset browsing and Q-Link
+assignments. The package includes ARM32 and ARM64 binaries.
+
+- **Install and play.** On a supported device with MPC OS 3.10.1 or later, copy
+  **FreqHeads - VST - Virion** into **VST2 Plugins** on a mounted MPC drive,
+  enable External Plugin Support, and load Virion as an instrument.
+  [MPC Standalone user guide](mpc/Virion/README.md#install)
+- **Build from source.** Use the MPC Plugin Builder SDK and
+  `scripts/build_mpc.py`. The packaging workflow uses the pinned DSP Lab
+  dependency and compatible local TI2 resources.
+  [MPC build and verification](mpc/Virion/README.md#build-and-verification)
+
+### Desktop VST3
+
+Virion VST3 runs the same synth engine in a desktop DAW. It provides the
+native factory sounds, optional resource-backed EDM programs, MIDI input,
+automation, host tempo sync, and patch state recall. It uses the DAW's generic
+plugin editor.
+
+- **Install and play.** Build or obtain the `Virion.vst3` bundle, place it in
+  your DAW's VST3 plugin location, and load Virion on an instrument track.
+  [Desktop VST3 user guide](desktop/README.md#install-and-play)
+- **Build and validate.** Use CMake, the Steinberg VST3 SDK, and the pinned DSP
+  Lab dependency. CTest runs Steinberg's plugin validator.
+  [Desktop VST3 build guide](desktop/README.md#build-from-source)
+
+## Shared engine and presets
+
+The shared engine provides resource-backed oscillators, filters and envelopes,
+modulation, stereo effects, sample-accurate events, and native preset
+persistence. It reads Virus TI SysEx and MIDI banks. TI2 playback remains
+approximate. Firmware and personal-use resource tables stay local.
 
 ### TI2 compatibility scope
 
@@ -23,43 +57,6 @@ the target. All other Single-mode capabilities remain in scope. **This is the
 compatibility target, not a claim that the current build implements it fully.**
 See [current implementation work and remaining gaps](docs/research/ti2-capability-completion.md)
 and the [MPC user guide](mpc/Virion/README.md#single-mode-and-multiple-instances).
-
-**The experimental standalone MPC plugin and native skin are in [mpc/Virion](mpc/Virion/README.md).** This checkpoint binds 529 native fields, including 202 editable parameters. The adapter has ARM32 and ARM64 build targets; current validation is described in the capability checkpoint. OSC and FILTER have separate sections, and SETTINGS is last. The [complexity meter and note budget](docs/research/patch-capacity.md) distinguish 16 polyphonic note slots from up to eight Unison synthesis voices per note. The capacity estimate combines documented Access factors using an explicitly approximate Virion policy; it is not a CPU percentage or a recovered TI2 allocation formula.
-
-The native engine includes resource-backed oscillators, filters and envelopes, modulation, stereo effects, sample-accurate events, preset persistence and Virus TI SysEx/MIDI import. Playback remains approximate, and there is no VST3 wrapper yet. The [100-investigator CPU study](docs/research/cpu-shared-work-100.md) retains exact-output checks, mixed timing results and the preset-buffer survey. Full TI2 sound matching and the latest candidate's MPC hardware performance remain unqualified.
-
-The [100-investigator patch-level campaign](docs/research/level-parity-100.md)
-covers all 256 EDM presets and 44 eligible user presets. Its
-[gain and Cabinet investigation](docs/research/level-cascade-corrections.md)
-retains supported control-law corrections and connected headroom regressions;
-the DSP candidates remain isolated and are not a qualified release.
-
-The resource-backed Phaser runs at 48 kHz on the
-shared effects bus, with imported controls and project restoration. It requires
-the optional private `ti2-phaser.bin` resource and the published DSP Lab revision
-pinned in `requirements-dsp-lab.txt`. See [Phaser integration and limits](docs/research/ti2-phaser-integration.md).
-
-The [continued level investigation](docs/research/level-cascade-fixes-r8.md)
-corrects imported Tape dry gain and EQ Mid Gain modulation units, and preserves
-newer room resources during builds. It retains the complete 300-preset results,
-including additional clipping and the separate Phaser-resource cascade; the
-remaining quiet and clipped patches are not all resolved.
-The [R9 continuation](docs/research/level-cascade-fixes-r9.md) corrects the
-ordinary imported EQ/output-high-pass order and the classic mono-LFO Key Follow
-clock. Its 300-preset replay reduces near-rail samples from 64,714 to 57,792
-without increasing clipping in any occurrence. Longer captures retain periodic
-quietness and headroom failures; these changes do not establish complete TI2
-level or waveform parity.
-
-The [Rectifier continuation](docs/research/level-cascade-fixes-r10.md) also
-corrects its active-EQ stage order at 48 kHz. The combined 300-preset screen
-reduces near-rail samples to 48,017, about 26% below the prepared baseline,
-with no increased clipping per occurrence. Level regressions and the remaining
-BloopChat/filter/modulation dependencies are retained and investigated.
-
-The [current-main integration check](docs/research/level-cascade-publish-integration.md)
-preserves the newer Classic delay/Bit Reducer corrections and records a fresh
-combined 300-preset replay.
 
 ## Signal chain
 
@@ -85,9 +82,11 @@ after the nonlinear insert. Current level/quietness corrections and remaining
 limitations are recorded in [the level investigation](docs/research/level-cascade-fixes-r2.md). This describes the
 current native implementation, not complete Virus TI signal-path equivalence.
 
-## Build the synth prototype
+## Build and audition the shared engine
 
-Requires Make, a C++17 compiler and Python 3 for CLI tests; no firmware or plugin SDK is needed:
+Requires Make, a C++17 compiler, Python 3, and the pinned
+[DSP Lab dependency](docs/DSP_LAB.md#install-the-experiment-tools). The CLI
+build runs without firmware or a plugin SDK.
 
 ```sh
 make all test demo
@@ -95,7 +94,7 @@ make all test demo
 
 Listen to `build/virion-engine-pad.wav`, `build/virion-engine-pluck.wav` and `build/virion-engine-motion.wav`. Each includes effect tails. See [engine controls, preset tools, CPU implications and integration](docs/engine.md).
 
-Factory patches: `init`, `pluck`, `pad`, `bass`, `brass`, `motion`.
+The CLI demo presets are `init`, `pluck`, `pad`, `bass`, `brass`, and `motion`.
 
 ```sh
 ./build/preset-tool save motion build/my-patch.virion
@@ -172,6 +171,8 @@ The full check compares all 130 generated lookup entries with the supplied image
 
 | Path | Contents |
 | --- | --- |
+| `desktop/` | VST3 instrument adapter, CMake build and desktop user guide |
+| `mpc/Virion/` | MPC Standalone adapter, touchscreen skin and device guide |
 | `include/virion/` | Portable voice engine, DSP, effects, patch schema, native preset I/O and factory patches |
 | `tests/`, `scripts/` | Signal/lifecycle/preset checks, WAV renderer and preset CLI |
 | `docs/engine.md` | Build, controls, CPU implications and host integration contract |
@@ -180,15 +181,19 @@ The full check compares all 130 generated lookup entries with the supplied image
 
 ## Next milestones
 
-1. Validate the MPC wrapper and touchscreen skin on actual MPC hardware, benchmark CPU use, and implement a desktop VST3 wrapper.
-2. Expand oscillators and improve discrete parameter transitions and voice-steal crossfades.
-3. Continue tracing Virus filter coefficient generation, scaling, rounding and oscillator parameter mappings.
-4. Compare single oscillator/filter patches with a running reference engine before claiming sound compatibility.
-5. Expand Virus parameter translation and remaining synthesis modes, modulation and effects incrementally.
+1. Expand desktop DAW qualification and test resource-backed project recall across hosts.
+2. Continue validating the MPC Standalone wrapper, touchscreen skin, and audio
+   deadlines on supported hardware.
+3. Expand oscillators and improve discrete parameter transitions and voice-steal crossfades.
+4. Continue tracing Virus filter coefficient generation, scaling, rounding and oscillator parameter mappings.
+5. Compare single oscillator/filter patches with a running reference engine before claiming sound compatibility.
+6. Expand Virus parameter translation and remaining synthesis modes, modulation and effects incrementally.
 
-Firmware, waveform dumps, raw disassembly, compiled binaries and downloaded vendor source are excluded from this repository. The user-selected TI EDM preset banks are included under `presets/` as the default library for CLI research; native playback validation is in progress. The experimental MPC plugin ships six native factory programs. Concept images remain mockups; native skin previews show the generated controls with illustrative MPC host framing pending a running-device test.
+Firmware, waveform dumps, raw disassembly, compiled binaries and downloaded
+vendor source are excluded from this repository. The [EDM preset library](presets/README.md)
+contains the two TI MIDI banks used by the MPC plugin and CLI research.
 
-## TI2 comparison tools
+## TI2 comparison and engineering checkpoints
 
 See [comparison/README.md](comparison/README.md) for shared native/MIDI stimuli,
 24-bit exports, explicit Ostirus parameter mappings, audio difference reports
@@ -198,6 +203,47 @@ equivalent sound. Firmware and downloaded reference software remain local.
 
 Current validation, CPU baselines and outstanding compatibility work are recorded
 in [the comparison checkpoint](docs/comparison-status.md).
+
+The [Single-mode capability checkpoint](docs/research/ti2-capability-completion.md)
+covers recovered velocity controls, matrix initial-phase routing, independent
+Unison LFO phase and legacy TI patch upgrading. The
+[100-investigator CPU study](docs/research/cpu-shared-work-100.md) records
+exact-output checks, mixed timing results and the preset-buffer survey. See the
+[complexity meter and note budget](docs/research/patch-capacity.md) for the
+difference between polyphonic note slots and Unison synthesis voices.
+
+The [100-investigator patch-level campaign](docs/research/level-parity-100.md)
+covers all 256 EDM presets and 44 eligible user presets. Its
+[gain and Cabinet investigation](docs/research/level-cascade-corrections.md)
+retains supported control-law corrections and connected headroom regressions;
+the DSP candidates remain isolated and are not a qualified release.
+
+The resource-backed Phaser runs at 48 kHz on the
+shared effects bus, with imported controls and project restoration. It requires
+the optional private `ti2-phaser.bin` resource and the published DSP Lab revision
+pinned in `requirements-dsp-lab.txt`. See [Phaser integration and limits](docs/research/ti2-phaser-integration.md).
+
+The [continued level investigation](docs/research/level-cascade-fixes-r8.md)
+corrects imported Tape dry gain and EQ Mid Gain modulation units, and preserves
+newer room resources during builds. It retains the complete 300-preset results,
+including additional clipping and the separate Phaser-resource cascade; the
+remaining quiet and clipped patches are not all resolved.
+The [R9 continuation](docs/research/level-cascade-fixes-r9.md) corrects the
+ordinary imported EQ/output-high-pass order and the classic mono-LFO Key Follow
+clock. Its 300-preset replay reduces near-rail samples from 64,714 to 57,792
+without increasing clipping in any occurrence. Longer captures retain periodic
+quietness and headroom failures; these changes do not establish complete TI2
+level or waveform parity.
+
+The [Rectifier continuation](docs/research/level-cascade-fixes-r10.md) also
+corrects its active-EQ stage order at 48 kHz. The combined 300-preset screen
+reduces near-rail samples to 48,017, about 26% below the prepared baseline,
+with no increased clipping per occurrence. Level regressions and the remaining
+BloopChat/filter/modulation dependencies are retained and investigated.
+
+The [current-main integration check](docs/research/level-cascade-publish-integration.md)
+preserves the newer Classic delay/Bit Reducer corrections and records a fresh
+combined 300-preset replay.
 
 The [100-agent firmware experiment campaign](docs/research/edm-experiment-campaign.md)
 records actual TI2 instruction/data-flow findings, checked native fixed-point

@@ -1,10 +1,8 @@
-# FreqHeads Virion — experimental MPC instrument
+# FreqHeads Virion — Akai MPC Standalone
 
-A real VST2 instrument and native MPC touchscreen skin for MPC OS 3.11 / Open MPC.
-This build wraps the current native Virion engine. It is **not a complete Virus TI
-implementation**. Native oscillator controls and live oscillator and filter
-traces were checked on an MPC XL during the repair. Full hardware acceptance
-of the latest build, including the filter frame update, is pending.
+Virion for MPC Standalone uses the shared synth engine in a native touchscreen
+skin. The MPC package is loaded through the device's VST2 external plugin
+support. For DAWs, see the [separate desktop VST3 guide](../../desktop/README.md).
 
 ## Single mode and multiple instances
 
@@ -23,7 +21,8 @@ build has not reached that target**; see
 
 ## Install
 
-Unzip `virion-0.1.31-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip the MPC package (`virion-<version>-mpc.zip`). Copy the complete
+**FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -737,22 +736,30 @@ clipping qualification remains documented in the research reports.
 
 ## Build and verification
 
-From the repository root, install Pillow into a local virtual environment, then:
+From the repository root, create the [DSP Lab virtual environment](../../docs/DSP_LAB.md#install-the-experiment-tools) and install Pillow. Use the native target for a desktop SDK check of the MPC wrapper:
 
 ```sh
-.venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk --package
+.venv/bin/python -m pip install Pillow
+.venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk --target native
 ```
 
-This regenerates direct parameter bindings and the native-tab skin, cross-compiles both ARM
-libraries, checks the package, tests every native binding and realtime parameter
-edit, checks skin geometry/assets/Q-Links, and runs the native host simulator.
-The SDK's Zig compiler must be installed or available for its normal first-run
-setup. The local native adapter test needs a C++17 compiler.
+To build the device package, supply the qualified private version 8 filter
+resource with any other local resources needed by the presets:
+
+```sh
+.venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk \
+  --target all --package --ti2-filters /path/to/ti2-filter-v8.tables
+```
+
+The wrapper regenerates parameter bindings and the native skin and runs the
+native host simulator. The device build also cross-compiles both ARM libraries
+and validates the installable package. The SDK uses its Zig toolchain for cross
+compilation. Native adapter tests require a C++17 compiler.
 
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.31-mpc.zip` — candidate installable package.
+- `dist/virion-<version>-mpc.zip` — installable MPC Standalone package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 

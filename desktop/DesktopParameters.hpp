@@ -1,0 +1,360 @@
+#pragma once
+
+#include "virion/patch.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <type_traits>
+
+namespace virion::desktop {
+
+// Desktop IDs are persistent DAW automation identities. Keep them independent
+// of the MPC's generated parameter order and append new IDs instead of reusing.
+enum class Mapping { linear, logarithmic, envelopeTime };
+
+struct Parameter {
+    std::uint32_t id;
+    const char* title;
+    const char* units;
+    std::int32_t steps;
+    double minimum;
+    double maximum;
+    Mapping mapping;
+    const char* const* choices;
+    double (*read)(const Patch&) noexcept;
+    void (*write)(Patch&, double) noexcept;
+
+    double toPlain(double normalized) const noexcept {
+        if (!std::isfinite(normalized) || normalized <= 0.) return minimum;
+        if (normalized >= 1.) return maximum;
+        if (steps != 0)
+            return minimum + (maximum - minimum) * std::round(normalized * steps) / steps;
+        if (mapping == Mapping::logarithmic)
+            return minimum * std::pow(maximum / minimum, normalized);
+        if (mapping == Mapping::envelopeTime)
+            return .001 * std::expm1(normalized * std::log1p(maximum * 1000.));
+        return minimum + (maximum - minimum) * normalized;
+    }
+
+    double toNormalized(double plain) const noexcept {
+        if (!std::isfinite(plain) || plain <= minimum) return 0.;
+        if (plain >= maximum) return 1.;
+        if (mapping == Mapping::logarithmic)
+            return std::log(plain / minimum) / std::log(maximum / minimum);
+        if (mapping == Mapping::envelopeTime)
+            return std::log1p(plain * 1000.) / std::log1p(maximum * 1000.);
+        const double normalized = (plain - minimum) / (maximum - minimum);
+        return steps ? std::round(normalized * steps) / steps : normalized;
+    }
+
+    const char* choiceLabel(double normalized) const noexcept {
+        if (!choices) return nullptr;
+        const double safeValue = std::isfinite(normalized) ? std::clamp(normalized, 0., 1.) : 0.;
+        return choices[static_cast<std::size_t>(std::round(safeValue * steps))];
+    }
+};
+
+namespace detail {
+template<auto Member, int Scale = 1>
+constexpr Parameter field(std::uint32_t id, const char* title, const char* units, double minimum, double maximum,
+                          Mapping mapping = Mapping::linear, int steps = 0, const char* const* choices = nullptr) {
+    return {id, title, units, steps, minimum, maximum, mapping, choices,
+            [](const Patch& patch) noexcept { return double(patch.*Member) * Scale; },
+            [](Patch& patch, double plain) noexcept {
+                using Field = std::decay_t<decltype(patch.*Member)>;
+                patch.*Member = static_cast<Field>(plain / Scale);
+            }};
+}
+
+template<auto Group, auto Member, int Scale = 1>
+constexpr Parameter grouped(std::uint32_t id, const char* title, const char* units, double minimum, double maximum,
+                            Mapping mapping = Mapping::linear, int steps = 0, const char* const* choices = nullptr) {
+    return {id, title, units, steps, minimum, maximum, mapping, choices,
+            [](const Patch& patch) noexcept { return double((patch.*Group).*Member) * Scale; },
+            [](Patch& patch, double plain) noexcept {
+                using Field = std::decay_t<decltype((patch.*Group).*Member)>;
+                (patch.*Group).*Member = static_cast<Field>(plain / Scale);
+            }};
+}
+
+template<auto Member, std::size_t Index, int Scale = 1>
+constexpr Parameter indexed(std::uint32_t id, const char* title, const char* units, double minimum, double maximum,
+                            int steps = 0) {
+    return {id, title, units, steps, minimum, maximum, Mapping::linear, nullptr,
+            [](const Patch& patch) noexcept { return double((patch.*Member)[Index]) * Scale; },
+            [](Patch& patch, double plain) noexcept {
+                using Field = std::decay_t<decltype((patch.*Member)[Index])>;
+                (patch.*Member)[Index] = static_cast<Field>(plain / Scale);
+            }};
+}
+
+inline constexpr const char* switches[]{"Off", "On"};
+inline constexpr const char* waveforms[]{"Sine", "Saw", "Pulse", "Triangle", "Wavetable", "Classic", "HyperSaw"};
+inline constexpr const char* subWaveforms[]{"Sine", "Square", "Triangle"};
+inline constexpr const char* filterModes[]{
+    "Low Pass 12", "Low Pass 24", "High Pass 12", "High Pass 24", "Band Pass", "Band Stop", "Bypass",
+    "Analog 1 Pole", "Analog 2 Pole", "Analog 3 Pole", "Analog 4 Pole"};
+inline constexpr const char* filterRoutings[]{"Serial 4", "Parallel", "Serial 6", "Split"};
+inline constexpr const char* lfoWaves[]{"Sine", "Triangle", "Saw", "Square", "Sample & Hold", "Sample & Glide"};
+inline constexpr const char* keyModes[]{"Poly", "Mono 1", "Mono 2", "Mono 3", "Mono 4", "Hold"};
+inline constexpr const char* arpModes[]{"Off", "Up", "Down", "Up & Down", "As Played", "Random", "Chord", "Matrix"};
+inline constexpr const char* arpClocks[]{
+    "Default", "1/128", "1/64", "1/32", "1/16", "1/8", "1/4", "3/128", "3/64", "3/32", "3/16",
+    "1/48", "1/24", "1/12", "1/6", "1/3", "3/8", "1/2"};
+
+inline std::uint8_t raw7(double normalized) noexcept {
+    return static_cast<std::uint8_t>(std::lround(127. * std::clamp(normalized, 0., 1.)));
+}
+
+template<std::size_t Oscillator>
+constexpr Parameter oscillatorWave(std::uint32_t id, const char* title) {
+    return {id, title, "", 6, 0., 6., Mapping::linear, waveforms,
+            [](const Patch& patch) noexcept {
+                const auto wave = Oscillator == 0 ? patch.oscillator1 : patch.oscillator2;
+                return wave == Waveform::saw && patch.ti2HyperSaw[Oscillator] ? 6. : double(wave);
+            },
+            [](Patch& patch, double plain) noexcept {
+                auto& wave = Oscillator == 0 ? patch.oscillator1 : patch.oscillator2;
+                const bool hyperSaw = plain == 6.;
+                const auto next = hyperSaw ? Waveform::saw : static_cast<Waveform>(plain);
+                if (wave == next && patch.ti2HyperSaw[Oscillator] == hyperSaw) return;
+                wave = next;
+                patch.ti2HyperSaw[Oscillator] = hyperSaw;
+                if (next != Waveform::wavetable) {
+                    patch.ti2WavePWM[Oscillator] = false;
+                    patch.ti2GrainMode[Oscillator] = 0;
+                }
+                patch.ti2ClassicCoupled = false;
+            }};
+}
+
+template<auto Group, auto Member, std::size_t Stage>
+constexpr Parameter envelope(std::uint32_t id, const char* title) {
+    constexpr bool sustain = Stage == 2;
+    return {id, title, sustain ? "%" : "s", 0, 0., sustain ? 100. : 30.,
+            sustain ? Mapping::linear : Mapping::envelopeTime, nullptr,
+            [](const Patch& patch) noexcept { return ((patch.*Group).*Member) * (sustain ? 100. : 1.); },
+            [](Patch& patch, double plain) noexcept {
+                (patch.*Group).*Member = sustain ? plain * .01 : plain;
+                const auto raw = raw7(sustain ? plain * .01 : std::log2(1. + plain * 1000.) / 14.);
+                // The recovered TI and portable envelope fields share one
+                // editor. Leave its processing mode and the slope untouched.
+                if constexpr (Group == &Patch::amplitude)
+                    patch.ti2AmplitudeControls[Stage] = raw;
+                else
+                    patch.ti2FilterEnvelopeControls[Stage] = raw;
+            }};
+}
+
+template<std::size_t Index, auto Member>
+constexpr Parameter lfo(std::uint32_t id, const char* title, const char* units, double minimum, double maximum,
+                        Mapping mapping = Mapping::linear, int steps = 0, const char* const* choices = nullptr) {
+    return {id, title, units, steps, minimum, maximum, mapping, choices,
+            [](const Patch& patch) noexcept { return double(patch.lfos[Index].*Member); },
+            [](Patch& patch, double plain) noexcept {
+                using Field = std::decay_t<decltype(patch.lfos[Index].*Member)>;
+                if constexpr (std::is_same_v<Field, LfoWave>) {
+                    auto& waveform = patch.lfos[Index].*Member;
+                    if (waveform != static_cast<LfoWave>(plain)) {
+                        waveform = static_cast<LfoWave>(plain);
+                        patch.tiModulation.lfos[Index].extraWave = 0;
+                    }
+                } else {
+                    patch.lfos[Index].*Member = static_cast<Field>(plain);
+                }
+            }};
+}
+
+constexpr Parameter filterCutoff1() {
+    return {30, "Filter 1 Cutoff", "Hz", 0, 20., 20480., Mapping::logarithmic, nullptr,
+            [](const Patch& patch) noexcept {
+                return patch.ti2Filter1CarrierHz > 0. ? patch.ti2Filter1CarrierHz : patch.cutoffHz;
+            },
+            [](Patch& patch, double plain) noexcept {
+                patch.cutoffHz = plain;
+                if (patch.ti2Filter1CarrierHz > 0.) patch.ti2Filter1CarrierHz = plain;
+            }};
+}
+
+constexpr Parameter filterRouting() {
+    return {36, "Filter Routing", "", 3, 0., 3., Mapping::linear, filterRoutings,
+            [](const Patch& patch) noexcept { return double(patch.filterRouting); },
+            [](Patch& patch, double plain) noexcept {
+                const auto route = static_cast<FilterRouting>(plain);
+                if (route == patch.filterRouting) return;
+                patch.filterRouting = route;
+                patch.ti2Serial6 = route == FilterRouting::serial6;
+                if (!hasTI2VoiceFilterProvenance(patch)) return;
+                patch.ti2ParallelMix = route == FilterRouting::parallel &&
+                    patch.filter1Mode <= FilterMode::notch && patch.filter2Mode <= FilterMode::notch;
+            }};
+}
+
+constexpr Parameter unisonDetune() {
+    return {61, "Unison Detune", "ct", 0, 0., 100., Mapping::linear, nullptr,
+            [](const Patch& patch) noexcept { return patch.unisonDetuneCents; },
+            [](Patch& patch, double plain) noexcept {
+                patch.unisonDetuneCents = plain;
+                patch.ti2UnisonDetuneRaw = raw7(plain * .01);
+            }};
+}
+
+constexpr Parameter unisonSpread() {
+    return {62, "Unison Stereo Spread", "%", 0, 0., 100., Mapping::linear, nullptr,
+            [](const Patch& patch) noexcept { return patch.unisonStereoSpread * 100.; },
+            [](Patch& patch, double plain) noexcept {
+                patch.unisonStereoSpread = plain * .01;
+                patch.ti2UnisonSpreadRaw = raw7(plain * .01);
+            }};
+}
+
+constexpr Parameter chorusMix() {
+    return {72, "FX Chorus or Rotary Mix", "%", 0, 0., 100., Mapping::linear, nullptr,
+            [](const Patch& patch) noexcept {
+                const auto& effect = patch.effects;
+                const bool rotary = patch.tiModulation.enabled && !effect.expanded && effect.chorusType == 6;
+                return 100. * (rotary ? effect.chorusSecondaryMix : effect.chorusMix);
+            },
+            [](Patch& patch, double plain) noexcept {
+                auto& effect = patch.effects;
+                const bool rotary = patch.tiModulation.enabled && !effect.expanded && effect.chorusType == 6;
+                (rotary ? effect.chorusSecondaryMix : effect.chorusMix) = plain * .01;
+            }};
+}
+
+constexpr Parameter phaserMix() {
+    return {75, "FX Phaser Mix", "%", 0, 0., 100., Mapping::linear, nullptr,
+            [](const Patch& patch) noexcept { return patch.effects.phaserMix * 100.; },
+            [](Patch& patch, double plain) noexcept {
+                patch.effects.phaserMix = plain * .01;
+                if (patch.effects.ti2PhaserRawValid) patch.effects.ti2PhaserMixRaw = raw7(plain * .01);
+            }};
+}
+} // namespace detail
+
+inline constexpr auto parameters = [] {
+    using namespace detail;
+    return std::array{
+        field<&Patch::gain, 100>(1, "Patch Volume", "%", 0., 100.),
+        field<&Patch::pan, 100>(2, "Panorama", "%", -100., 100.),
+        oscillatorWave<0>(10, "Osc 1 Waveform"),
+        oscillatorWave<1>(11, "Osc 2 Waveform"),
+        field<&Patch::oscillatorMix, 100>(12, "Osc 1/2 Balance", "%", 0., 100.),
+        indexed<&Patch::classicShapes, 0, 100>(13, "Osc 1 Classic Shape", "%", 0., 100.),
+        indexed<&Patch::classicShapes, 1, 100>(14, "Osc 2 Classic Shape", "%", 0., 100.),
+        field<&Patch::oscillator1Semitones>(15, "Osc 1 Tuning", "st", -96., 96., Mapping::linear, 192),
+        field<&Patch::oscillator2Semitones>(16, "Osc 2 Tuning", "st", -96., 96., Mapping::linear, 192),
+        field<&Patch::detuneCents>(17, "Osc 2 Fine", "ct", -100., 100.),
+        field<&Patch::subLevel, 100>(18, "Osc Sub Level", "%", 0., 100.),
+        field<&Patch::noiseLevel, 100>(19, "Osc Noise Level", "%", 0., 100.),
+        field<&Patch::pulseWidth, 100>(20, "Osc 1 Pulse Width", "%", 0., 100.),
+        field<&Patch::pulseWidth2, 100>(21, "Osc 2 Pulse Width", "%", 0., 100.),
+        indexed<&Patch::wavetablePositions, 0, 100>(22, "Osc 1 Wavetable Position", "%", 0., 100.),
+        indexed<&Patch::wavetablePositions, 1, 100>(23, "Osc 2 Wavetable Position", "%", 0., 100.),
+        indexed<&Patch::wavetableIds, 0>(24, "Osc 1 Wavetable", "", 0., 99., 99),
+        indexed<&Patch::wavetableIds, 1>(25, "Osc 2 Wavetable", "", 0., 99., 99),
+        field<&Patch::subWaveform>(26, "Osc Sub Waveform", "", 0., 2., Mapping::linear, 2, subWaveforms),
+        field<&Patch::oscillatorSync>(27, "Osc Sync", "", 0., 1., Mapping::linear, 1, switches),
+        indexed<&Patch::classicWaveIds, 0>(28, "Osc 1 Spectral Wave", "", 0., 63., 63),
+        indexed<&Patch::classicWaveIds, 1>(29, "Osc 2 Spectral Wave", "", 0., 63., 63),
+        filterCutoff1(),
+        field<&Patch::cutoff2Hz>(31, "Filter 2 Cutoff", "Hz", 20., 20480., Mapping::logarithmic),
+        field<&Patch::resonanceQ>(32, "Filter 1 Resonance", "Q", .5, 10., Mapping::logarithmic),
+        field<&Patch::resonance2Q>(33, "Filter 2 Resonance", "Q", .5, 10., Mapping::logarithmic),
+        field<&Patch::filter1Mode>(34, "Filter 1 Mode", "", 0., 10., Mapping::linear, 10, filterModes),
+        field<&Patch::filter2Mode>(35, "Filter 2 Mode", "", 0., 6., Mapping::linear, 6, filterModes),
+        filterRouting(),
+        field<&Patch::filterBalance, 100>(37, "Filter Balance", "%", 0., 100.),
+        field<&Patch::filterCutoffLink>(38, "Filter Cutoff Link", "", 0., 1., Mapping::linear, 1, switches),
+        field<&Patch::filter2OffsetSemitones>(39, "Filter 2 Linked Offset", "st", -64., 63., Mapping::linear, 127),
+        envelope<&Patch::amplitude, &EnvelopeSettings::attack, 0>(40, "Env Amp Attack"),
+        envelope<&Patch::amplitude, &EnvelopeSettings::decay, 1>(41, "Env Amp Decay"),
+        envelope<&Patch::amplitude, &EnvelopeSettings::sustain, 2>(42, "Env Amp Sustain"),
+        envelope<&Patch::amplitude, &EnvelopeSettings::release, 4>(43, "Env Amp Release"),
+        envelope<&Patch::filterEnvelope, &EnvelopeSettings::attack, 0>(44, "Env Filter Attack"),
+        envelope<&Patch::filterEnvelope, &EnvelopeSettings::decay, 1>(45, "Env Filter Decay"),
+        envelope<&Patch::filterEnvelope, &EnvelopeSettings::sustain, 2>(46, "Env Filter Sustain"),
+        envelope<&Patch::filterEnvelope, &EnvelopeSettings::release, 4>(47, "Env Filter Release"),
+        field<&Patch::filterEnvelopeOctaves>(48, "Filter Shared Envelope Amount", "oct", -8., 8.),
+        field<&Patch::filter1EnvelopeOctaves>(49, "Filter 1 Envelope Amount", "oct", 0., 8.),
+        field<&Patch::filter2EnvelopeOctaves>(50, "Filter 2 Envelope Amount", "oct", 0., 8.),
+        lfo<0, &LfoSettings::rateHz>(51, "LFO 1 Rate", "Hz", .01, 40., Mapping::logarithmic),
+        lfo<1, &LfoSettings::rateHz>(52, "LFO 2 Rate", "Hz", .01, 40., Mapping::logarithmic),
+        lfo<0, &LfoSettings::waveform>(53, "LFO 1 Waveform", "", 0., 5., Mapping::linear, 5, lfoWaves),
+        lfo<1, &LfoSettings::waveform>(54, "LFO 2 Waveform", "", 0., 5., Mapping::linear, 5, lfoWaves),
+        lfo<0, &LfoSettings::tempoSync>(55, "LFO 1 Sync", "", 0., 1., Mapping::linear, 1, switches),
+        lfo<1, &LfoSettings::tempoSync>(56, "LFO 2 Sync", "", 0., 1., Mapping::linear, 1, switches),
+        lfo<0, &LfoSettings::beatsPerCycle>(57, "LFO 1 Clock Period", "beats", .0625, 64., Mapping::logarithmic),
+        lfo<1, &LfoSettings::beatsPerCycle>(58, "LFO 2 Clock Period", "beats", .0625, 64., Mapping::logarithmic),
+        field<&Patch::keyMode>(59, "Key Mode", "", 0., 5., Mapping::linear, 5, keyModes),
+        field<&Patch::unison>(60, "Unison Voices", "", 1., 8., Mapping::linear, 7),
+        unisonDetune(),
+        unisonSpread(),
+        grouped<&Patch::tiModulation, &TIModulationSettings::portamento>(63, "Portamento", "", 0., 127.,
+                                                                      Mapping::linear, 127),
+        grouped<&Patch::arpeggiator, &ArpSettings::mode>(64, "Arp Mode", "", 0., 7., Mapping::linear, 7, arpModes),
+        grouped<&Patch::arpeggiator, &ArpSettings::clock>(65, "Arp Clock", "", 0., 17., Mapping::linear, 17, arpClocks),
+        grouped<&Patch::arpeggiator, &ArpSettings::octaves>(66, "Arp Octaves", "", 1., 4., Mapping::linear, 3),
+        grouped<&Patch::arpeggiator, &ArpSettings::hold>(67, "Arp Hold", "", 0., 1., Mapping::linear, 1, switches),
+        grouped<&Patch::arpeggiator, &ArpSettings::pattern>(68, "Arp Pattern", "", 0., 63., Mapping::linear, 63),
+        grouped<&Patch::effects, &EffectsSettings::distortionMix, 100>(70, "FX Distortion Mix", "%", 0., 100.),
+        grouped<&Patch::effects, &EffectsSettings::drive>(71, "FX Distortion Drive", "", 1., 20.),
+        chorusMix(),
+        grouped<&Patch::effects, &EffectsSettings::chorusRateHz>(73, "FX Chorus Rate", "Hz", .01, 10., Mapping::logarithmic),
+        grouped<&Patch::effects, &EffectsSettings::chorusDepthMs>(74, "FX Chorus Depth", "ms", 0., 8.),
+        phaserMix(),
+        grouped<&Patch::effects, &EffectsSettings::delayMix, 100>(76, "FX Delay Send", "%", 0., 100.),
+        grouped<&Patch::effects, &EffectsSettings::delaySeconds>(77, "FX Delay Time", "s", .001, 2., Mapping::logarithmic),
+        grouped<&Patch::effects, &EffectsSettings::delayFeedback, 100>(78, "FX Delay Feedback", "%", 0., 95.),
+        grouped<&Patch::effects, &EffectsSettings::delaySync>(79, "FX Delay Sync", "", 0., 1., Mapping::linear, 1, switches),
+        grouped<&Patch::effects, &EffectsSettings::delayBeats>(80, "FX Delay Clock Period", "beats", .03125, 16.,
+                                                             Mapping::logarithmic),
+        grouped<&Patch::effects, &EffectsSettings::reverbMix, 100>(81, "FX Reverb Send", "%", 0., 100.),
+        grouped<&Patch::effects, &EffectsSettings::reverbSize, 100>(82, "FX Reverb Size", "%", 0., 100.),
+        grouped<&Patch::effects, &EffectsSettings::reverbDamping, 100>(83, "FX Reverb Damping", "%", 0., 95.),
+        grouped<&Patch::effects, &EffectsSettings::eqLowGainDb>(84, "FX EQ Low Gain", "dB", -24., 24.),
+        grouped<&Patch::effects, &EffectsSettings::eqMidGainDb>(85, "FX EQ Mid Gain", "dB", -24., 24.),
+        grouped<&Patch::effects, &EffectsSettings::eqHighGainDb>(86, "FX EQ High Gain", "dB", -24., 24.),
+        grouped<&Patch::effects, &EffectsSettings::distortionEnabled>(90, "FX Distortion Enabled", "", 0., 1.,
+                                                                     Mapping::linear, 1, switches),
+        grouped<&Patch::effects, &EffectsSettings::chorusEnabled>(91, "FX Chorus Enabled", "", 0., 1.,
+                                                                 Mapping::linear, 1, switches),
+        grouped<&Patch::effects, &EffectsSettings::phaserEnabled>(92, "FX Phaser Enabled", "", 0., 1.,
+                                                                 Mapping::linear, 1, switches),
+        grouped<&Patch::effects, &EffectsSettings::delayEnabled>(93, "FX Delay Enabled", "", 0., 1.,
+                                                                Mapping::linear, 1, switches),
+        grouped<&Patch::effects, &EffectsSettings::reverbEnabled>(94, "FX Reverb Enabled", "", 0., 1.,
+                                                                 Mapping::linear, 1, switches),
+        grouped<&Patch::effects, &EffectsSettings::eqEnabled>(95, "FX EQ Enabled", "", 0., 1.,
+                                                             Mapping::linear, 1, switches),
+    };
+}();
+
+static_assert([] {
+    for (std::size_t i = 1; i < parameters.size(); ++i)
+        if (parameters[i - 1].id >= parameters[i].id) return false;
+    return parameters.back().id < 1000;
+}(), "Desktop sound parameter IDs must be unique, ordered and below the program namespace");
+
+inline const Parameter* findParameter(std::uint32_t id) noexcept {
+    const auto it = std::lower_bound(parameters.begin(), parameters.end(), id,
+        [](const Parameter& parameter, std::uint32_t wanted) { return parameter.id < wanted; });
+    return it != parameters.end() && it->id == id ? &*it : nullptr;
+}
+
+inline double getParameter(const Patch& patch, std::uint32_t id) noexcept {
+    const auto* parameter = findParameter(id);
+    return parameter ? parameter->toNormalized(parameter->read(patch)) : 0.;
+}
+
+inline bool setParameter(Patch& patch, std::uint32_t id, double normalized) noexcept {
+    const auto* parameter = findParameter(id);
+    if (!parameter || !std::isfinite(normalized)) return false;
+    parameter->write(patch, parameter->toPlain(normalized));
+    return true;
+}
+
+} // namespace virion::desktop
