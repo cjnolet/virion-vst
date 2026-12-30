@@ -36,6 +36,8 @@ def main():
     parser.add_argument('--ti2-waves',type=Path,help='private extracted original wave library')
     parser.add_argument('--ti2-envelopes',type=Path,help='private extracted envelope tables')
     parser.add_argument('--ti2-filters',type=Path,help='private extracted filter tables')
+    parser.add_argument('--allow-legacy-filter-tables',action='store_true',
+                        help='diagnostic package only: allow older filter tables with incomplete TI2 saturation coverage')
     parser.add_argument('--ti2-arp',type=Path,help='private extracted arpeggiator patterns')
     parser.add_argument('--ti2-analog-boost',type=Path,help='private extracted 48 kHz Analog Boost tables')
     args=parser.parse_args();sdk=args.sdk.resolve()
@@ -51,7 +53,10 @@ def main():
     order_profile.unlink(missing_ok=True)
     # This optional local resource stays ignored with the other personal tables.
     filter_resource=ROOT/'private/filter-integration/ti2-filter-v2.tables'
-    if filter_resource.exists():shutil.copy2(filter_resource,PROJECT/'Content/ti2-filter.tables')
+    # A fallback must never replace a newer explicitly supplied or retained
+    # resource. The old unconditional copy silently downgraded full selectors.
+    if not args.ti2_filters and not (PROJECT/'Content/ti2-filter.tables').exists() and filter_resource.exists():
+        shutil.copy2(filter_resource,PROJECT/'Content/ti2-filter.tables')
     effect_resource=ROOT/'private/ti2-effect-presets/extracted/ti2-effect-presets.tables'
     if effect_resource.exists():shutil.copy2(effect_resource,PROJECT/'Content/ti2-effect-presets.tables')
     if bool(args.ti2_oscillators)!=bool(args.ti2_waves):parser.error('--ti2-oscillators and --ti2-waves must be supplied together')
@@ -64,6 +69,14 @@ def main():
         if source:
             destination=PROJECT/'Content'/name
             if source.resolve()!=destination.resolve():shutil.copy2(source,destination)
+    if args.package and not args.allow_legacy_filter_tables:
+        resource=PROJECT/'Content/ti2-filter.tables'
+        try:
+            with resource.open() as stream:header=stream.readline().split()
+        except OSError:header=[]
+        if header!=['VirionFilterTables','8']:
+            parser.error('Full TI2 saturation support requires VirionFilterTables 8; supply --ti2-filters with the qualified private resource. '
+                         '--allow-legacy-filter-tables is only for explicitly limited diagnostic packages.')
     log=ROOT/'build/mpc-validation.txt'
     compiler=shutil.which('c++') or shutil.which('g++')
     if not compiler:parser.error('a C++17 compiler is required')
@@ -88,6 +101,7 @@ def main():
         if result.returncode:raise subprocess.CalledProcessError(result.returncode,command)
         return result.stdout
     log.write_text('Virion MPC build and validation\n')
+    run([sys.executable,ROOT/'tests/build_mpc_resource_test.py'])
     run([compiler,*flags,ROOT/'scripts/dump_mpc_fields.cpp','-o',ROOT/'build/dump-mpc-fields'])
     fields=subprocess.check_output([str(ROOT/'build/dump-mpc-fields')],text=True)
     (ROOT/'build/mpc-fields.json').write_text(fields)

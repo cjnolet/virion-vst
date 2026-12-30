@@ -1,0 +1,109 @@
+diff --git a/include/virion/effects.hpp b/include/virion/effects.hpp
+index 050f78a..72b9d25 100644
+--- a/include/virion/effects.hpp
++++ b/include/virion/effects.hpp
+@@ -81,11 +81,11 @@ public:
+         const auto effective = modulatedSettings();
+         extended_.setTIEqualizerProfile(importedTI_&&!expanded_);
+         extended_.setTICharacterProfile(importedTI_&&!expanded_);
+-        // Cabinet is an independent insert. The dual bandpass is verified
+-        // with Distortion Off and after the TI Mint insert.
++        // Cabinet is independent of Distortion selection. Original-output
++        // prediction verifies the post-Distortion order for all 26 selectors,
++        // separately from the accuracy of native distortion approximations.
+         extended_.setTICabinetProfile(importedTI_ && !expanded_ && !researchModels_ &&
+-                                     baseSettings_.characterType==8 &&
+-                                     (baseSettings_.distortionType==0 || baseSettings_.distortionType==20));
++                                     baseSettings_.characterType==8);
+         extended_.setTIVariSlopeProfile(importedTI_&&!expanded_&&!researchModels_);
+         extended_.setTICarrierFilterBankProfile(importedTI_&&!expanded_&&!researchModels_);
+         extended_.setSettings(equalizerSettings(effective), tempo);
+diff --git a/include/virion/ti2_distortion.hpp b/include/virion/ti2_distortion.hpp
+index 75cf8d7..598ea5b 100644
+--- a/include/virion/ti2_distortion.hpp
++++ b/include/virion/ti2_distortion.hpp
+@@ -55,7 +55,9 @@ public:
+     bool enabled() const { return type_ != 0; }
+     bool oldRateReducer() const { return type_ == 9; }
+     bool waveShaper() const noexcept { return type_ == 6; }
+-    bool volumeFollowsShaper() const noexcept { return type_ == 4 || modern(); }
++    // Original Light/Soft/Medium preserve the same Patch Volume response as
++    // Hard. Keep that gain after the nonlinear transfer, not in its drive.
++    bool volumeFollowsShaper() const noexcept { return (type_ >= 1 && type_ <= 4) || modern(); }
+ 
+     static double mixWeight(double mix) {
+         // Original raw127 expands to 128. Interpolate the last interval
+diff --git a/tests/effects_test.cpp b/tests/effects_test.cpp
+index c1625c4..65188f5 100644
+--- a/tests/effects_test.cpp
++++ b/tests/effects_test.cpp
+@@ -25,14 +25,15 @@ std::vector<Stereo> render(Effects& fx,unsigned length=12000){
+     return out;
+ }
+ double difference(const std::vector<Stereo>& a,const std::vector<Stereo>& b){double sum=0;for(unsigned i=0;i<a.size();++i)sum+=std::abs(a[i].left-b[i].left)+std::abs(a[i].right-b[i].right);return sum;}
+-void verifyMintCabinetOrder() {
++void verifyTICabinetOrder() {
++    for (unsigned distortionType=0;distortionType<26;++distortionType) {
+     for (const double rate : {44100., 48000., 96000.}) {
+         auto settings=dry();
+         settings.expanded=false;
+         settings.characterType=8;
+         settings.characterAmount=.4;
+         settings.characterTuneHz=56.;
+-        settings.distortionType=20;
++        settings.distortionType=distortionType;
+         settings.distortionMix=1.;
+         settings.drive=15.;
+         Effects combined, mint;
+@@ -54,10 +55,10 @@ void verifyMintCabinetOrder() {
+             const auto expected=cabinet.processTICharacter(distorted);
+             const auto actual=combined.process(input);
+             check(actual.left==expected.left && actual.right==0.,
+-                  "TI Cabinet filters the Mint output with independent channels");
++                  "TI Cabinet filters the selected distortion output with independent channels");
+             differs|=actual.left!=distorted.left;
+         }
+-        check(differs,"Cabinet is audible with the legacy Mint profile");
++        check(differs,"Cabinet is audible with each qualified distortion selector");
+ 
+         auto cabinetOnly=settings;
+         cabinetOnly.distortionType=0;
+@@ -73,7 +74,7 @@ void verifyMintCabinetOrder() {
+             const auto off=combined.process(input);
+             const auto zeroMix=mint.process(input);
+             check(off.left==zeroMix.left && off.right==zeroMix.right,
+-                  "Cabinet sounds the same with Distortion Off or Mint Mix zero");
++                  "Cabinet sounds the same with Distortion Off or selected Mix zero");
+             differs|=off.left!=input.left || off.right!=input.right;
+         }
+         check(differs,"Cabinet stays active when Distortion is Off");
+@@ -87,9 +88,10 @@ void verifyMintCabinetOrder() {
+             const auto bypassed=combined.process(input);
+             const auto expected=mint.process(input);
+             check(bypassed.left==expected.left && bypassed.right==expected.right,
+-                  "disabling Cabinet leaves only the Mint response");
++                  "disabling Cabinet leaves only the selected distortion response");
+         }
+     }
++    }
+ }
+ 
+ void verifyTIShifterBeforeOldRateReducer() {
+@@ -631,7 +633,7 @@ void verifyDeferredDistortionPatchVolume() {
+     std::array<float,frames> left{},right{},bankLeft{},bankRight{},quietLeft{},quietRight{};
+     std::array<Stereo,frames> signal{};
+     std::array<double,frames> patchVolumes{};
+-    for (const auto type : {4u,16u,20u}) {
++    for (const auto type : {1u,2u,3u,4u,16u,20u}) {
+         for (auto* engine : {direct.get(),bank.get(),quiet.get()}) {
+             engine->panic();
+             Patch patch;
+@@ -968,7 +970,7 @@ int main(){
+     verifyTIVariSlope();
+     verifyTriangleFold();
+     verifyMintOverdrive();
+-    verifyMintCabinetOrder();
++    verifyTICabinetOrder();
+     verifyTICarrierControls();
+     verifyTIEqualizerAfterCarrier();
+     verifyTIRotaryMix();

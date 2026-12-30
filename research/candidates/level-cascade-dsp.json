@@ -1,0 +1,15 @@
+{
+  "scope": "Reproduction artifact only; not applied to main runtime",
+  "frozen_research_base": "09b5065a110530f4dbed9cd433cefb2f675d593d",
+  "publication_base": "cb8d613fa31675d4a9551b8c3ac6d8e09d8c3632",
+  "patch_sha256": "06d7d554b9658fad7a803a40f0cff98b1403d420a9ef658005ed153fa1d741cb",
+  "applies_to_publication_base": true,
+  "validation_scope": "All sonic metrics and O2/O3/sanitizer results describe the frozen research checkout, not a new joint qualification with later main changes.",
+  "main_runtime_changed": false,
+  "known_regression": "Near-rail samples 50200 baseline vs58718 joint in the declared300-presetV8cohort.",
+  "candidate_files": [
+    "include/virion/effects.hpp",
+    "include/virion/ti2_distortion.hpp",
+    "tests/effects_test.cpp"
+  ]
+}

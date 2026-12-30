@@ -782,9 +782,15 @@ slope and velocity amount. SysEx imports retain the original envelope bytes.
 Older MPC presets without stored envelope bytes derive them from their
 saved ADSR values.
 Split remains a parallel approximation, and analog modes require a
-private filter resource. The builder copies an existing local
-`private/filter-integration/ti2-filter-v2.tables` into ignored Content when present;
-no personal filter tables are committed. These are engine
+private filter resource. Release packaging requires the qualified
+`VirionFilterTables 8` resource; supply it with `--ti2-filters /path/to/tables`.
+Older tables omit recovered saturation behavior even when the current engine
+supports it. The builder preserves retained Content and explicit resources;
+`private/filter-integration/ti2-filter-v2.tables` is only a fallback when no
+filter resource exists. `--allow-legacy-filter-tables` permits an explicitly
+limited diagnostic package, not a qualified release. Native development builds
+remain compatible with legacy tables. No personal filter tables are committed.
+Resource version checks do not establish complete sonic parity. These are engine
 gaps, not full TI2 compatibility. Effect filter-bank and vocoder controls belong
 to separate TI sections and are outside this main filter-control inventory.
 

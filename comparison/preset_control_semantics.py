@@ -11,6 +11,7 @@ import subprocess
 
 import numpy as np
 from dsp_lab.provenance import sha256, toolchain, write_json
+from dsp_lab.metrics import harmonic_levels
 from dsp_lab.waveform import read_wav, stats, compare
 from dsp_lab.workspace import audio_workspace, run_case
 
@@ -27,6 +28,26 @@ BASE = OVERRIDES | FIXED | {0:12, 17:32, 22:32, 36:16, 91:80,
 
 
 def conditions(mode):
+    if mode in ('cabinet-distortion-order','cabinet-distortion-order-all'):
+        return [(f'cabinet-order-d{kind}-c{character}',
+                 {17:0,33:0,36:64,91:80,103:0,104:0,153:0,163:1,
+                  213:0,228:kind,229:64,257:0,258:0,275:0,
+                  282:character,225:64 if character else 0,226:64,328:127},100)
+                for kind in (range(26) if mode.endswith('-all') else (0,20,21,23,25))
+                for character in (0,8)]
+    if mode == 'distortion-dc-static':
+        return [(f'distortion-static-k{kind}',
+                 {17:0,33:0,36:64,91:100,103:0,104:0,153:0,163:1,
+                  213:0,228:kind,229:127,257:0,258:0,275:0,282:0,328:127},100)
+                for kind in range(5)]
+    if mode == 'distortion-dc-live':
+        # Matched selector step and half-cycle phase pairs discriminate a
+        # memoryless odd curve from history-dependent DC rejection. Initial
+        # selector is Off; the live event below selects the named type.
+        return [(f'distortion-live-k{kind}-p{phase}',
+                 {17:0,33:0,36:64,91:100,103:0,104:0,153:0,163:phase,
+                  213:0,228:0,229:127,257:0,258:0,275:0,282:0,328:127},100)
+                for kind in range(5) for phase in (1,65)]
     if mode == 'pilot':
         return [('neutral', {}, 100), ('neutral-repeat', {}, 100),
                 ('matrix88-positive', {192:33,193:88,194:127},100),
@@ -115,7 +136,7 @@ def capture(args, identity, edits, velocity):
     assert max(int(row.split()[0]) for row in rows)<ENTRY
     rows += [f'{ENTRY} note_on 65 {velocity}',f'{RELEASE} note_off 65 0']
     expected=bytearray(raw)
-    live=identity.startswith(('phase-live-','smooth-live-','smooth-primed-'))
+    live=identity.startswith(('phase-live-','smooth-live-','smooth-primed-','distortion-live-'))
     if live:
         # Identical addresses/timing across all arms. Change the existing
         # route's amount, or its identified direct parameter, during a note.
@@ -124,6 +145,8 @@ def capture(args, identity, edits, velocity):
                  {40:64} if identity.startswith(('smooth-live-','smooth-primed-')) else
                  {194:127 if identity=='phase-live-matrix' else 64,
                   163:77 if identity=='phase-live-direct' else 64})
+        if identity.startswith('distortion-live-'):
+            changes={228:int(identity.split('-')[2][1:])}
         rows=[row for row in rows if ' note_' not in row]
         rows += [f'{ENTRY} note_on 65 {velocity}']
         transport='ti_cc' if identity.endswith(('-midicc','-pancc')) else 'parameter'
@@ -142,7 +165,8 @@ def capture(args, identity, edits, velocity):
         try:
             command=[args.reference,'render',args.firmware,patch,tape,RATE,FRAMES,BLOCK,wav,state]
             final_state=scratch/'final-state.syx'
-            if live:command.append(final_state)
+            final_readback=live or args.mode=='distortion-dc-static' or args.mode.startswith('cabinet-distortion-order')
+            if final_readback:command.append(final_state)
             with log.open('w') as stream:
                 result=run_case(list(map(str,command)),stdout=stream,stderr=stream,timeout=120,check=False)
             # A separately declared diagnostic may inspect a silent control
@@ -156,7 +180,7 @@ def capture(args, identity, edits, velocity):
             mismatches={str(i):[a,b] for i,(a,b) in enumerate(zip(raw,observed)) if a!=b}
             receipt['readback_mismatches']=mismatches
             if mismatches:raise ValueError('Executed firmware readback differs')
-            if live:
+            if final_readback:
                 _,final_observed=decode_single(current_single(final_state.read_bytes(),'Ctl Probe'))
                 final_mismatches={str(i):[a,b] for i,(a,b) in enumerate(zip(expected,final_observed)) if a!=b}
                 receipt.update(final_readback_sha256=sha256(final_state),final_readback_mismatches=final_mismatches)
@@ -170,6 +194,26 @@ def capture(args, identity, edits, velocity):
                            audio_sha256=sha256(wav),stats=stats(audio),
                            steady=stats(audio[slice(*WINDOW)]),
                            rms_per_channel=np.sqrt(np.mean(audio[slice(*WINDOW)]**2,axis=0)).tolist())
+            if args.mode=='distortion-dc-live':
+                receipt['dc_step_regions']={name:stats(audio[a:z]) for name,(a,z) in {
+                    'before_edit':(90112,98304),'first64':(98304,98368),
+                    'next192':(98368,98560),'next768':(98560,99328),
+                    'next3072':(99328,102400),'late_first_note':(106496,110592),
+                    'first_note_off':(110592,114688),'next_note_attack':(114688,118784),
+                    'next_note_held':(131072,143360),'final_tail':(151552,163840)}.items()}
+            if args.mode=='distortion-dc-static':
+                # Descriptive harmonic/DC evidence, with no fitted frequency,
+                # gain or polarity. The failed live phase-inversion control
+                # does not support interpreting those pairs as odd/even taps.
+                receipt['static_regions']={name:stats(audio[a:z]) for name,(a,z) in {
+                    'attack':(ENTRY,WINDOW[0]),'steady':WINDOW,
+                    'pre_release':(WINDOW[1],RELEASE),'tail':(151552,FRAMES)}.items()}
+                receipt['harmonics']={
+                    'frequency_hz':440*2**((65-69)/12),
+                    'levels_dbfs_by_channel':[harmonic_levels(audio,440*2**((65-69)/12),RATE,
+                        start_frame=WINDOW[0],stop_frame=WINDOW[1],max_harmonics=10,channel=channel)
+                        for channel in (0,1)],
+                    'scope':'Nominal MIDI65 projection; descriptive only, not an exact transfer or DC-rejection identification.'}
         except Exception as error:
             receipt.update(status='failed',error=str(error),log=log.read_text(errors='replace') if log.exists() else '')
             write_json(args.output/(identity+'.json'),receipt)
@@ -186,7 +230,7 @@ def main():
     parser.add_argument('--firmware',type=Path,required=True)
     parser.add_argument('--calibration',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
-    parser.add_argument('--mode',choices=('pilot','velocity','static-fx','matrix88','matrix88-live','phaser-mix','unison-lfo-phase','character-vintage3','character3-cascade','control-smooth-live','control-smooth-observe','control-smooth-startup','control-smooth-midi','control-smooth-pan'),required=True)
+    parser.add_argument('--mode',choices=('pilot','velocity','static-fx','matrix88','matrix88-live','phaser-mix','unison-lfo-phase','character-vintage3','character3-cascade','control-smooth-live','control-smooth-observe','control-smooth-startup','control-smooth-midi','control-smooth-pan','distortion-dc-live','distortion-dc-static','cabinet-distortion-order'),required=True)
     parser.add_argument('--sample-rate',type=int,choices=(44100,48000),default=48000)
     args=parser.parse_args()
     RATE=args.sample_rate

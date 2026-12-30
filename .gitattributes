@@ -1,0 +1,2 @@
+# Unified patches encode an empty context line as one literal space.
+research/candidates/level-cascade-dsp.patch whitespace=-blank-at-eol

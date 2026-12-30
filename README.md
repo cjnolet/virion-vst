@@ -28,6 +28,12 @@ and the [MPC user guide](mpc/Virion/README.md#single-mode-and-multiple-instances
 
 The native engine includes resource-backed oscillators, filters and envelopes, modulation, stereo effects, sample-accurate events, preset persistence and Virus TI SysEx/MIDI import. Playback remains approximate, and there is no VST3 wrapper yet. The [100-investigator CPU study](docs/research/cpu-shared-work-100.md) retains exact-output checks, mixed timing results and the preset-buffer survey. Full TI2 sound matching and the latest candidate's MPC hardware performance remain unqualified.
 
+The [100-investigator patch-level campaign](docs/research/level-parity-100.md)
+covers all 256 EDM presets and 44 eligible user presets. Its
+[gain and Cabinet investigation](docs/research/level-cascade-corrections.md)
+retains supported control-law corrections and connected headroom regressions;
+the DSP candidates remain isolated and are not a qualified release.
+
 ## Signal chain
 
 ```mermaid
