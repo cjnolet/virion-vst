@@ -81047,5 +81047,33 @@
     "scale": 1,
     "unit": "",
     "readonly": true
+  },
+  {
+    "id": "effects.ti2DistortionQualityValid",
+    "name": "Ti2Distortion Quality Valid",
+    "field": "effects.ti2DistortionQualityValid",
+    "expression": "effects.ti2DistortionQualityValid",
+    "kind": "bool",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "hostName": "FX Ti2Distortion Quality Valid"
+  },
+  {
+    "id": "effects.ti2DistortionQualityRaw",
+    "name": "Ti2Distortion Quality Raw",
+    "field": "effects.ti2DistortionQualityRaw",
+    "expression": "effects.ti2DistortionQualityRaw",
+    "kind": "int",
+    "default": 127,
+    "min": 0,
+    "max": 127,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "hostName": "FX Ti2Distortion Quality Raw"
   }
 ]

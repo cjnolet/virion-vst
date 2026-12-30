@@ -117,6 +117,7 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
 #define VIRION_VISIT_FX(type,name,value,low,high) visit("effects." #name,patch.effects.name);
         VIRION_EXTENDED_EFFECT_FIELDS(VIRION_VISIT_FX)
         VIRION_TI_PHASER_FIELDS(VIRION_VISIT_FX)
+    VIRION_TI_DISTORTION_FIELDS(VIRION_VISIT_FX)
 #undef VIRION_VISIT_FX
     }
 #undef VIRION_FIELD
@@ -219,6 +220,7 @@ inline bool validDiscreteField(const std::string& name, double value) {
 #define VIRION_VALIDATE_FX(type,field,initial,low,high) if(name=="effects." #field) return value>=low&&value<=high;
     VIRION_EXTENDED_EFFECT_FIELDS(VIRION_VALIDATE_FX)
     VIRION_TI_PHASER_FIELDS(VIRION_VALIDATE_FX)
+    VIRION_TI_DISTORTION_FIELDS(VIRION_VALIDATE_FX)
 #undef VIRION_VALIDATE_FX
     if (name.compare(0, 9, "wavetable") == 0 && name.size() >= 3 && name.substr(name.size()-3) == ".id")
         return value >= 0 && value <= 99 && std::floor(value) == value;
@@ -303,6 +305,9 @@ inline const std::map<std::string,double>& sparsePresetDefaults() {
 #define VIRION_DEFAULT_TI_PHASER(type,name,value,low,high) values.emplace("effects." #name,value);
         VIRION_TI_PHASER_FIELDS(VIRION_DEFAULT_TI_PHASER)
 #undef VIRION_DEFAULT_TI_PHASER
+#define VIRION_DEFAULT_TI_DISTORTION(type,name,value,low,high) values.emplace("effects." #name,value);
+        VIRION_TI_DISTORTION_FIELDS(VIRION_DEFAULT_TI_DISTORTION)
+#undef VIRION_DEFAULT_TI_DISTORTION
         ModMatrix matrix{};
         visitModulationMatrix(matrix,[&](const auto& name,const auto& field) {
             values.emplace(name,static_cast<double>(field));
@@ -462,6 +467,12 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     if(advanced && !seen.count("oscillatorSectionGain"))--expected;
     if(advanced) {
         unsigned effectFields=0;
+        unsigned distortionFields=0;
+#define VIRION_COUNT_TI_DISTORTION(type,name,value,low,high) distortionFields+=seen.count("effects." #name)!=0;
+        VIRION_TI_DISTORTION_FIELDS(VIRION_COUNT_TI_DISTORTION)
+#undef VIRION_COUNT_TI_DISTORTION
+        if(!distortionFields)expected-=ti2DistortionFieldCount;
+        else if(distortionFields!=ti2DistortionFieldCount)return fail("Incomplete original distortion Quality controls");
         unsigned phaserFields=0;
 #define VIRION_COUNT_TI_PHASER(type,name,value,low,high) phaserFields+=seen.count("effects." #name)!=0;
         VIRION_TI_PHASER_FIELDS(VIRION_COUNT_TI_PHASER)

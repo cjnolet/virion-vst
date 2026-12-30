@@ -201,9 +201,9 @@ public:
         const auto result=chorus({input.left,input.right},history,phase,depth,mix,profile);
         return {result[0],result[1]};
     }
-    Stereo processTIDelay(Stereo input,std::array<DelayLine,2>& history,double seconds,double feedback,double mix,bool sendCurve,bool classicBandwidthBypass=false) {
+    Stereo processTIDelay(Stereo input,std::array<DelayLine,2>& history,double seconds,double feedback,double mix,bool sendCurve,bool classicBandwidthBypass=false,bool tapeDrySend=false) {
         delayStateDirty_=true;
-        const auto result=delay({input.left,input.right},history,sendCurve,seconds,feedback,mix,classicBandwidthBypass);
+        const auto result=delay({input.left,input.right},history,sendCurve,seconds,feedback,mix,classicBandwidthBypass,tapeDrySend);
         if(active(EffectModule::delay))delayPhase_=fract(delayPhase_+settings_.delayModRateHz/rate_);
         return {result[0],result[1]};
     }
@@ -401,6 +401,7 @@ private:
 #define VIRION_SAME_FX(type,name,initial,minimum,maximum) if(!sameControl(a.name,b.name))return false;
         VIRION_EXTENDED_EFFECT_FIELDS(VIRION_SAME_FX)
         VIRION_TI_PHASER_FIELDS(VIRION_SAME_FX)
+    VIRION_TI_DISTORTION_FIELDS(VIRION_SAME_FX)
 #undef VIRION_SAME_FX
         if(!sameControl(a.drive,b.drive))return false;
         if(!sameControl(a.distortionMix,b.distortionMix))return false;
@@ -503,7 +504,7 @@ private:
         ++sample_;
         return x;
     }
-    std::array<double,2> delay(std::array<double,2> x,std::array<DelayLine,2>& history,bool applySendCurve,double seconds,double feedback,double mix,bool classicBandwidthBypass=false){
+    std::array<double,2> delay(std::array<double,2> x,std::array<DelayLine,2>& history,bool applySendCurve,double seconds,double feedback,double mix,bool classicBandwidthBypass=false,bool tapeDrySend=false){
         const auto& s=settings_;
         if(!admit(EffectModule::delay,s.delayEnabled&&(s.delayMode||s.delayType)&&mix>0))return x;
         recordWetWork(EffectModule::delay);
@@ -530,6 +531,10 @@ private:
         if(applySendCurve&&s.delayType==0) {
             if(delaySendMix_!=mix){delaySendMix_=mix;delaySend_=classicDelaySendWeights(mix);}
             return {x[0]*delaySend_[0]+wet[0]*delaySend_[1],x[1]*delaySend_[0]+wet[1]*delaySend_[1]};
+        }
+        if(tapeDrySend && s.delayType==1) {
+            const auto dry=ti2::tapeDelayDryWeight(mix);
+            return {x[0]*dry+wet[0]*mix,x[1]*dry+wet[1]*mix};
         }
         return {blend(x[0],wet[0],mix),blend(x[1],wet[1],mix)};
     }

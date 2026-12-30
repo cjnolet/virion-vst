@@ -435,6 +435,9 @@ def descriptor(field):
     if extended:return extended
     key=field['field'];kind=field['kind'];default=field['default']
     d=dict(id=key,name=human(key),field=key,expression=expression(key),kind=kind,default=default,min=0,max=1,scale=1,unit='')
+    if key.startswith('effects.ti2Distortion'):
+        d.update(readonly=True,max=1 if kind=='bool' else 127)
+        return d
     if key.startswith('effects.ti2Phaser'):
         d.update(readonly=True,max=1 if kind=='bool' else 5 if key.endswith('StageRaw') else 127)
         return d
@@ -577,12 +580,13 @@ def generate_header(parameters):
            f'constexpr int kFilterCutoffLinkIndex={byid["filterCutoffLink"]};',
            f'constexpr int kTIFilter1CarrierIndex={byid["ti2Filter1CarrierHz"]};',
            f'constexpr int kPhaserFrequencyIndex={byid["effects.phaserFrequencyHz"]},kPhaserFrequencyEditedIndex={byid["effects.ti2PhaserFrequencyEdited"]};',
-           'inline constexpr std::array<int,14> kTIPlaybackMetadataParameters{'+','.join(str(byid[key]) for key in (
+           'inline constexpr std::array<int,16> kTIPlaybackMetadataParameters{'+','.join(str(byid[key]) for key in (
                'tiModulation.shapeVelocity0','tiModulation.shapeVelocity1','tiModulation.panoramaVelocity',
                'ti2Filter1CarrierHz','tiModulation.unisonLfoPhase','effects.ti2PhaserRawValid',
                'effects.ti2PhaserFrequencyRaw','effects.ti2PhaserDepthRaw','effects.ti2PhaserSpreadRaw',
                'effects.ti2PhaserRateRaw','effects.ti2PhaserMixRaw','effects.ti2PhaserFeedbackRaw',
-               'effects.ti2PhaserStageRaw','effects.ti2PhaserFrequencyEdited'))+'};',
+               'effects.ti2PhaserStageRaw','effects.ti2PhaserFrequencyEdited',
+               'effects.ti2DistortionQualityValid','effects.ti2DistortionQualityRaw'))+'};',
            'inline constexpr std::array<int,3> kScopeWindowParameters{'+','.join(str(byid[f'visual.scope.{i}.window']) for i in range(3))+'};',
            'struct LfoWaveBinding { int basic,extra,editor; };',
            'inline constexpr std::array<LfoWaveBinding,2> kLfoWaveBindings{{'+','.join(

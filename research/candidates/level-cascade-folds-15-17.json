@@ -1,0 +1,7 @@
+{
+  "status": "unqualified-not-default",
+  "reason": "high-Drive waveform gates fail despite recovered transfer descriptors; investigate physical input/gain quantization rather than conceal with gain fitting",
+  "runtime_header_sha256": "ebead1b7c975913b5c5b3f971c343ed23b64b280acb905891b9804e51821be2d",
+  "candidate_header_sha256": "78c0a6f7f51dc782433e37d7be719e9ab3d2d9d75e22d38cab6ae80f087126b1",
+  "retained_report": "private/level-cascade-fixes/folds-15-17-pilot/protocol.json"
+}

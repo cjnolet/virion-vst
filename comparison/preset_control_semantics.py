@@ -28,6 +28,19 @@ BASE = OVERRIDES | FIXED | {0:12, 17:32, 22:32, 36:16, 91:80,
 
 
 def conditions(mode):
+    if mode == 'distortion-spice-transfer':
+        return [(f'spice-s{shape}-v{volume}-d{drive}-k{kind}',
+                 {17:shape,33:0,36:64,91:volume,103:0,104:0,153:0,163:1,
+                  213:0,228:kind,229:drive,257:0,258:0,275:0,282:0,
+                  225:0,326:0,328:127,329:127,330:64,331:0},100)
+                for shape in (0,127) for volume in (64,100,127)
+                for drive in (0,64,127) for kind in (0,13,15,17,18,19,20,21,22,23,24,25)]
+    if mode in ('distortion-spice-static','distortion-modern-static'):
+        return [(f'distortion-spice-k{kind}',
+                 {17:0,33:0,36:64,91:80,103:0,104:0,153:0,163:1,
+                  213:0,228:kind,229:64,257:0,258:0,275:0,282:0,
+                  225:0,326:0,328:127,329:127,330:64,331:0},100)
+                for kind in ((0,20,21,22,23,24,25) if mode=='distortion-spice-static' else (0,13,15,17,18,19))]
     if mode in ('cabinet-distortion-order','cabinet-distortion-order-all'):
         return [(f'cabinet-order-d{kind}-c{character}',
                  {17:0,33:0,36:64,91:80,103:0,104:0,153:0,163:1,
@@ -165,7 +178,7 @@ def capture(args, identity, edits, velocity):
         try:
             command=[args.reference,'render',args.firmware,patch,tape,RATE,FRAMES,BLOCK,wav,state]
             final_state=scratch/'final-state.syx'
-            final_readback=live or args.mode=='distortion-dc-static' or args.mode.startswith('cabinet-distortion-order')
+            final_readback=live or args.mode in ('distortion-dc-static','distortion-spice-static','distortion-spice-transfer','distortion-modern-static') or args.mode.startswith('cabinet-distortion-order')
             if final_readback:command.append(final_state)
             with log.open('w') as stream:
                 result=run_case(list(map(str,command)),stdout=stream,stderr=stream,timeout=120,check=False)

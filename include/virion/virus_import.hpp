@@ -112,12 +112,12 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         patch.ti2PitchControls=true;patch.ti2TransposeRaw=static_cast<uint8_t>(get(93));patch.ti2FineRaw=static_cast<uint8_t>(get(26));patch.ti2UnisonDetuneRaw=static_cast<uint8_t>(get(505));patch.ti2OscInitPhase=static_cast<uint8_t>(get(163));
         patch.ti2CoarseRaw={static_cast<uint8_t>(get(20)),static_cast<uint8_t>(get(25))};
         patch.ti2KeyfollowRaw={static_cast<uint8_t>(get(21)),static_cast<uint8_t>(get(31))};
-        // A fixed TI initialization phase does not request the native synth's
-        // golden-angle decorrelation. Keep its lanes coherent and use the
-        // recovered unison sum/pan law. Free-phase allocation stays separate.
+        // The recovered sum/pan/taper law is independent of oscillator phase.
+        // Free-running oscillators retain their allocation/initialization path;
+        // they must not acquire the native synth's divide-by-lane-count mixer.
+        patch.ti2UnisonMix=true;
         if(patch.ti2OscInitPhase!=0) {
             patch.unisonPhaseSpread=0;
-            patch.ti2UnisonMix=true;
         }
         patch.ti2ClassicPulseWidth=true;patch.ti2WaveBootstrap=true;patch.ti2OutputHighpass=true;patch.ti2OscillatorMix=true;patch.ti2ClassicSourceGain=true;
         patch.ti2AmplitudeVelocity=true;patch.ti2AmplitudeVelocityDepth=static_cast<std::uint8_t>(get(188));
@@ -283,6 +283,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     patch.filter1VelocityEnvelope=bipolar(get(182));patch.filter2VelocityEnvelope=bipolar(get(183));
     patch.filter1VelocityResonance=bipolar(get(184));patch.filter2VelocityResonance=bipolar(get(185));
     patch.filterEnvelopeSlope=static_cast<std::uint8_t>(get(57));
+    patch.ti2FilterEnvelopeControls[3]=patch.filterEnvelopeSlope; // canonical raw57 mirror, also reconstructed on state load
     // Firmware relocates the old Ring Mod field. Enable it where the
     // independent wet mixer has a supported filter path.
     // Field identity is independent of filter/saturation algorithm admission.
@@ -451,9 +452,9 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         patch.unison = static_cast<UnisonCount>(unison+1);
         if(unisonRaw>5) warn("TI2 OS 5.1.7 reference unison path clamps this setting to six lanes; other firmware profiles are unvalidated.");
         patch.unisonDetuneCents = 100.0*normal(get(505));patch.unisonStereoSpread = normal(get(506));
-        if(unison) warn(patch.ti2UnisonMix?
+        if(unison) warn(patch.ti2OscInitPhase!=0?
             "Fixed-phase unison uses coherent lane starts and the recovered sum/pan/taper law; complete tuning and voice parity remain unvalidated.":
-            "Free-phase unison uses native detune/pan distributions and recovered linked-LFO phase offsets; complete TI allocation remains uncalibrated.");
+            "Free-phase unison uses the recovered sum/pan/taper and linked-LFO phase offsets; complete TI allocation remains uncalibrated.");
         if (source.parameters[508]) warn("Original external-input routing requires an audio input.");
         if (source.parameters[510]) warn("Original key-triggered external Atomizer is unavailable. Expanded Effects offers a separate synth-bus loop.");
     }
@@ -501,6 +502,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         fx.filterBankSlope=normal(source.parameters[280]);fx.filterBankResonanceQ=.5+19.5*normal(get(281));
         fx.characterType=static_cast<std::uint8_t>(std::min(get(282),8u));
         fx.distortionTreble=normal(get(326));fx.distortionHighCutHz=cutoff(get(327));
+        fx.ti2DistortionQualityValid=true;fx.ti2DistortionQualityRaw=static_cast<std::uint8_t>(get(329));
         fx.distortionQuality=static_cast<std::uint8_t>(1+std::min(get(329),3u));fx.distortionTone=bipolar(get(330));
         fx.atomizerMode=static_cast<std::uint8_t>(std::min(get(510),16u));
     }

@@ -39,6 +39,28 @@ shared effects bus, with imported controls and project restoration. It requires
 the optional private `ti2-phaser.bin` resource and the published DSP Lab revision
 pinned in `requirements-dsp-lab.txt`. See [Phaser integration and limits](docs/research/ti2-phaser-integration.md).
 
+The [continued level investigation](docs/research/level-cascade-fixes-r8.md)
+corrects imported Tape dry gain and EQ Mid Gain modulation units, and preserves
+newer room resources during builds. It retains the complete 300-preset results,
+including additional clipping and the separate Phaser-resource cascade; the
+remaining quiet and clipped patches are not all resolved.
+The [R9 continuation](docs/research/level-cascade-fixes-r9.md) corrects the
+ordinary imported EQ/output-high-pass order and the classic mono-LFO Key Follow
+clock. Its 300-preset replay reduces near-rail samples from 64,714 to 57,792
+without increasing clipping in any occurrence. Longer captures retain periodic
+quietness and headroom failures; these changes do not establish complete TI2
+level or waveform parity.
+
+The [Rectifier continuation](docs/research/level-cascade-fixes-r10.md) also
+corrects its active-EQ stage order at 48 kHz. The combined 300-preset screen
+reduces near-rail samples to 48,017, about 26% below the prepared baseline,
+with no increased clipping per occurrence. Level regressions and the remaining
+BloopChat/filter/modulation dependencies are retained and investigated.
+
+The [current-main integration check](docs/research/level-cascade-publish-integration.md)
+preserves the newer Classic delay/Bit Reducer corrections and records a fresh
+combined 300-preset replay.
+
 ## Signal chain
 
 ```mermaid
@@ -57,7 +79,10 @@ flowchart LR
 The filters support serial, parallel and split routing. Oscillator modes,
 unison and effects depend on the patch; the native effects include distortion,
 chorus, delay and reverb, with additional profile-dependent modes. Resource-backed
-TI2 profiles can add an output high-pass before effects. This describes the
+TI2 profiles add a part output high-pass whose placement depends on the insert;
+supported modern distortion runs before that high-pass, with Patch Volume
+after the nonlinear insert. Current level/quietness corrections and remaining
+limitations are recorded in [the level investigation](docs/research/level-cascade-fixes-r2.md). This describes the
 current native implementation, not complete Virus TI signal-path equivalence.
 
 ## Build the synth prototype

@@ -25,14 +25,15 @@ std::vector<Stereo> render(Effects& fx,unsigned length=12000){
     return out;
 }
 double difference(const std::vector<Stereo>& a,const std::vector<Stereo>& b){double sum=0;for(unsigned i=0;i<a.size();++i)sum+=std::abs(a[i].left-b[i].left)+std::abs(a[i].right-b[i].right);return sum;}
-void verifyMintCabinetOrder() {
+void verifyTICabinetOrder() {
+    for (unsigned distortionType=0;distortionType<26;++distortionType) {
     for (const double rate : {44100., 48000., 96000.}) {
         auto settings=dry();
         settings.expanded=false;
         settings.characterType=8;
         settings.characterAmount=.4;
         settings.characterTuneHz=56.;
-        settings.distortionType=20;
+        settings.distortionType=distortionType;
         settings.distortionMix=1.;
         settings.drive=15.;
         Effects combined, mint;
@@ -54,10 +55,10 @@ void verifyMintCabinetOrder() {
             const auto expected=cabinet.processTICharacter(distorted);
             const auto actual=combined.process(input);
             check(actual.left==expected.left && actual.right==0.,
-                  "TI Cabinet filters the Mint output with independent channels");
+                  "TI Cabinet filters the selected distortion output with independent channels");
             differs|=actual.left!=distorted.left;
         }
-        check(differs,"Cabinet is audible with the legacy Mint profile");
+        check(differs,"Cabinet is audible with each qualified distortion selector");
 
         auto cabinetOnly=settings;
         cabinetOnly.distortionType=0;
@@ -73,7 +74,7 @@ void verifyMintCabinetOrder() {
             const auto off=combined.process(input);
             const auto zeroMix=mint.process(input);
             check(off.left==zeroMix.left && off.right==zeroMix.right,
-                  "Cabinet sounds the same with Distortion Off or Mint Mix zero");
+                  "Cabinet sounds the same with Distortion Off or selected Mix zero");
             differs|=off.left!=input.left || off.right!=input.right;
         }
         check(differs,"Cabinet stays active when Distortion is Off");
@@ -87,8 +88,9 @@ void verifyMintCabinetOrder() {
             const auto bypassed=combined.process(input);
             const auto expected=mint.process(input);
             check(bypassed.left==expected.left && bypassed.right==expected.right,
-                  "disabling Cabinet leaves only the Mint response");
+                  "disabling Cabinet leaves only the selected distortion response");
         }
+    }
     }
 }
 
@@ -554,7 +556,7 @@ void verifyLegacyTIDistortion() {
     }
     // Unsupported selectors and native-authored/expanded settings retain
     // their existing transfer; selector admission must not broaden the chain.
-    for(unsigned type : {0u,6u,13u,18u,25u}) {
+    for(unsigned type : {0u,6u,14u,18u}) {
         settings.distortionType=static_cast<std::uint8_t>(type);
         fx.setSettings(settings,120,true,true);fx.reset();
         dryReference.setSettings(settings,120,true,false);dryReference.reset();
@@ -623,6 +625,153 @@ void verifyMintOverdrive() {
           "Mint reset clears its filter histories");
 }
 
+void verifyZeroDriveReducers() {
+    for(const double rate:{44100.,48000.,96000.})for(const auto type:{18u,19u}) {
+        for(const double mix:{.2,1.}) {
+            auto settings=dry();settings.expanded=false;settings.distortionType=type;
+            settings.distortionMix=mix;settings.drive=1.;settings.distortionHighCutHz=300.;
+            Effects imported,native;imported.prepare(rate);native.prepare(rate);
+            imported.setSettings(settings,120.,true,true);native.setSettings(settings,120.,true,false);
+            bool nativeDiffers=false;
+            for(unsigned i=0;i<4096;++i) {
+                const Stereo input{1.2*std::sin(2*pi*117*i/rate),-.6*std::sin(2*pi*499*i/rate)};
+                const auto actual=imported.process(input),authored=native.process(input);
+                check(actual.left==input.left && actual.right==input.right,
+                      "new TI reducers at raw Drive zero preserve the exact dry input");
+                nativeDiffers|=authored.left!=input.left || authored.right!=input.right;
+            }
+            check(nativeDiffers,"native-authored reducer fallback retains its existing transfer");
+        }
+    }
+}
+
+void verifyOriginalBitReducer() {
+    using virion::ti2::LegacyDistortion;
+    for(double rate:{44100.,48000.,96000.}) {
+        std::array<LegacyDistortion,3> effects;
+        for(unsigned i=0;i<effects.size();++i) {
+            effects[i].prepare(rate);effects[i].configure(19,i==0?20.:i==1?500.:20000.,true,0.,0.,127.);
+            check(effects[i].enabled() && effects[i].volumeFollowsShaper() && effects[i].precedesOutputHighpass(),
+                  "lossless imported Quality admits the new Bit Reducer in its original order");
+        }
+        for(unsigned i=0;i<4096;++i) {
+            const std::array<double,2> input{{.12*std::sin(2*pi*173*i/rate),-.07*std::cos(2*pi*349*i/rate)}};
+            const auto output=effects[0].process(input,20.);
+            check(output==effects[1].process(input,20.) && output==effects[2].process(input,20.),
+                  "new Bit Reducer ignores High Cut at nonzero Drive");
+            check(std::abs(output[0])<.2 && std::abs(output[1])<.2,"the reducer does not apply generic tanh amplification");
+            check(effects[0].process(input,1.)==input,"zero Drive is an exact dry null");
+        }
+        LegacyDistortion fresh;fresh.prepare(rate);fresh.configure(19,20.,true,0.,0.,64.);
+        effects[0].configure(19,20.,true,0.,0.,64.);
+        check(effects[0].process({.03,-.04},10.)==fresh.process({.03,-.04},10.),
+              "Quality edits invalidate the prepared quantizer coefficients");
+        LegacyDistortion native,old;native.prepare(rate);old.prepare(rate);
+        native.configure(19,20.,false,0.,0.,127.);old.configure(19,20.,true);
+        check(!native.enabled() && !old.enabled(),"native and old states retain their existing policy without invented Quality");
+    }
+}
+
+void verifyNeutralZeroDriveFolds() {
+    for(const double rate:{44100.,48000.,96000.})for(const auto type:{14u,15u,17u})
+    for(const double mix:{.2,.76,1.}) {
+        auto settings=dry();settings.expanded=false;settings.distortionType=type;
+        settings.distortionMix=mix;settings.drive=1.;settings.distortionHighCutHz=20.;
+        settings.distortionTreble=settings.distortionTone=0.;
+        Effects imported,native;imported.prepare(rate);native.prepare(rate);
+        imported.setSettings(settings,120.,true,true);native.setSettings(settings,120.,true,false);
+        bool nativeDiffers=false;
+        for(unsigned i=0;i<4096;++i) {
+            const Stereo input{1.2*std::sin(2*pi*117*i/rate),-.6*std::sin(2*pi*499*i/rate)};
+            const auto actual=imported.process(input),authored=native.process(input);
+            check(actual.left==input.left && actual.right==input.right,
+                  "neutral zero-Drive TI folds preserve the dry bus at every Mix");
+            nativeDiffers|=authored.left!=input.left || authored.right!=input.right;
+        }
+        check(nativeDiffers,"native-authored unsupported folds preserve their fallback");
+        for(const bool colored:{false,true}) {
+            auto outside=settings;
+            outside.drive=colored?1.:5.;
+            outside.distortionHighCutHz=colored?500.:20.;
+            imported.setSettings(outside,120.,true,true);imported.reset();
+            native.setSettings(outside,120.,true,false);native.reset();
+            for(unsigned i=0;i<512;++i) {
+                const Stereo input{.2*std::sin(2*pi*173*i/rate),0.};
+                const auto a=imported.process(input),b=native.process(input);
+                check(a.left==b.left && a.right==b.right,
+                      "unqualified driven/colored folds retain the earlier fallback");
+            }
+        }
+    }
+}
+
+void verifyOriginalRateReducerClock() {
+    using ti2::LegacyDistortion;
+    for (const auto quality : {0.,64.,127.}) for (const auto rawDrive : {64.,127.}) {
+        std::array<LegacyDistortion,3> effects;
+        for (unsigned i=0;i<effects.size();++i) {
+            effects[i].prepare(48000.);
+            effects[i].configure(18,i==0?20.:i==1?500.:20000.,true,0.,0.,quality);
+            check(effects[i].enabled() && effects[i].volumeFollowsShaper() && effects[i].precedesOutputHighpass(),
+                  "qualified imported Rate Reducer precedes the output filter and Patch Volume");
+        }
+        for (unsigned i=0;i<65536;++i)
+            check(effects[1].process({0.,0.},1.+19.*rawDrive/127.)==std::array<double,2>{0.,0.},
+                  "silent preroll does not start the Rate Reducer clock");
+        bool audible=false;
+        for (unsigned i=0;i<8192;++i) {
+            const std::array<double,2> input{{.07+.04*std::sin(2*pi*173*i/48000.),0.}};
+            const auto output=effects[0].process(input,1.+19.*rawDrive/127.);
+            check(output==effects[1].process(input,1.+19.*rawDrive/127.) &&
+                  output==effects[2].process(input,1.+19.*rawDrive/127.),
+                  "Rate Reducer clock is independent of preroll and ignores High Cut");
+            check(output[1]==0. && std::abs(output[0])<=.111,
+                  "Rate Reducer keeps a silent channel and does not amplify held samples");
+            audible|=output[0]!=0.;
+        }
+        check(audible,"slow Rate Reducer eventually captures its input");
+        for (auto& effect:effects)effect.reset();
+        for (unsigned i=0;i<4096;++i)
+            check(effects[0].process({0.,0.},1.+19.*rawDrive/127.)==std::array<double,2>{0.,0.},
+                  "Rate Reducer reset removes held and interpolated history");
+        for (unsigned i=0;i<4096;++i) {
+            const auto output=effects[0].process({std::numeric_limits<double>::quiet_NaN(),
+                                                  std::numeric_limits<double>::infinity()},20.);
+            check(output==std::array<double,2>{0.,0.},"Rate Reducer sanitizes inputs before word conversion");
+        }
+    }
+    for (double rate:{44100.,96000.}) {
+        LegacyDistortion effect;effect.prepare(rate);effect.configure(18,20.,true,0.,0.,127.);
+        check(!effect.enabled(),"unqualified sample rates retain the previous reducer fallback");
+    }
+    LegacyDistortion native,old;
+    native.prepare(48000.);old.prepare(48000.);
+    native.configure(18,20.,false,0.,0.,127.);old.configure(18,20.,true);
+    check(!native.enabled() && !old.enabled(),"Rate Reducer requires original Quality metadata");
+}
+
+void verifyOverdriveOutputHighpassOrder() {
+    for(const double rate:{44100.,48000.,96000.})for(const auto type:{13u,18u,19u,20u,21u,22u,23u,24u,25u}) {
+        if(type==18 && rate!=48000.)continue;
+        auto settings=dry();settings.expanded=false;settings.distortionType=type;
+        settings.distortionMix=1.;settings.distortionHighCutHz=20.;settings.drive=12.;
+        settings.ti2DistortionQualityValid=true;settings.ti2DistortionQualityRaw=127;
+        Effects chain;chain.prepare(rate);chain.setSettings(settings,120.,true,true);
+        ti2::LegacyDistortion shaper;shaper.prepare(rate);shaper.configure(type,20.,true,0.,0.,127.);
+        const auto bus=[](Stereo v){return Stereo{.5*v.left,.75*v.right};};
+        for(unsigned i=0;i<4096;++i) {
+            const Stereo input{.3*std::sin(2*pi*173*i/rate),0.};
+            const auto shaped=shaper.process({input.left,input.right},settings.drive);
+            const auto expected=bus({shaped[0],shaped[1]});
+            const auto actual=chain.process(input,bus);
+            check(actual.left==expected.left && actual.right==expected.right,
+                  "TI overdrive and Mix precede the part output-highpass callback");
+        }
+        shaper.reset();check(shaper.process({0.,0.},settings.drive)==std::array<double,2>{0.,0.},
+                             "overdrive reset clears all channel histories");
+    }
+}
+
 void verifyDeferredDistortionPatchVolume() {
     constexpr std::size_t frames=256;
     auto direct=std::make_unique<Engine>();
@@ -631,13 +780,14 @@ void verifyDeferredDistortionPatchVolume() {
     std::array<float,frames> left{},right{},bankLeft{},bankRight{},quietLeft{},quietRight{};
     std::array<Stereo,frames> signal{};
     std::array<double,frames> patchVolumes{};
-    for (const auto type : {4u,16u,19u,20u}) {
+    for (const auto type : {1u,2u,3u,4u,13u,16u,18u,19u,20u,21u,22u,23u,24u,25u}) {
         for (auto* engine : {direct.get(),bank.get(),quiet.get()}) {
             engine->panic();
             Patch patch;
             patch.effects=dry();
             patch.effects.expanded=false;
             patch.effects.distortionType=static_cast<std::uint8_t>(type);
+            patch.effects.ti2DistortionQualityValid=true;patch.effects.ti2DistortionQualityRaw=127;
             patch.effects.distortionMix=.8;
             patch.effects.distortionHighCutHz=5500;
             patch.effects.drive=12;
@@ -997,11 +1147,16 @@ int main(){
     verifyTIVariSlope();
     verifyTriangleFold();
     verifyMintOverdrive();
-    verifyMintCabinetOrder();
+    verifyTICabinetOrder();
     verifyTICarrierControls();
     verifyTIEqualizerAfterCarrier();
     verifyTIRotaryMix();
     verifyTIAnalogBoostResource();
+    verifyZeroDriveReducers();
+    verifyOriginalBitReducer();
+    verifyNeutralZeroDriveFolds();
+    verifyOriginalRateReducerClock();
+    verifyOverdriveOutputHighpassOrder();
     verifyDeferredDistortionPatchVolume();
     verifyBitReducerMixRouting();
     verifySelectiveTIModules();

@@ -7,6 +7,7 @@
 #include "ti2_distortion.hpp"
 #include "ti2_equalizer_controls.hpp"
 #include "ti2_phaser_runtime.hpp"
+#include "ti2_room_reverb.hpp"
 
 namespace virion {
 // Original stereo algorithmic effects, not a model of Virus effects.
@@ -90,17 +91,18 @@ public:
         // research profile is independent of this already implemented slot.
         // Unsupported selectors still select the existing generic fallback.
         tiDistortion_.configure(importedTI && !expanded_ ? baseSettings_.distortionType : 0u,
-                                baseSettings_.distortionHighCutHz,importedTI && !expanded_ && !researchModels_);
+                                baseSettings_.distortionHighCutHz,importedTI && !expanded_ && !researchModels_,
+                                baseSettings_.distortionTone,baseSettings_.distortionTreble,
+                                baseSettings_.ti2DistortionQualityValid?baseSettings_.ti2DistortionQualityRaw:-1.);
         const auto effective = modulatedSettings();
         phaser_.setBase(baseSettings_,expanded_,researchModels_);
         phaser_.setMatrix(matrixOffsets_,(legacyModules_ & phaserModule)!=0);
         extended_.setTIEqualizerProfile(importedTI_&&!expanded_);
         extended_.setTICharacterProfile(importedTI_&&!expanded_);
-        // Cabinet is an independent insert. The dual bandpass is verified
-        // with Distortion Off and after the TI Mint insert.
+        // Original-output controls verify the independent post-Distortion
+        // Cabinet for every selector, separately from each shaper's fidelity.
         extended_.setTICabinetProfile(importedTI_ && !expanded_ && !researchModels_ &&
-                                     baseSettings_.characterType==8 &&
-                                     (baseSettings_.distortionType==0 || baseSettings_.distortionType==20));
+                                     baseSettings_.characterType==8);
         extended_.setTIVariSlopeProfile(importedTI_&&!expanded_&&!researchModels_);
         extended_.setTICarrierFilterBankProfile(importedTI_&&!expanded_&&!researchModels_);
         extended_.setSettings(equalizerSettings(effective), tempo);
@@ -183,9 +185,10 @@ private:
         applyMatrixModulation(false);
     }
 public:
-    void setPresets(const ti2::EffectPresets& value) { extended_.setPresets(value); }
+    void setPresets(const ti2::EffectPresets& value) { extended_.setPresets(value);room_.setPresets(value); }
     void setTI2WaveShaperTables(const ti2::FilterTables& tables) {
         tiDistortion_.setWaveShaperTables(tables);
+        room_.setFilterTables(tables);
     }
     void setTI2ClassicChorusRateCurve(const std::array<std::int32_t, 37>& decay) {
         classicChorusRateCurve_ = decay;
@@ -211,6 +214,7 @@ public:
         analogBoost_.reset();
         tiDistortion_.reset();
         phaser_.reset();
+        room_.reset();
         if(clearDelayBuffers) {
             for (auto& line : chorus_) line.reset();
             for (auto& line : delay_) line.reset();
@@ -340,7 +344,12 @@ private:
             linear(107, s.phaserSpread, 1, 0, 1);
         }
         if (expanded_ || (legacyModules_ & eqModule)) {
-            linear(117, s.eqMidGainDb, 48, -24, 24);
+            // The TI receiver spans -16..+16 dB. Reusing the native EQ's
+            // -24..+24 dB carrier made an imported modulation depth 50% too
+            // large. Keep the native/research range and the other EQ axes.
+            if(importedTI_ && !expanded_ && !researchModels_)
+                linear(117, s.eqMidGainDb, 32, -16, 16);
+            else linear(117, s.eqMidGainDb, 48, -24, 24);
             exponential(118, s.eqMidFrequencyHz, 1024, 20, 20000);
             exponential(119, s.eqMidQ, 120, .1, 12);
         }
@@ -362,6 +371,11 @@ public:
         const bool equalizerAfterCarrier=equalizer && wetCarrierBank;
         // The imported Wave Shaper generates harmonics before the EQ bands.
         const bool equalizerAfterShaper=equalizer && distortion && tiDistortion_.waveShaper() && !equalizerAfterCarrier;
+        // Original Rectifier input is already processed at EQ ingress; its
+        // boosted EQ output then reaches the common signed-word high-pass.
+        // Keep the established flat-EQ transfer and deferred carrier path.
+        const bool equalizerAfterRectifier=importedTI_ && !researchModels_ && rate_==48000. && distortion &&
+            baseSettings_.distortionType==7 && extended_.hasActiveEqualizer() && !equalizerAfterCarrier;
         // Original static shifter and reducer work with or without a route
         // assignment. Their combined output reaches EQ after both inserts.
         const bool shifterBeforeOldRate = distortion && tiDistortion_.oldRateReducer() &&
@@ -371,12 +385,28 @@ public:
                                   (importedTI_ && !researchModels_ && !extended_.hasActiveEqualizer()));
         if(distortion)recordWetWork(EffectModule::distortion);
         if (rateBeforeHighpass) input = processTIDistortion(input, c[drive], c[distortionMix]);
-        input = busHighpass(input);
+        const bool overdriveBeforeHighpass=distortion && tiDistortion_.precedesOutputHighpass();
+        // Original Hard Bounce/Sine Fold/Sawtooth Fold are a dry null at
+        // zero Drive when their separate color controls are neutral. The
+        // unsupported positive-Drive fallback must not amplify that null.
+        const bool neutralFold=!researchModels_ &&
+            (baseSettings_.distortionType==14 || baseSettings_.distortionType==15 ||
+             baseSettings_.distortionType==17) && baseSettings_.distortionHighCutHz==20. &&
+            baseSettings_.distortionTreble==0. && baseSettings_.distortionTone==0.;
+        // Qualified ordinary imported path: original EQ completes before the
+        // output high-pass. Keep nonlinear/alternate routing cases separate.
+        const bool eqBeforeHighpass=importedTI_ && !researchModels_ && equalizer &&
+            !distortion && !equalizerAfterCarrier && !equalizerAfterShaper;
+        if(!overdriveBeforeHighpass && !eqBeforeHighpass && !equalizerAfterRectifier)input = busHighpass(input);
         Stereo result=researchModels_?extended_.processTICharacter(input):input;
-        if(equalizer && !equalizerAfterCarrier && !equalizerAfterShaper)result=extended_.processTIEqualizer(result);
+        if(equalizer && !equalizerAfterCarrier && !equalizerAfterShaper && !equalizerAfterRectifier)result=extended_.processTIEqualizer(result);
+        if(eqBeforeHighpass)result=busHighpass(result);
         if (distortion&&tiDistortion_.enabled()) {
             if (!rateBeforeHighpass && !shifterBeforeOldRate) result = processTIDistortion(result, c[drive], c[distortionMix]);
-        } else if (distortion) {
+        } else if (distortion && !(importedTI_ && c[drive]==1.0 &&
+                   (baseSettings_.distortionType==18 || baseSettings_.distortionType==19 || neutralFold))) {
+            // New TI reducers branch around their entire wet processor at
+            // raw Drive zero. The normalized generic tanh is not a dry null.
             // The observed smoothed drive changes only while this control moves.
             // Retain the original tanh expression and do not skip smoother steps.
             if(!normalizationValid_ || normalizationDrive_!=c[drive] ||
@@ -391,6 +421,8 @@ public:
             result.left = blend(result.left, std::tanh(c[drive] * result.left) / normal, weight);
             result.right = blend(result.right, std::tanh(c[drive] * result.right) / normal, weight);
         }
+        if(overdriveBeforeHighpass)result=busHighpass(result);
+        if(equalizerAfterRectifier)result=busHighpass(extended_.processTIEqualizer(result));
         if(equalizerAfterShaper)result=extended_.processTIEqualizer(result);
         if (extended_.usesTICabinet()) result=extended_.processTICharacter(result);
         result=analogBoost_.process(result);
@@ -451,7 +483,7 @@ public:
                 (recoveredLegacy || establishedResearch);
             // A selective control assignment does not make Tape Bandwidth
             // active in a Classic algorithm. Keep the research profile separate.
-            result = extended_.processTIDelay(result,delay_,c[delayTime],c[delayFeedback],c[delayMix],sendCurve,importedTI_ && !researchModels_);
+            result = extended_.processTIDelay(result,delay_,c[delayTime],c[delayFeedback],c[delayMix],sendCurve,importedTI_ && !researchModels_,importedTI_ && !expanded_ && !researchModels_);
         } else if(delay) {
             recordWetWork(EffectModule::delay);
             const bool classicMono=importedTI_ && !expanded_ && baseSettings_.delayType==0 &&
@@ -478,11 +510,33 @@ public:
                 }
                 result={result.left*legacyDelaySend_[0]+left*legacyDelaySend_[1],
                         result.right*legacyDelaySend_[0]+right*legacyDelaySend_[1]};
+            } else if(importedTI_ && !expanded_ && baseSettings_.delayType==1) {
+                // Tape has a separate dry plateau/fade, not a linear crossfade.
+                // Preserve the existing approximate wet path while correcting
+                // this independently recovered contribution.
+                const auto dry=ti2::tapeDelayDryWeight(c[delayMix]);
+                result={result.left*dry+left*c[delayMix],result.right*dry+right*c[delayMix]};
             } else result={blend(result.left,left,c[delayMix]),blend(result.right,right,c[delayMix])};
         }
         if(researchModels_)return extended_.processTIAtomizer(extended_.processTIReverb(result,c[reverbSize],c[reverbDamping],c[reverbMix]));
-        if(!admit(EffectModule::reverb,baseSettings_.reverbEnabled&&baseSettings_.reverbMode&&c[reverbMix]>0))return result;
+        if(!admit(EffectModule::reverb,baseSettings_.reverbEnabled&&baseSettings_.reverbMode&&(c[reverbMix]>0 || room_.running())))return result;
         recordWetWork(EffectModule::reverb);
+        const bool originalRoom=importedTI_ && !researchModels_ && !expanded_ && rate_==48000. &&
+            legacySendCurve_ && room_.available() && baseSettings_.reverbMode==1 &&
+            matrixOffsets_[72]==0. && matrixOffsets_[108]==0. && matrixOffsets_[109]==0. &&
+            matrixOffsets_[110]==0. && matrixOffsets_[111]==0. && matrixOffsets_[112]==0.;
+        if(originalRoom) {
+            const auto raw=[](double v){return unsigned(std::clamp(std::llround(v),0LL,127LL));};
+            const auto time=room_.target(baseSettings_.reverbType,raw(baseSettings_.reverbPredelayMs*(127./500.)),
+                baseSettings_.reverbSync,baseSettings_.reverbBeats,tempo_);
+            if(time) {
+            room_.configure(baseSettings_.reverbType,raw(baseSettings_.reverbSize*127.),
+                raw(baseSettings_.reverbDamping*(127./.95)),raw(baseSettings_.reverbColor*64.+64.),*time);
+            const auto output=room_.process({result.left,result.right},extended_.tiReverbSendWeights(c[reverbMix]));
+            return {output[0],output[1]};
+            }
+        }
+        room_.deactivate();
         const bool useTIReverb=(legacyModules_ & reverbModule) && baseSettings_.reverbMode;
         auto reverbInput=result;
         if (!useTIReverb && importedTI_ && baseSettings_.reverbMode==1 && baseSettings_.reverbSync) {
@@ -552,7 +606,7 @@ private:
             if(module==EffectModule::chorus)resetChorus();
             else if(module==EffectModule::delay)for(auto& d:delay_)d.reset();
             else if(module==EffectModule::distortion){tiDistortion_.reset();normalizationValid_=false;}
-            else if(module==EffectModule::reverb){for(auto& c:comb_)for(auto& d:c)d.reset();for(auto& c:allpass_)for(auto& d:c)d.reset();damping_={};}
+            else if(module==EffectModule::reverb){room_.reset();for(auto& c:comb_)for(auto& d:c)d.reset();for(auto& c:allpass_)for(auto& d:c)d.reset();damping_={};}
         }
         return enabled;
     }
@@ -606,6 +660,7 @@ private:
     ti2::LegacyDistortion tiDistortion_;
     ti2::AnalogBoost analogBoost_;
     ti2_phaser::Runtime phaser_;
+    ti2::room::Runtime room_;
     std::array<std::int32_t, 37> classicChorusRateCurve_{};
     double classicChorusDelay_ = 0.0, classicChorusFeedback_ = 0.0;
     bool classicChorusRateCurveLoaded_ = false, recoveredClassicChorus_ = false, classicChorusStarted_ = false;

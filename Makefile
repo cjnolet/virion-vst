@@ -26,9 +26,9 @@ all test: build/polyphony-budget-test
 all test: build/rhythm-delay-stability-test
 all test: build/unison-audio-sharing-test
 all test: build/legacy-ring-import-test
-all test: build/ti2-equalizer-controls-test build/ti2-classic-delay-test build/ti2-routed-delay-test
+all test: build/ti2-rectifier-equalizer-order-test build/mono-lfo-clock-test build/ti2-equalizer-order-test build/ti2-equalizer-controls-test build/ti2-classic-delay-test build/ti2-routed-delay-test
 all test: build/static-classic-fm-test build/ti2-noise-curve-test
-all test: build/ti2-oscillator-volume-modulation-test
+all test: build/ti2-oscillator-volume-modulation-test build/ti2-room-reverb-test
 # Keep shared-header edits/pin upgrades visible to incremental make builds.
 # Escape spaces in each dependency path, preserving the list separators.
 dsp_lab_empty :=
@@ -68,6 +68,15 @@ build/ti2-noise-curve-test: tests/ti2_noise_curve_test.cpp tests/allocation_prob
 
 build/static-classic-fm-test: tests/static_classic_fm_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2-rectifier-equalizer-order-test: tests/ti2_rectifier_equalizer_order_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+
+build/mono-lfo-clock-test: tests/mono_lfo_clock_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+
+build/ti2-equalizer-order-test: tests/ti2_equalizer_order_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
 build/ti2-equalizer-controls-test: tests/ti2_equalizer_controls_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
@@ -231,6 +240,10 @@ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2
 	./build/legacy-unison-import-test
 	./build/serial-filter-balance-test
 	./build/effects-test
+	./build/ti2-equalizer-order-test
+	./build/mono-lfo-clock-test
+	./build/ti2-rectifier-equalizer-order-test
+	./build/ti2-room-reverb-test
 	./build/assignable-lfo-endpoint-test
 	./build/ti2-fallback-mix-consumer-test --verify /dev/null
 	./build/static-classic-chorus-dispatch-test
@@ -419,4 +432,7 @@ build/ti2-fallback-mix-consumer-test: tests/ti2_fallback_mix_consumer_test.cpp t
 all test: build/assignable-lfo-endpoint-test
 
 build/assignable-lfo-endpoint-test: tests/assignable_lfo_endpoint_test.cpp tests/ti2_oscillator_volume_modulation_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2-room-reverb-test: tests/ti2_room_reverb_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@

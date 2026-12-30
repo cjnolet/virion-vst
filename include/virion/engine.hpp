@@ -107,7 +107,8 @@ public:
             }
             return true;
         };
-        if((tables.hasVelocityGuard&&(tables.velocityGuard< -8388608||tables.velocityGuard>8388607))||
+        if((tables.hasLfoKeyfollow&&(!valid(tables.lfoKeyfollow,true)||tables.lfoKeyfollow[16]!=0x80000))||
+           (tables.hasVelocityGuard&&(tables.velocityGuard< -8388608||tables.velocityGuard>8388607))||
            !tables.hasSustainSlope || !valid(tables.attack,false) ||
            !valid(tables.decay,false) || !valid(tables.sustain,true))return false;
         // Nonzero coefficients are required to leave attack/release stages.
@@ -115,7 +116,7 @@ public:
         ti2Tables_=tables;ti2TablesLoaded_=true;refreshTI2Envelope();
         effects_.setTI2ClassicChorusRateCurve(tables.decay);
         refreshTI2EffectSends();
-        if(ti2SectionGain_ || patch_.ti2OscillatorMix || tiLfo3TrianglePitchDepth_!=0.)setTargets(false);
+        if(ti2SectionGain_ || patch_.ti2OscillatorMix || tiLfo3TrianglePitchDepth_!=0. || patch_.tiModulation.enabled)setTargets(false);
         return true;
     }
     // Explicit, instance-local comparison override for the main/sub route,
@@ -3405,7 +3406,7 @@ private:
     }
 
     double tiLfoRate(unsigned index, const std::array<double,controlCount>& c) const {
-        if (index < 2) return c[lfoRate1 + index];
+        if (index < 2) return c[lfoRate1 + index]*preparedClassicLfoRateScale_[index];
         const auto& ti = patch_.tiModulation;
         return ti.lfo3Sync ? std::clamp(tempo_ / (60 * ti.lfo3Beats), .01, 40.) : preparedLfo3Rate_;
     }
@@ -3415,7 +3416,8 @@ private:
     }
     bool tiLfoShared(unsigned index) const {
         const auto& setup=patch_.tiModulation.lfos[index];
-        return setup.mono && !setup.envelope && !setup.trigger && !setup.keyFollow && !tiLfoRateModulated_[index] &&
+        return setup.mono && !setup.envelope && !setup.trigger &&
+            (index<2 || !setup.keyFollow) && !tiLfoRateModulated_[index] &&
             !(renderLane_<maxUnisonVoicesPerNote && tiUnisonPhaseRouted_);
     }
 
@@ -3481,8 +3483,12 @@ private:
                 if (voice.lfoComplete[i] && setup.envelope) value = 0.;
                 else {
                     auto rate = tiLfoRate(i, controls);
-                    if (rateMod != 0. || setup.keyFollow) {
-                        const auto shift = 4 * rateMod + (voice.note - 60.) * setup.keyFollow / (12 * 127.);
+                    // Original classic mono LFO clocks ignore retained Key Follow.
+                    const auto keyFollow=i<2 && setup.mono && !setup.envelope ? 0u : unsigned(setup.keyFollow);
+                    if(i<2 && rateMod==0. && keyFollow && preparedClassicLfoKeyRatio_[i][unsigned(voice.note)]>=0.) {
+                        rate=std::min(rate*preparedClassicLfoKeyRatio_[i][unsigned(voice.note)],sampleRate_/512.);
+                    } else if (rateMod != 0. || keyFollow) {
+                        const auto shift = 4 * rateMod + (voice.note - 60.) * keyFollow / (12 * 127.);
                         rate = std::clamp(rate * std::exp2(std::clamp(shift,-8.,8.)), .01, 40.);
                     }
                     const auto wave = tiLfoWave(i);
@@ -3854,6 +3860,30 @@ private:
         controlsSettled_=false;
         const auto& ti=patch_.tiModulation;
         preparedLfo3Rate_=ti.lfo3Rate;
+        preparedClassicLfoRateScale_.fill(1.);
+        for(auto& curve:preparedClassicLfoKeyRatio_)curve.fill(-1.);
+        if(ti2TablesLoaded_ && ti.enabled && patch_.ti2PitchControls)for(unsigned i=0;i<2;++i) {
+            const auto& lfo=patch_.lfos[i];
+            if(lfo.tempoSync || ti.lfos[i].envelope)continue;
+            const auto raw=127.*std::log(lfo.rateHz/.01)/std::log(4000.);
+            const auto index=unsigned(std::clamp(std::llround(raw),0LL,127LL));
+            const auto carrier=.01*std::pow(4000.,index/127.);
+            if(std::abs(lfo.rateHz-carrier)<=5e-6*std::max(1.,carrier)) {
+                // P:$4F731/$4F766 share $4F669. The free phase clock
+                // runs twice as fast as Classic Chorus; the stored increment
+                // saturates at the maximum 1/512-sample-rate clock.
+                const auto physical=std::min(2.*ti2::classicChorusRateHz(ti2Tables_.decay,index,sampleRate_),sampleRate_/512.);
+                preparedClassicLfoRateScale_[i]=physical/carrier;
+                if(ti2Tables_.hasLfoKeyfollow && !ti.lfos[i].mono) {
+                    const int transpose=patch_.ti2PitchControls?int(patch_.ti2TransposeRaw)-64:0;
+                    for(unsigned note=0;note<128;++note) {
+                        double ratio=0.;
+                        if(ti2::classicLfoKeyfollowRatio(ti2Tables_,int(note),ti.lfos[i].keyFollow,transpose,ratio))
+                            preparedClassicLfoKeyRatio_[i][note]=ratio;
+                    }
+                }
+            }
+        }
         // Keep authored continuous rates and unqualified receiver topologies
         // on their existing path. All curve work stays outside rendering.
         if(ti2TablesLoaded_ && tiLfo3TrianglePitchDepth_>0. && ti.lfos[2].destination<3 &&
@@ -4617,6 +4647,8 @@ private:
     unsigned linkedGlobalCount_=1;
     bool tiPunch_ = false, tiFmDepths_ = false, tiClassicFm_ = false;
     double tiOsc2FilterPitchSemitones_ = 0., tiVelocityPulseWidth_ = 0., tiLfo2PanDepth_ = 0.;
+    std::array<double,2> preparedClassicLfoRateScale_{{1.,1.}};
+    std::array<std::array<double,128>,2> preparedClassicLfoKeyRatio_{};
     double tiLfo1ClassicWidthDepth_=0.,tiLfo2ClassicShapeDepth_=0.,tiLfo3TrianglePitchDepth_=0.,preparedLfo3Rate_=0.;
     HeldKeys heldKeys_;
     std::size_t previousVoice_ = std::numeric_limits<std::size_t>::max();

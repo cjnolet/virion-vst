@@ -149,6 +149,24 @@ The added reported latency is the greater of 256 host samples and the host's dec
 
 ### TI equalizer coefficient consumer
 
+Ordinary imported EQ with no active distortion now precedes the output
+high-pass. Qualified original bus captures at 44.1/48 kHz establish this
+ordering: the recovered EQ's internal gain restoration feeds the existing
+signed-word high-pass recurrence. This matters when coefficients move or the
+word transfer saturates; these stages cannot generally be interchanged.
+The distortion and carrier-bank ordering cases keep their separate existing
+paths. The shared kernels, native-authored topology, resource formats and
+parameter/state contracts are unchanged. See
+[the R9 investigation](research/level-cascade-fixes-r9.md) for the complete
+300-preset replay and exposed level regressions.
+
+At 48 kHz, imported Rectifier (selector 7) with active EQ has a separately
+qualified order: Rectifier, EQ, then the common signed-word high-pass. The
+established flat-EQ transfer and deferred carrier-bank path are preserved.
+This changes composition only; Rectifier coefficients, mix, delay and shared
+kernels are unchanged. See [R10](research/level-cascade-fixes-r10.md) for the
+original word proof, full bank replay and connected level regressions.
+
 The EDM256 research candidate retains DSP Lab's double-precision
 `biquadTransposed` state/update kernel and `1e-20` denormal floor. Virion owns
 the TI-only coefficient design in `ti2_equalizer_controls.hpp`. Mid-band
@@ -163,6 +181,14 @@ gain carriers convert to amplitude with `exp2(db/6)`. This is a measured control
 model, not recovered firmware arithmetic. Calibration and response checks cover
 44.1/48 kHz; other rates retain a bounded approximation without a new reference
 match claim. Coefficient updates allocate nothing and add no audio delay.
+
+Classic imported LFO1/2 in Mono, non-envelope mode ignore the retained Key
+Follow value when selecting their clock, including the untriggered shared
+clock. Original pan-modulation controls independently qualify both LFOs with
+Key Follow 0/52, Mono off/on and two transposes. Polyphonic Key Follow,
+envelope mode, rate modulation and LFO3 retain their existing consumers.
+This corrects clock ownership; it does not align free-running phase to a
+reference render or compensate an EQ/output level difference.
 
 These are intentional TI sound changes, separate from the byte-preserving
 runtime extraction objective below. Native-authored EQ stays on its original
@@ -231,3 +257,56 @@ their behavior; newer shared FIR/block helpers remain available. Optional build/
 are recorded in [VITAL_PROTOTYPE.md](VITAL_PROTOTYPE.md).
 
 Further adoption prioritizes reducing Virion-owned DSP maintenance while preserving sound behavior and TI2 similarity. A CPU gain is not required; target resource use must remain acceptable. See the maintenance policy in [VITAL_PROTOTYPE.md](VITAL_PROTOTYPE.md#maintenance-benefit-and-adoption).
+
+## TI insert and modulation level corrections
+
+Virion retains the selector-specific recovered overdrive graph, Tone/Treble
+coefficient design, fixed-word reducer gain/control laws and dry/wet ordering.
+Their first- and second-order audio sections compose DSP Lab runtime filter
+kernels. This includes placing the supported modern inserts before the part
+output high-pass, and applying Patch Volume after the nonlinear insert.
+The new Bit Reducer retains all128 original Quality values as nonautomatable
+playback metadata; the historical native oversampling selector remains separate.
+Its zero-Drive branch is an exact dry null, and its original graph ignores
+High Cut. At48 kHz, imported Rate Reducer also uses retained Quality, the
+original capture/interpolation clock and a first-signal clock start; silent
+host preroll does not alter the sampled carrier. Other rates retain the earlier
+Rate fallback. Gain/Quality setup runs only on control changes and processing
+adds no allocation or lookahead. Nine nearly-DC pulse transfer rows and remaining
+whole-patch clipping/quietness defects remain unresolved; this research candidate
+has not passed whole-chain release acceptance. See [the current measurements and unresolved
+whole-chain regressions](research/level-cascade-fixes-r2.md).
+
+The V4 envelope resource supplies the original LFO1/2 key-follow grid.
+Virion computes all128 per-note factors at setup, including the imported patch
+transpose, then applies the prepared factor and original free-clock ceiling
+in the eligible voice path. Original table interpolation/control units remain
+local to Virion; no new runtime dependency or Patch/parameter field is added.
+Older resources and unqualified receiver modes keep their previous policy.
+
+
+### TI2 room candidate
+
+The optional private V2/V3 effect resources enable the TI2-specific half-rate
+room composition in `ti2_room_reverb.hpp`. It uses DSP Lab signed-word/rounded
+transfer primitives and the existing filter arithmetic helpers; geometry,
+control curves, topology and acceptance remain Virion-specific. V1 resources
+retain their existing path. V3 clock receipts are local derived resources,
+not UI parameters or serialized room buffers. See
+[the R7 report](research/level-cascade-fixes-r7.md) for exact instruction tests,
+admission limits and unresolved full-chain clipping/level regressions.
+
+### Imported Tape dry gain and EQ modulation
+
+`ti2::tapeDelayDryWord` reduces the original Tape raw113 receiver and its
+plateau/linear dry curve to integer arithmetic. `tapeDelayDryWeight` interpolates
+MIDI knots for continuous native controls. Both static and selective imported
+Tape dispatch use this contribution; wet processing, native-authored effects,
+Classic delay and the research/expanded paths retain their existing behavior.
+This is a dry-path correction, not a recovered complete Tape model.
+
+Imported EQ Mid Gain modulation uses the original 32 dB receiver span and
+±16 dB bounds. Native/research/expanded EQ retains its 48 dB span. Frequency
+and Q retain their separately checked units. No Patch field, parameter ID,
+state layout, allocation or latency changes. See [R8 evidence and remaining
+cascades](research/level-cascade-fixes-r8.md).

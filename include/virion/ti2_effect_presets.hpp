@@ -15,6 +15,13 @@ struct ReverbProfile {
 struct EffectPresets {
     std::array<ReverbProfile,4> reverb{};
     std::array<std::array<std::int32_t,2>,26> sharedDelayRecords{};
+    // V2 private resources for the original half-rate room topology.
+    std::array<std::int32_t,9> roomSeed{};
+    std::array<std::int32_t,5> roomDampingMap{};
+    std::array<std::int32_t,66> roomColorCurve{};
+    std::array<std::int32_t,1> roomTimeRate48k{};
+    std::array<std::int32_t,128> roomTempo48k{};
+    bool hasRoomRuntime=false,hasRoomClock=false;
 };
 inline constexpr std::array<std::string_view,4> reverbProfileNames{
     "Ambience","Small Room","Large Room","Hall"};
@@ -28,7 +35,7 @@ inline constexpr unsigned sharedReverbModeIndex(unsigned raw) {
 inline bool loadEffectPresets(std::istream& input,EffectPresets& destination,std::string* error=nullptr) {
     const auto fail=[&](const char* message){if(error)*error=message;return false;};
     std::string key;unsigned version=0;
-    if(!(input>>key>>version)||key!="VirionEffectPresets"||version!=1)return fail("Invalid effect preset header");
+    if(!(input>>key>>version)||key!="VirionEffectPresets"||(version<1 || version>3))return fail("Invalid effect preset header");
     EffectPresets candidate;
     const auto section=[&](const std::string& expected,auto& words) {
         if(!(input>>key)||key!=expected)return false;
@@ -57,6 +64,21 @@ inline bool loadEffectPresets(std::istream& input,EffectPresets& destination,std
         return fail("Invalid delay dispatch records");
     for(unsigned i=2;i<5;++i)if(records[i]!=std::array<std::int32_t,2>{1-static_cast<std::int32_t>(i),0})
         return fail("Invalid reverb dispatch marker");
+    if(version>=2) {
+        if(!section("roomSeed",candidate.roomSeed) ||
+           !section("roomDampingMap",candidate.roomDampingMap) ||
+           !section("roomColorCurve",candidate.roomColorCurve))return fail("Incomplete room runtime data");
+        for(const auto& room:candidate.reverb)
+            if(room.geometry[42]<=0 || room.geometry[42]>=16382)return fail("Invalid room predelay span");
+        candidate.hasRoomRuntime=true;
+    }
+    if(version>=3) {
+        if(!section("roomTimeRate48k",candidate.roomTimeRate48k) ||
+           !section("roomTempo48k",candidate.roomTempo48k) || candidate.roomTimeRate48k[0]<=0 ||
+           candidate.roomTempo48k.back()<=0 || !std::is_sorted(candidate.roomTempo48k.rbegin(),candidate.roomTempo48k.rend()))
+            return fail("Invalid room clock data");
+        candidate.hasRoomClock=true;
+    }
     if(input>>key)return fail("Trailing effect preset data");
     if(input.bad())return fail("Effect preset stream error");
     destination=candidate;if(error)error->clear();return true;

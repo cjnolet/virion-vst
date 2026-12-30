@@ -105,7 +105,11 @@ void verifySelectiveClassicSend() {
         c.mode=6;
         check(near(earlyDryGain(rate,c,0,true),linearDry),"selective pattern keeps its dry gain");
         c.mode=1;
-        check(near(earlyDryGain(rate,c,1,true),linearDry),"selective Tape keeps its dry gain");
+        // R8's original receiver/lookup proof replaces the old linear Tape
+        // fallback with its dry plateau. Classic pattern/native fallbacks
+        // above and below still retain their existing gains.
+        check(near(earlyDryGain(rate,c,1,true),8388607./8388608.),
+              "selective Tape uses its original dry plateau");
         c.imported=false;
         check(near(earlyDryGain(rate,c,0,true),linearDry),"native-authored delay keeps its dry gain");
         c.imported=true;

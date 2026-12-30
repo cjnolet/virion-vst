@@ -10,13 +10,15 @@ namespace virion::ti2 {
 struct EnvelopeTables {
     std::array<std::int32_t,33> attack{},sustain{};
     std::array<std::int32_t,37> decay{};
+    std::array<std::int32_t,25> lfoKeyfollow{}; // original half-octave gain grid, relative nodes -16..8
+    bool hasLfoKeyfollow=false;
     bool hasSustainSlope=false,hasVelocityGuard=false;
     std::int32_t velocityGuard=0;
 };
 inline bool loadEnvelopeTables(std::istream& input,EnvelopeTables& destination,std::string* error=nullptr) {
     const auto fail=[&](const char* message){if(error)*error=message;return false;};
     std::string magic;unsigned version=0,count=0;
-    if(!(input>>magic>>version>>count)||magic!="VirionEnvelopeTables"||!((version==1&&count==33)||((version==2||version==3)&&count==37)))
+    if(!(input>>magic>>version>>count)||magic!="VirionEnvelopeTables"||!((version==1&&count==33)||((version==2||version==3||version==4)&&count==37)))
         return fail("Invalid TI2 envelope table header");
     EnvelopeTables candidate;
     const auto section=[&](const char* label,auto& table,unsigned size,bool ascending) {
@@ -39,9 +41,30 @@ inline bool loadEnvelopeTables(std::istream& input,EnvelopeTables& destination,s
         if(!(input>>label>>word)||label!="velocityGuard"||word< -8388608||word>8388607)return fail("Invalid TI2 velocity lookup guard");
         candidate.velocityGuard=static_cast<std::int32_t>(word);candidate.hasVelocityGuard=true;
     }
+    if(version>=4) {
+        if(!section("lfoKeyfollow",candidate.lfoKeyfollow,25,true) || candidate.lfoKeyfollow[16]!=0x80000)
+            return fail("Invalid LFO key-follow curve");
+        candidate.hasLfoKeyfollow=true;
+    }
     std::string extra;if(input>>extra||input.bad())return fail("Trailing or unreadable envelope data");
     destination=candidate;if(error)error->clear();return true;
 }
+// P:$4F6A3/$4F5BE: prepare the note-on key-follow factor. Patch
+// transpose participates before this table; the center factor is #$08.
+// Out-of-grid or old resources return false instead of inventing a curve.
+inline bool classicLfoKeyfollowRatio(const EnvelopeTables& tables,int note,unsigned raw,int transpose,double& ratio) {
+    if(!tables.hasLfoKeyfollow || raw>127 || note<0 || note>127 || transpose< -64 || transpose>63)return false;
+    constexpr std::int64_t unit=std::int64_t{1}<<24;
+    const auto key=std::int64_t(raw)*65536*0x2aaaaa/8388608;
+    const auto coordinate=16*unit+key*(note+transpose-60);
+    if(coordinate<0 || coordinate>24*unit)return false;
+    const auto index=unsigned(coordinate>>24);
+    const auto fraction=coordinate&(unit-1);
+    const auto word=index==24?tables.lfoKeyfollow.back():
+        (std::int64_t(tables.lfoKeyfollow[index])*unit+fraction*(tables.lfoKeyfollow[index+1]-tables.lfoKeyfollow[index]))/unit;
+    ratio=double(word)/524288.;return true;
+}
+
 template<std::size_t N> inline std::int32_t interpolateEnvelopeWord(const std::array<std::int32_t,N>& table,std::uint32_t coordinate) {
     // Ordinary nonnegative Q23 table coordinate used by the identified setters.
     // Division rounds down, including a descending interpolation segment.

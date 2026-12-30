@@ -28,13 +28,22 @@ def extract(words):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--lfo-keyfollow',action='store_true',help='Write version4 with the original LFO key-follow gain grid')
     parser.add_argument('command_words',type=Path);parser.add_argument('output',type=Path)
     args=parser.parse_args();tables=extract([int(word,16) for word in args.command_words.read_text().split()])
-    lines=['VirionEnvelopeTables 3 37']
+    lines=['VirionEnvelopeTables '+('4' if args.lfo_keyfollow else '3')+' 37']
     for name,data in tables.items():lines += [name,' '.join(map(str,data))]
     _,memory=reconstruct([int(word,16) for word in args.command_words.read_text().split()])
     guard=memory['EXTERNAL'][0x46d04];guard=guard-0x1000000 if guard&0x800000 else guard
     lines += ['velocityGuard '+str(guard)]
+    if args.lfo_keyfollow:
+        program={**memory['EXTERNAL'],**memory['P']}
+        if program.get(0x4f5d0)!=0x469b0 or program.get(0x4f6a4)!=0x2aaaaa:
+            raise ValueError('Unrecognized LFO key-follow setter/lookup anchors')
+        curve=[memory['EXTERNAL'][0x469a0+i] for i in range(25)]
+        if any(not 0<=word<=0x7fffff for word in curve) or curve!=sorted(curve) or curve[16]!=0x80000:
+            raise ValueError('Invalid original LFO key-follow grid')
+        lines += ['lfoKeyfollow',' '.join(map(str,curve))]
     args.output.write_text('\n'.join(lines)+'\n')
     print('Prepared private envelope and amplitude-velocity lookup data')
 

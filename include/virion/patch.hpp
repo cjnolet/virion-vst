@@ -5,6 +5,7 @@
 #include "arp_settings.hpp"
 #include "extended_effect_fields.hpp"
 #include "ti2_phaser_settings.hpp"
+#include "ti2_distortion_settings.hpp"
 
 namespace virion {
 enum class FmMode { off, linear, exponential };
@@ -43,6 +44,7 @@ struct EffectsSettings {
 #define VIRION_DECLARE_FX(type,name,value,low,high) type name=value;
     VIRION_EXTENDED_EFFECT_FIELDS(VIRION_DECLARE_FX)
     VIRION_TI_PHASER_FIELDS(VIRION_DECLARE_FX)
+    VIRION_TI_DISTORTION_FIELDS(VIRION_DECLARE_FX)
 #undef VIRION_DECLARE_FX
 };
 inline LfoWave tiLfoWaveform(LfoWave basic, unsigned extra) {
@@ -216,6 +218,7 @@ inline EffectsSettings sanitized(EffectsSettings fx) {
 #define VIRION_SANITIZE_FX(type,name,value,low,high) fx.name=static_cast<type>(bounded(double(fx.name),low,high,value));
     VIRION_EXTENDED_EFFECT_FIELDS(VIRION_SANITIZE_FX)
     VIRION_TI_PHASER_FIELDS(VIRION_SANITIZE_FX)
+    VIRION_TI_DISTORTION_FIELDS(VIRION_SANITIZE_FX)
 #undef VIRION_SANITIZE_FX
     return fx;
 }

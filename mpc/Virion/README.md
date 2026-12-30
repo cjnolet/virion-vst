@@ -713,6 +713,8 @@ Place them inside the plugin folder's **Content** directory, with these names:
 | `classic-waveforms.vcw` | Native classic spectral-wave playback |
 | `ti2-arpeggiator.patterns` | Factory arp-pattern data |
 | `ti2-envelope.tables` | Recovered TI2 amp and filter envelopes, required by TI presets, version 2 or later |
+| `ti2-effect-presets.tables` | Effect profiles; qualified private V2/V3 data also supplies the bounded room-runtime candidate |
+| `ti2-phaser.bin` | Recovered Phaser processor at the internal 48 kHz rate |
 
 Resources load when a new plugin instance is created. After adding a resource,
 remove and re-add the plugin instance. Preserve your project first. Project state
@@ -723,6 +725,15 @@ in the public source repository. No firmware is bundled.
 Selecting a mode requiring a missing resource silences the patch and reports
 which library is missing through the read-only Resource Status parameter.
 Recovered envelope stages run at a 44.1 or 48 kHz engine rate.
+
+Optional effects have separate fallback behavior. Without `ti2-phaser.bin`,
+Phaser presets use the existing approximate path and can differ substantially
+in level. A geometry-only V1 effects file does not enable the V2/V3 recovered
+room runtime. The build wrapper accepts `--ti2-effects /path/to/tables` and
+preserves an existing effects file when no explicit replacement is supplied.
+It uses the old local fallback only when no effects file is present. Supplying
+these resources does not establish full-preset fidelity; the current level and
+clipping qualification remains documented in the research reports.
 
 ## Build and verification
 

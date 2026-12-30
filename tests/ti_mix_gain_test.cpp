@@ -140,8 +140,8 @@ void fixedPhaseAndPortableUnison() {
           "fixed TI phase does not inherit native lane decorrelation or averaging");
     check(fixed.source.parameters==raw.parameters,"fixed-phase import preserves the complete source payload");
     raw.parameters[163]=0;const auto free=importVirusSingle(raw);
-    check(!free.patch.ti2UnisonMix&&free.patch.unisonPhaseSpread==Patch{}.unisonPhaseSpread,
-          "unvalidated free-phase allocation retains its separate policy");
+    check(free.patch.ti2UnisonMix&&free.patch.unisonPhaseSpread==Patch{}.unisonPhaseSpread,
+          "free phase retains its initialization policy while using the same TI mixer");
     auto p=neutral();p.ti2PitchControls=true;p.ti2UnisonMix=true;
     p.ti2PanRaw=64;p.ti2UnisonSpreadRaw=0;p.unisonPhaseSpread=0;
     p.unisonStereoSpread=p.unisonDetuneCents=0;

@@ -704,7 +704,7 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455-96+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+7+5+int(virion::ti2PhaserFieldCount),
+    check(kNativeFieldCount==455-96+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+7+5+int(virion::ti2PhaserFieldCount)+int(virion::ti2DistortionFieldCount),
           "native fields include matrix/portable LFO settings, TI velocity controls, cutoff carrier and linked LFO phase");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);

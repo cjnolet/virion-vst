@@ -99,6 +99,7 @@ int main(int argc,char** argv) {
         const bool legacy=raw.parameters[0]==9 || raw.parameters[0]==10;
         const auto& fx=patch.effects;
         verify(fx.ti2PhaserRawValid && !fx.ti2PhaserFrequencyEdited,"effects.phaser_raw_flags");
+        verify(fx.ti2DistortionQualityValid && fx.ti2DistortionQualityRaw==raw.parameters[329],"effects.distortion_quality_raw");
         verify(fx.ti2PhaserFrequencyRaw==raw.parameters[216],"effects.phaser_frequency_raw");
         verify(fx.ti2PhaserDepthRaw==raw.parameters[215],"effects.phaser_depth_raw");
         verify(fx.ti2PhaserSpreadRaw==raw.parameters[218],"effects.phaser_spread_raw");

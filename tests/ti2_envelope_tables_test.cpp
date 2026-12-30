@@ -41,6 +41,19 @@ int main(){
     check(loadEnvelopeTables(v3,guarded)&&guarded.hasVelocityGuard&&guarded.velocityGuard==123&&guarded.hasSustainSlope,"version3 preserves the adjacent velocity lookup word");
     auto badGuard=version3;badGuard.replace(badGuard.find("velocityGuard 123"),17,"velocityGuard 8388608");std::istringstream badV3(badGuard);
     check(!loadEnvelopeTables(badV3,guarded)&&guarded.velocityGuard==123,"out-of-range lookup guards fail atomically");
+    auto version4=version3;version4.replace(0,std::string("VirionEnvelopeTables 3 37").size(),"VirionEnvelopeTables 4 37");
+    version4+="lfoKeyfollow\n";
+    for(int i=0;i<25;++i)version4+=std::to_string(524288+(i-16)*16384)+" ";
+    version4+='\n';std::istringstream v4(version4);EnvelopeTables followed;
+    check(loadEnvelopeTables(v4,followed)&&followed.hasLfoKeyfollow&&followed.hasVelocityGuard,"version4 retains old sections and the new key-follow grid");
+    double ratio=0.;
+    check(classicLfoKeyfollowRatio(followed,60,48,0,ratio)&&ratio==1.,"key-follow center is the original #08 factor");
+    check(classicLfoKeyfollowRatio(followed,60,48,-12,ratio)&&ratio==512000./524288.,"negative transpose uses the original quantized one-third key coordinate");
+    check(classicLfoKeyfollowRatio(followed,60,48,12,ratio)&&ratio==536575./524288.,"positive transpose preserves the limiting integer transfer");
+    check(!classicLfoKeyfollowRatio(followed,0,127,-64,ratio) &&
+          !classicLfoKeyfollowRatio(guarded,60,48,12,ratio),"unqualified grid coordinates and old resources keep their fallback policy");
+    auto truncated=version4.substr(0,version4.find("lfoKeyfollow"));std::istringstream incompleteV4(truncated);
+    check(!loadEnvelopeTables(incompleteV4,followed)&&followed.hasLfoKeyfollow,"incomplete version4 fails atomically");
     const auto saved=tables;
     for(const auto& malformed:{std::string("VirionEnvelopeTables 2 33\n"),fixture()+"junk\n",fixture().substr(0,35)}){
         std::istringstream bad(malformed);check(!loadEnvelopeTables(bad,tables,&error)&&!error.empty(),"malformed resource rejected");

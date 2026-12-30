@@ -378,6 +378,24 @@ for unsaturated classic parallel imports. See the
 validation evidence, setup and current limits.
 
 
+## Original LFO key-follow resource
+
+Version4 of `ti2-envelope.tables` adds the original LFO key-follow curve.
+For imported polyphonic, free-running LFO1/2 controls within its recovered
+range, patch transpose participates in the clock calculation. The table also
+preserves the original interpolation instead of substituting an exponential.
+The prepared per-note factors allocate nothing during audio rendering.
+Versions1–3 remain readable and keep their previous key-follow approximation.
+Tempo-sync, LFO envelopes, Mono mode, rate-modulated routes and out-of-grid
+coordinates retain their existing policies; this does not establish their
+complete TI2 equivalence. Resources remain external to project state.
+
+The private extractor can produce V4 with
+`research/extract_envelope_tables.py --lfo-keyfollow COMMAND_WORDS OUTPUT`.
+Supply that separately qualified file with `scripts/build_mpc.py --ti2-envelopes`.
+The original resource cohort is preserved during research; do not relabel an
+older installed package as containing this correction.
+
 ## Key Mode, Mono, Legato and Glide
 
 On **SETTINGS**, **Key Mode / Legato** selects Poly, one of the four mono

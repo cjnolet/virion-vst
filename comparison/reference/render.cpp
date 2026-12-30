@@ -14,6 +14,9 @@
 #include <sstream>
 #include <stdexcept>
 #include <vector>
+#ifdef VIRION_DISTORTION_GLOBALS
+#include "distortion_globals.hpp"
+#endif
 
 namespace {
 size_t number(const char* value, size_t low, size_t high) {
@@ -65,14 +68,32 @@ public:
         std::ofstream file(path,std::ios::binary);
         file.write(reinterpret_cast<const char*>(state.data()),std::streamsize(state.size()));
         if(!file)throw std::runtime_error("Cannot save readback");
+#ifdef VIRION_DISTORTION_GLOBALS
+        distortionGlobalsArmed_=true;
+#endif
     }
+#ifdef VIRION_DISTORTION_GLOBALS
+    ~Reference() {finishDistortionGlobals(distortionGlobals_);}
+#endif
     void process(size_t frames) {
+#ifdef VIRION_DISTORTION_GLOBALS
+        if(distortionGlobalsArmed_ && !distortionGlobals_ && distortionGlobalsFrames_>=40960)
+            distortionGlobals_=queueDistortionGlobals(*device_);
+#endif
         response_.clear();device_->process(inputs_,outputs_,frames,events,response_);events.clear();
+#ifdef VIRION_DISTORTION_GLOBALS
+        if(distortionGlobalsArmed_)distortionGlobalsFrames_+=frames;
+#endif
     }
     void renderSilence(size_t frames) { for(size_t position=0;position<frames;) { const auto n=std::min(block_,frames-position);process(n);position+=n; } }
     std::vector<float> left,right;
     std::vector<synthLib::SMidiEvent> events;
 private:
+#ifdef VIRION_DISTORTION_GLOBALS
+    std::shared_ptr<DistortionGlobals> distortionGlobals_;
+    bool distortionGlobalsArmed_=false;
+    size_t distortionGlobalsFrames_=0;
+#endif
     size_t rate_,block_;
     synthLib::DeviceCreateParams params_;
     std::vector<uint8_t> sysex_;

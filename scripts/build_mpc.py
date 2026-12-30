@@ -52,6 +52,7 @@ def main():
     parser.add_argument('--ti2-oscillators',type=Path,help='private extracted 48 kHz oscillator tables')
     parser.add_argument('--ti2-waves',type=Path,help='private extracted original wave library')
     parser.add_argument('--ti2-envelopes',type=Path,help='private extracted envelope tables')
+    parser.add_argument('--ti2-effects',type=Path,help='private extracted effect presets and qualified room runtime/clock data')
     parser.add_argument('--ti2-filters',type=Path,help='private extracted filter tables')
     parser.add_argument('--allow-legacy-filter-tables',action='store_true',
                         help='diagnostic package only: allow older filter tables with incomplete TI2 saturation coverage')
@@ -76,10 +77,12 @@ def main():
     if not args.ti2_filters and not (PROJECT/'Content/ti2-filter.tables').exists() and filter_resource.exists():
         shutil.copy2(filter_resource,PROJECT/'Content/ti2-filter.tables')
     effect_resource=ROOT/'private/ti2-effect-presets/extracted/ti2-effect-presets.tables'
-    if effect_resource.exists():shutil.copy2(effect_resource,PROJECT/'Content/ti2-effect-presets.tables')
+    if not args.ti2_effects and not (PROJECT/'Content/ti2-effect-presets.tables').exists() and effect_resource.exists():
+        shutil.copy2(effect_resource,PROJECT/'Content/ti2-effect-presets.tables')
     if bool(args.ti2_oscillators)!=bool(args.ti2_waves):parser.error('--ti2-oscillators and --ti2-waves must be supplied together')
     resources=[(args.ti2_oscillators,'ti2-oscillators.tables'),(args.ti2_waves,'ti2-waves.t2w'),
-               (args.ti2_envelopes,'ti2-envelope.tables'),(args.ti2_filters,'ti2-filter.tables'),(args.ti2_arp,'ti2-arpeggiator.patterns'),
+               (args.ti2_envelopes,'ti2-envelope.tables'),(args.ti2_effects,'ti2-effect-presets.tables'),
+               (args.ti2_filters,'ti2-filter.tables'),(args.ti2_arp,'ti2-arpeggiator.patterns'),
                (args.ti2_analog_boost,'ti2-analog-boost.bin'),(args.ti2_phaser,'ti2-phaser.bin')]
     for source,_ in resources:
         if source and not source.is_file():parser.error(f'resource not found: {source}')

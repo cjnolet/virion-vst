@@ -49,9 +49,16 @@ int main() {
         generic.prepare(rate);
         matrix.setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(117));
         matrix.setSettings(base,120,true,true);
-        std::array<double,128> offsets{};offsets[117]=gain/48.;matrix.setTIMatrixModulation(offsets);
+        std::array<double,128> offsets{};offsets[117]=gain/32.;matrix.setTIMatrixModulation(offsets);
         staticValue.setSettings(moved,120,true,true);
         native.setSettings(moved,120,true,false);generic.setSettings(moved,120);
+        Effects nativeMatrix,nativeTarget;
+        nativeMatrix.prepare(rate);nativeTarget.prepare(rate);
+        nativeMatrix.setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(117));
+        nativeMatrix.setSettings(base,120,true,false);
+        nativeTarget.setSettings(moved,120,true,false);
+        auto nativeOffsets=offsets;nativeOffsets[117]=gain/48.;
+        nativeMatrix.setTIMatrixModulation(nativeOffsets);
         for(unsigned i=0;i<8192;++i) {
             const Stereo input{sample(i),sample(i+7)};
             const auto a=matrix.process(input),b=staticValue.process(input);
@@ -60,12 +67,29 @@ int main() {
             const auto c=native.process(input),d=generic.processTIEqualizer(input);
             check(c.left==d.left && c.right==d.right,
                   "native-authored EQ retains the original generic coefficient path exactly");
+            const auto e=nativeMatrix.process(input),f=nativeTarget.process(input);
+            check(e.left==f.left && e.right==f.right,
+                  "native-authored modulation retains its wider gain range");
         }
         matrix.setSettings(moved,120,true,false);matrix.reset();native.reset();
         for(unsigned i=0;i<1024;++i) {
             const Stereo input{sample(i),sample(i+9)};
             const auto a=matrix.process(input),b=native.process(input);
             check(a.left==b.left && a.right==b.right,"TI profile removal clears the coefficient-profile cache");
+        }
+    }
+    for(double sign:{-1.,1.}) {
+        Effects matrix,target;matrix.prepare(48000);target.prepare(48000);
+        EffectsSettings base;base.eqMidGainDb=sign*12.;
+        matrix.setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(117));
+        matrix.setSettings(base,120,true,true);
+        std::array<double,128> offsets{};offsets[117]=sign*.5;matrix.setTIMatrixModulation(offsets);
+        base.eqMidGainDb=sign*16.;target.setSettings(base,120,true,true);
+        for(unsigned i=0;i<2048;++i) {
+            const Stereo input{sample(i),sample(i+3)};
+            const auto a=matrix.process(input),b=target.process(input);
+            check(a.left==b.left && a.right==b.right,
+                  "imported gain modulation respects original receiver bounds");
         }
     }
     std::cout<<"PASS: EQ gain modulation/static dependency, TI shelf modes, native generic path and profile restore at both rates\n";

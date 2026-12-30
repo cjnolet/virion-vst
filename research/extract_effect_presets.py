@@ -141,12 +141,21 @@ def extract(firmware):
                                          f_image_sha256=digest(image))
 
 
-def resource(presets):
-    lines = ['VirionEffectPresets 1']
+def resource(presets, room_memory=None, room_clock=None):
+    lines = ['VirionEffectPresets '+('3' if room_clock is not None else '2' if room_memory is not None else '1')]
     for room in presets['reverbs']:
         for key, prefix in [('geometry', 'geometry'), ('decay_curve', 'curve')]:
             lines += [prefix+str(room['raw']), ' '.join(map(str, room[key]))]
     lines += ['sharedDelayRecords', ' '.join(str(x) for row in presets['shared_records'] for x in row)]
+    if room_memory is not None:
+        external=room_memory['EXTERNAL']
+        for key,start,count in [('roomSeed',0x46dcc,9),('roomDampingMap',0x48481,5),('roomColorCurve',0x46cc1,66)]:
+            lines += [key,' '.join(str(signed(external[start+i])) for i in range(count))]
+    if room_clock is not None:
+        rate,tempo=room_clock
+        require(room_memory is not None and 0<rate<=0x7fffff and len(tempo)==128 and
+                all(0<b<=a<=0x7fffff for a,b in zip(tempo,tempo[1:])),'Invalid measured room clock inputs')
+        lines += ['roomTimeRate48k',str(rate),'roomTempo48k',' '.join(map(str,tempo))]
     return '\n'.join(lines)+'\n'
 
 
@@ -154,11 +163,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('firmware', type=Path)
     parser.add_argument('--output', required=True, type=Path, help='Private extraction directory')
+    parser.add_argument('--room-runtime',action='store_true',help='Include V2 original room-network control resources')
+    parser.add_argument('--room-clock-receipt',type=Path,help='Private qualified 48-kHz clock receipt; enables the V3 static clock cohort')
     parser.add_argument('--verification-image', action='store_true', help='Also write private original memory for offline instruction checks')
     args = parser.parse_args()
     presets, program, memory, provenance = extract(args.firmware.read_bytes())
     args.output.mkdir(parents=True, exist_ok=True)
-    tables = resource(presets)
+    clock=None
+    if args.room_clock_receipt is not None:
+        receipt=json.loads(args.room_clock_receipt.read_text())
+        require(args.room_runtime and receipt.get('sample_rate')==48000 and
+                receipt.get('firmware_sha256')==provenance['firmware_sha256'] and
+                receipt.get('status')=='qualified_original_clock_inputs','Room clock receipt does not match this firmware/rate')
+        clock=(receipt['time_rate'],receipt['tempo_words'])
+    tables = resource(presets,memory if args.room_runtime else None,clock)
     (args.output/'ti2-effect-presets.tables').write_text(tables)
     (args.output/'presets.json').write_text(json.dumps({**provenance, **presets}, indent=2)+'\n')
     public = {**provenance, 'resource_sha256': digest(tables.encode()),

@@ -1,0 +1,322 @@
+{
+  "base_public_main": "d4264a986e9e4badfb0d12019f0b19a858cf3205",
+  "candidate_measurement_base": "86c8168175c1c34a732f7e26135c4bc843c6597f",
+  "schema": {
+    "base": "d4264a986e9e4badfb0d12019f0b19a858cf3205",
+    "old_count": 5885,
+    "new_count": 5887,
+    "preserved_existing_indices": true,
+    "added": [
+      {
+        "id": "effects.ti2DistortionQualityValid",
+        "name": "Ti2Distortion Quality Valid",
+        "field": "effects.ti2DistortionQualityValid",
+        "expression": "effects.ti2DistortionQualityValid",
+        "kind": "bool",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "scale": 1,
+        "unit": "",
+        "readonly": true,
+        "hostName": "FX Ti2Distortion Quality Valid"
+      },
+      {
+        "id": "effects.ti2DistortionQualityRaw",
+        "name": "Ti2Distortion Quality Raw",
+        "field": "effects.ti2DistortionQualityRaw",
+        "expression": "effects.ti2DistortionQualityRaw",
+        "kind": "int",
+        "default": 127,
+        "min": 0,
+        "max": 127,
+        "scale": 1,
+        "unit": "",
+        "readonly": true,
+        "hostName": "FX Ti2Distortion Quality Raw"
+      }
+    ],
+    "native_fields": 531,
+    "scratch_removed": true
+  },
+  "effective_native_tests": [
+    {
+      "test": "effects",
+      "source_sha256": "55aba558709837c82f7bb44fa30a5cecec7b8e43c0734a8fe069f4f719f8f031",
+      "compile_exit": 0,
+      "compile_output": "",
+      "runs": [
+        {
+          "args": [],
+          "exit": 0,
+          "output": "PASS: 173 native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations\n"
+        }
+      ],
+      "binary_sha256": "1afe0cd22f0f321dd8f705d4bac59a3517bafd7eea86c1cb19223506c17440b4"
+    },
+    {
+      "test": "ti_mix_gain",
+      "source_sha256": "845457edab3bf54bba501e10b454715dced0990c0a497029e64d849e0c4d5227",
+      "compile_exit": 0,
+      "compile_output": "",
+      "runs": [
+        {
+          "args": [],
+          "exit": 0,
+          "output": "PASS: TI additive ingress, source section law, single-lane Panorama, Classic LFO depth, fixed-phase import, portable unison sum/taper, partitions and realtime allocations\n"
+        }
+      ],
+      "binary_sha256": "be239b85d851bf5265d313c2ce949474e1d0ab291d7c4347a4f92ab36c988601"
+    },
+    {
+      "test": "preset",
+      "source_sha256": "2272346b79fcc421524c08e744f1c5eadd8f8749f23787010f6fdb98f73b43c3",
+      "compile_exit": 0,
+      "compile_output": "",
+      "runs": [
+        {
+          "args": [],
+          "exit": 0,
+          "output": "PASS: native preset round-trips, versions, malformed input, atomic load\n"
+        }
+      ],
+      "binary_sha256": "98c2b476884438814d7d7cd1707cece6ab3940e528277c262924dbe314ecebe3"
+    },
+    {
+      "test": "patch_update",
+      "source_sha256": "8a2cb7ae72b030bbed15cf45bbc2c72cd7af7980c691523cae3a004f1e719f33",
+      "compile_exit": 0,
+      "compile_output": "",
+      "runs": [
+        {
+          "args": [],
+          "exit": 0,
+          "output": "PASS: 531 serialized field comparisons, allocation-free no-op updates and live edit controls\n"
+        }
+      ],
+      "binary_sha256": "f8f9e2b35015d2cb33d176b3e06defdb7b2633c34cc620680bda20a3c4a49393"
+    },
+    {
+      "test": "virus_import",
+      "source_sha256": "933094791a7aeeaeb494e1337eb915c413a0e1ab0e90de08e9ae0499a07293bd",
+      "compile_exit": 0,
+      "compile_output": "",
+      "runs": [
+        {
+          "args": [],
+          "exit": 0,
+          "output": "PASS: TI wave/arp/unison/sync/ring/third/sub mappings and all 256 native imports; sound parity not established\n"
+        }
+      ],
+      "binary_sha256": "963622d8776acb01371ae4cf5ba6f258bca3eac345778c1b88fe9c6a43411617"
+    },
+    {
+      "test": "ti2_envelope_tables",
+      "source_sha256": "f62610f75e6a00c38003a0687e9c98801a5d2a375bfe5af2b679029b4cbd72d3",
+      "compile_exit": 0,
+      "compile_output": "",
+      "runs": [
+        {
+          "args": [],
+          "exit": 0,
+          "output": "PASS: private envelope resource parsing, integer interpolation and signed conversion ordering\n"
+        }
+      ],
+      "binary_sha256": "b9c441ba41da75b83318f566b23d1b867ff7ded8b683269ec96c07d9a47b3f6d"
+    },
+    {
+      "test": "assignable_lfo_endpoint",
+      "source_sha256": "84eb8897f6457576194859d5927cef2305c6b37496d13fc2d2c5a487b24f88f0",
+      "compile_exit": 0,
+      "compile_output": "",
+      "runs": [
+        {
+          "args": [],
+          "exit": 0,
+          "output": "PASS: assignable LFO endpoints, Noise exception, active receivers, zero writers, partitions and allocations\n"
+        }
+      ],
+      "binary_sha256": "93118921ce987ce7390b53381af768bc2b352bdaf89b3636ed1421de8210940a"
+    },
+    {
+      "test": "static_classic_chorus_dispatch",
+      "source_sha256": "4e181c4f3d0e4e4d99ee759301847c4c185a700efb3d4e8135cb8ce2881843d9",
+      "compile_exit": 0,
+      "compile_output": "",
+      "runs": [
+        {
+          "args": [],
+          "exit": 0,
+          "output": "PASS 768 profiles/rates/selectors/waveforms/resources/module masks, feedback/delay controls, held/reset/reactivation/tails/silence/allocation\n"
+        }
+      ],
+      "binary_sha256": "b3cb66ad61acc48cb02dab703990c4c0859c0f0f7fe46fb203fdc1c0237241bb"
+    },
+    {
+      "test": "static_phaser_admission",
+      "source_sha256": "d58e0ec1d5eb893788e849f32d76e27f581b7aacbc895fb4d8b6d52fb8c81439",
+      "compile_exit": 0,
+      "compile_output": "",
+      "runs": [
+        {
+          "args": [],
+          "exit": 0,
+          "output": "PASS: static imported phaser admission, callback, masks, zero/disabled work, reset/tail lifecycle, rates and allocation\n"
+        }
+      ],
+      "binary_sha256": "31a843f786ce352dcd2e6609d8e1f3763d6369d445386a6121cb788d25abb06c"
+    },
+    {
+      "test": "ti2_fallback_mix_consumer",
+      "source_sha256": "92f269863a04529c00ecc7f5eb5bcc9575d65f5b94d4a97f052da66434c804f3",
+      "compile_exit": 0,
+      "compile_output": "",
+      "runs": [
+        {
+          "args": [
+            "--verify",
+            "/dev/null"
+          ],
+          "exit": 0,
+          "output": "PASS 2520 fallback/supported/native/research/expanded/rate/reset/tail/allocation streams\n"
+        }
+      ],
+      "binary_sha256": "c63c66e3d76529b5be4f5091677fced549544e40aa35a0660609f067584b37ec"
+    },
+    {
+      "test": "ti2_oscillator_volume_modulation",
+      "source_sha256": "d18daecaad2a25ae617f926e18349cf136e6393f402668662064c89bdaed89d6",
+      "compile_exit": 0,
+      "compile_output": "",
+      "runs": [
+        {
+          "args": [],
+          "exit": 0,
+          "output": "PASS: routed section volume, independent static controls, scalar/paired-lane/paired-note/shared/split paths, source groups, depth/LFO writers, nulls, reset, block and allocation\n"
+        }
+      ],
+      "binary_sha256": "7a8f0ea4a5d61c64f46d1afbaea9d4d18d704cb459c949eb77819621b5b81831"
+    },
+    {
+      "test": "preset_browser",
+      "source_sha256": "a924754be731a06a7c458b3a9f87849a54bf204921dd707ecc819bf382b1952e",
+      "compile_exit": 0,
+      "compile_output": "",
+      "runs": [
+        {
+          "args": [],
+          "exit": 0,
+          "output": "PASS: alphabetical scroll, query/edit/clear/repeat, empty/category counts, displayed selection, no audio allocations\nBROWSER {\"browser_count\":\"256 presets\",\"search_text\":\"Search presets...\",\"browser_rows\":[\"303Friends\",\"3RD RUMBLE\",\"7th Sin QR\",\"<(\\\" \\\")>UXS\",\"A-Bass UXS\",\"AerosyncBC\",\"AhJo KS\"]}\n"
+        }
+      ],
+      "binary_sha256": "f95b16e5cf12ab5a462a7c84af96f5985344683d3bf699fb6a2aed1c005bb2f8"
+    },
+    {
+      "test": "mpc_adapter",
+      "source_sha256": "3acf9f8eb11d254997e16f72868b3271b7d10b688d49beeda1d306498e2001dc",
+      "compile_exit": 0,
+      "compile_output": "",
+      "runs": [
+        {
+          "args": [
+            "--preset-feature-state-test"
+          ],
+          "exit": 0,
+          "output": ""
+        },
+        {
+          "args": [
+            "--factory-preset-resources-test"
+          ],
+          "exit": 0,
+          "output": "PASS: TI2 linked readouts use the recovered signed law and cache follows only effective coupling\nPreset value storage: 220488 bytes for 256 programs (previously 6028288 bytes)\nProgram setter calls: 1648 -> 177.836 average, 269 maximum\nPASS: all 256 programs match full-setter persistent states, native patches and note-on audio; transient graphs retained, no allocations\n"
+        },
+        {
+          "args": [
+            "--filter-pitch-state-test"
+          ],
+          "exit": 0,
+          "output": "PASS: TI2 linked readouts use the recovered signed law and cache follows only effective coupling\n"
+        }
+      ],
+      "binary_sha256": "c03993c0cbcad17c1e04490716e1404b5c39c64fd3f59623056e80c0c897624e"
+    }
+  ],
+  "initial_failures_retained": [
+    {
+      "test": "assignable_lfo_endpoint",
+      "compile_exit": 1,
+      "compile_output": "Undefined symbols for architecture arm64:\n  \"thread-local wrapper routine for allocation_probe::allocations\", referenced from:\n      (anonymous namespace)::render(virion::Patch, unsigned int, unsigned int, unsigned int, unsigned int) in assignable_lfo_endpoint_test-ceeb76.o\n      (anonymous namespace)::render(virion::Patch, unsigned int, unsigned int, unsigned int, unsigned int) in assignable_lfo_endpoint_test-ceeb76.o\n  \"thread-local wrapper routine for allocation_probe::trackAllocations\", referenced from:\n      (anonymous namespace)::render(virion::Patch, unsigned int, unsigned int, unsigned int, unsigned int) in assignable_lfo_endpoint_test-ceeb76.o\n      (anonymous namespace)::render(virion::Patch, unsigned int, unsigned int, unsigned int, unsigned int) in assignable_lfo_endpoint_test-ceeb76.o\nld: symbol(s) not found for architecture arm64\nclang++: error: linker command failed with exit code 1 (use -v to see invocation)\n",
+      "runs": []
+    },
+    {
+      "test": "ti2_fallback_mix_consumer",
+      "compile_exit": 0,
+      "compile_output": "",
+      "runs": [
+        {
+          "args": [],
+          "exit": 1,
+          "output": "expected observe/verify and stream path\n"
+        }
+      ]
+    },
+    {
+      "test": "ti2_oscillator_volume_modulation",
+      "compile_exit": 0,
+      "compile_output": "",
+      "runs": [
+        {
+          "args": [],
+          "exit": 1,
+          "output": "FAIL: matrix LFO2 positive plateau adds one A36 step per signed depth unit\n"
+        }
+      ]
+    },
+    {
+      "test": "preset_browser",
+      "compile_exit": 0,
+      "compile_output": "",
+      "runs": [
+        {
+          "args": [],
+          "exit": -6,
+          "output": "libc++abi: terminating due to uncaught exception of type std::runtime_error: Missing or invalid EDM bank: /private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-flzn2giq/Content/Presets/EDM-Soundbank-1.mid\n"
+        }
+      ]
+    }
+  ],
+  "resolutions": {
+    "assignable_lfo_endpoint": "Linked its transitive allocation_probe dependency, as required by maintained Makefile.",
+    "ti2_fallback_mix_consumer": "Used maintained --verify /dev/null invocation.",
+    "ti2_oscillator_volume_modulation": "Narrowed the recovered LFO clock to imported pitch-control provenance; authored Hz semantics preserved.",
+    "preset_browser": "Provided actual original bank fixtures via MPC_PLUGIN_FOLDER in its owned temporary fixture.",
+    "skin_setup": "Supplied MPC_PLUGIN_SDK and shipping --native-tabs mode."
+  },
+  "python_checks": {
+    "native_skin": 32,
+    "parameter_catalog": 9,
+    "resource_selection": 5,
+    "all_passed": true
+  },
+  "lfo_fixture": "Imported-clock fixture now explicitly carries import provenance; independent native-authored endpoint regression added and passes.",
+  "fidelity_limits": {
+    "new_full300_merged_main_measurement": false,
+    "prior_r6_rails": 74013,
+    "prior_r6_rails_scope": "Frozen pre-integration source and private resource cohort only",
+    "remaining_rate18_failed_fidelity_rows": 9,
+    "remaining_clipped_and_quiet_patches": true,
+    "full_parity_or_release_acceptance_claim": false
+  },
+  "private_firmware_tables_and_audio_published": false,
+  "device_install_restart_or_timing": false,
+  "scratch_removed": true,
+  "source_sha256": {
+    "include/virion/engine.hpp": "94199a7e3bd3b800294c70487030a9f00aa36bda6d4a7586a95d996d76ac15b4",
+    "include/virion/effects.hpp": "2592f9fb896f4689cda2a6a16c13c1f90c71957674e9281d52b04f6b646ecd2c",
+    "include/virion/ti2_distortion.hpp": "4c04a83d5393dec9c87cc186a7ff1860aa8a3de19835f805d753a8a26d894212",
+    "include/virion/virus_import.hpp": "29496c1a17bdd4dd3443727b05cd9d4a583bab0b3f6a19281a14e1c6f9d68a75",
+    "mpc/Virion/parameters.json": "e6e32af74c46be0609a7e88c1a0cfea561405f3260f77310c3501911ff10005c",
+    "mpc/Virion/src/Parameters.hpp": "ee9eb903b6137adcc193248a96cdbb7950346a0026a206b2dcd7ae281338670f"
+  }
+}

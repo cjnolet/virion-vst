@@ -80,5 +80,28 @@ class ResourcePreflightTests(unittest.TestCase):
         self.assertEqual(result,'VirionFilterTables 4\n')
         self.assertIn('a C++17 compiler is required',error)
 
+    def test_room_resource_precedence(self):
+        # Packaging must not silently replace a qualified runtime/clock cohort
+        # with the legacy geometry-only local fallback.
+        for retained,explicit,expected in [('retained-v3',None,'retained-v3'),
+                                          ('retained-v3','explicit-v3','explicit-v3'),
+                                          (None,None,'legacy-v1')]:
+            with self.subTest(retained=retained,explicit=explicit),audio_workspace() as tmp:
+                root=tmp/'source';project=root/'mpc/Virion';content=project/'Content';content.mkdir(parents=True)
+                sdk=tmp/'sdk';(sdk/'framework').mkdir(parents=True);(sdk/'framework/mpc_plugin.h').touch()
+                destination=content/'ti2-effect-presets.tables'
+                if retained:destination.write_text(retained)
+                fallback=root/'private/ti2-effect-presets/extracted/ti2-effect-presets.tables'
+                fallback.parent.mkdir(parents=True);fallback.write_text('legacy-v1')
+                args=['build_mpc.py','--sdk',str(sdk),'--target','native']
+                if explicit:
+                    source=tmp/'explicit-effects.tables';source.write_text(explicit);args+=['--ti2-effects',str(source)]
+                error=io.StringIO()
+                with mock.patch.object(build,'ROOT',root),mock.patch.object(build,'PROJECT',project),mock.patch.object(sys,'argv',args),\
+                     mock.patch.object(build.shutil,'which',return_value=None),contextlib.redirect_stderr(error):
+                    with self.assertRaises(SystemExit):build.main()
+                self.assertIn('a C++17 compiler is required',error.getvalue())
+                self.assertEqual(destination.read_text(),expected)
+
 
 if __name__=='__main__':unittest.main()

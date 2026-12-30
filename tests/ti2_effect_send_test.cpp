@@ -4,6 +4,24 @@
 
 int main(){
     using namespace virion;
+    // Original Tape dry controls stay at unity through raw96, then fade.
+    // Test both static and selectively modulated dispatch; the first 128
+    // samples precede either head, so wet coloration cannot mask dry loss.
+    for(double rate:{44100.,48000.})for(bool selective:{false,true})
+      for(bool imported:{false,true})for(unsigned raw:{32u,64u,96u,112u,127u}) {
+        Effects fx;fx.prepare(rate);
+        if(selective)fx.setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(70));
+        EffectsSettings s;s.expanded=false;s.delayType=1;s.delayMode=18;
+        s.delayMix=raw/127.;s.delayFeedback=0;s.chorusMix=s.reverbMix=s.distortionMix=0.;
+        s.tapeLeftClock=4;s.tapeRightClock=3;
+        fx.setSettings(s,120,true,imported);
+        const double expected=imported ? (raw<=96?1.:raw==112?.5:0.) : 1.-raw/127.;
+        for(unsigned i=0;i<128;++i){
+            const Stereo input{.1,-.025};const auto out=fx.process(input);
+            assert(std::abs(out.left-input.left*expected)<1e-7);
+            assert(std::abs(out.right-input.right*expected)<1e-7);
+        }
+    }
     ti2::EnvelopeTables t;t.hasSustainSlope=true;
     t.attack.fill(4096);t.decay.fill(4096);
     for(unsigned i=0;i<33;++i)t.sustain[i]=std::int32_t(std::int64_t(i)*0x7fffff/32);

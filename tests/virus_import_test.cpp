@@ -20,6 +20,84 @@ virion::VirusSingle source() {
     patch.parameters[145]=4;patch.parameters[144]=57;patch.parameters[383]=31;
     return patch;
 }
+void originalReducerQualityState() {
+    using namespace virion;
+    for(unsigned raw=0;raw<128;++raw) {
+        auto original=source();original.parameters[228]=19;original.parameters[329]=raw;
+        auto imported=importVirusSingle(original).patch;
+        check(imported.effects.ti2DistortionQualityValid && imported.effects.ti2DistortionQualityRaw==raw,
+              "all original reducer Quality values survive import without four-level collapse");
+        std::stringstream state;savePreset(state,imported);Patch restored;
+        check(imported.ti2FilterEnvelopeControls[3]==imported.filterEnvelopeSlope,"import keeps the filter slope mirror canonical");
+        std::string error;check(loadPreset(state,restored,&error),error.c_str());
+        check(samePatch(imported,restored),"reducer Quality round trips in native state");
+    }
+    Patch native;std::stringstream dense;savePreset(dense,native);
+    std::string line,legacy,partial;
+    while(std::getline(dense,line)) {
+        if(line.rfind("effects.ti2Distortion",0)!=0)legacy+=line+'\n';
+        if(line.rfind("effects.ti2DistortionQualityRaw ",0)!=0)partial+=line+'\n';
+    }
+    Patch restored;std::stringstream old(legacy),incomplete(partial);
+    check(loadPreset(old,restored) && !restored.effects.ti2DistortionQualityValid,"old native presets keep their previous reducer policy");
+    check(!loadPreset(incomplete,restored),"partial original Quality metadata is rejected");
+}
+
+void freeClassicLfo12Rate() {
+    using namespace virion;
+    ti2::EnvelopeTables tables;tables.hasSustainSlope=true;
+    tables.attack.fill(16384);tables.decay.fill(8192);
+    for(unsigned i=0;i<tables.sustain.size();++i)tables.sustain[i]=int(i*200000);
+    const auto render=[&](const Patch& patch,double rate,bool resource,bool late,int note=69) {
+        auto engine=std::make_unique<Engine>(rate);
+        if(resource&&!late)check(engine->setTI2EnvelopeTables(tables),"early LFO rate curve installs");
+        check(engine->setPatch(patch),"LFO rate test patch loads");
+        if(resource&&late)check(engine->setTI2EnvelopeTables(tables),"late LFO rate curve installs");
+        std::vector<float> left(16384),right(left.size());
+        for(unsigned warm=0;warm<8;++warm)engine->render(left.data(),right.data(),4096); // settle carriers before triggered onset
+        engine->noteOn(note,100);engine->render(left.data(),right.data(),left.size());return left;
+    };
+    for(const auto rate:{44100.,48000.})for(unsigned index=0;index<2;++index) {
+        Patch patch;patch.oscillator1=patch.oscillator2=Waveform::sine;patch.detuneCents=0.;
+        patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;patch.amplitude={0.,0.,1.,0.};
+        patch.tiModulation.enabled=true;patch.ti2PitchControls=true;
+        patch.tiModulation.slots[0].source=21+index;
+        patch.tiModulation.slots[0].destinations[0]=3;patch.tiModulation.slots[0].amounts[0]=32;
+        patch.tiModulation.lfos[index].trigger=1;
+        constexpr unsigned raw=94;patch.lfos[index].rateHz=.01*std::pow(4000.,raw/127.);
+        auto expected=patch;expected.lfos[index].rateHz=std::min(2.*ti2::classicChorusRateHz(tables.decay,raw,rate),rate/512.);
+        const auto matched=render(expected,rate,false,false);
+        check(render(patch,rate,false,false)!=matched,"without the resource the old free LFO clock stays distinct");
+        check(render(patch,rate,true,false)==matched && render(patch,rate,true,true)==matched,
+              "both free LFOs use the recovered clock with either resource load order");
+        auto envelope=patch;envelope.tiModulation.lfos[index].envelope=true;
+        check(render(envelope,rate,true,false)==render(envelope,rate,false,false),
+              "unqualified LFO envelope clocks retain their existing policy");
+        auto synced=patch;synced.lfos[index].tempoSync=true;synced.lfos[index].beatsPerCycle=.75;
+        check(render(synced,rate,true,false)==render(synced,rate,false,false),"host-synced LFOs ignore the free clock curve");
+        auto manual=patch;manual.lfos[index].rateHz=.37;
+        check(render(manual,rate,true,false)==render(manual,rate,false,false),"continuous manual rates retain their native units");
+        auto authored=patch;authored.ti2PitchControls=false;authored.lfos[index].rateHz=.01;
+        check(render(authored,rate,true,false)==render(authored,rate,false,false),
+              "native-authored Hz controls keep their clock even at a TI grid endpoint");
+        tables.hasLfoKeyfollow=true;
+        for(unsigned i=0;i<25;++i)tables.lfoKeyfollow[i]=524288+(int(i)-16)*16384;
+        for(const auto transpose:{52u,64u,76u}) {
+            auto keyed=patch;keyed.ti2PitchControls=true;keyed.ti2TransposeRaw=std::uint8_t(transpose);
+            keyed.tiModulation.lfos[index].keyFollow=48;
+            auto reference=keyed;reference.tiModulation.lfos[index].keyFollow=0;
+            const auto carrier=.01*std::pow(4000.,raw/127.);
+            const double ratio=transpose==52?512000./524288.:transpose==76?536575./524288.:1.;
+            reference.lfos[index].rateHz=std::min((carrier*(expected.lfos[index].rateHz/carrier))*ratio,rate/512.);
+            const auto exact=render(reference,rate,false,false,60);
+            check(render(keyed,rate,true,false,60)==exact && render(keyed,rate,true,true,60)==exact,
+                  "resource-backed poly free key-follow uses transpose with either resource load order");
+        }
+        tables.hasLfoKeyfollow=false;
+
+    }
+}
+
 void freeClassicLfo3Rate() {
     using namespace virion;
     ti2::EnvelopeTables tables;
@@ -71,6 +149,8 @@ void freeClassicLfo3Rate() {
 }
 int main() {
     using namespace virion;
+    originalReducerQualityState();
+    freeClassicLfo12Rate();
     freeClassicLfo3Rate();
     for (const auto parameterCount : {256u,512u}) {
         auto original = source();
