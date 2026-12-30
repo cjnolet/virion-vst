@@ -1,0 +1,54 @@
+{
+  "schema": "virion-ti2-completion-agent009-v1",
+  "identity": "/root/agent009_character_lifecycle",
+  "base_tree": "c53ad7a28074cbcfeca3e4f569a63bb3f7f51fcc",
+  "scope": "Original fixed-Character explicit graph construction, gain-node lifecycle and original-word vector composition",
+  "checks": {
+    "native_O2": "pass",
+    "native_UBSan": "pass",
+    "render_allocations": 0,
+    "original_word_error": 0
+  },
+  "original_counts_per_cohort": {
+    "constructors": 1024,
+    "constructor_words": 5632,
+    "gain_vectors": 4096,
+    "gain_outputs": 175268,
+    "graph_vectors": 4480,
+    "graph_outputs": 381980,
+    "graph_history_words": 123648
+  },
+  "cohorts": [
+    "synthetic",
+    "actual44100_coefficients_plus_synthetic_control_half",
+    "actual48000_coefficients_plus_synthetic_control_half"
+  ],
+  "repeated_controls_note": "Constructor and gain controls repeat across cohorts; actual coefficient fixtures replace half the graph cases in each rate cohort.",
+  "original_mmu_gate": "one successful DSP memory mapping per component interpreter; full audio uses separate two-MMU gate",
+  "dependency": {
+    "status": "active-development source override; coordinator publication/pin pending",
+    "shared_header_sha256": "4a0b6c4678f182580b98d7e7e8c677414eb2dd018e817fc8e7cd23b7a685ee0c"
+  },
+  "source_sha256": {
+    "include/virion/ti2_character_graph.hpp": "9d0720ee163f791b0ce0c63d55679ba37684bbcbe131fd606ade3ba781c0abec",
+    "comparison/reference/character_graph_check.cpp": "7d4fe4287c2d39551e2b308fa1760f4d3bf05302c572bd753b5aeabbd8d58b75",
+    "tests/ti2_character_graph_test.cpp": "33a5c6eb88e7ed69a6a447154745b01f8fd0df36f9b8066a9d556634b04fa006"
+  },
+  "original_input_sha256": {
+    "/Users/cnolet/Documents/New project 2/virion-mpc/private/firmware-analysis/internal.words": "684fe54fb4ca8f842337bee2bec2b2388776fc9519c08494626f30a8348893cd",
+    "/Users/cnolet/Documents/New project 2/virion-mpc/private/firmware-analysis/program.words": "c191336af675992286adb1bfbefa06f813487a441e23e9282dee2d151a5acf82"
+  },
+  "original_run_log_sha256": [
+    "d09582ff01dfd7d852af817f7a384dcf7a98b466253c9b75bfe34ee728fea5f6",
+    "d09582ff01dfd7d852af817f7a384dcf7a98b466253c9b75bfe34ee728fea5f6",
+    "d09582ff01dfd7d852af817f7a384dcf7a98b466253c9b75bfe34ee728fea5f6"
+  ],
+  "scratch_removed": true,
+  "remaining": [
+    "Normal effects bus/resource admission and native float bridge",
+    "Original selector/program/bypass/reuse and rate-change policy",
+    "Actual caller vector cadence and live graph timing",
+    "Shared dependency publication and immutable-pin integration",
+    "Whole-chain original audio/SDK/MPC qualification"
+  ]
+}

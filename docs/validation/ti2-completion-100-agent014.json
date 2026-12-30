@@ -1,0 +1,167 @@
+{
+  "investigator": "/root/agent014_fx_bus",
+  "baseline_tree": "90553fe68a5f4d9aef030a8e99f46b6b609cfc3b",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "original_instructions": {
+    "source_sha256": "b36c10c7db670e230461959cbfdc3530b48d282152f782f399cc7ce3d5675387",
+    "header_sha256": "f50448d068af20bf0d8fad9a24f4116322f433288f0467a5c20deb1f058a4211",
+    "compile": {
+      "returncode": 0,
+      "stdout": ""
+    },
+    "link": {
+      "returncode": 0,
+      "stdout": ""
+    },
+    "binary_sha256": "57555de9011e32f0730a692f50716d1a49251f476dca67914bffb11607590823",
+    "run": {
+      "returncode": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS blocks=4096 voice_outputs=175616 histories=4096 literal_copy_clear_words=1536 max_word_error=0\n"
+    },
+    "status": "pass",
+    "scratch_removed": true,
+    "native": {
+      "returncode": 0,
+      "stdout": "PASS native ring word guards, per-voice rounding collision, wrap prefetch, saturation and sentinel\n",
+      "binary_sha256": "06fb81e39f3589c4969a3bfbe30288790d179ab38581906dafe37896353810c4"
+    },
+    "ubsan": {
+      "returncode": 0,
+      "stdout": "PASS native ring word guards, per-voice rounding collision, wrap prefetch, saturation and sentinel\n",
+      "binary_sha256": "9a1568151a328ecf6d57fbb270d37d714e27275259190ffc0c35c18701cc2d1e"
+    },
+    "native_scratch_removed": true
+  },
+  "source_observations": [
+    {
+      "rate": 44100,
+      "status": "pass",
+      "scratch_removed": true,
+      "source_sha256": "ee87f8206f8388946424f68715c5585adf2e76c5978a73d6ec3b4090bf90c923",
+      "probe_sha256": "0da644a9616dddb533c85c8a368a9d7cc4c22ef904ac874cf403bc30aa3934c8",
+      "source_null": {
+        "exact": false,
+        "matched_vectors": 1114,
+        "differing_vectors": 13,
+        "different_words": 751,
+        "max_word_error": 8388613,
+        "first": [
+          {
+            "vector": 5,
+            "channel": 1,
+            "ring_offset": 1472,
+            "host_context": 65536,
+            "changed_words": 29
+          }
+        ],
+        "last": [
+          {
+            "vector": 28,
+            "channel": 0,
+            "ring_offset": 704,
+            "host_context": 66304,
+            "changed_words": 18
+          }
+        ],
+        "scope": "Complete original pre-HP source; no exclusion, gain, time or phase fitting"
+      },
+      "arms": [
+        {
+          "selector": 0,
+          "complete_wav_exact": true,
+          "full_readbacks_checked": true,
+          "mmu_mappings": [
+            2,
+            2,
+            2
+          ],
+          "emulator_faults": [
+            0,
+            0,
+            0
+          ],
+          "qualified_copies": 1114,
+          "before_copy_position": true,
+          "bus_abs_peak": 85281,
+          "rail_words": 0
+        },
+        {
+          "selector": 6,
+          "complete_wav_exact": true,
+          "full_readbacks_checked": true,
+          "mmu_mappings": [
+            2,
+            2,
+            2
+          ],
+          "emulator_faults": [
+            0,
+            0,
+            0
+          ],
+          "qualified_copies": 1114,
+          "before_copy_position": true,
+          "bus_abs_peak": 8388608,
+          "rail_words": 19
+        }
+      ]
+    },
+    {
+      "rate": 48000,
+      "status": "pass",
+      "scratch_removed": true,
+      "source_sha256": "ee87f8206f8388946424f68715c5585adf2e76c5978a73d6ec3b4090bf90c923",
+      "probe_sha256": "0da644a9616dddb533c85c8a368a9d7cc4c22ef904ac874cf403bc30aa3934c8",
+      "source_null": {
+        "exact": true,
+        "matched_vectors": 1116,
+        "differing_vectors": 0,
+        "different_words": 0,
+        "max_word_error": 0,
+        "first": [],
+        "last": [],
+        "scope": "Complete original pre-HP source; no exclusion, gain, time or phase fitting"
+      },
+      "arms": [
+        {
+          "selector": 0,
+          "complete_wav_exact": true,
+          "full_readbacks_checked": true,
+          "mmu_mappings": [
+            2,
+            2,
+            2
+          ],
+          "emulator_faults": [
+            0,
+            0,
+            0
+          ],
+          "qualified_copies": 1116,
+          "before_copy_position": true,
+          "bus_abs_peak": 88053,
+          "rail_words": 0
+        },
+        {
+          "selector": 6,
+          "complete_wav_exact": true,
+          "full_readbacks_checked": true,
+          "mmu_mappings": [
+            2,
+            2,
+            2
+          ],
+          "emulator_faults": [
+            0,
+            0,
+            0
+          ],
+          "qualified_copies": 1116,
+          "before_copy_position": true,
+          "bus_abs_peak": 88053,
+          "rail_words": 0
+        }
+      ]
+    }
+  ]
+}

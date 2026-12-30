@@ -1,0 +1,33 @@
+{
+  "agent": "agent029_engine_word_bus",
+  "baseline_tree": "c50f5be3f98450adcd7d7175b21bdcc082059dd4",
+  "scope": "Actual Engine recovered F1 boundary intervention into original per-voice gain/ring; exact original vector context; not completed Single audio",
+  "original_context": {
+    "voice_cases": 65536,
+    "global64_cases": 4096,
+    "partition_advances": 1221082,
+    "checked_words": 3126196,
+    "maximum_error": 0,
+    "successful_mmu_mappings": 1
+  },
+  "native": {
+    "engine_cases_per_build": 28,
+    "o2": "pass",
+    "ubsan": "pass",
+    "word_dispatch_and_block_invariance": "exact",
+    "native_audio_preserved": "exact",
+    "render_allocations": 0,
+    "paired_filter_regression": "pass",
+    "matrix_engine_regression": "pass",
+    "voice_gain_regression": "pass",
+    "voice_two_pass_regression": "pass"
+  },
+  "remaining": [
+    "Original final X:C00 source routing; present F1 source is an intervention",
+    "Automatic original voice/event/work ownership to emit literal visit controls",
+    "Post-matrix AMP/LFO sources and original voice retirement",
+    "Retained program owners and original word FX/postmix/audio composition"
+  ],
+  "full_original_audio_qualified": false,
+  "private_receipts": "private/ti2-completion-100/agent029/"
+}

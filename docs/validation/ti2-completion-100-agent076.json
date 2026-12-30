@@ -1,0 +1,142 @@
+{
+  "investigator": 76,
+  "baseline_tree": "e8ca13e9984d5f5a0e6e1e665524bba59d8d100a",
+  "status": "development_component_pass_pending_published_divider_qualification",
+  "scope": "Original cached model2 Wavetable phase/audio/producer/constructor/shared-scratch and advanced descriptor components; no complete preset or automatic allocation/scheduling claim",
+  "pending_published_divider_qualification": true,
+  "development_division_header_sha256": "faa6f997498304fe734611d29bb1e08f62cebad857f2d3867dfedd0412b797b9",
+  "source_sha256": {
+    "include/virion/ti2_wavetable_word_source.hpp": "e2314289dbf79afd81915ce11326a24de36c2f4443813a21149cabd49a251b39",
+    "include/virion/ti2_advanced_control_descriptors.hpp": "31cc61008b00704b26fab41099735c10060d601169437585d8760aa5c13e40b1",
+    "include/virion/ti2_wavetable_phase.hpp": "4003e583e1c51d273e18bdd19bd22ef2b37e229b8629a8b937bd3d3dc5465302",
+    "include/virion/ti2_waves.hpp": "d7dd36adecaff994507f0a2bdc0e94eb132dad530bd86ff653a3f7571493de34",
+    "include/virion/ti2_oscillators.hpp": "5d4bafb8879495af4e5977d0c81bdc60fd9a16ed5e208282b69ce80b45a6d7c3",
+    "comparison/reference/wavetable_word_source_check.cpp": "9da117d3b15f2b1f94b464f15ccabd784162f844be7e83ea324b52f3d2e82ce5",
+    "tests/ti2_control_wavetable_source_test.cpp": "fa2cb6fc7fc359f09a17f24529025ff0f8c07ffee59c748534880a9337408acd",
+    "research/check_wavetable_word_source.py": "8c465bc6e9fa8810d4e44fc9bfaf6c6edce66bd45f6aeacd8c7773fce3059f18",
+    "research/extract_wavetable_word_source.py": "9fd557bb39a7ab57157cb8231e92d361b5d55f4abb6f5c41e44689e55c9796ed"
+  },
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "private_wave_resource_sha256": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+  "source_stable": true,
+  "scratch_removed": true,
+  "comparisons_per_cohort_per_build": {
+    "phase_words": 1431400,
+    "audio_words": 1431400,
+    "producer_selector_words": 76800,
+    "shared_state_words": 243200,
+    "constructor_words": 118784,
+    "advanced_descriptor_words": 4849664
+  },
+  "actual_contexts": {
+    "count": 24,
+    "sample_rates": [
+      44100,
+      48000
+    ],
+    "capture_sha256": {
+      "44100": "60c1bae1ee54fa07d80350fc60dd9153cefbdbf066347cb72ee980994154e27a",
+      "48000": "b2823014ba611039a7f0852dc6d2617a04d9c44b35aceffaaa230f8f833b3863"
+    }
+  },
+  "runs": [
+    {
+      "name": "o2-original-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "o2-original-generated",
+      "exit": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 2862800 exact full Wavetable source audio words, 76800 producer/selector words, 243200 shared states, 118784 constructors, 4849664 descriptor words\n",
+      "stderr": "",
+      "diagnostics": {
+        "sha256": "3eb0ba5f9c5b2df4d6d4092a0f41ce3c20ab91e5744e3cfb26116c8b4e596697",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      }
+    },
+    {
+      "name": "o2-original-actual-rate-contexts",
+      "exit": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 2862800 exact full Wavetable source audio words, 76800 producer/selector words, 243200 shared states, 118784 constructors, 4849664 descriptor words\n",
+      "stderr": "",
+      "diagnostics": {
+        "sha256": "3eb0ba5f9c5b2df4d6d4092a0f41ce3c20ab91e5744e3cfb26116c8b4e596697",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      }
+    },
+    {
+      "name": "o2-native-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "o2-native-synthetic",
+      "exit": 0,
+      "stdout": "Synthetic contract fixture; PASS exact Wavetable source ownership, model2 descriptor ports, preserved tails, in-place/copy/reset, canonical RNG, invalid atomicity and zero processing allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "o2-native-private-resources",
+      "exit": 0,
+      "stdout": "Private decoded resource fixture; PASS exact Wavetable source ownership, model2 descriptor ports, preserved tails, in-place/copy/reset, canonical RNG, invalid atomicity and zero processing allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ubsan-original-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "ubsan-original-generated",
+      "exit": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 2862800 exact full Wavetable source audio words, 76800 producer/selector words, 243200 shared states, 118784 constructors, 4849664 descriptor words\n",
+      "stderr": "",
+      "diagnostics": {
+        "sha256": "3eb0ba5f9c5b2df4d6d4092a0f41ce3c20ab91e5744e3cfb26116c8b4e596697",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      }
+    },
+    {
+      "name": "ubsan-original-actual-rate-contexts",
+      "exit": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 2862800 exact full Wavetable source audio words, 76800 producer/selector words, 243200 shared states, 118784 constructors, 4849664 descriptor words\n",
+      "stderr": "",
+      "diagnostics": {
+        "sha256": "3eb0ba5f9c5b2df4d6d4092a0f41ce3c20ab91e5744e3cfb26116c8b4e596697",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      }
+    },
+    {
+      "name": "ubsan-native-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "ubsan-native-synthetic",
+      "exit": 0,
+      "stdout": "Synthetic contract fixture; PASS exact Wavetable source ownership, model2 descriptor ports, preserved tails, in-place/copy/reset, canonical RNG, invalid atomicity and zero processing allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ubsan-native-private-resources",
+      "exit": 0,
+      "stdout": "Private decoded resource fixture; PASS exact Wavetable source ownership, model2 descriptor ports, preserved tails, in-place/copy/reset, canonical RNG, invalid atomicity and zero processing allocations\n",
+      "stderr": ""
+    }
+  ],
+  "limits": [
+    "Temporary development shared include; final immutable pin still required",
+    "Already decoded actual wave cache/resources only; automatic graph/cache allocation service remains open",
+    "Advanced common frontend and ordinary continuation scheduling remain explicit integration boundaries",
+    "No complete preset, normal wrapper, hardware, CPU or ARM qualification"
+  ]
+}

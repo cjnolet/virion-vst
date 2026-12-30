@@ -1,0 +1,98 @@
+{
+  "scope": "Root integration replay of boot RAM instruction segments, lower-identity rebuild, raw resource release, and physical-note controls; full startup, higher-identity continuation and ordinary playback remain under integration.",
+  "dependency_commit": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "components": [
+    {
+      "name": "boot_ram",
+      "exact_checks_per_build": 18874320,
+      "scenarios_or_contexts": null,
+      "replays": [
+        {
+          "build": "o2",
+          "private_receipt": "agent095/root-boot_ram-o2.json",
+          "sha256": "d050fa0b93c29f468a6b6b15a98ddf116e0d09535de5cae82910b01152a809b7",
+          "source_stable": true,
+          "scratch_removed": true,
+          "passed": true
+        },
+        {
+          "build": "ubsan",
+          "private_receipt": "agent095/root-boot_ram-ubsan.json",
+          "sha256": "53245877a12543be709999ff6d2b0ef409e96add75d979f791727d92b176d7bb",
+          "source_stable": true,
+          "scratch_removed": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "program_rebuild",
+      "exact_checks_per_build": 150994624,
+      "scenarios_or_contexts": 64,
+      "replays": [
+        {
+          "build": "o2",
+          "private_receipt": "agent095/root-program_rebuild-o2.json",
+          "sha256": "c2425aea20a8e8a5f2d33c3d9f90aa8007e614ef595c2d547d3142945fab4bd8",
+          "source_stable": true,
+          "scratch_removed": true,
+          "passed": true
+        },
+        {
+          "build": "ubsan",
+          "private_receipt": "agent095/root-program_rebuild-ubsan.json",
+          "sha256": "f187dcccd93eca762d9aaa4214a48c9f70582b256fd0ce15b7fb6c30b41249f5",
+          "source_stable": true,
+          "scratch_removed": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "raw_release",
+      "exact_checks_per_build": 75497536,
+      "scenarios_or_contexts": 32,
+      "replays": [
+        {
+          "build": "o2",
+          "private_receipt": "agent095/root-raw_release-o2.json",
+          "sha256": "de20ef2326402d01d575a3f9c2a71033917341350ee2e744598cf26e8fd0edd8",
+          "source_stable": true,
+          "scratch_removed": true,
+          "passed": true
+        },
+        {
+          "build": "ubsan",
+          "private_receipt": "agent095/root-raw_release-ubsan.json",
+          "sha256": "d4aeb538c2b3b7648e59624a5b9bb36c77a6ee47f79d70183736a116916ccfb2",
+          "source_stable": true,
+          "scratch_removed": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "physical",
+      "exact_checks_per_build": 2844672,
+      "scenarios_or_contexts": 6144,
+      "replays": [
+        {
+          "build": "o2",
+          "private_receipt": "agent096/root-physical-o2.json",
+          "sha256": "2e975629c68bc23a8b0e441f62bb1b753b5e1c5461bc4930b5d14a827572dde8",
+          "source_stable": true,
+          "scratch_removed": true,
+          "passed": true
+        },
+        {
+          "build": "ubsan",
+          "private_receipt": "agent096/root-physical-ubsan.json",
+          "sha256": "358c7adb661407b6753ddf22c87f097828b1ef4937b3915e4f8b0b935d5d46b1",
+          "source_stable": true,
+          "scratch_removed": true,
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

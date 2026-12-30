@@ -1,0 +1,65 @@
+{
+  "investigator": 75,
+  "scope": "Tape1\u20133 original-node topology under controlled contexts, full-aperture memory and native word-output transaction; not automatic MIDI playback, live full-preset parity or hardware qualification",
+  "status": "component implemented; immutable published DIV dependency and merged consumer qualification pending",
+  "qualification": "development DSP Lab include override; installed034 package provenance is retained in private receipts and does not certify these new headers",
+  "published_pin_qualified": false,
+  "shared_headers_sha256": {
+    "runtime_division.hpp": "faa6f997498304fe734611d29bb1e08f62cebad857f2d3867dfedd0412b797b9",
+    "runtime_addressing.hpp": "dd827994046c023069818cdb98d0acf2b1380a9175b97db0518ddc99d0e91083",
+    "runtime_memory.hpp": "cc7672e7f5d73645b093593c638bd003b87cbe9120a448dd6e215a740ee6cac6",
+    "runtime_fixed_filters.hpp": "aa8b37d12cde8a7bcf45eb0e272485bf5f585557ada36aada1451f2ec329f777",
+    "runtime_fixed_interpolation.hpp": "576b33cfdcd70f89a04172aa5cc569973727a212246d0a2442fd244c905db251"
+  },
+  "source_sha256": {
+    "include/virion/ti2_tape_delay_word.hpp": "49216e3ac1d6d9417967c643a0e5b9f5d55e8c8417f5304a367b8c85eecc6948",
+    "include/virion/ti2_tape_delay_memory.hpp": "aaf36ac6b5ace12b5d038a9f578ddfe92144c8c3090d97b04e3aca237f3a4cb7",
+    "include/virion/ti2_tape_delay_graph.hpp": "cc074ff521f1e645e23e771389620d1712d67d0a0c19cda084e3b608bfb35f21",
+    "include/virion/ti2_classic_delay.hpp": "ac020b7633fc534795d91cd7b715f191c6af999ec185834211d07ddee53a32ab",
+    "include/virion/ti2_classic_reverb.hpp": "2d390e6a025682f829dfbbdc079595f0b291c38d714292519afc217bd32c199c",
+    "include/virion/ti2_word_output_runtime.hpp": "673f3fd641a288e569d975bad969e8f8f424763e96c3450dddc5c83463dd62f9",
+    "include/virion/ti2_word_output_resources.hpp": "889cda3252245265abf9f19391f78008b769e092df480bf387023b9269dc5da0",
+    "include/virion/ti2_word_output_plan.hpp": "79aea17cd10300e7f86fede9dab16bb38001533d19e9bb16629c3945a094055d",
+    "comparison/reference/tape_delay_word_check.cpp": "6502ed1a1f3688c8cbbd2dcb46064f928b15de132ff5f3f8e5234aa8a8a6e0d5",
+    "research/check_tape_delay_word.py": "19a0f60a81eaed0a4e6222661cdd1f78e2fa6a6a7db6773566e7ec4473e83538",
+    "research/extract_tape_delay_word.py": "3f7f9451ee3cadac033c6667a548da251d7c4c7428e06552e5270606bb5a4d43",
+    "tests/ti2_control_tape_delay_test.cpp": "feefffc01bc79ee8c5412ae067a91d5878a6c25d1309e6010f1644162d99ce2d"
+  },
+  "original": {
+    "compiler_modes": [
+      "O2",
+      "O1+UBSan"
+    ],
+    "interpreter": true,
+    "jit_claim": false,
+    "genuine_mmu": true,
+    "empty_stderr": true,
+    "emulator_faults": 0,
+    "control_contexts": 65536,
+    "control_checks": 2621440,
+    "memory_contexts": 2048,
+    "memory_checks": 268589056,
+    "retained_graph_vectors": 3072,
+    "graph_checks": 403138560,
+    "total_exact_checks_per_mode": 674349056,
+    "max_word_error": 0
+  },
+  "native": {
+    "suites": 8,
+    "synthetic_contract": true,
+    "private_original_resources_separate": true,
+    "zero_processing_allocations": true,
+    "late_rollback_retry": true,
+    "canonical_rng": true,
+    "serial_tape_reverb_clear_alias_oracle": true,
+    "descriptor_in_canonical_aperture": true
+  },
+  "source_stable": true,
+  "scratch_removed": true,
+  "limits": [
+    "Requires published immutable dependency integration and final merged rerun",
+    "Controlled original-node topology is not whole preset playback",
+    "Original allocation/DMA and scheduler/frontend integration remain explicit",
+    "No MPC hardware performance or parity claim"
+  ]
+}

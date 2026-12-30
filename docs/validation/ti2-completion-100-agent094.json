@@ -1,0 +1,32 @@
+{
+  "status": "qualified_original_sequencer_component",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_commit": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "original_checks_per_build": 34284418,
+  "scenarios_per_build": 40802,
+  "builds": [
+    "O2",
+    "O1+UBSan"
+  ],
+  "exact_word_and_ordered_endpoint_match": true,
+  "genuine_mmu": true,
+  "stderr_empty": true,
+  "sources_stable": true,
+  "zero_processing_allocations": true,
+  "atomic_journal_rollback": true,
+  "scratch_removed": true,
+  "reference_scope": "Actual DSP instruction prefixes; synchronous downstream note/program/output endpoint consumers are observation cuts.",
+  "normal_renderer_activation": false,
+  "remaining_owners": [
+    "P53379/P5348D/P53569 canonical physical-note and outer-Unison composition",
+    "P5419E program/work retirement",
+    "P535AF/P535F1/P535F5 note/mode cleanup",
+    "P53372/P5355F Matrix direct-key path",
+    "P523EB/P523ED hardware output ring/peripheral consumer",
+    "full bootstrap, transport/global service and ordinary renderer/wrapper scheduling"
+  ],
+  "private_receipts": {
+    "final-o2": "e5f7b1bc63f93724d28e47c4cbf3f55dcbe5ebed74cfc265dd8782fef3ca7f64",
+    "final-ubsan": "025e3596c2ca91dbb0838052d8d1fe0c3061ece4e77ae45b09d2cc2036caf5bd"
+  }
+}

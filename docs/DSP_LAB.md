@@ -25,6 +25,16 @@ DSP Lab itself requires no C++ build. Native renderers still use this plugin's
 own compiler/SDK instructions. Released MPC/DAW plugin installation does not
 require DSP Lab.
 
+The current pin includes the fixed-point filter transfer policy, wide
+signed24 interpolation, retained-state non-restoring raw56 division and checked
+bit-reversed address stepping used by the TI2 word processors and waveform FFT.
+It also includes full DSP56300 R/N/M address composition, including actual
+reverse-carry, single-correction and multiple-mask policies, at immutable commit
+`22502a639b0f92634b7be846572f1e33f7096d29`. These are build-time
+header dependencies. The consumer still owns coefficient tables, topology,
+control mappings and original state/cadence qualification. Installing an older
+DSP Lab revision cannot build those processors; use the full pinned revision.
+
 ## Existing commands
 
 ```sh

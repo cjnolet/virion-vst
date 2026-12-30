@@ -1,0 +1,56 @@
+{
+  "scope": "79 bare callback bodies and required canonical stores, including physical filter-history clearing and authentic modern program-context stores; not whole default replay or normal rendering",
+  "callbacks": 79,
+  "scenarios_per_build": 161792,
+  "exact_checks_per_build": 111892287,
+  "dependency_commit": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "root_replay": [
+    {
+      "build": "O2",
+      "private_receipt": "root-default-callbacks/auxiliary-79-o2.json",
+      "sha256": "1c1a9def1962b257549d91d70f0c3171c882cdf308a53f6361f6300e33671328",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true
+    },
+    {
+      "build": "O1+UBSan",
+      "private_receipt": "root-default-callbacks/auxiliary-79-ubsan.json",
+      "sha256": "405fc7da79835acfdb0d67e58938c6d49eb02b2dc8012df027ad0aa4d25e87ef",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true
+    }
+  ],
+  "native_contracts": [
+    "sparse actual reads",
+    "actual initializer writes",
+    "atomic missing-word/late-address/capacity failure",
+    "value-owned journals",
+    "zero processing allocations"
+  ],
+  "failure_retained": {
+    "private_receipt": "root-default-callbacks/auxiliary-filter-selectors-o2.json",
+    "reason": "Initial Input Follower selector control incorrectly tested post-SUB zero instead of preserved pre-SUB condition codes; corrected actual predication semantics, full cohort unchanged."
+  },
+  "external_input": "The selector control is required for authentic disabled startup; audio-input processing remains excluded.",
+  "keyfollow_scan": "Literal 2*X49236 record scan, including matching owners beyond nominal count; missing required canonical words reject atomically.",
+  "reference_setup_failure_retained": {
+    "private_receipt": "root-default-callbacks/auxiliary-keyfollow-scan-ubsan.json",
+    "reason": "Sandbox blocked shm_open; reference rejected before acceptance. Rerun with genuine MMU passed."
+  },
+  "additional_failure_retained": {
+    "private_receipt": "root-default-callbacks/auxiliary-61-o2.json",
+    "trace_receipt": "root-default-callbacks/auxiliary-61-trace.json",
+    "reason": "P4FC2C/P4FC33 initially omitted the second original subtraction after P1B4. Instruction trace exposed the omission; exact arithmetic corrected and the complete unchanged cohort passed."
+  },
+  "build_failure_retained": {
+    "private_receipt": "root-default-callbacks/auxiliary-72-o2.json",
+    "reason": "Selected a32bit clamp API for56bit intermediate; compiler rejected template. Corrected to the existing full-width floor-shift primitive before running reference."
+  },
+  "amplitude_failure_retained": {
+    "private_receipt": "root-default-callbacks/auxiliary-78-o2.json",
+    "trace_receipt": "root-default-callbacks/auxiliary-78-trace.json",
+    "reason": "Initial P238 composition preserved fractional A0 through TFR A,B. Actual instruction transfers a saturated signed24 word and clears the fraction; corrected without changing the cohort."
+  }
+}

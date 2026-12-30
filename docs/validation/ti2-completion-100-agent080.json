@@ -1,0 +1,107 @@
+{
+  "investigator": "080",
+  "scope": "Exact canonical Comb component and explicit MAIN/POSTMIX endpoint; synthetic native join fixtures; no complete preset/compiler-service/hardware claim",
+  "integration_base_tree": "191ddaac17846c7ce67efc96bb776ac5ed93cb94",
+  "dsp_lab_commit": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "headers_sha256": {
+    "ti2_gain_buffer.hpp": "2a6b9ca3f095a5dbec9f31ccfe4b5e59c7229f5e9d7905e76160f76a568debc0",
+    "ti2_delay_buffer.hpp": "3da28dfa417c94bba552b4da4dc4b92ba3cdbd0a4e527faa96ce7f43f7a57ea9",
+    "ti2_delay_writer_buffer.hpp": "265a76eda18bfc232a12ba17fac3e2719dee58565164dcf50a31c3f636f66c9f",
+    "ti2_tape_delay_word.hpp": "49216e3ac1d6d9417967c643a0e5b9f5d55e8c8417f5304a367b8c85eecc6948",
+    "ti2_tape_delay_memory.hpp": "7a06ea0d0a16f3bec9a0062cbc973d4a59448d625372496d4d7f37e32f9e46cf",
+    "ti2_filterbank_comb_memory.hpp": "2f6bfcb1bb825e2adca71cc9f9d7672f338b0f15f9fe6431c095335c1a4d33ef",
+    "ti2_word_output_resources.hpp": "67de11cd98d9f8e2b76f903041cffc7559e1782aa69ade1d30786e15c3386f41",
+    "ti2_word_output_runtime.hpp": "dedbee3bebaf3636d7f6f086eecf1b58d8b65f88faf1e71c13a22cbd318cf9a6",
+    "ti2_classic_eq_phaser_word.hpp": "2340474d267f250e27a14392176cdca28fa41500819a29ce9e0c51f353c93c3e",
+    "ti2_classic_chorus_word.hpp": "4d93bcc234ca7c6e6ce594059f23a85cf618d9fdb839ec35aa8c376a7f172e35",
+    "ti2_classic_delay.hpp": "f182c98679cdb1a01e2566353c4cb24ae6cc904067f3e413b92a62611bd84d6b",
+    "ti2_classic_reverb.hpp": "08cdae8ebbe40dbeead7eb0ece508eb26753c4f1a4cbc8b01cbc5949e39d9c86"
+  },
+  "sources_sha256": {
+    "comparison/reference/gain_buffer_check.cpp": "e203457ed26e20fff0bbbb0f9518ebc92ee493bd00f7bea2f65aeab62421d029",
+    "comparison/reference/delay_buffer_check.cpp": "02f3a91b6c117763bda53d29bd9a2875e8cf0b268100740cc1e90b55161ca9bc",
+    "comparison/reference/filterbank_comb_memory_check.cpp": "f9f64229292f8a1062c0800b8900e0d714945ac775bc005770519898001da9b5",
+    "research/check_filterbank_comb_memory.py": "99852d5aa915609710c736d325bda2bfa7573566842a7b44a4d65d54b2ac5d38",
+    "research/extract_filterbank_comb.py": "01669d7f8cf5547e87add22ccd0fdf3baeb170e1ad51f61030e2f4e8ba201a00",
+    "tests/ti2_filterbank_comb_memory_test.cpp": "0aa1dc8266d2df2c0d8dcdbf714f8d0bfec5bd03d50c30739ab8d6a785fc4fbb",
+    "tests/ti2_filterbank_comb_memory_fixture.hpp": "0e7af5ead72fa959356beaafb8c70377e6698e5cbb8b8adde36e589a4084ab9d",
+    "tests/ti2_control_filterbank_comb_memory_test.cpp": "92ffbef3ba21731b09461e2f9c60b794bdc3ac61b28a3b27af062d9f0a715ca8"
+  },
+  "original_checks_per_build": {
+    "gain_cases": 32768,
+    "gain_memory_words": 134217728,
+    "gain_bypasses": 142,
+    "reader_cases": 768,
+    "reader_memory_words": 503318016,
+    "reader_descriptor_zero_witnesses": 7,
+    "reader_retunes": 603,
+    "comb_visits": 3072,
+    "comb_words": 1016145936,
+    "total_words": 1653681680,
+    "max_error": 0,
+    "genuine_mmu": true,
+    "stderr_empty": true,
+    "seeds": {
+      "gain": 800135,
+      "reader": 800147,
+      "comb": 800251
+    }
+  },
+  "builds": [
+    "-O2",
+    "-O1 -fsanitize=undefined -fno-sanitize-recover=all"
+  ],
+  "native_suites": [
+    "ti2_filterbank_comb_memory-native",
+    "ti2_control_filterbank_comb_memory-native",
+    "ti2_filterbank_comb-native",
+    "ti2_word_output-native",
+    "ti2_control_classic_eq_phaser-native",
+    "ti2_control_classic_chorus-native",
+    "ti2_classic_delay_word-native",
+    "ti2_classic_reverb-native",
+    "ti2_control_raw511_late_delay-native"
+  ],
+  "native_endpoint": {
+    "cohorts": 5,
+    "vectors_per_cohort": 16,
+    "stale_memory_output_positive_controls": 4,
+    "disjoint_output_null_controls": 1,
+    "entire_heap_and_record_buffer_equality": true,
+    "zero_processing_allocations": true,
+    "late_postmix_atomicity": true,
+    "paired_callback_atomicity": true,
+    "explicit_allocation_outcomes": [
+      "missing",
+      "successful",
+      "null"
+    ]
+  },
+  "qualification_sequence": [
+    "Complete three-oracle and nine-native suite O2/UBSan pass",
+    "After contiguous-R3 admission: complete Comb oracle and nine-native suite O2/UBSan pass",
+    "After callback-pair admission: complete Comb oracle plus two affected ownership/endpoint native suites O2/UBSan pass"
+  ],
+  "private_receipts_sha256": {
+    "final-o2.json": "56446c8784d5b93c2860dfaec22c8233dfaf65448218fe3e134c92972bdd98af",
+    "final-ubsan.json": "1a39a9a22f901896081501abc36b6dce88d940ace3bba046b01871de86f6eb2c",
+    "final-comb-o2.json": "ffdc0f2a6441478e820c7e149db41792ab8ba1adbd7a0fc1d53ed3d62d7460a9",
+    "final-comb-ubsan.json": "59c6d6a0bbcb9eaeab2a4a571fe068b269fe57174f43a54138fecaaf6732da5f",
+    "comb-memory-o2.json": "47d003b2a63add6ab4332ad6adaf6338e5247cfdc26f58bdd240d25776befa90",
+    "comb-memory-ubsan.json": "de2eb593f0ca4e742b718d63bdca99790bd7dd509bea75d37a1b97afc3b8e285",
+    "callback-core-native.json": "e9d70620fe1ef13367ebec7843936227f866d1401e0fc4e380fc59a89fbba35d",
+    "callback-runtime-native.json": "802928860fd19cc72a95302b2f8c3d060a74dacfc793566699716f830ad02a9f"
+  },
+  "limitations": [
+    "Actual compiler, allocation-directory and DMA events are explicit producers; fresh allocator service is not inferred by the audio graph",
+    "Broad development retunes that required unmapped high addresses were rejected before original execution and are not in the matched cohort",
+    "Automatic preset playback, CPU cost and MPC hardware remain unqualified"
+  ],
+  "cleanup": {
+    "all_final_dsp_lab_workspaces_removed": true,
+    "owned_disassembly_removed": true,
+    "firmware_and_extracted_resources_private": true,
+    "retained": "Maintained source, scalar receipts, failure recipes and focused patches only"
+  }
+}

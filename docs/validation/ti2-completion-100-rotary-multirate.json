@@ -1,0 +1,121 @@
+{
+  "scope": "Root-owned Rotary multirate helpers only: setup5B2CA,restore5B309,sampler5B3E7,join5B48F and four original constructors. Does not add an investigator identity.",
+  "limits": [
+    "Explicit actual seven-word geometry rows and supplied X-space buffers/prefix/tails required",
+    "Qualified linear M0/M1/M2 profile; unknown modifiers reject",
+    "Sampled-rate cohort uses16 recorded Y43 words with generated other globals/buffers; not complete live node-entry snapshots",
+    "Full modern Chorus/Rotary topology, normal renderer and hardware acceptance remain separate"
+  ],
+  "input_cohorts": {
+    "setup_restore_pairs": 131072,
+    "buffer_sampler_join_pairs": 4096,
+    "constructor_sets": 2048,
+    "constructors_per_set": 4
+  },
+  "builds": {
+    "o2": {
+      "source_stable": true,
+      "scratch_removed": true,
+      "sampled_y43_words": 16,
+      "dsp_lab": {
+        "url": "https://github.com/freqheads/dsp-lab.git",
+        "vcs_info": {
+          "commit_id": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+          "requested_revision": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+          "vcs": "git"
+        }
+      },
+      "library_sha256": {
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+      },
+      "runs": [
+        {
+          "name": "original-generated",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS Rotary setup/restore/sampler/join exact_checks=73498624 max_error=0\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "6be5e83bc3c9ea2637500b9226bfd45fed0d59a7a333ac3b189eec9643df5aa6",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "original-sampled-y43",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS Rotary setup/restore/sampler/join exact_checks=73498624 max_error=0\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "6be5e83bc3c9ea2637500b9226bfd45fed0d59a7a333ac3b189eec9643df5aa6",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "native-synthetic",
+          "exit": 0,
+          "stdout": "PASS synthetic Rotary multirate contract: actual rows, signed prefixes, ties-even feedback, in-place journals, explicit tails, rollback and zero allocations\n",
+          "stderr": "",
+          "diagnostics": null
+        }
+      ]
+    },
+    "ubsan": {
+      "source_stable": true,
+      "scratch_removed": true,
+      "sampled_y43_words": 16,
+      "dsp_lab": {
+        "url": "https://github.com/freqheads/dsp-lab.git",
+        "vcs_info": {
+          "commit_id": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+          "requested_revision": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+          "vcs": "git"
+        }
+      },
+      "library_sha256": {
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+      },
+      "runs": [
+        {
+          "name": "original-generated",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS Rotary setup/restore/sampler/join exact_checks=73498624 max_error=0\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "6be5e83bc3c9ea2637500b9226bfd45fed0d59a7a333ac3b189eec9643df5aa6",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "original-sampled-y43",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS Rotary setup/restore/sampler/join exact_checks=73498624 max_error=0\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "6be5e83bc3c9ea2637500b9226bfd45fed0d59a7a333ac3b189eec9643df5aa6",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "native-synthetic",
+          "exit": 0,
+          "stdout": "PASS synthetic Rotary multirate contract: actual rows, signed prefixes, ties-even feedback, in-place journals, explicit tails, rollback and zero allocations\n",
+          "stderr": "",
+          "diagnostics": null
+        }
+      ]
+    }
+  },
+  "source_sha256": {
+    "include/virion/ti2_chorus_multirate.hpp": "49aed3b5288d38dc9602dce1ee67352d5cf2e1b51ef52c393dcd70e02e5bee2c",
+    "comparison/reference/chorus_multirate_check.cpp": "34c55848da38d5aecc0ecea17732cbbb36edb6345e80a928e947ce480d854eb6",
+    "research/check_chorus_multirate.py": "401e865d2f997fe4ae2c1527aaca501013cd7de83041bb7fa7bcd3bc7d3889e3",
+    "tests/ti2_control_chorus_multirate_test.cpp": "d21e9677e4b45138f82d7c46922f6b8c351f32db3dae6d20de78be718081d20f"
+  }
+}

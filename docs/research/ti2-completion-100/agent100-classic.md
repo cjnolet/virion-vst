@@ -1,0 +1,7 @@
+# Canonical classic filter services
+
+P938 and P98D/P500CC now consume actual shared registers, current coefficient/gain/profile/control memory, the common write journal and the supplied DSP Lab raw-M address updater. The original A05 generator and LP/HP/BP/Notch shape calls feed the original optimized first and second source callbacks. This includes Serial6 coefficient scaling and shared middle histories, parallel prefetch/mixing, Split streams, positive/negative/zero/bypass serial balance and the A4B state writeback. P938 dispatches the complete canonical Moog call when selected.
+
+The published DSP Lab22502 dependency was used for16,384 scenarios and15,703,842 exact checks in optimized and undefined-behavior builds. Registers R/M/N,X/Y,A/B and writable words matched exactly with mutable signed tables and linear/circular/raw modifier families. These are explicit component entries with SR0; flags/stack and complete Engine rendering are separate coordinator responsibilities. Full services also pass no-allocation, late missing-word and capacity rollback checks.
+
+Retained failures identified an omitted parallel prefetch, an accumulator transfer losing the fractional bit after ASR, and analog damping interpreting an overflowed ASL by wrapped sign instead of N xor V. The fixed implementation retains the original cohort and thresholds. Raw receipts, replay commands and hashes remain private under the owned investigator100 receipts; firmware/disassembly is excluded from public changes.

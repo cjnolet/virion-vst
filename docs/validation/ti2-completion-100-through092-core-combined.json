@@ -1,0 +1,56 @@
+{
+  "scope": "Combined native component, legacy native and MPC adapter gate through091 plus092core and canonical bank owner;092Engine/093catalog not yet applied; not full original playback or hardware qualification",
+  "dependency_commit": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "private_receipt": "through092-core-combined/receipt.json",
+  "receipt_sha256": "a7dce52babd16b8ce7041d631b65a8ad2a69d34d07d861ad1af0a14bd4445dc4",
+  "source_stable": true,
+  "scratch_removed": true,
+  "checks": [
+    {
+      "name": "native-suite",
+      "exit": 0,
+      "log_sha256": "63c0cdb65046f50240c7c6c13a6737d9985405e95d638f0f80f6f91d2cf8ea6b"
+    },
+    {
+      "name": "mpc_adapter-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mpc_adapter-test",
+      "exit": 0,
+      "log_sha256": "8a4b8f69d67b2fcda54bb33dbeed63b538b68056ece5a27d98fe046742fe1524"
+    },
+    {
+      "name": "mpc_parameter_order-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mpc_parameter_order-test",
+      "exit": 0,
+      "log_sha256": "0ee57b7a8b6433b22e0a93a6bf54731125885c709b42f9b4e8192db7ad6cbce8"
+    },
+    {
+      "name": "ti2_performance_matrix_adapter-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ti2_performance_matrix_adapter-test",
+      "exit": 0,
+      "log_sha256": "1ff7938ef0e8b5ff494c8f7f3c1a6786f7bfc30fe6f6896fafa621f4dfeec1dd"
+    },
+    {
+      "name": "ti2_controller_lifecycle_adapter-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ti2_controller_lifecycle_adapter-test",
+      "exit": 0,
+      "log_sha256": "1ff7938ef0e8b5ff494c8f7f3c1a6786f7bfc30fe6f6896fafa621f4dfeec1dd"
+    }
+  ],
+  "limits": "Native current-playback regression and MPC adapter contracts; not completed TI2 original MIDI rendering, full-preset fidelity or device qualification. 092 Engine delta and093 catalog were not yet applied."
+}

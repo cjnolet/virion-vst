@@ -1,0 +1,245 @@
+{
+  "schema": "virion-ti2-completion-100-agent070-v1",
+  "investigator": 70,
+  "scope": "Exact explicit original MAIN common56B80 selectors5\u20137/12\u201317, typed word-output admission and canonical PART history; no automatic renderer/full-preset/host/device/CPU claim",
+  "base": "612ccf36ffb2d40fad5278bc5acdf8c2a069c33d",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "builds": [
+    {
+      "receipt": "qualified-final-o2.json",
+      "receipt_sha256": "3dfdc2790570aba32fff770683b6366420649fded795c03c404d95a590682b80",
+      "compiler_flags": [
+        "-O2"
+      ],
+      "original_diagnostics": {
+        "sha256": "123b32cd1d3fd17a055a3fc7973f18044e1804d5eb494084bf2ac3f9f4a1b6c6",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "original_stderr_empty": true,
+      "original_results": [
+        "PASS legacy nullWords=131072 actual resetWords=4096 maxError=0",
+        "PASS common continuous graph audioWords=9437184 stateWords=1474560 producerWords=294912 maxError=0",
+        "PASS legacy selectors5\u20137 contexts=16384 audioWords=2097152 stateWords=65536 controlWords=32768 unavailableVectors=0 maxError=0",
+        "PASS additional common selectors12\u201317 contexts=32768 controlWords=65536 audioWords=2097152 maxError=0"
+      ],
+      "resource_sha256": "9864e2e7c4b25010afef16d5e641befd310c2b70677700e4fc50a75914a7f9a2",
+      "headers_sha256": {
+        "ti2_distortion_common_word.hpp": "61db6fb5d48928843a3428a2545f4167072fa0478b1cf3261cc687d13c9564f8",
+        "ti2_distortion_classic_word.hpp": "d3a901466f18163242fd55a43488889978733f2a542ca42ea49c9ac2e51cdb85",
+        "ti2_distortion_classic_controls.hpp": "75f91fc51691449fb55696cf739209a16bab887b8fc4422f81c450a715d85d26",
+        "ti2_distortion_classic_graph.hpp": "8382c2aabc08c2a83c729ef418736eab6ab7485a702de504f99c1ee778f9727f",
+        "ti2_word_output_resources.hpp": "3aa555a12d9bef47ef9e17c1ce7b8f67779397b578aa73ef88a8a1935212145f",
+        "ti2_word_output_runtime.hpp": "a5cee37d20b14e32dc282cff5326533988193c1b9eba353300312992a2486d72",
+        "ti2_word_output_plan.hpp": "9b8eda79ed156a8d5d79abd35c796e186701f8ccbee007a5edd710a30929538c"
+      },
+      "source_sha256": "c03fe9c1330c2d300cc41b10291453d0c145ba323cfe54d8017965531120bfe5",
+      "native_sources_sha256": {
+        "ti2_distortion_common_graph": "194c900d423f2abd023838ab5ba4f62ef0a1aca08efc5e91b1a3417a8893f923",
+        "ti2_distortion_classic_word": "35af7da020208b0e433421b453d01370106a8ab904c57a3f98feea3c1e9a39a7",
+        "ti2_distortion_classic_graph": "9704b5087dca36d43a4ebd89e6539806336bcb686adfaa5be0e47b5badcdaba9",
+        "ti2_word_output": "08b94b437877bc238ca9f9ad0bf9bf9aa87aa013e0a13b2cbe3d28bc283423b7",
+        "ti2_analog_boost_word": "dff12ccfcc23c4b9d5f429726aadf7885a65e11e9642fee77a46c0c1227c9c34",
+        "ti2_character_cabinet": "16658cf30e9b9ebf2704fbb94a2fc3f66116e0eefc5dc47e4df78320fd968583",
+        "ti2_character_widener": "2d7555f9947a29e94a9594fac3e183a89f93f8374d045fc651b7b7487f25b62f"
+      },
+      "native_results": [
+        {
+          "name": "ti2_distortion_common_graph-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_graph-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_graph-synthetic-contract-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_classic_word-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_classic_word-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_classic_graph-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_classic_graph-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_word_output-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_word_output-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_analog_boost_word-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_analog_boost_word-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_cabinet-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_cabinet-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_widener-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_widener-test",
+          "exit": 0
+        }
+      ],
+      "scratch_removed": true
+    },
+    {
+      "receipt": "qualified-final-ubsan.json",
+      "receipt_sha256": "93c3ffc9074ed97c6aade4a970158522b5e868b1d7dad61c7fcb902dd58e2013",
+      "compiler_flags": [
+        "-O2",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all"
+      ],
+      "original_diagnostics": {
+        "sha256": "123b32cd1d3fd17a055a3fc7973f18044e1804d5eb494084bf2ac3f9f4a1b6c6",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "original_stderr_empty": true,
+      "original_results": [
+        "PASS legacy nullWords=131072 actual resetWords=4096 maxError=0",
+        "PASS common continuous graph audioWords=9437184 stateWords=1474560 producerWords=294912 maxError=0",
+        "PASS legacy selectors5\u20137 contexts=16384 audioWords=2097152 stateWords=65536 controlWords=32768 unavailableVectors=0 maxError=0",
+        "PASS additional common selectors12\u201317 contexts=32768 controlWords=65536 audioWords=2097152 maxError=0"
+      ],
+      "resource_sha256": "9864e2e7c4b25010afef16d5e641befd310c2b70677700e4fc50a75914a7f9a2",
+      "headers_sha256": {
+        "ti2_distortion_common_word.hpp": "61db6fb5d48928843a3428a2545f4167072fa0478b1cf3261cc687d13c9564f8",
+        "ti2_distortion_classic_word.hpp": "d3a901466f18163242fd55a43488889978733f2a542ca42ea49c9ac2e51cdb85",
+        "ti2_distortion_classic_controls.hpp": "75f91fc51691449fb55696cf739209a16bab887b8fc4422f81c450a715d85d26",
+        "ti2_distortion_classic_graph.hpp": "8382c2aabc08c2a83c729ef418736eab6ab7485a702de504f99c1ee778f9727f",
+        "ti2_word_output_resources.hpp": "3aa555a12d9bef47ef9e17c1ce7b8f67779397b578aa73ef88a8a1935212145f",
+        "ti2_word_output_runtime.hpp": "a5cee37d20b14e32dc282cff5326533988193c1b9eba353300312992a2486d72",
+        "ti2_word_output_plan.hpp": "9b8eda79ed156a8d5d79abd35c796e186701f8ccbee007a5edd710a30929538c"
+      },
+      "source_sha256": "c03fe9c1330c2d300cc41b10291453d0c145ba323cfe54d8017965531120bfe5",
+      "native_sources_sha256": {
+        "ti2_distortion_common_graph": "194c900d423f2abd023838ab5ba4f62ef0a1aca08efc5e91b1a3417a8893f923",
+        "ti2_distortion_classic_word": "35af7da020208b0e433421b453d01370106a8ab904c57a3f98feea3c1e9a39a7",
+        "ti2_distortion_classic_graph": "9704b5087dca36d43a4ebd89e6539806336bcb686adfaa5be0e47b5badcdaba9",
+        "ti2_word_output": "08b94b437877bc238ca9f9ad0bf9bf9aa87aa013e0a13b2cbe3d28bc283423b7",
+        "ti2_analog_boost_word": "dff12ccfcc23c4b9d5f429726aadf7885a65e11e9642fee77a46c0c1227c9c34",
+        "ti2_character_cabinet": "16658cf30e9b9ebf2704fbb94a2fc3f66116e0eefc5dc47e4df78320fd968583",
+        "ti2_character_widener": "2d7555f9947a29e94a9594fac3e183a89f93f8374d045fc651b7b7487f25b62f"
+      },
+      "native_results": [
+        {
+          "name": "ti2_distortion_common_graph-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_graph-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_graph-synthetic-contract-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_classic_word-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_classic_word-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_classic_graph-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_classic_graph-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_word_output-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_word_output-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_analog_boost_word-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_analog_boost_word-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_cabinet-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_cabinet-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_widener-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_widener-test",
+          "exit": 0
+        }
+      ],
+      "scratch_removed": true
+    }
+  ],
+  "observer": {
+    "receipt_sha256": "0846aeca877a2b1b5c695f0a5133580c9af9fd29206d52d369d62ec9988c4dbc",
+    "source_sha256": "76d70454797c882287e3c2573b36476e91ce4378659e00a2cd469ddc2a440a83",
+    "driver_sha256": "603b27a0dea23fa6a07606e748b3b7f4cf455f81549c4419f601ecad27fff0c1",
+    "core_snapshots": 112,
+    "sample_rates": [
+      44100,
+      48000
+    ],
+    "mmu_mappings_per_original_run": 2,
+    "emulator_faults": 0,
+    "stderr_empty": true,
+    "scope": "Read-only actual resources and control cells, not selected-route parameter readback"
+  },
+  "maximum_compared_word_error": 0,
+  "unavailable_vectors_with_complete_resources": 0,
+  "render_allocations": 0,
+  "added_latency_frames": 0,
+  "open_boundaries": [
+    "Actual control/receiver scheduling and selected-route readback",
+    "Canonical PART reset/receiver service publication and memory epochs",
+    "Legacy records8\u201311 at retained common callbacks, and separate bodies56BD5/56C09",
+    "Automatic Engine/renderer, full-preset, host/device, CPU acceptance"
+  ],
+  "cleanup": {
+    "final_workspaces_removed": true,
+    "owned_interrupt_workspaces_removed": true,
+    "private_actual_context_fixtures_retained": true,
+    "audio_retained": false
+  }
+}

@@ -1,0 +1,52 @@
+#pragma once
+#include <cmath>
+#include <cstdint>
+#include <optional>
+#include <string_view>
+
+namespace virion::ti2::live_controls {
+// Existing stable MPC parameter IDs whose plain values are exact raw-byte
+// coordinates (or integer byte-64 coordinates). These are the inverses of the
+// retained mappings in virus_import.hpp, not inverses of its approximate
+// physical display curves. Lookup never changes the host parameter schema.
+struct ParameterBinding {std::string_view id;unsigned ordinal;int minimum,maximum,offset;};
+inline constexpr ParameterBinding parameterBindings[]{
+ {"ti2Amplitude0",59,0,127,0},{"ti2Amplitude1",60,0,127,0},
+ {"ti2Amplitude2",61,0,127,0},{"ti2Amplitude3",62,0,127,0},{"ti2Amplitude4",63,0,127,0},
+ {"ti2FilterEnvelope0",54,0,127,0},{"ti2FilterEnvelope1",55,0,127,0},
+ {"ti2FilterEnvelope2",56,0,127,0},{"ti2FilterEnvelope4",58,0,127,0},
+ {"ti2PanRaw",10,0,127,0},{"ti2UnisonSpreadRaw",506,0,127,0},
+ {"ti2TransposeRaw",93,0,127,0},{"ti2FineRaw",26,0,127,0},
+ {"ti2UnisonDetuneRaw",505,0,127,0},{"ti2OscInitPhase",163,0,127,0},
+ {"ti2CoarseRaw0",20,0,127,0},{"ti2CoarseRaw1",25,0,127,0},
+ {"ti2KeyfollowRaw0",21,0,127,0},{"ti2KeyfollowRaw1",31,0,127,0},
+ {"ti2AmplitudeVelocityDepth",188,0,127,0},{"ti2WaveFmAmount",27,0,127,0},
+ {"tiModulation.noiseColor",39,0,127,0},{"tiModulation.punch",164,0,127,0},
+ {"tiModulation.bendUp",154,0,127,0},{"tiModulation.bendDown",155,0,127,0},
+ {"tiModulation.portamento",5,0,127,0},
+ {"tiModulation.lfo0.envelope",69,0,1,0},{"tiModulation.lfo0.mono",70,0,1,0},
+ {"tiModulation.lfo0.contour",71,-64,63,64},{"tiModulation.lfo0.keyFollow",72,0,127,0},
+ {"tiModulation.lfo0.trigger",73,0,127,0},{"tiModulation.lfo0.destination",207,0,127,0},
+ {"tiModulation.lfo0.amount",208,-64,63,64},
+ {"tiModulation.lfo1.envelope",81,0,1,0},{"tiModulation.lfo1.mono",82,0,1,0},
+ {"tiModulation.lfo1.contour",83,-64,63,64},{"tiModulation.lfo1.keyFollow",84,0,127,0},
+ {"tiModulation.lfo1.trigger",85,0,127,0},{"tiModulation.lfo1.destination",209,0,127,0},
+ {"tiModulation.lfo1.amount",210,-64,63,64},
+ {"tiModulation.lfo2.mono",137,0,1,0},{"tiModulation.lfo2.keyFollow",138,0,127,0},
+ {"tiModulation.lfo2.destination",139,0,6,0},{"tiModulation.lfo2.amount",140,0,127,0},
+ {"tiModulation.lfo2.fade",141,0,127,0},
+ {"tiModulation.unisonLfoPhase",507,0,127,0},
+ {"effects.ti2PhaserFrequencyRaw",216,0,127,0},{"effects.ti2PhaserDepthRaw",215,0,127,0},
+ {"effects.ti2PhaserSpreadRaw",218,0,127,0},{"effects.ti2PhaserRateRaw",214,0,127,0},
+ {"effects.ti2PhaserMixRaw",213,0,127,0},{"effects.ti2PhaserFeedbackRaw",217,0,127,0},
+ {"effects.ti2PhaserStageRaw",212,0,5,0},
+ {"ti2ControlSmoothMode",153,0,20,0},{"ti2PatchVolumeRaw",91,0,127,0}
+};
+inline const ParameterBinding* parameterBinding(std::string_view id)noexcept {
+ for(const auto& binding:parameterBindings)if(binding.id==id)return &binding;return nullptr;
+}
+inline std::optional<unsigned> parameterByte(const ParameterBinding& binding,double plain)noexcept {
+ if(!std::isfinite(plain)||plain<binding.minimum||plain>binding.maximum||plain!=std::floor(plain))return {};
+ const auto byte=int(plain)+binding.offset;if(byte<0||byte>127)return {};return unsigned(byte);
+}
+} // namespace virion::ti2::live_controls

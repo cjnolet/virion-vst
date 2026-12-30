@@ -1,0 +1,14 @@
+{
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "f_image_sha256": "f33b85ed4c95dba4113f0c4354eefcdfcc04f628e4282d0cbb7e5fa9a7eed2fe",
+  "scope": "Original P57DFB selector instructions and independent MAIN arguments/wrapper alias ports; no full graph/audio qualification",
+  "source_sha256": "a1498b36d2172343b3f26ae1c1144b7e7f87093d0a9cc044d503a39cb9281c3e",
+  "resource_sha256": "1c99d45612394cced8305e893455b7d0ceb8033636928a83fce1dd806f21b985",
+  "compile_status": 0,
+  "compile_diagnostics": "",
+  "status": 0,
+  "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS original MAIN selectors/alias ports 2856 cases\n",
+  "stderr": "",
+  "mmu_mappings": 1,
+  "scratch_removed": true
+}

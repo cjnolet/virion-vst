@@ -1,0 +1,183 @@
+{
+  "scope": "Combined positive Classic Delay, distortion1\u201319, preserved legacy Effects delay, Engine FX transaction, Comb4 and Character0\u20138; native O2/UBSan composition, not full renderer audio parity",
+  "dsp_lab_commit": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+  "source_stable": true,
+  "source_sha256": {
+    "include/virion/ti2_word_output_runtime.hpp": "c9490a19f71c349e903a8ad923af63a5555720c13281ba0d7091b17e2ba3ea5c",
+    "include/virion/ti2_fx_global_owner.hpp": "62911ee0fd57dc58bcdf4ae84aa32a4d67ccf524a92e77d8314c0ca5a53e7c8a",
+    "tests/ti2_word_output_test.cpp": "29a8bacd9d29f798eb9766c41ef49cacc892c5d768e163a8035a930e7a61bc1e",
+    "tests/ti2_fx_global_owner_test.cpp": "9a3efc679f574b0149df4ac77680342e2068db88f61b2c06c88572c3afefcf54"
+  },
+  "scratch_removed": true,
+  "results": [
+    {
+      "name": "ti2_word_output-O2-test",
+      "exit": 0,
+      "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_classic_delay_word-O2-test",
+      "exit": 0,
+      "stdout": "PASS Classic Delay retained physical part, old/new graph sharing, staged/late rollback, copy isolation and no processing allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_classic_delay-O2-test",
+      "exit": 0,
+      "stdout": "PASS: imported Classic mono send, 2:1 timing, Q7 feedback, shared send curve, profile nulls and allocation-free held edits\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_distortion_common_graph-O2-test",
+      "exit": 0,
+      "stdout": "PASS additional common distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations; no-argument mode uses synthetic contract resources\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_distortion_rate-O2-test",
+      "exit": 0,
+      "stdout": "Synthetic native fixture: PASS six rate-family selectors, typed before-HP composition, canonical PART history, rollback/copy/dormant state and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_distortion_classic_word-O2-test",
+      "exit": 0,
+      "stdout": "Synthetic native fixture: PASS primary distortion loader/validity, exact resource-copy replay, missing-word/invalid-input rollback and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_distortion_classic_graph-O2-test",
+      "exit": 0,
+      "stdout": "Synthetic native fixture: PASS primary distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_filterbank_comb-O2-test",
+      "exit": 0,
+      "stdout": "PASS Comb4 resources,controls,recursive subvector scheduler,retained two-bank delays,transaction rollback,independent copies,empty descriptors and zero render allocations; Graph bytes=524368 Owner bytes=24\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_fx_global_owner-O2-test",
+      "exit": 0,
+      "stdout": "PASS canonical FX global bootstrap, raw accumulator/fraction preservation, shared phase, copy/rollback and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_character_vintage3-O2-test",
+      "exit": 0,
+      "stdout": "PASS Vintage3 exact empty template, plan admission, rollback/copy, 1024 retained exact output visits and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_character_widener-O2-test",
+      "exit": 0,
+      "stdout": "PASS Stereo Widener resource, control, reset/copy/retained history, invalid input, output late rollback and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_character_cabinet-O2-test",
+      "exit": 0,
+      "stdout": "PASS Speaker Cabinet controls, retained parallel histories, runtime rollback/copy and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_source_owner-O2-test",
+      "exit": 0,
+      "stdout": "PASS original source-owner initialization/release/service/controls, zero allocations, unsupported branch atomicity\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_part_control_owner-O2-test",
+      "exit": 0,
+      "stdout": "PASS actual envelope receivers/shared DSP descriptors/sustain scan, part/expanded distinction, external aliases and physical packing; no allocation\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_word_output-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_classic_delay_word-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS Classic Delay retained physical part, old/new graph sharing, staged/late rollback, copy isolation and no processing allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_classic_delay-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS: imported Classic mono send, 2:1 timing, Q7 feedback, shared send curve, profile nulls and allocation-free held edits\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_distortion_common_graph-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS additional common distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations; no-argument mode uses synthetic contract resources\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_distortion_rate-ubsan-test",
+      "exit": 0,
+      "stdout": "Synthetic native fixture: PASS six rate-family selectors, typed before-HP composition, canonical PART history, rollback/copy/dormant state and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_distortion_classic_word-ubsan-test",
+      "exit": 0,
+      "stdout": "Synthetic native fixture: PASS primary distortion loader/validity, exact resource-copy replay, missing-word/invalid-input rollback and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_distortion_classic_graph-ubsan-test",
+      "exit": 0,
+      "stdout": "Synthetic native fixture: PASS primary distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_filterbank_comb-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS Comb4 resources,controls,recursive subvector scheduler,retained two-bank delays,transaction rollback,independent copies,empty descriptors and zero render allocations; Graph bytes=524368 Owner bytes=24\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_fx_global_owner-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS canonical FX global bootstrap, raw accumulator/fraction preservation, shared phase, copy/rollback and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_character_vintage3-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS Vintage3 exact empty template, plan admission, rollback/copy, 1024 retained exact output visits and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_character_widener-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS Stereo Widener resource, control, reset/copy/retained history, invalid input, output late rollback and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_character_cabinet-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS Speaker Cabinet controls, retained parallel histories, runtime rollback/copy and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_source_owner-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS original source-owner initialization/release/service/controls, zero allocations, unsupported branch atomicity\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_part_control_owner-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS actual envelope receivers/shared DSP descriptors/sustain scan, part/expanded distinction, external aliases and physical packing; no allocation\n",
+      "stderr": ""
+    }
+  ],
+  "limitations": "Native composition gate; portable fixtures are synthetic unless stated by the individual test. Original instruction evidence is separate; this does not establish automatic playback or hardware parity."
+}

@@ -1,0 +1,155 @@
+{
+  "schema": "virion-ti2-completion-100-agent067-v1",
+  "investigator": 67,
+  "scope": "Primary distortion selectors1\u20134 exact word component and typed word-output admission; no automatic live graph/control scheduling or full-preset/hardware claim",
+  "baseline_tree": "275cf9db9a65a9ee79953e9e0919ba9ca25d1443",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "original_runs": [
+    {
+      "receipt": "accepted-o2-48000.json",
+      "receipt_sha256": "0cd803fc422396821fb35009f6fed2b7507f46f1395c5843188e33e22ea4ffab",
+      "diagnostics": {
+        "sha256": "23036bf895a391ca4b6d042014038e21f8569591acaa6d85c43928d67734230b",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "counts": {
+        "contexts": 16384,
+        "audioWords": 1402300,
+        "controlWords": 32768,
+        "retainedHistoryWords": 65536,
+        "nullWords": 131072,
+        "unavailableAudioVectors": 0,
+        "graphAudioWords": 1048576,
+        "graphStateWords": 147456,
+        "producerWords": 2129888,
+        "highFractionContexts": 262140,
+        "maxError": 0
+      },
+      "native_checks": 6,
+      "all_stderr_empty": true,
+      "scratch_removed": true,
+      "headers_sha256": {
+        "ti2_distortion_classic_word.hpp": "d3a901466f18163242fd55a43488889978733f2a542ca42ea49c9ac2e51cdb85",
+        "ti2_distortion_classic_controls.hpp": "75f91fc51691449fb55696cf739209a16bab887b8fc4422f81c450a715d85d26",
+        "ti2_distortion_classic_graph.hpp": "b78ca4d63ede552c1525d6b5b8b7d61725f08b2200fa3bb0a80e00cad32b64b2",
+        "ti2_word_output_resources.hpp": "c45a0cd5cc8302bdce41583201232dc633ca1e7c14f46ca0b3351184efbdbab5",
+        "ti2_word_output_runtime.hpp": "b440c78e065846557534c51b48950a22abd6d5c4b7923413d66309ddf5f09e88",
+        "ti2_word_output_plan.hpp": "fbf14fe73181e36840cef5e5a53c31992dce67f3023b658fff38e881fd72edee"
+      }
+    },
+    {
+      "receipt": "accepted-ubsan-44100.json",
+      "receipt_sha256": "b0c0b3473473797ea02dc4481c0898c0c41c79fe13ff273ebd73224dba317294",
+      "diagnostics": {
+        "sha256": "23036bf895a391ca4b6d042014038e21f8569591acaa6d85c43928d67734230b",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "counts": {
+        "contexts": 16384,
+        "audioWords": 1402300,
+        "controlWords": 32768,
+        "retainedHistoryWords": 65536,
+        "nullWords": 131072,
+        "unavailableAudioVectors": 0,
+        "graphAudioWords": 1048576,
+        "graphStateWords": 147456,
+        "producerWords": 2129888,
+        "highFractionContexts": 262140,
+        "maxError": 0
+      },
+      "native_checks": 6,
+      "all_stderr_empty": true,
+      "scratch_removed": true,
+      "headers_sha256": {
+        "ti2_distortion_classic_word.hpp": "d3a901466f18163242fd55a43488889978733f2a542ca42ea49c9ac2e51cdb85",
+        "ti2_distortion_classic_controls.hpp": "75f91fc51691449fb55696cf739209a16bab887b8fc4422f81c450a715d85d26",
+        "ti2_distortion_classic_graph.hpp": "b78ca4d63ede552c1525d6b5b8b7d61725f08b2200fa3bb0a80e00cad32b64b2",
+        "ti2_word_output_resources.hpp": "c45a0cd5cc8302bdce41583201232dc633ca1e7c14f46ca0b3351184efbdbab5",
+        "ti2_word_output_runtime.hpp": "b440c78e065846557534c51b48950a22abd6d5c4b7923413d66309ddf5f09e88",
+        "ti2_word_output_plan.hpp": "fbf14fe73181e36840cef5e5a53c31992dce67f3023b658fff38e881fd72edee"
+      }
+    },
+    {
+      "receipt": "accepted-loader-o2.json",
+      "receipt_sha256": "9aebbb2e344b5186c10fb4697ffd042a64287c463751602b924b7c2a65c22974",
+      "diagnostics": {
+        "sha256": "887280ec1c866a04a2e133178350ee0244b7263cbb2462c20796c49be66a89a9",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "counts": {
+        "contexts": 16384,
+        "audioWords": 1273292,
+        "controlWords": 32768,
+        "retainedHistoryWords": 65536,
+        "nullWords": 131072,
+        "unavailableAudioVectors": 1324,
+        "graphAudioWords": 0,
+        "graphStateWords": 0,
+        "producerWords": 0,
+        "highFractionContexts": 0,
+        "maxError": 0
+      },
+      "native_checks": 6,
+      "all_stderr_empty": true,
+      "scratch_removed": true,
+      "headers_sha256": {
+        "ti2_distortion_classic_word.hpp": "d3a901466f18163242fd55a43488889978733f2a542ca42ea49c9ac2e51cdb85",
+        "ti2_distortion_classic_controls.hpp": "75f91fc51691449fb55696cf739209a16bab887b8fc4422f81c450a715d85d26",
+        "ti2_distortion_classic_graph.hpp": "b78ca4d63ede552c1525d6b5b8b7d61725f08b2200fa3bb0a80e00cad32b64b2",
+        "ti2_word_output_resources.hpp": "c45a0cd5cc8302bdce41583201232dc633ca1e7c14f46ca0b3351184efbdbab5",
+        "ti2_word_output_runtime.hpp": "b440c78e065846557534c51b48950a22abd6d5c4b7923413d66309ddf5f09e88",
+        "ti2_word_output_plan.hpp": "fbf14fe73181e36840cef5e5a53c31992dce67f3023b658fff38e881fd72edee"
+      }
+    }
+  ],
+  "actual_contexts": [
+    {
+      "rate": 44100,
+      "cores": 2,
+      "snapshots": 26,
+      "diagnostics": {
+        "sha256": "d1a8586fb877fdccbd5ba17edb7049131d520c19f887e38804a052c4d08f3251",
+        "emulator_faults": 0,
+        "mmu_mappings": 2
+      },
+      "context_sha256": "0902a2ff79fbc9628da63baae74268b1a5120d00fe3850df94040978bee49135",
+      "central_word_checks": 93392,
+      "outer_known_word_changes": 286,
+      "outer_hole_nonzero_observations": 1534,
+      "requested_selector_edits_are_not_selected_owner_route_readback": true
+    },
+    {
+      "rate": 48000,
+      "cores": 2,
+      "snapshots": 26,
+      "diagnostics": {
+        "sha256": "66d426375a53790355a15164da18a502f82f5145add139f5d8f042b5b8019f19",
+        "emulator_faults": 0,
+        "mmu_mappings": 2
+      },
+      "context_sha256": "ebe866798cf0fe532d84fabb8aefaac287612429e7470fe7fe7314c757f800c8",
+      "central_word_checks": 93392,
+      "outer_known_word_changes": 286,
+      "outer_hole_nonzero_observations": 1534,
+      "requested_selector_edits_are_not_selected_owner_route_readback": true
+    }
+  ],
+  "rejected_attempts": [
+    "first.json: sandbox fallback mapping despite scalar match; rejected",
+    "mmu-first.json: reset-zero holes matched but later live evidence invalidated static full-neighborhood resource assumption",
+    "producers-first.json: checker compiler rejected unsequenced access; corrected before original execution",
+    "final-o2-48000.json/final-ubsan-44100.json/final-loader-o2.json: original passed but two-DSP diagnostics helper rejected this one-DSP component harness; final adapter retains strict one-MMU plus existing zero-fault parser"
+  ],
+  "remaining": [
+    "Distortion selectors5\u201325",
+    "Automatic actual program graph/control scheduling and live resource-neighborhood publication",
+    "postWatch57323 non-null callback and other unrelated families",
+    "Complete Single playback, host/device and CPU acceptance"
+  ],
+  "latency_frames": 0,
+  "native_processing_allocations": 0,
+  "cleanup": "DSP Lab workspaces removed; owned interrupted workspace and disposable disassembly dumps removed. Actual live-context snapshots retained privately as necessary regression fixtures."
+}

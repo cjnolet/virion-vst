@@ -1,0 +1,68 @@
+{
+  "schema": "virion-ti2-completion-100-agent004-v1",
+  "agent": "/root/agent004_channel_volume",
+  "snapshot_base_tree": "0370fdf4c12491fdfed92e0b7d35c8bc200482c9",
+  "scope": "Original Channel Volume lookup and combined part coefficient; native coefficient bridge only",
+  "status": "bounded-implementation-validated",
+  "original_lookup_accumulators": 65664,
+  "original_part_compositions": 13824,
+  "original_intermediate_words_per_composition": 9,
+  "original_equalities": 190080,
+  "checks": [
+    {
+      "label": "native-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "native-synthetic",
+      "exit": 0,
+      "log_sha256": "0b070907a59c04b7ab38edec0da50bc9c77e221f76bdc01542029de457a974bd"
+    },
+    {
+      "label": "native-actual-resource",
+      "exit": 0,
+      "log_sha256": "0b070907a59c04b7ab38edec0da50bc9c77e221f76bdc01542029de457a974bd"
+    },
+    {
+      "label": "ubsan-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "ubsan-actual-resource",
+      "exit": 0,
+      "log_sha256": "0b070907a59c04b7ab38edec0da50bc9c77e221f76bdc01542029de457a974bd"
+    },
+    {
+      "label": "original-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "original-differential",
+      "exit": 0,
+      "log_sha256": "acbe934906bfcc6bfcb0c6e6bf71dc5902f961d5a7738aaa49df9620318a5607"
+    }
+  ],
+  "source_sha256": {
+    "include/virion/ti2_channel_volume.hpp": "4c7b79f79a029725874b197a538cd792976a3a0cd6534f25bf645dc24a999f53",
+    "include/virion/engine.hpp": "0a6dd311c0a5a8416f5f4b24196d0d54da03c73605e1d1b82bdff715d34c8085",
+    "tests/ti2_channel_volume_test.cpp": "dd96ac013dcaf7ba571e188a783cacfb645f5f030d08fff1f55c1937f832ef8d",
+    "comparison/reference/channel_volume_check.cpp": "cfcf89100f11488e39e8561b7c59ac99706b52d68364445e2fd915347d063a8c"
+  },
+  "private_resource_sha256": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+  "original_internal_sha256": "684fe54fb4ca8f842337bee2bec2b2388776fc9519c08494626f30a8348893cd",
+  "original_program_sha256": "c191336af675992286adb1bfbefa06f813487a441e23e9282dee2d151a5acf82",
+  "existing_parent_audio_evidence": "Five fresh static raw7 OsTIrus arms, exact initial/final512 readbacks,2MMUs,zero faults; root-controller report/receipts",
+  "admission": "Typed missingResource/invalidResource/nativeAuthored/originalCoefficientLaw; requests retained and applied after resource installation",
+  "qualification_limits": [
+    "Native endpoint ratio is an explicit compatibility bridge, not original complete bus/sample arithmetic",
+    "Exact partVolumeWord API is provided but not yet substituted for full native part/patch-gain processing",
+    "Existing native smoothing and panic/prepare lifetimes remain unqualified against original",
+    "Wrapper resource diagnostic connection is a root integration hook",
+    "No hardware, complete instrument sound or CPU acceptance claim"
+  ],
+  "scratch_removed": true,
+  "retained_failure": "Initial original-checker build rejected signed/unsigned PC comparisons; corrected explicitly without arithmetic/threshold changes"
+}

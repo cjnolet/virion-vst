@@ -1,0 +1,418 @@
+{
+  "investigator": 79,
+  "baseline_tree": "280f0f0c44765a811e8e46e34d1a5f80fc610d57",
+  "scope": "Original VariSlope9\u201311 plus exact coefficient-write results for XFade5\u20138; no complete MAIN/normal playback/hardware claim",
+  "published_dsp_lab_commit": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+  "platform": "arm64",
+  "resource_sha256": "c28de1a4e78d41ad695c9c79c4348e951b041e9a2777467fac060887019d0643",
+  "modes": {
+    "o2": {
+      "original_vari_slope_totals": {
+        "checks": 163500740,
+        "audio": 100689216,
+        "controls": 9455642,
+        "constructors": 2752512,
+        "numerators": 1179648
+      },
+      "original_graph_cohorts": [
+        {
+          "name": "original-generated-9",
+          "contexts": 131328,
+          "checks": 27381452,
+          "audio": 16781536,
+          "controls": 1707269,
+          "constructors": 458752,
+          "numerators": 196608,
+          "diagnostics": {
+            "sha256": "07376e9ecda2283652f8cca6a13272ad8615f8ba8fbaa284f558a14830dc49ab",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "exit": 0
+        },
+        {
+          "name": "original-actual-rates-9",
+          "contexts": 131328,
+          "checks": 27381452,
+          "audio": 16781536,
+          "controls": 1707269,
+          "constructors": 458752,
+          "numerators": 196608,
+          "diagnostics": {
+            "sha256": "07376e9ecda2283652f8cca6a13272ad8615f8ba8fbaa284f558a14830dc49ab",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "exit": 0
+        },
+        {
+          "name": "original-generated-10",
+          "contexts": 131328,
+          "checks": 27381452,
+          "audio": 16781536,
+          "controls": 1707269,
+          "constructors": 458752,
+          "numerators": 196608,
+          "diagnostics": {
+            "sha256": "b2958f15674e4a86039b80c76b764a91ad1d20ffdac951bf0f4dee6f1d89e21f",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "exit": 0
+        },
+        {
+          "name": "original-actual-rates-10",
+          "contexts": 131328,
+          "checks": 27381452,
+          "audio": 16781536,
+          "controls": 1707269,
+          "constructors": 458752,
+          "numerators": 196608,
+          "diagnostics": {
+            "sha256": "b2958f15674e4a86039b80c76b764a91ad1d20ffdac951bf0f4dee6f1d89e21f",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "exit": 0
+        },
+        {
+          "name": "original-generated-11",
+          "contexts": 131328,
+          "checks": 26987466,
+          "audio": 16781536,
+          "controls": 1313283,
+          "constructors": 458752,
+          "numerators": 196608,
+          "diagnostics": {
+            "sha256": "68018ce5d4fc4eb6b02777ef3803c5e9b08144b27dc5c51b26d4ba4a7225dc07",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "exit": 0
+        },
+        {
+          "name": "original-actual-rates-11",
+          "contexts": 131328,
+          "checks": 26987466,
+          "audio": 16781536,
+          "controls": 1313283,
+          "constructors": 458752,
+          "numerators": 196608,
+          "diagnostics": {
+            "sha256": "68018ce5d4fc4eb6b02777ef3803c5e9b08144b27dc5c51b26d4ba4a7225dc07",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "exit": 0
+        }
+      ],
+      "legacy_original_xfade": [
+        {
+          "name": "original-legacy-xfade-5",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS selector=5 contexts=128 samples=10744 coefficient_words=640 coefficient_hash=1785016272 max_word_error=0\n",
+          "diagnostics": {
+            "sha256": "c3de0ae3db6ff5d2b348c5d1411b2c786ee00695c973a60607c0fce19de4a8f6",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "original-legacy-xfade-6",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS selector=6 contexts=128 samples=10744 coefficient_words=640 coefficient_hash=1588273341 max_word_error=0\n",
+          "diagnostics": {
+            "sha256": "53e2085666f206866b85d4e2feac00bc6e3fffa4056ff3bd8d63da8b3cb948d6",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "original-legacy-xfade-7",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS selector=7 contexts=128 samples=10744 coefficient_words=640 coefficient_hash=3859751342 max_word_error=0\n",
+          "diagnostics": {
+            "sha256": "2261f5bac01981b5b068d13658a8fa5a4a9ed3cb8e5135bd89fcec62b48420b9",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "original-legacy-xfade-8",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS selector=8 contexts=128 samples=10744 coefficient_words=640 coefficient_hash=4001404370 max_word_error=0\n",
+          "diagnostics": {
+            "sha256": "fcf2c4a59344c63ace384fe06e1ec85638e0528ae2d6fa508153b2f84810690f",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        }
+      ],
+      "native": [
+        {
+          "name": "ti2_control_varislope-synthetic",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture: PASS VariSlope9\u201311 exact typed composition, conditional retained stages, copy/retry/dormancy, ignored controls and zero allocations\n"
+        },
+        {
+          "name": "ti2_control_varislope-original-resource",
+          "exit": 0,
+          "stdout": "Authenticated resource fixture: PASS VariSlope9\u201311 exact typed composition, conditional retained stages, copy/retry/dormancy, ignored controls and zero allocations\n"
+        },
+        {
+          "name": "ti2_filterbank_xfade-synthetic",
+          "exit": 0,
+          "stdout": ""
+        },
+        {
+          "name": "ti2_word_output-synthetic",
+          "exit": 0,
+          "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n"
+        },
+        {
+          "name": "ti2_control_classic_chorus-synthetic",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture: PASS Classic Chorus typed pre-HP admission, retained canonical PART, retries, old/new graph sharing, independent copies, dormancy and zero processing allocations\n"
+        },
+        {
+          "name": "ti2_filterbank_comb-synthetic",
+          "exit": 0,
+          "stdout": "PASS Comb4 resources,controls,recursive subvector scheduler,retained two-bank delays,transaction rollback,independent copies,empty descriptors and zero render allocations; Graph bytes=524368 Owner bytes=24\n"
+        },
+        {
+          "name": "ti2_distortion_common_graph-synthetic",
+          "exit": 0,
+          "stdout": "PASS additional common distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations; no-argument mode uses synthetic contract resources\n"
+        },
+        {
+          "name": "ti2_classic_reverb-synthetic",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture; PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX rollback/retry and1024 allocation-free visits; Graph bytes=72728 Owner bytes=24\n"
+        },
+        {
+          "name": "ti2_control_raw511_late_delay-synthetic",
+          "exit": 0,
+          "stdout": "PASS synthetic Raw511 contract; no original-resource claim\n"
+        }
+      ],
+      "source_stable": true,
+      "scratch_removed": true,
+      "actual_two_dsp_rate_words": 16
+    },
+    "ubsan": {
+      "original_vari_slope_totals": {
+        "checks": 163500740,
+        "audio": 100689216,
+        "controls": 9455642,
+        "constructors": 2752512,
+        "numerators": 1179648
+      },
+      "original_graph_cohorts": [
+        {
+          "name": "original-generated-9",
+          "contexts": 131328,
+          "checks": 27381452,
+          "audio": 16781536,
+          "controls": 1707269,
+          "constructors": 458752,
+          "numerators": 196608,
+          "diagnostics": {
+            "sha256": "07376e9ecda2283652f8cca6a13272ad8615f8ba8fbaa284f558a14830dc49ab",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "exit": 0
+        },
+        {
+          "name": "original-actual-rates-9",
+          "contexts": 131328,
+          "checks": 27381452,
+          "audio": 16781536,
+          "controls": 1707269,
+          "constructors": 458752,
+          "numerators": 196608,
+          "diagnostics": {
+            "sha256": "07376e9ecda2283652f8cca6a13272ad8615f8ba8fbaa284f558a14830dc49ab",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "exit": 0
+        },
+        {
+          "name": "original-generated-10",
+          "contexts": 131328,
+          "checks": 27381452,
+          "audio": 16781536,
+          "controls": 1707269,
+          "constructors": 458752,
+          "numerators": 196608,
+          "diagnostics": {
+            "sha256": "b2958f15674e4a86039b80c76b764a91ad1d20ffdac951bf0f4dee6f1d89e21f",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "exit": 0
+        },
+        {
+          "name": "original-actual-rates-10",
+          "contexts": 131328,
+          "checks": 27381452,
+          "audio": 16781536,
+          "controls": 1707269,
+          "constructors": 458752,
+          "numerators": 196608,
+          "diagnostics": {
+            "sha256": "b2958f15674e4a86039b80c76b764a91ad1d20ffdac951bf0f4dee6f1d89e21f",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "exit": 0
+        },
+        {
+          "name": "original-generated-11",
+          "contexts": 131328,
+          "checks": 26987466,
+          "audio": 16781536,
+          "controls": 1313283,
+          "constructors": 458752,
+          "numerators": 196608,
+          "diagnostics": {
+            "sha256": "68018ce5d4fc4eb6b02777ef3803c5e9b08144b27dc5c51b26d4ba4a7225dc07",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "exit": 0
+        },
+        {
+          "name": "original-actual-rates-11",
+          "contexts": 131328,
+          "checks": 26987466,
+          "audio": 16781536,
+          "controls": 1313283,
+          "constructors": 458752,
+          "numerators": 196608,
+          "diagnostics": {
+            "sha256": "68018ce5d4fc4eb6b02777ef3803c5e9b08144b27dc5c51b26d4ba4a7225dc07",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "exit": 0
+        }
+      ],
+      "legacy_original_xfade": [
+        {
+          "name": "original-legacy-xfade-5",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS selector=5 contexts=128 samples=10744 coefficient_words=640 coefficient_hash=1785016272 max_word_error=0\n",
+          "diagnostics": {
+            "sha256": "c3de0ae3db6ff5d2b348c5d1411b2c786ee00695c973a60607c0fce19de4a8f6",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "original-legacy-xfade-6",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS selector=6 contexts=128 samples=10744 coefficient_words=640 coefficient_hash=1588273341 max_word_error=0\n",
+          "diagnostics": {
+            "sha256": "53e2085666f206866b85d4e2feac00bc6e3fffa4056ff3bd8d63da8b3cb948d6",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "original-legacy-xfade-7",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS selector=7 contexts=128 samples=10744 coefficient_words=640 coefficient_hash=3859751342 max_word_error=0\n",
+          "diagnostics": {
+            "sha256": "2261f5bac01981b5b068d13658a8fa5a4a9ed3cb8e5135bd89fcec62b48420b9",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "original-legacy-xfade-8",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS selector=8 contexts=128 samples=10744 coefficient_words=640 coefficient_hash=4001404370 max_word_error=0\n",
+          "diagnostics": {
+            "sha256": "fcf2c4a59344c63ace384fe06e1ec85638e0528ae2d6fa508153b2f84810690f",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        }
+      ],
+      "native": [
+        {
+          "name": "ti2_control_varislope-synthetic",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture: PASS VariSlope9\u201311 exact typed composition, conditional retained stages, copy/retry/dormancy, ignored controls and zero allocations\n"
+        },
+        {
+          "name": "ti2_control_varislope-original-resource",
+          "exit": 0,
+          "stdout": "Authenticated resource fixture: PASS VariSlope9\u201311 exact typed composition, conditional retained stages, copy/retry/dormancy, ignored controls and zero allocations\n"
+        },
+        {
+          "name": "ti2_filterbank_xfade-synthetic",
+          "exit": 0,
+          "stdout": ""
+        },
+        {
+          "name": "ti2_word_output-synthetic",
+          "exit": 0,
+          "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n"
+        },
+        {
+          "name": "ti2_control_classic_chorus-synthetic",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture: PASS Classic Chorus typed pre-HP admission, retained canonical PART, retries, old/new graph sharing, independent copies, dormancy and zero processing allocations\n"
+        },
+        {
+          "name": "ti2_filterbank_comb-synthetic",
+          "exit": 0,
+          "stdout": "PASS Comb4 resources,controls,recursive subvector scheduler,retained two-bank delays,transaction rollback,independent copies,empty descriptors and zero render allocations; Graph bytes=524368 Owner bytes=24\n"
+        },
+        {
+          "name": "ti2_distortion_common_graph-synthetic",
+          "exit": 0,
+          "stdout": "PASS additional common distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations; no-argument mode uses synthetic contract resources\n"
+        },
+        {
+          "name": "ti2_classic_reverb-synthetic",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture; PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX rollback/retry and1024 allocation-free visits; Graph bytes=72728 Owner bytes=24\n"
+        },
+        {
+          "name": "ti2_control_raw511_late_delay-synthetic",
+          "exit": 0,
+          "stdout": "PASS synthetic Raw511 contract; no original-resource claim\n"
+        }
+      ],
+      "source_stable": true,
+      "scratch_removed": true,
+      "actual_two_dsp_rate_words": 16
+    }
+  },
+  "original_source_sha256": {
+    "comparison/reference/filterbank_varislope_check.cpp": "41e786e52877759d5cecc5c3866c60955da4073417a618b0a278d2214251f6f0",
+    "include/virion/ti2_filterbank_varislope.hpp": "76d0b632598d42c936abca773d76b7bf42716a47f56a84d6d14befc586c4a3df",
+    "research/extract_filterbank_varislope.py": "381319fa41caeeb677ad0ce2be881e4413d2695ae375d27c6c40c94cb37660bc",
+    "research/check_filterbank_varislope.py": "31980c34847dbb8e404ddbede52e9e717d41de01fbbf867dc81c957f37fd8157"
+  },
+  "shared_headers_sha256": {
+    "runtime_fixed_filters.hpp": "aa8b37d12cde8a7bcf45eb0e272485bf5f585557ada36aada1451f2ec329f777",
+    "runtime_fixed_interpolation.hpp": "576b33cfdcd70f89a04172aa5cc569973727a212246d0a2442fd244c905db251",
+    "runtime_integer.hpp": "4a0b6c4678f182580b98d7e7e8c677414eb2dd018e817fc8e7cd23b7a685ee0c",
+    "words.hpp": "ae1f633a277602cb2291b300171c0b476c5efa4f9b4a0ccf5cea8fb3b8663433"
+  },
+  "limitations": [
+    "Instruction-node composition over relocated private fixtures with authenticated in-place MAIN port identity; not an untouched whole-firmware MAIN render.",
+    "Actual two-DSP observations authenticate Y43 only; Y16 is authenticated bootstrap1 and reloads are explicit independent scalar inputs.",
+    "Returned Y34/Y38\u20133C stores are values for the canonical executing-DSP owner; complete owner/scheduler/normal host integration remains required.",
+    "Consumed stored frequency/shape/slope coordinates use their original nonnegative signed24 domain.",
+    "No ARM/device performance or listening claim."
+  ],
+  "retained_failures": [
+    "Initial native rejection at valid positive-f2 cooldown; corrected by exact full56 numerator wrapping, with zero tolerance unchanged."
+  ]
+}

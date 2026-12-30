@@ -110,10 +110,15 @@ build/render-sequence output.wav patch.virion events.tsv 48000 240000 256
 ```
 
 Rows are `frame event note value`, ordered by frame. Supported events are
-`note_on`, `note_off`, `wheel`, `pressure`, `sustain`, `bend`. Bend uses semitones;
+`note_on`, `note_off`, `wheel`, `pressure`, `sustain`, `bend`, `cc`. Bend uses semitones;
 wheel/pressure/pedal use 0..1. Notes and velocities are MIDI 0..127. Event values
 are validated before creating the output file. Notes at the final frame affect
 state after the audio. All tools can overwrite their requested outputs.
+
+For `cc`, the third column is the MIDI controller number and the fourth is its
+integer byte value, both 0..127. For example, `1024 cc 8 127` delivers Balance
+CC8 at frame 1024. This preserves the original byte for TI matrix sources;
+stored program-parameter edits remain separate events.
 
 ## Reference rendering
 

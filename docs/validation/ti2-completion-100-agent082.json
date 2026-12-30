@@ -1,0 +1,66 @@
+{
+  "scope": "Explicit cached Grain models4/5, constructor fields and retained canonical state; not automatic graph/cache/compiler/voice/host parity",
+  "status": "development_component_qualified_pending_published_divider",
+  "models": [
+    4,
+    5
+  ],
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "include/virion/ti2_grain_word_source.hpp": "2bd0d15fbeb554fcfb0106c0aafa30dd38cd980ad989a84b224e0a61c3629bee",
+    "include/virion/ti2_grain.hpp": "81d60107caecac1cae7d9281ba47012085dee73e3ddc6611a3789309eadb2972",
+    "include/virion/ti2_wavetable_pwm.hpp": "148a328c97b3859b07f81954c8a5dd6a197bc10a4f3d1c5ef4a052d36863e8f7",
+    "include/virion/ti2_wavetable_word_source.hpp": "2d23240bd9538dec8520f02aae978b3d5bcbc008d69906ab4ddb57a957a5c122",
+    "include/virion/ti2_advanced_control_descriptors.hpp": "2b46c20d33b9ef6ea960ae9c2c4cec0aad1907087a68c1ad05c5eeadf391a1c6",
+    "comparison/reference/grain_word_source_check.cpp": "a1ab32baff6a2534a22bb13c8ede47e8fc16e6baeb2d84a599791294c172172a",
+    "tests/ti2_control_grain_source_test.cpp": "291362a88973982c37663cc7f3101013750f62394046a495dd708568a3a070fe",
+    "research/extract_grain_word_source.py": "229e165133beb5bbe98f74fdaf5fca144f7ee4f9f20f21d9a60b5ba8857494be",
+    "research/check_grain_word_source.py": "c635645a4c2714b7c6931e8a3f76498c3b7505b08f2aae4f2682f920e4b87b4b"
+  },
+  "private_control_sha256": "72ef510f7046e057e859947009021c4737d48dea72f018048665e0743c582737",
+  "private_wave_sha256": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+  "original_checks_per_build_per_cohort": 2335754,
+  "original_builds": [
+    "O2",
+    "O1+UBSan"
+  ],
+  "original_cohorts": [
+    "generated",
+    "16 recorded Y43 words; other context independently generated"
+  ],
+  "retained_visits_per_cohort": 3072,
+  "randomized_constructor_sets_per_model": 1024,
+  "native_modes": [
+    "synthetic",
+    "authenticated private resources"
+  ],
+  "processing_allocations": 0,
+  "copy_inplace_reset_rollback": true,
+  "ignored_control_null": true,
+  "explicit_fill_negative_control": true,
+  "wavetable_compatibility": {
+    "generated_and_recorded_contexts": 24,
+    "builds": [
+      "O2",
+      "O1+UBSan"
+    ],
+    "phase_audio_checks": 2862800,
+    "producer_checks": 76800,
+    "shared_checks": 243200,
+    "constructor_checks": 118784,
+    "descriptor_checks": 4849664
+  },
+  "source_stable": true,
+  "scratch_removed": true,
+  "pending": [
+    "published divider pin replay",
+    "automatic compiler including fill-argument resolution",
+    "cache/bootstrap and source-control binding",
+    "graph memory ownership and normal renderer",
+    "quality/outerUnison/host/hardware"
+  ],
+  "private_receipts": [
+    "agent082/final-development.json",
+    "agent082/wavetable-common-sampler-final.json"
+  ]
+}

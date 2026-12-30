@@ -1,0 +1,147 @@
+# TI2 fallback removal: implementation checkpoint
+
+The target is to replace every approximate synthesis/effect substitute with the
+corresponding TI2 processing. **That target is not complete.** The normal plugin
+still runs approximate paths; this checkpoint must not be packaged or described
+as a fallback-free engine.
+
+This checkout preserves a maintained-source snapshot of the existing
+`virion-ti2-completion-100` recovery candidate (base
+`86c8168175c1c34a732f7e26135c4bc843c6597f`, with its existing uncommitted work).
+The recovery code predates this checkpoint. Its source hashes are retained in
+`private/no-fallbacks/candidate-source.json`. The source worktree, main and
+installed plugins were not edited. The separately cached public main revision
+`d155566` is not merged into this snapshot.
+
+## Replaced restriction
+
+The canonical custom-LFO callback P4F579 previously passed live descriptor and
+sample memory through the loader resource's 64-record and fixed-atlas bounds.
+The canonical source initializer could therefore reject a live aliased selector
+that the original callback handles by reading current physical memory.
+
+The recovered callback now delegates the custom lookup to its resource owner.
+The canonical owner reads the two actual Y descriptor words at
+`40002 + 2 * low16(selector)`, computes the original signed fixed-point
+coordinate, and interpolates the actual current X sample pair. Provisional
+stores are forwarded through the existing transaction. An absent or invalid
+physical word rejects the visit; there is no guessed waveform or invented
+resource data. The immutable decoded resource retains its authenticated file
+format and bounds.
+
+The callback comparisons use original linear M2 addressing. Other modifier
+contexts are not qualified by this checkpoint.
+
+The shared TI2 coordinate arithmetic, interpolation, full returned accumulator,
+phase history and audible transfer remain explicit. DSP Lab supplies the
+existing integer/interpolation primitives through the unchanged published pin
+`22502a639b0f92634b7be846572f1e33f7096d29`.
+
+## Native source/matrix binding
+
+The source initializer's `RejectMatrixInitialization` default is removed.
+`VoiceOwner<>` now owns the recovered native C79 producer/receiver composition.
+Its setup overloads bind the actual control resources, receiver metadata and
+matrix source descriptors. Enabled matrices execute that processor directly;
+there is no portable modulation substitute or rejecting placeholder policy.
+
+Engine canonical-control setup now binds the same source/matrix implementation
+when matrix resources are supplied. `initializeTI2CanonicalSource` processes the
+actual P564CB/P56119 invocation with the caller's original identities/registers
+and provisional canonical journal. Failed setup preserves the existing binding;
+copies require rebinding, moves transfer and clear the old owner, and prepare
+clears both control and source bindings. Native checks exercise a real constant
+source through the recovered target/Panorama law, exact journals, copy/move,
+missing-word rollback, resource failure, rate rejection and zero allocations.
+
+This completes the default implementation/binding at that explicit canonical
+source/matrix endpoint. Complete ordinary MIDI-to-output rendering and the
+remaining engine-wide fallback replacements are separate work.
+
+## Verification
+
+The new original-instruction oracle runs actual P4F579 with genuine MMU mapping,
+seed 980123, eight selector identities from 0 through 65535, current signed
+descriptor/sample words, fractional coordinates and four sample regions. Each
+optimized and UBSan build passes 81,920 exact checks over 16,384 visits, including
+10,240 visits beyond the loader's 64 records and 12,288 reads outside its atlas.
+No gain, delay, phase or waveform fitting is used.
+
+The existing uncut P564CB source-initialization oracle passes 4,096 scenarios
+and 6,644,839 exact checks in each build. Its C79 matrix gate remains zero;
+this is not qualification of the previously failing enabled-matrix case512.
+Native contracts additionally check provisional descriptor/sample forwarding,
+independent journals, missing-word rejection and allocation-free processing.
+
+An additional uncut P564CB cohort now binds the production C79 provider and
+twenty ordinary Panorama destinations. Its 4,096 scenarios alternate enabled
+and disabled matrix service. Both optimized and UBSan builds pass 6,648,935
+exact original memory/register checks, with physical/shared seven-wave LFO
+initialization. This qualifies that declared join, not every matrix target.
+
+A second declared cohort uses the default native source owner across fourteen
+controller/LFO/Panorama destinations: raw1,10,68,80,136,67,79,135,71,83,69,81,72,84.
+It explicitly authors current custom-selector0 before each case so that a route
+changing the LFO type has a valid physical descriptor. Optimized and UBSan each
+pass all 4,096 scenarios and 6,649,753 exact original memory/register checks.
+This controlled intervention is recorded separately from the invalid random
+selector cohort; it does not assert correctness for every initialized program.
+
+The complete native `make -j4 test` gate passes against the pinned installed
+dependency. The first invocation exposed an inherited control-test include
+error: the test instantiated the new register-aware live interface while
+including only its forward declarations. It now includes the implementation
+facade, with every assertion preserved; focused optimized/UBSan checks and
+the full rerun pass. Both failed and passing receipts remain retained.
+
+After binding the real default source/matrix processor through Engine, the full
+native gate passes again, followed by all four SDK adapter suites (plugin state,
+legacy parameter order, performance matrix and controller lifecycle). Engine
+ownership/rollback/rate checks also pass under UBSan. Source hashes remain stable
+and the combined workspace is removed. The first Engine-specific fixture used an
+on-chip part where the live-control API requires an external retained part; that
+failed fixture is retained, followed by the correctly mapped external-part pass.
+
+An exploratory fourteen-target controller/LFO matrix cohort is **not qualified**.
+The original reference reports reads at invalid addresses 800000/800001, and
+the native initializer rejects case119. This authored fixture cannot support
+changes to production DSP or a claim about the prior case512. Further broad
+joins require valid initialized program state; no reference fault, rejected
+case or selected destination was hidden to produce a passing cohort.
+
+Run the plugin-specific firmware check through the existing driver:
+
+```sh
+python research/check_canonical_source_voice_init.py --custom-lfo \
+  --firmware /path/to/Access\ Virus\ TI.bin \
+  --original-source /path/to/gearmulator \
+  --original-build /path/to/reference --output /path/to/fresh-receipt.json
+```
+
+Add `--ubsan` for the sanitized run; use `--matrix` instead of `--custom-lfo`
+for the declared C79/Panorama join, `--matrix-controllers` for the fourteen-target
+cohort with explicit selector0, or omit these flags for the unchanged
+source-initialization cohort. The native custom-LFO contract is in the ordinary
+`make test` completion gate. The [scalar receipt](../validation/ti2-no-fallback-removal.json)
+separates passing cohorts and retained failures. Private receipts retain the commands, source,
+firmware and library hashes and cleanup results. Initial sandbox/MMU and
+self-overwriting-fixture failures are retained separately. Firmware working
+images and disposable binaries are removed by DSP Lab workspaces.
+
+## Remaining work for the requested target
+
+| Boundary | Required before removal of the corresponding normal-playback substitute |
+| --- | --- |
+| Source initialization and matrix | Extend qualification beyond the declared Panorama and fourteen-target cohorts, including the retained case512, with valid original current-memory and returned-context checks. The default implementation and Engine binding are complete at the explicit canonical endpoint. |
+| Oscillator/source scheduling | Connect canonical startup, compiler/cache, note allocation, primary/advanced source visits and quality/Unison owners to normal streaming. |
+| Envelope, filter and gain chain | Run the actual canonical control/voice/filter/saturation/output owners continuously with original timing, histories and all supported routings. |
+| Effects | Connect the recovered distortion, Character, Filter Bank, Chorus, Phaser, Delay and Reverb graphs with their live constructors, shared state, resource lifetimes and bus order. |
+| Controls and host state | Complete actual MIDI/automation/transport publication and project restoration without substituting native control laws. |
+| Resources and wrapper | Bootstrap and package the required private resource cohort; exercise the real wrapper and both desktop/MPC rate adapters. |
+| Acceptance | Run combined full-preset original comparisons, lifecycle/automation/reset/tail tests and device qualification; keep failures visible. |
+
+Existing standalone recovered processors and their historical receipts provide
+components for this work. They do not establish that normal playback has
+stopped selecting fallbacks. Deleting those branches, making an unqualified
+research profile the default, or returning silence would not complete the
+requested replacement.

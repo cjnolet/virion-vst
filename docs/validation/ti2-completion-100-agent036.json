@@ -1,0 +1,34 @@
+{
+  "investigator": "/root/agent036_source_owner_backend",
+  "baseline_tree": "1e0a8041c073e7053ec5315130afa7aeae6c34a4",
+  "scope": "Original P922, four-envelope/three-LFO initialization, and ordinary no-matrix P5648D source owner; not a complete P564CB backend or original audio renderer",
+  "seed": 360036,
+  "original": {
+    "noise_calls": 65536,
+    "envelope_initializations": 32768,
+    "lfo_initializations": 32768,
+    "source_visits": 32768,
+    "persistent_source_visits": 4096,
+    "state_words_per_source_visit": 42,
+    "published_words_per_source_visit": 7,
+    "maximum_word_error": 0,
+    "successful_mmu_mappings": 1,
+    "stderr": "",
+    "source_hashes": {
+      "include/virion/ti2_source_owner.hpp": "3b6c1ec738a6a7596ad1575a6fa263d8194e2fa9fff6b8803ac1ff5883e50d81",
+      "comparison/reference/source_owner_check.cpp": "2021d0f8b95ae51f5481d01da1ae338fa85eb7d46b7771487ac02aa6ff8ca986"
+    },
+    "input_hashes": {
+      "internal_words": "684fe54fb4ca8f842337bee2bec2b2388776fc9519c08494626f30a8348893cd",
+      "program_words": "c191336af675992286adb1bfbefa06f813487a441e23e9282dee2d151a5acf82",
+      "command_words": "1fd456eb3d3f6f9ec3048a68886a84ac1f98a4ef68a9beabbccb36af06f3ae13"
+    }
+  },
+  "native_o2": true,
+  "native_ubsan": true,
+  "zero_runtime_allocations": true,
+  "scratch_removed": true,
+  "full_backend": false,
+  "full_audio_parity": false,
+  "dsp_lab_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76"
+}

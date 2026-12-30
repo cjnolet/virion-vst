@@ -1,0 +1,48 @@
+{
+  "scope": "Original P4FB02/P4FD85 initialization and P905 excitation, canonical physical/expanded state; not primary oscillator/full audio parity",
+  "seed": 420042,
+  "inputs": {
+    "internal_words": "684fe54fb4ca8f842337bee2bec2b2388776fc9519c08494626f30a8348893cd",
+    "program_words": "c191336af675992286adb1bfbefa06f813487a441e23e9282dee2d151a5acf82",
+    "command_words": "1fd456eb3d3f6f9ec3048a68886a84ac1f98a4ef68a9beabbccb36af06f3ae13"
+  },
+  "sources": {
+    "include/virion/ti2_oscillator_source_init.hpp": "c6028300ab1cf04a143358743ee2035350186957c06f583478ee9c7bd5238a17",
+    "include/virion/ti2_quality_owner.hpp": "5bea229c38a568c507ca576427f91cb596cefb266c328dad919d74126cef9f22",
+    "include/virion/ti2_part_control_owner.hpp": "9dd402b8e6fd8dca533a395604b2e77f81c7810de2d7c85573dd6e2971aaf19d",
+    "comparison/reference/oscillator_source_init_check.cpp": "295862fb0fb9fa57e5eccc9e204bd956a9aa20bf19e04032561a2447c20065d2",
+    "tests/ti2_oscillator_source_init_test.cpp": "3be578af9b0d5f1c9ddc9c9530d1d7f250e942770614101f23c78d1c46b897ca",
+    "research/extract_oscillator_source_init.py": "ffeca1e014a5e0c5025ec959d9a006c0ae393bf2ed2fcd92214434b781694ca3"
+  },
+  "resource_sha256": "4691cd16a533ea70019e97942d2b746deb486d99a256fd3174c0d2cc70b21145",
+  "compile": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "original": {
+    "status": 0,
+    "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS original pitch/shared phase initializer 32768; expanded noise initializer 32768; persistent=4096; excitation=4096; compared_words=16320512 max_error=0\n",
+    "stderr": "",
+    "mmu_mappings": 1
+  },
+  "native": [
+    {
+      "name": "O2",
+      "compile_status": 0,
+      "compile_stderr": "",
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "UBSan",
+      "compile_status": 0,
+      "compile_stderr": "",
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "scratch_removed": true
+}

@@ -1,0 +1,38 @@
+{
+  "scope": "Original work/physical retirement and pending promotion component; no complete Single audio or heap/DMA qualification",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "seed": 390039,
+  "dsp_lab_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "cases": {
+    "steal": 32768,
+    "retire": 32768,
+    "promote_head": 32768,
+    "promotion_pressure": 32768,
+    "promotion_ring_and_shared_random": 32768,
+    "cross_loaded_program": 4096,
+    "select_and_steal": 4096,
+    "repeated_promotion_chains": 1024
+  },
+  "total_cases": 173056,
+  "maximum_compared_word_error": 0,
+  "mmu_mappings": 1,
+  "original_stderr_empty": true,
+  "native_o2": true,
+  "native_ubsan": true,
+  "native_allocation_check": true,
+  "temporary_workspaces_removed": true,
+  "source_sha256": {
+    "include/virion/ti2_work_retirement.hpp": "5994be089e057a7d253c5f27543fa23f238a5b419a3872c58566715650ca8a18",
+    "comparison/reference/work_retirement_check.cpp": "dbebb3aa587a98e9fb5c02f90d784f865996339f5bafed0506549655e982cf49",
+    "tests/ti2_work_retirement_test.cpp": "025f0e02b420a2a52c6ba52697f23889303c0376fc21be36249c90082ababf09",
+    "tests/ti2_work_retirement_fixture.hpp": "2a080a7ebe5c6d79954e9abbe5a0a864a7223ffc74be41f8a92aacdcfc4d16df"
+  },
+  "original_receipt_sha256": "4e801ed0107b24b1ebf592307bb1e2d71d7cad2dc5a098ae6123630add4df3e3",
+  "native_receipt_sha256": "911ed0c6bc976d379105fb3e748123ef9095d0877e14db646348330fe3a2d702",
+  "limitations": [
+    "P53C24 allocator completion/free-bin coalescing unavailable",
+    "Empty-queue long-block DMA startup unavailable",
+    "General variable graph/control buffer bank swaps remain external",
+    "Complete automatic audible owner integration and hardware acceptance remain open"
+  ]
+}

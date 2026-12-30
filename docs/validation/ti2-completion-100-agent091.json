@@ -1,0 +1,90 @@
+{
+  "investigator": "091",
+  "scope": "All8 compiled native per-source models and Engine original-owner bind/process hooks; ordinary native scheduler remains separate",
+  "dsp_lab_commit": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "source_sha256": {
+    "include/virion/ti2_compiled_source.hpp": "825c423d129f944970acbd05862912c10e24115493b71c6558f4afcf229b1c60",
+    "include/virion/ti2_canonical_wave_source.hpp": "c13132fd0be0e171604be41a1322b7fc69e1dabf6275bd1f965895b437ca8609",
+    "include/virion/engine.hpp": "dabcd7fdc138bfc9e85deb8888de5e36f0061ce770003c5c89312fffe482976b",
+    "include/virion/ti2_hypersaw_word_source.hpp": "d324b435718e1d2d5f18891cb990bc8ac09691815ff0020e79a51c3cf276c5b6",
+    "include/virion/ti2_wavetable_word_source.hpp": "96ac70c719f8ee4562207f657ac248b4201873c67fb87ae962aecf9ac2b75dc0",
+    "comparison/reference/compiled_source_check.cpp": "d2c3f215aa6d95bc015a0560da3e9e995c74dc72c9d80e7477365ec195659b26",
+    "comparison/reference/canonical_wave_source_check.cpp": "3a3a26d04b22d83d2d583c353f8abc641e213a7ba0fc741d7a4cf581a7f25aaf",
+    "tests/ti2_compiled_source_test.cpp": "297375fb990b0e83a3c1a9389b6fd636b2f2f64b214b9fd3c7d2aab180e8e10e",
+    "research/check_compiled_source.py": "aa9a057c8c6a6e92f168b54317f31f16cd2827e63bb45def839673c57a9ea2b3",
+    "research/check_canonical_wave_source.py": "0f8a28324d5bfb765dbc6d48b5ea0e2c8d1c8f64e1ccfbdbc4cd3835414a40eb"
+  },
+  "compiler_dependency_sha256": "4001bb840687bf3a19c2aad1f178335449ad6730846ea8b43bf2de4548517440",
+  "genuine_mmu": true,
+  "builds": [
+    "O2",
+    "O1+UBSan"
+  ],
+  "compiled": {
+    "visits_per_build": 6912,
+    "exact_memory_checks_per_build": 62894737,
+    "code_allocations_per_build": 23137,
+    "code_misses_per_build": 15073,
+    "processing_allocations": 0
+  },
+  "canonical_sampler": {
+    "visits_per_build": 4608,
+    "exact_checks_per_build": 566589,
+    "phase_output_future_overlap_words": 4,
+    "pending_scale_zero": "actual canonical samples; missing reads reject"
+  },
+  "compatibility": {
+    "wavetable": 8151248,
+    "grain": 2335754,
+    "wavepwm": 6700400,
+    "formant": 2338826,
+    "hypersaw": 22222848,
+    "counts": "per build; old cohorts unchanged"
+  },
+  "native_contract": [
+    "rollback",
+    "capacity",
+    "missing prefetched/interpolation word",
+    "bank and vector aliases",
+    "manifest value copies",
+    "Engine identity/generation/reset epoch",
+    "copy assignment and reused serial",
+    "zero process allocations"
+  ],
+  "excluded": [
+    "Multi mode",
+    "external audio input features"
+  ],
+  "remaining": [
+    "normal Engine compiler/control/cache schedule",
+    "final source/filter admission",
+    "quality and outer Unison owners",
+    "complete preset and hardware qualification"
+  ],
+  "receipt_sha256": {
+    "relocated-coherent-o2.json": "eca271415423ca71c84e0a738d894821aa3e8d101f2a20787d3dc9b3de1ffd62",
+    "relocated-coherent-ubsan.json": "a7054df94ded0d14c969abe9dc683a44342b84691f308d83d157514c0f076770",
+    "compat076.json": "2225f3fe805a6625b3bbc0b11277fe743d45d01584a24ef03ac72d0aca80787e",
+    "compat081.json": "7458c0ae4223d7579994de904cdd8439cc74d7cdeb2e2c321c3dd47e039c79e9",
+    "compat081-ubsan.json": "52ee9013f18b0da51d79a479c50a55c00f2d9b6a8f246a1db5fcec3a2e88ac2e",
+    "compat082.json": "8a9233f566a9a35a8fb0556db0dd4d9685152429f85379836902e7e833b320bc",
+    "compat083-o2.json": "2cd854384a21199ba0d99f536e9d854eff8eeeb38e5704e6b7562bc236bca30b",
+    "compat083-ubsan.json": "86a9705b72f771f1d2fa75b211372a6d981184a03284a2b9b2e77612c42cfc91",
+    "compat084.json": "c1f0a2edc1f006b7119ea941608b0617b0b3f73640858abab31f79a29509d845",
+    "canonical-final-o2.json": "e114894ca705e9cc5d6bd5a6564cf15443f7b489db00ee720c92f1c1a49efbf8",
+    "canonical-final-ubsan.json": "94f2d3082346662cc641b3c3defb549cdc15315e3b1277f7e931a618258237af"
+  },
+  "failed_joins": {
+    "issue": "direct Memory::set left original external program opcode cache stale",
+    "witness": {
+      "test": 10,
+      "model": 1,
+      "outer_steps": 14,
+      "pc": "5200e",
+      "r3": "553e66"
+    },
+    "correction": "DSP::memWriteP for external program aliases; do not patch copied code",
+    "original_failures_retained": true
+  },
+  "scratch_removed": true
+}

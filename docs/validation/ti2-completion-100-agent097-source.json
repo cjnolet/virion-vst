@@ -1,0 +1,91 @@
+{
+  "scope": "Actual56119 and complete uncut564CB source initializer with current canonical resources; C79 dynamic gate zero in full-chain cohort, concrete enabled provider remains099/098 integration",
+  "dependency_commit": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "cohorts": [
+    {
+      "scope": "lfo-sealed",
+      "build": "o2",
+      "scenarios": 12288,
+      "exact_checks": 18313216,
+      "private_receipt": "agent097/lfo-sealed-o2.json",
+      "sha256": "abc0baaedbe2d4f5081e2be4eb7b3f0008188587fd911cdabb01b279a9a28e77",
+      "passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "scope": "lfo-sealed",
+      "build": "ubsan",
+      "scenarios": 12288,
+      "exact_checks": 18313216,
+      "private_receipt": "agent097/lfo-sealed-ubsan.json",
+      "sha256": "cc6e138f933386af2ca63264cf17f319ff140f3505f747e6c0e70512cfdd9496",
+      "passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "scope": "source-sealed",
+      "build": "o2",
+      "scenarios": 4096,
+      "exact_checks": 6644839,
+      "private_receipt": "agent097/source-sealed-o2.json",
+      "sha256": "7687e2fd38b195100001d0cd935c92a718f416701af4b46370126230bebb0973",
+      "passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "scope": "source-sealed",
+      "build": "ubsan",
+      "scenarios": 4096,
+      "exact_checks": 6644839,
+      "private_receipt": "agent097/source-sealed-ubsan.json",
+      "sha256": "f75cff6f620f20f5437755ef5ac704138ad06a33ad358e9ea58239f82b2daa02",
+      "passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    }
+  ],
+  "legacy_compatibility": [
+    {
+      "private_receipt": "agent097/legacy-lfo-final.json",
+      "sha256": "49ea8aa95087309ec1d885070fba176e29a69369ebca14633cae316348f94dd3",
+      "scratch_removed": true,
+      "passed": true
+    },
+    {
+      "private_receipt": "agent097/legacy-oscillator_source_init.json",
+      "sha256": "2f48856ec6d2235fe225cd39980c648fd273563a67ae128236d634c27cacf84c",
+      "scratch_removed": true,
+      "passed": true
+    },
+    {
+      "private_receipt": "agent097/legacy-source_owner.json",
+      "sha256": "52ac63fc799d137066b90697e73cb5bd1abe292f681ec71e181dbe57763efed4",
+      "scratch_removed": true,
+      "passed": true
+    }
+  ],
+  "native_contracts": [
+    "zero processing allocations",
+    "missing memory/context and capacity rollback",
+    "matrix policy rollback",
+    "actual returned registers",
+    "staged-only publication",
+    "independent policy copies"
+  ],
+  "open_integration": [
+    "actualC79-only provider and register effects from099",
+    "normal renderer/compiler graph constructors from098",
+    "Moog/Split/analog and saturation from100"
+  ],
+  "failures_retained": [
+    "lfo-first-o2.json",
+    "source-first-o2.json",
+    "source-built-o2.json",
+    "source-velocity-trace.json",
+    "source-velocity-trace-full.json",
+    "source-mutable-o2.json"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "scope": "Explicit original internal-noise FM callback/source and canonical owner composition; not automatic Single playback",
+  "full_ti2_parity": false,
+  "dsp_lab_pin": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "sources_sha256": {
+    "include/virion/ti2_primary_control_source.hpp": "ff3856b9341aa41e4ea12f3aede8925cec9cac6a4bf5b1cce20a14b5963a0a60",
+    "include/virion/ti2_primary_control_frontend.hpp": "b2f9dfc0090228dff1df7e5f38e97dd0a621988e848bf86d758ebf2a1782d7a1",
+    "include/virion/ti2_primary_word_source.hpp": "9f8e2da670ddb289d02d793fe4d2b4905ea56adec435fa70d610a96669f7493c",
+    "include/virion/ti2_primary_word_ingress.hpp": "1be378b99120e298b3fc47458203071c0723b9f26fcc1a319ae5b8eea907e63c",
+    "include/virion/ti2_primary_coupled_loop.hpp": "1d844181b2771970e351f8b92aa684a49c58d53e478c1f238c5342fee94026ac",
+    "include/virion/ti2_shared_noise_owner.hpp": "b42b3584ab6f5b7621c621e401a31f42277267c23d85821f5708c1eeb19c6cce",
+    "include/virion/ti2_noise_color.hpp": "7dc1e906ceede04347b07c826ed033146698619f15b0527d78ec490ea5df9060",
+    "tests/ti2_primary_coupled_source_test.cpp": "31a9f95a3ed9a7d04c025602444e7f6dd87f2c6df11cbbe472c857d0797f5ce5",
+    "research/check_primary_coupled_source.py": "ae19c865b0ee98376fb2cdfe8082a95380bcf75c35826e302fade12d5c205a5e"
+  },
+  "private_receipts_sha256": {
+    "primary-noise-fm-final.json": "970b86dc45a16641b207def63a37fee810679b7965a242f93053b318c8f345b8",
+    "noise-selector-publication-final.json": "e86221b9e203cdfe0092d8756480c304add3d4b957d0aa5e1d3f2e11ed5a5642",
+    "noise-fm-native/receipt.json": "955a4d5931b776aff6044b8beb806abce6300164014e01eb0244b85c5508123e"
+  },
+  "original_per_build": {
+    "frontend_source_visits": 16384,
+    "frontend_source_compared_words": 28180480,
+    "independent_vector_visits": 16384,
+    "independent_vector_words": 6422528,
+    "max_word_error": 0,
+    "mmu_mappings_per_process": 1,
+    "stderr": ""
+  },
+  "builds": [
+    "O2",
+    "O1+UBSan"
+  ],
+  "native_source_noise_suites_per_build": 7,
+  "processing_allocations": 0,
+  "scratch_removed": true,
+  "failures_retained": [
+    "old unsupported-status expectations",
+    "aggregate optional initializer strict-warning build failure"
+  ]
+}

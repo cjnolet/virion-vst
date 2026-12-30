@@ -1,0 +1,50 @@
+{
+  "scope": "Original20envelope receiver laws, shared descriptor/physical sustain ownership, expanded alias/template and physical packing; not full512receiver/audio integration",
+  "baseline_tree": "19738ca6f1a5e28da01505b718e45480772e8ac2",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "requested_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "vcs": "git"
+    }
+  },
+  "source_sha256": "f7021595486d288ce91dcb753e6d1552c41eea03790c1e5bae826f9924dea8a0",
+  "header_sha256": "498129bdefd1c9f2b722a58f2144e9e9c60eb5ad34736f9f974ee55beca62551",
+  "resource_sha256": {
+    "part.bin": "05dbd417f678dadee9e34789bf8eb80a73780f115b87f5cc15c2d6dc5c4627c1",
+    "expanded.bin": "f76699c916744be8c5ab14375f7a71a77fafb32f8c27f16a5439525f5fb5179c",
+    "receivers.bin": "9b6365933a286bc10b3e8530bb9738788ce542a4cd98412adedc7b005f083b60"
+  },
+  "compared_words": 21498368,
+  "max_word_error": 0,
+  "receiver_cases": 65536,
+  "expanded_pool_initializations": 256,
+  "physical_packing_pairs": 4096,
+  "continued_source_filter_visits": 2048,
+  "mmu_mappings": 1,
+  "native_o2": true,
+  "ubsan": true,
+  "allocations_in_processing": 0,
+  "scratch_removed": true,
+  "original_stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 65536 raw envelope receivers, 256 expanded55 alias/template initializations, 4096 physical pack/unpack pairs; 2048 continued raw/source/F1/F2 visits; 21498368 compared words maxerror0\n",
+  "final_receipt_sha256": "9a3be1bc479c65b2b52d554e92994e3aab6f54ea6cde3c889201edf2f67de13e",
+  "limits": [
+    "Not full512receiver coverage or normal Engine integration.",
+    "Original instruction/component composition, not whole two-DSP audio/readback or hardware qualification.",
+    "LFO setter laws and matrix/global source ownership remain separate."
+  ],
+  "driver_sha256": "733895319a546926dd4aa79620b3a98e7a08396bf3e343940fdb95025d5b2db3",
+  "extractor_sha256": "a31d762dd18fe1ca0c829bafa9a453e78aa30898aec6c73718aa54b011c37ab2",
+  "original_libraries_sha256": {
+    "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+    "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+    "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+  },
+  "binary_sha256": {
+    "native-test": "f8eab86c8f214c96090d3a74dd57e1c041093c792e9a848a15abefa11fb85014",
+    "ubsan-test": "8cdba41599c77a09297ca96b61592bc49db691bb55f4d4ac201176159dcabeb1",
+    "original-test": "01a9d188d85736e58e6952b2dbafccbb6291fe3914d22ac106db8ced8cacb272"
+  }
+}

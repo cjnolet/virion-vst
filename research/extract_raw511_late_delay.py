@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Authenticate the unnamed raw511 late MAIN delay against the TI2 loader."""
+from extract_effect_presets import require
+
+def recover(memory):
+ p={**memory['EXTERNAL'],**memory['P']};e=memory['EXTERNAL']
+ anchors={0x5658c:0x54e05,0x5658d:0x566b1,0x5658f:0x5c3d8,0x56592:0x5c344,0x56595:0x5c26d,0x56599:0x5c3d8,0x5659c:0x5c344,0x5659f:0x5c26d,0x565ac:0x4cf000,0x565ad:0x45,0x565af:0x6400,0x565b0:0x2000c8,0x565b1:0x0c1d8f,0x565b8:0x566b1,0x5c295:0x0107ce,0x5c34a:0x64db00,0x5c35a:0x204e00,0x5c375:0x0a7490,0x5c3de:0x56db00}
+ require(all(p.get(a)==w for a,w in anchors.items()),'Unexpected Raw511 implementation');require(e[0x47b52+2*511]==0x565a8,'Unexpected raw511 receiver')
+ return dict(schema='virion-raw511-late-delay-v1',raw=511,callback=0x565a8,producer=0x565ac,capacity=0x565a7,coordinate=0x566b1,writer=0x5c34a,reader=0x5c273,allocator=0x5c3de,frames=64,allocated_memory_required=True,anchors=anchors)

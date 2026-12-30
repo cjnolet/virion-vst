@@ -1,0 +1,152 @@
+{
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "f_image_sha256": "f33b85ed4c95dba4113f0c4354eefcdfcc04f628e4282d0cbb7e5fa9a7eed2fe",
+  "scope": "Original deterministic clock/shared source, countdown, positive shared/clock initialization, P4F701 owner caches, continued receiver/init/global/physical source state; not saw/random/custom callbacks or complete renderer",
+  "source_sha256": "0878b277be57b4eb1547e73a9170426faca8b8b7c53ae3389c2f29543f4ee013",
+  "driver_sha256": "42939ef301f5ea71e14d8320f957d8f5863bde36b20c1627e56e58faefa8bcb2",
+  "dsp_lab": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "requested_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "vcs": "git"
+    }
+  },
+  "checks": [
+    {
+      "name": "native-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "binary_sha256": "b5766b80b8cf014d3a14d374f0c366a430267cafe6a8b8be4870e3631a118574"
+    },
+    {
+      "name": "native-test",
+      "exit": 0,
+      "stdout": "PASS clock/shared init, canonical owner projections, atomic rejection, legacy signed24 flag store and no allocation\n",
+      "stderr": ""
+    },
+    {
+      "name": "native-ti2_lfo_word_source_test-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "binary_sha256": "afd00ef07ce0a35f0e924d3956c8d390ae75f3c45455b90ba248c0edb06c245c"
+    },
+    {
+      "name": "native-ti2_lfo_word_source_test-test",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "native-ti2_source_owner_test-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "binary_sha256": "b46b997a7d906976adca714a2419e4ab5d9b76d9e636e5da14ff19198e303535"
+    },
+    {
+      "name": "native-ti2_source_owner_test-test",
+      "exit": 0,
+      "stdout": "PASS original source-owner initialization/release/service/controls, zero allocations, unsupported branch atomicity\n",
+      "stderr": ""
+    },
+    {
+      "name": "native-ubsan-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "binary_sha256": "310b405b39051831f6c267824cf3617fcec7182b4579aefd8f66beebe097f4c2"
+    },
+    {
+      "name": "native-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS clock/shared init, canonical owner projections, atomic rejection, legacy signed24 flag store and no allocation\n",
+      "stderr": ""
+    },
+    {
+      "name": "native-ubsan-ti2_lfo_word_source_test-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "binary_sha256": "25e751254d3af3e80830b53f05155b6a99c515a547a189a698e82242f3364255"
+    },
+    {
+      "name": "native-ubsan-ti2_lfo_word_source_test-test",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "native-ubsan-ti2_source_owner_test-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "binary_sha256": "b48e6eb4396b66a636395ae7e9abcd3e346b71699af1571b20d9b5a52dc43eb8"
+    },
+    {
+      "name": "native-ubsan-ti2_source_owner_test-test",
+      "exit": 0,
+      "stdout": "PASS original source-owner initialization/release/service/controls, zero allocations, unsupported branch atomicity\n",
+      "stderr": ""
+    },
+    {
+      "name": "original-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "binary_sha256": "f96502d7ba304f2de86891ef0171cf0885f692dde948116cd991d74ac55dc4e8"
+    },
+    {
+      "name": "original-test",
+      "exit": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 131072 original clock/shared descriptor audio visits + 32768 original clocked/unshared/positive-shared initializer visits + 8192 persistent shared P4F701 owner visits + 8192 continued receiver/init/shared/physical source visits 13812736 words maxerror0\n",
+      "stderr": ""
+    },
+    {
+      "name": "original-ubsan-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "binary_sha256": "9b86bae65493a611d92553866dfb281156fb4ba9fe0d7069a7ab22cd8105083c"
+    },
+    {
+      "name": "original-ubsan-test",
+      "exit": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 131072 original clock/shared descriptor audio visits + 32768 original clocked/unshared/positive-shared initializer visits + 8192 persistent shared P4F701 owner visits + 8192 continued receiver/init/shared/physical source visits 13812736 words maxerror0\n",
+      "stderr": ""
+    }
+  ],
+  "headers_sha256": {
+    "ti2_lfo_clock_source.hpp": "ac09570b2b29e203f5960bc5ca3db95465404667b70210d1cb9743d4aae8338f",
+    "ti2_lfo_clock_owner.hpp": "2dfb41f243c970f22bb3744b3e0dd6d47a7225cf96c18939cf167416dbc1c170",
+    "ti2_lfo_word_source.hpp": "592985e97288115842c6f3e978a9bec7cf7e911eaad48333a325dca702b18fe4",
+    "ti2_source_owner.hpp": "03857d082e84c627d26b7740a19e1cd3b86c806a7359965e99c8999444687f2b",
+    "ti2_lfo_control_owner.hpp": "7ca0f171b9ea0f399cc6742a6f90095813814b306e7710364829a7dfb479a7a6"
+  },
+  "native_test_sha256": "f1b5ea0b30b5ccf1d62c4ba7482d09fb06ec707a25b69871d8a1fc98999c9ae6",
+  "resources_sha256": {
+    "control.bin": "f328fd4aa6c1194e2c35645198eb772e638e480beadf7966817c3efd0a3d331b",
+    "metadata.bin": "9b6365933a286bc10b3e8530bb9738788ce542a4cd98412adedc7b005f083b60"
+  },
+  "original_libraries_sha256": {
+    "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+    "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+    "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+  },
+  "scratch_removed": true,
+  "baseline_staged_tree": "289d42873aec6d68b2ec735e4113cf49bff93dda",
+  "comparison_words_per_original_run": 13812736,
+  "mmu_mappings": {
+    "original-test": 1,
+    "original-ubsan-test": 1
+  },
+  "private_failure_receipts": {
+    "full-flags-failure.json": "081a0a11670e8c04fbece5ae2c521a1a1e327c71182644c8175acf35069b3eb3",
+    "full-flags-trace.json": "f88b7f85eea35796a590aed1a2ca532d37bfce8adb766025076912b141fe8664",
+    "initialize-mmu.json": "38b836fc6a642dc22593bcc32928e82a6cc1e9639fd5e50a3257218442cd70e9",
+    "clock-first.json": "afe09748320dd61608a905e56d762ce00bbbc1400ed7fc41420fa04822aa7b58"
+  },
+  "verified_removed_owned_workspaces": 10
+}

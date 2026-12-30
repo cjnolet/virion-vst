@@ -36,6 +36,8 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
 #define VIRION_FIELD(field) visit(#field, patch.field)
     if (advanced) {
         VIRION_FIELD(keyMode);
+        VIRION_FIELD(ti2ControlSmoothMode);
+        VIRION_FIELD(ti2PatchVolumeControls);VIRION_FIELD(ti2PatchVolumeRaw);
         VIRION_FIELD(filter1EnvelopeOctaves);
         VIRION_FIELD(filter2EnvelopeOctaves);
         VIRION_FIELD(filter1EnvelopePositive);
@@ -187,6 +189,8 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
     }
 }
 inline bool validDiscreteField(const std::string& name, double value) {
+    if(name=="ti2ControlSmoothMode")return value>=0 && value<=20 && value==std::floor(value);
+    if(name=="ti2PatchVolumeRaw")return value>=0 && value<=127 && value==std::floor(value);
     if (name == "keyMode") return value >= 0 && value <= 5 && std::floor(value) == value;
     if (name == "matrixMode") return value >= 0 && value <= int(MatrixMode::native) && std::floor(value)==value;
     if (name == "tiModulation.portamento" || name == "tiModulation.bendUp" || name == "tiModulation.bendDown")
@@ -294,6 +298,9 @@ inline const std::map<std::string,double>& sparsePresetDefaults() {
         double value;
         while(input>>key>>value) values.emplace(key,value);
         values.emplace("keyMode",0);
+        values.emplace("ti2ControlSmoothMode",0);
+        values.emplace("ti2PatchVolumeControls",0);
+        values.emplace("ti2PatchVolumeRaw",127);
         values.emplace("oscillator3Routing",0);
         values.emplace("ti2Filter1CarrierHz",0);
         values.emplace("tiModulation.shapeVelocity0",64);
@@ -449,6 +456,9 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
             if(!seen.count(key))--expected;
     }
     if (advanced && !seen.count("keyMode")) --expected;
+    if (advanced && !seen.count("ti2ControlSmoothMode")) --expected;
+    if (advanced && !seen.count("ti2PatchVolumeControls") && !seen.count("ti2PatchVolumeRaw"))expected-=2;
+    else if (advanced && seen.count("ti2PatchVolumeControls")!=seen.count("ti2PatchVolumeRaw"))return fail("Incomplete TI2 Patch Volume provenance");
     if (advanced && !seen.count("matrixMode")) --expected;
     if (advanced && !seen.count("oscillator3Routing")) --expected;
     if (advanced && !seen.count("subWaveform")) --expected;

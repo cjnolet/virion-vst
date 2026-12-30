@@ -1,0 +1,21 @@
+{
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "scope": "Original phase-cache and shared random helper instruction differential; not full initialization or audio",
+  "seed": 350035,
+  "source_sha256": {
+    "include/virion/ti2_phase_history.hpp": "a130d452d5c2b2ba08ddd7a45695625a3fb44a7a2323a1dbc6e0743d6f2d1f6c",
+    "comparison/reference/phase_history_check.cpp": "27f7f329285b5c7e9a061a33919283554038b7d2074095e2498879bf861e9e49",
+    "tests/ti2_phase_history_test.cpp": "8fe4dedf7826eb17bdfe46d798944c35d0e1e86f2d67adabc0f7c40e0993031c"
+  },
+  "binary_sha256": "026315d7f672a8355b84ccdf69215f80995665c316d46853c848277eb60f664c",
+  "mmu_mappings": 1,
+  "scratch_removed": true,
+  "original_releases": 65536,
+  "original_admissions": 65536,
+  "original_random_calls": 65536,
+  "original_resets": 1024,
+  "maximum_word_error": 0,
+  "native_o2": "pass",
+  "native_ubsan": "pass",
+  "native_allocations": 0
+}

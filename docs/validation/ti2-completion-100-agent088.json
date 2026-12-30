@@ -1,0 +1,246 @@
+{
+  "scope": "Original source models0\u20137 descriptor compiler component and real bootstrap/code-loader join; not complete normal renderer",
+  "cases_per_build": 5376,
+  "exact_comparisons_per_build": 292683592,
+  "max_error": 0,
+  "actual_bootstrap_allocations": 640,
+  "real_loader_calls": 1174,
+  "real_loader_misses": 562,
+  "constructor_alias_cases": 2048,
+  "native_allocation_free_visits": 512,
+  "cohorts": [
+    {
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "f_image_sha256": "f33b85ed4c95dba4113f0c4354eefcdfcc04f628e4282d0cbb7e5fa9a7eed2fe",
+      "ubsan": false,
+      "source_sha256": {
+        "include/virion/ti2_descriptor_compiler.hpp": "4001bb840687bf3a19c2aad1f178335449ad6730846ea8b43bf2de4548517440",
+        "include/virion/ti2_source_bindings.hpp": "6c636d69f203604330d9209bd7158cdf6860bbbe5b5e7cb8b6aaba26c9e662ce",
+        "include/virion/ti2_source_binding_resources.hpp": "e2d04f7bcc108c355e4a9e8b7fc410cab173e522ec65de5305845e379dc33dab",
+        "include/virion/ti2_program_code_relocation.hpp": "67a97c845af24a576c3d2876423e92435a50ce79dbb2de3d4c57d50a89453421",
+        "include/virion/ti2_resource_completion.hpp": "2875832c071dabb09eac10d83c2aeed161203f16f15d645db3127d3a0403942a",
+        "comparison/reference/descriptor_compiler_check.cpp": "63ba317693a017e17a797664eb4a3fadbbcc89e9d5cfdbb33da4764b6ee8ff58",
+        "tests/ti2_descriptor_compiler_test.cpp": "423fd90b223084738655a1c47852c769bb6778799812de20067377a4e5b83537",
+        "research/check_descriptor_compiler.py": "3197d995d8bb56b38fbe3d3d9c0c59f1819b65fb096ab6ccb137c253e6d46e4b"
+      },
+      "source_stable": true,
+      "shared_headers_sha256": {
+        "runtime_memory.hpp": "cc7672e7f5d73645b093593c638bd003b87cbe9120a448dd6e215a740ee6cac6",
+        "runtime_integer.hpp": "4a0b6c4678f182580b98d7e7e8c677414eb2dd018e817fc8e7cd23b7a685ee0c",
+        "words.hpp": "ae1f633a277602cb2291b300171c0b476c5efa4f9b4a0ccf5cea8fb3b8663433"
+      },
+      "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+      "original_library_sha256": {
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+      },
+      "original_binary_sha256": "f77abeaf29e235c47205234ba8e25c6f6a1f88d7e6c124715a9f0b9843d48bba",
+      "native_binary_sha256": "e34c10786c248636a1ea55eb8c35bd4bf765cc53c6e8cd83c2fddea3487159bf",
+      "seed_sha256": "423aa5fd7c8389e91d7e408eec588f2fffb388f3e0880169af1f704651f6dccc",
+      "resource_sha256": "e78b3b99ed74f7e36efb070cb864269cb2c8327829762336e197d49fa14e1bc5",
+      "source_binding_resource": {
+        "source_count": 8,
+        "argument_count": 13,
+        "template_sha256": {
+          "0": "157c950e69465db71ed1624ffbb4d0f2309fa318850bfd1c21ff3131a78fc3ef",
+          "1": "d3d9dd81de76d4f5fe2d9697df43f991d3d197ab8d43fa76c224c021d2fe0406",
+          "2": "9279cdceff54c475a66aefa156d948c38beff27e006586cc4801b39fc4a77bfb",
+          "3": "a6d6fa8ad678d335e4c4abf84e3ba280627ab2a25997e231031b052d7bddb0fc",
+          "4": "66704fc92b226ac6884f0854c92e671a87b53a4ef8dc79e5b726439cc67f4f83",
+          "5": "d948ac1fae2a8abbe46d5c0556ead46ac142b00eb5fba1ace4ded030f51b57db",
+          "6": "8bef510eac424b4ead724258c44fda77486040c152616e0675d05496bba965c1",
+          "7": "97817124a83eea1c6951f3c53a71742182fe0024e7fac9a74bd37babe6a51b18"
+        },
+        "scope": "Actual port binding/finalization source templates; complete descriptor compilation, liveness allocation and decoded-wave bootstrap are separate"
+      },
+      "dsp_lab": {
+        "url": "https://github.com/freqheads/dsp-lab.git",
+        "vcs_info": {
+          "commit_id": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+          "requested_revision": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+          "vcs": "git"
+        }
+      },
+      "scratch_removed": true,
+      "private_receipt_sha256": "f2c47a4e76a9a6776e97476dd74b6c4a149164c6997e65e3535f4d5cf6525031",
+      "checks": [
+        {
+          "name": "original-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS descriptor census/physical/global publication cases=5376 bootstrapAllocations=640 bootstrapMisses=0 realLoaderCalls=1174 realLoaderMisses=562 constructorAliasCases=2048 checks=292683592 maxError=0\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "da8e5581b255a69c2926a08f590043dc080a56dc72a6892bb07270b74166320d",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "native-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "native-contract",
+          "exit": 0,
+          "stdout": "PASS original descriptor constructor emission, reference census, scalar/vector lifetimes, global deduplication, preserved immediates, guarded relocation, transaction rollback and512 allocation-free visits\n",
+          "stderr": ""
+        },
+        {
+          "name": "native-private-resource",
+          "exit": 0,
+          "stdout": "PASS original descriptor constructor emission, reference census, scalar/vector lifetimes, global deduplication, preserved immediates, guarded relocation, transaction rollback and512 allocation-free visits\n",
+          "stderr": ""
+        },
+        {
+          "name": "binding-native-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "binding-native",
+          "exit": 0,
+          "stdout": "Authenticated resource fixture; PASS source model0\u20137 binding resources, literal positive immediates, symbolic tag rules, atomic failure/copy and zero allocations\n",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "f_image_sha256": "f33b85ed4c95dba4113f0c4354eefcdfcc04f628e4282d0cbb7e5fa9a7eed2fe",
+      "ubsan": true,
+      "source_sha256": {
+        "include/virion/ti2_descriptor_compiler.hpp": "4001bb840687bf3a19c2aad1f178335449ad6730846ea8b43bf2de4548517440",
+        "include/virion/ti2_source_bindings.hpp": "6c636d69f203604330d9209bd7158cdf6860bbbe5b5e7cb8b6aaba26c9e662ce",
+        "include/virion/ti2_source_binding_resources.hpp": "e2d04f7bcc108c355e4a9e8b7fc410cab173e522ec65de5305845e379dc33dab",
+        "include/virion/ti2_program_code_relocation.hpp": "67a97c845af24a576c3d2876423e92435a50ce79dbb2de3d4c57d50a89453421",
+        "include/virion/ti2_resource_completion.hpp": "2875832c071dabb09eac10d83c2aeed161203f16f15d645db3127d3a0403942a",
+        "comparison/reference/descriptor_compiler_check.cpp": "63ba317693a017e17a797664eb4a3fadbbcc89e9d5cfdbb33da4764b6ee8ff58",
+        "tests/ti2_descriptor_compiler_test.cpp": "423fd90b223084738655a1c47852c769bb6778799812de20067377a4e5b83537",
+        "research/check_descriptor_compiler.py": "3197d995d8bb56b38fbe3d3d9c0c59f1819b65fb096ab6ccb137c253e6d46e4b"
+      },
+      "source_stable": true,
+      "shared_headers_sha256": {
+        "runtime_memory.hpp": "cc7672e7f5d73645b093593c638bd003b87cbe9120a448dd6e215a740ee6cac6",
+        "runtime_integer.hpp": "4a0b6c4678f182580b98d7e7e8c677414eb2dd018e817fc8e7cd23b7a685ee0c",
+        "words.hpp": "ae1f633a277602cb2291b300171c0b476c5efa4f9b4a0ccf5cea8fb3b8663433"
+      },
+      "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+      "original_library_sha256": {
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+      },
+      "original_binary_sha256": "4bcf910db736f75ade244c222adaa05df7b5a0431ba751d7d999b3795f07b9e1",
+      "native_binary_sha256": "e917b5ef6dde593d762462fa14daf03417a5bb28f20850de0a9c0867cf76f518",
+      "seed_sha256": "423aa5fd7c8389e91d7e408eec588f2fffb388f3e0880169af1f704651f6dccc",
+      "resource_sha256": "e78b3b99ed74f7e36efb070cb864269cb2c8327829762336e197d49fa14e1bc5",
+      "source_binding_resource": {
+        "source_count": 8,
+        "argument_count": 13,
+        "template_sha256": {
+          "0": "157c950e69465db71ed1624ffbb4d0f2309fa318850bfd1c21ff3131a78fc3ef",
+          "1": "d3d9dd81de76d4f5fe2d9697df43f991d3d197ab8d43fa76c224c021d2fe0406",
+          "2": "9279cdceff54c475a66aefa156d948c38beff27e006586cc4801b39fc4a77bfb",
+          "3": "a6d6fa8ad678d335e4c4abf84e3ba280627ab2a25997e231031b052d7bddb0fc",
+          "4": "66704fc92b226ac6884f0854c92e671a87b53a4ef8dc79e5b726439cc67f4f83",
+          "5": "d948ac1fae2a8abbe46d5c0556ead46ac142b00eb5fba1ace4ded030f51b57db",
+          "6": "8bef510eac424b4ead724258c44fda77486040c152616e0675d05496bba965c1",
+          "7": "97817124a83eea1c6951f3c53a71742182fe0024e7fac9a74bd37babe6a51b18"
+        },
+        "scope": "Actual port binding/finalization source templates; complete descriptor compilation, liveness allocation and decoded-wave bootstrap are separate"
+      },
+      "dsp_lab": {
+        "url": "https://github.com/freqheads/dsp-lab.git",
+        "vcs_info": {
+          "commit_id": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+          "requested_revision": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+          "vcs": "git"
+        }
+      },
+      "scratch_removed": true,
+      "private_receipt_sha256": "f87d35acdd78ee8ce137fb1531ed8cbd423bbd89976ef5790b81a9aaafc4999b",
+      "checks": [
+        {
+          "name": "original-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS descriptor census/physical/global publication cases=5376 bootstrapAllocations=640 bootstrapMisses=0 realLoaderCalls=1174 realLoaderMisses=562 constructorAliasCases=2048 checks=292683592 maxError=0\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "da8e5581b255a69c2926a08f590043dc080a56dc72a6892bb07270b74166320d",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "native-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "native-contract",
+          "exit": 0,
+          "stdout": "PASS original descriptor constructor emission, reference census, scalar/vector lifetimes, global deduplication, preserved immediates, guarded relocation, transaction rollback and512 allocation-free visits\n",
+          "stderr": ""
+        },
+        {
+          "name": "native-private-resource",
+          "exit": 0,
+          "stdout": "PASS original descriptor constructor emission, reference census, scalar/vector lifetimes, global deduplication, preserved immediates, guarded relocation, transaction rollback and512 allocation-free visits\n",
+          "stderr": ""
+        },
+        {
+          "name": "binding-native-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "binding-native",
+          "exit": 0,
+          "stdout": "Authenticated resource fixture; PASS source model0\u20137 binding resources, literal positive immediates, symbolic tag rules, atomic failure/copy and zero allocations\n",
+          "stderr": ""
+        }
+      ]
+    }
+  ],
+  "private_cleanup": {
+    "raw_disassemblies": 45,
+    "replay_verified": true,
+    "removed": true,
+    "inventory_sha256": "61633a6558eee177b19146e505928dfebe2951d5df4ab988182e9b3167e7fc20",
+    "cleanup_receipt_sha256": "dc75eeea40b2b95256685d11164a63039f9354d2728c58f063e2c6a95a6753cb"
+  },
+  "retained_failures": [
+    "lexical hex-token compile error corrected",
+    "runtime variable shadow corrected",
+    "class0 RTS no-op corrected",
+    "free start/current-end owner corrected",
+    "unchecked allocator DEBUG exhaustion rejected",
+    "invalid arbitrary unused-M1 fixture rejected and corrected",
+    "sandbox MMU fallback rejected",
+    "one-second command timeout before workspace extraction completed"
+  ],
+  "remaining": [
+    "full551AA allocation/two-scan orchestration",
+    "compiler scheduling/cache ownership/retirement",
+    "normal MIDI/full-preset renderer admission",
+    "ARM/device qualification"
+  ]
+}

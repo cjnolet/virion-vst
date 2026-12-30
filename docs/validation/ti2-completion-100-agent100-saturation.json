@@ -1,0 +1,31 @@
+{
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dependency_install": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "22502a639b0f92634b7be846572f1e33f7096d29",
+      "requested_revision": "22502a639b0f92634b7be846572f1e33f7096d29",
+      "vcs": "git"
+    }
+  },
+  "scratch_removed": true,
+  "scope": "All fourteen Single-mode voice saturation modes, explicit original callback entry and B5B dispatcher; original registers and current mutable words",
+  "scenarios": 8192,
+  "exact_checks": 6384260,
+  "max_error": 0,
+  "optimization": [
+    "O2",
+    "O1 UBSan"
+  ],
+  "source_sha256": {
+    "include/virion/ti2_canonical_voice_saturation.hpp": "fcd47059742e1cc43a130b023e1d0fcec0d817ca948c4be72f495528a9a436dc",
+    "comparison/reference/canonical_voice_saturation_check.cpp": "547a5665d5b019d0b207cd2e94f83df167375a4a325284946207e04329fb6cd4",
+    "research/check_canonical_voice_saturation.py": "89328b068f454907576676f06691605ff357daac61d9214dcd1397d78588b8ff",
+    "tests/ti2_canonical_voice_saturation_test.cpp": "948bec241108e6017d4d9daf313f24c4dddbea2cf351bde94cf5be9ad874be38"
+  },
+  "retained_failures": [
+    "rate reducer conditional instructions preserve CCR",
+    "missing dispatcher error must not become unsupported callback"
+  ],
+  "boundary": "SR0 entry; R/M/N and X/Y data and A/B returned; flags and stack excluded; full renderer qualification separate"
+}

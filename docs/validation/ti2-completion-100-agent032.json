@@ -1,0 +1,99 @@
+{
+  "investigator": "/root/agent032_word_fx_output",
+  "base_tree": "5e1c09102658b3214ad32ff23e2a99754d996786",
+  "status": "partial original graph/output consumer; not normal MIDI Single completion",
+  "dsp_lab": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "original": {
+    "mmu_mappings": 1,
+    "faults": 0,
+    "prefix_vectors": 4096,
+    "audio_words": 524288,
+    "post_watch_gate_cases": 131072,
+    "cached_gate_cases": 131072,
+    "maximum_word_error": 0
+  },
+  "native_cases": [
+    {
+      "name": "output",
+      "stage": "build",
+      "exit_code": 0
+    },
+    {
+      "name": "output",
+      "stage": "run",
+      "exit_code": 0
+    },
+    {
+      "name": "plan-resource",
+      "stage": "build",
+      "exit_code": 0
+    },
+    {
+      "name": "plan-resource",
+      "stage": "run",
+      "exit_code": 0
+    },
+    {
+      "name": "output-ubsan",
+      "stage": "build",
+      "exit_code": 0
+    },
+    {
+      "name": "output-ubsan",
+      "stage": "run",
+      "exit_code": 0
+    },
+    {
+      "name": "engine-bus",
+      "stage": "build",
+      "exit_code": 0
+    },
+    {
+      "name": "engine-bus",
+      "stage": "run",
+      "exit_code": 0
+    },
+    {
+      "name": "postmix",
+      "stage": "build",
+      "exit_code": 0
+    },
+    {
+      "name": "postmix",
+      "stage": "run",
+      "exit_code": 0
+    },
+    {
+      "name": "matrix",
+      "stage": "build",
+      "exit_code": 0
+    },
+    {
+      "name": "matrix",
+      "stage": "run",
+      "exit_code": 0
+    },
+    {
+      "name": "combined-copy",
+      "stage": "build",
+      "exit_code": 0
+    },
+    {
+      "name": "combined-copy",
+      "stage": "run",
+      "exit_code": 0
+    }
+  ],
+  "source_sha256": {
+    "include/virion/Engine.hpp": "0eb7d48192568b5ab9161f4ece2370f1789bbc8ef7433e0e9b953b647b5cbf08",
+    "include/virion/ti2_word_output_resources.hpp": "24214ebf6e21f1cff8ef6c5ca3fa4762124f04051038f50ba6d6fe4ef826c806",
+    "include/virion/ti2_word_output_runtime.hpp": "0476a2ddc8d2707fac5a79886c512fe5fb37fee01fc759e4be005f17295d0bf4",
+    "tests/ti2_word_output_test.cpp": "4feace27ad12982650810dc5293d3e707dadea042f86c93526137ce796b3e23e",
+    "include/virion/ti2_word_output_plan.hpp": "2d871f01fdbafa388563e5bcdf182705e5ccabd1aa61c7d929e8a2815b101538",
+    "include/virion/ti2_engine_word_output_pending.hpp": "0a5f604c26dd21d063875b482896dbe251391b7ab4a1bf0ef48a9ef1ff0b1ff2"
+  },
+  "cleanup_verified": true,
+  "additional_latency_frames": 0,
+  "full_reference_qualified": false,
+  "ordinary_source_qualified": false
+}

@@ -1,0 +1,246 @@
+{
+  "scope": "Original complete shared/colored/white/Split/noise-FM-reuse source visits, exact coefficient/filter laws and canonical37/39 receivers; not oscillator-FM6BC or automatic renderer",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "requested_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "vcs": "git"
+    }
+  },
+  "source_sha256": {
+    "include/virion/ti2_noise_color.hpp": "8cee9772f5e1f006793b67e555fcaab1d6282b3ea4de3325dc3c0c816bf8adc1",
+    "include/virion/ti2_noise_control_owner.hpp": "acbb992900b73c76583927893d0ca1e8c5ffcd850d5b08be043d08749c21d2d0",
+    "include/virion/ti2_shared_noise_owner.hpp": "31e64e72c17210eb8e78259ee8dfa202b94c5c0dab082dced807e33da0bff365",
+    "include/virion/ti2_source_owner.hpp": "6874d2f6b9ac5e525408fdcaf480072f81f1559b505cb05a7e2fd208f995a827",
+    "research/check_noise_color.py": "d88ff9dfb89ec270cb090f41732b97b3d459e6c58e564beed98b80d383cda8d5",
+    "research/extract_noise_color.py": "f5f9ce3858c530ab25fcd55f25ae86bc5485ac8d1abfb0ddb1a520c1e77ead64",
+    "comparison/reference/noise_color_owner_check.cpp": "78d35105e3f16fcef740d24b04d8c8f32bb43b36be7c74ff63ea4eb42e856767",
+    "comparison/reference/noise_control_owner_check.cpp": "a5eb56713531afeae4f10cd12524d7354894427df5cf86d5cb5e7b41cfc4fc00",
+    "tests/ti2_noise_color_test.cpp": "d48274c532b03c9c20391e572f1f299ebe67cd4af5e55fffe70b043ac071cc3d"
+  },
+  "rate_contexts": {
+    "44100": {
+      "sha256": "8876da2c518c5d14a175aefb408e8430c70cbe1c9b5d33b642b82f1df3733861",
+      "snapshots": 4,
+      "mmu_mappings": 2,
+      "emulator_faults": 0
+    },
+    "48000": {
+      "sha256": "21e8f4a4dbb86d4871b56b96ce03dd990796a003aa5fa1d159ef59e79374d920",
+      "snapshots": 4,
+      "mmu_mappings": 2,
+      "emulator_faults": 0
+    }
+  },
+  "resource_sha256": {
+    "noise.bin": "3ac08e78dcd1baacbcd39bdf9647a317161a156a2f88d00edc7c14845c56c54a",
+    "receivers.bin": "9b6365933a286bc10b3e8530bb9738788ce542a4cd98412adedc7b005f083b60"
+  },
+  "original_libraries_sha256": {
+    "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+    "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+    "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+  },
+  "scratch_removed": true,
+  "agent": 57,
+  "identity": "/root/agent057_colored_noise",
+  "base_tree": "8815ab7e1ea3509e96a285635626a5b72894049d",
+  "private_receipt_sha256": "118cf2a244193562c4b594200ab02c5c21c7ecde3bd81941512c1c30d181a6b3",
+  "new_exact_words_per_optimization": 162807808,
+  "legacy_white_words_per_optimization": 21527744,
+  "maximum_word_error": 0,
+  "original_optimizations": [
+    "O2",
+    "O1 UBSan"
+  ],
+  "coefficient_vectors": 16384,
+  "coefficient_prefixes": 524288,
+  "full_source_visits": 32768,
+  "canonical_receiver_visits": 147456,
+  "amount_law_cases": 131072,
+  "allocation_iterations": 2048,
+  "processing_allocations": 0,
+  "legacy_oracle_unchanged": true,
+  "legacy_oracle_sha256": "caba8f96f4af96aa91d5535fbae752b010ca68658fb228337eaeb13f7ed737e4",
+  "limits": [
+    "Automatic source/scheduler/worker ownership and complete renderer integration remain required.",
+    "The6BC noise-cache reuse path is qualified; the oscillatorFM6BC body is separate.",
+    "No full preset, physical TI2 or MPC performance claim."
+  ],
+  "checks": [
+    {
+      "name": "ti2_noise_color-o2-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ti2_noise_color-o2-test",
+      "exit": 0,
+      "results": [
+        "PASS colored-noise resources, original midpoint/LP-history law, shared/Split/6BC ownership, canonical receivers, atomicity and zero allocations"
+      ]
+    },
+    {
+      "name": "ti2_shared_noise_owner-o2-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ti2_shared_noise_owner-o2-test",
+      "exit": 0,
+      "results": [
+        "PASS shared noise ownership, phase wrap, exact64-cell clear, zero-amount null, rollback and zero allocations"
+      ]
+    },
+    {
+      "name": "ti2_phase_history-o2-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ti2_phase_history-o2-test",
+      "exit": 0,
+      "results": [
+        "PASS original phase-cache lifecycle, strict tie order, saturation, external destination, explicit random ownership and allocation-free calls"
+      ]
+    },
+    {
+      "name": "ti2_source_owner-o2-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ti2_source_owner-o2-test",
+      "exit": 0,
+      "results": [
+        "PASS original source-owner initialization/release/service/controls, zero allocations, unsupported branch atomicity"
+      ]
+    },
+    {
+      "name": "noise_color_owner-o2-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "noise_color_owner-o2-original",
+      "exit": 0,
+      "results": [
+        "PASS shared_visits=32768 global=4682 colored=4681 mix=4681 split=4681 reused=4681 zero=4681 initializer=4681",
+        "PASS coefficient_prefixes=524288 exact_fraction_ranges=4 rates=2",
+        "PASS vectors=16384 low=8223 high=8161 amount_receivers=131072 words=56197120 max_word_error=0 seed=570057"
+      ]
+    },
+    {
+      "name": "noise_control_owner-o2-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "noise_control_owner-o2-original",
+      "exit": 0,
+      "results": [
+        "PASS receiver_visits=147456 authored_values=128 exhaustive_high_fraction_both_axes=65536 canonical_words=106610688 max_word_error=0 seed=570059"
+      ]
+    },
+    {
+      "name": "shared_noise_owner-o2-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "shared_noise_owner-o2-original",
+      "exit": 0,
+      "results": [
+        "PASS operations=32768 phase=6554 clear=6554 feedback_external=6554 feedback_inplace=6553 white_mix=6553 checked_words=21527744 max_word_error=0 seed=560056"
+      ]
+    },
+    {
+      "name": "ti2_noise_color-ubsan-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ti2_noise_color-ubsan-test",
+      "exit": 0,
+      "results": [
+        "PASS colored-noise resources, original midpoint/LP-history law, shared/Split/6BC ownership, canonical receivers, atomicity and zero allocations"
+      ]
+    },
+    {
+      "name": "ti2_shared_noise_owner-ubsan-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ti2_shared_noise_owner-ubsan-test",
+      "exit": 0,
+      "results": [
+        "PASS shared noise ownership, phase wrap, exact64-cell clear, zero-amount null, rollback and zero allocations"
+      ]
+    },
+    {
+      "name": "ti2_phase_history-ubsan-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ti2_phase_history-ubsan-test",
+      "exit": 0,
+      "results": [
+        "PASS original phase-cache lifecycle, strict tie order, saturation, external destination, explicit random ownership and allocation-free calls"
+      ]
+    },
+    {
+      "name": "ti2_source_owner-ubsan-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "ti2_source_owner-ubsan-test",
+      "exit": 0,
+      "results": [
+        "PASS original source-owner initialization/release/service/controls, zero allocations, unsupported branch atomicity"
+      ]
+    },
+    {
+      "name": "noise_color_owner-ubsan-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "noise_color_owner-ubsan-original",
+      "exit": 0,
+      "results": [
+        "PASS shared_visits=32768 global=4682 colored=4681 mix=4681 split=4681 reused=4681 zero=4681 initializer=4681",
+        "PASS coefficient_prefixes=524288 exact_fraction_ranges=4 rates=2",
+        "PASS vectors=16384 low=8223 high=8161 amount_receivers=131072 words=56197120 max_word_error=0 seed=570057"
+      ]
+    },
+    {
+      "name": "noise_control_owner-ubsan-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "noise_control_owner-ubsan-original",
+      "exit": 0,
+      "results": [
+        "PASS receiver_visits=147456 authored_values=128 exhaustive_high_fraction_both_axes=65536 canonical_words=106610688 max_word_error=0 seed=570059"
+      ]
+    },
+    {
+      "name": "shared_noise_owner-ubsan-build",
+      "exit": 0,
+      "results": []
+    },
+    {
+      "name": "shared_noise_owner-ubsan-original",
+      "exit": 0,
+      "results": [
+        "PASS operations=32768 phase=6554 clear=6554 feedback_external=6554 feedback_inplace=6553 white_mix=6553 checked_words=21527744 max_word_error=0 seed=560056"
+      ]
+    }
+  ]
+}

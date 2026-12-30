@@ -1,0 +1,43 @@
+{
+  "scope": "Original program-cache allocation, descriptor loading and bootstrap; not complete renderer or hardware parity",
+  "dependency": "cfa5e042513a51581ed205c051ff0a9b3a9352dc",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "checks_per_build": 103769600,
+  "contexts": {
+    "loader": 2048,
+    "loaded": 1861,
+    "genuine_misses": 187,
+    "bootstrap": 128,
+    "catalog_calls": 8064
+  },
+  "modes": [
+    "O2",
+    "O1+UBSan"
+  ],
+  "passed": true,
+  "mmu": "Genuine interpreter mappings, no faults/stderr",
+  "native": [
+    "Synthetic and authenticated-resource modes",
+    "Rollback/copy/capacity",
+    "X/P forwarding and aliases",
+    "Original boundary overlap",
+    "256 zero-allocation visits"
+  ],
+  "header_sha256": "67a97c845af24a576c3d2876423e92435a50ce79dbb2de3d4c57d50a89453421",
+  "receipts": {
+    "o2": {
+      "private_receipt": "private/ti2-completion-100/agent089/qualified-o2.json",
+      "sha256": "e70ce355fb305e0d57a898af06d98b46a1842eddfff25d1d070864498c9031c1"
+    },
+    "ubsan": {
+      "private_receipt": "private/ti2-completion-100/agent089/qualified-ubsan.json",
+      "sha256": "3d18886d0ec29e381cd4621ceb7ec72e4f83c36e84ac4b40f202738b90c704df"
+    }
+  },
+  "limitations": [
+    "Actual linear M0/M5/M6 (plus bootstrap M4) and P/X map are explicit preconditions",
+    "Outer compiler owns transactional P publication and rollback",
+    "Automatic normal renderer and event/DMA service integration remain required"
+  ],
+  "private_resources": "Firmware/opcodes/seeds/disassembly remain private; raw study disassembly removed after recording hashes"
+}

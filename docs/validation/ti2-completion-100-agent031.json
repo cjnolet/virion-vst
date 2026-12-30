@@ -1,0 +1,25 @@
+{
+  "investigator": "/root/agent031_voice_work_ownership",
+  "baseline_tree": "d7a309134c193f6597df7e44b4f843dda614c5cb",
+  "seed": 310031,
+  "native_o2": "pass",
+  "native_ubsan": "pass",
+  "original_component": "pass",
+  "mmu_mappings": 1,
+  "work_transition_cases": 65536,
+  "release_bridge_cases": 65536,
+  "retrigger_cases": 65536,
+  "saved_context_words": 21,
+  "saved_context_load_save_cases": 65536,
+  "ring_cases": 65536,
+  "note_off_scan_cases": 8192,
+  "physical_free_scan_cases": 8192,
+  "full_audio_tested": false,
+  "automatic_engine_hookup": false,
+  "scratch_removed": true,
+  "sources": {
+    "include/virion/ti2_voice_work_owner.hpp": "0f6b033dcf82a263c59761ada99a3a3ed7c523efcd95b63f993e092fc3cb6eb1",
+    "tests/ti2_voice_work_owner_test.cpp": "98eb32841fca69751d8d795715aaeb4cc27f3e5d9f04ded38abfc4c8b3d352cf",
+    "comparison/reference/voice_work_owner_check.cpp": "3f0c74f10a0a4ad389f8d9129326db1521c82a6a062566e1654943ad6842c302"
+  }
+}

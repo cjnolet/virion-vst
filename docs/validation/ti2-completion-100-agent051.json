@@ -1,0 +1,122 @@
+{
+  "scope": "Recovered remaining original LFO callback bodies, initialization, clock/shared scheduling and canonical source-owner component; not complete TI2 playback parity",
+  "base_tree": "effe872f7cd04ddda3946fb58fa86b49db12e658",
+  "seed": 480051,
+  "dsp_lab_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "include/virion/ti2_lfo_word_source.hpp": "1dd07baae2527db339389c619db204f1f558dd6adc4fc833e23cf59f82810bba",
+    "include/virion/ti2_lfo_clock_source.hpp": "a27b88b97d2718e89029253402824089d9c0dbe3f859be4462f01044d43f27bd",
+    "include/virion/ti2_source_owner.hpp": "dfd6cfd4b1c6c4a3902b3ae5da6e4b00b107246e89a6f4af1278b00ad3de8e3b",
+    "research/extract_lfo_word_resources.py": "a4a13b3e2be9a3e5a39b1c1872fcc7a0cbabe4f307e16582bfeab7759f50d9f0",
+    "research/check_lfo_remaining_waves.py": "6c9511483a18a713638c7b8902fd2119fd4d25dfb61fc7d342865b3713527101",
+    "comparison/reference/lfo_remaining_wave_check.cpp": "ce2a20e669152c56274656e5ded9b40215744a0ef3d17209f3ac78ee9310a319",
+    "tests/ti2_lfo_remaining_wave_test.cpp": "c3be23e30d20395d4daa0bb9c82b10608191a665308dfa333403346d916ec011"
+  },
+  "private_resource_sha256": {
+    "control.bin": "f328fd4aa6c1194e2c35645198eb772e638e480beadf7966817c3efd0a3d331b",
+    "metadata.bin": "9b6365933a286bc10b3e8530bb9738788ce542a4cd98412adedc7b005f083b60",
+    "wave.txt": "091f5b9451d05e36d950c8a46f5dc4cf926b0bf80dec609815cbb2673d8c3d1f"
+  },
+  "original_libraries_sha256": {
+    "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+    "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+    "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+  },
+  "original_checks": {
+    "optimization": [
+      "O2",
+      "O1 UBSan"
+    ],
+    "words_per_run": 13812736,
+    "maximum_word_error": 0,
+    "callback_visits": 131072,
+    "initializers": 32768,
+    "persistent_shared_visits": 8192,
+    "continued_physical_visits": 8192,
+    "callbacks": 7,
+    "custom_records": 64,
+    "mmu": "Each independent single-DSP instruction oracle has one successful MMU memory setup; no stderr diagnostics. Not a two-DSP host render."
+  },
+  "native_checks": [
+    {
+      "name": "native-ti2_lfo_remaining_wave_test-build",
+      "exit": 0
+    },
+    {
+      "name": "native-ti2_lfo_remaining_wave_test-test",
+      "exit": 0
+    },
+    {
+      "name": "native-ti2_lfo_word_source_test-build",
+      "exit": 0
+    },
+    {
+      "name": "native-ti2_lfo_word_source_test-test",
+      "exit": 0
+    },
+    {
+      "name": "native-ti2_lfo_clock_owner_test-build",
+      "exit": 0
+    },
+    {
+      "name": "native-ti2_lfo_clock_owner_test-test",
+      "exit": 0
+    },
+    {
+      "name": "native-ti2_source_owner_test-build",
+      "exit": 0
+    },
+    {
+      "name": "native-ti2_source_owner_test-test",
+      "exit": 0
+    },
+    {
+      "name": "native-ubsan-ti2_lfo_remaining_wave_test-build",
+      "exit": 0
+    },
+    {
+      "name": "native-ubsan-ti2_lfo_remaining_wave_test-test",
+      "exit": 0
+    },
+    {
+      "name": "native-ubsan-ti2_lfo_word_source_test-build",
+      "exit": 0
+    },
+    {
+      "name": "native-ubsan-ti2_lfo_word_source_test-test",
+      "exit": 0
+    },
+    {
+      "name": "native-ubsan-ti2_lfo_clock_owner_test-build",
+      "exit": 0
+    },
+    {
+      "name": "native-ubsan-ti2_lfo_clock_owner_test-test",
+      "exit": 0
+    },
+    {
+      "name": "native-ubsan-ti2_source_owner_test-build",
+      "exit": 0
+    },
+    {
+      "name": "native-ubsan-ti2_source_owner_test-test",
+      "exit": 0
+    }
+  ],
+  "allocation_iterations": 4096,
+  "runtime_allocations": 0,
+  "final_private_receipt_sha256": "7b96c9c3e813bc038789727991052c9ec3dec6ba77286bb7bf6908f1c21d4f96",
+  "retained_failed_receipts": {
+    "agent051-first.json": "18b3675d71bdb8557f52e5db320b795708de7dbbef3bd0f2f6d2786d23107a56",
+    "agent051-extreme.json": "cf4c5d58867ac2a731a082d56b5b4b81d0b2d5cccfc2fcc4b5a5d22f136fbbcf",
+    "agent051-full-owner.json": "de8308d150c4f4534a736da3d1d62dd4e10bdd35a1b8419d80ec71599cea0fb6"
+  },
+  "temporary_outputs_removed": true,
+  "audio_generated": false,
+  "remaining": [
+    "Complete shared-noise publication and full automatic source/render/transport graph",
+    "Custom sentinel ID64 / raw waveform68 semantics are unavailable, rather than an invented atlas",
+    "Complete Single-patch sound, asynchronous host and MPC hardware qualification"
+  ]
+}

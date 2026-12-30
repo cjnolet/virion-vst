@@ -1,0 +1,57 @@
+{
+  "status": "development_only_pending_published_divider_dependency",
+  "published_dependency_still": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+  "development_dependency_header_sha256": "faa6f997498304fe734611d29bb1e08f62cebad857f2d3867dfedd0412b797b9",
+  "qualified_checkpoints": [
+    {
+      "receipt": "effects-through081-development-integration/receipt.json",
+      "native_suites": 25,
+      "modes": [
+        "O2",
+        "O1+UBSan"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "receipt": "modern-chorus-root-first-development/receipt.json",
+      "native_suites": 6,
+      "modes": [
+        "O2",
+        "O1+UBSan"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "receipt": "modern-chorus-root-callback-validation/receipt.json",
+      "native_suites": 2,
+      "modes": [
+        "O2",
+        "O1+UBSan"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "receipt": "modern-chorus-root-callback-chain/receipt.json",
+      "native_suites": 1,
+      "models": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "modes": [
+        "O2",
+        "O1+UBSan"
+      ],
+      "scope": "Runtime preserves caller partial lookup through EQ predecessor wrapper, clears borrowed pointers, rejects incomplete callback pairs and performs no processing allocation",
+      "source_stable": true,
+      "scratch_removed": true
+    }
+  ],
+  "qualification_boundary": "Explicit local development headers; not an installation from a published immutable divider commit. These component tests do not establish complete source/compiler/scheduler/normal renderer or hardware parity.",
+  "modern_runtime_publication": "Stages earlier EQ and caller writes; later Classic Delay/Reverb/Tape/Raw consume partial staged journal. FX random state publishes transactionally. Bounded Comb coordination remains unavailable until canonical Comb integration."
+}

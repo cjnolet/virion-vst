@@ -1,0 +1,20 @@
+#include "virion/ti2_canonical_startup.hpp"
+#include "dsp56kEmu/dsp.h"
+#include <fstream>
+#include <iostream>
+#include <memory>
+#include <vector>
+#include <stdexcept>
+using namespace dsp56k;namespace s=virion::ti2::canonical_startup;namespace cm=virion::ti2::canonical_memory;namespace cr=virion::ti2::canonical_resources;namespace wc=virion::ti2::wave_cache;
+int main(int argc,char**argv){try{if(argc!=3)return 2;std::vector<cm::Seed> seeds;{std::ifstream f(argv[1]);unsigned area,at,value;while(f>>std::hex>>area>>at>>value)seeds.push_back({area==0?cm::Area::p:area==1?cm::Area::x:cm::Area::y,at,s::rc::pointer(value)});if(!f.eof())return 2;}std::uint64_t checks=0;
+ for(unsigned scenario=0;scenario<32;++scenario){DefaultMemoryValidator validator;Peripherals56367 py;Peripherals56362 px(&py);Memory memory(validator,0x100000,0x100000,0x20000);DSP dsp(memory,&px,&py);s::Owner owner;if(owner.freshOsTirusAllocation()!=s::Status::applied||owner.load(seeds.data(),seeds.size())!=s::Status::applied||owner.initializeHeap()!=s::Status::applied)throw std::runtime_error("load");for(const auto& seed:seeds){const auto area=seed.area==cm::Area::p?MemArea_P:seed.area==cm::Area::x?MemArea_X:MemArea_Y;if(area==MemArea_P||seed.address>=0x20000)dsp.memWriteP(seed.address,s::rc::address(seed.value));else memory.set(area,seed.address,s::rc::address(seed.value));}
+  const auto wr=[&](EReg r,unsigned value){if(r==Reg_SC)dsp.writeReg(r,TReg5(value));else dsp.writeReg(r,TReg24(value));};const auto run=[&](unsigned entry){wr(Reg_SR,0x300);wr(Reg_SP,0);wr(Reg_SC,0);for(unsigned i=0;i<8;++i)wr(EReg(Reg_M0+i),0xffffff);dsp.memWriteP(0x1ef0,0xbf080);dsp.memWriteP(0x1ef1,entry);dsp.setPC(0x1ef0);unsigned steps=0;while(unsigned(dsp.getPC().var)!=0x1ef2&&steps++<2000000)dsp.execInterpreter();if(unsigned(dsp.getPC().var)!=0x1ef2)throw std::runtime_error("timeout");};run(0x53c3b);
+  const auto read=[&](wc::Space area,unsigned at){return owner.read(area,at);};const auto readX=[&](unsigned at){return owner.read(cm::Area::x,at);};const auto writable=[&](unsigned at){return owner.writable(at);};virion::ti2::source_bindings::Journal prior;
+  const auto allocate=[&](unsigned count){const auto first=s::allocateRaw(s::Word(count),readX,writable,prior);if(!first||owner.publish(prior)!=s::Status::applied)throw std::runtime_error("allocate");prior.clear();wr(Reg_Y0,count);run(0x53b0f);return s::rc::address(*first);};
+  const auto prefix=allocate(5),count=scenario<24?3u:40u+scenario,target=allocate(count),suffix=allocate(7);
+  const auto release=[&](unsigned first,unsigned words){auto plan=std::make_unique<wc::Plan>();cr::FreeRegisters projected;const unsigned r3=0x45678+scenario;if(cr::stageReleaseRange(read,*owner.resourceManager(),first,s::Word(words),r3,prior,*plan,projected)!=wc::Status::applied||owner.publish(*plan)!=s::Status::applied)throw std::runtime_error("release");wr(Reg_Y0,words);wr(Reg_Y1,first);wr(Reg_R3,r3);run(0x53bdc);TReg24 y0,y1,actualR3,r6;dsp.readReg(Reg_Y0,y0);dsp.readReg(Reg_Y1,y1);dsp.readReg(Reg_R3,actualR3);dsp.readReg(Reg_R6,r6);checks+=4;if(s::rc::pointer(y0.var)!=projected.y0||s::rc::pointer(y1.var)!=projected.y1||unsigned(actualR3.var)!=projected.r3||unsigned(r6.var)!=projected.r6){std::cerr<<"register scenario="<<scenario<<" count="<<words<<'\n';throw std::runtime_error("registers");}};
+  if(scenario&1)release(prefix,5);if(scenario&2)release(suffix,7);release(target,count);
+  for(unsigned area=0;area<3;++area)for(unsigned at=0;at<cm::Owner::end;++at){if(at==0x1ef0||at==0x1ef1)continue;const auto value=owner.read(area==0?cm::Area::p:area==1?cm::Area::x:cm::Area::y,at);if(!value)throw std::runtime_error("absent");++checks;const auto actual=s::rc::pointer(memory.get(EMemArea(area),at));if(*value!=actual){std::cerr<<"scenario="<<scenario<<" area="<<area<<" at="<<std::hex<<at<<std::dec<<" native="<<*value<<" original="<<actual<<'\n';throw std::runtime_error("mismatch");}}
+ }
+ std::cout<<"PASS raw53BDC release CPU-fill/free/coalescing,largeDMAqueue andactualY0/Y1/R3/R6 contexts=32 exact_checks="<<checks<<" max_error=0\n";
+ }catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}}

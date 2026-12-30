@@ -1,0 +1,131 @@
+{
+  "scope": "Cached WavePWM model3 source component; no full renderer or automatic compiler claim",
+  "qualification": "Development only: explicit local dev7 divider headers; immutable publication pending",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "cohorts": {
+    "o2": {
+      "sources": {
+        "include/virion/ti2_wavepwm_word_source.hpp": "82fc9dfdb531bf80143fd2ca916873dedc33960fc1ee4cda140a0d319703ec76",
+        "include/virion/ti2_wavetable_word_source.hpp": "2d23240bd9538dec8520f02aae978b3d5bcbc008d69906ab4ddb57a957a5c122",
+        "include/virion/ti2_wavetable_pwm.hpp": "148a328c97b3859b07f81954c8a5dd6a197bc10a4f3d1c5ef4a052d36863e8f7",
+        "include/virion/ti2_character_graph.hpp": "ce0152bad0dd7a64f27e0cbd7dc313b21c690bdb4ef69ead0398f3f5280dd024",
+        "comparison/reference/wavepwm_word_source_check.cpp": "908321637258104ddf1093ab344949810856fe76f7adc1ce65cfbe91e4a8ff82",
+        "research/check_wavepwm_word_source.py": "216c34641c8a6d898c387a0cc42990c6b264f4f267aa11841a1090bc1538f856",
+        "research/extract_wavepwm_word_source.py": "17aa0cd21ca7e45c0c65fd0bd40d18436047d32c5dffd4e87fd5e72165f93e1f",
+        "tests/ti2_control_wavepwm_source_test.cpp": "2a682c27e56e57fb66cc710a980d0ee347249edafdc65ff823a9f4135a596669"
+      },
+      "original": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 6700400 exact WavePWM words including 6207600 audio/intermediate words across 9600 retained visits and 204800 constructor words, 600 real gain bypasses\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "37fc5667a27e63f82de3624609c9e3e9648c65c9174cdcd90784d51f6688f04d",
+            "emulator_faults": 0
+          }
+        },
+        {
+          "name": "original-recorded-y43",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 6700400 exact WavePWM words including 6207600 audio/intermediate words across 9600 retained visits and 204800 constructor words, 600 real gain bypasses\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "37fc5667a27e63f82de3624609c9e3e9648c65c9174cdcd90784d51f6688f04d",
+            "emulator_faults": 0
+          }
+        }
+      ],
+      "native_modes": [
+        "synthetic",
+        "authenticated"
+      ],
+      "allocation_tracked_visits_per_native_mode": 512,
+      "scratch_removed": true,
+      "source_stable": true,
+      "actual_y43_count": 16,
+      "actual_y43_sources": {
+        "44100": "8876da2c518c5d14a175aefb408e8430c70cbe1c9b5d33b642b82f1df3733861",
+        "48000": "21e8f4a4dbb86d4871b56b96ce03dd990796a003aa5fa1d159ef59e79374d920"
+      },
+      "resources": {
+        "spread": "0230c91d009c57ab3a543bc0d2c3ea4b2011d260bf86db1868fc02aec0bf5f9a",
+        "sampler_controls": "31f9db801f9cd50cef08111f6ed675223a12b376a6b493d1c643c5faf8998f20"
+      },
+      "shared_divider_sha256": "faa6f997498304fe734611d29bb1e08f62cebad857f2d3867dfedd0412b797b9"
+    },
+    "ubsan": {
+      "sources": {
+        "include/virion/ti2_wavepwm_word_source.hpp": "82fc9dfdb531bf80143fd2ca916873dedc33960fc1ee4cda140a0d319703ec76",
+        "include/virion/ti2_wavetable_word_source.hpp": "2d23240bd9538dec8520f02aae978b3d5bcbc008d69906ab4ddb57a957a5c122",
+        "include/virion/ti2_wavetable_pwm.hpp": "148a328c97b3859b07f81954c8a5dd6a197bc10a4f3d1c5ef4a052d36863e8f7",
+        "include/virion/ti2_character_graph.hpp": "ce0152bad0dd7a64f27e0cbd7dc313b21c690bdb4ef69ead0398f3f5280dd024",
+        "comparison/reference/wavepwm_word_source_check.cpp": "908321637258104ddf1093ab344949810856fe76f7adc1ce65cfbe91e4a8ff82",
+        "research/check_wavepwm_word_source.py": "216c34641c8a6d898c387a0cc42990c6b264f4f267aa11841a1090bc1538f856",
+        "research/extract_wavepwm_word_source.py": "17aa0cd21ca7e45c0c65fd0bd40d18436047d32c5dffd4e87fd5e72165f93e1f",
+        "tests/ti2_control_wavepwm_source_test.cpp": "2a682c27e56e57fb66cc710a980d0ee347249edafdc65ff823a9f4135a596669"
+      },
+      "original": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 6700400 exact WavePWM words including 6207600 audio/intermediate words across 9600 retained visits and 204800 constructor words, 600 real gain bypasses\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "37fc5667a27e63f82de3624609c9e3e9648c65c9174cdcd90784d51f6688f04d",
+            "emulator_faults": 0
+          }
+        },
+        {
+          "name": "original-recorded-y43",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 6700400 exact WavePWM words including 6207600 audio/intermediate words across 9600 retained visits and 204800 constructor words, 600 real gain bypasses\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "37fc5667a27e63f82de3624609c9e3e9648c65c9174cdcd90784d51f6688f04d",
+            "emulator_faults": 0
+          }
+        }
+      ],
+      "native_modes": [
+        "synthetic",
+        "authenticated"
+      ],
+      "allocation_tracked_visits_per_native_mode": 512,
+      "scratch_removed": true,
+      "source_stable": true,
+      "actual_y43_count": 16,
+      "actual_y43_sources": {
+        "44100": "8876da2c518c5d14a175aefb408e8430c70cbe1c9b5d33b642b82f1df3733861",
+        "48000": "21e8f4a4dbb86d4871b56b96ce03dd990796a003aa5fa1d159ef59e79374d920"
+      },
+      "resources": {
+        "spread": "0230c91d009c57ab3a543bc0d2c3ea4b2011d260bf86db1868fc02aec0bf5f9a",
+        "sampler_controls": "31f9db801f9cd50cef08111f6ed675223a12b376a6b493d1c643c5faf8998f20"
+      },
+      "shared_divider_sha256": "faa6f997498304fe734611d29bb1e08f62cebad857f2d3867dfedd0412b797b9"
+    }
+  },
+  "character_compatibility": {
+    "suites": [
+      "graph",
+      "runtime",
+      "widener",
+      "cabinet"
+    ],
+    "modes": [
+      "O2",
+      "UBSan"
+    ],
+    "passed": true,
+    "arithmetic_changed": false,
+    "geometry": "GainVector512/shift9; Character own rendering limits preserved"
+  },
+  "unqualified": [
+    "Immutable published divider pin",
+    "Automatic original source compiler/cache/allocation",
+    "Arbitrary partially overlapping compiled buffers and record aliases",
+    "Outer quality/Unison and full MIDI renderer",
+    "Hardware performance"
+  ]
+}

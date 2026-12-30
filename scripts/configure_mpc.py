@@ -202,7 +202,7 @@ def internal_dsp_metadata(key):
     # Preserve source semantics through program/chunk roundtrips without adding
     # raw implementation flags to the touch UI or changing existing control IDs.
     return bool(re.fullmatch(
-        r'ti2(?:Filter1CarrierHz|ParallelMix|UnisonMix|PanRaw|UnisonSpreadRaw|ClassicCoupled|PitchControls|TransposeRaw|FineRaw|UnisonDetuneRaw|CoarseRaw[01]|KeyfollowRaw[01]|ClassicPulseWidth|WaveBootstrap|OutputHighpass|LevelCalibration|OscillatorMix|ClassicSourceGain|WavePhase|WaveFmAmount|WaveFmMode|OscInitPhase|AmplitudeVelocity|AmplitudeVelocityDepth)'
+        r'ti2(?:PatchVolumeControls|PatchVolumeRaw|ControlSmoothMode|Filter1CarrierHz|ParallelMix|UnisonMix|PanRaw|UnisonSpreadRaw|ClassicCoupled|PitchControls|TransposeRaw|FineRaw|UnisonDetuneRaw|CoarseRaw[01]|KeyfollowRaw[01]|ClassicPulseWidth|WaveBootstrap|OutputHighpass|LevelCalibration|OscillatorMix|ClassicSourceGain|WavePhase|WaveFmAmount|WaveFmMode|OscInitPhase|AmplitudeVelocity|AmplitudeVelocityDepth)'
         r'|classic[01]\.keyFollowOverride|wavetable[0-2]\.sharpness|grain[0-2]\.(?:mode|spread|shift|detune)'
         r'|oscillator3Routing|wavePWM[0-2]\.(?:enabled|width|detune)|hyper[0-2]\.(?:enabled|density|spread|sync)', key))
 
@@ -468,6 +468,7 @@ def descriptor(field):
         if key=='arpeggiator.clock':d.update(max=17)
         if key=='arpeggiator.userLength':d.update(min=1,max=32)
         if key=='filterSaturation':d.update(max=14)
+        if key=='ti2ControlSmoothMode':d.update(max=20)
     elif key.endswith(('.attack','.decay','.release')):
         d.update(kind='float',min=0,max=30000,scale=.001,unit='ms',default=default*1000,skew=.25)
     elif key=='ti2Filter1CarrierHz':
@@ -577,12 +578,15 @@ def generate_header(parameters):
            f'constexpr int kFilterCutoffLinkIndex={byid["filterCutoffLink"]};',
            f'constexpr int kTIFilter1CarrierIndex={byid["ti2Filter1CarrierHz"]};',
            f'constexpr int kPhaserFrequencyIndex={byid["effects.phaserFrequencyHz"]},kPhaserFrequencyEditedIndex={byid["effects.ti2PhaserFrequencyEdited"]};',
-           'inline constexpr std::array<int,14> kTIPlaybackMetadataParameters{'+','.join(str(byid[key]) for key in (
+           'inline constexpr std::array<int,17> kTIPlaybackMetadataParameters{'+','.join(str(byid[key]) for key in (
                'tiModulation.shapeVelocity0','tiModulation.shapeVelocity1','tiModulation.panoramaVelocity',
                'ti2Filter1CarrierHz','tiModulation.unisonLfoPhase','effects.ti2PhaserRawValid',
                'effects.ti2PhaserFrequencyRaw','effects.ti2PhaserDepthRaw','effects.ti2PhaserSpreadRaw',
                'effects.ti2PhaserRateRaw','effects.ti2PhaserMixRaw','effects.ti2PhaserFeedbackRaw',
-               'effects.ti2PhaserStageRaw','effects.ti2PhaserFrequencyEdited'))+'};',
+               'effects.ti2PhaserStageRaw','effects.ti2PhaserFrequencyEdited','ti2ControlSmoothMode',
+               'ti2PatchVolumeControls','ti2PatchVolumeRaw'))+'};',
+           f'constexpr int kPatchGainIndex={byid["gain"]};',
+           f'constexpr int kTIPatchVolumeControlsIndex={byid["ti2PatchVolumeControls"]},kTIPatchVolumeRawIndex={byid["ti2PatchVolumeRaw"]};',
            'inline constexpr std::array<int,3> kScopeWindowParameters{'+','.join(str(byid[f'visual.scope.{i}.window']) for i in range(3))+'};',
            'struct LfoWaveBinding { int basic,extra,editor; };',
            'inline constexpr std::array<LfoWaveBinding,2> kLfoWaveBindings{{'+','.join(

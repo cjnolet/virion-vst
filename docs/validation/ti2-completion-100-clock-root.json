@@ -1,0 +1,24 @@
+{
+  "scope": "Actual P56119/P56125 canonical musical phase alignment and note-call adapter; full564CB and normal playback remain separate.",
+  "checks_per_build": 4184064,
+  "scenarios_per_build": 4096,
+  "dependency_commit": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "root_replay": [
+    {
+      "build": "o2",
+      "private_receipt": "agent097/root-clock-o2.json",
+      "sha256": "81ba36ce3e1c67334310fca3c6df3af5a4beb2dfc5b1e14808ebaf45d1b882d3",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true
+    },
+    {
+      "build": "ubsan",
+      "private_receipt": "agent097/root-clock-ubsan.json",
+      "sha256": "02a1d59f5950aceb82b72b879f1970b8cd5b75c9ae7efe9e83e104ff8e70630c",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true
+    }
+  ]
+}

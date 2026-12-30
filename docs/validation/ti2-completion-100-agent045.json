@@ -1,0 +1,53 @@
+{
+  "agent": 45,
+  "component": "original TI2 fixed DMA0 resource allocator and completion",
+  "baseline": "5e350ac1c80b3cb6c9fa161abc8c671b75e0316c",
+  "dsp_lab_pin": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "seed": 450045,
+  "compared_words": 156534304,
+  "max_error": 0,
+  "cases": {
+    "free": 33792,
+    "allocate": 32768,
+    "headers": 32768,
+    "defer": 32768,
+    "service": 32768,
+    "IRQ": 1980,
+    "persistent": 1980,
+    "full_retire": 2048,
+    "boot": 4
+  },
+  "native_tests": {
+    "resource_completion": [
+      "O2",
+      "UBSan"
+    ],
+    "work_retirement": [
+      "O2",
+      "UBSan"
+    ],
+    "graph_budget_owners": [
+      "O2",
+      "UBSan"
+    ]
+  },
+  "reference_validity": {
+    "mmu_mappings": 1,
+    "stderr": "",
+    "real_dma_events": true,
+    "native_timing_model": false
+  },
+  "source_sha256": {
+    "include/virion/ti2_resource_completion.hpp": "2875832c071dabb09eac10d83c2aeed161203f16f15d645db3127d3a0403942a",
+    "include/virion/ti2_work_retirement.hpp": "f76e1f2dfe4dcb3e41032ffa812a464232f4c1b33c32cb940f6cb21890958544",
+    "tests/ti2_resource_completion_test.cpp": "9eb6d53990663143ed84e07a71adfcdb0b69fd637a8b4be09507e6827616aa8d",
+    "comparison/reference/resource_completion_check.cpp": "d337888e409171239b3ae1d6b9b0fe7a735a0129993f07e5337aa16aaa3cfd05",
+    "research/check_resource_completion.py": "1427dc302daa8cd913d4e5c10612d06d4e856525cc1485a07f61a924fe88b259",
+    "research/extract_resource_completion.py": "a646a7b6956a4e117d83bd2ec67e7d7021bc704d357e7c1f7b1a78c796d96721"
+  },
+  "receipts": {
+    "original": "private/ti2-completion-100/agent045/original-fourteenth.json",
+    "native": "private/ti2-completion-100/agent045/native-final-reclaim/receipt.json"
+  },
+  "scope_limit": "Component qualification only; Engine-wide scheduling, hardware, and audio parity are not established."
+}

@@ -1,0 +1,207 @@
+{
+  "investigator": 74,
+  "baseline_tree": "e79edd06cc373739006dc35752012012a7a1f883",
+  "scope": "Classic Chorus1 component audio/control/constructor/heap-alias exactness; not full MAIN, EQ/Phaser, automatic playback or hardware qualification",
+  "dsp_lab_commit": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "checks_per_original_cohort": 43137408,
+  "modes": [
+    "O2",
+    "O2+UBSan"
+  ],
+  "original_cohorts": [
+    "generated",
+    "16 captured44.1/48kHz two-DSP rate contexts"
+  ],
+  "maximum_word_error": 0,
+  "forwarding_controls": {
+    "delay": 64,
+    "reverb": 64,
+    "total_each": 64
+  },
+  "native_suites": 10,
+  "new_allocation_free_visits": 320,
+  "source_hashes_identical_across_modes": true,
+  "source_sha256": {
+    "comparison/reference/classic_chorus_word_check.cpp": "97973406d856f403d7e0bb11415513162adade8de1d22355307f8a32085f406e",
+    "research/check_classic_chorus_word.py": "8fbbff5ac2d4fd0ba86e941514c9f22797d916e67b82af4516b36b9ce0cfec74",
+    "research/extract_classic_chorus_word.py": "f9ce22bce60c6828a62a607868bb841a6c75ddebf971541298a2a413dcce3c91",
+    "include/virion/ti2_classic_chorus_word.hpp": "0bce91dbd52c949458e1f38658ccadbedca0d971555e4193bc3f7cdca4902704",
+    "include/virion/ti2_classic_delay.hpp": "21c5a7b64ec681e5099498ef6adda1a43268a0a711530dbe53e5777580ef15f2",
+    "include/virion/ti2_classic_reverb.hpp": "6341e607bfc826114be1d09112a5252272ca8a0d40954a71b4006cb9423f54e3",
+    "include/virion/ti2_word_output_resources.hpp": "db2b192f52a009a849b72aa55c997823d2557e48bb707c8b6b8eda171b373c99",
+    "include/virion/ti2_word_output_plan.hpp": "3accd161ee3a861134371746d9afe4eb5e82739ae24f121c7505641fa3d44194",
+    "include/virion/ti2_word_output_runtime.hpp": "4b13f80dff845618d11c30b16b7458217bd1207cf0c76e53772cc9d0b68f4c55",
+    "tests/ti2_control_classic_chorus_test.cpp": "6c45c843be5ad8d07409161f0b06db7765bf947b97806ae9e93df8c2ccb4bf69",
+    "tests/ti2_word_output_test.cpp": "deedc8bf3942f2021f15e2f5c6c36125595b0be98024e8fbc3fbdbc30a6500b3",
+    "tests/ti2_classic_delay_word_test.cpp": "378105b34cc553b1318349ff0133a78dd8e475238c8a26ff06bf4e2844900d3a",
+    "tests/ti2_classic_reverb_test.cpp": "25f7af1b9f8cc1df944add3e8aa49e9066242d84e2f3467b58aff19ca7b84f24",
+    "tests/ti2_distortion_classic_graph_test.cpp": "93d792379ae06fc9642c77c77d7d9dde8c79b5abc6d409fc933a54bf4f350c07",
+    "tests/ti2_distortion_common_graph_test.cpp": "0574cfa404cd3d2b215b4a9564057a775944ed7015b0e85fb16f24855aceb9eb",
+    "tests/ti2_distortion_rate_test.cpp": "8249f75c3e2f93ed4839a3f944f8f3284562d52c223120cbf3aed1f5e6cd2334",
+    "tests/ti2_filterbank_comb_test.cpp": "bf0b3c8d04db009ae7fd4ffbc97c91295caa70c19fe3fae45463aa3aaed43178",
+    "tests/ti2_character_cabinet_test.cpp": "c7228f8c01a1c135ddaa74afe84da3398253506d1bf17c458ac2142674c0a5a2",
+    "tests/ti2_fx_global_owner_test.cpp": "9a3efc679f574b0149df4ac77680342e2068db88f61b2c06c88572c3afefcf54"
+  },
+  "private_resource_sha256": "6f4335d7290e79f90d4f044789a2c8d128cb7a384f88f7a4cf727943649f8340",
+  "shared_headers_sha256": {
+    "runtime_integer.hpp": "4a0b6c4678f182580b98d7e7e8c677414eb2dd018e817fc8e7cd23b7a685ee0c",
+    "runtime_addressing.hpp": "dd827994046c023069818cdb98d0acf2b1380a9175b97db0518ddc99d0e91083",
+    "runtime_memory.hpp": "cc7672e7f5d73645b093593c638bd003b87cbe9120a448dd6e215a740ee6cac6",
+    "runtime_fixed_interpolation.hpp": "576b33cfdcd70f89a04172aa5cc569973727a212246d0a2442fd244c905db251"
+  },
+  "runs": [
+    {
+      "ubsan": false,
+      "original": [
+        {
+          "name": "original-generated",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nobserved Delay=64 Reverb=64\nalias Delay controls=64 Reverb controls=64\nPASS Classic Chorus exact words=43137408\n",
+          "diagnostics": {
+            "sha256": "bb89cb4c2322463f19dd2959d609f0f09ed75ebc6eddd6d6407f145a206c0263",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "original-actual-rates",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nobserved Delay=64 Reverb=64\nalias Delay controls=64 Reverb controls=64\nPASS Classic Chorus exact words=43137408\n",
+          "diagnostics": {
+            "sha256": "bb89cb4c2322463f19dd2959d609f0f09ed75ebc6eddd6d6407f145a206c0263",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        }
+      ],
+      "native_tests": [
+        {
+          "name": "ti2_control_classic_chorus-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_control_classic_chorus-original-resource",
+          "exit": 0
+        },
+        {
+          "name": "ti2_word_output-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_classic_delay_word-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_classic_reverb-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_classic_graph-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_graph-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_rate-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_filterbank_comb-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_cabinet-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_fx_global_owner-synthetic",
+          "exit": 0
+        }
+      ],
+      "scratch_removed": true
+    },
+    {
+      "ubsan": true,
+      "original": [
+        {
+          "name": "original-generated",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nobserved Delay=64 Reverb=64\nalias Delay controls=64 Reverb controls=64\nPASS Classic Chorus exact words=43137408\n",
+          "diagnostics": {
+            "sha256": "bb89cb4c2322463f19dd2959d609f0f09ed75ebc6eddd6d6407f145a206c0263",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "original-actual-rates",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nobserved Delay=64 Reverb=64\nalias Delay controls=64 Reverb controls=64\nPASS Classic Chorus exact words=43137408\n",
+          "diagnostics": {
+            "sha256": "bb89cb4c2322463f19dd2959d609f0f09ed75ebc6eddd6d6407f145a206c0263",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        }
+      ],
+      "native_tests": [
+        {
+          "name": "ti2_control_classic_chorus-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_control_classic_chorus-original-resource",
+          "exit": 0
+        },
+        {
+          "name": "ti2_word_output-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_classic_delay_word-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_classic_reverb-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_classic_graph-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_graph-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_rate-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_filterbank_comb-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_cabinet-synthetic",
+          "exit": 0
+        },
+        {
+          "name": "ti2_fx_global_owner-synthetic",
+          "exit": 0
+        }
+      ],
+      "scratch_removed": true
+    }
+  ],
+  "remaining": [
+    "Modern Chorus2\u20136",
+    "Separate MAIN5654E EQ/Phaser plus explicit vocoder-null guard",
+    "Comb canonical aperture composition",
+    "Newer Raw511 needs Chorus forwarding at root merge",
+    "Automatic allocation/control/streaming owner integration",
+    "Whole preset and hardware qualification"
+  ]
+}

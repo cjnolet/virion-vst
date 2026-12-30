@@ -6,6 +6,14 @@ implementation**. Native oscillator controls and live oscillator and filter
 traces were checked on an MPC XL during the repair. Full hardware acceptance
 of the latest build, including the filter frame update, is pending.
 
+
+The isolated TI2 candidate includes original VariSlope, EQ/Phaser, canonical
+Comb, modern Chorus, Tape Delay and advanced oscillator components.
+[Published-pin validation](../../docs/validation/ti2-completion-100-published-through085.json) records optimized and sanitized
+original-instruction/native checks and the broader native/MPC adapter checks.
+Automatic descriptor compilation, cache/bootstrap, quality/Unison, scheduling
+and normal playback integration remain in progress.
+
 ## Single mode and multiple instances
 
 Virion plays **one patch per instance**, with polyphony and Unison for that
@@ -20,6 +28,34 @@ audio input. Vocoder, input follower, external-input FM/ring modulation and
 Atomizer's external-input workflow are excluded. **The current experimental
 build has not reached that target**; see
 [implemented controls and remaining work](../../docs/research/ti2-capability-completion.md).
+
+The ongoing [firmware-backed completion work](../../docs/research/ti2-completion-100/README.md)
+checks recovered behavior against TI2 firmware running in OsTIrus. Components
+under investigation are not yet complete plugin features. In particular, the
+saved Control Smooth setting does not establish that every audible control is
+smoothed. Original word-level voice, effects and output components still need
+their complete runtime owners connected before they can replace normal playback.
+Recovered component tests do not establish complete TI2 preset equivalence.
+
+The explicit original-word path now admits continuous Analog Boost and the
+recovered LFO callback families, plus ordinary coupled oscillator FM, sync and
+ring processing. These components require their actual private resources and
+runtime contexts. Normal imported playback still needs the complete original
+renderer and remaining processors connected; this is a component checkpoint.
+
+All 25 distortion selectors, Classic Delay and Classic Reverb now have
+firmware-checked processors in this explicit API. Their component gates cover
+retained state, shared memory, copy isolation and failed-visit retries. They
+still require the complete playback scheduler and resource owners before these
+results apply to ordinary imported preset playback. See the
+[current integration evidence](../../docs/validation/ti2-completion-100-effects-through072-integration.json).
+
+Controller sources in the TI modulation matrix keep an independent current
+value for each slot. Selecting or reselecting a controller source clears that
+slot until it receives a new MIDI controller message. Slots listening to the
+same controller then update together. Native modulation-wheel routes keep
+their existing behavior. This recovers the controller-source behavior; full
+TI2 modulation arithmetic and sound matching remain unfinished.
 
 ## Install
 

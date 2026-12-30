@@ -6,6 +6,14 @@ plugin SDK. An [experimental MPC adapter and native skin](../mpc/Virion/README.m
 now expose the native engine on standalone hardware. A VST3 adapter, MPC XL hardware
 validation and full Virus sound compatibility remain outstanding.
 
+The explicit original-word Comb API accepts actual compiled records, buffer
+windows and shared delay descriptors. It preserves buffer/ring aliases,
+subvector scheduling and transactional writes into the following effects.
+Canonical-memory failure is reported to the caller; it does not select the
+bounded ring API. This recovered boundary does not yet establish automatic
+preset playback or hardware qualification. See the
+[Comb validation record](research/ti2-completion-100/agent080.md).
+
 ## Single-mode scope
 
 Each Virion instance plays one patch, with polyphony and Unison inside that
@@ -18,7 +26,18 @@ The implementation target is every TI2 Single-mode capability except functions
 that require external audio input, including vocoder, input follower, external
 FM/ring inputs and Atomizer's input workflow. This target remains incomplete;
 [the capability checkpoint](research/ti2-capability-completion.md) distinguishes
-implemented controls from remaining DSP and behavior work.
+implemented controls from remaining DSP and behavior work. The original source
+gate previously called Filter Repeat in research notes is the excluded Input
+Follower selector; [the corrected mapping](research/ti2-completion-100/root-input-follower-scope.md)
+records its actual parameter and callback.
+
+For the explicit original-word effects API, retained program graphs can share
+one canonical FX random-state owner per executing DSP, including through the
+Engine original-ring output endpoint. Successful graph visits
+publish its state atomically with their output; failed visits preserve it for
+retry. Original global-service scheduling remains explicit. See the
+[FX owner integration](research/ti2-completion-100/root-fx-owner.md) for the tested
+scope and remaining automatic-playback work.
 
 ## Build, listen and save patches
 
@@ -271,6 +290,9 @@ rejected without changing output or engine state. Direct note/controller calls
 are also available. This is a single-part engine; hosts route MIDI channels.
 
 Event velocity is 0–127, bend is semitones, and pedal/wheel/aftertouch use 0–1.
+`EventType::midiController` carries a controller number in `note` and an integer
+MIDI byte in `value`, both 0–127. It uses the same byte-preserving path as actual
+wrapper MIDI. Existing event enum values retain their order.
 Velocity-zero note-on releases a note. Repeated pitches release FIFO. Allocation
 prefers an inactive voice, then the quietest release, then the oldest held voice.
 A short exponential residual fade reduces discontinuities when replacing voices;
@@ -439,3 +461,13 @@ voice per control interval while pitch is moving; Unison does not multiply the
 glide-state work. Regression checks: `make build/key-mode-test`, then
 `./build/key-mode-test`. The MPC build also runs `key-mode-adapter-test` for the
 Mono switch and saved-state precedence.
+
+The explicit TI2 original-owner integration accepts compiled source visits through
+`bindTI2CompiledSource` and `processTI2CompiledSource`. These execute all eight
+source models against actual compiler argument records, canonical cache memory
+and shared random state. Source state is committed transactionally in a
+caller-owned journal. Engine identity, voice/lane generation and a reset epoch
+guard each binding; Engine copies require their own bindings. These endpoints
+require the original compiler/control/cache scheduler, whose integration into
+ordinary MIDI playback remains open. See
+[canonical source visits](RUNTIME_DSP.md#canonical-compiled-source-visits).

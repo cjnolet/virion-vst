@@ -6,7 +6,43 @@ Unison LFO phase and legacy TI patch upgrading. All 256 EDM presets remain avail
 coverage and sound matching remain unfinished. Firmware and sampled resources
 stay local.
 
+The [firmware-backed completion work](docs/research/ti2-completion-100/README.md)
+uses the local TI2 firmware and OsTIrus to recover missing behavior. Recovered
+control laws and DSP components are tested separately from complete audible
+features. Control Smooth, fixed Character profiles, Filter Bank models and
+performance-controller integration still have open boundaries; their recovery
+does not yet establish complete preset compatibility.
+
+The explicit original-word path now includes continuous Analog Boost, all
+recovered LFO callback families and ordinary coupled oscillator FM, sync, ring and internal-noise processing.
+Stereo Widener, Speaker Cabinet and Comb now have their original continuous-control
+processors in this explicit API. Vintage3 preserves the authenticated empty
+alias graph. Their component checks pass against original instructions; complete
+normal playback, remaining effect families and hardware qualification are still
+required. See the [current recovery ledger](docs/research/ti2-completion-100/README.md).
+
+All 25 distortion selectors, Classic Delay and Classic Reverb now have
+firmware-checked processors in the explicit original-word API. Their
+[combined 16-suite O2/UBSan gate](docs/validation/ti2-completion-100-effects-through072-integration.json)
+checks retained state, shared-memory ownership, failure rollback and allocation
+behavior. Automatic preset playback integration remains unfinished.
+
+The original-word effects API can share one recovered FX random-state owner
+across retained program graphs. Graph failures preserve that state for retry.
+Its global-service timing remains an explicit caller responsibility; this
+component does not complete automatic TI2 playback.
+
 Virion aims to recreate the Virus TI DSP for native CPU platforms on x86 and ARM architectures, targeting standalone Akai MPC hardware and desktop VST3. Its goal is to provide the same level of sonic closeness as DSP emulators like OSTirus at a fraction of the CPU cost. Virion can also read and write Virus TI patches.
+
+
+The isolated TI2 candidate includes original VariSlope, EQ/Phaser, canonical
+Comb, modern Chorus, Tape Delay and advanced oscillator components.
+[Published-pin validation](docs/validation/ti2-completion-100-published-through089.json) records optimized and sanitized
+original-instruction/native checks and the broader native/MPC adapter checks.
+The descriptor compiler, cache service and all eight compiled source models now
+have explicit original-owner APIs. Automatic canonical-bank bootstrap,
+quality/Unison, scheduling and normal playback integration remain in progress.
+See [compiled source integration](docs/RUNTIME_DSP.md#canonical-compiled-source-visits).
 
 ### TI2 compatibility scope
 
@@ -24,7 +60,7 @@ compatibility target, not a claim that the current build implements it fully.**
 See [current implementation work and remaining gaps](docs/research/ti2-capability-completion.md)
 and the [MPC user guide](mpc/Virion/README.md#single-mode-and-multiple-instances).
 
-**The experimental standalone MPC plugin and native skin are in [mpc/Virion](mpc/Virion/README.md).** This checkpoint binds 529 native fields, including 202 editable parameters. The adapter has ARM32 and ARM64 build targets; current validation is described in the capability checkpoint. OSC and FILTER have separate sections, and SETTINGS is last. The [complexity meter and note budget](docs/research/patch-capacity.md) distinguish 16 polyphonic note slots from up to eight Unison synthesis voices per note. The capacity estimate combines documented Access factors using an explicitly approximate Virion policy; it is not a CPU percentage or a recovered TI2 allocation formula.
+**The experimental standalone MPC plugin and native skin are in [mpc/Virion](mpc/Virion/README.md).** This working tree binds 532 native fields, including 202 editable parameters. The adapter has ARM32 and ARM64 build targets; current validation is described in the capability checkpoint. OSC and FILTER have separate sections, and SETTINGS is last. The [complexity meter and note budget](docs/research/patch-capacity.md) distinguish 16 polyphonic note slots from up to eight Unison synthesis voices per note. The capacity estimate combines documented Access factors using an explicitly approximate Virion policy; it is not a CPU percentage or a recovered TI2 allocation formula.
 
 The native engine includes resource-backed oscillators, filters and envelopes, modulation, stereo effects, sample-accurate events, preset persistence and Virus TI SysEx/MIDI import. Playback remains approximate, and there is no VST3 wrapper yet. The [100-investigator CPU study](docs/research/cpu-shared-work-100.md) retains exact-output checks, mixed timing results and the preset-buffer survey. Full TI2 sound matching and the latest candidate's MPC hardware performance remain unqualified.
 

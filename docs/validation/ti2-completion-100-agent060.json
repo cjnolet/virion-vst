@@ -1,0 +1,87 @@
+{
+  "scope": "Original Frequency Shifter2 controls,10 coefficient/20 allpass stages, shared oscillators and explicit alias histories; not complete Single playback",
+  "baseline_tree": "3e1a5ef7c12f5a7522e1f44c70c874d4573f3c54",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "source_sha256": {
+    "comparison/reference/filterbank_frequency_shift_check.cpp": "43400a55a32c1e29868b40d475c1397c75abbbbf7a5ea81af1eeb0ad8c7ebcbf",
+    "research/check_filterbank_frequency_shift.py": "80138a4ee6a25d5c3e9d388941d9e3373ae7698696c1e9a132de6b16c546e93a",
+    "research/extract_filterbank_frequency_shift.py": "9030324c001044b90c980a0358f58e111037a5dc5ac403f1ae6ced09b57a4bd8",
+    "include/virion/ti2_filterbank_frequency_shift.hpp": "7f255692e9b638267c92bd88bb96775a34be7134a2b50f88520642b0d557a919",
+    "include/virion/ti2_filterbank_ring.hpp": "7995e556d29007cca8cabf11d0ffe140577913b8ec521c332d65a5e4d3e3b151",
+    "include/virion/ti2_main_highpass.hpp": "cf16c35227326cef0bab7cf635f35d43f63e0917205df63a98cd39723d1a32e1",
+    "include/virion/ti2_character_kernels.hpp": "fbfe21c8ad4b1a573dddfebac406c355483083cfc78fca33d8e980f9def62adb",
+    "include/virion/ti2_fx_oscillator.hpp": "b550b125c7a68fe413d668ca16102455779bf6409cc3555346a0497db3afde79",
+    "include/virion/ti2_character_graph.hpp": "28cbe284a83436f99cd5a3cb4330d53a873fed20f221349d96419c97ebc3e416",
+    "include/virion/ti2_word_output_resources.hpp": "d798ce45515a4d154b5ac6d21489a98cbc4c7ccab400cdb3c0a17d35cb3443f7",
+    "include/virion/ti2_word_output_runtime.hpp": "5e32b10200d29fa434228524db8d8ecae3c4e6cd94c84556cb170b5198c62505",
+    "include/virion/ti2_word_output_plan.hpp": "daf178eab58403d7baa540b60ee36c1353f83eeb40cacb1d53d99463c89b1def"
+  },
+  "private_resource_sha256": "81870783cfbece3dbd5ac73ed0b9cea36968e8864d70ba688d9c4a2b7cb10867",
+  "live_context_sha256": {
+    "44100": "8876da2c518c5d14a175aefb408e8430c70cbe1c9b5d33b642b82f1df3733861",
+    "48000": "21e8f4a4dbb86d4871b56b96ce03dd990796a003aa5fa1d159ef59e79374d920"
+  },
+  "native_sources_sha256": {
+    "ti2_filterbank_frequency_shift": "2056b0a23eb7f2231d20589c6cdf8c17c261068a07676482ebf5e3b81881b69c",
+    "ti2_filterbank_ring": "acbe535cdc8861926a54b24c152026cc3542d6f492a34ac5185520a472cc9c65",
+    "ti2_character_graph": "33a5c6eb88e7ed69a6a447154745b01f8fd0df36f9b8066a9d556634b04fa006",
+    "ti2_character_runtime": "0fd912f15935c7bbfc90065bc2792828bccf1ee91cc9926bb59954abda55d6ec",
+    "ti2_filterbank_vowel": "0eb186bfe0cec8d7e980bd83af2135801b8d39fe5ee0034732d4bee67720046a",
+    "ti2_word_output": "59468f367416b2236d05ccfcd52c92a8b3829563a2793ff5f17d5a90b57cc671",
+    "ti2_analog_boost_word": "dff12ccfcc23c4b9d5f429726aadf7885a65e11e9642fee77a46c0c1227c9c34"
+  },
+  "original_checks": {
+    "optimizations": [
+      "O2",
+      "O1 UBSan"
+    ],
+    "cohorts": [
+      "generated original contexts",
+      "16 actual read-only context seeds"
+    ],
+    "words_per_cohort_per_mode": 12642681,
+    "maximum_word_error": 0,
+    "constructors": 4096,
+    "visits": 34048,
+    "authored_full_vectors": 1280,
+    "highfraction_contexts": 655350,
+    "authored_prefix_contexts": 1280,
+    "controls": 1190665,
+    "audio": 2914296,
+    "states": 1769075,
+    "phase": 5823968,
+    "constructor_words": 25395,
+    "prefix_words": 919282,
+    "genuine_mmu_mappings_per_process": 1,
+    "no_stderr_fault_diagnostics": true
+  },
+  "native_checks": {
+    "optimizations": [
+      "O2",
+      "O1 UBSan"
+    ],
+    "suites": [
+      "ti2_filterbank_frequency_shift",
+      "ti2_filterbank_ring",
+      "ti2_character_graph",
+      "ti2_character_runtime",
+      "ti2_filterbank_vowel",
+      "ti2_word_output",
+      "ti2_analog_boost_word"
+    ],
+    "zero_render_allocations": true,
+    "late_postmix_rollback": true,
+    "invalid_second_channel_wave_rollback": true
+  },
+  "private_receipt_sha256": {
+    "o2": "b0975ab33ef0abd317203467bf38cb39d47bbfbc8ca15c2d4aff73b01e6de511",
+    "ubsan": "3d2d01c1fbc7df64bb965ab456634a95d8570dea2c3a45996eba9e879363f796"
+  },
+  "scratch_removed": true,
+  "limits": [
+    "The live cohort repeats constructors, scalar sweeps and source recipes; counts are not unique presets.",
+    "Actual allocator/global producer/clock/retirement and automatic normal renderer remain open.",
+    "No complete Single sound, two-DSP streaming, ARM or MPC performance claim."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "scope": "Exact canonical P4FFD2 Moog and component subentries; classic routing/saturation/full renderer remain active",
+  "scenarios_per_build": 16384,
+  "exact_checks_per_build": 9873110,
+  "dependency_status": "DSP Lab1.2.0.dev9 editable for raw modifier policy; immutable-pin parent replay required",
+  "native_contracts": [
+    "sparse actual reads",
+    "original tap stores",
+    "zero processing allocations including full coefficient call",
+    "value-owned journal copy",
+    "late missing-curve/source failure rollback",
+    "capacity rollback"
+  ],
+  "root_replay_pending": true,
+  "reference_boundary": "Uncut P4FFD2, actual P50073/P5013A and legacy AnalogState recurrence; no audio normalization or fitting",
+  "receipts": [
+    {
+      "private_receipt": "agent100/moog-indexed-raw-o2.json",
+      "sha256": "ab7632cee51c6147794f15d72d173f5d6e58bc6ec03e7588c2ba68ab1258f068",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true
+    },
+    {
+      "private_receipt": "agent100/moog-indexed-raw-ubsan.json",
+      "sha256": "462fdda72ae09189ef519b0568f72562b70ab5bb02af0e8a60e5b1d8d670daf9",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true
+    }
+  ],
+  "retained_failures": [
+    "core-first-o2.json: raw signed extraction mask omitted",
+    "core-mask-o2.json: first missing-read status overwritten by count validation",
+    "moog-export-o2.json/native-full-fixture-o2.json: synthetic external X/Y fixture alias missing",
+    "moog-raw-agu-o2.json: indexed relative read bypassed actualM0",
+    "legacy-asl-counterfactual-o2.json: temporary overlay include preflight failed",
+    "legacy-asl-counterfactual-fixed-o2.json: old AnalogState arithmetic fails original output test0/sample0"
+  ]
+}

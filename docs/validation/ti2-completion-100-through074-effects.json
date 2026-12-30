@@ -1,0 +1,364 @@
+{
+  "scope": "Combined Classic Chorus1, Delay, Reverb and Raw511 components with all earlier distortion/Character/FilterBank components; separate original and synthetic-native cohorts",
+  "dsp_lab_commit": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+  "limitations": "Missing literal EQ/Phaser MAIN stage, modern Chorus2\u20136, automatic allocation/scheduler and full normal playback remain unqualified. No hardware claim.",
+  "native_gates": {
+    "effects-through074-published-integration": {
+      "source_stable": true,
+      "scratch_removed": true,
+      "tests": [
+        {
+          "name": "ti2_word_output-O2-test",
+          "exit": 0,
+          "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_delay_word-O2-test",
+          "exit": 0,
+          "stdout": "PASS Classic Delay retained physical part, old/new graph sharing, staged/late rollback, copy isolation and no processing allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_reverb-O2-test",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture; PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX rollback/retry and1024 allocation-free visits; Graph bytes=72728 Owner bytes=24\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_raw511_late_delay-O2-test",
+          "exit": 0,
+          "stdout": "PASS synthetic Raw511 contract; no original-resource claim\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_classic_chorus-O2-test",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture: PASS Classic Chorus typed pre-HP admission, retained canonical PART, retries, old/new graph sharing, independent copies, dormancy and zero processing allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_delay-O2-test",
+          "exit": 0,
+          "stdout": "PASS: imported Classic mono send, 2:1 timing, Q7 feedback, shared send curve, profile nulls and allocation-free held edits\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_common_graph-O2-test",
+          "exit": 0,
+          "stdout": "PASS additional common distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations; no-argument mode uses synthetic contract resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_rate-O2-test",
+          "exit": 0,
+          "stdout": "Synthetic native fixture: PASS six rate-family selectors, typed before-HP composition, canonical PART history, rollback/copy/dormant state and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_distortion_spice-O2-test",
+          "exit": 0,
+          "stdout": "PASS six spice typed graphs: before-HP composition, late rollback/retry, copied/interleaved owners, canonical PART preserved, dormant prefixes, invalid/missing memory and zero render allocations; no-argument mode uses synthetic contract resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_classic_word-O2-test",
+          "exit": 0,
+          "stdout": "Synthetic native fixture: PASS primary distortion loader/validity, exact resource-copy replay, missing-word/invalid-input rollback and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_classic_graph-O2-test",
+          "exit": 0,
+          "stdout": "Synthetic native fixture: PASS primary distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_filterbank_comb-O2-test",
+          "exit": 0,
+          "stdout": "PASS Comb4 resources,controls,recursive subvector scheduler,retained two-bank delays,transaction rollback,independent copies,empty descriptors and zero render allocations; Graph bytes=524368 Owner bytes=24\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_fx_global_owner-O2-test",
+          "exit": 0,
+          "stdout": "PASS canonical FX global bootstrap, raw accumulator/fraction preservation, shared phase, copy/rollback and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_character_vintage3-O2-test",
+          "exit": 0,
+          "stdout": "PASS Vintage3 exact empty template, plan admission, rollback/copy, 1024 retained exact output visits and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_character_widener-O2-test",
+          "exit": 0,
+          "stdout": "PASS Stereo Widener resource, control, reset/copy/retained history, invalid input, output late rollback and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_character_cabinet-O2-test",
+          "exit": 0,
+          "stdout": "PASS Speaker Cabinet controls, retained parallel histories, runtime rollback/copy and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_source_owner-O2-test",
+          "exit": 0,
+          "stdout": "PASS original source-owner initialization/release/service/controls, zero allocations, unsupported branch atomicity\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_part_control_owner-O2-test",
+          "exit": 0,
+          "stdout": "PASS actual envelope receivers/shared DSP descriptors/sustain scan, part/expanded distinction, external aliases and physical packing; no allocation\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_word_output-ubsan-test",
+          "exit": 0,
+          "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_delay_word-ubsan-test",
+          "exit": 0,
+          "stdout": "PASS Classic Delay retained physical part, old/new graph sharing, staged/late rollback, copy isolation and no processing allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_reverb-ubsan-test",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture; PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX rollback/retry and1024 allocation-free visits; Graph bytes=72728 Owner bytes=24\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_raw511_late_delay-ubsan-test",
+          "exit": 0,
+          "stdout": "PASS synthetic Raw511 contract; no original-resource claim\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_classic_chorus-ubsan-test",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture: PASS Classic Chorus typed pre-HP admission, retained canonical PART, retries, old/new graph sharing, independent copies, dormancy and zero processing allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_delay-ubsan-test",
+          "exit": 0,
+          "stdout": "PASS: imported Classic mono send, 2:1 timing, Q7 feedback, shared send curve, profile nulls and allocation-free held edits\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_common_graph-ubsan-test",
+          "exit": 0,
+          "stdout": "PASS additional common distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations; no-argument mode uses synthetic contract resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_rate-ubsan-test",
+          "exit": 0,
+          "stdout": "Synthetic native fixture: PASS six rate-family selectors, typed before-HP composition, canonical PART history, rollback/copy/dormant state and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_distortion_spice-ubsan-test",
+          "exit": 0,
+          "stdout": "PASS six spice typed graphs: before-HP composition, late rollback/retry, copied/interleaved owners, canonical PART preserved, dormant prefixes, invalid/missing memory and zero render allocations; no-argument mode uses synthetic contract resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_classic_word-ubsan-test",
+          "exit": 0,
+          "stdout": "Synthetic native fixture: PASS primary distortion loader/validity, exact resource-copy replay, missing-word/invalid-input rollback and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_classic_graph-ubsan-test",
+          "exit": 0,
+          "stdout": "Synthetic native fixture: PASS primary distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_filterbank_comb-ubsan-test",
+          "exit": 0,
+          "stdout": "PASS Comb4 resources,controls,recursive subvector scheduler,retained two-bank delays,transaction rollback,independent copies,empty descriptors and zero render allocations; Graph bytes=524368 Owner bytes=24\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_fx_global_owner-ubsan-test",
+          "exit": 0,
+          "stdout": "PASS canonical FX global bootstrap, raw accumulator/fraction preservation, shared phase, copy/rollback and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_character_vintage3-ubsan-test",
+          "exit": 0,
+          "stdout": "PASS Vintage3 exact empty template, plan admission, rollback/copy, 1024 retained exact output visits and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_character_widener-ubsan-test",
+          "exit": 0,
+          "stdout": "PASS Stereo Widener resource, control, reset/copy/retained history, invalid input, output late rollback and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_character_cabinet-ubsan-test",
+          "exit": 0,
+          "stdout": "PASS Speaker Cabinet controls, retained parallel histories, runtime rollback/copy and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_source_owner-ubsan-test",
+          "exit": 0,
+          "stdout": "PASS original source-owner initialization/release/service/controls, zero allocations, unsupported branch atomicity\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_part_control_owner-ubsan-test",
+          "exit": 0,
+          "stdout": "PASS actual envelope receivers/shared DSP descriptors/sustain scan, part/expanded distinction, external aliases and physical packing; no allocation\n",
+          "stderr": ""
+        }
+      ]
+    },
+    "chorus-raw511-direct-integration": {
+      "source_stable": true,
+      "scratch_removed": true,
+      "tests": [
+        {
+          "name": "ti2_control_classic_chorus-O2-test",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture: PASS Classic Chorus typed pre-HP admission, retained canonical PART, retries, old/new graph sharing, independent copies, dormancy and zero processing allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_raw511_late_delay-O2-test",
+          "exit": 0,
+          "stdout": "PASS synthetic Raw511 contract; no original-resource claim\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_reverb-O2-test",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture; PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX rollback/retry and1024 allocation-free visits; Graph bytes=72728 Owner bytes=24\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_word_output-O2-test",
+          "exit": 0,
+          "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_classic_chorus-ubsan-test",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture: PASS Classic Chorus typed pre-HP admission, retained canonical PART, retries, old/new graph sharing, independent copies, dormancy and zero processing allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_raw511_late_delay-ubsan-test",
+          "exit": 0,
+          "stdout": "PASS synthetic Raw511 contract; no original-resource claim\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_reverb-ubsan-test",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture; PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX rollback/retry and1024 allocation-free visits; Graph bytes=72728 Owner bytes=24\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_word_output-ubsan-test",
+          "exit": 0,
+          "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+          "stderr": ""
+        }
+      ]
+    }
+  },
+  "original_gates": {
+    "o2": {
+      "scratch_removed": true,
+      "actual_two_dsp_contexts": 16,
+      "runs": [
+        {
+          "name": "original-generated",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nobserved Delay=64 Reverb=64\nalias Delay controls=64 Reverb controls=64\nPASS Classic Chorus exact words=43146752\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "9a63239dcafe249b359bcf5c518660b580645bf76acddc658344c33c81784106",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "original-actual-rates",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nobserved Delay=64 Reverb=64\nalias Delay controls=64 Reverb controls=64\nPASS Classic Chorus exact words=43146752\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "9a63239dcafe249b359bcf5c518660b580645bf76acddc658344c33c81784106",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        }
+      ],
+      "headers": {
+        "runtime_integer.hpp": "4a0b6c4678f182580b98d7e7e8c677414eb2dd018e817fc8e7cd23b7a685ee0c",
+        "runtime_addressing.hpp": "dd827994046c023069818cdb98d0acf2b1380a9175b97db0518ddc99d0e91083",
+        "runtime_memory.hpp": "cc7672e7f5d73645b093593c638bd003b87cbe9120a448dd6e215a740ee6cac6",
+        "runtime_fixed_interpolation.hpp": "576b33cfdcd70f89a04172aa5cc569973727a212246d0a2442fd244c905db251"
+      }
+    },
+    "ubsan": {
+      "scratch_removed": true,
+      "actual_two_dsp_contexts": 16,
+      "runs": [
+        {
+          "name": "original-generated",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nobserved Delay=64 Reverb=64\nalias Delay controls=64 Reverb controls=64\nPASS Classic Chorus exact words=43146752\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "9a63239dcafe249b359bcf5c518660b580645bf76acddc658344c33c81784106",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "original-actual-rates",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nobserved Delay=64 Reverb=64\nalias Delay controls=64 Reverb controls=64\nPASS Classic Chorus exact words=43146752\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "9a63239dcafe249b359bcf5c518660b580645bf76acddc658344c33c81784106",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        }
+      ],
+      "headers": {
+        "runtime_integer.hpp": "4a0b6c4678f182580b98d7e7e8c677414eb2dd018e817fc8e7cd23b7a685ee0c",
+        "runtime_addressing.hpp": "dd827994046c023069818cdb98d0acf2b1380a9175b97db0518ddc99d0e91083",
+        "runtime_memory.hpp": "cc7672e7f5d73645b093593c638bd003b87cbe9120a448dd6e215a740ee6cac6",
+        "runtime_fixed_interpolation.hpp": "576b33cfdcd70f89a04172aa5cc569973727a212246d0a2442fd244c905db251"
+      }
+    }
+  },
+  "final_source_sha256": {
+    "include/virion/ti2_classic_chorus_word.hpp": "0bce91dbd52c949458e1f38658ccadbedca0d971555e4193bc3f7cdca4902704",
+    "include/virion/ti2_classic_delay.hpp": "21c5a7b64ec681e5099498ef6adda1a43268a0a711530dbe53e5777580ef15f2",
+    "include/virion/ti2_classic_reverb.hpp": "e3977eba8b065c6e4c4802e45dc63716a0ba8a478c981992848a74b49c5dc38c",
+    "include/virion/ti2_raw511_late_delay.hpp": "375a0b235631abe82ff0b997e1f0e34bd512d8243fd00fa3bce0b44ea77bdf95",
+    "include/virion/ti2_word_output_runtime.hpp": "812ee1891eece947dc69c9ff5e103f7a705b15b9a0ed492ba9c57b962c6befc2",
+    "include/virion/ti2_word_output_resources.hpp": "52b23df67edf55746bca073c23ced49252a7cfd935f7ca564904397547a59fa6",
+    "include/virion/ti2_word_output_plan.hpp": "8619bcbf2970441e9c7cc791ecc4be38b55bb710590e9677404a6feca0982560",
+    "tests/ti2_control_classic_chorus_test.cpp": "ccbf2528345df3af7b96f16c09ef4d965953bd26b11d40c66ff2d96e3d0b7834",
+    "comparison/reference/classic_chorus_word_check.cpp": "af9e3ca64aa1c99ba16bc69b474fed5a8b2fcefdca3bb8f586e59cf2ecd5efb2"
+  }
+}

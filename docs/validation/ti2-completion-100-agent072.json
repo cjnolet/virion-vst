@@ -1,0 +1,86 @@
+{
+  "investigator": 72,
+  "scope": "Explicit original MAIN selectors20\u201325 nested56C09 component and typed word-output qualification; no full-preset/host/device/CPU claim",
+  "dsp_lab_commit": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+  "selectors": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25
+  ],
+  "per_build": {
+    "continuous_vectors": 24576,
+    "dense_fractional_producer_contexts": 393216,
+    "audio_words": 6291456,
+    "control_words": 5275648,
+    "lookup_words": 626688,
+    "retained_state_words": 1105920,
+    "constructor_words": 31744,
+    "max_compared_word_error": 0
+  },
+  "live_context": {
+    "rates": [
+      44100,
+      48000
+    ],
+    "core_epochs": 76,
+    "neighborhood_words": 612,
+    "wide_record_words": 3,
+    "changed_observed_words": 0,
+    "observed_lookup_offset_y16": [
+      1
+    ]
+  },
+  "builds": [
+    {
+      "name": "final-o2-published.json",
+      "receipt_sha256": "a18459e600e6eb910a7b226f8dfe81e77b5fafb3f84ea0e08ab80ffee076aa43",
+      "source_sha256": "4eca2a49ac4ad4b6846ed20aa352680a71a124c159f79b6ec754c9b4ef9a936e",
+      "headers_sha256": {
+        "ti2_distortion_spice_word.hpp": "33f13ee60695120533d0f945899590b3c91cf51fde3cf8fdc7ad33b8c1d8655b",
+        "ti2_distortion_spice_graph.hpp": "b0451f385c00a57c12598497af471e5f189e1bb6da5d7d045cdd90f443760a90",
+        "ti2_distortion_common_word.hpp": "61db6fb5d48928843a3428a2545f4167072fa0478b1cf3261cc687d13c9564f8",
+        "ti2_distortion_classic_word.hpp": "d3a901466f18163242fd55a43488889978733f2a542ca42ea49c9ac2e51cdb85",
+        "ti2_distortion_classic_controls.hpp": "75f91fc51691449fb55696cf739209a16bab887b8fc4422f81c450a715d85d26",
+        "ti2_distortion_classic_graph.hpp": "8382c2aabc08c2a83c729ef418736eab6ab7485a702de504f99c1ee778f9727f",
+        "ti2_word_output_resources.hpp": "c7b0d8beee38ce7a1e2e8f8a17eeee3eecbe93fb61a834bc22ef3b4f669e4dc2",
+        "ti2_word_output_runtime.hpp": "34a7d6141e5411c18610b95f366573015d4be7bd68f9b1325bfb5e92a9551748",
+        "ti2_word_output_plan.hpp": "d0c7f9ef3ef8cc572890c6efdc1a11a8113cf29b1ed3b6c18d28070e396e7756"
+      },
+      "diagnostics": {
+        "sha256": "fee4cb09d084bd1e06a3f3c48a5180e625a81382aae0f9b186cc3ab575504565",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "all_native_runs_pass": true,
+      "synthetic_no_argument_mode_pass": true,
+      "scratch_removed": true
+    },
+    {
+      "name": "final-ubsan-published.json",
+      "receipt_sha256": "0185b42a18ce637428f36e30d1ed91fd7160055931bcb7b5eb957fd96e49c2aa",
+      "source_sha256": "4eca2a49ac4ad4b6846ed20aa352680a71a124c159f79b6ec754c9b4ef9a936e",
+      "headers_sha256": {
+        "ti2_distortion_spice_word.hpp": "33f13ee60695120533d0f945899590b3c91cf51fde3cf8fdc7ad33b8c1d8655b",
+        "ti2_distortion_spice_graph.hpp": "b0451f385c00a57c12598497af471e5f189e1bb6da5d7d045cdd90f443760a90",
+        "ti2_distortion_common_word.hpp": "61db6fb5d48928843a3428a2545f4167072fa0478b1cf3261cc687d13c9564f8",
+        "ti2_distortion_classic_word.hpp": "d3a901466f18163242fd55a43488889978733f2a542ca42ea49c9ac2e51cdb85",
+        "ti2_distortion_classic_controls.hpp": "75f91fc51691449fb55696cf739209a16bab887b8fc4422f81c450a715d85d26",
+        "ti2_distortion_classic_graph.hpp": "8382c2aabc08c2a83c729ef418736eab6ab7485a702de504f99c1ee778f9727f",
+        "ti2_word_output_resources.hpp": "c7b0d8beee38ce7a1e2e8f8a17eeee3eecbe93fb61a834bc22ef3b4f669e4dc2",
+        "ti2_word_output_runtime.hpp": "34a7d6141e5411c18610b95f366573015d4be7bd68f9b1325bfb5e92a9551748",
+        "ti2_word_output_plan.hpp": "d0c7f9ef3ef8cc572890c6efdc1a11a8113cf29b1ed3b6c18d28070e396e7756"
+      },
+      "diagnostics": {
+        "sha256": "fee4cb09d084bd1e06a3f3c48a5180e625a81382aae0f9b186cc3ab575504565",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "all_native_runs_pass": true,
+      "synthetic_no_argument_mode_pass": true,
+      "scratch_removed": true
+    }
+  ]
+}

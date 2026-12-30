@@ -1,0 +1,46 @@
+{
+  "scope": "Original P88C profile dispatch and P430/P4F88A/P4F84D complete warm/fresh ordinary single spectral source vectors; no full Single audio",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "f_image_sha256": "f33b85ed4c95dba4113f0c4354eefcdfcc04f628e4282d0cbb7e5fa9a7eed2fe",
+  "dsp_lab_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "original_vectors": 16384,
+  "compared_words": 6422528,
+  "maximum_word_error": 0,
+  "null_gated_vectors": 2048,
+  "native_waveform_crossings": 162003,
+  "classic_descriptor_ids": 64,
+  "source_mix_profiles": 3,
+  "graph_spans": [
+    64,
+    128,
+    256,
+    512
+  ],
+  "mmu_mappings": 1,
+  "emulator_faults": 0,
+  "native_o2": true,
+  "native_ubsan": true,
+  "render_allocations": 0,
+  "source_stable": true,
+  "scratch_removed": true,
+  "source_sha256": {
+    "include/virion/ti2_primary_word_ingress.hpp": "1f6c1ebe7b20c25d674bfa9dd9eef5e1ea2115d4073c1857ce2aff78b6825614",
+    "include/virion/ti2_primary_word_source.hpp": "f31ad82a195ab699eb09b3155b8a9de63819461f272b7c6765c6f5b6abc142f7",
+    "comparison/reference/primary_word_ingress_check.cpp": "2965f56998998b7c3143c89c1684ba293c6fc78e3eb8a74076172208b135108b",
+    "tests/ti2_primary_word_ingress_test.cpp": "c252c7fcadb638814867994c0f5d4c9b596934dbacbeddaeea9d42272f08c25a"
+  },
+  "recipe_sha256": {
+    "research/check_primary_word_ingress.py": "40b6b138a8ee1bb35a4abc5304cb62c7356ee7a31d6bbc1204e2b18959a93f47"
+  },
+  "dependency_sha256": {
+    "ti2_part_control_owner.hpp": "498129bdefd1c9f2b722a58f2144e9e9c60eb5ad34736f9f974ee55beca62551",
+    "ti2_oscillator_source_init.hpp": "c6028300ab1cf04a143358743ee2035350186957c06f583478ee9c7bd5238a17"
+  },
+  "original_library_sha256": {
+    "dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+    "dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+    "asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+  },
+  "full_two_dsp_audio": false,
+  "automatic_midi_to_original_audio": false
+}

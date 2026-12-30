@@ -1,0 +1,53 @@
+{
+  "investigator": 85,
+  "baseline_tree": "31f8f44541ccf3fa36f2067e48ea5f10530ffabd",
+  "status": "original_component_and_native_pass",
+  "published_dependency": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+  "requires_new_shared_dependency": false,
+  "original_cases_per_build": 15360,
+  "exact_checks_per_build": 135029484,
+  "modes": [
+    "O2",
+    "O1+UBSan"
+  ],
+  "original_mmu_mappings_per_run": 1,
+  "max_error": 0,
+  "native_modes": [
+    "synthetic_contract",
+    "authenticated_private_resource"
+  ],
+  "native_processing_allocations": 0,
+  "cohorts": [
+    "generic binding/null ports/duplicate keys/tag classes",
+    "nested two-frame finalization",
+    "record/frame physical aliases",
+    "actual model0\u20137 wrapper registrations/finalizers",
+    "actual57DFB selection including threshold0x10000 and inactive negative cells"
+  ],
+  "failure_hypotheses_retained": [
+    "HeapWords heap aperture cannot represent canonical X57DA3; explicit read/writable callbacks replace it.",
+    "Always-high16 selector mapping fails at raw1; correct original short-immediate threshold is0x10000."
+  ],
+  "source_sha256": {
+    "include/virion/ti2_source_bindings.hpp": "6c636d69f203604330d9209bd7158cdf6860bbbe5b5e7cb8b6aaba26c9e662ce",
+    "include/virion/ti2_source_binding_resources.hpp": "e2d04f7bcc108c355e4a9e8b7fc410cab173e522ec65de5305845e379dc33dab",
+    "research/extract_source_bindings.py": "222b7a50203625825efb3df064e555fa120d92f776f3e8fb6c15ea0de4929679",
+    "research/check_source_bindings.py": "c2bfcb91d443e83ff0e515ced757de27f603d4d95322779df601349c079aea2b",
+    "comparison/reference/source_bindings_check.cpp": "4b2b1296da0636eb75c0925ddd8046ec49f5a6a959535e1dda8374ec1bf2b8a5",
+    "tests/ti2_source_bindings_test.cpp": "7fe3a89245dbeac1a08b46265f70cb27dcf107ab9cdb1a2fbf6d857bcf6e83de"
+  },
+  "resource_sha256": "e78b3b99ed74f7e36efb070cb864269cb2c8327829762336e197d49fa14e1bc5",
+  "remaining": [
+    "Full54C07 descriptor-constructor dispatch and first-pass cache registration",
+    "54C2A/54C72 liveness and physical buffer allocation/relocation",
+    "Decoded waveform cache miss/hit/bootstrap producer (investigator086)",
+    "Automatic normal voice renderer, quality and outer Unison scheduling"
+  ],
+  "private_receipts": [
+    "agent085/final-o2.json",
+    "agent085/final-ubsan.json",
+    "agent085/development-findings.json"
+  ],
+  "scratch_removed": true,
+  "qualification_scope": "Instruction/component/state publication, not complete compiler or full-preset audio/hardware parity"
+}

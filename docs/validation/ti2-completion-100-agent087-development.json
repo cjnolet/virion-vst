@@ -1,0 +1,74 @@
+{
+  "scope": "Literal5FD0D cache FFT and5FCA2 frequency-array/all-band frame continuation, joined with final086 actual producer",
+  "status": "Original/native development qualification pass; published reverse-carry dependency replay pending",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "include/virion/ti2_wave_cache_fft.hpp": "e40c1c2dd7b573570d03299428834317a9cad532bd543689820487292f91aee1",
+    "include/virion/ti2_wave_cache_producer.hpp": "3c68b92ebcf5c0694f3b7117cfd790e46a8227808329ae5233513fa6128ef9d9",
+    "comparison/reference/bit_reversed_address_check.cpp": "8b9af82e92820e83ac03c688e9b0b013ba1cfe0b9b944cd77a196cb021a99948",
+    "comparison/reference/wave_cache_fft_check.cpp": "8d73dc2515346f9ccff4fdc363546f18ecd6cf1762d2305ce0f896ae389703d2",
+    "comparison/reference/wave_cache_frame_check.cpp": "123bf62f35caf4e5c9e207d26d8d1cb7e3d33070542c638b838a208483b7dd7b",
+    "comparison/reference/wave_cache_pipeline_check.cpp": "5817ae73f321d51aca4998dd6d4251bf9f12ad3c4241ae2775641c9bfb44a10f",
+    "tests/ti2_wave_cache_fft_test.cpp": "6b5a0a1d4940ccd66c3935a1d13385a6bfd1a183dabb68deeabb35ca4f3e9d60",
+    "research/check_wave_cache_fft.py": "8471a1a34517b7a743a4940cb7ca6ea9e3611e16e68c75c16128f84d24912f74"
+  },
+  "shared_addressing_sha256": "27f5440a81e928324305e7ea716f3dd8c27c631b53eed3a730d65feb6eee6529",
+  "producer_dependency_sha256": "3c68b92ebcf5c0694f3b7117cfd790e46a8227808329ae5233513fa6128ef9d9",
+  "cohorts_per_build": {
+    "original_AGU": 1572864,
+    "literal_FFT": 926016,
+    "frame_geometry_alias": 50464384,
+    "actual99packed_resources_all1014frames": 312240207,
+    "total_original_exact_checks": 365203471
+  },
+  "builds": [
+    "O2",
+    "O1+UBSan"
+  ],
+  "original_mmu_mappings_per_process": 1,
+  "original_faults": 0,
+  "fit_gain_or_alignment": false,
+  "native": {
+    "late_memory_rollback": true,
+    "bounded_capacity_atomicity": true,
+    "register_copy_preservation": true,
+    "continuation_geometry": true,
+    "processing_allocations": 0
+  },
+  "shared_validation": {
+    "unittests": 169,
+    "optional_skips": 3,
+    "cmake_ctest": 20,
+    "wheel_sdist": true,
+    "fresh_wheel_header_hash": true,
+    "fresh_wheel_example": true,
+    "fresh_wheel_Virion_native": true,
+    "installed_find_package_consumer": true,
+    "original_AGU_checks_per_O2_UBSan": 1572864,
+    "source_stable": true,
+    "scratch_removed": true
+  },
+  "actual_pipeline": {
+    "resources": 99,
+    "frames": 1014,
+    "ordered_stores": 14946704,
+    "max_stores_per_frame": 19993,
+    "journal_capacity": 32768
+  },
+  "boundaries": [
+    "Explicit original scheduler budget admission at5FCA1",
+    "Actual workspace restore/deferred frees at5FD06 owned by086/outer service",
+    "Complete compiler/cache service/normal renderer/quality/Unison/host/hardware integration remain separate"
+  ],
+  "retained_private_receipt": "agent087/maintained-final086-development.json",
+  "source_stable": true,
+  "scratch_removed": true,
+  "retained_fixture_corrections": [
+    "reverse-carry known-example stride",
+    "strict signed/unsigned oracle build warning",
+    "undefined unused modifier policies rejected for clean-reference promotion",
+    "capacity-negative recipe terminator",
+    "shared editable build backend setup",
+    "macOS libc++ path for legacy FIR test"
+  ]
+}

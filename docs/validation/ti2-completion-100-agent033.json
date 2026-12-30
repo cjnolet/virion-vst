@@ -1,0 +1,20 @@
+{
+  "investigator": "/root/agent033_voice_admission_events",
+  "baseline_tree": "5e1c09102658b3214ad32ff23e2a99754d996786",
+  "sources": {
+    "include/virion/ti2_voice_admission.hpp": "8974d70c8159fdbe618d7822b8d3ea12d756d021be846369727e01e6eea80e2e",
+    "include/virion/ti2_singleton_event_owner.hpp": "b305be65506e371d82ece7c7467681622b856e28a9a42146a24fd71aa0de5cff",
+    "tests/ti2_singleton_event_owner_test.cpp": "298aa11a4df472ea02bf18d26040a2931519abb04157a56289d588b7dda5e163",
+    "comparison/reference/voice_admission_check.cpp": "d8d146d465884ea13181a11c10f0dd06cf7882368986b58d8583d5ed612d7499"
+  },
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_pin": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "checks": {
+    "O2": "pass",
+    "UBSan": "pass",
+    "original_interpreter": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS admission65536 immediate=4552 delayed=11617 pending=49367 activity65536 eventClock65536 graphCost65536 steal8192 circularInsert56320 resourceCycles4096 physicalHighwater4096\n",
+    "successful_MMU_mappings": 1
+  },
+  "scope": "component admission/event ownership and authored native lifecycle double; no complete original graph/audio/Engine wiring",
+  "scratch_verified_absent": true
+}

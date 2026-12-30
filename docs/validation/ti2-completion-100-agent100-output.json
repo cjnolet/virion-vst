@@ -1,0 +1,31 @@
+{
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dependency_install": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "22502a639b0f92634b7be846572f1e33f7096d29",
+      "requested_revision": "22502a639b0f92634b7be846572f1e33f7096d29",
+      "vcs": "git"
+    }
+  },
+  "scratch_removed": true,
+  "scope": "Complete canonical B56 drive, B93 voice output, B8A/50444 Single-mode Split two-pass calls with original10D2 ramped and constant insert accumulation",
+  "scenarios": 12288,
+  "exact_checks": 35620320,
+  "max_error": 0,
+  "optimization": [
+    "O2",
+    "O1 UBSan"
+  ],
+  "source_sha256": {
+    "include/virion/ti2_canonical_voice_output.hpp": "81bef6ef0dea0ecdb3b13e804eabd59b246dbe15b5dd75da61ad4f5d04eb6bfb",
+    "comparison/reference/canonical_voice_output_check.cpp": "e278c883221eb8c5919ae3fd70c30e4007a85d2b345096c05f66f77183c7034c",
+    "research/check_canonical_voice_output.py": "fd56869292e097ecf1c3c3988d43865ae386527f839179eadc5e2e30b1cabc82",
+    "tests/ti2_canonical_voice_output_test.cpp": "a370b33ebddbd185a57979fe325a4bdb7fe6264503a34e973ebd5eae6a68e114"
+  },
+  "retained_failures": [
+    "P244 immediate1 MAC is half scale",
+    "modifier register save must transfer signed24 bits"
+  ],
+  "boundary": "SR0 entry; all R/M/N and data A/B registers and scratch/history/source/ring words; flags and stack not exported; original BE8/BF7 continuations required. Full Engine acceptance separate."
+}

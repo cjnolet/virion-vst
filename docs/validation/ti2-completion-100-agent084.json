@@ -1,0 +1,112 @@
+{
+  "investigator": 84,
+  "status": "development_component_pass_pending_published_divider",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "scope": "Original Formant Simple6 and Complex7 cached source graph; exact component, not automatic compiler or full renderer parity",
+  "graphs": {
+    "6": {
+      "template": "568A2",
+      "nodes": 12
+    },
+    "7": {
+      "template": "56973",
+      "nodes": 26
+    }
+  },
+  "original_checks": {
+    "modes": [
+      "O2",
+      "O1+UBSan"
+    ],
+    "cohorts": [
+      "generated Y43",
+      "16 recorded Y43 values; other state generated"
+    ],
+    "comparisons_per_mode_cohort": 2338826,
+    "retained_visits": 3072,
+    "constructor_trials_per_model": 1024,
+    "frames": [
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256,
+      512
+    ],
+    "mmu": "genuine; stderr empty; no faults"
+  },
+  "native": {
+    "modes": [
+      "synthetic resources",
+      "authenticated decoded resources"
+    ],
+    "retained_visits_per_resource_mode": 1024,
+    "processing_allocations": 0,
+    "checks": [
+      "independent copy",
+      "in-place FM input/output",
+      "reset preserves caller globals",
+      "late missing-sample rollback",
+      "missing base-pitch admission",
+      "explicit fill positive",
+      "profile positive",
+      "ignored Grain warp and facade profile argument null",
+      "unused simple separation/detune null",
+      "malformed profile header/truncation rejection"
+    ]
+  },
+  "compatibility": {
+    "Grain4_5_checks_per_mode_cohort": 2335754,
+    "Wavetable2_original_audio_phase_words": 2862800,
+    "Wavetable2_producer_selector_words": 76800,
+    "Wavetable2_shared_stores": 243200,
+    "Wavetable2_constructor_words": 118784,
+    "Wavetable2_descriptor_words": 4849664,
+    "modes": [
+      "O2",
+      "O1+UBSan"
+    ],
+    "generated_and_recorded_contexts": true,
+    "source_stable": true
+  },
+  "explicit_inputs": [
+    "actual X1E70 base pitch",
+    "actual compiled Simple fill immediate",
+    "decoded sample base",
+    "two actual sampler phase tails per voice",
+    "canonical RNG pair/cache flags/Y34/YE/Y35..3B/XE/F/YF owners",
+    "actual Y43/Y17/cache-service words"
+  ],
+  "remaining": [
+    "published immutable divider pin qualification",
+    "automatic compiler/cache allocation/bootstrap",
+    "quality/outer-Unison",
+    "source scheduler and complete normal renderer",
+    "ARM/device performance"
+  ],
+  "failed_fixture": {
+    "receipt": "failure-profile-positive-saturation.json",
+    "cause": "The positive profile intervention reused saturated retained center coordinates from the preceding model, so both profiles produced the same saturated center. The fixture now uses explicit unsaturated pitch/center/separation for the positive test; processing was unchanged."
+  },
+  "source_sha256": {
+    "include/virion/ti2_formant_word_source.hpp": "b9d86d47cf660262d0dcb6129a7b9c123fb50c7629ce550a41202b4da79f8897",
+    "include/virion/ti2_grain_word_source.hpp": "115812bac9ed2fb4072867a7e64db19958994c4e2860f54c4955f4c47ddeb987",
+    "include/virion/ti2_grain.hpp": "81d60107caecac1cae7d9281ba47012085dee73e3ddc6611a3789309eadb2972",
+    "include/virion/ti2_wavetable_pwm.hpp": "148a328c97b3859b07f81954c8a5dd6a197bc10a4f3d1c5ef4a052d36863e8f7",
+    "include/virion/ti2_wavetable_word_source.hpp": "2d23240bd9538dec8520f02aae978b3d5bcbc008d69906ab4ddb57a957a5c122",
+    "include/virion/ti2_advanced_control_descriptors.hpp": "2b46c20d33b9ef6ea960ae9c2c4cec0aad1907087a68c1ad05c5eeadf391a1c6",
+    "comparison/reference/formant_word_source_check.cpp": "eeeab951f37233c3794469a3daa4167e937c745283df971e84b8fdf0d2b9ca96",
+    "tests/ti2_control_formant_source_test.cpp": "fdd1b0bc64b01e42bcf20d1e24b214e339c8e29281e4b98cf6e1955b593f9c51",
+    "research/extract_formant_word_source.py": "bd39a6b5bcbd5c253d5edc394c59fcb4ee54a3f864b9cb81f7629bed0f2e9ca8",
+    "research/check_formant_word_source.py": "c135b2dcc7df041dd397c501b880ec26a2b28a30d05906c4e2a8d3797b4f9a16"
+  },
+  "receipts": [
+    "maintained-development.json",
+    "grain-regression.json",
+    "wavetable-regression.json"
+  ],
+  "scratch_removed": true
+}

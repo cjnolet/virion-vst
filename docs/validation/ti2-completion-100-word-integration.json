@@ -1,0 +1,121 @@
+{
+  "scope": "Combined original-word components through agents032..035, published dependency install, full native suite and MPC regressions; no full original audio or hardware qualification",
+  "dsp_lab_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "combined_compiled_tree": "d09f7f0fbf7d45b8ef4117f07b4deb260eff4015",
+  "combined_runs": [
+    {
+      "name": "fresh-pin-install",
+      "exit": 0,
+      "log_sha256": "851e2db61b3b7caf84d1615471ada8fb2e50bfc25a4b2296ed2fc3b5d06313fb"
+    },
+    {
+      "name": "native-suite",
+      "exit": 0,
+      "log_sha256": "251bc049062d8cfc9dfbd923a6e8aa42ef4857f5ee4fdddf690b29a7d290a797"
+    },
+    {
+      "name": "mpc_adapter-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mpc_adapter-test",
+      "exit": 0,
+      "log_sha256": "8a4b8f69d67b2fcda54bb33dbeed63b538b68056ece5a27d98fe046742fe1524"
+    },
+    {
+      "name": "preset-feature-state",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "patch-volume-state",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "wavetable-control-state",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mpc_parameter_order-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mpc_parameter_order-test",
+      "exit": 0,
+      "log_sha256": "0ee57b7a8b6433b22e0a93a6bf54731125885c709b42f9b4e8192db7ad6cbce8"
+    },
+    {
+      "name": "ti2_performance_matrix_adapter-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ti2_performance_matrix_adapter-test",
+      "exit": 0,
+      "log_sha256": "1ff7938ef0e8b5ff494c8f7f3c1a6786f7bfc30fe6f6896fafa621f4dfeec1dd"
+    },
+    {
+      "name": "ti2_controller_lifecycle_adapter-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ti2_controller_lifecycle_adapter-test",
+      "exit": 0,
+      "log_sha256": "1ff7938ef0e8b5ff494c8f7f3c1a6786f7bfc30fe6f6896fafa621f4dfeec1dd"
+    },
+    {
+      "name": "ti2_character_extraction_test.py",
+      "exit": 0,
+      "log_sha256": "6273232de4d3ef7acd4ecafa5c86beeeb974f56586b21089a2990b3f72facbe6"
+    },
+    {
+      "name": "ti2_character_coefficient_extraction_test.py",
+      "exit": 0,
+      "log_sha256": "6273232de4d3ef7acd4ecafa5c86beeeb974f56586b21089a2990b3f72facbe6"
+    },
+    {
+      "name": "ti2_control_receiver_extraction_test.py",
+      "exit": 0,
+      "log_sha256": "d03ce458f2a6cd2b4f27522f3aacad03ce1872c028853507c3ad02ca621bdcad"
+    },
+    {
+      "name": "ti2_filterbank_xfade_extraction_test.py",
+      "exit": 0,
+      "log_sha256": "e6ec182765cd965f2837d8eeaef5a64af48a104f245cd1a0b7281559194c57c1"
+    }
+  ],
+  "combined_receipt_sha256": "4a99ae5c22922c26968677eeb90d84926a7c52223d3dbb133f4cc425963795a4",
+  "following_change": "Exact fractional-rate rejection before ring consumption and unconditional Engine pending-owner copy/move tests",
+  "following_test": {
+    "scope": "Engine word bus, vector context and work ownership native regressions; not full original audio",
+    "runs": [
+      {
+        "name": "ti2_word_output-o2",
+        "exit": 0,
+        "source_sha256": "472cbf00884e1a6026f7a08a9b7f0a90a3ebbd68c675827e110ba009670e5fdf",
+        "log_sha256": "0f2256d608bc79cb06662919df85160b2351ea5a8ec2da82f13cd788237a75e6"
+      },
+      {
+        "name": "ti2_word_output-ubsan",
+        "exit": 0,
+        "source_sha256": "472cbf00884e1a6026f7a08a9b7f0a90a3ebbd68c675827e110ba009670e5fdf",
+        "log_sha256": "0f2256d608bc79cb06662919df85160b2351ea5a8ec2da82f13cd788237a75e6"
+      }
+    ],
+    "scratch_removed": true
+  },
+  "following_engine_sha256": "ab392123dc483f6db7df1dee9309c2dd6a18076333531acd74118cd6b606b11a",
+  "following_test_sha256": "472cbf00884e1a6026f7a08a9b7f0a90a3ebbd68c675827e110ba009670e5fdf",
+  "temporary_outputs_removed": true,
+  "limits": [
+    "No complete original MIDI/source/control/scheduler graph or full preset audio parity is established.",
+    "The exact rate guard followed the full suite; its affected word-output regression then passed O2 and UBSan.",
+    "Agent038 filter producer and active agents036/037/039 are separate component cohorts.",
+    "ARM, hardware and original two-DSP full audio qualification remain open."
+  ]
+}

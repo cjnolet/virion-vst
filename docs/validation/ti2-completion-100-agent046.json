@@ -1,0 +1,72 @@
+{
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "f_image_sha256": "f33b85ed4c95dba4113f0c4354eefcdfcc04f628e4282d0cbb7e5fa9a7eed2fe",
+  "scope": "Original23 LFO receivers, descriptor/clock coefficient production, phase-history and envelope-off physical resets, persistent controls, and ordinary source continuation; not complete clock/shared/random LFO audio",
+  "source_sha256": "738e10d4b941d46546547cf751b534ce61ffde6d6649429712479ebcd5d624b6",
+  "header_sha256": "7ca0f171b9ea0f399cc6742a6f90095813814b306e7710364829a7dfb479a7a6",
+  "driver_sha256": "e34922cf5cadcebc3172a6a61f11afe6acd74e3f160a239b91157e3a77027a81",
+  "extractor_sha256": "f5a081ec300fe5ba71e369694e23f11169fbbb43d47314d9ccf01e262216f5e1",
+  "dsp_lab": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "requested_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "vcs": "git"
+    }
+  },
+  "resources_sha256": {
+    "lfo.bin": "f328fd4aa6c1194e2c35645198eb772e638e480beadf7966817c3efd0a3d331b",
+    "receivers.bin": "9b6365933a286bc10b3e8530bb9738788ce542a4cd98412adedc7b005f083b60"
+  },
+  "original_libraries_sha256": {
+    "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+    "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+    "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+  },
+  "mmu_mappings": 1,
+  "scratch_removed": true,
+  "checks": [
+    {
+      "name": "native-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "binary_sha256": "93e23b045a3da40e444bc4a33f38ab130d711665551797912ba1f0c1786ce820"
+    },
+    {
+      "name": "native-test",
+      "exit": 0,
+      "stdout": "PASS LFO descriptor validation atomicity and no allocation\n",
+      "stderr": "",
+      "binary_sha256": "93e23b045a3da40e444bc4a33f38ab130d711665551797912ba1f0c1786ce820"
+    },
+    {
+      "name": "ubsan-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "binary_sha256": "a9e1824beaa2f4ed5657131b2184194decd63e4147ba24045d878d8882f3f6f4"
+    },
+    {
+      "name": "ubsan-test",
+      "exit": 0,
+      "stdout": "PASS LFO descriptor validation atomicity and no allocation\n",
+      "stderr": "",
+      "binary_sha256": "a9e1824beaa2f4ed5657131b2184194decd63e4147ba24045d878d8882f3f6f4"
+    },
+    {
+      "name": "original-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "binary_sha256": "74f28867d4f32916da5e2b9974147071e699aec85cb6a1b30188dd4e09c6d7c4"
+    },
+    {
+      "name": "original-test",
+      "exit": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 4096 continued original receiver/source visits; PASS 65536 original LFO receiver/descriptor/physical-reset visits 69038080 words maxerror0\n",
+      "stderr": "",
+      "binary_sha256": "74f28867d4f32916da5e2b9974147071e699aec85cb6a1b30188dd4e09c6d7c4"
+    }
+  ]
+}

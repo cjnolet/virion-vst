@@ -1,0 +1,78 @@
+{
+  "schema": "virion-ti2-completion-100-agent092-v1",
+  "status": "bounded component qualified; normal renderer integration remains",
+  "baseline_tree": "be9eac8c0a89209574d12c5a949b289e61c4dfbf",
+  "dependency": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "original": {
+    "builds": [
+      "O2",
+      "O1+UBSan"
+    ],
+    "retained_single_owners": 3,
+    "modes": 21,
+    "states_per_build": 21504,
+    "max_stored_word_error": 0,
+    "genuine_mmu": true,
+    "stderr_empty": true,
+    "faults_or_fallbacks": false,
+    "services": [
+      "global and owner-gated ordinary",
+      "current owner note and musical flush",
+      "owner retirement P51ACD",
+      "owner+receiver retirement P51ADD"
+    ]
+  },
+  "native": {
+    "groups_per_build": 8,
+    "builds": [
+      "O2",
+      "O1+UBSan"
+    ],
+    "stable_parameter_ids": 55,
+    "exact_import_inverse_values_per_build": 6060,
+    "canonical_engine": "actual Noise Color callback under Smooth and working replay; MIDI CC8 carrier isolation; reset/copy/admission; noalloc",
+    "contracts": [
+      "transaction rollback",
+      "retained owner dispatch",
+      "canonical queue/sequence/mode/countdown publication",
+      "immutable wire512 and edited canonical v12 carrier",
+      "exact byte versus fractional Q16 versus native plain ID",
+      "explicit pre-note unused-context capability",
+      "zero processing allocations"
+    ]
+  },
+  "engine_preimage_sha256": "dabcd7fdc138bfc9e85deb8888de5e36f0061ce770003c5c89312fffe482976b",
+  "borrowed_093_development_dependencies_excluded_from_export": {
+    "include/virion/ti2_canonical_control_receivers.hpp": "debae9236c2ea50ac2652539191a1846cfa5901222557f3e927f35e6bccb5c99",
+    "include/virion/ti2_matrix_word_source.hpp": "76668ff2d7dd9edf21b626b45aeeceab9bc9a84c165fdfda632490cdc7cc3277"
+  },
+  "source_sha256": {
+    "include/virion/ti2_control_smooth.hpp": "87e9e4ea571fd134b752fa6557cb22b8b83b37bb9222fa0a6d5287dbe3c0f356",
+    "include/virion/ti2_control_cadence.hpp": "5fd63425006d898cfcf23e2b6ce7a518b1e0d2b3888f3f503c70561c1fd5969c",
+    "include/virion/ti2_control_receivers.hpp": "26ced10de71260c1089e271efc74143eb64a85e977177227032ae8f06dbdce2b",
+    "include/virion/ti2_control_runtime.hpp": "5e7b1e8072c9e8ce377aa9cdf6ff7031332196b1dcb1d9131885b6f714018955",
+    "include/virion/ti2_live_controls.hpp": "efe6c5c89209587b2dbf1139e267eaa51c75f43c36a0ed79369f07f93f967026",
+    "include/virion/ti2_live_parameter_bindings.hpp": "e8820e47cab879aecb5f1378130844ea401cec39eb4d90011db24d177e4c087c",
+    "include/virion/ti2_canonical_live_controls.hpp": "2b28dc4d5a980b45b565ce5799ca556a215f2b4ba14f2a790330edbe27cf5db9",
+    "include/virion/engine.hpp": "bb00883eb442b127c869fde8191bfd1278cb3a4fdf68c1ab2a77902f5e8f7b48",
+    "tests/ti2_live_controls_test.cpp": "acf2f8be8055093664b415b469bc92bc551520882363027c1fa824f5836a86d5",
+    "tests/ti2_live_parameter_bindings_test.cpp": "192e96a49727236dc2cf3d9e164b421ac7f226a61a87a22d059d2ebfbd14b408",
+    "tests/ti2_canonical_live_controls_test.cpp": "89a7b4215f683447865ae42f281b973cfd2b94b8f71ed1b053ae245ddfca785f",
+    "comparison/reference/control_owned_check.cpp": "270b4a32acdf598f43994a7658ec13482a76339907ff5dc750df5f515e76c2de",
+    "research/check_control_owned.py": "4d86816e9dc43a12c7ae1f4456366e4947e96c9d333f8e43421c7c83c7327412"
+  },
+  "source_stable_and_scratch_removed": true,
+  "receipt_notes": [
+    "Final broad original/native receipt final-lazy-context.json is source-stable as acquired. The unused-Expanded functional fixture was then strengthened without production changes; lazy-fixture-final.json reruns its O2/UBSan checks.",
+    "Initial missing SDK standard-library include was corrected to the maintained compiler recipe; retained concise failure receipt, all owned workspaces removed."
+  ],
+  "remaining": [
+    "Install actual canonical-bank/bootstrap owner and commit journals at original service boundaries",
+    "Connect normal renderer and MPC edit/event flow to canonical endpoints, preserving one global service epoch",
+    "Integrate authentic compiler/rebuild/retirement owners and actual musical clock producer",
+    "Integrate investigator093 final callback catalog and its original gates",
+    "Recover remaining nonlinear physical native UI inverse/quantization; absent native IDs and receiver ordinals reject explicitly",
+    "Complete whole-preset sound, wrapper, CPU, ARM/device and hardware qualification"
+  ]
+}

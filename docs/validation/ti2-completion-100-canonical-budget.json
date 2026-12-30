@@ -1,0 +1,19 @@
+{
+  "scope": "Native composition of actual graph-budget, quality and retirement owners; no independent full-P548EA or full-audio qualification",
+  "runs": [
+    {
+      "name": "ti2_graph_budget_owners-o2",
+      "exit": 0,
+      "source_sha256": "5ae5a87aafbd5cd5926848779c931dd76919c2e9f46f36ff4af408291445d17b",
+      "log_sha256": "da9479fbf9b7be5c97a79a9e06fb40df26452c8b580cb2da10eaa69a55e75c43"
+    },
+    {
+      "name": "ti2_graph_budget_owners-ubsan",
+      "exit": 0,
+      "source_sha256": "5ae5a87aafbd5cd5926848779c931dd76919c2e9f46f36ff4af408291445d17b",
+      "log_sha256": "da9479fbf9b7be5c97a79a9e06fb40df26452c8b580cb2da10eaa69a55e75c43"
+    }
+  ],
+  "scratch_removed": true,
+  "header_sha256": "bb3d8b6b25b6896279624a2bd5cd5aabe96dbe49d05cfbc24d5c8f46050ec948"
+}

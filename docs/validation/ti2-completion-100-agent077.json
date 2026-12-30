@@ -1,0 +1,652 @@
+{
+  "scope": "Exact EQ/Phaser component and literal ordered-body/native owner qualification; separate from automatic playback, full live presets or hardware",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_revision": "034a2c5e5a0253810a9564d0ea55ba8e38944d13",
+  "cohorts": [
+    {
+      "receipt_sha256": "202ad239a239cef298664eb96fbee36e7636734e75da764d6ac101b3c9ede363",
+      "ubsan": false,
+      "status": "pass",
+      "source_stable": true,
+      "scratch_removed": true,
+      "recorded_two_dsp_contexts": 16,
+      "runs": [
+        {
+          "name": "original-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "original-generated-eq",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "bc0689af0cbeaf6ac3195252f8ca7ccf34bed9645588e98c59128622c08919e3",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original EQ words=929792"
+        },
+        {
+          "name": "original-generated-phaser",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "e9cec77bae4185217f77f6f142d7e7e5839aa7fc5d3fe736bf49ed261c610f38",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original Phaser words=2217600"
+        },
+        {
+          "name": "original-generated-producers",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "e5ff669d93c21bde6683a8d699e455472d929282604167e8ad98e4c004a16fe0",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original EQ/Phaser producers/constructors words=224133120"
+        },
+        {
+          "name": "original-generated-allocation",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "ee2ef4f0a705a702ae82336aa26603249025ebcc614ba4fae110767f58e71a1c",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original Phaser allocation and heap words=4668758"
+        },
+        {
+          "name": "original-generated-chain",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "c0564882e8509c0ba3d35a5c5cde38f793fae8b0bd60fe12374223736ada904f",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original literal Vocoder-null EQ Phaser chain words=4668758"
+        },
+        {
+          "name": "original-recorded-rates-eq",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "bc0689af0cbeaf6ac3195252f8ca7ccf34bed9645588e98c59128622c08919e3",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original EQ words=929792"
+        },
+        {
+          "name": "original-recorded-rates-phaser",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "8c81186ac1d731cf79f883ee310f4efc9b81a9cd235ebd1ccce1004982b25266",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original Phaser words=17740800"
+        },
+        {
+          "name": "original-recorded-rates-producers",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "114f653e6af3a79c11bcb9bf6100c9005453c4e936c6009300e55acf82909046",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original EQ/Phaser producers/constructors words=510394368"
+        },
+        {
+          "name": "original-recorded-rates-allocation",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "ee2ef4f0a705a702ae82336aa26603249025ebcc614ba4fae110767f58e71a1c",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original Phaser allocation and heap words=4668758"
+        },
+        {
+          "name": "original-recorded-rates-chain",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "c0564882e8509c0ba3d35a5c5cde38f793fae8b0bd60fe12374223736ada904f",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original literal Vocoder-null EQ Phaser chain words=4668758"
+        },
+        {
+          "name": "ti2_control_classic_eq_phaser-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_control_classic_eq_phaser-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "Synthetic contract fixture; PASS EQ/Phaser literal stage, explicit Vocoder/null gate, constructors, allocation journal, canonical PART sharing, copy/rollback/retry, Phaser\u2192Raw511 aliases and zero processing allocations"
+        },
+        {
+          "name": "ti2_control_classic_eq_phaser-private-resources",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "Authenticated private resource mode; PASS EQ/Phaser literal stage, explicit Vocoder/null gate, constructors, allocation journal, canonical PART sharing, copy/rollback/retry, Phaser\u2192Raw511 aliases and zero processing allocations"
+        },
+        {
+          "name": "ti2_word_output-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_word_output-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation"
+        },
+        {
+          "name": "ti2_classic_delay_word-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_classic_delay_word-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS Classic Delay retained physical part, old/new graph sharing, staged/late rollback, copy isolation and no processing allocations"
+        },
+        {
+          "name": "ti2_classic_reverb-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_classic_reverb-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "Synthetic contract fixture; PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX rollback/retry and1024 allocation-free visits; Graph bytes=72728 Owner bytes=24"
+        },
+        {
+          "name": "ti2_control_raw511_late_delay-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_control_raw511_late_delay-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS synthetic Raw511 contract; no original-resource claim"
+        },
+        {
+          "name": "ti2_control_distortion_spice-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_control_distortion_spice-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS six spice typed graphs: before-HP composition, late rollback/retry, copied/interleaved owners, canonical PART preserved, dormant prefixes, invalid/missing memory and zero render allocations; no-argument mode uses synthetic contract resources"
+        },
+        {
+          "name": "ti2_distortion_classic_graph-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_distortion_classic_graph-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "Synthetic native fixture: PASS primary distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations"
+        },
+        {
+          "name": "ti2_distortion_common_graph-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_distortion_common_graph-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS additional common distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations; no-argument mode uses synthetic contract resources"
+        },
+        {
+          "name": "ti2_distortion_rate-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_distortion_rate-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "Synthetic native fixture: PASS six rate-family selectors, typed before-HP composition, canonical PART history, rollback/copy/dormant state and zero allocations"
+        },
+        {
+          "name": "ti2_character_cabinet-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_character_cabinet-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS Speaker Cabinet controls, retained parallel histories, runtime rollback/copy and zero allocations"
+        },
+        {
+          "name": "ti2_character_widener-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_character_widener-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS Stereo Widener resource, control, reset/copy/retained history, invalid input, output late rollback and zero allocations"
+        },
+        {
+          "name": "ti2_character_vintage3-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_character_vintage3-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS Vintage3 exact empty template, plan admission, rollback/copy, 1024 retained exact output visits and zero allocations"
+        },
+        {
+          "name": "ti2_analog_boost_word-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_analog_boost_word-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS Analog Boost continuous controls, retained guard/history, atomic runtime admission and zero allocations"
+        },
+        {
+          "name": "ti2_filterbank_comb-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_filterbank_comb-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS Comb4 resources,controls,recursive subvector scheduler,retained two-bank delays,transaction rollback,independent copies,empty descriptors and zero render allocations; Graph bytes=524368 Owner bytes=24"
+        }
+      ],
+      "source_sha256": {
+        "comparison/reference/classic_eq_phaser_word_check.cpp": "ad783f598d6ed021b2ee8602aeb60dd16dc29493f478b6fb6576461b47602d32",
+        "include/virion/ti2_classic_eq_phaser_word.hpp": "c4f47c5b16c9a58c90f25c5d2f8e3816bef486d3fd99ce05dee1e15cc6a097e8",
+        "include/virion/ti2_word_output_runtime.hpp": "90848c4d72c2357ed1fd77f7557fd53825e773105868bb0fe4052e3f49d482e2",
+        "include/virion/ti2_classic_delay.hpp": "c009a62213c5b85bba6c4582bc7748a1ca962c556e4c1da31313aa81a0e2ce07",
+        "include/virion/ti2_classic_reverb.hpp": "f8c290460bf48915556054d0edb15a5a4485bb37a93bc3823869006c771cfcc6",
+        "tests/ti2_control_classic_eq_phaser_test.cpp": "df51bef13a07c2efe1b626743ff6b79139d1e1089fb8611d330098426dc66d23",
+        "tests/ti2_word_output_test.cpp": "550948d21c87a1c41797e2baa455674e362fa7f6bda6adaaafa1e1c18f9b3c51",
+        "tests/ti2_classic_delay_word_test.cpp": "a7e0a8322ca16d2c1d6a988f9c3af3cfc0df9b5af0ddbf585390dac8021dc83f",
+        "tests/ti2_classic_reverb_test.cpp": "a48437ade1a8282b132429b5ab6a88232dc68e04953d69714f4541e41f1130e9",
+        "tests/ti2_control_raw511_late_delay_test.cpp": "d14150d863cc6bb9874307f2dee6ba789c0b6c2a79e79ddd308aebf53b886b63",
+        "tests/ti2_control_distortion_spice_test.cpp": "97ec01a0b2c2ec4bde74117edf8ff7871134c14de3cfa844a03d9463c4d9b3a3",
+        "tests/ti2_distortion_classic_graph_test.cpp": "2b732681155506a07b2b0730994b359a4835bac50f3b3929a5e2b6444877232b",
+        "tests/ti2_distortion_common_graph_test.cpp": "8d4a29c3c6071b97f28bf24ec734173a84e1742760ffce7e982fd2832270778e",
+        "tests/ti2_distortion_rate_test.cpp": "c5104568600164085f7591bd50ed21da57175ecb08d4d75ac0cd40160748cb94",
+        "tests/ti2_character_cabinet_test.cpp": "2dcc630dd1f41207740577884ea67e9d8f368e169ace6dd20d5b126add0dd258",
+        "tests/ti2_character_widener_test.cpp": "10740049f809fbbd93a1454cf96b17702928ba8695c157f5ca66682d59e4e1ed",
+        "tests/ti2_character_vintage3_test.cpp": "27f05d96d3cf3aad6d07371af7cae9e5669f4ccf1aa7ca66b8d52ba10d853b51",
+        "tests/ti2_analog_boost_word_test.cpp": "0427e023867db80f86990d1e056d2cb789ace429b137a4caa87df85983abde51",
+        "tests/ti2_filterbank_comb_test.cpp": "bf0b3c8d04db009ae7fd4ffbc97c91295caa70c19fe3fae45463aa3aaed43178"
+      },
+      "shared_headers_sha256": {
+        "runtime_integer.hpp": "4a0b6c4678f182580b98d7e7e8c677414eb2dd018e817fc8e7cd23b7a685ee0c",
+        "runtime_addressing.hpp": "dd827994046c023069818cdb98d0acf2b1380a9175b97db0518ddc99d0e91083",
+        "runtime_memory.hpp": "cc7672e7f5d73645b093593c638bd003b87cbe9120a448dd6e215a740ee6cac6",
+        "runtime_fixed_interpolation.hpp": "576b33cfdcd70f89a04172aa5cc569973727a212246d0a2442fd244c905db251",
+        "runtime_fixed_filters.hpp": "aa8b37d12cde8a7bcf45eb0e272485bf5f585557ada36aada1451f2ec329f777"
+      },
+      "resource_sha256": {
+        "controls": "a8b64f75ff91f3465c9873f8c683d2b7a702f0c892b8f1dc12841bbad9e63575",
+        "lfo": "091f5b9451d05e36d950c8a46f5dc4cf926b0bf80dec609815cbb2673d8c3d1f"
+      }
+    },
+    {
+      "receipt_sha256": "19b41e770254dfd39e57eb3f5ef9ab7d5d2150409db619c8d0bbcfb6d543b624",
+      "ubsan": true,
+      "status": "pass",
+      "source_stable": true,
+      "scratch_removed": true,
+      "recorded_two_dsp_contexts": 16,
+      "runs": [
+        {
+          "name": "original-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "original-generated-eq",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "bc0689af0cbeaf6ac3195252f8ca7ccf34bed9645588e98c59128622c08919e3",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original EQ words=929792"
+        },
+        {
+          "name": "original-generated-phaser",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "e9cec77bae4185217f77f6f142d7e7e5839aa7fc5d3fe736bf49ed261c610f38",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original Phaser words=2217600"
+        },
+        {
+          "name": "original-generated-producers",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "e5ff669d93c21bde6683a8d699e455472d929282604167e8ad98e4c004a16fe0",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original EQ/Phaser producers/constructors words=224133120"
+        },
+        {
+          "name": "original-generated-allocation",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "ee2ef4f0a705a702ae82336aa26603249025ebcc614ba4fae110767f58e71a1c",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original Phaser allocation and heap words=4668758"
+        },
+        {
+          "name": "original-generated-chain",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "c0564882e8509c0ba3d35a5c5cde38f793fae8b0bd60fe12374223736ada904f",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original literal Vocoder-null EQ Phaser chain words=4668758"
+        },
+        {
+          "name": "original-recorded-rates-eq",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "bc0689af0cbeaf6ac3195252f8ca7ccf34bed9645588e98c59128622c08919e3",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original EQ words=929792"
+        },
+        {
+          "name": "original-recorded-rates-phaser",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "8c81186ac1d731cf79f883ee310f4efc9b81a9cd235ebd1ccce1004982b25266",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original Phaser words=17740800"
+        },
+        {
+          "name": "original-recorded-rates-producers",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "114f653e6af3a79c11bcb9bf6100c9005453c4e936c6009300e55acf82909046",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original EQ/Phaser producers/constructors words=510394368"
+        },
+        {
+          "name": "original-recorded-rates-allocation",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "ee2ef4f0a705a702ae82336aa26603249025ebcc614ba4fae110767f58e71a1c",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original Phaser allocation and heap words=4668758"
+        },
+        {
+          "name": "original-recorded-rates-chain",
+          "exit": 0,
+          "diagnostics": {
+            "sha256": "c0564882e8509c0ba3d35a5c5cde38f793fae8b0bd60fe12374223736ada904f",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "result": "PASS original literal Vocoder-null EQ Phaser chain words=4668758"
+        },
+        {
+          "name": "ti2_control_classic_eq_phaser-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_control_classic_eq_phaser-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "Synthetic contract fixture; PASS EQ/Phaser literal stage, explicit Vocoder/null gate, constructors, allocation journal, canonical PART sharing, copy/rollback/retry, Phaser\u2192Raw511 aliases and zero processing allocations"
+        },
+        {
+          "name": "ti2_control_classic_eq_phaser-private-resources",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "Authenticated private resource mode; PASS EQ/Phaser literal stage, explicit Vocoder/null gate, constructors, allocation journal, canonical PART sharing, copy/rollback/retry, Phaser\u2192Raw511 aliases and zero processing allocations"
+        },
+        {
+          "name": "ti2_word_output-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_word_output-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation"
+        },
+        {
+          "name": "ti2_classic_delay_word-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_classic_delay_word-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS Classic Delay retained physical part, old/new graph sharing, staged/late rollback, copy isolation and no processing allocations"
+        },
+        {
+          "name": "ti2_classic_reverb-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_classic_reverb-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "Synthetic contract fixture; PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX rollback/retry and1024 allocation-free visits; Graph bytes=72728 Owner bytes=24"
+        },
+        {
+          "name": "ti2_control_raw511_late_delay-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_control_raw511_late_delay-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS synthetic Raw511 contract; no original-resource claim"
+        },
+        {
+          "name": "ti2_control_distortion_spice-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_control_distortion_spice-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS six spice typed graphs: before-HP composition, late rollback/retry, copied/interleaved owners, canonical PART preserved, dormant prefixes, invalid/missing memory and zero render allocations; no-argument mode uses synthetic contract resources"
+        },
+        {
+          "name": "ti2_distortion_classic_graph-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_distortion_classic_graph-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "Synthetic native fixture: PASS primary distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations"
+        },
+        {
+          "name": "ti2_distortion_common_graph-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_distortion_common_graph-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS additional common distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations; no-argument mode uses synthetic contract resources"
+        },
+        {
+          "name": "ti2_distortion_rate-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_distortion_rate-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "Synthetic native fixture: PASS six rate-family selectors, typed before-HP composition, canonical PART history, rollback/copy/dormant state and zero allocations"
+        },
+        {
+          "name": "ti2_character_cabinet-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_character_cabinet-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS Speaker Cabinet controls, retained parallel histories, runtime rollback/copy and zero allocations"
+        },
+        {
+          "name": "ti2_character_widener-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_character_widener-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS Stereo Widener resource, control, reset/copy/retained history, invalid input, output late rollback and zero allocations"
+        },
+        {
+          "name": "ti2_character_vintage3-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_character_vintage3-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS Vintage3 exact empty template, plan admission, rollback/copy, 1024 retained exact output visits and zero allocations"
+        },
+        {
+          "name": "ti2_analog_boost_word-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_analog_boost_word-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS Analog Boost continuous controls, retained guard/history, atomic runtime admission and zero allocations"
+        },
+        {
+          "name": "ti2_filterbank_comb-build",
+          "exit": 0,
+          "diagnostics": null,
+          "result": ""
+        },
+        {
+          "name": "ti2_filterbank_comb-synthetic",
+          "exit": 0,
+          "diagnostics": null,
+          "result": "PASS Comb4 resources,controls,recursive subvector scheduler,retained two-bank delays,transaction rollback,independent copies,empty descriptors and zero render allocations; Graph bytes=524368 Owner bytes=24"
+        }
+      ],
+      "source_sha256": {
+        "comparison/reference/classic_eq_phaser_word_check.cpp": "ad783f598d6ed021b2ee8602aeb60dd16dc29493f478b6fb6576461b47602d32",
+        "include/virion/ti2_classic_eq_phaser_word.hpp": "c4f47c5b16c9a58c90f25c5d2f8e3816bef486d3fd99ce05dee1e15cc6a097e8",
+        "include/virion/ti2_word_output_runtime.hpp": "90848c4d72c2357ed1fd77f7557fd53825e773105868bb0fe4052e3f49d482e2",
+        "include/virion/ti2_classic_delay.hpp": "c009a62213c5b85bba6c4582bc7748a1ca962c556e4c1da31313aa81a0e2ce07",
+        "include/virion/ti2_classic_reverb.hpp": "f8c290460bf48915556054d0edb15a5a4485bb37a93bc3823869006c771cfcc6",
+        "tests/ti2_control_classic_eq_phaser_test.cpp": "df51bef13a07c2efe1b626743ff6b79139d1e1089fb8611d330098426dc66d23",
+        "tests/ti2_word_output_test.cpp": "550948d21c87a1c41797e2baa455674e362fa7f6bda6adaaafa1e1c18f9b3c51",
+        "tests/ti2_classic_delay_word_test.cpp": "a7e0a8322ca16d2c1d6a988f9c3af3cfc0df9b5af0ddbf585390dac8021dc83f",
+        "tests/ti2_classic_reverb_test.cpp": "a48437ade1a8282b132429b5ab6a88232dc68e04953d69714f4541e41f1130e9",
+        "tests/ti2_control_raw511_late_delay_test.cpp": "d14150d863cc6bb9874307f2dee6ba789c0b6c2a79e79ddd308aebf53b886b63",
+        "tests/ti2_control_distortion_spice_test.cpp": "97ec01a0b2c2ec4bde74117edf8ff7871134c14de3cfa844a03d9463c4d9b3a3",
+        "tests/ti2_distortion_classic_graph_test.cpp": "2b732681155506a07b2b0730994b359a4835bac50f3b3929a5e2b6444877232b",
+        "tests/ti2_distortion_common_graph_test.cpp": "8d4a29c3c6071b97f28bf24ec734173a84e1742760ffce7e982fd2832270778e",
+        "tests/ti2_distortion_rate_test.cpp": "c5104568600164085f7591bd50ed21da57175ecb08d4d75ac0cd40160748cb94",
+        "tests/ti2_character_cabinet_test.cpp": "2dcc630dd1f41207740577884ea67e9d8f368e169ace6dd20d5b126add0dd258",
+        "tests/ti2_character_widener_test.cpp": "10740049f809fbbd93a1454cf96b17702928ba8695c157f5ca66682d59e4e1ed",
+        "tests/ti2_character_vintage3_test.cpp": "27f05d96d3cf3aad6d07371af7cae9e5669f4ccf1aa7ca66b8d52ba10d853b51",
+        "tests/ti2_analog_boost_word_test.cpp": "0427e023867db80f86990d1e056d2cb789ace429b137a4caa87df85983abde51",
+        "tests/ti2_filterbank_comb_test.cpp": "bf0b3c8d04db009ae7fd4ffbc97c91295caa70c19fe3fae45463aa3aaed43178"
+      },
+      "shared_headers_sha256": {
+        "runtime_integer.hpp": "4a0b6c4678f182580b98d7e7e8c677414eb2dd018e817fc8e7cd23b7a685ee0c",
+        "runtime_addressing.hpp": "dd827994046c023069818cdb98d0acf2b1380a9175b97db0518ddc99d0e91083",
+        "runtime_memory.hpp": "cc7672e7f5d73645b093593c638bd003b87cbe9120a448dd6e215a740ee6cac6",
+        "runtime_fixed_interpolation.hpp": "576b33cfdcd70f89a04172aa5cc569973727a212246d0a2442fd244c905db251",
+        "runtime_fixed_filters.hpp": "aa8b37d12cde8a7bcf45eb0e272485bf5f585557ada36aada1451f2ec329f777"
+      },
+      "resource_sha256": {
+        "controls": "a8b64f75ff91f3465c9873f8c683d2b7a702f0c892b8f1dc12841bbad9e63575",
+        "lfo": "091f5b9451d05e36d950c8a46f5dc4cf926b0bf80dec609815cbb2673d8c3d1f"
+      }
+    }
+  ],
+  "invalid_attempt": "Final initial UBSan receipt rejected sandbox shm_open fallback despite EQ numerical pass; repeated unchanged using genuine MMU. Failed receipt and earlier failed hypotheses remain private."
+}

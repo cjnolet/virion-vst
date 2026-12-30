@@ -1,0 +1,139 @@
+{
+  "schema": "virion-ti2-completion-100-agent005-v1",
+  "actual_agent": "/root/agent005_character_kernels",
+  "baseline_tree": "0370fdf4c12491fdfed92e0b7d35c8bc200482c9",
+  "scope": "Exact original fixed-Character filter word kernels; no full-profile admission",
+  "shared_base_revision": "7fdcc3e4ae6e773a8223a68c13a86b2e2f5671ad",
+  "shared_dependency_status": "isolated development patch; coordinator publication and immutable-pin integration pending",
+  "original": {
+    "blocks": 12288,
+    "output_words": 525804,
+    "final_history_words": 49152,
+    "max_word_error": 0,
+    "vector_sizes": [
+      2,
+      4,
+      16,
+      64,
+      128
+    ],
+    "offsets": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "in_place": true,
+    "memory_setup": "MMU initialized",
+    "input_sha256": [
+      "684fe54fb4ca8f842337bee2bec2b2388776fc9519c08494626f30a8348893cd",
+      "c191336af675992286adb1bfbefa06f813487a441e23e9282dee2d151a5acf82"
+    ],
+    "binary_sha256": "c66a5071b5a745dab572706a6c584c4a9f2e6421e1e6fa8cbf047b98dc9b4ec4",
+    "emulator_library_sha256": {
+      "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+      "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+      "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+    }
+  },
+  "shared_independent_fraction_rows_per_build": 34448,
+  "shared_independent_fraction_builds": [
+    "O3",
+    "O2",
+    "UBSan",
+    "portable-fallback"
+  ],
+  "dsp_full_suite": {
+    "tests": 166,
+    "skipped": 6,
+    "status": "pass"
+  },
+  "checks": [
+    {
+      "name": "native-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "native",
+      "exit": 0,
+      "log_sha256": "cdcb1038004c117775333c0bda71d6f71a02b787e3823c45d3bd631bf44c6ca3"
+    },
+    {
+      "name": "native-ubsan-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "native-ubsan",
+      "exit": 0,
+      "log_sha256": "cdcb1038004c117775333c0bda71d6f71a02b787e3823c45d3bd631bf44c6ca3"
+    },
+    {
+      "name": "wheel-sdist",
+      "exit": 0,
+      "log_sha256": "da9bddb98be6ab674866ae5dde1021c4ebb90e9fdd7f2a152b5f025605551d00"
+    },
+    {
+      "name": "install-wheel",
+      "exit": 0,
+      "log_sha256": "f8e559e91ad33f0e1721e67905e8ff9b88f6a617b0ba5f33289244bf2578cddf"
+    },
+    {
+      "name": "installed-wheel-native-build",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "installed-wheel-native",
+      "exit": 0,
+      "log_sha256": "cdcb1038004c117775333c0bda71d6f71a02b787e3823c45d3bd631bf44c6ca3"
+    },
+    {
+      "name": "dsp-full-suite",
+      "exit": 0,
+      "log_sha256": "1544e16f4ff17645709b98af6746095187e670905f1833c3bceb1a9e0bbab61a"
+    },
+    {
+      "name": "cmake-configure",
+      "exit": 0,
+      "log_sha256": "1931a32b79349e55d966553c2f72dae58fc8a11a1de894da9a9ebc4da843effe"
+    },
+    {
+      "name": "cmake-build",
+      "exit": 0,
+      "log_sha256": "13f2f6a545b712d603ffb0acd73d17d074a89c68d44afd362031e4432d961e90"
+    },
+    {
+      "name": "cmake-test",
+      "exit": 0,
+      "log_sha256": "05465f3d808b4a77dbedebdbaa0ab68577a11e2df7e5a75223ddaa62e9da4ddb"
+    },
+    {
+      "name": "cmake-install",
+      "exit": 0,
+      "log_sha256": "6ad9340d5f0110943debcf35b3dfe823b65c972a96056952af09db74d030b0f4"
+    }
+  ],
+  "limits": [
+    "Coefficient generation and private resource adaptation not implemented by this task",
+    "Original graph allocation/cache initialization and node lifetime remain separate from explicit zero reset",
+    "Native float ingress, bus placement, full profile audio equivalence and hardware/CPU acceptance remain open",
+    "Existing profile original-audio evidence belongs to Agent002, not this component checker"
+  ],
+  "retained_failed_attempts": [
+    "Original checker initial first-order feedback placed atY37; corrected to actual modulo-three bank Y38/Y39/Y3A",
+    "Restricted sandbox original unit memory fallback was replaced by successful MMU-backed accepted rerun",
+    "CMake absent from PATH; existing build-environment cmake/ctest used for corrected isolated validation"
+  ],
+  "source_sha256": {
+    "include/virion/ti2_character_kernels.hpp": "fbfe21c8ad4b1a573dddfebac406c355483083cfc78fca33d8e980f9def62adb",
+    "tests/ti2_character_kernels_test.cpp": "7cbcbb7aa72f25ca2023af8cbf121c076ef93517d57d0aee1806f3122e79cae4",
+    "comparison/reference/character_kernels_check.cpp": "5ed039bd2ff8af68b0eb0a1069abbfc47d83f3ff16c7f9fff421a509021a9501"
+  },
+  "shared_header_sha256": "aa8b37d12cde8a7bcf45eb0e272485bf5f585557ada36aada1451f2ec329f777",
+  "scratch_removed": true
+}

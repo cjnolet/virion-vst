@@ -111,6 +111,10 @@ int main(int argc, char** argv) {
                 if (note < 0 || note > 127 || value < 0 || value > 127 || std::floor(value) != value)
                     throw std::runtime_error("Invalid note or velocity");
                 event.type = kind == "note_on" ? virion::EventType::noteOn : virion::EventType::noteOff;
+            } else if (kind == "cc") {
+                if (note < 0 || note > 127 || value < 0 || value > 127 || std::floor(value) != value)
+                    throw std::runtime_error("Invalid MIDI controller or value");
+                event.type = virion::EventType::midiController;
             } else if (kind == "wheel" || kind == "pressure" || kind == "sustain") {
                 if (value < 0 || value > 1) throw std::runtime_error("Controller outside 0..1");
                 event.type = kind == "wheel" ? virion::EventType::modWheel :

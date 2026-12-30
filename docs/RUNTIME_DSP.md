@@ -14,12 +14,32 @@ This extraction shares processing mechanisms while retaining this plugin's sound
 
 Phaser also uses DSP Lab's signed24/Q22 first- and
 second-order fixed filters from `runtime_fixed_filters.hpp` and integer transfer
-policies from `runtime_integer.hpp`. The pinned, published revision is
-`7fdcc3e4ae6e773a8223a68c13a86b2e2f5671ad`; installation from that exact remote
+policies from `runtime_integer.hpp`. The original Phaser integration used
+`7fdcc3e4ae6e773a8223a68c13a86b2e2f5671ad`. The current published runtime pin is
+`69f0dfbd2f60086074c1f6837e28a5ae7e06eb76`; installation from that exact remote
 commit has been verified. No generic filter implementation is copied into
 Virion. Virion owns the recovered coefficient tables, topology, 64-frame vector
 cadence, native float bridge, control projection, resource ownership and bus
 placement. See [the integration contract and remaining qualification](research/ti2-phaser-integration.md).
+
+
+The original-word Character and filter-routing components also use
+`fixedSecondOrder24Q22ShiftedFeedforward<Shift, Rounding>` from
+`runtime_fixed_filters.hpp`. Virion selects the original feedforward shift
+and nearest-even or floor transfer for each callback; the shared recurrence
+updates only its caller-owned four-word filter history. Virion separately
+retains vector-edge transfers and the original saved coefficient histories.
+This is a new recovered component, not a replacement of native playback by a
+similar generic filter.
+
+The original-word LFO/table components use
+`interpolateSigned24Accumulator(first, second, fractionQ23)` from
+`runtime_fixed_interpolation.hpp`. Arguments are signed24 words; the result is
+a wide accumulator retaining 24 fractional bits. The plugin owns address
+selection, the following round/floor/saturation transfer, resource validation,
+reset and service cadence. These shared kernels allocate no memory and add no
+latency. Their complete source and owner integration still needs original
+audio qualification; isolated arithmetic checks do not establish that claim.
 
 `ti2::Cascade::stepPair` uses `dsp_lab::runtime::dot5I32x2` from
 `<dsp_lab/runtime_integer.hpp>`, supplied by the immutable DSP Lab revision
@@ -231,3 +251,804 @@ their behavior; newer shared FIR/block helpers remain available. Optional build/
 are recorded in [VITAL_PROTOTYPE.md](VITAL_PROTOTYPE.md).
 
 Further adoption prioritizes reducing Virion-owned DSP maintenance while preserving sound behavior and TI2 similarity. A CPU gain is not required; target resource use must remain acceptable. See the maintenance policy in [VITAL_PROTOTYPE.md](VITAL_PROTOTYPE.md#maintenance-benefit-and-adoption).
+
+## Original word accumulator wrapping
+
+The recovered LFO phase and per-voice ring owners use DSP Lab's existing
+`sign_extend(value & 0xFFFFFFFFFFFFFF, 56)` to preserve the original signed
+56-bit accumulator before its signed24 transfer. Masking satisfies the shared
+word helper's payload precondition. This introduces no allocation or reset
+policy. The ring owner supports up to 512 source words and gain shifts 0–9;
+the canonical graph context supplies the matching partition exponent.
+`research/check_large_voice_vectors.py` qualifies legacy and expanded component
+cohorts independently against original instructions in optimized and sanitizer
+builds. These checks do not establish complete instrument or device parity.
+
+The explicit TI2 common-body distortion boundary composes DSP Lab signed-word
+extension, fractional interpolation and integer transfers for selectors1–7 and
+12–17. Virion owns the original type records, addresses, transfer/control laws,
+lookup masks and graph topology. `ti2_distortion_common_word.hpp` masks payloads
+before `dsp_lab::sign_extend`; its Wide kernel preserves signed56 accumulator
+wrap, while Fold preserves the distinct raw A1 word boundary. Actual resources
+and controls are published at the original64-word service boundary. The typed
+word-output path keeps Rectifier's shared PART histories in `SingleOutputOwner`
+and commits them with POSTMIX across retained graphs. See
+[Investigator070](research/ti2-completion-100/agent070.md) for qualification and
+remaining automatic-owner boundaries.
+
+## Original Classic Delay word owner
+
+`ti2_classic_delay.hpp` composes the original positive-mode P50C93 delay at its
+existing 64-word scheduler visit. DSP Lab's
+`advanceCircularAddress24(address, signedDisplacement, {32766, 0x7fff}, direction)`
+retains each absolute address after the original single correction; a later
+operation calculates its region from that address. Neighboring memory is never
+folded into the allocation. The backing aperture is the existing actual
+`resource_completion::HeapWords`, supplied explicitly by the executing owner.
+`FixedWriteJournal<Word, std::uint32_t, 128>` forwards staged neighbor writes;
+publication waits until the complete POSTMIX transaction succeeds.
+
+Setup restores the actual aligned allocation, DMA-populated words and physical
+part snapshot. Processing allocates nothing and adds no buffering latency.
+The canonical aperture, when it covers the allocation, supplies the current
+physical words and receives the successful transaction's stores. Callers
+serialize original visits and retain the borrowed aperture's lifetime. Missing
+words return `missingMemory`; neither allocation nor DMA completion is inferred.
+The part's delay state survives retained old/new graph visits and is independent
+of graph construction, MIDI note-off and panic.
+
+The rate/tempo, ramp coefficient, LFO partition exponent, random source and
+control events are original words. There is no host-rate or milliseconds
+conversion. The original nonlinear controls, filter design, right/left order,
+phase accumulator fractions and explicit reset/snapshot ownership remain in
+Virion. See [agent068](research/ti2-completion-100/agent068.md) and run
+`research/check_classic_delay.py` with owned firmware/original libraries for the
+component oracle and native transaction checks. Tape selectors, the distinct
+Reverb subregion, ordinary streaming playback and hardware qualification are
+separate work.
+
+The explicit56BD5 distortion boundary (`ti2_distortion_rate_word.hpp` and
+`ti2_distortion_rate_graph.hpp`) composes the same published DSP Lab signed-word,
+interpolation and integer-transfer helpers for selectors8–11/18–19. Virion owns
+the original quantizer/sample-hold/filter programs, coefficient tables, short
+immediates, exponent/control construction, dry/wet graph and cooldown. Resources
+contain every required observed table word; no missing cell is synthesized.
+The64-word graph adds no buffering or latency. Stateful legacy visits require
+the actual canonical PART X35/Y35/X36/Y36 owner; modern Rate Reducer instead
+retains its three original graph words per channel. Copy/rollback and POSTMIX
+commit preserve these separate identities. The original DMAC boundary retains
+its subword precision before the final shift. See
+[Investigator071](research/ti2-completion-100/agent071.md) for exact-component
+qualification and the remaining live-control integration boundary.
+
+## TI2 Classic Reverb part subregion
+
+`ti2_classic_reverb.hpp` composes the original P50C8F/P50F14/P51004
+negative-mode graph using DSP Lab's signed24 interpolation, floor/limiting
+transfers, convergent rounding, explicit circular-address policy and fixed write
+journal. MAIN563A9/56576 adjusts both original part pointers by0x1B before
+P50C93, so Reverb runs after the selected57323 Delay graph and before Character.
+These two actual part subregions have separate canonical histories in the
+shared `word_output::SingleOutputOwner`; retained Runtime generations do not
+own independent effect copies.
+
+Setup supplies authenticated private resources, an actual populated16382-word
+aligned allocation snapshot and literal original part state. Each visit supplies
+its original executing-DSP clock/rate/global coefficient context. No host clock,
+startup clearing, allocator success or DMA completion is inferred. The exact
+word API requires either that restored owner's context or explicit observed
+words proving the immediate null gate; unknown Reverb state rejects the visit.
+Raw260's retained LFO-rate side effect can require the actual Y4696C lookup
+predecessor. The shared Classic helper's optional predecessor preserves old
+callers and rejects a required missing value.
+
+The64-word input is downsampled to32, processed through the original retained
+pre-delay/filter and complete lattice, and reconstructed with the original
+left/right interpolation histories. Processor latency is the original effect
+itself; no additional block latency is introduced. Mode and type publication
+retain histories. The explicit P50EF5 setup constructor clears its original
+cells and invalidates both allocation caches while leaving the caller's actual
+heap intact.
+
+Two persistent Graph buffers are allocated at setup (66824 bytes each on the
+qualified build). Rendering allocates nothing, stages into the work buffer and
+commits after all MAIN/POSTMIX checks. Delay's128 ordered stores forward into
+Reverb's reads, with canonical heap aliases preserved. After Delay-then-Reverb
+publication both ring caches refresh from the final actual aperture. Borrowed
+simultaneous-owner heap contexts must name the same serialized aperture covering
+both rings. Missing memory fails atomically; single-wrap addresses are never
+substituted with repeated modulo or zero samples.
+
+`tests/ti2_classic_reverb_test.cpp` runs synthetic ownership contracts without
+arguments and accepts a private resource path for parser/resource coverage.
+`research/check_classic_reverb.py` additionally runs the untouched original
+instruction components, actual two-DSP rate-context replay and affected native
+suites using installed `get_include`. The published dependency qualification,
+controls, exact original word counts, aliasing counterexamples and remaining
+allocator/streaming/hardware limits are recorded in
+[Agent069's report](research/ti2-completion-100/agent069.md). This remains an
+explicit component API, not complete normal Single playback.
+
+The later5658C..565A2 graph has been identified independently as the raw511
+signal delay, through receiver565A8 and its sole literal566B1 store. Its
+neutral API names use `raw511LateDelay`; legacy enum aliases preserve their
+ordinals. It remains explicitly unsupported and is independent of Classic
+Delay/Reverb activation. No external-input exclusion is inferred for it.
+
+TI2 selectors20–25 additionally use `ti2_distortion_spice_word.hpp` and
+`ti2_distortion_spice_graph.hpp`. Their original56C09 graph copies private
+Y555FF..Y55862 neighborhood resources and the5BCA7 Wide record. Resources
+are explicit observed memory epochs, with an initialized mask; an unavailable
+lookup rejects the vector without updating audio or histories. `Sources`
+supplies actual drive, tone, unity, rateY43, lookup offsetY16, X1FA8 and Y17
+words. Observed callbackY16 is1; it is never inferred from the sample rate.
+The six distinct nested templates preserve their filter order, additive
+first-order destinations, nonlinear records and graph-private histories.
+Shared DSP Lab034a2c5 integer dot, interpolation, filter and transfer kernels
+supply arithmetic; plugin code retains the firmware-specific composition.
+Typed visits process this graph after Filter Bank and before HP, stage its
+histories until successful POSTMIX, and add no allocation, buffering or latency.
+Their histories do not own or reset retained legacy PART X35/Y35/X36/Y36.
+ordinals. `ti2_raw511_late_delay.hpp` now implements its exact producer and
+64-word writer/readers, independently of Classic Delay/Reverb activation.
+`Setup::raw511LateDelay` restores the two actual allocation descriptors;
+`Visit::raw511LateDelayContext` supplies the canonical executing-DSP heap and
+vector geometry. A missing allocation remains the observed null pointer and
+produces the original zero output; no successful allocator/DMA event is inferred.
+
+The writer advances its retained cursor before writing, mirrors the original
+secondary bank when present, and the reader replaces the lane while extending
+X1F48 activity. Its cached current-plus-previous gate includes the original
+trailing-zero visit. Processing occurs after late tail retirement and before
+POSTMIX. The complete transaction stages at most256 heap stores and forwards
+newest Raw511 stores, actual Reverb stores, then Delay stores before canonical
+memory. Reverb records all 736 actual stores and clears that journal on null
+visits and commit. POSTMIX failure preserves heap, descriptors and caller output;
+success refreshes earlier effect caches after the final Raw511 writes.
+
+The published034a2c5 DSP Lab addressing/journal helpers supply checked single-wrap
+AGU arithmetic and bounded stores. No processing allocations, host-rate guesses
+or fallback delays are introduced. Original O2/UBSan component comparisons and
+synthetic composition contracts are documented in [Agent073's report](research/ti2-completion-100/agent073.md).
+Automatic allocation service, normal MIDI streaming and hardware parity remain
+separate integration requirements.
+
+## Original Classic Chorus word owner
+
+`ti2_classic_chorus_word.hpp` implements Classic selector1 at its original
+64-word pre-HP visit. It composes the published DSP Lab signed-word transfer,
+fixed interpolation, exact circular-address and fixed-write-journal helpers.
+Virion retains the two1024-word Y-space ring topology, full56-bit LFO return,
+control producers and physical PART51–5C state. Construction requires the
+actual allocated/populated words; processing adds no buffering and allocates
+nothing. Failed output transactions preserve canonical memory and histories.
+
+External Y rings share the canonical X/Y heap. A borrowed, synchronous
+`classic_delay::Context::priorWrites` forwards Chorus128 stores into subsequent
+Delay and Reverb visits. Their successful commits preserve execution order;
+returned runtime contexts clear this borrowed pointer. No source or host clock
+is inferred. See [investigator074](research/ti2-completion-100/agent074.md) for
+exact original/native qualification, missing modern variants and the separately
+identified MAIN5654E EQ/Phaser subchain.
+## Rotary multirate helper composition
+
+`ti2_chorus_multirate.hpp` composes the published DSP Lab full-width address
+policy, fixed journals and integer transfers at the original Rotary helper
+boundaries. Virion owns the private geometry lookup, Y-space scratch layout,
+constructor arguments, two-history feedback design and node order.
+
+Setup/restore require actual geometry rows and modifier state. Sampler/join
+require actual absolute X-space buffers, prefixes and tails; they return staged
+`FixedWriteJournal<Word, unsigned, 1024>` writes and next histories. Own writes
+forward before borrowed reads. The graph owner publishes them only after its
+complete successful transaction. Missing words reject, with no zero-neighbor or
+host-rate substitution. The original sample phase is retained; no extra host
+block queue is introduced. See the [helper contract and qualification](research/ti2-completion-100/root-rotary-multirate.md).
+
+Raw511's canonical descriptor correction uses
+`FixedWriteJournal<Word, unsigned, 260>` for 256 payload and four cursor stores.
+Full records in the supplied canonical aperture override retained snapshots;
+partial records reject. Descriptor and payload writes commit together. See the
+[descriptor ownership correction](research/ti2-completion-100/root-raw511-descriptors.md).
+
+
+### Literal MAIN EQ and Phaser
+
+`ti2_classic_eq_phaser_word.hpp` supplies the omitted56388 subchain at
+MAIN5654E, between selected Distortion and Chorus. Original EQ50773 and
+Phaser509D6 retain shared PART37–50, original interpolation/transfer laws,
+phase/descriptor cells, scratch and physical48-word Phaser histories. Shared
+DSP Lab034a2c5 fixed filters, interpolation and bounded journals provide the
+arithmetic mechanisms; mappings, topology and authenticated resources stay
+in Virion. Fifteen receiver bindings update the existing canonical PART
+snapshot. Allocation preserves reused payload and returns actual manager,
+chain and allocation changes for publication by the caller.
+
+The explicit word-output owner requires actual restored state/context or an
+explicit immediate-null observation. Vocoder51161 is excluded by the input
+scope and must satisfy its original inactive X93/Y116 predicate. Missing
+observations reject the visit. Phaser stores forward into later Delay,
+Reverb and Raw511 reads before publication; POSTMIX failure preserves heap
+and retained PART history. Returned contexts clear borrowed journal pointers.
+Processing allocates no memory and adds no host latency. Exact O2/UBSan
+original-word checks and native owner/rollback/alias gates are described in
+[Agent077's report](research/ti2-completion-100/agent077.md); automatic normal
+playback, resource transport and hardware qualification remain separate work.
+
+## Original VariSlope conditional stereo sections
+
+`ti2_filterbank_varislope.hpp` composes the three original Filter Bank models
+LP 9, HP 10 and BP 11. Their MAIN port arguments are the literal in-place pair
+`1E80/1EC0 → 1E80/1EC0`; this adapter does not infer arbitrary graph-buffer
+aliasing. Three independent stereo `fixedSecondOrder24Q22` section histories
+use DSP Lab's published integer/filter/interpolation helpers. Virion retains
+coefficient design, private table identity, 5AB72/5AC42 control programs,
+constructor argument order and both 54E29/54E8A conditional joins.
+
+The second/third sections retain separate original cooldown counters. A zero
+amount runs until its real counter expires; skipping section 2 also preserves
+section 3's counter. The full-amount threshold skips coefficient regeneration
+and reuses the preceding coefficient row. Controls and visits preserve each
+section's audio histories; only a genuine new graph constructor clears them.
+The old 59674 numerator now accepts positive f2 produced by these cooldown
+states and preserves the original full56 band-term/add/sub wrapping. Its
+previously supported nonpositive-f2 domain remains unchanged.
+
+`CoefficientWrites` is the explicit six-cell result (Y34 and Y38–3C) of an
+executing coefficient producer. `Graph::producedScratch()` has no value until a
+successful visit. `Result.filterbankCoefficientWrites` is present only for an
+executed, successful XFade 5–8 or VariSlope 9–11 join; dormant visits do not
+republish stale graph values. The existing `XFadeProcessor::generate` accepts
+an optional `CoefficientWrites*` output and leaves it unchanged on failure.
+These values describe stores for the actual canonical DSP owner to apply;
+they do not create an independent authoritative scratch owner.
+
+Setup parses exactly 11,027 bytes (32-byte header plus 3,665 signed24 words) after
+the caller authenticates the private firmware/resource provenance. Resources
+contain the original control curves, endpoint neighbors and denominator
+surface, rather than sampled coefficient contexts. Every executing visit
+requires explicit actual Y16=1, X1FA7 reload and Y43 rate words; there is no
+host-rate conversion or synthesized clock. Consumed coordinates use their
+original nonnegative signed24 stored domain. Mix and the separately named
+Resonance coordinate are unused by these three audio topologies; ShapeRight
+has its actual model-specific coefficient role.
+
+`Graph::process(resources, context, storedControls, rateY43, audio, frames)`
+accepts even component vectors 2–128 within the supplied fixed array; the
+word-output runtime supplies its established 64-word geometry. It validates
+inputs and commits histories/output only after the complete visit succeeds.
+Processing allocates nothing, performs no I/O and adds no buffering latency.
+The low-level coefficient helpers require validated resources. The runtime
+copies the graph with other mutable histories, publishing it only after
+successful POSTMIX; failed visits, dormant prefixes and independent copies
+retain their correct histories. Private resources remain setup-only. See
+[Investigator079](research/ti2-completion-100/agent079.md) for the exact-component
+cohorts and remaining automatic compiler/host integration boundaries.
+
+The cached model2 Wavetable boundary (`ti2_wavetable_word_source.hpp`) composes
+DSP Lab's signed-word transfers, exact interpolation and retained raw56
+non-restoring divider. Virion owns the pitch/sharpness producers, original
+phase/FM sequencing, decoded-wave band/frame design, template port bindings
+and sample topology. The descriptor producer566C6..56782 updates existing
+canonical primary owners. The caller supplies actual decoded resources,
+absolute sample base, RNG/cache owners and neighboring phase words; missing
+cells are never synthesized. Y:E and Y34 remain in the existing primary owners.
+The result preserves every observed shared scratch store and publishes only
+the actual phase/output prefix. Setup can bind immutable resources; processing
+is allocation-free and adds no buffering latency. See
+[investigator076](research/ti2-completion-100/agent076.md) for exact-component
+O2/UBSan evidence and pending published-divider qualification. Automatic
+advanced frontend, graph/cache allocation and complete playback remain open.
+
+### Explicit TI2 HyperSaw word source
+
+ti2_hypersaw_word_source.hpp implements the authenticated model 1
+P569F9 graph, including actual table distribution, retained density, Cross-Sync,
+paired sub stream, nine conditional saw histories and original prepare/integrate
+tails. Source::service consumes model 1 control descriptors and actual private
+resources, explicit physical buffer identities, original vector geometry,
+canonical FX random owner and borrowed primary Y34/Y35/Y57F0F/X1F16 cells.
+All processing is fixed-word and allocation-free. Publication is atomic; missing
+inputs and unsupported partial buffer aliases reject.
+
+The original exponential frequency/period producer is shared with Wavetable2
+through advanced_control::pitchFromExponential. DSP Lab supplies its arithmetic,
+interpolation and non-restoring division primitives. The divider publication
+and final immutable-pin replay remain pending. These explicit APIs do not yet
+establish automatic normal-renderer, quality, outer Unison or full-preset parity.
+See [agent081](research/ti2-completion-100/agent081.md) for the exact admission,
+ownership and original-interpreter qualification scope.
+
+The original Tape Delay1–3 (`ti2_tape_delay_word.hpp`,
+`ti2_tape_delay_memory.hpp`, `ti2_tape_delay_graph.hpp`) composes DSP Lab's
+fixed24 filters/interpolation, exact single-correction addressing, bounded
+journal and raw56 nonrestoring divider. Virion retains the three distinct
+send/feedback topologies, coefficient laws, retune/crossfade history, actual
+allocation descriptors and original64-word cadence. Reverb and Raw511 observe
+ordered Tape stores and complete-allocation clears through a synchronous
+TI-specific predecessor adapter. POSTMIX success publishes all memory/state;
+failure preserves it for retry. No buffering latency or processing allocation
+is added. Actual allocation/DMA and the borrowed canonical aperture remain
+caller responsibilities. See [Investigator075](research/ti2-completion-100/agent075.md)
+for development-header qualification and the still-required immutable-pin and
+normal-playback gates.
+
+## Original modern Chorus word owners
+
+`ti2_modern_chorus_runtime.hpp` adds the original Vintage2, Hyper3, Air4,
+Vibrato5 and Rotary6 graphs at the64-word pre-HP boundary. Setup supplies the
+actual resolved records, continuations, allocations and buffer words; visits
+supply the executing-DSP scratch, modifiers and live control cells. Rotary
+composes the original multirate helpers and its nested low-pass graph. Private
+resources come from `research/extract_modern_chorus.py`.
+
+The owner stages its full ordered journal until successful POSTMIX. Later
+processors consume only partial staged lookups, followed by older predecessors
+and canonical memory. The modern context uses `precedingOwner` and `precedingWord`; Classic Delay
+and Reverb use `earlierOwner` and `earlierWord`. Returned contexts clear both
+fields. All callbacks return partial staged values only. See
+[investigator078](research/ti2-completion-100/agent078.md) for the exact oracle
+cohorts, explicit producer requirements and remaining integration gates.
+
+## Original cached Grain Simple and Complex sources
+
+`ti2_grain_word_source.hpp` composes literal Grain models4/5 with the existing
+Wavetable pitch/phase/cache selector and sampler. It preserves separated
+center/ratio controls, full56 scaling, Complex half-phase and independent
+signed-detune drift/phase-shift histories, constructors and the original window
+join. The compatible `wavetable_word::sampleVector` helper factors the existing
+sampler's output and canonical scratch publication for advanced-source reuse.
+
+Control tables and decoded waves remain immutable setup resources. Processing
+accepts explicit signed24 original words, compiled fill argument, cache base
+and phase prefetch tails; vectors are powers of two2–512. A failed visit leaves
+all output, owner state, random state and canonical scratch unchanged. Copies
+retain independent graph histories. No processing allocation, I/O or additional
+buffering latency is introduced. Original code composition, parameter mapping,
+state and resource interpretation remain Virion-owned; shared arithmetic,
+interpolation, divider and workspace mechanisms remain DSP Lab-owned.
+
+See [investigator082](research/ti2-completion-100/agent082.md) for exact original
+and native cohorts, preserved failures, the fill/compiler boundary and pending
+published-divider/normal-renderer qualification.
+
+## Original cached WavePWM source
+
+`ti2_wavepwm_word_source.hpp` implements the literal model3 source graph using
+model2's shared cached selector/sample components. Virion owns its control
+curves, thirteen-node order, constructors, phase/FM and detune histories,
+wrapped phase offset and two final gain states. DSP Lab supplies exact integer,
+interpolation and transfer mechanisms. No private wave/table data is embedded.
+
+The setup-bound resource owns33 private spread words and borrows the existing
+immutable decoded wave library through `wavetable_word::Resources`. Every visit
+requires actual working controls, cache-base identity, two prefetch tails per
+sample pass and explicit final-gain alias geometry. It retains the canonical
+primary Y34/Y:E owners and publishes the shared random pair/cache flags only
+after a complete successful visit. Failure preserves output, histories and all
+caller-owned scratch. The typed component accepts power-of-two2–512 vectors,
+allocates nothing and adds no buffering delay. Arbitrary compiled-memory aliases
+and automatic cache/compiler/quality/Unison scheduling remain separate.
+
+The shared Character `GainVector` geometry admits512 frames/shift9 for the two
+literal source gain nodes; its arithmetic and the Character renderer's own
+limits remain unchanged. Investigator082's separately qualified `sampleVector`
+compatibility delta is a prerequisite. See [investigator083](research/ti2-completion-100/agent083.md)
+for the original O2/UBSan, constructor, canonical scratch and native allocation
+cohorts. Final immutable divider-pin qualification remains pending.
+
+## Original Formant source composition
+
+`ti2_formant_word_source.hpp` binds the two authenticated Formant6/7 profiles
+and composes the shared cached Grain/Wavetable graph with its distinct literal
+subtract/add/add center producer. Actual X1E70, compiler fill argument, decoded
+sample base, phase tails and canonical scratch/RNG owners remain explicit.
+Vectors2–512 preserve original transfer/rounding, histories and zero allocation;
+failed visits publish nothing. Grain4/5 keep their original warp path, while
+Formant6/7 bypass that unused stage. See
+[investigator084](research/ti2-completion-100/agent084.md) for original/native
+qualification, the focused compatibility delta and remaining published-divider,
+compiler/cache/scheduler/quality/full-renderer boundaries.
+
+## Original source template bindings
+
+`ti2_source_bindings.hpp` composes DSP Lab's published8192-entry fixed journal
+with Virion's original57DA5/57DC4 compiler frame/tag rules. The caller supplies
+canonical absolute24-bit X readers and writable-address predicates, actual
+register cursors and Y16=1. Each successful operation stages all stores; the
+caller publishes only after its enclosing constructor transaction succeeds.
+Failure preserves cursors and previously staged stores. The component allocates
+nothing and performs no I/O; it runs no firmware in the native plugin.
+
+`ti2_source_binding_resources.hpp` consumes authenticated private model0–7
+source templates and implements the literal57DFB dispatch before registering
+thirteen source ports. Unknown epochs/tables, missing cells and capacity errors
+remain explicit. The model0 inactivity branch is the original selected branch.
+The module does not fabricate decoded samples, temporary buffers or successful
+allocation outcomes. See [investigator085](research/ti2-completion-100/agent085.md)
+for bounds, exact original/native cohorts and the remaining full compiler/cache
+producer chain.
+
+## Original wave-cache producer components
+
+`ti2_wave_cache_producer.hpp` composes original cache lookup/pending registration,
+usage aging, packed spectral decode, checked metadata allocation, scratch save/
+restore and the existing resource manager's synchronous/deferred release paths.
+All values come from explicit canonical X/Y reads and actual allocator state;
+DSP Lab's fixed journal stages partial stores. No C++ heap allocation or I/O
+occurs in these primitives. Their large fixed temporaries still require final
+device stack qualification.
+
+The private data adapter in `ti2_wave_cache_resources.hpp` binds packed ROM
+indices1–99 and authentic static source0, including the original5FB87 waveform;
+5FB90 remains a distinct pending definition. It does not fill absent heap tails
+or treat a pending cache as decoded. `AgeCursor` exposes per-row background
+continuations, while genuine DMA completion and full budget scheduling remain
+owned by the executing service/event scheduler. See [investigator086](research/ti2-completion-100/agent086.md)
+for exact original/native cohorts, ownership and remaining integration limits.
+
+## Literal waveform-cache FFT and band publication
+
+`ti2_wave_cache_fft.hpp` composes the original5FCA2/5FD0D fixed-point cache
+producer with investigator086's actual decoded spectra, metadata and workspace.
+It uses DSP Lab's checked24-bit reverse-carry address helper in addition to the
+existing normal circular, fixed integer and bounded-journal APIs. This new
+shared helper remains a separately qualified development dependency until its
+published immutable pin is installed; no generic FFT or locally vendored
+addressing substitute is used.
+
+The caller supplies actual register/status words and canonical read backing.
+The native processor reloads the fixed low workspace, preserves full56
+accumulation/rounding and stages original ordered stores. Failure leaves the
+published plan and backing unchanged; rendering allocates nothing. A complete
+frame returns the real next budget-check or workspace-release entry rather
+than inferring scheduling or resource completion. See
+[investigator087](research/ti2-completion-100/agent087.md) for signatures,
+qualified geometry,365,203,471 original checks per O2/UBSan build, actual99-source
+pipeline coverage and remaining automatic-renderer boundaries.
+
+## Original program cache loading
+
+`ti2_program_code_relocation.hpp` composes DSP Lab's `FixedWriteJournal` and the
+existing TI stored-word/accumulator transfers for original P53B41 first-fit
+allocation, P57D81 descriptor loading and P57D5E/P57D72 bootstrap. The caller
+supplies authenticated canonical X data, writable X/P regions, the actual P/X
+external split and the qualified linear M0/M5/M6 calling context (plus M4 for bootstrap). Unknown layout
+or missing data is an explicit error; real allocation misses preserve the
+original high runtime entry.
+
+A complete compiler transaction owns its X journal and `program_code::Programs`.
+On-chip P writes are pending separately. External P/X aliases are staged in the
+same X journal, so subsequent X stores retain their original order. Publish the
+X journal and then `publishPrograms` only after complete constructor/liveness
+success; the latter clears pending P state. Roll back both journals on a later
+failure. Processing allocates nothing and adds no audio buffering. Read/write
+callbacks must be nonthrowing and retain their backing lifetime through commit.
+
+The original DEBUG prefix and copied boundary overlap are intentional. This
+producer neither patches copied instructions nor frees/reference-counts code.
+Native signal processing continues through recovered C++ ports; private code
+words model the original compiler/resource state. See
+[investigator089](research/ti2-completion-100/agent089.md) for original/native
+qualification and remaining full-renderer/scheduler integration.
+
+
+## Original source descriptor compiler
+
+`ti2_descriptor_compiler.hpp` composes the authenticated source 0–7 binding
+producer with original 54C07 emission, all 32 source constructors, 54C2A symbolic
+reference census, 54C72 physical scalar/vector storage reuse and 54D3F globals.
+The 551CC cold/retained bootstrap and 551AA storage-allocation prefix require
+callbacks that stage actual canonical allocation changes. Actual 089 P-code
+relocation joins the same enclosing X/P transaction. Missing memory, allocation,
+constructor, handler or relocation fails without publishing partial state.
+
+The optional bounded emission manifest follows real source-wrapper ownership
+and 57DC4 completion. Renderers consume canonical final node arguments; literal
+1F03 and prior buffer tails remain original values. Model 0 reads primary
+Y:C00 audio, a different bank from the X:C00 compiler stack. The caller supplies
+actual addressing, Y16, Y2C, tables and allocation/reset lifetimes. No heap
+allocation or added audio buffering is introduced. Complete compiler scheduling,
+551AA orchestration, cache ownership, retirement and normal renderer admission
+remain separate. See [investigator 088](research/ti2-completion-100/agent088.md)
+for signatures, bounds, transaction rules and exact original O2/UBSan validation
+against installed published DSP Lab 4c2807e.
+
+
+## Event-interleaved TI2 waveform-cache service
+
+`ti2_wave_cache_service.hpp` composes the actual cache producer and fixed FFT
+with the authored budget/aging/pending-source/workspace-restore/release order.
+DSP Lab owns fixed journals, address arithmetic and fixed-point primitives;
+Virion retains the firmware-specific addresses, branches and event semantics.
+
+`service::begin(actualRegisters, actualSR)` validates and copies the actual
+register context. `step(read, manager, cursor, actualR7, scratch, result)` produces
+one journal transaction and the next value-owned cursor. `actualR7` is the actual
+producer pointer at that checkpoint; no host callback budget or guessed elapsed
+cost substitutes for it. Callers serialize each successful ordered journal and
+resource-manager publication before the next step or DMA event. X/Y use the
+producer's canonical shared-external-address convention. `Scratch` must be
+preallocated and exclusive to a call. Readers and backing memory remain caller
+owned. Inputs and output are unchanged on failure; scratch is disposable. No
+processing call allocates, performs I/O, retains a reader, adds audio buffering,
+or publishes canonical memory itself.
+
+`issued(before, after)` captures the original fixed-source DMA's token and
+already-published payload value. `completeDma(read, manager, transfer, event,
+plan)` requires the genuine vector18 event, matching issue/block and completed
+hardware registers, actual IRQ R6/M6/full56 A context, and all earlier fill words
+visible in canonical backing. Stale tokens, incomplete hardware and unpublished
+payloads are rejected. The event adapter stages original IRQ save words and
+queue advancement; it never invents DMA completion. Actual Y4D/source changes
+must be reflected in the explicit resource-manager input before issuing another
+transfer. `serviceCompleted` implements the separate CPU reclamation at P53C24.
+Reset starts with a newly supplied valid canonical owner/context; cursor copies
+hold values, while resource-manager heap views remain borrowed and must be
+rebound when duplicating memory. Allocation failures and malformed/missing
+resources are explicit statuses, with output publication deferred until success.
+
+The maintained `research/check_wave_cache_service.py` gate compares 638,446,660
+original/native values per O2 and O1+UBSan build: all100 source identities,
+1014 produced frames,273 real budget pauses/resumes,727 genuine DMA interrupts
+and405 CPU reclamation calls. Native synthetic/authenticated checks cover
+late-tail rollback, stale/busy events, payload-publication guards, independent
+copies and zero processing allocations. These are component/event-state
+qualifications; normal host playback, source graph integration and hardware
+scheduling remain separate work.
+
+### Canonical compiled source visits
+
+`ti2_compiled_source.hpp` executes source models 0–7 from the original descriptor
+compiler's emitted manifest and its published X argument records. Control cells,
+phase/drift/gain histories, HyperSaw conditional branches and impulse buffer,
+shared Y4A/Y4B random state and sampler scratch remain in canonical memory.
+Model 0 performs its actual Y-to-X copy after the primary source owner has
+produced Y:C00. The binding stack at X:C00 is a separate on-chip bank.
+
+`compiled_source::process(emission, sourceIndex, readBank, journal, result)` takes
+a nonthrowing `readBank(wave_cache::Space, address)` callback returning an
+optional signed24 word. The caller owns both low memory banks, aliased external
+RAM and an 8192-entry DSP Lab write journal. Processing allocates nothing, does
+no I/O and adds no buffering latency. Success appends the complete source visit;
+failure leaves the supplied journal and result unchanged. Commit the journal
+only with the original graph/control/cache owner's complete transaction. Retain
+the old graph's memory until its last admitted visit has finished.
+
+`ti2_canonical_wave_source.hpp` reads cache metadata and samples directly; it
+does not construct a decoded `WaveLibrary`. Static 5FB87, pending 5FB90 and an
+allocated table that is still being produced retain their actual identities.
+The pending definition's scale 0 samples its actual canonical words. Every
+interpolation read and prefetched phase word remains required, including the
+blend path's final discarded third tail read. Missing reads reject atomically.
+Compiler phase/output buffer reuse observes the original prefetch order.
+
+`compiled_source::Owner` value-owns the manifest and source identity. Engine's
+`bindTI2CompiledSource` and `processTI2CompiledSource` additionally check Engine
+identity, native voice/lane generation and an ownership epoch. Copies and copy
+assignment cannot borrow another Engine's binding; panic, prepare and voice
+assignment reset invalidate earlier epochs. Explicitly invalidate an Owner
+before the original graph owner releases its argument storage.
+
+These hooks require the actual original compiler/control/cache schedule. They
+do not change ordinary native rendering or establish complete preset playback,
+quality/outer-Unison scheduling, final source/filter admission, ARM cost or
+listening parity. Existing decoded-library source APIs remain separate and
+retain their previous compatibility behavior. See
+[investigator091](research/ti2-completion-100/agent091.md).
+
+
+### Canonical TI2 physical memory owner
+
+`ti2_canonical_memory.hpp` owns the TI2 P/X/Y banks used by the recovered
+compiler, receivers and processors. Addresses below `0x20000` retain distinct
+P/X/Y storage; external addresses `0x20000..0xbffff` share one physical word.
+`canonical_memory::Owner::prepare(Seed*, count)` allocates storage and applies
+actual loader words in order. It does not infer a boot image. An unspecified
+word remains absent, even when its backing allocation contains zero.
+
+`read(Area, address)` and `read(wave_cache::Space, address)` return optional
+signed24 words. `write(Area, address, value)` publishes an actual initializer or
+kernel store. `publish(journal)` validates a complete DSP Lab write journal
+before publishing its ordered stores; invalid addresses or words preserve the
+whole image. Journal keys use the recovered canonical convention: low X has no
+prefix, low Y has `0x1000000`, low P has `0x2000000`, and external keys have no
+bank prefix. A malformed external bank-prefixed key is rejected.
+
+Preparation and value copies may allocate. Reads, individual writes and journal
+publication allocate nothing, perform no I/O and add no sample latency. Copies
+own independent word and presence storage. `clear()` forgets initialized words
+without releasing storage. Callers serialize access and retain the complete
+bank owner for all readers of a graph. This supplies physical storage only;
+actual cold initialization, reset/service timing, resource loading and normal
+Engine admission remain their respective owners' work. See
+[canonical memory qualification](research/ti2-completion-100/root-canonical-memory.md).
+
+
+## Canonical live Single controls
+
+`ti2_live_controls.hpp` joins byte/Q16/native plain-ID and MIDI ingress to
+original Smooth/replay and a canonical callback receiver. DSP Lab owns its
+fixed journal; Virion owns descriptor identity, source/part scopes, control
+units and TI callback laws. Successful visits publish authored/current words,
+actual part mode/countdown and the shared retained-owner queue atomically.
+Copies relocate transaction contexts; Engine copies require a fresh binding.
+Actual retirement services are explicit. The concrete alias uses investigator093
+canonical receivers, not caller-captured control snapshots.
+
+The original O2/UBSan owner gate checks21504 states/build across3 retained
+Single owners and all21 Smooth modes, including owner-specific flush and
+retirement. Native checks cover55 existing stable IDs/6060 importer inverses,
+concrete canonical receiver publication, copy/reset/rollback and noalloc.
+Unrecovered physical UI inverses and absent receivers reject explicitly. The
+normal renderer still needs the actual canonical-bank/bootstrap/compiler and
+service coordinator; this component does not invent those producers. See
+[INV092](research/ti2-completion-100/agent092.md).
+
+## Original Single arpeggiator words
+
+`ti2_arpeggiator.hpp` composes DSP Lab's existing fixed write journal and signed
+integer floor/nearest-even transfers with Virion-owned original TI2 pattern,
+clock, physical-key and note-selection semantics. It consumes canonical words
+and private factory/user resources at actual addresses, produces raw ordered
+note/program owner requests, and allocates nothing. Its synchronous consumer
+must execute the corresponding original owner in the same provisional journal;
+unsupported consumers reject atomically. No host-tempo scheduler or native
+voice fallback is added. See [the exact request contract and qualification
+limits](research/ti2-completion-100/agent094.md). Ordinary renderer activation,
+full note/Unison admission and output-ring/peripheral consumers remain separate
+parent-owned work. The native regression uses the existing canonical-memory
+owner and a test endpoint recorder; it does not establish complete audio parity.
+
+
+### Original startup and auxiliary callbacks
+
+The canonical startup owner reconstructs authenticated local loader stores,
+physical RAM ownership, heap/resource/code/compiler initialization, internal
+part descriptors and original voice templates. Its separately named fresh
+OsTIrus allocation models the proven initial backing and retained self-test
+words once; warm overlays preserve state. The strict memory owner still rejects
+missing reads. Linked allocation, resource-chain retirement, program selection
+and frame save/load share canonical journals and actual manager state. See
+[startup ownership](research/ti2-completion-100/agent095.md),
+[program contexts](research/ti2-completion-100/agent096-program-context.md) and
+[root qualification and reference limits](validation/ti2-completion-100-startup-root.json).
+
+The [auxiliary receiver owner](research/ti2-completion-100/root-auxiliary-receivers.md)
+adds79 bare raw callbacks, actual filter history transitions and modern control
+stores. Its startup/control context is distinct from CB4 ingress. Neither these
+components nor internal descriptor counts establish complete default replay,
+Multi-mode support or ordinary MIDI playback. Virion's Single-mode target and
+external-audio exclusions remain unchanged.
+
+The boot RAM owner publishes actual master/slave RAM stores and requires the
+retained R5 for post-default tuning. Raw and linked allocation share the actual
+resource-manager journal and retain distinct DMA arm/completion events. Program
+rebuild exposes a required part-snapshot continuation for higher identities;
+[explicit Single-mode observations](research/ti2-completion-100/agent095-single-identity.md)
+confirm those identities are used by Single mode. Physical note control shares
+actual hold, pedal, mode and key-history stores with note admission.
+[Integrated root checks](validation/ti2-completion-100-startup-resource-controls-root.json)
+qualify these components separately from complete startup and playback.
+
+
+
+## Canonical matrix/control integration (investigator093)
+
+The canonical receiver provides196 ordinary ordinals (170 callbacks plus26 selectors) and actual descriptor-keyed pre512 pressure/pitch ingress. `receive` and `receiveDescriptor` execute CB4; `dispatch` bypasses it for projected coordinates. `receiveSustain` requires096 actual P535A3 continuation. Live queue mirroring/adoption preserves in-callback P51ADD cancellation. Case93 scans literal2*X49236 records through the canonical bank. Component O2/UBSan qualification does not close mutable469xx–475xx lookup reads or full P51AA9 X0/L3/Y481A2 wrapper context;098 must compose and prove these contracts before playback completion. See `docs/research/ti2-completion-100/agent093.md` and `docs/validation/ti2-completion-100-agent093.json`.
+
+The [canonical clock alignment owner](research/ti2-completion-100/agent097-clock.md)
+executes the original three-LFO note alignment using current canonical ratios,
+actual loaded/detached program context and shared musical-clock words. Its
+note-call adapter returns actual register outputs. [Root optimized and sanitized
+checks](validation/ti2-completion-100-clock-root.json) cover sparse reads, rollback,
+copies and zero processing allocations. The complete564CB initializer remains
+a separate integration dependency.
+
+
+
+## TI2 canonical note and program-event ownership
+
+`ti2_note_owner.hpp` composes DSP Lab's fixed write journal and integer transfer/
+raw56-division mechanisms with actual TI physical/work/program identities. It
+owns ordinary/mono/retained-key admission, physical outer-Unison pairing and
+phase cache, graph-budget admission, program/work retirement, real resource
+reclamation/DMA plans, sustain/hold, private key-scale resources, queued player
+records and the original output ring. Program selection/frame loading and
+physical control scans use maintained shared TI owners. No native Engine voice
+allocation or heuristic timing/steal policy substitutes for original ownership.
+
+`processOwned`, `processOwnedKernel`, `processArpeggiator`, `processQueue` and
+`processDirect` keep canonical stores and fixed value source/resource state
+pending until complete acceptance. External physical aliases use the canonical
+key; missing actual reads, required register/peripheral context or continuations
+reject atomically. Resource heap borrows must reference an initialized canonical
+span and be rebound after copying/resetting its memory owner. Processing
+allocates zero memory; there is no host-frame or nominal-tempo conversion.
+
+Sources consume `Call&`, a staged canonical Read and the same journal. Actual
+P564CB initialization, P51AA9 live-control flush and P52CAD queued MIDI routing
+require their real surrounding owners. P56119 already composes the qualified
+canonical clock owner. An absent continuation returns false. Accepted register,
+peripheral, resource and memory state publish together through the outer owner.
+This component does not activate the ordinary renderer or establish audio,
+wrapper, hardware or CPU parity. API/evidence details are in
+[agent096](research/ti2-completion-100/agent096.md).
+
+
+
+## TI2 canonical note and program-event ownership
+
+`ti2_note_owner.hpp` composes DSP Lab's fixed write journal and integer transfer/
+raw56-division mechanisms with actual TI physical/work/program identities. It
+owns ordinary/mono/retained-key admission, physical outer-Unison pairing and
+phase cache, graph-budget admission, program/work retirement, real resource
+reclamation/DMA plans, sustain/hold, private key-scale resources, queued player
+records and the original output ring. Program selection/frame loading and
+physical control scans use maintained shared TI owners. No native Engine voice
+allocation or heuristic timing/steal policy substitutes for original ownership.
+
+`processOwned`, `processOwnedKernel`, `processArpeggiator`, `processQueue` and
+`processDirect` keep canonical stores and fixed value source/resource state
+pending until complete acceptance. External physical aliases use the canonical
+key; missing actual reads, required register/peripheral context or continuations
+reject atomically. Resource heap borrows must reference an initialized canonical
+span and be rebound after copying/resetting its memory owner. Processing
+allocates zero memory; there is no host-frame or nominal-tempo conversion.
+
+Sources consume `Call&`, a staged canonical Read and the same journal. Actual
+P564CB initialization, P51AA9 live-control flush and P52CAD queued MIDI routing
+require their real surrounding owners. P56119 already composes the qualified
+canonical clock owner. An absent continuation returns false. Accepted register,
+peripheral, resource and memory state publish together through the outer owner.
+This component does not activate the ordinary renderer or establish audio,
+wrapper, hardware or CPU parity. API/evidence details are in
+[agent096](research/ti2-completion-100/agent096.md).
+
+
+### Canonical source initialization
+
+`ti2_canonical_source_voice_init.hpp` composes actual P564CB source initialization
+with current canonical LFO/pitch/noise resources, shared RNG and physical/expanded
+state. The note-call adapter returns original register words and publishes only
+through the provisional journal. Its explicit C79-only matrix provider shares
+that transaction and must not invoke P37B. `VoiceOwner<>` now defaults to the
+recovered `canonical_control::DynamicMatrixOwner`; the rejecting placeholder is
+removed. `initialize(receiver, matrixResources)` or the overload taking original
+control resources and metadata binds that implementation before processing.
+[Source ownership and scope](research/ti2-completion-100/agent097.md)
+and [exact original/native checks](validation/ti2-completion-100-agent097-source.json)
+remain separate from ordinary rendering and complete preset/hardware qualification.
+
+The custom-LFO callback P4F579 reads live descriptor and sample words through
+`detail::LfoResources::customSample(wave, warped)`. `wave` is the original low16
+selector; `warped` is a signed24 word. The optional signed64 result preserves the
+full interpolated accumulator before the original final ASR. Its visit-local
+reader forwards provisional stores, allocates nothing and retains no separate
+sample cache. Missing or invalid physical words reject the transaction. It adds
+no latency or smoothing. Decoded `lfo_words::Resources` supplies the same method
+for its authenticated, bounded loader-resource view; that file format does not
+change. The [replacement report](research/ti2-no-fallback-removal.md) records the
+original-instruction checks and remaining ordinary-renderer integration.
+
+`Engine::configureFreshTI2CanonicalControls(..., matrixResources)` binds the same
+original resources/receiver to both control ingress and source initialization.
+`initializeTI2CanonicalSource(call, read, journal)` executes P564CB/P56119 through
+that bound native source owner. The caller supplies the actual physical/program
+identities and register context; writes remain provisional until the outer
+canonical transaction commits. Processing allocates nothing and adds no clock,
+latency or native modulation conversion. The caller serializes visits on the
+executing bank. Setup is atomic, copied workers must rebind, moves transfer and
+clear the old binding, and prepare clears both bindings. Missing matrix resources
+or a non-48k internal rate return failure before processing. This explicit
+canonical endpoint does not replace the complete ordinary MIDI renderer.
+
+The canonical register owners use DSP Lab's published
+`advanceDsp56300Address24` to compose actual R/N/M registers, including indexed
+forms. The [published dependency checks](validation/ti2-completion-100-address-register-published.json)
+verify its full-revision remote installation, generic original AGU comparisons
+and packaging. Concrete TI2 owners still require their own register-context and
+processing checks; this helper alone does not activate ordinary playback.
+
+
+The [canonical Moog owner](research/ti2-completion-100/agent100-moog.md) executes actual P4FFD2 with live resource words, original code-tap writes, actual indexed/postincrement modifiers and shared histories/RNG. Its register carrier is shared across TI2 canonical call owners. Classic source/saturation graph composition remains under integration; the qualified component adds no floating fallback.

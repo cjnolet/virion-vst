@@ -1,0 +1,120 @@
+{
+  "scope": "Integrated matrix/control and concrete Engine bridge component checks; no normal renderer or complete mutable-table coverage claim.",
+  "dependency_commit": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "cohorts": [
+    {
+      "name": "canonical_control_ingress",
+      "private_receipt": "agent093/root-integrated-canonical_control_ingress.json",
+      "sha256": "2b4943ba3ad515d79be513823997e8a8405ef6e63e32f1d4acc1eb6292d77b1c",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true,
+      "original_results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=6144 supported_callbacks=170 original_catalog_entries=128 compared_words=84171424 max_word_error=0 seed=610061",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=6144 supported_callbacks=170 original_catalog_entries=128 compared_words=84171424 max_word_error=0 seed=610061"
+      ]
+    },
+    {
+      "name": "canonical_control_prototype",
+      "private_receipt": "agent093/root-integrated-canonical_control_prototype.json",
+      "sha256": "f71b776bf9b0c91c64a13120c6e8e05529de2d269bf6a65354e1f512fb37434d",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true,
+      "original_results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=4096 supported_callbacks=170 original_catalog_entries=128 compared_words=56109106 max_word_error=0 seed=610061",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=4096 supported_callbacks=170 original_catalog_entries=128 compared_words=56109106 max_word_error=0 seed=610061"
+      ]
+    },
+    {
+      "name": "canonical_control_receivers",
+      "private_receipt": "agent093/root-integrated-canonical_control_receivers.json",
+      "sha256": "36907ecacecb7ac7687c4fd6703e61e22f7ac22ce9cf7440c78cbcaa3357b146",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true,
+      "original_results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=8416 supported_callbacks=170 original_catalog_entries=128 compared_words=112513772 max_word_error=0 seed=610061",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=8416 supported_callbacks=170 original_catalog_entries=128 compared_words=112513772 max_word_error=0 seed=610061"
+      ]
+    },
+    {
+      "name": "canonical_matrix_routes",
+      "private_receipt": "agent093/root-integrated-canonical_matrix_routes.json",
+      "sha256": "bfcd682b47bceb572ddeec6e3ded09fafb7a1de0bae95f53578c136e62e73325",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true,
+      "original_results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=6656 supported_callbacks=26 original_catalog_entries=128 compared_words=91401455 max_word_error=0 seed=610061",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=6656 supported_callbacks=26 original_catalog_entries=128 compared_words=91401455 max_word_error=0 seed=610061"
+      ]
+    },
+    {
+      "name": "canonical_matrix_routes_prototype",
+      "private_receipt": "agent093/root-integrated-canonical_matrix_routes_prototype.json",
+      "sha256": "478d89eb0e89c11f0d3255459c93cb7d5afa6695e27871d1e8f5dd29ef51e4f5",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true,
+      "original_results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=6656 supported_callbacks=26 original_catalog_entries=128 compared_words=91399760 max_word_error=0 seed=610061",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=6656 supported_callbacks=26 original_catalog_entries=128 compared_words=91399760 max_word_error=0 seed=610061"
+      ]
+    },
+    {
+      "name": "canonical_performance_descriptors",
+      "private_receipt": "agent093/root-integrated-canonical_performance_descriptors.json",
+      "sha256": "742ab97cd40a416a5ddd3129235571ad925a34a74eebc6e3a784c7100ed01664",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true,
+      "original_results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=4096 supported_callbacks=170 original_catalog_entries=128 compared_words=56116246 max_word_error=0 seed=610061",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical_matrix_visits=4096 supported_callbacks=170 original_catalog_entries=128 compared_words=56116246 max_word_error=0 seed=610061"
+      ]
+    },
+    {
+      "name": "control_owned",
+      "private_receipt": "agent093/root-integrated-control_owned.json",
+      "sha256": "0611cec91d64bba07416997fcf92a67540a51bb745a2ffb6f82a8afb5800be10",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true,
+      "original_results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS retained Single owners=3 states=21504 all21 modes per-owner mode/countdown, global/gated primary, current-owner note/music flush, exact owner/receiver retirement; max_word_error=0",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS retained Single owners=3 states=21504 all21 modes per-owner mode/countdown, global/gated primary, current-owner note/music flush, exact owner/receiver retirement; max_word_error=0"
+      ]
+    },
+    {
+      "name": "control_performance_queue",
+      "private_receipt": "agent093/root-integrated-control_performance_queue.json",
+      "sha256": "fc66c8b2280e9c571b6b063958cc2f9b4f3a74383568f0acb566197e7e4dcfc1",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true,
+      "original_results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS actual_MIDI_pitch_pairs=16384 pressure_bytes=128 no_ordinal_alias=1\nPASS signed_descriptor_receives=21504 nested_retirement_cases=256 future_cancellation_cases=85 checks=2475136 max_word_error=0 seed=930093",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS actual_MIDI_pitch_pairs=16384 pressure_bytes=128 no_ordinal_alias=1\nPASS signed_descriptor_receives=21504 nested_retirement_cases=256 future_cancellation_cases=85 checks=2475136 max_word_error=0 seed=930093"
+      ]
+    },
+    {
+      "name": "matrix_depth_receivers",
+      "private_receipt": "agent093/root-integrated-matrix_depth_receivers.json",
+      "sha256": "4b81fe7d77bb6f6ec035c3e99d11aa433fdd1df035467feebc6f4a574d68743e",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passed": true,
+      "original_results": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS matrix_visits=65536 compared_words=53477376 independent_visits=32768 continued_visits=32768 max_word_error=0 seed=540054",
+        "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS matrix_visits=65536 compared_words=53477376 independent_visits=32768 continued_visits=32768 max_word_error=0 seed=540054"
+      ]
+    }
+  ],
+  "open_contracts": [
+    "Mutable canonical lookup neighborhoods after upper-range stores",
+    "Complete P51AA9 note-wrapper scratch context",
+    "Concrete sustain continuation integration",
+    "Normal canonical renderer and output activation"
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "agent": "064",
+  "identity": "/root/agent064_character_widener",
+  "baseline_tree": "52b33a39852650497d374795c36b7d5cf48cda77",
+  "scope": "Original Character7 Stereo Widener control/coefficient/retained word graph and explicit word-output boundary; not complete normal renderer or preset parity",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "include/virion/ti2_character_widener.hpp": "a4c355925509508a3550a28f8fb83564f8e71d105012aa9600feffc38f13ceea",
+    "include/virion/ti2_word_output_resources.hpp": "7ce0c3d52f89598bbfe8fde9ee93c79a42feaaa311c09b631b82f7161816f01e",
+    "include/virion/ti2_word_output_runtime.hpp": "9751c1c9cc37af1cf25ef0726f48b8d8490bbaf90988e1a28e26b2e5b761a405",
+    "include/virion/ti2_word_output_plan.hpp": "38a1cec217d89d475b0480df5f863008cc0207aeadfea126a7a7c73fe0ef78b6",
+    "comparison/reference/character_widener_check.cpp": "0b3e52d59117197ea4cdc872027ef1361573f48b74691c6dd2aea69a2a544d39",
+    "research/check_character_widener.py": "25712376fade935d098db1507ccb1ef24123b8f3aed626bc70b0486540597d5c",
+    "research/extract_character_widener.py": "37fb4728b8f2f3cb4857c27e6a629100e4216e1b29c0fbda6469cc1593dbcde9",
+    "tests/ti2_character_widener_test.cpp": "2d7555f9947a29e94a9594fac3e183a89f93f8374d045fc651b7b7487f25b62f",
+    "tests/ti2_word_output_test.cpp": "7d8d1a2876bebdaff8e20e6c251935b3a99ceacebf7543b859260844aa405562",
+    "docs/research/ti2-completion-100/agent064.md": "9b710d99101c3e6aaa22206eb95f57085a9f4a361276981b5d046d13b533e9d5"
+  },
+  "runs": {
+    "final-o2.json": {
+      "original_stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS constructor_words=25941 contexts=32768 integer_contexts=32768 high_fraction_contexts=262140 control_words=393216 coefficient_words=6553520 audio_words=2804728 state_words=786432 max_word_error=0 seed=640064\n",
+      "all_exit_zero": true,
+      "original_mmu_mappings": 1,
+      "original_stderr": "",
+      "corrupt_graph_rejections": 6,
+      "scratch_removed": true,
+      "resource_sha256": "8426f5d891957379f4e1708bb8722a5b80690663eaf1c6e003d2d38ef17bf700",
+      "binary_sha256": "8c7866d60208337538023a5a2f6104911545fa8fa638583a7b2ebb06bc62ab16",
+      "libraries_sha256": {
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+      },
+      "tests": [
+        "original-test",
+        "ti2_character_widener-test",
+        "ti2_character_graph-test",
+        "ti2_character_runtime-test",
+        "ti2_word_output-test",
+        "ti2_analog_boost_word-test",
+        "ti2_filterbank_ring-test",
+        "ti2_filterbank_frequency_shift-test",
+        "ti2_filterbank_vowel-test"
+      ],
+      "dsp_lab": {
+        "url": "https://github.com/freqheads/dsp-lab.git",
+        "vcs_info": {
+          "commit_id": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+          "requested_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+          "vcs": "git"
+        }
+      }
+    },
+    "final-ubsan.json": {
+      "original_stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS constructor_words=25941 contexts=32768 integer_contexts=32768 high_fraction_contexts=262140 control_words=393216 coefficient_words=6553520 audio_words=2804728 state_words=786432 max_word_error=0 seed=640064\n",
+      "all_exit_zero": true,
+      "original_mmu_mappings": 1,
+      "original_stderr": "",
+      "corrupt_graph_rejections": 6,
+      "scratch_removed": true,
+      "resource_sha256": "8426f5d891957379f4e1708bb8722a5b80690663eaf1c6e003d2d38ef17bf700",
+      "binary_sha256": "9084bf26d92dc127799f7f073071a27b787ab42ef35624c77e8c7ea52a411211",
+      "libraries_sha256": {
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+      },
+      "tests": [
+        "original-test",
+        "ti2_character_widener-test",
+        "ti2_character_graph-test",
+        "ti2_character_runtime-test",
+        "ti2_word_output-test",
+        "ti2_analog_boost_word-test",
+        "ti2_filterbank_ring-test",
+        "ti2_filterbank_frequency_shift-test",
+        "ti2_filterbank_vowel-test"
+      ],
+      "dsp_lab": {
+        "url": "https://github.com/freqheads/dsp-lab.git",
+        "vcs_info": {
+          "commit_id": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+          "requested_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+          "vcs": "git"
+        }
+      }
+    }
+  },
+  "cleanup": {
+    "reason": "Owned interrupted first build workspace; execution timeout killed finally block",
+    "files": {
+      "seed": "423aa5fd7c8389e91d7e408eec588f2fffb388f3e0880169af1f704651f6dccc",
+      "plan": "ea5e4477fbf846e2c24fdf08c227215bebab9fcfaad1ff0ace27c8f0139a0832",
+      "character_widener.bin": "8426f5d891957379f4e1708bb8722a5b80690663eaf1c6e003d2d38ef17bf700"
+    },
+    "path": "/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-g1ga54s5",
+    "removed": true,
+    "remaining_owned_widener_workspaces": []
+  }
+}

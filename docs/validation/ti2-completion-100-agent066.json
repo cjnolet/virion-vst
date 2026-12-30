@@ -1,0 +1,44 @@
+{
+  "investigator": 66,
+  "scope": "Matching original Character3 empty template, no complete playback claim",
+  "runs": [
+    {
+      "receipt": "final-o2-complete.json",
+      "sha256": "a35099a85f90c06d875dd8158c8fa3ec0e88872c3f03278d369c2feb26d0d1a9",
+      "all_runs_pass": true,
+      "original": [
+        {
+          "name": "character_vintage3-original",
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS original Vintage3 constructors/finalizers=8192 constructorWords=32768 untouchedWords=2097152 receiverWords=133118 generatedAudioWords=0 historyWords=0 maxError=0\n",
+          "stderr_empty": true
+        },
+        {
+          "name": "main_graph_plan-original",
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS original MAIN selectors/alias ports 2856 cases\n",
+          "stderr_empty": true
+        }
+      ],
+      "corruption_checks": 13,
+      "scratch_removed": true
+    },
+    {
+      "receipt": "final-ubsan-complete.json",
+      "sha256": "96361f5de3f25fd59302c4cd103fba8a2e59f38092e1b79684e55a1d303fefa6",
+      "all_runs_pass": true,
+      "original": [
+        {
+          "name": "character_vintage3-original",
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS original Vintage3 constructors/finalizers=8192 constructorWords=32768 untouchedWords=2097152 receiverWords=133118 generatedAudioWords=0 historyWords=0 maxError=0\n",
+          "stderr_empty": true
+        },
+        {
+          "name": "main_graph_plan-original",
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS original MAIN selectors/alias ports 2856 cases\n",
+          "stderr_empty": true
+        }
+      ],
+      "corruption_checks": 13,
+      "scratch_removed": true
+    }
+  ]
+}

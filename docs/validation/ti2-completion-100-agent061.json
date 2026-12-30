@@ -1,0 +1,249 @@
+{
+  "scope": "Original actual dynamic matrix destinations into primary/LFO/envelope callbacks and canonical physical/source state; not complete renderer",
+  "baseline_tree": "3e1a5ef7c12f5a7522e1f44c70c874d4573f3c54",
+  "seed": 610061,
+  "dsp_lab": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "requested_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "vcs": "git"
+    }
+  },
+  "source_sha256": {
+    "include/virion/ti2_matrix_source_receivers.hpp": "b521ab1b17e1ddcb201c3a47982b65897512d9f1211f4c5a7b7b62fec7da2b27",
+    "comparison/reference/matrix_source_receivers_check.cpp": "614df63d1a75a3257f132a3d0e823aafc733010999eb1c3c219e674f320a28bf",
+    "research/check_matrix_source_receivers.py": "5d87235ef6223b31ef12b6fe5032808df9fb80341242eb7d772e0990bad5c597",
+    "include/virion/ti2_source_owner.hpp": "0a1d2c570bcfbbf8b013d6165c92b7f06352e10f4510e26196f19b2d62d71c34",
+    "include/virion/ti2_lfo_control_owner.hpp": "512ba994f122808332594c907fddda65a256bcd7798a45281543019ffb474187",
+    "include/virion/ti2_matrix_primary_receivers.hpp": "84b75f84e3d434886743b7fd44690ed843accd447f6e01b2fc002d839ee53628",
+    "include/virion/ti2_matrix_word_source.hpp": "d82867c5d20fb603eeef710f25d0569f8f4c5248238ebd50293230c5df54f9a6",
+    "include/virion/ti2_part_control_owner.hpp": "498129bdefd1c9f2b722a58f2144e9e9c60eb5ad34736f9f974ee55beca62551",
+    "tests/ti2_matrix_source_receivers_test.cpp": "e79e16fbc13c2a8d1c2d8d9548e8e39d8148d313cd209220c4258bde167e81d1"
+  },
+  "source_stable": true,
+  "scratch_removed": true,
+  "results": [
+    {
+      "name": "o2-original-test",
+      "exit": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS source_owner_visits=8192 source_only_nulls=512 current_shared_retargets=5482 current_phase_clears=21404 compared_words=51666944 max_word_error=0\nPASS matrix_visits=32768 compared_words=207519744 independent_visits=16384 continued_visits=16384 families=3 max_word_error=0 seed=610061\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_matrix_source_receivers-o2-test",
+      "exit": 0,
+      "stdout": "PASS actual primary/LFO/envelope destinations, signed flags, canonical row projection, owned source histories, unsafe-API rejection, copy/late rollback and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_matrix_primary_receivers-o2-test",
+      "exit": 0,
+      "stdout": "PASS actual primary destination policy, value-owned physical state, metadata guards, late rollback, source-owner integration and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_matrix_word_source-o2-test",
+      "exit": 0,
+      "stdout": "PASS canonical matrix sources, route aliases, feedback ordering, explicit receivers, source-owner rollback and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_source_owner-o2-test",
+      "exit": 0,
+      "stdout": "PASS original source-owner initialization/release/service/controls, zero allocations, unsupported branch atomicity\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_lfo_control_owner-o2-test",
+      "exit": 0,
+      "stdout": "PASS LFO descriptor validation atomicity and no allocation\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_part_control_owner-o2-test",
+      "exit": 0,
+      "stdout": "PASS actual envelope receivers/shared DSP descriptors/sustain scan, part/expanded distinction, external aliases and physical packing; no allocation\n",
+      "stderr": ""
+    },
+    {
+      "name": "ubsan-original-test",
+      "exit": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS source_owner_visits=8192 source_only_nulls=512 current_shared_retargets=5482 current_phase_clears=21404 compared_words=51666944 max_word_error=0\nPASS matrix_visits=32768 compared_words=207519744 independent_visits=16384 continued_visits=16384 families=3 max_word_error=0 seed=610061\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_matrix_source_receivers-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS actual primary/LFO/envelope destinations, signed flags, canonical row projection, owned source histories, unsafe-API rejection, copy/late rollback and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_matrix_primary_receivers-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS actual primary destination policy, value-owned physical state, metadata guards, late rollback, source-owner integration and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_matrix_word_source-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS canonical matrix sources, route aliases, feedback ordering, explicit receivers, source-owner rollback and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_source_owner-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS original source-owner initialization/release/service/controls, zero allocations, unsupported branch atomicity\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_lfo_control_owner-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS LFO descriptor validation atomicity and no allocation\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_part_control_owner-ubsan-test",
+      "exit": 0,
+      "stdout": "PASS actual envelope receivers/shared DSP descriptors/sustain scan, part/expanded distinction, external aliases and physical packing; no allocation\n",
+      "stderr": ""
+    }
+  ],
+  "original_mmu": "Each qualified original process reports one genuine MMU mapping, zero faults and empty stderr.",
+  "regressions": {
+    "046": {
+      "receipt_sha256": "6b8531a87d31088449c997c280d40742853d0346499efd9a2ca3d5dfc8297eb5",
+      "scratch_removed": true,
+      "results": [
+        {
+          "name": "native-test",
+          "exit": 0,
+          "stdout": "PASS LFO descriptor validation atomicity and no allocation\n",
+          "stderr": ""
+        },
+        {
+          "name": "ubsan-test",
+          "exit": 0,
+          "stdout": "PASS LFO descriptor validation atomicity and no allocation\n",
+          "stderr": ""
+        },
+        {
+          "name": "original-test",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 4096 continued original receiver/source visits; PASS 65536 original LFO receiver/descriptor/physical-reset visits 69038080 words maxerror0\n",
+          "stderr": ""
+        }
+      ]
+    },
+    "048": {
+      "receipt_sha256": "346c689d119045cac71533a617ec215435e523d74d79c5631f6f6a6f215e02e2",
+      "scratch_removed": true,
+      "results": [
+        {
+          "name": "native-test",
+          "exit": 0,
+          "stdout": "PASS clock/shared init, canonical owner projections, atomic rejection, legacy signed24 flag store and no allocation\n",
+          "stderr": ""
+        },
+        {
+          "name": "native-ti2_lfo_word_source_test-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "native-ti2_lfo_word_source_test-test",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "native-ti2_source_owner_test-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "native-ti2_source_owner_test-test",
+          "exit": 0,
+          "stdout": "PASS original source-owner initialization/release/service/controls, zero allocations, unsupported branch atomicity\n",
+          "stderr": ""
+        },
+        {
+          "name": "native-ubsan-test",
+          "exit": 0,
+          "stdout": "PASS clock/shared init, canonical owner projections, atomic rejection, legacy signed24 flag store and no allocation\n",
+          "stderr": ""
+        },
+        {
+          "name": "native-ubsan-ti2_lfo_word_source_test-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "native-ubsan-ti2_lfo_word_source_test-test",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "native-ubsan-ti2_source_owner_test-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "native-ubsan-ti2_source_owner_test-test",
+          "exit": 0,
+          "stdout": "PASS original source-owner initialization/release/service/controls, zero allocations, unsupported branch atomicity\n",
+          "stderr": ""
+        },
+        {
+          "name": "original-test",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 131072 original clock/shared descriptor audio visits + 32768 original clocked/unshared/positive-shared initializer visits + 8192 persistent shared P4F701 owner visits + 8192 continued receiver/init/shared/physical source visits 13812736 words maxerror0\n",
+          "stderr": ""
+        },
+        {
+          "name": "original-ubsan-test",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 131072 original clock/shared descriptor audio visits + 32768 original clocked/unshared/positive-shared initializer visits + 8192 persistent shared P4F701 owner visits + 8192 continued receiver/init/shared/physical source visits 13812736 words maxerror0\n",
+          "stderr": ""
+        }
+      ]
+    },
+    "051": {
+      "receipt_sha256": "f2f2366e91a846b8e55acb8f68cfb7ad72d39f8416705f91732045f3824b083e",
+      "scratch_removed": true,
+      "results": [
+        {
+          "name": "original-test",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 131072 continued original all-wave clock/shared descriptor audio visits + 32768 original clocked/unshared/positive-shared initializer visits + 8192 persistent shared P4F701 owner visits + 8192 continued receiver/init/shared/physical source visits 13812736 words maxerror0\n",
+          "stderr": ""
+        },
+        {
+          "name": "original-ubsan-test",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS 131072 continued original all-wave clock/shared descriptor audio visits + 32768 original clocked/unshared/positive-shared initializer visits + 8192 persistent shared P4F701 owner visits + 8192 continued receiver/init/shared/physical source visits 13812736 words maxerror0\n",
+          "stderr": ""
+        }
+      ]
+    }
+  },
+  "failed_attempts": [
+    "Sandbox/fallback MMU first run rejected.",
+    "Receiver scratch ordering corrected from original execution.",
+    "Custom-wave flag signed24 extension corrected after original failure.",
+    "Source continuation syntax failure corrected.",
+    "Source scenario14 bit23 custom-wave flags caused original invalid memory reads and was rejected; full 24-bit receiver flag cohort retained, live source cohort now uses ordinary/bit17 envelope-mode flags.",
+    "One execution was interrupted at one second before qualification; its owned seven-resource workspace was removed after matching hashes.",
+    "Two regression invocations rejected unsupported --original-only option; rerun with declared CLI."
+  ],
+  "limits": [
+    "55 destination callbacks (12 primary, 23 LFO, 20 envelope) and declared source continuation only.",
+    "Other matrix families, controller events, Filter Repeat, global producers, renderer/graph integration and hardware remain open.",
+    "No engine/effects/schema/default/parameter changes, shared dependency update, commit, push, installation or device operation."
+  ]
+}

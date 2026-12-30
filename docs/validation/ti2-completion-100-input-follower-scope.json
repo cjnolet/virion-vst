@@ -1,0 +1,17 @@
+{
+  "scope": "Static authenticated raw166 callback/gate/name identity; not runtime audio or universal firmware qualification",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "receiver_ordinal": 166,
+  "callback": "P4F3B9",
+  "part_cell": "Y(R4+0x32)",
+  "alternate_branch": "P296 -> P4F365",
+  "parameter_page": 113,
+  "parameter_index": 38,
+  "parameter_name": "Input Follower Mode",
+  "excluded_reason": "External audio input follower",
+  "inventory_sha256": "5bbdef7c8f1e615abe7a5e54f0c1ab5f36c871d7cfd31aea3a2d7d94af582aca",
+  "original_parameter_description_sha256": "20948617aad8fae7fcc74839b2c7092205becc187b85e0a27fd4089556547370",
+  "instruction_anchors_checked": 8,
+  "processing_change": "Field name only; existing nonzero rejection retained",
+  "recipe_sha256": "82b6195afd21e23bed50da71d920780f6622092c8f8fe17f76c968739fc3f4b2"
+}

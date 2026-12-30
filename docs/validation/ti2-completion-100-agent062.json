@@ -1,0 +1,103 @@
+{
+  "schema": "virion-ti2-completion-component-validation-v1",
+  "agent": "agent062",
+  "baseline_tree": "fc13e5c0d071305ab95f96efbe0aea365163f013",
+  "scope": "Canonical per-DSP FX marker/pair bootstrap, P53111 scalar, P59360 full56 vector and shared P58EFC phase context; bounded original lifecycle observation",
+  "qualified": true,
+  "full_ti2_parity": false,
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_pin": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "sources_sha256": {
+    "include/virion/ti2_fx_global_owner.hpp": "62911ee0fd57dc58bcdf4ae84aa32a4d67ccf524a92e77d8314c0ca5a53e7c8a",
+    "tests/ti2_fx_global_owner_test.cpp": "9a3efc679f574b0149df4ac77680342e2068db88f61b2c06c88572c3afefcf54",
+    "comparison/reference/fx_global_owner_check.cpp": "a5a48319947483f1b679345761816c50c2cf0abb78223a479d74eafa5de9a68f",
+    "comparison/reference/fx_global_context.cpp": "541aaaee38cae84b411c653314837448726ed880beeb58f8463849185adf34c9",
+    "research/extract_fx_global_owner.py": "e5f36b1442f7982816a6b38cc93dfbdf64afec1c049f41beb2dac96ef3e8b4d4",
+    "research/check_fx_global_owner.py": "c2ee97f1e27f7d4c1e1d20b153e26f1ef4ddbebeec0bf855bbf1d38c41cc0f9f",
+    "research/capture_fx_global_context.py": "3bb6f2e5ac3caf64df69143e138cbf2b179d47965317e13fa612f18ee0921be9",
+    "docs/research/ti2-completion-100/agent062.md": "59971c037c7cd716fc3d32c560c2c93c51819a94569035d5ef988a90fde99966"
+  },
+  "seed": 620062,
+  "exact_differential_per_build": {
+    "scalar_visits": 65536,
+    "vector_visits": 32768,
+    "global_continued_visits": 32768,
+    "phase_visits": 98304,
+    "checked_words": 21869292,
+    "checked_full56_accumulators": 262144,
+    "max_word_error": 0,
+    "full56_accumulator_mismatches": 0,
+    "final_actual_contexts": 72,
+    "genuine_mmu_mappings": 1,
+    "interpreter_stderr": ""
+  },
+  "builds": [
+    "O2",
+    "O1+UBSan(-fno-sanitize-recover=all)"
+  ],
+  "native": {
+    "passed": true,
+    "mixed_allocation_tracked_iterations": 4096,
+    "processing_allocations": 0,
+    "malformed_resource_invalid_calls_copy_restore_rollback": true
+  },
+  "actual_lifecycle": {
+    "rates": [
+      44100,
+      48000
+    ],
+    "dsps": 2,
+    "epochs_per_rate": 18,
+    "snapshots": 72,
+    "marker_values": [
+      65536
+    ],
+    "distinct_pairs_per_core_rate": 18,
+    "mmu_mappings_per_rate": 2,
+    "emulator_faults": 0,
+    "callback_storage": "shared_ptr retained across timeout",
+    "control_readback_or_exact_retirement_claim": false,
+    "cold_reset_claim": false,
+    "retained_private_regression_contexts": true
+  },
+  "private_receipts_sha256": {
+    "first.json": "3408f976ff4ba1566ab24e2f3532bfcbaadcff9c68a09aa46141c15e4c2d3e4b",
+    "lifecycle-o2.json": "4818d75564f8b25aea71cc06f32011fea137ee5aa28656e5065f5b255d5f31fa",
+    "final-ubsan.json": "f8142f86904af16c01dcc27f685e2818ad719c4a9a1f8d5bbf56e91cdb2b65dd",
+    "findings-cleanup.json": "78067e51d020201b427450d447e70414b12d222cd51675da5e30fc09234def08",
+    "lifecycle-ubsan.json": "db25763a697e9b19ccf3481e8323a682e32b75ecd72bd9302d3f89de40e6c962",
+    "final-o2.json": "34e4eae35d20fd1c6af58107e13561f38f8cd8e00c44b4129c4fa307fd20635b",
+    "static-recipe.json": "0917c1ec43ed6ff37653dd2e9140e1e8b7665b5e780e9909d7c867181863c8ee",
+    "live-final/context-44100.json": "4dfcdf93f8c052c2c731923295e1bed5df357c97ded08975453c9b6163e6902e",
+    "live-final/context-48000.json": "17526db104720b2b7d3beab355bda406d564400178bb082e5d6ebd62872ccd2d",
+    "live-final/receipt.json": "5bc61bf61757b7922b4fe5bbb4f3c1bd1ddeb807ef78ef2c219d0dfc6fea6261"
+  },
+  "integration": {
+    "native_test": "tests/ti2_fx_global_owner_test.cpp",
+    "link_extra_source": "tests/allocation_probe.cpp",
+    "resource_extractor": "research/extract_fx_global_owner.py",
+    "owner": "virion::ti2::fx_global::Owner",
+    "caller_must_serialize_actual_original_visits": true,
+    "no_implicit_host_or_midi_cadence": true
+  },
+  "unqualified_remaining": [
+    "original global-service caller dispatch cadence",
+    "other shared-pair consumers and complete FX owner pool",
+    "full renderer and native/reference sound parity",
+    "unobserved dynamic marker stores or universal reset behavior",
+    "device/ARM performance"
+  ],
+  "cleanup": {
+    "all_runner_workspaces_removed": true,
+    "owned_interrupted_compiler_scratch_removed": true,
+    "owned_raw_disassemblies_removed": true,
+    "final_lifecycle_contexts_retained_as_regression_inputs": true
+  },
+  "actions": {
+    "commit": false,
+    "push": false,
+    "dependency_edit": false,
+    "installation": false,
+    "device_access": false
+  }
+}

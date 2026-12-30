@@ -1,0 +1,40 @@
+{
+  "scope": "Original P72F/P566C6 ordinary primary control frontend continued through P430 spectral vectors; no full Single audio",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "f_image_sha256": "f33b85ed4c95dba4113f0c4354eefcdfcc04f628e4282d0cbb7e5fa9a7eed2fe",
+  "dsp_lab_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "seed": 470047,
+  "original_prefixes_and_vectors": 16384,
+  "compared_words": 9404416,
+  "maximum_word_error": 0,
+  "classic_descriptor_ids": 64,
+  "source_mix_profiles": 3,
+  "coupling_patch_dispatches": [
+    "685",
+    "6A0",
+    "6AA"
+  ],
+  "graph_spans": [
+    64,
+    128,
+    256,
+    512
+  ],
+  "mmu_mappings": 1,
+  "native_o2": true,
+  "native_ubsan": true,
+  "render_allocations": 0,
+  "whole_source_atomic_rejection": true,
+  "source_stable": true,
+  "scratch_removed": true,
+  "source_sha256": {
+    "include/virion/ti2_primary_control_frontend.hpp": "f5ba3be4adf407be92588e80bc8053e91d5314126c139962a909b60be11417b1",
+    "include/virion/ti2_primary_word_ingress.hpp": "1f6c1ebe7b20c25d674bfa9dd9eef5e1ea2115d4073c1857ce2aff78b6825614",
+    "include/virion/ti2_primary_control_source.hpp": "528b38656139b06fbcd93d9be4c6c63ecd5a0ad9770131a12196a245417efb72",
+    "tests/ti2_primary_control_frontend_test.cpp": "27cca0a6d537a7ac5fd89ed7461ee73151e94b29d4d234a16764a54f004ea06e",
+    "comparison/reference/primary_control_frontend_check.cpp": "c6451c27d4c12beb19a853cf26b960d55cf988bf548d1116174ba6ad14932d9d"
+  },
+  "recipe_sha256": "63dc99983eeda89fe3dba4b223640c6a3b1e32a4ffca6e6df29a321540c9250e",
+  "full_two_dsp_audio": false,
+  "automatic_midi_to_original_audio": false
+}

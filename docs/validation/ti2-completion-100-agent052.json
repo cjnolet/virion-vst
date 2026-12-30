@@ -1,0 +1,96 @@
+{
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "f_image_sha256": "f33b85ed4c95dba4113f0c4354eefcdfcc04f628e4282d0cbb7e5fa9a7eed2fe",
+  "dsp_lab_install": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "requested_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "vcs": "git"
+    }
+  },
+  "scope": "Original P72F/P566C6 ordinary primary control frontend continued through P430 coupled vectors; no full Single audio",
+  "source_sha256": {
+    "include/virion/ti2_primary_coupled_loop.hpp": "268a4e95f283aa3c886b1b0fd4caa6a233d6e20390ccca95e493e4177dc38436",
+    "include/virion/ti2_primary_saw_loop.hpp": "89dcd18d88f69acba157230f2b0f106857b2b7cbbd15aadaed18eeea43adb57a",
+    "include/virion/ti2_primary_control_frontend.hpp": "18720490092213c4b2a3d96f97965c71fa732315b0217d4ff92d19dc0f5ca3e6",
+    "include/virion/ti2_primary_word_ingress.hpp": "d6e342d3a029436a84f01136b4bb912cbac4833e10f6555b4286d01e1ac39f26",
+    "include/virion/ti2_primary_control_source.hpp": "528b38656139b06fbcd93d9be4c6c63ecd5a0ad9770131a12196a245417efb72",
+    "tests/ti2_primary_coupled_source_test.cpp": "b075c270b3fdb62f3dd800e3cc8249dbfb7cc0ba99005cc55610e6df70be1d81",
+    "tests/ti2_primary_coupled_word_test.cpp": "fae3d6841d4c713f182d103768b11469eb310a20e0ba9ee57a2ff5622d22807c",
+    "tests/ti2_primary_saw_source_test.cpp": "9198fee406cc3e117ef2b2de7c406002ec0ed9ad4fa952519192b77c34efd98b",
+    "tests/ti2_primary_saw_word_test.cpp": "d697d7bc8004bac488568029ed70f08dfe3a5ad6b635d830cc4a8e59f02d2552",
+    "comparison/reference/primary_coupled_source_check.cpp": "228952ae4960f026600f5b675865669e08b8c52241af0996596046586828aceb",
+    "comparison/reference/primary_coupled_word_check.cpp": "2eaf248aa38dc00f80dc5e3dbca8e344bdbf387743477bc1024e57cde8e51f41",
+    "comparison/reference/primary_saw_word_check.cpp": "70a99cf629e69f398cb3b0d621da079fc54a736725cfa28063fda757a90e28f2",
+    "research/check_primary_coupled_source.py": "b3a3136ebb70ada091cbd99b0bae90c2790dd95746ab2fb469bd2bd937149a97"
+  },
+  "binary_sha256": {
+    "primary_coupled_source_check.cpp-o2": "7f3f1764d3403be50c3a4a8e6d5b8b4406ea1d98e21d9c1730904d246ff36cc6",
+    "primary_coupled_source_check.cpp-ubsan": "96b4c8c0a4f535f083473faf82f12adb344755f8ff107a6ede22d631ebe2cb38",
+    "primary_coupled_word_check.cpp-o2": "599bdc85efb5153f73edce8f7f9b7297bf83834e99b38bce69a1d0c2161014fe",
+    "primary_coupled_word_check.cpp-ubsan": "3feed8d552b1867d04d26c35f4ab2489bb27b292fbede200e0eb26266e28616d",
+    "primary_saw_source_check.cpp-o2": "fa02580352c19899f4ba1c2fccde59cd635b400064212652fa923ed5000814d4",
+    "primary_saw_word_check.cpp-o2": "b6913dc2254de6fcf75e41bae5acd6be9b10aa35c0b7f60a44aaa3b457743084"
+  },
+  "scratch_removed": true,
+  "source_stable": true,
+  "identity": "/root/agent052_coupled_oscillator",
+  "baseline_tree": "effe872f7cd04ddda3946fb58fa86b49db12e658",
+  "native": {
+    "suites": 6,
+    "builds": [
+      "O2",
+      "UBSan"
+    ],
+    "all_passed": true,
+    "cohort": "Canonical native physical/control composition, transaction rollback, repeated state and allocation tracking; separate from original execution"
+  },
+  "original": {
+    "new_coupled_per_build": {
+      "builds": [
+        "O2",
+        "UBSan"
+      ],
+      "frontend_continued_vectors": 16384,
+      "frontend_compared_words": 9404416,
+      "raw_continued_vectors": 16384,
+      "raw_compared_words": 6422528,
+      "raw_primary_crossings": 139466,
+      "total_compared_words": 15826944,
+      "max_error": 0,
+      "mmu_mappings_per_run": 1,
+      "stderr_faults": 0
+    },
+    "preserved_uncoupled_O2": {
+      "frontend_vectors": 16384,
+      "frontend_words": 9404416,
+      "raw_vectors": 16384,
+      "raw_words": 6422528,
+      "raw_null_vectors": 2048,
+      "raw_primary_crossings": 123724,
+      "max_error": 0
+    }
+  },
+  "failures_retained": [
+    "First sandbox command timeout before qualification; not a successful case.",
+    "Coupled source initially wrote the single-source B1D priming cell; corrected to actual B1E.",
+    "Ordinary coupled source had an extra physical decrement inherited from the alternate history-filter schedule; corrected literal stride.",
+    "Deferred spectral refresh omitted original Y46A58/Y46A59 scratch publication.",
+    "Internal-FM phase feedback stores the post-residual accumulator; corrected literal store order.",
+    "Original accumulator setup required the 56-bit register overload in the raw oracle.",
+    "Uninitialized synthetic negative first normalization history requests actual Y469CC outside this resource epoch; unavailableSourceAddress retained, with no fallback; qualified cold/warm cohort supplies positive original normalization shape.",
+    "Sync reset uses the original short-immediate phase marker7F0000, not integer7F.",
+    "New native fixture initially assumed685 descriptor selection for every FM mode; corrected expected mode-specific descriptor.",
+    "An intermediate script incorrectly linked two main functions; compiled individual checkers.",
+    "Dependency metadata package name is freqheads-dsp-lab."
+  ],
+  "remaining": [
+    "Automatic original MIDI/graph/transport/source-phase integration",
+    "Alternate quality/two-step original source path",
+    "Internal noise FM6BC and source selectors needing another original resource owner",
+    "Advanced oscillator models111/127, OSC3 and shared noise continuation",
+    "Selected tuning-map and high-pitch frontend branches",
+    "Full Single-patch original audio and MPC/ARM/hardware qualification"
+  ]
+}

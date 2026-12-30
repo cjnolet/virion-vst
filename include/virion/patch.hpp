@@ -51,6 +51,11 @@ inline LfoWave tiLfoWaveform(LfoWave basic, unsigned extra) {
 
 struct Patch {
     KeyMode keyMode = KeyMode::poly;
+    // Authored A153 target. Runtime queue/current history is not patch state.
+    std::uint8_t ti2ControlSmoothMode=0;
+    // Original A91 coordinate and provenance; gain remains the native level.
+    bool ti2PatchVolumeControls=false;
+    std::uint8_t ti2PatchVolumeRaw=127;
     Waveform oscillator1 = Waveform::saw, oscillator2 = Waveform::saw;
     double oscillatorMix = 0.5, detuneCents = 7.0, pulseWidth = 0.5;
     double oscillator1Semitones = 0.0, oscillator2Semitones = 0.0, pulseWidth2 = 0.5;

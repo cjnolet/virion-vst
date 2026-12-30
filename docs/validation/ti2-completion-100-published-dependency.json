@@ -1,0 +1,120 @@
+{
+  "scope": "Published dependency install, native component tests and MPC state/adapter regressions; no full TI2 audio or hardware qualification",
+  "dsp_lab_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "clean_install": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "requested_revision": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+      "vcs": "git"
+    }
+  },
+  "shared_headers": {
+    "runtime_fixed_filters.hpp": "aa8b37d12cde8a7bcf45eb0e272485bf5f585557ada36aada1451f2ec329f777",
+    "runtime_fixed_interpolation.hpp": "576b33cfdcd70f89a04172aa5cc569973727a212246d0a2442fd244c905db251"
+  },
+  "native_suite_before_worker_copy_fix": {
+    "exit": 0,
+    "receipt_sha256": "053f4d11441d99dcdd2d1d29b4fcb1df8639a8a2051c7667fe5c0bb8b8d4587b"
+  },
+  "adapter_after_worker_copy_fix": {
+    "runs": [
+      {
+        "name": "fresh-pin-install",
+        "exit": 0
+      },
+      {
+        "name": "mpc_adapter-build",
+        "exit": 0
+      },
+      {
+        "name": "mpc_adapter-test",
+        "exit": 0
+      },
+      {
+        "name": "preset-feature-state",
+        "exit": 0
+      },
+      {
+        "name": "patch-volume-state",
+        "exit": 0
+      },
+      {
+        "name": "wavetable-control-state",
+        "exit": 0
+      },
+      {
+        "name": "mpc_parameter_order-build",
+        "exit": 0
+      },
+      {
+        "name": "mpc_parameter_order-test",
+        "exit": 0
+      },
+      {
+        "name": "ti2_performance_matrix_adapter-build",
+        "exit": 0
+      },
+      {
+        "name": "ti2_performance_matrix_adapter-test",
+        "exit": 0
+      },
+      {
+        "name": "ti2_controller_lifecycle_adapter-build",
+        "exit": 0
+      },
+      {
+        "name": "ti2_controller_lifecycle_adapter-test",
+        "exit": 0
+      },
+      {
+        "name": "ti2_character_extraction_test.py",
+        "exit": 0
+      },
+      {
+        "name": "ti2_character_coefficient_extraction_test.py",
+        "exit": 0
+      },
+      {
+        "name": "ti2_control_receiver_extraction_test.py",
+        "exit": 0
+      },
+      {
+        "name": "ti2_filterbank_xfade_extraction_test.py",
+        "exit": 0
+      }
+    ],
+    "receipt_sha256": "906d41ac806bc235a41fc2f766ee0ad7c4cf1a5812e62e0021363b73f3560b30"
+  },
+  "word_bus_copy_regression": {
+    "scope": "Engine word bus, vector context and work ownership native regressions; not full original audio",
+    "runs": [
+      {
+        "name": "ti2_engine_word_bus-o2",
+        "exit": 0,
+        "source_sha256": "895d4f27900f6fac9f4c275af6a0d0ca2e55ae58fd70117ad3a528c5a6eca83d",
+        "log_sha256": "ae63d20146363cca92788ce831f48e9a313aff439f9ecba985e6bb25a856d4bd"
+      },
+      {
+        "name": "ti2_engine_word_bus-ubsan",
+        "exit": 0,
+        "source_sha256": "895d4f27900f6fac9f4c275af6a0d0ca2e55ae58fd70117ad3a528c5a6eca83d",
+        "log_sha256": "ae63d20146363cca92788ce831f48e9a313aff439f9ecba985e6bb25a856d4bd"
+      }
+    ],
+    "scratch_removed": true
+  },
+  "source_sha256": {
+    "include/virion/engine.hpp": "e9d3a8e3f14791a0f7f364504e4026bf79bd8762d9431fce25dff81e35d9d6fd",
+    "include/virion/ti2_engine_word_bus.hpp": "b02cf7dcbb264f5900c85c8302a395cac5e2fc73d578d244ad3f83db0cc66db6",
+    "tests/ti2_engine_word_bus_test.cpp": "895d4f27900f6fac9f4c275af6a0d0ca2e55ae58fd70117ad3a528c5a6eca83d",
+    "tests/mpc_adapter_test.cpp": "9d0f770afd7a2a5e92215b22e282c19f42b5989a5aeb1b2e02a81f624525afa2",
+    "mpc/Virion/src/Parameters.hpp": "4cdc92e121c0ac5f8faf33354e180348d7150bcf589a9111de9472b7aa7a7896"
+  },
+  "temporary_outputs_removed": true,
+  "limits": [
+    "Original source/control/scheduler owner integration remains open.",
+    "The native suite result predates the worker copy fix; the adapter and focused copy regressions cover that fix.",
+    "Agent032 output integration and Agent036 source backend are not covered by this receipt."
+  ]
+}

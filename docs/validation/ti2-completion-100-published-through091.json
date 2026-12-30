@@ -1,0 +1,73 @@
+{
+  "dependency_commit": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "dependency_version": "1.2.0.dev8",
+  "installed_pin_component_replay": [
+    {
+      "private_receipt": "agent088-root-o2.json",
+      "sha256": "3787d97d4b22f4748230bd2b5c27cb7c83a3f0e2fb02e795e572bccb74c7a363",
+      "passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "agent088-root-ubsan.json",
+      "sha256": "84721287b92911b96ffe919dc01e947472e72d1ff6c7762215e251fd6988fdb4",
+      "passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "agent090/root-published-o2.json",
+      "sha256": "2f5110f360888be03177fc08591de3b867c028d5343caadd34befe9f9c97e06b",
+      "passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "agent090/root-published-ubsan.json",
+      "sha256": "b2972291c8773f2243148a5efc28684ac4ca2b92f88780a1cc9de2d8fa83e7f2",
+      "passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "agent091/root-published-canonical_wave_source-o2.json",
+      "sha256": "81b37cb045ade55d5f35bf635695b0d13d322cdd125ce96c8e682400f64bfef3",
+      "passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "agent091/root-published-canonical_wave_source-ubsan.json",
+      "sha256": "eddcff705d8366c18e839fd089676302387e1afebb9fb625a3919b978f2da760",
+      "passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "agent091/root-published-compiled_source-o2.json",
+      "sha256": "f1674577c9c232113fc287ac583cc3b0f7f5b6aad5fd529c7b6955b55d089bff",
+      "passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "agent091/root-published-compiled_source-ubsan.json",
+      "sha256": "a06b3ae6601069171dcb9bc58d0d0191026c3bfbdca1fc6341796387ef767c5e",
+      "passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    }
+  ],
+  "original_checks_per_build": {
+    "descriptor_compiler_and_bootstrap": 292683592,
+    "event_interleaved_cache_service": 638446660,
+    "canonical_wave_sampler": 566589,
+    "compiled_source_models_0_to_7": 62894737
+  },
+  "compiled_source_visits_per_build": 6912,
+  "original_code_allocations_per_build": 23137,
+  "original_code_misses_per_build": 15073,
+  "scope": "Exact original component execution and native transactional/ownership contracts. Ordinary MIDI playback still requires automatic canonical-bank bootstrap, note/quality/outer-Unison owners, full scheduling and final voice/filter admission. Full preset and device qualification remain open.",
+  "cleanup": "Each runner used DSP Lab temporary workspaces and verified removal; scalar receipts retained."
+}

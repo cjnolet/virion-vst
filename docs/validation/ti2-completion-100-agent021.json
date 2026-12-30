@@ -1,0 +1,47 @@
+{
+  "investigator": "/root/agent021_program_owners",
+  "baseline_tree": "809ddf77282f673f5f4c49039174ecf27c2fd792",
+  "scope": "Single program owner component; not booted full audio or completed Engine admission",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "sources": {
+    "include/virion/ti2_program_owners.hpp": "daa314ced14dd57cd85f76d4dcb8d50c6876ffd13c461e34cc6505d01f7c0a8d",
+    "comparison/reference/program_owners_check.cpp": "63de34ce26eaee6b68b0e7058e18817a05af7af3a533e6ae9eeaa405f5ef1518",
+    "tests/ti2_program_owners_test.cpp": "f9e56ebc737141af1aa3b719c24ea2f1183a33d58efa7f9f8a4a3034d85dae56"
+  },
+  "checks": [
+    {
+      "name": "O2",
+      "stdout": "PASS old/new voice owner retention, independent histories, detector retirement, budget failure and zero allocation\n",
+      "stderr": "",
+      "binary_sha256": "ab341d4909b9fb8a3c886efa7ad2d2b1aa689f1945b7b3643f62426252754109"
+    },
+    {
+      "name": "ubsan",
+      "stdout": "PASS old/new voice owner retention, independent histories, detector retirement, budget failure and zero allocation\n",
+      "stderr": "",
+      "binary_sha256": "cab8e836d03b50ff91b86107bdaed7ae169e5a10eca68c4de071901f8e4ba195"
+    },
+    {
+      "name": "original-interpreter",
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS original owner service=32768 tail vectors=32768 stereo words=4194304\n",
+      "stderr": "",
+      "binary_sha256": "93e31a3f52e27e450f05764db2196b28be7286ccc45c1f99479d66c80b13fb4a"
+    }
+  ],
+  "counts": {
+    "owner_service_cases": 32768,
+    "construction_owner_exclusions": 65536,
+    "tail_vectors": 32768,
+    "tail_stereo_words": 4194304
+  },
+  "maximum_word_error": 0,
+  "scratch_removed": true,
+  "audio_retained": false,
+  "limitations": [
+    "native pool capacity is explicit consumer budget, not recovered fixed firmware capacity",
+    "state6 reconstruction and P53DD1 side effects require parent scheduler hook",
+    "original native voice counter producers and special two-pass source graph remain separate",
+    "no new two-DSP full-audio or program-readback run",
+    "Character composition limited to explicit64-word vector and absent intervening optional graph"
+  ]
+}

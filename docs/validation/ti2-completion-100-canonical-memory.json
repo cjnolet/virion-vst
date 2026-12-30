@@ -1,0 +1,26 @@
+{
+  "scope": "TI2 physical bank ownership only; not boot or musical playback",
+  "dependency_commit": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "checks_per_build": 13762560,
+  "builds": [
+    "O2",
+    "UBSan"
+  ],
+  "max_error": 0,
+  "genuine_mmu": true,
+  "zero_processing_allocations": true,
+  "receipts": [
+    {
+      "private_receipt": "root-canonical-memory/o2.json",
+      "sha256": "208cbe336149fdb91d14b147c8a97f839407b4f1badffc92cc3f6eebc7031ac0",
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "root-canonical-memory/ubsan.json",
+      "sha256": "b0ea6e3ee0f23e3e2dd71880b58fc65c23c1e83b3bfbfeef8571b99478c9c5e3",
+      "source_stable": true,
+      "scratch_removed": true
+    }
+  ]
+}

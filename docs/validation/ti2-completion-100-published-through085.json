@@ -1,0 +1,127 @@
+{
+  "dependency_commit": "cfa5e042513a51581ed205c051ff0a9b3a9352dc",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "qualification": "Fresh noneditable remote installation; all packaged headers verified. Original component and native transaction checks use installed headers, with no sibling include override.",
+  "components": [
+    {
+      "gate": "075-o2",
+      "private_receipt": "private/ti2-completion-100/final-cfa-original/075-o2.json",
+      "receipt_sha256": "d5c2dc53bd6d5d6c4e2caa758ce595f28ab2ef5781ae9ee1f01ce7cb9942f12e",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "gate": "075-ubsan",
+      "private_receipt": "private/ti2-completion-100/final-cfa-original/075-ubsan.json",
+      "receipt_sha256": "7337a57db6e0c2d2eab79bdb40ceef7f6c99bfacc8ec6e1a69cac40e4104bb90",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "gate": "076-both",
+      "private_receipt": "private/ti2-completion-100/final-cfa-original/076-both.json",
+      "receipt_sha256": "8fc6269fc253326a9edb9c25a6c005112459be58315ce75a1b4e03f04986611d",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "gate": "078-o2",
+      "private_receipt": "private/ti2-completion-100/final-cfa-original/078-o2.json",
+      "receipt_sha256": "16b235cf2b821cc3697fec9f57eae796b4ac177271f54e730eb9405a40bafd6f",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "gate": "078-ubsan",
+      "private_receipt": "private/ti2-completion-100/final-cfa-original/078-ubsan.json",
+      "receipt_sha256": "612f19f1c5fb9d9f7e87b109c8107afa40e030eb5b83820d16c20b3a7460399b",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "gate": "080-o2",
+      "private_receipt": "private/ti2-completion-100/final-cfa-original/080-o2.json",
+      "receipt_sha256": "b9e25974eeca462139c3f2cf877f0aa5c12588c209b5cb8b43c9f1221cab93f3",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "gate": "080-ubsan",
+      "private_receipt": "private/ti2-completion-100/final-cfa-original/080-ubsan.json",
+      "receipt_sha256": "82d1366c0cbc6222b7cef2b47ab6e5b2ee1fade76b0ce1298c6b0e47493b0c59",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "gate": "081-o2",
+      "private_receipt": "private/ti2-completion-100/final-cfa-original/081-o2.json",
+      "receipt_sha256": "c49ccc107e1e11de350511bd9d5ed796d7df2bfac16512c3b3935518637ceea4",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "gate": "081-ubsan",
+      "private_receipt": "private/ti2-completion-100/final-cfa-original/081-ubsan.json",
+      "receipt_sha256": "3abdf61013f706d2e7e2d7e724e36333825e0986f81565cecb60b017d156036c",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "gate": "082-both",
+      "private_receipt": "private/ti2-completion-100/final-cfa-original/082-both.json",
+      "receipt_sha256": "0dd7ebda934cc2daab17d33126f2c314089da59e570475fc7a99a5c62fd60a6a",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "gate": "083-o2",
+      "private_receipt": "private/ti2-completion-100/final-cfa-original/083-o2.json",
+      "receipt_sha256": "89dc408b7cd9ee33896432d1e4bbf2429bf6ecbd43b0f1982b0dd444432b3a16",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "gate": "083-ubsan",
+      "private_receipt": "private/ti2-completion-100/final-cfa-original/083-ubsan.json",
+      "receipt_sha256": "2dcc69c817c8a44f2bfd5502c7c2a5167fd41f4d7ce969fd0ebf73a169ce5b82",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "gate": "084-both",
+      "private_receipt": "private/ti2-completion-100/final-cfa-original/084-both.json",
+      "receipt_sha256": "0c71f424e5ae8ffdac01bcb36f2b8cac4f60bc16ee3ed54255bd79b3519fddc4",
+      "passed": true,
+      "scratch_removed": true
+    }
+  ],
+  "batch_source_stable": true,
+  "installed_headers_stable": true,
+  "broad_native_mpc": {
+    "scope": "Through084 full native suite plus four MPC adapter cohorts",
+    "private_receipt": "through084-combined-development/receipt.json",
+    "passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "include_policy": "Development include during acquisition; every header byte matches published cfa5e04. Separate component gates above compile against its fresh installed pin."
+  },
+  "source_bindings085": {
+    "private_receipts": [
+      "agent085/root-published-o2.json",
+      "agent085/root-published-ubsan.json"
+    ],
+    "checks_per_build": 135029484,
+    "scenarios_per_build": 15360,
+    "native_modes": [
+      "synthetic",
+      "authenticated private resources"
+    ],
+    "passed": true
+  },
+  "scope_limits": [
+    "Recorded-rate cohorts sample Y43, rather than complete live program state. Wavetable preserves its separate24-context cohort.",
+    "Synthetic native alias/rollback contracts remain distinct from original instruction comparisons.",
+    "Descriptor compilation/physical allocation, cache/FFT/bootstrap, quality/outer Unison, scratch and event scheduling, full normal renderer, full-preset sonic acceptance and ARM/device qualification remain required."
+  ],
+  "private_resources": "Firmware, tables, snapshots, disassembly and audio remain ignored and local."
+}

@@ -1,0 +1,113 @@
+{
+  "scope": "Canonical live control tables, C79 dynamic provider and full CB4 callback endpoints; no complete-renderer parity claim",
+  "qualified": [
+    {
+      "recipe": "canonical_control_live_edges-final22502",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "dsp_lab": "22502a639b0f92634b7be846572f1e33f7096d29",
+      "source_stable": true,
+      "scratch_removed": true,
+      "results": [
+        {
+          "mode": "o2-original-test",
+          "result": "PASS live_mutable_callback_visits=4096 supported_callbacks=170 original_catalog_entries=128 compared_words=56113323 max_word_error=0 seed=610061"
+        },
+        {
+          "mode": "ubsan-original-test",
+          "result": "PASS live_mutable_callback_visits=4096 supported_callbacks=170 original_catalog_entries=128 compared_words=56113323 max_word_error=0 seed=610061"
+        }
+      ],
+      "native_tests": []
+    },
+    {
+      "recipe": "canonical_dynamic_matrix-final22502",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "dsp_lab": "22502a639b0f92634b7be846572f1e33f7096d29",
+      "source_stable": true,
+      "scratch_removed": true,
+      "results": [
+        {
+          "mode": "o2-original-test",
+          "result": "PASS dynamic_only_matrix_visits=8192 supported_callbacks=170 original_catalog_entries=128 compared_words=112369429 max_word_error=0 seed=610061"
+        },
+        {
+          "mode": "ubsan-original-test",
+          "result": "PASS dynamic_only_matrix_visits=8192 supported_callbacks=170 original_catalog_entries=128 compared_words=112369429 max_word_error=0 seed=610061"
+        }
+      ],
+      "native_tests": [
+        "ti2_canonical_control_tables-o2-test",
+        "ti2_canonical_control_receivers-o2-test",
+        "ti2_matrix_source_receivers-o2-test",
+        "ti2_matrix_primary_receivers-o2-test",
+        "ti2_matrix_word_source-o2-test",
+        "ti2_primary_control_receivers-o2-test",
+        "ti2_lfo_control_owner-o2-test",
+        "ti2_part_control_owner-o2-test",
+        "ti2_canonical_control_tables-ubsan-test",
+        "ti2_canonical_control_receivers-ubsan-test",
+        "ti2_matrix_source_receivers-ubsan-test",
+        "ti2_matrix_primary_receivers-ubsan-test",
+        "ti2_matrix_word_source-ubsan-test",
+        "ti2_primary_control_receivers-ubsan-test",
+        "ti2_lfo_control_owner-ubsan-test",
+        "ti2_part_control_owner-ubsan-test"
+      ]
+    },
+    {
+      "recipe": "canonical_route_registers-final22502",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "dsp_lab": "22502a639b0f92634b7be846572f1e33f7096d29",
+      "source_stable": true,
+      "scratch_removed": true,
+      "results": [
+        {
+          "mode": "o2-original-test",
+          "result": "PASS canonical_matrix_visits=6656 supported_callbacks=26 original_catalog_entries=128 compared_words=91437004 max_word_error=0 seed=610061"
+        },
+        {
+          "mode": "ubsan-original-test",
+          "result": "PASS canonical_matrix_visits=6656 supported_callbacks=26 original_catalog_entries=128 compared_words=91437004 max_word_error=0 seed=610061"
+        }
+      ],
+      "native_tests": []
+    },
+    {
+      "recipe": "callback-registers-depth-tail",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "dsp_lab": "22502a639b0f92634b7be846572f1e33f7096d29",
+      "source_stable": true,
+      "scratch_removed": true,
+      "results": [
+        {
+          "mode": "o2-original-test",
+          "result": "PASS canonical_matrix_visits=6144 supported_callbacks=170 original_catalog_entries=128 compared_words=84233202 max_word_error=0 seed=610061"
+        },
+        {
+          "mode": "ubsan-original-test",
+          "result": "PASS canonical_matrix_visits=6144 supported_callbacks=170 original_catalog_entries=128 compared_words=84233202 max_word_error=0 seed=610061"
+        }
+      ],
+      "native_tests": []
+    },
+    {
+      "recipe": "callback-performance-registers",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "dsp_lab": "22502a639b0f92634b7be846572f1e33f7096d29",
+      "source_stable": true,
+      "scratch_removed": true,
+      "results": [
+        {
+          "mode": "o2-original-test",
+          "result": "PASS canonical_matrix_visits=4096 supported_callbacks=170 original_catalog_entries=128 compared_words=56139436 max_word_error=0 seed=610061"
+        },
+        {
+          "mode": "ubsan-original-test",
+          "result": "PASS canonical_matrix_visits=4096 supported_callbacks=170 original_catalog_entries=128 compared_words=56139436 max_word_error=0 seed=610061"
+        }
+      ],
+      "native_tests": []
+    }
+  ],
+  "open_failure": "Uncut source/matrix case512 succeeds through C79 but shared custom-LFO low-word alias exceeds decoded64-record fixture domain. Canonical join remains open; no clamp or broadened decoded resource was substituted."
+}

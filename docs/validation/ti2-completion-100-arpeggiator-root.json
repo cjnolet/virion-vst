@@ -1,0 +1,34 @@
+{
+  "scope": "Original sequencer state and ordered downstream endpoint requests; downstream canonical note/Unison/program consumers remain separate",
+  "dependency_commit": "4c2807e9a1a039317093629e477d3c9ef69a6de6",
+  "checks_per_build": 34284418,
+  "scenarios_per_build": 40802,
+  "genuine_mmu": true,
+  "builds": [
+    "O2",
+    "O1+UBSan"
+  ],
+  "native_contracts": [
+    "atomic canonical publication",
+    "missing-word and consumer rollback",
+    "copy isolation",
+    "zero processing allocations"
+  ],
+  "root_replay": [
+    {
+      "private_receipt": "agent094/root-published-o2.json",
+      "sha256": "23f710fdae97bbe18da7f65bacd32ca7e0ccde6c49c945e97d474868228a8acd",
+      "passed": true,
+      "sources_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "agent094/root-published-ubsan.json",
+      "sha256": "3842dabe238dc52f0b084419a8f54decfbf7fcbd416c8ab6f788109e44cbcd6c",
+      "passed": true,
+      "sources_stable": true,
+      "scratch_removed": true
+    }
+  ],
+  "normal_renderer_activated": false
+}

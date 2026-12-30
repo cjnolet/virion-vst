@@ -704,8 +704,8 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455-96+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+7+5+int(virion::ti2PhaserFieldCount),
-          "native fields include matrix/portable LFO settings, TI velocity controls, cutoff carrier and linked LFO phase");
+    check(kNativeFieldCount==455-96+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+7+5+int(virion::ti2PhaserFieldCount)+3,
+          "native fields include matrix/LFO/velocity, cutoff carrier, Phaser, authored Smooth and raw Patch Volume provenance");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
     for(size_t osc=0;osc<3;++osc) {
@@ -4178,6 +4178,30 @@ void testFilterReadoutsAndOffset() {
     }
 }
 
+void testPatchVolumeProvenance() {
+    auto plugin=std::make_unique<Virion>(false,false);
+    virion::Patch patch;patch.ti2PatchVolumeControls=true;patch.ti2PatchVolumeRaw=93;
+    patch.gain=virion::virusPatchVolume(93);
+    loadPatchFixture(*plugin,valuesForPatch(patch));
+    check(plugin->getBool(kTIPatchVolumeControlsIndex) && plugin->getInt(kTIPatchVolumeRawIndex)==93,
+          "original raw91 provenance survives canonical snapshot bindings");
+    check(!plugin->param(kTIPatchVolumeControlsIndex).automatable &&
+          !plugin->param(kTIPatchVolumeRawIndex).automatable,
+          "original Patch Volume metadata does not advertise an unfinished control");
+    const auto state=plugin->internalSaveState();
+    plugin->set(kPatchGainIndex,plugin->get(kPatchGainIndex));
+    check(plugin->getBool(kTIPatchVolumeControlsIndex),"unchanged native gain echo preserves original raw91");
+    plugin->set(kPatchGainIndex,25);
+    check(!plugin->getBool(kTIPatchVolumeControlsIndex),"explicit native gain edit replaces original raw91 provenance");
+    check(plugin->internalLoadState(state.data(),state.size()) &&
+          plugin->getBool(kTIPatchVolumeControlsIndex) && plugin->getInt(kTIPatchVolumeRawIndex)==93,
+          "full project restore preserves original Patch Volume target and provenance");
+    const auto legacy=parameterPrefixState(*plugin,kTIPatchVolumeControlsIndex);
+    check(plugin->internalLoadState(legacy.data(),legacy.size()) &&
+          !plugin->getBool(kTIPatchVolumeControlsIndex) && plugin->getInt(kTIPatchVolumeRawIndex)==127,
+          "older host state restores frozen native Patch Volume defaults");
+}
+
 void testPresetFeatureState() {
     auto plugin=std::make_unique<Virion>(true,false);
     plugin->set(kEngineThreadIndex,0);plugin->internalSetSampleRate(48000);plugin->internalSetBlockSize(32);plugin->internalResume();
@@ -4187,6 +4211,7 @@ void testPresetFeatureState() {
     patch.cutoffHz=patch.ti2Filter1CarrierHz=20480.;
     patch.tiModulation.shapeVelocity={{0,127}};patch.tiModulation.panoramaVelocity=96;
     patch.tiModulation.unisonLfoPhase=96;
+    patch.ti2ControlSmoothMode=20;
     loadPatchFixture(*plugin,valuesForPatch(patch));plugin->reset();step();
     check(plugin->param(kFilterBaseCutoffParameters[0]).max==18000,"existing cutoff automation range stays fixed");
     if(std::abs(plugin->get(kFilterBaseCutoffParameters[0])-18000)>=.02 ||
@@ -4202,12 +4227,24 @@ void testPresetFeatureState() {
     check(plugin->audiblePatch().tiModulation.unisonLfoPhase==96 && plugin->param(phase).automatable,
           "linked phase is an editable native control with host state");
     check(kTISoftSoundTargets[21]==phase,"original Soft Knob destination21 reaches linked LFO phase");
+    const auto smooth=indexOf(*plugin,"ti2ControlSmoothMode");
+    check(plugin->audiblePatch().ti2ControlSmoothMode==20 && !plugin->param(smooth).automatable &&
+          plugin->param(smooth).min==0 && plugin->param(smooth).max==20,
+          "authored Smooth mode survives the snapshot without advertising complete audible binding");
     const auto saved=plugin->internalSaveState();
     plugin->set(kFilterBaseCutoffParameters[0],4000);step();
     check(std::abs(plugin->audiblePatch().cutoffHz-4000)<.02,"live cutoff edit supersedes retained carrier");
     check(plugin->internalLoadState(saved.data(),saved.size()),"high cutoff project restores");step();
     check(std::abs(plugin->audiblePatch().cutoffHz-20480)<.02,"high cutoff survives project state roundtrip");
     check(plugin->audiblePatch().tiModulation.unisonLfoPhase==96,"linked LFO phase survives project state roundtrip");
+    check(plugin->audiblePatch().ti2ControlSmoothMode==20,"authored Smooth target survives project state roundtrip");
+    {
+        const auto legacy=parameterPrefixState(*plugin,smooth);
+        auto restored=std::make_unique<Virion>(false,false);
+        restored->set(smooth,11);
+        check(restored->internalLoadState(legacy.data(),legacy.size()) && restored->get(smooth)==0,
+              "older host state without Smooth metadata retains the frozen Off default");
+    }
     patch.ti2Filter1CarrierHz=0;patch.cutoffHz=17000;
     loadPatchFixture(*plugin,valuesForPatch(patch));plugin->reset();step();
     check(std::abs(plugin->audiblePatch().cutoffHz-17000)<.02,"legacy patch without carrier retains its saved cutoff");
@@ -4688,6 +4725,17 @@ void testWavetableControls() {
     check(plugin->getBool(kWavetableNativeOptInParameters[1]) && plugin->sourcePhaseRoutingMask()==2,"shared native table controls edited in PWM remain audible when returning to ordinary wavetable");
     for(const int count:{4363,4366}) {
         load();plugin->set(kWavetableSharpnessParameters[0],83);plugin->process(ctx);
+        // This prefix predates the searchable browser/scroll state. Capture
+        // its legacy viewport, rather than asynchronous searchable rows that
+        // the legacy restore deliberately rebuilds in a different order.
+        plugin->set(kBrowserCategoryIndex,0);
+        plugin->set(kBrowserPageIndex,0);
+        const auto browserTick=plugin->visualWorkerTick();
+        for(unsigned tick=0;tick<1000 && plugin->visualWorkerTick()<browserTick+2;++tick)
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        check(plugin->visualWorkerTick()>=browserTick+2,"legacy viewport settles before prefix capture");
+        plugin->process(ctx);
+        // Keep these edits pending until the legacy chunk is captured.
         plugin->setNormalised(kSourceTypeParameters[0],.45f);
         plugin->setNormalised(kWavetableFMModeUIIndex,.8f);
         std::vector<float> normals(size_t(count),0);
@@ -4695,8 +4743,15 @@ void testWavetableControls() {
         const auto oldNative=parameterPrefixState(*plugin,count);
         plugin->set(kOscillatorTypeParameters[0],0);plugin->process(ctx);
         check(plugin->internalLoadState(oldNative.data(),oldNative.size()),"pre-retention native wavetable chunk reloads");plugin->reset();plugin->process(ctx);
-        for(int index=0;index<count;++index)if(plugin->param(index).id.rfind("visual.",0)!=0)
+        for(int index=0;index<count;++index)if(plugin->param(index).id.rfind("visual.",0)!=0) {
+            if(plugin->getNormalised(index)!=normals[size_t(index)])
+                std::cerr<<"Legacy native-state mismatch: count="<<count<<" id="<<plugin->param(index).id
+                         <<" expected="<<normals[size_t(index)]<<" actual="<<plugin->getNormalised(index)<<'\n';
             check(plugin->getNormalised(index)==normals[size_t(index)],"old 4363/4366 chunks retain every stored nonvisual normalized value during opt-in migration");
+        }
+        if(!plugin->getBool(kWavetableNativeOptInParameters[0]) || plugin->sourcePhaseRoutingMask()!=1)
+            std::cerr<<"Legacy native opt-in mismatch: count="<<count<<" optIn="
+                     <<plugin->getBool(kWavetableNativeOptInParameters[0])<<" mask="<<plugin->sourcePhaseRoutingMask()<<'\n';
         check(plugin->getBool(kWavetableNativeOptInParameters[0]) && plugin->sourcePhaseRoutingMask()==1,"old active native wavetable requirement migrates into its saved opt-in");
         plugin->set(kOscillatorTypeParameters[0],0);plugin->process(ctx);
         plugin->set(kOscillatorTypeParameters[0],2);plugin->process(ctx);
@@ -5603,6 +5658,9 @@ void testPresetMenuOrder() {
 }
 
 int main(int argc,char** argv) {
+    if(argc==2 && std::string(argv[1])=="--wavetable-control-state-test"){testWavetableControls();return 0;}
+    if(argc==2 && std::string(argv[1])=="--patch-volume-state-test"){testPatchVolumeProvenance();return 0;}
+    if(argc==2 && std::string(argv[1])=="--oscillator-type-state-test"){testOscillatorTypes();return 0;}
     if(argc==2 && std::string(argv[1])=="--preset-menu-order-test"){testPresetMenuOrder();return 0;}
     if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testCompactHostParameters();testCompactPresetCategories();testArpVelocityKnobEcho();testMatrixMenuRestore();testEngineProjectSettings();return 0;}
     if(argc==2 && std::string(argv[1])=="--compact-preset-category-test"){testCompactPresetCategories();return 0;}
@@ -5795,7 +5853,7 @@ int main(int argc,char** argv) {
         plugin->process(ctx);
         check(std::abs(plugin->get(normal)-displayed)<.02,"simultaneous ADSR reconciliation remains stable on the next callback");
     }
-    testFilterReadoutsAndOffset();testRecoveredFilterReadouts();testTIOscillatorDrive();testTICommonOscillatorFM();testPresetFeatureState();
+    testFilterReadoutsAndOffset();testRecoveredFilterReadouts();testTIOscillatorDrive();testTICommonOscillatorFM();testPresetFeatureState();testPatchVolumeProvenance();
     testClassicControls();
     check(osc3_width_regression::run()==0,"imported OSC3 effective width, pending state, previews and shared knob");
     testHeldNoteLiveEdits();

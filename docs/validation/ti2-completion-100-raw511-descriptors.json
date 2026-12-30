@@ -1,0 +1,149 @@
+{
+  "scope": "Canonical Raw511 descriptor reload/publication plus fullaudio/heap and combined native rollback",
+  "change": "Reload actual eight-word descriptors supplied inside the canonical aperture; stage cursor stores with256 audio stores in a260-entry journal; reject partially supplied descriptor records",
+  "builds": {
+    "o2": {
+      "scratch_removed": true,
+      "maintained_sha256": {
+        "include/virion/ti2_raw511_late_delay.hpp": "442ab72746f574cc2e87bade07b9db45f48ad739d8e69952a2c59da47b906815",
+        "include/virion/ti2_classic_reverb.hpp": "e3977eba8b065c6e4c4802e45dc63716a0ba8a478c981992848a74b49c5dc38c",
+        "include/virion/ti2_word_output_runtime.hpp": "812ee1891eece947dc69c9ff5e103f7a705b15b9a0ed492ba9c57b962c6befc2",
+        "include/virion/ti2_word_output_resources.hpp": "52b23df67edf55746bca073c23ced49252a7cfd935f7ca564904397547a59fa6",
+        "include/virion/ti2_word_output_plan.hpp": "8619bcbf2970441e9c7cc791ecc4be38b55bb710590e9677404a6feca0982560",
+        "comparison/reference/raw511_late_delay_check.cpp": "dfaea0a2b8b823a2681975b4bee9ff34fd8f7808dcf72b528ff85a8d98abbf07",
+        "research/check_raw511_late_delay.py": "34756626b33eb5a6ad71a37856fcacfa8d9fbe1848c02713748762e5cade2ada",
+        "research/extract_raw511_late_delay.py": "e4b10389948d430f379249245dbc776e8e600535071f4c676ec1e794398e9ceb",
+        "tests/ti2_control_raw511_late_delay_test.cpp": "f1fed205392afa64a28d54e4aa7581398eaf3bcb30fe8d582b6c8d8f4365c04b"
+      },
+      "runs": [
+        {
+          "name": "original-test",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS checks=537723776 audio=524288 canonical_heap=536870912 max_error=0\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_raw511_late_delay-test",
+          "exit": 0,
+          "stdout": "PASS synthetic Raw511 contract; no original-resource claim\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_word_output-test",
+          "exit": 0,
+          "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_delay_word-test",
+          "exit": 0,
+          "stdout": "PASS Classic Delay retained physical part, old/new graph sharing, staged/late rollback, copy isolation and no processing allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_reverb-test",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture; PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX rollback/retry and1024 allocation-free visits; Graph bytes=72728 Owner bytes=24\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_common_graph-test",
+          "exit": 0,
+          "stdout": "PASS additional common distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations; no-argument mode uses synthetic contract resources\n",
+          "stderr": ""
+        }
+      ]
+    },
+    "ubsan": {
+      "scratch_removed": true,
+      "maintained_sha256": {
+        "include/virion/ti2_raw511_late_delay.hpp": "442ab72746f574cc2e87bade07b9db45f48ad739d8e69952a2c59da47b906815",
+        "include/virion/ti2_classic_reverb.hpp": "e3977eba8b065c6e4c4802e45dc63716a0ba8a478c981992848a74b49c5dc38c",
+        "include/virion/ti2_word_output_runtime.hpp": "812ee1891eece947dc69c9ff5e103f7a705b15b9a0ed492ba9c57b962c6befc2",
+        "include/virion/ti2_word_output_resources.hpp": "52b23df67edf55746bca073c23ced49252a7cfd935f7ca564904397547a59fa6",
+        "include/virion/ti2_word_output_plan.hpp": "8619bcbf2970441e9c7cc791ecc4be38b55bb710590e9677404a6feca0982560",
+        "comparison/reference/raw511_late_delay_check.cpp": "dfaea0a2b8b823a2681975b4bee9ff34fd8f7808dcf72b528ff85a8d98abbf07",
+        "research/check_raw511_late_delay.py": "34756626b33eb5a6ad71a37856fcacfa8d9fbe1848c02713748762e5cade2ada",
+        "research/extract_raw511_late_delay.py": "e4b10389948d430f379249245dbc776e8e600535071f4c676ec1e794398e9ceb",
+        "tests/ti2_control_raw511_late_delay_test.cpp": "f1fed205392afa64a28d54e4aa7581398eaf3bcb30fe8d582b6c8d8f4365c04b"
+      },
+      "runs": [
+        {
+          "name": "original-test",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS checks=537723776 audio=524288 canonical_heap=536870912 max_error=0\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_control_raw511_late_delay-test",
+          "exit": 0,
+          "stdout": "PASS synthetic Raw511 contract; no original-resource claim\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_word_output-test",
+          "exit": 0,
+          "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_delay_word-test",
+          "exit": 0,
+          "stdout": "PASS Classic Delay retained physical part, old/new graph sharing, staged/late rollback, copy isolation and no processing allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_reverb-test",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture; PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX rollback/retry and1024 allocation-free visits; Graph bytes=72728 Owner bytes=24\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_common_graph-test",
+          "exit": 0,
+          "stdout": "PASS additional common distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations; no-argument mode uses synthetic contract resources\n",
+          "stderr": ""
+        }
+      ]
+    }
+  },
+  "fixture_correction": "Initial Reverb native alias fixture supplied random heap data at its descriptor identities; physical descriptors now initialized there, without moving identities or relaxing assertions.",
+  "chorus_composition": {
+    "source_stable": true,
+    "scratch_removed": true,
+    "tests": [
+      {
+        "name": "ti2_control_classic_chorus-O2-test",
+        "exit": 0
+      },
+      {
+        "name": "ti2_control_raw511_late_delay-O2-test",
+        "exit": 0
+      },
+      {
+        "name": "ti2_classic_reverb-O2-test",
+        "exit": 0
+      },
+      {
+        "name": "ti2_word_output-O2-test",
+        "exit": 0
+      },
+      {
+        "name": "ti2_control_classic_chorus-ubsan-test",
+        "exit": 0
+      },
+      {
+        "name": "ti2_control_raw511_late_delay-ubsan-test",
+        "exit": 0
+      },
+      {
+        "name": "ti2_classic_reverb-ubsan-test",
+        "exit": 0
+      },
+      {
+        "name": "ti2_word_output-ubsan-test",
+        "exit": 0
+      }
+    ]
+  }
+}

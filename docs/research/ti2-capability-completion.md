@@ -1,5 +1,10 @@
 # Non-input TI2 capability completion
 
+Current firmware recovery continues in the
+[TI2 exact-behavior campaign](ti2-completion-100/README.md). The implementation
+and validation counts below describe earlier checkpoints; they do not certify
+the newer work or close its remaining integration boundaries.
+
 The requested scope is every TI2 Single-mode capability except functions that require external audio input. Multi mode and part routing are explicitly out of scope: the user will use separate Virion instances. **This branch is not complete TI2 Single-mode support or a qualified release.**
 
 The implementation is isolated on `codex/ti2-capability-completion`, starting from `c414703034c62670bac2172f59c6cafd411a79b1`. It integrates the recovered-control candidate from the separate preset-audit worktree without changing that worktree, then extends legacy upgrading and regression coverage. The existing `main` worktree and installed plugins are untouched.
@@ -142,6 +147,27 @@ MPC hardware cost remain unqualified. This addition does not close Phaser,
 Control Smooth Mode, Character or Filter Bank requirements.
 
 ## Remaining required work
+
+The original-word campaign has since integrated exact components for all 25
+distortion selectors, Character 0–8, Filter Bank 1–8, Classic Delay, Classic
+Reverb and Raw511 late delay. Control Smooth and Channel Volume also have
+recovered owners. These results supersede earlier statements that no such
+component exists. They do not establish that normal imported playback uses
+them. See the [current campaign ledger](ti2-completion-100/README.md) and
+[combined gates through073](../validation/ti2-completion-100-effects-through073-integration.json).
+
+Remaining original-word implementation includes advanced oscillator families,
+quality-dependent oscillator paths, Chorus families, Tape Delay, Filter Bank
+VariSlope 9–11, complete Phaser composition, canonical allocator/cache/DMA
+integration, remaining control/destination ownership, and complete normal
+playback/host integration. Original multi-lane Unison lifecycle, arpeggiator,
+complete preset behavior and final host/device qualification also remain open.
+Missing runtime contexts are explicit failures; they are never filled with
+invented resource words, substitute signals or guessed update clocks.
+
+The table below retains the earlier normal-playback requirements. Component
+recoveries are tracked in the current campaign rather than inferred from the
+historical counts or preset activation counters.
 
 These are outstanding requirements, not additional exceptions to the requested scope:
 

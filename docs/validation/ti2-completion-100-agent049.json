@@ -1,0 +1,25 @@
+{
+  "agent": 49,
+  "scope": "Original ordinary primary saw/pulse source plus literal frontend; not full Single audio",
+  "dsp_lab_commit": "69f0dfbd2f60086074c1f6837e28a5ae7e06eb76",
+  "original_mmu_valid": true,
+  "vectors": 32768,
+  "compared_words": 15826944,
+  "max_word_error": 0,
+  "raw_vectors": 16384,
+  "raw_compared_words": 6422528,
+  "null_vectors": 2048,
+  "crossings": 123724,
+  "spectral_regression_vectors": 16384,
+  "spectral_regression_words": 6422528,
+  "native_O2": true,
+  "native_ubsan": true,
+  "canonical_references": true,
+  "rejection_atomicity": true,
+  "render_allocations": 0,
+  "scratch_removed": true,
+  "private_receipt_sha256": {
+    "agent049-qualified.json": "88cc1272d9a366fc380ac8b3ea5115953b6702aeec6ac42497e0830e2f450939",
+    "agent049-spectral-regression.json": "9e7f413f686c78d244d4cf1a12dda8b83587a713b63d4b777f7a6a05bcf30ab0"
+  }
+}
