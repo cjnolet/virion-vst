@@ -2477,6 +2477,9 @@ void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
     transient[size_t(kBrowserCategoryIndex)]=true;transient[size_t(kBrowserPageIndex)]=true;
     transient[size_t(kBrowserCountIndex)]=true;transient[size_t(kBrowserStatusIndex)]=true;
     transient[size_t(kBrowserCommandIndex)]=true;
+    for(const int index:{kBrowserScrollIndex,kBrowserSearchCommandIndex,kBrowserSearchTextIndex,
+                         kBrowserSearchOpenIndex,kBrowserCategoriesIndex,kBrowserCategoryCommandIndex,
+                         kBrowserCategorySummaryIndex,kBrowserCategoriesOpenIndex})transient[size_t(index)]=true;
     for(const int index:{kSharedChoiceOpen,kSharedChoiceCursor,kSharedChoiceCommand,kSharedChoiceConfirm,
                          kSharedChoicePage,kSharedChoiceTitle,kSharedChoiceCount,kMatrixNativeView})transient[size_t(index)]=true;
     for(const int index:kSharedChoiceRows)transient[size_t(index)]=true;
@@ -5203,52 +5206,141 @@ void testArpVelocityKnobEcho() {
 }
 
 void testCompactPresetCategories() {
+    CachedHost host;
     auto* effect=createVirionEffect(nullptr);
-    check(effect && effect->numParams<kParamCount,"preset categories use the compact MPC skin bindings");
+    check(effect && effect->numParams<kParamCount,"the preset browser uses the compact MPC skin bindings");
     auto& plugin=*static_cast<Virion*>(effect->object);
+    effect->user=&host;plugin.host_=&CachedHost::callback;
+    host.headerUsesIndexedName=plugin.usesFactoryPresetFiles();
+    for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin.getNormalised(index));
     VirionPresetLibrary library;library.load();
+    auto ordered=library.categories[0];
+    std::stable_sort(ordered.begin(),ordered.end(),[&](int a,int b) {
+        return VirionPresetLibrary::searchTitle(library.entries[size_t(a)])<
+               VirionPresetLibrary::searchTitle(library.entries[size_t(b)]);
+    });
     plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
     std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
     const auto process=[&]{effect->processReplacing(effect,nullptr,outputs,32);};
+    const auto wait=[&](auto ready) {
+        for(int tick=0;tick<1500;++tick) {
+            process();
+            if(ready())return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return false;
+    };
     const auto write=[&](int index,float plain) {
         const int physical=plugin.hostParameter(index);
-        check(physical>=0,"preset category and row controls have published MPC handles");
+        check(physical>=0,"the preset browser control has a published MPC handle");
         effect->setParameter(effect,physical,plugin.param(index).toNormalised(plain));
     };
-    const auto checkRows=[&](int category,int page) {
-        check(plugin.getInt(kBrowserCategoryIndex)==category && plugin.getInt(kBrowserPageIndex)==page,
-              "preset picker retains the selected category and page");
-        const auto& entries=library.categories[size_t(category)];
-        for(size_t row=0;row<kBrowserRows.size();++row) {
-            const size_t offset=size_t(page)*kBrowserRows.size()+row;
-            check(plugin.getInt(kBrowserRows[row])==(offset<entries.size()?entries[offset]+1:0),
-                  "each published preset row contains only the selected category");
-        }
+    const auto save=[&](int selector) {
+        void* chunk=nullptr;
+        const auto size=effect->dispatcher(effect,effGetChunk,selector,0,&chunk,0);
+        check(size>0 && chunk,"the compact plugin saves a valid state chunk");
+        const auto* bytes=static_cast<const uint8_t*>(chunk);
+        return std::vector<uint8_t>(bytes,bytes+size);
     };
-    process();write(kBrowserNextIndex,1);process();checkRows(0,1);
-    const auto oldPreset=plugin.internalSaveState();
-    const int categoryOpen=kChoiceOpenForParameter[kBrowserCategoryIndex];
-    const int lead=3;
-    check(library.categories[lead].size()>kBrowserRows.size(),"factory Lead category spans multiple pages");
-    write(categoryOpen,1);
-    check(plugin.getBool(kSharedChoiceOpen),"Category opens the shared picker");
-    write(kSharedChoiceCommand,float(lead+1));process();
-    checkRows(lead,0);
-    write(kUIBrowserOpenIndex,1);write(kBrowserNextIndex,0);process();checkRows(lead,1);
-    const int selected=library.categories[lead][kBrowserRows.size()];
-    write(kBrowserLoads.front(),1);write(kUIBrowserOpenIndex,0);process();
-    check(plugin.currentProgram()==selected,"touching PRESET loads the displayed matching preset");
-    checkRows(lead,1);
-    const auto project=plugin.internalSaveState();
-    effect->dispatcher(effect,effSetProgram,0,plugin.presetHostSlot(selected),nullptr,0);process();
-    checkRows(lead,1);
-    check(plugin.internalLoadState(oldPreset.data(),oldPreset.size(),false),"legacy preset chunk still loads");
-    process();checkRows(lead,1);
-    write(categoryOpen,1);write(kSharedChoiceCursor,0);write(kSharedChoiceConfirm,1);process();checkRows(0,0);
-    check(plugin.internalLoadState(project.data(),project.size()),"project restores the preset browser view");
-    process();checkRows(lead,1);
+    const auto restore=[&](int selector,std::vector<uint8_t>& state) {
+        check(effect->dispatcher(effect,effSetChunk,selector,VstIntPtr(state.size()),state.data(),0)==1,
+              "the compact plugin restores the saved state chunk");
+    };
+    constexpr size_t visibleRows=7;
+    const auto bottom=[](const auto& entries) {return entries.size()>visibleRows?entries.size()-visibleRows:0;};
+    const auto viewMatches=[&](const std::vector<int>& entries,size_t top) {
+        if(plugin.getInt(kBrowserCountIndex)!=int(entries.size()) ||
+           host.values[kBrowserCountIndex].load()!=plugin.getNormalised(kBrowserCountIndex))return false;
+        for(size_t row=0;row<visibleRows;++row) {
+            const int index=kBrowserRows[row];
+            const size_t offset=top+row;
+            const int value=offset<entries.size()?entries[offset]+1:0;
+            if(plugin.getInt(index)!=value || host.values[size_t(index)].load()!=plugin.param(index).toNormalised(float(value)))return false;
+        }
+        return true;
+    };
+    write(kUIBrowserOpenIndex,1);
+    check(wait([&]{return viewMatches(ordered,0);}),"the compact host receives the first seven titles and the total count");
+    check(plugin.displayText(kBrowserCountIndex)==std::to_string(ordered.size())+" presets",
+          "the unfiltered browser displays its total preset count");
+    auto preset=save(1);
+    write(kBrowserScrollIndex,1);
+    check(wait([&]{return viewMatches(ordered,bottom(ordered));}),"the slider reaches the final seven presets");
+
+    const auto& categoryNames=plugin.param(kBrowserCategoryIndex).choices;
+    const int lead=int(std::find(categoryNames.begin(),categoryNames.end(),"Lead")-categoryNames.begin());
+    const int bass=int(std::find(categoryNames.begin(),categoryNames.end(),"Bass")-categoryNames.begin());
+    check(lead>0 && bass>0 && size_t(std::max(lead,bass))<library.categories.size(),"the factory catalogue has Lead and Bass categories");
+    const auto mask=(1u<<(lead-1))|(1u<<(bass-1));
+    std::vector<bool> inUnion(library.entries.size());
+    for(int category:{lead,bass})for(int program:library.categories[size_t(category)])inUnion[size_t(program)]=true;
+    std::vector<int> combined;
+    for(int program:ordered)if(inUnion[size_t(program)])combined.push_back(program);
+    check(combined.size()>visibleRows,"Lead and Bass span a scrollable viewport");
+    const auto toggle=[&](int category) {write(kBrowserCategoryCommandIndex,float(category+1));};
+    write(kBrowserCategoriesOpenIndex,1);
+    toggle(lead);toggle(bass);
+    write(kBrowserCategoriesOpenIndex,0);
+    check(wait([&]{return uint32_t(plugin.getInt(kBrowserCategoriesIndex))==mask && viewMatches(combined,0);}),
+          "both categories form one alphabetic, duplicate-free result list and reset the scroll");
+
+    std::vector<int> matching;
+    for(int program:combined)
+        if(VirionPresetLibrary::searchTitle(library.entries[size_t(program)]).find('a')!=std::string::npos)matching.push_back(program);
+    check(!matching.empty() && matching.size()<combined.size(),"the search has a nonempty, strictly narrower factory result");
+    const int original=plugin.currentProgram();
+    write(kBrowserSearchOpenIndex,1);
+    write(kBrowserSearchCommandIndex,'A');
+    write(kBrowserSearchOpenIndex,0);
+    check(wait([&]{return plugin.displayText(kBrowserSearchTextIndex)=="A" && viewMatches(matching,0);}),
+          "a case-insensitive search narrows the category results through the compact host");
+    check(plugin.displayText(kBrowserCountIndex)==std::to_string(matching.size())+" of "+std::to_string(ordered.size())+" presets" &&
+          plugin.currentProgram()==original,"search displays both counts without selecting a preset");
+    write(kBrowserSearchOpenIndex,1);
+    write(kBrowserSearchCommandIndex,127);
+    write(kBrowserSearchOpenIndex,0);
+    check(wait([&]{return viewMatches(combined,0);}),"clearing the search restores both selected categories");
+
+    write(kBrowserScrollIndex,1);
+    const auto last=bottom(combined);
+    check(wait([&]{return viewMatches(combined,last);}),"the selected categories scroll through the last matching preset");
+    write(kBrowserCategoriesIndex,float(mask));
+    check(plugin.get(kBrowserScrollIndex)==1.f,"an echoed category mask does not reset the scroll");
+
+    const int selected=combined.back();
+    check(selected!=original && selected!=combined[visibleRows-1],"the two viewports offer distinct preset identities");
+    const int action=kBrowserLoads[visibleRows-1];
+    plugin.deferHostUpdatesForTest(true);
+    write(kBrowserScrollIndex,0);
+    const auto scrolled=plugin.visualWorkerTick();
+    check(wait([&]{return plugin.visualWorkerTick()>=scrolled+3;}),"the display worker prepares the scrolled rows");
+    check(viewMatches(combined,last),"pending rows remain at the last display values until the host receives the update");
+    write(action,1);
+    write(kBrowserScrollIndex,1);
+    plugin.deferHostUpdatesForTest(false);
+    check(wait([&]{return plugin.currentProgram()==selected && plugin.getInt(kBrowserCurrentIndex)==selected;}),
+          "a tap between scroll requests loads the last displayed preset even when notifications are deferred");
+    write(kUIBrowserOpenIndex,1);
+    write(kBrowserScrollIndex,1);
+    check(wait([&]{return viewMatches(combined,last);}),"the filtered view can be reopened and scrolled after a selection");
+    auto project=save(0);
+
+    restore(1,preset);
+    write(kUIBrowserOpenIndex,1);
+    check(wait([&]{return uint32_t(plugin.getInt(kBrowserCategoriesIndex))==mask &&
+                          plugin.get(kBrowserScrollIndex)==1.f && viewMatches(combined,last);}),
+          "recalling a preset preserves the project's multi-category filter and scroll position");
+    write(kBrowserCategoriesOpenIndex,1);
+    toggle(0);
+    write(kBrowserCategoriesOpenIndex,0);
+    check(wait([&]{return viewMatches(ordered,0);}),"All clears the filter and returns to the first viewport");
+    restore(0,project);
+    write(kUIBrowserOpenIndex,1);
+    check(wait([&]{return uint32_t(plugin.getInt(kBrowserCategoriesIndex))==mask &&
+                          plugin.get(kBrowserScrollIndex)==1.f && viewMatches(combined,last);}),
+          "reloading a project restores the exact multi-category viewport");
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
-    std::cout<<"PASS: compact Category filters PRESET and survives host and saved-preset recall\n";
+    std::cout<<"PASS: compact preset scroll, alphabetical rows, combined filters, counts, touch selection and state recall\n";
 }
 
 void testCompactHostParameters() {
@@ -5288,14 +5380,14 @@ void testCompactHostParameters() {
         int previous=-1;
         for(const char* id:{"gain","oscillatorMix","amplitude.attack","cutoffHz","lfo0.rateHz",
                             "matrix0.source","arpeggiator.pattern","effects.delayMix","keyMode",
-                            "browser.category","visual.settings.health"}) {
+                            "browser.categories","visual.settings.health"}) {
             const int index=plugin.hostParameter(indexOf(plugin,id));
             check(index>previous,"the actual host slots follow the parameter group order");
             previous=index;
         }
     }
-    check(plugin.hostParameter(indexOf(plugin,"source0.algorithm.nativeRequired"))==-1 &&
-          plugin.hostParameter(kBrowserCommandIndex)==-1,"hidden engine routing metadata and the unused shared browser command leave the host surface");
+    check(plugin.hostParameter(indexOf(plugin,"source0.algorithm.nativeRequired"))==-1,
+          "hidden engine routing metadata leaves the host surface");
     testEnvelopeHostParameters(*effect,plugin,false);
     if(!plugin.sortedHostParameters())testGroupedHostParameterNames(*effect,plugin);
     for(const auto* readouts:{&kFilterAvailableParameters,&kFilterCutoffParameters,&kFilterQParameters}) {
@@ -5312,8 +5404,19 @@ void testCompactHostParameters() {
         check(host>=0 && !effect->dispatcher(effect,effCanBeAutomated,host,0,nullptr,0),
               "preset browser controls are available to the skin and excluded from automation");
     };
-    for(const int index:kBrowserLoads)checkBrowserControl(index);
-    for(const int index:{kBrowserCategoryIndex,kBrowserPreviousIndex,kBrowserNextIndex})checkBrowserControl(index);
+    for(const int index:{kUIBrowserOpenIndex,kBrowserCurrentIndex,kBrowserCountIndex,kBrowserScrollIndex,
+                         kBrowserSearchCommandIndex,kBrowserSearchTextIndex,kBrowserSearchOpenIndex,
+                         kBrowserCategoriesIndex,kBrowserCategoryCommandIndex,kBrowserCategorySummaryIndex,
+                         kBrowserCategoriesOpenIndex})checkBrowserControl(index);
+    for(size_t row=0;row<kBrowserRows.size();++row) {
+        if(row<7) {
+            checkBrowserControl(kBrowserRows[row]);
+            checkBrowserControl(kBrowserLoads[row]);
+        } else check(plugin.hostParameter(kBrowserRows[row])<0 && plugin.hostParameter(kBrowserLoads[row])<0,
+                     "legacy row pairs beyond the seven visible results remain internal");
+    }
+    for(const int index:{kBrowserCategoryIndex,kBrowserPageIndex,kBrowserPreviousIndex,kBrowserNextIndex,kBrowserCommandIndex})
+        check(plugin.hostParameter(index)<0,"legacy category and paging actions remain internal");
 
     // This is the SDK's old ID-based state format without appended parameters.
     const auto state=parameterPrefixState(plugin,kBrowserCommandIndex);
@@ -5417,23 +5520,8 @@ void testCompactHostParameters() {
     }
     testArpVelocityKnobs(*effect,plugin);
     testCompactChoicePicker(*effect,plugin);
-    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
-    const auto click=[&](int index) {
-        const int physical=plugin.hostParameter(index);
-        check(physical>=0,"preset picker action has a published MPC handle");
-        effect->setParameter(effect,physical,plugin.getBool(index)?0.f:1.f);
-        mpc::detail::processReplacing(effect,nullptr,outputs,32);
-    };
-    const int initialPage=plugin.getInt(kBrowserPageIndex);
-    click(kBrowserNextIndex);
-    check(plugin.getInt(kBrowserPageIndex)==initialPage+1,"the installed Next action advances one page");
-    const int target=plugin.getInt(kBrowserRows[0])-1;
-    click(kBrowserLoads[0]);
-    check(target>=0 && plugin.currentProgram()==target,"the installed preset row action loads the displayed preset");
-    click(kBrowserPreviousIndex);
-    check(plugin.getInt(kBrowserPageIndex)==initialPage,"the installed Previous action returns one page");
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
-    std::cout<<"PASS: compact VST bindings, preset row and paging actions, retained automation, old chunk and all 256 factory references\n";
+    std::cout<<"PASS: compact VST bindings, browser automation exclusion, old chunk and all 256 factory references\n";
 }
 
 #include "ti2_osc3_width_adapter_checks.hpp"

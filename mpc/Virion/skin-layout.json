@@ -62,7 +62,7 @@
         "caption": "RESONANCE"
       },
       {
-        "index": 979,
+        "index": 5834,
         "x": 24,
         "y": 88,
         "w": 280,
@@ -72,185 +72,65 @@
       {
         "index": 983,
         "x": 24,
-        "y": 150,
-        "w": 400,
-        "h": 48,
+        "y": 214,
+        "w": 1158,
+        "h": 42,
         "style": "browser"
       },
       {
         "index": 984,
-        "x": 440,
-        "y": 150,
-        "w": 400,
-        "h": 48,
+        "x": 24,
+        "y": 260,
+        "w": 1158,
+        "h": 42,
         "style": "browser"
       },
       {
         "index": 985,
-        "x": 856,
-        "y": 150,
-        "w": 400,
-        "h": 48,
+        "x": 24,
+        "y": 306,
+        "w": 1158,
+        "h": 42,
         "style": "browser"
       },
       {
         "index": 986,
         "x": 24,
-        "y": 202,
-        "w": 400,
-        "h": 48,
+        "y": 352,
+        "w": 1158,
+        "h": 42,
         "style": "browser"
       },
       {
         "index": 987,
-        "x": 440,
-        "y": 202,
-        "w": 400,
-        "h": 48,
+        "x": 24,
+        "y": 398,
+        "w": 1158,
+        "h": 42,
         "style": "browser"
       },
       {
         "index": 988,
-        "x": 856,
-        "y": 202,
-        "w": 400,
-        "h": 48,
+        "x": 24,
+        "y": 444,
+        "w": 1158,
+        "h": 42,
         "style": "browser"
       },
       {
         "index": 989,
         "x": 24,
-        "y": 254,
-        "w": 400,
-        "h": 48,
+        "y": 490,
+        "w": 1158,
+        "h": 42,
         "style": "browser"
       },
       {
-        "index": 3283,
-        "x": 440,
-        "y": 254,
-        "w": 400,
-        "h": 48,
-        "style": "browser"
-      },
-      {
-        "index": 3284,
-        "x": 856,
-        "y": 254,
-        "w": 400,
-        "h": 48,
-        "style": "browser"
-      },
-      {
-        "index": 3285,
-        "x": 24,
-        "y": 306,
-        "w": 400,
-        "h": 48,
-        "style": "browser"
-      },
-      {
-        "index": 3286,
-        "x": 440,
-        "y": 306,
-        "w": 400,
-        "h": 48,
-        "style": "browser"
-      },
-      {
-        "index": 3287,
-        "x": 856,
-        "y": 306,
-        "w": 400,
-        "h": 48,
-        "style": "browser"
-      },
-      {
-        "index": 3288,
-        "x": 24,
-        "y": 358,
-        "w": 400,
-        "h": 48,
-        "style": "browser"
-      },
-      {
-        "index": 3289,
-        "x": 440,
-        "y": 358,
-        "w": 400,
-        "h": 48,
-        "style": "browser"
-      },
-      {
-        "index": 3290,
-        "x": 856,
-        "y": 358,
-        "w": 400,
-        "h": 48,
-        "style": "browser"
-      },
-      {
-        "index": 3291,
-        "x": 24,
-        "y": 410,
-        "w": 400,
-        "h": 48,
-        "style": "browser"
-      },
-      {
-        "index": 3292,
-        "x": 440,
-        "y": 410,
-        "w": 400,
-        "h": 48,
-        "style": "browser"
-      },
-      {
-        "index": 3293,
-        "x": 856,
-        "y": 410,
-        "w": 400,
-        "h": 48,
-        "style": "browser"
-      },
-      {
-        "index": 3294,
-        "x": 24,
-        "y": 462,
-        "w": 400,
-        "h": 48,
-        "style": "browser"
-      },
-      {
-        "index": 3295,
-        "x": 440,
-        "y": 462,
-        "w": 400,
-        "h": 48,
-        "style": "browser"
-      },
-      {
-        "index": 3296,
-        "x": 856,
-        "y": 462,
-        "w": 400,
-        "h": 48,
-        "style": "browser"
-      },
-      {
-        "index": 981,
-        "x": 24,
-        "y": 536,
-        "w": 200,
-        "h": 48,
-        "style": "browser"
-      },
-      {
-        "index": 982,
-        "x": 1056,
-        "y": 536,
-        "w": 200,
-        "h": 48,
+        "index": 5830,
+        "x": 1198,
+        "y": 214,
+        "w": 52,
+        "h": 318,
         "style": "browser"
       }
     ],
@@ -935,74 +815,6 @@
     "bank_direction": "Row",
     "dropdowns": [
       {
-        "component": "BrowserCategory",
-        "parameter": 979,
-        "x": 24,
-        "y": 88,
-        "w": 280,
-        "h": 56,
-        "conditions": [],
-        "body": [
-          0,
-          20,
-          280,
-          36
-        ],
-        "image": "",
-        "background_colour": "ff212225",
-        "body_colour": "ff18191d",
-        "labels": [
-          {
-            "name": "title",
-            "kind": "Text",
-            "text": "CATEGORY",
-            "bounds": [
-              14,
-              0,
-              252,
-              20
-            ],
-            "size": 15.0,
-            "bold": false,
-            "colour": "ffb8bac0",
-            "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          },
-          {
-            "name": "value",
-            "kind": "Value",
-            "text": "",
-            "bounds": [
-              14,
-              20,
-              228,
-              34
-            ],
-            "size": 24.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Data"
-          },
-          {
-            "name": "arrow",
-            "kind": "Text",
-            "text": "v",
-            "bounds": [
-              246,
-              20,
-              24,
-              32
-            ],
-            "size": 21.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          }
-        ]
-      },
-      {
         "component": "BrowserCurrent",
         "parameter": 990,
         "x": 328,
@@ -1027,7 +839,7 @@
             "bounds": [
               14,
               0,
-              890,
+              560,
               20
             ],
             "size": 15.0,
@@ -1050,6 +862,22 @@
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "Preset count",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              600,
+              0,
+              280,
+              20
+            ],
+            "size": 14.0,
+            "bold": false,
+            "colour": "ffb8bac0",
+            "align": "right verticallyCentred",
             "handle": "Data"
           },
           {

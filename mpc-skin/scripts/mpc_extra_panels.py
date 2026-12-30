@@ -55,42 +55,145 @@ def when(node,handle,ui):
 
 
 def browser(c):
-    ui=c.ui;b=c.byid;open_handle=f"Parameter {b['ui.presets.open']}"
-    def entry(index,key,kids,bounds,actions,bg='00000000'):
-        c.define(key,kids,actions)
-        return ui.entry(key,key,ui.obj(('version',1),('handleName','Data')),bounds,'Yes','Show','Always',remap=[('Data',f'Parameter {index}')])
-    category=b['browser.category'];current=b['browser.current']
-    c.children.append(entry(category,'BrowserCategory',[c.label('title','CATEGORY','14 0 252 20',12),c.label('value',None,'14 20 230 34',22,'fff4f3ef','Value'),c.label('arrow','v','246 20 24 32',19,'fff4f3ef')],'24 88 280 56',[ui.action('Mouse Down','Show Overlay','Data','menu overlay')]))
-    c.children.append(entry(current,'BrowserCurrent',[c.label('title','PRESET','14 0 890 20',12),c.label('value',None,'14 20 850 34',23,'fff4f3ef','Value'),c.label('arrow','v','890 20 24 32',19,'fff4f3ef')],'328 88 928 56',[ui.action('Mouse Down','Toggle Switch',open_handle)]))
-    for x,w in [(24,280),(328,928)]:c.draw.rounded_rectangle((x,88,x+w,144),radius=7,fill=PANEL,outline=EDGE)
+    ui=c.ui
+    b=c.byid
+    open_handle=f"Parameter {b['ui.presets.open']}"
+    search_open=f"Parameter {b['ui.presets.searchOpen']}"
+    search_command=f"Parameter {b['browser.searchCommand']}"
+    categories_open=f"Parameter {b['ui.presets.categoriesOpen']}"
+    count_handle=f"Parameter {b['browser.count']}"
+    count_steps=int(c.params[b['browser.count']]['max'])+1
+    categories_closed='IndexedEnabling/0/2/'+categories_open
+    list_gate='IndexedEnabling/0/2/'+search_open
+    keyboard_gate='IndexedEnabling/1/2/'+search_open
+
+    def toggle(handle):
+        return [ui.action(event,'Toggle Switch',handle) for event in ('Mouse Down','Enter Pressed')]
+
+    def entry(index,key,kids,bounds,actions,*,background='00000000'):
+        c.define(key,kids,actions,background=background)
+        return ui.entry(key,key,ui.obj(('version',1),('handleName','Data')),
+                        bounds,'Yes','Show','Always',remap=[('Data',f'Parameter {index}')])
+
+    category=b['browser.categories']
+    c.children.append(entry(category,'BrowserCategory',[
+        c.label('title','CATEGORIES','14 0 252 20',12),
+        c.label('value',None,'14 20 230 34',22,'fff4f3ef','Value'),
+        c.label('arrow','v','246 20 24 32',19,'fff4f3ef')],
+        '24 88 280 56',toggle(categories_open),background='ff212225'))
+    count=ui.entry('Preset count','Label',ui.label_data('Value','ffb8bac0',14,'right verticallyCentred'),
+                   '600 0 280 20','No','Show','Always',remap=[('Data',count_handle)])
+    when(count,'IndexedEnabling/0/2/'+open_handle,ui)
+    c.children.append(entry(b['browser.current'],'BrowserCurrent',[
+        c.label('title','PRESET','14 0 560 20',12),
+        c.label('value',None,'14 20 850 34',23,'fff4f3ef','Value'),count,
+        c.label('arrow','v','890 20 24 32',19,'fff4f3ef')],
+        '328 88 928 56',toggle(open_handle)))
+    for x,w in [(24,280),(328,928)]:
+        c.draw.rounded_rectangle((x,88,x+w,144),radius=7,fill=PANEL,outline=EDGE)
     c.slots.append(dict(index=category,x=24,y=88,w=280,h=56,style='browser'))
-    nodes=[]
-    for row in range(21):
-        index=b[f'browser.row.{row}'];load=b[f'browser.load.{row}'];line,col=divmod(row,3);x=416*col;y=line*52
-        key=f'BrowserRow{row}';kids=[ui.entry('cell background','Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image','browser-cell.png')),'0 0 400 48','No','Show','Always'),c.label('preset name',None,'12 0 376 48',20,'fff4f3ef','Value')]
-        c.define(key,kids,[ui.action('Mouse Down','Toggle Switch',f'Parameter {load}'),ui.action('Mouse Down','Toggle Switch',open_handle),ui.action('Enter Pressed','Toggle Switch',f'Parameter {load}'),ui.action('Enter Pressed','Toggle Switch',open_handle)])
-        node=ui.entry(key,key,ui.obj(('version',1),('handleName','Data')),f'{x} {y} 400 48','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')],invalidating=[f'NonZero/Parameter {index}'])
-        nodes.append(node);c.slots.append(dict(index=load,x=24+x,y=150+y,w=400,h=48,style='browser'))
-    for name,x in [('previous',0),('next',1032)]:
-        index=b['browser.'+name];key='Browser-'+name
-        c.define(key,[c.label('caption',name.upper(),'0 0 200 48',20,'fff4f3ef',align='horizontallyCentred verticallyCentred')],[ui.action('Mouse Down','Toggle Switch',f'Parameter {index}')])
-        nodes.append(ui.entry(key,key,ui.obj(('version',1),('handleName','Data')),f'{x} 386 200 48','Yes','Show','Always',remap=[('Data',f'Parameter {index}')]))
-        c.slots.append(dict(index=index,x=x+24,y=536,w=200,h=48,style='browser'))
-    status=ui.label_data('Value','ffb8bac0',17,'horizontallyCentred verticallyCentred')
-    nodes.append(ui.entry('Browser page count','Label',status,'210 386 810 48','No','Show','Always',remap=[('Data',f'Parameter {b["browser.count"]}')]))
-    c.define('PresetListPanel',nodes,[])
-    # Opaque background covers the controls behind the open preset list.
-    panel_def=next(x for x in c.definitions if next(v for k,v in x if k=='key')=='PresetListPanel')
-    definition=next(v for k,v in panel_def if k=='value')
-    for i,(key,value) in enumerate(definition):
-        if key=='backgroundData':definition[i]=(key,ui.background_data('ff141517'))
+
+    search=entry(b['browser.searchText'],'PresetSearchBox',[
+        c.label('Search text',None,'16 0 1102 48',21,'fff4f3ef','Value'),
+        c.label('Keyboard hint','ABC','1148 0 64 48',16,'ffb8bac0',align='right verticallyCentred')],
+        '0 4 1232 48',toggle(search_open),background='ff212225')
+    when(search,categories_closed,ui)
+    nodes=[search]
+    for row in range(7):
+        index=b[f'browser.row.{row}']
+        load=b[f'browser.load.{row}']
+        y=64+46*row
+        key=f'BrowserRow{row}'
+        kids=[ui.entry('cell background','Image',ui.obj(('version',2),('imageType','Regular'),
+                        ('colour','0'),('image','browser-cell.png')),'0 0 1158 42','No','Show','Always'),
+              c.label('preset name',None,'16 0 1126 42',21,'fff4f3ef','Value')]
+        c.define(key,kids,toggle(f'Parameter {load}'))
+        nodes.append(ui.entry(key,key,ui.obj(('version',1),('handleName','Data')),
+                              f'0 {y} 1158 42','Yes','Hide','Always',
+                              remap=[('Data',f'Parameter {index}')],
+                              invalidating=[f'NonZero/Parameter {index}',list_gate,categories_closed]))
+        c.slots.append(dict(index=load,x=24,y=150+y,w=1158,h=42,style='browser'))
+    slider=ui.obj(('version',3),('sliderType','TrackAndThumb'),('direction','Vertical'),
+                  ('thumbImage','preset-scroll-thumb.png'),('thumbTrackVisible',True),
+                  ('revealedImage',''),('handleName','Invert/Data'))
+    nodes.append(ui.entry('Preset scrollbar','Slider',slider,'1174 64 52 318','Yes','Show','Always',
+                          remap=[('Data',f'Parameter {b["browser.scroll"]}')],
+                          invalidating=[list_gate,categories_closed,
+                                        f'RangedEnabling/8/{count_steps-1}/{count_steps}/{count_handle}']))
+    c.slots.append(dict(index=b['browser.scroll'],x=1198,y=214,w=52,h=318,style='browser'))
+    empty=c.label('No search matches','No matching presets','0 110 1232 120',23,'ffb8bac0',
+                  align='horizontallyCentred verticallyCentred')
+    for gate in (list_gate,categories_closed,f'IndexedEnabling/0/{count_steps}/{count_handle}'):
+        when(empty,gate,ui)
+    nodes.append(empty)
+    nodes.append(ui.entry('Browser preset count','Label',
+                          ui.label_data('Value','ffb8bac0',18,'horizontallyCentred verticallyCentred'),
+                          '0 388 1232 42','No','Show','Always',remap=[('Data',count_handle)]))
+
+    keys=[]
+    def key(caption,command,bounds):
+        width,height=map(int,bounds.split()[2:])
+        face=f'preset-key-{width}-{height}.png'
+        keys.append(ui.entry('Search key '+caption,'Button',ui.button_data(face,face,command,128),
+                             bounds,'Yes','Show','Always',remap=[('Data',search_command)]))
+        keys.append(c.label('Search key caption '+caption,caption,bounds,21,'fff4f3ef',
+                            align='horizontallyCentred verticallyCentred'))
+
+    for line,letters in enumerate(('1234567890','QWERTYUIOP','ASDFGHJKL',"ZXCVBNM'",'-_/+.!?&()')):
+        for col,letter in enumerate(letters):
+            key(letter,ord(letter),f'{8+122*col} {64+46*line} 112 40')
+    key('SPACE',32,'8 310 436 52')
+    key('CLEAR',127,'456 310 200 52')
+    key('BACKSPACE',8,'668 310 304 52')
+    keys.append(entry(b['ui.presets.searchOpen'],'PresetSearchDone',[
+        c.label('caption','DONE','0 0 232 52',21,'fff4f3ef',align='horizontallyCentred verticallyCentred')],
+        '984 310 232 52',toggle('Data'),background='ff212225'))
+    c.define('PresetSearchKeyboard',keys,[])
+    nodes.append(ui.entry('Preset search keyboard','PresetSearchKeyboard',
+                          ui.obj(('version',1),('handleName','Data')),'0 0 1232 376',
+                          'Children','Show','Always',invalidating=[keyboard_gate,categories_closed]))
+
+    choices=c.params[b['browser.category']]['choices']
+    category_nodes=[c.label('Category instructions','Tap to add or remove categories.',
+                            '8 0 1216 28',16,'ffb8bac0')]
+    for index,name in enumerate(choices):
+        col,line=divmod(index,5)
+        bounds=f'{248*col} {32+46*line} 240 40'
+        face='preset-key-240-40.png'
+        caption='All / Clear' if index==0 else name
+        category_nodes.append(ui.entry('Category toggle '+name,'Button',
+                                       ui.button_data(face,face,index+1,len(choices)+1),
+                                       bounds,'Yes','Show','Always',
+                                       remap=[('Data',f'Parameter {b["browser.categoryCommand"]}')]))
+        category_nodes.append(c.label('Category caption '+name,caption,bounds,18,'fff4f3ef',
+                                      align='horizontallyCentred verticallyCentred'))
+    category_nodes.append(c.label('Category selection title','SELECTED','8 262 1000 22',13,'ffb8bac0'))
+    category_nodes.append(ui.entry('Selected category names','Label',
+                                   ui.label_data('Value','fff4f3ef',18,'left verticallyCentred'),
+                                   '8 281 1000 32','No','Show','Always',
+                                   remap=[('Data',f'Parameter {b["browser.categorySummary"]}')]))
+    category_nodes.append(entry(b['ui.presets.categoriesOpen'],'PresetCategoriesDone',[
+        c.label('caption','DONE','0 0 200 40',21,'fff4f3ef',align='horizontallyCentred verticallyCentred')],
+        '1024 270 200 40',toggle('Data'),background='ff212225'))
+    c.define('PresetCategoriesPicker',category_nodes,[])
+    nodes.append(ui.entry('Preset categories picker','PresetCategoriesPicker',
+                          ui.obj(('version',1),('handleName','Data')),'0 64 1232 318',
+                          'Children','Show','Always',invalidating=['IndexedEnabling/1/2/'+categories_open]))
+
+    c.define('PresetListPanel',nodes,[],background='ff141517')
     height=470 if c.page.get('main_overview') else 438
-    panel=ui.entry('Preset dropdown','PresetListPanel',ui.obj(('version',1),('handleName','Data')),f'24 150 1232 {height}','No','Show','Always',remap=[('Data','Parameter 0')],invalidating=['IndexedEnabling/1/2/'+open_handle])
-    c.children.append(panel)
+    c.children.append(ui.entry('Preset dropdown','PresetListPanel',ui.obj(('version',1),('handleName','Data')),
+                               f'24 150 1232 {height}','Children','Show','Always',
+                               remap=[('Data',open_handle)],invalidating=['IndexedEnabling/1/2/'+open_handle]))
 
 
 def assets(out,font):
-    theme.dropdown_art((400,48)).save(out/'browser-cell.png')
+    theme.dropdown_art((1158,42)).save(out/'browser-cell.png')
+    thumb=Image.new('RGBA',(32,60),'#747882')
+    ImageDraw.Draw(thumb).rounded_rectangle((1,1,30,58),radius=7,fill='#c3c6ce')
+    thumb.save(out/'preset-scroll-thumb.png')
+    for size in ((112,40),(436,52),(200,52),(304,52),(240,40)):
+        theme.dropdown_art(size).save(out/f'preset-key-{size[0]}-{size[1]}.png')
     strip=Image.new('RGBA',(100,48*127))
     for frame in range(127):
         # Keep the readout above this small slider unobscured. Its metal rail

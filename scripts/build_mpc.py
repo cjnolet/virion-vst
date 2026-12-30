@@ -168,6 +168,9 @@ def main():
          ROOT/'tests/preset_library_order_test.cpp',
          '-o',ROOT/'build/preset-library-order-test'])
     run([ROOT/'build/preset-library-order-test'],environment=testenv)
+    run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/preset_browser_test.cpp',
+         ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/preset-browser-test'])
+    run([ROOT/'build/preset-browser-test'],environment=testenv)
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/key_mode_adapter_test.cpp','-o',ROOT/'build/key-mode-adapter-test'])
     run([ROOT/'build/key-mode-adapter-test'],environment=testenv)
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/poly_glide_bank_test.cpp',

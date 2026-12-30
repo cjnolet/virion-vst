@@ -933,11 +933,13 @@ def generate_header(parameters):
         lines.append(f'inline constexpr std::array<unsigned,{len(options)}> kTIMatrix{name.title()}Codes{{'+
                      ','.join(str(code) for code,_ in options)+'};')
     if 'browser.category' in byid:
-        for key,cpp in [('category','Category'),('page','Page'),('previous','Previous'),('next','Next'),('current','Current'),('count','Count'),('status','Status')]:
+        for key,cpp in [('category','Category'),('page','Page'),('previous','Previous'),('next','Next'),('current','Current'),('count','Count'),('status','Status'),('scroll','Scroll'),('searchCommand','SearchCommand'),('searchText','SearchText'),('categories','Categories'),('categoryCommand','CategoryCommand'),('categorySummary','CategorySummary')]:
             lines.append(f'constexpr int kBrowser{cpp}Index={byid["browser."+key]};')
         lines.append('inline constexpr std::array<int,21> kBrowserRows{'+','.join(str(byid[f'browser.row.{i}']) for i in range(21))+'};')
         lines.append('inline constexpr std::array<int,21> kBrowserLoads{'+','.join(str(byid[f'browser.load.{i}']) for i in range(21))+'};')
         lines.append(f'constexpr int kBrowserCommandIndex={byid["browser.command"]};')
+        lines.append(f'constexpr int kBrowserSearchOpenIndex={byid["ui.presets.searchOpen"]};')
+        lines.append(f'constexpr int kBrowserCategoriesOpenIndex={byid["ui.presets.categoriesOpen"]};')
     lines+=['constexpr int kArpPatternIndex='+str(byid['arpeggiator.pattern'])+';',
             'inline constexpr std::array<int,96> kArpStepParameters{'+','.join(str(byid[f'arpStep{i}.{field}']) for i in range(32) for field in ['length','velocity','enabled'])+'};',
             'inline constexpr std::array<int,32> kArpVelocityKnobParameters{'+','.join(str(byid[f'ui.arp.velocity.{i}']) for i in range(32))+'};']
@@ -1354,6 +1356,19 @@ def main():
         if identity=='pan':
             host_name='Patch Pan'
         if host_name and host_name!=parameter['name']:parameter['hostName']=host_name
+    # A fixed browser surface, independent of catalogue size. Reuse the existing
+    # row readbacks/load actions; never add a parameter per preset or keyboard key.
+    for identity,name,kind,maximum in [('browser.scroll','Preset Scroll','float',1),
+            ('browser.searchCommand','Preset Search Key','int',127),
+            ('browser.searchText','Preset Search Text','int',1048575),
+            ('ui.presets.searchOpen','Preset Search Keyboard','bool',1),
+            ('browser.categories','Preset Categories','int',16777215),
+            ('browser.categoryCommand','Preset Category Toggle','int',25),
+            ('browser.categorySummary','Selected Categories','int',16777215),
+            ('ui.presets.categoriesOpen','Preset Category Picker','bool',1)]:
+        if not any(p['id']==identity for p in parameters):
+            parameters.append(dict(id=identity,name=name,kind=kind,min=0,max=maximum,
+                                   default=0,scale=1,unit='',readonly=True))
     schema.write_text(json.dumps(parameters,indent=2)+'\n');generate_header(parameters)
     print(f'{len(fields)} native fields, {len(parameters)} total parameters; every native field bound.')
 

@@ -1,0 +1,146 @@
+#define VIRION_ADAPTER_TEST
+#include "../mpc/Virion/src/Virion.cpp"
+#include "allocation_probe.hpp"
+#include <iostream>
+
+namespace {
+void check(bool ok,const char* message) {
+    if(!ok){std::cerr<<"FAIL: "<<message<<'\n';std::exit(1);}
+}
+std::string lower(std::string text) {
+    for(auto& ch:text)if(ch>='A' && ch<='Z')ch=char(ch-'A'+'a');
+    return text;
+}
+}
+int main() {
+    {
+        VirionPresetLibrary library;
+        for(int i=0;i<8192;++i) {
+            char title[48];std::snprintf(title,sizeof(title),"USER: preset-%04d",i);
+            library.entries.push_back({title,{},true,{}});
+            library.categories[0].insert(library.categories[0].begin(),i);
+        }
+        library.sortCategories();
+        library.categories[3]={0,1,2};library.categories[4]={1,2,3};
+        VirionPresetSearch search;search.prepare(library);
+        const auto last=search.update(0,1);
+        check(last && last->count==8192 && last->rows[6]==8192 && last->rows[7]==0,
+              "8192 presets use the same fixed 21 row bindings and seven visible rows");
+        static_assert(sizeof(VirionPresetSearch::View)<=128,"audio receives a bounded viewport, not the catalogue");
+        const auto combined=search.update((1u<<2)|(1u<<3),0);
+        check(combined && combined->count==4 && combined->rows[0]==1 && combined->rows[3]==4,
+              "multiple categories form an alphabetical union without duplicated presets");
+        for(char ch:std::string("PrEsEt-000"))check(search.type(unsigned(ch)),"query input is queued");
+        const auto matches=search.update(0,0);
+        check(matches && matches->count==10 && matches->top==0,
+              "search is case-insensitive and preserves the requested viewport");
+        check(search.type(127),"Clear queued");
+        for(int i=0;i<60;++i)check(search.type('A'),"bounded text input queued");
+        search.update(0,0);
+        check(search.text().size()==VirionPresetSearch::maxText,"query length is bounded");
+    }
+    AEffect effect{};
+    auto plugin=std::make_unique<Virion>(false,false);
+    effect.object=plugin.get();plugin->effect_=&effect;
+    plugin->host_=[](AEffect* instance,VstInt32 opcode,VstInt32 index,VstIntPtr,void*,float value)->VstIntPtr {
+        if(opcode==audioMasterVersion)return 2400;
+        if(opcode==audioMasterAutomate && (index==kBrowserSearchTextIndex || index==kBrowserSearchCommandIndex))
+            static_cast<Virion*>(instance->object)->setNormalised(index,value);
+        return 1;
+    };
+    plugin->set(kEngineThreadIndex,0);plugin->prepare(48000,32);
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    mpc::ProcessContext ctx;ctx.outputs=outputs;ctx.numOutputs=2;ctx.numFrames=32;ctx.sampleRate=48000;
+    const auto pump=[&](auto ready) {
+        for(unsigned attempt=0;attempt<1500;++attempt) {
+            allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+            plugin->process(ctx);allocation_probe::trackAllocations=false;
+            check(allocation_probe::allocations==0,"browser processing never allocates on audio");
+            if(ready())return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return false;
+    };
+    VirionPresetLibrary reference;reference.load();
+    auto order=reference.categories[0];
+    std::stable_sort(order.begin(),order.end(),[&](int a,int b) {
+        return VirionPresetLibrary::searchTitle(reference.entries[size_t(a)])<
+               VirionPresetLibrary::searchTitle(reference.entries[size_t(b)]);
+    });
+    plugin->set(kUIBrowserOpenIndex,1);
+    check(pump([&]{
+        if(plugin->getInt(kBrowserCountIndex)!=256)return false;
+        for(size_t row=0;row<kBrowserRows.size();++row)
+            if(plugin->getInt(kBrowserRows[row])!=order[row]+1)return false;
+        return true;
+    }),
+          "the list opens in alphabetical order and counts all factory presets");
+    check(plugin->displayText(kBrowserCountIndex)=="256 presets","total preset count is visible");
+    std::string previous;
+    for(const auto index:kBrowserRows) {
+        const auto title=lower(plugin->displayText(index));
+        check(previous<=title,"preset names sort alphabetically, independently of category/bank prefixes");previous=title;
+    }
+    const auto toggle=[&](int category){plugin->set(kBrowserCategoryCommandIndex,float(category+1));};
+    const auto& names=plugin->param(kBrowserCategoryIndex).choices;
+    const int lead=int(std::find(names.begin(),names.end(),"Lead")-names.begin());
+    const int bass=int(std::find(names.begin(),names.end(),"Bass")-names.begin());
+    std::array<bool,256> included{};
+    for(const int category:{lead,bass})for(const int program:reference.categories[size_t(category)])included[size_t(program)]=true;
+    const auto unionCount=int(std::count(included.begin(),included.end(),true));
+    toggle(lead);toggle(bass);
+    const auto mask=(1u<<(lead-1))|(1u<<(bass-1));
+    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==unionCount;}),"Lead and Bass can be selected together");
+    check(uint32_t(plugin->getInt(kBrowserCategoriesIndex))==mask && plugin->displayText(kBrowserCategoriesIndex)=="2 selected",
+          "one mask stores all selected categories and the header reports the selection");
+    const auto project=plugin->internalSaveState();toggle(0);
+    check(plugin->internalLoadState(project.data(),project.size()),"category selection project restores");
+    check(uint32_t(plugin->getInt(kBrowserCategoriesIndex))==mask,"multiple categories survive project recall");
+    check(uint32_t(plugin->getInt(kBrowserCategorySummaryIndex))==mask,
+          "the category summary reflects the restored selection before the first display tick");
+    plugin->set(kBrowserCategoriesIndex,16777215.f);
+    check(plugin->getInt(kBrowserCategoriesIndex)==16777215,"all24category bits retain exact values through normalized VST storage");
+    toggle(0);
+    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==256;}),"All clears the category selection");
+    const auto key=[&](unsigned value) {
+        plugin->set(kBrowserSearchCommandIndex,float(value));
+        check(plugin->getInt(kBrowserSearchCommandIndex)==0,"keyboard command rearms for repeated keys");
+    };
+    for(const auto ch:std::string("hYpErLd"))key(unsigned(ch));
+    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==1 && plugin->displayText(kBrowserRows[0])=="HyperLd QR";}),
+          "case-insensitive substring search finds the original HyperLd preset");
+    check(plugin->displayText(kBrowserCountIndex)=="1 of 256 presets","filtered and total counts are visible");
+    check(plugin->displayText(kBrowserSearchTextIndex)=="hYpErLd","search box displays entered text");
+    key('~');
+    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==0 && plugin->getInt(kBrowserRows[0])==0;}),
+          "zero matches clears the visible rows");
+    key(8);
+    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==1;}),"Backspace restores matches");
+    key(127);
+    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==256;}),"Clear restores the complete list");
+    plugin->set(kBrowserScrollIndex,1);
+    check(pump([&]{return plugin->getInt(kBrowserRows[6])>0 && plugin->getInt(kBrowserRows[7])==0;}),
+          "scrollbar reaches the final seven presets without creating row parameters");
+    const int expected=plugin->getInt(kBrowserRows[6])-1;
+    plugin->set(kBrowserLoads[6],1);
+    check(pump([&]{return plugin->currentProgram()==expected;}),"scroll selection loads the displayed preset");
+    check(!plugin->getBool(kUIBrowserOpenIndex),"a valid row selection closes the browser");
+    check(pump([&]{return plugin->get(kBrowserScrollIndex)==1.f && plugin->getInt(kBrowserRows[7])==0;}),
+          "loading a preset retains the scroll position");
+    // Searching and scrolling preserve the complete imported Patch until an
+    // explicit row selection. Empty categories remain safe and show zero.
+    const auto patch=plugin->audiblePatch();key('H');key('H');
+    check(pump([&]{return plugin->displayText(kBrowserSearchTextIndex)=="HH";}),"consecutive identical characters are retained");
+    check(virion::samePatch(patch,plugin->audiblePatch()),"searching does not edit the sounding Patch");
+    key(127);plugin->set(kBrowserCategoryIndex,1);
+    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==0;}),"empty user category has zero presets");
+    plugin->set(kBrowserCategoryIndex,0);plugin->set(kBrowserScrollIndex,0);
+    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==256 && plugin->getInt(kBrowserRows[7])>0 &&
+                        plugin->displayText(kBrowserSearchTextIndex)=="Search presets...";}),
+          "the complete list is restored after clearing the filter");
+    std::cout<<"PASS: alphabetical scroll, query/edit/clear/repeat, empty/category counts, displayed selection, no audio allocations\n";
+    std::cout<<"BROWSER {\"browser_count\":"<<std::quoted(plugin->displayText(kBrowserCountIndex))
+             <<",\"search_text\":"<<std::quoted(plugin->displayText(kBrowserSearchTextIndex))<<",\"browser_rows\":[";
+    for(size_t row=0;row<VirionPresetSearch::visibleRows;++row){if(row)std::cout<<',';std::cout<<std::quoted(plugin->displayText(kBrowserRows[row]));}
+    std::cout<<"]}\n";
+}

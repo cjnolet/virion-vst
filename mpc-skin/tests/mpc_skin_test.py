@@ -485,10 +485,10 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertEqual(data.get('imageType'),'Regular','Signal curves must use native geometry')
                 # Preset rows retain one shared flat face; it is chrome,
                 # independent of every waveform/filter/LFO display.
-                max_width=400 if cd['name']=='cell background' else 64
+                max_width=1158 if cd['name']=='cell background' else 64
                 if cd['name']=='cell background':
                     self.assertEqual(data['image'],'browser-cell.png')
-                    self.assertEqual(bounds[2:],(400,48))
+                    self.assertEqual(bounds[2:],(1158,42))
                 self.assertLessEqual(bounds[2],max_width)
                 self.assertLessEqual(bounds[3],48)
                 with Image.open(PROJECT/'skins'/data['image']) as image:
@@ -498,8 +498,13 @@ class MpcSkinTests(unittest.TestCase):
                 for key in ('onImage','offImage'):
                     with Image.open(PROJECT/'skins'/data[key]) as image:self.assertEqual(image.size,bounds[2:])
             elif cd['type']=='Slider':
-                self.assertEqual(data['sliderType'],'ColourBar')
-                self.assertNotIn('thumbImage',data);self.assertNotIn('revealedImage',data)
+                if cd['name']=='Preset scrollbar':
+                    self.assertEqual(data['sliderType'],'TrackAndThumb')
+                    self.assertEqual(data['direction'],'Vertical')
+                    self.assertEqual(data['handleName'],'Invert/Data')
+                else:
+                    self.assertEqual(data['sliderType'],'ColourBar')
+                    self.assertNotIn('thumbImage',data);self.assertNotIn('revealedImage',data)
         self.assertGreater(buttons,0,'Native Button icons remain required by the SDK')
 
     def test_choice_panels_have_native_labels_real_bindings_and_complete_pagination(self):
@@ -829,15 +834,96 @@ class MpcSkinTests(unittest.TestCase):
         self.assertFalse(any(n['componentData']['name'].endswith('cutoff resonance editor') for n in self._components()))
         self.assertNotIn('filter-touch.png',self._image_references())
 
-    def test_main_has_both_filter_pairs_and_browser_uses_three_columns(self):
+    def test_native_tab_presets_use_shared_scroll_search_and_count_bindings(self):
+        byid={parameter['id']:index for index,parameter in enumerate(self.params)}
+        panel=self.defs['PresetListPanel']['componentsData']
+        nodes={node['componentData']['name']:node for node in panel}
+
+        def data_binding(identity):
+            return [{'key':'Data','value':f'Parameter {byid[identity]}'}]
+
+        def gates(node):
+            return node['bounds']['additionalInvalidatingHandles']
+
+        search=f'Parameter {byid["ui.presets.searchOpen"]}'
+        categories=f'Parameter {byid["ui.presets.categoriesOpen"]}'
+        opened=f'Parameter {byid["ui.presets.open"]}'
+        count=f'Parameter {byid["browser.count"]}'
+        list_gates=[f'IndexedEnabling/0/2/{search}',f'IndexedEnabling/0/2/{categories}']
+        self.assertEqual(self.params[byid['browser.count']]['max'],32767)
+        self.assertEqual(gates(nodes['No search matches']),
+                         list_gates+[f'IndexedEnabling/0/32768/{count}'])
+        scroll=nodes['Preset scrollbar']
+        self.assertEqual(scroll['componentData']['type'],'Slider')
+        self.assertEqual(scroll['componentData']['data']['direction'],'Vertical')
+        self.assertEqual(scroll['handle remapping']['map'],data_binding('browser.scroll'))
+        self.assertEqual(gates(scroll),list_gates+[f'RangedEnabling/8/32767/32768/{count}'])
+        self.assertEqual(gates(nodes['Preset search keyboard']),
+                         [f'IndexedEnabling/1/2/{search}',f'IndexedEnabling/0/2/{categories}'])
+        self.assertEqual(gates(nodes['Preset categories picker']),
+                         [f'IndexedEnabling/1/2/{categories}'])
+
+        rows=[node for node in panel if node['componentData']['name'].startswith('BrowserRow')]
+        self.assertEqual(len(rows),7)
+        self.assertNotIn('Browser-previous',nodes)
+        self.assertNotIn('Browser-next',nodes)
+        for row,node in enumerate(rows):
+            identity=f'browser.row.{row}'
+            key=f'BrowserRow{row}'
+            self.assertEqual(node['componentData']['name'],key)
+            self.assertEqual(node['handle remapping']['map'],data_binding(identity))
+            self.assertEqual(gates(node),[f'NonZero/Parameter {byid[identity]}',*list_gates])
+            actions=self.defs[key]['actions']
+            self.assertEqual(len(actions),2)
+            self.assertEqual({action['handler'] for action in actions},{'Toggle Switch'})
+            self.assertEqual({action['handleName'] for action in actions},
+                             {f'Parameter {byid[f"browser.load.{row}"]}'})
+
+        keys=[node for node in self.defs['PresetSearchKeyboard']['componentsData']
+              if node['componentData']['type']=='Button']
+        key_codes={node['componentData']['name']:node['componentData']['data']['buttonId'] for node in keys}
+        self.assertGreater(len(keys),40)
+        self.assertEqual(len(set(key_codes.values())),len(keys))
+        self.assertEqual([key_codes[f'Search key {label}'] for label in ('SPACE','BACKSPACE','CLEAR')],
+                         [32,8,127])
+        for key in keys:
+            self.assertEqual(key['handle remapping']['map'],data_binding('browser.searchCommand'))
+            self.assertEqual(key['componentData']['data']['numButtonsInGroup'],128)
+
+        self.assertEqual(sum(p['id'].startswith('browser.row.') for p in self.params),21)
+        self.assertEqual(sum(p['id'].startswith('browser.load.') for p in self.params),21)
+        self.assertEqual({p['id'] for p in self.params if p['id'].startswith('browser.search')},
+                         {'browser.searchCommand','browser.searchText'})
+        self.assertEqual(nodes['Browser preset count']['handle remapping']['map'],data_binding('browser.count'))
+        closed_count=next(node for node in self.defs['BrowserCurrent']['componentsData']
+                          if node['componentData']['name']=='Preset count')
+        self.assertEqual(closed_count['handle remapping']['map'],data_binding('browser.count'))
+        self.assertEqual(gates(closed_count),[f'IndexedEnabling/0/2/{opened}'])
+
+        picker={node['componentData']['name']:node for node in self.defs['PresetCategoriesPicker']['componentsData']}
+        buttons=[node for node in picker.values() if node['componentData']['type']=='Button']
+        self.assertEqual(len(buttons),25)
+        self.assertEqual([node['componentData']['data']['buttonId'] for node in buttons],list(range(1,26)))
+        for button in buttons:
+            self.assertEqual(button['handle remapping']['map'],data_binding('browser.categoryCommand'))
+            self.assertEqual(button['componentData']['data']['numButtonsInGroup'],26)
+        self.assertEqual(picker['Selected category names']['handle remapping']['map'],
+                         data_binding('browser.categorySummary'))
+        for dialog,opener,handle in (('PresetSearchDone','PresetSearchBox',search),
+                                     ('PresetCategoriesDone','BrowserCategory',categories)):
+            self.assertEqual({action['handleName'] for action in self.defs[opener]['actions']},{handle})
+            self.assertEqual({action['handleName'] for action in self.defs[dialog]['actions']},{'Data'})
+        self.assertFalse(any(p['id'].startswith('browser.category.') for p in self.params))
+
+    def test_main_has_both_filter_pairs_and_browser_uses_scrollable_rows(self):
         main=next(p for p in self.layout if p['section']=='MAIN')
         byid={p['id']:i for i,p in enumerate(self.params)}
         knobs={s['index'] for s in main['slots'] if s['style']=='mainfilter'}
         self.assertEqual(knobs,{byid[k] for k in ['cutoffHz','resonanceQ','cutoff2Hz','resonance2Q']})
         self.assertFalse(any(self.params[s['index']]['id'].startswith('macro.') for s in main['slots']))
         rows=[s for s in main['slots'] if self.params[s['index']]['id'].startswith('browser.load.')]
-        self.assertEqual(len(rows),21)
-        self.assertEqual(len({s['x'] for s in rows}),3)
+        self.assertEqual(len(rows),7)
+        self.assertEqual(len({s['x'] for s in rows}),1)
         self.assertEqual(len({s['y'] for s in rows}),7)
 
     def test_osc_opens_with_the_three_source_overview_then_individual_sources(self):
@@ -2811,10 +2897,8 @@ class MpcSkinTests(unittest.TestCase):
         self.assertNotIn('ui.graphRequest.lfos',published)
         for channel in range(2):
             self.assertTrue({f'lfo{channel}.waveform',f'ui.lfo{channel}.waveform',mpc_graphics.end_key('lfo',channel)}<=published)
-        self.assertTrue({'browser.previous','browser.next'} <= published)
         self.assertFalse(any(identity.startswith('retired.parameter.') for identity in published))
         self.assertFalse(any(re.match(r'(?:ui\.choice\.)?mod\d+\.',identity) for identity in published))
-        self.assertTrue({f'browser.load.{row}' for row in range(21)} <= published)
         for slot in range(6):
             for identity in [f'ui.tiMatrix.{slot}.{field}' for field in ('source','dest0','dest1','dest2')]+[
                              f'matrix{slot}.source',*(f'matrix{slot}.target{leg}.destination' for leg in range(3))]:
@@ -2892,6 +2976,19 @@ class MpcSkinTests(unittest.TestCase):
                          ui.dump_json(canonical_scene(old_tui,old_mapping)))
         self.assertEqual(canonical_links(new_links,new_mapping),canonical_links(old_links,old_mapping))
 
+        browser_ids={self.params[i]['id'] for i in new_mapping
+                     if self.params[i]['id'].startswith(('browser.','ui.presets.'))}
+        expected_browser_ids={'browser.current','browser.count','ui.presets.open',
+                              'browser.scroll','browser.searchCommand','browser.searchText',
+                              'browser.categories','browser.categoryCommand','browser.categorySummary',
+                              'ui.presets.searchOpen','ui.presets.categoriesOpen'}
+        expected_browser_ids.update(f'browser.{kind}.{row}' for kind in ('row','load') for row in range(7))
+        self.assertEqual(browser_ids,expected_browser_ids)
+        for row in new_links['Screen Mode Q-Links']['map']:
+            for index in row['Q-Links'].values():
+                if index>=0:
+                    self.assertNotIn(self.params[index]['id'],browser_ids)
+
         order=[(GROUPS.index(group(self.params[i])),i!=0,host_name(self.params[i]).casefold(),i)
                for i in new_mapping]
         self.assertEqual(order,sorted(order))
@@ -2901,7 +2998,7 @@ class MpcSkinTests(unittest.TestCase):
             'filterCutoffLink':'Filter','lfo0.rateHz':'LFO','ui.lfo1.waveform':'LFO',
             'ui.arp.velocity.0':'Arp','ui.choice.arpeggiator.mode.open':'Arp',
             'effects.frequencyShiftHz':'FX','ui.fx.details':'FX','matrix0.source':'Matrix',
-            'keyMode':'Settings','browser.category':'Presets','visual.settings.health':'Editor',
+            'keyMode':'Settings','browser.categories':'Presets','visual.settings.health':'Editor',
         }.items():
             self.assertEqual(actual[identity],expected,identity)
 

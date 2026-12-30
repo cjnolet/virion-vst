@@ -596,12 +596,19 @@ and sustain slope sit beside the AMP ADSR knobs on ENV.
 
 Predefined choice lists open explicit option panels with radio buttons and native captions, page buttons for
 long lists, and a × close button. These replace the stock MenuOverlay editor, which
-showed blank pages on the MPC XL. Touch behavior still needs hardware verification. MAIN's preset grid shows 21 names in three columns, sorted alphabetically by preset name (case-insensitive), with
-Previous / Next controls. The original program indices remain stable. Browser
-controls are for browsing and stay outside MPC automation. Arp step toggles
-and the extra delay control use touch.
+showed blank pages on the MPC XL. Arp step toggles and the extra delay control
+use touch.
 
 ## Presets and user files
+
+Tap **PRESET** on MAIN to open the alphabetical list. Drag the scrollbar to
+browse the results, or tap the search field to bring up the on-screen keyboard.
+Search matches part of a preset name regardless of capitalization. Tap
+**CATEGORIES** to select several categories at once. A preset matches if its
+tags include any selected category and its name matches the search. **All**
+clears the category filter, and **Clear** empties the search. The count shows
+how many presets match. Tap a result to load it. The browser controls stay
+outside MPC automation.
 
 Both EDM banks are included: **256 factory presets**. Category filtering uses
 the category metadata in each Virus preset. Imported TI sounds are approximate

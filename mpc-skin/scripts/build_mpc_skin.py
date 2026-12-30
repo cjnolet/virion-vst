@@ -1279,7 +1279,7 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding):
     files=[f'{n:02d}-{p["section"].lower()}-screen.png' for n,p in visible]
     popup=mpc_browser_preview.render(skins,out,params,actual,font)
     if popup:
-        cards+=f'<button onclick="show({len(files)})">PRESET GRID</button>';files.append(popup)
+        cards+=f'<button onclick="show({len(files)})">PRESET BROWSER</button>';files.append(popup)
     names=json.dumps(files)
     (out/'index.html').write_text(f'''<!doctype html><meta charset="utf-8"><title>Virion MPC skin previews</title>
 <style>body{{background:#111214;color:#eee;font:16px system-ui;margin:20px}}button{{background:#26282d;color:#eee;border:1px solid #555;padding:12px;margin:3px;cursor:pointer}}button.active{{background:#a21931}}img{{width:100%;max-width:1280px;display:block;margin:20px auto}}nav{{max-width:1280px;margin:auto}}p{{max-width:1280px;margin:12px auto}}</style>

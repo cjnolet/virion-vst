@@ -1,0 +1,92 @@
+#pragma once
+#include "PresetLibrary.hpp"
+#include <dsp_lab/rt_spsc_queue.hpp>
+#include <mutex>
+#include <optional>
+#include <cmath>
+
+// Virion browser semantics. Text commands have one serialized UI producer;
+// the display worker consumes them and owns all string matching/allocation.
+class VirionPresetSearch {
+public:
+    static constexpr size_t visibleRows=7, rowBindings=21, maxText=48;
+    struct View {
+        std::array<int,rowBindings> rows{};
+        int count=0,top=0;
+        unsigned textRevision=0;
+    };
+    void prepare(const VirionPresetLibrary& library) {
+        titles_.reserve(library.entries.size());
+        for(const auto& entry:library.entries)titles_.push_back(VirionPresetLibrary::searchTitle(entry));
+        order_=library.categories[0];
+        std::stable_sort(order_.begin(),order_.end(),[&](int a,int b){return titles_[size_t(a)]<titles_[size_t(b)];});
+        categoryMasks_.resize(library.entries.size());
+        for(unsigned category=1;category<library.categories.size();++category)
+            for(const auto program:library.categories[category])categoryMasks_[size_t(program)]|=1u<<(category-1);
+        matches_.reserve(library.entries.size());
+    }
+    // UI command only: ASCII 32..126, Backspace=8, Clear=127. Commands are
+    // not automated or replayed from chunks. A bounded queue never blocks.
+    bool type(unsigned command) noexcept {
+        if(command!=8 && (command<32 || command>127))return false;
+        auto* slot=commands_.tryReserve();
+        if(!slot)return false;
+        *slot=command;commands_.publish();return true;
+    }
+    std::string text() const {
+        std::lock_guard<std::mutex> guard(textMutex_);
+        return displayText_;
+    }
+    std::optional<View> update(uint32_t categories,float scroll,bool force=false,bool reset=false) {
+        bool edited=reset && !query_.empty();
+        if(reset)query_.clear();
+        while(const auto* command=commands_.tryPeek()) {
+            const auto value=*command;commands_.consume();
+            if(reset)continue;
+            if(value==127) {edited=edited || !query_.empty();query_.clear();}
+            else if(value==8) {if(!query_.empty()){query_.pop_back();edited=true;}}
+            else if(query_.size()<maxText){query_+=char(value);edited=true;}
+        }
+        categories&=0xffffffu;
+        const bool categoryChanged=categories!=categories_;
+        if(edited) {
+            std::lock_guard<std::mutex> guard(textMutex_);
+            displayText_=query_;
+            textRevision_=(textRevision_+1)%1048576;
+        }
+        if(edited || categoryChanged) {
+            auto needle=query_;
+            for(auto& ch:needle)if(ch>='A' && ch<='Z')ch=char(ch-'A'+'a');
+            matches_.clear();
+            // List order uses the title alone; the MPC host catalogue retains
+            // its category-prefixed names and original program identities.
+            for(const auto program:order_)
+                if((!categories || (categoryMasks_[size_t(program)]&categories)) &&
+                        titles_[size_t(program)].find(needle)!=std::string::npos)matches_.push_back(program);
+            categories_=categories;
+        }
+        scroll=std::isfinite(scroll)?std::clamp(scroll,0.f,1.f):0.f;
+        if(!force && initialized_ && !edited && !categoryChanged && scroll==scroll_)return {};
+        initialized_=true;scroll_=scroll;
+        View view;view.count=int(matches_.size());view.textRevision=textRevision_;
+        const auto maximum=matches_.size()>visibleRows?matches_.size()-visibleRows:0;
+        view.top=int(std::lround(scroll*float(maximum)));
+        for(size_t row=0;row<view.rows.size();++row) {
+            const auto offset=size_t(view.top)+row;
+            if(offset<matches_.size())view.rows[row]=matches_[offset]+1;
+        }
+        return view;
+    }
+private:
+    dsp_lab::rt::SpscQueue<unsigned,256> commands_;
+    std::vector<std::string> titles_;
+    std::vector<uint32_t> categoryMasks_;
+    std::vector<int> order_,matches_;
+    std::string query_;
+    mutable std::mutex textMutex_;
+    std::string displayText_;
+    uint32_t categories_=0xffffffffu;
+    unsigned textRevision_=0;
+    float scroll_=-1;
+    bool initialized_=false;
+};
