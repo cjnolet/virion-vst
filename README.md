@@ -1,8 +1,13 @@
-# FreqHeads Virion
+<h1 align="center">
+  <img src="mpc-skin/assets/virion-logo.png" alt="FreqHeads Virion" width="520" />
+</h1>
 
-Virion is a native synthesizer inspired by the Access Virus TI. It plays and
-converts Virus TI presets and uses one C++17 synthesis engine for its plugin
-targets. The repository is [freqheads/virion-vst](https://github.com/freqheads/virion-vst).
+Virion brings the character of the Access Virus TI2 to x86 and ARM with a ground-up
+native rewrite of its synthesis engine. DSP emulators like OsTIrus spend part
+of the CPU budget reproducing the original processor's instructions in
+software. Virion is designed to spread synthesis work efficiently across
+threads and cores, with the goal of leaving more headroom for the rest of your
+session.
 
 ## Plugin platforms
 
