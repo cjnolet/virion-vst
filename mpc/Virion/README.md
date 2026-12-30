@@ -637,6 +637,9 @@ use touch.
 
 Tap **PRESET** on MAIN to open the alphabetical list. Drag the scrollbar to
 browse the results, or tap the search field to bring up the on-screen keyboard.
+Tap **#+=** for punctuation and **ABC** to return to the QWERTY layout.
+Use the arrows beside **PRESET** to load the previous or next matching preset.
+The arrows wrap at either end of the list.
 Search matches part of a preset name regardless of capitalization. Tap
 **CATEGORIES** to select several categories at once. A preset matches if its
 tags include any selected category and its name matches the search. **All**

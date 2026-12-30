@@ -483,16 +483,10 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertNotIn('filmStrip',data)
             elif cd['type']=='Image':
                 self.assertEqual(data.get('imageType'),'Regular','Signal curves must use native geometry')
-                # Preset rows retain one shared flat face; it is chrome,
-                # independent of every waveform/filter/LFO display.
-                max_width=1158 if cd['name']=='cell background' else 64
-                if cd['name']=='cell background':
-                    self.assertEqual(data['image'],'browser-cell.png')
-                    self.assertEqual(bounds[2:],(1158,42))
-                self.assertLessEqual(bounds[2],max_width)
+                self.assertLessEqual(bounds[2],64)
                 self.assertLessEqual(bounds[3],48)
                 with Image.open(PROJECT/'skins'/data['image']) as image:
-                    self.assertLessEqual(image.width,max_width);self.assertLessEqual(image.height,48)
+                    self.assertLessEqual(image.width,64);self.assertLessEqual(image.height,48)
             elif cd['type']=='Button':
                 buttons+=1
                 for key in ('onImage','offImage'):
@@ -501,7 +495,7 @@ class MpcSkinTests(unittest.TestCase):
                 if cd['name']=='Preset scrollbar':
                     self.assertEqual(data['sliderType'],'TrackAndThumb')
                     self.assertEqual(data['direction'],'Vertical')
-                    self.assertEqual(data['handleName'],'Invert/Data')
+                    self.assertRegex(data['handleName'],r'^Parameter \d+$')
                 else:
                     self.assertEqual(data['sliderType'],'ColourBar')
                     self.assertNotIn('thumbImage',data);self.assertNotIn('revealedImage',data)
@@ -856,8 +850,9 @@ class MpcSkinTests(unittest.TestCase):
         scroll=nodes['Preset scrollbar']
         self.assertEqual(scroll['componentData']['type'],'Slider')
         self.assertEqual(scroll['componentData']['data']['direction'],'Vertical')
-        self.assertEqual(scroll['handle remapping']['map'],data_binding('browser.scroll'))
-        self.assertEqual(gates(scroll),list_gates+[f'RangedEnabling/8/32767/32768/{count}'])
+        self.assertEqual(scroll['componentData']['data']['handleName'],f'Parameter {byid["browser.scroll"]}')
+        self.assertEqual(scroll['handle remapping']['map'],[])
+        self.assertEqual(gates(scroll),list_gates)
         self.assertEqual(gates(nodes['Preset search keyboard']),
                          [f'IndexedEnabling/1/2/{search}',f'IndexedEnabling/0/2/{categories}'])
         self.assertEqual(gates(nodes['Preset categories picker']),
@@ -865,6 +860,7 @@ class MpcSkinTests(unittest.TestCase):
 
         rows=[node for node in panel if node['componentData']['name'].startswith('BrowserRow')]
         self.assertEqual(len(rows),7)
+        self.assertNotIn('browser-cell.png',self._image_references())
         self.assertNotIn('Browser-previous',nodes)
         self.assertNotIn('Browser-next',nodes)
         for row,node in enumerate(rows):
@@ -873,14 +869,39 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(node['componentData']['name'],key)
             self.assertEqual(node['handle remapping']['map'],data_binding(identity))
             self.assertEqual(gates(node),[f'NonZero/Parameter {byid[identity]}',*list_gates])
+            self.assertEqual(node['bounds']['bounds'],f'0 {64+46*row} 1158 46')
+            self.assertEqual(node['bounds']['acceptsHWFocus'],'Yes')
+            label,divider=self.defs[key]['componentsData']
+            self.assertEqual([label['componentData']['type'],divider['componentData']['type']],
+                             ['Label','Separator'])
+            self.assertEqual(divider['bounds']['bounds'],'16 44 1135 1')
+            self.assertEqual(self.defs[key]['backgroundData']['unfocussed']['colour'],'00000000')
             actions=self.defs[key]['actions']
             self.assertEqual(len(actions),2)
             self.assertEqual({action['handler'] for action in actions},{'Toggle Switch'})
             self.assertEqual({action['handleName'] for action in actions},
                              {f'Parameter {byid[f"browser.load.{row}"]}'})
 
-        keys=[node for node in self.defs['PresetSearchKeyboard']['componentsData']
-              if node['componentData']['type']=='Button']
+        keyboard=self.defs['PresetSearchKeyboard']['componentsData']
+        keys=[node for node in keyboard if node['componentData']['name'].startswith('Search key ')]
+        mode=next(node for node in keyboard if node['componentData']['name']=='Search symbols')
+        self.assertEqual(mode['componentData']['type'],'Button')
+        self.assertEqual(mode['handle remapping']['map'],[{'key':'Data','value':'Local/2/presetSearchSymbols'}])
+        def check_touch_targets(dialog,caption_layer,buttons):
+            children=self.defs[dialog]['componentsData']
+            layer=self.defs[caption_layer]
+            self.assertTrue(layer['ignoreMousePresses'])
+            placed=next(i for i,node in enumerate(children) if node['componentData']['type']==caption_layer)
+            for button in buttons:
+                bounds=button['bounds']['bounds']
+                self.assertLess(placed,children.index(button))
+                self.assertTrue(any(node['bounds']['bounds']==bounds for node in layer['componentsData']))
+                self.assertFalse(any(node['componentData']['type']=='Label' and node['bounds']['bounds']==bounds
+                                     for node in children[children.index(button)+1:]))
+                face=button['componentData']['data']['offImage']
+                with Image.open(PROJECT/'skins'/face) as bitmap:
+                    self.assertLess(bitmap.getpixel((bitmap.width//2,bitmap.height//2))[3],16)
+        check_touch_targets('PresetSearchKeyboard','PresetKeyCaptions',[*keys,mode])
         key_codes={node['componentData']['name']:node['componentData']['data']['buttonId'] for node in keys}
         self.assertGreater(len(keys),40)
         self.assertEqual(len(set(key_codes.values())),len(keys))
@@ -889,6 +910,54 @@ class MpcSkinTests(unittest.TestCase):
         for key in keys:
             self.assertEqual(key['handle remapping']['map'],data_binding('browser.searchCommand'))
             self.assertEqual(key['componentData']['data']['numButtonsInGroup'],128)
+
+        key_positions={}
+        for key in keys:
+            command=key['componentData']['data']['buttonId']
+            bounds=tuple(map(int,key['bounds']['bounds'].split()))
+            key_positions[command]=bounds
+            x,y,w,h=bounds
+            self.assertGreaterEqual(h,60)
+            self.assertTrue(0<=x<x+w<=1232 and 0<=y<y+h<=390)
+        left_edges=[]
+        row_ys=[]
+        for letters in ('QWERTYUIOP','ASDFGHJKL','ZXCVBNM'):
+            positions=[key_positions[ord(letter)] for letter in letters]
+            self.assertEqual([x for x,_,_,_ in positions],sorted(x for x,_,_,_ in positions))
+            self.assertEqual(len({y for _,y,_,_ in positions}),1)
+            left_edges.append(positions[0][0])
+            row_ys.append(positions[0][1])
+        self.assertLess(left_edges[0],left_edges[1])
+        self.assertLess(left_edges[1],left_edges[2])
+        self.assertEqual(row_ys,sorted(set(row_ys)))
+        self.assertGreater(key_positions[8][0],key_positions[ord('M')][0])
+        self.assertEqual(key_positions[8][1],row_ys[2])
+        for which in range(2):
+            local_gate=f'IndexedEnabling/{which}/2/Local/2/presetSearchSymbols'
+            active=[tuple(map(int,node['bounds']['bounds'].split())) for node in [*keys,mode]
+                    if (not node['bounds'].get('additionalInvalidatingHandles')
+                        or local_gate in gates(node))]
+            active.append(tuple(map(int,next(node['bounds']['bounds'] for node in keyboard
+                                            if node['componentData']['type']=='PresetSearchDone').split())))
+            for i,(x,y,w,h) in enumerate(active):
+                for ax,ay,aw,ah in active[i+1:]:
+                    self.assertTrue(x+w<=ax or ax+aw<=x or y+h<=ay or ay+ah<=y,
+                                    ('Overlapping search keys',which,(x,y,w,h),(ax,ay,aw,ah)))
+
+        main={node['componentData']['name']:node for node in self._components()
+              if node['componentData']['name'] in ('Previous preset','BrowserCurrent','Next preset')}
+        dropdown=main['BrowserCurrent']
+        x,y,width,height=map(int,dropdown['bounds']['bounds'].split())
+        for name,command in (('Previous preset',1),('Next preset',2)):
+            button=main[name]
+            self.assertEqual(button['componentData']['type'],'Button')
+            self.assertEqual(button['componentData']['data']['buttonId'],command)
+            self.assertEqual(button['componentData']['data']['numButtonsInGroup'],128)
+            self.assertNotIn(command,key_codes.values())
+            self.assertEqual(button['handle remapping']['map'],data_binding('browser.searchCommand'))
+            bx,by,bw,bh=map(int,button['bounds']['bounds'].split())
+            self.assertEqual((by,bh),(y,height))
+            self.assertEqual(x-bx-bw if command==1 else bx-x-width,8)
 
         self.assertEqual(sum(p['id'].startswith('browser.row.') for p in self.params),21)
         self.assertEqual(sum(p['id'].startswith('browser.load.') for p in self.params),21)
@@ -903,6 +972,7 @@ class MpcSkinTests(unittest.TestCase):
         picker={node['componentData']['name']:node for node in self.defs['PresetCategoriesPicker']['componentsData']}
         buttons=[node for node in picker.values() if node['componentData']['type']=='Button']
         self.assertEqual(len(buttons),25)
+        check_touch_targets('PresetCategoriesPicker','PresetCategoryCaptions',buttons)
         self.assertEqual([node['componentData']['data']['buttonId'] for node in buttons],list(range(1,26)))
         for button in buttons:
             self.assertEqual(button['handle remapping']['map'],data_binding('browser.categoryCommand'))

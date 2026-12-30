@@ -951,7 +951,11 @@ public:
         syncLfoWaveforms();
         last_.fill(std::numeric_limits<float>::quiet_NaN());
         lastTempo_=-1;
-        pendingBrowserProgram_.store(-1);pendingBrowserDelta_.store(0);
+        if(!loadingBrowser_.load(std::memory_order_acquire)) {
+            pendingBrowserProgram_.store(-1);
+            pendingBrowserSteps_.store(0);
+        }
+        pendingBrowserDelta_.store(0);
         committedProgram_.store(std::clamp(getInt(kBrowserCurrentIndex),0,presetCount()-1),std::memory_order_release);
         browserCategory_=getInt(kBrowserCategoryIndex);browserPage_=getInt(kBrowserPageIndex);
         browserRowsDirty_.store(false,std::memory_order_release);
@@ -1161,6 +1165,9 @@ public:
         return true;
     }
     float hostParameterValue(int index) const {
+        // The native vertical slider puts its maximum at the top. Project
+        // state and the catalogue still store zero for the first row.
+        if(index==kBrowserScrollIndex)return 1.f-getNormalised(index);
         if(runtimeSettingsReadout(index))
             return visualObserved_[size_t(index)].load(std::memory_order_acquire);
         if(isNativePageQLink(index)) {
@@ -3299,8 +3306,20 @@ private:
         const bool live=!choiceRestoreInProgress() && !loadingBrowser_;
         if(index==kBrowserSearchCommandIndex || index==kBrowserCategoryCommandIndex) {
             values_[size_t(index)]->store(0,std::memory_order_relaxed);
-            if(!live || !std::isfinite(plain) || plain<=0)return true;
+            if(!std::isfinite(plain) || plain<=0)return true;
             const int command=int(std::lround(plain));
+            if(index==kBrowserSearchCommandIndex &&
+               (command==VirionPresetSearch::previousPreset || command==VirionPresetSearch::nextPreset)) {
+                // Accept another tap during audio application, but never
+                // treat legacy saved command records as user actions.
+                if(stateRestoreThread_.load(std::memory_order_acquire)!=std::this_thread::get_id()) {
+                    pendingBrowserSteps_.fetch_add(command==VirionPresetSearch::previousPreset?-1:1);
+                    requestBrowserView();
+                    queueHostUpdate(index);
+                }
+                return true;
+            }
+            if(!live)return true;
             if(index==kBrowserSearchCommandIndex) {
                 if(presetSearch_.type(unsigned(command))) {
                     writeBrowserValue(kBrowserScrollIndex,0);
@@ -3384,12 +3403,11 @@ private:
                 refreshBrowser();
             }
         }
-        const int program=pendingBrowserProgram_.exchange(-1,std::memory_order_acq_rel);
-        if(program>=0 && !applyFactoryProgram(program,true)) {
-            // Preserve a newer tap while waiting for a state writer.
-            int empty=-1;
-            pendingBrowserProgram_.compare_exchange_strong(empty,program,std::memory_order_acq_rel);
-        } else if(program>=0) {
+        int program=pendingBrowserProgram_.load(std::memory_order_acquire);
+        if(program>=0 && applyFactoryProgram(program,true)) {
+            // Publish the new current preset before releasing the request.
+            // A newer direct row selection still wins over this completion.
+            pendingBrowserProgram_.compare_exchange_strong(program,-1,std::memory_order_acq_rel);
             closeBrowserSubpanels();
             publishParameter(kUIBrowserOpenIndex,0);
         }
@@ -3397,11 +3415,24 @@ private:
     void updatePresetBrowser() {
         if(!browserSearchActive_.load(std::memory_order_acquire) || choiceRestoreInProgress())return;
         const auto revision=browserViewRevision_.load(std::memory_order_acquire);
-        if(revision==publishedBrowserRevision_)return;
+        const bool viewChanged=revision!=publishedBrowserRevision_;
+        if(!viewChanged && (!pendingBrowserSteps_.load(std::memory_order_acquire) ||
+                           pendingBrowserProgram_.load(std::memory_order_acquire)>=0))return;
         const bool reset=browserSearchReset_.exchange(false,std::memory_order_acq_rel);
         const auto view=presetSearch_.update(uint32_t(getInt(kBrowserCategoriesIndex)),get(kBrowserScrollIndex),true,reset);
         if(!browserSearchActive_.load(std::memory_order_acquire) || choiceRestoreInProgress() ||
            revision!=browserViewRevision_.load(std::memory_order_acquire))return;
+        int idle=-1;
+        if(pendingBrowserProgram_.load(std::memory_order_acquire)==idle) {
+            const int delta=pendingBrowserSteps_.exchange(0,std::memory_order_acq_rel);
+            if(delta) {
+                const int current=currentProgram();
+                const int program=presetSearch_.step(current,delta);
+                if(program>=0 && program!=current)
+                    pendingBrowserProgram_.compare_exchange_strong(idle,program,std::memory_order_acq_rel);
+            }
+        }
+        if(!viewChanged)return;
         for(size_t row=0;row<kBrowserRows.size();++row) {
             const int index=kBrowserRows[row],value=view->rows[row];
             if(row<pendingBrowserRows_.size() && host_ && effect_ && hostParameter(index)>=0) {
@@ -5048,7 +5079,7 @@ private:
     std::atomic<bool> syncingClassic_{false};
     std::atomic<int> publishingParameter_{-1};
     std::atomic<bool> nativeResourcesMissing_{false};
-    std::atomic<int> pendingBrowserProgram_{-1},pendingBrowserDelta_{0};
+    std::atomic<int> pendingBrowserProgram_{-1},pendingBrowserDelta_{0},pendingBrowserSteps_{0};
     std::atomic<int> committedProgram_{0},pendingPresetHeader_{-1};
     std::atomic<bool> loadingBrowser_{false},browserDisplayDirty_{false};
     int browserCategory_=0,browserPage_=0;
@@ -5530,6 +5561,7 @@ static void virionSetParameter(AEffect* effect,VstInt32 index,float value) {
     if(!plugin)return;
     index=plugin->canonicalHostParameter(index);
     if(index<0 || plugin->ignoreTIControlEcho(index))return;
+    if(index==kBrowserScrollIndex)value=1.f-value;
     if(!plugin->handleNativeGraphParameter(index,value) && !plugin->setArpVelocityKnob(index,value) && !plugin->setMatrixQLink(index,value) && !plugin->setSoftKnob(index,value) && !plugin->setSharedKnob(index,value))
         mpc::detail::setParameter(effect,index,value);
 }

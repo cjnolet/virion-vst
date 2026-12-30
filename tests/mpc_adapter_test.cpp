@@ -5263,6 +5263,9 @@ void testCompactPresetCategories() {
         check(physical>=0,"the preset browser control has a published MPC handle");
         effect->setParameter(effect,physical,plugin.param(index).toNormalised(plain));
     };
+    const int scrollbar=plugin.hostParameter(kBrowserScrollIndex);
+    check(scrollbar>=0,"the native scrollbar has a published MPC handle");
+    const auto drag=[&](float normal){effect->setParameter(effect,scrollbar,normal);};
     const auto save=[&](int selector) {
         void* chunk=nullptr;
         const auto size=effect->dispatcher(effect,effGetChunk,selector,0,&chunk,0);
@@ -5291,9 +5294,13 @@ void testCompactPresetCategories() {
     check(wait([&]{return viewMatches(ordered,0);}),"the compact host receives the first seven titles and the total count");
     check(plugin.displayText(kBrowserCountIndex)==std::to_string(ordered.size())+" presets",
           "the unfiltered browser displays its total preset count");
+    check(effect->getParameter(effect,scrollbar)==1.f,"the initial native thumb sits at the top");
     auto preset=save(1);
-    write(kBrowserScrollIndex,1);
-    check(wait([&]{return viewMatches(ordered,bottom(ordered));}),"the slider reaches the final seven presets");
+    drag(.5f);
+    check(wait([&]{return viewMatches(ordered,(bottom(ordered)+1)/2);}),"the native thumb drags to the middle of the list");
+    drag(0.f);
+    check(wait([&]{return viewMatches(ordered,bottom(ordered));}) && effect->getParameter(effect,scrollbar)==0.f,
+          "dragging the thumb down reaches the final seven presets");
 
     const auto& categoryNames=plugin.param(kBrowserCategoryIndex).choices;
     const int lead=int(std::find(categoryNames.begin(),categoryNames.end(),"Lead")-categoryNames.begin());
@@ -5318,7 +5325,16 @@ void testCompactPresetCategories() {
     check(!matching.empty() && matching.size()<combined.size(),"the search has a nonempty, strictly narrower factory result");
     const int original=plugin.currentProgram();
     write(kBrowserSearchOpenIndex,1);
+    const auto searchText=kBrowserSearchTextIndex;
+    const auto oldSearchValue=host.values[searchText].load();
     write(kBrowserSearchCommandIndex,'A');
+    check(wait([&]{return plugin.displayText(searchText)=="A" &&
+                         std::abs(host.values[searchText].load()-oldSearchValue)>.1f;}),
+          "the visible search edit sends a full-sized host display refresh");
+    write(kBrowserSearchCommandIndex,'A');
+    check(wait([&]{return plugin.displayText(searchText)=="AA";}),"a repeated key types twice with the keyboard open");
+    write(kBrowserSearchCommandIndex,8);
+    check(wait([&]{return plugin.displayText(searchText)=="A";}),"Backspace removes the second letter");
     write(kBrowserSearchOpenIndex,0);
     check(wait([&]{return plugin.displayText(kBrowserSearchTextIndex)=="A" && viewMatches(matching,0);}),
           "a case-insensitive search narrows the category results through the compact host");
@@ -5329,7 +5345,7 @@ void testCompactPresetCategories() {
     write(kBrowserSearchOpenIndex,0);
     check(wait([&]{return viewMatches(combined,0);}),"clearing the search restores both selected categories");
 
-    write(kBrowserScrollIndex,1);
+    drag(0.f);
     const auto last=bottom(combined);
     check(wait([&]{return viewMatches(combined,last);}),"the selected categories scroll through the last matching preset");
     write(kBrowserCategoriesIndex,float(mask));
@@ -5339,17 +5355,17 @@ void testCompactPresetCategories() {
     check(selected!=original && selected!=combined[visibleRows-1],"the two viewports offer distinct preset identities");
     const int action=kBrowserLoads[visibleRows-1];
     plugin.deferHostUpdatesForTest(true);
-    write(kBrowserScrollIndex,0);
+    drag(1.f);
     const auto scrolled=plugin.visualWorkerTick();
     check(wait([&]{return plugin.visualWorkerTick()>=scrolled+3;}),"the display worker prepares the scrolled rows");
     check(viewMatches(combined,last),"pending rows remain at the last display values until the host receives the update");
     write(action,1);
-    write(kBrowserScrollIndex,1);
+    drag(0.f);
     plugin.deferHostUpdatesForTest(false);
     check(wait([&]{return plugin.currentProgram()==selected && plugin.getInt(kBrowserCurrentIndex)==selected;}),
           "a tap between scroll requests loads the last displayed preset even when notifications are deferred");
     write(kUIBrowserOpenIndex,1);
-    write(kBrowserScrollIndex,1);
+    drag(0.f);
     check(wait([&]{return viewMatches(combined,last);}),"the filtered view can be reopened and scrolled after a selection");
     auto project=save(0);
 
@@ -5365,10 +5381,35 @@ void testCompactPresetCategories() {
     restore(0,project);
     write(kUIBrowserOpenIndex,1);
     check(wait([&]{return uint32_t(plugin.getInt(kBrowserCategoriesIndex))==mask &&
-                          plugin.get(kBrowserScrollIndex)==1.f && viewMatches(combined,last);}),
+                          plugin.get(kBrowserScrollIndex)==1.f && plugin.currentProgram()==selected &&
+                          viewMatches(combined,last);}),
           "reloading a project restores the exact multi-category viewport");
+
+    const auto step=[&](int command){write(kBrowserSearchCommandIndex,float(command));};
+    step(VirionPresetSearch::previousPreset);step(VirionPresetSearch::previousPreset);
+    check(wait([&]{return plugin.currentProgram()==combined[combined.size()-3];}),
+          "two rapid Previous taps load two entries back in the filtered list");
+    step(VirionPresetSearch::nextPreset);
+    check(wait([&]{return plugin.currentProgram()==combined[combined.size()-2];}),
+          "Next returns one preset forward in the filtered list");
+    step(VirionPresetSearch::nextPreset);step(VirionPresetSearch::nextPreset);
+    check(wait([&]{return plugin.currentProgram()==combined.front() &&
+                         effect->dispatcher(effect,effGetProgram,0,0,nullptr,0)==plugin.presetHostSlot(combined.front());}),
+          "Next wraps to the first match and keeps the native preset identity in sync");
+    check(uint32_t(plugin.getInt(kBrowserCategoriesIndex))==mask && plugin.get(kBrowserScrollIndex)==1.f &&
+          plugin.displayText(kBrowserSearchTextIndex)=="Search presets...",
+          "previous and next preserve categories, search and scroll");
+    const auto excluded=std::find_if(ordered.begin(),ordered.end(),[&](int program){return !inUnion[size_t(program)];});
+    check(excluded!=ordered.end(),"the category filter omits at least one factory preset");
+    effect->dispatcher(effect,effSetProgram,0,plugin.presetHostSlot(*excluded),nullptr,0);
+    process();
+    check(plugin.currentProgram()==*excluded && uint32_t(plugin.getInt(kBrowserCategoriesIndex))==mask,
+          "a host preset change can leave the active browser filter in place");
+    step(VirionPresetSearch::previousPreset);
+    check(wait([&]{return plugin.currentProgram()==combined.back();}),
+          "Previous enters the last match when the current preset is outside the filter");
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
-    std::cout<<"PASS: compact preset scroll, alphabetical rows, combined filters, counts, touch selection and state recall\n";
+    std::cout<<"PASS: compact preset scroll, filters, previous/next stepping, selection and state recall\n";
 }
 
 void testCompactHostParameters() {

@@ -377,8 +377,8 @@ def build(sdk, *, native_tabs=False):
         if kind=='Value' and unit:
             data=ui.Obj([(key,f'WithSuffix[ {unit}]/Data' if key=='handleName' else val) for key,val in data])
         return ui.entry(name,'Label',data,bounds,'No','Show','Always')
-    def define(name,children,actions,*,background='00000000'):
-        definitions.append(ui.obj(('key',name),('value',ui.component_definition(actions,children,background))))
+    def define(name,children,actions,*,background='00000000',ignore_mouse=False):
+        definitions.append(ui.obj(('key',name),('value',ui.component_definition(actions,children,background,ignore_mouse=ignore_mouse))))
     for name,data in [('knob overlay',ui.knob_overlay_data()),('knob bipolar',ui.knob_overlay_data(True)),('menu overlay',ui.menu_overlay_data())]:
         definitions.append(ui.obj(('key',name),('value',ui.overlay_component('MenuOverlay' if name=='menu overlay' else 'KnobOverlay',data,'ff141517'))))
     section_names=list(dict.fromkeys(p['section'] for p in pages));subcounts={};source_row_variants={}
