@@ -1,0 +1,21 @@
+--- a/include/virion/engine.hpp
++++ b/include/virion/engine.hpp
+@@ -3518,6 +3518,9 @@
+         if (lfo3Target == 4 || lfo3Target == 5) offsets[12] += fixed;
+         voice.tiSyncPhase = lfo3Target == 6 ? fixed : 0.;
+         if (tiNoiseColor_) prepareNoiseColor(voice, offsets[91]);
++        // Preserve actual native producer/update traversal order. This is NOT
++        // the original scheduler and deliberately does not choose newest serial.
++        if(tiVolumeActive() && tiVolumeMode_==2)tiVolumeOffset_=offsets[1];
+         voice.tiOffsets = offsets;
+         voice.tiDepthOffsets = amountOffsets;
+     }
+@@ -3718,7 +3721,7 @@
+             result.filterGain = voice.tiFilterGain;
+             result.fm = result.ti(16) + filterEnv*result.ti(18);
+             result.pitch += 48 * result.ti(4);
+-            result.amplitude += result.ti(1);
++            if(!(tiVolumeActive() && tiVolumeMode_==2))result.amplitude += result.ti(1);
+             result.pan += result.ti(3);
+             result.oscillatorMix += result.ti(20)*(64./127.);
+             result.cutoff1 += 8 * result.ti(24);

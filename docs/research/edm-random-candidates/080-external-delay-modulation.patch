@@ -1,0 +1,216 @@
+--- a/include/virion/effects.hpp
++++ b/include/virion/effects.hpp
+@@ -3,6 +3,7 @@
+ #include "effects_common.hpp"
+ #include "extended_effects.hpp"
+ #include "ti2_classic_chorus.hpp"
++#include "ti2_classic_delay.hpp"
+ #include "ti2_distortion.hpp"
+ #include "ti2_equalizer_controls.hpp"
+ #include "ti2_phaser_feedback.hpp"
+@@ -15,6 +16,14 @@
+         102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 117, 118, 119, 127
+     }};
+ public:
++    // Experimental EXTERNAL admitted-vector/coordinate source. Null by default.
++    // Coordinate source owns qualified waveform/shape/table dispatch. No native
++    // automatic waveform or firmware service-identity claim is supplied.
++    using ClassicDelayVectorSource = bool (*)(void*, std::uint32_t, unsigned,
++                                              std::array<std::int32_t,2>&);
++    void setTI2ClassicDelayVectorSource(ClassicDelayVectorSource source, void* owner) {
++        classicDelaySource_ = source; classicDelaySourceOwner_ = owner;
++    }
+     using TIMatrixValues = std::array<double, matrixDestinations_.size()>;
+     // Instance-only research profile. New whole-chain models remain opt-in
+     // while their full-preset fidelity and stage placement are investigated.
+@@ -175,6 +184,7 @@
+             for(auto& channel:comb_)for(auto& line:channel)line.reset();
+             for(auto& channel:allpass_)for(auto& line:channel)line.reset();
+         }
++        classicDelayModulation_.reset(); classicDelayFirstVector_=true;
+         damping_={};phase_ = 0.0; classicChorusStarted_=false; normalizationValid_=false; activeModules_=0;
+     }
+ private:
+@@ -397,8 +407,40 @@
+             const auto times = importedTI_ && baseSettings_.delayType==1
+                 ? extended_.preparedDelayTimes()
+                 : std::array<double,2>{c[delayTime],c[delayTime]*rightRatio};
+-            const double left=delay_[0].read(rate_*times[0]);
+-            const double right=delay_[1].read(rate_*times[1]);
++            std::array<double,2> ages{rate_*times[0],rate_*times[1]};
++            const bool modulatedClassic = classicDelaySource_ && importedTI_ && !expanded_ &&
++                !researchModels_ && !(legacyModules_ & delayModule) && rate_==48000. &&
++                baseSettings_.delayType==0 && baseSettings_.delayMode==1 && classicChorusRateCurveLoaded_;
++            if (modulatedClassic) {
++                if (!classicDelayModulation_.pending()) {
++                    const auto settings=modulatedSettings();
++                    const auto raw=unsigned(std::llround(127.*std::log(settings.delayModRateHz/.01)/std::log(2000.)));
++                    const auto rateWord=ti2::classicFreeRateWord(classicChorusRateCurve_,raw,rate_);
++                    const auto nextPhase=(classicDelayModulation_.phase()+std::uint32_t(rateWord/2))&0xffffffu;
++                    std::array<std::int32_t,2> coordinates{};
++                    if (classicDelaySource_(classicDelaySourceOwner_,nextPhase,settings.delayWaveform,coordinates)) {
++                        // Keep the EXISTING current nominal smoother. This control
++                        // conversion is a native adapter, not recovered sample timing.
++                        const auto nominal=std::int32_t(std::llround(ages[0]*256.));
++                        const auto depth=std::int32_t(std::llround(settings.delayModDepthMs*127./50.))*65536;
++                        const auto factor=ti2::filterWord(2*std::int64_t(depth)*0x19999a);
++                        const auto span=ti2::filterWord(2*std::int64_t(nominal)*factor);
++                        ti2::ClassicDelayAdmittedVector vector;
++                        vector.rateWord=std::uint32_t(rateWord);
++                        vector.initializeHistory=classicDelayFirstVector_;
++                        for (unsigned lane=0;lane<2;++lane)
++                            vector.lanes[lane]={std::int64_t(nominal)*ti2::ClassicDelayModulationState::unit,
++                                                coordinates[lane],span};
++                        if (classicDelayModulation_.beginVector(vector)) {classicDelayFirstVector_=false;classicDelayTapEnabled_=depth!=0;}
++                    }
++                }
++                std::array<std::int64_t,2> fractional{};
++                if (classicDelayModulation_.next(fractional) && classicDelayTapEnabled_)
++                    for (unsigned lane=0;lane<2;++lane)
++                        ages[lane]=ti2::ClassicDelayModulationState::nativeAge(fractional[lane]);
++            }
++            const double left=delay_[0].read(ages[0]);
++            const double right=delay_[1].read(ages[1]);
+             if(classicMono) {
+                 // The imported carrier is .95*raw/127; the TI feedback is raw/128.
+                 const auto feedback=c[delayFeedback]*(127.0/(128.0*.95));
+@@ -473,7 +515,7 @@
+             activeModules_&=~bit(module);
+             extended_.resetModule(module);
+             if(module==EffectModule::chorus)resetChorus();
+-            else if(module==EffectModule::delay)for(auto& d:delay_)d.reset();
++            else if(module==EffectModule::delay){for(auto& d:delay_)d.reset();classicDelayModulation_.reset();classicDelayFirstVector_=true;}
+             else if(module==EffectModule::distortion){tiDistortion_.reset();normalizationValid_=false;}
+             else if(module==EffectModule::reverb){for(auto& c:comb_)for(auto& d:c)d.reset();for(auto& c:allpass_)for(auto& d:c)d.reset();damping_={};}
+         }
+@@ -517,6 +559,10 @@
+         return {blend(input.left, wet[0], weight), blend(input.right, wet[1], weight)};
+     }
+ 
++    ti2::ClassicDelayModulationState classicDelayModulation_;
++    ClassicDelayVectorSource classicDelaySource_=nullptr;
++    void* classicDelaySourceOwner_=nullptr;
++    bool classicDelayFirstVector_=true,classicDelayTapEnabled_=false;
+     EffectsSettings baseSettings_{};
+     std::array<double, 128> matrixOffsets_{};
+     double tempo_ = 120.0;
+--- a/include/virion/ti2_classic_chorus.hpp
++++ b/include/virion/ti2_classic_chorus.hpp
+@@ -16,12 +16,17 @@
+ 
+ // Free Classic Chorus rate (P:$50C7A, $4F669, $2F1). The two lookup MACs
+ // use the unexpanded Y0, and the 64-sample phase step truncates rateWord/2.
+-inline double classicChorusRateHz(const std::array<std::int32_t, 37>& decay,
++inline std::int64_t classicFreeRateWord(const std::array<std::int32_t, 37>& decay,
+                                   unsigned raw, double sampleRate) {
+     const auto input = ((127u - std::min(raw, 127u)) * 15u + 128u) * 4096u;
+     const auto curve = interpolateEnvelopeWord(decay, input + input / 8u);
+     const std::int64_t rateScale = sampleRate == 44100.0 ? 0x4406f7 : 0x3e8000;
+     const auto rateWord = std::int64_t(curve) * 40 * rateScale / 8388608;
++    return rateWord;
++}
++inline double classicChorusRateHz(const std::array<std::int32_t, 37>& decay,
++                                  unsigned raw, double sampleRate) {
++    const auto rateWord = classicFreeRateWord(decay, raw, sampleRate);
+     return double(rateWord / 2) * sampleRate / (64.0 * 16777216.0);
+ }
+ } // namespace virion::ti2
+--- /dev/null
++++ b/include/virion/ti2_classic_delay.hpp
+@@ -0,0 +1,96 @@
++#pragma once
++#include "ti2_filter.hpp"
++#include <array>
++#include <cstdint>
++
++namespace virion::ti2 {
++// Ordinary Classic delay's executed tap-coordinate contract (063/069).
++// This deliberately consumes caller operands, not a guessed waveform oscillator.
++// All A56 values are SIGNED mathematical accumulators, not encoded uint56.
++struct ClassicDelayLaneOperands {
++    std::int64_t nominalA56 = 0;
++    std::int32_t coordinate = 0, span = 0;
++};
++struct ClassicDelayAdmittedVector {
++    std::uint32_t rateWord = 0;
++    std::array<ClassicDelayLaneOperands, 2> lanes{};
++    // The actual Y[root+6f] != 0 transfers the target into the history.
++    bool initializeHistory = false;
++};
++class ClassicDelayModulationState {
++public:
++    static constexpr std::int64_t unit = std::int64_t{1} << 24;
++    static constexpr unsigned vectorFrames = 64;
++    void reset() noexcept { phase_ = 0; position_ = vectorFrames; histories_ = {}; steps_ = {}; targets_ = {}; }
++    std::uint32_t phase() const noexcept { return phase_; }
++    unsigned position() const noexcept { return position_; }
++    bool pending() const noexcept { return position_ < vectorFrames; }
++    const std::array<std::int64_t, 2>& histories() const noexcept { return histories_; }
++    const std::array<std::int64_t, 2>& targets() const noexcept { return targets_; }
++    const std::array<std::int64_t, 2>& steps() const noexcept { return steps_; }
++    // Replay restore is explicit; ordinary settings updates must not call this.
++    bool restore(std::uint32_t phase, const std::array<std::int64_t, 2>& histories) noexcept {
++        if (pending() || phase > 0xffffffu) return false;
++        for (const auto h : histories) if (h < -historyBound || h > historyBound) return false;
++        phase_ = phase; histories_ = histories; return true;
++    }
++    // Exactly one call per EXTERNALLY ADMITTED vector. No signal/note/voice gate.
++    // Reject replacement of a partial vector transactionally.
++    bool beginVector(const ClassicDelayAdmittedVector& input) {
++        if (pending() || input.rateWord > 0x7fffffu) return false;
++        auto next = histories_;
++        std::array<std::int64_t, 2> targets{}, steps{};
++        for (unsigned lane = 0; lane < 2; ++lane) {
++            const auto& x = input.lanes[lane];
++            if (x.nominalA56 < 0 || x.nominalA56 > 8388607 * unit ||
++                x.coordinate < -8388608 || x.coordinate > 8388607 || x.span < 0 || x.span > 8388607)
++                return false;
++            // 50d9f..50da4. 0x800000 is signed24 -8388608.
++            const auto target = filterFloor(8388608 * unit - x.nominalA56 +
++                2 * std::int64_t(x.coordinate) * x.span, 256) - 2 * unit;
++            if (input.initializeHistory) next[lane] = target; // actual conditional transfer50da9
++            // 50dab..50db1: A56 shift7, saturating A transfer, paired Y=1024.
++            const auto coefficient = filterWord((target - next[lane]) * 128);
++            targets[lane] = target;
++            steps[lane] = 2 * std::int64_t(coefficient) * 1024;
++        }
++        targets_ = targets; steps_ = steps; histories_ = next; position_ = 0;
++        phase_ = (phase_ + input.rateWord / 2u) & 0xffffffu;
++        return true;
++    }
++    // Returns the fractional B used by each of64 reads, in helper order.
++    // Original helper advances once BEFORE first read, then one per read,
++    // persisting65 steps; preserving this extra step matters across vectors.
++    bool next(std::array<std::int64_t, 2>& fractionalB) noexcept {
++        if (!pending()) return false;
++        for (unsigned lane = 0; lane < 2; ++lane) {
++            histories_[lane] += steps_[lane]; fractionalB[lane] = histories_[lane];
++        }
++        if (++position_ == vectorFrames)
++            for (unsigned lane = 0; lane < 2; ++lane) histories_[lane] += steps_[lane];
++        return true;
++    }
++    // Coordinate adapter to existing increasing-age native DelayLine reads.
++    // The exact core above does not claim original AGU/sample interpolation.
++    static double nativeAge(std::int64_t fractionalB) noexcept {
++        return 32766.0 - double(fractionalB) / double(unit);
++    }
++private:
++    static constexpr std::int64_t historyBound = 131072 * unit;
++    std::uint32_t phase_ = 0;
++    unsigned position_ = vectorFrames;
++    std::array<std::int64_t, 2> histories_{}, steps_{}, targets_{};
++};
++
++// Independently switchable hypothesis for FRESH notes-first native service.
++// The owner publishes a successful rendered-note-work event. This does not
++// assert firmware scheduler identity, use activeVoice counts, or stop at silence.
++class ClassicDelayFreshNotesServiceModel {
++public:
++    void reset() noexcept { ready_ = false; }
++    void publishRenderedNoteWork() noexcept { ready_ = true; }
++    bool ready() const noexcept { return ready_; }
++private:
++    bool ready_ = false;
++};
++} // namespace virion::ti2

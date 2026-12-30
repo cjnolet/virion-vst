@@ -1,0 +1,123 @@
+--- a/include/virion/engine.hpp
++++ b/include/virion/engine.hpp
+@@ -12,6 +12,7 @@
+ #include "ti2_classic_voice.hpp"
+ #include "ti2_pitch_controls.hpp"
+ #include "ti2_unison.hpp"
++#include "unison_mix_policy.hpp"
+ #include "ti2_classic_controls.hpp"
+ #include "ti2_classic_pitch.hpp"
+ #include "ti2_classic_cycle.hpp"
+@@ -1698,7 +1699,7 @@
+                             sample.right += filtered * lane.panRight;
+                         }
+                     }
+-                    const auto unisonDivisor = patch_.ti2UnisonMix ? 1 : count;
++                    const auto unisonDivisor = recoveredUnisonMix(patch_) ? 1 : count;
+                     if (sharedFilter) {
+                         // Reuse the first two filter states as left and right.
+                         // Normalize the mix before it reaches nonlinear drive.
+@@ -2199,7 +2200,7 @@
+                         }
+                         velocityGain=voice.ti2VelocityGain;
+                     }
+-                    const double scale = amp * velocityGain * punchGain(voice,mod) * std::clamp(1.0 + mod.amplitude, 0.0, 2.0) / (patch_.ti2UnisonMix?1:count);
++                    const double scale = amp * velocityGain * punchGain(voice,mod) * std::clamp(1.0 + mod.amplitude, 0.0, 2.0) / (recoveredUnisonMix(patch_)?1:count);
+                     if constexpr (AcrossNotes) {
+                         if (recovered) {
+                             const FilterVoice note{&voice, Filter::inputWord(filterInputs[0]),
+@@ -4174,11 +4175,11 @@
+                 const auto firstPan=ti2::unisonPan(basePan,0x400000,-0x200000);
+                 const auto secondPan=ti2::unisonPan(basePan,0x400000,0x200000);
+                 const auto indexWord=ti2::rawUnisonIndex(unsigned(count),unsigned(index));
+-                const double taper=patch_.ti2UnisonMix ? ti2::unisonAmplitude(int64_t{0x400000}*(int64_t{1}<<24),indexWord)/4194304.0 : 1.0;
++                const double taper=recoveredUnisonMix(patch_) ? ti2::unisonAmplitude(int64_t{0x400000}*(int64_t{1}<<24),indexWord)/4194304.0 : 1.0;
+                 lane.panLeft=taper*firstPan.left/panCenter;
+                 lane.panRight=taper*firstPan.right/panCenter;
+                 lane.splitPan2={taper*secondPan.left/panCenter,taper*secondPan.right/panCenter};
+-            } else if(patch_.ti2UnisonMix) {
++            } else if(recoveredUnisonMix(patch_)) {
+                 const auto sat=[](int64_t word){return int32_t(std::clamp(word,int64_t{-0x800000},int64_t{0x7fffff}));};
+                 const auto indexWord=ti2::rawUnisonIndex(unsigned(count),unsigned(index));
+                 const auto basePan=sat(ti2::rawPanWord(patch_.ti2PanRaw)+std::llround((c[pan]+mod.pan-(int(patch_.ti2PanRaw)-64)/64.0)*8388608.0));
+--- a/include/virion/virus_import.hpp
++++ b/include/virion/virus_import.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "unison_mix_policy.hpp"
+ #include "patch.hpp"
+ #include "virus_sysex.hpp"
+ #include "virus_calibration.hpp"
+@@ -462,6 +463,8 @@
+         patch.unisonDetuneCents = 100.0*normal(get(505));patch.unisonStereoSpread = normal(get(506));
+         if(unison) warn(patch.ti2UnisonMix?
+             "Fixed-phase unison uses coherent lane starts and the recovered sum/pan/taper law; complete tuning and voice parity remain unvalidated.":
++            recoveredUnisonMix(patch)?
++            "Bounded TI-profile N2..N4 uses recovered unison sum/pan/taper with existing free-phase allocation; absolute VCA/bus gain and full parity remain unqualified.":
+             "Free-phase unison uses native detune/pan distributions; TI allocation and LFO-phase offsets remain uncalibrated.");
+         if (source.parameters[508] || source.parameters[510]) warn("External input/Atomizer modes are not synthesized.");
+     }
+--- /dev/null
++++ b/include/virion/unison_mix_policy.hpp
+@@ -0,0 +1,12 @@
++#pragma once
++#include "patch.hpp"
++namespace virion {
++// Research proposal: use live raw-control profile/count, never an imported
++// sticky auto-enable flag. The existing explicit opt-in remains authoritative.
++// N2..N4 consumer taper/pan is qualified; absolute VCA/bus gain, allocation,
++// phase and whole-patch fidelity are not. This changes no stored patch fields.
++inline bool recoveredUnisonMix(const Patch& patch) noexcept {
++    const auto count=unsigned(patch.unison);
++    return patch.ti2UnisonMix || (patch.ti2PitchControls && count>=2 && count<=4);
++}
++} // namespace virion
+--- /dev/null
++++ b/tests/bounded_unison_mix_policy_test.cpp
+@@ -0,0 +1,46 @@
++#include "virion/engine.hpp"
++#include "virion/virus_import.hpp"
++#include "virion/preset_io.hpp"
++#include <array>
++#include <cstring>
++#include <iostream>
++#include <memory>
++#include <sstream>
++#include <cstdlib>
++using namespace virion;
++void check(bool b,const char* s){if(!b){std::cerr<<"FAIL "<<s<<'\n';std::exit(1);}}
++int main(){
++ unsigned policy=0,streams=0,state=0;
++ for(unsigned version:{9u,10u,12u})for(unsigned n=1;n<=6;++n)for(unsigned phase:{0u,64u}){
++  VirusSingle s;s.parameters[0]=version;s.parameters[163]=phase;
++  s.parameters[version<11?97:504]=n-1;
++  const auto p=importVirusSingle(s).patch;
++  check(unsigned(p.unison)==n,"import count");
++  check(p.ti2UnisonMix==(phase!=0),"auto must not mutate persistent explicit bit");
++  check(recoveredUnisonMix(p)==(phase!=0||(n>=2&&n<=4)),"import effective policy");++policy;
++  std::stringstream f;Patch loaded;check(savePreset(f,p)&&loadPreset(f,loaded),"state roundtrip");
++  check(recoveredUnisonMix(p)==recoveredUnisonMix(loaded),"state admission");++state;
++ }
++ for(bool raw:{false,true})for(bool explicitMix:{false,true})for(unsigned n=1;n<=8;++n)for(unsigned phase:{0u,1u,64u,127u}){
++  Patch p;p.ti2PitchControls=raw;p.ti2UnisonMix=explicitMix;p.unison=UnisonCount(n);p.ti2OscInitPhase=phase;
++  check(recoveredUnisonMix(p)==(explicitMix||(raw&&n>=2&&n<=4)),"current profile/count boundaries");++policy;
++ }
++ // Both live engines receive identical updates; oracle makes the intended
++ // recovered policy explicit. Native profile and upper counts are genuine guards.
++ for(unsigned reset=0;reset<2;++reset){
++  auto a=std::make_unique<Engine>(48000),b=std::make_unique<Engine>(48000);
++  for(bool raw:{true,false,true})for(unsigned phase:{0u,64u,0u})for(unsigned n:{4u,5u,2u,6u,3u,1u,4u}){
++   Patch p;p.ti2PitchControls=raw;p.ti2OscInitPhase=phase;p.unison=UnisonCount(n);
++   p.unisonPhaseSpread=.713;p.unisonDetuneCents=19;p.unisonStereoSpread=.8;p.ti2UnisonSpreadRaw=102;p.ti2PanRaw=64;
++   p.gain=.005;Patch q=p;q.ti2UnisonMix=raw&&n>=2&&n<=4;
++   check(a->setPatch(p)&&b->setPatch(q),"live profile update");
++   a->noteOn(60,100);b->noteOn(60,100);
++   std::array<float,2048> al{},ar{},bl{},br{};
++   a->render(al.data(),ar.data(),al.size());b->render(bl.data(),br.data(),bl.size());
++   check(std::memcmp(al.data(),bl.data(),sizeof(al))==0&&std::memcmp(ar.data(),br.data(),sizeof(ar))==0,"live engine oracle exact");
++   a->allNotesOff();b->allNotesOff();++streams;
++  }
++  a->prepare(48000);b->prepare(48000);
++ }
++ std::cout<<"PASS policy="<<policy<<" state="<<state<<" edited_engine_streams="<<streams<<'\n';
++}

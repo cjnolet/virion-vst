@@ -1,0 +1,10 @@
+--- a/include/virion/engine.hpp
++++ b/include/virion/engine.hpp
+@@ -3450,6 +3450,7 @@
+             const auto destination = lfo.destination;
+             if (!destination || !hasTIMatrixDestination(destination) || tiMatrixDepthLeg(destination) >= 0) continue;
+             const double baseDepth=i==1 && lfo.amount==63?8388607./8388608.:
++                i==0 && destination==1 && lfo.amount==63 && tiVolumeEndpoint_ && tiVolumeScope()?8388607./8388608.:
+                 i==0 && destination==23 && lfo.amount==63?1.:lfo.amount/64.;
+             const double contribution = voice.lfoOutput[i] *
+                 (tiDepthTargets_[18+i] ? tiMatrixDepthControl(lfo.amount,offsets[100+i]) : baseDepth);

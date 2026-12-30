@@ -1,0 +1,29 @@
+--- /dev/null
++++ b/include/virion/ti2_patch_volume.hpp
+@@ -0,0 +1,26 @@
++#pragma once
++#include "ti2_envelope_tables.hpp"
++#include "ti2_filter.hpp"
++#include <algorithm>
++#include <array>
++#include <cstdint>
++
++namespace virion { namespace ti2 {
++// Bounded nonnegative input-word receiver. Reuses the private sustain curve;
++// no new table, interpolation primitive, or A56-intermediate equivalence claim.
++inline std::int32_t patchVolumeFactor(const EnvelopeTables& tables,
++                                    std::int32_t input, bool blended=false) noexcept {
++    const auto expanded=std::int32_t(std::min<std::int64_t>(0x7fffff,
++        std::int64_t(std::clamp(input,0,0x7fffff))*16513/16384));
++    const auto lookup=interpolateEnvelopeWord(tables.sustain,unsigned(expanded));
++    return blended?std::int32_t((std::int64_t(lookup)+expanded)/2):lookup;
++}
++// The caller must establish route-bit22-set and all four nonnegative domains.
++inline std::int32_t patchVolumeTarget(const EnvelopeTables& tables,
++                                     const std::array<std::int32_t,4>& words) noexcept {
++    auto gain=patchVolumeFactor(tables,words[0]);
++    for(unsigned i=1;i<4;++i)
++        gain=filterWord(2*std::int64_t(gain)*patchVolumeFactor(tables,words[i],i>=2));
++    return filterWord(2*std::int64_t(gain)*0x5a7efa);
++}
++} } // namespace virion::ti2

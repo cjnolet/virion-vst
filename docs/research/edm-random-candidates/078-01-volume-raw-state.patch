@@ -1,0 +1,87 @@
+--- a/include/virion/patch.hpp
++++ b/include/virion/patch.hpp
+@@ -1,5 +1,6 @@
+ #pragma once
+ #include "dsp.hpp"
++#include "virus_calibration.hpp"
+ #include "key_mode.hpp"
+ #include "ti_modulation.hpp"
+ #include "arp_settings.hpp"
+@@ -92,6 +93,9 @@
+     UnisonCount unison = UnisonCount::one;
+     double unisonDetuneCents = 12.0, unisonStereoSpread = 0.7, unisonPhaseSpread = 0.75;
+     double cutoffHz = 5000.0, resonanceQ = 0.707, gain = 0.18;
++    // Experimental retained import provenance, not a host parameter. -1 is absent.
++    // Linear-gain edits invalidate this annotation during sanitation.
++    int ti2PatchVolumeRaw = -1;
+     double amplitudeVelocityAmount = 1.0;
+     bool ti2AmplitudeVelocity=false;
+     std::uint8_t ti2AmplitudeVelocityDepth=64;
+@@ -364,6 +368,9 @@
+     patch.resonanceQ = bounded(patch.resonanceQ, 0.5, 10.0, 0.707);
+     patch.resonance2Q = bounded(patch.resonance2Q, 0.5, 10.0, 0.707);
+     patch.gain = bounded(patch.gain, 0.0, 1.0, 0.18);
++    if(patch.ti2PatchVolumeRaw<0 || patch.ti2PatchVolumeRaw>127 ||
++       patch.gain!=virusPatchVolume(unsigned(patch.ti2PatchVolumeRaw)))
++        patch.ti2PatchVolumeRaw=-1;
+     patch.amplitudeVelocityAmount = bounded(patch.amplitudeVelocityAmount, -1.0, 1.0, 1.0);
+     patch.ti2AmplitudeVelocityDepth=std::min(patch.ti2AmplitudeVelocityDepth,std::uint8_t{127});
+     patch.filterEnvelopeOctaves = bounded(patch.filterEnvelopeOctaves, -8.0, 8.0, 0.0);
+--- a/include/virion/patch_equal.hpp
++++ b/include/virion/patch_equal.hpp
+@@ -86,7 +86,8 @@
+ // Compare values explicitly: object padding is not part of patch identity.
+ // The preset field coverage test checks every serialized field independently.
+ inline bool samePatch(const Patch& a,const Patch& b) {
+-    return detail::patchValueEqual(a.keyMode,b.keyMode) &&
++    return detail::patchValueEqual(a.ti2PatchVolumeRaw,b.ti2PatchVolumeRaw) &&
++        detail::patchValueEqual(a.keyMode,b.keyMode) &&
+         detail::patchValueEqual(a.oscillator1,b.oscillator1) &&
+         detail::patchValueEqual(a.oscillator2,b.oscillator2) &&
+         detail::patchValueEqual(a.oscillatorMix,b.oscillatorMix) &&
+--- a/include/virion/preset_defaults_v3.hpp
++++ b/include/virion/preset_defaults_v3.hpp
+@@ -246,6 +246,7 @@
+ unisonStereoSpread 0.69999999999999996
+ unisonPhaseSpread 0.75
+ oscillatorSectionGain 1
++ti2PatchVolumeRaw -1
+ oscillator1 1
+ oscillator2 1
+ oscillatorMix 0.5
+--- a/include/virion/preset_io.hpp
++++ b/include/virion/preset_io.hpp
+@@ -99,6 +99,7 @@
+         VIRION_FIELD(unison); VIRION_FIELD(unisonDetuneCents);
+         VIRION_FIELD(unisonStereoSpread); VIRION_FIELD(unisonPhaseSpread);
+         VIRION_FIELD(oscillatorSectionGain);
++        VIRION_FIELD(ti2PatchVolumeRaw);
+     }
+     VIRION_FIELD(oscillator1); VIRION_FIELD(oscillator2); VIRION_FIELD(oscillatorMix);
+     VIRION_FIELD(detuneCents); VIRION_FIELD(pulseWidth); VIRION_FIELD(subLevel); VIRION_FIELD(noiseLevel);
+@@ -181,6 +182,7 @@
+     }
+ }
+ inline bool validDiscreteField(const std::string& name, double value) {
++    if(name=="ti2PatchVolumeRaw")return value>=-1 && value<=127 && std::floor(value)==value;
+     if (name == "keyMode") return value >= 0 && value <= 5 && std::floor(value) == value;
+     if (name == "matrixMode") return value >= 0 && value <= int(MatrixMode::native) && std::floor(value)==value;
+     if (name == "tiModulation.portamento" || name == "tiModulation.bendUp" || name == "tiModulation.bendDown")
+@@ -441,6 +443,7 @@
+     }
+     if(advanced)for(const char* key:{"filter1EnvelopeOctaves","filter2EnvelopeOctaves","filter1EnvelopePositive","filter2EnvelopePositive","filter1KeyTracking","filter2KeyTracking","filterKeytrackBase","filterCutoffLink","filter2OffsetSemitones","filter1VelocityEnvelope","filter2VelocityEnvelope","filter1VelocityResonance","filter2VelocityResonance","filterEnvelopeSlope","filterSaturation"})if(!seen.count(key))--expected;
+     if(advanced && !seen.count("oscillatorSectionGain"))--expected;
++    if(advanced && !seen.count("ti2PatchVolumeRaw"))--expected;
+     if(advanced) {
+         unsigned effectFields=0;
+ #define VIRION_COUNT_PRESENT_FX(type,name,value,low,high) effectFields+=seen.count("effects." #name)!=0;
+--- a/include/virion/virus_import.hpp
++++ b/include/virion/virus_import.hpp
+@@ -238,6 +238,7 @@
+         }
+     }
+     patch.pan = bipolar(get(10)); patch.gain = virusPatchVolume(get(91));
++    patch.ti2PatchVolumeRaw=int(get(91));
+     patch.amplitudeVelocityAmount = bipolar(get(188));
+     if(patch.amplitudeVelocityAmount!=0) warn("TI2 amplitude-velocity controls use the recovered native lookup law when version-3 envelope tables are installed; portable playback retains the linear approximation.");
+     patch.ti2Amplitude=true;

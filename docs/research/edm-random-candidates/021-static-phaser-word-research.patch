@@ -1,0 +1,674 @@
+--- a/include/virion/effects.hpp
++++ b/include/virion/effects.hpp
+@@ -6,6 +6,7 @@
+ #include "ti2_distortion.hpp"
+ #include "ti2_equalizer_controls.hpp"
+ #include "ti2_phaser_feedback.hpp"
++#include "ti2_phaser_native.hpp"
+ 
+ namespace virion {
+ // Original stereo algorithmic effects, not a model of Virus effects.
+@@ -154,6 +155,11 @@
+         applyMatrixModulation(false);
+     }
+ public:
++    bool setTI2PhaserTables(const ti2_phaser_words::Tables* tables,const ti2_phaser_words::RawControls& raw,const EffectsSettings& baseline) noexcept {return nativePhaser_.configure(tables,raw,baseline);}
++    bool ti2PhaserConfigured() const noexcept {return nativePhaser_.configured();}
++    bool ti2PhaserAllocated() const noexcept {return nativePhaser_.allocated();}
++    std::int32_t ti2PhaserPhase() const noexcept {return nativePhaser_.phase();}
++    unsigned ti2PhaserVectorIndex() const noexcept {return nativePhaser_.index();}
+     void setPresets(const ti2::EffectPresets& value) { extended_.setPresets(value); }
+     void setTI2ClassicChorusRateCurve(const std::array<std::int32_t, 37>& decay) {
+         classicChorusRateCurve_ = decay;
+@@ -177,6 +183,7 @@
+         if (hadModulation) applyMatrixModulation(true);
+         extended_.reset(clearDelayBuffers);
+         tiDistortion_.reset();
++        nativePhaser_.reset();
+         if(clearDelayBuffers) {
+             for (auto& line : chorus_) line.reset();
+             for (auto& line : delay_) line.reset();
+@@ -317,7 +324,7 @@
+         return process(input, [](Stereo signal) { return signal; });
+     }
+     template <typename BusHighpass>
+-    Stereo process(Stereo input, BusHighpass busHighpass, double postDistortionGain = 1.0) {
++    Stereo process(Stereo input, BusHighpass busHighpass, double postDistortionGain = 1.0, bool sourceActive = false, bool allowNativePhaser = false) {
+         if (expanded_) return extended_.process(busHighpass(input));
+         std::array<double, controlCount> c{};
+         for (std::size_t i = 0; i < c.size(); ++i) c[i] = controls_[i].next();
+@@ -387,7 +394,12 @@
+         // Static imported Mix is independent of modulation-route admission.
+         // Reach the existing wet processor at zero Mix/bypass as well, retaining
+         // its current admission/reset policy; exact TI lifecycle is separate.
+-        if(importedTI_ || researchModels_ || (legacyModules_ & phaserModule))
++        std::optional<Stereo> nativePhaser;
++        // Research only: replace the newly admitted static owner, preserving assigned owners.
++        if(allowNativePhaser && nativePhaser_.configured() && !(legacyModules_ & phaserModule))
++            nativePhaser=nativePhaser_.process(result,modulatedSettings(),importedTI_,expanded_,researchModels_,rate_,sourceActive);
++        if(nativePhaser)result=*nativePhaser;
++        else if(importedTI_ || researchModels_ || (legacyModules_ & phaserModule))
+             result=extended_.processTIPhaser(result);
+ 
+         const bool delay=admit(EffectModule::delay,baseSettings_.delayEnabled&&(baseSettings_.delayMode||baseSettings_.delayType)&&c[delayMix]>0);
+@@ -517,6 +529,7 @@
+         return {input.left * weights[0] + left * weights[1],
+                 input.right * weights[0] + right * weights[1]};
+     }
++    ti2_phaser::NativeResearch nativePhaser_;
+     unsigned activeModules_=0;
+     static constexpr unsigned eqModule = 1, filterBankModule = 2, phaserModule = 4,
+         chorusModule = 8, delayModule = 16, reverbModule = 32;
+--- a/include/virion/engine.hpp
++++ b/include/virion/engine.hpp
+@@ -90,6 +90,18 @@
+     // accessed through a host-owned pointer during rendering.
+     // Install private extracted effect data outside the render callback.
+     void setTI2EffectPresets(const ti2::EffectPresets& presets) { effects_.setPresets(presets); }
++    // Isolated direct-Engine research only. Configure after setPatch, with the
++    // matching canonical original snapshot, while stopped. Copies resource.
++    // Reconfigure for every program; explicit prepare/panic resets lifetime.
++    // Aggregate renderEffectsBus deliberately keeps the old processor.
++    bool setTI2PhaserTables(const ti2_phaser_words::Tables* tables,
++                           const ti2_phaser_words::RawControls& raw = {}) {
++        if(activeVoices())return false;
++        return effects_.setTI2PhaserTables(tables,raw,patch_.effects);
++    }
++    bool ti2PhaserAllocated() const noexcept {return effects_.ti2PhaserAllocated();}
++    std::int32_t ti2PhaserPhase() const noexcept {return effects_.ti2PhaserPhase();}
++    unsigned ti2PhaserVectorIndex() const noexcept {return effects_.ti2PhaserVectorIndex();}
+     bool setTI2EnvelopeTables(const ti2::EnvelopeTables& tables) {
+         if(activeVoices() || (sampleRate_!=44100 && sampleRate_!=48000))return false;
+         const auto valid=[](const auto& data,bool ascending) {
+@@ -1121,7 +1133,7 @@
+         if(portableClassic24)renderScalar<true>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains,externalArpMatrix);
+         else renderScalar<false>(left,right,frames,dry,sharedEffects,externalArpClock,firstPhaseAdvanced,insertReferenceLevel,postDistortionGains,externalArpMatrix);
+     }
+-    Stereo processEffects(Stereo ingress,double postDistortionGain=1.0) {
++    Stereo processEffects(Stereo ingress,double postDistortionGain=1.0,bool directEngine=false) {
+         const auto highpass=[this](Stereo signal) {
+             if (!patch_.ti2OutputHighpass || !ti2OscillatorsLoaded_ || !ti2Oscillators_.hasOutputHighpass)
+                 return signal;
+@@ -1134,7 +1146,8 @@
+         };
+         // Effects owns the selector-specific ordering. In particular, Old
+         // Rate Reducer precedes this bus only when the EQ path is inactive.
+-        return effects_.process(ingress,highpass,postDistortionGain);
++        return effects_.process(ingress,highpass,postDistortionGain,
++            directEngine && effects_.ti2PhaserConfigured() && activeVoices()>0,directEngine);
+     }
+     unsigned voiceSaturationMode(const Patch& patch) const noexcept {
+         return voiceSaturationMode(patch,sampleRate_);
+@@ -1770,7 +1783,7 @@
+             if(dry) {
+                 dry[i]=ingress;
+                 if(postDistortionGains)postDistortionGains[i]=postGain;
+-            } else writeOutput(processEffects(ingress,postGain),left[i],right[i]);
++            } else writeOutput(processEffects(ingress,postGain,true),left[i],right[i]);
+         }
+     }
+     template<bool AcrossNotes>
+@@ -2249,7 +2262,7 @@
+             if(dry) {
+                 dry[i]=ingress;
+                 if(postDistortionGains)postDistortionGains[i]=postGain;
+-            } else writeOutput(processEffects(ingress,postGain),left[i],right[i]);
++            } else writeOutput(processEffects(ingress,postGain,true),left[i],right[i]);
+         }
+     }
+ public:
+--- /dev/null
++++ b/include/virion/ti2_phaser.hpp
+@@ -0,0 +1,95 @@
++#pragma once
++#include "ti2_phaser_tables.hpp"
++#include "ti2_phaser_control_words.hpp"
++
++namespace virion::ti2_phaser {
++namespace words = ti2_phaser_words;
++namespace control = ti2_phaser_control_words;
++
++// Virion-specific composition of separately qualified original word boundaries.
++// NOT a lifecycle policy. The owner explicitly admits every stereo64 vector,
++// supplies phase/reset boundaries and retains the immutable resource lifetime.
++// No allocation, conversion to/from float, host clock, inferred note activity,
++// Mix-based retirement, buffering, lookahead or synchronization is supplied.
++struct State {
++    std::int32_t phase = 0;
++    std::array<words::ChannelState, 2> channels{};
++    std::array<words::HighpassState, 2> highpass{};
++    void reset(std::int32_t phaseWord = 0) noexcept {
++        phase = phaseWord;
++        for (auto& channel : channels) channel.reset();
++        for (auto& hp : highpass) hp.reset();
++    }
++};
++struct VectorPlan {
++    std::array<std::array<words::Coefficients, 6>, 2> coefficients{};
++    words::HighpassCoefficients highpass{};
++    words::ControlWords controls{};
++    std::int32_t liveFeedback = 0;
++};
++struct LiveWords {
++    std::int32_t frequency, depth, feedback;
++};
++inline bool eligible(bool imported, bool expanded, bool research,
++                     double rate, const words::Tables* tables) noexcept {
++    return tables && imported && !expanded && !research && rate == 48000.0;
++}
++// On false, neither plan nor phase changes. 'admitted' is a caller's decision,
++// NOT inferred from raw Mix, nonzero signal or note activity. In particular an
++// allocated, matrix-controlled rawMix0 vector is not necessarily dormant.
++inline bool beginVector(const words::Tables* tables, bool admitted,
++                        const words::RawControls& raw, const LiveWords& live,
++                        State& state, VectorPlan& plan) noexcept {
++    if (!tables || !admitted) return false;
++    const auto c = tables->controls(raw);
++    const auto valid = [](std::int32_t x) {return x >= -8388608 && x <= 8388607;};
++    if (!c || !valid(live.frequency) || !valid(live.depth) || !valid(live.feedback))
++        return false;
++    control::WaveformTable waveform{};
++    for (unsigned i=0; i<waveform.size(); ++i) waveform[i] = *tables->waveformWord(i);
++    auto phase = state.phase;
++    const auto tick = control::advanceFree48k(phase, c->rateIncrement,
++                                             live.frequency, live.depth, waveform);
++    words::CoefficientResult left, right;
++    if (!tables->coefficients(tick.effective.left56,c->spread,left) ||
++        !tables->coefficients(tick.effective.right56,c->spread,right)) return false;
++    VectorPlan next;
++    next.controls = *c; next.liveFeedback = live.feedback;
++    next.highpass = tables->highpassCoefficients();
++    next.coefficients[0].fill(left.coefficients);
++    next.coefficients[1].fill(right.coefficients);
++    plan = next; state.phase = phase;
++    return true;
++}
++inline bool beginVector(const words::Tables* tables, bool admitted,
++                        const words::RawControls& raw,
++                        State& state, VectorPlan& plan) noexcept {
++    if (!tables) return false;
++    const auto c = tables->controls(raw);
++    return c && beginVector(tables,admitted,raw,
++        {c->frequency,c->depth,c->feedback},state,plan);
++}
++// index must be0..63. The caller owns cadence across callback splits. LIVE
++// positive feedback guards HP; skip retains its histories. Stored feedback
++// independently drives the section recurrence. Both channels have own states.
++inline std::array<std::int32_t,2> step(std::array<std::int32_t,2> input,
++                                      unsigned index, const VectorPlan& plan,
++                                      State& state) noexcept {
++    for (unsigned ch=0; ch<2; ++ch) {
++        auto value=input[ch];
++        if (plan.liveFeedback > 0)
++            value=words::shared::fixedFirstOrder24Q22Floor(value,plan.highpass,state.highpass[ch]);
++        input[ch]=words::step(value,index==0,plan.coefficients[ch],plan.controls.sections,
++            plan.controls.dry,plan.controls.wet,plan.controls.feedback,state.channels[ch]);
++    }
++    return input;
++}
++inline void process(const std::array<words::Vector,2>& input,
++                    std::array<words::Vector,2>& output,
++                    const VectorPlan& plan, State& state) noexcept {
++    for (unsigned n=0;n<64;++n) {
++        const auto value=step({input[0][n],input[1][n]},n,plan,state);
++        output[0][n]=value[0]; output[1][n]=value[1];
++    }
++}
++} // namespace virion::ti2_phaser
+--- /dev/null
++++ b/include/virion/ti2_phaser_control_words.hpp
+@@ -0,0 +1,70 @@
++#pragma once
++#include <array>
++#include <cstdint>
++#include <dsp_lab/runtime_integer.hpp>
++#include <dsp_lab/words.hpp>
++
++namespace virion::ti2_phaser_control_words {
++using WaveformTable = std::array<std::int32_t, 10>;
++struct Coordinates {
++    std::int64_t left56;
++    std::int64_t right56;
++};
++struct Tick {
++    std::int64_t lfo56;
++    Coordinates effective;
++};
++
++// Original TI2 channel setup, before the separate coefficient-generator clock
++// correction/clamp. Inputs: original signed A56 and live signed24 F/D words.
++// Outputs: signed A56 coordinates, NOT raw controls or normalized floats. The
++// right path discards the left low tail before adding its 0x020000 offset.
++inline Coordinates effectiveCoordinates(std::int64_t lfo56, std::int32_t frequency,
++                                        std::int32_t depth) noexcept {
++    namespace rt = dsp_lab::runtime;
++    const auto shifted = rt::floorShiftClampI64x2<24, 24>({
++        lfo56 + std::int64_t{0x400000} * 0x1000000, 0})[0];
++    const auto left = std::int64_t(frequency) * 0x1000000
++                    + 2 * std::int64_t(shifted) * depth;
++    const auto rightWord = rt::floorShiftClampI64x2<24, 24>({left, 0})[0];
++    return {left, (std::int64_t(rightWord) + 0x020000) * 0x1000000};
++}
++
++// One CALLER-ADMITTED stereo64-vector tick, qualified original 48k FREE branch
++// only: X43=0x040000, clock=4, callback334, fixed shape=0x400000, no offset.
++// Caller owns signed24 phase, increment (authenticated positive78..2240000),
++// live signed24 F/D and immutable signed24 table. Preconditions unchecked.
++// The table is the caller's original10-word callback table; no private resource
++// is embedded. No initialization/reset, admission, sync, sample clock, resource
++// policy, control interpolation, allocation, float ingress or Engine scheduling.
++inline Tick advanceFree48k(std::int32_t& phase, std::int32_t increment,
++                           std::int32_t frequency, std::int32_t depth,
++                           const WaveformTable& table) noexcept {
++    namespace rt = dsp_lab::runtime;
++    const auto delta = rt::floorShiftClampI64x2<1, 24>({increment, 0})[0];
++    phase = static_cast<std::int32_t>(dsp_lab::sign_extend(
++        (static_cast<std::uint64_t>(phase) + static_cast<std::uint64_t>(delta))
++        & 0xffffff, 24));
++    constexpr std::int64_t unit = 0x1000000;
++    constexpr std::int64_t center = 0x400000 * unit;
++    const auto u56 = std::int64_t(phase) * 0x800000 + center;
++    std::int64_t lfo56 = 0; // Exact-center original equal branch.
++    if (u56 != center) {
++        const bool below = u56 < center;
++        // Negate the FULL accumulator before transfer: odd positive phases
++        // differ by one word if the transfer is done before the fold.
++        const auto folded = below ? u56 : 0x800000 * unit - u56;
++        const auto v = rt::floorShiftClampI64x2<24, 24>({folded, 0})[0];
++        const std::int64_t coordinate = 2 * std::int64_t(below ? 0x3fffff : 0x400000) * 16;
++        const auto index = static_cast<std::size_t>(coordinate / unit);
++        const auto fraction = (coordinate % unit) / 2;
++        const auto interpolation = std::int64_t(table[index]) * unit
++            + 2 * (std::int64_t(table[index + 1]) - table[index]) * fraction;
++        const auto gain = rt::floorShiftClampI64x2<24, 24>({interpolation, 0})[0];
++        const auto product = 2 * std::int64_t(gain) * v * 65536;
++        const auto word = rt::floorShiftClampI64x2<24, 24>({product, 0})[0];
++        lfo56 = (std::int64_t(word) - 0x400000) * unit;
++    }
++    return {lfo56, effectiveCoordinates(lfo56, frequency, depth)};
++}
++} // namespace virion::ti2_phaser_control_words
+--- /dev/null
++++ b/include/virion/ti2_phaser_import.hpp
+@@ -0,0 +1,14 @@
++#pragma once
++#include "ti2_phaser_tables.hpp"
++#include "virus_import.hpp"
++namespace virion::ti2_phaser {
++// Explicit research input from retained original controls. No Patch, schema,
++// host or UI field. Canonical migration is shared with the existing importer.
++// This avoids the non-injective sanitized Frequency carrier above raw124.
++inline ti2_phaser_words::RawControls rawControls(const VirusSingle& original) {
++    const auto source=canonicalTIParameterView(original);
++    return {source.parameters[216],source.parameters[215],source.parameters[218],
++            source.parameters[214],source.parameters[213],source.parameters[217],
++            std::min(unsigned(source.parameters[212]),5u)};
++}
++} // namespace virion::ti2_phaser
+--- /dev/null
++++ b/include/virion/ti2_phaser_native.hpp
+@@ -0,0 +1,82 @@
++#pragma once
++#include "ti2_phaser.hpp"
++#include "patch.hpp"
++#include "effects_common.hpp"
++#include "ti2_phaser_feedback.hpp"
++#include <cmath>
++
++namespace virion::ti2_phaser {
++// Deliberately UNQUALIFIED normalized-float/signed24 bridge: the existing
++// Engine output-HP bus convention (bounded, llround, signed24 saturation).
++// No calibration, fitted gain or original ingress-equivalence claim.
++inline std::int32_t busWord(double value) noexcept {
++    value=bounded(value,-1.0,8388607.0/8388608.0,0.0);
++    return static_cast<std::int32_t>(std::clamp(std::llround(value*8388608.0),-8388608LL,8388607LL));
++}
++class NativeResearch final {
++public:
++    bool configure(const words::Tables* tables,const words::RawControls& raw,
++                   const EffectsSettings& baseline) noexcept {
++        if (!tables) {tables_.reset(); reset(); return true;}
++        if (!tables->controls(raw)) {tables_.reset();reset();return false;}
++        tables_=*tables; raw_=raw; baseline_=sanitized(baseline); reset(); return true;
++    }
++    void reset() noexcept {state_.reset();index_=0;allocated_=false;}
++    bool configured() const noexcept {return bool(tables_);}
++    bool allocated() const noexcept {return allocated_;}
++    std::int32_t phase() const noexcept {return state_.phase;}
++    unsigned index() const noexcept {return index_;}
++    // Returns no value if ineligible: caller retains its exact old processor.
++    // Native scheduling HYPOTHESIS approved for this isolated experiment only:
++    // first source-active+positive-effective-Mix sample is vector0, then run
++    // continuously across zeros/releases/gaps until explicit reset/destruction.
++    std::optional<Stereo> process(Stereo input,const EffectsSettings& effective,
++                                 bool imported,bool expanded,bool research,
++                                 double rate,bool sourceActive) noexcept {
++        if (!eligible(imported,expanded,research,rate,tables_?&*tables_:nullptr)) {
++            if(allocated_)reset();
++            return std::nullopt;
++        }
++        if (!allocated_) {
++            const auto controls=tables_->controls(mappedControls(effective));
++            if(!sourceActive || !effective.phaserEnabled || !controls || controls->wet<=0)return input;
++            allocated_=true; // State/phase already0; never inferred from audio.
++        }
++        if(index_==0) {
++            const auto raw=mappedControls(effective);
++            if(!beginVector(&*tables_,true,raw,state_,plan_))return std::nullopt;
++        }
++        const auto y=step({busWord(input.left),busWord(input.right)},index_,plan_,state_);
++        index_=(index_+1)%64;
++        // Once allocated, keep processing even while bypassed/Mix0; bypass
++        // emits exact dry input. RawMix0 with routed positive Mix is audible.
++        if(!effective.phaserEnabled || effective.phaserMix<=0)return input;
++        return Stereo{y[0]/8388608.0,y[1]/8388608.0};
++    }
++private:
++    // Existing native carrier bridge; only original snapshots are lossless.
++    // Dynamic quantization is explicitly UNQUALIFIED original automation.
++    words::RawControls mappedControls(const EffectsSettings& effective) const noexcept {
++        auto raw=raw_;
++        const auto axis=[](double value){return unsigned(std::clamp(std::llround(value),0LL,127LL));};
++        raw.frequency=axis(raw_.frequency+std::log2(effective.phaserFrequencyHz/baseline_.phaserFrequencyHz)*12.7);
++        raw.rate=axis(raw_.rate+std::log(effective.phaserRateHz/baseline_.phaserRateHz)/std::log(2000.)*127);
++        raw.depth=axis(raw_.depth+(effective.phaserDepth-baseline_.phaserDepth)*127);
++        raw.spread=axis(raw_.spread+(effective.phaserSpread-baseline_.phaserSpread)*127);
++        // Current ordinary TI consumer supplies original feedback-word units.
++        // Rebase against its decoded static word, preserving the lossless raw snapshot.
++        const auto baselineFeedback=ti2::phaserFeedbackControl(baseline_.phaserFeedback,0.0);
++        raw.feedback=axis(raw_.feedback+(effective.phaserFeedback-baselineFeedback)*(128.0/(15.0/8.0)));
++        raw.mix=axis(raw_.mix+(effective.phaserMix-baseline_.phaserMix)*127);
++        raw.stage=unsigned(effective.phaserStages)-1;
++        return raw;
++    }
++    std::optional<words::Tables> tables_;
++    words::RawControls raw_{};
++    EffectsSettings baseline_{};
++    State state_{};
++    VectorPlan plan_{};
++    unsigned index_=0;
++    bool allocated_=false;
++};
++} // namespace virion::ti2_phaser
+--- /dev/null
++++ b/include/virion/ti2_phaser_tables.hpp
+@@ -0,0 +1,145 @@
++#pragma once
++#include "ti2_phaser_words.hpp"
++#include <dsp_lab/words.hpp>
++#include <optional>
++
++namespace virion::ti2_phaser_words {
++// Private-data adapter only. No firmware/table contents, phase clock or engine.
++// Parse on the control thread, then keep the value const for its reader lifetime.
++// Publication/lifetime synchronization belongs to the caller (e.g. DSP Lab's
++// SpscResource<const Tables>); never replace storage while a reader uses it.
++struct RawControls {
++    unsigned frequency, depth, spread, rate, mix, feedback, stage;
++};
++struct ControlWords {
++    std::int32_t frequency, depthSource, depth, spread;
++    std::int32_t rateIncrement, dry, wet, feedback;
++    unsigned sections;
++};
++struct CoefficientResult {
++    Coefficients coefficients{};
++    std::int32_t frequencyWord = 0, coordinate = 0, cosineWord = 0;
++    unsigned index = 0, row = 0, u = 0, v = 0;
++    std::int64_t p56 = 0;
++};
++
++class Tables final {
++public:
++    // Eight LE unsigned32 header words, followed by 654 LE signed24 words.
++    // Header: magic, version, rate, payload count, spread count, cosine count,
++    // axis count, flags (3 = HP + waveform profile). No padding/trailing bytes.
++    inline static constexpr std::array<std::uint32_t, 8> header{
++        0x52504856u, 2, 48000, 654, 224, 32, 128, 3};
++    static constexpr std::size_t byteSize = 32 + 654 * 3;
++
++    // Returns no value on any invalid input. No partial object escapes. This
++    // does not authenticate data: the caller owns file/provenance hash checks.
++    // No allocation, file access, mutable global storage or fallback tables.
++    static std::optional<Tables> parse(const std::uint8_t* data,
++                                       std::size_t bytes) {
++        if (!data || bytes != byteSize) return std::nullopt;
++        constexpr dsp_lab::WordFormat u32{4, 32, dsp_lab::ByteOrder::little};
++        constexpr dsp_lab::WordFormat s24{3, 24, dsp_lab::ByteOrder::little};
++        for (std::size_t i = 0; i < header.size(); ++i)
++            if (dsp_lab::read_unsigned_word(data, 32, i, u32) != header[i])
++                return std::nullopt;
++        Tables candidate;
++        const auto* payload = data + 32;
++        for (std::size_t i = 0; i < candidate.words_.size(); ++i)
++            candidate.words_[i] = static_cast<std::int32_t>(
++                dsp_lab::read_signed_word(payload, bytes - 32, i, s24));
++        for (unsigned i = 0; i < 128; ++i)
++            if (candidate.words_[rateBase + i] <= 0 ||
++                candidate.words_[dryBase + i] < 0 ||
++                candidate.words_[wetBase + i] < 0) return std::nullopt;
++        return candidate;
++    }
++
++    // Immutable callback334 table access only: phase behavior belongs elsewhere.
++    std::optional<std::int32_t> waveformWord(unsigned index) const noexcept {
++        if (index >= 10) return std::nullopt;
++        return words_[644 + index];
++    }
++    std::int32_t clockOffset() const noexcept { return words_[256]; }
++    HighpassCoefficients highpassCoefficients() const noexcept {
++        return {words_[641], words_[642], words_[643]};
++    }
++
++    // Raw bytes, never float UI carriers. Original free-rate route only;
++    // increment is an upstream control word, with no Hz/sync interpretation.
++    // Mix words retain their original asymmetric stored scales (425 join).
++    // X/Y static feedback words agree; dynamic callers may supply live words.
++    std::optional<ControlWords> controls(const RawControls& r) const noexcept {
++        if (r.frequency > 127 || r.depth > 127 || r.spread > 127 ||
++            r.rate > 127 || r.mix > 127 || r.feedback > 127 || r.stage > 5)
++            return std::nullopt;
++        const auto f = static_cast<std::int32_t>(r.frequency * 65536);
++        const auto d = static_cast<std::int32_t>(r.depth * 65536);
++        return ControlWords{f, d, transfer(2 * std::int64_t(d) * (0x7fffff - f)),
++            static_cast<std::int32_t>(0x500000 - r.spread * 40960),
++            words_[rateBase + r.rate], words_[dryBase + r.mix],
++            words_[wetBase + r.mix], 122880 * (static_cast<int>(r.feedback) - 64),
++            r.stage + 1};
++    }
++
++    // Original LFO accumulator supplied by caller; does not advance/initialize
++    // phase. Preserve the left fractional tail. Right explicitly drops it
++    // before adding 0x020000. Inputs are signed56 and signed24, respectively.
++    static std::optional<std::array<std::int64_t, 2>> effectiveCoordinates(
++        std::int64_t lfo56, std::int32_t frequency, std::int32_t depth) noexcept {
++        if (!signed56(lfo56) || !signed24(frequency) || !signed24(depth))
++            return std::nullopt;
++        const auto lfo = transfer(lfo56 + std::int64_t{0x400000} * unit);
++        const auto left = std::int64_t(frequency) * unit + 2 * std::int64_t(lfo) * depth;
++        return std::array<std::int64_t, 2>{left,
++            (std::int64_t(transfer(left)) + 0x020000) * unit};
++    }
++
++    // 48k profile only. E is signed56, spread is an actual word in the qualified
++    // [0,0x500000] domain (static raw controls use [40960,0x500000]). Invalid
++    // arguments leave output untouched. Every product/interpolation retains
++    // accumulator precision until the original floor/clamp transfer. No round,
++    // tangent/sine, per-product truncation, smoothing, allocation or phase law.
++    bool coefficients(std::int64_t effective56, std::int32_t spread,
++                      CoefficientResult& output) const noexcept {
++        if (!signed56(effective56) || spread < 0 || spread > 0x500000) return false;
++        CoefficientResult r;
++        const auto adjusted = effective56 + std::int64_t(clockOffset()) * unit;
++        r.frequencyWord = transfer(adjusted < 0 ? 0 : adjusted);
++        r.coordinate = 512 + shared::floorShiftClampI64x2<23, 32>(
++            {std::int64_t(r.frequencyWord) * 7424, 0})[0];
++        r.index = static_cast<unsigned>(r.coordinate) / 256;
++        r.u = (static_cast<unsigned>(r.coordinate) % 256) * 32768;
++        const auto s = static_cast<unsigned>(shared::floorShiftClampI64x2<23, 32>(
++            {std::int64_t(spread) * 2048, 0})[0]);
++        r.row = s / 256; r.v = (s % 256) * 32768;
++        const auto at = r.row * 32 + r.index;
++        const auto a = interpolate(words_[at], words_[at + 1], r.u);
++        const auto b = interpolate(words_[at + 32], words_[at + 33], r.u);
++        r.p56 = a + 2 * std::int64_t(transfer(b - a)) * r.v;
++        r.cosineWord = transfer(interpolate(words_[224 + r.index],
++                                            words_[225 + r.index], r.u));
++        const auto h = 2 * std::int64_t(r.cosineWord) * transfer((std::int64_t{1} << 46) + r.p56);
++        r.coefficients = {transfer(r.p56), transfer(-h), 0x400000,
++                          transfer(h), transfer(-r.p56)};
++        output = r;
++        return true;
++    }
++private:
++    Tables() = default;
++    static constexpr std::int64_t unit = std::int64_t{1} << 24;
++    static constexpr std::size_t rateBase = 257, dryBase = 385, wetBase = 513;
++    std::array<std::int32_t, 654> words_{};
++    static bool signed24(std::int32_t n) noexcept { return n >= -8388608 && n <= 8388607; }
++    static bool signed56(std::int64_t n) noexcept {
++        return n >= -(std::int64_t{1} << 55) && n < (std::int64_t{1} << 55);
++    }
++    static std::int32_t transfer(std::int64_t n) noexcept {
++        return shared::floorShiftClampI64x2<24, 24>({n, 0})[0];
++    }
++    static std::int64_t interpolate(std::int32_t a, std::int32_t b,
++                                     unsigned fraction) noexcept {
++        return std::int64_t(a) * unit + 2 * (std::int64_t(b) - a) * fraction;
++    }
++};
++} // namespace virion::ti2_phaser_words
+--- /dev/null
++++ b/include/virion/ti2_phaser_words.hpp
+@@ -0,0 +1,74 @@
++#pragma once
++#include <array>
++#include <cstddef>
++#include <cstdint>
++#include <dsp_lab/runtime_fixed_filters.hpp>
++
++namespace virion::ti2_phaser_words {
++namespace shared = dsp_lab::runtime;
++using Vector = std::array<std::int32_t, 64>;
++using Coefficients = shared::FixedSecondOrder24Q22Coefficients;
++using HighpassCoefficients = shared::FixedFirstOrder24Q22Coefficients;
++using HighpassState = shared::FixedFirstOrder24Q22State;
++struct ChannelState {
++    std::array<shared::FixedSecondOrder24Q22State, 6> sections{};
++    void reset() noexcept { for (auto& section : sections) section.reset(); }
++};
++
++// All words (including histories and Q22 coefficients) are signed24, unchecked.
++// Caller supplies the LIVE signed feedback word, not a raw UI parameter. HP is
++// an independent boundary: positive applies the supplied coefficients; skip
++// retains both the vector and HP history. One history per channel. No reset,
++// coefficient design, rate, clock or resource policy is inferred here.
++inline void highpass(Vector& input, std::int32_t liveFeedback,
++                     const HighpassCoefficients& coefficients,
++                     HighpassState& state) noexcept {
++    if (liveFeedback > 0)
++        for (auto& word : input)
++            word = shared::fixedFirstOrder24Q22Floor(word, coefficients, state);
++}
++
++// One sample transition with an explicit first-in-vector flag; stages in
++// [1,6], unchecked. Each
++// section accepts its explicit five-tuple (the original observed vectors use
++// the same tuple in every active section). Histories are newest first, caller
++// owned and independent across channels. Inactive histories remain untouched.
++// Input/output may alias. Dry/wet/feedback are original signed24 words, not
++// normalized gains. Terminal WET output, before the join, drives feedback.
++// No allocation, float, hidden cadence/reset, smoothing or added sample delay.
++inline std::int32_t step(std::int32_t x, bool firstInVector,
++                         const std::array<Coefficients, 6>& coefficients,
++                         std::size_t stages, std::int32_t dry, std::int32_t wet,
++                         std::int32_t feedback, ChannelState& state) noexcept {
++    const auto terminal = state.sections[stages - 1].output1;
++    // A = x*2^22 + 2*feedback*terminal, |A| < 2^48.
++    const auto a = std::int64_t(x) * (std::int64_t{1} << 22)
++                 + 2 * std::int64_t(feedback) * terminal;
++    std::int32_t value;
++    if (firstInVector) {
++        // Original R24, arithmetic halve, then >>23 transfer.
++        value = shared::roundShiftEvenClampI64x2<24, 24,
++            shared::IntegerTransferBackend::portable>({a, 0})[0];
++    } else {
++        // R23 then arithmetic halve is NOT nearest-even at shift24.
++        // Rounded quotient fits signed32; do not clamp it to signed24 yet.
++        const auto rounded = shared::roundShiftEvenClampI64x2<23, 32,
++            shared::IntegerTransferBackend::portable>({a, 0})[0];
++        value = shared::floorShiftClampI64x2<1, 24>({rounded, 0})[0];
++    }
++    for (std::size_t s = 0; s < stages; ++s)
++        value = shared::fixedSecondOrder24Q22(value, coefficients[s], state.sections[s]);
++    const auto join = std::int64_t(dry) * x + std::int64_t(wet) * value;
++    return shared::floorShiftClampI64x2<21, 24>({join, 0})[0];
++}
++
++// Exactly 64 steps; caller explicitly chooses every vector boundary. The
++// scalar step above also supports a caller's existing cadence without buffering.
++inline void process(const Vector& input, Vector& output,
++                    const std::array<Coefficients, 6>& coefficients,
++                    std::size_t stages, std::int32_t dry, std::int32_t wet,
++                    std::int32_t feedback, ChannelState& state) noexcept {
++    for (std::size_t n = 0; n < input.size(); ++n)
++        output[n] = step(input[n], n == 0, coefficients, stages, dry, wet, feedback, state);
++}
++} // namespace virion::ti2_phaser_words
+--- a/scripts/render_sequence.cpp
++++ b/scripts/render_sequence.cpp
+@@ -2,6 +2,7 @@
+ #include "virion/preset_io.hpp"
+ #include "virion/presets.hpp"
+ #include "patch_files.hpp"
++#include "virion/ti2_phaser_import.hpp"
+ #include <fstream>
+ #include <iostream>
+ #include <locale>
+@@ -25,7 +26,7 @@
+ }
+ int main(int argc, char** argv) {
+     try {
+-        std::string effectPath,envelopePath,filterPath,wavePath,oscillatorPath;
++        std::string effectPath,envelopePath,filterPath,wavePath,oscillatorPath,phaserPath;
+         bool explicitTempo=false;double requestedTempo=120;
+         bool explicitWavetableBackend=false;
+         auto wavetableBackend=virion::WavetableBackend::scalar;
+@@ -46,6 +47,7 @@
+                     throw std::runtime_error("Tempo must be a finite value from 20 to 300 BPM");
+                 explicitTempo=true;
+             }
++            else if(flag=="--ti2-phaser" && phaserPath.empty())phaserPath=argv[argc-1];
+             else if(flag=="--ti2-effects" && effectPath.empty())effectPath=argv[argc-1];
+             else if(flag=="--ti2-envelopes" && envelopePath.empty())envelopePath=argv[argc-1];
+             else if(flag=="--ti2-oscillators" && oscillatorPath.empty())oscillatorPath=argv[argc-1];
+@@ -68,7 +70,7 @@
+             argc-=2;
+         }
+         if (argc < 6 || argc > 11) throw std::runtime_error(
+-            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--wavetable-backend scalar|vital-float4] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-effect-sends 0|1] [--ti2-effect-research-models 0|1] [--paired-filters 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-classic-cycle-pitch 0|1] [--ti2-classic-cycle-shapes 0|1] [--ti2-fine-base 0|1] [--ti2-fine-drift 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
++            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-phaser private-resource] [--ti2-effects private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--wavetable-backend scalar|vital-float4] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-effect-sends 0|1] [--ti2-effect-research-models 0|1] [--paired-filters 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-classic-cycle-pitch 0|1] [--ti2-classic-cycle-shapes 0|1] [--ti2-fine-base 0|1] [--ti2-fine-drift 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
+         const auto rate = integer(argv[4], 8000, 192000);
+         const auto frames = integer(argv[5], 1, 192000 * 600);
+         const auto blockSize = argc >= 7 ? integer(argv[6], 1, 65536) : 256;
+@@ -210,6 +212,20 @@
+         if(highFineOverride>=0&&!engine.setTI2HighFinePitch(highFineOverride!=0))throw std::runtime_error("High-fine profile requires 48k raw oscillator tables, keyfollow enabled, and inactive voices");
+         if(residentWaveOverride>=0&&!engine.setTI2ResidentWave(residentWaveOverride!=0))throw std::runtime_error("Resident-wave profile requires installed TI2 wave identity 0 and inactive voices");
+         if (!engine.setPatch(patch)) throw std::runtime_error("Required native oscillator/arp/filter resources are missing or incompatible");
++        if(!phaserPath.empty()) {
++            if(!cli::distinct(phaserPath,argv[1]))throw std::runtime_error("Output must differ from phaser resource");
++            std::ifstream stream(phaserPath,std::ios::binary);
++            const std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(stream)),{});
++            const auto tables=virion::ti2_phaser_words::Tables::parse(bytes.data(),bytes.size());
++            virion::VirusBank originals;std::string error;
++            if(!tables || !cli::bank(name,originals,error) || selected>=originals.patches.size()) {
++                std::cerr<<"Experimental phaser unavailable: invalid resource or missing original raw snapshot; old path retained.\n";
++            } else {
++                if(!engine.setTI2PhaserTables(&*tables,virion::ti2_phaser::rawControls(originals.patches[selected])))
++                    throw std::runtime_error("Cannot configure research phaser while active");
++                std::cerr<<"Experimental direct-Engine phaser: native activity/vector-origin hypothesis, unqualified float/control bridge; no original lifecycle/automation/host claim.\n";
++            }
++        }
+         engine.setTempo(explicitTempo?requestedTempo:tempo);
+         engine.prepare(static_cast<double>(rate));
+         if(fineDriftOverride>=0 && !engine.setTI2FineDrift(fineDriftOverride!=0))

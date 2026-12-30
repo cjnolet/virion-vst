@@ -1,0 +1,179 @@
+--- a/include/virion/engine.hpp
++++ b/include/virion/engine.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "ti2_patch_volume.hpp"
+ #include "classic_shape.hpp"
+ #include "ti2_high_fine_pitch.hpp"
+ #include "effects.hpp"
+@@ -114,6 +115,18 @@
+     // including native-authored patches; not stored in presets. Ordinary TI
+     // imports with mix/envelope resources already use the recovered section
+     // coefficient for main/sub/OSC3 without this research override.
++    // Setup-only experimental modes: off, stage-only, native-last-update receiver.
++    // Not serialized and never enabled by imported controls or production defaults.
++    bool setTI2PatchVolumePrototype(unsigned mode) {
++        if(mode>2 || activeVoices())return false;
++        tiVolumeMode_=mode;tiVolumeOffset_=0.;return true;
++    }
++    unsigned ti2PatchVolumePrototype() const noexcept {return tiVolumeMode_;}
++    bool ti2PatchVolumePrototypeAdmitted() const noexcept {return tiVolumeActive();}
++    bool setTI2PatchVolumeEndpoint(bool enabled) {
++        if(activeVoices())return false;
++        tiVolumeEndpoint_=enabled;return true;
++    }
+     bool setTI2SectionGain(bool enabled) {
+         if(enabled&&!ti2TablesLoaded_)return false;
+         if(enabled==ti2SectionGain_)return true;
+@@ -764,6 +777,7 @@
+         heldKeys_.clear();seedPreviousNotePitch(-1.);arpeggiator_.reset();
+     }
+     void panic() {
++        tiVolumeOffset_=0.;
+         controlsSettled_=false;
+         invalidateFilterDesignCache();
+         std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
+@@ -1078,6 +1092,30 @@
+         }
+     }
+ private:
++    bool tiVolumeScope() const noexcept {
++        // This prototype qualifies direct Engine rendering only. Shared-bank
++        // transport/lifecycle is explicitly not silently borrowed from effects.
++        const auto& fx=patch_.effects;
++        return !tiVolumeBankPass_ && sampleRate_==48000 && ti2TablesLoaded_ &&
++            patch_.tiModulation.enabled && usesTIMatrix(patch_) && patch_.ti2PatchVolumeRaw>=0 &&
++            !fx.expanded && !effects_.ti2ResearchModels() &&
++            fx.delayType==0 && fx.delayMode==1 &&
++            !effectsUseDeferredPatchVolume();
++    }
++    bool tiVolumeActive() const noexcept {return tiVolumeMode_ && tiVolumeScope();}
++    template<class Controls> double tiVolumeGain(const Controls& c) const noexcept {
++        if(tiVolumeMode_==1)return c[gain]; // stage ablation retains calibrated static law.
++        const auto effective=std::int32_t(std::clamp(std::floor(
++            c[patchVolumeRaw]*65536.+tiVolumeOffset_*8388608.),0.,8388607.));
++        // Controller-only native adapter. Existing full-scale calibration is
++        // a fixed normalization anchor, not an original absolute-gain claim.
++        // Velocity/channel/pan remain independent; never divide Patch.gain.
++        return virusPatchVolume(127)*(double(ti2::patchVolumeFactor(ti2Tables_,effective))/
++            ti2::patchVolumeFactor(ti2Tables_,127<<16));
++    }
++    unsigned tiVolumeMode_=0;
++    bool tiVolumeEndpoint_=false,tiVolumeBankPass_=false;
++    mutable double tiVolumeOffset_=0.;
+     static void writeOutput(Stereo output,float& left,float& right) {
+         left=static_cast<float>(std::clamp(output.left,-1.0,1.0));
+         right=static_cast<float>(std::clamp(output.right,-1.0,1.0));
+@@ -1086,6 +1124,11 @@
+                       bool externalArpClock=false,bool firstPhaseAdvanced=false,
+                       bool deferBankPatchVolume=false,double* postDistortionGains=nullptr,
+                       double externalArpMatrix=0.0) {
++        struct BankPassScope {
++            bool& state;bool previous;
++            ~BankPassScope(){state=previous;}
++        } bankPassScope{tiVolumeBankPass_,tiVolumeBankPass_};
++        tiVolumeBankPass_=dry!=nullptr;
+         const bool deferPatchVolume=dry ? deferBankPatchVolume : effectsUseDeferredPatchVolume();
+         // Use the same input level at which the native inserts were calibrated.
+         const double insertReferenceLevel=deferPatchVolume ? virusPatchVolume(123) : 0.0;
+@@ -1763,14 +1806,22 @@
+                 const auto id=wavePending_[j];waveReadThisFrame_[id]=false;
+                 if(waveWarmupFrames_[id]<64)++waveWarmupFrames_[id];
+             }
+-            const double inputLevel=insertReferenceLevel ? insertReferenceLevel : c[gain];
++            const bool tiVolume=tiVolumeActive();
++            const double inputLevel=tiVolume ? 1. : insertReferenceLevel ? insertReferenceLevel : c[gain];
+             const Stereo ingress{sum.left*inputLevel*c[channelGain],sum.right*inputLevel*c[channelGain]};
+             publishGlobalModulation(newestGlobalVoice,globalTick,sharedEffects?&sharedEffects[i]:nullptr);
+-            const double postGain=insertReferenceLevel ? c[gain]/insertReferenceLevel : 1.0;
++            const double postGain=tiVolume ? 1. : insertReferenceLevel ? c[gain]/insertReferenceLevel : 1.0;
+             if(dry) {
+                 dry[i]=ingress;
+                 if(postDistortionGains)postDistortionGains[i]=postGain;
+-            } else writeOutput(processEffects(ingress,postGain),left[i],right[i]);
++            } else {
++                auto output=processEffects(ingress,postGain);
++                if(tiVolume) {
++                    const auto coefficient=tiVolumeGain(c);
++                    output.left*=coefficient;output.right*=coefficient;
++                }
++                writeOutput(output,left[i],right[i]);
++            }
+         }
+     }
+     template<bool AcrossNotes>
+@@ -2242,14 +2293,22 @@
+                 const auto id=wavePending_[j];waveReadThisFrame_[id]=false;
+                 if(waveWarmupFrames_[id]<64)++waveWarmupFrames_[id];
+             }
+-            const double inputLevel=insertReferenceLevel ? insertReferenceLevel : c[gain];
++            const bool tiVolume=tiVolumeActive();
++            const double inputLevel=tiVolume ? 1. : insertReferenceLevel ? insertReferenceLevel : c[gain];
+             const Stereo ingress{sum.left*inputLevel*c[channelGain],sum.right*inputLevel*c[channelGain]};
+             publishGlobalModulation(newestGlobalVoice,globalTick,sharedEffects?&sharedEffects[i]:nullptr);
+-            const double postGain=insertReferenceLevel ? c[gain]/insertReferenceLevel : 1.0;
++            const double postGain=tiVolume ? 1. : insertReferenceLevel ? c[gain]/insertReferenceLevel : 1.0;
+             if(dry) {
+                 dry[i]=ingress;
+                 if(postDistortionGains)postDistortionGains[i]=postGain;
+-            } else writeOutput(processEffects(ingress,postGain),left[i],right[i]);
++            } else {
++                auto output=processEffects(ingress,postGain);
++                if(tiVolume) {
++                    const auto coefficient=tiVolumeGain(c);
++                    output.left*=coefficient;output.right*=coefficient;
++                }
++                writeOutput(output,left[i],right[i]);
++            }
+         }
+     }
+ public:
+@@ -2270,7 +2329,7 @@
+     }
+ private:
+     enum Control : std::size_t { oscMix, detune, pulse, pulse2, subLevel, noiseLevel, cutoff1, cutoff2, q1, q2,
+-        gain, envAmount, keyTrack, velocityCutoff, balance, pan, lfoRate1, lfoRate2, osc3Level, osc1Transpose, osc2Transpose, osc3Transpose, osc3Detune, ringLevel, mainLevel, fmDepth, unisonDetune, unisonSpread, tablePosition1, tablePosition2, tablePosition3, classicShape1, classicShape2, classicShape3, sectionLevel, filterEnv1,filterEnv2,filterKey1,filterKey2,filterVelEnv1,filterVelEnv2,filterVelQ1,filterVelQ2, sourceSectionLevel, serialFirst, classicPosition1,classicPosition2,classicPosition3,classicFollow1,classicFollow2, bend, wheel, pressure, channelGain, bendWheel, sectionRaw, controlCount };
++        gain, envAmount, keyTrack, velocityCutoff, balance, pan, lfoRate1, lfoRate2, osc3Level, osc1Transpose, osc2Transpose, osc3Transpose, osc3Detune, ringLevel, mainLevel, fmDepth, unisonDetune, unisonSpread, tablePosition1, tablePosition2, tablePosition3, classicShape1, classicShape2, classicShape3, sectionLevel, filterEnv1,filterEnv2,filterKey1,filterKey2,filterVelEnv1,filterVelEnv2,filterVelQ1,filterVelQ2, sourceSectionLevel, serialFirst, classicPosition1,classicPosition2,classicPosition3,classicFollow1,classicFollow2, bend, wheel, pressure, channelGain, bendWheel, sectionRaw, patchVolumeRaw, controlCount };
+     // Ephemeral, caller-owned components for one source sample. It never
+     // stores oscillator clocks, random state or control history.
+     struct ClassicComponents {
+@@ -3609,6 +3668,10 @@
+         // section route; the old static coefficient carrier remains intact.
+         if(immediate)controls_[sectionRaw].reset(patch_.oscillatorSectionGain*64.);
+         else controls_[sectionRaw].target(patch_.oscillatorSectionGain*64.);
++        if(immediate) {
++            controls_[patchVolumeRaw].reset(std::max(0,patch_.ti2PatchVolumeRaw));
++            tiVolumeOffset_=0.;
++        } else controls_[patchVolumeRaw].target(std::max(0,patch_.ti2PatchVolumeRaw));
+         effects_.setTILegacyModules(tiLegacyEffectModules_);
+         effects_.setSettings(patch_.effects, tempo_, immediate, patch_.tiModulation.enabled);
+     }
+--- a/scripts/render_sequence.cpp
++++ b/scripts/render_sequence.cpp
+@@ -26,6 +26,7 @@
+ int main(int argc, char** argv) {
+     try {
+         std::string effectPath,envelopePath,filterPath,wavePath,oscillatorPath;
++        int volumeProfile=0,volumeEndpoint=0;
+         bool explicitTempo=false;double requestedTempo=120;
+         bool explicitWavetableBackend=false;
+         auto wavetableBackend=virion::WavetableBackend::scalar;
+@@ -46,6 +47,8 @@
+                     throw std::runtime_error("Tempo must be a finite value from 20 to 300 BPM");
+                 explicitTempo=true;
+             }
++            else if(flag=="--ti2-patch-volume-prototype")volumeProfile=int(integer(argv[argc-1],0,2));
++            else if(flag=="--ti2-patch-volume-endpoint")volumeEndpoint=int(integer(argv[argc-1],0,1));
+             else if(flag=="--ti2-effects" && effectPath.empty())effectPath=argv[argc-1];
+             else if(flag=="--ti2-envelopes" && envelopePath.empty())envelopePath=argv[argc-1];
+             else if(flag=="--ti2-oscillators" && oscillatorPath.empty())oscillatorPath=argv[argc-1];
+@@ -191,6 +194,9 @@
+                 throw std::runtime_error("TI2 oscillator resource: "+error+" (requires 48 kHz)");
+             std::cerr<<"Native TI2 oscillator kernels enabled; control/voice routing and complete sound matching remain under validation.\n";
+         }
++        if(!engine.setTI2PatchVolumePrototype(unsigned(volumeProfile)) ||
++           !engine.setTI2PatchVolumeEndpoint(volumeEndpoint!=0))
++            throw std::runtime_error("Cannot configure Patch Volume prototype");
+         if(sectionGainOverride>=0&&!engine.setTI2SectionGain(sectionGainOverride!=0))
+             throw std::runtime_error("TI2 section gain requires an installed envelope resource");
+         if(effectSendsOverride>=0&&!engine.setTI2EffectSends(effectSendsOverride!=0))

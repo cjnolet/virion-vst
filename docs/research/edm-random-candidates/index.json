@@ -1,0 +1,95 @@
+{
+  "status": "preserved-experiments-not-applied-or-enabled",
+  "frozen_source": "d9c96be309d9a58b734d651cb3dacbe2ee7d5ec8",
+  "current_integration_commit": "7809755",
+  "files": [
+    {
+      "file": "018-unison-runtime-and-synthetic-tests.patch",
+      "sha256": "c4d5562ab6a3670e71989067093ebc463f9d78d8d7b6c7ada229035d28e6dc12",
+      "bytes": 7101,
+      "origin": "018/runtime-unison-with-tests.patch"
+    },
+    {
+      "file": "021-static-phaser-word-research.patch",
+      "sha256": "5f0ac4984828d5247c20f5f0fa15d7002ddec82ca7593c9701bb8668118df864",
+      "bytes": 37760,
+      "origin": "021/word-static-research.patch"
+    },
+    {
+      "file": "022-unison-lane-bridge.patch",
+      "sha256": "4ff79c93ff7f794439ef0a92a71c0233b5f380534743a37a41c95c63e2550b4b",
+      "bytes": 2650,
+      "origin": "022/bridge-only.patch"
+    },
+    {
+      "file": "059-classic-delay-nominal-fold.patch",
+      "sha256": "ca0e374c1e32fffa59d859ef65deb78d7f804b3466ad481bf2bed81efeaeb47d",
+      "bytes": 1366,
+      "origin": "059/candidate-runtime.patch"
+    },
+    {
+      "file": "078-01-volume-raw-state.patch",
+      "sha256": "d9983699cc52e4ff36ea11486571a110d0c1821c48330fdb4a74c794baca80b3",
+      "bytes": 4723,
+      "origin": "078/01-raw-state.patch"
+    },
+    {
+      "file": "078-02-volume-word-core.patch",
+      "sha256": "146b77d032aa2ee576fedc15d42dbb40673704ab312b2f7f0ea74798a359a1f1",
+      "bytes": 1363,
+      "origin": "078/02-exact-word-core.patch"
+    },
+    {
+      "file": "078-03-volume-stage-profile.patch",
+      "sha256": "aa10cf3cf3d354fcd35befc2ffdedb6e15b35483d5a45dba093cfb91e26c5a00",
+      "bytes": 11090,
+      "origin": "078/03-stage-profile.patch"
+    },
+    {
+      "file": "078-04-volume-native-receiver.patch",
+      "sha256": "0618aaec63d472cdcfd593ec9bb6ea361c275574c58cc876312c7ac3a92fd177",
+      "bytes": 1093,
+      "origin": "078/04-native-receiver.patch"
+    },
+    {
+      "file": "078-05-volume-endpoint.patch",
+      "sha256": "5737ead89192da15047a46b8593273ef85734a5bd55f210136022dc5df533fb3",
+      "bytes": 699,
+      "origin": "078/05-endpoint.patch"
+    },
+    {
+      "file": "078-volume-control-test.cpp",
+      "sha256": "d621069bc7a3830f748dddf2b6a38c9cc3bda33965d7ae8585be9b3d41aae19f",
+      "bytes": 4535,
+      "origin": "078/control_test.cpp"
+    },
+    {
+      "file": "080-external-delay-modulation.patch",
+      "sha256": "ae6dab58bd634cf30b82d1d0b9ef42db1f2fd3b65898ea54e94a125c82a56ec7",
+      "bytes": 12106,
+      "origin": "080/candidate-source.patch"
+    },
+    {
+      "file": "080-delay-modulation-test.cpp",
+      "sha256": "5ee91203ccde937326e91bc295f9efbf2d134f41febf7f0b192184d9c19e4f8e",
+      "bytes": 6123,
+      "origin": "080/source/tests/ti2_classic_delay_modulation_test.cpp"
+    },
+    {
+      "file": "022-unison-lane-bridge-after-018.patch",
+      "sha256": "4c1bf65ce7537f0b32adb89bae460c13c9c061060d50a2f40af0c000eb779ff7",
+      "bytes": 2664,
+      "origin": "022/joint.patch"
+    }
+  ],
+  "excluded_private_material": [
+    "captured_delay_vectors.inc",
+    "firmware",
+    "waveform/table resources",
+    "original presets",
+    "state captures",
+    "reference audio",
+    "bulk traces"
+  ],
+  "compatibility": "Frozen-source patches, not automatic cherry-picks onto combined source. See README.md."
+}

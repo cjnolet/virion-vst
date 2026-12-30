@@ -1,0 +1,33 @@
+--- a/include/virion/engine.hpp
++++ b/include/virion/engine.hpp
+@@ -4161,6 +4161,13 @@
+                 if (analogFilterMode(patch_.filter1Mode)) (void)analogDither_.next();
+                 if (analogFilterMode(patch_.filter2Mode)) (void)analogDither_.next();
+             }
++            // Bounded free-N3 fallback bridge: original pitch and mixer read
++            // the same signed lane field. Preserve existing fallback increments,
++            // phase/allocation and detune; associate mixer with their pitch sign.
++            auto mixIndexWord=ti2::rawUnisonIndex(unsigned(count),unsigned(index));
++            if(count==3 && patch_.ti2PitchControls && patch_.ti2OscInitPhase==0 &&
++               !preparedSources[0] && !preparedSources[1] && !lane.rawPitchReady)
++                mixIndexWord=index==0 ? -0x7ffffe : index==1 ? 0 : 0x7ffffe;
+             const auto spread = std::clamp(c[unisonSpread] + mod.ti(60), 0., 1.);
+             const double panPosition = std::clamp(c[pan] + mod.pan + position * spread, -1.0, 1.0);
+             lane.panLeft = std::sqrt(1.0 - panPosition); lane.panRight = std::sqrt(1.0 + panPosition);
+@@ -4173,14 +4180,14 @@
+                 const auto basePan=int32_t(std::llround(std::clamp(panPosition+panOffset,-1.0,0x7fffff/8388608.0)*8388608.0));
+                 const auto firstPan=ti2::unisonPan(basePan,0x400000,-0x200000);
+                 const auto secondPan=ti2::unisonPan(basePan,0x400000,0x200000);
+-                const auto indexWord=ti2::rawUnisonIndex(unsigned(count),unsigned(index));
++                const auto indexWord=mixIndexWord;
+                 const double taper=patch_.ti2UnisonMix ? ti2::unisonAmplitude(int64_t{0x400000}*(int64_t{1}<<24),indexWord)/4194304.0 : 1.0;
+                 lane.panLeft=taper*firstPan.left/panCenter;
+                 lane.panRight=taper*firstPan.right/panCenter;
+                 lane.splitPan2={taper*secondPan.left/panCenter,taper*secondPan.right/panCenter};
+             } else if(patch_.ti2UnisonMix) {
+                 const auto sat=[](int64_t word){return int32_t(std::clamp(word,int64_t{-0x800000},int64_t{0x7fffff}));};
+-                const auto indexWord=ti2::rawUnisonIndex(unsigned(count),unsigned(index));
++                const auto indexWord=mixIndexWord;
+                 const auto basePan=sat(ti2::rawPanWord(patch_.ti2PanRaw)+std::llround((c[pan]+mod.pan-(int(patch_.ti2PanRaw)-64)/64.0)*8388608.0));
+                 const auto spreadWord=sat(int64_t(patch_.ti2UnisonSpreadRaw)*66052+std::llround((spread-patch_.ti2UnisonSpreadRaw/127.0)*8388608.0));
+                 const auto p=ti2::unisonPan(basePan,spreadWord,indexWord);
