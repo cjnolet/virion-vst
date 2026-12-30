@@ -27,6 +27,7 @@ import mpc_static_panels
 import mpc_navigation
 import mpc_main_panel
 import mpc_soft_knob_settings
+import mpc_preset_category_settings
 import mpc_osc_overview
 import mpc_pitch_bend_settings
 import mpc_ti_matrix
@@ -364,6 +365,8 @@ def build(sdk, *, native_tabs=False):
     branding=make_header_branding(out) if native_tabs else None
     mpc_filter_panels.assets(out,font)
     mpc_extra_panels.assets(out,font)
+    mpc_soft_knob_settings.assets(out)
+    mpc_preset_category_settings.assets(out)
     mpc_source_panels.assets(out,font)
     graphics.make_assets(out)
     definitions=[];tabs=[];qlinks=[];layout=[]
@@ -643,6 +646,7 @@ def build(sdk, *, native_tabs=False):
                     status_remap.append(ui.obj(('key','Data'),('value',f'Parameter {byid[identity]}')))
                     children.append(status)
             if page['kind']=='settings':
+                body_start=len(children)
                 d.rounded_rectangle((24,92,512,310),radius=8,fill=PANEL,outline=EDGE)
                 voice=byid['keyMode']
                 children.append(control(voice,40,104,456,72,'voice','KEY MODE / LEGATO'))
@@ -658,8 +662,15 @@ def build(sdk, *, native_tabs=False):
                 d.rounded_rectangle((536,92,1256,310),radius=8,fill=PANEL,outline=EDGE)
                 mpc_pitch_bend_settings.build(SimpleNamespace(ui=ui,byid=byid,control=control,
                     define=define,label=label,children=children,slots=slots,mapping=mapping))
-                mpc_soft_knob_settings.build(SimpleNamespace(ui=ui,byid=byid,draw=d,font=font,
-                    children=children,mapping=mapping,define=define,label=label,definitions=definitions))
+                settings=SimpleNamespace(ui=ui,byid=byid,draw=d,font=font,
+                    children=children,mapping=mapping,define=define,label=label)
+                mpc_soft_knob_settings.build(settings,body_start=body_start)
+                for node in children[body_start:]:
+                    mpc_extra_panels.when(node,mpc_preset_category_settings.settings_idle(settings),ui)
+                category_start=len(children)
+                mpc_preset_category_settings.build(settings)
+                for node in children[category_start:]:
+                    mpc_extra_panels.when(node,mpc_soft_knob_settings.destination_picker_closed(settings),ui)
             else:
                 y,height,width=SETTINGS_ENGINE_ROW
                 for x in (24,440,856):
@@ -922,6 +933,12 @@ def build(sdk, *, native_tabs=False):
         arp_detents=['OFF']+[str(value) for value in range(128)]
         replacements.extend(ui.obj(('key',f'Parameter {byid[f"ui.arp.velocity.{step}"]}'),
                                    ('value',arp_detents)) for step in range(32))
+        # The MPC takes its hardware step size from the skin. An increment
+        # moves down the list in browse order.
+        cursor=byid['browser.cursor']
+        preset_detents=int(params[cursor]['max'])+1
+        replacements.append(ui.obj(('key',f'Parameter {cursor}'),
+                                   ('value',[str(rank) for rank in range(1,preset_detents+1)])))
     tui=ui.obj(('pageData',ui.obj(('version',1),('componentDefinitions',ui.obj(('version',2),('importFiles',[]),('localComponentDefinitions',definitions))),
         ('replacementStrings',replacements),('info',ui.obj(('version',1),('type','CompleteDescription'))),('tabs',tabs))))
     if native_tabs:bind_native_mpc_parameters(tui,qlinks,params)
@@ -1284,9 +1301,11 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding):
     cards='\n'.join(f'<button data-group="{p["section"]}" onclick="show({i})">{html.escape(p["title"])}</button>'
                     for i,(_,p) in enumerate(visible))
     files=[f'{n:02d}-{p["section"].lower()}-screen.png' for n,p in visible]
-    popup=mpc_browser_preview.render(skins,out,params,actual,font)
-    if popup:
-        cards+=f'<button onclick="show({len(files)})">PRESET BROWSER</button>';files.append(popup)
+    browser_views=mpc_browser_preview.render(skins,out,params,actual,font)
+    if browser_views:
+        for title,view in zip(('PRESET BROWSER','PRESET CATEGORIES'),browser_views):
+            cards+=f'<button onclick="show({len(files)})">{title}</button>'
+            files.append(view)
     names=json.dumps(files)
     (out/'index.html').write_text(f'''<!doctype html><meta charset="utf-8"><title>Virion MPC skin previews</title>
 <style>body{{background:#111214;color:#eee;font:16px system-ui;margin:20px}}button{{background:#26282d;color:#eee;border:1px solid #555;padding:12px;margin:3px;cursor:pointer}}button.active{{background:#a21931}}img{{width:100%;max-width:1280px;display:block;margin:20px auto}}nav{{max-width:1280px;margin:auto}}p{{max-width:1280px;margin:12px auto}}</style>

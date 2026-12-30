@@ -115,7 +115,8 @@ def native_mpc_parameter_aliases(parameters):
     # Keep the graph alias order and use only obsolete picker fields as overflow.
     slots.extend(index for index,parameter in enumerate(parameters[:NATIVE_MPC_PARAMETER_LIMIT])
                  if parameter.get('retired') and not parameter.get('reserveHostSlot'))
-    high=range(NATIVE_MPC_PARAMETER_LIMIT,len(parameters))
+    high=[index for index in range(NATIVE_MPC_PARAMETER_LIMIT,len(parameters))
+          if not parameters[index].get('nativeStorageOnly')]
     if len(high)>len(slots):
         raise ValueError('The native MPC parameter aliases exceed the retired handle slots')
     # Canonical IDs only append. Taking slots in schema order keeps existing

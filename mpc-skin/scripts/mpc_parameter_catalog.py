@@ -3,6 +3,16 @@
 GROUPS = ('Main', 'Osc', 'Env', 'Filter', 'LFO', 'Matrix', 'Arp', 'FX',
           'Settings', 'Presets', 'Editor')
 LABEL_PREFIXES = {'Osc', 'Env', 'Filter', 'LFO', 'Arp', 'FX'}
+BROWSER_CATEGORY_PICKER = (
+    ('ui.presets.categoryCursor', 'Category Cursor', 'int', 49),
+    ('ui.presets.categoryScroll', 'Category Scroll', 'float', 1),
+    ('ui.presets.categoryConfirm', 'Confirm Category', 'bool', 1),
+    ('ui.presets.categorySelect', 'Select Visible Category', 'int', 7),
+    ('visual.browserCategoryCursorRow', 'Highlighted Category Row', 'int', 7),
+    *((f'visual.browserCategoryRow.{row}', f'Category Row {row+1}', 'int', 1048575) for row in range(7)),
+    *((f'visual.browserCategoryChecked.{row}', f'Category Row {row+1} Selected', 'bool', 1) for row in range(7)),
+)
+CATEGORY_PICKER_SLOTS = {identity:slot for slot,(identity,*_) in enumerate(BROWSER_CATEGORY_PICKER)}
 
 
 def host_name(parameter):
@@ -38,10 +48,22 @@ def sort_key(index, parameters):
     parameter = parameters[index]
     # Keep editor-only additions after the previously published host slots.
     identity = parameter['id']
+    if identity in CATEGORY_PICKER_SLOTS:
+        # The virtual list takes the old category grid's read-only view slots.
+        slot=CATEGORY_PICKER_SLOTS[identity]+1
+        return 3, GROUPS.index('Editor'), True, f'preset category {slot:02d} selected', index
     appended = 1 if identity.startswith('visual.browserRowCategory.') else 0
     if identity in ('browser.favoritesFilter', 'visual.browserFavorite'):
         appended = 2
     if identity.startswith('visual.browserCategorySelected.'):
         appended = 3
+    if identity in ('browser.cursor','browser.confirm','browser.drag','visual.browserSelectionRow') or identity.startswith('browser.select.'):
+        appended = 4
+    if identity in ('ui.softKnob.nameCommand', 'ui.softKnob.nameDraft'):
+        appended = 5
+    if identity.startswith('ui.presetCategories.'):
+        appended = 6
+    if identity.startswith('ui.softDestinationPicker.'):
+        appended = 7
     # Keep Patch at its existing host index 0.
     return appended, GROUPS.index(group(parameter)), index != 0, host_name(parameter).casefold(), index

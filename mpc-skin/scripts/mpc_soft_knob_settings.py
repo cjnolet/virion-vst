@@ -1,27 +1,38 @@
 """Settings-only Soft Knob names, live dials and TI destination selectors."""
 
+from mpc_choice_panels import button_art
+from mpc_extra_panels import keyboard_button, keyboard_keys, when
+import mpc_soft_destination_picker
 
-def build(c):
+
+NAME_BUTTON_FACE='soft-knob-name-button.png'
+
+
+def assets(out):
+    button_art((368,42),False).save(out/NAME_BUTTON_FACE)
+    mpc_soft_destination_picker.assets(out)
+
+
+def destination_picker_closed(c):
+    return mpc_soft_destination_picker.closed(c)
+
+
+def build(c,*,body_start):
     ui=c.ui
-    # Let the MPC supply its own keyboard. Text is committed through the
-    # plugin's effString2Parameter handler, never parsed as a float by Virion.
-    data=ui.obj(('version',1),('version',1),
-        ('actions',[ui.action('Focus Lost','Focus Lost','Focus Lost')]),('handleName','Data'))
-    c.definitions.append(ui.obj(('key','Soft knob text keyboard'),('value',
-        ui.overlay_component('TextEditOverlay',data,'ff141517'))))
-    name_label=c.label('Soft knob editable name',None,'12 0 344 42',20,'fff4f3ef',
-                       kind='Value',align='horizontallyCentred verticallyCentred')
-    c.define('SoftKnobNameField',[name_label],[
-        ui.action('Mouse Down','Show Overlay','Data','Soft knob text keyboard'),
-        ui.action('Enter Pressed','Show Overlay','Data','Soft knob text keyboard')])
+    command=f'Parameter {c.byid["ui.softKnob.nameCommand"]}'
+    draft=f'Parameter {c.byid["ui.softKnob.nameDraft"]}'
     c.draw.text((42,361),'SOFT KNOBS',font=c.font(20,True),fill='#f4f3ef')
     for slot in range(3):
         left=24+416*slot;center=left+200
         c.draw.rounded_rectangle((left,386,left+400,624),radius=8,fill='#212225')
         c.draw.rounded_rectangle((left+16,398,left+384,440),radius=5,fill='#141517',outline='#62666e')
-        c.children.append(ui.entry(f'Soft Knob {slot+1} name','SoftKnobNameField',
-            ui.obj(('version',1),('handleName','Data')),f'{left+16} 398 368 42','Yes','Show','Always',
+        name_bounds=f'{left+16} 398 368 42'
+        c.children.append(ui.entry(f'Soft Knob {slot+1} name','Label',
+            ui.label_data('Value','fff4f3ef',22,'horizontallyCentred verticallyCentred'),
+            name_bounds,'No','Show','Always',
             remap=[('Data',f'Parameter {c.byid[f"ui.softKnob.name{slot}"]}')]))
+        c.children.append(keyboard_button(c,f'Rename Soft Knob {slot+1}',slot+1,name_bounds,
+                                          command,NAME_BUTTON_FACE,focus='Yes'))
         dial=c.byid[f'ui.qlink.{8+slot}'];readout=c.byid[f'ui.qlink.{4+slot}']
         available=c.byid[f'ui.qlink.{12+slot}']
         key=f'SettingsSoftKnob{slot}'
@@ -41,17 +52,32 @@ def build(c):
         remap[:]=ui.obj(('version',1),('map',[ui.obj(('key','Data'),('value',f'Parameter {readout}'))]))
         c.children.append(value)
         destination=c.byid[f'tiModulation.softDestination{slot}']
-        dropdown=f'SoftKnobDestination{slot}'
-        c.define(dropdown,[
-            c.label('Soft knob destination',None,'12 0 320 48',19,'fff4f3ef',kind='Value',align='left verticallyCentred'),
-            c.label('arrow','v','336 0 24 48',17,'ffaeb0b7',align='horizontallyCentred verticallyCentred')],
-            [ui.action('Mouse Down','Show Overlay','Data','menu overlay'),
-             ui.action('Enter Pressed','Show Overlay','Data','menu overlay')])
         c.draw.rounded_rectangle((left+16,558,left+384,606),radius=5,fill='#141517',outline='#62666e')
-        c.children.append(ui.entry(f'Soft Knob {slot+1} destination',dropdown,
-            ui.obj(('version',1),('handleName','Data')),f'{left+16} 558 368 48','Yes','Show','Always',
-            remap=[('Data',f'Parameter {destination}')]))
+        c.children.extend(mpc_soft_destination_picker.opener(c,slot,left,destination))
         c.mapping[f'Q-Link {slot+1}']=dial
+    for control in c.children[body_start:]:
+        when(control,f'IndexedEnabling/0/2/{draft}',ui)
+        when(control,destination_picker_closed(c),ui)
+
+    c.define('SoftKnobNameKeyboard',keyboard_keys(c,command,'SoftKnobNameKeyCaptions','Rename',
+             'Local/2/softKnobNameSymbols',save_code=13),[])
+    cancel_bounds='1026 10 194 60'
+    c.define('SoftKnobRenameDialog',[
+        c.label('Soft Knob rename title','RENAME SOFT KNOB','12 10 980 60',26,'fff4f3ef',
+                align='left verticallyCentred'),
+        ui.entry('Soft Knob name draft','Label',ui.label_data('Value','fff4f3ef',26,
+                 'left verticallyCentred'),'12 75 1208 48','No','Show','Always',remap=[('Data',draft)]),
+        c.label('Soft Knob rename cancel caption','CANCEL',cancel_bounds,22,'fff4f3ef',
+                align='horizontallyCentred verticallyCentred'),
+        keyboard_button(c,'Cancel Soft Knob rename',27,cancel_bounds,command,'preset-key-194-60.png'),
+        ui.entry('Soft Knob name keyboard','SoftKnobNameKeyboard',ui.obj(('version',1),('handleName','Data')),
+                 '0 135 1232 390','Children','Show','Always')],
+        [],background='ff141517')
+    c.children.append(ui.entry('Soft Knob rename dialog','SoftKnobRenameDialog',
+        ui.obj(('version',1),('handleName','Data')),'24 88 1232 540',
+        'Children','Show','Always',invalidating=[f'NonZero/{draft}',destination_picker_closed(c)]))
+    mpc_soft_destination_picker.build(c)
+    when(c.children[-1],f'IndexedEnabling/0/2/{draft}',ui)
 
 
 def render(c):

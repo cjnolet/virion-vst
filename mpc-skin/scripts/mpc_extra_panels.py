@@ -19,16 +19,23 @@ PRESET_SEARCH_TEXT_X=54
 PRESET_LIST_ROWS=7
 PRESET_LIST_TOP=64
 PRESET_ROW_HEIGHT=46
-PRESET_ROW_WIDTH=1072
-PRESET_SCROLL_X=1084
-PRESET_SCROLL_WIDTH=148
+PRESET_SCROLL_X=1184
+PRESET_ROW_WIDTH=PRESET_SCROLL_X
+PRESET_SCROLL_WIDTH=48
 PRESET_SCROLL_HEIGHT=PRESET_LIST_ROWS*PRESET_ROW_HEIGHT
-PRESET_SCROLL_HINT='DRAG TO SCROLL'
-PRESET_CATEGORY_SELECTED_FACE='preset-category-favorites-selected.png'
+PRESET_SCROLL_HINT='SCROLLBAR OR WHEEL  ·  DOUBLE-TAP TO LOAD'
+PRESET_SELECTION_BACKGROUND='#34373d'
+PRESET_SELECT_BOUNDS=(1056,390,176,44)
+PRESET_SELECT_CAPTION='Select'
+PRESET_CATEGORY_HEADER='Filter presets'
+PRESET_CATEGORY_HINT='SCROLLBAR OR WHEEL  ·  TAP OR PRESS TO TOGGLE'
+PRESET_CATEGORY_DONE='Done'
+PRESET_ROW_TOUCH_FACE='soft-destination-row.png'
 PRESET_KEY_SIZE=(112,60)
 PRESET_KEYBOARD_ROWS=(('1234567890',11),('QWERTYUIOP',11),('ASDFGHJKL',72),('ZXCVBNM',133))
 PRESET_SYMBOL_ROWS=(('-_/+.!?&()',11),("'\":;,@#$%*",11),('[]{}^~=',133))
 PRESET_KEYBOARD_FOOTER=(('Symbols',11,160),('Space',180,582),('Clear',771,194),('Done',974,246))
+KEYBOARD_FOOTER_BOUNDS={name:f'{x} 330 {width} 60' for name,x,width in PRESET_KEYBOARD_FOOTER}
 PRESET_KEYBOARD_BACKSPACE=(986,234)
 
 
@@ -84,6 +91,61 @@ def when(node,handle,ui):
     else:bounds.append(('additionalInvalidatingHandles',[handle]))
 
 
+def keyboard_button(c,name,command,bounds,handle,face,*,gate=None,focus='No'):
+    ui=c.ui
+    return ui.entry(name,'Button',ui.button_data(face,face,command,128),
+                    bounds,focus,'Hide','Always',remap=[('Data',handle)],
+                    invalidating=[gate] if gate else None)
+
+
+def keyboard_keys(c,command_handle,caption_name,key_name,symbol_mode,*,save_code=None):
+    """Build the touch keys and captions shared by both on-screen editors."""
+    ui=c.ui
+    keys=[];captions=[]
+    letters_gate=f'IndexedEnabling/0/2/{symbol_mode}'
+    symbols_gate=f'IndexedEnabling/1/2/{symbol_mode}'
+
+    def key(caption,command,bounds,*,gate=None,font_size=26):
+        name=key_name+' key '+caption
+        width,height=map(int,bounds.split()[2:])
+        face=f'preset-key-{width}-{height}.png'
+        text=c.label(name+' caption',caption,bounds,font_size,'fff4f3ef',
+                     align='horizontallyCentred verticallyCentred')
+        if gate:when(text,gate,ui)
+        captions.append(text)
+        keys.append(keyboard_button(c,name,command,bounds,command_handle,face,gate=gate))
+
+    def key_row(characters,x,row,gate=None):
+        width,height=PRESET_KEY_SIZE
+        for col,character in enumerate(characters):
+            key(character,ord(character),f'{x+(width+10)*col} {62+67*row} {width} {height}',gate=gate)
+
+    for row,(letters,x) in enumerate(PRESET_KEYBOARD_ROWS):
+        key_row(letters,x,row,letters_gate if row else None)
+    for row,(symbols,x) in enumerate(PRESET_SYMBOL_ROWS,start=1):
+        key_row(symbols,x,row,symbols_gate)
+    backspace_x,backspace_width=PRESET_KEYBOARD_BACKSPACE
+    key('BACKSPACE',8,f'{backspace_x} 263 {backspace_width} 60',font_size=22)
+
+    footer=KEYBOARD_FOOTER_BOUNDS
+    mode_bounds=footer['Symbols']
+    for caption,gate in (('#+=',letters_gate),('ABC',symbols_gate)):
+        label=c.label(key_name+' mode '+caption,caption,mode_bounds,24,'fff4f3ef',
+                      align='horizontallyCentred verticallyCentred')
+        when(label,gate,ui)
+        captions.append(label)
+    mode_face='preset-key-160-60.png'
+    keys.append(ui.entry(key_name+' symbols','Button',ui.button_data(mode_face,mode_face,1,1),
+                         mode_bounds,'No','Show','Always',remap=[('Data',symbol_mode)]))
+    key('SPACE',32,footer['Space'],font_size=22)
+    key('CLEAR',127,footer['Clear'],font_size=22)
+    if save_code is not None:key('SAVE',save_code,footer['Done'],font_size=24)
+    c.define(caption_name,captions,[],ignore_mouse=True)
+    layer=ui.entry(caption_name,caption_name,ui.obj(('version',1),('handleName','Data')),
+                   '0 0 1232 390','No','Show','Always')
+    return [layer,*keys]
+
+
 def browser(c):
     ui=c.ui
     b=c.byid
@@ -91,6 +153,13 @@ def browser(c):
     search_open=f"Parameter {b['ui.presets.searchOpen']}"
     search_command=f"Parameter {b['browser.searchCommand']}"
     categories_open=f"Parameter {b['ui.presets.categoriesOpen']}"
+    cursor=b['browser.cursor']
+    cursor_handle=f'Parameter {cursor}'
+    confirm=f"Parameter {b['browser.confirm']}"
+    category_cursor=b['ui.presets.categoryCursor']
+    category_cursor_handle=f'Parameter {category_cursor}'
+    category_confirm=f"Parameter {b['ui.presets.categoryConfirm']}"
+    selection=f"Parameter {b['visual.browserSelectionRow']}"
     count_handle=f"Parameter {b['browser.count']}"
     count_steps=int(c.params[b['browser.count']]['max'])+1
     favorite=f"Parameter {b['visual.browserFavorite']}"
@@ -109,38 +178,30 @@ def browser(c):
         return ui.entry(key,key,ui.obj(('version',1),('handleName','Data')),
                         bounds,'Yes','Show','Always',remap=[('Data',f'Parameter {index}')])
 
-    def command_button(captions,buttons,name,caption,command,steps,bounds,handle,font_size,
-                       gate=None,*,selected_handle=None):
-        width,height=map(int,bounds.split()[2:])
-        face=f'preset-key-{width}-{height}.png'
-        label=c.label(name+' caption',caption,bounds,font_size,'fff4f3ef',
-                      align='horizontallyCentred verticallyCentred')
-        if gate:when(label,gate,ui)
-        captions.append(label)
-        faces=[(name,face,gate)]
-        if selected_handle:
-            faces=[(name,face,f'IndexedEnabling/0/2/{selected_handle}'),
-                   (name+' selected',PRESET_CATEGORY_SELECTED_FACE,
-                    f'IndexedEnabling/1/2/{selected_handle}')]
-        for face_name,image,visibility in faces:
-            buttons.append(ui.entry(face_name,'Button',ui.button_data(image,image,command,steps),
-                                    bounds,'No','Hide','Always',remap=[('Data',handle)],
-                                    invalidating=[visibility] if visibility else None))
-
-    def caption_layer(name,captions,bounds):
-        c.define(name,captions,[],ignore_mouse=True)
-        return ui.entry(name,name,ui.obj(('version',1),('handleName','Data')),
-                        bounds,'No','Show','Always')
+    def list_scrollbar(name,handle,*,gates=None):
+        slider=ui.obj(('version',3),('sliderType','TrackAndThumb'),('direction','Vertical'),
+                      ('thumbImage','preset-scroll-thumb.png'),('thumbTrackVisible',True),
+                      ('revealedImage',''),('handleName',f'Parameter {handle}'))
+        return ui.entry(name,'Slider',slider,
+                        f'{PRESET_SCROLL_X} {PRESET_LIST_TOP} {PRESET_SCROLL_WIDTH} {PRESET_SCROLL_HEIGHT}',
+                        'No','Hide','Always',invalidating=gates)
 
     category=b['browser.categories']
-    category_value=c.label('value',None,'14 20 230 34',22,'fff4f3ef','Value')
-    favorites_value=c.label('Favorites filter','Favorites','14 20 230 34',22,'ffffcf67')
+    category_summary=f'Parameter {b["browser.categorySummary"]}'
+    ordinary_categories=f'NonZero/{category_summary}'
+    category_value=ui.entry('value','Label',ui.label_data('Value','fff4f3ef',24,'left verticallyCentred'),
+                            '14 20 230 34','No','Show','Always',remap=[('Data',category_summary)])
+    favorites_value=c.label('Favorites filter','Favorites','14 20 110 34',22,'ffffcf67')
+    favorites_suffix=c.label('Other categories active','+ categories','124 20 120 34',18,'fff4f3ef')
     when(category_value,favorites_off,ui)
     when(favorites_value,favorites_on,ui)
-    c.children.append(entry(category,'BrowserCategory',[
+    when(favorites_suffix,favorites_on,ui)
+    when(favorites_suffix,ordinary_categories,ui)
+    c.children.append(entry(category_cursor,'BrowserCategory',[
         c.label('title','CATEGORIES','14 0 252 20',12),
-        category_value,favorites_value,c.label('arrow','v','246 20 24 32',19,'fff4f3ef')],
-        '24 88 280 56',toggle(categories_open),background='ff212225'))
+        category_value,favorites_value,favorites_suffix,c.label('arrow','v','246 20 24 32',19,'fff4f3ef')],
+        '24 88 280 56',[ui.action('Mouse Down','Toggle Switch',categories_open),
+                         ui.action('Enter Pressed','Toggle Switch',category_confirm)],background='ff212225'))
     for selected,name in ((False,'Favorite current preset'),(True,'Unfavorite current preset')):
         face=preset_favorite_face(selected)
         c.children.append(ui.entry(name,'Button',ui.button_data(face,face,3,128),
@@ -150,11 +211,14 @@ def browser(c):
     count=ui.entry('Preset count','Label',ui.label_data('Value','ffb8bac0',14,'right verticallyCentred'),
                    '416 0 260 20','No','Show','Always',remap=[('Data',count_handle)])
     when(count,'IndexedEnabling/0/2/'+open_handle,ui)
-    c.children.append(entry(b['browser.current'],'BrowserCurrent',[
+    c.children.append(entry(cursor,'BrowserCurrent',[
         c.label('title','PRESET','14 0 396 20',12),
-        c.label('value',None,'14 20 670 34',23,'fff4f3ef','Value'),count,
+        ui.entry('value','Label',ui.label_data('Value','fff4f3ef',25),
+                 '14 20 670 34','No','Show','Always',
+                 remap=[('Data',f"Parameter {b['browser.current']}")]),count,
         c.label('arrow','v','698 20 24 32',19,'fff4f3ef')],
-        '456 88 736 56',toggle(open_handle)))
+        '456 88 736 56',[ui.action('Mouse Down','Toggle Switch',open_handle),
+                         ui.action('Enter Pressed','Toggle Switch',confirm)]))
     for name,command,x,_ in PRESET_STEPPERS:
         face=f'preset-step-{command}.png'
         c.children.append(ui.entry(name,'Button',ui.button_data(face,face,command,128),
@@ -170,40 +234,50 @@ def browser(c):
         '0 4 1232 48',toggle(search_open),background_image=PRESET_SEARCH_FACE)
     when(search,categories_closed,ui)
     nodes=[search]
+    c.define('PresetRowHighlight',[],[],background='ff'+PRESET_SELECTION_BACKGROUND[1:],ignore_mouse=True)
     for row in range(PRESET_LIST_ROWS):
         index=b[f'browser.row.{row}']
+        select=b[f'browser.select.{row}']
         load=b[f'browser.load.{row}']
         y=PRESET_LIST_TOP+PRESET_ROW_HEIGHT*row
         key=f'BrowserRow{row}'
+        row_handle=f'Parameter {index}'
         row_category=f"Parameter {b[f'visual.browserRowCategory.{row}']}"
-        kids=[c.label('preset name',None,'16 0 688 44',21,'fff4f3ef','Value'),
+        row_bounds=f'0 0 {PRESET_ROW_WIDTH} {PRESET_ROW_HEIGHT}'
+        kids=[ui.entry('preset selection highlight','PresetRowHighlight',ui.obj(('version',1),('handleName','Data')),
+                       row_bounds,'No','Show','Always',
+                       invalidating=[f'IndexedEnabling/{row+1}/{PRESET_LIST_ROWS+1}/{selection}']),
+              ui.entry('preset name','Label',ui.label_data('Value','fff4f3ef',23),
+                       '16 0 780 44','No','Show','Always',remap=[('Data',row_handle)]),
               ui.entry('preset category','Label',ui.label_data('Value','ffaeb0b7',18,'right verticallyCentred'),
-                       '720 0 336 44','No','Show','Always',remap=[('Data',row_category)]),
+                       '812 0 356 44','No','Show','Always',remap=[('Data',row_category)]),
               ui.entry('preset divider','Separator',
                        ui.obj(('version',1),('colour','ff303236'),('separatorType',1)),
                        f'16 44 {PRESET_ROW_WIDTH-32} 1','No','Show','Always')]
-        c.define(key,kids,toggle(f'Parameter {load}'))
+        c.define(key,kids,[ui.action('Mouse Down','Toggle Switch',f'Parameter {select}'),
+                           ui.action('Double Click','Toggle Switch',f'Parameter {load}'),
+                           ui.action('Enter Pressed','Toggle Switch',confirm)])
         nodes.append(ui.entry(key,key,ui.obj(('version',1),('handleName','Data')),
                               f'0 {y} {PRESET_ROW_WIDTH} {PRESET_ROW_HEIGHT}','Yes','Hide','Always',
-                              remap=[('Data',f'Parameter {index}')],
-                              invalidating=[f'NonZero/Parameter {index}',list_gate,categories_closed]))
-        c.slots.append(dict(index=load,x=24,y=150+y,w=PRESET_ROW_WIDTH,h=PRESET_ROW_HEIGHT,style='browser'))
-    # Preset rows load on touch-down, so the drag control owns a separate lane.
+                              remap=[('Data',cursor_handle)],
+                              invalidating=[f'NonZero/{row_handle}',list_gate,categories_closed]))
+        c.slots.append(dict(index=select,x=24,y=150+y,w=PRESET_ROW_WIDTH,h=PRESET_ROW_HEIGHT,style='browser'))
     scroll_gates=[list_gate,categories_closed,
                   f'RangedEnabling/{PRESET_LIST_ROWS+1}/{count_steps-1}/{count_steps}/{count_handle}']
-    slider=ui.obj(('version',3),('sliderType','TrackAndThumb'),('direction','Vertical'),
-                  ('thumbImage','preset-scroll-thumb.png'),('thumbTrackVisible',True),
-                  ('revealedImage',''),('handleName',f'Parameter {b["browser.scroll"]}'))
-    nodes.append(ui.entry('Preset scrollbar','Slider',slider,
-                          f'{PRESET_SCROLL_X} {PRESET_LIST_TOP} {PRESET_SCROLL_WIDTH} {PRESET_SCROLL_HEIGHT}',
-                          'Yes','Hide','Always',invalidating=scroll_gates))
+    nodes.append(list_scrollbar('Preset scrollbar',b['browser.scroll'],gates=scroll_gates))
     c.slots.append(dict(index=b['browser.scroll'],x=24+PRESET_SCROLL_X,y=150+PRESET_LIST_TOP,
                         w=PRESET_SCROLL_WIDTH,h=PRESET_SCROLL_HEIGHT,style='browser'))
     hint=c.label('Preset scroll instructions',PRESET_SCROLL_HINT,
-                 f'{PRESET_SCROLL_X} 392 {PRESET_SCROLL_WIDTH} 34',15,'ffb8bac0',
-                 align='horizontallyCentred verticallyCentred')
-    for gate in scroll_gates:when(hint,gate,ui)
+                 '16 396 500 34',15,'ffb8bac0',align='left verticallyCentred')
+    result_gates=[list_gate,categories_closed,f'NonZero/{count_handle}']
+    for gate in result_gates:when(hint,gate,ui)
     nodes.append(hint)
+    x,y,w,h=PRESET_SELECT_BOUNDS
+    select_button=entry(cursor,'PresetSelect',[
+        c.label('caption',PRESET_SELECT_CAPTION,f'0 0 {w} {h}',22,'fff4f3ef',align='horizontallyCentred verticallyCentred')],
+        f'{x} {y} {w} {h}',toggle(confirm),background='ff303239')
+    for gate in result_gates:when(select_button,gate,ui)
+    nodes.append(select_button)
     empty=c.label('No search matches','No matching presets','0 110 1232 120',23,'ffb8bac0',
                   align='horizontallyCentred verticallyCentred')
     for gate in (list_gate,categories_closed,f'IndexedEnabling/0/{count_steps}/{count_handle}'):
@@ -211,88 +285,57 @@ def browser(c):
     nodes.append(empty)
     nodes.append(ui.entry('Browser preset count','Label',
                           ui.label_data('Value','ffb8bac0',18,'horizontallyCentred verticallyCentred'),
-                          '0 401 1232 34','No','Show','Always',remap=[('Data',count_handle)]))
+                          '516 396 200 34','No','Show','Always',remap=[('Data',count_handle)]))
 
-    keys=[];key_captions=[]
-    symbol_mode='Local/2/presetSearchSymbols'
-    letters_gate=f'IndexedEnabling/0/2/{symbol_mode}'
-    symbols_gate=f'IndexedEnabling/1/2/{symbol_mode}'
-    def key(caption,command,bounds,*,gate=None,font_size=26):
-        command_button(key_captions,keys,'Search key '+caption,caption,command,128,
-                       bounds,search_command,font_size,gate)
-
-    def key_row(characters,x,row,gate=None):
-        width,height=PRESET_KEY_SIZE
-        for col,character in enumerate(characters):
-            key(character,ord(character),f'{x+(width+10)*col} {62+67*row} {width} {height}',gate=gate)
-
-    for row,(letters,x) in enumerate(PRESET_KEYBOARD_ROWS):
-        key_row(letters,x,row,letters_gate if row else None)
-    for row,(symbols,x) in enumerate(PRESET_SYMBOL_ROWS,start=1):
-        key_row(symbols,x,row,symbols_gate)
-    backspace_x,backspace_width=PRESET_KEYBOARD_BACKSPACE
-    key('BACKSPACE',8,f'{backspace_x} 263 {backspace_width} 60',font_size=22)
-
-    footer={name:f'{x} 330 {width} 60' for name,x,width in PRESET_KEYBOARD_FOOTER}
-    mode_bounds=footer['Symbols']
-    for caption,gate in (('#+=',letters_gate),('ABC',symbols_gate)):
-        label=c.label('Search mode '+caption,caption,mode_bounds,24,'fff4f3ef',
-                      align='horizontallyCentred verticallyCentred')
-        when(label,gate,ui)
-        key_captions.append(label)
-    mode_face='preset-key-160-60.png'
-    keys.append(ui.entry('Search symbols','Button',ui.button_data(mode_face,mode_face,1,1),
-                         mode_bounds,'No','Show','Always',remap=[('Data',symbol_mode)]))
-    key('SPACE',32,footer['Space'],font_size=22)
-    key('CLEAR',127,footer['Clear'],font_size=22)
-    keys.append(entry(b['ui.presets.searchOpen'],'PresetSearchDone',[
+    done=entry(b['ui.presets.searchOpen'],'PresetSearchDone',[
         c.label('caption','DONE','0 0 246 60',24,'fff4f3ef',align='horizontallyCentred verticallyCentred')],
-        footer['Done'],toggle('Data'),background='ff303239'))
-    c.define('PresetSearchKeyboard',[caption_layer('PresetKeyCaptions',key_captions,'0 0 1232 390'),*keys],[])
+        KEYBOARD_FOOTER_BOUNDS['Done'],toggle('Data'),background='ff303239')
+    c.define('PresetSearchKeyboard',keyboard_keys(c,search_command,'PresetKeyCaptions','Search',
+             'Local/2/presetSearchSymbols')+[done],[])
     nodes.append(ui.entry('Preset search keyboard','PresetSearchKeyboard',
                           ui.obj(('version',1),('handleName','Data')),'0 0 1232 390',
                           'Children','Show','Always',invalidating=[keyboard_gate,categories_closed]))
 
-    choices=c.params[b['browser.category']]['choices']
-    category_command=f"Parameter {b['browser.categoryCommand']}"
-    command_count=len(choices)+2
-    # Display order is independent of the old category command IDs.
-    order=[0,len(choices),1,2,*sorted(range(3,len(choices)),key=lambda index:choices[index].casefold())]
-    category_nodes=[c.label('Category instructions','Tap to add or remove categories.',
-                            '8 0 1216 28',16,'ffb8bac0')]
-    category_captions=[];category_buttons=[]
-    for position,index in enumerate(order):
-        col,line=divmod(position,5)
-        bounds=f'{4+206*col} {32+46*line} 194 40'
-        if index==len(choices):
-            name=caption='Favorites'
-            selected_handle=favorites_filter
-        else:
-            name=choices[index]
-            caption='All / Clear' if index==0 else name
-            selected_handle=f"Parameter {b[f'visual.browserCategorySelected.{index-1}']}" if index else None
-        command_button(category_captions,category_buttons,'Category toggle '+name,caption,
-                       index+1,command_count,bounds,category_command,18,selected_handle=selected_handle)
-    category_nodes.extend([caption_layer('PresetCategoryCaptions',category_captions,'0 0 1232 262'),
-                           *category_buttons])
-    category_nodes.append(c.label('Category selection title','SELECTED','8 262 1000 22',13,'ffb8bac0'))
-    favorites_summary=c.label('Selected Favorites','Favorites','8 281 128 32',18,'ffffcf67',
-                              align='left verticallyCentred')
-    when(favorites_summary,favorites_on,ui)
-    category_nodes.append(favorites_summary)
-    for name,bounds,gate in (('Selected category names','8 281 1000 32',favorites_off),
-                             ('Selected category names with Favorites','152 281 856 32',favorites_on)):
-        summary=ui.entry(name,'Label',ui.label_data('Value','fff4f3ef',18,'left verticallyCentred'),
-                         bounds,'No','Show','Always',remap=[('Data',f'Parameter {b["browser.categorySummary"]}')])
-        when(summary,gate,ui)
-        if gate==favorites_on:when(summary,f'NonZero/Parameter {b["browser.categorySummary"]}',ui)
-        category_nodes.append(summary)
-    category_nodes.append(entry(b['ui.presets.categoriesOpen'],'PresetCategoriesDone',[
-        c.label('caption','DONE','0 0 200 40',21,'fff4f3ef',align='horizontallyCentred verticallyCentred')],
-        '1024 270 200 40',toggle('Data'),background='ff212225'))
-    c.define('PresetCategoriesPicker',category_nodes,[])
+    category_focus=f"Parameter {b['visual.browserCategoryCursorRow']}"
+    category_select=f"Parameter {b['ui.presets.categorySelect']}"
+    category_nodes=[c.label('Category picker title',PRESET_CATEGORY_HEADER,'16 4 840 48',27,'fff4f3ef')]
+    for row in range(PRESET_LIST_ROWS):
+        key=f'PresetCategoryRow{row}'
+        row_handle=f"Parameter {b[f'visual.browserCategoryRow.{row}']}"
+        checked=f"Parameter {b[f'visual.browserCategoryChecked.{row}']}"
+        row_y=PRESET_LIST_TOP+PRESET_ROW_HEIGHT*row
+        row_bounds=f'0 0 {PRESET_ROW_WIDTH} {PRESET_ROW_HEIGHT}'
+        indicator=c.label('Category selected','Selected','984 0 184 44',18,'ffffcf67',
+                           align='right verticallyCentred')
+        when(indicator,f'NonZero/{checked}',ui)
+        c.define(key,[
+            ui.entry('Category cursor highlight','PresetRowHighlight',ui.obj(('version',1),('handleName','Data')),
+                     row_bounds,'No','Show','Always',
+                     invalidating=[f'IndexedEnabling/{row+1}/{PRESET_LIST_ROWS+1}/{category_focus}']),
+            ui.entry('Category name','Label',ui.label_data('Value','fff4f3ef',23,'left verticallyCentred'),
+                     '16 0 940 44','No','Show','Always',remap=[('Data',row_handle)]),
+            indicator,
+            ui.entry('Category divider','Separator',
+                     ui.obj(('version',1),('colour','ff303236'),('separatorType',1)),
+                     f'16 44 {PRESET_ROW_WIDTH-32} 1','No','Show','Always'),
+            ui.entry('Toggle category row','Button',
+                     ui.button_data(PRESET_ROW_TOUCH_FACE,PRESET_ROW_TOUCH_FACE,row+1,PRESET_LIST_ROWS+1),
+                     row_bounds,'No','Hide','Always',remap=[('Data',category_select)]),
+        ],[ui.action('Enter Pressed','Toggle Switch',category_confirm)])
+        category_nodes.append(ui.entry(key,key,ui.obj(('version',1),('handleName','Data')),
+                                       f'0 {row_y} {PRESET_ROW_WIDTH} {PRESET_ROW_HEIGHT}',
+                                       'Yes','Hide','Always',remap=[('Data',category_cursor_handle)],
+                                       invalidating=[f'NonZero/{row_handle}']))
+    category_nodes.append(list_scrollbar('Category scrollbar',b['ui.presets.categoryScroll']))
+    category_nodes.append(c.label('Category scroll instructions',PRESET_CATEGORY_HINT,
+                                  '16 396 830 34',15,'ffb8bac0'))
+    category_nodes.append(entry(category_cursor,'PresetCategoriesDone',[
+        c.label('caption',PRESET_CATEGORY_DONE,f'0 0 {w} {h}',22,'fff4f3ef',
+                align='horizontallyCentred verticallyCentred')],
+        f'{x} {y} {w} {h}',toggle(categories_open),background='ff303239'))
+    c.define('PresetCategoriesPicker',category_nodes,[],background='ff141517')
     nodes.append(ui.entry('Preset categories picker','PresetCategoriesPicker',
-                          ui.obj(('version',1),('handleName','Data')),'0 64 1232 318',
+                          ui.obj(('version',1),('handleName','Data')),'0 0 1232 438',
                           'Children','Show','Always',invalidating=['IndexedEnabling/1/2/'+categories_open]))
 
     c.define('PresetListPanel',nodes,[],background='ff141517')
@@ -313,21 +356,22 @@ def assets(out,font):
     draw.ellipse((8,8,71,71),outline=WHITE,width=10)
     search_box.alpha_composite(search_icon.resize((26,26),Image.Resampling.LANCZOS),(16,11))
     search_box.save(out/PRESET_SEARCH_FACE,optimize=True)
-    thumb=Image.new('RGBA',(84,60))
+    thumb=Image.new('RGBA',(30,56))
     thumb_draw=ImageDraw.Draw(thumb)
-    thumb_draw.rounded_rectangle((1,1,82,58),radius=8,fill='#aeb0b7',outline='#d6d8dd',width=2)
-    for y in (23,29,35):
-        thumb_draw.rounded_rectangle((28,y,55,y+2),radius=1,fill='#44464c')
+    thumb_draw.rounded_rectangle((1,1,28,54),radius=8,fill='#aeb0b7',outline='#d6d8dd',width=2)
+    for y in (21,27,33):
+        thumb_draw.rounded_rectangle((8,y,21,y+2),radius=1,fill='#44464c')
     thumb.save(out/'preset-scroll-thumb.png')
-    key_sizes=(PRESET_KEY_SIZE,(PRESET_KEYBOARD_BACKSPACE[1],60),(194,40))
-    key_sizes+=tuple((width,60) for name,_,width in PRESET_KEYBOARD_FOOTER if name!='Done')
+    # Its nearly transparent fill leaves the native row text and highlight visible.
+    Image.new('RGBA',(PRESET_ROW_WIDTH,PRESET_ROW_HEIGHT),(0,0,0,1)).save(out/PRESET_ROW_TOUCH_FACE)
+    key_sizes=(PRESET_KEY_SIZE,(PRESET_KEYBOARD_BACKSPACE[1],60))
+    key_sizes+=tuple((width,60) for _,_,width in PRESET_KEYBOARD_FOOTER)
     for size in key_sizes:
         button_art(size,False).save(out/f'preset-key-{size[0]}-{size[1]}.png')
     for _,command,_,direction in PRESET_STEPPERS:
         face=theme.dropdown_art((56,56))
         preset_step_arrow(ImageDraw.Draw(face),28,28,direction)
         face.save(out/f'preset-step-{command}.png')
-    button_art((194,40),True).save(out/PRESET_CATEGORY_SELECTED_FACE)
     points=[]
     for point in range(10):
         angle=point*pi/5-pi/2

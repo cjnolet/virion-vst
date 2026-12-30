@@ -2,6 +2,7 @@
 #include "../mpc/Virion/src/Virion.cpp"
 #include "allocation_probe.hpp"
 #include <iostream>
+#include <map>
 
 namespace {
 void check(bool ok,const char* message) {
@@ -47,16 +48,22 @@ int main() {
         check(search.step(99,1)==0 && search.step(99,-1)==3 && search.step(3,2)==1,
               "stepping from outside the filter enters at the matching end, including repeated presses");
         check(search.replaceFavorites(library,{"favorite-one","favorite-three"}),"favorites change the search index");
-        const auto favorites=search.update((1u<<2)|(1u<<3),0,false,false,true);
+        const auto favorites=search.update(0,0,false,false,true);
         check(favorites && favorites->count==2 && favorites->rows[0]==2 && favorites->rows[1]==4 &&
-              search.step(1,1)==3,"Favorites intersects the category selection and steps within the result");
-        const auto limitedFavorites=search.update(1u<<2,0,false,false,true);
-        check(limitedFavorites && limitedFavorites->count==1 && limitedFavorites->rows[0]==2,
-              "Favorites can narrow a single category");
-        check(search.replaceFavorites(library,{"favorite-three"}),"unfavoriting updates the search index");
-        const auto emptyFavorites=search.update(1u<<2,0,false,false,true);
-        check(emptyFavorites && emptyFavorites->count==0,"removing a favorite updates the open results");
+              search.step(1,1)==3,"Favorites alone lists only starred presets and steps within the result");
+        const auto mixed=search.update(1u<<2,0,false,false,true);
+        check(mixed && mixed->count==4 && mixed->rows[0]==1 && mixed->rows[1]==2 &&
+              mixed->rows[2]==3 && mixed->rows[3]==4,
+              "Favorites adds a starred preset outside the selected category without duplicating others");
+        check(search.replaceFavorites(library,{"favorite-one"}),"unfavoriting updates the search index");
+        const auto remaining=search.update(1u<<2,0,false,false,true);
+        check(remaining && remaining->count==3 && remaining->rows[3]==0,
+              "removing a favorite outside the selected category removes it from the open results");
         for(char ch:std::string("PrEsEt-000"))check(search.type(unsigned(ch)),"query input is queued");
+        check(search.type('3'),"a query targeting a non-favorite is queued");
+        const auto searchedFavorites=search.update(0,0,false,false,true);
+        check(searchedFavorites && searchedFavorites->count==0,"the search also narrows Favorites");
+        check(search.type(8),"Backspace is queued");
         const auto matches=search.update(0,0);
         check(matches && matches->count==10 && matches->top==0,
               "search is case-insensitive and preserves the requested viewport");
@@ -65,6 +72,62 @@ int main() {
         search.update(0,0);
         check(search.text().size()==VirionPresetSearch::maxText,"query length is bounded");
         check(search.step(0,1)<0 && search.step(0,-1)<0,"previous and next leave the preset intact when no results match");
+    }
+    {
+        VirionPresetLibrary library;
+        library.entries={
+            {"1:001 Alpha",{{1,0}},false,{},"alpha"},
+            {"USER: Beta",{{2,22}},true,{},"beta"},
+            {"USER: Gamma",{{0,0}},true,{},"gamma"},
+            {"1:004 Zulu",{{2,0}},false,{},"zulu"},
+        };
+        library.categories[0]={0,1,2,3};
+        library.categories[1]={1,2};
+        library.categories[2]={2};
+        library.categories[3]={0};
+        library.categories[4]={1,3};
+        library.categories[24]={1};
+        VirionPresetSearch search;
+        search.prepare(library);
+        const auto lead=1u<<2, bass=1u<<3, user=1u, uncategorized=1u<<1;
+        const auto firstCustom=1u, lastCustom=1u<<23;
+        const auto original=search.update(lead,0);
+        check(original && original->count==1 && original->rows[0]==1,"initial imported category matches");
+        std::map<std::string,std::array<unsigned,2>> assigned{
+            {"alpha",{{23,23}}},{"zulu",{{46,2}}},
+        };
+        const auto effective=[&](const VirionPresetEntry& entry) {
+            const auto found=assigned.find(entry.favoriteKey);
+            return found==assigned.end()?entry.categories:found->second;
+        };
+        check(search.replaceCategories(library,effective),"changed assignments reindex the open browser");
+        check(!search.replaceCategories(library,effective),"unchanged metadata requires no second reindex");
+        const auto changed=search.update(lead,0);
+        check(changed && changed->count==0 && changed->rows[0]==0,"live filter removes the reassigned preset");
+        const auto combined=search.update(bass,0,false,false,false,firstCustom|lastCustom);
+        check(combined && combined->count==3 && combined->rows[0]==1 && combined->rows[1]==2 && combined->rows[2]==4,
+              "both custom mask boundaries union with built-in filters without duplicates");
+        check(search.replaceFavorites(library,{"gamma"}),"favorite metadata remains separate from categories");
+        const auto mixed=search.update(bass,0,false,false,true,firstCustom|lastCustom);
+        check(mixed && mixed->count==4 && mixed->rows[2]==3,"favorites join the custom and built-in category union");
+        check(search.type('z'),"custom category filtering retains search");
+        const auto query=search.update(0,0,false,false,false,lastCustom);
+        check(query && query->count==1 && query->rows[0]==4,"query narrows custom category results");
+        assigned["alpha"]={{0,0}};
+        check(search.replaceCategories(library,effective),"clearing both assignments updates the filter index");
+        const auto emptied=search.update(0,0,false,true,false,firstCustom);
+        check(emptied && emptied->count==0,"clearing an assignment removes it from its custom category");
+        const auto noTags=search.update(uncategorized,0);
+        check(noTags && noTags->count==2 && noTags->rows[0]==1 && noTags->rows[1]==3,
+              "presets with no assigned categories appear in Uncategorized");
+        const auto personal=search.update(user,0);
+        check(personal && personal->count==2 && personal->rows[0]==2 && personal->rows[1]==3,
+              "category editing preserves the independent User filter");
+        const auto lastBuiltIn=search.update(1u<<23,0);
+        check(lastBuiltIn && lastBuiltIn->count==1 && lastBuiltIn->rows[0]==2,
+              "the last built-in category retains its saved mask bit");
+        check(library.entries[0].categories[0]==1 && library.entries[3].categories[0]==2,
+              "category reindexing leaves the imported catalogue untouched");
     }
     AEffect effect{};
     auto plugin=std::make_unique<Virion>(false,false);
@@ -94,17 +157,26 @@ int main() {
         return VirionPresetLibrary::searchTitle(reference.entries[size_t(a)])<
                VirionPresetLibrary::searchTitle(reference.entries[size_t(b)]);
     });
+    const int active=plugin->currentProgram();
+    const auto rank=size_t(std::find(order.begin(),order.end(),active)-order.begin());
+    check(rank<order.size(),"the active preset is in the factory catalogue");
+    constexpr size_t visible=VirionPresetSearch::visibleRows;
+    const auto first=rank<visible?size_t(0):rank-visible+1;
     plugin->set(kUIBrowserOpenIndex,1);
     check(pump([&]{
-        if(plugin->getInt(kBrowserCountIndex)!=256)return false;
-        for(size_t row=0;row<kBrowserRows.size();++row)
-            if(plugin->getInt(kBrowserRows[row])!=order[row]+1)return false;
+        if(plugin->getInt(kBrowserCountIndex)!=256 ||
+           plugin->getInt(kBrowserSelectionRowIndex)!=int(rank-first+1))return false;
+        for(size_t row=0;row<kBrowserRows.size();++row) {
+            const auto index=first+row;
+            if(plugin->getInt(kBrowserRows[row])!=(index<order.size()?order[index]+1:0))return false;
+        }
         return true;
     }),
-          "the list opens in alphabetical order and counts all factory presets");
+          "the list opens in alphabetical order with the active preset highlighted");
     check(plugin->displayText(kBrowserCountIndex)=="256 presets","total preset count is visible");
     std::string previous;
     for(const auto index:kBrowserRows) {
+        if(plugin->getInt(index)==0)break;
         const auto title=lower(plugin->displayText(index));
         check(previous<=title,"preset names sort alphabetically, independently of category/bank prefixes");previous=title;
     }

@@ -39,10 +39,11 @@ The arpeggiator follows the MPC tempo.
 
 ### Soft Knobs and Q-Links
 
-In **SETTINGS**, use the destination selector below each Soft Knob to assign
-it. Tap the name above the knob to rename it. The live knobs and their captions
-appear on **MAIN**, with **Soft Knob 1**, **Soft Knob 2**, and **Soft Knob 3**
-assigned to Q-Links 1–3.
+In **SETTINGS**, use the searchable destination selector below each Soft Knob
+to assign it. Tap the name above the knob to rename it. The live knobs and
+their captions appear on **MAIN**, with **Soft Knob 1**, **Soft Knob 2**, and **Soft Knob 3**
+assigned to Q-Links 1–3. In Screen Q-Link mode on a four-knob MPC, tap an
+assigned control to focus its bank.
 
 Projects saved with an older plugin version can show a wrong control name or
 **Plugin Parameter** followed by a number. Reassign those knobs in the MPC
@@ -51,9 +52,11 @@ Q-Link editor. Fresh projects use the current factory assignments.
 ## Presets and user files
 
 Virion includes 256 EDM presets. Tap **PRESET** on **MAIN** to open the list.
-Drag the scrollbar to browse, tap the search field to type part of a name,
-or tap a result to load it. The arrows beside **PRESET** step through the
-matching sounds.
+The current preset is highlighted when it appears in the results. Use the
+wheel or scrollbar to browse, or type part of a name in the search box. Tap
+a result to highlight it, then tap **Select** or press the wheel or center
+navigation button to load it. You can also double-tap the result. The arrows
+beside **PRESET** step through the matching sounds.
 
 Open **CATEGORIES** to toggle one or more categories, then tap **Done**. A
 preset matches if it belongs to any selected category and its name matches
@@ -64,6 +67,10 @@ Tap the star beside the active preset to add or remove it from Favorites.
 A filled star marks a favorite. Choose **Favorites** in **CATEGORIES** to see
 those sounds. Other selected categories and the search still apply. Virion
 saves favorites on the installation drive.
+
+In **SETTINGS**, tap **CATEGORY 1** or **CATEGORY 2** to change the active
+preset's tags. Use **MANAGE CATEGORIES** to add a category or delete an unused
+one. Deleting a category requires confirmation.
 
 Put personal `.virion`, `.syx`, `.sysex`, `.mid`, or `.midi` files in
 `Virion/Patches/` at the root of a mounted MPC drive. Virion also checks

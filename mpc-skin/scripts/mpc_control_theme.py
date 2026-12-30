@@ -102,8 +102,16 @@ def install(ui,definitions,tabs,layout,params,out,label):
             if handle=='Data':handle=inherited
             gates=conditions+get(get(node,'bounds'),'additionalInvalidatingHandles',[])
             if key in styled:
-                if not handle or not handle.startswith('Parameter '):raise ValueError('Unresolved dropdown: '+key)
-                index=int(handle.split()[-1])
+                display_handle=handle
+                if key=='BrowserCurrent':
+                    # The preset header gives focus to the cursor and displays the loaded program.
+                    value=next(n for n in get(defs[key],'componentsData')
+                               if get(get(n,'componentData'),'name')=='value')
+                    display_handle=next((get(pair,'value') for pair in get(get(value,'handle remapping'),'map',[])
+                                         if get(pair,'key')=='Data'),handle)
+                if not display_handle or not display_handle.startswith('Parameter '):
+                    raise ValueError('Unresolved dropdown: '+key)
+                index=int(display_handle.split()[-1])
                 records.append(dict(component=key,parameter=index,x=x+bx,y=y+by,w=w,h=h,
                                     conditions=list(gates),**styled[key]))
             collect(get(defs[key],'componentsData',[]),x+bx,y+by,handle,gates,stack|{key},records)

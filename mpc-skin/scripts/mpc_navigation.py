@@ -156,6 +156,13 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
             page['state_name']=original
         if page['kind']=='filterpanels':
             put(get(qlink,'Q-Links'),'Q-Link 14',by_id['ui.filter2.cutoffOrOffset'])
+            # The four dedicated filter banks alternate between the same two regions.
+            page['qlink_rects']=get(tab,'qlinkBoundsData')*2
+            put(tab,'qlinkBoundsData',page['qlink_rects'])
+        if section=='FX' and subtab==0:
+            # Controls on this page span partial regions, so rely on control focus.
+            page['qlink_rects']=[]
+            put(tab,'qlinkBoundsData',[])
         if 'arp_steps' in page:
             start,stop=page['arp_steps']
             targets=[by_id[f'ui.arp.velocity.{step}'] for step in range(start,stop)]

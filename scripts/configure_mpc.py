@@ -13,6 +13,7 @@ import mpc_filter_panels
 import mpc_source_grid
 import mpc_source_panels
 from mpc_choice_panels import PAGE_SIZE
+from mpc_parameter_catalog import BROWSER_CATEGORY_PICKER
 import argparse
 import json
 from pathlib import Path
@@ -509,6 +510,26 @@ def native_q_link_routes():
     yield from mpc_filter_panels.native_q_link_routes()
 
 
+def add_browser_category_picker(parameters):
+    indices={parameter['id']:index for index,parameter in enumerate(parameters)}
+    for slot in range(24):
+        legacy=f'visual.browserCategorySelected.{slot}'
+        if slot>=len(BROWSER_CATEGORY_PICKER):
+            identity,name,kind,maximum=legacy,f'Preset Category {slot+1:02d} Selected','float',1
+        else:
+            identity,name,kind,maximum=BROWSER_CATEGORY_PICKER[slot]
+        if identity in indices:
+            continue
+        spec=dict(id=identity,name=name,kind=kind,min=0,max=maximum,
+                  default=0,scale=1,unit='',readonly=True)
+        if identity=='ui.presets.categoryCursor':
+            spec['menuChoices']=[str(rank) for rank in range(1,maximum+2)]
+        if legacy in indices:
+            parameters[indices[legacy]]=spec
+        else:
+            parameters.append(spec)
+
+
 def generate_header(parameters):
     for parameter in parameters:
         if parameter['id'].startswith('visual.') and (not parameter.get('readonly') or
@@ -706,8 +727,9 @@ def generate_header(parameters):
             lines.append(f'inline constexpr std::array<int,{len(keys)}> kVisualBank{bank}{{'+','.join(str(byid[k]) for k in keys)+'};')
     native_aliases=graphics.native_mpc_parameter_aliases(parameters)
     lines.append(f'inline constexpr int kNativeMpcParameterLimit={graphics.NATIVE_MPC_PARAMETER_LIMIT};')
-    lines.append(f'inline constexpr std::array<int,{len(native_aliases)}> kNativeMpcParameterAliases{{'+
-                 ','.join(map(str,native_aliases.values()))+'};')
+    high_indices=range(graphics.NATIVE_MPC_PARAMETER_LIMIT,len(parameters))
+    lines.append(f'inline constexpr std::array<int,{len(high_indices)}> kNativeMpcParameterAliases{{'+
+                 ','.join(str(native_aliases.get(index,-1)) for index in high_indices)+'};')
     if all(f'source{osc}.ui.layout' in byid for osc in range(3)):
         lines.append('inline constexpr std::array<int,3> kSourceLayoutParameters{'+','.join(str(byid[f'source{osc}.ui.layout']) for osc in range(3))+'};')
     endpoints=[byid[f'visual.curve.{kind}.{channel}.end'] for kind,count in [('wave',3),('filter',2),('lfo',2)] for channel in range(count)]
@@ -930,6 +952,19 @@ def generate_header(parameters):
         lines.append(f'inline constexpr std::array<int,3> kTISoft{name}Parameters{{'+indices+'};')
     lines.append('inline constexpr std::array<int,3> kSoftKnobNameEditors{'+
                  ','.join(str(byid[f'ui.softKnob.name{slot}']) for slot in range(3))+'};')
+    for field in ('Command', 'Draft'):
+        lines.append(f'constexpr int kSoftKnobName{field}Index={byid["ui.softKnob.name"+field]};')
+    prefix='ui.presetCategories.'
+    for field in ('command','mode','draft','status'):
+        lines.append(f'constexpr int kPresetCategoryEditor{field.title()}={byid[prefix+field]};')
+    for field,count in (('slot',2),('row',7)):
+        indices=','.join(str(byid[f'{prefix}{field}{i}']) for i in range(count))
+        lines.append(f'inline constexpr std::array<int,{count}> kPresetCategoryEditor{field.title()}s{{{indices}}};')
+    prefix='ui.softDestinationPicker.'
+    for field,constant in [('command','Command'),('mode','Mode'),('searchText','SearchText'),('scroll','Scroll')]:
+        lines.append(f'constexpr int kSoftDestinationPicker{constant}={byid[prefix+field]};')
+    rows=','.join(str(byid[f'{prefix}row{row}']) for row in range(7))
+    lines.append(f'inline constexpr std::array<int,7> kSoftDestinationPickerRows{{{rows}}};')
     lines.append('inline constexpr std::array<std::array<int,11>,3> kSoftKnobNameWords{{')
     for slot in range(3):
         lines.append('    {{'+','.join(str(byid[f'ui.softKnob.customName.{slot}.{word}']) for word in range(11))+'}},')
@@ -953,8 +988,20 @@ def generate_header(parameters):
         lines.append('inline constexpr std::array<int,7> kBrowserRowCategories{'+','.join(str(byid[f'visual.browserRowCategory.{i}']) for i in range(7))+'};')
         lines.append(f'constexpr int kBrowserFavoritesFilterIndex={byid["browser.favoritesFilter"]};')
         lines.append(f'constexpr int kBrowserFavoriteIndex={byid["visual.browserFavorite"]};')
-        lines.append('inline constexpr std::array<int,24> kBrowserCategorySelectionParameters{'+
-                     ','.join(str(byid[f'visual.browserCategorySelected.{bit}']) for bit in range(24))+'};')
+        for field in ('Cursor','Scroll','Confirm','Select'):
+            lines.append(f'constexpr int kBrowserCategory{field}Index={byid["ui.presets.category"+field]};')
+        lines.append(f'constexpr int kBrowserCategoryCursorRowIndex={byid["visual.browserCategoryCursorRow"]};')
+        for suffix,field in [('Row','Rows'),('Checked','CheckedRows')]:
+            rows=','.join(str(byid[f'visual.browserCategory{suffix}.{row}']) for row in range(7))
+            lines.append(f'inline constexpr std::array<int,7> kBrowserCategory{field}{{{rows}}};')
+        retained=range(len(BROWSER_CATEGORY_PICKER),24)
+        slots=','.join(str(byid[f'visual.browserCategorySelected.{slot}']) for slot in retained)
+        lines.append(f'inline constexpr std::array<int,{len(retained)}> kLegacyBrowserCategorySelected{{{slots}}};')
+        for identity,constant in [('browser.cursor','Cursor'),('browser.confirm','Confirm'),
+                                  ('browser.drag','Drag'),('visual.browserSelectionRow','SelectionRow')]:
+            lines.append(f'constexpr int kBrowser{constant}Index={byid[identity]};')
+        lines.append('inline constexpr std::array<int,7> kBrowserSelectRows{'+
+                     ','.join(str(byid[f'browser.select.{row}']) for row in range(7))+'};')
         lines.append('inline constexpr std::array<int,21> kBrowserLoads{'+','.join(str(byid[f'browser.load.{i}']) for i in range(21))+'};')
         lines.append(f'constexpr int kBrowserCommandIndex={byid["browser.command"]};')
         lines.append(f'constexpr int kBrowserSearchOpenIndex={byid["ui.presets.searchOpen"]};')
@@ -1002,6 +1049,9 @@ def main():
     if {p.get('field') for p in parameters if 'field' in p}!={f['field'] for f in fields}:
         raise ValueError('Native fields were removed: preserve the ABI and migrate explicitly')
     for parameter in parameters:
+        if parameter['id'] in ('effects.ti2DistortionQualityValid','effects.ti2DistortionQualityRaw'):
+            # Imported DSP state needs storage, but no MPC control or native skin alias.
+            parameter.update(hostHidden=True,nativeStorageOnly=True)
         # Preserve these IDs, native fields and saved values, but do not offer
         # a second clock or automate a switch away from the host clock.
         if parameter['id'] in ('arpeggiator.tempoSync','arpeggiator.tempo'):
@@ -1403,13 +1453,48 @@ def main():
         if identity not in existing:
             parameters.append(dict(id=identity,name=name,kind='bool',min=0,max=1,
                                    default=0,scale=1,unit='',readonly=True))
-    # The native skin gates each category face independently. The browser's
-    # category mask stays the only saved selection state.
-    for bit in range(24):
-        identity=f'visual.browserCategorySelected.{bit}'
+    add_browser_category_picker(parameters)
+    for identity,name,kind,maximum in [
+            ('browser.cursor','Preset Cursor','int',8191),
+            ('browser.confirm','Confirm Preset','bool',1),
+            ('browser.drag','Drag Preset List','float',1),
+            ('visual.browserSelectionRow','Highlighted Preset Row','int',7),
+            *((f'browser.select.{row}',f'Select Preset Row {row+1}','bool',1) for row in range(7))]:
         if identity not in existing:
-            parameters.append(dict(id=identity,name=f'Preset Category {bit+1:02} Selected',kind='bool',
-                                   min=0,max=1,default=0,scale=1,unit='',readonly=True))
+            parameters.append(dict(id=identity,name=name,kind=kind,min=0,max=maximum,
+                                   default=0,scale=1,unit='',readonly=True))
+    next(p for p in parameters if p['id']=='browser.drag')['default']=0.5
+    # The shared rename keyboard takes one command and one live draft regardless
+    # of key count or the number of name fields. Keep both after existing IDs.
+    for identity,name,maximum in [
+            ('ui.softKnob.nameCommand','Soft Knob Name Key',127),
+            ('ui.softKnob.nameDraft','Soft Knob Name Draft',1048575)]:
+        if not any(p['id']==identity for p in parameters):
+            parameters.append(dict(id=identity,name=name,kind='int',min=0,max=maximum,
+                                   default=0,scale=1,unit='',readonly=True))
+    # Virtualize the category library. No individual category or preset
+    # consumes an MPC slot.
+    prefix='ui.presetCategories.'
+    for field,name,maximum in [
+            ('command','Preset Category Editor Key',127),('mode','Preset Category Editor Mode',6),
+            ('draft','New Preset Category Name',1048575),('status','Preset Category Editor Status',1048575),
+            *((f'slot{i}',f'Preset Category {i+1}',1048575) for i in range(2)),
+            *((f'row{i}',f'Preset Category Option {i+1}',1048575) for i in range(7))]:
+        if not any(p['id']==prefix+field for p in parameters):
+            parameters.append(dict(id=prefix+field,name=name,kind='int',min=0,max=maximum,
+                                   default=0,scale=1,unit='',readonly=True))
+    # One page of destination rows and one keyboard, shared by all three
+    # Soft Knobs. Their original 7-bit assignments still own the sound.
+    prefix='ui.softDestinationPicker.'
+    for field,name,kind,maximum,default in [
+            ('command','Soft Knob Destination Picker Key','int',127,0),
+            ('searchText','Soft Knob Destination Search','int',1048575,0),
+            ('scroll','Soft Knob Destination Scroll','float',1,1),
+            *((f'row{i}',f'Soft Knob Destination Result {i+1}','int',256,0) for i in range(7)),
+            ('mode','Soft Knob Destination Picker Mode','int',2,0)]:
+        if not any(p['id']==prefix+field for p in parameters):
+            parameters.append(dict(id=prefix+field,name=name,kind=kind,min=0,max=maximum,
+                                   default=default,scale=1,unit='',readonly=True))
     schema.write_text(json.dumps(parameters,indent=2)+'\n');generate_header(parameters)
     print(f'{len(fields)} native fields, {len(parameters)} total parameters; every native field bound.')
 

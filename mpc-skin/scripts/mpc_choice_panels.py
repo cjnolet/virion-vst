@@ -7,6 +7,11 @@ from PIL import Image,ImageDraw
 import mpc_skin_theme as theme
 
 PAGE_SIZE=10
+WHEEL_QLINK_TARGETS={
+    'ui.lfo0.waveform','ui.lfo1.waveform',
+    'effects.reverbType','effects.delayType','effects.chorusType',
+    'effects.distortionType','effects.atomizerMode','effects.filterBankType',
+}
 
 
 def button_art(size,selected):
@@ -115,6 +120,9 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
         if signature in clones:return clones[signature]
         if key in stack:raise ValueError('Recursive selector component: '+key)
         value=copy.deepcopy(sources[key])
+        if native_tabs and triggers.get(key)==index and params[index]['id'] in WHEEL_QLINK_TARGETS:
+            # Focus the bank of the actual control before opening its wheel picker.
+            get(value,'actions').insert(0,ui.action('Mouse Down','Q-Link','Data'))
         for node in get(value,'componentsData',[]):
             put(get(node,'bounds'),'acceptsHWFocus','No')
             component=get(node,'componentData');kind=get(component,'type')

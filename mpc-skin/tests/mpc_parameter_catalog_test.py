@@ -9,7 +9,7 @@ import unittest
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
 from mpc_graphics import native_mpc_parameter_aliases
-from mpc_parameter_catalog import GROUPS, group, host_name
+from mpc_parameter_catalog import CATEGORY_PICKER_SLOTS, GROUPS, group, host_name
 
 
 class ParameterCatalogTests(unittest.TestCase):
@@ -137,8 +137,18 @@ class ParameterCatalogTests(unittest.TestCase):
         soft_knobs=[by_id[f'ui.qlink.{8+knob}'] for knob in range(3)]
         row_categories=[by_id[f'visual.browserRowCategory.{row}'] for row in range(7)]
         favorite_controls=[by_id['browser.favoritesFilter'],by_id['visual.browserFavorite']]
-        category_selection=[by_id[f'visual.browserCategorySelected.{bit}'] for bit in range(24)]
+        category_selection=[by_id[identity] for identity in CATEGORY_PICKER_SLOTS]
+        category_selection.extend(by_id[f'visual.browserCategorySelected.{bit}']
+                                  for bit in range(len(CATEGORY_PICKER_SLOTS),24))
+        browser_navigation={by_id[identity] for identity in
+                            ('browser.cursor','browser.confirm','browser.drag','visual.browserSelectionRow')}
+        browser_navigation.update(by_id[f'browser.select.{row}'] for row in range(7))
 
+        rename_keyboard={by_id['ui.softKnob.nameCommand'],by_id['ui.softKnob.nameDraft']}
+        category_editor={index for identity,index in by_id.items() if identity.startswith('ui.presetCategories.')}
+        self.assertEqual(len(category_editor),13)
+        destination_picker={index for identity,index in by_id.items() if identity.startswith('ui.softDestinationPicker.')}
+        self.assertEqual(len(destination_picker),11)
         for grouped in (True,False):
             with self.subTest(grouped=grouped):
                 links=read(skins/'Q-Links.json')
@@ -150,8 +160,16 @@ class ParameterCatalogTests(unittest.TestCase):
                 if grouped:
                     self.assertEqual(len(bound),len(mapping))
                     appended=row_categories+favorite_controls+category_selection
-                    self.assertEqual(mapping[-len(appended):],appended)
-                    existing=mapping[:-len(appended)]
+                    self.assertEqual(set(mapping[-len(destination_picker):]),destination_picker)
+                    before_destinations=mapping[:-len(destination_picker)]
+                    self.assertEqual(set(before_destinations[-len(category_editor):]),category_editor)
+                    before_categories=before_destinations[:-len(category_editor)]
+                    self.assertEqual(set(before_categories[-len(rename_keyboard):]),rename_keyboard)
+                    before_rename=before_categories[:-len(rename_keyboard)]
+                    self.assertEqual(set(before_rename[-len(browser_navigation):]),browser_navigation)
+                    legacy=before_rename[:-len(browser_navigation)]
+                    self.assertEqual(legacy[-len(appended):],appended)
+                    existing=legacy[:-len(appended)]
                     sections=[GROUPS.index(group(self.parameters[index])) for index in existing]
                     self.assertEqual(sections,sorted(sections))
                     for section in set(sections):
@@ -161,15 +179,30 @@ class ParameterCatalogTests(unittest.TestCase):
                 self.assertFalse(any(self.parameters[index].get('retired') or
                                      self.parameters[index].get('hostHidden') for index in bound))
                 self.assertTrue(set(category_selection)<=set(bound))
+                self.assertTrue(browser_navigation<=set(bound))
+                self.assertTrue(rename_keyboard<=set(bound))
+                self.assertTrue(category_editor<=set(bound))
+                self.assertTrue(destination_picker<=set(bound))
+                cursor=by_id['browser.cursor']
+                cursor_handle=f'Parameter {mapping.index(cursor)}'
+                replacements=dict(dict(projected)['pageData'])['replacementStrings']
+                steps=int(self.parameters[cursor]['max'])+1
+                self.assertEqual([dict(entry)['value'] for entry in replacements
+                                  if dict(entry)['key']==cursor_handle],
+                                 [[str(rank) for rank in range(1,steps+1)]])
                 for osc in (0,1):
                     self.assertIn(by_id[f'wavetable{osc}.sharpness'],bound)
-                for handle in host.bindings(projected):self.assertLess(handle,len(mapping))
+                handles=host.bindings(projected)
+                self.assertNotIn(mapping.index(by_id['browser.drag']),handles)
+                for handle in handles:self.assertLess(handle,len(mapping))
 
                 program,screens=maps(links)
                 for row in [program,*(slots for _,slots in screens.values())]:
                     for index in row.values():
                         self.assertTrue(index==-1 or 0<=index<len(mapping))
-                        if index>=0:self.assertFalse(self.parameters[mapping[index]]['id'].startswith('visual.'))
+                        if index>=0:
+                            self.assertFalse(self.parameters[mapping[index]]['id'].startswith('visual.'))
+                            self.assertNotIn(mapping[index],browser_navigation | rename_keyboard | category_editor | destination_picker)
                 actual_program=canonical_links(program,mapping.__getitem__)
                 actual_screens={page:(direction,canonical_links(slots,mapping.__getitem__))
                                 for page,(direction,slots) in screens.items()}

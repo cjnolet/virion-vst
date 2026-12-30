@@ -70,66 +70,66 @@
         "style": "browser"
       },
       {
-        "index": 983,
+        "index": 5889,
         "x": 24,
         "y": 214,
-        "w": 1072,
+        "w": 1184,
         "h": 46,
         "style": "browser"
       },
       {
-        "index": 984,
+        "index": 5890,
         "x": 24,
         "y": 260,
-        "w": 1072,
+        "w": 1184,
         "h": 46,
         "style": "browser"
       },
       {
-        "index": 985,
+        "index": 5891,
         "x": 24,
         "y": 306,
-        "w": 1072,
+        "w": 1184,
         "h": 46,
         "style": "browser"
       },
       {
-        "index": 986,
+        "index": 5892,
         "x": 24,
         "y": 352,
-        "w": 1072,
+        "w": 1184,
         "h": 46,
         "style": "browser"
       },
       {
-        "index": 987,
+        "index": 5893,
         "x": 24,
         "y": 398,
-        "w": 1072,
+        "w": 1184,
         "h": 46,
         "style": "browser"
       },
       {
-        "index": 988,
+        "index": 5894,
         "x": 24,
         "y": 444,
-        "w": 1072,
+        "w": 1184,
         "h": 46,
         "style": "browser"
       },
       {
-        "index": 989,
+        "index": 5895,
         "x": 24,
         "y": 490,
-        "w": 1072,
+        "w": 1184,
         "h": 46,
         "style": "browser"
       },
       {
         "index": 5830,
-        "x": 1108,
+        "x": 1208,
         "y": 214,
-        "w": 148,
+        "w": 48,
         "h": 322,
         "style": "browser"
       }
@@ -4852,6 +4852,8 @@
     "function_key": 2,
     "subtab": 0,
     "qlink_rects": [
+      "20 84 612 532",
+      "648 84 612 532",
       "20 84 612 532",
       "648 84 612 532"
     ],
@@ -12842,12 +12844,7 @@
     ],
     "function_key": 4,
     "subtab": 0,
-    "qlink_rects": [
-      "906 4 148 64",
-      "184 91 228 48",
-      "600 91 228 48",
-      "1016 91 228 48"
-    ],
+    "qlink_rects": [],
     "bank_direction": "RowTopDown",
     "dropdowns": [
       {
@@ -18342,7 +18339,11 @@
         "y": 104,
         "w": 456,
         "h": 72,
-        "conditions": [],
+        "conditions": [
+          "IndexedEnabling/0/2/Parameter 5897",
+          "IndexedEnabling/0/3/Parameter 5921",
+          "IndexedEnabling/0/7/Min[Parameter 5899, Invert/Parameter 5899]"
+        ],
         "body": [
           0,
           24,
@@ -18399,162 +18400,6 @@
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          }
-        ]
-      },
-      {
-        "component": "SoftKnobDestination0",
-        "parameter": 5584,
-        "x": 40,
-        "y": 558,
-        "w": 368,
-        "h": 48,
-        "conditions": [],
-        "body": [
-          0,
-          0,
-          368,
-          48
-        ],
-        "image": "",
-        "background_colour": "ff18191d",
-        "body_colour": "ff18191d",
-        "labels": [
-          {
-            "name": "Soft knob destination",
-            "kind": "Value",
-            "text": "",
-            "bounds": [
-              12,
-              0,
-              320,
-              48
-            ],
-            "size": 21.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left verticallyCentred",
-            "handle": "Data"
-          },
-          {
-            "name": "arrow",
-            "kind": "Text",
-            "text": "v",
-            "bounds": [
-              336,
-              0,
-              24,
-              48
-            ],
-            "size": 19.0,
-            "bold": false,
-            "colour": "ffaeb0b7",
-            "align": "horizontallyCentred verticallyCentred",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          }
-        ]
-      },
-      {
-        "component": "SoftKnobDestination1",
-        "parameter": 5586,
-        "x": 456,
-        "y": 558,
-        "w": 368,
-        "h": 48,
-        "conditions": [],
-        "body": [
-          0,
-          0,
-          368,
-          48
-        ],
-        "image": "",
-        "background_colour": "ff18191d",
-        "body_colour": "ff18191d",
-        "labels": [
-          {
-            "name": "Soft knob destination",
-            "kind": "Value",
-            "text": "",
-            "bounds": [
-              12,
-              0,
-              320,
-              48
-            ],
-            "size": 21.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left verticallyCentred",
-            "handle": "Data"
-          },
-          {
-            "name": "arrow",
-            "kind": "Text",
-            "text": "v",
-            "bounds": [
-              336,
-              0,
-              24,
-              48
-            ],
-            "size": 19.0,
-            "bold": false,
-            "colour": "ffaeb0b7",
-            "align": "horizontallyCentred verticallyCentred",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          }
-        ]
-      },
-      {
-        "component": "SoftKnobDestination2",
-        "parameter": 5588,
-        "x": 872,
-        "y": 558,
-        "w": 368,
-        "h": 48,
-        "conditions": [],
-        "body": [
-          0,
-          0,
-          368,
-          48
-        ],
-        "image": "",
-        "background_colour": "ff18191d",
-        "body_colour": "ff18191d",
-        "labels": [
-          {
-            "name": "Soft knob destination",
-            "kind": "Value",
-            "text": "",
-            "bounds": [
-              12,
-              0,
-              320,
-              48
-            ],
-            "size": 21.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left verticallyCentred",
-            "handle": "Data"
-          },
-          {
-            "name": "arrow",
-            "kind": "Text",
-            "text": "v",
-            "bounds": [
-              336,
-              0,
-              24,
-              48
-            ],
-            "size": 19.0,
-            "bold": false,
-            "colour": "ffaeb0b7",
-            "align": "horizontallyCentred verticallyCentred",
             "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
           }
         ]

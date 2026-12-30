@@ -2,6 +2,7 @@
 
 import argparse
 from collections import defaultdict
+import copy
 import json
 from pathlib import Path
 import re
@@ -162,6 +163,20 @@ def project(ui, tui, qlinks, parameters, *, grouped=False):
     # Keep the existing diagnostic handle when the visible status line uses
     # the new combined reason/cumulative-count readout.
     used.add(physical['visual.settings.audioIssue'])
+    # Retain the retired row-drag slot so it cannot shift the wheel or the
+    # later browser bindings in an existing MPC project.
+    if 'browser.drag' in physical:
+        used.add(physical['browser.drag'])
+    # Keep the category mask and legacy action and grid slots in their original
+    # positions. The virtual list fills the rest of the old grid's slots.
+    used.update(index for identity,index in physical.items()
+                if identity in ('browser.categories','browser.categoryCommand')
+                or identity.startswith('visual.browserCategorySelected.'))
+    # The searchable Soft Knob picker uses shared result rows. Preserve
+    # the older menu handles so existing MPC slots do not shift.
+    for slot in range(3):
+        for suffix in ('confirm', 'cursor', 'open'):
+            used.add(physical[f'ui.choice.tiModulation.softDestination{slot}.{suffix}'])
 
     sound = {aliases.get(index, index) for index, parameter in enumerate(parameters)
              if not parameter.get('readonly') and not parameter['id'].startswith(('browser.', 'ui.', 'visual.'))}
@@ -200,6 +215,23 @@ def project(ui, tui, qlinks, parameters, *, grouped=False):
     return rewrite(tui, remap), projection
 
 
+def four_knob_links(links):
+    variant=copy.deepcopy(links)
+    # Swap the bank slots after remapping so every parameter keeps its host ID.
+    swaps={(1,1):[(13,5),(14,6),(15,7),(16,8)],
+           (5,2):[(1,9),(2,10),(3,11)],
+           (6,2):[(12,16)]}
+    for row in get(get(variant,'Screen Mode Q-Links'),'map'):
+        moves=swaps.get((get(row,'Tab'),get(row,'SubTab')),())
+        slots=get(row,'Q-Links')
+        values=dict(slots)
+        for first,second in moves:
+            left,right=f'Q-Link {first}',f'Q-Link {second}'
+            values[left],values[right]=values[right],values[left]
+        slots[:]=[(key,values[key]) for key,_ in slots]
+    return variant
+
+
 def install(ui, plugin_folder, parameters_path, *, grouped=False):
     skins = plugin_folder / 'Plugin Skins'
     tui_path = skins / 'TUI.json'
@@ -210,6 +242,7 @@ def install(ui, plugin_folder, parameters_path, *, grouped=False):
     projected, mapping = project(ui, tui, links, parameters, grouped=grouped)
     tui_path.write_text(dump_tui(ui, projected) + '\n')
     links_path.write_text(ui.dump_json(links) + '\n')
+    (skins/'Q-Links - 1by4.json').write_text(ui.dump_json(four_knob_links(links)) + '\n')
     profile = plugin_folder / 'Content' / PROFILE_NAME
     version = GROUPED_PROFILE_VERSION if grouped else PROFILE_VERSION
     profile.write_text(f'{version} {len(parameters)} {len(mapping)}\n' +
