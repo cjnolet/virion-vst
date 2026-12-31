@@ -28,7 +28,9 @@ import mpc_static_panels
 import mpc_navigation
 import mpc_main_panel
 import mpc_soft_knob_settings
+import mpc_soft_destination_picker
 import mpc_preset_category_settings
+import mpc_settings_view
 import mpc_osc_overview
 import mpc_pitch_bend_settings
 import mpc_ti_matrix
@@ -786,13 +788,13 @@ def build(sdk, *, native_tabs=False):
                     define=define,label=label,children=children,slots=slots,mapping=mapping))
                 settings=SimpleNamespace(ui=ui,byid=byid,draw=d,font=font,
                     children=children,mapping=mapping,define=define,label=label)
-                mpc_soft_knob_settings.build(settings,body_start=body_start)
+                rename_dialog=mpc_soft_knob_settings.build(settings)
+                category_dialog=mpc_preset_category_settings.build(settings)
                 for node in children[body_start:]:
-                    mpc_extra_panels.when(node,mpc_preset_category_settings.settings_idle(settings),ui)
-                # Category editing takes precedence over the two Soft Knob
-                # dialogs if the host is still delivering their open states.
-                mpc_preset_category_settings.build(settings,
-                    destination_closed=mpc_soft_knob_settings.destination_picker_closed(settings))
+                    mpc_extra_panels.when(node,mpc_settings_view.gate(settings,0),ui)
+                children.append(rename_dialog)
+                mpc_soft_destination_picker.build(settings)
+                children.append(category_dialog)
             else:
                 y,height,width=SETTINGS_ENGINE_ROW
                 for x in (24,440,856):
@@ -953,14 +955,14 @@ def build(sdk, *, native_tabs=False):
                     x=24+628*f;d.rounded_rectangle((x,88,x+604,616),radius=8,fill=PANEL,outline=EDGE)
                     mode=byid[f'filter{f+1}Mode'];selector=f'FilterMode{f}'
                     mode_link=byid[f'ui.choice.filter{f+1}Mode.cursor'] if native_tabs else mode
-                    define(selector,[label('filter',f'FILTER {f+1}   >','8 2 170 40',21,'fff4f3ef'),label('mode',None,'192 2 380 40',21,'fff4f3ef','Value')],
+                    define(selector,[label('filter',f'FILTER {f+1}   >','8 2 170 40',21,'fff4f3ef'),label('mode',None,'192 2 166 40',21,'fff4f3ef','Value')],
                            [ui.action('Mouse Down','Q-Link',f'Parameter {mode_link}'),ui.action('Mouse Down','Show Overlay','Data','menu overlay')])
                     children.append(ui.entry(f'Filter {f+1} mode',selector,ui.obj(('version',1),('handleName','Data')),f'{x+6} 92 592 48','Yes','Show','Always',remap=[('Data',f'Parameter {mode}')]))
+                    children.append(label(f'Filter {f+1} effective slope',None,f'{x+370} 94 188 40',17,'ffb8bac0',
+                        kind='Value',align='right verticallyCentred',value_parameter=byid[f'visual.filter{f}.response']))
                     slots.append(dict(index=mode,x=x+6,y=92,w=592,h=48,style='mode'));mapping[f'Q-Link {15+f}']=mode_link
                     d.rounded_rectangle((x+12,142,x+592,338),radius=4,fill='#18191d')
                     d.rounded_rectangle((x+6,92,x+598,140),radius=4,fill='#18191d')
-                    mpc_filter_panels.draw_response_grid(d,x+14,144,plot_width,plot_height,
-                                                         plot_line_width,frequency_font=font_at_size(18),db_font=font(12))
                     available=byid[f'visual.filter{f}.available']
                     for layer,(bank,suffix,caption,points) in enumerate(filter_layers):
                         curves=[]
@@ -1011,10 +1013,6 @@ def build(sdk, *, native_tabs=False):
                     rects.append(f'{x-4} 84 612 532')
             if page['kind']=='filtergraph':
                 d.text((28,94),'STATIC RESPONSE  ·  RED: FILTER 1   GREY: FILTER 2',font=font(17,True),fill=WHITE)
-                for db in (-60,-36,-12,0,18):
-                    y=144+round((1-(db+60)/78)*155);d.line((64,y,1216,y),fill=EDGE);d.text((58,y),str(db),font=font(12),fill=MUTED,anchor='rm')
-                for frequency in (20,100,1000,10000,18000):
-                    x=64+round(math.log(frequency/20)/math.log(900)*1152);d.line((x,144,x,300),fill=EDGE);d.text((x,308),str(frequency//1000)+'k' if frequency>=1000 else str(frequency),font=font(13),fill=MUTED,anchor='ma')
                 for f in range(2):
                     for point in range(192):children.append(graph_image(f'Filter {f+1} response {point}','filter-red.png' if f==0 else 'filter-grey.png',f'{64+point*6} 144 6 156',byid[f'visual.filter.{f}.{point}']))
             for n,index in enumerate(page['params'] if page['kind'] not in ('oscillators','filterpanels') else []):
@@ -1347,6 +1345,8 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
             filter_points=graphics.filter_sample_points(page.get('native_filter_curve',False))
             for f in range(2):
                 x=24+628*f;d.text((x+14,98),f'FILTER {f+1}  >',font=font(21),fill=WHITE);d.text((x+200,98),value(params[byid[f'filter{f+1}Mode']]),font=font(21),fill=WHITE)
+                slope=params[byid[f'visual.filter{f}.response']]
+                d.text((x+558,114),value(slope),font=font(17),fill=MUTED,anchor='rm')
                 if params[byid[f'visual.filter{f}.available']]['default']:
                     end=graphics.FILTER_POINTS
                     samples=((point*2,norm(params[byid[graphics.key(0,'filter',f,point) if point<end

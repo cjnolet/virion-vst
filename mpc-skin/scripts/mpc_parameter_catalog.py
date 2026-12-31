@@ -67,5 +67,11 @@ def sort_key(index, parameters):
         appended = 7
     if identity.startswith('visual.eq.'):
         appended = 8
+    if identity in ('browser.previous', 'browser.next'):
+        appended = 9
+    if identity == 'visual.settings.view':
+        appended = 10
+    if identity in ('visual.filter0.response','visual.filter1.response'):
+        appended = 11
     # Keep Patch at its existing host index 0.
     return appended, GROUPS.index(group(parameter)), index != 0, host_name(parameter).casefold(), index

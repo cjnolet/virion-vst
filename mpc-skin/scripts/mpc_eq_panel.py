@@ -5,6 +5,7 @@ import math
 import mpc_graphics
 import mpc_native_curves
 from mpc_extra_panels import EDGE, FX_SWITCH_OFF, FX_SWITCH_ON, MUTED, PANEL, WHITE
+from mpc_navigation import put
 
 
 GRAPH_MIN_HZ = 20
@@ -76,14 +77,20 @@ def build(c):
         select_x, select_y = BAND_BUTTONS[position]
         selector_bounds = f'{select_x} {select_y} 194 60'
         gate = f'IndexedEnabling/{position}/{len(BANDS)}/{BAND_SELECTOR}'
-        c.children.append(ui.entry(f'Edit {band} band', 'Button',
-                                  ui.button_data(BAND_BUTTON_IMAGE, BAND_BUTTON_IMAGE, position, len(BANDS)),
-                                  selector_bounds, 'No', 'Show', 'Always', remap=[('Data', BAND_SELECTOR)]))
-        c.children.append(c.label(f'{band} selector caption', band.upper(), selector_bounds, 23, 'fff4f3ef',
-                                  align='horizontallyCentred verticallyCentred'))
+        caption = f'EqBandCaption{band}'
+        c.define(caption, [c.label('Caption', band.upper(), '0 0 194 60', 23, 'fff4f3ef',
+                                  align='horizontallyCentred verticallyCentred')], [], ignore_mouse=True)
+        c.children.append(ui.entry(f'{band} selector caption', caption,
+                                  ui.obj(('version', 1), ('handleName', 'Data')),
+                                  selector_bounds, 'No', 'Show', 'Always'))
         c.children.append(ui.entry(f'{band} selected marker', active_marker, ui.obj(('version', 1), ('handleName', 'Data')),
                                   f'{select_x + 16} {select_y + 53} 162 3', 'No', 'Hide', 'Always',
                                   remap=[('Data', BAND_SELECTOR)], invalidating=[gate]))
+        # The translucent Button owns the entire hit area, including its caption.
+        button = ui.button_data(BAND_BUTTON_IMAGE, BAND_BUTTON_IMAGE, position, len(BANDS))
+        put(button, 'handleName', BAND_SELECTOR)
+        c.children.append(ui.entry(f'Edit {band} band', 'Button', button,
+                                  selector_bounds, 'Yes', 'Show', 'Always'))
 
         freq_key, gain_key = band_keys(band)
         freq = c.params[c.byid[freq_key]]

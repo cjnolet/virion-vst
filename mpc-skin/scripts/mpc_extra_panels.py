@@ -256,8 +256,18 @@ def browser(c):
                          *bank_and_toggle('Enter Pressed',confirm)]))
     for name,command,x,_ in PRESET_STEPPERS:
         face=f'preset-step-{command}.png'
-        c.children.append(ui.entry(name,'Button',ui.button_data(face,face,command,128),
-                                   f'{x} 88 56 56','No','Hide','Always',
+        bounds=f'{x} 88 56 56'
+        if c.page.get('main_overview'):
+            step=b['browser.previous' if command==1 else 'browser.next']
+            handle=f'Parameter {step}'
+            # A Button child consumes the tap. Put the art on the component
+            # so the same touch selects MAIN's bank before loading a preset.
+            c.children.append(entry(b['ui.qlink.8'],name,[],bounds,
+                [*bank_and_toggle('Mouse Down',handle),*bank_and_toggle('Enter Pressed',handle)],
+                background_image=face))
+        else:
+            c.children.append(ui.entry(name,'Button',ui.button_data(face,face,command,128),
+                                   bounds,'No','Hide','Always',
                                    remap=[('Data',search_command)]))
     for x,w in [(24,280),(456,736)]:
         c.draw.rounded_rectangle((x,88,x+w,144),radius=7,fill=PANEL,outline=EDGE)

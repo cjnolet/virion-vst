@@ -10,7 +10,7 @@ CELL_HEIGHT = ROW_HEIGHT - 2 * CELL_INSET
 SELECTOR_PADDING = 4
 SOURCE_FONT = 23
 DESTINATION_FONT = 22
-AMOUNT_WIDTH = 54
+AMOUNT_WIDTH = 70
 AMOUNT_FONT = 28
 AMOUNT_VALUE = (3, 7, AMOUNT_WIDTH - 6, 34)
 AMOUNT_SLIDER = (3, 47, AMOUNT_WIDTH - 6, 18)
@@ -83,8 +83,10 @@ def build(c):
     for link in range(16):
         c.mapping[f'Q-Link {link+1}']=c.byid[f'ui.matrix.qlink{link}']
     source_x, source_width = 52, 212
-    destination_x, destination_width, destination_spacing = 268, 268, 330
-    amount_offset = destination_width + 4
+    destination_x, destination_spacing = 268, 330
+    column_gap = 4
+    destination_width = destination_spacing - AMOUNT_WIDTH - 2 * column_gap
+    amount_offset = destination_width + column_gap
     heading_font = c.font(20,True)
     c.draw.text((source_x+SELECTOR_PADDING,97),'SOURCE',font=heading_font,fill=MUTED,anchor='lm')
     for leg in range(3):

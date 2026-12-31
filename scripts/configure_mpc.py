@@ -12,6 +12,7 @@ import mpc_effects
 import mpc_filter_panels
 import mpc_source_grid
 import mpc_source_panels
+import mpc_settings_view
 from mpc_choice_panels import PAGE_SIZE
 from mpc_parameter_catalog import BROWSER_CATEGORY_PICKER
 import argparse
@@ -644,6 +645,7 @@ def generate_header(parameters):
            'inline constexpr std::array<int,2> kFilterAvailableParameters{'+','.join(str(byid[f'visual.filter{i}.available']) for i in range(2))+'};',
            'inline constexpr std::array<int,2> kFilterCutoffParameters{'+','.join(str(byid[f'visual.filter{i}.cutoff']) for i in range(2))+'};',
            'inline constexpr std::array<int,2> kFilterQParameters{'+','.join(str(byid[f'visual.filter{i}.q']) for i in range(2))+'};',
+           'inline constexpr std::array<int,2> kFilterResponseParameters{'+','.join(str(byid[f'visual.filter{i}.response']) for i in range(2))+'};',
            'inline constexpr std::array<int,2> kFilterBaseCutoffParameters{'+','.join(str(byid[key]) for key in ('cutoffHz','cutoff2Hz'))+'};',
            'inline constexpr std::array<int,2> kFilterBaseQParameters{'+','.join(str(byid[key]) for key in ('resonanceQ','resonance2Q'))+'};',
            f'constexpr int kFilterGraphOffsetIndex={byid["filter1.graph.offset"]};',
@@ -1048,6 +1050,7 @@ def generate_header(parameters):
                  ','.join(str(byid[f'ui.softKnob.name{slot}']) for slot in range(3))+'};')
     for field in ('Command', 'Draft'):
         lines.append(f'constexpr int kSoftKnobName{field}Index={byid["ui.softKnob.name"+field]};')
+    lines.append(f'constexpr int kSettingsViewIndex={byid[mpc_settings_view.IDENTITY]};')
     prefix='ui.presetCategories.'
     for field in ('command','mode','draft','status'):
         lines.append(f'constexpr int kPresetCategoryEditor{field.title()}={byid[prefix+field]};')
@@ -1498,13 +1501,20 @@ def main():
     picker=[('open','int',3),('cursor','int',127),('confirm','bool',1),
             ('command','int',13),('page','int',13),('title','int',255),('count','int',PAGE_SIZE)]
     picker.extend((f'row{row}','int',65535) for row in range(PAGE_SIZE))
+    picker_detents={'open':['Closed','Options','Matrix list','Matrix search'],
+                    'count':[str(count) for count in range(PAGE_SIZE+1)]}
+    shared_parameters={p['id']:p for p in parameters if p['id'].startswith('ui.choice.shared.')}
     for suffix,kind,maximum in picker:
         identity=f'ui.choice.shared.{suffix}'
-        if identity not in existing:
-            parameters.append(dict(id=identity,name=f'Choice Picker {suffix}',kind=kind,
-                                   min=0,max=maximum,default=0,scale=1,unit='',readonly=True))
+        parameter=shared_parameters.get(identity)
+        if parameter is None:
+            parameter=dict(id=identity,name=f'Choice Picker {suffix}',kind=kind,
+                           min=0,max=maximum,default=0,scale=1,unit='',readonly=True)
+            parameters.append(parameter)
         elif suffix=='open':
-            next(p for p in parameters if p['id']==identity).update(kind=kind,max=maximum)
+            parameter.update(kind=kind,max=maximum)
+        if suffix in picker_detents:
+            parameter['menuChoices']=picker_detents[suffix]
     for link in range(16):
         identity=f'ui.matrix.qlink{link}'
         if identity not in existing:
@@ -1657,6 +1667,18 @@ def main():
         if identity not in existing:
             parameters.append(dict(id=identity,name=f'EQ Response {point+1}',kind='float',min=0,max=1,
                                    default=.5,scale=1,unit='',readonly=True))
+    if mpc_settings_view.IDENTITY not in existing:
+        choices=list(mpc_settings_view.VIEWS)
+        parameters.append(dict(id=mpc_settings_view.IDENTITY,name='Settings View',kind='choice',
+                               min=0,max=len(choices)-1,default=0,scale=1,unit='',readonly=True,
+                               choices=choices))
+    for channel,default in enumerate((0,6)):
+        identity=f'visual.filter{channel}.response'
+        if identity not in existing:
+            choices=list(mpc_filter_panels.RESPONSE_SLOPES)
+            parameters.append(dict(id=identity,name=f'Filter {channel+1} Effective Slope',kind='choice',
+                                   min=0,max=len(choices)-1,default=default,scale=1,unit='',
+                                   readonly=True,choices=choices))
     configure_native_mpc_aliases(parameters,previous_aliases)
     schema.write_text(json.dumps(parameters,indent=2)+'\n');generate_header(parameters)
     print(f'{len(fields)} native fields, {len(parameters)} total parameters; every native field bound.')

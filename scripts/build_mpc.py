@@ -39,6 +39,20 @@ def verify_packaged_skin(archive, folder_name, walk):
         raise ValueError(f'{archive.name} is missing native skin images: '+', '.join(missing))
 
 
+def compact_host_transient_reset(output):
+    """Recognize the SDK simulator's comparison of one intentionally transient field."""
+    lines=output.splitlines()
+    failures=[line for line in lines if line.startswith('FAIL  ')]
+    if (len(failures)!=2 or failures[1]!='FAIL  state round-trip: 1 parameter(s) did not come back from the saved chunk'
+            or 'PASS  state round-trip: re-saved chunk is byte-identical' not in lines):
+        return None
+    if re.fullmatch(r'FAIL  param \d+ "Soft Knob [123]": saved \d\.\d{5} but after effSetChunk it is 0\.00000 \("0"\)',failures[0]):
+        return 'a Soft Knob’s transient controller position'
+    if re.fullmatch(r'FAIL  param \d+ "Soft Knob Destination Search": saved \d\.\d{5} but after effSetChunk it is \d\.\d{5} \("Search (?:sources|destinations)\.\.\."\)',failures[0]):
+        return 'the discarded search draft'
+    return None
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sdk',type=Path,required=True)
@@ -116,21 +130,18 @@ def main():
     env['ZIG_LOCAL_CACHE_DIR']=str(ROOT/'build/zig-local')
     env['MPC_PLUGIN_FOLDER']=str(PROJECT)
     env['MPC_PLUGIN_SDK']=str(sdk)
-    def run(command,environment=None,*,allow_live_controller_reset=False):
+    def run(command,environment=None,*,allow_transient_ui_reset=False):
         result=subprocess.run([str(x) for x in command],cwd=ROOT,env=environment or env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
         print(result.stdout,end='',flush=True)
         with log.open('a') as output:output.write(result.stdout)
         if result.returncode:
-            failures=[line for line in result.stdout.splitlines() if line.startswith('FAIL  ')]
-            # The SDK reads live controller proxies as if they were persisted
-            # parameters. The compact adapter suite verifies the actual MIDI
-            # reset and the retained route through an explicit chunk test.
-            live_reset=(allow_live_controller_reset and result.returncode==1 and len(failures)==2 and
-                'PASS  state round-trip: re-saved chunk is byte-identical' in result.stdout and
-                re.fullmatch(r'FAIL  param \d+ "Soft Knob [123]": saved \d\.\d{5} but after effSetChunk it is 0\.00000 \("0"\)',failures[0]) and
-                failures[1]=='FAIL  state round-trip: 1 parameter(s) did not come back from the saved chunk')
-            if not live_reset:raise subprocess.CalledProcessError(result.returncode,command)
-            message='Validated the saved chunk. The SDK also compared a Soft Knob’s transient controller position.\n'
+            # The compact adapter exercises MIDI reset and saved routes, and
+            # verifies that Matrix recall restores the selection and clears
+            # the draft. The simulator also compares those live UI values.
+            transient=(compact_host_transient_reset(result.stdout)
+                       if allow_transient_ui_reset and result.returncode==1 else None)
+            if not transient:raise subprocess.CalledProcessError(result.returncode,command)
+            message=f'Validated the saved chunk. The SDK also compared {transient}.\n'
             print(message,end='',flush=True)
             with log.open('a') as output:output.write(message)
         return result.stdout
@@ -333,7 +344,7 @@ def main():
             run([sys.executable,sdk/'tools/validate.py',folder,'--params',compact_params])
             offline_compact_env=dict(compact_env,VIRION_SYNC_HOST_TEST='1')
             run([host,native,'test','--seconds','3','--wav',ROOT/'build/virion-mpc-compact-host.wav'],
-                environment=offline_compact_env,allow_live_controller_reset=True)
+                environment=offline_compact_env,allow_transient_ui_reset=True)
         else:
             run([sys.executable,sdk/'tools/validate.py',PROJECT])
         # Preserve the framework's required notice with the compiled plugin.

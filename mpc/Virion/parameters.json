@@ -79184,6 +79184,12 @@
     "scale": 1,
     "unit": "",
     "readonly": true,
+    "menuChoices": [
+      "Closed",
+      "Options",
+      "Matrix list",
+      "Matrix search"
+    ],
     "nativeMpcAlias": 3924
   },
   {
@@ -79598,6 +79604,19 @@
     "scale": 1,
     "unit": "",
     "readonly": true,
+    "menuChoices": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
     "nativeMpcAlias": 3957
   },
   {
@@ -92305,5 +92324,84 @@
     "unit": "",
     "readonly": true,
     "nativeMpcAlias": 2633
+  },
+  {
+    "id": "visual.settings.view",
+    "name": "Settings View",
+    "kind": "choice",
+    "min": 0,
+    "max": 8,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "Settings",
+      "Rename Soft Knob",
+      "Destination List",
+      "Destination Search",
+      "Category 1",
+      "Category 2",
+      "Manage Categories",
+      "New Category",
+      "Delete Category"
+    ],
+    "nativeMpcAlias": 2634
+  },
+  {
+    "id": "visual.filter0.response",
+    "name": "Filter 1 Effective Slope",
+    "kind": "choice",
+    "min": 0,
+    "max": 13,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "12 dB/oct",
+      "24 dB/oct",
+      "12 dB/oct",
+      "24 dB/oct",
+      "6 dB/oct per side",
+      "1 stage",
+      "Flat",
+      "6 dB/oct",
+      "12 dB/oct",
+      "18 dB/oct",
+      "24 dB/oct",
+      "12 dB/oct per side",
+      "2 stages",
+      "Unavailable"
+    ],
+    "nativeMpcAlias": 2635
+  },
+  {
+    "id": "visual.filter1.response",
+    "name": "Filter 2 Effective Slope",
+    "kind": "choice",
+    "min": 0,
+    "max": 13,
+    "default": 6,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "12 dB/oct",
+      "24 dB/oct",
+      "12 dB/oct",
+      "24 dB/oct",
+      "6 dB/oct per side",
+      "1 stage",
+      "Flat",
+      "6 dB/oct",
+      "12 dB/oct",
+      "18 dB/oct",
+      "24 dB/oct",
+      "12 dB/oct per side",
+      "2 stages",
+      "Unavailable"
+    ],
+    "nativeMpcAlias": 2636
   }
 ]
