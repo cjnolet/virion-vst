@@ -60,27 +60,29 @@ struct NativeReceiverCalls {
 // bits are ignored; this API never reconstructs or publishes a complete SR.
 // State, callbacks and pending RAM publish together only at the continuation.
 // Unknown nodes, missing late words and bounded cycles leave all three unchanged.
-template<class Read,class Writes,class Calls>Result processGraph(unsigned entry,unsigned continuation,unsigned actualArithmeticModeWord,Registers&r,const Read&read,Writes&w,Calls&calls,const ReturnStack*actualEntryStack,std::optional<unsigned>actualEntryLoopAddress,unsigned maximumNodes=1024)noexcept{
+template<class Read,class Writes,class Calls>Result processGraph(unsigned entry,unsigned continuation,unsigned actualArithmeticModeWord,Registers&r,const Read&read,Writes&w,Calls&calls,const ReturnStack*actualEntryStack,std::optional<unsigned>actualEntryLoopAddress,unsigned maximumNodes=1024,const canonical_fx_code::Bindings*actualCode=nullptr)noexcept{
  if(!maximumNodes||entry>0xffffffu||continuation>0xffffffu||actualArithmeticModeWord>0xffffffu||(actualArithmeticModeWord&0x326c00u)||!actualEntryStack||!actualEntryStack->valid()||!actualEntryLoopAddress||*actualEntryLoopAddress>0xffffffu)return {Status::invalidInput};
  auto returned=r;auto pending=w;auto actual=calls;const auto admitted=canonical_clock::process(0x101,returned,read,pending);if(admitted!=canonical_clock::Status::applied)return {detail::convert(admitted)};
  unsigned next=entry,count=0;
  for(;;){
   if(next==continuation){r=returned;w=pending;calls=actual;return {Status::applied,next,next,count};}
-  if(count==maximumNodes)return {Status::invalidSequence,next,0,count};if(!supports(next))return {Status::unsupportedGraph,next,0,count};
+  if(count==maximumNodes)return {Status::invalidSequence,next,0,count};
+  unsigned node=next;if(actualCode){const auto* binding=actualCode->actual(next);if(!binding)return {Status::unsupportedGraph,next,0,count};node=binding->source;}
+  if(!supports(node))return {Status::unsupportedGraph,next,0,count};
   //563C6 always nests two JSR frames and a two-word DO frame; its
   // legacy owner has no stack carrier. Reject real stack exhaustion before it.
-  if(next==0x563c6&&actualEntryStack->size>59)return {Status::invalidInput,next,0,count};
-  if((next==0x5634a||next==0x56373||next==0x5638e||next==0x563af)&&actualEntryStack->size>=63)return {Status::invalidInput,next,0,count};
+  if(node==0x563c6&&actualEntryStack->size>59)return {Status::invalidInput,next,0,count};
+  if((node==0x5634a||node==0x56373||node==0x5638e||node==0x563af)&&actualEntryStack->size>=63)return {Status::invalidInput,next,0,count};
   Status receiverFailure=Status::applied;
-  if(next==0x5634a){const auto result=canonical_shared_lfo_frame::process(actualArithmeticModeWord,returned,read,pending,detail::FlushCalls<Calls>{&actual,&receiverFailure},actualEntryStack,actualEntryLoopAddress);if(!result)return {receiverFailure!=Status::applied?receiverFailure:detail::convert(result.status),result.endpoint?result.endpoint:next,0,count,result.excludedExternalInput};next=result.nextEntry;}
-  else if(next==0x5638e){const auto result=canonical_eq_phaser_frame::process(next,actualArithmeticModeWord,returned,read,pending,actualEntryStack,actualEntryLoopAddress);if(!result)return {detail::convert(result.status),result.endpoint?result.endpoint:next,0,count,result.excludedExternalInput};next=result.nextEntry;}
-  else if(next==0x563af){const auto result=canonical_reverb_frame::process(next,actualArithmeticModeWord,returned,read,pending,actualEntryStack,actualEntryLoopAddress);if(!result)return {detail::convert(result.status),result.endpoint?result.endpoint:next,0,count};next=result.nextEntry;}
-  else if(next==0x56373){detail::MatrixCalls<Calls> matrix{&actual,&receiverFailure};const auto result=canonical_default_graphs::process(next,returned,read,pending,matrix,actualEntryStack,actualEntryLoopAddress);if(!result)return {receiverFailure!=Status::applied?receiverFailure:detail::convert(result.status),result.missingEntry?result.missingEntry:next,0,count};next=result.nextEntry;}
-  else if(next==0x563c6){detail::RejectPostmix reject;const auto result=canonical_postmix::process(next,returned,read,pending,reject,true);if(!result)return {result.status,result.endpoint?result.endpoint:next,0,count};next=returned.r[5];}
-  else {canonical_graph_nodes::Machine<Read,Writes>machine{read,pending,returned};if(!machine.node(next)){const auto result=machine.result();return {result.status,result.endpoint?result.endpoint:next,0,count};}next=returned.r[5];}
+  if(node==0x5634a){const auto flushReturn=actualCode?actualCode->returnPC(node,0x5635e):std::optional<unsigned>{0x5635e};if(!flushReturn)return {Status::invalidInput,next,0,count};const auto result=canonical_shared_lfo_frame::process(actualArithmeticModeWord,returned,read,pending,detail::FlushCalls<Calls>{&actual,&receiverFailure},actualEntryStack,actualEntryLoopAddress,*flushReturn);if(!result)return {receiverFailure!=Status::applied?receiverFailure:detail::convert(result.status),result.endpoint?result.endpoint:next,0,count,result.excludedExternalInput};next=result.nextEntry;}
+  else if(node==0x5638e){const auto result=canonical_eq_phaser_frame::process(node,actualArithmeticModeWord,returned,read,pending,actualEntryStack,actualEntryLoopAddress);if(!result)return {detail::convert(result.status),result.endpoint?result.endpoint:next,0,count,result.excludedExternalInput};next=result.nextEntry;}
+  else if(node==0x563af){const auto result=canonical_reverb_frame::process(node,actualArithmeticModeWord,returned,read,pending,actualEntryStack,actualEntryLoopAddress);if(!result)return {detail::convert(result.status),result.endpoint?result.endpoint:next,0,count};next=result.nextEntry;}
+  else if(node==0x56373){detail::MatrixCalls<Calls> matrix{&actual,&receiverFailure};const auto result=canonical_default_graphs::process(node,returned,read,pending,matrix,actualEntryStack,actualEntryLoopAddress,actualCode);if(!result)return {receiverFailure!=Status::applied?receiverFailure:detail::convert(result.status),result.missingEntry?result.missingEntry:next,0,count};next=result.nextEntry;}
+  else if(node==0x563c6){detail::RejectPostmix reject;const auto result=canonical_postmix::process(node,returned,read,pending,reject,true);if(!result)return {result.status,result.endpoint?result.endpoint:next,0,count};next=returned.r[5];}
+  else {canonical_graph_nodes::Machine<Read,Writes>machine{read,pending,returned};if(!machine.node(node)){const auto result=machine.result();return {result.status,result.endpoint?result.endpoint:next,0,count};}next=returned.r[5];}
   ++count;
  }
 }
-template<class Read,class Writes>Result processGraph(unsigned entry,unsigned continuation,unsigned actualArithmeticModeWord,Registers&r,const Read&read,Writes&w,const ReturnStack*actualEntryStack,std::optional<unsigned>actualEntryLoopAddress,unsigned maximumNodes=1024)noexcept{NativeReceiverCalls calls;return processGraph(entry,continuation,actualArithmeticModeWord,r,read,w,calls,actualEntryStack,actualEntryLoopAddress,maximumNodes);}
+template<class Read,class Writes>Result processGraph(unsigned entry,unsigned continuation,unsigned actualArithmeticModeWord,Registers&r,const Read&read,Writes&w,const ReturnStack*actualEntryStack,std::optional<unsigned>actualEntryLoopAddress,unsigned maximumNodes=1024,const canonical_fx_code::Bindings*actualCode=nullptr)noexcept{NativeReceiverCalls calls;return processGraph(entry,continuation,actualArithmeticModeWord,r,read,w,calls,actualEntryStack,actualEntryLoopAddress,maximumNodes,actualCode);}
 
 }

@@ -1340,19 +1340,21 @@ public:
             unsigned entry,unsigned continuation,unsigned actualArithmeticModeWord,
             ti2::canonical_registers::State& context,const Read& read,Writes& writes,Calls& calls,
             const ti2::canonical_registers::ReturnStack* actualEntryStack,
-            std::optional<unsigned> actualEntryLoopAddress,unsigned maximumNodes=1024)const noexcept {
+            std::optional<unsigned> actualEntryLoopAddress,unsigned maximumNodes=1024,
+            const ti2::canonical_fx_code::Bindings* actualCode=nullptr)const noexcept {
         return ti2::canonical_threaded_fx_graph::processGraph(entry,continuation,actualArithmeticModeWord,
-            context,read,writes,calls,actualEntryStack,actualEntryLoopAddress,maximumNodes);
+            context,read,writes,calls,actualEntryStack,actualEntryLoopAddress,maximumNodes,actualCode);
     }
     template<class Read,class Writes>
     ti2::canonical_threaded_fx_graph::Result processTI2CanonicalFXGraph(
             unsigned entry,unsigned continuation,unsigned actualArithmeticModeWord,
             ti2::canonical_registers::State& context,const Read& read,Writes& writes,
             const ti2::canonical_registers::ReturnStack* actualEntryStack,
-            std::optional<unsigned> actualEntryLoopAddress,unsigned maximumNodes=1024)const noexcept {
+            std::optional<unsigned> actualEntryLoopAddress,unsigned maximumNodes=1024,
+            const ti2::canonical_fx_code::Bindings* actualCode=nullptr)const noexcept {
         ti2::canonical_threaded_fx_graph::NativeReceiverCalls calls;
         return processTI2CanonicalFXGraph(entry,continuation,actualArithmeticModeWord,
-            context,read,writes,calls,actualEntryStack,actualEntryLoopAddress,maximumNodes);
+            context,read,writes,calls,actualEntryStack,actualEntryLoopAddress,maximumNodes,actualCode);
     }
     // Native supervisor work call, voice graph and ring-meter return. Each
     // successful stage is published to the same caller-owned canonical bank.
