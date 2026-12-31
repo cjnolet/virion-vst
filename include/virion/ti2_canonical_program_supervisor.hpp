@@ -2,6 +2,11 @@
 #include "ti2_canonical_activation.hpp"
 #include "ti2_canonical_clock.hpp"
 #include "ti2_canonical_geometry.hpp"
+#include "ti2_canonical_special_audio.hpp"
+#include "ti2_canonical_retirement.hpp"
+#include "ti2_canonical_frame_service.hpp"
+#include "ti2_canonical_pending_activation.hpp"
+#include "ti2_canonical_buffer_owner.hpp"
 
 namespace virion::ti2::canonical_program_supervisor {
 using Word=wave_cache::Word;using I=wave_cache::I;using Registers=canonical_registers::State;using Space=wave_cache::Space;using Journal=program_context::Journal;
@@ -26,7 +31,23 @@ public:
  bool good()const noexcept{return bool(result());}
  void rightA(unsigned count)noexcept {for(unsigned i=0;i<(count&63u);++i)r.a=dsp_lab::runtime::detail::floorShiftI64<1>(r.a);}
  void leftA(unsigned count)noexcept {r.a=wrap(I(std::uint64_t(r.a)<<(count&63u)));}
- bool external(unsigned entry)noexcept {if(!good())return false;const auto read=reader();const auto status=calls(entry,r,read,this->writes);if(status!=Status::applied)issue={status,entry};return good();}
+ bool external(unsigned entry)noexcept {
+  if(!good())return false;const auto read=reader();
+  if(entry==0x5cc42||entry==0x5cc9f){
+   const auto status=canonical_buffer_owner::process(entry==0x5cc42?canonical_buffer_owner::Entry::service5CC42:canonical_buffer_owner::Entry::clear5CC9F,r,read,this->writes);using S=canonical_buffer_owner::Status;
+   if(status!=S::applied)issue={status==S::missingWord?Status::missingWord:status==S::capacity?Status::capacity:status==S::invalidAddress?Status::invalidAddress:status==S::unsupportedAddressing?Status::unsupportedAddressing:Status::invalidInput,entry};return good();
+  }
+  if(entry==0x54419||entry==0x54426||entry==0x5457d){
+   const auto target=entry==0x54419?canonical_retirement::Entry::load54419:entry==0x54426?canonical_retirement::Entry::save54426:canonical_retirement::Entry::retire5457D;
+   const auto status=canonical_retirement::process(target,r,read,this->writes);using S=canonical_retirement::Status;
+   if(status!=S::applied)issue={status==S::missingWord?Status::missingWord:status==S::capacity?Status::capacity:status==S::invalidAddress?Status::invalidAddress:status==S::unsupportedAddressing?Status::unsupportedAddressing:Status::invalidInput,entry};return good();
+  }
+  if(entry==0x53dd1){
+   const auto status=canonical_frame_service::process(entry,r,read,this->writes);using S=canonical_frame_service::Status;
+   if(status!=S::applied)issue={status==S::missingWord?Status::missingWord:status==S::capacity?Status::capacity:status==S::invalidAddress?Status::invalidAddress:Status::invalidInput,entry};return good();
+  }
+  const auto status=calls(entry,r,read,this->writes);if(status!=Status::applied)issue={status,entry};return good();
+ }
  bool graph(unsigned continuation)noexcept {
   if(!good())return false;if(r.r[5]==continuation)return true;const auto read=reader();const auto status=calls.graph(r.r[5],continuation,r,read,this->writes);if(status!=Status::applied)issue={status,r.r[5]};return good();
  }
@@ -40,6 +61,8 @@ public:
  }
  bool leaf(unsigned entry)noexcept {
   if(!good())return false;const auto read=reader();
+  if(entry==0x54714){const auto status=canonical_pending_activation::process(r,read,this->writes);using S=canonical_pending_activation::Status;if(status!=S::applied)issue={status==S::missingWord?Status::missingWord:status==S::capacity?Status::capacity:status==S::invalidAddress?Status::invalidAddress:Status::invalidInput,entry};return good();}
+  if(entry==0x53e14||entry==0x53e34){const auto status=canonical_special_audio::process(entry,r,read,this->writes);using S=canonical_special_audio::Status;if(status!=S::applied)issue={status==S::missingWord?Status::missingWord:status==S::capacity?Status::capacity:status==S::invalidAddress?Status::invalidAddress:Status::invalidInput,entry};return good();}
   if(entry==0x55267){const auto status=canonical_budget::process(canonical_budget::Entry::ringMeter55267,r,read,this->writes);using S=canonical_budget::Status;if(status!=S::applied)issue={status==S::missingWord?Status::missingWord:status==S::capacity?Status::capacity:status==S::invalidAddress?Status::invalidAddress:status==S::unsupportedAddressing?Status::unsupportedAddressing:Status::invalidInput,entry};return good();}
   const auto status=canonical_clock::process(entry,r,read,this->writes);using S=canonical_clock::Status;
   if(status!=S::applied)issue={status==S::missingWord?Status::missingWord:status==S::capacity?Status::capacity:status==S::invalidAddress?Status::invalidAddress:Status::invalidInput,entry};return good();
@@ -63,7 +86,7 @@ public:
   phase();r.a=I(get(0x1f6d))*q;if(r.a)common();r.r[6]=0x1f54;beginCost();r.y0=y(0x29);if(!geometry())return;r.y0=9;sy(0x2c,r.y0);r.r[3]=bits(get(0x1f64));r.x0=get(0x1f4f);put(0x1f02,r.x0);r.r[5]=bits(get(r.r[3]));step(3,1);if(!graph(0xe1e))return;r.x0=get(0x1f02);put(0x1f4f,r.x0);r.r[6]=0x1f54;endCost(true);
  }
  void audio()noexcept {
-  r.x0=get(0x55c5e);put(0x5ccaa,r.x0);r.y0=y(0x29);if(!geometry())return;r.y0=8;sy(0x2c,r.y0);r.a=I(get(0x53c5d))*q;r.x0=get(0x54132);if(r.a==I(r.x0)*q){external(0x53e14);return;}
+  r.x0=get(0x55c5e);put(0x5ccaa,r.x0);r.y0=y(0x29);if(!geometry())return;r.y0=8;sy(0x2c,r.y0);r.a=I(get(0x53c5d))*q;r.x0=get(0x54132);if(r.a==I(r.x0)*q){leaf(0x53e14);return;}
   r.r[6]=0x1f56;beginCost();r.r[3]=bits(get(0x1f6a));r.x0=get(0x1f4f);put(0x1f02,r.x0);r.r[5]=bits(get(r.r[3]));step(3,1);if(!graph(0xe85))return;r.x0=get(0x1f02);put(0x1f4f,r.x0);r.r[6]=0x1f56;endCost(true);
  }
  void account()noexcept {
@@ -72,14 +95,57 @@ public:
  void beginWork()noexcept {r.r[5]=bits(get(r.r[3]));step(3,1);r.x0=get(0x1f8a);put(0x1f02,r.x0);}
  void finishWork()noexcept {r.x0=get(0x1f02);put(0x1f8a,r.x0);leaf(0x55267);}
  void workBody()noexcept {beginWork();if(!good()||!graph(0xf60))return;finishWork();}
+ void workTransition()noexcept {
+  // Actual P543D0. A and B are the current/previous mode words. In
+  // particular the mode-one geometry uses MIN(6,Y2B), not a host rate.
+  r.x0=0x10000;const bool first=r.a==I(r.x0)*q;r.x0=0x40000;
+  if(first){
+   r.y0=y(0x2b);put(0x543cf,r.y0);r.a=I(6)*q;if(r.a>I(r.y0)*q)r.a=I(r.y0)*q;
+   r.b=I(0x20000)*q;r.y0=wave_cache::transfer(r.a);r.b=canonical_clock::detail::shift(r.b,bits(r.y0)&63u);
+   r.a=I(get(0x1f86))*q;const bool less=r.a<r.b;r.a=wrap(r.a-r.b);if(less)r.a=0;put(0x1f86,wave_cache::transfer(r.a));
+   if(!geometry())return;r.x0=y(0x22);sy(0x2a,r.x0);workBody();if(!good())return;
+   r.y0=get(0x543cf);sy(0x2b,r.y0);if(!geometry())return;r.x0=y(0x22);sy(0x2a,r.x0);return;
+  }
+  if(r.b<=I(r.x0)*q){
+   r.x0=0x20000;const bool second=r.a==I(r.x0)*q;put(0x1f7f,wave_cache::transfer(r.a));
+   if(second){r.b=I(get(0x1f84))*q;r.b=wrap(r.b+q);put(0x1f84,wave_cache::transfer(r.b));}
+   workBody();return;
+  }
+  put(0x1f7f,r.x0);r.y0=get(0x1f68);r.r[6]=0x1f8a;
+  if(!good())return;const auto read=reader();
+  const auto status=canonical_allocation::process(canonical_allocation::Entry::linked53B71,r,read,this->writes);
+  using S=canonical_allocation::Status;
+  if(status!=S::applied){issue={status==S::missingWord?Status::missingWord:status==S::capacity?Status::capacity:status==S::invalidAddress?Status::invalidAddress:status==S::unsupportedAddressing?Status::unsupportedAddressing:Status::invalidInput,0x53b71};return;}
+  put(0x1f88,r.y1);r.r[2]=bits(r.y1);r.r[1]=bits(get(0x1f67));r.y0=get(0x1f68);
+  const auto count=bits(r.y0);
+  for(unsigned i=0;i<count&&good();++i){r.x0=get(r.r[1]);step(1,1);put(r.r[2],r.x0);step(2,1);}
+  r.r[3]=bits(r.y1);if(good())workBody();
+ }
  void workGraph()noexcept {
-  r.a=I(get(0x1f7e))*q;r.b=I(get(0x1f7f))*q;const bool same=r.a==r.b;r.r[3]=bits(get(0x1f88));if(!same){external(0x543d0);return;}workBody();
+  r.a=I(get(0x1f7e))*q;r.b=I(get(0x1f7f))*q;const bool same=r.a==r.b;r.r[3]=bits(get(0x1f88));if(!same){workTransition();return;}workBody();
  }
  void voiceTail()noexcept {
   r.y0=get(0x1f52);r.a=I(y(0x28))*q;r.a=wrap(r.a+I(r.y0)*q);r.x1=0x600;if(r.a>=I(r.x1)*q)r.a=wrap(r.a-I(r.x1)*q);put(0x54139,r.y0);put(0x1f52,wave_cache::transfer(r.a));r.a=I(get(0x54b6f))*q;r.x0=get(0x54140);r.a=wrap(r.a+I(r.x0)*q);put(0x54b6f,wave_cache::transfer(r.a));
  }
+ void alternateVoice()noexcept {
+  // P5443D visits the declared retained work count directly. Its retirement
+  // branch consumes a DO iteration too; it does not use E8E's budget skip.
+  r.b=I(get(0x1f3e))*q;if(!r.b){voiceTail();return;}
+  r.x0=get(0x1f44);put(0x1f7b,r.x0);r.r[6]=0x1f58;beginCost();r.y0=y(0x29);if(!geometry())return;
+  r.x0=get(0x1f3e);const auto count=bits(r.x0);
+  for(unsigned i=0;i<count&&good();++i){
+   if(!external(0x54419))return;r.a=I(get(0x1f87))*q;r.b=I(get(0x543ce))*q;
+   if(r.a>=0&&r.b>r.a){if(!external(0x5457d))return;continue;}
+   r.y1=get(0x1f89);r.a=I(r.y1)*q;r.y0=y(0x22);r.a=wrap(r.a+I(r.y0)*q);r.x1=0x600;
+   put(0x54139,r.y1);if(r.a>=I(r.x1)*q)r.a=wrap(r.a-I(r.x1)*q);put(0x1f89,wave_cache::transfer(r.a));workGraph();if(!good())return;
+   r.x0=get(0x5413a);r.y0=get(0x1f86);r.a=wrap(2*I(r.y0)*r.x0);r.x0=get(0x1f87);
+   const auto magnitude=[](I value){return value<0?-value:value;};if(magnitude(r.a)>magnitude(I(r.x0)*q))r.a=wrap(-r.a);put(0x1f87,wave_cache::transfer(r.a));if(!external(0x54426))return;
+  }
+  if(!good())return;r.a=I(get(0x1f3e))*q;r.x0=get(0x1f7b);if(!r.a){voiceTail();return;}
+  put(0x1f44,r.x0);r.y1=get(0x1f3e);r.r[6]=0x1f58;endCost(false);if(good())voiceTail();
+ }
  void voice()noexcept {
-  r.b=I(get(0x1f6f))*q;const bool disabled=r.b!=0;r.a=I(get(0x1f47))*q;if(disabled||!good())return;if(r.a&&!external(0x54714))return;r.a=I(get(0x1f70))*q;if(r.a){external(0x5443d);return;}
+  r.b=I(get(0x1f6f))*q;const bool disabled=r.b!=0;r.a=I(get(0x1f47))*q;if(disabled||!good())return;if(r.a&&!leaf(0x54714))return;r.a=I(get(0x1f70))*q;if(r.a){alternateVoice();return;}
   r.b=I(get(0x548d6))*q;r.x0=0x10000;r.a=dsp_lab::runtime::detail::floorShiftI64<6>(r.b);if(r.a>I(r.x0)*q)r.a=I(r.x0)*q;put(0x5413e,wave_cache::transfer(r.a));r.a=dsp_lab::runtime::detail::floorShiftI64<6>(r.b);if(r.a<I(r.x0)*q)r.a=I(r.x0)*q;put(0x5413f,wave_cache::transfer(r.a));
   r.x1=get(0x1f3f);r.b=I(get(0x5413d))*q;r.b=wrap(r.b-I(r.x1)*q);r.a=I(get(0x1f40))*q;if(r.b<0)r.b=0;r.b=wrap(r.b+r.a);r.y1=get(0x54ab3);rightA(bits(r.y1));r.b=wrap(r.b-r.a);r.a=I(get(0x5413c))*q;r.a=wrap(r.a-r.b);r.x0=0;put(0x1f40,r.x0);put(0x5413c,wave_cache::transfer(r.a));r.a=I(get(0x1f3e))*q;rightA(bits(r.y1));r.y0=get(0x54143);leftA(bits(r.y0));leftA(16);r.a=wrap(r.a+I(r.x1)*q);r.a=wrap(r.a+r.b);r.x0=0;put(0x54140,r.x0);put(0x1f3f,wave_cache::transfer(r.a));if(r.a<=0){voiceTail();return;}
   r.x0=get(0x1f44);put(0x1f7b,r.x0);r.r[6]=0x1f58;beginCost();r.y0=y(0x2b);if(!geometry())return;
@@ -117,7 +183,7 @@ public:
   if(good())issue={Status::invalidSequence,0xde0};
  }
  void execute(unsigned entry)noexcept {
-  switch(entry){case 0xde0:supervisor();return;case 0xe04:control();return;case 0xe27:phase();return;case 0xe53:common();return;case 0xe65:audio();return;case 0xe8e:voice();return;case 0xf31:voiceTail();return;case 0xf51:workGraph();return;case 0xf59:workBody();return;case 0xf66:beginCost();return;case 0xf69:endCost(true);return;case 0xf6a:endCost(false);return;case 0x549f9:account();return;case 0x53859:tail();return;default:issue={Status::unsupportedEntry,entry};return;}
+  switch(entry){case 0xde0:supervisor();return;case 0xe04:control();return;case 0xe27:phase();return;case 0xe53:common();return;case 0xe65:audio();return;case 0xe8e:voice();return;case 0x5443d:alternateVoice();return;case 0xf31:voiceTail();return;case 0xf51:workGraph();return;case 0xf59:workBody();return;case 0x543d0:workTransition();return;case 0xf66:beginCost();return;case 0xf69:endCost(true);return;case 0xf6a:endCost(false);return;case 0x549f9:account();return;case 0x53859:tail();return;case 0x5cc42:case 0x5cc9f:external(entry);return;case 0x53e14:case 0x53e34:case 0x54714:leaf(entry);return;default:issue={Status::unsupportedEntry,entry};return;}
  }
 };
 // Actual call bodies with whole-State/journal/dependency-state rollback. The
