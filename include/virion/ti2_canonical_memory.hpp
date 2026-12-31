@@ -1,6 +1,7 @@
 #pragma once
 #include "ti2_wave_cache_producer.hpp"
 #include <vector>
+#include <algorithm>
 
 namespace virion::ti2::canonical_memory {
 using Word=wave_cache::Word;
@@ -55,7 +56,23 @@ public:
         // Separate on-chip banks and external aliases are not adjacent here.
         if(address<externalBegin&&count>externalBegin-address)return nullptr;
         const auto first=physical(*key(area,address));if(!first)return nullptr;
-        for(std::size_t i=0;i<count;++i)if(!(defined_[(*first+i)/64]&(std::uint64_t{1}<<((*first+i)%64))))return nullptr;
+        // Check complete presence words together, preserving the checked
+        // borrow contract for unaligned ends and partially initialized banks.
+        std::size_t cursor=*first,remaining=count;
+        if(cursor%64){
+            const auto take=std::min<std::size_t>(64-cursor%64,remaining);
+            const auto mask=(~std::uint64_t{0}>>(64-take))<<(cursor%64);
+            if((defined_[cursor/64]&mask)!=mask)return nullptr;
+            cursor+=take;remaining-=take;
+        }
+        while(remaining>=64){
+            if(defined_[cursor/64]!=~std::uint64_t{0})return nullptr;
+            cursor+=64;remaining-=64;
+        }
+        if(remaining){
+            const auto mask=~std::uint64_t{0}>>(64-remaining);
+            if((defined_[cursor/64]&mask)!=mask)return nullptr;
+        }
         return words_.data()+*first;
     }
     Word* initializedSpan(Area area,unsigned address,std::size_t count)noexcept {

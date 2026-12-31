@@ -3,7 +3,35 @@
 #include <cassert>
 #include <iostream>
 namespace m=virion::ti2::canonical_memory;
+static void initializedSpans(){
+    m::Owner owner;std::vector<m::Seed> seeds;
+    for(unsigned i=0;i<1024;++i){
+        if(i%137!=136)for(auto area:{m::Area::x,m::Area::y,m::Area::p})seeds.push_back({area,i,int(i)});
+        seeds.push_back({m::Area::x,0x20000+i,int(i)});
+    }
+    assert(owner.prepare(seeds.data(),seeds.size())==m::Status::applied);
+    // Independent scalar reads establish presence across bitmap boundaries,
+    // holes, unaligned endpoints, separate on-chip banks and external aliases.
+    for(auto area:{m::Area::x,m::Area::y,m::Area::p}){
+        for(unsigned start=0;start<256;++start)for(unsigned count=1;count<=193;++count){
+            bool known=true;
+            for(unsigned i=0;i<count;++i)if(!owner.read(area,start+i)){known=false;break;}
+            const auto* span=owner.initializedSpan(area,start,count);
+            assert(bool(span)==known);
+            if(span)for(unsigned i=0;i<count;++i)assert(span[i]==owner.read(area,start+i));
+            const auto* external=owner.initializedSpan(area,0x20000+start,count);
+            assert(external);
+            for(unsigned i=0;i<count;++i)assert(external[i]==owner.read(area,0x20000+start+i));
+        }
+    }
+    assert(!owner.initializedSpan(m::Area::x,0,0));
+    assert(!owner.initializedSpan(m::Area::x,0x1ffff,2));
+    assert(!owner.initializedSpan(m::Area::x,0xbffff,2));
+    assert(!owner.initializedSpan(m::Area(3),0,1));
+    assert(!owner.initializedSpan(m::Area::x,0,std::size_t(-1)));
+}
 int main(){
+    initializedSpans();
     m::Owner owner;assert(!owner.prepared()&&!owner.read(m::Area::x,0));
     const m::Seed seeds[]={{m::Area::x,0,7},{m::Area::y,0,-8},{m::Area::p,0,9},
         {m::Area::p,0x20000,10},{m::Area::y,0x20000,0},{m::Area::x,0xbffff,-8388608}};

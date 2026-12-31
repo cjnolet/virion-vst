@@ -227,7 +227,12 @@ public:
   const auto& s=state_.common;const auto address=I(base_+state_.cursorY64);
   if(I(s.wetX63)+2*address==0||!s.modeX64||I(actual.enabled46D92)+address==0){scratch=*this;scratch.allWrites_.clear();return Status::applied;}
   if(s.modeX64>0||s.modeX64< -3)return Status::unsupportedMode;
-  scratch=*this;scratch.allWrites_.clear();scratch.neighbors_={};scratch.neighbors_.earlierOwner=actual.common.earlierOwner;scratch.neighbors_.earlierWord=actual.common.earlierWord;if(actual.common.memory)scratch.neighbors_.memory=*actual.common.memory;
+  // A complete backing-memory refresh below replaces every scratch ring word.
+  // Preserve retained state without first copying the ring it will overwrite.
+  if(actual.common.memory&&actual.common.memory->contains(base_,Ring::count)){
+   scratch.ready_=ready_;scratch.base_=base_;scratch.state_=state_;
+  }else scratch=*this;
+  scratch.allWrites_.clear();scratch.neighbors_={};scratch.neighbors_.earlierOwner=actual.common.earlierOwner;scratch.neighbors_.earlierWord=actual.common.earlierWord;if(actual.common.memory)scratch.neighbors_.memory=*actual.common.memory;
   if(actual.common.memory&&actual.common.memory->contains(base_,Ring::count))for(unsigned i=0;i<Ring::count;++i){const auto w=actual.common.memory->at(base_+i);if(!word(w))return Status::invalidInput;scratch.ring_.words[i]=w;}
   scratch.neighbors_.priorCombWrites=actual.common.priorCombWrites;
   if(actual.common.priorCombWrites)for(std::size_t i=0;i<actual.common.priorCombWrites->size();++i){const auto* e=actual.common.priorCombWrites->at(i);if(e->address>=base_&&e->address<base_+Ring::count)scratch.ring_.words[e->address-base_]=e->value;}

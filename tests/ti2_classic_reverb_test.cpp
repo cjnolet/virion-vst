@@ -59,5 +59,18 @@ int main(int argc,char** argv){assert(argc==1||argc==2);auto resources=synthetic
  allocation_probe::allocations=0;allocation_probe::trackAllocations=true;for(unsigned i=0;i<128;++i)assert(aliasRuntime->process(input,v,*aliasOutput,result)==wo::Status::applied);allocation_probe::trackAllocations=false;assert(allocation_probe::allocations==0);
  virion::ti2::part_control::PartSnapshot constructed;constructed.originalR1=ss.single.partYAddress-0x169;constructed.x[0x40+0x63]=31;assert(copiedOutput->constructClassicCells(constructed));assert(!copiedOutput->classicDelay()&&!copiedOutput->classicReverb());assert(aliasOutput->classicDelay()&&aliasOutput->classicReverb());assert(constructed.y[0x40+0x64]==0&&constructed.y[0x40+0x7f]==0&&constructed.x[0x40+0x63]==31);
 
- std::cout<<(argc==2?"Original private resources; ":"Synthetic contract fixture; ")<<"PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX rollback/retry and1024 allocation-free visits; Graph bytes="<<sizeof(r::Graph)<<" Owner bytes="<<sizeof(r::Owner)<<'\n';
+ // A failed full refresh may partially replace scratch, but must preserve the
+ // published owner and permit an exact retry against a fresh scratch owner.
+ r::Owner retried,fresh;assert(retried.restore(*ring,0x80000,state)&&fresh.restore(*ring,0x80000,state));
+ std::vector<int> backing(ring->words.begin(),ring->words.end());auto retry=context;
+ retry.common.memory=r::Memory{backing.data(),0x80000,backing.size()};
+ auto rejected=input;const auto last=backing.back();backing.back()=0x800000;
+ assert(retried.stage(resources,retry,rejected)==r::Status::invalidInput&&rejected==input);
+ retried.commit();assert(retried.graph()->ring().words==ring->words&&retried.graph()->state().cursorY64==state.cursorY64);
+ backing.back()=last;auto freshContext=retry;auto retriedAudio=input;auto freshAudio=input;
+ assert(retried.stage(resources,retry,retriedAudio)==r::Status::applied);
+ assert(fresh.stage(resources,freshContext,freshAudio)==r::Status::applied&&retriedAudio==freshAudio);
+ retried.commit();fresh.commit();assert(retried.graph()->ring().words==fresh.graph()->ring().words);
+ assert(retry.coefficients==freshContext.coefficients);
+ std::cout<<(argc==2?"Original private resources; ":"Synthetic contract fixture; ")<<"PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX and full-refresh rollback/retry and1024 allocation-free visits; Graph bytes="<<sizeof(r::Graph)<<" Owner bytes="<<sizeof(r::Owner)<<'\n';
 }

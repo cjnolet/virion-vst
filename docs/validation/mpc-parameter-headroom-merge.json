@@ -62,5 +62,14 @@
     "wrappers-final.json": "b92f80795e01f8a900f01b832c042cfbf0ea28222288534292048df4729be43c"
   },
   "owned_temporary_builds_and_fixtures_removed": true,
-  "scope": "Native host validation; no physical MPC qualification or installation."
+  "scope": "Native host validation; no physical MPC qualification or installation.",
+  "concurrent_main_update": {
+    "commit": "d3e41569f6219d1275bc516f0b01d24193328dae",
+    "affected_native_component_tests": [
+      "ti2_canonical_memory",
+      "ti2_classic_reverb"
+    ],
+    "alias_allocator_tests": "passed",
+    "temporary_workspace_removed": true
+  }
 }
