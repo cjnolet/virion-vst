@@ -3,10 +3,10 @@
 
 namespace virion::ti2::canonical_filter {
 namespace detail {
-template<class Read,class Advance>struct ClassicVisit:Visit<Read,Advance>{
- using Base=Visit<Read,Advance>;using Base::q;using Base::status;using Base::get;using Base::put;using Base::getAt;using Base::putAt;using Base::move;using Base::offset;
+template<class Read,class Advance,class WriteJournal=Journal>struct ClassicVisit:Visit<Read,Advance,WriteJournal>{
+ using Base=Visit<Read,Advance,WriteJournal>;using Base::q;using Base::status;using Base::get;using Base::put;using Base::getAt;using Base::putAt;using Base::move;using Base::offset;
  bool scaled=false;
- ClassicVisit(const Read& r,const Advance& a,Journal& j,Registers& regs)noexcept:Base{r,a,j,regs}{}
+ ClassicVisit(const Read& r,const Advance& a,WriteJournal& j,Registers& regs)noexcept:Base{r,a,j,regs}{}
  Word word(I a)const noexcept{return scaled?dsp_lab::runtime::floorShiftClampI64x2<23,24>({a,0})[0]:transfer(a);}
  I rounded(I a)const noexcept{
   return scaled?I(dsp_lab::runtime::roundShiftEvenClampI64x2<23,32>({a,0})[0])*(I{1}<<23):I(dsp_lab::runtime::roundShiftEvenClampI64x2<24,32>({a,0})[0])*unit;

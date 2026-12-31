@@ -1,0 +1,73 @@
+{
+  "status": "Native TI2 graph/FX checkpoint merged with current main and validated; ALL fallback removal remains incomplete",
+  "parents": {
+    "main": "3e5ec1444242e833d514573832ffe0887c2f81a8",
+    "native_checkpoint": "e53caa7245d33a9a2cafd1d30d78d666d8f173ba"
+  },
+  "conflicts": {
+    "files": [
+      "Makefile",
+      "docs/RUNTIME_DSP.md"
+    ],
+    "resolution": "Keep test registrations and runtime documentation from both parents; Engine merges automatically with current Character/editor/native-control integration"
+  },
+  "dependency_commit": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "full_native_gate": {
+    "exit": 0,
+    "compiler_invocations": 236,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true,
+    "receipt_sha256": "d1f2b93d64e70291f4319bf90c2f5153d164ddc9200d6bb51dd71680abb6a69b"
+  },
+  "original_program_fx": {
+    "receipt_sha256": "ccb56fc95a80e198f4fd887a497f9e707d01eb64313d96beed2b3126f53c16cd",
+    "scope": "Uncut5513D/55177 construction then original E04/E65 supervisor prefix/geometry, compiled native gain and cost/RTS; four retained frames per constructed control/audio graph, independent full P/X/Y; not complete MAIN/preset/stream playback",
+    "source_stable": true,
+    "scratch_removed": true,
+    "runs": [
+      {
+        "name": "original",
+        "exit": 0,
+        "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPROGRAM_FRAME E04/E65 prefix/geometry/compiled FX/cost/RTS, four retained frames per constructed graph; PASS real5513D/55177 construction/native manifest admission/real native gain fullP/X/Y/allregisters construction_calls=256 fx_visits=1024 checks=1342215680 code_stores=5136 no_cache_cases=85 prepared_graphs=512,0,512 max_error=0\n"
+      },
+      {
+        "name": "native",
+        "exit": 0,
+        "stdout": "PASS native E04/E65 supervisor prefix/geometry/compiled FX/return, forwarded actual input, late and epoch rollback, mode/stack/capacity admission and zero allocations\n"
+      }
+    ]
+  },
+  "default_render_compatibility": {
+    "reference": "3e5ec1444242e833d514573832ffe0887c2f81a8",
+    "bytes": 15360480,
+    "equal": true,
+    "scratch_removed": true,
+    "receipt_sha256": "8e6e22117e8f734d49778721d535fa9e24cfb2afb6247b480e8cf79a5064b2b8",
+    "scope": "Same-platform default-render compatibility with current main, not full-preset TI2 parity"
+  },
+  "limitations": [
+    "Original comparison retains independent native state through construction and four control/audio gain calls per scenario; not across separately initialized scenarios",
+    "Selected modern MAIN bodies, full program/MIDI/event ownership and ordinary canonical streaming activation remain unfinished",
+    "No full-preset, wrapper/device acceptance or hardware timing claim"
+  ],
+  "consumer_expectation_correction": {
+    "failed_gate_receipt_sha256": "6ba6efe553cca49efc56dac038e61eb41c00a774ec3175dd36c55906e6f6264b",
+    "baseline_diagnostic_sha256": "a5fef23c4c3ed5d20eccfa9b93730a32ac3ad1086ed16258920116645e418aa0",
+    "scalar_diagnostic_sha256": "f60a1a05d14b626679c860dc6a0fe9f80452b2c2505e442d1013ee5bcad54f86",
+    "fixed_consumer_receipt_sha256": "af61a309b28ebd0d40a2f6c37dcea1c6a69644890047e0bcc976c0e95931fe7a",
+    "finding": "Unchanged main and merged diagnostic output agree byte-for-byte. Selector18 at48kHz uses native Rate Reducer with default Quality; old generic tanh assertion was obsolete. Consumer reference updated for that actual admitted native body; all original rates/mix cases and1e-14 tolerance retained, with a generic-fallback negative control. O2 and UBSan each pass2520 full dynamic/allocation streams. No DSP implementation changed by this correction."
+  },
+  "feature_fixture_correction": {
+    "previous_gate_receipt_sha256": "60bc79c6fe122cf1fe59a77989f2e98be329ee201fc0e10304df9364cf47b059",
+    "baseline_harmonics_receipt_sha256": "6ddec713faaeaadcf5143f7f33bd1ba3157477e99c794858f76ae6e72c165786",
+    "scalar_harmonics_receipt_sha256": "d7d4ecec562907ff3d852dcb9d892c981fa13dbb21c114d02d5aec10ae4b01aa",
+    "qualified_features_receipt_sha256": "b84a33607b688811207546733b7acd68123da2effc1a94a8a6333d80253270b2",
+    "initial_focus_receipt_sha256": [
+      "3f44508da0508f597d8ed42e7a0398c2fe67e15465846e9db63a495545b18c36",
+      "97315a78571925c6e32afbdbd7b97184c624e5b2bded2185d3214198951d8ab8",
+      "05ca7a308ffe272cb2a8ae0865a73c128f96938ca56b715e5414df72bb522f20"
+    ],
+    "finding": "Unchanged main and merge have identical selector spectra. Default native Light third-harmonic magnitude is0.0149883, below the old generic0.02 threshold. Fixture now explicitly selects native Hard and measures unfitted two-quadrature magnitude0.0253592, retaining0.02 threshold, original0.3 input/Drive10/48kHz and adding a dry-null control. This is an explicit positive-control and phase-independent-metric correction, not a reduction of the threshold. Additional stack fixture exposed oversized main stack frame; retained Engine fixtures are allocated during setup on the heap. Processing no-allocation checks remain. Complete feature suite passes O2 and ASan/UBSan with unchanged production DSP."
+  }
+}

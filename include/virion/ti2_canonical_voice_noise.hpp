@@ -4,9 +4,9 @@
 namespace virion::ti2::canonical_filter::detail {
 // Executing P905/P4FDF2/P4FE33 source preparation. State lives in the same
 // canonical memory and provisional journal used by the downstream voice chain.
-template<class Read,class Advance>struct NoiseVisit:OutputVisit<Read,Advance>{
- using Base=OutputVisit<Read,Advance>;using Base::q;using Base::status;using Base::get;using Base::put;using Base::getAt;using Base::putAt;using Base::move;using Base::post;using Base::word;using Base::count;using Base::hi;using Base::high;
- NoiseVisit(const Read&r,const Advance&a,Journal&j,Registers&regs)noexcept:Base{r,a,j,regs}{}
+template<class Read,class Advance,class WriteJournal=Journal>struct NoiseVisit:OutputVisit<Read,Advance,WriteJournal>{
+ using Base=OutputVisit<Read,Advance,WriteJournal>;using Base::q;using Base::status;using Base::get;using Base::put;using Base::getAt;using Base::putAt;using Base::move;using Base::post;using Base::word;using Base::count;using Base::hi;using Base::high;
+ NoiseVisit(const Read&r,const Advance&a,WriteJournal&j,Registers&regs)noexcept:Base{r,a,j,regs}{}
  // Literal vector geometry and offset publication from530C4/530E1/530E7/530F5.
  // These routines consume executing-DSP clock words; no host-rate geometry
  // or inferred quality/oversampling setting is substituted.

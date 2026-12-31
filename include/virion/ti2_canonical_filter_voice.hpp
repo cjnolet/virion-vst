@@ -17,8 +17,8 @@ namespace detail {
 inline Word transfer(I a)noexcept{return dsp_lab::runtime::floorShiftClampI64x2<24,24>({a,0})[0];}
 inline I wrap(I a)noexcept{return fx_oscillator::wrap56(a);}
 inline I shifted(I a,unsigned n)noexcept{return dsp_lab::sign_extend((std::uint64_t(a)<<n)&0xffffffffffffffULL,56);}
-template<class Read,class Advance>struct Visit {
- const Read& original;const Advance& advance;Journal& writes;Registers& q;Status status=Status::applied;
+template<class Read,class Advance,class WriteJournal=Journal>struct Visit {
+ const Read& original;const Advance& advance;WriteJournal& writes;Registers& q;Status status=Status::applied;
  std::optional<Word> read(Space s,unsigned at)noexcept{
   if(status!=Status::applied)return {};if(at>0xbffff){status=Status::invalidAddress;return {};}
   if(auto value=writes.latest(wave_cache::key(s,at)))return value;

@@ -1,0 +1,109 @@
+{
+  "status": "Native postmix/routing/retirement and supervisor work join qualified; production activation and ALL fallback removal incomplete",
+  "cohorts": [
+    {
+      "receipt": "postmix-retained-first-o2.json",
+      "receipt_sha256": "75a6f13998c5593e776ef0de128b85591478dce84136bdd54b7e94c6b13fc4f0",
+      "scope": "Actual native POSTMIX505DC/50503/55440/55452/55293/563C6; independently retained P/X/Y and data/address/accumulator registers, not flags, full frame or production activation",
+      "ubsan": false,
+      "work_call": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS warmCPU/correctSC5/retainedRAM/actualPOSTMIX/full505DC/50503/55440/55452/55293/563C6 independent native wholeP/X/Y data/address/accumulator registers scenarios=3072 checks=3221317632 max_error=0\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS actual563C6stereopostmix/nonzero64wordlanes/retirement, unknowncallback/missingroute/capacity rollback and noallocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "postmix-supervisor-final-o2.json",
+      "receipt_sha256": "18b271166101f9d8a932f4b3e6253f5e183992d14d565f32c263068fcdb37614",
+      "scope": "Actual native POSTMIX505DC/50503/55440/55452/55293/563C6; independently retained P/X/Y and data/address/accumulator registers, not flags, full frame or production activation",
+      "ubsan": false,
+      "work_call": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nwork_call=1 PASS warmCPU/correctSC5/retainedRAM/actualPOSTMIX/full505DC/50503/55440/55452/55293/563C6 independent native wholeP/X/Y data/address/accumulator registers scenarios=3072 checks=3221317632 max_error=0\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS actual563C6stereopostmix/nonzero64wordlanes/retirement, unknowncallback/missingroute/capacity rollback and noallocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "postmix-supervisor-first-ubsan.json",
+      "receipt_sha256": "8db4feca6d981e5479d4826b81277cbfa0a3d9ead7367ec6bd6cf6e9c2228be0",
+      "scope": "Actual native POSTMIX505DC/50503/55440/55452/55293/563C6; independently retained P/X/Y and data/address/accumulator registers, not flags, full frame or production activation",
+      "ubsan": true,
+      "work_call": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nwork_call=1 PASS warmCPU/correctSC5/retainedRAM/actualPOSTMIX/full505DC/50503/55440/55452/55293/563C6 independent native wholeP/X/Y data/address/accumulator registers scenarios=3072 checks=3221317632 max_error=0\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS actual563C6stereopostmix/nonzero64wordlanes/retirement, unknowncallback/missingroute/capacity rollback and noallocations\n"
+        }
+      ]
+    }
+  ],
+  "focused_gate": {
+    "exit": 0,
+    "compiler_invocations": 4,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true,
+    "native_runs": [
+      {
+        "name": "ti2_canonical_postmix-test",
+        "exit": 0,
+        "stdout": "PASS actual563C6stereopostmix/nonzero64wordlanes/retirement, unknowncallback/missingroute/capacity rollback and noallocations\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_canonical_graph_nodes-test",
+        "exit": 0,
+        "stdout": "PASS nonzero64samplemix and real supervisor prefix/node/ring-meter return; unknownnext/missingword/capacity/budget rollback and zeroallocation\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_canonical_program_supervisor-test",
+        "exit": 0,
+        "stdout": "PASS supervisor idle and actual graph-end paths, explicit frame/queued/node dependency rejection, private policy rollback, late missing/capacity/register/journal rollback and no allocation\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_canonical_work_voice_graph-test",
+        "exit": 0,
+        "stdout": "PASS staged native work prefix/ring-meter return, explicit voice continuation, RAM publication, ordered writes, atomic rejection/capacity/budget rollback and zero allocations\n",
+        "stderr": ""
+      }
+    ]
+  },
+  "focused_gate_receipt_sha256": "1ec4a12750d185a114dd033542301e8d5aa22ff7dbe7df3e60e2128d6d31c8a1",
+  "provenance_sha256": "446b4aa5ac778e95f1e41a8fbc9a17028068d62fc05735b9f071aeed65102b59",
+  "limitations": [
+    "Authored component entry contexts, not full independent device boot or full stream",
+    "Data/address/accumulator registers, not condition flags or complete hardware stack",
+    "No complete MAIN, program/event ownership, streaming or full-preset parity claim",
+    "Ordinary Engine::render still contains approximations"
+  ]
+}

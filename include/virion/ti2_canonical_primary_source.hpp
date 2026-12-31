@@ -149,4 +149,21 @@ template<class Read,class WriteJournal>Status process(const primary_word::Visit&
  }
  if(memory.status!=Status::applied)return memory.status;writes=pending;output=result;return Status::applied;
 }
+// Source-word interface for a native caller which does not retain firmware
+// volatile registers. Only actual AGU modifiers and the alternate output's N6
+// are incoming execution dependencies. P430 establishes its own physical R0,
+// C00 output cursor and N0=$17; loop arithmetic overwrites the other local
+// scratch before it can affect canonical memory. No returned register claim.
+struct WordContext {std::array<unsigned,8> modifiers{};unsigned alternateN6=0;};
+struct WordResult {unsigned frames=0,crossings=0,secondCrossings=0,skips=0;bool silent=false;};
+template<class Read,class WriteJournal>Status processWords(const primary_word::Visit& visit,const WordContext& context,
+        const Read& read,WriteJournal& writes,WordResult& output)noexcept {
+ Memory<Read,WriteJournal> memory{read,writes};const auto physical=memory.readX(2);
+ if(memory.status!=Status::applied)return memory.status;
+ Registers entry;entry.r[0]=unsigned(physical)&0xffffffu;entry.r[6]=visit.sourceR6;entry.n[0]=0x17;
+ entry.n[6]=context.alternateN6;entry.m=context.modifiers;
+ Result result;const auto status=process(visit,entry,read,writes,result);
+ if(status!=Status::applied)return status;
+ output={result.frames,result.crossings,result.secondCrossings,result.skips,result.silent};return Status::applied;
+}
 } // namespace virion::ti2::canonical_primary

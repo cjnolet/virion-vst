@@ -198,7 +198,7 @@ inline Status prepare(const part_control::PartSnapshot& part,const source_owner:
     // the retained outer count to literal64, not the normalized prior span.
     const bool split=px(0x20)==0x50201;
     if(split) {
-        gy(0x46a52)=1;gy(0x46a5d)=1;gy(0x46a5c)=64;gy(0x46a5e)=0;
+        gy(0x46a52)=0x10000;gy(0x46a5d)=1;gy(0x46a5c)=64;gy(0x46a5e)=0;
         code=quality_owner::OscillatorCode::ordinary;
     } else if(in.qualityX4816D&&gy(0x46a5d)!=64) {
         gy(0x46a5d)=64;gy(0x46a5c)=2;gy(0x46a5e)=0xc000;
@@ -224,7 +224,7 @@ inline Status prepare(const part_control::PartSnapshot& part,const source_owner:
     a=shl(px(0xf)*Q,1);b=I(-0x800000)*Q;
     if(a>0){a+=I(-0x800000)*Q;a+=Q;}else if(a==0)b=0;
     desc(0x566be)=w(a);desc(0x566b7)=w(b);
-    desc(0x566c3)=px(9)==0x685?0x10000:0x20000;desc(0x566c4)=0;s.y34=2;
+    desc(0x566c3)=px(9)==0x685?0x10000:0x20000;desc(0x566c4)=split?0x50201:0;s.y34=2;
     g.priorYB1B=s.yB1B;g.xB1A=s.xB1A;g.xB1B=s.xB1B;g.yB1A=s.yB1A;
     Result r;r.dirtyPitch=dirty;r.visit={in.frames55FD9,in.exponent55FDA,0xc00,in.unitY16,code,Word(py(0xd)),Word(px(9)),px(0xd)!=0,split};
     if(prepareNoise){*noise->shared=*noiseNext;*noise->expanded=*noiseExpanded;*noise->scratch=noiseScratch;}

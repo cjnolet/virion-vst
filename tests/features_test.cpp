@@ -500,14 +500,16 @@ int main() {
         check(std::isfinite(value) && std::abs(value) < 100, "raw high-Q filter remains bounded under fast modulation");
     }
 
-    Engine envelope;
+    // Allocate resource banks during setup; processing allocations are checked below.
+    auto envelopeStorage = std::make_unique<Engine>(); auto& envelope = *envelopeStorage;
     Patch patch; patch.cutoffHz = 120.0; patch.filterEnvelopeOctaves = 5;
     patch.filterEnvelope = {0.0, 0.25, 0.0, 0.1}; patch.amplitude = {0.0, 0.0, 1.0, 0.01};
     envelope.setPatch(patch); render(envelope, 12000); envelope.noteOn(60, 127);
     const auto sweep = render(envelope, 48000);
     check(power(sweep.left, 480, 4800) > 3 * power(sweep.left, 36000, 48000), "filter envelope opens then closes cutoff");
 
-    Engine panned; patch = Patch{}; patch.modulationMatrix[0] = {ModSource::modWheel, {{{ModDestination::pan, 1.0}}}};
+    auto pannedStorage = std::make_unique<Engine>(); auto& panned = *pannedStorage;
+    patch = Patch{}; patch.modulationMatrix[0] = {ModSource::modWheel, {{{ModDestination::pan, 1.0}}}};
     panned.setPatch(patch); panned.modWheel(1.0); panned.noteOn(60, 100); render(panned, 16000);
     const auto pan = render(panned, 4096);
     check(power(pan.left, 0, 4096) < 1e-10 && power(pan.right, 0, 4096) > 0.001, "controller modulation pans voice");
@@ -533,7 +535,9 @@ int main() {
     check(clearedGroup.left==clearedSeparate.left && clearedGroup.right==clearedSeparate.right,
           "reloading a patch with no matrix clears the live grouped route cache");
 
-    Engine serial, parallel; patch = {}; patch.filter1Mode = FilterMode::lowpass24;
+    auto serialStorage = std::make_unique<Engine>(), parallelStorage = std::make_unique<Engine>();
+    auto& serial = *serialStorage; auto& parallel = *parallelStorage;
+    patch = {}; patch.filter1Mode = FilterMode::lowpass24;
     patch.filter2Mode = FilterMode::highpass12; patch.cutoffHz = 1000; patch.cutoff2Hz = 800;
     serial.setPatch(patch); patch.filterRouting = FilterRouting::parallel; parallel.setPatch(patch);
     serial.noteOn(48, 100); parallel.noteOn(48, 100);
@@ -541,7 +545,8 @@ int main() {
     check(power(inParallel.left, 6000, 12000) > power(inSeries.left, 6000, 12000) * 2,
         "serial and parallel filter routing produce different responses");
 
-    Engine events, manual;
+    auto eventsStorage = std::make_unique<Engine>(), manualStorage = std::make_unique<Engine>();
+    auto& events = *eventsStorage; auto& manual = *manualStorage;
     events.setPatch(fullPatch()); manual.setPatch(fullPatch());
     std::array<Event, 7> list{{{0, EventType::modWheel, 0, 0.7}, {0, EventType::aftertouch, 0, 0.6},
         {19, EventType::noteOn, 60, 100}, {511, EventType::pitchBend, 0, 3.0},
@@ -603,16 +608,30 @@ int main() {
         if (i >= 432000) tailLate += value.left * value.left;
     }
     check(tailEarly > 1e-5 && tailLate < tailEarly * 1e-8, "reverb tail exists and decays");
+    // Select native Hard explicitly: Light has deliberately milder harmonics.
+    // Both quadratures retain the shaper's delay without fitting its phase.
     effect.reset(); settings = {}; settings.drive = 10; settings.distortionMix = 1;
+    settings.distortionType = 4;
     effect.setSettings(settings, 120, true);
-    double third = 0;
+    auto dryDistortion = std::make_unique<Effects>(); dryDistortion->prepare(48000);
+    auto drySettings = settings; drySettings.distortionMix = 0;
+    dryDistortion->setSettings(drySettings, 120, true);
+    double thirdSin = 0, thirdCos = 0, dryThirdSin = 0, dryThirdCos = 0;
     for (int i = 0; i < 48000; ++i) {
-        const auto value = effect.process({0.3 * std::sin(2.0 * pi * 1000 * i / 48000), 0.0});
-        third += value.left * std::sin(2.0 * pi * 3000 * i / 48000);
+        const double input = 0.3 * std::sin(2.0 * pi * 1000 * i / 48000);
+        const auto value = effect.process({input, 0.0});
+        const auto dry = dryDistortion->process({input, 0.0});
+        const double sine = std::sin(2.0 * pi * 3000 * i / 48000);
+        const double cosine = std::cos(2.0 * pi * 3000 * i / 48000);
+        thirdSin += value.left * sine; thirdCos += value.left * cosine;
+        dryThirdSin += dry.left * sine; dryThirdCos += dry.left * cosine;
     }
-    check(std::abs(third / 48000) > 0.02, "distortion generates harmonics");
+    check(std::hypot(dryThirdSin, dryThirdCos) / 48000 < 1e-12,
+          "dry distortion control has no third harmonic");
+    check(std::hypot(thirdSin, thirdCos) / 48000 > 0.02, "distortion generates harmonics");
 
-    Engine tails; patch = {}; patch.effects.delaySeconds = 0.1; patch.effects.delayMix = 0.5;
+    auto tailsStorage = std::make_unique<Engine>(); auto& tails = *tailsStorage;
+    patch = {}; patch.effects.delaySeconds = 0.1; patch.effects.delayMix = 0.5;
     patch.amplitude = {0.0, 0.0, 1.0, 0.001}; tails.setPatch(patch); render(tails, 12000);
     tails.noteOn(60, 100); render(tails, 2400); tails.allNotesOff(); render(tails, 100);
     check(tails.activeVoices() == 0, "voices finish before effect tail");
@@ -621,7 +640,8 @@ int main() {
     tails.panic(); check(power(render(tails, 256).left, 0, 256) == 0.0, "panic clears effect tails");
     panicResetDefaults();
 
-    Engine realtime; realtime.setPatch(fullPatch());
+    auto realtimeStorage = std::make_unique<Engine>(); auto& realtime = *realtimeStorage;
+    realtime.setPatch(fullPatch());
     std::array<float, 512> left{}, right{};
     allocations = 0; trackAllocations = true;
     void* probe = ::operator new(32); ::operator delete(probe);

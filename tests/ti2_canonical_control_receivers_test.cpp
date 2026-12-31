@@ -54,7 +54,7 @@ static mp::Physical physical() {
 }
 
 namespace cc=virion::ti2::canonical_control;using Space=virion::ti2::wave_cache::Space;
-using Journal=dsp_lab::runtime::FixedWriteJournal<int,unsigned,8192>;
+using Journal=virion::ti2::live_controls::Journal;
 static std::array<int,0x20000> bankX{},bankY{};static std::array<int,0xa0000> external{};
 static int& cell(Space space,unsigned at){return at>=0x20000?external[at-0x20000]:(space==Space::x?bankX[at]:bankY[at]);}
 template<class A,class B> static bool equal(const A& a,const B& b){if(a.size()!=b.size())return false;for(unsigned i=0;i<a.size();++i)if(a.at(i)->address!=b.at(i)->address||a.at(i)->value!=b.at(i)->value)return false;return true;}

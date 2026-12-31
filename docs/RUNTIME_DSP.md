@@ -1151,3 +1151,32 @@ and admission belong to Virion. The adapter owns a continuous64-frame coefficien
 clock and signed24 input/decode boundary, without claiming original MAIN service
 or owner-lifetime parity. No generic filter replacement or extra smoothing is
 introduced. See [its contract](research/ti2-analog-boost-integration.md).
+
+The [canonical voice graph caller](research/ti2-native-voice-graph.md) composes
+native primary/third sources, controls, filters and output through the original
+continuations. It uses DSP Lab `LatestWriteJournal<int32_t,unsigned,8192>` only
+for the audio stage's final RAM image, after physical alias canonicalization.
+The outer `IndexedWriteJournal<int32_t,unsigned,8192>` retains all ordered
+receiver/queue events and their duplicate-capacity behavior. Both are fixed
+storage with no processing allocation or sample latency; only successful stages
+publish. Copy/clear costs include the ordered journal's fixed lookup index.
+Missing words and capacity failures preserve context, results and journals.
+The linked report separates exact canonical graph checks from the still-open
+ordinary streaming/MIDI/MAIN-effect integration.
+
+The canonical shared-LFO and classic EQ/phaser/delay/reverb graph uses
+DSP Lab's pure raw56 accumulator classifier to retain the independently live E
+condition while keeping an unavailable complete copied status word unknown.
+The published pin `6250403bde67f4715bdb65bd2812be23cd615b2d` combines that API with
+the existing ordered/indexed/latest-value journal policies. Its journal header
+is unchanged from the preceding pin. The actual caller arithmetic-mode
+projection, SSH stack and loop address remain explicit Virion inputs.
+
+`Engine::processTI2CanonicalFXGraph` executes native shared-LFO, matrix,
+EQ/phaser, classic delay/reverb and postmix nodes against the caller's retained
+canonical bank. It accepts current native receiver services or an explicit
+typed receiver policy. No host sample rate, control defaults, status flags or
+resource epoch is inferred by this endpoint. The caller must publish successful
+journals to the same bank and supply its actual frame context. Whole-graph
+rejection preserves registers, callback policy and the preceding journal.
+The ordinary renderer does not yet own this complete canonical frame lifecycle.

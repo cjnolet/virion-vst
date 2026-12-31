@@ -41,15 +41,27 @@ c::Addressing addressing;addressing.actual=true;addressing.m.fill(0xffffff); if(
 
  std::vector<unsigned> descriptors;
  for(unsigned at=0x567d3;at<0x56b39;++at){const unsigned d=memory.get(MemArea_X,at);if(d<0x80000&&memory.get(MemArea_X,d)==d+6&&memory.get(MemArea_X,d+5)==0x200&&std::find(descriptors.begin(),descriptors.end(),d)==descriptors.end())descriptors.push_back(d);}
+ for(auto d:{0x594a2u,0x595b7u,0x5aaa7u,0x5951fu,0x5954eu,0x59581u,0x5969bu,0x5971fu})descriptors.push_back(d);
  descriptors.push_back(c::terminator);std::vector<unsigned> originalEntries;for(auto d:descriptors)originalEntries.push_back(memory.get(MemArea_X,d));
 
  std::uint64_t constructorCases=0;
  std::vector<unsigned> constructors;for(auto descriptor:descriptors){const auto entry=memory.get(MemArea_X,descriptor+1);if(c::constructor(entry)&&std::find(constructors.begin(),constructors.end(),entry)==constructors.end())constructors.push_back(entry);}
  for(auto entry:constructors)for(unsigned n=0;n<64;++n){
   for(unsigned at=0x70000;at<0x70400;++at)put(at,rng());const unsigned args=0x70100,output=n%4==0?args:n%4==1?args+1:n%4==2?args-1:0x70200;
-  for(unsigned at=0x70000;at<0x70400;++at)native[at]=get(at);journal.clear();b::Registers actual{0,0,output,args};
-  if(c::construct(entry,read,writable,journal,actual,addressing)!=c::Status::applied)return 1;
-  wr(Reg_R3,output);c::Registers expected{args,0};run(entry,expected,6);check("constructor-r3",n,actual.r3,reg(Reg_R3));check("constructor-r4",n,actual.r4,expected.r4);for(unsigned at=0x70000;at<0x70400;++at)check("constructor-alias",n,view(at),get(at));++constructorCases;
+  for(unsigned at=0x70000;at<0x70400;++at)native[at]=get(at);
+  // The expanded catalog now reaches54DFE, previously skipped as unknown.
+  // Supply its actual fixup-table context on both sides; keep alias inputs
+  // and RNG order unchanged. An absent table is a valid native rejection.
+  if(c::constructor(entry)->fixup){
+   for(unsigned at=0x70400;at<0x70500;++at){put(at,0);native[at]=get(at);}
+   put(0x54dba,0x70400);put(0x54dbb,0x70400);put(0x54dbc,0x70500);
+   for(unsigned at=0x54dba;at<=0x54dbc;++at)native[at]=get(at);
+  }
+  journal.clear();b::Registers actual{0,0,output,args};
+  const auto constructorStatus=c::construct(entry,read,writable,journal,actual,addressing);if(constructorStatus!=c::Status::applied){std::cerr<<"constructor rejected entry="<<std::hex<<entry<<" case="<<std::dec<<n<<" status="<<unsigned(constructorStatus)<<"\n";return 1;}
+  wr(Reg_R3,output);c::Registers expected{args,0};run(entry,expected,6);check("constructor-r3",n,actual.r3,reg(Reg_R3));check("constructor-r4",n,actual.r4,expected.r4);for(unsigned at=0x70000;at<0x70400;++at)check("constructor-alias",n,view(at),get(at));
+  if(c::constructor(entry)->fixup){for(unsigned at=0x70400;at<0x70500;++at)check("constructor-fixup",n,view(at),get(at));for(unsigned at=0x54dba;at<=0x54dbc;++at)check("constructor-fixup-context",n,view(at),get(at));}
+  ++constructorCases;
  }
  for(unsigned model=0;model<8;++model)for(unsigned n=0;n<128;++n){
   for(unsigned at=0x70000;at<0x77800;++at)put(at,rng());
@@ -70,6 +82,23 @@ c::Addressing addressing;addressing.actual=true;addressing.m.fill(0xffffff); if(
   first.r4=second.r4=0x70000;const auto physicalStatus=c::physical(read,writable,journal,first,1,c::Word(n%10),addressing);if(physicalStatus!=c::Status::applied){std::cerr<<"source physical status="<<unsigned(physicalStatus)<<" model="<<model<<" n="<<n<<std::endl;return 1;}run(0x54c72,second,n%10);check("source-physical-y0",n,first.y0,second.y0);compare(n,"source-physical");
  }
 
+ std::uint64_t characterCases=0;
+ for(auto wrapper:{0x5de27u,0x5ddfbu,0x5de59u,0x5dea3u,0x5dee7u})for(unsigned n=0;n<128;++n){
+  for(unsigned at=0x70000;at<0x77800;++at)put(at,rng());
+  put(0x1f8c,0x72000);put(0x1f8d,0x72000);put(0x1f8e,0x72800);put(0x1f97,0x73000);put(0x1f98,0x73000);put(0x1f99,0x73800);put(0x1f9a,0x76000);put(0x1f9b,0);put(0x1f9c,0);
+  put(0x54d04,0x74000);put(0x54d05,0x74000);put(0x54d06,0x74800);put(0x54d07,0x77000);put(0x54d08,0);put(0x57da3,0x75000);
+  for(unsigned i=0;i<descriptors.size();++i)put(descriptors[i],0x2000+16*i);
+  put(0x71000,0x400000|wrapper);put(0x71001,0x60000+n*2);put(0x71002,0x61000+n*2);put(0x71003,0xa80711);put(0x71004,0xa80712);put(0x71005,c::terminator);
+  for(unsigned at=0x50000;at<0x60000;++at)native[at]=get(at);for(unsigned at=0x70000;at<0x77800;++at)native[at]=get(at);for(unsigned at=0x1f8c;at<0x1fa6;++at)native[at]=get(at);journal.clear();
+  b::Registers actual{0,0,0x70000,0x71000};c::Emission metadata;
+  const auto relocation=[](unsigned,const auto&,const auto&,auto&)noexcept{return c::Status::missingRelocation;};
+  if(c::emit(*resources,read,writable,journal,actual,relocation,addressing,&metadata)!=c::Status::applied)throw std::runtime_error("Character emission rejected");
+  if(metadata.sourceCount!=1||!metadata.sources[0].completed||metadata.sources[0].model!=c::noSource||metadata.sources[0].wrapper!=wrapper)throw std::runtime_error("Character manifest");
+  wr(Reg_R1,0);wr(Reg_R2,0);wr(Reg_R3,0x70000);c::Registers expected{0x71000,0};run(0x54c07,expected,n%8+1);
+  check("character-r1",n,actual.r1,reg(Reg_R1));check("character-r2",n,actual.r2,reg(Reg_R2));check("character-r3",n,actual.r3,reg(Reg_R3));check("character-r4",n,actual.r4,expected.r4);check("character-frame",n,view(0x57da3),get(0x57da3));compare(n,"character-emitted");
+  c::Registers first{0x70000,0},second=first;if(c::census(read,writable,journal,first,1,addressing)!=c::Status::applied)throw std::runtime_error("Character census");run(0x54c2a,second,n%8+1);compare(n,"character-census");
+  first.r4=second.r4=0x70000;if(c::physical(read,writable,journal,first,1,c::Word(n%8+1),addressing)!=c::Status::applied)throw std::runtime_error("Character physical");run(0x54c72,second,n%8+1);compare(n,"character-physical");check("character-used",n,first.y0,second.y0);++characterCases;
+ }
 
  std::uint64_t bootstrapAllocations=0,bootstrapMisses=0;
  const auto allocateHigh=[&](c::Word count,const auto& input,const auto& target,auto& ordered)->std::optional<c::Word>{
@@ -107,5 +136,5 @@ c::Addressing addressing;addressing.actual=true;addressing.m.fill(0xffffff); if(
   for(unsigned at=0x78000;at<0x7c100;++at)check("real-loader-external-xp",n,view(at),get(at));
   c::Registers first{0x70000,0},second=first;const auto censusStatus=c::census(read,writable,journal,first,1,addressing);if(censusStatus!=c::Status::applied)return 1;run(0x54c2a,second,9);compare(n,"real-loader-census");first.r4=second.r4=0x70000;const auto physicalStatus=c::physical(read,writable,journal,first,1,9,addressing);if(physicalStatus!=c::Status::applied)return 1;run(0x54c72,second,9);check("real-loader-physical-used",n,first.y0,second.y0);compare(n,"real-loader-physical");
  }
- std::cout<<"PASS descriptor census/physical/global publication cases="<<(3328+constructorCases)<<" bootstrapAllocations="<<bootstrapAllocations<<" bootstrapMisses="<<bootstrapMisses<<" realLoaderCalls="<<realLoaderCalls<<" realLoaderMisses="<<realLoaderMisses<<" constructorAliasCases="<<constructorCases<<" checks="<<checked<<" maxError=0\n";
+ std::cout<<"PASS descriptor census/physical/global publication cases="<<(3328+constructorCases)<<" bootstrapAllocations="<<bootstrapAllocations<<" bootstrapMisses="<<bootstrapMisses<<" realLoaderCalls="<<realLoaderCalls<<" realLoaderMisses="<<realLoaderMisses<<" constructorAliasCases="<<constructorCases<<" fixedCharacterCases="<<characterCases<<" checks="<<checked<<" maxError=0\n";
 }

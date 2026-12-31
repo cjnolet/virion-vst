@@ -11,7 +11,7 @@ from extract_biquad_denominator import FIRMWARE_SHA256
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for key in ('firmware','original-source','original-build','output'):p.add_argument('--'+key,type=Path,required=True)
- p.add_argument('--ubsan',action='store_true');a=p.parse_args();require(not a.output.exists(),'Use fresh receipt');require(sha256(a.firmware)==FIRMWARE_SHA256,'Unknown firmware');root=Path(__file__).resolve().parents[1];_,_,memory,origin=extract(a.firmware.read_bytes())
+ p.add_argument('--force-interpreter',action='store_true');p.add_argument('--ubsan',action='store_true');a=p.parse_args();require(not a.output.exists(),'Use fresh receipt');require(sha256(a.firmware)==FIRMWARE_SHA256,'Unknown firmware');root=Path(__file__).resolve().parents[1];_,_,memory,origin=extract(a.firmware.read_bytes())
  files=[root/x for x in ('include/virion/ti2_program_code_relocation.hpp','comparison/reference/program_code_relocation_check.cpp','research/check_program_code_relocation.py','tests/ti2_program_code_relocation_test.cpp')];initial={str(x.relative_to(root)):sha256(x)for x in files};report=dict(**origin,scope='P53B41 first fit and P57D81 code relocation/P57D5E bootstrap; not complete graph compiler or normal renderer',ubsan=a.ubsan,runs=[],source_sha256=initial,dsp_lab=json.loads(importlib.metadata.distribution('freqheads-dsp-lab').read_text('direct_url.json')));scratch=None
  try:
   with audio_workspace() as scratch:
@@ -21,6 +21,12 @@ def main():
      for at,value in memory[name].items():f.write(f'{area:x} {at:x} {value:x}\n')
     for at,value in memory['EXTERNAL'].items():f.write(f'0 {at:x} {value:x}\n')
    cpu=a.original_source/'source/cpu/dsp56300/source';libs=a.original_build/'dsp';binary=scratch/'original';flags=['-std=c++17','-Wall','-Wextra','-Werror','-pedantic','-I'+str(root/'include'),'-I'+str(get_include()),'-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1']+(['-O1','-fsanitize=undefined','-fno-sanitize-recover=all']if a.ubsan else['-O2'])
+   if a.force_interpreter:
+    flags+=['-DDSP56K_FORCE_INTERPRETER'];provenance=a.original_build/'provenance.json';backend=json.loads(provenance.read_text())
+    libraries=[libs/name for name in ('dsp56kEmu/libdsp56kEmu.a','dsp56kBase/libdsp56kBase.a','asmjit/libasmjit.a')]
+    require(backend['source_stable'] and backend['mode_probe']['stdout']=='PASS g_useJIT=false FORCE_INTERPRETER\n' and backend['libraries_sha256']=={str(path.relative_to(a.original_build)):sha256(path) for path in libraries},'Unqualified interpreter archives')
+    require(all((cpu/name).is_file() and sha256(cpu/name)==wanted for name,wanted in backend['source_sha256'].items()),'Reference source/header mismatch')
+    report['reference_provenance_sha256']=sha256(provenance)
    def run(name,cmd,original=False):
     r=subprocess.run(list(map(str,cmd)),capture_output=True,text=True,timeout=300);report['runs'].append(dict(name=name,command=list(map(str,cmd)),exit=r.returncode,stdout=r.stdout,stderr=r.stderr));print(name,r.returncode,r.stdout,r.stderr,flush=True);require(r.returncode==0 and not r.stderr,name+' failed')
     if original:

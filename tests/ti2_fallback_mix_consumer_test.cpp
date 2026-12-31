@@ -1,5 +1,6 @@
 #include "virion/effects.hpp"
 #include "allocation_probe.hpp"
+#include <array>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -52,7 +53,9 @@ std::vector<Stereo> render(unsigned kind, unsigned type, unsigned rawMix,
 
 void verifyStaticLaw() {
     // Integer-controller ratios are independent of the retained normalized
-    // carrier. The wet approximation is unchanged; test the actual consumer.
+    // carrier. Main now selects the native Rate Reducer at 48 kHz using its
+    // default Quality coordinate. The other declared cases still exercise
+    // the generic fallback. Compare the consumer with the selected wet body.
     for (double rate : {44100., 48000., 96000.})
     for (unsigned type : {6u, 18u})
     for (unsigned raw : {0u, 1u, 64u, 76u, 126u, 127u}) {
@@ -60,17 +63,35 @@ void verifyStaticLaw() {
         fx.prepare(rate);
         auto s = settings(0, type, raw);
         fx.setSettings(s, 120., true, true);
+        ti2::LegacyDistortion selected;
+        selected.prepare(rate);
+        selected.configure(type, s.distortionHighCutHz, true,
+                           s.distortionTone, s.distortionTreble, s.ti2DistortionQualityRaw);
+        const bool nativeRate = type == 18 && rate == 48000.;
+        check(selected.enabled() == nativeRate, "unexpected distortion reference admission");
         const double weight = raw == 127 ? 1. : raw / 128.;
         for (unsigned i = 0; i < 257; ++i) {
             const double x = .2 * std::sin(2 * pi * 347 * i / rate);
             const auto out = fx.process({x, -.7 * x});
-            const auto expected = [&](double input) {
-                const double wet = std::tanh(5. * input) / std::tanh(5.);
-                return (1. - weight) * input + weight * wet;
+            const std::array<double, 2> input{{x, -.7 * x}};
+            auto wet = input;
+            if (nativeRate) {
+                if (raw) wet = selected.process(input, s.drive);
+            } else {
+                for (auto& sample : wet) sample = std::tanh(5. * sample) / std::tanh(5.);
+            }
+            const auto expected = [&](unsigned channel) {
+                return (1. - weight) * input[channel] + weight * wet[channel];
             };
-            check(std::abs(out.left - expected(x)) < 1e-14 &&
-                  std::abs(out.right - expected(-.7 * x)) < 1e-14,
-                  "ordinary imported fallback does not consume TI dry/wet ratio");
+            check(std::abs(out.left - expected(0)) < 1e-14 &&
+                  std::abs(out.right - expected(1)) < 1e-14,
+                  "ordinary imported distortion does not consume the selected wet transfer and TI dry/wet ratio");
+            if (nativeRate && raw == 64 && i == 1) {
+                const double fallback = (1. - weight) * x +
+                    weight * std::tanh(5. * x) / std::tanh(5.);
+                check(std::abs(out.left - fallback) > .001,
+                      "native Rate Reducer control unexpectedly matches the generic fallback");
+            }
         }
     }
 }

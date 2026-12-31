@@ -1,0 +1,107 @@
+{
+  "status": "Native retained E04/E65 control/audio FX calls qualified through Engine API; ALL production fallback removal incomplete",
+  "dependency_commit": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "cohorts": [
+    {
+      "receipt": "program-fx-final-o2.json",
+      "receipt_sha256": "4d79b33fd988a545282c18c0619cc2fde83be4fcebd2f4e6d3852c08fccf734c",
+      "scope": "Uncut5513D/55177 construction then original E04/E65 supervisor prefix/geometry, compiled native gain and cost/RTS; four retained frames per constructed control/audio graph, independent full P/X/Y; not complete MAIN/preset/stream playback",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPROGRAM_FRAME E04/E65 prefix/geometry/compiled FX/cost/RTS, four retained frames per constructed graph; PASS real5513D/55177 construction/native manifest admission/real native gain fullP/X/Y/allregisters construction_calls=256 fx_visits=1024 checks=1342215680 code_stores=5136 no_cache_cases=85 prepared_graphs=512,0,512 max_error=0\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS native E04/E65 supervisor prefix/geometry/compiled FX/return, forwarded actual input, late and epoch rollback, mode/stack/capacity admission and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "program-fx-final-ubsan.json",
+      "receipt_sha256": "6105fab1179bd5df3b1e8ef2cb73e6e7000327bf5189d21de36e1f3126037cae",
+      "scope": "Uncut5513D/55177 construction then original E04/E65 supervisor prefix/geometry, compiled native gain and cost/RTS; four retained frames per constructed control/audio graph, independent full P/X/Y; not complete MAIN/preset/stream playback",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPROGRAM_FRAME E04/E65 prefix/geometry/compiled FX/cost/RTS, four retained frames per constructed graph; PASS real5513D/55177 construction/native manifest admission/real native gain fullP/X/Y/allregisters construction_calls=256 fx_visits=1024 checks=1342215680 code_stores=5136 no_cache_cases=85 prepared_graphs=512,0,512 max_error=0\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS native E04/E65 supervisor prefix/geometry/compiled FX/return, forwarded actual input, late and epoch rollback, mode/stack/capacity admission and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "program-fx-native-final.json",
+      "receipt_sha256": "1dec5251ee2408aa197f387f2f0cdd38534bc11df1f9a302723086c3e493626f",
+      "scope": null,
+      "ubsan": null,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "ti2_canonical_program_fx-native",
+          "exit": 0,
+          "stdout": "PASS native E04/E65 supervisor prefix/geometry/compiled FX/return, forwarded actual input, late and epoch rollback, mode/stack/capacity admission and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_fx_code-native",
+          "exit": 0,
+          "stdout": "PASS copied-code native scalar graph, real signal forwarding/null endpoint, noalloc, mapped return PCs, binding admission and late epoch/capacity/budget rollback\n"
+        }
+      ]
+    }
+  ],
+  "full_native_gate": {
+    "exit": 0,
+    "compiler_invocations": 231,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true,
+    "receipt_sha256": "d959c5d7df0ff3029d22afa3c04f9a449f2d042436e85eaf575e32acdb3f63c5"
+  },
+  "default_render_compatibility": {
+    "reference": "1f57782b922c4a7c4773b7b3d41347e46e24bcff",
+    "bytes": 15360480,
+    "equal": true,
+    "receipt_sha256": "0e65b333a270060f35fd2ed8fab4eb73a5fea2abfd94067ccc35fb4a26eab90e",
+    "scope": "Same-platform default compatibility, not TI2 sonic parity",
+    "scratch_removed": true
+  },
+  "retained_attempts": [
+    {
+      "receipt": "program-fx-native-first.json",
+      "receipt_sha256": "00d2aeeb5b7a57fc01cc518e10d727e4bbaa70396653a86a6571453e9de0664d",
+      "finding": "First build rejected reference members in copy-assigned supervisor dependency carrier; final carrier borrows through pointers"
+    },
+    {
+      "receipt": "program-fx-native-second.json",
+      "receipt_sha256": "422bc02c7ed488f7e8bcd18469d534933d581976445bb405a2a65c18c925ed33",
+      "finding": "Native contract fixture placed external Y4F000 under a separate on-chip Y key; fixture corrected to shared physical key4F000"
+    },
+    {
+      "receipt": "program-fx-original-first-o2.json",
+      "receipt_sha256": "c86fe1ddc77c8055a86dce31a75ecdf4eb41feb5b2fe6179a1c46b979c24eec0",
+      "finding": "Original construction/supervisor cohort passed1024 visits and1342215680 exact checks; native structural test then rejected the same wrong external table fixture. Not a completed qualification run; final recipe also varies the phase gate across control calls"
+    }
+  ],
+  "limitations": [
+    "Original joined construction-to-supervisor comparison uses real gain graphs; wider classic FX processing has its separate copied-code qualification",
+    "Each construction scenario starts from its original entry fixture; native retention spans construction and four supervisor calls within that scenario, not separately initialized scenarios",
+    "Actual caller stack, LA and arithmetic-mode projection remain explicit inputs; no full SR, peripheral or hardware timing claim",
+    "Special audio53E14 owner, full DE0 supervisor, work/voice scheduler and MIDI/event ownership remain outside this composition",
+    "Selected modern MAIN processing and ordinary streaming activation remain unfinished",
+    "Ordinary Engine::render still uses approximations; this does not establish ALL fallback removal, full-preset parity or host/device acceptance"
+  ]
+}

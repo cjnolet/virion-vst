@@ -13,7 +13,7 @@ namespace cr=ti2_control_receivers;
 namespace ct=ti2_control_runtime;
 using Word=std::int32_t;
 using Space=wave_cache::Space;
-using Journal=dsp_lab::runtime::FixedWriteJournal<Word,unsigned,8192>;
+using Journal=dsp_lab::runtime::IndexedWriteJournal<Word,unsigned,8192>;
 enum class Status {applied,uninitialized,invalidCarrier,invalidInput,unsupportedReceiver,
     runtimeRejected,receiverRejected};
 struct Result {

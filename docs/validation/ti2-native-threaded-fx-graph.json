@@ -1,0 +1,229 @@
+{
+  "status": "Native shared LFO and classic FX graph qualified through Engine API; production activation and ALL fallback removal incomplete",
+  "cohorts": [
+    {
+      "receipt": "shared-lfo-published-o2.json",
+      "receipt_sha256": "6b49c1147f9432dc6e717bd9cfb2353f68a5beb9a59ad4a34eb58dd8d93a7a1a",
+      "scope": "Native fused5634A shared-LFO frame, actual copied-status liveness, known live E, seven native waves and CB4 note-flush tail; independently retained canonical RAM with selected complete physical-image scans. Paused original context, no production/full-stream/hardware claim",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native fused5634A sharedLFO/status liveness frame aliases=1 actual_pc_byte_cells=128 original_callback_visits=57344 sync_visits=104448 initial_visits=104448 sample_E0=21888 sample_E1=5120 smooth_E0=20989 smooth_E1=4995 independent_native_RAM=1 consecutive_frames_per_fixture=8 full_image_visits=448 scenarios=57344 exact_checks=614341376 max_error=0\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS fused sharedLFO all7waves/noalloc, real CB4, exact known Y1/R5, missing/late/capacity/actual-mode rollback and explicit external-input exclusion\n"
+        }
+      ]
+    },
+    {
+      "receipt": "shared-lfo-published-ubsan.json",
+      "receipt_sha256": "85f15b5b0afb23911e84f642d57f560ae540575e106bb951df8d1ae71b142403",
+      "scope": "Native fused5634A shared-LFO frame, actual copied-status liveness, known live E, seven native waves and CB4 note-flush tail; independently retained canonical RAM with selected complete physical-image scans. Paused original context, no production/full-stream/hardware claim",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native fused5634A sharedLFO/status liveness frame aliases=1 actual_pc_byte_cells=128 original_callback_visits=57344 sync_visits=104448 initial_visits=104448 sample_E0=21888 sample_E1=5120 smooth_E0=20989 smooth_E1=4995 independent_native_RAM=1 consecutive_frames_per_fixture=8 full_image_visits=448 scenarios=57344 exact_checks=614341376 max_error=0\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS fused sharedLFO all7waves/noalloc, real CB4, exact known Y1/R5, missing/late/capacity/actual-mode rollback and explicit external-input exclusion\n"
+        }
+      ]
+    },
+    {
+      "receipt": "eq-phaser-retained-first-o2.json",
+      "receipt_sha256": "643a0bd37b499b692c5a5f772aa04593303b2d8f13960d5577acf01782d480ec",
+      "scope": "Native EQ/phaser independently retained canonical RAM and State, actual arithmetic-mode projection, LA/LC/SC and explicit physical-RAM coverage; paused PeripheralsNop reference, no whole-renderer/hardware claim",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS nativeEQ independent retained RAM fullState coefficients+pairedfilter component=5638e scenarios=6144 exact_checks=6450523184 mode_projection_checks=6144 mode_projection_mask=0x326c00 mode_projection=0 max_nested_SC=5 allocations=192 highpass_visits=2112 zero_gain_escapes=60,60,60 wave_visits=960,960,960,960,768,768,768\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS nativeEQ full5638E/all6stages/all7waves/authenticallocation/noalloc, completeState and missing/late/capacity/mode/metadata rollback, live51161gate/external-input exclusion maxWrites=2584\n"
+        }
+      ]
+    },
+    {
+      "receipt": "eq-phaser-retained-ubsan.json",
+      "receipt_sha256": "c5470ba4cfc400a5739691bd169835896916e654f34f39e89886eba07f34250d",
+      "scope": "Native EQ/phaser independently retained canonical RAM and State, actual arithmetic-mode projection, LA/LC/SC and explicit physical-RAM coverage; paused PeripheralsNop reference, no whole-renderer/hardware claim",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS nativeEQ independent retained RAM fullState coefficients+pairedfilter component=5638e scenarios=6144 exact_checks=6450523184 mode_projection_checks=6144 mode_projection_mask=0x326c00 mode_projection=0 max_nested_SC=5 allocations=192 highpass_visits=2112 zero_gain_escapes=60,60,60 wave_visits=960,960,960,960,768,768,768\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS nativeEQ full5638E/all6stages/all7waves/authenticallocation/noalloc, completeState and missing/late/capacity/mode/metadata rollback, live51161gate/external-input exclusion maxWrites=2584\n"
+        }
+      ]
+    },
+    {
+      "receipt": "delay-retained-first-o2.json",
+      "receipt_sha256": "ab46c51bdefd651a04b06cb0f433cb73ba8fe6bba47ca74070900b336be86f0a",
+      "scope": "Native delay/reverb independently retained canonical RAM and State, real mode/LA/LC/SC and explicit physical RAM coverage; concrete native5C422/51123 dependencies, original563AF/50C8F boundary coverage",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "reference",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native reverb/delay independent retained RAM component=frame-delay scenarios=2048 exact_checks=2148817296 full_physical_RAM=1 mode_projection=0 max_error=0 max_journal=762 allocations=256 nulls=160 waves=260,256,256,256,252,252,260,\n"
+        }
+      ]
+    },
+    {
+      "receipt": "reverb-retained-first-o2.json",
+      "receipt_sha256": "b4e98c2f37313f1288b4af061fd8dcb1e403b5c10bc3b0465c459d382136521c",
+      "scope": "Native delay/reverb independently retained canonical RAM and State, real mode/LA/LC/SC and explicit physical RAM coverage; concrete native5C422/51123 dependencies, original563AF/50C8F boundary coverage",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "reference",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native reverb/delay independent retained RAM component=frame-reverb scenarios=2048 exact_checks=2149902221 full_physical_RAM=1 mode_projection=0 max_error=0 max_journal=1366 allocations=224 nulls=128 waves=0,0,0,0,0,0,0,\n"
+        }
+      ]
+    },
+    {
+      "receipt": "reverb-retained-ubsan.json",
+      "receipt_sha256": "d00325fb5d4c950b7dd7715912f8c8eecdc6daa0cfc56a534622b94ca2032ca1",
+      "scope": "Native delay/reverb independently retained canonical RAM and State, real mode/LA/LC/SC and explicit physical RAM coverage; concrete native5C422/51123 dependencies, original563AF/50C8F boundary coverage",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "reference",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native reverb/delay independent retained RAM component=frame-reverb scenarios=2048 exact_checks=2149902221 full_physical_RAM=1 mode_projection=0 max_error=0 max_journal=1366 allocations=224 nulls=128 waves=0,0,0,0,0,0,0,\n"
+        }
+      ]
+    },
+    {
+      "receipt": "reverb-native-asan.json",
+      "receipt_sha256": "49dc5aa3263f6aa102b27ba1ebb323a6247cc25cd458019d960ad271c6f711e9",
+      "scope": "Native delay/reverb independently retained canonical RAM and State, real mode/LA/LC/SC and explicit physical RAM coverage; concrete native5C422/51123 dependencies, original563AF/50C8F boundary coverage",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS native563AF modes/waves/profiles/allocation/null cells=168 noalloc/missing/capacity/mode/metadata/stack/unsupported rollback budget+disabled gates maxWrites=1366\n"
+        }
+      ]
+    },
+    {
+      "receipt": "threaded-fx-engine-both-o2.json",
+      "receipt_sha256": "c1f67f366d0079063e1c5d447dd63c0c356c71a1320ca8eb0c23d322b58a63cf",
+      "scope": "Joined native5634A/56373/5638E/563AF/563C6 threadedgraph, actualentrySSH/LA/mode, independent native allocatedlayout retainedwarm plus lowinternal first-frame CPUfixtures, no wholepreset/host/hardwareclaim",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "reference-linked-delay",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native joined threaded FX independent retained RAM component=linked-delay scenarios=1280 exact_checks=1345233601 internal_layout_first_frames=256 allocated_frames=1024 full_physical_RAM=1 mode_projection=0 max_error=0 backend=FORCE_INTERPRETER no_pending_IRQ=1 late_rollbacks=64 descriptor_heads=24,4 native_callbacks=25664 max_journal=3211 allocations=208 nulls=112 waves=896,887,894,893,883,890,897,\n"
+        },
+        {
+          "name": "reference-linked-reverb",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native joined threaded FX independent retained RAM component=linked-reverb scenarios=1280 exact_checks=1345911713 internal_layout_first_frames=256 allocated_frames=1024 full_physical_RAM=1 mode_projection=0 max_error=0 backend=FORCE_INTERPRETER no_pending_IRQ=1 late_rollbacks=64 descriptor_heads=24,4 native_callbacks=25664 max_journal=3815 allocations=176 nulls=80 waves=735,727,734,733,727,731,733,\n"
+        }
+      ]
+    },
+    {
+      "receipt": "threaded-fx-engine-both-ubsan.json",
+      "receipt_sha256": "b7c8c716b7b3af64e26090464b4242de4e370a9489c38a2d29ada46e82ea4ae8",
+      "scope": "Joined native5634A/56373/5638E/563AF/563C6 threadedgraph, actualentrySSH/LA/mode, independent native allocatedlayout retainedwarm plus lowinternal first-frame CPUfixtures, no wholepreset/host/hardwareclaim",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "reference-linked-delay",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native joined threaded FX independent retained RAM component=linked-delay scenarios=1280 exact_checks=1345233601 internal_layout_first_frames=256 allocated_frames=1024 full_physical_RAM=1 mode_projection=0 max_error=0 backend=FORCE_INTERPRETER no_pending_IRQ=1 late_rollbacks=64 descriptor_heads=24,4 native_callbacks=25664 max_journal=3211 allocations=208 nulls=112 waves=896,887,894,893,883,890,897,\n"
+        },
+        {
+          "name": "reference-linked-reverb",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native joined threaded FX independent retained RAM component=linked-reverb scenarios=1280 exact_checks=1345911713 internal_layout_first_frames=256 allocated_frames=1024 full_physical_RAM=1 mode_projection=0 max_error=0 backend=FORCE_INTERPRETER no_pending_IRQ=1 late_rollbacks=64 descriptor_heads=24,4 native_callbacks=25664 max_journal=3815 allocations=176 nulls=80 waves=735,727,734,733,727,731,733,\n"
+        }
+      ]
+    },
+    {
+      "receipt": "threaded-fx-engine-native-asan-final.json",
+      "receipt_sha256": "635ea7fe206e4ecb20966424bce7bf605c7183e348bf07b9ba807a80a3416073",
+      "scope": "Joined native5634A/56373/5638E/563AF/563C6 threadedgraph, actualentrySSH/LA/mode, independent native allocatedlayout retainedwarm plus lowinternal first-frame CPUfixtures, no wholepreset/host/hardwareclaim",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS native joined graph cells=168 noalloc/five-nodes/missing/mode/context/capacity/budget/unknown-node+descriptor+receiver/late rollback maxWrites=3618\n"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Paused PeripheralsNop reference with qualified FORCE_INTERPRETER archives and genuine MMU mapping; no hardware/JIT equivalence claim",
+    "Actual entry SSH/LA and arithmetic-mode projection; no complete reconstructed SR",
+    "Independent retained allocated-layout frames; internal low-bank fixtures cover first frame only",
+    "Active external-input processing excluded",
+    "Complete MAIN constructor/selected modern FX graph, program/event ownership and streaming activation unfinished",
+    "Ordinary Engine::render still contains approximations"
+  ],
+  "retained_failed_build": {
+    "receipt": "threaded-fx-engine-sanitizer-timeout.json",
+    "receipt_sha256": "c73afa88db15f48dc230c0aa23143ef3d122dbd1070f65d42c3c72ddcc04974a",
+    "finding": "Instrumented build exceeded 200 seconds before any native result; shared journal/reader instantiation fixed build cost; final sanitized comparison and contracts passed"
+  },
+  "dependency_compatibility": {
+    "receipt": "dependency-6250403-cross-pin-render.json",
+    "receipt_sha256": "b33bab5ce32974131571f7d9832ba5cd26df8f209ddecd95350a6969aa298f11",
+    "equal": true,
+    "bytes": 15360480,
+    "scope": "Identical native render probe with old and new DSP Lab pins; compatibility only"
+  },
+  "source_scope_note": "Joined reference probe and all production headers match the final sources. The native contract test was extended after the reference runs; its final ASan/UBSan receipt hashes the current source. That test is not included by the reference probe.",
+  "full_native_gate": {
+    "exit": 0,
+    "compiler_invocations": 226,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true,
+    "receipt_sha256": "0fdc543924a4278e4d6825aac3299876f250163a2987f79399fb140696f6e91b"
+  }
+}

@@ -10,10 +10,10 @@ struct Result {
  bool filtersExecuted=false;
 };
 namespace detail {
-template<class Read,class Advance>struct Chain:canonical_filter::detail::NoiseVisit<Read,Advance> {
- using Base=canonical_filter::detail::NoiseVisit<Read,Advance>;
+template<class Read,class Advance,class WriteJournal=Journal>struct Chain:canonical_filter::detail::NoiseVisit<Read,Advance,WriteJournal> {
+ using Base=canonical_filter::detail::NoiseVisit<Read,Advance,WriteJournal>;
  using Base::q;using Base::status;using Base::get;using Base::getAt;using Base::word;
- Chain(const Read& read,const Advance& advance,Journal& writes,Registers& registers)noexcept:Base{read,advance,writes,registers}{}
+ Chain(const Read& read,const Advance& advance,WriteJournal& writes,Registers& registers)noexcept:Base{read,advance,writes,registers}{}
  static constexpr I unit=I{1}<<24;
  void part(bool expanded)noexcept {
   q.r[0]=program_context::bits(get(expanded?Space::y:Space::x,2));
@@ -66,11 +66,11 @@ template<class Read,class Advance>struct Chain:canonical_filter::detail::NoiseVi
 // inside this one transaction. The returned nextEntry is an actual original
 // continuation; oscillator/control preparation, later passes and graph return
 // remain the executing caller's responsibility. Flags/stack are not outputs.
-template<class Read,class Advance>Status process(Entry entry,Registers& registers,const Read& read,
-        Journal& writes,Result& result,const Advance& advance)noexcept {
+template<class Read,class Advance,class WriteJournal>Status process(Entry entry,Registers& registers,const Read& read,
+        WriteJournal& writes,Result& result,const Advance& advance)noexcept {
  if(entry!=Entry::preparedSource&&entry!=Entry::firstPass&&entry!=Entry::additionalPass)return Status::unsupportedEntry;
  auto pending=writes;auto next=registers;Result returned;
- detail::Chain<Read,Advance> chain{read,advance,pending,next};
+ detail::Chain<Read,Advance,WriteJournal> chain{read,advance,pending,next};
  if(!chain.valid()||!chain.execute(entry,returned))return chain.status;
  registers=next;writes=pending;result=returned;return Status::applied;
 }

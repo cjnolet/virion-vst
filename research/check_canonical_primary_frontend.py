@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check canonical TI2 canonical primary source frontend against original firmware execution."""
+"""Check canonical TI2 primary source frontend and joined word-vector against original firmware execution."""
 import argparse
 import importlib.metadata
 import json
@@ -25,7 +25,7 @@ def main():
               root / 'tests/ti2_canonical_primary_frontend_test.cpp', Path(__file__).resolve(),
               root / 'research/extract_effect_presets.py']
     before = {str(p.relative_to(root)): sha256(p) for p in frozen}
-    report = dict(scope='P72F canonical-memory primary frontend followed by original P430 vectors; data and source profile are outputs, normal renderer and code patches remain separate',
+    report = dict(scope='P72F canonical-memory frontend joined with the canonical P430 word vector; original P72F/P430 comparison, normal renderer activation remains separate',
                   source_sha256=before, runs=[], ubsan=args.ubsan)
     try:
         with audio_workspace() as scratch:
@@ -65,6 +65,8 @@ def main():
                 result = subprocess.run(list(map(str, command)), capture_output=True, text=True, timeout=600)
                 report['runs'].append(dict(name=name, command=list(map(str, command)),
                                            exit=result.returncode, stdout=result.stdout, stderr=result.stderr))
+                if name.endswith('-build') and result.returncode == 0:
+                    report.setdefault('binary_sha256', {})[name] = sha256(Path(command[command.index('-o') + 1]))
                 print(name, result.returncode, result.stdout[-2000:], result.stderr[-2000:], flush=True)
                 if result.returncode or result.stderr:
                     raise RuntimeError(name + ' failed')

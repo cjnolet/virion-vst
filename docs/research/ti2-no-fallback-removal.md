@@ -5,10 +5,32 @@ corresponding TI2 processing. **That target is not complete.** The normal plugin
 still runs approximate paths; this checkpoint must not be packaged or described
 as a fallback-free engine.
 
-The latest [primary-source preparation checkpoint](ti2-native-primary-frontend.md)
-connects the native envelope/LFO/matrix producer to P72F control preparation in
-one canonical Engine transaction, including shared-noise FM. Its reference
-checks pass at that boundary; ordinary streaming activation remains incomplete.
+The [native graph construction](ti2-native-graph-construction.md),
+[copied-code FX dispatch](ti2-native-relocated-fx.md) and
+[retained compiler admission](ti2-native-compiled-fx.md) now connect actual
+allocation, emission, relocation and graph records to qualified native FX
+bodies. This includes the shared LFO, matrix publication, classic EQ/phaser,
+classic delay/reverb, postmix and gain/mix/ramp bodies. The construction-to-FX
+join is qualified for the declared gain graphs in all three graph roles;
+the wider classic FX graph has its separate copied-code comparison cohort.
+These callable components still need ordinary playback activation, complete
+program/event/code-epoch ownership and the selected modern MAIN bodies.
+
+The [native program FX call](ti2-native-program-fx.md) additionally joins the
+actual E04/E65 supervisor prefix, geometry and cost/return around an admitted
+graph, with executable and manifest checks on every visit. This closes those
+specific control/audio call boundaries; it does not supply the full DE0
+supervisor, selected modern MAIN processing or ordinary MIDI-to-output activation.
+
+The [native voice graph caller](ti2-native-voice-graph.md) now joins primary
+source, OSC3, control/filter/output passes and actual graph return. Its initial
+4,096-visit independent-memory cohort passes 47,777,376 exact tracked-word
+checks. Normal streaming activation and engine-wide fallback removal remain open.
+
+The latest [source pipeline checkpoint](ti2-native-source-pipeline.md) connects
+cached-source replay, native envelope/LFO/matrix production, P72F preparation
+and canonical P430 source-vector execution in one Engine transaction, including
+shared-noise FM. Ordinary streaming activation remains incomplete.
 
 This checkout preserves a maintained-source snapshot of the existing
 `virion-ti2-completion-100` recovery candidate (base

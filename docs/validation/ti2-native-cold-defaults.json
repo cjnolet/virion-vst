@@ -1,0 +1,170 @@
+{
+  "status": "component qualification; normal Engine::render activation incomplete",
+  "dsp_lab_commit": "2e35916d3851c3bec6376e650f4eb9b99b56c6a6",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "cohorts": [
+    {
+      "receipt": "cold-defaults-vector-first.json",
+      "receipt_sha256": "1ab8c113d5f9228e835b6f979f6a5deaad7b24038eac6311f9890a9a3d84927c",
+      "scope": "Native P52F34 cold default catalogs/prototype replication; explicit loader/control-leaf fixture, no complete device boot or normal renderer claim",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS uncut52F34 cold default catalogs/prototypes callbacks=769 stages=775 boundary_checks=43362 exact_checks=2359317 max_error=0; explicit loader/control-leaf fixture, paused original peripherals, no complete device boot claim"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS staged native cold default catalogs/prototypes, actual sentinel/register outputs, atomic missing/capacity/budget rollback and zero allocations"
+        }
+      ]
+    },
+    {
+      "receipt": "cold-defaults-complete-ubsan.json",
+      "receipt_sha256": "2816d3768a5a615059befe6dae8315e47d7786b230a51d9bc84a1557189ea15f",
+      "scope": "Native P52F34 cold default catalogs/prototype replication; explicit loader/control-leaf fixture, no complete device boot or normal renderer claim",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS uncut52F34 cold default catalogs/prototypes callbacks=769 stages=775 boundary_checks=43362 exact_checks=2359317 max_error=0; explicit loader/control-leaf fixture, paused original peripherals, no complete device boot claim"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS staged native cold default catalogs/prototypes, actual sentinel/register outputs, atomic missing/capacity/budget rollback and zero allocations"
+        }
+      ]
+    },
+    {
+      "receipt": "control-ingress-o2-second.json",
+      "receipt_sha256": "f841dad12ff33018adde9374eff3a30dc9365c4908681bd673ee82069789949e",
+      "scope": "Native P51A10 full-State control ingress components; pre-visit reference fixtures, no independent streaming claim",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS full-State P51A10 control ingress, actual performance receivers, queue/smoothing/quantized modes scenarios=4096 exact_checks=8058540 max_error=0"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS staged native cold default catalogs/prototypes, actual sentinel/register outputs, atomic missing/capacity/budget rollback and zero allocations"
+        }
+      ]
+    },
+    {
+      "receipt": "input-mixer-o2-bank-fixed.json",
+      "receipt_sha256": "c3e4b844600239304f7aee174a718b11d1c04e12d63c920226b967ce58e9b13d",
+      "scope": "Native P55395 full-State input mixer components; pre-visit reference fixtures, no independent streaming claim",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS full-State native P55395 input mixer, original descriptor setup, active gain ramps/constant stereo, output accumulation and scaling scenarios=2048 exact_checks=2730322 max_error=0"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS native input mixer retained RAM, active gain ramp, atomic missing/capacity/entry rollback and zero allocations"
+        }
+      ]
+    },
+    {
+      "receipt": "input-mixer-ubsan-first.json",
+      "receipt_sha256": "d63590fe81f5c423229d5c51b388ff95a7dbd7a1e5008f4603bfab906c835372",
+      "scope": "Native P55395 full-State input mixer components; pre-visit reference fixtures, no independent streaming claim",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS full-State native P55395 input mixer, original descriptor setup, active gain ramps/constant stereo, output accumulation and scaling scenarios=2048 exact_checks=2730322 max_error=0"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS native input mixer retained RAM, active gain ramp, atomic missing/capacity/entry rollback and zero allocations"
+        }
+      ]
+    },
+    {
+      "receipt": "receiver-registry-combined-o2.json",
+      "receipt_sha256": "9d0b338bcff31a8ea4d116332b013b8e2d06a441229b4f5ef03293a5cd98ad7d",
+      "scope": "Full-State recovered receiver registry: original entry-context directCB4 protocol cohort; native pending-write, activeflush and explicit entry/reached higherSingle stack contracts; paused PeripheralsNop, no live timing/full-renderer claim",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS receiver registry original aliases=512 actual_pc_byte_cells=65536 original_callback_visits=131556 scenarios=131072 exact_checks=326673835 max_error=0"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS receiver registry complete families, noalloc, nested pending forwarding, active flush, reached-only stack/strict nested rejection, entry/flush actual stack transport, bounded depth and missing/capacity rollback"
+        }
+      ]
+    },
+    {
+      "receipt": "control-ingress-combined-ubsan.json",
+      "receipt_sha256": "01026653601a876ef687136cf71bdd5f8609d4168dd6a66f6b0747a4573b9433",
+      "scope": "Native P51A10 full-State control ingress components; pre-visit reference fixtures, no independent streaming claim",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS full-State P51A10 control ingress, actual performance receivers, queue/smoothing/quantized modes scenarios=4096 exact_checks=8058540 max_error=0"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS native control ingress explicit program input, ordered base/queue/receiver stores, modes0..5, missing/capacity/context rollback and zero allocations"
+        }
+      ]
+    }
+  ],
+  "default_render_compatibility": {
+    "reference_commit": "07a8b47bbde709a9923ca3407161ed9a2fc8f301",
+    "equal": true,
+    "bytes": 15360480,
+    "sha256": "24d9b8e74e60d0954ee624820a2ee1adf12417c4ba929f88479b0a7e82506c2b"
+  },
+  "limitations": [
+    "No full hardware boot, live peripheral timing, or full stack/flag equivalence",
+    "Ingress, registry and active mixer cohorts start from original pre-visit fixtures; cold defaults independently retain native RAM after entry",
+    "Cold control-leaf/loader fixture is declared, rather than presented as complete device initialization",
+    "System branches outside the qualified fixture can explicitly reject, including active hardware rate/RESET/transport/global-pitch variants",
+    "Ordinary Engine::render still contains approximate processing"
+  ],
+  "owned_raw_disassembly_removed": 61,
+  "native_gate": {
+    "exit": 0,
+    "compiler_invocations": 214,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true,
+    "receipt": "combined-native-gate.json",
+    "receipt_sha256": "000616ca68a8bfd8b0ca62dd58d8df5e1b93823602d8c7b4c1b6718abd145ba0"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "status": "Native initialization/storage components qualified; production activation incomplete",
+  "dsp_lab_commit": "2e35916d3851c3bec6376e650f4eb9b99b56c6a6",
+  "cohorts": [
+    {
+      "receipt": "full-voice-context-interpreter-o2.json",
+      "receipt_sha256": "85c15eed8053dd03143bf897da2b55f8a348a509b7db7837c17e1489c277abf0",
+      "source_stable": true,
+      "scratch_removed": true,
+      "ubsan": false,
+      "reference_diagnostics": null,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS genuine564CB/56006 matrix+physical/sharedLFO callback entryPC/SC5/SP/SSH/LA and completeRTS; allRAM/fullregisters scenarios=128 checks=134221568 max_error=0 context_witnesses=930 caller_mask=7ff maximum_stack=7"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS full564CB actualcomposition, returnedcontext, patchedbody rejection, latecapacity/typedchild/missingcontext/overflow rollback, zeroallocations and authenticated nestedSSH/LA"
+        }
+      ]
+    },
+    {
+      "receipt": "full-voice-context-interpreter-ubsan.json",
+      "receipt_sha256": "ec67d8eed9b3919e507475ea60c2d7df83f01b49cba058dff1201cf1f7e8fdf2",
+      "source_stable": true,
+      "scratch_removed": true,
+      "ubsan": true,
+      "reference_diagnostics": {
+        "sha256": "6f6d9461b9124677924344c771b3f68b70f6f3a1ce2cd4790f4e1a5d75b74943",
+        "emulator_faults": 0
+      },
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS genuine564CB/56006 matrix+physical/sharedLFO callback entryPC/SC5/SP/SSH/LA and completeRTS; allRAM/fullregisters scenarios=128 checks=134221568 max_error=0 context_witnesses=930 caller_mask=7ff maximum_stack=7"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS full564CB actualcomposition, returnedcontext, patchedbody rejection, latecapacity/typedchild/missingcontext/overflow rollback, zeroallocations and authenticated nestedSSH/LA"
+        }
+      ]
+    },
+    {
+      "receipt": "full-voice-variants-interpreter-o2.json",
+      "receipt_sha256": "31f24aeb1440cf2ee58b4f8abbe31dd3d87d19e7d613817837f9e28e79547c3a",
+      "source_stable": true,
+      "scratch_removed": true,
+      "ubsan": false,
+      "reference_diagnostics": {
+        "sha256": "957732cfb2385af6acf2624b25b0c01105a5553b87a1c53d2f3fd00c96101639",
+        "emulator_faults": 0
+      },
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS uncut564CB/56006/56030/56046/56052 wholeP/X/Y/fullregisters scenarios=2560 checks=2684431360 max_error=0"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS full564CB actualcomposition, returnedcontext, patchedbody rejection, latecapacity/typedchild/missingcontext/overflow rollback, zeroallocations and authenticated nestedSSH/LA"
+        }
+      ]
+    },
+    {
+      "receipt": "full-voice-variants-interpreter-ubsan.json",
+      "receipt_sha256": "f23a341baac598c2f0da1038fa524bbf72c9e90928e030b7742f33d18498d42c",
+      "source_stable": true,
+      "scratch_removed": true,
+      "ubsan": true,
+      "reference_diagnostics": {
+        "sha256": "957732cfb2385af6acf2624b25b0c01105a5553b87a1c53d2f3fd00c96101639",
+        "emulator_faults": 0
+      },
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS uncut564CB/56006/56030/56046/56052 wholeP/X/Y/fullregisters scenarios=2560 checks=2684431360 max_error=0"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS full564CB actualcomposition, returnedcontext, patchedbody rejection, latecapacity/typedchild/missingcontext/overflow rollback, zeroallocations and authenticated nestedSSH/LA"
+        }
+      ]
+    },
+    {
+      "receipt": "receiver-registry-full-voice-context-o2.json",
+      "receipt_sha256": "ab4279d7af86840e0cf9cdab4b42bf144a591077ff6a03d36d86bb8fe69a5aad",
+      "source_stable": true,
+      "scratch_removed": true,
+      "ubsan": false,
+      "reference_diagnostics": null,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS receiver registry original aliases=512 actual_pc_byte_cells=65536 original_callback_visits=131556 scenarios=131072 exact_checks=326673835 max_error=0"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS receiver registry complete families, noalloc, nested pending forwarding, active flush, reached-only stack/strict nested rejection, entry/flush actual stack transport, bounded depth and missing/capacity rollback"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Pre-visit reference fixtures; no independent complete program/note/frame playback",
+    "Matrix callback profile and nested context witnesses use authenticated RTS source bodies",
+    "Register carrier excludes complete condition flags/interrupt state",
+    "No normal Engine::render activation"
+  ],
+  "cold_defaults_regate": {
+    "receipt": "cold-defaults-full-voice-context-o2.json",
+    "receipt_sha256": "1605b019a2e424da6624f244f7fa0e7f083bdcf6c4b77709d95e1cd78cdb2cc5",
+    "source_stable": true,
+    "scratch_removed": true,
+    "original": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS uncut52F34 cold default catalogs/prototypes callbacks=769 stages=775 boundary_checks=43362 exact_checks=2359317 max_error=0; explicit loader/control-leaf fixture, paused original peripherals, no complete device boot claim"
+  }
+}

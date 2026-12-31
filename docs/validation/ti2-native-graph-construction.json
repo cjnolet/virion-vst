@@ -1,0 +1,335 @@
+{
+  "status": "Native control/audio graph construction qualified through Engine API; ALL production fallback removal incomplete",
+  "cohorts": [
+    {
+      "receipt": "graph-construction-engine-o2.json",
+      "receipt_sha256": "f718acb6957007479a6655eabf9f6469bb5858fae3eb4369ae368f1173ad90e6",
+      "scope": "Uncut P5513D/P55177 graph construction through real allocation/compiler/code relocation/shrink; no full frame playback claim",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS uncut5513D/55177 complete graph construction allocation/emission/realcode/shrink fullP/X/Y/allregisters scenarios=256 checks=268443136 code_stores=158786 no_cache_cases=85 full4096graphs=8 source_models=1,25,25,33,29,25,19,19, max_error=0\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS actual graph allocation/compiler/relocation/shrink composition, ordered independentP/X stores, owner checks, fulltransaction rollback and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "graph-construction-engine-ubsan.json",
+      "receipt_sha256": "1b77ce32ab3a4be2b6b59bfe5a66c90d76220b32936ece701e08f493a391979c",
+      "scope": "Uncut P5513D/P55177 graph construction through real allocation/compiler/code relocation/shrink; no full frame playback claim",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS uncut5513D/55177 complete graph construction allocation/emission/realcode/shrink fullP/X/Y/allregisters scenarios=256 checks=268443136 code_stores=158786 no_cache_cases=85 full4096graphs=8 source_models=1,25,25,33,29,25,19,19, max_error=0\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS actual graph allocation/compiler/relocation/shrink composition, ordered independentP/X stores, owner checks, fulltransaction rollback and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "constructor-catalog-integration-o2.json",
+      "receipt_sha256": "366360520d5c86939d6aa5ec0cd5c19df712a329ee50ac1781fe6a78c9d5b3eb",
+      "scope": "Original94 constructor alias calls,58 direct/nested wrappers,all seven actual MAIN tables plus nested56B54,current reduced bounds,54D51/56/61/73 conditionals,5CB68/6D/72 flags,actualY17 fixed-runtime5B281 constructor,complete56525 root and56523/56576/565BA fragments; already-relocated descriptors. Existing compiler gate separately qualifies relocation and32 source constructors. Not complete rendering/device parity",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS constructor/non-source wrapper catalog scenarios=12288 exact_checks=403008960 max_error=0\n"
+        },
+        {
+          "name": "native-contract",
+          "exit": 0,
+          "stdout": "PASS94 constructors and58 wrappers; actual Y17 required/preserved; noalloc, late/capacity rollback, mixed source/effect frames, unknown wrapper, conditional regions and optional endpoint validity/rollback\n"
+        },
+        {
+          "name": "native-private-resource",
+          "exit": 0,
+          "stdout": "PASS94 constructors and58 wrappers; actual Y17 required/preserved; noalloc, late/capacity rollback, mixed source/effect frames, unknown wrapper, conditional regions and optional endpoint validity/rollback\n"
+        },
+        {
+          "name": "binding-native",
+          "exit": 0,
+          "stdout": "Authenticated resource fixture; PASS source model0\u20137 binding resources, literal positive immediates, symbolic tag rules, atomic failure/copy and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "constructor-catalog-integration-ubsan-final.json",
+      "receipt_sha256": "956406696ab6245342f54bc361ea7123b6978d69b37b9230af27eac15529a837",
+      "scope": "Original94 constructor alias calls,58 direct/nested wrappers,all seven actual MAIN tables plus nested56B54,current reduced bounds,54D51/56/61/73 conditionals,5CB68/6D/72 flags,actualY17 fixed-runtime5B281 constructor,complete56525 root and56523/56576/565BA fragments; already-relocated descriptors. Existing compiler gate separately qualifies relocation and32 source constructors. Not complete rendering/device parity",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS constructor/non-source wrapper catalog scenarios=12288 exact_checks=403008960 max_error=0\n"
+        },
+        {
+          "name": "native-contract",
+          "exit": 0,
+          "stdout": "PASS94 constructors and58 wrappers; actual Y17 required/preserved; noalloc, late/capacity rollback, mixed source/effect frames, unknown wrapper, conditional regions and optional endpoint validity/rollback\n"
+        },
+        {
+          "name": "native-private-resource",
+          "exit": 0,
+          "stdout": "PASS94 constructors and58 wrappers; actual Y17 required/preserved; noalloc, late/capacity rollback, mixed source/effect frames, unknown wrapper, conditional regions and optional endpoint validity/rollback\n"
+        },
+        {
+          "name": "binding-native",
+          "exit": 0,
+          "stdout": "Authenticated resource fixture; PASS source model0\u20137 binding resources, literal positive immediates, symbolic tag rules, atomic failure/copy and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "graph-construction-native-asan.json",
+      "receipt_sha256": "a020e3ed4c4d896bdde2e655c898abc512d456e805ec3f12a5becceb048ad7dc",
+      "scope": null,
+      "ubsan": null,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "ti2_canonical_graph_construction-native",
+          "exit": 0,
+          "stdout": "PASS actual graph allocation/compiler/relocation/shrink composition, ordered independentP/X stores, owner checks, fulltransaction rollback and zero allocations\n"
+        },
+        {
+          "name": "ti2_constructor_catalog-native",
+          "exit": 0,
+          "stdout": "PASS94 constructors and58 wrappers; actual Y17 required/preserved; noalloc, late/capacity rollback, mixed source/effect frames, unknown wrapper, conditional regions and optional endpoint validity/rollback\n"
+        }
+      ]
+    },
+    {
+      "receipt": "graph-construction-character-regression-o2.json",
+      "receipt_sha256": "02b8fb6510ba1dea326ec5f46eb515a2524781b7c18bb58fef4f1d3617f3a32c",
+      "scope": "Fixed Character selectors1/2/4/5/6, real code relocation, native emission/binding/census/physical allocation and live coefficient/filter/gain chain; independently retained whole physical P/X/Y and continuation. Separate dry/wet gain alias cohort2..512. Not all volatile registers/flags, program/frame ownership or production render activation",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native fixed Character real code relocation/emission/binding/census/physical allocation and joined live coefficient/filter/gain chain; on-chip/external code pools, independently retained whole physical P/X/Y; constructions=90 visits=720 exact_checks=1038090960 max_error=0; RAM/continuation outputs, not volatile flags or production render activation\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS compiled fixed Character invocation, filter to gain forwarding, late missing/manifest/capacity rollback, addressing rejection and zero allocations\n"
+        },
+        {
+          "name": "gain",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\ncases=32768 memory_words=134217728 reads=5770334 stores=3733204 bypasses=156\n"
+        }
+      ]
+    },
+    {
+      "receipt": "graph-construction-character-regression-ubsan.json",
+      "receipt_sha256": "17bf0883b100cbf1eec734c4d6675074d55ccef8fc8e09283ab5c00c8ea77d77",
+      "scope": "Fixed Character selectors1/2/4/5/6, real code relocation, native emission/binding/census/physical allocation and live coefficient/filter/gain chain; independently retained whole physical P/X/Y and continuation. Separate dry/wet gain alias cohort2..512. Not all volatile registers/flags, program/frame ownership or production render activation",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native fixed Character real code relocation/emission/binding/census/physical allocation and joined live coefficient/filter/gain chain; on-chip/external code pools, independently retained whole physical P/X/Y; constructions=90 visits=720 exact_checks=1038090960 max_error=0; RAM/continuation outputs, not volatile flags or production render activation\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS compiled fixed Character invocation, filter to gain forwarding, late missing/manifest/capacity rollback, addressing rejection and zero allocations\n"
+        },
+        {
+          "name": "gain",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\ncases=32768 memory_words=134217728 reads=5770334 stores=3733204 bypasses=156\n"
+        }
+      ]
+    },
+    {
+      "receipt": "graph-construction-source-final-o2.json",
+      "receipt_sha256": "7a9e60b66b0298537e3439cb6d22b574a0a77688ec329632cb85705e309ccca5",
+      "scope": "Original54C07 source0\u20137 and fixed Character emission/constructors/binding/conditional fixups,54C2A census,54C72 physical lifetimes,551CC cold/retained high-allocation bootstrap,54D3F global publication and coherent source actual57D81/53B41 code relocation; fixed Character construction uses declared already-relocated descriptors here. Not complete voice/MIDI renderer, compiler scheduling, graph retirement or hardware qualification",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS descriptor census/physical/global publication cases=5952 bootstrapAllocations=640 bootstrapMisses=0 realLoaderCalls=1174 realLoaderMisses=562 constructorAliasCases=2624 fixedCharacterCases=640 checks=352337416 maxError=0\n"
+        },
+        {
+          "name": "native-contract",
+          "exit": 0,
+          "stdout": "PASS original descriptor constructor emission, reference census, scalar/vector lifetimes, global deduplication, preserved immediates, guarded relocation, transaction rollback and512 allocation-free visits\n"
+        },
+        {
+          "name": "native-private-resource",
+          "exit": 0,
+          "stdout": "PASS original descriptor constructor emission, reference census, scalar/vector lifetimes, global deduplication, preserved immediates, guarded relocation, transaction rollback and512 allocation-free visits\n"
+        },
+        {
+          "name": "binding-native",
+          "exit": 0,
+          "stdout": "Authenticated resource fixture; PASS source model0\u20137 binding resources, literal positive immediates, symbolic tag rules, atomic failure/copy and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "graph-construction-source-final-ubsan.json",
+      "receipt_sha256": "583733f41feb5c15624486eafa8bcbd3d6fbf7002d2733fa9df8867e275860ae",
+      "scope": "Original54C07 source0\u20137 and fixed Character emission/constructors/binding/conditional fixups,54C2A census,54C72 physical lifetimes,551CC cold/retained high-allocation bootstrap,54D3F global publication and coherent source actual57D81/53B41 code relocation; fixed Character construction uses declared already-relocated descriptors here. Not complete voice/MIDI renderer, compiler scheduling, graph retirement or hardware qualification",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS descriptor census/physical/global publication cases=5952 bootstrapAllocations=640 bootstrapMisses=0 realLoaderCalls=1174 realLoaderMisses=562 constructorAliasCases=2624 fixedCharacterCases=640 checks=352337416 maxError=0\n"
+        },
+        {
+          "name": "native-contract",
+          "exit": 0,
+          "stdout": "PASS original descriptor constructor emission, reference census, scalar/vector lifetimes, global deduplication, preserved immediates, guarded relocation, transaction rollback and512 allocation-free visits\n"
+        },
+        {
+          "name": "native-private-resource",
+          "exit": 0,
+          "stdout": "PASS original descriptor constructor emission, reference census, scalar/vector lifetimes, global deduplication, preserved immediates, guarded relocation, transaction rollback and512 allocation-free visits\n"
+        },
+        {
+          "name": "binding-native",
+          "exit": 0,
+          "stdout": "Authenticated resource fixture; PASS source model0\u20137 binding resources, literal positive immediates, symbolic tag rules, atomic failure/copy and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "graph-construction-code-final-o2.json",
+      "receipt_sha256": "c96d62cefb7a3b1672b30f20052ef0be5fb2ee189e49bc6ef52d70ebe99b3605",
+      "scope": "P53B41 first fit and P57D81 code relocation/P57D5E bootstrap; not complete graph compiler or normal renderer",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS relocation contexts=2048 bootstrap=128 loaded=1861 misses=187 bootstrap_calls=8064 exact_checks=103769600 max_error=0\n"
+        },
+        {
+          "name": "native-contract",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture; PASS actual program first-fit/bootstrap, canonical X/P aliases, retained boundary overlap, miss/copy/rollback/capacity and zero allocations\n"
+        },
+        {
+          "name": "native-private-resource",
+          "exit": 0,
+          "stdout": "Authenticated firmware data fixture; PASS actual program first-fit/bootstrap, canonical X/P aliases, retained boundary overlap, miss/copy/rollback/capacity and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "graph-construction-code-final-ubsan.json",
+      "receipt_sha256": "15aa1502466597c9697ec7204adba75f096d0385c49a47608106f2bf717e5bfe",
+      "scope": "P53B41 first fit and P57D81 code relocation/P57D5E bootstrap; not complete graph compiler or normal renderer",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS relocation contexts=2048 bootstrap=128 loaded=1861 misses=187 bootstrap_calls=8064 exact_checks=103769600 max_error=0\n"
+        },
+        {
+          "name": "native-contract",
+          "exit": 0,
+          "stdout": "Synthetic contract fixture; PASS actual program first-fit/bootstrap, canonical X/P aliases, retained boundary overlap, miss/copy/rollback/capacity and zero allocations\n"
+        },
+        {
+          "name": "native-private-resource",
+          "exit": 0,
+          "stdout": "Authenticated firmware data fixture; PASS actual program first-fit/bootstrap, canonical X/P aliases, retained boundary overlap, miss/copy/rollback/capacity and zero allocations\n"
+        }
+      ]
+    }
+  ],
+  "full_native_gate": {
+    "exit": 0,
+    "compiler_invocations": 228,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true,
+    "receipt_sha256": "d6a86fb9a2618f693893ecce50d5de0fe4f384382c813ce06c6028247c29bc8a"
+  },
+  "default_render_compatibility": {
+    "reference": "921194d",
+    "bytes": 15360480,
+    "equal": true,
+    "receipt_sha256": "9f6b9c9e82d5cd09c22b86c0ee921e34e7cc9e605bed3668403881a75cbdd0c0",
+    "scope": "Same-platform default-render compatibility; not TI2 sonic parity"
+  },
+  "retained_failures": [
+    {
+      "receipt": "graph-construction-engine-sandbox-mmu-rejected.json",
+      "receipt_sha256": "b299eed520a68bd59f0482964af07f668bbed32eee005de261dcb40b4aa6907a",
+      "finding": "Reference mapping diagnostic rejected despite numerical match; repeated with genuine MMU mapping"
+    },
+    {
+      "receipt": "graph-construction-source-regression-o2.json",
+      "receipt_sha256": "0ae1e8200cf9e2bf94412eaf2bb4643ddd39089a822dee64815d498fdc541c6f",
+      "finding": "Expanded constructor discovery reached54DFE with absent fixup context; no comparison result accepted"
+    },
+    {
+      "receipt": "graph-construction-source-diagnostic-o2.json",
+      "receipt_sha256": "9cdb954024b9750f0c6234aaade3f806c992fa108b332aa108350134f8da2156",
+      "finding": "Precise54DFE capacity diagnostic; corrected fixture initializes and compares actual fixup storage, preserving earlier inputs and RNG order"
+    },
+    {
+      "receipt": "graph-construction-aborted-launch-cleanup.json",
+      "receipt_sha256": "4490731fe00dde0c6f6889492ea16ca5d4e5aebe9538e2338e27dee6a42c5aab",
+      "finding": "Initial launch terminated before qualification by a1000ms command limit; exact owned seed/resource files removed"
+    },
+    {
+      "receipt": "graph-construction-batch-timeout-cleanup.json",
+      "receipt_sha256": "a9fd1d8be1c8e6dcbb08b5fb8156872d507ee697901869046577c8c0ec4d7a55",
+      "finding": "The enclosing four-run command exceeded600seconds; interrupted catalog scratch matched the completed retry hashes and was removed"
+    }
+  ],
+  "recovery_provenance_sha256": "69540aa48c7dc74126f7a9253a72251a6319a7893182d3f5eb59194db12c9caf",
+  "limitations": [
+    "Construction and declared component contexts, not complete boot-to-audio or ordinary renderer activation",
+    "Selected modern MAIN processing, relocated runtime caller-context composition, complete program/event ownership and streaming activation remain unfinished",
+    "Data/address/modifier/accumulator output contract; no complete native SR, interrupt, peripheral or hardware timing claim",
+    "Ordinary Engine::render still contains approximations",
+    "No full-preset TI2 sonic parity or host/device release claim"
+  ]
+}

@@ -5,7 +5,7 @@
 namespace virion::ti2::canonical_wave {
 namespace c=wave_cache;namespace w=wavetable_word;namespace rt=dsp_lab::runtime;
 using Word=c::Word;using I=c::I;using Space=c::Space;
-using Journal=rt::FixedWriteJournal<Word,unsigned,8192>;
+using Journal=rt::IndexedWriteJournal<Word,unsigned,8192>;
 enum class Status {applied,invalidInput,missingWord,capacity};
 // Caller owns both canonical banks and journal storage. Failed operations never
 // change the supplied journal; successful stores are published by its owner.

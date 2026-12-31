@@ -1,0 +1,175 @@
+{
+  "status": "Native copied-code FX contexts qualified; ALL production fallback removal incomplete",
+  "cohorts": [
+    {
+      "receipt": "relocated-fx-gated-contexts-o2.json",
+      "receipt_sha256": "5cdc8cdbcd39fe2264c4c88787361f119272cee5a48749d6e80df7500944c572",
+      "scope": "Copied-code native5634A/56373/5638E/563AF/563C6 threadedgraph, authored authentic on-chip/external body copies and actual callback SSH witnesses, actualentrySSH/LA/mode, independent native allocatedlayout retainedwarm plus lowinternal first-frame CPUfixtures, no wholepreset/host/hardwareclaim",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "reference-linked-delay",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native relocated threaded FX independent retained RAM component=linked-delay scenarios=1280 exact_checks=1345193921 internal_layout_first_frames=256 allocated_frames=1024 full_physical_RAM=1 mode_projection=0 max_error=0 backend=FORCE_INTERPRETER no_pending_IRQ=1 late_rollbacks=64 context_witnesses=24384 mapped_shared_return_witnesses=64 mapped_matrix_source_return_witnesses=23040 mapped_matrix_publish_return_witnesses=1280 expected_publish_witnesses=1280 publish_gate_frames=320,320,320,320 onchip_code_frames=640 external_code_frames=640 descriptor_heads=24,4 native_callbacks=24384 max_journal=3187 allocations=208 nulls=112 waves=896,887,894,893,883,890,897,\n"
+        },
+        {
+          "name": "reference-linked-reverb",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native relocated threaded FX independent retained RAM component=linked-reverb scenarios=1280 exact_checks=1345872033 internal_layout_first_frames=256 allocated_frames=1024 full_physical_RAM=1 mode_projection=0 max_error=0 backend=FORCE_INTERPRETER no_pending_IRQ=1 late_rollbacks=64 context_witnesses=24384 mapped_shared_return_witnesses=64 mapped_matrix_source_return_witnesses=23040 mapped_matrix_publish_return_witnesses=1280 expected_publish_witnesses=1280 publish_gate_frames=320,320,320,320 onchip_code_frames=640 external_code_frames=640 descriptor_heads=24,4 native_callbacks=24384 max_journal=3792 allocations=176 nulls=80 waves=735,727,734,733,727,731,733,\n"
+        }
+      ]
+    },
+    {
+      "receipt": "relocated-fx-gated-contexts-ubsan.json",
+      "receipt_sha256": "26ab1226f8a34d75900729371c0a216515392d790cc21659b22ded7393c7223b",
+      "scope": "Copied-code native5634A/56373/5638E/563AF/563C6 threadedgraph, authored authentic on-chip/external body copies and actual callback SSH witnesses, actualentrySSH/LA/mode, independent native allocatedlayout retainedwarm plus lowinternal first-frame CPUfixtures, no wholepreset/host/hardwareclaim",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "reference-linked-delay",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native relocated threaded FX independent retained RAM component=linked-delay scenarios=1280 exact_checks=1345193921 internal_layout_first_frames=256 allocated_frames=1024 full_physical_RAM=1 mode_projection=0 max_error=0 backend=FORCE_INTERPRETER no_pending_IRQ=1 late_rollbacks=64 context_witnesses=24384 mapped_shared_return_witnesses=64 mapped_matrix_source_return_witnesses=23040 mapped_matrix_publish_return_witnesses=1280 expected_publish_witnesses=1280 publish_gate_frames=320,320,320,320 onchip_code_frames=640 external_code_frames=640 descriptor_heads=24,4 native_callbacks=24384 max_journal=3187 allocations=208 nulls=112 waves=896,887,894,893,883,890,897,\n"
+        },
+        {
+          "name": "reference-linked-reverb",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native relocated threaded FX independent retained RAM component=linked-reverb scenarios=1280 exact_checks=1345872033 internal_layout_first_frames=256 allocated_frames=1024 full_physical_RAM=1 mode_projection=0 max_error=0 backend=FORCE_INTERPRETER no_pending_IRQ=1 late_rollbacks=64 context_witnesses=24384 mapped_shared_return_witnesses=64 mapped_matrix_source_return_witnesses=23040 mapped_matrix_publish_return_witnesses=1280 expected_publish_witnesses=1280 publish_gate_frames=320,320,320,320 onchip_code_frames=640 external_code_frames=640 descriptor_heads=24,4 native_callbacks=24384 max_journal=3792 allocations=176 nulls=80 waves=735,727,734,733,727,731,733,\n"
+        }
+      ]
+    },
+    {
+      "receipt": "relocated-fx-static-regression-o2.json",
+      "receipt_sha256": "1cce394e27fbe4dacd325bbd75361ba4fef3030c0c28358a05f7a326df761772",
+      "scope": "Joined native5634A/56373/5638E/563AF/563C6 threadedgraph, actualentrySSH/LA/mode, independent native allocatedlayout retainedwarm plus lowinternal first-frame CPUfixtures, no wholepreset/host/hardwareclaim",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "reference-linked-delay",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native joined threaded FX independent retained RAM component=linked-delay scenarios=1280 exact_checks=1345233601 internal_layout_first_frames=256 allocated_frames=1024 full_physical_RAM=1 mode_projection=0 max_error=0 backend=FORCE_INTERPRETER no_pending_IRQ=1 late_rollbacks=64 descriptor_heads=24,4 native_callbacks=25664 max_journal=3211 allocations=208 nulls=112 waves=896,887,894,893,883,890,897,\n"
+        },
+        {
+          "name": "reference-linked-reverb",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native joined threaded FX independent retained RAM component=linked-reverb scenarios=1280 exact_checks=1345911713 internal_layout_first_frames=256 allocated_frames=1024 full_physical_RAM=1 mode_projection=0 max_error=0 backend=FORCE_INTERPRETER no_pending_IRQ=1 late_rollbacks=64 descriptor_heads=24,4 native_callbacks=25664 max_journal=3815 allocations=176 nulls=80 waves=735,727,734,733,727,731,733,\n"
+        }
+      ]
+    },
+    {
+      "receipt": "relocated-fx-static-regression-ubsan.json",
+      "receipt_sha256": "513e9136162850ab97f2be89ed228e1f65d247f9ace31a0a044e4a3ca6113f2f",
+      "scope": "Joined native5634A/56373/5638E/563AF/563C6 threadedgraph, actualentrySSH/LA/mode, independent native allocatedlayout retainedwarm plus lowinternal first-frame CPUfixtures, no wholepreset/host/hardwareclaim",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "reference-linked-delay",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native joined threaded FX independent retained RAM component=linked-delay scenarios=1280 exact_checks=1345233601 internal_layout_first_frames=256 allocated_frames=1024 full_physical_RAM=1 mode_projection=0 max_error=0 backend=FORCE_INTERPRETER no_pending_IRQ=1 late_rollbacks=64 descriptor_heads=24,4 native_callbacks=25664 max_journal=3211 allocations=208 nulls=112 waves=896,887,894,893,883,890,897,\n"
+        },
+        {
+          "name": "reference-linked-reverb",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native joined threaded FX independent retained RAM component=linked-reverb scenarios=1280 exact_checks=1345911713 internal_layout_first_frames=256 allocated_frames=1024 full_physical_RAM=1 mode_projection=0 max_error=0 backend=FORCE_INTERPRETER no_pending_IRQ=1 late_rollbacks=64 descriptor_heads=24,4 native_callbacks=25664 max_journal=3815 allocations=176 nulls=80 waves=735,727,734,733,727,731,733,\n"
+        }
+      ]
+    },
+    {
+      "receipt": "relocated-fx-native-asan-final.json",
+      "receipt_sha256": "be10f1619c333723abbe3711ad33749d2009e3b02a8df8d40be81f2285c91d80",
+      "scope": null,
+      "ubsan": null,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "ti2_canonical_fx_code-native",
+          "exit": 0,
+          "stdout": "PASS copied-code native scalar graph, real signal forwarding/null endpoint, noalloc, mapped return PCs, binding admission and late epoch/capacity/budget rollback\n"
+        },
+        {
+          "name": "ti2_canonical_threaded_fx_graph-native",
+          "exit": 0,
+          "stdout": "PASS native joined graph cells=168 noalloc/five-nodes/missing/mode/context/capacity/budget/unknown-node+descriptor+receiver/late rollback maxWrites=3618\n"
+        }
+      ]
+    }
+  ],
+  "full_native_gate": {
+    "exit": 0,
+    "compiler_invocations": 229,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true,
+    "receipt_sha256": "38c09d5c3a6be4c5901efba79eb6491093c1505bb51420abec17065cff24b0b1"
+  },
+  "default_render_compatibility": {
+    "reference": "8566088",
+    "bytes": 15360480,
+    "equal": true,
+    "receipt_sha256": "09f19c934cd83cd07e026ee1bdf8811270765fdc07d2d321045685cd08cba9ce",
+    "scope": "Same-platform default compatibility, not TI2 sonic parity"
+  },
+  "retained_attempts": [
+    {
+      "receipt": "relocated-fx-both-o2.json",
+      "receipt_sha256": "496ffdd41eacc39284dee24519dad51f751ffddf492f2d1ca36f999d7f2866c2",
+      "finding": "Probe failed compilation due hexadecimal subtraction token spacing; no processor result"
+    },
+    {
+      "receipt": "relocated-fx-both-o2-second.json",
+      "receipt_sha256": "942860740ed418fb9b1a2084b5c305e4f963acba9efa9ee12608adc0977d0637",
+      "finding": "Outer interpreter polling misses CB4 inside recursively executed DO loops"
+    },
+    {
+      "receipt": "relocated-fx-context-diagnostic-o2.json",
+      "receipt_sha256": "4bf0d74076917c22409b5501305876bbe605a76b80234a0cbd7f518851026890",
+      "finding": "Diagnostic confirms native callback count1 vs outer-poll observation0; not a DSP mismatch verdict"
+    },
+    {
+      "receipt": "relocated-fx-body-witness-o2.json",
+      "receipt_sha256": "f2fa4e5d7b6ab19c43a3d7bd0539a2924c9936d5c578d938ed94dc07ad8d1bae",
+      "finding": "Polling the uncached receiver body also misses inner DO calls"
+    },
+    {
+      "receipt": "relocated-fx-pc-trace-o2.json",
+      "receipt_sha256": "3eb5009da64c836246b73ff777ae8634a024a975859f1af0b501c6e4c2f962f8",
+      "finding": "Trace reaches51AA9 and returns across the DO loop; qualified instruction-level observer replaces polling"
+    },
+    {
+      "receipt": "relocated-fx-native-asan.json",
+      "receipt_sha256": "e2e7a42cc627ab64a59ceb317753e2af11433efe52eec1c854df0649bbd8b7f9",
+      "finding": "Wrong scalar-test expectation: real gain is17/512 at control0, not unity; corrected fixture, DSP arithmetic unchanged"
+    },
+    {
+      "receipt": "relocated-fx-all-contexts-o2.json",
+      "receipt_sha256": "0b997382955445d1b16081586c205b9e223d5e38a80542930502caee7bbb8cc3",
+      "finding": "Earlier all-callback positive cohort passed; later initialization overwrote authored publication gates, so this is not an on/off intervention result"
+    },
+    {
+      "receipt": "relocated-fx-all-contexts-ubsan.json",
+      "receipt_sha256": "74db57f24adc000d4617d7661ed45c874387f76c939c9dd5c4251953c0cde9cd",
+      "finding": "Same positive-only cohort; final gated recipe moves and verifies gate writes after initialization"
+    }
+  ],
+  "decode_recipe": {
+    "receipt_sha256": "d21e5bacbafe9b8f9cac02b2a132480fdc832cacb41a8fef3c8d5d5e51fe3620",
+    "decoded_scratch_removed": true
+  },
+  "limitations": [
+    "Authenticated caller-supplied code-cache bindings; compiler-manifest admission is not connected by this change",
+    "Authored authentic body copies in on-chip/external P, not a complete allocator-to-MIDI/stream execution cohort",
+    "Allocated layouts retain four frames; low/internal part contexts cover their first frame only",
+    "Arithmetic-mode projection, data/address/accumulator state and callback SSH/LA; not full SR or peripheral/hardware timing",
+    "Active external-input body and selected modern MAIN processing remain outside this native graph",
+    "Complete program/event ownership and normal streaming activation remain unfinished",
+    "Ordinary Engine::render still uses approximations; no ALL fallback removal or full-preset parity claim"
+  ]
+}

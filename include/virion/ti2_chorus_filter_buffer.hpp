@@ -8,9 +8,11 @@ inline unsigned offset(unsigned base,I amount)noexcept{return unsigned(I(base)+a
 // P59525/P59587/P596A1/P59725 paired buffer schedules. The original ordinary
 // and scaled biquads re-read feedforward history from their source before
 // stores; those reads are observable for overlapping source/output buffers.
+// The shared node schedule also covers canonical vectors through512 words;
+// individual Chorus owners retain their own smaller allocation bounds.
 template<class Read,class Store>
 bool run(unsigned descriptor,unsigned record,unsigned frames,Word prefix,const std::array<Word,5>& coefficients,const Read& read,const Store& store,Result& result)noexcept {
- if(record>0xfffff6||frames<2||frames>128||(frames&1)||!word(prefix))return false;
+ if(record>0xfffff6||frames<2||frames>512||(frames&1)||!word(prefix))return false;
  const bool first=descriptor==0x5951f||descriptor==0x59581,add=descriptor==0x59581,scaled=descriptor==0x5971f;
  if(!first&&!scaled&&descriptor!=0x5969b)return false;for(auto c:coefficients)if(!word(c))return false;
  const auto source=read(record),destination=read(record+1);if(!source||!destination)return false;const auto src=offset(address(*source),prefix),dst=offset(address(*destination),prefix);

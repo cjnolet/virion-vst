@@ -9,6 +9,11 @@
 #include "ti2_canonical_source_voice_init.hpp"
 #include "ti2_canonical_voice_controls.hpp"
 #include "ti2_canonical_primary_frontend.hpp"
+#include "ti2_canonical_source_cache.hpp"
+#include "ti2_canonical_primary_source.hpp"
+#include "ti2_canonical_third_source.hpp"
+#include "ti2_canonical_voice_graph.hpp"
+#include "ti2_canonical_work_voice_graph.hpp"
 #include "ti2_matrix_target.hpp"
 #include "polyphony_budget.hpp"
 #include "arpeggiator.hpp"
@@ -36,6 +41,10 @@
 #include "ti2_compiled_source.hpp"
 #include "ti2_word_output_runtime.hpp"
 #include "ti2_engine_word_output_pending.hpp"
+#include "ti2_canonical_threaded_fx_graph.hpp"
+#include "ti2_canonical_graph_construction.hpp"
+#include "ti2_canonical_compiled_fx.hpp"
+#include "ti2_canonical_program_fx.hpp"
 #include <cstring>
 #include <memory>
 #include <new>
@@ -1302,11 +1311,23 @@ public:
         if(!ti2CanonicalSourceInitializationConfigured())return ti2::canonical_primary_frontend::Status::unprepared;
         return ti2::canonical_primary_frontend::process(code,read,writes,result);
     }
+    template<class Read>
+    ti2::canonical_source_cache::Status serviceTI2CanonicalSourceCache(const Read& read,
+            TI2CanonicalControlJournal& writes,ti2::canonical_source_cache::Result& result)const noexcept {
+        using Status=ti2::canonical_source_cache::Status;
+        if(!ti2CanonicalSourceInitializationConfigured())return Status::unprepared;
+        const auto& matrix=ti2CanonicalControls_.source->matrix;
+        const auto* receiver=matrix.receiver();const auto* resources=matrix.resources();
+        if(!receiver||!resources)return Status::unprepared;
+        return ti2::canonical_source_cache::process(*receiver,*resources,read,writes,result);
+    }
     struct TI2CanonicalPrimaryPreparation {
+        ti2::canonical_source_cache::Result cache;
         ti2::canonical_voice_controls::Result controls;
         ti2::primary_control::Result primary;
     };
-    // One pending transaction from actual envelope/LFO/matrix production to
+    // One pending transaction from actual source-cache replay through
+    // envelope/LFO/matrix production to
     // the source's live pitch/shape/mix/noise frontend. The caller executes the
     // returned source visit; no normalized native controls fill absent RAM.
     template<class Read,class Advance>
@@ -1316,11 +1337,150 @@ public:
             const Advance& advance)const noexcept {
         using Status=ti2::canonical_primary_frontend::Status;using Control=ti2::canonical_voice_controls::Status;
         auto pending=writes;TI2CanonicalPrimaryPreparation next;
+        const auto cache=serviceTI2CanonicalSourceCache(read,pending,next.cache);
+        using Cache=ti2::canonical_source_cache::Status;
+        if(cache!=Cache::applied)return cache==Cache::unprepared?Status::unprepared:cache==Cache::missingWord?Status::missingWord:cache==Cache::capacity?Status::capacity:cache==Cache::invalidAddress?Status::invalidAddress:Status::controlUnavailable;
         const auto control=serviceTI2CanonicalVoiceControls(input,read,pending,next.controls,advance);
         if(control!=Control::applied)return control==Control::unprepared?Status::unprepared:control==Control::missingWord?Status::missingWord:control==Control::capacity?Status::capacity:control==Control::invalidAddress?Status::invalidAddress:control==Control::invalidInput?Status::invalidInput:Status::controlUnavailable;
         const auto source=serviceTI2CanonicalPrimaryFrontend(code,read,pending,next.primary);
         if(source!=Status::applied)return source;
         writes=pending;result=next;return Status::applied;
+    }
+    struct TI2CanonicalPrimaryVector {
+        TI2CanonicalPrimaryPreparation preparation;
+        ti2::canonical_primary::WordResult source;
+    };
+    // Native cached-source replay -> control producer -> primary frontend ->
+    // actual source vector in one journal. ReadCode supplies original P words;
+    // XY resources, histories and samples come from the same current RAM bank.
+    // Actual incoming modifiers/N6 are required. Outputs are canonical words,
+    // not firmware volatile registers or a normalized floating audio bus.
+    template<class Read,class ReadCode,class Advance>
+    ti2::canonical_primary_frontend::Status renderTI2CanonicalPrimarySource(
+            const ti2::canonical_voice_controls::Registers& input,ti2::quality_owner::OscillatorCode code,
+            const Read& read,const ReadCode& readCode,TI2CanonicalControlJournal& writes,
+            TI2CanonicalPrimaryVector& result,const Advance& advance)const noexcept {
+        using Status=ti2::canonical_primary_frontend::Status;using Source=ti2::canonical_primary::Status;
+        auto pending=writes;TI2CanonicalPrimaryVector next;
+        const auto prepared=prepareTI2CanonicalPrimarySource(input,code,read,pending,next.preparation,advance);
+        if(prepared!=Status::applied)return prepared;
+        const auto canonical=[&](ti2::canonical_memory::Area area,unsigned at)->std::optional<std::int32_t>{
+            if(area==ti2::canonical_memory::Area::p)return readCode(at);
+            return read(area==ti2::canonical_memory::Area::x?ti2::wave_cache::Space::x:ti2::wave_cache::Space::y,at);
+        };
+        const auto source=ti2::canonical_primary::processWords(next.preparation.primary.visit,
+            ti2::canonical_primary::WordContext{input.m,input.n[6]},canonical,pending,next.source);
+        if(source!=Source::applied)return source==Source::missingWord?Status::missingWord:source==Source::capacity?Status::capacity:source==Source::invalidAddress?Status::invalidAddress:source==Source::invalidInput?Status::invalidInput:Status::vectorUnavailable;
+        writes=pending;result=next;return Status::applied;
+    }
+    // Actual control/audio graph construction on the caller's retained bank.
+    // Resources, program identity and writable policies belong to that bank;
+    // the complete plan, code stores, registers and journal publish together.
+    template<class Read,class Writable,class PWritable,class Writes>
+    ti2::canonical_graph_construction::Result constructTI2CanonicalGraph(
+            ti2::canonical_graph_construction::Phase phase,
+            const ti2::source_bindings::Resources& sources,
+            ti2::canonical_graph_construction::Plan& plan,
+            ti2::canonical_registers::State& context,ti2::program_code::Programs& programs,
+            const Read& read,const Writable& writable,const PWritable& programWritable,
+            Writes& writes)const noexcept {
+        return ti2::canonical_graph_construction::process(phase,sources,plan,context,programs,
+            read,writable,programWritable,writes);
+    }
+    // Admit this retained compiler manifest against its actual records and
+    // code copies. The immutable original reader belongs to its resource epoch.
+    template<class Read,class ReadCode,class ReadOriginal,class Writes>
+    ti2::canonical_compiled_fx::Result prepareTI2CanonicalFXBindings(
+            const ti2::canonical_graph_construction::Plan& plan,unsigned graph,unsigned continuation,
+            const Read& read,const ReadCode& code,const ReadOriginal& authentic,
+            const Writes& writes,ti2::canonical_fx_code::Bindings& bindings,unsigned& entry)const noexcept {
+        return ti2::canonical_compiled_fx::prepare(plan,graph,continuation,read,code,authentic,writes,bindings,entry);
+    }
+    // Native control/audio supervisor body with per-visit manifest/code
+    // admission, actual prefix/geometry, threaded FX and cost/return stores.
+    template<class Read,class ReadCode,class ReadOriginal,class Writes>
+    ti2::canonical_program_fx::Result processTI2CanonicalProgramFX(
+            ti2::canonical_program_fx::Entry entry,const ti2::canonical_graph_construction::Plan& plan,
+            unsigned actualArithmeticModeWord,ti2::canonical_registers::State& context,
+            const Read& read,const ReadCode& code,const ReadOriginal& authentic,Writes& writes,
+            const ti2::canonical_registers::ReturnStack* actualEntryStack,
+            std::optional<unsigned> actualEntryLoopAddress,unsigned maximumNodes=1024)const noexcept {
+        return ti2::canonical_program_fx::process(entry,plan,actualArithmeticModeWord,context,
+            read,code,authentic,writes,actualEntryStack,actualEntryLoopAddress,maximumNodes);
+    }
+    // Explicit native FX graph call on the caller's retained canonical bank.
+    // Actual entry stack, loop address and arithmetic mode come from its frame
+    // owner. No host geometry, control defaults or resource state is inferred.
+    template<class Read,class Writes,class Calls>
+    ti2::canonical_threaded_fx_graph::Result processTI2CanonicalFXGraph(
+            unsigned entry,unsigned continuation,unsigned actualArithmeticModeWord,
+            ti2::canonical_registers::State& context,const Read& read,Writes& writes,Calls& calls,
+            const ti2::canonical_registers::ReturnStack* actualEntryStack,
+            std::optional<unsigned> actualEntryLoopAddress,unsigned maximumNodes=1024,
+            const ti2::canonical_fx_code::Bindings* actualCode=nullptr)const noexcept {
+        return ti2::canonical_threaded_fx_graph::processGraph(entry,continuation,actualArithmeticModeWord,
+            context,read,writes,calls,actualEntryStack,actualEntryLoopAddress,maximumNodes,actualCode);
+    }
+    template<class Read,class Writes>
+    ti2::canonical_threaded_fx_graph::Result processTI2CanonicalFXGraph(
+            unsigned entry,unsigned continuation,unsigned actualArithmeticModeWord,
+            ti2::canonical_registers::State& context,const Read& read,Writes& writes,
+            const ti2::canonical_registers::ReturnStack* actualEntryStack,
+            std::optional<unsigned> actualEntryLoopAddress,unsigned maximumNodes=1024,
+            const ti2::canonical_fx_code::Bindings* actualCode=nullptr)const noexcept {
+        ti2::canonical_threaded_fx_graph::NativeReceiverCalls calls;
+        return processTI2CanonicalFXGraph(entry,continuation,actualArithmeticModeWord,
+            context,read,writes,calls,actualEntryStack,actualEntryLoopAddress,maximumNodes,actualCode);
+    }
+    // Native supervisor work call, voice graph and ring-meter return. Each
+    // successful stage is published to the same caller-owned canonical bank.
+    template<class Read,class ReadCode,class Advance>
+    ti2::canonical_work_voice_graph::Status stepTI2CanonicalWorkVoiceGraph(
+            ti2::canonical_work_voice_graph::Cursor& cursor,ti2::quality_owner::OscillatorCode sourceEpoch,
+            ti2::canonical_work_voice_graph::Registers& context,const Read& read,const ReadCode& readCode,
+            TI2CanonicalControlJournal& writes,ti2::canonical_work_voice_graph::Result& result,const Advance& advance)const noexcept {
+        const auto voice=[&](unsigned entry,auto& q,const auto& memory,auto& pending,auto& output){
+            return stepTI2CanonicalVoiceGraph(ti2::canonical_voice_graph::Entry(entry),sourceEpoch,q,memory,readCode,pending,output,advance);
+        };
+        return ti2::canonical_work_voice_graph::step(cursor,context,read,writes,result,voice);
+    }
+    // One actual voice-graph stage. The caller publishes its journal and
+    // dispatches the returned native graph continuation before the next stage.
+    // No firmware instruction decoder or ordinary-renderer substitute runs.
+    template<class Read,class ReadCode,class Advance>
+    ti2::canonical_voice_graph::Status stepTI2CanonicalVoiceGraph(
+            ti2::canonical_voice_graph::Entry entry,ti2::quality_owner::OscillatorCode sourceEpoch,
+            ti2::canonical_voice_graph::Registers& context,
+            const Read& read,const ReadCode& readCode,TI2CanonicalControlJournal& writes,
+            ti2::canonical_voice_graph::Result& result,const Advance& advance)const noexcept {
+        namespace Graph=ti2::canonical_voice_graph;using Status=Graph::Status;
+        if(!ti2CanonicalSourceInitializationConfigured())return Status::unprepared;
+        const auto* receiver=ti2CanonicalControls_.source->matrix.receiver();if(!receiver)return Status::unprepared;
+        switch(entry){
+        case Graph::Entry::source:{
+            const auto primary=[&](const auto& q,const auto& memory,auto& pending){
+                TI2CanonicalPrimaryVector output;
+                return renderTI2CanonicalPrimarySource(q,sourceEpoch,memory,readCode,pending,output,advance)==ti2::canonical_primary_frontend::Status::applied;
+            };
+            return Graph::begin(context,read,writes,result,advance,primary);
+        }
+        case Graph::Entry::additionalSource:{
+            const auto third=[&](const auto& q,const auto& memory,auto& pending){
+                ti2::canonical_third::Result output;
+                return ti2::canonical_third::process(ti2::canonical_primary::WordContext{q.m,q.n[6]},memory,readCode,pending,output)==ti2::canonical_third::Status::applied;
+            };
+            return Graph::additionalSource(context,read,writes,result,third);
+        }
+        case Graph::Entry::preparedSource:case Graph::Entry::firstPass:case Graph::Entry::additionalPass:
+            return Graph::audio(entry,context,read,writes,result,advance);
+        case Graph::Entry::afterFirst:case Graph::Entry::afterLater:{
+            const auto controls=[&](const auto& q,const auto& memory,auto& pending){ti2::canonical_voice_controls::Result output;
+                return serviceTI2CanonicalVoiceControls(q,memory,pending,output,advance)==ti2::canonical_voice_controls::Status::applied;};
+            return Graph::next(entry,*receiver,context,read,writes,result,advance,controls);
+        }
+        case Graph::Entry::returnGraph:return Graph::leave(context,read,writes,result);
+        }
+        return Status::unsupportedEntry;
     }
     const ti2::live_controls::CanonicalOwner* ti2CanonicalControls()const noexcept {
         return ti2CanonicalControls_?&*ti2CanonicalControls_:nullptr;
