@@ -74,7 +74,10 @@ struct Publication {
  // Matrix P21B explicitly transfers Y0 back to A and leaves this absent.
  std::optional<Word> accumulatorWord{};
 };
-enum class ServiceScope {complete,dynamicOnly};
+// restoredDynamic is the C4E -> C7D entry: the caller has tested Ypart+B2
+// and restored the seven expanded source words. C7D bypasses Xpart+B2 and
+// returns before the separate P37B assigned-LFO service.
+enum class ServiceScope {complete,dynamicOnly,restoredDynamic};
 enum class Status {applied,invalidInput,missingSource,unsupportedSource,unsupportedReceiver};
 struct DepthReceiver {unsigned ordinal,route,cache;std::uint32_t callback;};
 // P51BE8..51C80. The two assigned-LFO amounts occupy routes9/10.
@@ -183,7 +186,7 @@ template<class Part,class Expanded,class Receiver,class SourceProvider>
 Status serviceWithSource(Part& actual,Expanded& expanded,Globals& globals,SourceWords& current,
                const Inputs& input,const Resources& resources,Receiver& receiver,const SourceProvider& sourceProvider,
                ServiceScope scope=ServiceScope::complete)noexcept {
- if(scope!=ServiceScope::complete&&scope!=ServiceScope::dynamicOnly)return Status::invalidInput;
+ if(scope!=ServiceScope::complete&&scope!=ServiceScope::dynamicOnly&&scope!=ServiceScope::restoredDynamic)return Status::invalidInput;
  if(!actual.valid()||!expanded.valid()||!globals.valid()||!input.valid()||!resources.valid())return Status::invalidInput;
  for(auto value:current)if(!word(value))return Status::invalidInput;
  auto part=actual;auto ex=expanded;auto g=globals;auto values=current;auto apply=receiver;
@@ -199,7 +202,7 @@ Status serviceWithSource(Part& actual,Expanded& expanded,Globals& globals,Source
   g.savedPartY4=wrap(Word(part.originalR1+(part.originalR1<0x4000?0:0x169)));
   return notifyCached(slot,part,ex,g,values,apply);
  };
- if(x(0xb2)){
+ if(x(0xb2)||scope==ServiceScope::restoredDynamic){
   for(unsigned slot=0;slot<6;++slot){const auto callback=std::uint32_t(x(int(cache[slot])+1))&0xffffffu;
    if(!callback)continue;
    const auto id=resources.dynamicSource(callback);if(!id)return Status::unsupportedSource;

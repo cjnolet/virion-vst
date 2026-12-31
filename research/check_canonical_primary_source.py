@@ -32,7 +32,7 @@ def main():
         'tests/ti2_canonical_primary_source_test.cpp',
         'research/check_canonical_primary_source.py')]
     before = {str(p.relative_to(root)): sha256(p) for p in frozen}
-    report = dict(scope='Actual ordinary P430 canonical primary vector; original prefix establishes incoming code epoch; no full renderer claim',
+    report = dict(scope='Actual ordinary/alternate/split P430 canonical primary vector, register and word-only APIs; original prefix establishes incoming code epoch; no full renderer claim',
                   source_sha256=before, runs=[], ubsan=args.ubsan)
     try:
         with audio_workspace() as scratch:
@@ -72,6 +72,8 @@ def main():
                 result = subprocess.run(list(map(str, command)), capture_output=True, text=True, timeout=600)
                 report['runs'].append(dict(name=name, command=list(map(str, command)),
                                            exit=result.returncode, stdout=result.stdout, stderr=result.stderr))
+                if name.endswith('-build') and result.returncode == 0:
+                    report.setdefault('binary_sha256', {})[name] = sha256(Path(command[command.index('-o') + 1]))
                 print(name, result.returncode, result.stdout[-2000:], result.stderr[-2000:], flush=True)
                 if result.returncode or result.stderr:
                     raise RuntimeError(name + ' failed')

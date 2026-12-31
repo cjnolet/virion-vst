@@ -56,6 +56,11 @@ int main(int argc,char**argv){try{
   std::optional<std::pair<unsigned,int>> changed;
   if(!sampled.empty()){auto chosen=sampled.begin();std::advance(chosen,test%sampled.size());changed=*chosen;const auto altered=int(dsp_lab::sign_extend((unsigned(chosen->second)^0x100000u)&0xffffffu,24));put(atlasMutation?MemArea_X:MemArea_Y,chosen->first,altered);}
   dsp_lab::runtime::FixedWriteJournal<c::Word,unsigned,65536> journal;c::Result native;const auto status=c::process(visit,entry,read,journal,native);if(status!=c::Status::applied){std::cerr<<"native test="<<test<<" status="<<unsigned(status)<<" stores="<<journal.size()<<'\n';return 1;}
+  dsp_lab::runtime::FixedWriteJournal<c::Word,unsigned,65536> wordJournal;c::WordResult wordResult;
+  const auto wordStatus=c::processWords(visit,c::WordContext{entry.m,entry.n[6]},read,wordJournal,wordResult);
+  if(wordStatus!=c::Status::applied||wordJournal.size()!=journal.size()||wordResult.frames!=native.frames||wordResult.silent!=native.silent)throw std::runtime_error("word interface status/extent");
+  for(unsigned i=0;i<journal.size();++i){++checks;const auto& e=*journal.at(i);const auto& w=*wordJournal.at(i);
+   if(e.address!=w.address||e.value!=w.value)throw std::runtime_error("word interface ordered-store mismatch test="+std::to_string(test));}
   bool outputChanged=false;for(unsigned i=0;i<frames;++i)if(baseline.latest(key(c::Area::y,0xc00+i))!=journal.latest(key(c::Area::y,0xc00+i)))outputChanged=true;
   if(outputChanged){if(atlasMutation)++atlasPositive;else ++pitchPositive;}
   for(std::size_t i=0;i<journal.size();++i){const auto e=*journal.at(i);expected[e.address]=e.value;}

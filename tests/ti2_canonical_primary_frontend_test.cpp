@@ -24,6 +24,7 @@ int main(){
   c::Journal writes;virion::ti2::primary_control::Result result;const auto code=virion::ti2::quality_owner::OscillatorCode::ordinary;
   allocation_probe::allocations=0;allocation_probe::trackAllocations=true;assert(c::process(code,read,writes,result)==c::Status::applied);allocation_probe::trackAllocations=false;assert(!allocation_probe::allocations);
   const auto total=reads;auto stored=writes;assert(result.visit.frames55FD9==64);
+  if(noise){assert(writes.latest(virion::ti2::wave_cache::key(c::Space::x,0xf))==64);assert(writes.latest(virion::ti2::wave_cache::key(c::Space::y,0xf))==32);assert(writes.latest(virion::ti2::wave_cache::key(c::Space::x,0xe))==32);}
   for(unsigned at:{1u,(total+1)/2,total}){reads=0;failAt=at;writes.clear();result.visit.frames55FD9=999;assert(c::process(code,read,writes,result)==c::Status::missingWord&&!writes.size()&&result.visit.frames55FD9==999);}
   failAt=0;reads=0;writes.clear();assert(c::process(code,read,writes,result)==c::Status::applied&&writes.size()==stored.size());
   for(std::size_t i=0;i<writes.size();++i)assert(writes.at(i)->address==stored.at(i)->address&&writes.at(i)->value==stored.at(i)->value);
@@ -44,7 +45,17 @@ int main(){
   assert(engine->prepareTI2CanonicalPrimarySource(input,code,read,engineWrites,prepared,advance)==c::Status::applied);allocation_probe::trackAllocations=false;assert(!allocation_probe::allocations&&prepared.primary.visit.frames55FD9==64);
   const auto missingNoise=[&](c::Space s,unsigned at)->std::optional<int>{if(s==c::Space::x&&at==0x4c000)return {};return read(s,at);};engineWrites.clear();prepared.primary.visit.frames55FD9=999;
   assert(engine->prepareTI2CanonicalPrimarySource(input,code,missingNoise,engineWrites,prepared,advance)==c::Status::missingWord&&!engineWrites.size()&&prepared.primary.visit.frames55FD9==999);
+  seed(c::Space::y,0x7225b,1); // actual Ypart+B2 cache-replay gate
+  seed(c::Space::x,0x72040,0);seed(c::Space::y,0x721a9,0); // explicit synthetic silent source
+  input.m[6]=63;input.n[6]=2;engineWrites.clear();virion::Engine::TI2CanonicalPrimaryVector vector;
+  const auto readCode=[](unsigned)->std::optional<int>{return 0;};
+  allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+  assert(engine->renderTI2CanonicalPrimarySource(input,code,read,readCode,engineWrites,vector,advance)==c::Status::applied);allocation_probe::trackAllocations=false;
+  assert(!allocation_probe::allocations&&vector.preparation.cache.restored&&vector.source.silent&&vector.source.frames==64);
+  for(unsigned i=0;i<64;++i)assert(engineWrites.latest(virion::ti2::wave_cache::key(c::Space::y,0xc00+i))==0);
+  const auto missingCode=[](unsigned at)->std::optional<int>{if(at==0x5a7)return {};return 0;};
+  engineWrites.clear();vector.source.frames=999;assert(engine->renderTI2CanonicalPrimarySource(input,code,read,missingCode,engineWrites,vector,advance)==c::Status::missingWord&&!engineWrites.size()&&vector.source.frames==999);
   writes.clear();for(unsigned i=0;i<8192;++i)assert(writes.stage(0x90000+i,0));result.visit.frames55FD9=999;assert(c::process(code,read,writes,result)==c::Status::capacity&&writes.size()==8192&&result.visit.frames55FD9==999);
  }
- std::cout<<"PASS canonical primary frontend, shared noise, pending-only publication, zero allocations and rollback/retry\n";
+ std::cout<<"PASS canonical primary frontend, shared noise/scratch, joined Engine source vectors, zero allocations and rollback/retry\n";
 }

@@ -1,5 +1,12 @@
 # Canonical TI2 primary-source preparation
 
+The later [source pipeline checkpoint](ti2-native-source-pipeline.md) adds cached
+source replay, a word-only source kernel and the atomic
+`Engine::renderTI2CanonicalPrimarySource` composition. It also corrects the
+shared-noise X:E/X:F/Y:F publications exposed by the joined reference check.
+The figures below describe the earlier preparation checkpoint; current checker
+receipts include the additional canonical vector comparisons.
+
 `ti2_canonical_primary_frontend.hpp` connects the recovered P72F primary-control
 frontend to the canonical RAM transaction used by envelope/LFO/matrix production.
 It prepares the live pitch, shape, mix, coupling and source descriptor state

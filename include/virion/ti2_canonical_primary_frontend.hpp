@@ -5,7 +5,7 @@
 namespace virion::ti2::canonical_primary_frontend {
 using Word=program_context::Word;using Space=program_context::Space;using Journal=program_context::Journal;
 namespace pc=primary_control;namespace pw=primary_word;
-enum class Status {applied,missingWord,invalidAddress,capacity,invalidInput,frontendUnavailable,unprepared,controlUnavailable};
+enum class Status {applied,missingWord,invalidAddress,capacity,invalidInput,frontendUnavailable,unprepared,controlUnavailable,vectorUnavailable};
 // Data/control boundary P72F..P430. The returned visit carries the actual source
 // profile for the next native vector. Source samples and firmware code patches
 // are not outputs of this frontend interface.
@@ -53,6 +53,10 @@ template<class Read>Status process(quality_owner::OscillatorCode code,const Read
  for(unsigned i=0;i<20;++i)if(!io.put(Space::x,0x566b2+i,scratch.x566B2[i]))return issue();
  if(!io.put(Space::x,0xb1a,scratch.xB1A)||!io.put(Space::x,0xb1b,scratch.xB1B)||!io.put(Space::y,0xb1a,scratch.yB1A)||!io.put(Space::y,0xb1b,scratch.yB1B)||!io.put(Space::y,0x34,scratch.y34)||!io.put(Space::y,0x46a6e,scratch.y46A6E)||!io.put(Space::y,0x46a70,scratch.y46A70)||!io.put(Space::y,0xe,globals.sourceSelectorE))return issue();
  if(noise){
+  // P4FE33 publishes the full/pair counts and saves the caller's half-frame
+  // geometry in X:E, even though generation later restores Y4856E. These
+  // shared scratch stores remain observable by subsequent native stages.
+  if(!io.put(Space::x,0xf,Word(input.frames55FD9))||!io.put(Space::y,0xf,Word(input.frames55FD9/2))||!io.put(Space::x,0xe,noiseScratch.halfFrames4856E))return issue();
   for(unsigned i=0;i<512;++i)if(shared.cells()[i]!=cells[i]&&!io.put(Space::x,0x4c000+i,shared.cells()[i]))return issue();
   for(unsigned i=0;i<expanded.wordCount;++i)if(!io.put(Space::x,expandedAt+i,expanded.at(i)))return issue();
   if(!io.put(Space::y,0x4847a,noiseScratch.interpolationY4847A)||!io.put(Space::y,0x4856e,noiseScratch.halfFrames4856E))return issue();

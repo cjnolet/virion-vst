@@ -1,8 +1,10 @@
 #include "virion/ti2_canonical_primary_frontend.hpp"
+#include "virion/ti2_canonical_primary_source.hpp"
 #include "dsp56kEmu/dsp.h"
 #include <fstream>
 #include <iostream>
 #include <random>
+#include <map>
 using namespace dsp56k;
 namespace f=virion::ti2::primary_control;namespace p=virion::ti2::primary_word;
 static int sw(unsigned v){return int(dsp_lab::sign_extend(v&0xffffffu,24));}
@@ -77,6 +79,12 @@ int main(int argc,char** argv){
    virion::ti2::program_context::Journal writes;f::Result canonicalResult;
    const auto prepared=virion::ti2::canonical_primary_frontend::process(virion::ti2::quality_owner::OscillatorCode::ordinary,canonical,writes,canonicalResult);
    if(prepared!=virion::ti2::canonical_primary_frontend::Status::applied){std::cerr<<"canonical reject n="<<n<<" turn="<<turn<<" status="<<int(prepared)<<'\n';return 1;}
+   namespace cp=virion::ti2::canonical_primary;
+   const auto sourceRead=[&](cp::Area area,unsigned address)->std::optional<int>{return get(area==cp::Area::x?MemArea_X:area==cp::Area::y?MemArea_Y:MemArea_P,address);};
+   cp::WordContext context;context.modifiers.fill(0xffffff);context.modifiers[6]=input.frames55FD9-1;context.alternateN6=2;
+   auto sourceWrites=writes;cp::WordResult sourceResult;
+   const auto sourceStatus=cp::processWords(canonicalResult.visit,context,sourceRead,sourceWrites,sourceResult);
+   if(sourceStatus!=cp::Status::applied){std::cerr<<"canonical vector status="<<int(sourceStatus)<<" n="<<n<<" turn="<<turn<<'\n';return 1;}
    wr(Reg_SR,0);wr(Reg_SP,0);dsp.writeReg(Reg_SC,TReg5(0));for(unsigned i=0;i<8;++i)wr(EReg(Reg_M0+i),0xffffff);
    wr(Reg_M6,input.frames55FD9-1);wr(Reg_N6,2);wr(Reg_R6,0xc00);wr(Reg_R0,base);wr(Reg_R1,partBase);wr(Reg_R4,target);
    dsp.setPC(0x72f);unsigned steps=0;while(dsp.getPC().var!=0x430&&steps++<10000)dsp.execInterpreter();
@@ -112,6 +120,10 @@ int main(int argc,char** argv){
    for(unsigned i=0;i<12;++i)if(!check(MemArea_X,0xb1c+i,cache.x[i])||!check(MemArea_Y,0xb1c+i,cache.y[i]))return 1;
    for(unsigned i=0;i<28;++i)if(!check(MemArea_Y,0x46a45+i,globals.y46A45[i]))return 1;
    if(!check(MemArea_Y,0xe,globals.sourceSelectorE))return 1;
+   std::map<unsigned,int> sourceExpected;for(std::size_t i=0;i<sourceWrites.size();++i){const auto& e=*sourceWrites.at(i);sourceExpected[e.address]=e.value;}
+   for(const auto& store:sourceExpected){const auto address=store.first;const auto value=store.second;++words;
+    const auto actual=get(address>>24==2?MemArea_P:address>>24==1?MemArea_Y:MemArea_X,address&0xffffffu);
+    if(actual!=value){std::cerr<<"joined source n="<<n<<" turn="<<turn<<" address="<<std::hex<<address<<" native="<<value<<" original="<<actual<<'\n';return 1;}}
    ++vectors;
   }
  }
