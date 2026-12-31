@@ -1131,3 +1131,16 @@ processing checks; this helper alone does not activate ordinary playback.
 
 
 The [canonical Moog owner](research/ti2-completion-100/agent100-moog.md) executes actual P4FFD2 with live resource words, original code-tap writes, actual indexed/postincrement modifiers and shared histories/RNG. Its register carrier is shared across TI2 canonical call owners. Classic source/saturation graph composition remains under integration; the qualified component adds no floating fallback.
+
+
+The [canonical voice graph caller](research/ti2-native-voice-graph.md) composes
+native primary/third sources, controls, filters and output through the original
+continuations. It uses DSP Lab `LatestWriteJournal<int32_t,unsigned,8192>` only
+for the audio stage's final RAM image, after physical alias canonicalization.
+The outer `IndexedWriteJournal<int32_t,unsigned,8192>` retains all ordered
+receiver/queue events and their duplicate-capacity behavior. Both are fixed
+storage with no processing allocation or sample latency; only successful stages
+publish. Copy/clear costs include the ordered journal's fixed lookup index.
+Missing words and capacity failures preserve context, results and journals.
+The linked report separates exact canonical graph checks from the still-open
+ordinary streaming/MIDI/MAIN-effect integration.

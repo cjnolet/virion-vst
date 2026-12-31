@@ -3,9 +3,9 @@
 #include <dsp_lab/runtime_division.hpp>
 namespace virion::ti2::canonical_filter {
 namespace detail {
-template<class Read,class Advance>struct SaturationVisit:ClassicVisit<Read,Advance>{
- using Base=ClassicVisit<Read,Advance>;using Base::q;using Base::status;using Base::get;using Base::put;using Base::getAt;using Base::putAt;using Base::move;using Base::offset;using Base::post;using Base::word;using Base::hi;using Base::high;using Base::output;using Base::count;using Base::scaled;
- SaturationVisit(const Read&r,const Advance&a,Journal&j,Registers&regs)noexcept:Base{r,a,j,regs}{}
+template<class Read,class Advance,class WriteJournal=Journal>struct SaturationVisit:ClassicVisit<Read,Advance,WriteJournal>{
+ using Base=ClassicVisit<Read,Advance,WriteJournal>;using Base::q;using Base::status;using Base::get;using Base::put;using Base::getAt;using Base::putAt;using Base::move;using Base::offset;using Base::post;using Base::word;using Base::hi;using Base::high;using Base::output;using Base::count;using Base::scaled;
+ SaturationVisit(const Read&r,const Advance&a,WriteJournal&j,Registers&regs)noexcept:Base{r,a,j,regs}{}
  static Word field(I a)noexcept{return Word(dsp_lab::sign_extend(hi(a),24));}
  static Word low(I a)noexcept{return Word(dsp_lab::sign_extend(std::uint64_t(a)&0xffffffu,24));}
  // P B62 and 50297 share the original paired table-curve pipeline. Shaper

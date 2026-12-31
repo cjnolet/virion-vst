@@ -200,7 +200,7 @@ public:
             part_snapshot::Context snapshotContext;snapshotContext.callback=context.snapshotRegisters;snapshotContext.count=context.count+4;snapshotContext.y1=parameters;snapshotContext.y0=0x2e;
             for(unsigned i=0;i<4;++i)snapshotContext.returnPCs[i]=i==0?0x54255:i==1?0x562e5:i==2?0x562b6:context.previousLA;
             for(unsigned i=0;i<context.count;++i)snapshotContext.returnPCs[4+i]=context.returnPCs[context.count-1-i];
-            source_bindings::Journal snapshotWrites;const auto snapshotRead=[&](Space area,unsigned at){return read(area,at);};const auto snapshotWritable=[&](unsigned at){return writable(at);};unsigned current=0x1f38;
+            part_snapshot::Journal snapshotWrites;const auto snapshotRead=[&](Space area,unsigned at){return read(area,at);};const auto snapshotWritable=[&](unsigned at){return writable(at);};unsigned current=0x1f38;
             const auto snapshotStatus=part_snapshot::process(0x1f38,snapshotContext,receiver,snapshotRead,snapshotWritable,snapshotWrites,current);
             if(snapshotStatus!=part_snapshot::Status::applied)return snapshotStatus==part_snapshot::Status::capacity?Status::capacity:snapshotStatus==part_snapshot::Status::allocation?Status::exhausted:snapshotStatus==part_snapshot::Status::missingWord?Status::missingMemory:Status::invalidState;
             status=publish(snapshotWrites);if(status!=Status::applied)return status;const unsigned currentY=program_context::partY(current);

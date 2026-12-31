@@ -5,6 +5,11 @@ corresponding TI2 processing. **That target is not complete.** The normal plugin
 still runs approximate paths; this checkpoint must not be packaged or described
 as a fallback-free engine.
 
+The [native voice graph caller](ti2-native-voice-graph.md) now joins primary
+source, OSC3, control/filter/output passes and actual graph return. Its initial
+4,096-visit independent-memory cohort passes 47,777,376 exact tracked-word
+checks. Normal streaming activation and engine-wide fallback removal remain open.
+
 The latest [source pipeline checkpoint](ti2-native-source-pipeline.md) connects
 cached-source replay, native envelope/LFO/matrix production, P72F preparation
 and canonical P430 source-vector execution in one Engine transaction, including

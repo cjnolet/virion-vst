@@ -5,7 +5,7 @@
 
 namespace virion::ti2::auxiliary_receivers {
 using Word=wave_cache::Word;using Space=wave_cache::Space;using I=std::int64_t;
-using Journal=dsp_lab::runtime::FixedWriteJournal<Word,unsigned,8192>;
+using Journal=dsp_lab::runtime::IndexedWriteJournal<Word,unsigned,8192>;
 enum class Status {applied,unsupportedCallback,invalidInput,missingWord,capacity};
 struct Input {unsigned callback=0,part=0,partY=0,valueAddress=0;Word accumulator=0,y0=0;};
 struct ModernStore {unsigned callback=0,address=0;bool expand=false,restoreR1=false;};

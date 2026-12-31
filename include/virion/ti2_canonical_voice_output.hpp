@@ -2,9 +2,9 @@
 #include "ti2_canonical_voice_saturation.hpp"
 namespace virion::ti2::canonical_filter {
 namespace detail {
-template<class Read,class Advance>struct OutputVisit:SaturationVisit<Read,Advance>{
- using Base=SaturationVisit<Read,Advance>;using Base::q;using Base::status;using Base::get;using Base::put;using Base::getAt;using Base::putAt;using Base::move;using Base::offset;using Base::post;using Base::word;using Base::hi;using Base::high;using Base::output;using Base::count;
- OutputVisit(const Read&r,const Advance&a,Journal&j,Registers&regs)noexcept:Base{r,a,j,regs}{}
+template<class Read,class Advance,class WriteJournal=Journal>struct OutputVisit:SaturationVisit<Read,Advance,WriteJournal>{
+ using Base=SaturationVisit<Read,Advance,WriteJournal>;using Base::q;using Base::status;using Base::get;using Base::put;using Base::getAt;using Base::putAt;using Base::move;using Base::offset;using Base::post;using Base::word;using Base::hi;using Base::high;using Base::output;using Base::count;
+ OutputVisit(const Read&r,const Advance&a,WriteJournal&j,Registers&regs)noexcept:Base{r,a,j,regs}{}
  bool drive()noexcept{
   q.b=I(getAt(Space::x,1,0x23))*unit;q.x1=0x400000;if(!q.b)return status==Status::applied;
   q.a=I(get(Space::y,0xb))*unit;q.x0=getAt(Space::y,4,-0x26);

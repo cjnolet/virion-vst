@@ -1,0 +1,113 @@
+{
+  "scope": "Native canonical voice graph; ordinary renderer fallback removal remains incomplete",
+  "dsp_lab_commit": "2e35916d3851c3bec6376e650f4eb9b99b56c6a6",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "qualified": {
+    "initial_graph": {
+      "visits": 4096,
+      "exact_checks": 47777376,
+      "max_word_error": 0,
+      "independent_retained_native_ram": true
+    },
+    "active_packed_graph": {
+      "visits_per_build": 4096,
+      "exact_checks_per_build": 47920900,
+      "replay_callbacks": 72768,
+      "packed_state_visits": 1368,
+      "builds": [
+        "O2",
+        "O1+UBSan"
+      ],
+      "max_word_error": 0,
+      "independent_retained_native_ram": true
+    },
+    "third_source_component": {
+      "visits_per_build": 8192,
+      "active_visits": 7600,
+      "exact_checks_per_build": 9587536,
+      "crossings": 696,
+      "refreshes": 1642,
+      "builds": [
+        "O2",
+        "O1+UBSan"
+      ],
+      "max_word_error": 0,
+      "independent_retained_native_ram": false,
+      "candidate_input": "original pre-visit RAM"
+    },
+    "new_native_contracts": {
+      "builds": [
+        "O2",
+        "O1+UBSan"
+      ],
+      "zero_processing_allocations": true,
+      "audio_pass_ordered_stores": [
+        8282,
+        8281,
+        8281
+      ],
+      "audio_pass_final_stores": [
+        2109,
+        2108,
+        2108
+      ],
+      "rollback": [
+        "missing word",
+        "capacity",
+        "outer ordered prefix"
+      ]
+    },
+    "full_native_gate": {
+      "command": "make -j6 all test",
+      "exit": 0,
+      "compiler_invocations": 209,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    "ordinary_renderer_compatibility": {
+      "reference": "7720060",
+      "bytes": 15360480,
+      "equal": true,
+      "scope": "Existing default render probe; compatibility only, not TI2 parity"
+    }
+  },
+  "private_receipt_sha256": {
+    "graph_initial": "8e1cf55505f55d8aa2b7064e2459c6533b0692ed512f5e32aeaa1da48c495a01",
+    "graph_active_packed_o2": "cf28f4dc6d3ec65bd2f920a6b7db19c74242a6132aff4236be5f2eb6caee7fd7",
+    "graph_active_packed_ubsan": "4f2d4d6d1698b4156cf2a150076226dd711a91922298f948bbc3c5ca06ca6106",
+    "third_o2": "75aeb1df9f3b51b59250eaae009c91b9ab3bccb53edd5949066859d25cb7a2f7",
+    "third_ubsan": "87ee8f3ea5e556d2c4a51aceb807e41d2e931e2b5932cb857f838bd765f75b39",
+    "new_units": "e65ac1ae1f1db4773b3819777414eb873fcad9b57d8ec46aab9b4f6a826c18a8",
+    "native_gate": "d3f9561817c6dfecc316a191dcc5b5d86f139f8c997922e5d26c87ae9d19f435",
+    "ordinary_renderer_compatibility": "a0be7338f0a4b48fdfe8ee230eda06e096cd88ea3484c0e943e5442f61ca7faa"
+  },
+  "source_sha256": {
+    "include/virion/engine.hpp": "d8d35bda604f4df205c6ae9823c3360771b5c6822273de6eae92a4926b7f5722",
+    "include/virion/ti2_canonical_third_source.hpp": "4031683ac4ee13411f220d08b7be8287b7d550d7a2056748dd831b589a94b59b",
+    "include/virion/ti2_canonical_voice_graph.hpp": "38aaa730d9774e9e3018631ff31c4b00932a8510c0a91e8250189ee6a59c6ce0",
+    "include/virion/ti2_canonical_voice_replay.hpp": "0a1850865c40471fdfabd1b4998a618af792bb09780deade73610f9c0c08180c",
+    "include/virion/ti2_canonical_voice_chain.hpp": "d4d34c0048b78e66281797905419594f0ece64d3cfc7384be055f26a33939e91",
+    "include/virion/ti2_primary_control_frontend.hpp": "167f46beffcb772845f6b10796127996ae205837e8206c1b0677cbf59e5c847a",
+    "include/virion/ti2_linked_allocation.hpp": "217537548a8e108dbbf1f9fbf017732a5d80a548aa83c9ccbed699e8a276f3b5",
+    "include/virion/ti2_source_bindings.hpp": "08677caee2da0d2567b8e67e5f1a4523112fe468824d8d572876cf02d9531793",
+    "tests/ti2_canonical_voice_graph_test.cpp": "334b9ddba435fa2f65bff32716ec6f3823ed575faa35fc19e3313779951c063a",
+    "tests/ti2_canonical_voice_replay_test.cpp": "91cf6907b4dcd3fe860bf5495aeb2e02888b6ad212dac5e839e515aa0f3d6e16",
+    "tests/ti2_canonical_third_source_test.cpp": "fa98e6a606b9b34cbe78c4395474bd4751946444778dfb248a46063ffb32a511",
+    "research/check_canonical_voice_graph.py": "bba2fea87b8e9de594296870657d8574dfa60161a4b4212359d0572042b811e6",
+    "research/check_canonical_third_source.py": "e32001db0f662d26217408411a565d3408ee905e1bb013e8e79b483ab75f874a"
+  },
+  "retained_failures": [
+    "Real 8192-store audio capacity failure",
+    "Initial template propagation compile error",
+    "600-second full-graph timeout",
+    "Indexed run stopped after 1024 passing visits to improve fixture RAM lookup",
+    "Full native compile gate: allocator/test journal policy type coupling; fixed without assertion or algorithm changes"
+  ],
+  "limits": [
+    "Only declared ordinary primary code epoch; other oscillator graphs/epochs remain",
+    "RAM and actual graph continuations are qualified, not all volatile firmware registers/flags/stack",
+    "Normal Engine::render still uses approximate paths",
+    "Cold startup, ordinary MIDI/graph ownership, quality/Unison, MAIN effects and host/wrapper integration remain",
+    "No full-preset sonic, hardware, ARM or device performance claim"
+  ]
+}

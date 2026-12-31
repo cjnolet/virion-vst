@@ -15,13 +15,13 @@ struct Registers {unsigned r1=0,r2=0,r3=0,r4=0;};
 enum class Status {applied,invalidInput,missingMemory,capacity};
 // A compiler visit borrows actual physical X RAM. Reads forward every earlier
 // staged store, including writes to its binding frame or the pointer cell.
-template<class Read,class Writable> class Access final {
+template<class Read,class Writable,class WriteJournal=Journal> class Access final {
 public:
- Access(const Read& read,const Writable& writable,Journal& writes)noexcept:read_(read),writable_(writable),writes_(writes){}
+ Access(const Read& read,const Writable& writable,WriteJournal& writes)noexcept:read_(read),writable_(writable),writes_(writes){}
  std::optional<Word> read(unsigned at)const noexcept{if(at>0xffffffu)return {};if(const auto v=writes_.latest(at))return v;const auto v=read_(at);return v&&word(*v)?v:std::nullopt;}
  bool write(unsigned at,Word value)noexcept{if(at>0xffffffu||!writable_(at)||!word(value)){status=Status::missingMemory;return false;}if(!writes_.stage(at,value)){status=Status::capacity;return false;}return true;}
  Status status=Status::missingMemory;
-private:const Read& read_;const Writable& writable_;Journal& writes_;
+private:const Read& read_;const Writable& writable_;WriteJournal& writes_;
 };
 // P57DA5. Arguments and template ports are read in their actual interleaved
 // order; a port with low19==0 consumes its argument but emits no binding pair.

@@ -11,6 +11,8 @@
 #include "ti2_canonical_primary_frontend.hpp"
 #include "ti2_canonical_source_cache.hpp"
 #include "ti2_canonical_primary_source.hpp"
+#include "ti2_canonical_third_source.hpp"
+#include "ti2_canonical_voice_graph.hpp"
 #include "ti2_matrix_target.hpp"
 #include "polyphony_budget.hpp"
 #include "arpeggiator.hpp"
@@ -1312,6 +1314,44 @@ public:
             ti2::canonical_primary::WordContext{input.m,input.n[6]},canonical,pending,next.source);
         if(source!=Source::applied)return source==Source::missingWord?Status::missingWord:source==Source::capacity?Status::capacity:source==Source::invalidAddress?Status::invalidAddress:source==Source::invalidInput?Status::invalidInput:Status::vectorUnavailable;
         writes=pending;result=next;return Status::applied;
+    }
+    // One actual voice-graph stage. The caller publishes its journal and
+    // dispatches the returned native graph continuation before the next stage.
+    // No firmware instruction decoder or ordinary-renderer substitute runs.
+    template<class Read,class ReadCode,class Advance>
+    ti2::canonical_voice_graph::Status stepTI2CanonicalVoiceGraph(
+            ti2::canonical_voice_graph::Entry entry,ti2::quality_owner::OscillatorCode sourceEpoch,
+            ti2::canonical_voice_graph::Registers& context,
+            const Read& read,const ReadCode& readCode,TI2CanonicalControlJournal& writes,
+            ti2::canonical_voice_graph::Result& result,const Advance& advance)const noexcept {
+        namespace Graph=ti2::canonical_voice_graph;using Status=Graph::Status;
+        if(!ti2CanonicalSourceInitializationConfigured())return Status::unprepared;
+        const auto* receiver=ti2CanonicalControls_.source->matrix.receiver();if(!receiver)return Status::unprepared;
+        switch(entry){
+        case Graph::Entry::source:{
+            const auto primary=[&](const auto& q,const auto& memory,auto& pending){
+                TI2CanonicalPrimaryVector output;
+                return renderTI2CanonicalPrimarySource(q,sourceEpoch,memory,readCode,pending,output,advance)==ti2::canonical_primary_frontend::Status::applied;
+            };
+            return Graph::begin(context,read,writes,result,advance,primary);
+        }
+        case Graph::Entry::additionalSource:{
+            const auto third=[&](const auto& q,const auto& memory,auto& pending){
+                ti2::canonical_third::Result output;
+                return ti2::canonical_third::process(ti2::canonical_primary::WordContext{q.m,q.n[6]},memory,readCode,pending,output)==ti2::canonical_third::Status::applied;
+            };
+            return Graph::additionalSource(context,read,writes,result,third);
+        }
+        case Graph::Entry::preparedSource:case Graph::Entry::firstPass:case Graph::Entry::additionalPass:
+            return Graph::audio(entry,context,read,writes,result,advance);
+        case Graph::Entry::afterFirst:case Graph::Entry::afterLater:{
+            const auto controls=[&](const auto& q,const auto& memory,auto& pending){ti2::canonical_voice_controls::Result output;
+                return serviceTI2CanonicalVoiceControls(q,memory,pending,output,advance)==ti2::canonical_voice_controls::Status::applied;};
+            return Graph::next(entry,*receiver,context,read,writes,result,advance,controls);
+        }
+        case Graph::Entry::returnGraph:return Graph::leave(context,read,writes,result);
+        }
+        return Status::unsupportedEntry;
     }
     const ti2::live_controls::CanonicalOwner* ti2CanonicalControls()const noexcept {
         return ti2CanonicalControls_?&*ti2CanonicalControls_:nullptr;
