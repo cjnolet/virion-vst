@@ -102,6 +102,29 @@ inline int64_t filterFloor(int64_t value,int64_t divisor) {
 inline int32_t filterWord(int64_t accumulator) {
     return int32_t(std::clamp(dsp_lab::sign_extend(uint64_t(accumulator)>>24,40),int64_t{-8388608},int64_t{8388607}));
 }
+inline std::array<int64_t,2> filterCutoffPairAccumulators(
+    const std::array<int32_t,64>& pairs,int32_t cutoff) noexcept {
+    constexpr int64_t unit=int64_t{1}<<23;
+    const int64_t coordinate=31*int64_t(std::clamp(cutoff,0,0x7fffff));
+    const auto index=size_t(coordinate/unit)*2;
+    const auto fraction=coordinate%unit;
+    return {unit*pairs[index]+fraction*(pairs[index+2]-pairs[index]),
+            unit*pairs[index+1]+fraction*(pairs[index+3]-pairs[index+1])};
+}
+// Classic Delay Color uses the same coefficient table as the voice filter
+// inserts. Keep both fractions until after the original signed transfers.
+inline std::array<int32_t,3> classicDelayColorWords(
+    const std::array<int32_t,64>& pairs,unsigned raw,int32_t rateOffset) noexcept {
+    const int signedRaw=int(std::min(raw,127u))-64;
+    const bool highpass=signedRaw>0;
+    constexpr int64_t unit=int64_t{1}<<23;
+    const auto cutoff=int32_t(signedRaw*98304+rateOffset+(highpass?0:unit));
+    const auto gain=filterCutoffPairAccumulators(pairs,cutoff);
+    const auto b0=highpass?gain[0]:gain[1];
+    return {int32_t(filterFloor(2*(gain[0]-gain[1]),unit)),
+            int32_t(filterFloor(highpass?-2*b0:2*b0,unit)),
+            int32_t(filterFloor(2*b0,unit))};
+}
 // The free, assignable LFO 2 → Filter 1 receiver truncates its waveform
 // to Q13, then rounds the bipolar depth product down in raw cutoff units.
 inline int32_t assignedLfo2Cutoff1Offset(double waveform,int depth) noexcept {

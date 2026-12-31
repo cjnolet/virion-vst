@@ -204,6 +204,7 @@ public:
     void setPresets(const ti2::EffectPresets& value) { extended_.setPresets(value);room_.setPresets(value); }
     void setTI2WaveShaperTables(const ti2::FilterTables& tables) {
         tiDistortion_.setWaveShaperTables(tables);
+        extended_.setClassicDelayColorTables(tables);
         room_.setFilterTables(tables);
     }
     void setTI2ClassicChorusRateCurve(const std::array<std::int32_t, 37>& decay) {
@@ -514,7 +515,11 @@ public:
             if(classicMono) {
                 // The imported carrier is .95*raw/127; the TI feedback is raw/128.
                 const auto feedback=c[delayFeedback]*(127.0/(128.0*.95));
-                const double input=.5*(result.left+result.right)+left*feedback;
+                const bool recoveredFeedback = extended_.hasClassicDelayColor() &&
+                    baseSettings_.delayMode <= 2;
+                const double sum = .5*(result.left+result.right)+(recoveredFeedback ? -left : left)*feedback;
+                const double input = extended_.hasClassicDelayColor()
+                    ? extended_.filterClassicDelayColor(sum) : sum;
                 delay_[0].write(input);delay_[1].write(input);
             } else {
                 delay_[0].write(result.left+right*c[delayFeedback]);

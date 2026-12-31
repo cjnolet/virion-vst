@@ -32,6 +32,11 @@ int main(int argc,char**argv){
  }
  auto runtime=std::make_unique<room::Runtime>();runtime->setPresets(resources);runtime->setFilterTables(filter);
  check(runtime->available(),"complete original resource admission");
+ check(runtime->target(0,0,false,1,120)==0,"original Room 0 free-time word at raw 0");
+ check(runtime->target(0,16,false,1,120)==1073742,"original Room 0 free-time word at raw 16");
+ check(runtime->target(0,32,false,1,120)==2147484,"original Room 0 free-time word at raw 32");
+ check(runtime->target(0,64,false,1,120)==4294968,"original Room 0 free-time word at raw 64");
+ check(runtime->target(0,127,false,1,120)==6039552,"original Room 0 free-time word at raw 127");
  check(runtime->target(2,2,true,.125,120)==768000,"clock target matches original VerbPad part readback");
  check(runtime->target(2,68,false,1,80)==resources.reverb[2].geometry[42]*512,"free target matches original SkyObserve part readback");
  check(!runtime->target(2,2,true,.125,120.5),"unqualified fractional host-tempo path stays unavailable");

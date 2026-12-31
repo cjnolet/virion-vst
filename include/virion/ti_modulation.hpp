@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <array>
 #include <cstdint>
 
@@ -68,6 +69,18 @@ inline constexpr double tiFilterOsc2PitchSemitones(std::int8_t depth) noexcept {
     const auto magnitude=unsigned(depth<0?-depth:depth);
     const double value=ti_modulation_detail::pitchDepthNumerator(magnitude,8)/128.;
     return depth < 0 ? -value : value;
+}
+
+// LFO1 applies twice the Matrix contribution to the saved depth
+// coordinate, then reads the signed pitch curve used by both fixed receivers.
+inline constexpr double tiLfo1PitchSemitones(std::int8_t savedDepth, double matrixOffset=0.) noexcept {
+    if (matrixOffset==0.) return .5*tiFilterOsc2PitchSemitones(savedDepth);
+    const double coordinate=std::clamp(64.+savedDepth+128.*matrixOffset,0.,127.);
+    const auto lower=static_cast<unsigned>(coordinate);
+    const auto a=.5*tiFilterOsc2PitchSemitones(static_cast<std::int8_t>(int(lower)-64));
+    if (lower==127) return a;
+    const auto b=.5*tiFilterOsc2PitchSemitones(static_cast<std::int8_t>(int(lower)-63));
+    return a+(coordinate-lower)*(b-a);
 }
 
 // The fixed LFO 3 pitch destinations use the same curve with separate

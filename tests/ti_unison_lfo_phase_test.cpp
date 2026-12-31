@@ -130,14 +130,22 @@ int main() {
         check(render(p)!=baseline,"native-authored matrix routes also consume linked phase");
         check(render(p)==render(p,37),"native-authored linked clocks preserve callback partitions");
     }
-    {
-        auto p=fixture();p.tiModulation.slots[0]={33,{{61,0,0}},{{32,0,0}}};
-        auto e=std::make_unique<Engine>();check(e->setPatch(p),"matrix phase receiver loads");e->prepare(48000);
-        e->noteOn(60,100);std::array<float,256> l{},r{};e->render(l.data(),r.data(),l.size());
-        const auto difference=e->presetLaneLfoPhaseForAudit(0,1,0)-e->presetLaneLfoPhaseForAudit(0,0,0);
-        // Source 33 is Constant 10%; amount32 contributes .05 of the
-        // signed half-cycle carrier, i.e. .025 of a complete cycle.
-        check(std::abs(difference-std::floor(difference)-.025)<1e-12,"matrix destination61 applies the linked phase carrier");
+    for (auto source : {32,33}) {
+        auto p = fixture();
+        p.tiModulation.slots[0] = {std::uint8_t(source),{{61,0,0}},{{32,0,0}}};
+        auto e = std::make_unique<Engine>();
+        check(e->setPatch(p),"matrix phase receiver loads");
+        e->prepare(48000);
+        e->noteOn(60,100);
+        std::array<float,256> l{},r{};
+        e->render(l.data(),r.data(),l.size());
+        const auto difference = e->presetLaneLfoPhaseForAudit(0,1,0)-e->presetLaneLfoPhaseForAudit(0,0,0);
+        // The measured source word at amount 32 contributes a quarter of
+        // its normalized value to the linked lane phase in complete cycles.
+        const double sourceWord = source==32 ? 83456. : 838656.;
+        const double expected = sourceWord / 33554432.;
+        check(std::abs(difference-std::floor(difference)-expected)<1e-12,
+              "matrix destination61 applies the fixed-point constant to the linked phase carrier");
     }
     auto p=fixture(96,4);auto engine=std::make_unique<Engine>();engine->prepare(48000);check(engine->setPatch(p),"lifecycle fixture loads");
     engine->noteOn(60,100);std::array<float,256> left{},right{};engine->render(left.data(),right.data(),left.size());

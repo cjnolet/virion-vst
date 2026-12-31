@@ -1,4 +1,5 @@
 #pragma once
+#include "ti2_filter.hpp"
 #include <dsp_lab/runtime_filters.hpp>
 #include "effects_common.hpp"
 #include "patch.hpp"
@@ -207,6 +208,35 @@ public:
         if(active(EffectModule::delay))delayPhase_=fract(delayPhase_+settings_.delayModRateHz/rate_);
         return {result[0],result[1]};
     }
+    void setClassicDelayColorTables(const ti2::FilterTables& tables) {
+        classicColorTablesLoaded_=tables.hasFullVoiceSaturation;
+        classicColorPairs_=tables.voiceSaturationFilter;
+        classicColorRateOffsets_={tables.voiceSaturationRateCompensation[1],
+                                  tables.voiceSaturationRateCompensation[3]};
+        classicColorCached_=-2.;
+        classicColorInput_=classicColorOutput_=0.;
+    }
+    bool hasClassicDelayColor()const noexcept {
+        return classicColorTablesLoaded_ && (rate_==48000. || rate_==44100.);
+    }
+    double filterClassicDelayColor(double input) {
+        if(settings_.delayColor!=classicColorCached_) {
+            classicColorCached_=settings_.delayColor;
+            const double coordinate=std::clamp(64.*(1.+settings_.delayColor),0.,127.);
+            const auto left=std::min(126u,unsigned(coordinate));
+            const auto rateOffset=classicColorRateOffsets_[rate_==44100.];
+            const auto first=ti2::classicDelayColorWords(classicColorPairs_,left,rateOffset);
+            const auto second=ti2::classicDelayColorWords(classicColorPairs_,left+1,rateOffset);
+            for(unsigned i=0;i<3;++i)
+                classicColorCoefficients_[i]=blend(double(first[i]),double(second[i]),coordinate-left)/8388608.;
+        }
+        const auto& c=classicColorCoefficients_;
+        const double output=dsp_lab::runtime::biquadValue<dsp_lab::runtime::BiquadArithmetic::sequential>(
+            input,c[2],c[1],0.,-c[0],0.,classicColorInput_,0.,classicColorOutput_,0.);
+        classicColorInput_=input;
+        classicColorOutput_=std::abs(output)<1e-30 ? 0. : output;
+        return output;
+    }
     // The legacy adapter retains its mix/size/damping smoothers, while all
     // room selections now consume the same recovered profile resource.
     Stereo processTIReverb(Stereo input,double size,double damping,double mix) {
@@ -238,6 +268,7 @@ public:
         case EffectModule::phaser:phaserState_={};phaserPrevious_={};phaserPhase_=0;break;
         case EffectModule::delay:
             for(auto& d:delay_)d.reset();for(auto& f:delayTone_)f.reset();
+            classicColorInput_=classicColorOutput_=0.;
             delayLow_={};delayPrevious_={delayL_,delayR_};delayPhase_=0;break;
         case EffectModule::reverb:
             for(auto& d:predelay_)d.reset();
@@ -289,6 +320,7 @@ public:
             for(auto* group:{&reverb_,&diffuser_})for(auto& c:*group)for(auto& d:c)d.reset();
         }
         if(clearDelayBuffers)delayStateDirty_=false;
+        classicColorInput_=classicColorOutput_=0.;classicColorCached_=-2.;
         legacyClockedReverbIngress_=false;
         resetVariSlope();
         for(auto& c:eq_)for(auto& b:c)b.reset();
@@ -722,6 +754,11 @@ private:
     std::array<FilterStage,2> variSlopePeak_{};
     unsigned variSlopeStages_=1;
     double variSlopeFraction_=0,variSlopePeakGain_=0;
+    double classicColorInput_=0.,classicColorOutput_=0.,classicColorCached_=-2.;
+    bool classicColorTablesLoaded_=false;
+    std::array<std::int32_t,64> classicColorPairs_{};
+    std::array<std::int32_t,2> classicColorRateOffsets_{};
+    std::array<double,3> classicColorCoefficients_{};
     bool sendCurve_=false,delayStateDirty_=false;std::array<std::int32_t,33> sendSustain_{};
     std::array<double,2> delaySend_{},reverbSend_{};
     double delaySendMix_=0;

@@ -11,6 +11,15 @@ using allocation_probe::trackAllocations;
 using allocation_probe::allocations;
 
 namespace {
+static_assert(virion::tiLfo1PitchSemitones(63)==32.);
+static_assert(virion::tiLfo1PitchSemitones(-64)==-32.);
+static_assert(virion::tiLfo1PitchSemitones(16, .0625)==.8125);
+static_assert(virion::tiLfo1PitchSemitones(16,-.0625)==.09375);
+static_assert(virion::tiLfo1PitchSemitones(0, .03125)==.046875);
+static_assert(virion::tiLfo1PitchSemitones(0,-.03125)==-.046875);
+static_assert(virion::tiLfo1PitchSemitones(0,.00390625)==.005859375);
+static_assert(virion::tiLfo1PitchSemitones(61,.125)==32.);
+static_assert(virion::tiLfo1PitchSemitones(-61,-.125)==-32.);
 void check(bool ok, const char* message) {
     if (!ok) { std::cerr << "FAIL: " << message << '\n'; std::exit(1); }
 }

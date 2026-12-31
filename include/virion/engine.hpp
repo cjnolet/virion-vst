@@ -251,7 +251,7 @@ public:
         setChannelVolume(channelVolumeInput_);
         effects_.setTI2ClassicChorusRateCurve(tables.decay);
         refreshTI2EffectSends();
-        if(ti2SectionGain_ || patch_.ti2OscillatorMix || tiLfo3TrianglePitchDepth_!=0. || patch_.tiModulation.enabled)setTargets(false);
+        if(ti2SectionGain_ || patch_.ti2OscillatorMix || tiLfo3ClassicPitchDepth_!=0. || patch_.tiModulation.enabled)setTargets(false);
         return true;
     }
     // Explicit, instance-local comparison override for the main/sub route,
@@ -3763,9 +3763,9 @@ private:
             !patch_.oscillatorSync && patch_.fmMode==FmMode::off && !patch_.ti2HyperSaw[0] && !patch_.ti2HyperSaw[1] &&
             patch_.oscillator1!=Waveform::wavetable && patch_.oscillator2!=Waveform::wavetable &&
             settings.classicFmAmount==0 && settings.filterFmDepth==0 && settings.velocityFmDepth==0 &&
-            !lfo3.envelope && tiLfoWave(2)==LfoWave::triangle;
+            !lfo3.envelope && (tiLfoWave(2)==LfoWave::triangle || tiLfoWave(2)==LfoWave::square);
         const auto lfo3Amount=unsigned(std::max(0,int(lfo3.amount)));
-        tiLfo3TrianglePitchDepth_=classicPitchLfo?tiLfo3TrianglePitchSemitones(lfo3Amount)/12.:0.;
+        tiLfo3ClassicPitchDepth_=classicPitchLfo?tiLfo3TrianglePitchSemitones(lfo3Amount)/12.:0.;
         const int panDepth=settings.enabled?settings.lfo2Depths[4]:0;
         // The A90 setter uses the same signed interpolation as the TI filter controls.
         tiLfo2PanDepth_ = patch_.ti2PitchControls?
@@ -4003,12 +4003,15 @@ private:
         case 20: return filterEnv;
         case 24: return voice.velocity;
         case 25: return voice.releaseVelocity;
-        case 26: return std::clamp((voice.note - 60.) / 60., -1., 1.);
+        // The original note word is Q16. The source doubles it around
+        // MIDI 60 and the Matrix publication clears the bottom nine bits.
+        case 26: return std::clamp((voice.note - 60.) / 64., -1., 8388096./8388608.);
         case 27: return voice.tiRandom;
         // TI Arp Input is centered on step velocity 64. Idle carries raw zero.
         case 28: return arpMatrix*(127./64.)-1.;
-        case 32: return .01;
-        case 33: return .1;
+        // Original signed 24-bit values held by the prepared Matrix sources.
+        case 32: return 83456./8388608.;
+        case 33: return 838656./8388608.;
         case 38: return env[0];
         case 39: return env[1];
         default: return 0.;
@@ -4063,8 +4066,11 @@ private:
             const bool fullSplitSpreadWheel=slot.source==3 && destination==60 && usesRecoveredSplitPan(patch_);
             // These original depth writers expand their positive endpoint.
             const auto amount=slot.amounts[leg];
-            const double baseDepth=amount==63 && (fullSyncPressure || fullNoiseLfo || fullSplitSpreadWheel)
-                ? 1. : amount/64.;
+            const bool fullPitchDepth = setup.enabled && patch_.ti2PitchControls &&
+                ti2OscillatorsLoaded_ && ti2Oscillators_.hasRawPitch &&
+                (destination==9 || destination==14);
+            const double baseDepth=amount==63 && fullPitchDepth ? 8388607./8388608. :
+                amount==63 && (fullSyncPressure || fullNoiseLfo || fullSplitSpreadWheel) ? 1. : amount/64.;
             const auto depth=std::clamp(baseDepth+amountOffsets[address],-1.,1.);
             auto source=sources[row];
             if(destination==1 && !patch_.ti2PatchVolumeControls && slot.source>=3 && slot.source<=18) {
@@ -4073,7 +4079,10 @@ private:
                 // original unexpanded notification, alongside the TI Q23 word.
                 source=controller?controller->rawQ16/(127.*65536.):0.;
             }
-            const auto contribution=source*depth;
+            // Bipolar LFO 3 and Arp Input span one coarse step per depth
+            // unit at the recovered direct oscillator pitch receivers.
+            const double pitchSourceScale = fullPitchDepth && (slot.source==23 || slot.source==28) ? .5 : 1.;
+            const auto contribution=source*depth*pitchSourceScale;
             // These receivers add a signed depth to the raw filter control.
             const bool rawCutoff=(slot.source==28 && destination==24) ||
                 (recoveredControls && (destination==24 || destination==25) &&
@@ -4147,7 +4156,28 @@ private:
             const auto& values = i ? setup.lfo2Depths : setup.lfo1Depths;
             return std::clamp((setup.enabled ? values[n]/64. : 0.) + offsets[id], -1., 1.);
         };
-        offsets[9] += l1 * depth(0,0,45); offsets[14] += l1 * depth(0,1,46);
+        const auto pitchDepth = [&](unsigned source, unsigned destination) {
+            if (setup.enabled && patch_.ti2PitchControls)
+                return tiLfo1PitchSemitones(setup.lfo1Depths[source],offsets[destination])/12.;
+            return depth(0,source,destination);
+        };
+        if (setup.enabled && patch_.ti2PitchControls && ti2OscillatorsLoaded_ &&
+            ti2Oscillators_.hasRawPitch) {
+            for (unsigned source = 0; source < 2; ++source) {
+                auto& offset = offsets[source == 0 ? 9 : 14];
+                if (offset == 0.) continue;
+                const auto& table = ti2Oscillators_.classicCoarseTune;
+                const auto raw = patch_.ti2CoarseRaw[source];
+                const double coordinate = std::clamp(raw + 128.*offset,16.,112.);
+                const auto lower = static_cast<unsigned>(coordinate);
+                const auto first = ti2::classicTuningWord(lower,table);
+                const auto second = ti2::classicTuningWord(lower+1,table);
+                const auto base = ti2::classicTuningWord(raw,table);
+                offset = (first-base+(coordinate-lower)*(second-first))/(131072.*12.);
+            }
+        }
+        offsets[9] += l1*pitchDepth(0,45);
+        offsets[14] += l1*pitchDepth(1,46);
         const bool tiClassic1=patch_.ti2ClassicPulseWidth && !patch_.ti2HyperSaw[0] &&
             patch_.oscillator1!=Waveform::wavetable;
         const bool tiClassic2=patch_.ti2ClassicPulseWidth && !patch_.ti2HyperSaw[1] &&
@@ -4192,12 +4222,15 @@ private:
         const auto lfo3Target = lfo3.destination;
         if (lfo3Target < 3) {
             double pitch=fixed;
-            if(tiLfo3TrianglePitchDepth_!=0. && offsets[58]==0.) {
+            if(tiLfo3ClassicPitchDepth_!=0. && offsets[58]==0. && tiLfoWave(2)==LfoWave::square) {
+                // The physical square shares the measured fixed pitch-depth curve.
+                pitch=l3*tiLfo3ClassicPitchDepth_;
+            } else if(tiLfo3ClassicPitchDepth_!=0. && offsets[58]==0.) {
                 const auto phase=renderLane_<maxUnisonVoicesPerNote?voice.tiLfo[2].phase():
                     (tiLfoShared(2)?lfos_[2].phase():voice.tiLfo[2].phase());
                 const auto waveform=tiLfo3TriangleWord(ti2::oscillatorPhaseWord(phase))/4194304.;
                 const auto fade=lfo3.fade?std::min(1.,voice.lfoAge[2]/(4.*lfo3.fade/127.)):1.;
-                pitch=waveform*fade*tiLfo3TrianglePitchDepth_;
+                pitch=waveform*fade*tiLfo3ClassicPitchDepth_;
             }
             if (lfo3Target < 2) offsets[9] += pitch;
             if (lfo3Target > 0) offsets[14] += pitch;
@@ -4367,7 +4400,8 @@ private:
         }
         // Keep authored continuous rates and unqualified receiver topologies
         // on their existing path. All curve work stays outside rendering.
-        if(ti2TablesLoaded_ && tiLfo3TrianglePitchDepth_>0. && ti.lfos[2].destination<3 &&
+        if(ti2TablesLoaded_ && tiLfo3ClassicPitchDepth_>0. && tiLfoWave(2)==LfoWave::triangle &&
+           ti.lfos[2].destination<3 &&
            !ti.lfo3Sync && !ti.lfos[2].keyFollow && !tiLfoRateModulated_[2]) {
             const bool otherReceivers=std::any_of(ti.slots.begin(),ti.slots.end(),[](const auto& slot) {
                 return slot.source==23 || slot.source==31;
@@ -5137,7 +5171,7 @@ private:
     double tiOsc2FilterPitchSemitones_ = 0., tiVelocityPulseWidth_ = 0., tiLfo2PanDepth_ = 0.;
     std::array<double,2> preparedClassicLfoRateScale_{{1.,1.}};
     std::array<std::array<double,128>,2> preparedClassicLfoKeyRatio_{};
-    double tiLfo1ClassicWidthDepth_=0.,tiLfo2ClassicShapeDepth_=0.,tiLfo3TrianglePitchDepth_=0.,preparedLfo3Rate_=0.;
+    double tiLfo1ClassicWidthDepth_=0.,tiLfo2ClassicShapeDepth_=0.,tiLfo3ClassicPitchDepth_=0.,preparedLfo3Rate_=0.;
     HeldKeys heldKeys_;
     std::size_t previousVoice_ = std::numeric_limits<std::size_t>::max();
     double previousNotePitch_ = -1.;

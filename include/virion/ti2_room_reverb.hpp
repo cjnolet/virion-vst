@@ -200,7 +200,9 @@ public:
    a=filterFloor(a,int64_t{1}<<24);
   } else {
    if(rawTime && !resources_.hasRoomClock)return {};
-   a=filterFloor(int64_t(std::min(rawTime,127u))*65536*resources_.roomTimeRate48k[0],1048576);
+   // The original free-time receiver uses a doubled multiply and ASL2,
+   // then transfers the high word from the 24-bit fractional accumulator.
+   a=filterFloor(int64_t(std::min(rawTime,127u))*65536*resources_.roomTimeRate48k[0],2097152);
   }
   return int32_t(std::clamp(a,int64_t{0},std::min(maximum,int64_t{8388607})));
  }

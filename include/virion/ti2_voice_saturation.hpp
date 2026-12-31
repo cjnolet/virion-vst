@@ -81,14 +81,7 @@ struct VoiceSaturationFilterCoefficients {
 inline VoiceSaturationFilterCoefficients voiceSaturationFilterCoefficients(
     const std::array<int32_t,64>& cutoffPairs,int32_t cutoffInput,bool highpass) noexcept {
     constexpr int64_t unit=int64_t{1}<<23;
-    const int64_t coordinate=31*int64_t(std::clamp(cutoffInput,0,0x7fffff));
-    const auto index=size_t(coordinate/unit)*2;
-    const auto fraction=coordinate%unit;
-    const auto interpolate=[&](size_t i) {
-        return unit*cutoffPairs[i]+fraction*(cutoffPairs[i+2]-cutoffPairs[i]);
-    };
-    const auto high=interpolate(index);
-    const auto low=interpolate(index+1);
+    const auto [high,low]=filterCutoffPairAccumulators(cutoffPairs,cutoffInput);
     return {int32_t(filterFloor(highpass?high:low,unit)),
             int32_t(filterFloor(high-low,unit))};
 }
