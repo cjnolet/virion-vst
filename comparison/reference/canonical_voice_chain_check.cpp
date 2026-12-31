@@ -17,7 +17,7 @@ int main(int argc,char**argv){try{
  const auto read=[&](f::Space s,unsigned at)->std::optional<f::Word>{return at<=0xbffff?std::optional<f::Word>(get(s,at)):std::nullopt;};
  std::mt19937 rng(100006);const auto word=[&](){return f::Word(dsp_lab::sign_extend(rng()&0xffffffu,24));};
  std::uint64_t checks=0,scenarios=0;
- for(unsigned kind=0;kind<2;++kind)for(unsigned test=0;test<1024;++test){
+ for(unsigned kind=0;kind<3;++kind)for(unsigned test=0;test<1024;++test){
   const unsigned physical=0x50+(test%55)*0x32,expanded=0x45c80+59*(test%55),part=test%2?0x72040:0xc40,partY=part+(part>=0x4000?0x169:0);
   const unsigned frames=64u<<(test%2);f::Registers context;
   context.r={{physical,part,0x4567,0x1234,partY,0x9999,0xc00u,0x8888}};context.m.fill(0xffffff);context.n.fill(0x41);context.n[6]=2;
@@ -32,7 +32,7 @@ context.m[6]=test%2?0xffffff:frames-1;
   for(unsigned offset=0;offset<0x130;++offset){initialize(f::Space::x,context.r[1]+offset,word());initialize(f::Space::y,context.r[4]+offset,word());}
   initialize(f::Space::x,context.r[1]-8,word());
   initialize(f::Space::x,0x484b5,word());initialize(f::Space::x,0x484b7,word());initialize(f::Space::y,0x4847a,word());
-  const unsigned callback=kind?0x56465:0x5643a;
+  const unsigned callback=kind==0?0x5643a:kind==1?0x56465:0x56430;
   context.r[2]=expanded;context.n[2]=0x24;
   initialize(f::Space::x,context.r[1]+0x23,test%17?word():0);
   initialize(f::Space::x,context.r[1]+0x20,test%3?0xa92:0x50201);
@@ -78,8 +78,15 @@ context.m[6]=test%2?0xffffff:frames-1;
   initialize(f::Space::x,part+0x26,0x40000);initialize(f::Space::y,partY+0x26,int((test%128)<<16));initialize(f::Space::x,part+0x27,0x200000);
   for(unsigned site:{0x500b0u,0x500b4u,0x500b8u,0x500bdu}){dsp.memWriteP(site,site==0x500bd?0x565a00:0);remember(f::Space::x,site);}
   const auto advance=[&](unsigned at,int displacement,unsigned modifier)->std::optional<unsigned>{return dsp_lab::runtime::advanceDsp56300Address24(at,displacement,modifier,dsp_lab::runtime::AddressDirection::add);};
+  if(kind==2){
+   context.m[6]=frames-1;
+   initialize(f::Space::y,0x55fd9,int(frames));initialize(f::Space::y,0x46ac2,test%3?word():0);
+   initialize(f::Space::x,part+0x13,test%11?word():0);initialize(f::Space::y,partY+0x13,test%5?int(rng()&0x7fffff):0x400000);
+   initialize(f::Space::x,part+9,test%7?0x700:0x6bc);
+   for(unsigned i=0;i<frames+4;++i)initialize(f::Space::x,0x4c000+i,word());
+  }
   f::Journal writes;auto candidate=context;
-  v::Result output;const auto result=v::process(kind?v::Entry::additionalPass:v::Entry::firstPass,candidate,read,writes,output,advance);
+  v::Result output;const auto result=v::process(v::Entry(callback),candidate,read,writes,output,advance);
   if(result!=f::Status::applied){std::cerr<<"native rejection kind="<<kind<<" test="<<test<<" status="<<int(result)<<'\n';return 1;}
   for(std::size_t i=0;i<writes.size();++i){const auto&e=*writes.at(i);expected[e.address]=e.value;}
   wr(Reg_SR,0);wr(Reg_SP,0);wr(Reg_SC,0);for(unsigned i=0;i<8;++i){wr(EReg(Reg_R0+i),context.r[i]);wr(EReg(Reg_M0+i),context.m[i]);wr(EReg(Reg_N0+i),context.n[i]);}
@@ -93,5 +100,5 @@ context.m[6]=test%2?0xffffff:frames-1;
   for(unsigned i=0;i<2;++i){const auto actual=accumulator(i?Reg_B:Reg_A),wanted=i?candidate.b:candidate.a;++checks;if(actual!=wanted){std::cerr<<"accumulator kind="<<kind<<" test="<<test<<" index="<<i<<" native="<<std::hex<<wanted<<" original="<<actual<<" control="<<get(f::Space::y,0x46ace)<<" sr="<<reg(Reg_SR)<<" cut="<<get(f::Space::y,0x46aca)<<" res="<<get(f::Space::y,0x46acc)<<" gain="<<get(f::Space::y,0x46acd)<<" balance="<<get(f::Space::y,0x46ace)<<'\n';return 1;}}
   ++scenarios;
  }
- std::cout<<"PASS actual5643A/56465 joined drive-filter-saturation-filter-output segments scenarios="<<scenarios<<" exact_checks="<<checks<<" max_error=0\n";
+ std::cout<<"PASS actual56430/5643A/56465 joined drive-filter-saturation-filter-output segments scenarios="<<scenarios<<" exact_checks="<<checks<<" max_error=0\n";
 }catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}}

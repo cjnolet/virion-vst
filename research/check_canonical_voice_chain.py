@@ -22,10 +22,12 @@ def main():
     root = Path(__file__).resolve().parents[1]
     frozen = [root / p for p in (
         'Makefile',
+        'research/extract_effect_presets.py',
         'include/virion/ti2_canonical_voice_chain.hpp',
         'include/virion/ti2_canonical_filter_voice.hpp',
         'include/virion/ti2_canonical_voice_output.hpp',
         'include/virion/ti2_canonical_voice_saturation.hpp',
+        'include/virion/ti2_canonical_voice_noise.hpp',
         'include/virion/ti2_canonical_classic_filter.hpp',
         'include/virion/ti2_canonical_registers.hpp',
         'include/virion/ti2_analog.hpp',
@@ -37,7 +39,7 @@ def main():
         'tests/ti2_canonical_voice_chain_test.cpp',
         'research/check_canonical_voice_chain.py')]
     before = {str(p.relative_to(root)): sha256(p) for p in frozen}
-    report = dict(scope='Actual uncut 5643A/56465 drive/filter1/saturation/filter2/output segments to original continuations; source/control scheduling remains caller-owned',
+    report = dict(scope='Actual uncut 56430/5643A/56465 excitation/noise/drive/filter1/saturation/filter2/output segments to original continuations; source/control scheduling remains caller-owned',
                   source_sha256=before, runs=[], ubsan=args.ubsan)
     try:
         with audio_workspace() as scratch:

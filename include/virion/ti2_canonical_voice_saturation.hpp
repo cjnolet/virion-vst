@@ -72,8 +72,12 @@ template<class Read,class Advance>struct SaturationVisit:ClassicVisit<Read,Advan
   const auto a=word(q.a),b=word(q.b);q.a=I(q.x0)*unit;q.x0=a;q.b=I(q.y0)*unit;q.y0=b;q.a+=2*I(q.x0)*q.y1;q.b+=2*I(q.y1)*q.y0;return status==Status::applied;
  }
  bool filterSource(bool highpass)noexcept{
+  if(highpass){q.y0=word(q.a);q.a-=q.b;}else{q.a-=q.b;q.y0=word(q.b);}q.y1=word(q.a);q.b=I(q.x1)*unit;
+  return filterPairs(highpass);
+ }
+ bool filterPairs(bool highpass)noexcept{
   const auto pairs=count(0x4856e,2);if(!pairs)return false;
-  if(highpass){q.y0=word(q.a);q.a-=q.b;}else{q.a-=q.b;q.y0=word(q.b);}q.y1=word(q.a);q.b=I(q.x1)*unit;q.a=I(pairs-1)*unit;q.b=dsp_lab::runtime::detail::floorShiftI64<1>(q.b);q.r[2]=q.r[6];q.r[5]=pairs-1;scaled=true;
+  q.a=I(pairs-1)*unit;q.b=dsp_lab::runtime::detail::floorShiftI64<1>(q.b);q.r[2]=q.r[6];q.r[5]=pairs-1;scaled=true;
   q.a=(highpass?-2:2)*I(q.y0)*q.x0;q.x1=post(Space::x,6,1);q.a+=2*I(q.x1)*q.y0;q.x0=word(q.b);q.a+=2*I(q.x0)*q.y1;q.x0=post(Space::x,6,1);
   q.b=2*I(q.y0)*q.x0;const auto a=word(q.a);q.b+=(highpass?-2:2)*I(q.x1)*q.y0;q.x1=a;q.b+=2*I(q.y1)*q.x1;q.x1=post(Space::x,6,1);
   for(unsigned row=0;row<pairs-1;++row){

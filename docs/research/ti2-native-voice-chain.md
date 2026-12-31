@@ -1,7 +1,9 @@
 # Native TI2 joined voice chain
 
 `ti2_canonical_voice_chain.hpp` executes the recovered first-pass and
-additional-pass voice segments as one native transaction. It joins voice
+additional-pass voice segments as one native transaction. The new
+`Entry::preparedSource` begins before excitation/noise and joins their real
+processing and first-vector setup into the same transaction. It joins voice
 drive, Filter 1, saturation, Filter 2 and vector output, including Split and
 the Moog dispatch already implemented by their component kernels. Register
 restoration, scratch, histories, writes and external-memory aliases propagate
@@ -25,10 +27,11 @@ DSP components. The fixture authors the existing Moog self-modified output
 sites as in the component reference checks. The comparison stops independently
 at the set of real exits and checks that the native continuation agrees.
 
-Final optimized and undefined-behavior-sanitized runs each passed:
+The initial implementation qualified 2,048 downstream-only scenarios. The
+extended optimized and undefined-behavior-sanitized runs each passed:
 
-- 2,048 scenarios, RNG seed 100006.
-- 9,853,838 exact tracked-memory and register checks, maximum error zero.
+- 3,072 scenarios, RNG seed 100006.
+- 14,759,880 exact tracked-memory and register checks, maximum error zero.
 - 64/128 frame vectors, all 55 physical identities, internal/external parts.
 - Classic/Moog filtering, Split, twelve saturation dispatches, nonzero PART+93
   routing, pending aliases and both later-pass/finished continuations.
@@ -56,7 +59,7 @@ files use DSP Lab workspaces and are removed on success or failure. Private
 receipts for this implementation live in `private/native-audio-graph/`.
 
 The complete native `make -j6 all test` gate also passed against the final
-source hashes (199 compiler invocations), including engine audio/lifecycle/
+source hashes (200 compiler invocations), including engine audio/lifecycle/
 allocation tests, canonical completion tests, CLI and effect extraction tests.
 An earlier `-j4` run reached its 600-second time limit during behavioral
 testing; it remains an incomplete run, not a pass. The final run used an
@@ -66,9 +69,12 @@ testing; it remains an incomplete run, not a pass. The final run used an
 
 This is a recovered DSP composition boundary, not activation of a complete
 TI2 renderer. Ordinary Engine playback still uses existing approximations.
-The executing caller must prepare the real source/excitation/noise/control
-vector, continue additional-pass scheduling and publish the transaction into
+The executing caller must prepare the real oscillator/control vector,
+continue additional-pass scheduling and publish the transaction into
 the canonical graph. The returned continuation is an actual executing boundary;
-it is not a successful claim that its body ran. MAIN effects, startup and
+it is not a successful claim that its body ran. Excitation/noise and first-vector setup now execute inside the new
+prepared-source entry. The four recovered vector scheduling routines are also
+available separately; this does not supply the remaining envelope/control
+services called between voice passes. MAIN effects, startup and
 program/held-note graph lifecycle also require their own native integration.
 Full-preset sound parity and removal of **all** engine fallbacks remain open.

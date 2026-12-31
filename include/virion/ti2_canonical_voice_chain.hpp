@@ -1,17 +1,17 @@
 #pragma once
-#include "ti2_canonical_voice_output.hpp"
+#include "ti2_canonical_voice_noise.hpp"
 
 namespace virion::ti2::canonical_voice_chain {
 using Word=canonical_filter::Word;using I=canonical_filter::I;using Space=canonical_filter::Space;
 using Registers=canonical_filter::Registers;using Journal=canonical_filter::Journal;using Status=canonical_filter::Status;
-enum class Entry:unsigned {firstPass=0x5643a,additionalPass=0x56465};
+enum class Entry:unsigned {preparedSource=0x56430,firstPass=0x5643a,additionalPass=0x56465};
 struct Result {
  unsigned nextEntry=0;
  bool filtersExecuted=false;
 };
 namespace detail {
-template<class Read,class Advance>struct Chain:canonical_filter::detail::OutputVisit<Read,Advance> {
- using Base=canonical_filter::detail::OutputVisit<Read,Advance>;
+template<class Read,class Advance>struct Chain:canonical_filter::detail::NoiseVisit<Read,Advance> {
+ using Base=canonical_filter::detail::NoiseVisit<Read,Advance>;
  using Base::q;using Base::status;using Base::get;using Base::getAt;using Base::word;
  Chain(const Read& read,const Advance& advance,Journal& writes,Registers& registers)noexcept:Base{read,advance,writes,registers}{}
  static constexpr I unit=I{1}<<24;
@@ -20,6 +20,12 @@ template<class Read,class Advance>struct Chain:canonical_filter::detail::OutputV
   q.r[1]=program_context::bits(get(Space::x,0));q.r[4]=program_context::bits(get(Space::y,0));
  }
  bool execute(Entry entry,Result& result)noexcept {
+  if(entry==Entry::preparedSource){
+   part(true);if(status!=Status::applied||!this->excitation())return false;
+   q.r[1]=program_context::bits(get(Space::x,0));q.r[4]=program_context::bits(get(Space::y,0));
+   if(status!=Status::applied||!this->noise())return false;
+   if(!this->schedule(0x530e1))return false;
+  }
   part(true);if(status!=Status::applied||!this->drive())return false;
   q.a=I(getAt(Space::x,1,0x93))*unit;if(status!=Status::applied)return false;
   if(q.a){
@@ -43,7 +49,7 @@ template<class Read,class Advance>struct Chain:canonical_filter::detail::OutputV
    result.filtersExecuted=true;
   }
   part(false);q.r[2]=program_context::bits(get(Space::y,2));if(status!=Status::applied||!this->vector())return false;
-  if(entry==Entry::firstPass){
+  if(entry!=Entry::additionalPass){
    q.a=I(q.r[6])*unit;if(q.a<I(0xc00)*unit){status=Status::invalidAddress;return false;}
    q.a=I(get(Space::y,0x48570))*unit;result.nextEntry=q.a?0x5645c:0x56482;
   }else{
@@ -53,15 +59,16 @@ template<class Read,class Advance>struct Chain:canonical_filter::detail::OutputV
  }
 };
 } // namespace detail
-// Actual5643A..5645B or56465..56481, including51422/51430 routing. Input is the executing source/noise
-// vector and canonical context; no normalized float bus, invented gain or
+// Actual56430/5643A..5645B or56465..56481, including51422/51430 routing.
+// preparedSource also executes excitation, noise mixing and530E1 setup.
+// Input is the executing oscillator vector and canonical context; no normalized float bus, invented gain or
 // copied filter snapshot is accepted. All stage stores forward immediately
 // inside this one transaction. The returned nextEntry is an actual original
-// continuation; source/control preparation, later passes and graph return
+// continuation; oscillator/control preparation, later passes and graph return
 // remain the executing caller's responsibility. Flags/stack are not outputs.
 template<class Read,class Advance>Status process(Entry entry,Registers& registers,const Read& read,
         Journal& writes,Result& result,const Advance& advance)noexcept {
- if(entry!=Entry::firstPass&&entry!=Entry::additionalPass)return Status::unsupportedEntry;
+ if(entry!=Entry::preparedSource&&entry!=Entry::firstPass&&entry!=Entry::additionalPass)return Status::unsupportedEntry;
  auto pending=writes;auto next=registers;Result returned;
  detail::Chain<Read,Advance> chain{read,advance,pending,next};
  if(!chain.valid()||!chain.execute(entry,returned))return chain.status;
