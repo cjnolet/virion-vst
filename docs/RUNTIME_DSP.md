@@ -1191,3 +1191,11 @@ coefficient producers,64-sample cadence and retained histories. The typed
 word controls; they infer no float bus scale. Failure is transactional at begin
 or at one stereo sample, with zero processing allocation and zero buffering
 latency. Whole-vector rollback remains the vector graph's separate contract.
+
+`CommonRuntime` now binds that stream into ordinary/expanded Effects for
+selectors12..17. It uses the existing normalized signed24 Engine/Character bus,
+native control coordinates and modern MAIN globals, with no fitted gain.
+Resources are immutable setup-time copies propagated into voice banks; rendering
+allocates no memory. Its48kHz/64-frame control clock and selector/reset policy
+are explicit adapter contracts, separate from full TI2 owner/pool scheduling.
+See the [playback qualification](research/ti2-native-common-distortion-playback.md).

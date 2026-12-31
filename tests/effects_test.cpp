@@ -3,6 +3,7 @@
 #include "virion/preset_io.hpp"
 #include "allocation_probe.hpp"
 #include "ti2_character_effect_fixture.hpp"
+#include "ti2_distortion_common_fixture.hpp"
 #include <cstdlib>
 #include <iostream>
 #include <memory>
@@ -45,6 +46,12 @@ void verifyTICabinetOrder() {
         check(cabinet.setResource(resource),"Cabinet reference resource binds");
         combined.prepare(rate);
         mint.prepare(rate);
+        const bool nativeCommon=ti2::distortion_classic_word::CommonStream::supports(distortionType);
+        const auto nativeTables=distortion_native_fixture::commonTables();
+        if(nativeCommon) {
+            check(combined.setTI2CommonDistortionTables(&nativeTables)&&mint.setTI2CommonDistortionTables(&nativeTables),"native distortion tables bind");
+            if(rate!=48000.) {check(!combined.supportsTI2CommonDistortion(settings),"native common distortion rejects unsupported rate");continue;}
+        }
         cabinet.prepare(rate);
         combined.setSettings(settings,120.,true,true);
         auto mintOnly=settings;
@@ -58,6 +65,9 @@ void verifyTICabinetOrder() {
             const auto distorted=mint.process(input);
             const auto expected=cabinet.process(distorted);
             const auto actual=combined.process(input);
+            if(actual.left!=expected.left||actual.right!=0.)
+                std::cerr<<"Cabinet composition selector="<<distortionType<<" rate="<<rate<<" frame="<<frame
+                         <<" actual="<<actual.left<<','<<actual.right<<" expected="<<expected.left<<','<<expected.right<<'\n';
             check(actual.left==expected.left && actual.right==0.,
                   "TI Cabinet filters the selected distortion output with independent channels");
             differs|=actual.left!=distorted.left;
@@ -73,11 +83,19 @@ void verifyTICabinetOrder() {
         mint.setSettings(dryMint,120.,true,true);
         mint.reset();
         differs=false;
+        ti2::distortion_classic_word::CommonRuntime nativeDry;
+        if(nativeCommon) {
+            nativeDry.prepare(rate);check(nativeDry.setTables(&nativeTables),"native dry reference binds");nativeDry.setBase(dryMint,false);cabinet.reset();
+        }
         for (unsigned frame=0; frame<1024; ++frame) {
             const Stereo input{frame==0?.1:0.,frame==40?-.07:0.};
             const auto off=combined.process(input);
             const auto zeroMix=mint.process(input);
-            check(off.left==zeroMix.left && off.right==zeroMix.right,
+            if(nativeCommon) {
+                const auto wordDry=nativeDry.process(input);check(bool(wordDry),"native Mix0 reference runs");
+                const auto expected=cabinet.process(*wordDry);
+                check(expected.left==zeroMix.left&&expected.right==zeroMix.right,"Cabinet consumes native Mix0 word output");
+            } else check(off.left==zeroMix.left && off.right==zeroMix.right,
                   "Cabinet sounds the same with Distortion Off or selected Mix zero");
             differs|=off.left!=input.left || off.right!=input.right;
         }
@@ -501,6 +519,8 @@ void verifyLegacyTIDistortion() {
     fx.prepare(48000);
     check(!fx.ti2ResearchModels(),"imported distortion is tested with the broad research profile off");
     dryReference.prepare(48000);
+    const auto nativeTables=distortion_native_fixture::commonTables();
+    check(fx.setTI2CommonDistortionTables(&nativeTables)&&dryReference.setTI2CommonDistortionTables(&nativeTables),"modern distortion resource binds");
     auto settings = dry();
     settings.expanded = false;
     settings.distortionType = 11;
@@ -543,7 +563,7 @@ void verifyLegacyTIDistortion() {
     check(observed.left==0.0 && observed.right==0.0,
           "effect reset clears the reducer history");
 
-    constexpr std::array selectors{1u,2u,3u,4u,5u,7u,8u,9u,10u,11u,12u,13u,16u,18u,19u,20u,21u,22u,23u,24u,25u};
+    constexpr std::array selectors{1u,2u,3u,4u,5u,7u,8u,9u,10u,11u,12u,13u,14u,15u,16u,17u,18u,19u,20u,21u,22u,23u,24u,25u};
     for (const auto type : selectors) {
         settings.distortionType = static_cast<std::uint8_t>(type);
         settings.distortionMix = 1.0;
@@ -556,8 +576,8 @@ void verifyLegacyTIDistortion() {
               "TI distortion selector reset reproduces its response exactly");
         dryReference.setSettings(settings,120,true);
         dryReference.reset();
-        check(difference(wet,render(dryReference,1024))==0,
-              "an authored patch and an imported patch use the same distortion algorithm");
+        const auto portableDifference=difference(wet,render(dryReference,1024));
+        check(portableDifference==0.,"authored and imported selectors use the same processor");
     }
     // Isolate the distortion stage. Other effects may still give the two
     // topologies different inputs or consume the result at different points.
@@ -588,7 +608,7 @@ void verifyLegacyTIDistortion() {
     settings.expanded=true;
     fx.setSettings(settings,120,true,true);fx.reset();
     check(difference(existingFold,render(fx))<1e-12,
-          "the existing imported Sine Fold fallback is the same in both profiles");
+          "native imported Sine Fold agrees in both profiles");
     settings.expanded=true;settings.distortionType=9;settings.distortionMix=1.;settings.drive=1.;
     fx.setSettings(settings,120,true,false);fx.reset();
     (void)fx.process({.25,-.125});
@@ -601,34 +621,12 @@ void verifyLegacyTIDistortion() {
     const auto resumed=fx.process({.125,.25});
     check(resumed.left==0. && resumed.right==0.,"Expanded bypass clears the shared reducer history");
 }
-void verifyTriangleFold() {
-    ti2::LegacyDistortion fold;
-    fold.prepare(48000);
-    fold.configure(16,20.0);
-    check(fold.process({.15,-.15},1.0)==std::array<double,2>{{.15,-.15}},
-          "Triangle Fold Drive zero bypasses its transfer");
-    const auto linearRange=fold.process({.125,-.125},1.0+19.0*30.0/127.0);
-    check(std::abs(linearRange[0]-.15197)<1e-4 &&
-          std::abs(linearRange[0]+linearRange[1])<1e-12,
-          "Triangle Fold Drive 30 follows the measured low-signal gain symmetrically");
-    const auto drive=1.0+19.0*64.0/127.0;
-    const auto low=fold.process({.02,0.0},drive);
-    const auto folded=fold.process({.10,0.0},drive);
-    check(low[0]>.07 && folded[0]<0.0 && folded[1]==0.0,
-          "Triangle Fold reverses its slope beyond a peak and keeps stereo independent");
-    fold.configure(16,20000.0);
-    double passPower=0.0, stopPower=0.0;
-    for (unsigned i=0;i<12000;++i) {
-        const auto lowTone=.02*std::sin(2*pi*264*i/48000);
-        const auto highTone=.02*std::sin(2*pi*6600*i/48000);
-        const auto value=fold.process({lowTone,highTone},1.0);
-        if (i>=6000) {
-            passPower+=value[0]*value[0];
-            stopPower+=value[1]*value[1];
-        }
+void verifyNoLegacyCommonDistortion() {
+    ti2::LegacyDistortion legacy;legacy.prepare(48000);
+    for(unsigned selector=12;selector<=17;++selector) {
+        legacy.configure(selector,20.);
+        check(!legacy.enabled(),"legacy processor has no Wide/Bounce/Fold substitute");
     }
-    check(passPower>1.1 && stopPower<passPower/2000.0,
-          "Triangle Fold High Cut follows the measured two-pole low pass");
 }
 
 void verifyMintOverdrive() {
@@ -704,32 +702,33 @@ void verifyOriginalBitReducer() {
 }
 
 void verifyNeutralZeroDriveFolds() {
+    const auto tables=distortion_native_fixture::commonTables();
     for(const double rate:{44100.,48000.,96000.})for(const auto type:{14u,15u,17u})
     for(const double mix:{.2,.76,1.}) {
         auto settings=dry();settings.expanded=false;settings.distortionType=type;
         settings.distortionMix=mix;settings.drive=1.;settings.distortionHighCutHz=20.;
         settings.distortionTreble=settings.distortionTone=0.;
-        Effects imported,native;imported.prepare(rate);native.prepare(rate);
-        imported.setSettings(settings,120.,true,true);native.setSettings(settings,120.,true,false);
+        Effects imported,authored;imported.prepare(rate);authored.prepare(rate);
+        check(imported.setTI2CommonDistortionTables(&tables)&&authored.setTI2CommonDistortionTables(&tables),"fold resources bind");
+        if(rate!=48000.) {check(!imported.supportsTI2CommonDistortion(settings),"fold rejects unqualified rate");continue;}
+        imported.setSettings(settings,120.,true,true);authored.setSettings(settings,120.,true,false);
+        ti2::distortion_classic_word::CommonRuntime reference;reference.prepare(rate);
+        check(reference.setTables(&tables),"fold word reference binds");reference.setBase(settings,false);
         for(unsigned i=0;i<4096;++i) {
             const Stereo input{1.2*std::sin(2*pi*117*i/rate),-.6*std::sin(2*pi*499*i/rate)};
-            const auto actual=imported.process(input),authored=native.process(input);
-            check(actual.left==input.left && actual.right==input.right,
-                  "neutral zero-Drive TI folds preserve the dry bus at every Mix");
-            check(authored.left==input.left && authored.right==input.right,
-                  "authored patches use the same neutral zero-Drive fold bypass");
+            const auto actual=imported.process(input),native=authored.process(input);const auto expected=reference.process(input);
+            check(expected&&actual.left==expected->left&&actual.right==expected->right,"zero Drive Fold follows the original Mix graph at the signed-word boundary");
+            check(actual.left==native.left&&actual.right==native.right,"authored and imported Fold share native word processing");
         }
         for(const bool colored:{false,true}) {
-            auto outside=settings;
-            outside.drive=colored?1.:5.;
-            outside.distortionHighCutHz=colored?500.:20.;
+            auto outside=settings;outside.drive=colored?1.:5.;outside.distortionHighCutHz=colored?500.:20.;
             imported.setSettings(outside,120.,true,true);imported.reset();
-            native.setSettings(outside,120.,true,false);native.reset();
+            authored.setSettings(outside,120.,true,false);authored.reset();
+            reference.setBase(outside,false);reference.reset();
             for(unsigned i=0;i<512;++i) {
                 const Stereo input{.2*std::sin(2*pi*173*i/rate),0.};
-                const auto a=imported.process(input),b=native.process(input);
-                check(a.left==b.left && a.right==b.right,
-                      "unqualified driven/colored folds retain the earlier fallback");
+                const auto a=imported.process(input),b=authored.process(input);const auto expected=reference.process(input);
+                check(expected&&a.left==expected->left&&a.right==expected->right&&a.left==b.left&&a.right==b.right,"driven and colored Fold never reach a generic fallback");
             }
         }
     }
@@ -782,22 +781,25 @@ void verifyOriginalRateReducerClock() {
 
 void verifyOverdriveOutputHighpassOrder() {
     for(const double rate:{44100.,48000.,96000.})for(const auto type:{13u,18u,19u,20u,21u,22u,23u,24u,25u}) {
-        if(type==18 && rate!=48000.)continue;
+        if((type==13||type==18) && rate!=48000.)continue;
         auto settings=dry();settings.expanded=false;settings.distortionType=type;
         settings.distortionMix=1.;settings.distortionHighCutHz=20.;settings.drive=12.;
         settings.ti2DistortionQualityValid=true;settings.ti2DistortionQualityRaw=127;
-        Effects chain;chain.prepare(rate);chain.setSettings(settings,120.,true,true);
+        Effects chain;chain.prepare(rate);
+        const auto tables=distortion_native_fixture::commonTables();
+        check(chain.setTI2CommonDistortionTables(&tables),"native common tables bind for order check");chain.setSettings(settings,120.,true,true);
+        ti2::distortion_classic_word::CommonRuntime common;common.prepare(rate);check(common.setTables(&tables),"common order reference binds");common.setBase(settings,false);
         ti2::LegacyDistortion shaper;shaper.prepare(rate);shaper.configure(type,20.,true,0.,0.,127.);
         const auto bus=[](Stereo v){return Stereo{.5*v.left,.75*v.right};};
         for(unsigned i=0;i<4096;++i) {
             const Stereo input{.3*std::sin(2*pi*173*i/rate),0.};
-            const auto shaped=shaper.process({input.left,input.right},settings.drive);
-            const auto expected=bus({shaped[0],shaped[1]});
+            const auto shaped=type==13?*common.process(input):[&] {const auto v=shaper.process({input.left,input.right},settings.drive);return Stereo{v[0],v[1]};}();
+            const auto expected=bus(shaped);
             const auto actual=chain.process(input,bus);
             check(actual.left==expected.left && actual.right==expected.right,
                   "TI overdrive and Mix precede the part output-highpass callback");
         }
-        shaper.reset();check(shaper.process({0.,0.},settings.drive)==std::array<double,2>{0.,0.},
+        shaper.reset();check(type==13 || shaper.process({0.,0.},settings.drive)==std::array<double,2>{0.,0.},
                              "overdrive reset clears all channel histories");
     }
 }
@@ -807,6 +809,9 @@ void verifyDeferredDistortionPatchVolume() {
     auto direct=std::make_unique<Engine>();
     auto bank=std::make_unique<Engine>();
     auto quiet=std::make_unique<Engine>();
+    const auto commonTables=distortion_native_fixture::commonTables();
+    for(auto* engine:{direct.get(),bank.get(),quiet.get()})
+        check(engine->setTI2CommonDistortionTables(&commonTables),"deferred native distortion resources bind");
     std::array<float,frames> left{},right{},bankLeft{},bankRight{},quietLeft{},quietRight{};
     std::array<Stereo,frames> signal{};
     std::array<double,frames> patchVolumes{};
@@ -1138,7 +1143,7 @@ int main(){
     check(response(30,-12,0)<.3,"low shelf attenuates lows");
     check(std::abs(response(40,0,-12)-1)<.01,"high shelf leaves distant lows at unity");
     check(response(18000,0,-12)<.32,"high shelf attenuates highs");
-    Effects fx;fx.prepare(48000);fx.setSettings(dry());const auto baseline=render(fx);
+    Effects fx;fx.prepare(48000);const auto commonTables=distortion_native_fixture::commonTables();check(fx.setTI2CommonDistortionTables(&commonTables),"ordinary native common resource binds");fx.setSettings(dry());const auto baseline=render(fx);
     // Each implemented family has an audible, deterministic path and full reset.
     unsigned variants=0;
     const auto verify=[&](EffectsSettings s){fx.reset();fx.setSettings(s);const auto a=render(fx);check(difference(a,baseline)>.1,"effect variant changes audio");fx.reset();fx.setSettings(s);check(difference(a,render(fx))==0,"effect reset repeats exactly");++variants;};
@@ -1175,7 +1180,7 @@ int main(){
     verifyTIMatrixEffects();
     verifyLegacyTIDistortion();
     verifyTIVariSlope();
-    verifyTriangleFold();
+    verifyNoLegacyCommonDistortion();
     verifyMintOverdrive();
     verifyTICabinetOrder();
     verifyTICarrierControls();

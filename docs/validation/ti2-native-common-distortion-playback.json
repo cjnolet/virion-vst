@@ -1,0 +1,473 @@
+{
+  "schema": "virion-ti2-native-common-distortion-playback-v1",
+  "base_commit": "f9d382916dea039c1fd8a1cc79b9e23fa7ee1367",
+  "dsp_lab_commit": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "scope": "Ordinary native Wide, Soft Bounce, Hard Bounce, Sine Fold, Triangle Fold and Sawtooth Fold, selectors12..17; authored/imported and expanded/ordinary orchestration",
+  "ordinary_selectors_replaced": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "engine_fallback_removal_complete": false,
+  "reference_policy": {
+    "backend": "matching FORCE_INTERPRETER, DEBUGGER=0; genuine MMU mapping",
+    "maximum_word_error": 0,
+    "fitted_gain": false,
+    "fitted_delay": false,
+    "fitted_phase": false,
+    "audio_bus": "existing normalized signed24 Engine high-pass/Character boundary",
+    "sample_rate": 48000,
+    "control_vector_frames": 64,
+    "added_buffering_frames": 0,
+    "added_latency_frames": 0
+  },
+  "qualification": [
+    {
+      "scope": "Additional common56B80 inner instruction boundaries; explicit resources and controls; no automatic/full-preset claim",
+      "cohort": "scoped-common-playback-12-17-modern-main-v1",
+      "reference_backend": "matching_FORCE_INTERPRETER",
+      "reference_cache_sha256": "a279305f387fd7d8d4f9b6a85ddeed7efb646e8206a53427a089cec8b780ca2d",
+      "libraries_sha256": {
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "358ea232990ec902627294a159a2fad151cbc4a4318fa774019b4d0c8bb50877",
+        "dsp/dsp56kBase/libdsp56kBase.a": "090cef1cba13990b7c73b4d723cebebd57afbe8100b6ce1e219afca79018e3a4",
+        "dsp/asmjit/libasmjit.a": "ef0345727ea7fc92297b830f461b4b118ca6a42af5bdcf174bb796a77c330337"
+      },
+      "headers_sha256": {
+        "ti2_distortion_common_word.hpp": "61db6fb5d48928843a3428a2545f4167072fa0478b1cf3261cc687d13c9564f8",
+        "ti2_distortion_classic_word.hpp": "d3a901466f18163242fd55a43488889978733f2a542ca42ea49c9ac2e51cdb85",
+        "ti2_distortion_classic_controls.hpp": "75f91fc51691449fb55696cf739209a16bab887b8fc4422f81c450a715d85d26",
+        "ti2_distortion_classic_graph.hpp": "8382c2aabc08c2a83c729ef418736eab6ab7485a702de504f99c1ee778f9727f",
+        "ti2_distortion_common_stream.hpp": "f3386f0028faa20f3cea4cd3f7bfecd25492b04266ab681edb5234d419d79c6d",
+        "ti2_distortion_common_resource.hpp": "d7b4394c656d88859bd46891c7bd1024fd62613594eeaf1d6eb2e55697f8a335",
+        "ti2_distortion_common_runtime.hpp": "9323c7ff92837f2b26bed2a7ec6bf5f39b25d727a3e72d6dc80d6838537dd493",
+        "effects.hpp": "38ab511bbcc7f665523f99ccfd38694d576503ee93786e11a76507114dfa235b",
+        "engine.hpp": "51a51440939d42b2620580af13ddf06275c89f389e3bc7aa8d6cfe600a1f9c5b",
+        "extended_effects.hpp": "42109fe6cbf62cd8d5e59d94ea10a698c870ef6e309f4cf068097a713fa718f3",
+        "ti2_word_output_resources.hpp": "d3f8d4b4f50e1ba49e51c0aeaffe3b3a761a90d885e4f2c8e67b984689f15903",
+        "ti2_word_output_runtime.hpp": "7b474027cfecabd7d90be28b0dc59f91ff5156e6a073e573cbc49eb22469b791",
+        "ti2_word_output_plan.hpp": "3191b9e06398004f3791e7fa0c97c4196e8f09f70467d2b858e01bf2d782d38f"
+      },
+      "native_sources_sha256": {
+        "ti2_distortion_common_runtime": "bf3f6e2bd822552e6fa57f760bf40a3ce2f6ac8d190ce83904d74ad774205e77",
+        "ti2_distortion_common_stream": "e45653fd8dc63d7cecef8b6377c45a12378b2f8b99ddbe86325f65a1f48f68f8",
+        "mpc_common_distortion": "efa15dc1430eb49e3591302c61d5c1288e4205d1b1afbd0af445cbe6aaf8fbc7"
+      },
+      "source_sha256": "7c9414cdba1e1de2fcd01c8e596451220531206c0057af3849f9a148bae1ecb1",
+      "binary_sha256": "596dbc9a171f72cc18f4a734736e120aaa3722c56224db338d85d79ea49fe2cd",
+      "bus_resource_sha256": "12e57fa5a2eeff5e5b571b99e312c329b2e1fd29e5ddca58c9c669e5ab3fc50f",
+      "controls_sha256": "cb843fcaf8d29c37e50cea936d84ee1b25bd98f1e032460532391514ed24fbc9",
+      "cohort_policy": {
+        "seed": 700070,
+        "frames": 64,
+        "selectors": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "retained_vectors_per_selector": 8192,
+        "exact_words": true,
+        "fitted_gain": false,
+        "fitted_delay": false,
+        "broad_rng_unchanged": false,
+        "mutable_wave_required": false
+      },
+      "mpc_policy": {
+        "host_rates": [
+          44100,
+          48000,
+          96000
+        ],
+        "missing_resource_host_rates": [
+          48000
+        ],
+        "isolated_missing_resource_host_rate": 48000,
+        "block": 128,
+        "retained_blocks": 24,
+        "selectors": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "note": 60,
+        "velocity": 100,
+        "no_gain_or_delay_fit": true
+      },
+      "mpc_envelopes_sha256": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+      "mpc_source_sha256": "3640417ead925811bbc9a69b536ef03ab5144ed3661620025915a92a4cc7b756",
+      "mpc_binary_sha256": "8aa17a7849a76eea1623bed77a06a1bccc569fbc861df0034046bdec80be6664",
+      "scratch_removed": true,
+      "receipt": "common-distortion-combined-cleanup-01.json",
+      "receipt_sha256": "a547cd89d8c623c8f6010498f182230d8be6f9c5203a7a7d27eb9948a5693960",
+      "runs": [
+        {
+          "name": "original-test",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nop_Debug@238: Entering DEBUG mode\nPASS modern MAIN56533 offset producer and ordinary playback control context maxError=0\nPASS scoped common stream selectors12..17 vectors=49152 maxError=0; no mutable wave resources consumed\nPASS common continuous graph audioWords=6291456 stateWords=933888 producerWords=196608 maxError=0\nPASS additional common selectors12\u201317 contexts=32768 controlWords=65536 audioWords=2097152 maxError=0\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "f06f020e052fdfe6de10fce4c7df29519cbb81e5da9b8ef8a76ec58d07d36e37",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "ti2_distortion_common_runtime-test",
+          "exit": 0,
+          "stdout": "PASS common distortion native playback: exact control carriers, matrix endpoints, 1536 retained vectors, ordinary/expanded before-HP composition, Engine guards/bank resources and no processing allocations; explicit original resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_common_stream-test",
+          "exit": 0,
+          "stdout": "PASS common stream selectors12..17: 12288 retained vectors, 1572864 exact output words, exact histories, copy/reset/retry and zero allocations; explicit original resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "mpc-common-test",
+          "exit": 0,
+          "stdout": "PASS MPC Wide/Bounce/Fold private resource loading, 48k engine at 44.1/48/96k hosts, MIDI audibility, state restoration and no processing allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "mpc-common-missing-test",
+          "exit": 0,
+          "stdout": "PASS MPC48k rejects Wide/Bounce/Fold without their resource; PATCH RESOURCE ERROR and no substitute audio\n",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "scope": "Final common native runtime guards and portable duplicate-removal contracts",
+      "source_sha256": {
+        "include/virion/engine.hpp": "51a51440939d42b2620580af13ddf06275c89f389e3bc7aa8d6cfe600a1f9c5b",
+        "include/virion/effects.hpp": "38ab511bbcc7f665523f99ccfd38694d576503ee93786e11a76507114dfa235b",
+        "include/virion/extended_effects.hpp": "42109fe6cbf62cd8d5e59d94ea10a698c870ef6e309f4cf068097a713fa718f3",
+        "tests/ti2_distortion_common_runtime_test.cpp": "bf3f6e2bd822552e6fa57f760bf40a3ce2f6ac8d190ce83904d74ad774205e77"
+      },
+      "binary_sha256": "74092927c0329718f54cf224d03b187e882cc280f6d47192193bf1ccaf2ac249",
+      "scratch_removed": true,
+      "receipt": "common-distortion-runtime-guards-cleanup-02.json",
+      "receipt_sha256": "3fff00d5a81f8d0704f1241f1b5d88052567139c67b744dee1bcfbfa558d8267",
+      "runs": [
+        {
+          "name": "synthetic",
+          "exit": 0,
+          "stdout": "PASS common distortion native playback: exact control carriers, matrix endpoints, 1536 retained vectors, ordinary/expanded before-HP composition, Engine guards/bank resources and no processing allocations; synthetic contract resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "original-resource",
+          "exit": 0,
+          "stdout": "PASS common distortion native playback: exact control carriers, matrix endpoints, 1536 retained vectors, ordinary/expanded before-HP composition, Engine guards/bank resources and no processing allocations; explicit original resources\n",
+          "stderr": ""
+        }
+      ]
+    }
+  ],
+  "exact_original_counts": {
+    "retained_graph_vectors": 49152,
+    "graph_audio_words": 6291456,
+    "graph_state_words": 933888,
+    "graph_producer_words": 196608,
+    "inner_contexts": 32768,
+    "inner_control_words": 65536,
+    "inner_audio_words": 2097152,
+    "maximum_word_error": 0
+  },
+  "modern_MAIN_global_observation": {
+    "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+    "observer_sha256": "01492745122d537f7d12db114a0a8a07a910464895c055c30cd964a35783bc8c",
+    "recipe_sha256": "adfaa49d6acd97636127a09de6068823bc604ac1d7b5bdbab1dc22c20e9bb0a2",
+    "default_and_observed_golden_pcm_exact": true,
+    "golden_diagnostics": {
+      "sha256": "f16da738088d159180255ef33b759f6a0f9a11b4e129fd169e5e50a082e67e0a",
+      "emulator_faults": 0,
+      "mmu_mappings": 2
+    },
+    "observer_diagnostics": {
+      "sha256": "8ecc524650f262050ea75d4bc8e89f9ba9702901609030d9d41a9280b16bd7b5",
+      "emulator_faults": 0,
+      "mmu_mappings": 2
+    },
+    "snapshot_schedule": "Read-only DSP callback queued 40960 rendered frames after the initial49152 readback, during the first held note; not an exact-instruction tap.",
+    "globals": [
+      "0 X 1f04 7fffff",
+      "0 X 1fa8 164000",
+      "0 X 1fa7 35d54",
+      "0 Y 16 1",
+      "0 Y 17 7fffff",
+      "0 Y 43 18b4ec",
+      "1 X 1f04 7fffff",
+      "1 X 1fa8 c0000",
+      "1 X 1fa7 35d54",
+      "1 Y 16 1",
+      "1 Y 17 7fffff",
+      "1 Y 43 18b4ec"
+    ],
+    "generated_dump_removed": true,
+    "receipt_sha256": "d250bae7f7e62dfc14fb8310a9fe2a30eab00ed663bd9e2c7579835f63a789f1"
+  },
+  "private_resource": {
+    "resource_sha256": "12e57fa5a2eeff5e5b571b99e312c329b2e1fd29e5ddca58c9c669e5ab3fc50f",
+    "extractor_sha256": "36ae65d8ea8a2cff968de54b85072a4f33c3450db3fb42a7d2fd5167e478de54",
+    "recipe": {
+      "scope": "Standard modern MAIN5654E, 48kHz native adapter, selectors12..17; no mutable wave data",
+      "offset_source": 353569,
+      "offset_copy_node": 353587,
+      "offset_target": 8104,
+      "globals_sources": [
+        7940,
+        353569,
+        23,
+        8103
+      ],
+      "common_recipe": {
+        "selectors": [
+          5,
+          6,
+          7,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "common_body": 355200,
+        "wave_aperture": [
+          262210,
+          262467
+        ],
+        "folding_aperture": [
+          376660,
+          377177
+        ],
+        "wave_scope": "Unavailable without actual memory epoch",
+        "static_scope": "Firmware folding and rectifier tables; actual live observations checked separately"
+      }
+    },
+    "retention": "Private extracted bundle retained as actual-resource input/regression fixture. Raw firmware, tables and snapshots are not included in this public receipt."
+  },
+  "retained_failed_attempts": [
+    {
+      "receipt": "common-distortion-full-native-01.json",
+      "receipt_sha256": "d402eecd990e2bb2ac1b053d45bca41de1b8ae6e295adc5e4a551093b45fe8ba",
+      "reason": "Existing EQ contract fixture selected native modes without binding the new required table fixture.",
+      "exits": [
+        {
+          "name": "make-all-test",
+          "exit": 2
+        }
+      ],
+      "scratch_removed": true
+    },
+    {
+      "receipt": "common-distortion-playback-mpc-02.json",
+      "receipt_sha256": "d1c9715ac7ac27dc9e6cd85cfb8fb81327148d6d24beaed26e93c2ef70287113",
+      "reason": "MPC fixture prerequisites/API setup failed before completed wrapper acceptance.",
+      "exits": [
+        {
+          "name": "original-build",
+          "exit": 0
+        },
+        {
+          "name": "original-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_runtime-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_runtime-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_stream-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_stream-test",
+          "exit": 0
+        },
+        {
+          "name": "mpc-common-build",
+          "exit": 1
+        }
+      ],
+      "scratch_removed": true
+    },
+    {
+      "receipt": "common-distortion-playback-mpc-03.json",
+      "receipt_sha256": "d9a2fd8ce7035c9d92b5c8c6e3dad6fd2d581497c5fdef8581f4c6d5c5afaf0d",
+      "reason": "MPC fixture prerequisites/API setup failed before completed wrapper acceptance.",
+      "exits": [
+        {
+          "name": "original-build",
+          "exit": 0
+        },
+        {
+          "name": "original-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_runtime-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_runtime-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_stream-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_stream-test",
+          "exit": 0
+        },
+        {
+          "name": "mpc-common-build",
+          "exit": 0
+        },
+        {
+          "name": "mpc-common-test",
+          "exit": -6
+        }
+      ],
+      "scratch_removed": true
+    },
+    {
+      "receipt": "common-distortion-playback-mpc-04.json",
+      "receipt_sha256": "951139263f6f6bac1deaf4d98e4a50a29d80c2658a32f0ce2b01e10085af75cc",
+      "reason": "Original/native checks passed; negative MPC assertion incorrectly treated a0..1 status indicator as an enum.",
+      "exits": [
+        {
+          "name": "original-build",
+          "exit": 0
+        },
+        {
+          "name": "original-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_runtime-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_runtime-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_stream-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_distortion_common_stream-test",
+          "exit": 0
+        },
+        {
+          "name": "mpc-common-build",
+          "exit": 0
+        },
+        {
+          "name": "mpc-common-test",
+          "exit": 0
+        },
+        {
+          "name": "mpc-common-missing-test",
+          "exit": -6
+        }
+      ],
+      "scratch_removed": true
+    },
+    {
+      "receipt": "common-distortion-mpc-final-o2.json",
+      "receipt_sha256": "13e0918f083bde7371cd27a6db91dc7cff567ef121c481c9d2cbf888c726bb28",
+      "reason": "Negative MPC assertion incorrectly treated a0..1 status indicator as an enum.",
+      "exits": [
+        {
+          "name": "mpc-common-build",
+          "exit": 0
+        },
+        {
+          "name": "mpc-common-test",
+          "exit": 0
+        },
+        {
+          "name": "mpc-common-missing-test",
+          "exit": -6
+        }
+      ],
+      "scratch_removed": true
+    }
+  ],
+  "limits": [
+    "Other distortion families and ordinary source/control/filter/effect substitutes remain.",
+    "Original program-pool reuse, old/new graph fades, supervisor/event lifetime and complete canonical streaming activation are unqualified.",
+    "Fresh histories at selector changes on the next vector boundary are an explicit adapter policy.",
+    "MPC class-wrapper MIDI/state/allocation checks passed; a new SDK host_sim build, ARM/device, CPU and full-preset/listening acceptance have not been performed.",
+    "Synthetic fixtures establish contracts, not firmware sonic fidelity."
+  ],
+  "source_sha256": {
+    "docs/research/ti2-native-common-distortion-playback.md": "0d2102bc1c858e1f8696c3fcc39ad4243e7cbc165d2cfdda6f18104b643ed509",
+    "include/virion/ti2_distortion_common_resource.hpp": "d7b4394c656d88859bd46891c7bd1024fd62613594eeaf1d6eb2e55697f8a335",
+    "include/virion/ti2_distortion_common_runtime.hpp": "9323c7ff92837f2b26bed2a7ec6bf5f39b25d727a3e72d6dc80d6838537dd493",
+    "research/extract_distortion_common_resource.py": "36ae65d8ea8a2cff968de54b85072a4f33c3450db3fb42a7d2fd5167e478de54",
+    "tests/mpc_common_distortion_test.cpp": "efa15dc1430eb49e3591302c61d5c1288e4205d1b1afbd0af445cbe6aaf8fbc7",
+    "tests/ti2_distortion_common_fixture.hpp": "6786b114e6f244d88ba69d6cb7e6ad580d1ed9aadced09c17b495da6b5113dbc",
+    "tests/ti2_distortion_common_runtime_test.cpp": "bf3f6e2bd822552e6fa57f760bf40a3ce2f6ac8d190ce83904d74ad774205e77",
+    "Makefile": "35d6d68c7aa82d3745653b62738f48b512335ebf62cecb0f1af580cacb22f601",
+    "comparison/reference/distortion_common_word_check.cpp": "7c9414cdba1e1de2fcd01c8e596451220531206c0057af3849f9a148bae1ecb1",
+    "comparison/reference/distortion_globals.hpp": "01492745122d537f7d12db114a0a8a07a910464895c055c30cd964a35783bc8c",
+    "desktop/CMakeLists.txt": "c51919e2a5ba4b18bfd8c80c75a85b5bf7df471700a3054c2a7b3dc97aeb16d6",
+    "desktop/DesktopContent.hpp": "e51fdbefdaf18b2b6e6d1f00c1f1f67174d4ccbc22972ee2ff0f5614054a03b5",
+    "docs/RUNTIME_DSP.md": "5e25237ad2d6feec95504a4c586a4630a3d9c3fcd88558519537d794644aaad1",
+    "docs/build.md": "270989c7d37a09d0aa825a390eb1b541dbc78d20d8fd23c049b9f416a2791ec2",
+    "docs/research/ti2-native-common-distortion-stream.md": "0a6d367d717c4d12b2b7d72e00391b9c281169e5711a7e9a1e1fd0f45b3fd695",
+    "docs/research/ti2-no-fallback-removal.md": "ab27c113eacc032831e264f06085a6edd03803ed9b4124c0c48dde06d516ebf2",
+    "include/virion/effects.hpp": "38ab511bbcc7f665523f99ccfd38694d576503ee93786e11a76507114dfa235b",
+    "include/virion/engine.hpp": "51a51440939d42b2620580af13ddf06275c89f389e3bc7aa8d6cfe600a1f9c5b",
+    "include/virion/extended_effects.hpp": "42109fe6cbf62cd8d5e59d94ea10a698c870ef6e309f4cf068097a713fa718f3",
+    "include/virion/ti2_distortion.hpp": "79d8b9c70328871fdffa27d2cf55bde0dcc9ebad43053db48a2a1ef1bf9596e7",
+    "include/virion/ti2_distortion_common_stream.hpp": "f3386f0028faa20f3cea4cd3f7bfecd25492b04266ab681edb5234d419d79c6d",
+    "include/virion/virus_import.hpp": "b71817c3870bbd0ddd81b6eb5607ce2ed448a12cf988112f30ff5b9fb8bc6b6f",
+    "mpc/Virion/src/Virion.cpp": "3640417ead925811bbc9a69b536ef03ab5144ed3661620025915a92a4cc7b756",
+    "research/check_distortion_common_word.py": "9c9f3bfa56b51a3a20f2550addc648656613ff4d183bbdae42cae85442ad419c",
+    "scripts/build_mpc.py": "94a168bf94e2dbef48dd50f8bf36c3ea2370f820a3ad82efb695ac4729c0f2d8",
+    "scripts/render_sequence.cpp": "e90f113482b4961e0efff3f836126d83a443ac188ebef29eceb76254e7154d47",
+    "tests/effect_bypass_test.cpp": "8092cd65ae62b1a2daf1196876190d350548ad31e0cd6670896a97fede5ff99f",
+    "tests/effects_test.cpp": "7f754ab3564c1a739d67f000c4d5f2a9a1cebfc7237cb0f13a977add42bf70bb",
+    "tests/mpc_engine_thread_test.cpp": "48895959a74537a5cf2ab8a31969f62c332ebb6f76932aff290695ec6a4e6e6d",
+    "tests/ti2_equalizer_runtime_test.cpp": "09e44a2797c8d3c57fe438f46424bff2eaf4b727c66d9d90e88a2986b438b343",
+    "tests/ti2_fallback_mix_consumer_test.cpp": "45d868c115e32e83a760112b3d102bd8c8c3ec9ac960819a674bca0b2f94e39c",
+    "tests/ti2_rectifier_equalizer_order_test.cpp": "b64dc498ed6584db16a532d55d94b595d0979cc76b867bb8043d570eb318eada",
+    "tests/virus_import_test.cpp": "1fc292b81fa3c5b07933edfc9b3320cd78a82baffca19c570c8d1978d4f14f86"
+  },
+  "native_regression": {
+    "receipt": "common-distortion-full-native-cleanup-01.json",
+    "receipt_sha256": "7fae5da0ba54243bd33ffeb3721ead70cf64a69e3826b9e82fc9ecdd9aca203e",
+    "base_commit": "f9d382916dea039c1fd8a1cc79b9e23fa7ee1367",
+    "scope": "Full native all/test gate after portable duplicate removal and final Engine guards",
+    "scratch_removed": true,
+    "runs": [
+      {
+        "name": "make-all-test",
+        "exit": 0,
+        "compiler_invocations": 239,
+        "log_sha256": "ead55ed61b757ac5f78db112456a5e45455461ca28af9b9dcc9858fb70173d5f",
+        "seconds": 622.3670328750159
+      }
+    ]
+  }
+}

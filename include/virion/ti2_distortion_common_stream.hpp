@@ -19,6 +19,7 @@ public:
     bool active()const noexcept{return index_<64;}
     unsigned index()const noexcept{return index_;}
     unsigned selector()const noexcept{return selector_;}
+    bool processingWet()const noexcept{return trebleActive_||innerActive_||highcutActive_;}
     bool beginOriginal(const CommonResources& resource,const ControlResources& controls,GraphVisit visit)noexcept {
         visit.commonCoefficients=commonControls(controls,resource,selector_,visit.commonDrive,visit.controlOffset,visit.controlCoordinate);
         visit.trebleCoefficients=trebleCoefficients(controls,visit.treble,visit.rate);

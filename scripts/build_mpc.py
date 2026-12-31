@@ -74,6 +74,7 @@ def main():
     parser.add_argument('--ti2-arp',type=Path,help='private extracted arpeggiator patterns')
     parser.add_argument('--ti2-analog-boost',type=Path,help='private extracted 48 kHz Analog Boost tables')
     parser.add_argument('--ti2-analog-boost-word',type=Path,help='private original continuous Analog Boost resource')
+    parser.add_argument('--ti2-distortion-common',type=Path,help='private native 48 kHz common distortion resource')
     parser.add_argument('--ti2-character',type=Path,help='private complete native TI2 Character resource')
     parser.add_argument('--ti2-phaser',type=Path,help='private extracted v2/48 kHz Phaser resource')
     parser.add_argument('--ti2-equalizer',type=Path,help='private extracted v1/48 kHz original EQ resource')
@@ -101,7 +102,7 @@ def main():
     resources=[(args.ti2_oscillators,'ti2-oscillators.tables'),(args.ti2_waves,'ti2-waves.t2w'),
                (args.ti2_envelopes,'ti2-envelope.tables'),(args.ti2_effects,'ti2-effect-presets.tables'),
                (args.ti2_filters,'ti2-filter.tables'),(args.ti2_arp,'ti2-arpeggiator.patterns'),
-               (args.ti2_character,'ti2-character.bin'),(args.ti2_analog_boost_word,'ti2-analog-boost-word.bin'),(args.ti2_analog_boost,'ti2-analog-boost.bin'),(args.ti2_phaser,'ti2-phaser.bin'),
+               (args.ti2_distortion_common,'ti2-distortion-common.bin'),(args.ti2_character,'ti2-character.bin'),(args.ti2_analog_boost_word,'ti2-analog-boost-word.bin'),(args.ti2_analog_boost,'ti2-analog-boost.bin'),(args.ti2_phaser,'ti2-phaser.bin'),
                (args.ti2_equalizer,'ti2-equalizer.bin')]
     for source,_ in resources:
         if source and not source.is_file():parser.error(f'resource not found: {source}')
@@ -234,6 +235,7 @@ def main():
     for bank in (PROJECT/'Content/Presets').glob('*.mid'):shutil.copy2(bank,fixture/'Content/Presets'/bank.name)
     for resource, flag in (('ti2-envelope.tables','--ti2-envelopes'),('ti2-phaser.bin','--ti2-phaser'),
                            ('ti2-analog-boost-word.bin','--ti2-analog-boost-word'),
+                           ('ti2-distortion-common.bin','--ti2-distortion-common'),
                            ('ti2-character.bin','--ti2-character'),
                            ('ti2-equalizer.bin','--ti2-equalizer')):
         source=PROJECT/'Content'/resource
@@ -241,6 +243,8 @@ def main():
             raise RuntimeError(f'Native adapter validation requires {flag} /path/to/{resource}')
         shutil.copy2(source,fixture/'Content'/resource)
     testenv=env.copy();testenv['MPC_PLUGIN_FOLDER']=str(fixture)
+    run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_common_distortion_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-common-distortion-test'])
+    run([ROOT/'build/mpc-common-distortion-test'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test','--cold-oscillator-plots-test'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test','--native-eq-response-test'],environment=testenv)

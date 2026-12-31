@@ -1,3 +1,4 @@
+#include "ti2_distortion_common_fixture.hpp"
 #define VIRION_ADAPTER_TEST
 #define VIRION_EFFECTS_TEST_COUNTERS
 #define VIRION_PRESET_FEATURE_AUDIT
@@ -2459,7 +2460,9 @@ void testSharedDistortionPatchVolume() {
 
     auto direct=std::make_unique<Engine>();
     auto primary=std::make_unique<Engine>();
+    const auto commonTables=distortion_native_fixture::commonTables();
     for(auto* engine:{direct.get(),primary.get()}) {
+        check(engine->setTI2CommonDistortionTables(&commonTables),"native shared distortion resources bind");
         check(engine->setPatch(patch),"the wheel-to-distortion patch configures");
         engine->prepare(48000);
     }

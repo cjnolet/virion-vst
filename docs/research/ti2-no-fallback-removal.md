@@ -5,12 +5,13 @@ corresponding TI2 processing. **That target is not complete.** The normal plugin
 still runs approximate paths; this checkpoint must not be packaged or described
 as a fallback-free engine.
 
-The [common-distortion stream](ti2-native-common-distortion-stream.md) now
-provides qualified, allocation-free sample scheduling of the recovered
-selectors12..17 graph. Its retained outputs and histories match the vector
-graph and original instructions. Ordinary distortion playback still needs
-the actual bus/control/resource/lifecycle integration; this component alone
-does not remove the existing floating or tanh substitutes.
+The [native common-distortion playback](ti2-native-common-distortion-playback.md)
+now replaces ordinary Wide/Bounce/Fold processing, selectors12..17, with the
+qualified stream and modern MAIN globals. Their legacy approximations are
+deleted and their generic tanh path is no longer admitted. Both wrappers load
+the private resource; unsupported configurations reject selection. Original
+program-pool lifetime, wider graph activation and complete-engine fidelity
+remain open.
 
 The [native graph construction](ti2-native-graph-construction.md),
 [copied-code FX dispatch](ti2-native-relocated-fx.md) and

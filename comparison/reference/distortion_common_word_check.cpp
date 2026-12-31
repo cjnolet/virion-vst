@@ -10,7 +10,8 @@ static_assert(!g_useJIT,"Reference headers and archives must use FORCE_INTERPRET
 namespace c=virion::ti2::distortion_classic_word;
 int main(int argc,char** argv){try{
  if(argc!=4&&argc!=5)return 2;
- const bool streamOnly=argc==5&&std::string(argv[4])=="--common-stream";if(argc==5&&!streamOnly)return 2;
+ const bool playback=argc==5&&std::string(argv[4])=="--ordinary-playback";
+ const bool streamOnly=playback||(argc==5&&std::string(argv[4])=="--common-stream");if(argc==5&&!streamOnly)return 2;
  DefaultMemoryValidator validator;Peripherals56362 px;Peripherals56367 py;Memory memory(validator,0x100000,0x100000,0x20000);DSP dsp(memory,&px,&py);
  std::ifstream seed(argv[1]);unsigned area,at,w;while(seed>>std::hex>>area>>at>>w)memory.set(EMemArea(area),at,w);if(!seed.eof())return 2;
  const auto put=[&](EMemArea a,unsigned p,int x){memory.set(a,p,unsigned(x)&0xffffff);};
@@ -23,6 +24,8 @@ int main(int argc,char** argv){try{
  c::Resources classic;for(unsigned i=0;i<9;++i)classic.drive[i]=get(MemArea_X,0x4541c+i);
  std::mt19937 rng(700070);const auto word=[&](){return int(rng()&0xffffff)-8388608;};
  const auto check=[&](const char* name,int actual,int expected,unsigned test,unsigned i){if(actual==expected)return;std::cerr<<"FAIL "<<name<<" test="<<test<<" i="<<i<<" actual="<<actual<<" expected="<<expected<<'\n';throw std::runtime_error(name);};
+ int mainOffset=0;
+ if(playback){node(0x5b8a5,{0x56521,0x1fa8});mainOffset=get(MemArea_X,0x1fa8);check("modern MAIN offset copy",mainOffset,get(MemArea_X,0x56521),0,0);}
  unsigned controlWords=0,audioWords=0;
  for(unsigned test=0;test<32768;++test){
   const unsigned selector=test%6+12;
@@ -94,7 +97,7 @@ int main(int argc,char** argv){try{
      at=0x38;for(auto value:{hc->b0,hc->b1,hc->b2,hc->f1,hc->f2}){check("highcut producer",get(MemArea_Y,at),value,test,at);++at;++producerWords;}
    };
    for(unsigned test=0;test<8192;++test){
-    c::GraphVisit visit;visit.mix=test%13==0?0x7fffff:test%17==0?0:word();visit.treble=test%7<3?int(rng()&0x7fffff):0;visit.highcut=test%11<5?int(rng()&0x7fffff):0;visit.unity=0x7fffff;visit.reload=test%19==0?0:128;visit.legacySelector=selector<=7?selector:0;visit.commonDrive=test%7<3?int(rng()&0x7fffff):0;if(test%37==0)visit.commonDrive=word();visit.controlOffset=0xc0000;visit.controlCoordinate=0x7fffff;visit.rectifierRateOffset=test%19?0:word();if(test%29==0)visit.reload=-visit.treble;if(test%41==0)visit.reload=-visit.commonDrive;if(test%31==0)visit.mix=0x7fffef;if(test%37==0)visit.mix=0x7ffff0;
+    c::GraphVisit visit;visit.mix=test%13==0?0x7fffff:test%17==0?0:word();visit.treble=test%7<3?int(rng()&0x7fffff):0;visit.highcut=test%11<5?int(rng()&0x7fffff):0;visit.unity=0x7fffff;visit.reload=test%19==0?0:128;visit.legacySelector=selector<=7?selector:0;visit.commonDrive=test%7<3?int(rng()&0x7fffff):0;if(test%37==0)visit.commonDrive=word();visit.controlOffset=playback?mainOffset:0xc0000;visit.controlCoordinate=0x7fffff;visit.rectifierRateOffset=test%19?0:word();if(test%29==0)visit.reload=-visit.treble;if(test%41==0)visit.reload=-visit.commonDrive;if(test%31==0)visit.mix=0x7fffef;if(test%37==0)visit.mix=0x7ffff0;
     visit.legacy={word(),int(rng()&0x7fffff)};if(selector==7)visit.legacyHistory=legacyHistory;visit.trebleCoefficients=virion::ti2::character::FirstOrderCoefficients{word(),word(),word()};visit.highcutCoefficients=virion::ti2::character::BiquadCoefficients{word(),word(),word(),word(),word()};
     visit.rate=controls->firstOrder.rateWords[(test/2)%2];if(test%2)produce(visit,test);
     std::array<std::array<int,64>,2> expected{};for(unsigned ch=0;ch<2;++ch)for(unsigned i=0;i<66;++i){const int value=test%23?word():0;put(MemArea_X,0x72000+ch*512+i,value);if(i<64)expected[ch][i]=value;}
@@ -155,6 +158,7 @@ int main(int argc,char** argv){try{
     check("graph treble countdown",trebleCountdown,graph.trebleCountdown(),test,0);check("graph highcut countdown",highcutCountdown,graph.highcutCountdown(),test,0);graphStates+=2;
    }
  }
+ if(playback)std::cout<<"PASS modern MAIN56533 offset producer and ordinary playback control context maxError=0\n";
  if(streamOnly)std::cout<<"PASS scoped common stream selectors12..17 vectors=49152 maxError=0; no mutable wave resources consumed\n";
  std::cout<<"PASS common continuous graph audioWords="<<graphWords<<" stateWords="<<graphStates<<" producerWords="<<producerWords<<" maxError=0\n";
  if(!streamOnly)std::cout<<"PASS legacy selectors5–7 contexts=16384 audioWords="<<legacyWords<<" stateWords="<<legacyStates<<" controlWords="<<legacyControl<<" unavailableVectors="<<unavailable<<" maxError=0\n";

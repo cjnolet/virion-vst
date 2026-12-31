@@ -4,9 +4,10 @@
 graph one stereo sample at a time for selectors12..17: Wide, Soft Bounce,
 Hard Bounce, Sine Fold, Triangle Fold and Sawtooth Fold. This removes the
 64-sample buffering obstacle to integrating that graph into a sample-driven
-native engine. **Ordinary playback integration and fallback removal are not
-complete.** This checkpoint does not replace `Effects::processFallbackDistortion`
-or the approximate `LegacyDistortion` processor.
+native engine. This document records the component checkpoint at `f9d38291`.
+The subsequent [native playback integration](ti2-native-common-distortion-playback.md)
+replaces the ordinary Wide/Bounce/Fold paths. Engine-wide fallback removal is
+still incomplete.
 
 The stream uses the existing original control producers and transfer records,
 DSP Lab's exact fixed-point filter/interpolation arithmetic, original gain
@@ -83,6 +84,11 @@ unchanged broad fixture. The no-argument native test is registered in the
 ordinary Makefile completion gate.
 
 ## Remaining integration
+
+The following describes the original component checkpoint. The subsequent
+[playback integration](ti2-native-common-distortion-playback.md) replaces these
+six processors and recovers modern MAIN's actual offset producer; its remaining
+owner/full-chain limits are recorded separately.
 
 Ordinary `Effects` still uses approximations for selectors12/13/16 and the
 generic tanh substitute for positive-Drive14/15/17. Its modern processors also

@@ -55,6 +55,7 @@ Run these commands from the repository root.
   --target native --ti2-envelopes /path/to/ti2-envelope.tables \
   --ti2-phaser /path/to/ti2-phaser.bin \
   --ti2-equalizer /path/to/ti2-equalizer.bin \
+  --ti2-distortion-common /path/to/ti2-distortion-common.bin \
   --ti2-character /path/to/ti2-character.bin
 ```
 
@@ -63,6 +64,14 @@ and filter envelope controls require the extracted envelope resource. Native
 amplitude velocity also requires its version-3-or-later lookup guard; validation
 copies it into its test fixture. To package it for an MPC, also supply a
 compatible version 8 TI2 filter table.
+
+Wide, Soft/Hard Bounce and Sine/Triangle/Sawtooth Fold require the private
+`ti2-distortion-common.bin` resource and a48kHz Engine. The desktop Content
+loader, MPC builder and render CLI accept this file. Both wrappers use host-rate
+conversion when needed. Missing data rejects these selectors instead of using
+an approximation. Extract it locally with
+`research/extract_distortion_common_resource.py`; see the
+[native playback contract](research/ti2-native-common-distortion-playback.md).
 
 Native Phaser editors use original raw212–218. Wet Phaser playback and possible
 Mix receivers require the private v2 Phaser resource at a 48 kHz engine rate;

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Qualify additional common-body distortion instruction boundaries."""
-import argparse,subprocess,json,importlib.metadata,sys
+import argparse,subprocess,json,importlib.metadata,sys,os,shutil
 from pathlib import Path
 from dsp_lab.cpp import get_include
 from dsp_lab.workspace import audio_workspace
@@ -8,29 +8,34 @@ from dsp_lab.provenance import sha256,write_json
 from extract_effect_presets import extract,require
 from extract_distortion_classic_word import recover,control_resource
 from extract_distortion_common_word import recover as recover_common
+from extract_distortion_common_resource import resource as common_bus_resource
 from extract_biquad_denominator import FIRMWARE_SHA256
 from extract_main_graph_plan import recover as main_graph_rows,resource as main_graph_resource
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for n in ('firmware','original-source','original-build','output'):p.add_argument('--'+n,type=Path,required=True)
- p.add_argument('--ubsan',action='store_true');p.add_argument('--common-stream',action='store_true');p.add_argument('--live-context',type=Path);p.add_argument('--epoch',type=int,default=0);p.add_argument('--core',type=int,choices=(0,1),default=0);a=p.parse_args();require(not a.output.exists(),'Use a fresh receipt');root=Path(__file__).resolve().parents[1]
+ p.add_argument('--only-mpc',action='store_true',help='run only the real MPC wrapper cohort, without repeating original/native component checks');p.add_argument('--mpc-sdk',type=Path);p.add_argument('--envelopes',type=Path,help='existing private native-envelope prerequisite for MPC controls');p.add_argument('--ubsan',action='store_true');p.add_argument('--common-stream',action='store_true');p.add_argument('--ordinary-playback',action='store_true');p.add_argument('--live-context',type=Path);p.add_argument('--epoch',type=int,default=0);p.add_argument('--core',type=int,choices=(0,1),default=0);a=p.parse_args();require(not a.output.exists(),'Use a fresh receipt');root=Path(__file__).resolve().parents[1]
+ if a.only_mpc and (not a.ordinary_playback or not a.mpc_sdk):p.error('--only-mpc requires --ordinary-playback and --mpc-sdk')
+ if a.mpc_sdk and not a.envelopes:p.error('--envelopes is required by the MPC controls')
  sys.path.insert(0,str(root/'comparison'));from reference_diagnostics import check_reference_log
  require(sha256(a.firmware)==FIRMWARE_SHA256,'Unexpected firmware');_,_,memory,origin=extract(a.firmware.read_bytes());payload,recipe=recover(memory)
+ if a.ordinary_playback:a.common_stream=True
  if not a.common_stream and a.live_context is None:p.error('--live-context is required for the broad legacy/common cohort')
  report=dict(**origin,scope='Additional common56B80 inner instruction boundaries; explicit resources and controls; no automatic/full-preset claim',runs=[],dsp_lab=json.loads(importlib.metadata.distribution('freqheads-dsp-lab').read_text('direct_url.json')))
- report['cohort']='scoped-common-stream-12-17-static-v1' if a.common_stream else 'broad-live-common-v1'
+ report['cohort']='mpc-common-playback-native-v1' if a.only_mpc else 'scoped-common-playback-12-17-modern-main-v1' if a.ordinary_playback else 'scoped-common-stream-12-17-static-v1' if a.common_stream else 'broad-live-common-v1'
  cache=a.original_build/'CMakeCache.txt'
  require(cache.is_file(),'Reference build must retain its CMakeCache provenance')
  cache_text=cache.read_text()
  require('DSP56K_FORCE_INTERPRETER:BOOL=ON' in cache_text and 'DSP56300_DEBUGGER:BOOL=OFF' in cache_text,
          'Require the qualified FORCE_INTERPRETER, DEBUGGER=0 archive cohort')
- report['reference_backend']='matching_FORCE_INTERPRETER'
+ report['reference_backend']='not_run' if a.only_mpc else 'matching_FORCE_INTERPRETER'
  report['reference_cache_sha256']=sha256(cache)
+ report['driver_sha256']=sha256(Path(__file__))
  report['cohort_policy']=dict(seed=700070,frames=64,selectors=list(range(12,18)) if a.common_stream else [5,6,7,12,13,14,15,16,17],
      retained_vectors_per_selector=8192,exact_words=True,fitted_gain=False,fitted_delay=False,
      broad_rng_unchanged=not a.common_stream,mutable_wave_required=not a.common_stream)
- def run(name,cmd,original=False):
-  r=subprocess.run([str(x) for x in cmd],capture_output=True,text=True,timeout=240);report['runs'].append(dict(name=name,exit=r.returncode,stdout=r.stdout,stderr=r.stderr,command=[str(x) for x in cmd]));print(name,r.returncode,flush=True)
+ def run(name,cmd,original=False,env=None):
+  r=subprocess.run([str(x) for x in cmd],capture_output=True,text=True,timeout=240,env=env);report['runs'].append(dict(name=name,exit=r.returncode,stdout=r.stdout,stderr=r.stderr,command=[str(x) for x in cmd]));print(name,r.returncode,flush=True)
   if r.returncode:raise RuntimeError(name)
   if original and (r.stdout.count('MMU based DSP memory setup successful')!=1 or r.stderr):raise RuntimeError('Unqualified MMU/diagnostics')
   if original:
@@ -39,6 +44,10 @@ def main():
   with audio_workspace() as scratch:
    resource=scratch/'classic.bin';resource.write_bytes(payload);seed=scratch/'seed';controls=scratch/'controls.bin';controls.write_bytes(control_resource(memory))
    common=scratch/'common.bin';commonPayload,commonRecipe=recover_common(memory,a.live_context,a.epoch,a.core);common.write_bytes(commonPayload);report['common_recipe']=commonRecipe;report['common_resource_sha256']=sha256(common)
+   bus=scratch/'common-bus.bin'
+   if a.ordinary_playback:
+    payload,bus_recipe=common_bus_resource(memory);bus.write_bytes(payload);report['bus_resource_sha256']=sha256(bus);report['bus_recipe']=bus_recipe
+    content=scratch/'Content';content.mkdir();(content/'ti2-distortion-common.bin').write_bytes(payload)
    graph=scratch/'main-graph.bin';graph.write_bytes(main_graph_resource(main_graph_rows(memory)))
    with seed.open('w') as f:
     for area,name in enumerate(('P','X','Y')):
@@ -48,14 +57,32 @@ def main():
    flags=['-std=c++17','-Wall','-Wextra','-Werror','-pedantic','-I'+str(root/'include'),'-I'+str(get_include()),'-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1']
    extra=['-O2','-fsanitize=undefined','-fno-sanitize-recover=all'] if a.ubsan else ['-O2'];source=root/'comparison/reference/distortion_common_word_check.cpp';binary=scratch/'check'
    report['libraries_sha256']={str(q.relative_to(a.original_build)):sha256(q) for q in (libs/'dsp56kEmu/libdsp56kEmu.a',libs/'dsp56kBase/libdsp56kBase.a',libs/'asmjit/libasmjit.a')}
-   run('original-build',['c++',*flags,*extra,'-DDSP56K_FORCE_INTERPRETER','-DDSP56300_DEBUGGER=0','-DASMJIT_STATIC','-isystem',cpu,'-isystem',cpu/'asmjit/src',source,libs/'dsp56kEmu/libdsp56kEmu.a',libs/'dsp56kBase/libdsp56kBase.a',libs/'asmjit/libasmjit.a','-lpthread','-o',binary])
-   report['source_sha256']=sha256(source);report['binary_sha256']=sha256(binary);report['resource_sha256']=sha256(resource);report['recipe']=recipe
-   report['driver_sha256']=sha256(Path(__file__));report['extractor_sha256']=sha256(root/'research/extract_distortion_common_word.py');report['controls_sha256']=sha256(controls);report['headers_sha256']={n:sha256(root/'include/virion'/n) for n in ('ti2_distortion_common_word.hpp','ti2_distortion_classic_word.hpp','ti2_distortion_classic_controls.hpp','ti2_distortion_classic_graph.hpp','ti2_distortion_common_stream.hpp','ti2_word_output_resources.hpp','ti2_word_output_runtime.hpp','ti2_word_output_plan.hpp')}
-   run('original-test',[binary,seed,controls,common,*(['--common-stream'] if a.common_stream else [])],True)
+   if not a.only_mpc:
+    run('original-build',['c++',*flags,*extra,'-DDSP56K_FORCE_INTERPRETER','-DDSP56300_DEBUGGER=0','-DASMJIT_STATIC','-isystem',cpu,'-isystem',cpu/'asmjit/src',source,libs/'dsp56kEmu/libdsp56kEmu.a',libs/'dsp56kBase/libdsp56kBase.a',libs/'asmjit/libasmjit.a','-lpthread','-o',binary])
+    report['source_sha256']=sha256(source);report['binary_sha256']=sha256(binary);report['resource_sha256']=sha256(resource);report['recipe']=recipe
+    report['driver_sha256']=sha256(Path(__file__));report['extractor_sha256']=sha256(root/'research/extract_distortion_common_word.py');report['controls_sha256']=sha256(controls);report['headers_sha256']={n:sha256(root/'include/virion'/n) for n in ('ti2_distortion_common_word.hpp','ti2_distortion_classic_word.hpp','ti2_distortion_classic_controls.hpp','ti2_distortion_classic_graph.hpp','ti2_distortion_common_stream.hpp','ti2_distortion_common_resource.hpp','ti2_distortion_common_runtime.hpp','effects.hpp','engine.hpp','extended_effects.hpp','ti2_word_output_resources.hpp','ti2_word_output_runtime.hpp','ti2_word_output_plan.hpp')}
+    run('original-test',[binary,seed,controls,common,*(['--ordinary-playback'] if a.ordinary_playback else ['--common-stream'] if a.common_stream else [])],True)
 
-   for stem in (('ti2_distortion_common_stream',) if a.common_stream else ('ti2_distortion_common_graph','ti2_distortion_classic_word','ti2_distortion_classic_graph','ti2_word_output','ti2_analog_boost_word','ti2_character_cabinet','ti2_character_widener')):
-    native=scratch/stem;source=root/'tests'/(stem+'_test.cpp');report.setdefault('native_sources_sha256',{})[stem]=sha256(source);run(stem+'-build',['c++',*flags,*extra,source,root/'tests/allocation_probe.cpp','-o',native]);args=[controls,common] if stem=='ti2_distortion_common_stream' else [resource,controls,common,graph] if stem=='ti2_distortion_common_graph' else [resource,controls,graph] if stem=='ti2_distortion_classic_graph' else [resource] if stem=='ti2_distortion_classic_word' else [graph] if stem=='ti2_word_output' else [];run(stem+'-test',[native,*args])
+   for stem in (() if a.only_mpc else ('ti2_distortion_common_runtime','ti2_distortion_common_stream') if a.ordinary_playback else ('ti2_distortion_common_stream',) if a.common_stream else ('ti2_distortion_common_graph','ti2_distortion_classic_word','ti2_distortion_classic_graph','ti2_word_output','ti2_analog_boost_word','ti2_character_cabinet','ti2_character_widener')):
+    native=scratch/stem;source=root/'tests'/(stem+'_test.cpp');report.setdefault('native_sources_sha256',{})[stem]=sha256(source);run(stem+'-build',['c++',*flags,*extra,source,root/'tests/allocation_probe.cpp','-o',native]);args=[bus,content] if stem=='ti2_distortion_common_runtime' else [controls,common] if stem=='ti2_distortion_common_stream' else [resource,controls,common,graph] if stem=='ti2_distortion_common_graph' else [resource,controls,graph] if stem=='ti2_distortion_classic_graph' else [resource] if stem=='ti2_distortion_classic_word' else [graph] if stem=='ti2_word_output' else [];run(stem+'-test',[native,*args])
     if stem=='ti2_distortion_common_graph':run(stem+'-synthetic-contract-test',[native])
+   if a.ordinary_playback and a.mpc_sdk:
+    report['mpc_policy']=dict(host_rates=[44100,48000,96000],missing_resource_host_rates=[48000],isolated_missing_resource_host_rate=48000,block=128,retained_blocks=24,selectors=list(range(12,18)),note=60,velocity=100,no_gain_or_delay_fit=True)
+    shutil.copy2(a.envelopes,content/'ti2-envelope.tables');report['mpc_envelopes_sha256']=sha256(a.envelopes)
+    (content/'Presets').mkdir()
+    report['mpc_factory_banks_sha256']={}
+    for bank in (root/'presets/ti-edm').glob('EDM-Soundbank-*.mid'):
+     shutil.copy2(bank,content/'Presets'/bank.name);report['mpc_factory_banks_sha256'][bank.name]=sha256(bank)
+    native=scratch/'mpc-common';source=root/'tests/mpc_common_distortion_test.cpp'
+    report.setdefault('native_sources_sha256',{})['mpc_common_distortion']=sha256(source)
+    report['mpc_source_sha256']=sha256(root/'mpc/Virion/src/Virion.cpp')
+    run('mpc-common-build',['c++',*flags,*extra,'-I'+str(a.mpc_sdk/'framework'),source,root/'tests/allocation_probe.cpp','-o',native])
+    report['mpc_binary_sha256']=sha256(native)
+    env=os.environ.copy();env['MPC_PLUGIN_FOLDER']=str(scratch)
+    run('mpc-common-test',[native],env=env)
+    empty=scratch/'missing';empty.mkdir();shutil.copytree(content/'Presets',empty/'Content/Presets');shutil.copy2(a.envelopes,empty/'Content/ti2-envelope.tables');env['MPC_PLUGIN_FOLDER']=str(empty)
+    run('mpc-common-missing-test',[native,'--missing'],env=env)
+
 
  finally:
   report['scratch_removed']=not scratch.exists();a.output.parent.mkdir(parents=True,exist_ok=True);write_json(a.output,report)
