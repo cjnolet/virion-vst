@@ -68,8 +68,8 @@ public:
  void common4F5A7()noexcept {
   r.n[5]=r.n[0];rate4F5BE();if(!good())return;step(1,stored(r.n[1]));step(4,stored(r.n[4]));r.x1=y(at(4,-0x26));bool special=bool(bits(r.x1)&0x10000u);
   if(!special&&(bits(r.x1)&0x20000u)){r.b=I(y(at(4,-0x24)))*q;if(r.b){restoreParts();return;}special=true;}
-  if(special){r.b=I(get(0x49238))*q;if(r.b<0){restoreParts();return;}put(0xe,stored(r.r[0]));sy(0xe,stored(r.r[5]));step(0,stored(r.n[0]));step(5,stored(r.n[5]));r.r[2]=bits(get(at(1,-0x26)));r.b=I(y(at(4,-0x27)))*q;r.a=I(-8388608)*q;r.y1=stored(bits(r.y1)|0x20u);step(0,1);step(5,1);put(r.r[0],wave_cache::transfer(r.a));step(0,1);if(!call(r.r[2]))return;r.r[0]=bits(get(0xe));r.r[5]=bits(y(0xe));restoreParts();return;}
-  sy(0xe,stored(r.r[0]));step(0,stored(r.n[0]));step(5,stored(r.n[5]));r.r[2]=bits(get(at(1,-0x26)));r.b=I(y(at(4,-0x27)))*q;step(0,1);step(5,1);r.a=I(get(r.r[0]))*q;step(0,1);if(!call(r.r[2]))return;r.r[0]=bits(y(0xe));restoreParts();
+  if(special){r.b=I(get(0x49238))*q;if(r.b<0){restoreParts();return;}put(0xe,stored(r.r[0]));sy(0xe,stored(r.r[5]));step(0,stored(r.n[0]));step(5,stored(r.n[5]));r.r[2]=bits(get(at(1,-0x26)));r.b=I(y(at(4,-0x27)))*q;r.a=I(-8388608)*q;r.y1=stored(bits(r.y1)|0x20u);step(0,1);step(5,1);put(r.r[0],wave_cache::transfer(r.a));step(0,1);if(!this->within(0x4f5f5,[&](){return call(r.r[2]);}))return;r.r[0]=bits(get(0xe));r.r[5]=bits(y(0xe));restoreParts();return;}
+  sy(0xe,stored(r.r[0]));step(0,stored(r.n[0]));step(5,stored(r.n[5]));r.r[2]=bits(get(at(1,-0x26)));r.b=I(y(at(4,-0x27)))*q;step(0,1);step(5,1);r.a=I(get(r.r[0]))*q;step(0,1);if(!this->within(0x4f5ba,[&](){return call(r.r[2]);}))return;r.r[0]=bits(y(0xe));restoreParts();
  }
  void physical(unsigned entry)noexcept {
   if(entry==0x376){r.x0=-0x100000;sy(at(0,0x12),r.x0);}r.n[1]=entry==0x359?0:entry==0x360?8:0x10;r.b=I(get(0x49238))*q;r.n[4]=r.n[1];if(r.b<0||!good())return;phase4F5FA();if(!good())return;this->loadY3();r.r[5]=r.r[0];common4F5A7();
@@ -79,9 +79,9 @@ public:
   if(!good())return false;switch(entry){case 0x334:triangle334();break;case 0x4f4eb:saw4F4EB();break;case 0x4f51a:square4F51A();break;case 0x4f525:sine4F525();break;case 0x4f549:sample4F549();break;case 0x4f55c:smooth4F55C();break;case 0x4f579:custom4F579();break;case 0x359:case 0x360:case 0x376:physical(entry);break;case 0x4f7c2:case 0x4f7ca:shared(entry);break;case 0x4f5be:rate4F5BE();break;case 0x4f5fa:phase4F5FA();break;default:return Base::call(entry);}return good();
  }
 };
-template<class Read,class Calls,class Writes=Journal>Result process(unsigned entry,Registers& registers,const Read& read,Writes& writes,Calls& calls)noexcept {
+template<class Read,class Calls,class Writes=Journal>Result process(unsigned entry,Registers& registers,const Read& read,Writes& writes,Calls& calls,const ReturnStack* stack=nullptr,LoopAddress la=std::nullopt)noexcept {
  for(unsigned i=0;i<8;++i)if(registers.r[i]>0xffffffu||registers.m[i]>0xffffffu||registers.n[i]>0xffffffu)return {Status::invalidInput};
  if(!wave_cache::word(registers.x0)||!wave_cache::word(registers.x1)||!wave_cache::word(registers.y0)||!wave_cache::word(registers.y1)||registers.a<-(I(1)<<55)||registers.a>=(I(1)<<55)||registers.b<-(I(1)<<55)||registers.b>=(I(1)<<55))return {Status::invalidInput};
- auto returned=registers;auto pending=writes;auto actual=calls;Machine<Read,Writes,Calls> machine{read,pending,returned,actual};machine.call(entry);const auto result=machine.result();if(!result)return result;registers=returned;writes=pending;calls=actual;return result;
+ auto returned=registers;auto pending=writes;auto actual=calls;Machine<Read,Writes,Calls> machine{read,pending,returned,actual};machine.setContext(stack,la);machine.call(entry);const auto result=machine.result();if(!result)return result;registers=returned;writes=pending;calls=actual;return result;
 }
 } // namespace virion::ti2::canonical_lfo_initialization

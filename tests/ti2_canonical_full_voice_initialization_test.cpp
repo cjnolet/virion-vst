@@ -1,0 +1,21 @@
+#include "virion/ti2_canonical_full_voice_initialization.hpp"
+#include "allocation_probe.hpp"
+#include <cassert>
+#include <iostream>
+#include <vector>
+namespace p=virion::ti2::canonical_full_voice_initialization;
+static bool same(const p::Registers&a,const p::Registers&b){return a.r==b.r&&a.n==b.n&&a.m==b.m&&a.x0==b.x0&&a.x1==b.x1&&a.y0==b.y0&&a.y1==b.y1&&a.a==b.a&&a.b==b.b;}
+struct TypedCalls {
+ struct Seen {p::ReturnStack stack;unsigned la;};std::array<Seen,8> seen{};unsigned count=0,rejectAt=0;
+ template<class Read,class Writes>p::Status operator()(unsigned entry,p::Registers&,const Read&read,Writes&,const p::ReturnStack*stack,p::LoopAddress la)noexcept {
+  if(entry!=0x51afa||!stack||!la||read(p::Space::x,entry)!=0xc||count==seen.size())return p::Status::unsupportedCall;
+  seen[count++]={*stack,*la};return rejectAt&&count==rejectAt?p::Status::unsupportedCall:p::Status::applied;
+ }
+};
+int main(){std::vector<int>x(0xc0000),y(0x20000);constexpr unsigned part=0x72040,partY=0x721a9;const auto read=[&](p::Space s,unsigned a)->std::optional<int>{if(a>=x.size())return {};return s==p::Space::x||a>=0x20000?x[a]:y[a];};x[0]=part;y[0]=partY;x[2]=0x50;y[2]=0x80000;x[0x49238]=-1;x[part+0x111]=0x20000;x[0x53104]=x[0x50c42]=x[0x50b3c]=0xc;for(unsigned i=0;i<3;++i)x[part-0x26+8*i]=0x4f51a;x[0x4c000]=123;x[0x4c001]=456;p::Registers r;r.m.fill(0xffffff);r.r[0]=0x50;r.r[1]=part;r.r[4]=partY;p::Journal w;p::Reject c;const auto initial=r;allocation_probe::allocations=0;allocation_probe::trackAllocations=true;auto v=p::process(0x564cb,r,read,w,c);allocation_probe::trackAllocations=false;assert(v&&!allocation_probe::allocations&&w.latest(partY+0x126)==0x50&&r.r[0]==0x50&&r.r[1]==part&&r.r[4]==partY);dsp_lab::runtime::FixedWriteJournal<int,unsigned,5> limited;r=initial;assert(p::process(0x564cb,r,read,limited,c).status==p::Status::capacity&&!limited.size()&&same(r,initial));x[0x50b3c]=0;w.clear();r=initial;const auto rejected=p::process(0x564cb,r,read,w,c);assert(rejected.status==p::Status::unsupportedCall&&rejected.endpoint==0x50b3c&&!w.size()&&r.r==initial.r);x[0x50b3c]=0xc;x[part+0xb2]=1;x[0x51afa]=0xc;for(unsigned field:std::array<unsigned,6>{{0xb4,0xb6,0xb8,0xbc,0xbe,0xc0}})x[part+field]=0x51afa;
+ p::ReturnStack stack;stack.size=1;stack.top[0]=0x1ef2;TypedCalls typed;r=initial;w.clear();allocation_probe::allocations=0;allocation_probe::trackAllocations=true;v=p::process(0x564cb,r,read,w,typed,&stack,0x13579);allocation_probe::trackAllocations=false;assert(v&&!allocation_probe::allocations&&typed.count==6&&typed.seen[0].stack.size==3&&typed.seen[0].stack.top[0]==0xc83&&typed.seen[0].stack.top[1]==0x564e3&&typed.seen[0].stack.top[2]==0x1ef2&&typed.seen[0].la==0x13579&&typed.seen[5].stack.top[0]==0xca1);
+ for(unsigned mode=0;mode<4;++mode){r=initial;w.clear();assert(w.stage(7,9));typed=TypedCalls{};if(mode==3)typed.rejectAt=6;const auto returned=p::process(0x564cb,r,read,w,typed,mode==0?nullptr:&stack,mode==1?std::nullopt:p::LoopAddress(0x13579));assert((mode==0||mode==1?returned.status==p::Status::missingContext:mode==2?bool(returned):returned.status==p::Status::unsupportedCall));if(mode!=2)assert(same(r,initial)&&w.size()==1&&w.latest(7)==9&&typed.count==0);}
+ p::ReturnStack invalidStack=stack;invalidStack.size=64;r=initial;w.clear();typed=TypedCalls{};assert(p::process(0x564cb,r,read,w,typed,&invalidStack,0x13579).status==p::Status::invalidInput&&!w.size()&&typed.count==0);
+ invalidStack=stack;invalidStack.size=63;invalidStack.top.fill(0x1ef2);r=initial;w.clear();typed=TypedCalls{};assert(p::process(0x564cb,r,read,w,typed,&invalidStack,0x13579).status==p::Status::invalidInput&&same(r,initial)&&!w.size()&&typed.count==0);
+ unsigned selectedReads=0;const auto lateRead=[&](p::Space area,unsigned at)->std::optional<int>{if(area==p::Space::x&&at==0x51afa&&++selectedReads==6)return {};return read(area,at);};r=initial;w.clear();assert(w.stage(7,9));typed=TypedCalls{};assert(p::process(0x564cb,r,lateRead,w,typed,&stack,0x13579).status==p::Status::missingWord&&same(r,initial)&&w.size()==1&&w.latest(7)==9&&typed.count==0);
+ std::cout<<"PASS full564CB actualcomposition, returnedcontext, patchedbody rejection, latecapacity/typedchild/missingcontext/overflow rollback, zeroallocations and authenticated nestedSSH/LA\n";}

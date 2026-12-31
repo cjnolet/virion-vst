@@ -5,16 +5,23 @@
 #include "ti2_shared_noise_owner.hpp"
 
 namespace virion::ti2::canonical_voice_initialization {
-using Word=wave_cache::Word;using I=wave_cache::I;using Space=wave_cache::Space;using Registers=canonical_registers::State;using Journal=program_context::Journal;
-enum class Status {applied,invalidInput,missingWord,invalidAddress,unsupportedAddressing,capacity,unsupportedEntry,unsupportedCall};
+using Word=wave_cache::Word;using I=wave_cache::I;using Space=wave_cache::Space;using Registers=canonical_registers::State;using Journal=program_context::Journal;using ReturnStack=canonical_registers::ReturnStack;using LoopAddress=std::optional<unsigned>;
+enum class Status {applied,invalidInput,missingWord,invalidAddress,unsupportedAddressing,capacity,unsupportedEntry,unsupportedCall,missingContext};
 struct Result {Status status=Status::applied;unsigned endpoint=0;explicit operator bool()const noexcept{return status==Status::applied;}};
 struct Reject {template<class Read,class Writes>Status operator()(unsigned,Registers&,const Read&,Writes&)const noexcept{return Status::unsupportedCall;}};
 template<class Read,class Writes,class Calls>class Machine:public canonical_activation::Machine<Read,Writes> {
  using Base=canonical_activation::Machine<Read,Writes>;
 public:
  using Base::r;using Base::get;using Base::put;using Base::y;using Base::sy;using Base::at;using Base::step;using Base::bits;using Base::stored;using Base::wrap;using Base::low;using Base::q;
- Calls& calls;Result issue{};
+ Calls& calls;Result issue{};ReturnStack actualStack{};bool stackKnown=false;LoopAddress actualLoopAddress;
  Machine(const Read& read,Writes& writes,Registers& registers,Calls& calls):Base{read,writes,registers},calls(calls){}
+ // Context is authenticated at the public entry; each actual software JSR
+ // contributes its recovered return PC.  Tail jumps contribute no SSH word.
+ void setContext(const ReturnStack* stack,LoopAddress la)noexcept {if((stack&&!stack->valid())||(la&&*la>0xffffffu)){issue={Status::invalidInput,0};return;}if(stack){actualStack=*stack;stackKnown=true;}actualLoopAddress=la;}
+ template<class Function>bool within(unsigned returned,Function&& function)noexcept {
+  if(!good())return false;if(!stackKnown)return function();if(actualStack.size==63){issue={Status::invalidInput,returned};return false;}
+  for(unsigned i=actualStack.size;i>0;--i)actualStack.top[i]=actualStack.top[i-1];actualStack.top[0]=returned;++actualStack.size;const bool accepted=function();--actualStack.size;for(unsigned i=0;i<actualStack.size;++i)actualStack.top[i]=actualStack.top[i+1];return accepted;
+ }
  Result result()const noexcept {using S=linked_shrink::Status;const auto s=this->status;if(s==S::applied)return issue;return {s==S::missingWord?Status::missingWord:s==S::invalidAddress?Status::invalidAddress:s==S::unsupportedAddressing?Status::unsupportedAddressing:s==S::capacity?Status::capacity:Status::invalidInput};}
  bool good()const noexcept{return bool(result());}
  static Word high(I value)noexcept{return stored(unsigned(std::uint64_t(value)>>24));}
@@ -23,7 +30,12 @@ public:
  void macImmediate(Word value,unsigned n)noexcept{r.a=wrap(r.a+2*I(value)*(I(1)<<(23-n)));}
  auto reader()noexcept{return [&](Space area,unsigned address)->std::optional<Word>{if(!good())return {};const auto key=canonical_bus::key(area,address);if(!key){this->status=linked_shrink::Status::invalidAddress;return {};}auto value=this->writes.latest(*key);if(!value)value=this->original(area,address);if(!value||!wave_cache::word(*value)){this->status=linked_shrink::Status::missingWord;return {};}return value;};}
  void loadY3()noexcept{r.y1=get(3);r.y0=y(3);}
- bool external(unsigned entry)noexcept {if(!good())return false;const auto read=reader();const auto status=calls(entry,r,read,this->writes);if(status!=Status::applied)issue={status,entry};return good();}
+ bool external(unsigned entry)noexcept {if(!good())return false;const auto read=reader();Status returned;
+  if constexpr(std::is_invocable_v<Calls&,unsigned,Registers&,const decltype(read)&,Writes&,const ReturnStack*,LoopAddress>){if(!stackKnown||!actualLoopAddress){issue={Status::missingContext,entry};return false;}returned=calls(entry,r,read,this->writes,&actualStack,actualLoopAddress);}
+  else if constexpr(std::is_invocable_v<Calls&,unsigned,Registers&,const decltype(read)&,Writes&,const ReturnStack*>){if(!stackKnown){issue={Status::missingContext,entry};return false;}returned=calls(entry,r,read,this->writes,&actualStack);}
+  else returned=calls(entry,r,read,this->writes);
+  if(returned!=Status::applied)issue={returned,entry};return good();}
+
  bool literalRts(unsigned entry)noexcept {const auto opcode=get(entry);if(!good())return false;return bits(opcode)==0xc?true:external(entry);}
  bool interpolate()noexcept {
   if(!good())return false;const auto status=canonical_budget::process(canonical_budget::Entry::interpolate1A8,r,this->original,this->writes);using S=canonical_budget::Status;
@@ -68,7 +80,7 @@ public:
  }
  void matrixC79()noexcept {
   r.a=I(get(at(1,0xb2)))*q;if(!r.a||!good())return;constexpr std::array<unsigned,6> fields{{0xb4,0xb6,0xb8,0xbc,0xbe,0xc0}},continuations{{0x51b11,0x51b23,0x51b35,0x51b63,0x51b75,0x51b87}};
-  for(unsigned i=0;i<6&&good();++i){r.r[2]=bits(get(at(1,int(fields[i]))));r.a=I(stored(r.r[2]))*q;r.r[5]=continuations[i];if(r.a&&!call(r.r[2]))return;}
+  for(unsigned i=0;i<6&&good();++i){r.r[2]=bits(get(at(1,int(fields[i]))));r.a=I(stored(r.r[2]))*q;r.r[5]=continuations[i];if(r.a&&!within(std::array<unsigned,6>{{0xc83,0xc89,0xc8f,0xc95,0xc9b,0xca1}}[i],[&](){return call(r.r[2]);}))return;}
   r.a=I(y(at(4,0xb2)))*q;r.r[2]=bits(y(2));if(!r.a||!good())return;for(unsigned i=0;i<7&&good();++i){r.x0=y(7+i);put(at(2,int(0x2b+i)),r.x0);}
  }
  bool call(unsigned entry)noexcept {
@@ -83,9 +95,9 @@ public:
 };
 // Native original entry bodies. Unsupported nested source/model callbacks are
 // explicit; caller register, journal and dependency state commit together.
-template<class Read,class Calls,class Writes=Journal>Result process(unsigned entry,Registers& registers,const Read& read,Writes& writes,Calls& calls)noexcept {
+template<class Read,class Calls,class Writes=Journal>Result process(unsigned entry,Registers& registers,const Read& read,Writes& writes,Calls& calls,const ReturnStack* stack=nullptr,LoopAddress la=std::nullopt)noexcept {
  for(unsigned i=0;i<8;++i)if(registers.r[i]>0xffffffu||registers.m[i]>0xffffffu||registers.n[i]>0xffffffu)return {Status::invalidInput};
  if(!wave_cache::word(registers.x0)||!wave_cache::word(registers.x1)||!wave_cache::word(registers.y0)||!wave_cache::word(registers.y1)||registers.a<-(I(1)<<55)||registers.a>=(I(1)<<55)||registers.b<-(I(1)<<55)||registers.b>=(I(1)<<55))return {Status::invalidInput};
- auto returned=registers;auto pending=writes;auto actual=calls;Machine<Read,Writes,Calls> machine{read,pending,returned,actual};machine.call(entry);const auto result=machine.result();if(!result)return result;registers=returned;writes=pending;calls=actual;return result;
+ auto returned=registers;auto pending=writes;auto actual=calls;Machine<Read,Writes,Calls> machine{read,pending,returned,actual};machine.setContext(stack,la);machine.call(entry);const auto result=machine.result();if(!result)return result;registers=returned;writes=pending;calls=actual;return result;
 }
 } // namespace virion::ti2::canonical_voice_initialization
