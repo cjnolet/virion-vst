@@ -35,7 +35,10 @@ To use a separate content folder, place the
 that folder. Use version 9 oscillator tables, version 4 envelope tables,
 version 8 filter tables, and version 3 effect tables. Include
 `ti2-equalizer.bin` v1 for authored EQ, `ti2-phaser.bin` v2 for wet Phaser,
-and `ti2-analog-boost-word.bin` for native Analog Boost. The old
+and the complete 22,773-byte `ti2-character.bin` for all nine native Character
+profiles. The earlier 21,634-byte profile bundle supports selectors1,2,4,5,6,7,8;
+native Vintage3 requires the authenticated empty graph in the complete bundle. The standalone
+`ti2-analog-boost-word.bin` supports Analog Boost only. The old
 `ti2-analog-boost.bin` grid cannot satisfy native Analog Boost admission.
 Place the [two EDM banks](../presets/README.md) in its
 `Presets/` subfolder.

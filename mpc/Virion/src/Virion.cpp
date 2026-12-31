@@ -730,6 +730,8 @@ public:
         // Live editors mirror raw aliases immediately. Bulk replay owns its
         // saved metadata; queued choices have a separate save-time projection.
         if(numParams()==kParamCount && !loadingBrowser_ && !choiceRestoreInProgress()) {
+            if(index==kCharacterTypeIndex && getBool(kTIOriginalCharacterPresentIndex))
+                publishParameter(kTIOriginalCharacterTypeIndex,float(std::round(plain)));
             for(size_t axis=0;axis<kCharacterParameters.size();++axis)if(index==kCharacterParameters[axis]) {
                 if(!getBool(kTI2CharacterRawValidIndex)) {
                     for(size_t other=0;other<kCharacterParameters.size();++other)
@@ -1020,7 +1022,7 @@ public:
         // A host can start the synchronous renderer without an explicit resume.
         // Honor its initial project value before applying the normal resume policy.
         if(!hostReady_.load(std::memory_order_acquire))adaptivePolyphony_=getBool(kAdaptivePolyphonyIndex);
-        const bool nativeRate=oscillatorsReady_ || ti2EqualizerTables_.has_value() || analogBoostWordReady_;
+        const bool nativeRate=oscillatorsReady_ || ti2EqualizerTables_.has_value() || analogBoostWordReady_ || characterReady_;
         const double engineRate=nativeRate?48000:rate;
         engine_.prepare(engineRate);
         engine_.setAdaptivePolyphony(adaptivePolyphony_);
@@ -1311,7 +1313,7 @@ public:
             const auto uses=[&](virion::Waveform wave){return patch.oscillator1==wave || patch.oscillator2==wave || (independentThird && patch.oscillator3==wave);};
             if(((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !envelopeReady_) ||
                 (patch.ti2AmplitudeVelocity && !engine_.hasTI2AmplitudeVelocityResource()))status=1;
-            else if(!engine_.supportsTI2Phaser(patch) || !engine_.supportsTI2Equalizer(patch) || !engine_.supportsTI2AnalogBoost(patch))status=5;
+            else if(!engine_.supportsTI2Phaser(patch) || !engine_.supportsTI2Equalizer(patch) || !engine_.supportsTI2AnalogBoost(patch) || !engine_.supportsTI2Character(patch))status=5;
             else if(uses(virion::Waveform::wavetable) && !wavesReady_ && !oscillatorsReady_)status=2;
             else if(!classicReady_ && !oscillatorsReady_ &&
                 ((patch.oscillator1==virion::Waveform::classic&&patch.classicWaveIds[0]>=2)||
@@ -1454,11 +1456,18 @@ public:
         if(const int row=browserCategoryRow(index);row>=0 || index==kBrowserCurrentCategoriesIndex) {
             const bool current=index==kBrowserCurrentCategoriesIndex;
             const int preset=current?kBrowserCurrentIndex:kBrowserRows[size_t(row)];
-            const int program=current?currentProgram():getInt(preset)-1;
-            const auto token=categoryBrowserToken_.load(std::memory_order_acquire);
             const auto normal=getNormalised(preset);
-            // Keep the category refresh token within the visibility band's half.
-            return (isUserPreset(program)?.75f:0.f)+.25f*std::fmod(normal+token,1.f);
+            const int program=current?currentProgram():int(param(preset).toPlain(normal))-1;
+            const auto token=categoryBrowserToken_.load(std::memory_order_acquire);
+            const float refresh=std::fmod(normal+token,1.f);
+            const bool user=isUserPreset(program);
+            if(current)return (user?.75f:0.f)+.25f*refresh;
+            const bool favorite=program>=0 &&
+                favoriteBrowserRows_[size_t(row)].load(std::memory_order_acquire)==program+1;
+            // Four frames, grouped by origin. Keep the refresh offset inside
+            // the same frame whether the host rounds or floors its index.
+            constexpr std::array<float,4> frames{0.f,.3125f,.5625f,.875f};
+            return frames[2*size_t(user)+size_t(favorite)]+.109375f*refresh;
         }
         if(runtimeSettingsReadout(index))
             return visualObserved_[size_t(index)].load(std::memory_order_acquire);
@@ -1731,6 +1740,15 @@ public:
     std::string browserCategoryText(int program) const {
         return program>=0 && program<presetCount()?presetCategoryEditor_.categoryText(presetLibrary_.entries[size_t(program)]):"";
     }
+#ifdef VIRION_ADAPTER_TEST
+    std::vector<bool> previewPresetFavorites() const {
+        const auto keys=presetFavorites_->snapshot();
+        std::vector<bool> result;
+        result.reserve(presetLibrary_.entries.size());
+        for(const auto& entry:presetLibrary_.entries)result.push_back(keys.count(entry.favoriteKey)!=0);
+        return result;
+    }
+#endif
     std::string presetName(int program)const {
         return factoryPresetFiles_?VirionPresetLibrary::hostName(presetLibrary_.entries[size_t(program)]):programName(program);
     }
@@ -2521,7 +2539,7 @@ private:
         closeSharedChoice();
         closeMatrixChoice();
         nativeGraphDemand_.store(0,std::memory_order_release);
-        pendingPresetHeader_.store(-1,std::memory_order_release);
+        pendingPresetHeader_.store(0,std::memory_order_release);
         visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
     }
     void endChoiceRestore() {
@@ -2596,13 +2614,11 @@ private:
         committedProgram_.store(program,std::memory_order_release);
         tiMatrixReadbacksDirty_.store(false,std::memory_order_release);
         refreshTIMatrix();
-        presetVisualRevision_.fetch_add(1,std::memory_order_acq_rel);
-        // The generic display callback can rebuild the MPC's Screen Q-Links
-        // after the skin selected its bank. Built-in programs on the compact
-        // skin use the local readouts. Keep the legacy full-host and file
-        // catalogue notifications.
-        if(fromAudio && nativeTabs_ && programChanged && !usesCompactBuiltInPrograms())
-            pendingPresetHeader_.store(program,std::memory_order_release);
+        const auto revision=presetVisualRevision_.fetch_add(1,std::memory_order_acq_rel)+1;
+        // VST2 exposes the committed program immediately. Let the visual
+        // worker notify the host once the editor has caught up.
+        if(fromAudio && nativeTabs_ && programChanged)
+            pendingPresetHeader_.store(revision,std::memory_order_release);
         loadingBrowser_.store(loading,std::memory_order_release);
         endChoiceRestore();return true;
     }
@@ -3792,6 +3808,9 @@ private:
         if(index==kTI2PhaserRawValidIndex || index==kPhaserFrequencyEditedIndex)return true;
         for(const auto* group:{&kRawPhaserParameters,&kTIOriginalPhaserParameters})
             if(std::find(group->begin(),group->end(),index)!=group->end())return true;
+        if(index==kTI2CharacterRawValidIndex || index==kTIOriginalCharacterTypeIndex)return true;
+        for(const auto* group:{&kRawCharacterParameters,&kTIOriginalCharacterParameters})
+            if(std::find(group->begin(),group->end(),index)!=group->end())return true;
         if(index==kTI2EqualizerRawValidIndex)return true;
         for(const auto* group:{&kRawEqualizerParameters,&kTIOriginalEqualizerParameters})
             if(std::find(group->begin(),group->end(),index)!=group->end())return true;
@@ -4063,6 +4082,7 @@ private:
                     if(value>=0 && browserSearchActive_.load(std::memory_order_acquire) &&
                        publishedBrowserRevision_==browserViewRevision_.load(std::memory_order_acquire))
                         storeBrowserValue(index,float(value));
+                    favoriteBrowserRows_[size_t(row)].store(browserRowFavoriteProgram(size_t(row)),std::memory_order_release);
                 }
                 const int categoryRow=browserCategoryPickerRow(index);
                 const int checked=categoryRow>=0?kBrowserCategoryCheckedRows[size_t(categoryRow)]:-1;
@@ -4486,6 +4506,10 @@ private:
                                                              std::memory_order_relaxed);
         favoriteTogglesPending_.store(true,std::memory_order_release);
     }
+    int browserRowFavoriteProgram(size_t row) const {
+        const int program=getInt(kBrowserRows[row])-1;
+        return presetSearch_.isFavorite(program)?program+1:0;
+    }
     void updatePresetFavorites() {
         if(favoriteTogglesPending_.exchange(false,std::memory_order_acq_rel)) {
             for(size_t block=0;block<pendingFavoriteToggles_.size();++block) {
@@ -4499,8 +4523,12 @@ private:
         const auto revision=presetFavorites_->revision();
         if(revision!=favoritesRevision_) {
             favoritesRevision_=revision;
-            if(presetSearch_.replaceFavorites(presetLibrary_,presetFavorites_->snapshot()) &&
-               getBool(kBrowserFavoritesFilterIndex))requestBrowserView();
+            if(presetSearch_.replaceFavorites(presetLibrary_,presetFavorites_->snapshot())) {
+                for(size_t row=0;row<kBrowserRowCategories.size();++row)
+                    if(browserRowFavoriteProgram(row)!=favoriteBrowserRows_[row].load(std::memory_order_acquire))
+                        queueHostUpdate(kBrowserRows[row]);
+                if(getBool(kBrowserFavoritesFilterIndex))requestBrowserView();
+            }
         }
         const bool favorite=presetSearch_.isFavorite(currentProgram());
         if(getBool(kBrowserFavoriteIndex)!=favorite)writeBrowserValue(kBrowserFavoriteIndex,favorite?1.f:0.f);
@@ -4905,6 +4933,8 @@ private:
             values[size_t(target)]=param(target).toPlain(normal);
             if(touched)(*touched)[size_t(target)]=true;if(normals)(*normals)[size_t(target)]=normal;
             assign(binding.open,0);
+            if(target==kCharacterTypeIndex && values[size_t(kTIOriginalCharacterPresentIndex)]>=.5f)
+                assign(kTIOriginalCharacterTypeIndex,float(integer(target)));
             if(target==kOscillator3ModeIndex)assign(kOscillator3RoutingIndex,float(integer(target)+1));
             if(std::find(kCharacterParameters.begin(),kCharacterParameters.end(),target)!=kCharacterParameters.end()) {
                 const auto projected=makePatch(values);
@@ -5250,7 +5280,8 @@ private:
         bool displayedVoiceSteal=false;
         unsigned displayedOccupancy=0;
         UsableNotesReadout notifiedUsableNotes{};
-        int observedPresetHeader=-1,filterLayer=0;
+        uint64_t observedPresetHeader=0,deliveredPresetHeader=0;
+        int filterLayer=0;
         int observedProgram=currentProgram();
         uint64_t observedPresetRevision=presetVisualRevision_.load(std::memory_order_acquire);
         unsigned observedNativeDemand=0;
@@ -5420,19 +5451,29 @@ private:
             // an incident can expire without the host ever seeing its warning.
             budget-=flushHostUpdates(budget);
             if(browserDisplayDirty_.exchange(false) && hostReady_.load(std::memory_order_acquire))requestDisplayUpdate();
-            const int presetHeader=pendingPresetHeader_.load(std::memory_order_acquire);
+            const auto presetHeader=pendingPresetHeader_.load(std::memory_order_acquire);
             if(presetHeader!=observedPresetHeader) {
                 observedPresetHeader=presetHeader;
                 presetHeaderDue=now+std::chrono::milliseconds(120);
             }
             // Rescanning the host preset header can also rebuild its Q-Link
             // view. Finish the browser close and MAIN control publications first.
-            if(presetHeader>=0 && now>=presetHeaderDue && hostReady_.load(std::memory_order_acquire) &&
-               !getBool(kUIBrowserOpenIndex) && !pendingHostUpdates_[kUIBrowserOpenIndex].load(std::memory_order_acquire) &&
-               mainSoftKnobsDelivered()) {
-                int expected=presetHeader;
-                if(pendingPresetHeader_.compare_exchange_strong(expected,-1,std::memory_order_acq_rel) &&
-                    currentProgram()==presetHeader && !choiceRestoreInProgress())requestDisplayUpdate();
+            if(presetHeader && presetHeader!=deliveredPresetHeader && now>=presetHeaderDue &&
+               hostReady_.load(std::memory_order_acquire) && !browserOverlayOpen() &&
+               !pendingHostUpdates_[kUIBrowserOpenIndex].load(std::memory_order_acquire) &&
+               !pendingHostUpdates_[kBrowserCategoriesOpenIndex].load(std::memory_order_acquire) &&
+               mainSoftKnobsDelivered() && pendingPresetHeader_.load(std::memory_order_acquire)==presetHeader &&
+               !choiceRestoreInProgress()) {
+                deliveredPresetHeader=presetHeader;
+                requestDisplayUpdate();
+                // A page rebuild can recreate these cached readouts. Publish
+                // the current values again at the same host indices.
+                if(usesCompactBuiltInPrograms()) {
+                    using namespace virion_ti_soft;
+                    for(int slot=0;slot<virion_ti_soft::count;++slot)
+                        for(const int index:{knob(slot),caption(slot),readout(slot),enabled(slot)})
+                            queueHostUpdate(index);
+                }
             }
             const auto revision=visualRevision_.load(std::memory_order_acquire);
             if(filterRequested && observedFilterRevision!=revision) {
@@ -5717,8 +5758,9 @@ private:
         {
             std::ifstream input(mpc::contentPath("ti2-character.bin"),std::ios::binary);
             if(input) {
-                const auto resource=virion::ti2::character::EffectResources::load(input);
-                characterReady_=resource && engine_.setTI2CharacterResource(resource);
+                const auto resource=virion::ti2::character::loadResources(input);
+                characterReady_=resource && resource->bind(engine_);
+                analogBoostReady_|=characterReady_ && bool(resource->complete);
             }
         }
         {
@@ -6610,7 +6652,8 @@ private:
     std::atomic<int> publishingParameter_{-1};
     std::atomic<bool> nativeResourcesMissing_{false};
     std::atomic<int> pendingBrowserProgram_{-1},pendingBrowserDelta_{0},pendingBrowserSteps_{0};
-    std::atomic<int> committedProgram_{0},pendingPresetHeader_{-1};
+    std::atomic<int> committedProgram_{0};
+    std::atomic<uint64_t> pendingPresetHeader_{0};
     std::atomic<bool> loadingBrowser_{false},browserDisplayDirty_{false};
     int browserCategory_=0,browserPage_=0;
     VirionPresetSearch presetSearch_;
@@ -6628,6 +6671,8 @@ private:
     std::atomic<uint32_t> categoryBuiltinMask_{(1u<<24)-1};
     std::array<std::atomic<uint64_t>,(VirionPresetLibrary::maxPresets+63)/64> pendingFavoriteToggles_{};
     std::atomic<bool> favoriteTogglesPending_{false};
+    // Store the displayed program plus one, or zero for an empty/unstarred row.
+    std::array<std::atomic<int>,kBrowserRowCategories.size()> favoriteBrowserRows_{};
     uint64_t favoritesRevision_=~uint64_t(0);
     std::atomic<bool> browserSearchActive_{false},browserSearchReset_{false};
     std::atomic<unsigned> browserViewRevision_{0};
@@ -6772,7 +6817,8 @@ private:
     std::atomic<bool> voiceBankBlockSupported_{false};
     bool wasPlaying_=false;
     bool analogBoostWordReady_=false;
-    bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false,analogBoostReady_=false,characterReady_=false;
+    bool characterReady_=false;
+    bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false,analogBoostReady_=false;
     inline static constexpr auto kFactoryTransientParameters=[] {
         std::array<bool,kParamCount> result{};
         for(const int index:kVisualBank0)result[size_t(index)]=true;

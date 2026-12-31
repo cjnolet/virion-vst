@@ -20,28 +20,35 @@ struct EffectResources {
             fixed[1].sampleRate==48000 && widener.valid() && speaker.valid() &&
             widener.denominator.rateWords==speaker.denominator.rateWords &&
             fixed[0].rateWord==widener.denominator.rateWords[0] &&
-            fixed[1].rateWord==widener.denominator.rateWords[1];
+            fixed[1].rateWord==widener.denominator.rateWords[1] &&
+            widener.denominator.resonance==speaker.denominator.resonance &&
+            widener.denominator.frequency==speaker.denominator.frequency;
+    }
+    static std::shared_ptr<const EffectResources> parse(const std::uint8_t* data,std::size_t size) {
+        if(!data || size!=byteSize)return {};
+        constexpr std::array<unsigned,4> header{{0x45434856,1,2,64}};
+        for(unsigned i=0;i<header.size();++i)
+            if(dsp_lab::read_unsigned_word(data,16,i,{4,32,dsp_lab::ByteOrder::little})!=header[i])return {};
+        auto result=std::make_shared<EffectResources>();std::size_t at=16;
+        for(auto& bank:result->fixed) {
+            const auto parsed=FixedCoefficientBank::parse(data+at,FixedCoefficientBank::byteSize);
+            if(!parsed)return {};
+            bank=*parsed;at+=FixedCoefficientBank::byteSize;
+        }
+        const auto w=character_widener::Resources::parse(data+at,character_widener::Resources::byteSize);
+        at+=character_widener::Resources::byteSize;
+        const auto c=cabinet::Resources::parse(data+at,cabinet::Resources::byteSize);
+        if(!w || !c)return {};
+        result->widener=*w;result->speaker=*c;
+        return result->valid()?result:std::shared_ptr<const EffectResources>{};
     }
     static std::shared_ptr<const EffectResources> load(std::istream& input) {
         std::array<std::uint8_t,byteSize> bytes{};
         if(!input.read(reinterpret_cast<char*>(bytes.data()),bytes.size()) ||
            input.peek()!=std::char_traits<char>::eof() || input.bad())return {};
-        constexpr std::array<unsigned,4> header{{0x45434856,1,2,64}};
-        for(unsigned i=0;i<header.size();++i)
-            if(dsp_lab::read_unsigned_word(bytes.data(),16,i,{4,32,dsp_lab::ByteOrder::little})!=header[i])return {};
-        auto result=std::make_shared<EffectResources>();std::size_t at=16;
-        for(auto& bank:result->fixed) {
-            const auto parsed=FixedCoefficientBank::parse(bytes.data()+at,FixedCoefficientBank::byteSize);
-            if(!parsed)return {};
-            bank=*parsed;at+=FixedCoefficientBank::byteSize;
-        }
-        const auto w=character_widener::Resources::parse(bytes.data()+at,character_widener::Resources::byteSize);
-        at+=character_widener::Resources::byteSize;
-        const auto c=cabinet::Resources::parse(bytes.data()+at,cabinet::Resources::byteSize);
-        if(!w || !c)return {};
-        result->widener=*w;result->speaker=*c;
-        return result->valid()?result:std::shared_ptr<const EffectResources>{};
+        return parse(bytes.data(),bytes.size());
     }
+
 };
 
 // Streaming adapter for the native floating effects bus. Signed24 ingress uses
@@ -51,7 +58,8 @@ class Effect final {
 public:
     using Word=std::int32_t;
     using Resource=std::shared_ptr<const EffectResources>;
-    enum class Status { notSelected, unsupportedRate, missingResource, ready, failed };
+    enum class Status { notSelected, unsupportedRate, missingResource, ready, failed, unsupportedProfile, unqualifiedBoundary };
+    const Resource& resource()const noexcept {return resource_;}
     bool setResource(Resource resource) noexcept {
         if(resource && !resource->valid())return false;
         resource_=std::move(resource);

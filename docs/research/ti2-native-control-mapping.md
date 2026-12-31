@@ -132,13 +132,13 @@ outputs are excluded. Callback semantics, dynamic Soft Knob destinations and
 unlisted interactive SDK component types remain unqualified. The command's
 strict mode intentionally fails while this coverage is incomplete.
 
-The current inventory contains 535 reachable MPC parameter identities, including
+The current inventory contains 540 reachable MPC parameter identities, including
 editor commands, navigation and dispatchers; it is not a count of sound knobs.
-Twenty-five have reviewed native coordinates and processor resource guards
+Twenty-eight have reviewed native coordinates and processor resource guards
 (AMP and filter ADSR, their two slopes, amplitude velocity, seven Phaser controls
-and seven EQ controls), eleven additional inputs have exact-coordinate bindings
+and seven EQ controls, plus Character Type/Amount/Tune), eight additional inputs have exact-coordinate bindings
 without qualified backend integration, 18 have identified legacy or Virion
-behavior, and 481 remain unverified. Of 84 desktop descriptors, eight ADSR
+behavior, and 486 remain unverified. Of 84 desktop descriptors, eight ADSR
 controls, Phaser Mix and three EQ gains have reviewed native coordinates and
 processor guards, eight have identified legacy or Virion behavior, and 64 remain
 unverified.
@@ -221,11 +221,18 @@ missing resources cannot select the old grid or dry substitute. Both wrappers
 and the CLI load the resource. The original instruction comparison reports zero
 word mismatches; parameter, state, resource, ordering and callback tests pass.
 
-The native64-frame coefficient service and float bridge remain declared adapter
-policies. Original control/owner scheduling and the other Character selectors
-remain unqualified, so these three identities stay in the audit's
-exact-coordinate-only category. See the [integration contract and validation
-scope](ti2-analog-boost-integration.md). Overall native mapping is still incomplete.
+All nine Character selectors now reach recovered native word kernels through
+ordinary and expanded FX. The complete private resource is provisioned by MPC,
+desktop and the CLI; selectors1–8 cannot substitute the Analog Boost-only
+resource or generic Character DSP. Selector edits synchronize original282 during
+live edits and queued saves. Bulk recall preserves unsupported original282 and
+rejects it until an actual supported selector gesture. The three controls now
+have processor guards in the audit. The native64-frame service, float bridge,
+and boundary-based fresh-history selector replacement remain adapter policies;
+original owner allocation, service epochs, fades and retirement remain
+unqualified. See the [Character integration contract](ti2-character-integration.md)
+and earlier [Analog Boost evidence](ti2-analog-boost-integration.md).
+Overall native mapping is still incomplete.
 
 ## Remaining implementation blockers
 

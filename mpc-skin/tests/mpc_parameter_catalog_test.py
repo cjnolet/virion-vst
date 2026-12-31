@@ -247,6 +247,21 @@ class ParameterCatalogTests(unittest.TestCase):
                     return {pair['key']:pair['value']
                             for pair in map(dict,dict(node['handle remapping'])['map'])}
 
+                wheel_cursors={handle(identity) for identity in (
+                    'browser.cursor','ui.presets.categoryCursor','ui.presetCategories.cursor',
+                    'ui.choice.shared.cursor','ui.softDestinationPicker.cursor')}
+                mounted_cursors=set()
+                roots=[dict(dict(tab)['componentDefinition']) for tab in page['tabs']]
+                for scene in [*roots,*definitions.values()]:
+                    for node in map(dict,scene['componentsData']):
+                        if dict(node['bounds'])['acceptsHWFocus']!='Yes':continue
+                        cursor=remaps(node).get('Data')
+                        if cursor not in wheel_cursors:continue
+                        kind=dict(node['componentData'])['type']
+                        self.assertTrue(definitions[kind]['disableCoarseDataWheel'],kind)
+                        mounted_cursors.add(cursor)
+                self.assertEqual(mounted_cursors,wheel_cursors)
+
                 def gates(node):
                     return set(dict(node['bounds']).get('additionalInvalidatingHandles',[]))
 

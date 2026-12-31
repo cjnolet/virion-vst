@@ -15,8 +15,10 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--resource',type=Path,required=True)
     p.add_argument('--sdk',type=Path,required=True)
+    p.add_argument('--native-resource',type=Path,help='complete native bundle for raw selectors including authenticated Vintage3; --resource keeps the earlier component fixture')
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--ubsan',action='store_true')
+    p.add_argument('--dsp-include',type=Path,help='explicit pinned DSP Lab headers for an isolated validation build')
     p.add_argument('--envelopes',type=Path,help='existing private native envelope prerequisite for the MPC skin')
     p.add_argument('--only',choices=('mpc-character','skin'),help='rerun an affected integration check')
     p.add_argument('--skin-python',type=Path,default=Path(sys.executable),help='interpreter with Pillow for skin checks')
@@ -24,7 +26,7 @@ def main():
     if a.only!='skin' and not a.envelopes:p.error('--envelopes is required by the native MPC skin')
     if a.output.exists():raise ValueError('Use a fresh scalar receipt')
     report=dict(scope='Native Character floating-bus integration, exact independent word-processor agreement, Engine audibility, resource loading, real MPC host parameter aliases and skin visibility. No full-preset/hardware parity claim',
-                resource_sha256=sha256(a.resource),ubsan=a.ubsan,runs=[],
+                resource_sha256=sha256(a.resource),native_resource_sha256=sha256(a.native_resource or a.resource),ubsan=a.ubsan,runs=[],
                 envelopes_sha256=sha256(a.envelopes) if a.envelopes else None,
                 skin_sources_sha256={str(p.relative_to(root)):sha256(p) for p in (
                     root/'mpc-skin/tests/mpc_skin_test.py',root/'mpc-skin/scripts/mpc_effects.py',
@@ -47,9 +49,9 @@ def main():
             presets=content/'Presets';presets.mkdir()
             for bank in (root/'presets/ti-edm').glob('*.mid'):
                 shutil.copyfile(bank,presets/bank.name)
-            shutil.copyfile(a.resource,content/'ti2-character.bin')
+            shutil.copyfile(a.native_resource or a.resource,content/'ti2-character.bin')
             if a.envelopes:shutil.copyfile(a.envelopes,content/'ti2-envelope.tables')
-            flags=['-std=c++17','-Wall','-Wextra','-Werror','-pedantic','-I'+str(root/'include'),'-I'+str(get_include()),
+            flags=['-std=c++17','-Wall','-Wextra','-Werror','-pedantic','-I'+str(root/'include'),'-I'+str(a.dsp_include or get_include()),
                    '-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1']
             flags+=['-O1','-fsanitize=undefined','-fno-sanitize-recover=all'] if a.ubsan else ['-O2']
             names=['ti2_character_effect','ti2_character_runtime','effects','effect_bypass','patch_update','engine',

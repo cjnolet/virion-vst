@@ -1,5 +1,6 @@
 #pragma once
 #include "classic_shape.hpp"
+#include "ti2_filter_lfo_gain.hpp"
 #include "ti2_high_fine_pitch.hpp"
 #include "effects.hpp"
 #include "virus_calibration.hpp"
@@ -221,9 +222,9 @@ public:
             throw std::invalid_argument("Native TI2 Phaser requires 48000 Hz");
         if(ti2::equalizer::required(patch_) && requested!=48000.)
             throw std::invalid_argument("Native TI2 EQ requires 48000 Hz");
-        if((ti2::character::analogBoostRequired(patch_.effects)||effects_.ti2AnalogBoostStarted())&&
+        if((ti2::character::required(patch_.effects)||effects_.ti2CharacterStarted())&&
            requested!=44100.&&requested!=48000.)
-            throw std::invalid_argument("Native TI2 Analog Boost requires 44100 or 48000 Hz");
+            throw std::invalid_argument("Native TI2 Character requires 44100 or 48000 Hz");
         invalidateFilterDesignCache();
         controlsSettled_=false;
         sampleRate_ = requested;
@@ -256,8 +257,17 @@ public:
         return effects_.ti2AnalogBoostWordResource()&&(sampleRate_==44100.||sampleRate_==48000.)&&
             !effects_.ti2ResearchModels();
     }
+    bool setTI2CharacterTables(const ti2::character::Tables* tables) {
+        if(activeVoices()||(!tables&&(ti2::character::required(patch_.effects)||effects_.ti2CharacterStarted())))return false;
+        return effects_.setTI2CharacterTables(tables);
+    }
+    bool supportsTI2Character(const Patch& patch)const noexcept {
+        return ti2::character::selectorSupported(patch)&&effects_.supportsTI2Character(patch.effects);
+    }
     bool setTI2CharacterResource(ti2::character::Effect::Resource resource) noexcept {
-        return !activeVoices() && effects_.setTI2CharacterResource(std::move(resource));
+        if(activeVoices()||(!resource&&(ti2::character::required(patch_.effects)||effects_.ti2CharacterStarted())))return false;
+        if(resource&&patch_.effects.ti2CharacterRawValid&&patch_.effects.characterType==3)return false;
+        return effects_.setTI2CharacterResource(std::move(resource));
     }
     Effects::TI2CharacterStatus ti2CharacterStatus()const noexcept {return effects_.ti2CharacterStatus();}
     bool setTI2PhaserTables(const ti2_phaser::words::Tables* tables) noexcept {
@@ -326,8 +336,8 @@ public:
     // control-lifetime fixes are automatic and do not need this profile.
     bool setTI2EffectResearchModels(bool enabled){
         const bool retainedNative=(patch_.effects.ti2PhaserRawValid && effects_.ti2PhaserAllocated()) ||
-            (patch_.effects.ti2EqualizerRawValid && effects_.ti2EqualizerStarted()) || effects_.ti2AnalogBoostStarted();
-        if(activeVoices() || (enabled && (ti2_phaser::required(patch_)||ti2::equalizer::required(patch_)||ti2::character::analogBoostRequired(patch_.effects)||retainedNative)))return false;
+            (patch_.effects.ti2EqualizerRawValid && effects_.ti2EqualizerStarted()) || effects_.ti2CharacterStarted();
+        if(activeVoices() || (enabled && (ti2_phaser::required(patch_)||ti2::equalizer::required(patch_)||ti2::character::required(patch_.effects)||retainedNative)))return false;
         effects_.setTI2ResearchModels(enabled);return true;
     }
     bool ti2EffectResearchModels()const{return effects_.ti2ResearchModels();}
@@ -573,7 +583,7 @@ public:
         arpPatterns_ = patterns; return true;
     }
     bool setPatch(Patch patch) {
-        if(patch.ti2ControlSmoothMode>20 || !supportsTI2Phaser(patch) || !supportsTI2Equalizer(patch) || !supportsTI2AnalogBoost(patch))return false;
+        if(patch.ti2ControlSmoothMode>20 || !supportsTI2Phaser(patch) || !supportsTI2Equalizer(patch) || !supportsTI2AnalogBoost(patch) || !supportsTI2Character(patch))return false;
         // An authored TI2 envelope must not silently become a portable ADSR
         // when its original coefficient resource is unavailable.
         if((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !ti2TablesLoaded_)return false;
@@ -1668,6 +1678,8 @@ public:
            (arpPatterns_ && !bank->setArpPatterns(arpPatterns_)) ||
            (effects_.hasTI2PhaserTables() && !bank->setTI2PhaserTables(effects_.ti2PhaserTables())) ||
            (effects_.hasTI2EqualizerTables() && !bank->setTI2EqualizerTables(effects_.ti2EqualizerTables())) ||
+           (effects_.ti2CharacterResource() && !bank->setTI2CharacterResource(effects_.ti2CharacterResource())) ||
+           (effects_.ti2CharacterTables() && !bank->setTI2CharacterTables(effects_.ti2CharacterTables())) ||
            (effects_.ti2AnalogBoostWordResource() && !bank->setTI2AnalogBoostWordResource(effects_.ti2AnalogBoostWordResource())) ||
            (ti2FiltersLoaded_ && !bank->setTI2FilterTables(ti2FilterTables_)) ||
            (ti2TablesLoaded_ && !bank->setTI2EnvelopeTables(ti2Tables_)) ||
@@ -4061,6 +4073,7 @@ private:
         tiEffectRoutes_ = tiArpRoutes_ = tiAmpTargets_ = tiFilterEnvTargets_ = tiPortamento_ = false;
         tiInitialPhaseRouted_=false;
         tiDistortionMixRouted_=false;
+        tiLfo1FilterGainDepth_=0;
         tiUnisonPhaseRouted_=false;
         tiLegacyEffectModules_ = 0;
         tiNoiseColor_ = settings.noiseColor != 64;
@@ -4106,13 +4119,14 @@ private:
             }
         });
         if (!settings.enabled && !rawMatrix) return;
-        bool routedPunch = false, routedFm = false;
+        bool routedPunch = false, routedFm = false, routedFilterGain = false;
         if (settings.enabled) {
             for (const auto id : settings.softDestinations) {
                 tiLegacyEffectModules_ |= Effects::tiLegacyModuleForSoftDestination(id);
                 tiPortamento_ |= id == 18;
                 tiNoiseColor_ |= id == 83;
                 routedPunch |= id == 81;
+                routedFilterGain |= id == 53;
                 routedFm |= id == 39 || id == 65;
             }
             for (unsigned i = 0; i < 2; ++i)
@@ -4133,6 +4147,7 @@ private:
             tiUnisonPhaseRouted_ |= id == 61;
             tiNoiseColor_ |= id == 91;
             routedPunch |= id == 89;
+            routedFilterGain |= id == 49;
             routedFm |= id == 16 || id == 18 || id == 53;
             tiFilterEnvTargets_ |= id >= 33 && id <= 37;
             tiAmpTargets_ |= id >= 38 && id <= 42;
@@ -4169,6 +4184,10 @@ private:
                 tiLfoNeeded_[1] |= settings.lfo2Depths[i] != 0;
             }
         }
+        const auto filterGainWave = tiLfoWave(0);
+        if (settings.enabled && patch_.ti2PitchControls && !settings.lfos[0].envelope && !routedFilterGain &&
+            (filterGainWave == LfoWave::triangle || filterGainWave == LfoWave::square))
+            tiLfo1FilterGainDepth_ = ti2::filter_lfo_gain::depthWord(settings.lfo1Depths[4]);
         tiPunch_ |= routedPunch;
         tiClassicFm_ |= classicFmSupported && (routedFm || settings.lfo2Depths[1] != 0);
         tiRoutingActive_ = (settings.enabled && (settings.shapeVelocity[0]!=64 ||
@@ -4504,7 +4523,8 @@ private:
         offsets[12] += l1 * (tiClassic2?classicWidth:width);
         const auto resonance = l1 * depth(0,3,48);
         offsets[26] += resonance; offsets[27] += resonance;
-        voice.tiFilterGain = l1 * depth(0,4,49);
+        voice.tiFilterGain = ti2TablesLoaded_ && tiLfo1FilterGainDepth_ != 0 ?
+            ti2::filter_lfo_gain::offset(ti2Tables_.sustain, l1, tiLfo1FilterGainDepth_) : l1 * depth(0,4,49);
         const auto shape=depth(1,0,52);
         const auto classicShape=std::clamp(tiLfo2ClassicShapeDepth_+offsets[52],-1.,1.);
         offsets[6] += l2 * (tiClassic1?classicShape:shape);
@@ -5486,6 +5506,7 @@ private:
     std::array<Lfo, 3> lfos_{};
     ti2::PerformanceMatrixSlots tiControllerSlots_{{}};
     ti2::PatchVolumeMatrixTarget tiPatchVolumeTarget_{};
+    std::int32_t tiLfo1FilterGainDepth_=0;
     std::int32_t tiLfo2PatchVolumeDepth_=0,tiLfo2PatchVolumeReference_=0;
     unsigned tiLfo2PatchVolumeRampRemaining_=0;
     double tiLfo2PatchVolumeGain_=0.,tiLfo2PatchVolumeTarget_=0.,tiLfo2PatchVolumeGainStep_=0.;

@@ -30,6 +30,7 @@ import mpc_main_panel
 import mpc_soft_knob_settings
 import mpc_soft_destination_picker
 import mpc_preset_category_settings
+import mpc_picker_primitives as picker
 import mpc_settings_view
 import mpc_osc_overview
 import mpc_pitch_bend_settings
@@ -441,8 +442,9 @@ def build(sdk, *, native_tabs=False):
             for pos,(key,val) in enumerate(native_font):
                 if key=='style':native_font[pos]=(key,'Bold')
         return ui.entry(name,'Label',data,bounds,'No','Show','Always')
-    def define(name,children,actions,*,background='00000000',ignore_mouse=False,background_image=''):
+    def define(name,children,actions,*,background='00000000',ignore_mouse=False,background_image='',fine_wheel=False):
         definition=ui.component_definition(actions,children,background,ignore_mouse=ignore_mouse,bg_image=background_image)
+        if fine_wheel:picker.use_fine_wheel(definition)
         definitions.append(ui.obj(('key',name),('value',definition)))
     for name,data in [('knob overlay',ui.knob_overlay_data()),('knob bipolar',ui.knob_overlay_data(True)),('menu overlay',ui.menu_overlay_data())]:
         definitions.append(ui.obj(('key',name),('value',ui.overlay_component('MenuOverlay' if name=='menu overlay' else 'KnobOverlay',data,'ff141517'))))

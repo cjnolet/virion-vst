@@ -187,6 +187,7 @@ struct CachedHost {
     std::array<std::atomic<unsigned>,6> choiceEchoTicks{};
     std::atomic<unsigned> headerQueries{0},headerDuringRestore{0};
     std::atomic<bool> checkMainBindingsOnHeader{false};
+    std::atomic<bool> clearMainReadoutsOnHeader{false};
     std::atomic<bool> checkRenameDraftOnShow{false};
     std::atomic<unsigned> headerWithStaleMainBindings{0};
     std::atomic<unsigned> browserCloses{0},closeWithStaleMainBindings{0};
@@ -388,6 +389,12 @@ struct CachedHost {
                 if(!ready)host.headerWithStaleMainBindings.fetch_add(1);
             }
             host.queryHeader(effect);
+            if(host.clearMainReadoutsOnHeader.load()) {
+                using namespace virion_ti_soft;
+                for(int slot=0;slot<count;++slot)
+                    for(const int parameter:{knob(slot),caption(slot),readout(slot),enabled(slot)})
+                        host.values[size_t(parameter)].store(std::numeric_limits<float>::quiet_NaN());
+            }
             host.rebuilds.fetch_add(1);
         }
         return 1;
@@ -3569,6 +3576,29 @@ void testSoftKnobDestinationPicker() {
     check(wait([&]{return mode(1) && count()==128 && token(0)==129;}),"wheel test opens on Off in the third picker");
     write(kSoftDestinationPickerCount,1);
     check(count()==128,"writing the count readout cannot change the available destinations");
+    const int wheel=plugin->hostParameter(kSoftDestinationPickerCursor);
+    const int enter=plugin->hostParameter(kSoftDestinationPickerConfirm);
+    VstParameterProperties wheelProperties{};
+    constexpr int stepFlags=kVstParameterUsesIntegerMinMax|kVstParameterUsesIntStep;
+    check(wheel>=0 && enter>=0 && wheel!=plugin->hostParameter(kPresetCategoryEditorSelectionRow) &&
+          enter!=plugin->hostParameter(kPresetCategoryEditorConfirm) &&
+          effect.dispatcher(&effect,effGetParameterProperties,wheel,0,&wheelProperties,0)==1 &&
+          (wheelProperties.flags&stepFlags)==stepFlags && wheelProperties.minInteger==0 &&
+          wheelProperties.maxInteger==127 && wheelProperties.stepInteger==1,
+          "the destination list exposes its own 128 wheel detents and confirmation control");
+    const auto turn=[&](int delta) {
+        const int previous=int(std::lround(127.f*effect.getParameter(&effect,wheel)));
+        const int next=std::clamp(previous+delta,0,127);
+        effect.setParameter(&effect,wheel,float(next)/127.f);
+        check(cursor()==next,"each wheel detent advances the Soft Knob destination cursor");
+    };
+    for(int rank=1;rank<=10;++rank)turn(1);
+    check(wait([&]{return cursor()==10 && token(6)>128 && presented(6) &&
+                          plugin->getNormalised(kSoftDestinationPickerScroll)<1.f;}),
+          "consecutive wheel turns scroll the viewport past the original seven rows");
+    turn(-1);
+    check(wait([&]{return cursor()==9 && token(5)>128 && presented(5);}),
+          "turning the wheel back moves the highlight without changing the assignment");
     write(kSoftDestinationPickerCursor,127);
     check(wait([&]{return cursor()==127 && token(6)>128 && presented(6) &&
                           plugin->getNormalised(kSoftDestinationPickerScroll)==0;}),
@@ -6529,9 +6559,10 @@ void testColdSoftKnobPresetSteppers() {
     auto& plugin=*static_cast<Virion*>(effect->object);
     check(!plugin.usesFactoryPresetFiles(),"the compact stepper fixture uses built-in factory programs");
     effect->user=&host;plugin.host_=&CachedHost::callback;
-    host.headerUsesIndexedName=plugin.usesFactoryPresetFiles();
+    host.headerUsesIndexedName=true;
     for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin.getNormalised(index));
     host.checkMainBindingsOnHeader.store(true);
+    host.clearMainReadoutsOnHeader.store(true);
     plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
 
     std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
@@ -6603,9 +6634,8 @@ void testColdSoftKnobPresetSteppers() {
         const auto priorRefreshes=host.rebuilds.load();
         position=(position+size+delta)%size;
         const int program=order[size_t(position)];
-        const auto title=host.headerUsesIndexedName?plugin.filePresetTitle(program):plugin.presetName(program);
-        const auto expected=std::make_pair(host.headerUsesIndexedName?0:plugin.presetHostSlot(program),
-                                           title.substr(0,kVstMaxProgNameLen));
+        const auto expected=std::make_pair(plugin.presetHostSlot(program),
+                                           plugin.presetName(program).substr(0,kVstMaxProgNameLen));
         effect->setParameter(effect,button,1.f);
         check(effect->getParameter(effect,button)==0.f,"the command resets for the next touch");
         if(!wait([&]{return plugin.currentProgram()==program &&
@@ -6615,16 +6645,17 @@ void testColdSoftKnobPresetSteppers() {
                      <<'\n';
             check(false,"one step loads the adjacent preset and delivers the local title and Soft Knob readouts");
         }
-        // Let the old delayed display callback reach its due time. A query
-        // for the current program should still get the new title.
+        check(wait([&]{return host.rebuilds.load()>priorRefreshes && host.header()==expected &&
+                             host.cachedSoftKnobsMatch(effect,plugin);}),
+              "the MPC requeries the preset name and receives its Soft Knob readouts after rebuilding");
         const auto settled=std::chrono::steady_clock::now()+std::chrono::milliseconds(250);
         const auto tick=plugin.visualWorkerTick();
         check(wait([&]{return std::chrono::steady_clock::now()>=settled && plugin.visualWorkerTick()>=tick+8;}),
               "the visual worker settles after the preset step");
-        check(host.rebuilds.load()==priorRefreshes,
-              "the stepper never requests a display rebuild that can discard the MAIN Q-Link bank");
-        host.queryHeader(effect);
-        check(host.header()==expected,"native program queries see the loaded preset");
+        check(host.rebuilds.load()==priorRefreshes+1 && host.headerWithStaleMainBindings.load()==0 &&
+              host.headerDuringRestore.load()==0 && host.audioCallbacks.load()==0 &&
+              host.maxTickNotifications.load()<=int(Virion::visualHostUpdateBudget),
+              "each preset step sends one off-audio header update and stays within the scalar notification budget");
         check(wait(cachedFilterModesMatch),"the two MAIN filter type labels receive the loaded preset's modes");
         checkMain();
     };
@@ -6654,7 +6685,7 @@ void testColdSoftKnobPresetSteppers() {
           "project recall refreshes both MAIN filter type labels");
     checkMain();
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
-    std::cout<<"PASS: cold MAIN preset steppers deliver the title and all three Soft Knobs without a display rebuild\n";
+    std::cout<<"PASS: cold MAIN preset steppers refresh the native name and re-send all three Soft Knob readouts\n";
 }
 
 void testSoftKnobBrowserRecall() {
@@ -6752,7 +6783,9 @@ void testSoftKnobBrowserRecall() {
     };
     stage(bassdrum,"BASSDRUMBB");
     const int refreshesBeforeRecall=host.rebuilds.load();
+    const bool compact=effect->numParams<kParamCount && !plugin.usesFactoryPresetFiles();
     host.checkMainBindingsOnHeader.store(true);
+    host.clearMainReadoutsOnHeader.store(compact);
     plugin.deferHostUpdatesForTest(true);
     const auto readoutsBeforeRecall=host.parameterCallbacks[size_t(readoutIndex)].load();
     confirm(bassdrum);
@@ -6781,16 +6814,14 @@ void testSoftKnobBrowserRecall() {
           "the delayed host readout and synchronous dial echo preserve the user's edit");
     check(wait([&]{return host.browserCloses.load()==1;}) && host.closeWithStaleMainBindings.load()==0,
           "the browser closes only after the MPC has all three current Soft Knob bindings");
-    if(effect->numParams<kParamCount && !plugin.usesFactoryPresetFiles()) {
-        const auto closedUntil=std::chrono::steady_clock::now()+std::chrono::milliseconds(250);
-        check(wait([&]{return std::chrono::steady_clock::now()>=closedUntil;}) &&
-              host.rebuilds.load()==refreshesBeforeRecall,
-              "the compact browser keeps the MAIN bank without a full display refresh");
-    } else {
-        check(wait([&]{return host.rebuilds.load()>refreshesBeforeRecall;}) &&
-              host.headerWithStaleMainBindings.load()==0,
-              "the legacy header notification observes the current MAIN bindings");
-    }
+    const auto title=host.headerUsesIndexedName?plugin.filePresetTitle(bassdrum):plugin.presetName(bassdrum);
+    const auto expected=std::make_pair(host.headerUsesIndexedName?0:plugin.presetHostSlot(bassdrum),
+                                       title.substr(0,kVstMaxProgNameLen));
+    check(wait([&]{return host.rebuilds.load()>refreshesBeforeRecall && host.header()==expected &&
+                          (!compact || host.cachedSoftKnobsMatch(effect,plugin));}) &&
+          host.rebuilds.load()==refreshesBeforeRecall+1 && host.headerWithStaleMainBindings.load()==0,
+          "confirming a preset refreshes the native name after the browser close and restores the MAIN readouts");
+    host.clearMainReadoutsOnHeader.store(false);
     host.checkMainBindingsOnHeader.store(false);
     const auto publicationTick=plugin.visualWorkerTick();
     check(wait([&]{return plugin.visualWorkerTick()>publicationTick;}),"the dial publication completes");
@@ -7062,13 +7093,19 @@ void testCompactPresetCategories(bool requireUserPreset=false) {
         if(first.empty())return second;
         return second.empty()?first:first+" / "+second;
     };
+    int starredProgram=-1;
     const auto presetCategoriesMatch=[&](int index,int program) {
         const int physical=plugin.hostParameter(index);
         check(physical>=0,"the existing preset category handle carries the User badge");
         const float value=effect->getParameter(effect,physical);
         if(host.values[size_t(index)].load()!=value)return false;
         const bool user=program>=0 && library.entries[size_t(program)].user;
-        if(user ? value<.75f : value>=.25f)return false;
+        if(index==kBrowserCurrentCategoriesIndex) {
+            if(user ? value<.75f : value>=.25f)return false;
+        } else {
+            const int expected=2*int(user)+int(program>=0 && program==starredProgram);
+            if(int(std::lround(3.f*value))!=expected || std::min(3,int(4.f*value))!=expected)return false;
+        }
         char categoryText[64]{};
         effect->dispatcher(effect,effGetParamDisplay,physical,0,categoryText,0);
         return categoryText==expectedCategory(program);
@@ -7130,6 +7167,17 @@ void testCompactPresetCategories(bool requireUserPreset=false) {
         write(kBrowserConfirmIndex,1);
         check(wait([&]{return closedHeaderMatches(filteredUser.front(),beforeUser);}),
               "confirming a User row shows the closed MAIN badge and preserves the category text");
+        starredProgram=filteredUser.front();
+        write(kBrowserSearchCommandIndex,float(VirionPresetSearch::toggleFavorite));
+        check(wait([&]{return host.values[kBrowserFavoriteIndex].load()==1.f && viewMatches(filteredUser,0);}),
+              "a User favorite changes the cached row star while the list is closed");
+        write(kBrowserConfirmIndex,1);
+        check(wait([&]{return plugin.getBool(kUIBrowserOpenIndex) && viewMatches(filteredUser,0);}),
+              "the User favorite carries both its origin and star when the picker reopens");
+        starredProgram=-1;
+        write(kBrowserSearchCommandIndex,float(VirionPresetSearch::toggleFavorite));
+        check(wait([&]{return host.values[kBrowserFavoriteIndex].load()==0.f && viewMatches(filteredUser,0);}),
+              "removing the User favorite clears its visible star without changing the filter");
         const auto beforeFactory=host.parameterCallbacks[header].load();
         effect->dispatcher(effect,effSetProgram,0,plugin.presetHostSlot(initialProgram),nullptr,0);
         check(wait([&]{return closedHeaderMatches(initialProgram,beforeFactory);}),
@@ -7203,6 +7251,19 @@ void testCompactPresetCategories(bool requireUserPreset=false) {
     const int markedProgram=plugin.currentProgram();
     const std::vector<int> markedOnly{markedProgram};
     check(!library.entries[size_t(markedProgram)].user,"the active preset is a factory program");
+    const auto markedRank=size_t(std::find(ordered.begin(),ordered.end(),markedProgram)-ordered.begin());
+    const auto markedTop=std::min(markedRank,bottom(ordered));
+    drag(1.f-float(markedTop)/float(bottom(ordered)));
+    check(wait([&]{return viewMatches(ordered,markedTop);}),"the unfiltered list shows the active factory preset");
+    starredProgram=markedProgram;
+    write(kBrowserSearchCommandIndex,float(VirionPresetSearch::toggleFavorite));
+    check(wait([&]{return host.values[kBrowserFavoriteIndex].load()==1.f && viewMatches(ordered,markedTop);}),
+          "favoriting the visible factory preset updates its row star without refiltering");
+    const auto otherTop=markedRank<bottom(ordered)?bottom(ordered):size_t(0);
+    drag(1.f-float(otherTop)/float(bottom(ordered)));
+    check(wait([&]{return viewMatches(ordered,otherTop);}),"recycling the rows does not attach the star to another preset");
+    drag(1.f);
+    check(wait([&]{return viewMatches(ordered,0);}),"the scrollbar returns to the first preset");
     std::vector<int> userPresets,userOrFavorite;
     for(int program:ordered) {
         const bool user=library.entries[size_t(program)].user;
@@ -7235,7 +7296,6 @@ void testCompactPresetCategories(bool requireUserPreset=false) {
     check(wait([&]{return selectionMatches(1u) && viewMatches(userPresets,0) && onlyCategoriesChecked({"User"}) &&
                          focusedCategory()=="User";}) && plugin.getBool(kBrowserCategoriesOpenIndex),
           "tapping User unchecks All / Clear and keeps the category list open");
-    write(kBrowserSearchCommandIndex,float(VirionPresetSearch::toggleFavorite));
     nudgeCategory(-1);
     check(wait([&]{return focusedCategory()=="Favorites" && categoryChecked("Favorites",false) &&
                          categoryChecked("User",true);}),
@@ -7262,6 +7322,7 @@ void testCompactPresetCategories(bool requireUserPreset=false) {
                           host.values[kBrowserFavoritesFilterIndex].load()==1.f &&
                           highlightedProgram()==markedProgram;}),
           "Done returns focus to the active preset in the filtered list");
+    starredProgram=-1;
     write(kBrowserSearchCommandIndex,float(VirionPresetSearch::toggleFavorite));
     check(wait([&]{return viewMatches({},0) && host.values[kBrowserFavoriteIndex].load()==0.f;}),
           "the compact host clears the star and favorite result when the same button is tapped again");
@@ -7358,7 +7419,7 @@ void testCompactPresetCategories(bool requireUserPreset=false) {
     for(size_t row=0;row<visibleRows;++row)
         check(host.parameterCallbacks[size_t(kBrowserRows[row])].load()==
               host.parameterCallbacks[size_t(kBrowserRowCategories[row])].load(),
-              "each title notification has a matching category notification");
+              "each title notification has a matching category and favorite notification");
 
     write(kBrowserSearchOpenIndex,1);
     write(kBrowserSearchCommandIndex,127);
@@ -8491,6 +8552,24 @@ int main(int argc,char** argv) {
         check(virion::ti2::character::parameter(plugin->audiblePatch().effects,unsigned(axis))==raw,
               "every Character coordinate reaches the actual processor input");
     }
+    for(unsigned selector=0;selector<9;++selector) {
+        plugin->set(kCharacterTypeIndex,float(selector));plugin->process(ctx);
+        check(plugin->getInt(kTIOriginalCharacterTypeIndex)==int(selector),
+              "live Character selector edits synchronize original byte282");
+        check(plugin->audiblePatch().effects.characterType==selector &&
+              plugin->audiblePatch().ti2OriginalParameters.values[282]==selector,
+              "all9 Character selectors reach the active native patch");
+    }
+    plugin->set(kTIOriginalCharacterTypeIndex,127);plugin->process(ctx);
+    const auto unsupportedCharacterState=plugin->internalSaveState();
+    check(plugin->internalLoadState(unsupportedCharacterState.data(),unsupportedCharacterState.size()),
+          "unsupported original Character byte survives state decoding");
+    plugin->process(ctx);
+    check(plugin->getInt(kTIOriginalCharacterTypeIndex)==127,
+          "bulk recall never silently replaces unsupported original Character with Cabinet");
+    plugin->set(kCharacterTypeIndex,4);plugin->process(ctx);
+    check(plugin->getInt(kTIOriginalCharacterTypeIndex)==4 && plugin->audiblePatch().effects.characterType==4,
+          "an actual valid selector gesture replaces unsupported original Character state");
     const auto nativeEnvelopeState=plugin->internalSaveState();
     plugin->set(kFilterEnvParameters[0],1);plugin->set(kAmplitudeVelocityParameter,1);plugin->process(ctx);
     check(plugin->internalLoadState(nativeEnvelopeState.data(),nativeEnvelopeState.size()),"native envelope state reloads");

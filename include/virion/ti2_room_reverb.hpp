@@ -130,7 +130,7 @@ inline std::array<int32_t,3> roomColor(const std::array<int32_t,66>& table,unsig
 }
 }
 namespace virion::ti2::room {
-// Reverb mode 1: retained predelay and the physical shared room ring.
+// Reverb and Feedback 1 share the retained predelay and room ring.
 // The original-frame stream is qualified separately from whole-synth parity.
 struct RoomStream {
  RoomCore core{};
@@ -140,7 +140,7 @@ struct RoomStream {
  int64_t position=0,increment=0;
  unsigned halfFrame=0;bool positionInitialized=false;
  static int64_t wrap56(int64_t v){return dsp_lab::sign_extend(uint64_t(v)&0xffffffffffffffULL,56);}
- int32_t lastInput=0,lastOutput=0;
+ int32_t lastInput=0,lastOutput=0,feedbackWord=0;
  void initialize(const std::array<int32_t,43>& geometry,const std::array<int32_t,9>& coefficients,
                  const std::array<int32_t,3>& filter){
   *this=RoomStream{};core.geometry=geometry;core.coefficients=coefficients;color=filter;
@@ -168,8 +168,11 @@ struct RoomStream {
   const auto delayed=core.h(core.data(core.words[first])+core.mul(fraction,core.words[core.at(first,-1)]-core.words[first]));
   position=wrap56(position+increment);cursor=core.at(cursor,-1);halfFrame=(halfFrame+1)%32;
   const auto filtered=core.h(core.mul(color[0],lastOutput)+core.mul(color[1],lastInput)+core.mul(color[2],delayed));
-  lastInput=delayed;lastOutput=filtered;core.words[cursor]=mono;
+  lastInput=delayed;lastOutput=filtered;finishIngress(mono);
   core.words[inputHead]=filtered;inputHead=core.at(inputHead,-1);
+ }
+ void finishIngress(int32_t mono) noexcept {
+  core.words[cursor]=feedbackWord ? core.h(core.data(mono)-core.mul(lastOutput,feedbackWord)) : mono;
  }
  std::array<int32_t,2> step(int32_t mono){ingress(mono);return core.step();}
 };
@@ -206,10 +209,11 @@ public:
   }
   return int32_t(std::clamp(a,int64_t{0},std::min(maximum,int64_t{8388607})));
  }
- void configure(unsigned room,unsigned decay,unsigned damping,unsigned color,int32_t time=0)noexcept {
+ void configure(unsigned room,unsigned decay,unsigned damping,unsigned color,int32_t time=0,unsigned feedbackRaw=0)noexcept {
   if(!available())return;
   room=std::min(room,3u);decay=std::min(decay,127u);damping=std::min(damping,127u);color=std::min(color,127u);
-  if(configured_&&room_==room&&decay_==decay&&damping_==damping&&color_==color&&time_==time)return;
+  const auto feedback=static_cast<int32_t>(std::min(feedbackRaw,127u)*65536u);
+  if(configured_&&room_==room&&decay_==decay&&damping_==damping&&color_==color&&time_==time&&feedback_==feedback)return;
   auto& s=stream_[0];
   const auto coefficients=RoomControls::design(resources_.reverb[room].decayCurve,
       resources_.roomDampingMap,resources_.roomSeed,decay,damping);
@@ -226,13 +230,14 @@ public:
     s.core.p5=s.core.at(s.inputHead,s.core.geometry[40]);s.core.p2=s.core.at(s.inputHead,s.core.geometry[41]);
    }
   }
-  s.targetTime=time;s.controlRate=controlRate_;time_=time;configured_=true;room_=room;decay_=decay;damping_=damping;color_=color;
+  s.targetTime=time;s.controlRate=controlRate_;s.feedbackWord=feedback;
+  time_=time;feedback_=feedback;configured_=true;room_=room;decay_=decay;damping_=damping;color_=color;
  }
  void reset()noexcept {
   if(configured_)stream_[0].initialize(resources_.reverb[room_].geometry,
       RoomControls::design(resources_.reverb[room_].decayCurve,resources_.roomDampingMap,resources_.roomSeed,decay_,damping_),
       roomColor(resources_.roomColorCurve,color_,colorRate_));
-  if(configured_){stream_[0].time=time_;stream_[0].targetTime=time_;stream_[0].controlRate=controlRate_;}
+  if(configured_){stream_[0].time=time_;stream_[0].targetTime=time_;stream_[0].controlRate=controlRate_;stream_[0].feedbackWord=feedback_;}
   odd_=false;firstMono_=0;lastWet_={};wet_={};active_=false;
  }
  void deactivate()noexcept {if(active_)reset();}
@@ -249,7 +254,7 @@ public:
    output={RoomCore::h(RoomCore::data(dry(left))+filterFloor(RoomCore::data(wet_[0])+RoomCore::data(lastWet_[0]),2)),
            RoomCore::h(RoomCore::data(dry(right))+filterFloor(RoomCore::data(wet_[1])+RoomCore::data(lastWet_[1]),2))};
   } else {
-   stream_[0].core.words[stream_[0].cursor]=int32_t(filterFloor(int64_t(firstMono_)+mono,2));
+   stream_[0].finishIngress(int32_t(filterFloor(int64_t(firstMono_)+mono,2)));
    output={RoomCore::h(RoomCore::data(dry(left))+RoomCore::data(wet_[0])),
            RoomCore::h(RoomCore::data(dry(right))+RoomCore::data(wet_[1]))};
   }
@@ -257,7 +262,7 @@ public:
  }
 private:
  EffectPresets resources_{};std::vector<RoomStream> stream_;
- int32_t colorRate_=0,controlRate_=0,firstMono_=0,time_=0;std::array<int32_t,2> lastWet_{},wet_{};
+ int32_t colorRate_=0,controlRate_=0,firstMono_=0,time_=0,feedback_=0;std::array<int32_t,2> lastWet_{},wet_{};
  unsigned room_=0,decay_=0,damping_=0,color_=64;
  bool colorRateValid_=false,configured_=false,active_=false,odd_=false;
 };

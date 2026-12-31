@@ -1,0 +1,152 @@
+{
+  "status": "Latest-main follow-up integration qualified; overall fallback removal incomplete",
+  "parents": {
+    "previous_validated_merge": "6680ef63d1b450ffbf20501edd7497aa794071ce",
+    "new_main": "e795e6dec00845d72d8eeb06da583b52abb82f48"
+  },
+  "scope": "Preserve newer Character guards, routed-delay/reverb/filter corrections and MPC picker changes after the preceding236-compilation full native gate; focused follow-up, not a second full gate on this newer tip",
+  "merge_conflicts": false,
+  "native": {
+    "receipt_sha256": "d1efcacb438e891271bd63111547aa535f63318b1863c3f05a2d6fadacce64b1",
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true,
+    "tests": [
+      {
+        "name": "ti2_character_bus-test",
+        "exit": 0,
+        "stdout": "PASS all9 Character word processors, two rates, raw axes, retained histories, vector-boundary changes, exact empty/dry guards, atomic resource rejection and zero allocations\n"
+      },
+      {
+        "name": "ti2_character_effect-test",
+        "exit": 0,
+        "stdout": "PASS Character native bridge, production routing, automation, tails/reset, resources and zero allocations\n"
+      },
+      {
+        "name": "ti2_character_runtime-test",
+        "exit": 0,
+        "stdout": "PASS: fixed Character owned resources, original64 vectors, partition/copy continuation, guarded explicit construction and zero allocations\n"
+      },
+      {
+        "name": "ti2_canonical_fixed_character-test",
+        "exit": 0,
+        "stdout": "PASS compiled fixed Character invocation, filter to gain forwarding, late missing/manifest/capacity rollback, addressing rejection and zero allocations\n"
+      },
+      {
+        "name": "ti2_canonical_program_fx-test",
+        "exit": 0,
+        "stdout": "PASS native E04/E65 supervisor prefix/geometry/compiled FX/return, forwarded actual input, late and epoch rollback, mode/stack/capacity admission and zero allocations\n"
+      },
+      {
+        "name": "ti2_canonical_compiled_fx-test",
+        "exit": 0,
+        "stdout": "PASS real construction-to-native gain binding, pending P/X publication, authenticated-body equality, owner/manifest/code rejection, atomic metadata and zero allocations\n"
+      },
+      {
+        "name": "ti2_canonical_fx_code-test",
+        "exit": 0,
+        "stdout": "PASS copied-code native scalar graph, real signal forwarding/null endpoint, noalloc, mapped return PCs, binding admission and late epoch/capacity/budget rollback\n"
+      },
+      {
+        "name": "ti2_canonical_threaded_fx_graph-test",
+        "exit": 0,
+        "stdout": "PASS native joined graph cells=168 noalloc/five-nodes/missing/mode/context/capacity/budget/unknown-node+descriptor+receiver/late rollback maxWrites=3618\n"
+      },
+      {
+        "name": "ti2-routed-delay-test",
+        "exit": 0,
+        "stdout": "PASS: imported selective Classic bandwidth nulls; rates, modulation, reset, allocations and Tape/native-authored/research exclusions\n"
+      },
+      {
+        "name": "ti2-room-reverb-test",
+        "exit": 0,
+        "stdout": "PASS missing room resource contract; actual-resource lifecycle requires effects/filter/envelope arguments\n"
+      },
+      {
+        "name": "ti2-filter-test",
+        "exit": 0,
+        "stdout": "PASS: recovered filter impulse, engine audio, resources, metadata, blocks, allocation and rates\n"
+      },
+      {
+        "name": "ti2-envelope-engine-test",
+        "exit": 0,
+        "stdout": "PASS: live AMP and filter stage/ramp/slope updates, terminal states, two-rate audio, matrix cadence and mode resets\nPASS: audible TI2 stages, slopes, retrigger, lifecycle, preset controls, blocks, allocation and rates\n"
+      },
+      {
+        "name": "engine-test",
+        "exit": 0,
+        "stdout": "PASS: tuning, envelopes, sustain, voices, blocks, filter, rates, invalid inputs\n"
+      },
+      {
+        "name": "features-test",
+        "exit": 0,
+        "stdout": "PASS: filter modes, modulation, events, stereo effects, tails, realtime allocation, rates\n"
+      },
+      {
+        "name": "effects-test",
+        "exit": 0,
+        "stdout": "PASS: 173 native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations\n"
+      },
+      {
+        "name": "ti2-fallback-mix-consumer-test",
+        "exit": 0,
+        "stdout": "PASS 2520 fallback/supported/native/research/expanded/rate/reset/tail/allocation streams\n"
+      },
+      {
+        "name": "preset-test",
+        "exit": 0,
+        "stdout": "PASS: native preset round-trips, versions, malformed input, atomic load\n"
+      },
+      {
+        "name": "sysex-test",
+        "exit": 0,
+        "stdout": "PASS: Virus checksums, exact round trips, banks, MIDI, corruption, conversion, rendering\n"
+      },
+      {
+        "name": "virus-import-test",
+        "exit": 0,
+        "stdout": "PASS: TI wave/arp/unison/sync/ring/third/sub mappings and all 256 native imports; sound parity not established\n"
+      }
+    ]
+  },
+  "cli": {
+    "receipt_sha256": "7ada4d5527f9e36b96199db4f758ee721d17588589783387d67e90e39faa9513",
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true,
+    "runs": [
+      {
+        "name": "cli",
+        "exit": 0,
+        "stdout": "Analog Boost full-chain profile diagnostic: dry_equal=False\nPASS: sparse native CLI presets, SysEx/MIDI lossless extraction, conversion/render equivalence, output guards\n"
+      },
+      {
+        "name": "extraction",
+        "exit": 0,
+        "stdout": ""
+      }
+    ]
+  },
+  "default_render": {
+    "reference": "e795e6dec00845d72d8eeb06da583b52abb82f48",
+    "equal": true,
+    "bytes": 15360480,
+    "scratch_removed": true,
+    "receipt_sha256": "9ffcd9d1eead9fb837a8b715a072b741c0abb3020916cad5ebdb3cd6b0e912f1"
+  },
+  "retained_attempts": [
+    {
+      "receipt_sha256": "c909c2c635af9de2347819aa1a87257c59e201999bb4b7f2abc582d9e2be337d",
+      "finding": "Initial recipe named a nonexistent test target; no DSP verdict"
+    },
+    {
+      "receipt_sha256": "d1efcacb438e891271bd63111547aa535f63318b1863c3f05a2d6fadacce64b1",
+      "finding": "All19 native tests passed; CLI prerequisite benchmark tool was omitted. Separate CLI closure includes all five required tools and passes"
+    }
+  ],
+  "limits": [
+    "Current source received focused follow-up checks after late upstream changes; preceding full gate and TI2 original-comparison evidence remain separately scoped",
+    "Default same-platform compatibility only; not full-preset/hardware parity",
+    "Selected modern MAIN families, program/MIDI ownership and normal canonical streaming remain incomplete"
+  ]
+}

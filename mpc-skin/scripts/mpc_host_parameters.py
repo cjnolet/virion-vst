@@ -9,7 +9,9 @@ import re
 import sys
 
 from build_mpc_skin import dump_tui, readable_size
-from mpc_choice_panels import PAGE_SIZE
+from mpc_choice_panels import (
+    ITEM_SIZE, PAGE_SIZE, close_items, item_button, item_grid, item_panel, mount_item_panel,
+)
 from mpc_graphics import NATIVE_MPC_PARAMETER_LIMIT, native_mpc_parameter_aliases
 import mpc_matrix_choice_picker
 from mpc_navigation import NATIVE_FUNCTION_KEYS, get
@@ -62,38 +64,34 @@ def install_shared_picker(ui, definitions, tabs, physical):
     def handle(name):
         return f"Parameter {physical['ui.choice.shared.'+name]}"
 
-    def entry(name, kind, data, bounds, target=None, *, focus='No', gates=None):
-        return ui.entry(name,kind,data,bounds,focus,'Hide' if gates else 'Show','Always',
-                        remap=[('Data',target)] if target else [],invalidating=gates)
-
     def label(name, bounds, *, target=None, caption=None, size=23, align='left verticallyCentred', gates=None):
-        return entry(name,'Label',ui.label_data('Value' if target else 'Text','fff4f3ef',
-                     readable_size(size),align,text=caption),bounds,target,gates=gates)
+        data=ui.label_data('Value' if target else 'Text','fff4f3ef',readable_size(size),align,text=caption)
+        return ui.entry(name,'Label',data,bounds,'No','Hide' if gates else 'Show','Always',
+                        remap=[('Data',target)] if target else (),invalidating=gates)
 
-    def button(name, command, bounds, style='row', *, gates=None):
-        return entry(name,'Button',
-                     ui.button_data(f'choice-{style}-on.png',f'choice-{style}-off.png',command,14),
-                     bounds,handle('command'),gates=gates)
+    command=handle('command')
+    def close_caption(x,y,width,height):
+        return label('Close caption',f'{x} {y} {width} {height}',caption='×',size=32,
+                     align='horizontallyCentred verticallyCentred')
+
+    def cell(row,_page,x,y):
+        width,height=ITEM_SIZE
+        visible=[f"RangedEnabling/{row+1}/{PAGE_SIZE}/{PAGE_SIZE+1}/{handle('count')}"]
+        return [label(f'Option {row+1} label',f'{x+18} {y} {width-36} {height}',
+                      target=handle(f'row{row}'),gates=visible),
+                item_button(ui,f'Option {row+1}',row+1,f'{x} {y} {width} {height}',command,14,gates=visible)]
 
     children=[label('Choice title','38 16 920 48',target=handle('title'),size=27),
-              label('Close caption','1176 12 64 64',caption='×',size=32,align='horizontallyCentred verticallyCentred'),
-              button('Close',13,'1176 12 64 64','close')]
-    for row in range(PAGE_SIZE):
-        column,line=divmod(row,5)
-        x,y=32+624*column,136+82*line
-        visible=[f"RangedEnabling/{row+1}/{PAGE_SIZE}/{PAGE_SIZE+1}/{handle('count')}"]
-        children.append(label(f'Option {row+1} label',f'{x+18} {y} 556 72',
-                              target=handle(f'row{row}'),gates=visible))
-        children.append(button(f'Option {row+1}',row+1,f'{x} {y} 592 72',gates=visible))
-    for title,command,x in (('Previous',11,422),('Next',12,708)):
+              *close_items(ui,close_caption,command,13,14),
+              *item_grid(PAGE_SIZE,cell)]
+    for title,code,x in (('Previous',11,422),('Next',12,708)):
         bounds=f'{x} 560 150 48'
         children.append(label(title+' caption',bounds,caption=title,size=17,align='horizontallyCentred verticallyCentred'))
-        children.append(button(title,command,bounds,'page'))
+        children.append(item_button(ui,title,code,bounds,command,14,style='page',invalid='Show'))
     children.append(label('Page number','582 560 116 48',target=handle('page'),size=17,
                           align='horizontallyCentred verticallyCentred'))
     key='NativeSharedChoicePicker'
-    scene=ui.component_definition([ui.action('Enter Pressed','Toggle Switch',handle('confirm'))],
-                                  children,'ff141517')
+    scene=item_panel(ui,children,handle('confirm'))
     by_name={get(definition,'key'):get(definition,'value') for definition in definitions}
     tab_roots=[get(tab,'componentDefinition') for tab in tabs]
 
@@ -119,9 +117,8 @@ def install_shared_picker(ui, definitions, tabs, physical):
         nodes[:]=[node for node in nodes if not get(get(node,'componentData'),'type').startswith('ChoicePanel')]
     definitions.append(ui.obj(('key',key),('value',scene)))
     for root in roots_with_pickers:
-        get(root,'componentsData').append(entry(
-            'Shared selection options',key,ui.obj(('version',1),('handleName','Data')),
-            '0 0 1280 628',handle('cursor'),focus='Yes',gates=[f"IndexedEnabling/1/4/{handle('open')}"]))
+        get(root,'componentsData').append(mount_item_panel(ui,'Shared selection options',key,handle('cursor'),
+                                                          [f"IndexedEnabling/1/4/{handle('open')}"]))
 
 
 def project(ui, tui, qlinks, parameters, *, grouped=False):

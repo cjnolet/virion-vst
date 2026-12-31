@@ -1,6 +1,7 @@
 #include "virion/engine.hpp"
 #include "ti2_phaser_fixture.hpp"
 #include "ti2_equalizer_fixture.hpp"
+#include "ti2_character_fixture.hpp"
 #include "virion/preset_io.hpp"
 #include "virion/virus_import.hpp"
 #include <cstdlib>
@@ -818,6 +819,8 @@ int main() {
     ti2::analog_boost_word::Resources boost;boost.filter.curve.fill(0x100000);
     boost.filter.rateWords={1,2};boost.tuneLow=0x10000;boost.tuneHigh=0x20000;
     check(engine.setTI2AnalogBoostWordResource(&boost),"synthetic original Analog Boost resource installs for bank plumbing, without a fidelity claim");
+    const auto character=virion::test::characterFixture();
+    check(engine.setTI2CharacterTables(&character),"synthetic complete Character resource installs for bank plumbing, without a fidelity claim");
     ti2::EnvelopeTables envelopeTables;envelopeTables.hasSustainSlope=true;envelopeTables.hasVelocityGuard=true;
     envelopeTables.attack.fill(16384);envelopeTables.decay.fill(8192);
     for(unsigned i=0;i<33;++i)envelopeTables.sustain[i]=std::int32_t(i*200000);

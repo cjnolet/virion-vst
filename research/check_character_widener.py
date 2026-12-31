@@ -11,10 +11,20 @@ from extract_biquad_denominator import FIRMWARE_SHA256
 
 def main():
  p=argparse.ArgumentParser(description=__doc__)
- for n in ('firmware','original-source','original-build','output'):p.add_argument('--'+n,type=Path,required=True)
+ inputs=p.add_mutually_exclusive_group(required=True)
+ inputs.add_argument('--firmware',type=Path);inputs.add_argument('--command-words',type=Path)
+ for n in ('original-source','original-build','output'):p.add_argument('--'+n,type=Path,required=True)
+ p.add_argument('--dsp-include',type=Path)
  p.add_argument('--ubsan',action='store_true');a=p.parse_args();root=Path(__file__).resolve().parents[1]
- require(sha256(a.firmware)==FIRMWARE_SHA256,'Unexpected firmware')
- _,_,memory,origin=extract(a.firmware.read_bytes());payload,recipe=recover(memory)
+ if a.command_words:
+  from reconstruct_dsp import reconstruct
+  require(sha256(a.command_words)=='1fd456eb3d3f6f9ec3048a68886a84ac1f98a4ef68a9beabbccb36af06f3ae13','Unexpected decoded TI2 firmware')
+  _,memory=reconstruct([int(word,16) for word in a.command_words.read_text().split()])
+  origin=dict(command_words_sha256=sha256(a.command_words),firmware_sha256=FIRMWARE_SHA256)
+ else:
+  require(sha256(a.firmware)==FIRMWARE_SHA256,'Unexpected firmware')
+  _,_,memory,origin=extract(a.firmware.read_bytes())
+ payload,recipe=recover(memory)
  report=dict(**origin,scope='Original Widener3 control/coefficient/audio components with explicit buffer alias policy; not full Single playback',runs=[],dsp_lab=json.loads(importlib.metadata.distribution('freqheads-dsp-lab').read_text('direct_url.json')))
  report['corrupt_graph_rejections']=0
  for address in (0x57c7c,0x5df3a,0x5df3e,0x5df40,0x5df5b,0x5df81):
@@ -49,7 +59,7 @@ def main():
    plan.write_text('\n'.join(lines)+'\n')
    cpu=a.original_source/'source/cpu/dsp56300/source';libs=a.original_build/'dsp'
    report['libraries_sha256']={str(q.relative_to(a.original_build)):sha256(q) for q in (libs/'dsp56kEmu/libdsp56kEmu.a',libs/'dsp56kBase/libdsp56kBase.a',libs/'asmjit/libasmjit.a')}
-   flags=['-std=c++17','-Wall','-Wextra','-Werror','-pedantic','-I'+str(root/'include'),'-I'+str(get_include()),'-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1']
+   flags=['-std=c++17','-Wall','-Wextra','-Werror','-pedantic','-I'+str(root/'include'),'-I'+str(a.dsp_include or get_include()),'-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1']
    extra=['-O1','-fsanitize=undefined','-fno-sanitize-recover=all'] if a.ubsan else ['-O2']
    source=root/'comparison/reference/character_widener_check.cpp';binary=scratch/'check'
    run('original-build',['c++',*flags,*extra,'-DDSP56300_DEBUGGER=0','-DASMJIT_STATIC','-isystem',cpu,'-isystem',cpu/'asmjit/src',source,libs/'dsp56kEmu/libdsp56kEmu.a',libs/'dsp56kBase/libdsp56kBase.a',libs/'asmjit/libasmjit.a','-lpthread','-o',binary])

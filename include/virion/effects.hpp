@@ -1,8 +1,8 @@
 #pragma once
 #include "patch.hpp"
 #include "ti2_analog_boost.hpp"
-#include "ti2_analog_boost_runtime.hpp"
-#include "ti2_character_effect.hpp"
+#include "ti2_character_bus.hpp"
+#include "ti2_character_runtime.hpp"
 #include "effects_common.hpp"
 #include "extended_effects.hpp"
 #include "ti2_classic_chorus.hpp"
@@ -82,24 +82,50 @@ public:
         return true;
     }
     bool setTI2AnalogBoostWordResource(const ti2::analog_boost_word::Resources* resource)noexcept {
-        return nativeAnalogBoost_.setResource(resource);
+        return nativeCharacter_.setAnalogResource(resource);
     }
     const ti2::analog_boost_word::Resources* ti2AnalogBoostWordResource()const noexcept {
-        return nativeAnalogBoost_.resource();
+        return nativeCharacter_.analogResource();
     }
-    bool ti2AnalogBoostStarted()const noexcept{return nativeAnalogBoost_.started();}
-    bool setTI2CharacterResource(ti2::character::Effect::Resource resource) noexcept {
+    bool ti2AnalogBoostStarted()const noexcept{return nativeCharacter_.analogStarted();}
+    bool setTI2CharacterTables(const ti2::character::Tables* tables) {
+        if(tables&&!tables->valid())return false;
+        ti2::character::Effect::Resource profiles;
+        if(tables) {
+            auto value=std::make_shared<ti2::character::EffectResources>();
+            value->fixed=tables->fixed;value->widener=tables->widener;value->speaker=tables->speaker;
+            profiles=std::move(value);
+        }
+        if(!nativeCharacter_.setTables(tables))return false;
+        return character_.setResource(std::move(profiles));
+    }
+    bool setTI2CharacterResource(ti2::character::Effect::Resource resource)noexcept {
+        if(resource&&!resource->valid())return false;
+        if(!nativeCharacter_.setProfileResource(resource))return false;
         return character_.setResource(std::move(resource));
     }
+    const ti2::character::Effect::Resource& ti2CharacterResource()const noexcept{return character_.resource();}
+    using TI2CharacterStatus=ti2::character::Effect::Status;
+    TI2CharacterStatus ti2CharacterStatus()const noexcept {
+        if(!baseSettings_.ti2CharacterRawValid)return character_.status();
+        if(!baseSettings_.characterType)return TI2CharacterStatus::notSelected;
+        if(!ti2::character::coordinatesSupported(baseSettings_))return TI2CharacterStatus::failed;
+        if(rate_!=44100.&&rate_!=48000.)return TI2CharacterStatus::unsupportedRate;
+        if(researchModels_)return TI2CharacterStatus::unsupportedProfile;
+        return nativeCharacter_.supports(baseSettings_)?TI2CharacterStatus::ready:TI2CharacterStatus::missingResource;
+    }
+    const ti2::character::Tables* ti2CharacterTables()const noexcept{return nativeCharacter_.tables();}
+    bool ti2CharacterStarted()const noexcept{return nativeCharacter_.started();}
+    bool supportsTI2Character(const EffectsSettings& settings)const noexcept{return nativeCharacter_.supports(settings);}
+    // Legacy component-only resource API. Native raw controls use the complete
+    // Character tables above; ready reports bus readiness, not original
+    // allocation, scheduler or selector/program lifecycle parity.
     bool setTI2FixedCharacterResource(const ti2::character::FixedCoefficientBank& bank) noexcept {
         return character_.setFixedResource(bank);
     }
-    using TI2CharacterStatus=ti2::character::Effect::Status;
     using TI2FixedCharacterStatus=TI2CharacterStatus;
-    TI2CharacterStatus ti2CharacterStatus()const noexcept {return character_.status();}
     TI2FixedCharacterStatus ti2FixedCharacterStatus()const noexcept {
-        return ti2::character::fixedTopology(baseSettings_.characterType)
-            ? character_.status():TI2CharacterStatus::notSelected;
+        return ti2::character::fixedTopology(baseSettings_.characterType)?ti2CharacterStatus():TI2CharacterStatus::notSelected;
     }
     // Instance-only research profile. New whole-chain models remain opt-in
     // while their full-preset fidelity and stage placement are investigated.
@@ -131,7 +157,7 @@ public:
         tiDistortion_.prepare(rate_);
         phaser_.prepare(rate_);
         equalizer_.prepare(rate_);
-        nativeAnalogBoost_.prepare(rate_);
+        nativeCharacter_.prepare(rate_);
         matrixOffsets_ = {};
         setSettings(EffectsSettings{}, 120.0, true); reset();
     }
@@ -143,6 +169,11 @@ public:
         const bool originalPhaserWasSelected=baseSettings_.ti2PhaserRawValid;
         const bool originalEqualizerWasSelected=baseSettings_.ti2EqualizerRawValid;
         baseSettings_ = sanitized(settings);
+        if(settings.ti2CharacterRawValid) {
+            baseSettings_.characterType=settings.characterType;
+            baseSettings_.ti2CharacterAmountRaw=settings.ti2CharacterAmountRaw;
+            baseSettings_.ti2CharacterTuneRaw=settings.ti2CharacterTuneRaw;
+        }
         importedTI_=importedTI;
         staticPhaserProfile_=importedTI_ && !baseSettings_.expanded &&
             !researchModels_ && !(legacyModules_ & phaserModule);
@@ -187,15 +218,15 @@ public:
         equalizer_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & eqModule)!=0);
         extended_.setTIEqualizerProfile(importedTI_&&!expanded_);
         extended_.setTICharacterProfile(importedTI_&&(!expanded_||!researchModels_));
-        // Recovered Character owns the normal per-part output. Preserve
-        // the separate expanded profile's existing insert routing.
+        // Original-output controls verify the independent post-Distortion
+        // Cabinet for every selector, separately from each shaper's fidelity.
         extended_.setTICabinetProfile(importedTI_ && expanded_ && !researchModels_ &&
-                                     baseSettings_.characterType==8);
+                                     baseSettings_.characterType==8&&!baseSettings_.ti2CharacterRawValid);
         extended_.setTIVariSlopeProfile(importedTI_&&!expanded_&&!researchModels_);
         extended_.setTICarrierFilterBankProfile(importedTI_&&!expanded_&&!researchModels_);
         extended_.setSettings(equalizerSettings(effective,rate_,importedTI_&&!expanded_), tempo);
         configureAnalogBoost();
-        character_.configure(!expanded_ && !researchModels_ && baseSettings_.characterEnabled,
+        character_.configure(!baseSettings_.ti2CharacterRawValid && !expanded_ && !researchModels_ && baseSettings_.characterEnabled,
             baseSettings_.characterType,
             baseSettings_.ti2CharacterRawValid?baseSettings_.ti2CharacterAmountRaw/127.:baseSettings_.characterAmount,
             baseSettings_.ti2CharacterRawValid?20.*std::pow(50.,baseSettings_.ti2CharacterTuneRaw/127.):baseSettings_.characterTuneHz);
@@ -213,18 +244,22 @@ public:
     }
     static constexpr unsigned tiLegacyModuleForMatrixDestination(unsigned id) {
         if (id == 65 || id == 66) return chorusModule;
-        if (id == 70 || id == 71 || id == 92) return delayModule;
+        if (id == 70 || id == 71) return delayModule;
+        if (id == 92) return delayColorRoute;
         if (id >= 102 && id <= 107) return phaserModule;
-        if (id >= 110 && id <= 112) return reverbModule;
+        if (id == 111) return reverbModule;
+        if (id == 110 || id == 112) return reverbModule | reverbControlRoutes;
+        if (id == 72 || id == 108 || id == 109) return reverbControlRoutes;
         if (id >= 117 && id <= 119) return eqModule;
         if (id == 78 || id == 81 || id == 96) return filterBankModule;
         return 0;
     }
     static constexpr unsigned tiLegacyModuleForSoftDestination(unsigned id) {
         if (id == 25 || id == 26) return chorusModule;
-        if (id == 30 || id == 31 || id == 84) return delayModule;
+        if (id == 30 || id == 31) return delayModule;
+        if (id == 84) return delayColorRoute;
         if (id >= 94 && id <= 99) return phaserModule;
-        if (id == 102 || id == 103) return reverbModule;
+        if (id == 102 || id == 103) return reverbModule | reverbControlRoutes;
         if (id >= 112 && id <= 114) return eqModule;
         if (id == 88 || id == 127) return filterBankModule;
         return 0;
@@ -321,8 +356,7 @@ public:
         if (hadModulation) applyMatrixModulation(true);
         extended_.reset(clearDelayBuffers);
         analogBoost_.reset();
-        nativeAnalogBoost_.reset();
-        character_.reset();
+        nativeCharacter_.reset();character_.reset();
         tiDistortion_.reset();
         phaser_.reset();
         equalizer_.reset();
@@ -430,7 +464,7 @@ private:
             if (s.chorusType == 4) linear(66, s.chorusBalance, 2, -1, 1);
             else linear(66, s.chorusFeedback, 1.9, -.95, .95);
         }
-        if ((s.delayMode || s.delayType) && (expanded_ || (legacyModules_ & delayModule))) {
+        if ((s.delayMode || s.delayType) && (expanded_ || (legacyModules_ & (delayModule | delayColorRoute)))) {
             exponential(70, s.delayModRateHz, 2000, .01, 20);
             linear(71, s.delayModDepthMs, 50, 0, 50);
             linear(92, s.delayColor, 2, -1, 1);
@@ -485,8 +519,8 @@ private:
     template <typename BusHighpass>
     Stereo processBeforeCharacter(Stereo input, BusHighpass busHighpass, double postDistortionGain) {
         if(baseSettings_.ti2PhaserRawValid && phaser_.requiresOriginalProcessing() && !phaser_.eligible())return {};
-        if(nativeAnalogBoost_.requiresOriginalProcessing() &&
-           (!nativeAnalogBoost_.eligible()||!nativeAnalogBoost_.resource()))return {};
+        if(nativeCharacter_.requiresOriginalProcessing() &&
+           !nativeCharacter_.supports(baseSettings_))return {};
         if(expanded_) {
             const bool originalInserts=importedTI_&&!researchModels_;
             return extended_.process(originalInserts?input:busHighpass(input),
@@ -502,7 +536,7 @@ private:
                     if(!phaser_.requiresOriginalProcessing())return signal;
                     return processRecoveredPhaser(signal);
                 },originalInserts,originalInserts&&legacySendCurve_,
-                [this](Stereo signal){return processNativeAnalogBoost(signal);});
+                [this](Stereo signal){return processNativeCharacter(signal);});
         }
 
         std::array<double, controlCount> c{};
@@ -602,7 +636,12 @@ private:
         }
 
         const bool delay=admit(EffectModule::delay,baseSettings_.delayEnabled&&(baseSettings_.delayMode||baseSettings_.delayType)&&c[delayMix]>0);
-        if (delay && (researchModels_ || (legacyModules_ & delayModule))) {
+        // A Color assignment can update the ordinary Classic filter without switching histories.
+        const bool ordinaryColorRoute = (legacyModules_ & delayColorRoute) && !(legacyModules_ & delayModule) &&
+            importedTI_ && !expanded_ && !researchModels_ && baseSettings_.delayType == 0 &&
+            baseSettings_.delayMode >= 1 && baseSettings_.delayMode <= 2 &&
+            legacySendCurve_ && extended_.hasClassicDelayColor();
+        if (delay && (researchModels_ || ((legacyModules_ & (delayModule | delayColorRoute)) && !ordinaryColorRoute))) {
             // A selective modulation route must not replace the measured
             // Classic Simple/Ping Pong Send law with a linear crossfade.
             const bool ordinaryClassic=baseSettings_.delayMode>=1 && baseSettings_.delayMode<=5;
@@ -652,21 +691,29 @@ private:
             } else result={blend(result.left,left,c[delayMix]),blend(result.right,right,c[delayMix])};
         }
         if(researchModels_)return extended_.processTIAtomizer(extended_.processTIReverb(result,c[reverbSize],c[reverbDamping],c[reverbMix]));
-        if(!admit(EffectModule::reverb,baseSettings_.reverbEnabled&&baseSettings_.reverbMode&&(c[reverbMix]>0 || room_.running())))return processNativeAnalogBoost(result);
+        if(!admit(EffectModule::reverb,baseSettings_.reverbEnabled&&baseSettings_.reverbMode&&(c[reverbMix]>0 || room_.running())))return processNativeCharacter(result);
         recordWetWork(EffectModule::reverb);
+        // Feedback 1 stays on one stream when its free predelay moves.
+        // Keep routes to the other control receivers on their existing path.
+        const bool routedReverb = (legacyModules_ & reverbModule) != 0;
+        const bool routedPredelay = baseSettings_.reverbMode == 2 && routedReverb &&
+            !(legacyModules_ & reverbControlRoutes) && !baseSettings_.reverbSync;
         const bool originalRoom=importedTI_ && !researchModels_ && !expanded_ && rate_==48000. &&
-            legacySendCurve_ && room_.available() && baseSettings_.reverbMode==1 &&
+            legacySendCurve_ && room_.available() && (baseSettings_.reverbMode==1 || routedPredelay) &&
             matrixOffsets_[72]==0. && matrixOffsets_[108]==0. && matrixOffsets_[109]==0. &&
-            matrixOffsets_[110]==0. && matrixOffsets_[111]==0. && matrixOffsets_[112]==0.;
+            matrixOffsets_[110]==0. && (routedPredelay || matrixOffsets_[111]==0.) && matrixOffsets_[112]==0.;
         if(originalRoom) {
             const auto raw=[](double v){return unsigned(std::clamp(std::llround(v),0LL,127LL));};
-            const auto time=room_.target(baseSettings_.reverbType,raw(baseSettings_.reverbPredelayMs*(127./500.)),
+            const auto predelay = baseSettings_.reverbPredelayMs +
+                (routedPredelay ? 500. * matrixOffsets_[111] : 0.);
+            const auto time=room_.target(baseSettings_.reverbType,raw(predelay*(127./500.)),
                 baseSettings_.reverbSync,baseSettings_.reverbBeats,tempo_);
             if(time) {
+            const auto feedback=baseSettings_.reverbMode==2 ? raw(baseSettings_.reverbFeedback*(64./.95)+64.) : 0u;
             room_.configure(baseSettings_.reverbType,raw(baseSettings_.reverbSize*127.),
-                raw(baseSettings_.reverbDamping*(127./.95)),raw(baseSettings_.reverbColor*64.+64.),*time);
+                raw(baseSettings_.reverbDamping*(127./.95)),raw(baseSettings_.reverbColor*64.+64.),*time,feedback);
             const auto output=room_.process({result.left,result.right},extended_.tiReverbSendWeights(c[reverbMix]));
-            return processNativeAnalogBoost({output[0],output[1]});
+            return processNativeCharacter({output[0],output[1]});
             }
         }
         room_.deactivate();
@@ -700,10 +747,10 @@ private:
                 legacyReverbWeights_=extended_.tiReverbSendWeights(legacyFeedbackReverbMix_);
             }
             const double wetWeight=legacyReverbWeights_[1];
-            return processNativeAnalogBoost({result.left*legacyReverbWeights_[0]+wetReturn.left*wetWeight,
+            return processNativeCharacter({result.left*legacyReverbWeights_[0]+wetReturn.left*wetWeight,
                     result.right*legacyReverbWeights_[0]+wetReturn.right*wetWeight});
         }
-        return processNativeAnalogBoost({blend(result.left,wetReturn.left,c[reverbMix]),blend(result.right,wetReturn.right,c[reverbMix])});
+        return processNativeCharacter({blend(result.left,wetReturn.left,c[reverbMix]),blend(result.right,wetReturn.right,c[reverbMix])});
     }
 public:
 #ifdef VIRION_PRESET_FEATURE_AUDIT
@@ -720,13 +767,13 @@ public:
     }
 #endif
 private:
-    Stereo processNativeAnalogBoost(Stereo input)noexcept {
+    Stereo processNativeCharacter(Stereo input)noexcept {
         // MAIN's recovered word graph runs Character after post-watch
         // delay/reverb and before the part tail/output owner. Other stages
         // retain their own admission and independent qualification limits.
-        if(!baseSettings_.ti2CharacterRawValid||baseSettings_.characterType!=0)return input;
-        const auto output=nativeAnalogBoost_.process(input);
-        if(output&&nativeAnalogBoost_.owner().active())recordWetWork(EffectModule::character);
+        if(!baseSettings_.ti2CharacterRawValid)return input;
+        const auto output=nativeCharacter_.process(input);
+        if(output&&nativeCharacter_.wetWork())recordWetWork(EffectModule::character);
         return output?*output:Stereo{};
     }
     static bool neutralFoldControls(const EffectsSettings& fx,double drive) noexcept {
@@ -775,9 +822,8 @@ private:
         return signal;
     }
     void configureAnalogBoost() noexcept {
-        nativeAnalogBoost_.setBase(baseSettings_,researchModels_);
+        nativeCharacter_.setBase(baseSettings_,researchModels_);
         analogBoost_.configure(!baseSettings_.ti2CharacterRawValid&&importedTI_&&!researchModels_&&
-
                                baseSettings_.characterEnabled&&baseSettings_.characterType==0,
                                rate_,baseSettings_.characterAmount,baseSettings_.characterTuneHz);
     }
@@ -837,7 +883,7 @@ private:
     }
     unsigned activeModules_=0;
     static constexpr unsigned eqModule = 1, filterBankModule = 2, phaserModule = 4,
-        chorusModule = 8, delayModule = 16, reverbModule = 32;
+        chorusModule = 8, delayModule = 16, reverbModule = 32, reverbControlRoutes = 64, delayColorRoute = 128;
     unsigned legacyModules_ = 0;
     Stereo processTIDistortion(Stereo input, double drive, double mix) {
         const auto wet = tiDistortion_.process({input.left, input.right}, drive);
@@ -853,7 +899,7 @@ private:
     ExtendedEffects extended_;
     ti2::LegacyDistortion tiDistortion_;
     ti2::AnalogBoost analogBoost_;
-    ti2::analog_boost_word::Runtime nativeAnalogBoost_;
+    ti2::character::Bus nativeCharacter_;
     ti2::character::Effect character_;
     ti2_phaser::Runtime phaser_;
     ti2::equalizer::Runtime equalizer_;

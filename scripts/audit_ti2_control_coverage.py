@@ -72,8 +72,8 @@ routes={}
 for route in [*mpc_source_panels.native_q_link_routes(),*mpc_filter_panels.native_q_link_routes()]:
     routes[route[0]]=dict(selector=route[1],targets=sorted({t[0] for t in route[3] if t}))
 
-native_ids={p['id'] for p in params if 'nativeEnvelopeStage' in p or p.get('nativeAmplitudeVelocity') or 'nativePhaserAxis' in p or 'nativeEqualizerAxis' in p}
-native_ids.update(['ti2Amplitude3','filterEnvelopeSlope'])
+native_ids={p['id'] for p in params if 'nativeEnvelopeStage' in p or p.get('nativeAmplitudeVelocity') or 'nativePhaserAxis' in p or 'nativeEqualizerAxis' in p or 'nativeCharacterAxis' in p}
+native_ids.update(['ti2Amplitude3','filterEnvelopeSlope','effects.characterType'])
 non_ti={'gain':'legacy calibrated volume, original post-effects raw91 consumer not wired',
         'unisonPhaseSpread':'Virion oscillator decorrelation',
         'filterEnvelopeOctaves':'Virion shared envelope amount',

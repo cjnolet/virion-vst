@@ -25,6 +25,33 @@ def preset_setting(text, key, value):
     return "\n".join([*lines, f"{key} {value}"]) + "\n"
 
 
+def synthetic_character_tables(analog):
+    # Public routing/format fixture; these are deliberately synthetic words.
+    def words(values):
+        return b''.join((value & 0xffffff).to_bytes(3, 'little') for value in values)
+    banks = []
+    for rate, rate_word in ((44100, 1), (48000, 2)):
+        body = []
+        for topology, gain in (((0, 1), 0), ((0, 2), 0), ((0, 0, 0), 0),
+                               ((0, 0, 2), 0), ((0, 0, 0), 4194304)):
+            for stage in range(3):
+                body.extend(([0] * 5) if stage >= len(topology) else
+                            [2097152, 524288, 1048576, 0, 0] if topology[stage] == 2 else
+                            [65536 if topology[stage] == 0 else 2097152, 32768, -16384, 1048576, -524288])
+            body.append(gain)
+        banks.append(struct.pack('<8I', 0x43464856, 1, rate, rate_word, 5, 3, 5, 0) + words(body))
+    denominator = struct.pack('<8I', 0x44425654, 1, 26, 129, 129, 2, 0, 0) + words(
+        [-0x100000] * (26 * 129) + [0x200000] * 129 + [1, 2])
+    wide = struct.pack('<8I', 0x44575456, 1, 7, 4, 5, 225, 226, 0) + denominator + words(
+        [0x400000, 0x8691c, 0x100000, 0x7fffff, -0x800000])
+    cabinet = struct.pack('<8I', 0x42434356, 1, 8, 7, 0x5df8c, 0x59606, 0x5976f, 2) + denominator + words(
+        [-0x100000, 0x400000, 0x400000, 0x300000, 0x100000, 0x10000, 0x600000])
+    empty = struct.pack('<10I', 0x5e6b0, 0x5e6b6, 4, 1, 0x980000, 0x980000, 0xa80000, 0xa80000, 0, 0)
+    body = analog + b''.join(banks) + wide + cabinet + empty
+    return struct.pack('<16I', 0x52484356, 1, 64 + len(body), len(analog), 272,
+                       len(wide), len(cabinet), 40, 2, 9, 282, 225, 226, 64, 6, 0) + body
+
+
 def write_synthetic_envelope_tables(path):
     # Public coefficient fixture for CLI tests of imported patches.
     path.write_text('VirionEnvelopeTables 3 37\nattack\n' + ' '.join(['16384'] * 33) +
@@ -267,6 +294,41 @@ def main():
             run(SEQUENCE, target, boost_preset, events, 48000, 24000, 256,
                 '--ti2-analog-boost-word', boost_resource, success=False)
             assert boost_resource.read_bytes() == boost_bytes
+        character_bytes = synthetic_character_tables(boost_bytes)
+        character_resource = work / 'character.bin';character_resource.write_bytes(character_bytes)
+        character_preset = work / 'character.virion'
+        character_output = work / 'character.wav';character_split = work / 'character-split.wav'
+        for selector in range(9):
+            for rate in (44100, 48000):
+                for expanded in (0, 1):
+                    text = preset_setting(boost_text, 'effects.characterType', selector)
+                    text = preset_setting(text, 'ti2OriginalRaw282', selector)
+                    text = preset_setting(text, 'effects.expanded', expanded)
+                    character_preset.write_text(text)
+                    for output, block in ((character_output, 256), (character_split, 37)):
+                        run(SEQUENCE, output, character_preset, events, rate, 24000, block,
+                            '--ti2-envelopes', resource, '--ti2-character', character_resource)
+                    assert character_output.read_bytes() == character_split.read_bytes()
+        before_character = character_output.read_bytes()
+        for payload in (character_bytes[:-1], character_bytes + b'x', b'invalid'):
+            malformed = work / 'malformed-character.bin';malformed.write_bytes(payload)
+            run(SEQUENCE, character_output, character_preset, events, 48000, 24000, 256,
+                '--ti2-envelopes', resource, '--ti2-character', malformed, success=False)
+            assert character_output.read_bytes() == before_character
+        for rate in (32000, 96000):
+            run(SEQUENCE, character_output, character_preset, events, rate, 24000, 256,
+                '--ti2-character', character_resource, success=False)
+            assert character_output.read_bytes() == before_character
+        character_alias = work / 'character-alias.bin';character_alias.symlink_to(character_resource)
+        for target in (character_resource, character_alias):
+            run(SEQUENCE, target, character_preset, events, 48000, 24000, 256,
+                '--ti2-character', character_resource, success=False)
+            assert character_resource.read_bytes() == character_bytes
+        for flags in ([], ['--ti2-analog-boost-word', boost_resource],
+                      ['--ti2-character', character_resource, '--ti2-effect-research-models', 1]):
+            run(SEQUENCE, character_output, character_preset, events, 48000, 24000, 256,
+                '--ti2-envelopes', resource, *flags, success=False)
+            assert character_output.read_bytes() == before_character
         sequence_direct=work/'sequence-direct.wav' ;sequence_native=work/'sequence-native.wav'
         render(sequence_direct,midi,events,48000,24000,256,'-','-','-',0,'--ti2-envelopes',resource)
         render(sequence_native,native,events,48000,24000,256,'--ti2-envelopes',resource)
