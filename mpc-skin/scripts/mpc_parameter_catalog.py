@@ -17,6 +17,8 @@ CATEGORY_PICKER_SLOTS = {identity:slot for slot,(identity,*_) in enumerate(BROWS
 SETTINGS_CATEGORY_LIST_SLOTS = {'ui.presetCategories.'+field for field in
                                ('cursor','scroll','selectionRow','confirm','count')}
 SOFT_DESTINATION_NAVIGATION_SLOTS = {'ui.softDestinationPicker.'+field for field in ('cursor','confirm','count')}
+FILTER_ENVELOPE_AMOUNT_CONTROLS = tuple(f'ui.filter{number}.envelopeAmount' for number in (1,2))
+MOD_ENVELOPE_SLOPES = ('modEnvelope0.slope','modEnvelope1.slope')
 
 
 def host_name(parameter):
@@ -86,5 +88,9 @@ def sort_key(index, parameters):
         appended = 14
     if identity == BROWSER_CURRENT_CATEGORIES:
         appended = 15
+    if identity in FILTER_ENVELOPE_AMOUNT_CONTROLS:
+        appended = 16
+    if identity in MOD_ENVELOPE_SLOPES:
+        appended = 17
     # Keep Patch at its existing host index 0.
     return appended, GROUPS.index(group(parameter)), index != 0, host_name(parameter).casefold(), index

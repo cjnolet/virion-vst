@@ -329,6 +329,7 @@ public:
         if(patch_.ti2AmplitudeVelocity && (!tables.hasVelocityGuard ||
             ti2::amplitudeVelocityWord(tables,64,127)<=0))return false;
         ti2Tables_=tables;ti2TablesLoaded_=true;refreshTI2Envelope();
+        refreshEnvelopeRates();
         tiLfo2PatchVolumeReference_=ti2::channelVolumeWord(tables,123);
         setChannelVolume(channelVolumeInput_);
         effects_.setTI2ClassicChorusRateCurve(tables.decay);
@@ -725,7 +726,8 @@ public:
         const bool genericEnvelopeRatesChanged=
             !detail::patchValueEqual(patch.amplitude,patch_.amplitude) ||
             !detail::patchValueEqual(patch.filterEnvelope,patch_.filterEnvelope) ||
-            !detail::patchValueEqual(patch.modulationEnvelopes,patch_.modulationEnvelopes);
+            !detail::patchValueEqual(patch.modulationEnvelopes,patch_.modulationEnvelopes) ||
+            patch.modulationEnvelopeSlopes!=patch_.modulationEnvelopeSlopes;
         const bool sendProvenanceChanged = patch.tiModulation.enabled!=patch_.tiModulation.enabled;
         const bool smoothModeChanged=patch.ti2ControlSmoothMode!=patch_.ti2ControlSmoothMode;
         unsigned matrixSourceSelections=0;
@@ -952,8 +954,25 @@ private:
     void refreshEnvelopeRates() {
         envelopeRates_[0]=prepareEnvelopeRates(patch_.amplitude,sampleRate_);
         envelopeRates_[1]=prepareEnvelopeRates(patch_.filterEnvelope,sampleRate_);
-        for(std::size_t i=0;i<2;++i)
+        for(std::size_t i=0;i<2;++i) {
             envelopeRates_[i+2]=prepareEnvelopeRates(patch_.modulationEnvelopes[i],sampleRate_);
+            envelopeRates_[i+2].sustainStep=modulationSustainStep(patch_.modulationEnvelopeSlopes[i]);
+        }
+    }
+    double modulationSustainStep(unsigned raw) const {
+        if(raw==64)return 0.0;
+        if(ti2TablesLoaded_) {
+            const auto scale=sampleRate_==44100?0x4406f7:0x3e8000;
+            const auto coefficient=ti2::sustainSlopeCoefficient(ti2Tables_,raw,scale);
+            // Adapt the recovered 16-frame coefficient to the existing
+            // per-sample modulation ADSR. Rise adds, fall scales the level.
+            const double tick=std::max(-1.0,coefficient/2097152.0);
+            if(tick>=0.0)return tick/16.0;
+            return tick==-1.0?-1.0:std::expm1(std::log1p(tick)/16.0);
+        }
+        const unsigned distance=raw<64?raw:128-raw;
+        const double seconds=std::max(.005,std::exp2(14.0*distance/64)*.001);
+        return raw<64?std::expm1(-1.0/(seconds*sampleRate_)):.5/(seconds*sampleRate_);
     }
     void refreshTI2Envelope(bool filterParametersChanged=true,bool amplitudeParametersChanged=true) {
         if(ti2TablesLoaded_) {

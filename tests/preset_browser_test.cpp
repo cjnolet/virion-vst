@@ -228,6 +228,10 @@ int main() {
         plugin->set(kBrowserSearchCommandIndex,float(value));
         check(plugin->getInt(kBrowserSearchCommandIndex)==0,"keyboard command rearms for repeated keys");
     };
+    plugin->set(kBrowserCategoriesOpenIndex,1);
+    key('f');
+    plugin->set(kBrowserCategoriesOpenIndex,0);
+    plugin->set(kBrowserSearchOpenIndex,1);
     for(const auto ch:std::string("hYpErLd"))key(unsigned(ch));
     check(pump([&]{return plugin->getInt(kBrowserCountIndex)==1 && plugin->displayText(kBrowserRows[0])=="HyperLd QR";}),
           "case-insensitive substring search finds the original HyperLd preset");
@@ -240,6 +244,7 @@ int main() {
     check(pump([&]{return plugin->getInt(kBrowserCountIndex)==1;}),"Backspace restores matches");
     key(127);
     check(pump([&]{return plugin->getInt(kBrowserCountIndex)==256;}),"Clear restores the complete list");
+    plugin->set(kBrowserSearchOpenIndex,0);
     plugin->set(kBrowserScrollIndex,1);
     check(pump([&]{return plugin->getInt(kBrowserRows[6])>0 && plugin->getInt(kBrowserRows[7])==0;}),
           "scrollbar reaches the final seven presets without creating row parameters");
@@ -251,10 +256,11 @@ int main() {
           "loading a preset retains the scroll position");
     // Searching and scrolling preserve the complete imported Patch until an
     // explicit row selection. Empty categories remain safe and show zero.
-    const auto patch=plugin->audiblePatch();key('H');key('H');
+    const auto patch=plugin->audiblePatch();
+    plugin->set(kBrowserSearchOpenIndex,1);key('H');key('H');
     check(pump([&]{return plugin->displayText(kBrowserSearchTextIndex)=="HH";}),"consecutive identical characters are retained");
     check(virion::samePatch(patch,plugin->audiblePatch()),"searching does not edit the sounding Patch");
-    key(127);plugin->set(kBrowserCategoryIndex,1);
+    key(127);plugin->set(kBrowserSearchOpenIndex,0);plugin->set(kBrowserCategoryIndex,1);
     check(pump([&]{return plugin->getInt(kBrowserCountIndex)==0;}),"empty user category has zero presets");
     plugin->set(kBrowserCategoryIndex,0);plugin->set(kBrowserScrollIndex,0);
     check(pump([&]{return plugin->getInt(kBrowserCountIndex)==256 && plugin->getInt(kBrowserRows[7])>0 &&

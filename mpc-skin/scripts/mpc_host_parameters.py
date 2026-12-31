@@ -186,6 +186,10 @@ def project(ui, tui, qlinks, parameters, *, grouped=False):
     # The unified Settings view replaces these two visibility handles. Keep
     # their existing slots so project Q-Links and automation keep their IDs.
     used.update(physical[key] for key in ('ui.presetCategories.mode', 'ui.softDestinationPicker.mode'))
+    # Preserve the published picker slots replaced by the envelope knobs.
+    for identity in ('filter1EnvelopePositive','filter2EnvelopePositive','filterEnvelopeSlope'):
+        for suffix in ('open','cursor','confirm'):
+            used.add(physical[f'ui.choice.{identity}.{suffix}'])
 
     sound = {aliases.get(index, index) for index, parameter in enumerate(parameters)
              if not parameter.get('readonly') and not parameter['id'].startswith(('browser.', 'ui.', 'visual.'))}

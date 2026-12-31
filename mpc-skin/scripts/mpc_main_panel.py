@@ -1,5 +1,6 @@
 """Native Main-page oscillator, filter, envelope and TI Soft Knob sections."""
 from copy import deepcopy
+import math
 
 import mpc_extra_panels
 import mpc_browser_preview
@@ -7,6 +8,7 @@ import mpc_filter_panels
 import mpc_graphics as graphics
 import mpc_native_curves
 import mpc_osc_overview
+from mpc_parameter_catalog import MOD_ENVELOPE_SLOPES
 
 
 FILTER_POINTS = range(0, graphics.FILTER_POINTS + 1, 12)
@@ -34,12 +36,38 @@ SOFT_VALUE_Y = 578
 SOFT_LABEL_WIDTH = 102
 SOFT_NAME_SIZE = 18
 SOFT_VALUE_SIZE = 21
+ENVELOPE_SLOPES = {'amplitude': 'ti2Amplitude3', 'filterEnvelope': 'filterEnvelopeSlope',
+                   **{key.split('.')[0]:key for key in MOD_ENVELOPE_SLOPES}}
+SUSTAIN_PREVIEW_COLOUR = '#ff9aab'
 
 
-def envelope_data(ui, byid, prefix, title, *, read_only=False, handles=None):
+def sustain_preview_levels(params, byid, prefix, sustain):
+    """Sketch the held phase over a fixed visual span, without a time scale."""
+    slope_id = ENVELOPE_SLOPES.get(prefix)
+    if slope_id is None:
+        return (sustain, sustain)
+    slope = params[byid[slope_id]]['default'] - 64
+    if slope >= 0:
+        return (sustain, sustain + (1 - sustain) * slope / 63)
+    # TI2 falling sustain decays with the current level. Rising sustain
+    # adds a fixed amount per tick. The preview uses the same curve directions.
+    depth = -slope / 64
+    bend = -3 * depth
+    return tuple(sustain * (1 - depth * math.expm1(bend * step / 12) / math.expm1(bend))
+                 for step in range(13))
+
+
+def sustain_preview_points(params, byid, prefix, sustain, left, right, level_y):
+    levels = sustain_preview_levels(params, byid, prefix, sustain)
+    return [(round(left + (right - left) * step / (len(levels) - 1)), level_y(level))
+            for step, level in enumerate(levels)]
+
+
+def envelope_data(ui, handles, *, read_only=False):
     env = ui.obj(
-        ('version', 1), ('envelopeType', 'ADSR'), ('envelopeStyle', 'WithoutHeader'),
-        ('envelopeName', title), ('backgroundColour', 'ff111213'), ('scaleColour', '00000000'),
+        ('version', 1), ('envelopeType', 'ADSFR' if 'fade' in handles else 'ADSR'),
+        ('envelopeStyle', 'WithoutHeader'), ('envelopeName', ''),
+        ('backgroundColour', 'ff111213'), ('scaleColour', '00000000'),
         ('lineColour', 'ffed2443'), ('fillColour', '35ed2443'), ('highlightColour', 'ffffffff'),
         ('lineWidth', 2 if read_only else 5), ('handleWidth', 1 if read_only else 24),
         ('handleHeight', 1 if read_only else 24), ('handleShape', 'Circle'),
@@ -49,8 +77,8 @@ def envelope_data(ui, byid, prefix, title, *, read_only=False, handles=None):
         ('handleLineWidthOnPressed', 2), ('handleLineColourOnPressed', 'ffffffff'),
         ('handleFillColourOnPressed', 'ffed2443'), ('handleTextColourOnPressed', 'ffffffff'),
         ('handleArrowLineColourOnPressed', 'ffffffff'), ('handleArrowFillColourOnPressed', 'ffed2443'))
-    for stage in ('attack', 'decay', 'sustain', 'release'):
-        env.append((stage + 'Handle', handles[stage] if handles else f'Parameter {byid[prefix + "." + stage]}'))
+    for stage, handle in handles.items():
+        env.append((stage + 'Handle', handle))
     for stage in ('attack', 'decay', 'release'):
         env.append((stage + 'ShapeHandle', 'Invalid'))
     env.extend([('forceHideShapeHandles', True), ('forceCurveShape', .5), ('curveType', 'Quadratic')])
@@ -58,20 +86,24 @@ def envelope_data(ui, byid, prefix, title, *, read_only=False, handles=None):
 
 
 def envelope_component(ui,definitions,byid,prefix,title,bounds,*,read_only=False):
-    """The same bound ADSR drawing on Main and ENV, with placement-only bindings."""
+    """Share native envelope drawings on MAIN and ENV with per-patch bindings."""
     _,_,width,height=map(int,bounds.split())
     key=f'SharedADSREnvelope_{int(read_only)}'
-    stages=('attack','decay','sustain','release')
-    handles={stage:'Envelope'+stage.title() for stage in stages}
+    fields={stage:f'{prefix}.{stage}' for stage in ('attack','decay','sustain')}
+    if prefix in ENVELOPE_SLOPES:
+        key+='_Fade'
+        fields['fade']=ENVELOPE_SLOPES[prefix]
+    fields['release']=f'{prefix}.release'
+    handles={stage:'Envelope'+stage.title() for stage in fields}
     if not any(next(value for field,value in item if field=='key')==key for item in definitions):
-        data=envelope_data(ui,byid,prefix,'',read_only=read_only,handles=handles)
-        node=ui.entry('Shared ADSR envelope','Envelope',data,f'0 0 {width} {height}','No','Show','Always')
+        data=envelope_data(ui,handles,read_only=read_only)
+        node=ui.entry('Shared envelope','Envelope',data,f'0 0 {width} {height}','No','Show','Always')
         area=next(value for field,value in node if field=='bounds')
         area[:]=ui.Obj([(field,'Relative' if field=='boundsType' else value)
                        for field,value in area if field!='bounds']+
                       [('relativeBounds','0, 0, parent.width, parent.height')])
         definitions.append(ui.obj(('key',key),('value',ui.component_definition([], [node], '00000000',ignore_mouse=read_only))))
-    remap=[('Data',mpc_native_curves.FIXED_TIME)]+[(handles[stage],f'Parameter {byid[prefix+"."+stage]}') for stage in stages]
+    remap=[('Data',mpc_native_curves.FIXED_TIME)]+[(handles[stage],f'Parameter {byid[field]}') for stage,field in fields.items()]
     return ui.entry(title,key,ui.obj(('version',1),('handleName','Data')),bounds,'No','Show','Always',remap=remap)
 
 
@@ -218,12 +250,13 @@ def render(c):
         a = left + 4 + round(attack * width / 4)
         decay_end = a + round(decay * width / 4) + 8
         release_start = left + width - round(release * width / 4) - 12
-        sustain_y = top + height - 3 - round(sustain * (height - 6))
+        held = sustain_preview_points(c.params, c.byid, prefix, sustain, decay_end, release_start,
+                                      lambda level: top + height - 3 - round(level * (height - 6)))
         floor = top + height - 2
-        points = [(left + 2, floor), (a, top + 3), (decay_end, sustain_y),
-                  (release_start, sustain_y), (left + width - 2, floor)]
+        points = [(left + 2, floor), (a, top + 3), *held, (left + width - 2, floor)]
         c.draw.polygon(points, fill='#45202b')
         c.draw.line(points, fill='#ed2443', width=2)
+        c.draw.line(held, fill=SUSTAIN_PREVIEW_COLOUR, width=2)
     for slot in range(3):
         assignment = c.actual.get('soft_knobs', [])
         current = assignment[slot] if slot < len(assignment) else {}

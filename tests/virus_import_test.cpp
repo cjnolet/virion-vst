@@ -153,6 +153,16 @@ void freeClassicLfo3Rate() {
 }
 int main() {
     using namespace virion;
+    for(unsigned version:{9u,10u,11u,12u}) {
+        auto original=source();original.parameterCount=512;
+        original.parameters[0]=std::uint8_t(version);
+        original.parameters[339]=17;original.parameters[344]=114;
+        const auto imported=importVirusSingle(original);
+        const auto expected=version==12?std::array<std::uint8_t,2>{{17,114}}:
+                                        std::array<std::uint8_t,2>{{64,64}};
+        check(imported.patch.modulationEnvelopeSlopes==expected && imported.source.parameters==original.parameters,
+              "TI2 envelope slopes import independently after the original version upgrade");
+    }
     originalReducerQualityState();
     freeClassicLfo12Rate();
     freeClassicLfo3Rate();

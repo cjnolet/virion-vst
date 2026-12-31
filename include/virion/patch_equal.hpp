@@ -207,6 +207,7 @@ inline bool samePatch(const Patch& a,const Patch& b) {
         detail::patchValueEqual(a.ti2FilterEnvelopeControls,b.ti2FilterEnvelopeControls) &&
         detail::patchValueEqual(a.filterEnvelope,b.filterEnvelope) &&
         detail::patchValueEqual(a.modulationEnvelopes,b.modulationEnvelopes) &&
+        detail::patchValueEqual(a.modulationEnvelopeSlopes,b.modulationEnvelopeSlopes) &&
         detail::patchValueEqual(a.lfos,b.lfos) &&
         detail::patchValueEqual(a.matrixMode,b.matrixMode) &&
         detail::patchValueEqual(a.modulationMatrix,b.modulationMatrix) &&

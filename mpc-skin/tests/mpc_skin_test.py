@@ -413,8 +413,8 @@ class MpcSkinTests(unittest.TestCase):
             ('LOW FREQUENCY OSCILLATORS', 'lfo0.rateHz', 'Hz'),
             ('CHORUS / PHASER', 'effects.phaserStages', ''),
             ('EQ', 'effects.eqLowGainDb', ''),
-            ('SETTINGS', 'tiModulation.portamento', ''),
-            ('SETTINGS 2', 'project.engineWorkers', ''),
+            ('Patch Settings', 'tiModulation.portamento', ''),
+            ('Global Settings', 'project.engineWorkers', ''),
         ):
             with self.subTest(page=title, parameter=identity):
                 index, = [i for i, p in enumerate(self.params) if p['id'] == identity]
@@ -1087,9 +1087,7 @@ class MpcSkinTests(unittest.TestCase):
                 targets[left],targets[right]=targets[right],targets[left]
             self.assertEqual(after['Q-Links'],targets)
         tabs={(tab['fnKeyIndex'],tab['fnKeySubIndex']):tab for tab in self.native_tui['tabs']}
-        regions=tabs[2,0]['qlinkBoundsData']
-        self.assertEqual(len(regions),4)
-        self.assertEqual(regions[:2],regions[2:])
+        self.assertEqual(tabs[2,0]['qlinkBoundsData'],[])
         self.assertEqual(tabs[5,0]['qlinkBoundsData'],[])
         expected_focus={'ui.lfo0.waveform','ui.lfo1.waveform','effects.reverbType',
                         'effects.delayType','effects.chorusType','effects.distortionType',
@@ -1229,10 +1227,11 @@ class MpcSkinTests(unittest.TestCase):
 
         main=next(page for page in self.layout if page.get('main_overview'))
         filters=next(page for page in self.layout if page['kind']=='filterpanels')
+        filter_plots=[mpc_filter_panels.detail_plot_bounds(channel,native_tabs=True) for channel in range(2)]
         for page,lefts,top,width,height in (
             (main,[x+10 for x in mpc_main_panel.FILTER_X],mpc_main_panel.PLOT_Y,
              mpc_main_panel.PLOT_WIDTH,mpc_main_panel.PLOT_HEIGHT),
-            (filters,(38,666),144,mpc_filter_panels.DETAIL_PLOT_WIDTH,mpc_filter_panels.DETAIL_PLOT_HEIGHT),
+            (filters,[plot[0] for plot in filter_plots],*filter_plots[0][1:]),
         ):
             for left in lefts:
                 with self.subTest(page=page['title'],left=left):
@@ -2278,8 +2277,10 @@ class MpcSkinTests(unittest.TestCase):
                   ('MOD 1 / MOD 2 ENVELOPES',('modEnvelope0','modEnvelope1'))) if NATIVE_TABS else (
                   ('FOUR ENVELOPES',('amplitude','filterEnvelope','modEnvelope0','modEnvelope1')),)
         self.assertEqual([page['title'] for page in envelope_pages],[title for title,_ in expected])
-        self.assertFalse(self.defs['SharedADSREnvelope_0']['ignoreMousePresses'])
-        self.assertTrue(self.defs['SharedADSREnvelope_1']['ignoreMousePresses'])
+        self.assertFalse(self.defs['SharedADSREnvelope_0_Fade']['ignoreMousePresses'])
+        self.assertTrue(self.defs['SharedADSREnvelope_1_Fade']['ignoreMousePresses'])
+        slopes={'amplitude':'ti2Amplitude3','filterEnvelope':'filterEnvelopeSlope',
+                'modEnvelope0':'modEnvelope0.slope','modEnvelope1':'modEnvelope1.slope'}
         for page,(_,prefixes) in zip(envelope_pages,expected):
             tab=self._page_tab(page)
             widgets=[n for n in self._native_leaves(tab['componentDefinition']['componentsData'])
@@ -2287,7 +2288,8 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(len(widgets),len(prefixes))
             for row,(node,prefix) in enumerate(zip(widgets,prefixes)):
                 data=node['componentData']['data']
-                self.assertEqual(data['envelopeType'],'ADSR')
+                self.assertEqual(data['envelopeType'],'ADSFR')
+                self.assertEqual(data['fadeHandle'],f'Parameter {byid[slopes[prefix]]}')
                 self.assertEqual(data['lineWidth'],5)
                 for stage in stages:
                     self.assertEqual(data[stage+'Handle'],f'Parameter {byid[f"{prefix}.{stage}"]}')
@@ -2298,13 +2300,52 @@ class MpcSkinTests(unittest.TestCase):
                     self.assertEqual(bounds,(38+628*(row%2),200+210*(row//2),576,56))
             if NATIVE_TABS:
                 links=self._native_screen_qlinks(tab)
-                auxiliaries=[byid['amplitudeVelocityAmount'],byid['ti2Amplitude3']] if prefixes[0]=='amplitude' else [-1,-1]
-                self.assertEqual([links[f'Q-Link {n}'] for n in range(1,17)],[-1]*4+auxiliaries+[-1]*2+
-                    [byid[f'{prefix}.{stage}'] for prefix in reversed(prefixes) for stage in stages])
-                bounds=['38 236 800 108' if prefixes[0]=='amplitude' else '38 236 1204 108',
-                        '38 496 1204 108']
-                if prefixes[0]=='amplitude':bounds.append('838 236 400 108')
+                amp_filter=prefixes[0]=='amplitude'
+                slope,fm=(byid[key] for key in ('filterEnvelopeSlope','tiModulation.filterFmDepth'))
+                mod1,mod2=(byid[key] for key in ('modEnvelope0.slope','modEnvelope1.slope'))
+                releases=[byid[f'{prefix}.release'] for prefix in prefixes]
+                auxiliaries=([releases[1],fm,-1,-1,releases[0],byid['amplitudeVelocityAmount'],-1,-1]
+                             if amp_filter else [releases[1],-1,-1,-1,releases[0],-1,-1,-1])
+                stages_and_slopes=[byid[key] for prefix in reversed(prefixes)
+                                   for key in (*[f'{prefix}.{stage}' for stage in stages[:3]],slopes[prefix])]
+                self.assertEqual([links[f'Q-Link {n}'] for n in range(1,17)],auxiliaries+stages_and_slopes)
+                for row,prefix in enumerate(prefixes):
+                    controls=sorted((slot for slot in page['slots'] if slot['y']==236+260*row),
+                                    key=lambda slot:slot['x'])
+                    identities=[self.params[slot['index']]['id'] for slot in controls]
+                    expected=[f'{prefix}.{stage}' for stage in stages]
+                    expected.insert(3,slopes[prefix])
+                    if amp_filter:
+                        expected.append('tiModulation.filterFmDepth' if row else 'amplitudeVelocityAmount')
+                    self.assertEqual(identities,expected)
+                bounds=['38 236 800 108','38 496 800 108','838 236 400 108','838 496 400 108'] if amp_filter else [
+                    '38 236 960 108','38 496 960 108','998 236 240 108','998 496 240 108']
                 self.assertEqual(tab['qlinkBoundsData'],bounds)
+                if amp_filter:
+                    for index,caption,x in ((slope,'SUSTAIN SLOPE',638),(fm,'ENV > FM',1038)):
+                        slot,=[slot for slot in page['slots'] if slot['index']==index]
+                        self.assertEqual((slot['caption'],slot['x'],slot['y']),(caption,x,496))
+                        self.assertFalse(self.params[index].get('readonly',False))
+                        control=self._control_definition(page,slot)
+                        dial,=[node['componentData']['data'] for node in control['componentsData']
+                               if node['componentData']['type']=='Knob']
+                        self.assertEqual(dial['polarity'],'BiPolar')
+                        self.assertTrue(any(action['additionalData']=='knob bipolar' for action in control['actions']))
+                        self.assertFalse(any(action['additionalData']=='menu overlay' for action in control['actions']))
+                    labels=self.params[slope]['menuChoices']
+                    self.assertEqual((labels[0],labels[64],labels[-1]),('Fall 64','Hold','Rise 63'))
+                else:
+                    for row,index in enumerate((mod1,mod2)):
+                        slot,=[slot for slot in page['slots'] if slot['index']==index]
+                        self.assertEqual((slot['caption'],slot['x'],slot['y']),('SUSTAIN SLOPE',758,236+260*row))
+                        parameter=self.params[index]
+                        self.assertEqual((parameter['min'],parameter['default'],parameter['max']),(0,64,127))
+                        self.assertNotIn(f'ChoicePanel{index}',self.defs)
+                        definition=self._control_definition(page,slot)
+                        dial,=[node['componentData']['data'] for node in definition['componentsData']
+                               if node['componentData']['type']=='Knob']
+                        self.assertEqual(dial['polarity'],'BiPolar')
+                        self.assertTrue(any(action['additionalData']=='knob bipolar' for action in definition['actions']))
         lfo=self._page_tab(next(page for page in self.layout if page['kind']=='lfopanels'))
         curves=[n for n in self._native_leaves(lfo['componentDefinition']['componentsData']) if n['componentData']['type']=='Envelope' and n['componentData']['data']['envelopeType']=='Pitch']
         self.assertEqual(len(curves),2*32)
@@ -2375,6 +2416,20 @@ class MpcSkinTests(unittest.TestCase):
             envelope,=visual_instance_children(node,self.defs)
             self.assertEqual(envelope['componentData']['data']['scaleColour'],'00000000')
 
+    def test_native_tab_envelope_slope_preview_direction(self):
+        from mpc_main_panel import sustain_preview_levels
+        for prefix,identity in (('amplitude','ti2Amplitude3'),('filterEnvelope','filterEnvelopeSlope'),
+                                ('modEnvelope0','modEnvelope0.slope'),('modEnvelope1','modEnvelope1.slope')):
+            byid={identity:0}
+            levels=[sustain_preview_levels([{'default':raw}],byid,prefix,.375)
+                    for raw in (0,32,63,64,65,96,127)]
+            ends=[curve[-1] for curve in levels]
+            self.assertEqual((ends[0],ends[3],ends[-1]),(0,.375,1))
+            self.assertTrue(all(low<high for low,high in zip(ends,ends[1:])))
+            fall=levels[1]
+            self.assertLess(fall[len(fall)//2],(fall[0]+fall[-1])/2)
+            self.assertTrue(all(before>after for before,after in zip(fall,fall[1:])))
+
     def test_overlay_duplicate_version_keys_survive_generation(self):
         text=(PROJECT/'skins/TUI.json').read_text()
         self.assertRegex(text,r'"version": 2,\s*"version": 1,\s*"actions"')
@@ -2399,7 +2454,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(mpc_navigation.NATIVE_FUNCTION_KEYS,
                          ('MAIN','OSC','FILTER','ENV','LFO','FX','EQ','ARP','MATRIX','SETTINGS'))
         expected=[('MAIN',0,0),*((name,1,subtab) for subtab,name in enumerate(NATIVE_OSC_PAGES)),
-                  ('FILTER',2,0),('FILTER COMMON',2,1),
+                  ('FILTER',2,0),
                   ('ENV',3,0),('MOD ENV',3,1),('LFO',4,0),
                   ('FX',5,0),('CHORUS / PHASER',5,1),('DISTORTION / COLORIZER',5,2),
                   ('ATOMIZER / FILTER BANK',5,3),('EQ',6,0),('ARP',7,0),('ARP17-32',7,1),
@@ -2417,30 +2472,56 @@ class MpcSkinTests(unittest.TestCase):
                           and (page['function_key'],page['subtab'])==(tab['fnKeyIndex'],tab['fnKeySubIndex']))
                 self.assertEqual(row['Bank Direction'],page['bank_direction'])
 
-    def test_native_tab_patch_and_master_use_separate_bindings(self):
+    def test_native_tab_header_master_and_patch_settings(self):
         self._require_native_tabs()
         byid={param['id']:index for index,param in enumerate(self.params)}
-        controls={key:byid[key] for key in ('gain','project.masterVolume')}
-        self.assertEqual(controls['gain'],0)
+        self.assertEqual(byid['gain'],0)
         patch=self.params[0]
         self.assertEqual((patch['name'],patch['field']),('Patch','gain'))
-        master=self.params[controls['project.masterVolume']]
+        master_index=byid['project.masterVolume']
+        master=self.params[master_index]
         self.assertEqual((master['min'],master['default'],master['max']), (0,92,127))
         self.assertEqual(master['maximumDb'],12)
         self.assertNotIn('field',master)
+        definition=self.defs['NativeHeaderMaster']
+        children={node['componentData']['name']:node for node in definition['componentsData']}
+        self.assertEqual(set(children),{'focus','dial','name','value'})
+        self.assertEqual(children['dial']['bounds']['bounds'],'0 0 64 64')
+        self.assertEqual(children['dial']['componentData']['data']['handleName'],'Data')
+        self.assertEqual(children['name']['componentData']['data']['text'],'Master')
+        self.assertEqual(children['value']['componentData']['data']['handleName'],'WithSuffix[ dB]/Data')
+        self.assertEqual([(action['onAction'],action['handler'],action['handleName'])
+                          for action in definition['actions']],
+                         [('Double Click','Show Overlay','Data'),('Enter Pressed','Show Overlay','Data')])
+        for tab in self.logical_pages:
+            with self.subTest(tab=tab['tabName']):
+                artwork,header,*body=tab['componentDefinition']['componentsData']
+                self.assertEqual(artwork['componentData']['name'],'Tab artwork')
+                self.assertEqual(header['componentData']['type'],'NativeHeaderMaster')
+                self.assertEqual(header['bounds']['bounds'],'868 4 192 64')
+                self.assertEqual(header['bounds']['acceptsHWFocus'],'Yes')
+                self.assertEqual(header['handle remapping']['map'],
+                                 [{'key':'Data','value':f'Parameter {master_index}'}])
+                self.assertFalse(any(node['componentData']['type']=='NativeHeaderMaster' for node in body))
+                self.assertNotIn(master_index,self._native_screen_qlinks(tab).values())
+
+        for kind,heading in (('settings','Patch Settings'),('settingsadvanced','Global Settings')):
+            page=next(page for page in self.layout if page['kind']==kind)
+            artwork=self._page_tab(page)['componentDefinition']['componentsData'][0]
+            labels=self.defs[artwork['componentData']['type']]['componentsData']
+            self.assertTrue(any(node['componentData']['data'].get('text')==heading for node in labels))
         page=next(page for page in self.layout if page['kind']=='settings')
         slots={slot['index']:slot for slot in page['slots']}
-        for key,caption in [('gain','PATCH GAIN'),('project.masterVolume','MASTER VOLUME')]:
-            index=controls[key]
-            definition=self._control_definition(page,slots[index])
-            name,=[node for node in definition['componentsData'] if node['componentData']['name']=='name']
+        self.assertNotIn(master_index,slots)
+        self.assertEqual(slots[byid['pan']]['x'],slots[byid['gain']]['x']+slots[byid['gain']]['w']+4)
+        self.assertEqual(slots[byid['pan']]['y'],slots[byid['gain']]['y'])
+        for key,caption in [('gain','PATCH GAIN'),('pan','Pan')]:
+            children=self._control_definition(page,slots[byid[key]])['componentsData']
+            name,=[node for node in children if node['componentData']['name']=='name']
             self.assertEqual(name['componentData']['data']['text'],caption)
             self.assertGreaterEqual(name['componentData']['data']['textStyle']['font']['height'],20)
-        for tab in self.logical_pages:
-            if tab['tabName']=='SETTINGS':continue
-            types={node['componentData']['type'] for node in tab['componentDefinition']['componentsData']}
-            self.assertTrue({*(f'p{index}-mixerMain' for index in controls.values()),
-                             'HeaderPatch','HeaderMaster'}.isdisjoint(types))
+            dial,=[node for node in children if node['componentData']['type']=='Knob']
+            self.assertEqual(dial['componentData']['data']['polarity'],'BiPolar' if key=='pan' else 'UniPolar')
 
     def test_native_tab_settings_complexity_and_capacity_are_readonly(self):
         self._require_native_tabs()
@@ -2609,9 +2690,9 @@ class MpcSkinTests(unittest.TestCase):
         self.assertNotIn(f'ChoicePanel{byid["tiModulation.portamento"]}',self.defs)
         links=self._native_screen_qlinks(tab)
         self.assertEqual([links[f'Q-Link {n}'] for n in (9,10,13,14)],
-                         [byid[key] for key in ('gain','project.masterVolume','keyMode','tiModulation.portamento')])
+                         [byid[key] for key in ('gain','pan','keyMode','tiModulation.portamento')])
         envelope,mod=[page for page in self.layout if page['kind']=='envelopepanels']
-        self.assertEqual((len(envelope['slots']),len(mod['slots'])),(10,8))
+        self.assertEqual((len(envelope['slots']),len(mod['slots'])),(12,10))
         for page in (envelope,mod):
             self.assertTrue({byid[key] for key in ('ui.voice.mono','keyMode','tiModulation.portamento')}.isdisjoint(
                 slot['index'] for slot in page['slots']))
@@ -3015,11 +3096,13 @@ class MpcSkinTests(unittest.TestCase):
         for key in ('resonanceQ','resonance2Q'):
             param=self.params[byid[key]]
             self.assertEqual((param['min'],param['max'],param['unit']),(.5,10,'Q'))
-        for title,prefix in [('AMP ENVELOPE','amplitude'),('FILTER ENVELOPE','filterEnvelope')]:
+        for title,prefix,slope in [('AMP ENVELOPE','amplitude','ti2Amplitude3'),
+                                   ('FILTER ENVELOPE','filterEnvelope','filterEnvelopeSlope')]:
             node=next(n for n in children if n['componentData']['name']==title)
             self.assertTrue(node['componentData']['type'].startswith('SharedADSREnvelope'))
             data=visual_instance_children(node,self.defs)[0]['componentData']['data']
-            self.assertEqual(data['envelopeType'],'ADSR')
+            self.assertEqual(data['envelopeType'],'ADSFR')
+            self.assertEqual(data['fadeHandle'],f'Parameter {byid[slope]}')
             self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
             self.assertIn(browser,node['bounds']['additionalInvalidatingHandles'])
             for stage in ('attack','decay','sustain','release'):
@@ -3041,7 +3124,7 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(ring['bounds']['acceptsHWFocus'],'No')
             self.assertEqual(ring['componentData']['data']['outlineThickness'],2.0)
 
-        for key in (f'p{byid["gain"]}-mixerMain',f'p{byid["project.masterVolume"]}-mixerMain',
+        for key in (f'p{byid["gain"]}-mixerMain',f'p{byid["pan"]}-mixerMain','NativeHeaderMaster',
                     'TISoftKnob0','SourceMode0','SourceTableSelector0','SourceFMHeader',
                     'MatrixDepth','ArpStepEditor','SubWaveSwitch'):
             with self.subTest(control=key):
@@ -3165,7 +3248,8 @@ class MpcSkinTests(unittest.TestCase):
         mode=bounds('tiModulation.classicFmSource',classic)
         self.assertEqual(bounds('ti2WaveFmAmount',table),amount)
         self.assertEqual(bounds('source1.wavetable.fmMode',table),mode)
-        self.assertIn(bounds('hyper1.sync',hypersaw),(amount,mode))
+        sync=bounds('hyper1.sync',hypersaw)
+        self.assertEqual(2*sync[0]+sync[2],amount[0]+mode[0]+mode[2])
 
     def _assert_source_control_children_fit(self,children,width,height):
         for child in children:
@@ -3452,11 +3536,22 @@ class MpcSkinTests(unittest.TestCase):
                                       [(index,mode,'sourceRow') for mode in range(2,8)])
                 roots=self._page_tab(page)['componentDefinition']['componentsData']
                 knobs=[node for node in roots if node['componentData']['type'].startswith(f'p{index}-sourceRow')]
-                knob,=knobs
-                gate=f'RangedEnabling/2/7/8/Parameter {byid[f"source{osc}.algorithm"]}'
-                self.assertIn(gate,knob['bounds']['additionalInvalidatingHandles'])
-                kind=knob['componentData']['type']
-                self.assertEqual(sum(child['componentData']['type']=='Knob' for child in self.defs[kind]['componentsData']),1)
+                active_modes=[]
+                for knob in knobs:
+                    gate,=knob['bounds']['additionalInvalidatingHandles']
+                    selector=byid[f'source{osc}.algorithm']
+                    indexed=re.fullmatch(rf'IndexedEnabling/(\d+)/8/Parameter {selector}',gate)
+                    if indexed:
+                        active_modes.append(int(indexed[1]))
+                    else:
+                        ranged=re.fullmatch(rf'RangedEnabling/(\d+)/(\d+)/8/Parameter {selector}',gate)
+                        self.assertIsNotNone(ranged,gate)
+                        low,high=map(int,ranged.groups())
+                        active_modes.extend(range(low,high+1))
+                    kind=knob['componentData']['type']
+                    self.assertEqual(sum(child['componentData']['type']=='Knob'
+                                         for child in self.defs[kind]['componentsData']),1)
+                self.assertCountEqual(active_modes,range(2,8))
 
     def test_native_tab_oscillator_knobs_bind_directly_in_every_mode(self):
         self._require_native_tabs()
@@ -3470,13 +3565,14 @@ class MpcSkinTests(unittest.TestCase):
             nodes=self._page_tab(page)['componentDefinition']['componentsData']
             count=3 if osc==2 else 8
             mode_geometry=((2,0),) if osc==2 else ((mode,mode) for mode in range(count))
-            def position(x,y):
-                return (mpc_source_panels.osc3_control_position(x) if osc==2
-                        else mpc_source_panels.paired_control_position(osc,x,y))
-            geometry={mode:[(byid[key],style,*position(x,y)) for key,_,style,x,y in
-                            mpc_source_panels.native_source_control_layout(osc,shape,compact=osc==2)]
-                      for mode,shape in mode_geometry}
-            indices={index for controls in geometry.values() for index,_,_,_ in controls}
+            geometry={}
+            for mode,shape in mode_geometry:
+                controls=mpc_source_panels.native_source_control_layout(osc,shape,compact=osc==2)
+                bounds=mpc_source_panels.source_control_bounds(
+                    osc,shape,controls,paired=osc<2,combined=osc==2,native=True)
+                geometry[mode]=[(byid[key],style,*area)
+                                for (key,_,style,_,_),area in zip(controls,bounds,strict=True)]
+            indices={control[0] for controls in geometry.values() for control in controls}
             backdrop,=[node for node in nodes if node['componentData']['name']==f'Source {osc+1} waveform backdrop']
             plot_x,plot_y,plot_width,plot_height=map(int,backdrop['bounds']['bounds'].split())
             bindings=[]
@@ -3491,16 +3587,15 @@ class MpcSkinTests(unittest.TestCase):
                     continue
                 self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':f'Parameter {index}'}])
                 x,y,w,h=map(int,node['bounds']['bounds'].split())
-                self.assertEqual((w,h),(mpc_source_grid.SECTION_CONTROL_WIDTH,mpc_source_grid.SECTION_CONTROL_HEIGHT))
                 if osc==2:
                     self.assertLessEqual(x+w,824)
-                    self.assertLessEqual(y+h,486)
+                    self.assertLessEqual(y+h,mpc_source_panels.OSC3_PANEL_BOTTOM)
                     self.assertGreaterEqual(y,plot_y+plot_height)
                 else:
                     self.assertGreaterEqual(x,plot_x)
                     self.assertLessEqual(x+w,plot_x+plot_width)
                     self.assertGreaterEqual(y,plot_y+plot_height)
-                    self.assertLessEqual(y+h,616)
+                    self.assertLessEqual(y+h,620)
                 visibility=node['bounds'].get('additionalInvalidatingHandles',[])
                 self.assertNotIn(more,visibility)
                 gates=[gate for gate in visibility if gate.endswith(algorithms)]
@@ -3517,10 +3612,12 @@ class MpcSkinTests(unittest.TestCase):
                         minimum,maximum=map(int,ranged.groups())
                 children=self.defs[kind]['componentsData']
                 self._assert_source_control_children_fit(children,w,h)
-                dials=[child['componentData']['data'] for child in children
-                       if child['componentData']['type']=='Knob']
-                self.assertEqual([(dial['knobType'],dial['handleName']) for dial in dials],
-                                 [('GenericNoLabel','Data')])
+                dial,=[child for child in children if child['componentData']['type']=='Knob']
+                data=dial['componentData']['data']
+                self.assertEqual((data['knobType'],data['handleName']),('GenericNoLabel','Data'))
+                _,_,dial_width,dial_height=map(int,dial['bounds']['bounds'].split())
+                self.assertEqual(dial_width,dial_height)
+                self.assertGreaterEqual(dial_width,67 if osc==2 else 71)
                 if style=='classicDual':
                     region=byid[f'source{osc}.classic.pulseRegion']
                     captions={child['componentData']['data']['text']:child['bounds']['additionalInvalidatingHandles']
@@ -3534,72 +3631,104 @@ class MpcSkinTests(unittest.TestCase):
                     slots=[tuple(slot[field] for field in ('index','style','x','y','w','h'))
                            for slot in page['slots'] if slot.get('source')==osc and slot.get('family')==mode
                            and slot['index'] in indices]
-                    self.assertCountEqual([slot[:4] for slot in active],geometry.get(mode,[]))
+                    self.assertCountEqual(active,geometry.get(mode,[]))
+                    rows={}
+                    for _,_,x,y,w,h in active:
+                        rows.setdefault(y,[]).append((x,w))
+                    for y,row in rows.items():
+                        right=plot_x+plot_width
+                        if osc==1 and mode>=2:
+                            fm_x,fm_y,_,_=mpc_source_panels.paired_fm_bounds()
+                            if y==max(rows):
+                                right=fm_x-8
+                                self.assertTrue(all(x+w<=right for x,w in row))
+                            else:
+                                self.assertTrue(all(top+height<=fm_y for _,_,_,top,_,height in active if top==y))
+                        self.assertLessEqual(abs(min(x for x,_ in row)-plot_x-
+                                                 (right-max(x+w for x,w in row))),1)
+
                     self.assertCountEqual(active,slots)
                     for index,(_,_,x,y,w,h) in enumerate(active):
                         for _,_,other_x,other_y,other_w,other_h in active[index+1:]:
                             self.assertTrue(x+w<=other_x or other_x+other_w<=x or
                                             y+h<=other_y or other_y+other_h<=y)
 
-    def test_native_tab_filter_common_mounts_flat_controls(self):
+    def test_native_tab_filter_common_controls_between_filters(self):
         self._require_native_tabs()
-        import mpc_filter_panels
         pages={page['title']:page for page in self.layout}
         primary,common=(pages[title] for title in ('DUAL FILTERS','FILTER COMMON'))
         self.assertEqual((primary['section'],primary['function_key'],primary['subtab'],primary['page_id']),
                          ('FILTER',2,0,6))
-        self.assertEqual((common['section'],common['function_key'],common['subtab'],common['page_id']),
-                         ('FILTER',2,1,7))
+        self.assertEqual((common['kind'],common['native_hidden'],common['page_id']),('reserved',True,7))
+        self.assertEqual(common['slots'],[])
         self.assertFalse(primary.get('has_more',False))
-        self.assertFalse(common['is_more'])
-        tabs=[tab for tab in self.logical_pages if tab['fnKeyIndex']==2]
-        self.assertEqual([(tab['tabName'],tab['fnKeySubIndex']) for tab in tabs],
-                         [('FILTER',0),('FILTER COMMON',1)])
-        self.assertEqual([self._page_tab(page) for page in (primary,common)],tabs)
-        self.assertEqual(tabs[1]['qlinkBoundsData'],['24 92 1234 118','24 214 1234 118'])
-        root=tabs[1]['componentDefinition']['componentsData']
+        tab,=[tab for tab in self.logical_pages if tab['fnKeyIndex']==2]
+        self.assertEqual((tab['tabName'],tab['fnKeySubIndex']),('FILTER',0))
+        self.assertEqual(self._page_tab(primary),tab)
+        self.assertEqual(tab['qlinkBoundsData'],[])
+        root=tab['componentDefinition']['componentsData']
         self.assertFalse(any(node['componentData']['type'].startswith('FilterSettingsState')
                              or node['componentData']['name'] in ('MORE  >','PER-FILTER','ROUTING / VOICE','ENVELOPE / LEGACY')
                              for node in root))
 
         groups=mpc_filter_panels.GROUPS
-        shared=mpc_filter_panels.COMMON_CONTROLS
-        expected_ids=[identity for identity,_ in shared]
-        self.assertEqual(len(expected_ids),8)
-        self.assertEqual(set(expected_ids),{'filterRouting','filterBalance','filterCutoffLink','filterKeytrackBase',
-                                            'filterSaturation','filterEnvelopeSlope','tiModulation.filterFmDepth','pan'})
         self.assertTrue(mpc_filter_panels.LEGACY_FIELDS.isdisjoint(
-            self.params[slot['index']]['id'] for page in (primary,common) for slot in page['slots']))
-        self.assertEqual([self.params[slot['index']]['id'] for slot in common['slots']],expected_ids)
-        self.assertTrue({pair[0] for pair in groups[0] if pair}
-                        <= {self.params[slot['index']]['id'] for slot in primary['slots']})
+            self.params[slot['index']]['id'] for slot in primary['slots']))
+        visible={self.params[slot['index']]['id'] for slot in primary['slots']}
+        self.assertTrue({pair[0] for pair in groups[0] if pair and not pair[0].endswith('EnvelopePositive')}<=visible)
+        for number,identity in enumerate(mpc_filter_panels.FILTER_ENVELOPE_AMOUNT_CONTROLS,1):
+            self.assertNotIn(f'filter{number}EnvelopePositive',visible)
+            self.assertNotIn(f'filter{number}EnvelopeOctaves',visible)
+            amount,=[slot for slot in primary['slots'] if self.params[slot['index']]['id']==identity]
+            self.assertEqual((amount['caption'],amount['filter']),('ENV AMOUNT',number-1))
+            self.assertEqual([self.params[index]['id'] for index in amount['targets']],
+                             [f'filter{number}EnvelopeOctaves',f'filter{number}EnvelopePositive'])
+            dial,=[node['componentData']['data'] for node in self._control_definition(primary,amount)['componentsData']
+                   if node['componentData']['type']=='Knob']
+            self.assertEqual(dial['polarity'],'BiPolar')
         self.assertTrue({identity for identity,_ in groups[2][:4]}
                         <= {self.params[slot['index']]['id'] for slot in pages['AMP / FILTER ENVELOPES']['slots']})
 
-        controls=self._graphic_children(root)
         byid={parameter['id']:index for index,parameter in enumerate(self.params)}
-        for slot in common['slots']:
-            with self.subTest(control=self.params[slot['index']]['id']):
-                bounds=' '.join(str(slot[axis]) for axis in ('x','y','w','h'))
-                binding={'key':'Data','value':f'Parameter {slot["index"]}'}
-                control,=[node for node in controls if node['bounds']['bounds']==bounds
-                          and binding in node.get('handle remapping',{}).get('map',[])]
-                self.assertFalse(control['bounds'].get('additionalInvalidatingHandles'))
-                self.assertTrue(self.defs[control['componentData']['type']]['actions'])
-        self.assertEqual(dict(shared)['filterSaturation'],'SATURATION CURVE')
-        self.assertEqual(dict(shared)['tiModulation.filterFmDepth'],'FILTER ENVELOPE > FM')
-        self.assertFalse(self.params[byid['tiModulation.filterFmDepth']].get('readonly',False))
+        cutoff_link,=[slot for slot in primary['slots'] if slot['index']==byid['filterCutoffLink']]
+        self.assertEqual((cutoff_link['filter'],cutoff_link['caption']),(1,'CUTOFF LINK'))
+        link_control=self._control_definition(primary,cutoff_link)
+        self.assertTrue(any(node['componentData']['type']=='Button' for node in link_control['componentsData']))
+        left,top,width,height=mpc_filter_panels.COMMON_PANEL
+        center=[slot for slot in primary['slots'] if left<=slot['x']<left+width]
+        self.assertEqual([(self.params[slot['index']]['id'],slot['caption']) for slot in center],
+                         [('filterBalance','Balance'),('filterSaturation','Saturation'),
+                          ('filterRouting','Routing'),('filterKeytrackBase','Keyfollow Base')])
+        lower_edge=top
+        for slot in center:
+            self.assertLessEqual(slot['x']+slot['w'],left+width)
+            self.assertGreaterEqual(slot['y'],lower_edge)
+            lower_edge=slot['y']+slot['h']
+            index=slot['index']
+            definition=self._control_definition(primary,slot)
+            name,=[node['componentData']['data'] for node in definition['componentsData']
+                   if node['componentData']['name']=='name']
+            self.assertEqual(name['text'],slot['caption'])
+            if slot['style']=='compact':
+                identity=self.params[index]['id']
+                opened=f'Parameter {byid[f"ui.choice.{identity}.open"]}'
+                actions=definition['actions']
+                self.assertTrue(any(action['onAction']=='Mouse Down' and action['handleName']==opened
+                                    for action in actions))
+                self.assertFalse(any(action['handler']=='Q-Link' for action in actions))
+                self.assertEqual(sum(node['componentData']['type']==f'ChoicePanel{index}' for node in root),1)
+            else:
+                self.assertTrue(any(node['componentData']['type']=='Knob' for node in definition['componentsData']))
+        self.assertLessEqual(lower_edge,top+height)
+        for slot in primary['slots']:
+            if slot not in center:
+                self.assertTrue(slot['x']+slot['w']<=left or slot['x']>=left+width)
         expected=['filter1KeyTracking','filter2KeyTracking','filter1VelocityEnvelope','filter2VelocityEnvelope',
-                  'filter1EnvelopeOctaves','filter2EnvelopeOctaves','filter1VelocityResonance','filter2VelocityResonance',
-                  'resonanceQ','resonance2Q','filter1EnvelopePositive','filter2EnvelopePositive',
+                  *mpc_filter_panels.FILTER_ENVELOPE_AMOUNT_CONTROLS,'filter1VelocityResonance','filter2VelocityResonance',
+                  'resonanceQ','resonance2Q','filterBalance','filterKeytrackBase',
                   'cutoffHz','ui.filter2.cutoffOrOffset','ui.choice.filter1Mode.cursor','ui.choice.filter2Mode.cursor']
-        self.assertEqual(self._native_screen_qlinks(tabs[0]),
-                         {f'Q-Link {slot}':byid[identity] if identity else -1
-                          for slot,identity in enumerate(expected,1)})
-        common_links={f'Q-Link {slot}':-1 for slot in range(1,17)}
-        for position,identity in enumerate(expected_ids):
-            common_links[f'Q-Link {mpc_filter_panels.q_link_slot(position)}']=byid[identity]
-        self.assertEqual(self._native_screen_qlinks(tabs[1]),common_links)
+        self.assertEqual(self._native_screen_qlinks(tab),
+                         {f'Q-Link {slot}':byid[identity] for slot,identity in enumerate(expected,1)})
 
     def test_native_tab_screen_q_links_cover_visible_oscillator_controls(self):
         self._require_native_tabs()
@@ -3803,12 +3932,12 @@ class MpcSkinTests(unittest.TestCase):
                 old_flag=byid['visual.filter.preview']
                 bound_samples=set()
                 for channel in range(2):
-                    x=38+628*channel
+                    x,y,width,height=mpc_filter_panels.detail_plot_bounds(channel,native_tabs=True)
                     available=byid[f'visual.filter{channel}.available']
                     for layer,(bank,suffix,layer_label,points,cell_count) in enumerate(filter_layers):
                         kind=f'FilterResponse{suffix}{channel}'
                         plot=next(n for n in children if n['componentData']['type']==kind)
-                        self.assertEqual(plot['bounds']['bounds'],f'{x} 144 {mpc_filter_panels.DETAIL_PLOT_WIDTH} 188')
+                        self.assertEqual(plot['bounds']['bounds'],f'{x} {y} {width} 188')
                         gates=plot['bounds']['additionalInvalidatingHandles']
                         self.assertIn(f'IndexedEnabling/1/2/Parameter {available}',gates)
                         self.assertEqual([gate for gate in gates if gate.endswith(f'/Parameter {frame_index}')],
@@ -3820,6 +3949,7 @@ class MpcSkinTests(unittest.TestCase):
                         layer_curves=[node for node in self._native_leaves([plot]) if node['componentData']['type']=='Envelope']
                         self.assertEqual(len(layer_curves),cell_count)
                         layer_samples=set()
+                        last=x-1
                         layer_name=f'Filter {channel+1}{layer_label}'
                         for cell,curve in enumerate(layer_curves):
                             point=points[cell*3]
@@ -3833,7 +3963,11 @@ class MpcSkinTests(unittest.TestCase):
                             self._assert_native_curve(curve,expected)
                             layer_samples.update(expected)
                             bounds=curve['_native_curve_cell']['bounds']['bounds']
-                            self.assertEqual(bounds,f'{x+2*point-1} 144 {6*stride+1} 192')
+                            left,top,span,cell_height=map(int,bounds.split())
+                            self.assertEqual((left,top,cell_height),(last,y,height))
+                            self.assertLessEqual(abs((left-x+1)-point*1.5),1.5)
+                            last=left+span-1
+                        self.assertEqual(last,x+431)  # End of the 432px axis, with the shared -1px origin.
                         self.assertEqual(len(layer_samples),len(points))
                         self.assertTrue(layer_samples.isdisjoint(bound_samples))
                         bound_samples.update(layer_samples)
@@ -4049,18 +4183,19 @@ class MpcSkinTests(unittest.TestCase):
             scene=tab['componentDefinition']
             self.assertEqual(sum(node['componentData']['type']=='NativeSharedChoicePicker'
                                  for node in scene['componentsData']),picker_count)
+            header=('NativeHeaderMaster',)
             if (group,sub)==(9,0):
                 # The category strip adds eight controls. The hidden dialogs
                 # are outside the ordinary Settings body.
                 dialogs=('SoftKnobRenameDialog','PresetCategoryDialog','SoftDestinationPicker')
-                self.assertLess(mounted(scene,exclude=dialogs),limit+8)
+                self.assertLess(mounted(scene,exclude=header+dialogs),limit+8)
                 # The same keypad plus the dialog's title, draft and Cancel.
                 self.assertLessEqual(mounted(definitions['SoftKnobRenameDialog']),
                                      mounted(definitions['PresetSearchKeyboard'])+5)
                 self.assertLessEqual(mounted(definitions['SoftDestinationPicker']),
                                      mounted(definitions['PresetSearchKeyboard'])+45)
             else:
-                self.assertLess(mounted(scene),limit)
+                self.assertLess(mounted(scene,exclude=header),limit)
         for tab in (tab for tab in self.logical_pages if tab['fnKeyIndex']==1):
             row=next(row for row in screen if (row['Tab'],row['SubTab'])==(2,tab['fnKeySubIndex']+1))
             self.assertEqual({key:mapping[index] if index>=0 else -1 for key,index in row['Q-Links'].items()},
@@ -4102,7 +4237,7 @@ class MpcSkinTests(unittest.TestCase):
                 result &= settings_modes(handles_for(node).get('Data',''))
             return result
 
-        core=('ui.choice.keyMode.cursor','gain','project.masterVolume','tiModulation.portamento',
+        core=('ui.choice.keyMode.cursor','gain','pan','tiModulation.portamento',
               'tiModulation.bendUp','tiModulation.bendDown','tiModulation.benderScale')
         body={node['componentData']['name'] for identity in core
               for node in settings['componentsData'] if handles_for(node).get('Data')==physical[identity]}
@@ -4244,12 +4379,13 @@ class MpcSkinTests(unittest.TestCase):
                     self.assertNotIn(self.params[index]['id'],browser_ids)
 
         from mpc_eq_panel import BAND_ENABLE_KEYS
-        from mpc_parameter_catalog import SETTINGS_CATEGORY_LIST_SLOTS, SOFT_DESTINATION_NAVIGATION_SLOTS
+        from mpc_parameter_catalog import FILTER_ENVELOPE_AMOUNT_CONTROLS, MOD_ENVELOPE_SLOPES, SETTINGS_CATEGORY_LIST_SLOTS, SOFT_DESTINATION_NAVIGATION_SLOTS
         appended={'browser.favoritesFilter','visual.browserFavorite','browser.cursor','browser.confirm',
                   'browser.previous','browser.next',
                   'browser.drag','visual.browserSelectionRow',*(f'browser.select.{row}' for row in range(7)),
                   'ui.softKnob.nameCommand','ui.softKnob.nameDraft','visual.settings.view',
-                  'visual.filter0.response','visual.filter1.response',BROWSER_CURRENT_CATEGORIES,*BAND_ENABLE_KEYS}
+                  'visual.filter0.response','visual.filter1.response',BROWSER_CURRENT_CATEGORIES,*BAND_ENABLE_KEYS,
+                  *FILTER_ENVELOPE_AMOUNT_CONTROLS,*MOD_ENVELOPE_SLOPES}
         order=[(GROUPS.index(group(self.params[i])),i!=0,host_name(self.params[i]).casefold(),i)
                for i in new_mapping if self.params[i]['id'] not in appended and self.params[i]['id'] not in CATEGORY_PICKER_SLOTS
                and not self.params[i]['id'].startswith(('visual.browserRowCategory.','visual.browserCategorySelected.',
@@ -4262,7 +4398,7 @@ class MpcSkinTests(unittest.TestCase):
                    'visual.filter0.response','visual.filter1.response',
                    'effects.eqHighEnabled','effects.eqLowEnabled','effects.eqMidEnabled',
                    *picker_order(SETTINGS_CATEGORY_LIST_SLOTS),*picker_order(SOFT_DESTINATION_NAVIGATION_SLOTS),
-                   BROWSER_CURRENT_CATEGORIES]
+                   BROWSER_CURRENT_CATEGORIES,*FILTER_ENVELOPE_AMOUNT_CONTROLS,*MOD_ENVELOPE_SLOPES]
         self.assertEqual([self.params[i]['id'] for i in new_mapping[-len(additions):]],additions)
         actual={self.params[i]['id']:group(self.params[i]) for i in new_mapping}
         for identity,expected in {
@@ -4337,7 +4473,7 @@ class MpcSkinTests(unittest.TestCase):
         selectors=self._native_dropdowns(pages)
         for page in pages:
             source=page.get('source_ids')
-            keys=[(f'filter{i}Mode',None) for i in (1,2)]
+            keys=[(key,None) for key in ('filter1Mode','filter2Mode','filterRouting','filterSaturation')]
             if source:
                 keys=[(mpc_source_grid.mode_id(osc),osc) for osc in source]
                 keys.extend((f'wavetable{osc}.id',osc) for osc in source if osc<2)

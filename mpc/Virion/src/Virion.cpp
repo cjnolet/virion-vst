@@ -275,6 +275,9 @@ public:
         // control may already carry a newer gesture.
         return isMirroredTIControl(index) && hostProxyEcho(index);
     }
+    bool ignoreFilterEnvelopeEcho(int index) const {
+        return filterEnvelopeAmountSource(index)>=0 && hostProxyEcho(index);
+    }
     void syncTIOscillatorDrive(int source) {
         const int target=source==kOscillatorSectionVolumeIndex?kFilterAnalogDriveIndex:kOscillatorSectionVolumeIndex;
         const int value=getInt(source);
@@ -797,6 +800,10 @@ public:
            !(tiMatrixEditSequence_.load(std::memory_order_relaxed)&1u))tiMatrixReadbacksDirty_.store(true,std::memory_order_release);
         if(changed && kArpKnobForParameter[size_t(index)]>=0 && !loadingBrowser_ && !choiceRestoreInProgress())
             queueHostUpdate(kArpKnobForParameter[size_t(index)]);
+        if(changed && !loadingBrowser_ && !choiceRestoreInProgress() &&
+           !(pairedControlEditSequence_.load(std::memory_order_acquire)&1u))
+            if(const int filter=filterEnvelopeAmountSource(index);filter>=0)
+                syncFilterEnvelopeAmount(size_t(filter));
         if(changed && kSharedKnobInputs[size_t(index)] && !loadingBrowser_ && !choiceRestoreInProgress())syncSharedKnobs(!nativeTabs_);
         const bool browserChanged=nativeTabs_ && index==kUIBrowserOpenIndex && changed;
         const bool browserOpened=browserChanged && getBool(index);
@@ -1123,7 +1130,7 @@ public:
         syncLfoWaveforms();
         last_.fill(std::numeric_limits<float>::quiet_NaN());
         if(!nativeTabs_ && !loadingBrowser_.load(std::memory_order_acquire)) {
-            pendingBrowserProgram_.store(-1);
+            pendingBrowserRequest_.store(-1);
             pendingBrowserSteps_.store(0);
         }
         pendingBrowserDelta_.store(0);
@@ -1153,14 +1160,14 @@ public:
         }
         syncOscillatorTypes(false);
         changed=syncWavetableControls(true) || changed;
-        const auto arpEdit=arpStepEditSequence_.load(std::memory_order_acquire);
+        const auto pairedEdit=pairedControlEditSequence_.load(std::memory_order_acquire);
         const auto matrixEdit=tiMatrixEditSequence_.load(std::memory_order_acquire);
         for(const int i:kPatchParameters) {
             normalized_[size_t(i)]=getNormalised(i);
             changed=changed || normalized_[size_t(i)]!=last_[size_t(i)];
         }
         if(changed)std::atomic_thread_fence(std::memory_order_acquire);
-        if(changed && !(arpEdit&1u) && arpEdit==arpStepEditSequence_.load(std::memory_order_relaxed) &&
+        if(changed && !(pairedEdit&1u) && pairedEdit==pairedControlEditSequence_.load(std::memory_order_relaxed) &&
            !(matrixEdit&1u) && matrixEdit==tiMatrixEditSequence_.load(std::memory_order_relaxed)) {
             visualDirty_.store(true,std::memory_order_release);
             for(const int i:kPatchParameters)snapshot_[size_t(i)]=param(i).toPlain(normalized_[size_t(i)]);
@@ -1246,6 +1253,13 @@ public:
                 if(snapshot_[size_t(index)]!=byte) {
                     publishParameter(index,byte);
                     snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
+                }
+            }
+            if(patch.ti2OriginalParameters.present)for(const auto& binding:kModEnvelopeSlopeBindings) {
+                if(snapshot_[size_t(binding.original)]!=snapshot_[size_t(binding.slope)]) {
+                    publishParameter(binding.original,snapshot_[size_t(binding.slope)]);
+                    snapshot_[size_t(binding.original)]=get(binding.original);
+                    normalized_[size_t(binding.original)]=getNormalised(binding.original);
                 }
             }
             if(patch.ti2OriginalParameters.present) {
@@ -1442,6 +1456,8 @@ public:
         return true;
     }
     float hostParameterValue(int index) const {
+        if(const int filter=filterEnvelopeKnobSlot(index);filter>=0)
+            return filterEnvelopeAmountNormal(size_t(filter));
         if(const int panel=filterModeQLinkPanel(index);panel>=0)
             return param(index).toNormalised(float(choiceCursorForTarget(kChoicePanelBindings[size_t(panel)])));
         if(index==kSoftKnobNameDraftIndex)
@@ -1501,12 +1517,12 @@ public:
         if(!choiceRestoreInProgress() && (detent!=arpVelocityKnobValue(size_t(step)) || clearOffVelocity)) {
             // Guard the patch snapshot while sending the two canonical edits.
             // Disable first when going to OFF, enable last when leaving OFF.
-            arpStepEditSequence_.fetch_add(1,std::memory_order_acq_rel);
+            pairedControlEditSequence_.fetch_add(1,std::memory_order_acq_rel);
             std::atomic_thread_fence(std::memory_order_release);
             if(detent<0)publishParameter(enabled,0);
             publishParameter(velocity,float(std::max(0,detent)));
             if(detent>=0)publishParameter(enabled,1);
-            arpStepEditSequence_.fetch_add(1,std::memory_order_release);
+            pairedControlEditSequence_.fetch_add(1,std::memory_order_release);
         }
         choiceCommandGate_.clear(std::memory_order_release);
         return true;
@@ -1519,6 +1535,41 @@ public:
         const float value=std::strtof(text,&end);
         if(end==text || *end || !std::isfinite(value) || value<0 || value>127)return 0;
         return setArpVelocityKnob(index,param(index).toNormalised(value));
+    }
+    bool setFilterEnvelopeAmount(int index,float normal) {
+        const int filter=filterEnvelopeKnobSlot(index);
+        if(filter<0)return false;
+        if(!std::isfinite(normal) || choiceRestoreInProgress() || hostProxyEcho(index) ||
+           choiceCommandGate_.test_and_set(std::memory_order_acquire))return true;
+        const auto& binding=kFilterEnvelopeAmountBindings[size_t(filter)];
+        normal=std::clamp(normal,0.f,1.f);
+        if(!choiceRestoreInProgress() && normal!=filterEnvelopeAmountNormal(size_t(filter))) {
+            const float signedDepth=2.f*(normal-.5f);
+            const float depth=std::abs(signedDepth);
+            // At zero the saved polarity still determines the direction of
+            // the envelope when matrix modulation adds depth.
+            const bool changePolarity=signedDepth!=0 && (signedDepth>0)!=getBool(binding.positive);
+            const bool changeDepth=depth!=getNormalised(binding.depth);
+            pairedControlEditSequence_.fetch_add(1,std::memory_order_acq_rel);
+            std::atomic_thread_fence(std::memory_order_release);
+            if(changePolarity)setNormalised(binding.positive,signedDepth>0?1.f:0.f);
+            if(changeDepth)setNormalised(binding.depth,depth);
+            pairedControlEditSequence_.fetch_add(1,std::memory_order_release);
+            if(changePolarity)queueHostUpdate(binding.positive);
+            if(changeDepth)queueHostUpdate(binding.depth);
+            syncFilterEnvelopeAmount(size_t(filter));
+        }
+        choiceCommandGate_.clear(std::memory_order_release);
+        return true;
+    }
+    VstIntPtr setFilterEnvelopeAmountText(int index,const char* text) {
+        if(filterEnvelopeKnobSlot(index)<0)return -1;
+        if(!text)return 0;
+        char* end=nullptr;
+        const float value=std::strtof(text,&end);
+        const auto& parameter=param(index);
+        if(end==text || *end || !std::isfinite(value) || value<parameter.min || value>parameter.max)return 0;
+        return setFilterEnvelopeAmount(index,parameter.toNormalised(value));
     }
     bool setSharedKnob(int index,float normal) {
         const int slot=sharedKnobSlot(index);
@@ -1760,10 +1811,17 @@ public:
         return start==std::string::npos?std::string{}:name.substr(start);
     }
     const std::vector<uint8_t>& internalSaveState() {
-        const auto& chunk=mpc::Plugin::internalSaveState();
-        const auto records=projectStateRecords(chunk.data(),chunk.size());
-        if(!records || records->plots.empty())return chunk;
-        omitStateRecords(chunk.data(),chunk.size(),*records,false,projectState_);
+        const std::vector<uint8_t>* chunk;
+        for(;;) {
+            const auto edit=pairedControlEditSequence_.load(std::memory_order_acquire);
+            if(edit&1u){std::this_thread::yield();continue;}
+            chunk=&mpc::Plugin::internalSaveState();
+            std::atomic_thread_fence(std::memory_order_acquire);
+            if(edit==pairedControlEditSequence_.load(std::memory_order_relaxed))break;
+        }
+        const auto records=projectStateRecords(chunk->data(),chunk->size());
+        if(!records || records->plots.empty())return *chunk;
+        omitStateRecords(chunk->data(),chunk->size(),*records,false,projectState_);
         return projectState_;
     }
     const std::vector<uint8_t>& savePresetState() {
@@ -1883,10 +1941,16 @@ public:
         savedSharedChoiceCursor_=0;
         stateRestoreThread_.store(std::this_thread::get_id(),std::memory_order_release);
         const bool restored=mpc::Plugin::internalLoadState(data,size);
-        if(restored)
+        if(restored) {
+            if(get(kTIOriginalCharacterPresentIndex)>=.5f)
+                for(size_t i=0;i<kModEnvelopeSlopeBindings.size();++i)
+                    if(!settings->modEnvelopeSlopes[i]) {
+                        const auto& binding=kModEnvelopeSlopeBindings[i];
+                        publishParameter(binding.slope,get(binding.original));
+                    }
             normalizeLegacyEffectModes([this](int index){return get(index);},
                                        [this](int index,float value){publishParameter(index,value);});
-        else for(size_t i=0;i<kSwitchedEffectModes.size();++i)
+        } else for(size_t i=0;i<kSwitchedEffectModes.size();++i)
             setNormalised(kSwitchedEffectModes[i].enabled,priorEffectSwitches[i]);
         if(!restored)for(size_t i=0;i<priorPlayback.size();++i)
             setNormalised(kPatchCompatibilityParameters[i],priorPlayback[i]);
@@ -2062,6 +2126,10 @@ public:
     bool choiceCommandsPending()const {return pendingChoiceCommandsAny_.load(std::memory_order_acquire);}
 #endif
     bool formatValue(int index,float plain,std::string& out) override {
+        if(const int filter=filterEnvelopeKnobSlot(index);filter>=0) {
+            out=param(index).display(param(index).toPlain(filterEnvelopeAmountNormal(size_t(filter))));
+            return true;
+        }
         if(const int panel=filterModeQLinkPanel(index);panel>=0) {
             const int target=kChoicePanelBindings[size_t(panel)].target;
             out=param(target).display(get(target));
@@ -2381,6 +2449,29 @@ public:
     bool visualFramePending()const{return visualTransferState_.load(std::memory_order_acquire)==1;}
 #endif
 private:
+    static constexpr int filterEnvelopeKnobSlot(int index) {
+        for(size_t filter=0;filter<kFilterEnvelopeAmountBindings.size();++filter)
+            if(index==kFilterEnvelopeAmountBindings[filter].knob)return int(filter);
+        return -1;
+    }
+    static constexpr int filterEnvelopeAmountSource(int index) {
+        for(size_t filter=0;filter<kFilterEnvelopeAmountBindings.size();++filter) {
+            const auto& binding=kFilterEnvelopeAmountBindings[filter];
+            if(index==binding.depth || index==binding.positive)return int(filter);
+        }
+        return -1;
+    }
+    float filterEnvelopeAmountNormal(size_t filter) const {
+        const auto& binding=kFilterEnvelopeAmountBindings[filter];
+        const float depth=getNormalised(binding.depth);
+        return getBool(binding.positive)?.5f+.5f*depth:.5f-.5f*depth;
+    }
+    void syncFilterEnvelopeAmount(size_t filter) {
+        const int knob=kFilterEnvelopeAmountBindings[filter].knob;
+        const float normal=filterEnvelopeAmountNormal(filter);
+        if(visualObserved_[size_t(knob)].exchange(normal,std::memory_order_acq_rel)!=normal)
+            queueHostUpdate(knob);
+    }
     static constexpr bool isSwitchedEffectMode(int index) {
         for(const auto& effect:kSwitchedEffectModes)if(effect.mode==index)return true;
         return false;
@@ -2424,6 +2515,7 @@ private:
     struct ProjectStateRecords {
         std::array<StateRecord,kProjectSettings.size()> settings{};
         std::array<bool,kSwitchedEffectModes.size()> effectModes{};
+        std::array<bool,kModEnvelopeSlopeBindings.size()> modEnvelopeSlopes{};
         std::vector<StateRecord> plots;
     };
     static uint32_t stateWord(const uint8_t* bytes) {
@@ -2465,15 +2557,24 @@ private:
             if(id.rfind("effects.",0)==0)
                 for(size_t i=0;i<kSwitchedEffectModes.size();++i)
                     if(id==param(kSwitchedEffectModes[i].mode).id)settings.effectModes[i]=true;
+            if(id.rfind("modEnvelope",0)==0)
+                for(size_t i=0;i<kModEnvelopeSlopeBindings.size();++i)
+                    if(id==param(kModEnvelopeSlopeBindings[i].slope).id)settings.modEnvelopeSlopes[i]=true;
             // The complete derived display namespace includes obsolete table
             // banks no longer bound by today's skin. Drop those records too,
             // without matching musical wavetable*/shape/width controls.
             if(id.rfind("visual.",0)==0 || id=="browser.cursor" || id=="browser.drag" ||
                id=="browser.confirm" || id.rfind("browser.select.",0)==0 ||
+               id.rfind("browser.row.",0)==0 || id==param(kBrowserCountIndex).id ||
+               id==param(kBrowserSearchTextIndex).id ||
                id==param(kBrowserCategoryCursorIndex).id || id==param(kBrowserCategoryScrollIndex).id ||
                id==param(kBrowserCategoryConfirmIndex).id || id==param(kBrowserCategorySelectIndex).id ||
                id==param(kSoftKnobNameCommandIndex).id || id==param(kSoftKnobNameDraftIndex).id ||
-               id.rfind("ui.presetCategories.",0)==0 || id.rfind("ui.softDestinationPicker.",0)==0) {
+               id.rfind("ui.presetCategories.",0)==0 || id.rfind("ui.softDestinationPicker.",0)==0 ||
+               id.rfind("ui.filterCommon.link",0)==0 ||
+               id==param(kLfoWaveBindings[0].editor).id || id==param(kLfoWaveBindings[1].editor).id ||
+               id==param(kFilterEnvelopeAmountBindings[0].knob).id ||
+               id==param(kFilterEnvelopeAmountBindings[1].knob).id) {
                 settings.plots.push_back({start,offset});
                 continue;
             }
@@ -2529,7 +2630,7 @@ private:
         if(nativeTabs_) {
             // Cancel commands at the restore boundary. The first audio block
             // can reset later, after the user has already tapped Next.
-            pendingBrowserProgram_.store(-1,std::memory_order_release);
+            pendingBrowserRequest_.store(-1,std::memory_order_release);
             pendingBrowserSteps_.store(0,std::memory_order_release);
         }
         discardPendingOscillatorEdits();
@@ -2558,16 +2659,23 @@ private:
             }
             refreshTIMatrixOptionRows();
             syncSharedKnobs(!nativeTabs_);
+            for(size_t filter=0;filter<kFilterEnvelopeAmountBindings.size();++filter)
+                syncFilterEnvelopeAmount(filter);
         }
     }
     bool usesCompactBuiltInPrograms() const noexcept {
         return nativeTabs_ && !projectedHostParameters_.empty() && !factoryPresetFiles_;
     }
-    bool applyFactoryProgram(int program,bool fromAudio) {
+    // Keep the MAIN stepper origin in the same atomic request as the program.
+    // A row confirmation or state restore can replace a queued request.
+    static constexpr int browserStepperOffset=int(VirionPresetLibrary::maxPresets);
+    bool applyFactoryProgram(int request,bool fromAudio) {
+        const bool compactStepper=fromAudio && request>=browserStepperOffset;
+        const int program=compactStepper?request-browserStepperOffset:request;
         if(program<0 || program>=int(compactPrograms_.size()))return false;
         if(fromAudio) {
             if(choiceRestoreInProgress() || choiceCommandGate_.test_and_set(std::memory_order_acquire))return false;
-            if(choiceRestoreInProgress() || pendingBrowserProgram_.load(std::memory_order_acquire)!=program) {
+            if(choiceRestoreInProgress() || pendingBrowserRequest_.load(std::memory_order_acquire)!=request) {
                 choiceCommandGate_.clear(std::memory_order_release);
                 return false;
             }
@@ -2615,9 +2723,10 @@ private:
         tiMatrixReadbacksDirty_.store(false,std::memory_order_release);
         refreshTIMatrix();
         const auto revision=presetVisualRevision_.fetch_add(1,std::memory_order_acq_rel)+1;
-        // VST2 exposes the committed program immediately. Let the visual
-        // worker notify the host once the editor has caught up.
-        if(fromAudio && nativeTabs_ && programChanged)
+        // VST2 exposes the committed program immediately. A compact MAIN
+        // step already selected the Soft Knob bank. Rebuilding the MPC page
+        // here would discard that selection.
+        if(fromAudio && nativeTabs_ && programChanged && !compactStepper)
             pendingPresetHeader_.store(revision,std::memory_order_release);
         loadingBrowser_.store(loading,std::memory_order_release);
         endChoiceRestore();return true;
@@ -4050,7 +4159,7 @@ private:
         if(deferHostUpdatesForTest_.load(std::memory_order_acquire))return 0;
 #endif
         if(!hostReady_.load(std::memory_order_acquire) || !host_ || !effect_ || choiceRestoreInProgress() ||
-           (arpStepEditSequence_.load(std::memory_order_acquire)&1u))return 0;
+           (pairedControlEditSequence_.load(std::memory_order_acquire)&1u))return 0;
         if(!pendingHostUpdatesAny_.exchange(false,std::memory_order_acq_rel))return 0;
 #ifdef VIRION_ADAPTER_TEST
         if(const int next=nextHostUpdateIndexForTest_.exchange(-1);next>=0)hostUpdateCursor_=next;
@@ -4120,6 +4229,7 @@ private:
                     (kChoicePanelForControl[size_t(index)]>=0 && hostParameter(kSharedChoiceOpen)>=0);
                 const bool proxy=picker || matrixQLinkSlot(index)>=0 ||
                     shared>=0 || arpVelocityKnobStep(index)>=0 || matrixChoiceHostMirror(index) || isLfoWaveParameter(index) ||
+                    filterEnvelopeKnobSlot(index)>=0 || filterEnvelopeAmountSource(index)>=0 ||
                     index==kBrowserCursorIndex || index==kBrowserScrollIndex || softDestinationPickerParameter(index) ||
                     index==kBrowserCategoryCursorIndex || index==kBrowserCategoryScrollIndex ||
                     index==kBrowserCategoryConfirmIndex || index==kBrowserCategorySelectIndex || index==kBrowserCategoriesOpenIndex ||
@@ -4602,6 +4712,10 @@ private:
             }
             if(!live)return true;
             if(index==kBrowserSearchCommandIndex) {
+                // A host can write the key handle even when the skin has no
+                // preset keyboard open. Only the visible keyboard accepts text.
+                if(!getBool(kUIBrowserOpenIndex) || !getBool(kBrowserSearchOpenIndex) ||
+                   getBool(kBrowserCategoriesOpenIndex) || hostProxyEcho(index))return true;
                 if(presetSearch_.type(unsigned(command))) {
                     writeBrowserValue(kBrowserScrollIndex,0);
                     requestBrowserView();
@@ -4691,7 +4805,7 @@ private:
         // Capture the entry from this viewport at the click. A later scroll
         // or a retry after state load must never reinterpret the row number.
         const int program=getInt(kBrowserRows[row])-1;
-        if(program>=0 && program<presetCount())pendingBrowserProgram_.store(program,std::memory_order_release);
+        if(program>=0 && program<presetCount())pendingBrowserRequest_.store(program,std::memory_order_release);
     }
     void requestLegacyBrowserPage(int delta) {
         browserSearchActive_.store(false,std::memory_order_release);
@@ -4732,11 +4846,11 @@ private:
                 refreshBrowser();
             }
         }
-        int program=pendingBrowserProgram_.load(std::memory_order_acquire);
-        if(program>=0 && applyFactoryProgram(program,true)) {
+        int request=pendingBrowserRequest_.load(std::memory_order_acquire);
+        if(request>=0 && applyFactoryProgram(request,true)) {
             // Publish the new current preset before releasing the request.
             // A newer direct row selection still wins over this completion.
-            pendingBrowserProgram_.compare_exchange_strong(program,-1,std::memory_order_acq_rel);
+            pendingBrowserRequest_.compare_exchange_strong(request,-1,std::memory_order_acq_rel);
             closeBrowserSubpanels();
             publishParameter(kUIBrowserOpenIndex,0);
         }
@@ -4754,7 +4868,7 @@ private:
         const auto revision=browserViewRevision_.load(std::memory_order_acquire);
         const bool viewChanged=revision!=publishedBrowserRevision_;
         if(!viewChanged && (!pendingBrowserSteps_.load(std::memory_order_acquire) ||
-                           pendingBrowserProgram_.load(std::memory_order_acquire)>=0))return;
+                           pendingBrowserRequest_.load(std::memory_order_acquire)>=0))return;
         const float scroll=get(kBrowserScrollIndex);
         const auto updateView=[&](bool reset) {
             return presetSearch_.update(uint32_t(getInt(kBrowserCategoriesIndex)),scroll,true,reset,
@@ -4789,14 +4903,18 @@ private:
         };
         int idle=-1;
         if(pendingBrowserSteps_.load(std::memory_order_acquire) &&
-           pendingBrowserProgram_.load(std::memory_order_acquire)==idle &&
+           pendingBrowserRequest_.load(std::memory_order_acquire)==idle &&
            !choiceCommandGate_.test_and_set(std::memory_order_acquire)) {
             if(!choiceRestoreInProgress() && revision==browserViewRevision_.load(std::memory_order_acquire)) {
                 const int delta=pendingBrowserSteps_.exchange(0,std::memory_order_acq_rel);
                 const int current=currentProgram();
                 const int program=presetSearch_.step(current,delta);
-                if(program>=0 && program!=current)
-                    pendingBrowserProgram_.compare_exchange_strong(idle,program,std::memory_order_acq_rel);
+                if(program>=0 && program!=current) {
+                    const bool compact=usesCompactBuiltInPrograms();
+                    const int request=compact?program+browserStepperOffset:program;
+                    if(pendingBrowserRequest_.compare_exchange_strong(idle,request,std::memory_order_acq_rel) && compact)
+                        pendingPresetHeader_.store(0,std::memory_order_release);
+                }
             }
             choiceCommandGate_.clear(std::memory_order_release);
         }
@@ -4831,7 +4949,7 @@ private:
                 browserSelectedProgram_.store(program,std::memory_order_release);
                 if(pendingBrowserConfirmation_.exchange(false,std::memory_order_acq_rel) && program>=0) {
                     int empty=-1;
-                    pendingBrowserProgram_.compare_exchange_strong(empty,program,std::memory_order_acq_rel);
+                    pendingBrowserRequest_.compare_exchange_strong(empty,program,std::memory_order_acq_rel);
                 }
             } else browserSelectedProgram_.store(presetSearch_.programAt(position),std::memory_order_release);
             writeBrowserValue(kBrowserCursorIndex,float(position));
@@ -5280,7 +5398,7 @@ private:
         bool displayedVoiceSteal=false;
         unsigned displayedOccupancy=0;
         UsableNotesReadout notifiedUsableNotes{};
-        uint64_t observedPresetHeader=0,deliveredPresetHeader=0;
+        uint64_t observedPresetHeader=0;
         int filterLayer=0;
         int observedProgram=currentProgram();
         uint64_t observedPresetRevision=presetVisualRevision_.load(std::memory_order_acquire);
@@ -5451,20 +5569,20 @@ private:
             // an incident can expire without the host ever seeing its warning.
             budget-=flushHostUpdates(budget);
             if(browserDisplayDirty_.exchange(false) && hostReady_.load(std::memory_order_acquire))requestDisplayUpdate();
-            const auto presetHeader=pendingPresetHeader_.load(std::memory_order_acquire);
+            auto presetHeader=pendingPresetHeader_.load(std::memory_order_acquire);
             if(presetHeader!=observedPresetHeader) {
                 observedPresetHeader=presetHeader;
                 presetHeaderDue=now+std::chrono::milliseconds(120);
             }
             // Rescanning the host preset header can also rebuild its Q-Link
             // view. Finish the browser close and MAIN control publications first.
-            if(presetHeader && presetHeader!=deliveredPresetHeader && now>=presetHeaderDue &&
+            if(presetHeader && now>=presetHeaderDue &&
                hostReady_.load(std::memory_order_acquire) && !browserOverlayOpen() &&
                !pendingHostUpdates_[kUIBrowserOpenIndex].load(std::memory_order_acquire) &&
                !pendingHostUpdates_[kBrowserCategoriesOpenIndex].load(std::memory_order_acquire) &&
-               mainSoftKnobsDelivered() && pendingPresetHeader_.load(std::memory_order_acquire)==presetHeader &&
-               !choiceRestoreInProgress()) {
-                deliveredPresetHeader=presetHeader;
+               mainSoftKnobsDelivered() && !choiceRestoreInProgress() &&
+               !(usesCompactBuiltInPrograms() && pendingBrowserSteps_.load(std::memory_order_acquire)) &&
+               pendingPresetHeader_.compare_exchange_strong(presetHeader,0,std::memory_order_acq_rel)) {
                 requestDisplayUpdate();
                 // A page rebuild can recreate these cached readouts. Publish
                 // the current values again at the same host indices.
@@ -6645,7 +6763,7 @@ private:
     std::atomic<std::thread::id> applyingChoiceThread_{};
     std::atomic<int> applyingChoiceTarget_{-1};
     std::array<std::atomic<float>,kArpStepParameters.size()> processedArpNormals_{};
-    std::atomic<unsigned> arpStepEditSequence_{0};
+    std::atomic<unsigned> pairedControlEditSequence_{0};
     inline static constexpr auto kArpKnobForParameter=[] {
         std::array<int,kParamCount> result{};
         for(auto& index:result)index=-1;
@@ -6658,7 +6776,7 @@ private:
     std::atomic<bool> syncingClassic_{false};
     std::atomic<int> publishingParameter_{-1};
     std::atomic<bool> nativeResourcesMissing_{false};
-    std::atomic<int> pendingBrowserProgram_{-1},pendingBrowserDelta_{0},pendingBrowserSteps_{0};
+    std::atomic<int> pendingBrowserRequest_{-1},pendingBrowserDelta_{0},pendingBrowserSteps_{0};
     std::atomic<int> committedProgram_{0};
     std::atomic<uint64_t> pendingPresetHeader_{0};
     std::atomic<bool> loadingBrowser_{false},browserDisplayDirty_{false};
@@ -6856,6 +6974,7 @@ private:
         result[kMonoSwitchIndex]=true;result[kLastMonoModeIndex]=true;
         for(const int index:kUIQLinkParameters)result[size_t(index)]=true;
         for(const int index:kArpVelocityKnobParameters)result[size_t(index)]=true;
+        for(const auto& binding:kFilterEnvelopeAmountBindings)result[size_t(binding.knob)]=true;
         for(const int index:kUIGraphRequestParameters)result[size_t(index)]=true;
         for(const auto& binding:kSharedKnobs)for(const int index:{binding.knob,binding.caption,binding.readout})
             if(index>=0)result[size_t(index)]=true;
@@ -7104,6 +7223,8 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
         if(index==kMasterVolumeIndex)return plugin.setMasterVolumeText(static_cast<const char*>(ptr));
         const auto arp=plugin.setArpVelocityKnobText(index,static_cast<const char*>(ptr));
         if(arp>=0)return arp;
+        const auto envelope=plugin.setFilterEnvelopeAmountText(index,static_cast<const char*>(ptr));
+        if(envelope>=0)return envelope;
         const auto soft=plugin.setSoftKnobText(index,static_cast<const char*>(ptr));
         if(soft>=0)return soft;
         const auto handled=plugin.setSharedKnobText(index,static_cast<const char*>(ptr));
@@ -7241,11 +7362,13 @@ static void virionSetParameter(AEffect* effect,VstInt32 index,float value) {
     auto* plugin=effect?static_cast<Virion*>(mpc::detail::self(effect)):nullptr;
     if(!plugin)return;
     index=plugin->canonicalHostParameter(index);
-    if(index<0 || plugin->ignoreTIControlEcho(index) || plugin->disabledEQControl(index))return;
+    if(index<0 || plugin->ignoreTIControlEcho(index) || plugin->ignoreFilterEnvelopeEcho(index) ||
+       plugin->disabledEQControl(index))return;
     if(index==kBrowserScrollIndex || index==kBrowserCategoryScrollIndex || index==kPresetCategoryEditorScroll)
         value=1.f-value;
     if(!plugin->handleNativeGraphParameter(index,value) && !plugin->setArpVelocityKnob(index,value) &&
        !plugin->setMatrixQLink(index,value) && !plugin->setFilterModeQLink(index,value) &&
+       !plugin->setFilterEnvelopeAmount(index,value) &&
        !plugin->setSoftKnob(index,value) && !plugin->setSharedKnob(index,value))
         mpc::detail::setParameter(effect,index,value);
 }

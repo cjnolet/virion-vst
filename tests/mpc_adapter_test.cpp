@@ -48,7 +48,13 @@ virion::Patch withInactiveEditorEffects(virion::Patch patch) {
 bool durableStateParameter(const Virion& plugin,int index) {
     const auto& id=plugin.param(index).id;
     return id.rfind("visual.",0)!=0 && id.rfind("ui.presetCategories.",0)!=0 &&
-           id.rfind("ui.softDestinationPicker.",0)!=0 &&
+           id.rfind("ui.softDestinationPicker.",0)!=0 && id.rfind("browser.row.",0)!=0 &&
+           id.rfind("ui.filterCommon.link",0)!=0 &&
+           index!=kBrowserCountIndex && index!=kBrowserSearchTextIndex &&
+           std::none_of(kLfoWaveBindings.begin(),kLfoWaveBindings.end(),
+                       [index](const auto& binding){return binding.editor==index;}) &&
+           std::none_of(kFilterEnvelopeAmountBindings.begin(),kFilterEnvelopeAmountBindings.end(),
+                       [index](const auto& binding){return binding.knob==index;}) &&
            index!=kSoftKnobNameCommandIndex && index!=kSoftKnobNameDraftIndex && index!=kBrowserCursorIndex &&
            index!=kBrowserConfirmIndex && index!=kBrowserDragIndex &&
            index!=kBrowserCategoryCursorIndex && index!=kBrowserCategoryScrollIndex &&
@@ -757,10 +763,10 @@ bool probeChoiceWheelEcho() {
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
     constexpr int nativeFieldsInVersion043=1055;
-    constexpr int explicitFilterSlopeField=1;
+    constexpr int explicitEnvelopeSlopeFields=3;
     check(kNativeFieldCount==nativeFieldsInVersion043+int(virion::ti2CharacterFieldCount)+
-          explicitFilterSlopeField+int(virion::eqBandEnableFieldCount),
-          "native fields include the installed playback state, Analog Boost, explicit filter slopes and three EQ band switches");
+          explicitEnvelopeSlopeFields+int(virion::eqBandEnableFieldCount),
+          "native fields include Analog Boost, the three new sustain slopes and the EQ band switches");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
     for(size_t osc=0;osc<3;++osc) {
@@ -4202,7 +4208,7 @@ void testGroupedHostParameterNames(AEffect& effect,Virion& plugin) {
 }
 
 void testEnvelopeHostParameters(AEffect& effect,Virion& plugin,bool identity) {
-    constexpr std::array<std::pair<const char*,const char*>,19> publicControls{{
+    constexpr std::array<std::pair<const char*,const char*>,21> publicControls{{
         {"amplitude.attack","Env Amp Attack"},{"amplitude.decay","Env Amp Decay"},
         {"amplitude.sustain","Env Amp Sustain"},{"amplitude.release","Env Amp Release"},
         {"ti2Amplitude3","Env Amp Slope"},{"amplitudeVelocityAmount","Env Amp Velocity Amount"},
@@ -4211,8 +4217,10 @@ void testEnvelopeHostParameters(AEffect& effect,Virion& plugin,bool identity) {
         {"filterEnvelopeSlope","Env Filter Slope"},
         {"modEnvelope0.attack","Env Mod 1 Attack"},{"modEnvelope0.decay","Env Mod 1 Decay"},
         {"modEnvelope0.sustain","Env Mod 1 Sustain"},{"modEnvelope0.release","Env Mod 1 Release"},
+        {"modEnvelope0.slope","Env Mod 1 Slope"},
         {"modEnvelope1.attack","Env Mode 2 Attack"},{"modEnvelope1.decay","Env Mode 2 Decay"},
         {"modEnvelope1.sustain","Env Mode 2 Sustain"},{"modEnvelope1.release","Env Mode 2 Release"},
+        {"modEnvelope1.slope","Env Mode 2 Slope"},
     }};
     for(const auto& [id,expectedName]:publicControls) {
         const int canonical=indexOf(plugin,id),physical=plugin.hostParameter(canonical);
@@ -4284,6 +4292,47 @@ void testEnvelopeHostParameters(AEffect& effect,Virion& plugin,bool identity) {
           "the current project chunk reloads through the envelope facade");
     checkMetadata();
     check(plugin.internalLoadState(original.data(),original.size()),"the envelope test restores its original fixture");
+}
+
+void testModEnvelopeSlopeState() {
+    auto* effect=createVirionEffect(nullptr);
+    check(effect,"the modulation envelope fixture opens through the VST facade");
+    auto& plugin=*static_cast<Virion*>(effect->object);
+    const auto& first=kModEnvelopeSlopeBindings[0];
+    const auto& second=kModEnvelopeSlopeBindings[1];
+    const auto set=[&](int parameter,int plain) {
+        const int host=plugin.hostParameter(parameter);
+        check(host>=0 && plugin.canonicalHostParameter(host)==parameter,"the slope has a reversible host binding");
+        effect->setParameter(effect,host,plugin.param(parameter).toNormalised(float(plain)));
+        check(plugin.getInt(parameter)==plain,"the MPC knob reaches its own slope");
+    };
+    const auto expect=[&](int mod1,int mod2) {
+        check(plugin.getInt(first.slope)==mod1 && plugin.getInt(second.slope)==mod2,
+              "state restore preserves the two independent slopes");
+    };
+    const int earliest=std::min(first.slope,second.slope);
+    plugin.set(kTIOriginalCharacterPresentIndex,1);
+    plugin.set(first.original,17);plugin.set(second.original,114);
+    const auto originalOnly=parameterPrefixState(plugin,earliest);
+    plugin.set(kTIOriginalCharacterPresentIndex,0);
+    const auto noProvenance=parameterPrefixState(plugin,earliest);
+    for(const int preset:{0,1}) {
+        const auto restore=[&](const auto& state) {
+            check(effect->dispatcher(effect,effSetChunk,preset,VstIntPtr(state.size()),
+                                    const_cast<uint8_t*>(state.data()),0)==1,"VST envelope state loads");
+        };
+        set(first.slope,0);set(second.slope,127);
+        void* chunk=nullptr;
+        const auto size=effect->dispatcher(effect,effGetChunk,preset,0,&chunk,0);
+        check(size>0 && chunk,"VST envelope state saves");
+        const auto* bytes=static_cast<const uint8_t*>(chunk);
+        const std::vector<uint8_t> saved(bytes,bytes+size);
+        restore(originalOnly);expect(17,114);
+        restore(noProvenance);expect(64,64);
+        restore(saved);expect(0,127);
+    }
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+    std::cout<<"PASS: editable Mod 1/2 slopes, project and preset recall, and original-byte migration\n";
 }
 
 void testNativeParameterAliases() {
@@ -6551,6 +6600,122 @@ void testArpVelocityKnobEcho() {
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
 }
 
+void testFilterEnvelopeAmountKnobs() {
+    CachedHost host;
+    auto* effect=createVirionEffect(nullptr);
+    check(effect,"the bipolar filter envelope fixture opens");
+    auto& plugin=*static_cast<Virion*>(effect->object);
+    effect->user=&host;plugin.host_=&CachedHost::callback;
+    for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin.hostParameterValue(index));
+    effect->setParameter(effect,plugin.hostParameter(kEngineThreadIndex),0.f);
+    plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
+    const auto physical=[&](int index) {
+        const int slot=plugin.hostParameter(index);
+        check(slot>=0 && plugin.canonicalHostParameter(slot)==index,"the filter envelope control has a reversible binding");
+        return slot;
+    };
+    const auto write=[&](int index,float normal){effect->setParameter(effect,physical(index),normal);};
+    const auto read=[&](int index){return effect->getParameter(effect,physical(index));};
+    const auto checkPair=[&](const auto& binding,float amount,bool positive) {
+        check(plugin.getNormalised(binding.depth)==amount && plugin.getBool(binding.positive)==positive,
+              "the canonical envelope amount and polarity remain independent");
+        check(read(binding.knob)==(positive?.5f+.5f*amount:.5f-.5f*amount),
+              "the signed editor reads both canonical controls");
+    };
+    const int initial=plugin.currentProgram();
+    const std::array initialValues{read(kFilterEnvelopeAmountBindings[0].knob),
+                                   read(kFilterEnvelopeAmountBindings[1].knob)};
+    for(size_t filter=0;filter<kFilterEnvelopeAmountBindings.size();++filter) {
+        const auto& binding=kFilterEnvelopeAmountBindings[filter];
+        const auto& other=kFilterEnvelopeAmountBindings[1-filter];
+        const float otherDepth=plugin.getNormalised(other.depth);
+        const bool otherPolarity=plugin.getBool(other.positive);
+        check(!effect->dispatcher(effect,effCanBeAutomated,physical(binding.knob),0,nullptr,0) &&
+              effect->dispatcher(effect,effCanBeAutomated,physical(binding.depth),0,nullptr,0) &&
+              effect->dispatcher(effect,effCanBeAutomated,physical(binding.positive),0,nullptr,0),
+              "the editor knob preserves the two original automation controls");
+        write(binding.knob,0.f);checkPair(binding,1.f,false);
+        write(binding.knob,.5f);checkPair(binding,0.f,false);
+        write(binding.knob,1.f);checkPair(binding,1.f,true);
+        write(binding.knob,.5f);checkPair(binding,0.f,true);
+        write(binding.positive,0.f);
+        constexpr float precise=.23741543f;
+        write(binding.depth,precise);
+        write(binding.knob,read(binding.knob));
+        checkPair(binding,precise,false);
+        write(binding.knob,std::numeric_limits<float>::quiet_NaN());
+        checkPair(binding,precise,false);
+        char edit[]="-3.25";
+        check(effect->dispatcher(effect,effString2Parameter,physical(binding.knob),0,edit,0)==1,
+              "signed text uses the same editor path");
+        checkPair(binding,3.25f/8.f,false);
+        char display[64]{};
+        effect->dispatcher(effect,effGetParamDisplay,physical(binding.knob),0,display,0);
+        check(std::strtof(display,nullptr)==-3.25f,"the editor display reads the signed amount in octaves");
+
+        host.echoSharedKnob.store(binding.knob);
+        const unsigned echoes=host.sharedEchoes.load();
+        write(binding.positive,1.f);
+        for(int tick=0;tick<1500 && (host.sharedEchoes.load()==echoes ||
+                host.values[size_t(binding.knob)].load()!=read(binding.knob));++tick)
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        check(host.sharedEchoes.load()==echoes+1 &&
+              host.values[size_t(binding.knob)].load()==read(binding.knob),
+              "canonical automation refreshes the bipolar knob and its echoed host value");
+        checkPair(binding,3.25f/8.f,true);
+        checkPair(other,otherDepth,otherPolarity);
+    }
+
+    const auto& first=kFilterEnvelopeAmountBindings[0];
+    const auto& second=kFilterEnvelopeAmountBindings[1];
+    write(first.knob,0.f);write(first.knob,.5f);
+    write(second.knob,.75f);
+    for(const bool project:{false,true}) {
+        const auto saved=project?plugin.internalSaveState():plugin.savePresetState();
+        for(const auto& binding:kFilterEnvelopeAmountBindings) {
+            const auto& id=plugin.param(binding.knob).id;
+            check(std::search(saved.begin(),saved.end(),id.begin(),id.end())==saved.end(),
+                  "preset and project chunks omit the derived editor value");
+        }
+        write(first.knob,1.f);write(second.knob,0.f);
+        check(plugin.internalLoadState(saved.data(),saved.size(),project),"the signed envelope settings recall");
+        checkPair(first,0.f,false);checkPair(second,.5f,true);
+    }
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    effect->processReplacing(effect,nullptr,outputs,32);
+    const auto& patch=plugin.audiblePatch();
+    check(plugin.ready() && patch.filter1EnvelopeOctaves==0 && !patch.filter1EnvelopePositive &&
+          patch.filter2EnvelopeOctaves==4 && patch.filter2EnvelopePositive,
+          "audio uses the retained negative zero and the independent second filter");
+    effect->dispatcher(effect,effSetProgram,0,plugin.presetHostSlot(initial),nullptr,0);
+    check(read(first.knob)==initialValues[0] && read(second.knob)==initialValues[1],
+          "factory recall derives the knob readings from the preset's original fields");
+
+    write(first.knob,.75f);
+    effect->processReplacing(effect,nullptr,outputs,32);
+    ChoiceRestoreTestGate gate;
+    gate.confirm=first.positive;
+    ChoiceRestoreTestGate::active=&gate;
+    plugin.setParameterObserver(&ChoiceRestoreTestGate::observe);
+    std::thread edit([&]{write(first.knob,.375f);});
+    for(int tick=0;tick<1500 && !gate.reached.load(std::memory_order_acquire);++tick)
+        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    check(gate.reached.load(std::memory_order_acquire),"the signed edit reaches the polarity write");
+    effect->processReplacing(effect,nullptr,outputs,32);
+    check(plugin.audiblePatch().filter1EnvelopePositive && plugin.audiblePatch().filter1EnvelopeOctaves==4,
+          "audio keeps the previous pair while the signed edit is in flight");
+    gate.resume.store(true,std::memory_order_release);
+    edit.join();
+    plugin.setParameterObserver(nullptr);
+    ChoiceRestoreTestGate::active=nullptr;
+    effect->processReplacing(effect,nullptr,outputs,32);
+    check(!plugin.audiblePatch().filter1EnvelopePositive && plugin.audiblePatch().filter1EnvelopeOctaves==2,
+          "audio adopts both values once the signed edit has committed");
+
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+    std::cout<<"PASS: bipolar Filter Env Amount preserves polarity at zero, canonical automation and preset state\n";
+}
+
 void testColdSoftKnobPresetSteppers() {
     using namespace virion_ti_soft;
     CachedHost host;
@@ -6602,6 +6767,13 @@ void testColdSoftKnobPresetSteppers() {
     const int initial=plugin.currentProgram();
     const auto starting=std::find(order.begin(),order.end(),initial);
     check(order.size()>=3 && starting!=order.end(),"the cold preset belongs to a sortable factory list");
+    const std::array slopes{indexOf(plugin,"ti2Amplitude3"),indexOf(plugin,"filterEnvelopeSlope")};
+    const std::array initialSlopes{plugin.getInt(slopes[0]),plugin.getInt(slopes[1])};
+    const auto cachedSlopesMatch=[&] {
+        return std::all_of(slopes.begin(),slopes.end(),[&](int slope){
+            return host.values[size_t(slope)].load()==plugin.getNormalised(slope);
+        });
+    };
     const auto filterModes=[&] {
         return std::array{plugin.getInt(kFilterModeParameters[0]),plugin.getInt(kFilterModeParameters[1])};
     };
@@ -6627,7 +6799,7 @@ void testColdSoftKnobPresetSteppers() {
     int position=int(starting-order.begin());
     const int size=int(order.size());
     checkMain();
-    const auto step=[&](int command,int delta) {
+    const auto step=[&](int command,int delta,bool updatesDeferred=false) {
         const int button=plugin.hostParameter(command);
         check(button>=0 && !effect->dispatcher(effect,effCanBeAutomated,button,0,nullptr,0),
               "preset steppers are published momentary UI commands with automation disabled");
@@ -6638,6 +6810,11 @@ void testColdSoftKnobPresetSteppers() {
                                            plugin.presetName(program).substr(0,kVstMaxProgNameLen));
         effect->setParameter(effect,button,1.f);
         check(effect->getParameter(effect,button)==0.f,"the command resets for the next touch");
+        if(updatesDeferred) {
+            check(wait([&]{return plugin.currentProgram()==program;}),
+                  "the step commits while an earlier row refresh is still pending");
+            plugin.deferHostUpdatesForTest(false);
+        }
         if(!wait([&]{return plugin.currentProgram()==program &&
                             host.values[kBrowserCurrentIndex].load()==plugin.getNormalised(kBrowserCurrentIndex) &&
                             host.cachedSoftKnobsMatch(effect,plugin);})) {
@@ -6645,26 +6822,44 @@ void testColdSoftKnobPresetSteppers() {
                      <<'\n';
             check(false,"one step loads the adjacent preset and delivers the local title and Soft Knob readouts");
         }
-        check(wait([&]{return host.rebuilds.load()>priorRefreshes && host.header()==expected &&
-                             host.cachedSoftKnobsMatch(effect,plugin);}),
-              "the MPC requeries the preset name and receives its Soft Knob readouts after rebuilding");
         const auto settled=std::chrono::steady_clock::now()+std::chrono::milliseconds(250);
         const auto tick=plugin.visualWorkerTick();
         check(wait([&]{return std::chrono::steady_clock::now()>=settled && plugin.visualWorkerTick()>=tick+8;}),
               "the visual worker settles after the preset step");
-        check(host.rebuilds.load()==priorRefreshes+1 && host.headerWithStaleMainBindings.load()==0 &&
+        check(host.rebuilds.load()==priorRefreshes && host.headerWithStaleMainBindings.load()==0 &&
               host.headerDuringRestore.load()==0 && host.audioCallbacks.load()==0 &&
               host.maxTickNotifications.load()<=int(Virion::visualHostUpdateBudget),
-              "each preset step sends one off-audio header update and stays within the scalar notification budget");
+              "a compact MAIN preset step never rebuilds the MPC page or exceeds the scalar notification budget");
+        host.queryHeader(effect);
+        check(host.header()==expected,"an explicit host query reads the newly committed preset");
+        char title[64]{};
+        effect->dispatcher(effect,effGetProgramName,0,0,title,0);
+        check(std::string_view(title)==expected.second,"the direct native name query reads the same preset");
+        const auto displayName=plugin.presetName(program);
+        const auto separator=displayName.find(" / ");
+        effect->dispatcher(effect,effGetParamDisplay,plugin.hostParameter(kBrowserCurrentIndex),0,title,0);
+        check(separator!=std::string::npos && std::string_view(title)==displayName.substr(separator+3,31),
+              "Virion's MAIN title changes without a host rebuild");
         check(wait(cachedFilterModesMatch),"the two MAIN filter type labels receive the loaded preset's modes");
+        check(wait(cachedSlopesMatch),"the MAIN envelope plots receive both sustain slopes without a page rebuild");
         checkMain();
     };
     // Send the first tap before processing audio or switching tabs.
     step(kBrowserNextIndex,1);step(kBrowserNextIndex,1);
     step(kBrowserPreviousIndex,-1);step(kBrowserPreviousIndex,-1);
     editFilterModes();
+    for(const int slope:slopes) {
+        const int physical=plugin.hostParameter(slope);
+        check(physical>=0,"the MAIN envelope plot reads the published slope");
+        const float normal=plugin.param(slope).toNormalised(plugin.getInt(slope)<64?127.f:0.f);
+        host.values[size_t(slope)].store(normal);
+        effect->setParameter(effect,physical,normal);
+        check(plugin.getNormalised(slope)==normal,"the slope control replaces the current envelope slope");
+    }
     step(kBrowserNextIndex,1);step(kBrowserPreviousIndex,-1);
     check(filterModes()==initialFilterModes,"returning to the original preset restores both filter types");
+    check(std::array{plugin.getInt(slopes[0]),plugin.getInt(slopes[1])}==initialSlopes,
+          "returning to the original preset restores both envelope slopes");
 
     auto saved=parameterPrefixState(plugin,kBrowserCurrentIndex+1);
     const auto& oldCommand=plugin.param(kBrowserNextIndex).id;
@@ -6684,8 +6879,48 @@ void testColdSoftKnobPresetSteppers() {
     check(filterModes()==initialFilterModes && wait(cachedFilterModesMatch),
           "project recall refreshes both MAIN filter type labels");
     checkMain();
+
+    const auto write=[&](int index,float plain) {
+        const int physical=plugin.hostParameter(index);
+        check(physical>=0,"the compact browser has a published control");
+        effect->setParameter(effect,physical,plugin.param(index).toNormalised(plain));
+    };
+    const auto stageRow=[&] {
+        const auto highlighted=[&] {
+            const int row=plugin.getInt(kBrowserSelectionRowIndex);
+            return row>0 && size_t(row)<=VirionPresetSearch::visibleRows?
+                plugin.getInt(kBrowserRows[size_t(row-1)])-1:-1;
+        };
+        const int current=plugin.currentProgram();
+        host.values[kUIBrowserOpenIndex].store(1);
+        write(kUIBrowserOpenIndex,1);
+        check(wait([&]{return plugin.getBool(kUIBrowserOpenIndex) && highlighted()==current;}),
+              "the open list highlights the current preset");
+        const int cursor=plugin.getInt(kBrowserCursorIndex);
+        check(cursor>=0 && cursor<size && order[size_t(cursor)]==current,"the cursor matches the stepper's preset order");
+        const int target=cursor+1<size?cursor+1:cursor-1;
+        const int program=order[size_t(target)];
+        write(kBrowserCursorIndex,float(target));
+        check(wait([&]{return highlighted()==program;}),"moving the list cursor highlights a different preset");
+        return program;
+    };
+    const int queued=stageRow();
+    plugin.deferHostUpdatesForTest(true);
+    write(kBrowserConfirmIndex,1);
+    check(wait([&]{return plugin.currentProgram()==queued && !plugin.getBool(kUIBrowserOpenIndex);}) &&
+          host.rebuilds.load()==refreshes,"the confirmed preset has a refresh queued behind the browser close");
+    const auto queuedPosition=std::find(order.begin(),order.end(),queued);
+    check(queuedPosition!=order.end(),"the confirmed preset is in the stepper order");
+    position=int(queuedPosition-order.begin());
+    step(kBrowserNextIndex,1,true);
+
+    const int confirmed=stageRow();
+    write(kBrowserConfirmIndex,1);
+    check(wait([&]{return plugin.currentProgram()==confirmed && host.rebuilds.load()==refreshes+1 &&
+                         host.cachedSoftKnobsMatch(effect,plugin);}),
+          "a later explicit list confirmation still refreshes the native preset header");
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
-    std::cout<<"PASS: cold MAIN preset steppers refresh the native name and re-send all three Soft Knob readouts\n";
+    std::cout<<"PASS: cold MAIN preset steppers update the title and Soft Knobs without rebuilding the MPC page\n";
 }
 
 void testSoftKnobBrowserRecall() {
@@ -8290,7 +8525,9 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--preset-menu-order-test"){testPresetMenuOrder();return 0;}
     if(argc==2 && std::string(argv[1])=="--matrix-destination-search-test"){testMatrixDestinationSearchDelivery();return 0;}
     if(argc==2 && std::string(argv[1])=="--cold-oscillator-plots-test"){testColdOscillatorPlotEdits();return 0;}
-    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testColdSoftKnobPresetSteppers();testCompactHostParameters();testCompactPresetCategories();testSoftKnobBrowserRecall();testArpVelocityKnobEcho();testMatrixMenuRestore();testEngineProjectSettings();testMatrixDestinationSearchDelivery();testSoftKnobControllerProjectRecall();testSettingsView();testFilterResponseSlope();return 0;}
+    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testColdSoftKnobPresetSteppers();testCompactHostParameters();testCompactPresetCategories();testSoftKnobBrowserRecall();testArpVelocityKnobEcho();testFilterEnvelopeAmountKnobs();testMatrixMenuRestore();testEngineProjectSettings();testMatrixDestinationSearchDelivery();testSoftKnobControllerProjectRecall();testSettingsView();testFilterResponseSlope();return 0;}
+    if(argc==2 && std::string(argv[1])=="--filter-envelope-amount-test"){testFilterEnvelopeAmountKnobs();return 0;}
+    if(argc==2 && std::string(argv[1])=="--mod-envelope-slope-test"){testModEnvelopeSlopeState();return 0;}
     if(argc==2 && std::string(argv[1])=="--filter-response-slope-test"){testFilterResponseSlope();return 0;}
     if(argc==2 && std::string(argv[1])=="--settings-view-test"){testSettingsView();return 0;}
     if(argc==2 && std::string(argv[1])=="--cold-soft-knob-preset-stepper-test"){testColdSoftKnobPresetSteppers();return 0;}
@@ -8598,6 +8835,7 @@ int main(int argc,char** argv) {
     testChoicePanelClose();
     testChoiceWheel();
     check(probeChoiceWheelEcho(),"same-value cursor/page host echoes quiesce after their initial notifications");
+    testModEnvelopeSlopeState();
     testChoiceRestoreDuringAudio();
     testMatrixMenuRestore();
     testIdleClassicDisplayProjection();

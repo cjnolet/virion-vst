@@ -23,7 +23,7 @@ struct EnvelopeSettings {
 };
 
 // Engine-owned coefficients for sanitized role settings and sample rate.
-struct EnvelopeRates { double attack = 0.0, decay = 0.0; };
+struct EnvelopeRates { double attack = 0.0, decay = 0.0, sustainStep = 0.0; };
 inline EnvelopeRates prepareEnvelopeRates(const EnvelopeSettings& settings, double sampleRate) {
     return {1.0 / std::max(1.0, settings.attack * sampleRate),
         (1.0 - settings.sustain) / std::max(1.0, settings.decay * sampleRate)};
@@ -70,9 +70,22 @@ private:
         case Stage::decay:
             level_ = std::max(settings.sustain, level_ -
                 (rates?rates->decay:(1.0-settings.sustain)/std::max(1.0,settings.decay*sampleRate)));
-            if (level_ <= settings.sustain) stage_ = Stage::sustain;
+            if (level_ <= settings.sustain) {
+                sustainTarget_ = settings.sustain;
+                stage_ = Stage::sustain;
+            }
             break;
-        case Stage::sustain: level_ = settings.sustain; break;
+        case Stage::sustain:
+            if (settings.sustain != sustainTarget_) level_ = sustainTarget_ = settings.sustain;
+            if (rates) {
+                constexpr double floor=0x100/8388608.0, ceiling=0x7f0000/8388608.0;
+                const double step=rates->sustainStep;
+                if (step<0.0 && level_>floor)
+                    level_=std::max(floor,dsp_lab::runtime::smooth(level_,0.0,-step));
+                else if (step>0.0 && level_<ceiling)
+                    level_=std::min(ceiling,level_+step);
+            }
+            break;
         case Stage::release:
             level_ = std::max(0.0, level_ - releaseStep_);
             if (level_ < 1e-12) { level_ = 0.0; stage_ = Stage::idle; }
@@ -83,7 +96,7 @@ private:
     bool ti2Enabled_=false;
     ti2::AudibleEnvelope ti2Envelope_;
     Stage stage_ = Stage::idle;
-    double level_ = 0.0, releaseStep_ = 0.0;
+    double level_ = 0.0, releaseStep_ = 0.0, sustainTarget_ = 0.0;
 };
 
 class Oscillator {

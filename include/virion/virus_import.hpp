@@ -7,6 +7,7 @@
 #include "ti2_filterbank_carrier.hpp"
 #include "ti2_equalizer_parameters.hpp"
 #include "ti2_character_parameters.hpp"
+#include "ti2_envelope_parameters.hpp"
 
 namespace virion {
 // Filter Bank carrier measurements follow a two-step exponential table.
@@ -425,6 +426,8 @@ template<bool Diagnostics> inline VirusImport projectVirusSingle(const VirusSing
     }
     if (ti.enabled) {
         patch.modulationEnvelopes[0] = envelope(336); patch.modulationEnvelopes[1] = envelope(341);
+        for(unsigned i=0;i<ti2::modulationEnvelopeSlopeOrdinals.size();++i)
+            ti2::setModulationEnvelopeSlope(patch,i,get(ti2::modulationEnvelopeSlopeOrdinals[i]));
     }
     if (patch.oscillator3Routing == Oscillator3Routing::classic && !oscillator3LevelInUse(patch))
         patch.oscillator3Routing = Oscillator3Routing::off;

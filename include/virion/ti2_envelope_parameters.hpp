@@ -2,6 +2,14 @@
 #include "patch.hpp"
 
 namespace virion::ti2 {
+inline constexpr std::array<unsigned,2> modulationEnvelopeSlopeOrdinals{{339,344}};
+inline bool setModulationEnvelopeSlope(Patch& patch,unsigned envelope,unsigned raw) noexcept {
+    if(envelope>=modulationEnvelopeSlopeOrdinals.size() || raw>127)return false;
+    patch.modulationEnvelopeSlopes[envelope]=std::uint8_t(raw);
+    patch.ti2OriginalParameters.write(modulationEnvelopeSlopeOrdinals[envelope],raw);
+    return true;
+}
+
 inline unsigned amplitudeVelocityParameter(const Patch& patch) noexcept {
     if(patch.ti2AmplitudeVelocity)return patch.ti2AmplitudeVelocityDepth;
     const double raw=64.+64.*patch.amplitudeVelocityAmount;
