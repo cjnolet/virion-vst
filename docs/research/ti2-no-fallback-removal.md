@@ -5,6 +5,11 @@ corresponding TI2 processing. **That target is not complete.** The normal plugin
 still runs approximate paths; this checkpoint must not be packaged or described
 as a fallback-free engine.
 
+The latest [primary-source preparation checkpoint](ti2-native-primary-frontend.md)
+connects the native envelope/LFO/matrix producer to P72F control preparation in
+one canonical Engine transaction, including shared-noise FM. Its reference
+checks pass at that boundary; ordinary streaming activation remains incomplete.
+
 This checkout preserves a maintained-source snapshot of the existing
 `virion-ti2-completion-100` recovery candidate (base
 `86c8168175c1c34a732f7e26135c4bc843c6597f`, with its existing uncommitted work).

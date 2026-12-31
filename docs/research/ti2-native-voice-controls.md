@@ -115,6 +115,11 @@ checks. The receipt confirms removal of the temporary build workspace.
 
 ## Remaining renderer work
 
+The producer can now feed the recovered primary-source frontend in one Engine
+transaction through `prepareTI2CanonicalPrimarySource`. See the
+[primary frontend checkpoint](ti2-native-primary-frontend.md) for the canonical
+memory/noise bridge, qualification and source-vector boundary.
+
 The complete control producer is now implemented and bound at Engine's canonical
 endpoint. Ordinary `Engine::render` still uses its existing synthesis and
 modulation paths. It does not yet create and continuously run the complete
