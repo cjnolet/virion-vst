@@ -40,7 +40,8 @@ template<class Read,class Writable,class AllocateGlobals> inline Status prepareP
  auto pending=writes;b::Access<Read,Writable> a(read,writable,pending);if(!a.write(0x1f9a,0xe00))return status(a.status);const auto count=a.read(0x54d08);if(!count)return Status::missingMemory;
  const auto actual=allocateGlobals(*count,0x1f4eu,read,writable,pending);if(!actual||!*actual)return Status::missingAllocation;if(!b::word(*actual))return Status::invalidInput;if(!a.write(0x54d07,*actual))return status(a.status);writes=pending;return Status::applied;
 }
-// Literal constructors used by source models0..7. A nonnegative item copies
+// Literal constructors used by source models0..7 and MAIN fixed filters.
+// A nonnegative item copies
 // that argument at the instant its original load executes; negative items are
 // original stored constants. This is an authenticated TI constructor catalog,
 // not an instruction decoder or an invented generic descriptor layout.
@@ -49,8 +50,8 @@ inline std::optional<Constructor> constructor(unsigned entry)noexcept {
  Constructor c;const auto sequence=[&](unsigned count){c.arguments=c.count=count;for(unsigned i=0;i<count;++i)c.fields[i]=int(i);};
  switch(entry){
  case 0x5678c:case 0x59115:case 0x59228:case 0x59254:case 0x5aef4:case 0x5b89f:sequence(2);break;
- case 0x59086:case 0x5b91e:case 0x5b936:case 0x5b967:case 0x5b980:sequence(3);break;
- case 0x58fe0:case 0x590c3:case 0x591dc:case 0x5b9b1:case 0x5bb58:sequence(4);break;
+ case 0x5949a:case 0x59086:case 0x5b91e:case 0x5b936:case 0x5b967:case 0x5b980:sequence(3);break;
+ case 0x595ad:case 0x58fe0:case 0x590c3:case 0x591dc:case 0x5b9b1:case 0x5bb58:sequence(4);break;
  case 0x5928e:sequence(5);break;
  case 0x59394:sequence(23);break;
  case 0x593f7:case 0x5ba3e:sequence(3);c.fields[0]=1;c.fields[1]=0;break;
@@ -65,6 +66,10 @@ inline std::optional<Constructor> constructor(unsigned entry)noexcept {
  case 0x58f42:c.arguments=6;c.count=9;c.fields={{-3,4,1,0,2,3,5,-1,-2}};break;
  case 0x57ffb:c.arguments=5;c.count=11;c.fields={{-1,4,1,0,2,3,-1,-1,-1,-1,-1}};break;
  case 0x57f11:c.arguments=2;c.count=36;c.fields.fill(-1);c.fields[1]=0;c.fields[2]=1;break;
+ case 0x5aa99:sequence(6);c.fields={{1,2,3,0,4,5}};break;
+ case 0x59516:case 0x59545:case 0x59578:case 0x59690:case 0x59712:
+  sequence(2);c.count=entry==0x59690?6:entry==0x59712?8:4;
+  for(unsigned i=2;i<c.count;++i)c.fields[i]=-1;break;
  default:return {};
  }return c;
 }
@@ -93,11 +98,17 @@ template<class Read,class Writable> inline Status branch(const Read& read,const 
  writes=pending;registers=r;return Status::applied;
 }
 inline constexpr unsigned noSource=0xffffffffu;
+// Actual four-port fixed Character wrappers. Their executable registration
+// prefix is checked against current canonical RAM before P57DA5 consumes ports.
+inline bool fixedCharacterWrapper(unsigned entry)noexcept {
+ return entry==0x5de27||entry==0x5ddfb||entry==0x5de59||entry==0x5dea3||entry==0x5dee7;
+}
 struct EmittedNode {
  unsigned descriptor=0,constructor=0,record=0,arguments=0,count=0,source=noSource;
  Word runtime=0;bool hasRuntime=false,stop=false;
 };
 struct SourceInvocation {
+ // model==noSource identifies a fixed Character invocation by wrapper.
  unsigned model=0,wrapper=0,argumentCursor=0,firstRecord=0,endRecord=0,firstNode=0,nodeCount=0,parent=noSource;
  bool completed=false;
 };
@@ -123,6 +134,13 @@ template<class Read,class Writable,class Relocate> inline Status emit(const b::R
    if(descriptor==0x57dc4){const auto s=b::finish(read,writable,pending,r);if(s!=b::Status::applied)return status(s);if(output&&depth){auto& source=metadata.sources[sourceStack[--depth]];source.endRecord=r.r3;source.nodeCount=metadata.nodeCount-source.firstNode;source.completed=true;}continue;}
    if(descriptor==0x57dfb){const unsigned caller=r.r4+3;b::Selection selection;const auto s=b::dispatchSource(resources,read,writable,pending,r,1,selection);if(s!=b::Status::applied)return status(s);const auto began=sourceBegin(selection.model,selection.wrapper,caller);if(began!=Status::applied)return began;continue;}
    if(descriptor==0x54dbe){const auto s=branch(read,writable,pending,r,true,addressing);if(s!=Status::applied)return s;continue;}
+   if(fixedCharacterWrapper(descriptor)){
+    const std::array<unsigned,6> prefix{{0x61f400,4,0x62f400,descriptor+6,0x0af080,0x57da5}};
+    for(unsigned i=0;i<prefix.size();++i){const auto value=a.read(descriptor+i);if(!value)return Status::missingMemory;if(b::bits(*value)!=prefix[i])return Status::invalidInput;}
+    const unsigned caller=r.r4;r.r1=4;r.r2=descriptor+6;
+    const auto s=b::push(read,writable,pending,r,1);if(s!=b::Status::applied)return status(s);
+    const auto began=sourceBegin(noSource,descriptor,caller);if(began!=Status::applied)return began;continue;
+   }
    bool source=false;for(unsigned i=0;i<8;++i)if(const auto* p=resources.source(i))if(p->wrapper==descriptor){const unsigned caller=r.r4;const auto s=b::beginSource(resources,i,read,writable,pending,r,1);if(s!=b::Status::applied)return status(s);const auto began=sourceBegin(i,descriptor,caller);if(began!=Status::applied)return began;source=true;break;}if(source)continue;
    entry=descriptor;
   }else{

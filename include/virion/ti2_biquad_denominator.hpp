@@ -19,9 +19,9 @@ struct BiquadDenominatorResult {std::int32_t f1=0,f2=0;};
 // Shape is stored for the later feedforward helpers, but cannot affect f1/f2.
 // The caller supplies the original live Y43 rate word, not Hertz. No state,
 // allocation, smoothing, update scheduling or latency is introduced here.
-inline std::optional<BiquadDenominatorResult> denominator(
+template<class Tables>inline std::optional<BiquadDenominatorResult> denominatorWith(
     std::int32_t frequency,std::int32_t resonance,std::int32_t shape,
-    std::int32_t rateWord,const BiquadDenominatorTables& tables) noexcept {
+    std::int32_t rateWord,const Tables& tables) noexcept {
     namespace rt=dsp_lab::runtime;
     const auto word=[](std::int32_t v){return v>=-0x800000&&v<=0x7fffff;};
     if(!word(frequency)||!word(resonance)||!word(shape)||!word(rateWord))return std::nullopt;
@@ -46,5 +46,10 @@ inline std::optional<BiquadDenominatorResult> denominator(
     const auto curve=interpolate(tables.frequency[fi],tables.frequency[fi+1],ff);
     const auto f1=rt::roundShiftEvenClampI64x2<24,24>({2*(std::int64_t(0x400000)-f2)*curve,0})[0];
     return BiquadDenominatorResult{f1,f2};
+}
+inline std::optional<BiquadDenominatorResult> denominator(
+    std::int32_t frequency,std::int32_t resonance,std::int32_t shape,
+    std::int32_t rateWord,const BiquadDenominatorTables& tables) noexcept {
+    return denominatorWith(frequency,resonance,shape,rateWord,tables);
 }
 } // namespace virion::ti2_filterbank

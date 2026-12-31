@@ -1,0 +1,237 @@
+{
+  "status": "Native fixed Character construction/audio qualified; ALL production fallbacks are not removed",
+  "dsp_lab_commit": "2e35916d3851c3bec6376e650f4eb9b99b56c6a6",
+  "cohorts": [
+    {
+      "receipt": "fixed-filter-nodes-overlap-o2.json",
+      "receipt_sha256": "95b3826f765b3d066a2c2fd41c647ab8d9d0997e3c0049ddf437ada342985c23",
+      "scope": "Canonical first-order/first-order-add, ordinary and scaled biquad nodes; independent retained native RAM, current coefficients, histories and overlapping audio pointers; whole physical P/X/Y plus continuation, not all volatile registers/flags or normal renderer activation",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical first/first-add/ordinary/scaled filter nodes independent retained RAM, coefficients/history edits, signed offsets, overlap/in-place/on-chip/external vectors2..512, continuation and whole physical P/X/Y visits=3072 exact_checks=3221228544 max_error=0; volatile registers/flags not outputs\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS canonical first/second/scaled filter records, live coefficient/history mapping, exact in-place buffers, missing/capacity/overlap/address rollback and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "fixed-filter-nodes-overlap-ubsan-final.json",
+      "receipt_sha256": "8d58c1f2d6603a71fe0f69c8eea6d8856eb70c11d440c46fb2f4e44487977088",
+      "scope": "Canonical first-order/first-order-add, ordinary and scaled biquad nodes; independent retained native RAM, current coefficients, histories and overlapping audio pointers; whole physical P/X/Y plus continuation, not all volatile registers/flags or normal renderer activation",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical first/first-add/ordinary/scaled filter nodes independent retained RAM, coefficients/history edits, signed offsets, overlap/in-place/on-chip/external vectors2..512, continuation and whole physical P/X/Y visits=3072 exact_checks=3221228544 max_error=0; volatile registers/flags not outputs\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS canonical first/second/scaled filter records, live coefficient/history mapping, exact in-place buffers, missing/capacity/overlap/address rollback and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "filter-coefficient-nodes-second-o2.json",
+      "receipt_sha256": "8110935fa99acfe0d0a44fe3f899ff208e94d5a7e7fbed2717d4511c55a0000d",
+      "scope": "Canonical curve/first-order/biquad coefficient nodes; independent retained native RAM, live tables, actual ordered control stores and explicit callback variants; whole physical P/X/Y plus continuation, not all volatile registers/flags or normal renderer activation",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native curve/first-order/biquad coefficient nodes independent retained RAM, live tables, eight first-order/nine biquad callback modes, raw controls/rates/aliases and whole physical P/X/Y visits=1728 exact_checks=1811941056 max_error=0; volatile registers/flags not outputs\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS native coefficient/coordinate records, live table views, actual ordered overwrite events, discarded-row presence, missing/callback/capacity rollback and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "filter-coefficient-nodes-ubsan.json",
+      "receipt_sha256": "b589aeee2714a7e98138d23b81ef3049f564550096d7f0075540a95b3da39163",
+      "scope": "Canonical curve/first-order/biquad coefficient nodes; independent retained native RAM, live tables, actual ordered control stores and explicit callback variants; whole physical P/X/Y plus continuation, not all volatile registers/flags or normal renderer activation",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native curve/first-order/biquad coefficient nodes independent retained RAM, live tables, eight first-order/nine biquad callback modes, raw controls/rates/aliases and whole physical P/X/Y visits=1728 exact_checks=1811941056 max_error=0; volatile registers/flags not outputs\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS native coefficient/coordinate records, live table views, actual ordered overwrite events, discarded-row presence, missing/callback/capacity rollback and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "character-constructors-first-o2.json",
+      "receipt_sha256": "3152815bbb054ebd8abf320a78867a6147df8da2ddbc56b5b52c76285bcc9bca",
+      "scope": "Original54C07 source0\u20137 emission/constructors/binding/conditional fixups,54C2A census,54C72 physical lifetimes,551CC cold/retained high-allocation bootstrap,54D3F global publication and coherent actual57D81/53B41 code relocation; not complete voice/MIDI renderer, compiler scheduling, graph retirement or hardware qualification",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS descriptor census/physical/global publication cases=5888 bootstrapAllocations=640 bootstrapMisses=0 realLoaderCalls=1174 realLoaderMisses=562 constructorAliasCases=2560 fixedCharacterCases=640 checks=352255176 maxError=0\n"
+        }
+      ]
+    },
+    {
+      "receipt": "character-constructors-final-ubsan.json",
+      "receipt_sha256": "42bf8c5a0abed2af6780cdaa50cfcd1e32402d7316a769d91bb23e01a4c91678",
+      "scope": "Original54C07 source0\u20137 and fixed Character emission/constructors/binding/conditional fixups,54C2A census,54C72 physical lifetimes,551CC cold/retained high-allocation bootstrap,54D3F global publication and coherent source actual57D81/53B41 code relocation; fixed Character construction uses declared already-relocated descriptors here. Not complete voice/MIDI renderer, compiler scheduling, graph retirement or hardware qualification",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS descriptor census/physical/global publication cases=5888 bootstrapAllocations=640 bootstrapMisses=0 realLoaderCalls=1174 realLoaderMisses=562 constructorAliasCases=2560 fixedCharacterCases=640 checks=352255176 maxError=0\n"
+        }
+      ]
+    },
+    {
+      "receipt": "fixed-character-relocation-gain-final-o2.json",
+      "receipt_sha256": "81c6f470feda549dfc3c63f56450ea4fea55588ff26d84c35443ccfe42fee509",
+      "scope": "Fixed Character selectors1/2/4/5/6, real code relocation, native emission/binding/census/physical allocation and live coefficient/filter/gain chain; independently retained whole physical P/X/Y and continuation. Separate dry/wet gain alias cohort2..512. Not all volatile registers/flags, program/frame ownership or production render activation",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native fixed Character real code relocation/emission/binding/census/physical allocation and joined live coefficient/filter/gain chain; on-chip/external code pools, independently retained whole physical P/X/Y; constructions=90 visits=720 exact_checks=1038090960 max_error=0; RAM/continuation outputs, not volatile flags or production render activation\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS compiled fixed Character invocation, filter to gain forwarding, late missing/manifest/capacity rollback, addressing rejection and zero allocations\n"
+        },
+        {
+          "name": "gain",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\ncases=32768 memory_words=134217728 reads=5770334 stores=3733204 bypasses=156\n"
+        }
+      ]
+    },
+    {
+      "receipt": "fixed-character-relocation-gain-third-ubsan.json",
+      "receipt_sha256": "4d34f3d8a40ea8790c4701390487d8383e0b359ef059aa09b8e3134c3bf2add8",
+      "scope": "Fixed Character selectors1/2/4/5/6, real code relocation, native emission/binding/census/physical allocation and live coefficient/filter/gain chain; independently retained whole physical P/X/Y and continuation. Separate dry/wet gain alias cohort2..512. Not all volatile registers/flags, program/frame ownership or production render activation",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native fixed Character real code relocation/emission/binding/census/physical allocation and joined live coefficient/filter/gain chain; on-chip/external code pools, independently retained whole physical P/X/Y; constructions=90 visits=720 exact_checks=1038090960 max_error=0; RAM/continuation outputs, not volatile flags or production render activation\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS compiled fixed Character invocation, filter to gain forwarding, late missing/manifest/capacity rollback, addressing rejection and zero allocations\n"
+        },
+        {
+          "name": "gain",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\ncases=32768 memory_words=134217728 reads=5770334 stores=3733204 bypasses=156\n"
+        }
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "receipt": "fixed-character-first-o2.json",
+      "receipt_sha256": "979a06a5a3b3ace616309d341dabd952de1d551bc4e271ff76e280f4b6673f00",
+      "scratch_removed": true,
+      "failed": [
+        {
+          "name": "original-build",
+          "exit": 1,
+          "stderr": "In file included from /Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/comparison/reference/canonical_fixed_character_check.cpp:1:\n/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/include/virion/ti2_canonical_fixed_character.hpp:55:47: error: no matching function for call to 'process'\n   55 |    coefficients::Result out;const auto status=coefficients::process(entry,{node.arguments,context.modifiers},read,pending,out);\n      |                                               ^~~~~~~~~~~~~~~~~~~~~\n/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/comparison/reference/canonical_fixed_character_check.cpp:53:57: note: in instantiation of function template specialization 'virion::ti2::canonical_fixed_character::process<(lambda at /Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/comparison/reference/canonical_fixed_character_check.cpp:18:18)>' requested here\n   53 |    writes.clear();g::Result output;const auto status=g::process(emission,0,context,read,writes,output);\n      |                                                         ^\n/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/include/virion/ti2_canonical_filter_coefficient_nodes.hpp:81:49: note: candidate function template not viable: cannot convert initializer list argument to 'const Context'\n   81 | template<class Read,class Writes=Journal>Status process(Entry entry,const Context& context,const Read&read,Writes&writes,Result&result)noexcept{\n      |                                                 ^                   ~~~~~~~~~~~~~~~~~~~~~~\n1 error generated.\n"
+        }
+      ]
+    },
+    {
+      "receipt": "fixed-character-second-o2.json",
+      "receipt_sha256": "fb59da51eb2cadcab429da7e51047469e82120a799f91ceb63c96f97eba6a0e9",
+      "scratch_removed": true,
+      "failed": [
+        {
+          "name": "native",
+          "exit": -6,
+          "stderr": "Assertion failed: (status==g::Status::applied&&!allocation_probe::allocations&&output.r3==0x7500b&&output.nextEntry==0x1ef2&&output.nodes==2), function main, file ti2_canonical_fixed_character_test.cpp, line 23.\n"
+        }
+      ]
+    },
+    {
+      "receipt": "fixed-character-relocation-gain-ubsan.json",
+      "receipt_sha256": "cd280160456d644be481ae72af89253f68c3428168abe23f701c8ed7aa4deb60",
+      "scratch_removed": true,
+      "failed": [
+        {
+          "name": "gain",
+          "exit": 1,
+          "stderr": "mismatch kind=0 case=80 at=70805 expected=6262491 actual=-6262492 frames=512 shift=0 prefix=5\n"
+        }
+      ]
+    },
+    {
+      "receipt": "fixed-character-relocation-gain-second-ubsan.json",
+      "receipt_sha256": "e15bfa99399f85cf0116e37413aa18a908e1e1ce5fc330616a27035135bb14f1",
+      "scratch_removed": true,
+      "failed": [
+        {
+          "name": "gain-build",
+          "exit": 1,
+          "stderr": "In file included from /Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/comparison/reference/gain_buffer_check.cpp:2:\nIn file included from /Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/include/virion/ti2_gain_buffer.hpp:2:\n/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/include/virion/ti2_character_graph.hpp:76:27: error: no member named 'sign_extend' in namespace 'dsp_lab'\n   76 |         current_=dsp_lab::sign_extend(std::uint64_t(current_+(index_==0?firstIncrement_:wordIncrement_))&0xffffffffffffffu,56);\n      |                           ^~~~~~~~~~~\n1 error generated.\n"
+        }
+      ]
+    }
+  ],
+  "native_gate": {
+    "exit": 0,
+    "compiler_invocations": 220,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true
+  },
+  "native_gate_receipt_sha256": "e55959caeddede90e5b1ac4a776fa3414ef14af44e28154ab03f3d89cdb299cb",
+  "default_compatibility": {
+    "reference_commit": "e27e46a39e795edc1e7126bbda7c359e7afb4647",
+    "equal": true,
+    "bytes": 15360480,
+    "receipt_sha256": "8cfc6aeb75130be8f3975fd7c53c4740830d06779a639971e44596991da70d15"
+  },
+  "limitations": [
+    "RAM and continuation outputs, not all volatile registers/flags",
+    "Linear incoming addressing and filter buffers disjoint from constructor records",
+    "Fixed Character selectors1/2/4/5/6 only",
+    "Complete MAIN graph, program/event ownership and streaming activation remain incomplete",
+    "Ordinary Engine::render still contains approximations"
+  ]
+}

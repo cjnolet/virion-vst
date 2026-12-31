@@ -2,6 +2,7 @@
 #include "ti2_character_kernels.hpp"
 #include "ti2_character_profiles.hpp"
 #include <dsp_lab/runtime_integer.hpp>
+#include <dsp_lab/words.hpp>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -64,19 +65,24 @@ public:
                 shared::IntegerTransferBackend::portable>({product,0})[0];
             output=shared::floorShiftClampI64x2<1,24>({std::int64_t(rounded)*(std::int64_t{1}<<(shift+1)),0})[0];
         } else output=shared::floorShiftClampI64x2<23,24>({product*(std::int64_t{1}<<shift),0})[0];
-        current_+=index_==0?firstIncrement_:wordIncrement_;
+        advance();
         ++index_;return output;
     }
     std::size_t index()const noexcept{return index_;}
     bool active()const noexcept{return index_<size_;}
 private:
+    void advance() noexcept {
+        // P5AF5F/P5AFF2 ADD retains the DSP's signed56 accumulator wrap.
+        // Long vectors can cross that boundary even though each target is24bit.
+        current_=dsp_lab::sign_extend(std::uint64_t(current_+(index_==0?firstIncrement_:wordIncrement_))&0xffffffffffffffu,56);
+    }
     std::optional<std::int32_t> stepWithAdd(std::int32_t input,std::int32_t addend,bool add) noexcept {
         if(index_>=size_ || !sampleWord(input)||!sampleWord(addend))return std::nullopt;
         const auto coefficient=shared::floorShiftClampI64x2<24,24>({current_,0})[0];
         const auto output=bypass_&&!add?input:
             shared::roundShiftEvenClampI64x2<23,24,shared::IntegerTransferBackend::portable>({
                 std::int64_t(addend)*8388608-std::int64_t(input)*coefficient,0})[0];
-        current_+=index_==0?firstIncrement_:wordIncrement_;
+        advance();
         ++index_;return output;
     }
     std::int64_t current_=0,firstIncrement_=0,wordIncrement_=0;

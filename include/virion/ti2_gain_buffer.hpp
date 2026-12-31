@@ -11,7 +11,7 @@ constexpr unsigned offset(unsigned base,std::int64_t amount) noexcept {
  return unsigned(std::int64_t(base)+amount)&0xffffffu;
 }
 inline bool valid(Geometry g) noexcept {
- return g.frames>=2&&g.frames<=128&&!(g.frames&1u)&&g.shift<=8&&character::sampleWord(g.prefix);
+ return g.frames>=2&&g.frames<=512&&!(g.frames&1u)&&g.shift<=9&&character::sampleWord(g.prefix);
 }
 
 // Literal P5AF5F/P5AFF2 buffer access order. Read/store callbacks address

@@ -17,6 +17,10 @@ c::CoefficientRows coefficients(unsigned selector) {
 c::WordStereo input(unsigned i){return {{std::int32_t(i*7919u%1048576u)-524288,std::int32_t(i*1213u%524288u)-262144}};}
 }
 int main() {
+    // A long TI vector wraps its ADD accumulator even with valid24bit targets.
+    c::GainHistory wrapHistory{-1};c::GainVector wrapGain;
+    check(wrapGain.begin(-8388608,wrapHistory,512,0,false));
+    for(unsigned i=0;i<512;++i){const auto sample=wrapGain.step(1000);check(bool(sample));if(i==256)check(*sample==-1000);if(i==257)check(*sample==1000);}
     // Exact original constructor sentinel: first gain vector uses its target,
     // later target changes start at the preceding target rather than restarting.
     c::GainHistory history;c::GainVector gain;

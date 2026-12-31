@@ -21,8 +21,8 @@ int main(int argc,char** argv){
  std::array<int,count> original{},candidate{};std::mt19937 rng(800135u);
  std::uint64_t words=0,reads=0,stores=0;unsigned bypasses=0,cases=0;
  for(unsigned kind=0;kind<2;++kind)for(unsigned test=0;test<16384;++test){
-  const unsigned frames=std::array<unsigned,6>{{2,4,8,16,64,128}}[test%6];
-  const unsigned shift=test%9;const int prefix=int((test/9)%11)-3;
+  const unsigned frames=std::array<unsigned,9>{{2,4,8,16,32,64,128,256,512}}[test%9];
+  const unsigned shift=test%10;const int prefix=int((test/10)%11)-3;
   for(auto& value:candidate)value=int(rng()&0xffffffu)-8388608;
   unsigned source=base+0x500,addend=base+0x700,destination=base+0x900,targetPointer=base+0x300;
   switch((test/16)%12){
@@ -53,7 +53,7 @@ int main(int argc,char** argv){
   auto store=[&](unsigned addr,int value){++stores;if(addr<base||addr-base>=count||!virion::ti2::character::sampleWord(value))return false;candidate[addr-base]=value;return true;};
   native::Result result;const native::Geometry geometry{frames,shift,prefix};
   if(!(kind?native::wetAdd(record,geometry,read,store,result):native::dry(record,geometry,read,store,result))){std::cerr<<"candidate failure "<<kind<<' '<<test<<'\n';return 1;}
-  wr(Reg_SR,0);wr(Reg_SP,0);wr(Reg_SC,0);for(unsigned i=0;i<8;++i)wr(EReg(Reg_M0+i),0xffffff);
+  wr(Reg_SR,0);wr(Reg_SP,0);if(!dsp.writeReg(Reg_SC,TReg5(0)))return 2;for(unsigned i=0;i<8;++i)wr(EReg(Reg_M0+i),0xffffff);
   wr(Reg_R3,record);memory.set(MemArea_Y,0x27,unsigned(prefix)&0xffffffu);memory.set(MemArea_Y,0x20,shift);memory.set(MemArea_Y,0x24,frames-1);
   dsp.setPC(kind?0x5aff2:0x5af5f);unsigned steps=0;
   while(unsigned(dsp.getPC().var)!=result.continuation&&steps++<10000)dsp.execInterpreter();
