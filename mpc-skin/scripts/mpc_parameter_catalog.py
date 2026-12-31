@@ -3,6 +3,7 @@
 GROUPS = ('Main', 'Osc', 'Env', 'Filter', 'LFO', 'Matrix', 'Arp', 'FX',
           'Settings', 'Presets', 'Editor')
 LABEL_PREFIXES = {'Osc', 'Env', 'Filter', 'LFO', 'Arp', 'FX'}
+BROWSER_CURRENT_CATEGORIES = 'visual.browserCurrentCategories'
 BROWSER_CATEGORY_PICKER = (
     ('ui.presets.categoryCursor', 'Category Cursor', 'int', 49),
     ('ui.presets.categoryScroll', 'Category Scroll', 'float', 1),
@@ -13,6 +14,9 @@ BROWSER_CATEGORY_PICKER = (
     *((f'visual.browserCategoryChecked.{row}', f'Category Row {row+1} Selected', 'bool', 1) for row in range(7)),
 )
 CATEGORY_PICKER_SLOTS = {identity:slot for slot,(identity,*_) in enumerate(BROWSER_CATEGORY_PICKER)}
+SETTINGS_CATEGORY_LIST_SLOTS = {'ui.presetCategories.'+field for field in
+                               ('cursor','scroll','selectionRow','confirm','count')}
+SOFT_DESTINATION_NAVIGATION_SLOTS = {'ui.softDestinationPicker.'+field for field in ('cursor','confirm','count')}
 
 
 def host_name(parameter):
@@ -73,5 +77,14 @@ def sort_key(index, parameters):
         appended = 10
     if identity in ('visual.filter0.response','visual.filter1.response'):
         appended = 11
+    if identity in ('effects.eqLowEnabled','effects.eqMidEnabled','effects.eqHighEnabled'):
+        # Keep the existing knob/Q-Link assignments when adding band switches.
+        appended = 12
+    if identity in SETTINGS_CATEGORY_LIST_SLOTS:
+        appended = 13
+    if identity in SOFT_DESTINATION_NAVIGATION_SLOTS:
+        appended = 14
+    if identity == BROWSER_CURRENT_CATEGORIES:
+        appended = 15
     # Keep Patch at its existing host index 0.
     return appended, GROUPS.index(group(parameter)), index != 0, host_name(parameter).casefold(), index

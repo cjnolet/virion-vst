@@ -67,7 +67,7 @@ class Projection:
 
 DETAIL=Projection('',416,15,264,144,2,18)
 OVERVIEW=Projection('Overview',316,8,144,72,2,16)
-MAIN_OVERVIEW=replace(OVERVIEW,height=240)
+MAIN_OVERVIEW=replace(OVERVIEW,height=208,caption_size=22)
 OSC_EDITOR=replace(OVERVIEW,suffix='Editor',height=204)
 OSC_DETAIL=replace(DETAIL,suffix='EditorDetail',height=252,step=12,rear_width=216,rear_offset=112)
 
@@ -79,7 +79,7 @@ def editor_projection(osc):
 def overview_projection(height):
     if height==MAIN_OVERVIEW.height:return MAIN_OVERVIEW
     if height==OVERVIEW.height:return OVERVIEW
-    if height==144:return replace(OVERVIEW,height=height)
+    if height in (144,240):return replace(OVERVIEW,height=height)
     raise ValueError(f'Unexpected wavetable overview height: {height}')
 
 

@@ -80,12 +80,24 @@ inline bool setParameter(Patch& patch,unsigned axis,unsigned raw)noexcept {
     for(unsigned i=0;i<7;++i)if(migrating||i==axis)patch.ti2OriginalParameters.write(parameterOrdinals[i],values[i]);
     return true;
 }
+inline constexpr unsigned lowBand=1u,midBand=2u,highBand=4u;
+inline unsigned enabledBands(const EffectsSettings& fx)noexcept {
+    // The recovered EQ follows its native gain words and per-band switches.
+    // The portable processor owns the separate legacy EQ master switch.
+    return (fx.eqLowEnabled?lowBand:0u)|(fx.eqMidEnabled?midBand:0u)|(fx.eqHighEnabled?highBand:0u);
+}
+inline unsigned processingParameter(const EffectsSettings& fx,unsigned axis)noexcept {
+    const unsigned band=axis==0?lowBand:axis==2?midBand:axis==5?highBand:0u;
+    return band && !(enabledBands(fx)&band)?64u:parameter(fx,axis);
+}
 inline bool wet(const EffectsSettings& fx)noexcept {
-    return fx.ti2EqualizerRawValid && (fx.ti2EqLowGainRaw!=64 || fx.ti2EqMidGainRaw!=64 || fx.ti2EqHighGainRaw!=64);
+    return fx.ti2EqualizerRawValid &&
+        (processingParameter(fx,0)!=64 || processingParameter(fx,2)!=64 || processingParameter(fx,5)!=64);
 }
 inline bool required(const Patch& patch)noexcept {
     if(!patch.effects.ti2EqualizerRawValid)return false;
     if(wet(patch.effects))return true;
+    if(!(enabledBands(patch.effects)&midBand))return false;
     // Frequency and Q alone cannot wake a neutral EQ; Mid Gain can.
     if(patch.tiModulation.enabled) {
         for(auto target:patch.tiModulation.softDestinations)if(target==112)return true;

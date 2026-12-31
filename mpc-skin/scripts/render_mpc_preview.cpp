@@ -67,15 +67,30 @@ int main(int argc,const char* argv[]) {
     }
     plugin->setProgram(0);plugin->reset();
     for(const int page:{1,6,10})if(!capturePage(page)){std::cerr<<"Visual frame did not settle\n";return 2;}
-    std::cout<<"{\"presets_checked\":"<<plugin->numPrograms()<<",\"program\":"<<std::quoted(plugin->programName(0))<<",\"browser_count\":"<<std::quoted(plugin->displayText(kBrowserCountIndex))<<",\"program_names\":[";
+    std::cout<<"{\"presets_checked\":"<<plugin->numPrograms()
+             <<",\"program\":"<<std::quoted(plugin->displayText(kBrowserCurrentIndex))
+             <<",\"program_category\":"<<std::quoted(plugin->displayText(kBrowserCurrentCategoriesIndex))
+             <<",\"program_user\":"<<(plugin->isUserPreset(plugin->currentProgram())?"true":"false")
+             <<",\"browser_count\":"<<std::quoted(plugin->displayText(kBrowserCountIndex))
+             <<",\"program_names\":[";
     for(int i=0;i<plugin->numPrograms();++i){if(i)std::cout<<',';std::cout<<std::quoted(plugin->programName(i));}
     std::cout<<"],\"program_categories\":[";
     for(int i=0;i<plugin->numPrograms();++i) {
         if(i)std::cout<<',';
         std::cout<<std::quoted(plugin->browserCategoryText(i));
     }
+    std::cout<<"],\"program_users\":[";
+    for(int i=0;i<plugin->numPrograms();++i) {
+        if(i)std::cout<<',';
+        std::cout<<(plugin->isUserPreset(i)?"true":"false");
+    }
     std::cout<<"],\"values\":[";
-    for(int i=0;i<plugin->numParams();++i){if(i)std::cout<<',';std::cout<<std::setprecision(10)<<plugin->get(i);}
+    const auto eqResponse=virion_visual::equalizerResponse(plugin->audiblePatch(),ctx.sampleRate);
+    for(int i=0;i<plugin->numParams();++i) {
+        if(i)std::cout<<',';
+        const float value=Virion::isEQResponse(i)?eqResponse[size_t(i-kFirstEQResponseParameter)]:plugin->get(i);
+        std::cout<<std::setprecision(10)<<value;
+    }
     std::cout<<"],\"soft_knobs\":[";
     plugin=std::make_unique<Virion>(true);plugin->prepare(48000,128);
     for(int slot=0;slot<virion_ti_soft::count;++slot) {

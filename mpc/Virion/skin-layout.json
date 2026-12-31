@@ -14,28 +14,28 @@
     "slots": [
       {
         "index": 161,
-        "x": 364,
-        "y": 554,
-        "w": 120,
-        "h": 62,
+        "x": 356,
+        "y": 524,
+        "w": 130,
+        "h": 96,
         "style": "mainCompact",
         "caption": "CUTOFF"
       },
       {
         "index": 162,
         "x": 486,
-        "y": 554,
-        "w": 120,
-        "h": 62,
+        "y": 524,
+        "w": 130,
+        "h": 96,
         "style": "mainCompact",
         "caption": "RESONANCE"
       },
       {
         "index": 165,
-        "x": 634,
-        "y": 554,
-        "w": 120,
-        "h": 62,
+        "x": 626,
+        "y": 524,
+        "w": 130,
+        "h": 96,
         "style": "mainCompact",
         "caption": "CUTOFF",
         "link_state": 0,
@@ -43,10 +43,10 @@
       },
       {
         "index": 4369,
-        "x": 634,
-        "y": 554,
-        "w": 120,
-        "h": 62,
+        "x": 626,
+        "y": 524,
+        "w": 130,
+        "h": 96,
         "style": "mainCompact",
         "caption": "OFFSET",
         "link_state": 1,
@@ -55,18 +55,18 @@
       {
         "index": 166,
         "x": 756,
-        "y": 554,
-        "w": 120,
-        "h": 62,
+        "y": 524,
+        "w": 130,
+        "h": 96,
         "style": "mainCompact",
         "caption": "RESONANCE"
       },
       {
         "index": 5834,
         "x": 24,
-        "y": 88,
+        "y": 86,
         "w": 280,
-        "h": 56,
+        "h": 60,
         "style": "browser"
       },
       {
@@ -159,126 +159,126 @@
         "text": "OSC 1",
         "xy": [
           36,
-          159
+          169.0
         ],
-        "anchor": null,
+        "anchor": "lm",
         "fill": "#f4f3ef",
         "colour": "fff4f3ef",
-        "font_size": 22,
+        "font_size": 26,
         "bold": true,
         "ink_bbox": [
           36,
-          163,
-          102,
-          179
+          159.0,
+          113,
+          178.0
         ]
       },
       {
         "text": "OSC 2",
         "xy": [
           452,
-          159
+          169.0
         ],
-        "anchor": null,
+        "anchor": "lm",
         "fill": "#f4f3ef",
         "colour": "fff4f3ef",
-        "font_size": 22,
+        "font_size": 26,
         "bold": true,
         "ink_bbox": [
           452,
-          163,
-          518,
-          179
+          159.0,
+          529,
+          178.0
         ]
       },
       {
         "text": "OSC 3",
         "xy": [
           868,
-          159
+          169.0
         ],
-        "anchor": null,
+        "anchor": "lm",
         "fill": "#f4f3ef",
         "colour": "fff4f3ef",
-        "font_size": 22,
+        "font_size": 26,
         "bold": true,
         "ink_bbox": [
           868,
-          163,
-          934,
-          179
+          159.0,
+          945,
+          178.0
         ]
       },
       {
         "text": "SOFT KNOBS",
         "xy": [
           36,
-          462
+          449
         ],
-        "anchor": null,
+        "anchor": "lm",
         "fill": "#f4f3ef",
         "colour": "fff4f3ef",
-        "font_size": 20,
+        "font_size": 26,
         "bold": true,
         "ink_bbox": [
           36,
-          466,
-          166,
-          481
+          439,
+          206,
+          458
         ]
       },
       {
         "text": "FILTER 1",
         "xy": [
           368,
-          462
+          449
         ],
-        "anchor": null,
+        "anchor": "lm",
         "fill": "#f4f3ef",
         "colour": "fff4f3ef",
-        "font_size": 20,
+        "font_size": 26,
         "bold": true,
         "ink_bbox": [
           368,
-          466,
-          454,
-          481
+          439,
+          480,
+          458
         ]
       },
       {
         "text": "FILTER 2",
         "xy": [
           638,
-          462
+          449
         ],
-        "anchor": null,
+        "anchor": "lm",
         "fill": "#f4f3ef",
         "colour": "fff4f3ef",
-        "font_size": 20,
+        "font_size": 26,
         "bold": true,
         "ink_bbox": [
           638,
-          466,
-          724,
-          481
+          439,
+          750,
+          458
         ]
       },
       {
         "text": "AMP ENVELOPE",
         "xy": [
           908,
-          463
+          449
         ],
-        "anchor": null,
+        "anchor": "lm",
         "fill": "#f4f3ef",
         "colour": "fff4f3ef",
-        "font_size": 20,
+        "font_size": 25,
         "bold": true,
         "ink_bbox": [
           908,
-          467,
-          1065,
-          482
+          440,
+          1108,
+          458
         ]
       },
       {
@@ -287,16 +287,16 @@
           908,
           545
         ],
-        "anchor": null,
+        "anchor": "lm",
         "fill": "#f4f3ef",
         "colour": "fff4f3ef",
-        "font_size": 20,
+        "font_size": 25,
         "bold": true,
         "ink_bbox": [
           908,
-          549,
-          1090,
-          564
+          536,
+          1139,
+          554
         ]
       }
     ],
@@ -307,7 +307,7 @@
           24,
           152,
           424,
-          448
+          427
         ],
         "fill": "ff212225",
         "outline": null,
@@ -318,9 +318,9 @@
         "kind": "rectangle",
         "xy": [
           28,
-          196,
+          211,
           420,
-          444
+          427
         ],
         "fill": "ff111317",
         "outline": null,
@@ -332,11 +332,11 @@
         "points": [
           [
             32,
-            200
+            215
           ],
           [
             416,
-            200
+            215
           ]
         ],
         "colour": "ff2f3337",
@@ -347,11 +347,11 @@
         "points": [
           [
             32,
-            320
+            319
           ],
           [
             416,
-            320
+            319
           ]
         ],
         "colour": "ff2f3337",
@@ -362,11 +362,11 @@
         "points": [
           [
             32,
-            440
+            423
           ],
           [
             416,
-            440
+            423
           ]
         ],
         "colour": "ff2f3337",
@@ -378,7 +378,7 @@
           440,
           152,
           840,
-          448
+          427
         ],
         "fill": "ff212225",
         "outline": null,
@@ -389,9 +389,9 @@
         "kind": "rectangle",
         "xy": [
           444,
-          196,
+          211,
           836,
-          444
+          427
         ],
         "fill": "ff111317",
         "outline": null,
@@ -403,11 +403,11 @@
         "points": [
           [
             448,
-            200
+            215
           ],
           [
             832,
-            200
+            215
           ]
         ],
         "colour": "ff2f3337",
@@ -418,11 +418,11 @@
         "points": [
           [
             448,
-            320
+            319
           ],
           [
             832,
-            320
+            319
           ]
         ],
         "colour": "ff2f3337",
@@ -433,11 +433,11 @@
         "points": [
           [
             448,
-            440
+            423
           ],
           [
             832,
-            440
+            423
           ]
         ],
         "colour": "ff2f3337",
@@ -449,7 +449,7 @@
           856,
           152,
           1256,
-          448
+          427
         ],
         "fill": "ff212225",
         "outline": null,
@@ -460,9 +460,9 @@
         "kind": "rectangle",
         "xy": [
           860,
-          196,
+          211,
           1252,
-          444
+          427
         ],
         "fill": "ff111317",
         "outline": null,
@@ -474,11 +474,11 @@
         "points": [
           [
             864,
-            200
+            215
           ],
           [
             1248,
-            200
+            215
           ]
         ],
         "colour": "ff2f3337",
@@ -489,11 +489,11 @@
         "points": [
           [
             864,
-            320
+            319
           ],
           [
             1248,
-            320
+            319
           ]
         ],
         "colour": "ff2f3337",
@@ -504,11 +504,11 @@
         "points": [
           [
             864,
-            440
+            423
           ],
           [
             1248,
-            440
+            423
           ]
         ],
         "colour": "ff2f3337",
@@ -518,9 +518,9 @@
         "kind": "rectangle",
         "xy": [
           24,
-          457,
+          433,
           346,
-          618
+          619
         ],
         "fill": "ff212225",
         "outline": null,
@@ -531,9 +531,9 @@
         "kind": "rectangle",
         "xy": [
           33,
-          481,
+          466,
           132,
-          506
+          497
         ],
         "fill": "ff2b2d32",
         "outline": null,
@@ -544,9 +544,9 @@
         "kind": "rectangle",
         "xy": [
           135,
-          481,
+          466,
           234,
-          506
+          497
         ],
         "fill": "ff2b2d32",
         "outline": null,
@@ -557,9 +557,9 @@
         "kind": "rectangle",
         "xy": [
           237,
-          481,
+          466,
           336,
-          506
+          497
         ],
         "fill": "ff2b2d32",
         "outline": null,
@@ -570,9 +570,9 @@
         "kind": "rectangle",
         "xy": [
           356,
-          457,
+          433,
           616,
-          618
+          619
         ],
         "fill": "ff212225",
         "outline": null,
@@ -583,9 +583,9 @@
         "kind": "rectangle",
         "xy": [
           366,
-          493,
+          466,
           607,
-          548
+          522
         ],
         "fill": "ff18191d",
         "outline": null,
@@ -596,9 +596,9 @@
         "kind": "rectangle",
         "xy": [
           626,
-          457,
+          433,
           886,
-          618
+          619
         ],
         "fill": "ff212225",
         "outline": null,
@@ -609,9 +609,9 @@
         "kind": "rectangle",
         "xy": [
           636,
-          493,
+          466,
           877,
-          548
+          522
         ],
         "fill": "ff18191d",
         "outline": null,
@@ -622,9 +622,9 @@
         "kind": "rectangle",
         "xy": [
           896,
-          457,
+          433,
           1256,
-          536
+          523
         ],
         "fill": "ff212225",
         "outline": null,
@@ -635,9 +635,9 @@
         "kind": "rectangle",
         "xy": [
           896,
-          539,
+          529,
           1256,
-          618
+          619
         ],
         "fill": "ff212225",
         "outline": null,
@@ -648,9 +648,9 @@
         "kind": "rectangle",
         "xy": [
           24,
-          88,
+          86,
           304,
-          144
+          146
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -661,9 +661,9 @@
         "kind": "rectangle",
         "xy": [
           456,
-          88,
+          86,
           1192,
-          144
+          146
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -680,13 +680,13 @@
         "component": "BrowserCurrent",
         "parameter": 990,
         "x": 456,
-        "y": 88,
+        "y": 86,
         "w": 736,
-        "h": 56,
+        "h": 60,
         "conditions": [],
         "body": [
           0,
-          20,
+          24,
           736,
           36
         ],
@@ -702,12 +702,12 @@
               14,
               0,
               396,
-              20
+              24
             ],
-            "size": 20.0,
+            "size": 24.0,
             "bold": false,
             "colour": "ffb8bac0",
-            "align": "left",
+            "align": "left verticallyCentred",
             "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
           },
           {
@@ -716,14 +716,46 @@
             "text": "",
             "bounds": [
               14,
-              20,
-              670,
-              34
+              24,
+              264,
+              36
             ],
-            "size": 25.0,
+            "size": 29.0,
             "bold": false,
             "colour": "fff4f3ef",
-            "align": "left",
+            "align": "left verticallyCentred",
+            "handle": "Data"
+          },
+          {
+            "name": "Preset origin",
+            "kind": "Text",
+            "text": "User",
+            "bounds": [
+              284,
+              24,
+              52,
+              36
+            ],
+            "size": 22.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "right verticallyCentred",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          },
+          {
+            "name": "Preset categories",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              342,
+              24,
+              344,
+              36
+            ],
+            "size": 23.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "right verticallyCentred",
             "handle": "Data"
           },
           {
@@ -734,9 +766,9 @@
               416,
               0,
               260,
-              20
+              24
             ],
-            "size": 18.0,
+            "size": 22.0,
             "bold": false,
             "colour": "ffb8bac0",
             "align": "right verticallyCentred",
@@ -748,14 +780,14 @@
             "text": "v",
             "bounds": [
               698,
-              20,
               24,
-              32
+              24,
+              36
             ],
-            "size": 23.0,
+            "size": 24.0,
             "bold": false,
             "colour": "fff4f3ef",
-            "align": "left",
+            "align": "horizontallyCentred verticallyCentred",
             "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
           }
         ]
@@ -5860,7 +5892,7 @@
         "radius": 0
       }
     ],
-    "function_key": 5,
+    "function_key": 8,
     "subtab": 0,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
@@ -7163,7 +7195,7 @@
       }
     ],
     "page_id": 11,
-    "logical_function_key": 5,
+    "logical_function_key": 8,
     "logical_subtab": 0,
     "is_more": false,
     "state_name": "MOD"
@@ -7216,7 +7248,7 @@
       }
     ],
     "static_shapes": [],
-    "function_key": 5,
+    "function_key": 8,
     "subtab": -1,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
@@ -7272,7 +7304,7 @@
       }
     ],
     "static_shapes": [],
-    "function_key": 5,
+    "function_key": 8,
     "subtab": -1,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
@@ -7328,7 +7360,7 @@
       }
     ],
     "static_shapes": [],
-    "function_key": 5,
+    "function_key": 8,
     "subtab": -1,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
@@ -7384,7 +7416,7 @@
       }
     ],
     "static_shapes": [],
-    "function_key": 5,
+    "function_key": 8,
     "subtab": -1,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
@@ -7440,7 +7472,7 @@
       }
     ],
     "static_shapes": [],
-    "function_key": 5,
+    "function_key": 8,
     "subtab": -1,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
@@ -7496,7 +7528,7 @@
       }
     ],
     "static_shapes": [],
-    "function_key": 5,
+    "function_key": 8,
     "subtab": -1,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
@@ -7552,7 +7584,7 @@
       }
     ],
     "static_shapes": [],
-    "function_key": 5,
+    "function_key": 8,
     "subtab": -1,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
@@ -8597,7 +8629,7 @@
         "radius": 5
       }
     ],
-    "function_key": 6,
+    "function_key": 5,
     "subtab": 0,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
@@ -9266,7 +9298,7 @@
       }
     ],
     "page_id": 19,
-    "logical_function_key": 6,
+    "logical_function_key": 5,
     "logical_subtab": 0,
     "is_more": false
   },
@@ -9740,7 +9772,7 @@
         "width": 1
       }
     ],
-    "function_key": 6,
+    "function_key": 5,
     "subtab": 1,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
@@ -9869,7 +9901,7 @@
       }
     ],
     "page_id": 20,
-    "logical_function_key": 6,
+    "logical_function_key": 5,
     "logical_subtab": 1,
     "is_more": false
   },
@@ -10219,7 +10251,7 @@
         "radius": 5
       }
     ],
-    "function_key": 6,
+    "function_key": 5,
     "subtab": 2,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
@@ -10398,7 +10430,7 @@
       }
     ],
     "page_id": 21,
-    "logical_function_key": 6,
+    "logical_function_key": 5,
     "logical_subtab": 2,
     "is_more": false
   },
@@ -12745,7 +12777,7 @@
         "radius": 5
       }
     ],
-    "function_key": 8,
+    "function_key": 9,
     "subtab": 0,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
@@ -12822,7 +12854,7 @@
       }
     ],
     "page_id": 24,
-    "logical_function_key": 8,
+    "logical_function_key": 9,
     "logical_subtab": 0,
     "is_more": false
   },
@@ -12966,13 +12998,13 @@
         "radius": 8
       }
     ],
-    "function_key": 8,
+    "function_key": 9,
     "subtab": 1,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
     "dropdowns": [],
     "page_id": 25,
-    "logical_function_key": 8,
+    "logical_function_key": 9,
     "logical_subtab": 1,
     "is_more": false
   },
@@ -13581,7 +13613,7 @@
         "radius": 5
       }
     ],
-    "function_key": 6,
+    "function_key": 5,
     "subtab": 3,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
@@ -13692,7 +13724,7 @@
       }
     ],
     "page_id": 27,
-    "logical_function_key": 6,
+    "logical_function_key": 5,
     "logical_subtab": 3,
     "is_more": false
   },
@@ -13701,6 +13733,9 @@
     "title": "EQ",
     "params": [
       5664,
+      6504,
+      6505,
+      6506,
       4245,
       4244,
       4247,
@@ -13713,13 +13748,23 @@
     "native_extra": true,
     "slots": [
       {
+        "index": 6504,
+        "x": 204,
+        "y": 107,
+        "w": 100,
+        "h": 48,
+        "style": "fxswitch"
+      },
+      {
         "index": 4245,
         "x": 36,
         "y": 506,
         "w": 181,
         "h": 100,
         "style": "sourceRow",
-        "caption": "FREQUENCY"
+        "caption": "FREQUENCY",
+        "eq_band_enabled": 6504,
+        "inactive_position": 0.33070866141732286
       },
       {
         "index": 4244,
@@ -13728,7 +13773,17 @@
         "w": 181,
         "h": 100,
         "style": "sourceRow",
-        "caption": "GAIN"
+        "caption": "GAIN",
+        "eq_band_enabled": 6504,
+        "inactive_position": 0.5039370078740157
+      },
+      {
+        "index": 6505,
+        "x": 444,
+        "y": 107,
+        "w": 100,
+        "h": 48,
+        "style": "fxswitch"
       },
       {
         "index": 4247,
@@ -13737,7 +13792,9 @@
         "w": 136,
         "h": 100,
         "style": "sourceRow",
-        "caption": "FREQUENCY"
+        "caption": "FREQUENCY",
+        "eq_band_enabled": 6505,
+        "inactive_position": 0.5669291338582677
       },
       {
         "index": 4246,
@@ -13746,7 +13803,9 @@
         "w": 136,
         "h": 100,
         "style": "sourceRow",
-        "caption": "GAIN"
+        "caption": "GAIN",
+        "eq_band_enabled": 6505,
+        "inactive_position": 0.5039370078740157
       },
       {
         "index": 4248,
@@ -13755,7 +13814,17 @@
         "w": 136,
         "h": 100,
         "style": "sourceRow",
-        "caption": "Q"
+        "caption": "Q",
+        "eq_band_enabled": 6505,
+        "inactive_position": 0.48031496062992124
+      },
+      {
+        "index": 6506,
+        "x": 684,
+        "y": 107,
+        "w": 100,
+        "h": 48,
+        "style": "fxswitch"
       },
       {
         "index": 4250,
@@ -13764,7 +13833,9 @@
         "w": 181,
         "h": 100,
         "style": "sourceRow",
-        "caption": "FREQUENCY"
+        "caption": "FREQUENCY",
+        "eq_band_enabled": 6506,
+        "inactive_position": 0.5984251968503937
       },
       {
         "index": 4249,
@@ -13773,7 +13844,9 @@
         "w": 181,
         "h": 100,
         "style": "sourceRow",
-        "caption": "GAIN"
+        "caption": "GAIN",
+        "eq_band_enabled": 6506,
+        "inactive_position": 0.5039370078740157
       },
       {
         "index": 5664,
@@ -14112,9 +14185,9 @@
         ]
       },
       {
-        "text": "Drag to edit frequency and gain",
+        "text": "Select a band, then drag",
         "xy": [
-          720,
+          816,
           130
         ],
         "anchor": "lm",
@@ -14123,9 +14196,9 @@
         "font_size": 24,
         "bold": false,
         "ink_bbox": [
-          720,
+          816,
           120,
-          1051,
+          1075,
           143
         ]
       },
@@ -14506,7 +14579,7 @@
         "radius": 8
       }
     ],
-    "function_key": 9,
+    "function_key": 6,
     "subtab": 0,
     "qlink_rects": [
       "32 502 370 108",
@@ -14517,7 +14590,7 @@
     "bank_direction": "RowTopDown",
     "dropdowns": [],
     "page_id": 28,
-    "logical_function_key": 9,
+    "logical_function_key": 6,
     "logical_subtab": 0,
     "is_more": false
   }

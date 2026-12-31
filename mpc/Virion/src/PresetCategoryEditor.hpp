@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cmath>
 #include <cstdint>
 #include <mutex>
 #include <string>
@@ -21,20 +22,23 @@ public:
     enum Key {
         openFirst=1, openSecond=2, openManage=3, previous=4, next=5, openAdd=6,
         backspace=8, save=13, firstRow=16, deleteCategory=24, openFilter=25, cancel=27,
-        clear=127
+        clear=127, moveCursor, scrollTo, confirmSelection
     };
     struct Display {
         Mode mode=closed;
         std::array<std::string,2> slots;
         std::array<std::string,rowCount> rows;
         std::string draft,status;
+        unsigned generation=0;
+        size_t cursor=0,selectionRow=0,count=0;
+        float scroll=0;
     };
 
-    bool post(int key,int program) noexcept {
+    bool post(int key,int program,float value,unsigned rowGeneration) noexcept {
         if(producer_.test_and_set(std::memory_order_acquire))return false;
         auto* event=commands_.tryReserve();
         if(event) {
-            *event={key,program,epoch_.load(std::memory_order_acquire),rowGeneration_.load(std::memory_order_acquire)};
+            *event={key,program,value,epoch_.load(std::memory_order_acquire),rowGeneration};
             commands_.publish();
         }
         producer_.clear(std::memory_order_release);
@@ -45,6 +49,7 @@ public:
     void toggleFilter(unsigned code) noexcept {customFilter_.fetch_xor(filterBit(code),std::memory_order_acq_rel);}
     uint32_t customFilter() const noexcept {return customFilter_.load(std::memory_order_acquire);}
     Mode mode() const noexcept {return visibleMode_.load(std::memory_order_acquire);}
+    unsigned rowGeneration() const noexcept {return rowGeneration_.load(std::memory_order_acquire);}
 
     bool poll(Store& store,const VirionPresetLibrary& library,int program,Display& out) {
         const auto epoch=epoch_.load(std::memory_order_acquire);
@@ -54,21 +59,21 @@ public:
         if(updateMetadata(store)) {
             changed=true;
             rowGeneration_.fetch_add(1,std::memory_order_release);
-            rebuildPage();
+            rebuildList();
         }
         if(mode_==filter && filterBefore_!=customFilter())changed=true;
         while(const auto* pending=commands_.tryPeek()) {
             const auto event=*pending;commands_.consume();
             if(event.epoch!=epoch_.load(std::memory_order_acquire) || event.program!=program_)continue;
             const bool row=event.key>=firstRow && event.key<firstRow+int(rowCount);
-            if(row && event.rows!=rowGeneration_.load(std::memory_order_acquire))continue;
+            if(row && event.rows!=rowGeneration())continue;
             const auto previousMode=mode_;
-            const auto previousPage=page_;
-            handle(event.key,store,library);
+            const auto previousTop=top_;
+            handle(event.key,event.value,store,library);
             changed=true;
             const bool updated=updateMetadata(store);
-            rebuildPage();
-            if(updated || mode_!=previousMode || page_!=previousPage)
+            if(updated || mode_!=previousMode)rebuildList();
+            if(updated || mode_!=previousMode || top_!=previousTop)
                 rowGeneration_.fetch_add(1,std::memory_order_release);
         }
         filterBefore_=customFilter();
@@ -76,15 +81,22 @@ public:
         out.mode=mode_;
         out.rows={};
         out.draft=draft_;out.status=status_;
-        if(mode_==first || mode_==second || mode_==manage || mode_==filter) {
-            for(size_t row=0;row<rowCount && page_*rowCount+row<entries_.size();++row) {
-                const unsigned code=entries_[page_*rowCount+row];
+        out.generation=rowGeneration();
+        out.count=entries_.size();
+        out.cursor=out.selectionRow=0;
+        const auto position=selectionPosition();
+        if(position<out.count) {
+            out.cursor=position;
+            if(position>=top_ && position-top_<rowCount)out.selectionRow=position-top_+1;
+        }
+        const auto maximum=maxTop();
+        out.scroll=maximum?float(top_)/float(maximum):0.f;
+        if(listMode(mode_)) {
+            if(entries_.empty() && out.status.empty())out.status=mode_==filter?"No custom categories":"No categories";
+            for(size_t row=0;row<rowCount && top_+row<entries_.size();++row) {
+                const unsigned code=entries_[top_+row];
                 if(mode_==filter && (filterBefore_&filterBit(code)))out.rows[row]="* ";
                 out.rows[row]+=choiceName(code);
-            }
-            if(out.status.empty() && entries_.size()>rowCount) {
-                const auto pages=(entries_.size()+rowCount-1)/rowCount;
-                out.status="Page "+std::to_string(page_+1)+" of "+std::to_string(pages);
             }
         }
         const auto* preset=entry(library,program_);
@@ -126,7 +138,7 @@ public:
     }
 
 private:
-    struct Event {int key=0,program=-1;uint64_t epoch=0;unsigned rows=0;};
+    struct Event {int key=0,program=-1;float value=0;uint64_t epoch=0;unsigned rows=0;};
     static const VirionPresetEntry* entry(const VirionPresetLibrary& library,int program) {
         return program>=0 && size_t(program)<library.entries.size()?&library.entries[size_t(program)]:nullptr;
     }
@@ -147,14 +159,32 @@ private:
         return true;
     }
     std::string choiceName(unsigned code) const {return code?metadata_.names[code]:"Uncategorized";}
+    static bool listMode(Mode mode) noexcept {return (mode>=first && mode<=manage) || mode==filter;}
+    size_t maxTop() const noexcept {return entries_.size()>rowCount?entries_.size()-rowCount:0;}
+    size_t selectionPosition() const {
+        return size_t(std::find(entries_.begin(),entries_.end(),unsigned(selection_))-entries_.begin());
+    }
+    void selectPosition(size_t position) {
+        if(position>=entries_.size())return;
+        selection_=int(entries_[position]);
+        if(position<top_)top_=position;
+        else if(position>=top_+rowCount)top_=position-rowCount+1;
+    }
+    void scrollToTop(size_t requested) {
+        const auto top=std::min(requested,maxTop());
+        if(entries_.empty() || top==top_)return;
+        top_=top;
+        selectPosition(std::clamp(selectionPosition(),top_,std::min(top_+rowCount,entries_.size())-1));
+        tapped_=-1;
+    }
     void reset() {
-        mode_=closed;page_=0;candidate_=0;
+        mode_=returnMode_=closed;top_=0;candidate_=0;selection_=tapped_=-1;
         draft_.clear();status_.clear();expectedName_.clear();
         entries_.clear();
     }
-    void rebuildPage() {
+    void rebuildList() {
         entries_.clear();
-        if(mode_!=first && mode_!=second && mode_!=manage && mode_!=filter)return;
+        if(!listMode(mode_))return;
         if(mode_==first || mode_==second)entries_.push_back(0);
         const auto firstCode=mode_==filter?Store::firstCustom:1u;
         for(unsigned code=firstCode;code<=Store::maxCode;++code)
@@ -168,8 +198,10 @@ private:
             };
             return ordering(metadata_.names[a],metadata_.names[b]);
         });
-        page_=std::min(page_,entries_.empty()?size_t(0):(entries_.size()-1)/rowCount);
-        if(entries_.empty() && status_.empty())status_=mode_==filter?"No custom categories":"No categories";
+        top_=std::min(top_,maxTop());
+        const auto position=selectionPosition();
+        selectPosition(position<entries_.size()?position:top_);
+        tapped_=-1;
     }
     static std::string_view message(Store::Result result) {
         switch(result) {
@@ -182,24 +214,29 @@ private:
         }
         return "Category edit failed";
     }
-    void handle(int key,Store& store,const VirionPresetLibrary& library) {
+    void handle(int key,float value,Store& store,const VirionPresetLibrary& library) {
         if(key==openFirst || key==openSecond || key==openManage || key==openFilter) {
             reset();
             mode_=key==openFilter?filter:Mode(key);
+            if(mode_==first || mode_==second)
+                if(const auto* preset=entry(library,program_))
+                    selection_=int(metadata_.effective(preset->favoriteKey,preset->categories)[size_t(mode_-first)]);
             return;
         }
         if(mode_==closed)return;
         status_.clear();
         if(key==cancel) {
             if(mode_==add || mode_==confirm) {
-                mode_=manage;draft_.clear();expectedName_.clear();
+                mode_=mode_==add?returnMode_:manage;
+                draft_.clear();expectedName_.clear();
             } else reset();
             return;
         }
         if(mode_==add) {
             if(key==save) {
-                status_=message(store.add(draft_));
-                if(status_.empty()){mode_=manage;draft_.clear();}
+                unsigned added=0;
+                status_=message(store.add(draft_,&added));
+                if(status_.empty()){mode_=returnMode_;selection_=int(added);draft_.clear();}
             } else if(key==clear)draft_.clear();
             else if(key==backspace && !draft_.empty())draft_.pop_back();
             else if(key>=32 && key<clear && draft_.size()<Store::maxNameBytes)draft_+=char(key);
@@ -212,14 +249,27 @@ private:
             } else status_=expectedName_;
             return;
         }
-        if(mode_==manage && key==openAdd){mode_=add;draft_.clear();return;}
-        if(key==previous && page_){--page_;return;}
-        if(key==next){++page_;return;}
-        if(key<firstRow || key>=firstRow+int(rowCount))return;
-        const size_t picked=page_*rowCount+size_t(key-firstRow);
-        if(picked>=entries_.size())return;
-        const auto code=entries_[picked];
-        if(mode_==filter){toggleFilter(code);return;}
+        if(key==openAdd && mode_!=filter){returnMode_=mode_;mode_=add;draft_.clear();return;}
+        if(key==previous){scrollToTop(top_>rowCount?top_-rowCount:0);return;}
+        if(key==next){scrollToTop(top_+rowCount);return;}
+        if(key==scrollTo){scrollToTop(size_t(std::lround(std::clamp(value,0.f,1.f)*maxTop())));return;}
+        if(entries_.empty())return;
+        if(key==moveCursor) {
+            const auto position=size_t(std::clamp<long>(std::lround(value),0,long(entries_.size()-1)));
+            if(position!=selectionPosition()){selectPosition(position);tapped_=-1;}
+            return;
+        }
+        if(key>=firstRow && key<firstRow+int(rowCount)) {
+            const auto position=top_+size_t(key-firstRow);
+            if(position>=entries_.size())return;
+            const auto code=entries_[position];
+            if(mode_==filter){toggleFilter(code);return;}
+            selection_=int(code);
+            if(tapped_!=selection_){tapped_=selection_;return;}
+        } else if(key!=confirmSelection)return;
+        if(selection_<0)return;
+        const auto code=unsigned(selection_);
+        tapped_=-1;
         if(mode_==manage) {
             if(metadata_.inUse(code,library)) {
                 status_=message(Store::Result::inUse);
@@ -248,8 +298,9 @@ private:
     uint64_t lastEpoch_=0;
     uint32_t filterBefore_=0;
     int program_=-1;
-    Mode mode_=closed;
-    size_t page_=0;
+    Mode mode_=closed,returnMode_=closed;
+    size_t top_=0;
+    int selection_=-1,tapped_=-1;
     unsigned candidate_=0;
     std::vector<unsigned> entries_;
     std::string draft_,status_,expectedName_;

@@ -21,7 +21,7 @@ def assets(out):
 
 def _layout(page):
     if page.get('main_overview'):
-        return 152,157,179,200,448,mpc_native_table_surface.MAIN_OVERVIEW
+        return 152,154,184,215,427,mpc_native_table_surface.MAIN_OVERVIEW
     return 88,98,128,154,476,mpc_native_table_surface.OVERVIEW
 
 
@@ -30,10 +30,12 @@ def build(c,*,native_tables=False):
     main=c.page.get('main_overview',False)
     card_top,mode_top,table_top,plot_top,card_bottom,projection=_layout(c.page)
     height=projection.height
-    mode_height=22 if main else 28
+    mode_height=30 if main else 28
+    table_height=26 if main else 20
+    table_value_x=148 if main else 128
     if native_tables:c.page['native_overview_table_surface']=True
     def value_label(name,index,bounds,size=18,gate=None):
-        node=c.label(name,None,bounds,size,'fff4f3ef','Value')
+        node=c.label(name,None,bounds,size,'fff4f3ef','Value',align='left verticallyCentred' if main else 'left')
         remap=next(v for k,v in node if k=='handle remapping')
         remap[:]=ui.obj(('version',1),('map',[ui.obj(('key','Data'),('value',f'Parameter {index}'))]))
         if gate is not None:mpc_extra_panels.when(node,gate,ui)
@@ -42,15 +44,19 @@ def build(c,*,native_tables=False):
         osc3=native_tables and osc==2
         x=24+416*osc
         d.rounded_rectangle((x,card_top,x+400,card_bottom),radius=6,fill='#212225')
-        d.text((x+12,mode_top+2 if main else mode_top+4),f'OSC {osc+1}',font=c.font(18 if main else 20,True),fill='#f4f3ef')
+        d.text((x+12,mode_top+(mode_height/2 if main else 4)),f'OSC {osc+1}',font=c.font(22 if main else 20,True),
+               fill='#f4f3ef',anchor='lm' if main else None)
         mode=b[mpc_source_grid.mode_id(osc) if native_tables else f'source{osc}.algorithm']
-        value_label(f'Overview source {osc+1} type',mode,f'{x+108} {mode_top} 280 {mode_height}')
+        value_label(f'Overview source {osc+1} type',mode,f'{x+108} {mode_top} 280 {mode_height}',22 if main else 18)
         if not osc3:
             table_gate=f'RangedEnabling/2/7/8/Parameter {mode}'
-            caption=c.label(f'Overview source {osc+1} wavetable caption','WAVETABLE',f'{x+12} {table_top} 110 20',12,'ffaeb0b7')
+            caption=c.label(f'Overview source {osc+1} wavetable caption','WAVETABLE',
+                            f'{x+12} {table_top} {table_value_x-18} {table_height}',18 if main else 12,'ffaeb0b7',
+                            align='left verticallyCentred' if main else 'left')
             mpc_extra_panels.when(caption,table_gate,ui)
             c.children.append(caption)
-            value_label(f'Overview source {osc+1} wavetable',b[f'wavetable{osc}.id'],f'{x+128} {table_top} 260 20',16,table_gate)
+            value_label(f'Overview source {osc+1} wavetable',b[f'wavetable{osc}.id'],
+                        f'{x+table_value_x} {table_top} {388-table_value_x} {table_height}',20 if main else 16,table_gate)
         d.rounded_rectangle((x+4,plot_top-4,x+396,plot_top+height+4),radius=4,fill='#111317')
         for yy in (plot_top,plot_top+height//2,plot_top+height):d.line((x+8,yy,x+392,yy),fill='#2f3337')
         wave_nodes=[]
@@ -142,17 +148,19 @@ def render(c):
     d=c.draw;b=c.byid;params=c.params;im=c.image
     main=c.page.get('main_overview',False)
     _,mode_top,table_top,plot_top,_,projection=_layout(c.page)
-    mode_center=mode_top+(11 if main else 14)
+    mode_center=mode_top+(15 if main else 14)
+    table_center=table_top+(13 if main else 10)
     native=c.page.get('native_overview_table_surface',False)
     for osc in range(3):
         osc3=native and osc==2
         x=24+416*osc;mode=params[b[mpc_source_grid.mode_id(osc) if native else f'source{osc}.algorithm']]
         family=round(mode['default'])
         is_table=not osc3 and family>=2
-        d.text((x+108,mode_center),c.value(mode),font=c.font(18),fill='#f4f3ef',anchor='lm')
+        d.text((x+108,mode_center),c.value(mode),font=c.font(22 if main else 18),fill='#f4f3ef',anchor='lm')
         if is_table:
-            d.text((x+12,table_top+10),'WAVETABLE',font=c.font(12),fill='#aeb0b7',anchor='lm')
-            d.text((x+128,table_top+10),c.value(params[b[f'wavetable{osc}.id']]),font=c.font(16),fill='#f4f3ef',anchor='lm')
+            d.text((x+12,table_center),'WAVETABLE',font=c.font(18 if main else 12),fill='#aeb0b7',anchor='lm')
+            d.text((x+(148 if main else 128),table_center),c.value(params[b[f'wavetable{osc}.id']]),
+                   font=c.font(20 if main else 16),fill='#f4f3ef',anchor='lm')
         if is_table and native:
             mpc_native_table_surface.render(c,osc,x+8,plot_top,385,projection)
         elif not osc3 or family!=mpc_source_grid.OSC3_OFF:

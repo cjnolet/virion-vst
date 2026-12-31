@@ -33,13 +33,13 @@ Open a function tab in the plugin editor, then pick the page within that group. 
 | **FILTER** | Edit both filters on the first page. Open **FILTER COMMON** for routing, filter balance, cutoff link, saturation, and the other shared controls. |
 | **ENV** | **ENV** for Amp and Filter envelopes. **MOD ENV** for the two modulation envelopes. |
 | **LFO** | Edit LFO 1 and LFO 2 and see their waveforms. |
-| **MATRIX** | Edit the six modulation routing slots. |
 | **FX** | Four pages. Reverb and Delay, Chorus and Phaser, Distortion and Analog Colorizer, and Atomizer and Filter Bank. |
-| **ARP** | **ARP** edits steps 1–16. **ARP17–32** edits the second half of the same pattern. |
-| **SETTINGS** | The first page holds Key Mode, Patch Gain, Master Volume, Glide, pitch bend, preset categories, and Soft Knob setup. **SETTINGS 2** holds the engine, voice budget, and diagnostic readouts. |
 | **EQ** | Edit the three EQ bands on a response graph or with the frequency, gain, and Q knobs. |
+| **ARP** | **ARP** edits steps 1–16. **ARP17–32** edits the second half of the same pattern. |
+| **MATRIX** | Edit the six modulation routing slots. |
+| **SETTINGS** | The first page holds Key Mode, Patch Gain, Master Volume, Glide, pitch bend, preset categories, and Soft Knob setup. **SETTINGS 2** holds the engine, voice budget, and diagnostic readouts. |
 
-**FX**, **ARP**, **SETTINGS**, and **EQ** use function positions 7–10. Access to those positions depends on the MPC model and firmware.
+**EQ**, **ARP**, **MATRIX**, and **SETTINGS** use function positions 7–10. Access to those positions depends on the MPC model and firmware.
 
 Turn an onscreen knob to edit its value. An oscillator type or effect selector changes which controls you see. For detailed gestures, see [Modulation Matrix](#modulation-matrix) and [Arpeggiator](#arpeggiator). [MPC editor guide](../mpc/Virion/README.md#touchscreen-pages)
 
@@ -51,12 +51,14 @@ Turn an onscreen knob to edit its value. An oscillator type or effect selector c
 
 ### Find and organize MPC presets
 
+The **PRESET** field on **MAIN** shows the loaded patch name on the left and its category tags on the right, just like the preset list. In both views, **User** appears before the tags for presets loaded from a drive’s `Virion/Patches/` folder.
+
 1. Tap **PRESET** on **MAIN**. The list highlights and scrolls to the current preset when it matches the filters. Scroll with the wheel or scrollbar, or tap the search field and type part of a name. The result count tracks the filtered list.
 2. Tap once to highlight a sound. Tap **Select**, double-tap the row, or press the data wheel or center navigation button to load it. The **‹** and **›** buttons beside the preset field step through the matching sounds.
 3. Open **CATEGORIES** and tap names to toggle their **Selected** state. You can scroll with the wheel or scrollbar and toggle the focused category with a wheel press or center button. Tap **Done** to return to the preset list. Presets match any selected category and must also match the search text. **All / Clear** clears the category and Favorites filters and becomes the sole selected row. Selecting a category deselects **All / Clear**. Use the keyboard’s **Clear** key to clear search text.
 4. Tap the star beside the current preset to toggle its favorite status. A filled star means it is saved as a favorite. Use the **Favorites** category for those presets. Favorites are stored on the drive where Virion is installed.
 
-Use **SETTINGS → CATEGORY 1** or **CATEGORY 2** to change a preset’s two tags. Use **MANAGE CATEGORIES** to create a new tag or delete an unused one. Review the confirmation and choose **Delete** to remove it. Move any presets that use a category to another tag before deleting it. [MPC presets guide](../mpc/Virion/README.md#presets-and-user-files)
+Use **SETTINGS → CATEGORY 1** or **CATEGORY 2** to change a preset’s tags. Scroll with the wheel or scrollbar. Tap a row to highlight it, then tap it again, press the wheel or center button, or choose **Select**. To create a tag, choose **Add Category**, type its name, and save. The new tag is highlighted in the list for you to select. To delete an unused tag, select it in **Manage Categories** and confirm **Delete**. [MPC presets guide](../mpc/Virion/README.md#presets-and-user-files)
 
 ## Desktop VST3
 
@@ -195,7 +197,9 @@ Oscillator 2 also has **FM Amount** and **FM Mode** in the six table-based types
 
 ## Filters
 
-The **FILTER** tab opens **Dual Filters**, with independent controls and a response plot for each filter. The plot shows the static response, and the header gives the active slope in dB per octave. The frequency axis is logarithmic, with extra room near its upper end so you can see the roll-off at high cutoff settings. On TI presets, **Serial 4** gives a classic low-pass Filter 1 a 12 dB/octave slope. **Serial 6** adds a second section for 24 dB/octave. The effective cutoff and Q readouts help when a cutoff is linked to another control. Open **FILTER COMMON** for routing, drive, and shared settings.
+The **FILTER** tab opens **Dual Filters**. Turn **Cutoff** or **Resonance** to see each filter’s response curve change. Both plots use the same vertical gain scale, with room for resonance peaks. The frequency axis uses logarithmic spacing, with more room near the top of the range so the roll-off stays visible.
+
+The header shows the effective slope. Choose **LP12**, **LP24**, **HP12**, or **HP24** to set that filter’s slope directly. Imported TI presets retain their routing-derived response until you select a slope. The effective cutoff and Q readouts help when filter cutoff is linked. Open **FILTER COMMON** for routing, drive, and shared settings.
 
 ### Filter 1 and Filter 2
 
@@ -274,7 +278,7 @@ The MATRIX uses Virus TI sources, destinations and amounts from −64 to +63. Sl
 
 Older projects that used Virion’s Native matrix may sound different. Recreate those routings with the corresponding TI source and destination.
 
-Tap a **Source** or **Destination** field to open its searchable list. Use **Search**, the scrollbar, or the data wheel to find an option. Tap a row to highlight it, then double-tap it or confirm with **Select**, the data-wheel push, or Enter. Earlier MPC builds may show a paged menu.
+Tap a **Source** or **Destination** field to open its list. Turn the data wheel to move the highlight and scroll, or use the scrollbar or **Search** to find an option. Tap once to highlight a row. Double-tap the row, tap **Select**, press the data wheel, or press the MPC XL center navigation button to confirm.
 
 A saved TI destination may depend on the oscillator or effect selected in that patch. If a route has no audible effect, check the destination's mode and **Amount** first.
 
@@ -343,7 +347,9 @@ On MPC, factory presets and newly imported Virus presets use the expanded effect
 
 ### EQ
 
-Open **EQ** and tap **Low**, **Mid**, or **High**. Drag the dot left or right to set frequency and up or down to set gain. Use **Mid Q** to narrow or widen the bell. The curve shows the combined response of the three bands for the current patch settings. Native TI2 controls use 0–127, with neutral gain at 64. Set all three gains to 64 to flatten native EQ. Its retained bypass switch affects legacy settings only. Native EQ needs its matching Content resource; older automation in dB, Hz, or Q needs remapping.
+Open **EQ** to see the combined response and a dot for each enabled band. Tap **Low**, **Mid**, or **High** to select a dot. Drag it left or right to set frequency and up or down to set gain. Use **Mid Q** to narrow or widen the bell. A band's switch hides its dot, dims its controls, and flattens that band. Turn it back on to restore its saved settings.
+
+Native TI2 controls use 0–127, with neutral gain at 64. To flatten native EQ, turn all three bands off or set all three gains to 64. The master switch bypasses legacy EQ. Native EQ requires the matching Content resource. Remap older automation written in dB, Hz, or Q.
 
 ### FX Filter Bank
 
@@ -360,7 +366,9 @@ Use **Filter Bank On** to bypass or enable the selected algorithm. **Type → Of
 
 ## Soft Knobs and patch settings
 
-On MPC, open **SETTINGS** to assign the three **Soft Knobs**. Tap the field under a knob, search or scroll through the destinations, then tap an option to assign it. Tap the name above the knob and use the keyboard to rename it. [Full Soft Knob destination menu](#matrix-and-soft-knob-menu-options). Set the destination to **Off** to leave that knob unused. A controller assignment such as **Mod Wheel** needs a corresponding modulation route to change the sound. Some destinations are available only for certain oscillator types or active effects.
+On MPC, open **SETTINGS** to assign the three **Soft Knobs**. Tap the destination field under a knob to open the list at its current assignment. Turn the wheel to move the highlight and scroll, or use the scrollbar or **Search**. Tap a row to highlight it, then confirm with a double-tap, **Select**, a wheel press, or the MPC XL center navigation button.
+
+Tap the name above the knob to open the keyboard with its current name filled in. Edit it and tap **Save**, or use **Clear** and **Save** to return to the automatic name. Set the destination to **Off** to leave that knob unused. A controller assignment such as **Mod Wheel** needs a corresponding modulation route to change the sound. Some destinations are available only for certain oscillator types or active effects. [Full Soft Knob destination menu](#matrix-and-soft-knob-menu-options)
 
 | Control | What it does |
 | --- | --- |
@@ -439,7 +447,7 @@ These are the sound parameters in the DAW’s generic editor. Values below are i
 
 | DAW parameter | Values | What it controls |
 | --- | --- | --- |
-| **Filter 1 Mode**, **Filter 2 Mode** | Low Pass 12, Low Pass 24, High Pass 12, High Pass 24, Band Pass, Band Stop, Bypass. Filter 1 also offers Analog 1 Pole through Analog 4 Pole. | Filter shape and slope for native presets. On TI presets, Filter Routing determines the slope of the classic shapes. |
+| **Filter 1 Mode**, **Filter 2 Mode** | Low Pass 12, Low Pass 24, High Pass 12, High Pass 24, Band Pass, Band Stop, Bypass. Filter 1 also offers Analog 1 Pole through Analog 4 Pole. | Filter shape and slope for native presets. Imported TI presets derive the classic filter slope from Filter Routing. Explicit slopes previously set on MPC are preserved when loading a Virion preset. |
 | **Filter 1 Cutoff**, **Filter 2 Cutoff** | 20–20,480 Hz | Cutoff frequency. With Cutoff Link on, use the linked offset to set Filter 2 relative to Filter 1. |
 | **Filter 1 Resonance**, **Filter 2 Resonance** | 0.5–10 Q | Emphasis around the cutoff. |
 | **Filter Routing** | Serial 4, Parallel, Serial 6, Split | How the two filters are fed and combined. |

@@ -29,14 +29,14 @@ public:
             // rounding and saturation remain audio-only operations. Missing
             // native resources never select the legacy coefficient designer.
             std::array<ExtendedEffects::EqualizerSection,3> bands{};
-            if(!tables || !tables->valid() || rate!=48000.)return bands;
+            if(!ti2::equalizer::enabledBands(settings) || !tables || !tables->valid() || rate!=48000.)return bands;
             ti2::equalizer::State state{};
             state.X(0x37)=state.Y(0x37)=state.Y(0x3d)=0x400000;
             ti2::classic_eq_phaser::WriteJournal writes;
             for(unsigned axis=0;axis<7;++axis)
                 if(ti2::classic_eq_phaser::receive(state,tables->original,
                     ti2::equalizer::parameterOrdinals[axis],
-                    std::int32_t(ti2::equalizer::parameter(settings,axis)*65536u),writes)!=
+                    std::int32_t(ti2::equalizer::processingParameter(settings,axis)*65536u),writes)!=
                     ti2::classic_eq_phaser::Status::applied)return bands;
             const auto plan=ti2::equalizer::prepare(state,tables->original,tables->rateOffset,true);
             if(!plan)return bands;
@@ -152,10 +152,8 @@ public:
             extended_.resetModule(EffectModule::phaser);
         // Static EQ is audible without a matrix/Soft Knob assignment. Those
         // assignments select modulation consumers, not the preset's FX gates.
-        staticEqualizer_=baseSettings_.ti2EqualizerRawValid?ti2::equalizer::wet(baseSettings_):baseSettings_.eqEnabled &&
-            (std::abs(baseSettings_.eqLowGainDb)>1e-10 ||
-             std::abs(baseSettings_.eqMidGainDb)>1e-10 ||
-             std::abs(baseSettings_.eqHighGainDb)>1e-10);
+        staticEqualizer_=baseSettings_.ti2EqualizerRawValid?ti2::equalizer::wet(baseSettings_):
+            ExtendedEffects::activeEqualizerBands(baseSettings_)!=0;
         if(equalizerWasAdmitted && !equalizerAdmitted())extended_.resetModule(EffectModule::equalizer);
         tempo_ = tempo;
         // The alternate processor topology owns different rings. Explicitly
@@ -284,7 +282,8 @@ private:
         for (std::size_t slot=0;slot<matrixDestinations_.size();++slot) {
             const auto id=matrixDestinations_[slot];
             const double value = bounded(valueAt(slot), -1.0, 1.0, 0.0);
-            changed |= matrixOffsets_[id] != value && supportsTIMatrixDestination(id, expanded_, legacyModules_);
+            changed |= matrixOffsets_[id] != value && supportsTIMatrixDestination(id, expanded_, legacyModules_) &&
+                (baseSettings_.eqMidEnabled || tiLegacyModuleForMatrixDestination(id)!=eqModule);
             matrixOffsets_[id] = value;
         }
         if (!changed) return;
@@ -453,7 +452,7 @@ private:
             linear(106, s.phaserFeedback, 1.9, -.95, .95);
             linear(107, s.phaserSpread, 1, 0, 1);
         }
-        if (expanded_ || (legacyModules_ & eqModule)) {
+        if (s.eqMidEnabled && (expanded_ || (legacyModules_ & eqModule))) {
             // The TI receiver spans -16..+16 dB. Reusing the native EQ's
             // -24..+24 dB carrier made an imported modulation depth 50% too
             // large. Keep the native/research range and the other EQ axes.
@@ -519,7 +518,7 @@ public:
         const bool shifterBeforeOldRate = distortion && tiDistortion_.oldRateReducer() &&
             wetCarrierBank && baseSettings_.filterBankType==2;
         const bool rateBeforeHighpass = distortion&&tiDistortion_.oldRateReducer() && !shifterBeforeOldRate &&
-            !staticEqualizer_ && (!(legacyModules_ & eqModule) ||
+            !staticEqualizer_ && (!equalizerRouted() ||
                                   (importedTI_ && !researchModels_ && !activeEqualizer));
         if(distortion)recordWetWork(EffectModule::distortion);
         if (rateBeforeHighpass) input = processTIDistortion(input, c[drive], c[distortionMix]);
@@ -742,7 +741,7 @@ private:
         const bool distortion=admit(EffectModule::distortion,(originalInserts||hasTITransfer)&&
             fx.distortionEnabled&&fx.distortionType&&fx.distortionMix>0&&!neutralFold);
         const bool recovered=distortion&&hasTITransfer;
-        const bool nativeEq=baseSettings_.ti2EqualizerRawValid;
+        const bool nativeEq=baseSettings_.ti2EqualizerRawValid && ti2::equalizer::enabledBands(baseSettings_);
         const bool nonlinearEqIngress=originalInserts&&recovered&&(fx.distortionType==7||fx.distortionType==16)&&
             nativeEq&&equalizer_.hasWetControls();
         const bool distortionBeforeHighpass=originalInserts&&recovered&&tiDistortion_.precedesOutputHighpass();
@@ -772,7 +771,11 @@ private:
         return importedTI_ && !expanded_ && !researchModels_ && baseSettings_.chorusType==6;
     }
     bool equalizerAdmitted()const {
-        return baseSettings_.ti2EqualizerRawValid || staticEqualizer_ || researchModels_ || (legacyModules_ & eqModule);
+        return ti2::equalizer::enabledBands(baseSettings_) &&
+            (baseSettings_.ti2EqualizerRawValid || staticEqualizer_ || researchModels_ || equalizerRouted());
+    }
+    bool equalizerRouted()const {
+        return baseSettings_.eqMidEnabled && (legacyModules_ & eqModule);
     }
     static constexpr unsigned bit(EffectModule module){return 1u<<static_cast<unsigned>(module);}
     bool admit(EffectModule module,bool enabled){

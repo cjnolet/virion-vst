@@ -1,9 +1,11 @@
 #include "../include/virion/engine.hpp"
+#include "../include/virion/preset_io.hpp"
 #include "../mpc/Virion/src/Visuals.hpp"
 #include <iostream>
 #include <fstream>
 #include <memory>
 #include <cstdlib>
+#include <sstream>
 
 namespace {
 void check(bool value,const char* text){if(!value){std::cerr<<"FAIL: "<<text<<'\n';std::exit(1);}}
@@ -59,20 +61,27 @@ void filterViewportEdges(const virion::ti2::FilterTables* tables=nullptr) {
     if(tables && !tables->hasFullVoiceSaturation)return;
     auto engine=std::make_unique<Engine>();
     if(tables)check(engine->setTI2FilterTables(*tables),"the viewport test uses the production coefficient tables");
-    constexpr int segments=filterPoints, shoulder=segments*5/6;
+    constexpr int segments=filterPoints;
     constexpr int previewFineStart=216, previewCoarseStride=12, previewFineStride=6;
     constexpr std::array cutoffs{20.,18000.,20480.};
     for(const double rate:{44100.,48000.}) {
         const auto frequency=[&](int point){return filterResponseFrequency(point,segments,rate);};
         check(frequency(0)>0 && frequency(0)<=5 && frequency(segments)>20480 && frequency(segments)<rate*.5,
               "the chart extends beyond both cutoff endpoints without exceeding Nyquist");
-        check(std::abs(frequency(shoulder)-.45*rate)<1e-8,
-              "the final part of the axis reserves room above the high cutoff");
+        check(frequency(segments*15/16)>18000,
+              "the upper cutoff has room left for its visible roll-off");
+        constexpr double step=1e-5;
+        const auto logFrequency=[&](double x){return std::log(filterResponseFrequencyAt(x,rate));};
+        const double atKnee=logFrequency(filterAxisKnee);
+        check(std::abs(((logFrequency(filterAxisKnee+step)-atKnee)-
+                        (atKnee-logFrequency(filterAxisKnee-step)))/step)<.001,
+              "frequency spacing changes smoothly into the upper chart");
         for(int point=1;point<=segments;++point) {
-            const int first=point<=shoulder?0:shoulder;
             const double ratio=frequency(point)/frequency(point-1);
-            check(ratio>1 && std::abs(ratio-frequency(first+1)/frequency(first))<1e-12,
-                  "each part of the filter axis advances in equal logarithmic intervals");
+            check(ratio>1,"frequency increases across the entire filter display");
+            if(point<=segments*filterAxisKnee)
+                check(std::abs(ratio-frequency(1)/frequency(0))<1e-12,
+                      "equal octaves use equal space through the main plot");
         }
 
         for(size_t index=0;index<(tables?cutoffs.size():cutoffs.size()-1);++index)
@@ -112,6 +121,39 @@ void filterViewportEdges(const virion::ti2::FilterTables* tables=nullptr) {
     }
 }
 
+void filterMotionExtrema() {
+    using namespace virion;
+    using namespace virion_visual;
+    constexpr auto bins=[] {
+        std::array<int,31> result{};
+        size_t index=0;
+        for(int bin=0;bin<216;bin+=12)result[index++]=bin;
+        for(int bin=216;bin<=filterPoints;bin+=6)result[index++]=bin;
+        return result;
+    }();
+    for(const double rate:{44100.,48000.})for(const bool notch:{false,true}) {
+        const auto mode=notch?FilterMode::notch:FilterMode::lowpass24;
+        const double cutoff=filterResponseFrequency(150,filterPoints,rate);
+        const auto level=[&](double bin) {
+            const double hz=filterResponseFrequencyAt(bin/filterPoints,rate);
+            return filterResponseLevel(response(mode,cutoff,notch?3.:10.,hz,rate));
+        };
+        std::array<double,bins.size()> samples{};
+        for(size_t i=0;i<bins.size();++i)samples[i]=level(bins[i]);
+        const auto extreme=[&]{return notch?*std::min_element(samples.begin(),samples.end()):
+                                          *std::max_element(samples.begin(),samples.end());};
+        const double before=extreme();
+        unsigned probes=0;
+        refineFilterMotion(samples,bins,notch,[&](double bin){++probes;return level(bin);});
+        const double after=extreme(),range=filterDbMax-filterDbMin;
+        check(probes>0 && probes<=10,"the motion view bounds its extra response evaluations");
+        check((notch?before-after:after-before)*range>6.,
+              "narrow peaks and notches stay visible between moving preview bins");
+        if(!notch)check(std::abs(after-level(150))*range<2.,
+                        "a moving LP24 resonance retains its measured peak height");
+    }
+}
+
 void effectiveFilterSlopes(const virion::ti2::FilterTables* tables=nullptr) {
     using namespace virion;
     if(tables && !tables->hasFullVoiceSaturation)return;
@@ -146,9 +188,11 @@ void effectiveFilterSlopes(const virion::ti2::FilterTables* tables=nullptr) {
         patch.filterCutoffLink=false;
         patch.cutoffHz=patch.cutoff2Hz=probe.cutoff;
         patch.resonanceQ=patch.resonance2Q=.707;
-        const auto compare=[&](FilterMode stored,FilterRouting routing,unsigned which,FilterMode shownMode) {
+        const auto compare=[&](FilterMode stored,FilterRouting routing,unsigned which,FilterMode shownMode,
+                               std::uint8_t overrides=0) {
             patch.filterRouting=routing;
             patch.filter1Mode=patch.filter2Mode=stored;
+            patch.filterSlopeOverrides=overrides;
             const auto settled=engine->settledFilterDisplay(patch,rate);
             const auto model=engine->staticFilterDisplay(settled,which,rate);
             check(model.recovered==(tables!=nullptr),"portable and routed TI2 slope probes use their intended engine backend");
@@ -175,9 +219,10 @@ void effectiveFilterSlopes(const virion::ti2::FilterTables* tables=nullptr) {
                 check(std::abs(displayed-independent)<2e-7*std::max(1.,independent),
                       "both octave probe points agree with the filter's independent time-domain response");
                 levels[bin]=20*std::log10(displayed);
-                check(levels[bin]>virion_visual::filterDbMin && levels[bin]<virion_visual::filterDbMax,
-                      "the octave probe samples fall within the visible dB range");
             }
+            const double shoulder=levels[probe.highpass?1:0];
+            check(shoulder>virion_visual::filterDbMin && shoulder<virion_visual::filterDbMax,
+                  "the stopband shoulder is visible before the deep attenuation clips at the plot floor");
             const double slope=(probe.highpass?1.:-1.)*(levels[1]-levels[0]);
             const double nominal=shownMode==probe.deep?24.:12.;
             check(std::abs(slope-nominal)<2.5,
@@ -201,6 +246,42 @@ void effectiveFilterSlopes(const virion::ti2::FilterTables* tables=nullptr) {
             compare(probe.shallow,FilterRouting::serial6,0,probe.deep);
             compare(probe.shallow,FilterRouting::serial6,1,probe.shallow);
         }
+        compare(probe.shallow,FilterRouting::serial6,0,probe.shallow,1);
+        compare(probe.deep,FilterRouting::serial,0,probe.deep,1);
+        compare(probe.deep,FilterRouting::serial6,1,probe.deep,2);
+        compare(probe.shallow,FilterRouting::serial6,1,probe.shallow,2);
+        compare(probe.shallow,FilterRouting::serial6,0,probe.deep,2);
+        compare(probe.deep,FilterRouting::serial,0,tables?probe.shallow:probe.deep,2);
+    }
+}
+
+void filterSlopePresetState() {
+    using namespace virion;
+    Patch original;
+    original.filterRouting=FilterRouting::serial6;
+    original.filter1Mode=FilterMode::lowpass12;
+    original.filter2Mode=FilterMode::highpass24;
+    auto explicitSlopes=original;
+    explicitSlopes.filterSlopeOverrides=3;
+    check(!samePatch(original,explicitSlopes),"explicit filter slopes participate in patch identity");
+
+    for(const auto write:{savePreset,saveSparsePreset}) {
+        std::ostringstream output;
+        check(write(output,explicitSlopes),"explicit filter slopes save in both preset encodings");
+        std::istringstream encoded(output.str());
+        Patch restored;
+        check(loadPreset(encoded,restored) && restored.filterSlopeOverrides==3 &&
+              restored.filterRouting==original.filterRouting && restored.filter1Mode==original.filter1Mode &&
+              restored.filter2Mode==original.filter2Mode,"preset recall retains each slope and the routing");
+
+        auto withoutOverride=output.str();
+        const std::string overrideLine="filterSlopeOverrides 3\n";
+        const auto position=withoutOverride.find(overrideLine);
+        check(position!=std::string::npos,"the saved preset explicitly stores the filter slope overrides");
+        withoutOverride.erase(position,overrideLine.size());
+        std::istringstream previous(withoutOverride);
+        check(loadPreset(previous,restored) && restored.filterSlopeOverrides==0,
+              "presets without an override return to the automatic slope");
     }
 }
 
@@ -289,7 +370,9 @@ void configuredResponses(const virion::ti2::FilterTables* tables=nullptr) {
 int main(int argc,char** argv) {
     configuredResponses();
     effectiveFilterSlopes();
+    filterSlopePresetState();
     filterViewportEdges();
+    filterMotionExtrema();
     if(argc==2) {
         std::ifstream input(argv[1]);auto tables=std::make_unique<virion::ti2::FilterTables>();
         check(virion::ti2::loadFilterTables(input,*tables) && tables->hasAnalog,"actual filter response resource loads");

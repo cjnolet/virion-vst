@@ -172,6 +172,7 @@ inline bool samePatch(const Patch& a,const Patch& b) {
         detail::patchValueEqual(a.ti2AmplitudeVelocityDepth,b.ti2AmplitudeVelocityDepth) &&
         detail::patchValueEqual(a.filter1Mode,b.filter1Mode) &&
         detail::patchValueEqual(a.filter2Mode,b.filter2Mode) &&
+        detail::patchValueEqual(a.filterSlopeOverrides,b.filterSlopeOverrides) &&
         detail::patchValueEqual(a.cutoff2Hz,b.cutoff2Hz) &&
         detail::patchValueEqual(a.resonance2Q,b.resonance2Q) &&
         detail::patchValueEqual(a.filterRouting,b.filterRouting) &&

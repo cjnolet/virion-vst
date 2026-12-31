@@ -18,16 +18,30 @@ public:
     void prepare(double rate)noexcept {rate_=rate;reset();}
     void reset()noexcept {
         state_={};state_.X(0x37)=state_.Y(0x37)=state_.Y(0x3d)=0x400000;
-        scratch_={};plan_={};index_=0;started_=wetWork_=false;
+        scratch_={};plan_={};index_=0;started_=wetWork_=replan_=false;
     }
     void setBase(const EffectsSettings& settings,bool research)noexcept {
         native_=settings.ti2EqualizerRawValid;research_=research;
-        for(unsigned i=0;i<7;++i)raw_[i]=Word(parameter(settings,i)*65536u);
+        const unsigned bands=enabledBands(settings);
+        if(bands!=enabledBands_) {
+            if(!bands)reset();
+            else if(native_) {
+                // A band bypass clears only its own history and takes effect
+                // on the next sample without restarting the vector clock.
+                const unsigned disabled=enabledBands_&~bands;
+                if(disabled&lowBand)clearHistory(0x39,2);
+                if(disabled&midBand)clearHistory(0x3f,4);
+                if(disabled&highBand)clearHistory(0x3b,2);
+                replan_=true;
+            }
+            enabledBands_=bands;
+        }
+        for(unsigned i=0;i<7;++i)raw_[i]=Word(processingParameter(settings,i)*65536u);
         effective_=raw_;
     }
     void setMatrix(const std::array<double,128>& offsets,bool active)noexcept {
         effective_=raw_;
-        if(active)for(unsigned i=0;i<3;++i) {
+        if(active && (enabledBands_&midBand))for(unsigned i=0;i<3;++i) {
             const auto offset=bounded(offsets[117+i],-1.,1.,0.);
             effective_[2+i]=Word(std::clamp(std::llround(raw_[2+i]+8388608.*offset),0LL,0x7fffffLL));
         }
@@ -48,16 +62,18 @@ public:
     const Scratch& scratch()const noexcept{return scratch_;}
     const std::array<Word,7>& controls()const noexcept{return effective_;}
     bool supports(const EffectsSettings& settings)const noexcept {
+        if(!enabledBands(settings))return true;
         if(!tables_)return !wet(settings);
         State candidate=state_;
         original::WriteJournal writes;
         for(unsigned i=0;i<7;++i)
-            if(original::receive(candidate,tables_->original,parameterOrdinals[i],Word(parameter(settings,i)*65536u),writes)!=original::Status::applied)return false;
+            if(original::receive(candidate,tables_->original,parameterOrdinals[i],Word(processingParameter(settings,i)*65536u),writes)!=original::Status::applied)return false;
         return bool(equalizer::prepare(candidate,tables_->original,tables_->rateOffset,true));
     }
     std::optional<virion::Stereo> process(virion::Stereo input)noexcept {
         wetWork_=false;
         if(!native_)return {};
+        if(!enabledBands_)return input;
         if(!eligible()) {
             if(!requiresOriginalProcessing())return input;
             return {};
@@ -68,14 +84,14 @@ public:
             if(requiresOriginalProcessing())return {};
             return input;
         }
-        if(!index_) {
+        if(!index_ || replan_) {
             auto candidate=state_;
             original::WriteJournal writes;
             for(unsigned i=0;i<7;++i)
                 if(original::receive(candidate,tables_->original,parameterOrdinals[i],effective_[i],writes)!=original::Status::applied)return {};
             const auto plan=equalizer::prepare(candidate,tables_->original,tables_->rateOffset,true,scratch_);
             if(!plan)return {};
-            state_=candidate;plan_=*plan;started_=true;
+            state_=candidate;plan_=*plan;started_=true;replan_=false;
         }
         const auto output=step(state_,plan_,{busWord(input.left),busWord(input.right)});
         index_=(index_+1)%64;
@@ -88,10 +104,13 @@ public:
         return Word(std::clamp(std::llround(sample*8388608.),-8388608LL,8388607LL));
     }
 private:
+    void clearHistory(unsigned first,unsigned count)noexcept {
+        for(unsigned offset=0;offset<count;++offset)state_.X(first+offset)=state_.Y(first+offset)=0;
+    }
     std::optional<Tables> tables_{};
     State state_{};Scratch scratch_{};Plan plan_{};
     std::array<Word,7> raw_{{0x400000,0,0x400000,0,0,0x400000,0}},effective_=raw_;
-    double rate_=48000.;unsigned index_=0;
-    bool native_=false,research_=false,started_=false,wetWork_=false;
+    double rate_=48000.;unsigned index_=0,enabledBands_=lowBand|midBand|highBand;
+    bool native_=false,research_=false,started_=false,wetWork_=false,replan_=false;
 };
 } // namespace virion::ti2::equalizer
