@@ -103,7 +103,6 @@ def build(c, *, native_tabs):
         graph_x = x + 10
         d.rounded_rectangle((graph_x, PLOT_Y, graph_x + PLOT_WIDTH, PLOT_Y + PLOT_HEIGHT),
                             radius=3, fill='#18191d')
-        mpc_filter_panels.draw_response_grid(d, graph_x, PLOT_Y, PLOT_WIDTH, PLOT_HEIGHT, FILTER_LINE_WIDTH)
         visible_height = mpc_filter_panels.response_viewport_height(PLOT_HEIGHT, FILTER_LINE_WIDTH)
         for layer, bank in enumerate((None, 0, 1)):
             curves = []

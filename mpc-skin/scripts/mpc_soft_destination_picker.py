@@ -1,6 +1,7 @@
 """Settings destination picker using the preset browser's list and keyboard."""
 
 from PIL import Image
+import mpc_settings_view
 
 from mpc_extra_panels import (
     KEYBOARD_FOOTER_BOUNDS, PRESET_LIST_ROWS, PRESET_ROW_HEIGHT, PRESET_ROW_TOUCH_FACE, PRESET_ROW_WIDTH,
@@ -12,19 +13,10 @@ from mpc_extra_panels import (
 FIELD_FACE='soft-destination-field.png'
 SEARCH_HIT_FACE='soft-destination-search.png'
 LIST_Y=136
-MODE_STEPS=3
 
 
 def _handle(c,field):
     return f'Parameter {c.byid["ui.softDestinationPicker."+field]}'
-
-
-def _mode(c,value):
-    return f'IndexedEnabling/{value}/{MODE_STEPS}/{_handle(c,"mode")}'
-
-
-def closed(c):
-    return _mode(c,0)
 
 
 def assets(out):
@@ -54,8 +46,7 @@ def opener(c,slot,left,destination):
 def build(c):
     ui=c.ui
     command=_handle(c,'command')
-    list_gate=_mode(c,1)
-    keyboard_gate=_mode(c,2)
+    list_gate=mpc_settings_view.gate(c,2)
 
     def component(name,kind,bounds,*,gate=None):
         return ui.entry(name,kind,ui.obj(('version',1),('handleName','Data')),
@@ -118,10 +109,8 @@ def build(c):
         c.label('Destination picker title','SOFT KNOB DESTINATION','16 10 940 56',28,'fff4f3ef'),
         *button('Close destination picker','CLOSE',5,'1026 10 194 60','preset-key-194-60.png'),
         component('Destination search field','SoftDestinationSearchField','0 74 1232 48'),
-        component('Destination results','SoftDestinationRows',f'0 {LIST_Y} 1232 {PRESET_SCROLL_HEIGHT}',gate=list_gate),
-        component('Destination keyboard','SoftDestinationKeyboard','0 126 1232 390',gate=keyboard_gate),
+        mpc_settings_view.panel(c,'Destination results','SoftDestinationRows',f'0 {LIST_Y} 1232 {PRESET_SCROLL_HEIGHT}',2),
+        mpc_settings_view.panel(c,'Destination keyboard','SoftDestinationKeyboard','0 126 1232 390',3),
     ],[],background='ff141517')
-    # Use the same discrete mode scale as the closed gate on SETTINGS.
-    # A nonzero value that still rounds to Closed must never cover the page.
-    c.children.append(component('Soft Knob destination picker','SoftDestinationPicker','24 88 1232 540',
-                                gate=f'RangedEnabling/1/2/{MODE_STEPS}/{_handle(c,"mode")}'))
+    c.children.append(mpc_settings_view.panel(c,'Soft Knob destination picker','SoftDestinationPicker',
+                                              '24 88 1232 540',2,3))

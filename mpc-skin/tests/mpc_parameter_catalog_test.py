@@ -150,6 +150,7 @@ class ParameterCatalogTests(unittest.TestCase):
         destination_picker={index for identity,index in by_id.items() if identity.startswith('ui.softDestinationPicker.')}
         self.assertEqual(len(destination_picker),11)
         eq_response={index for identity,index in by_id.items() if identity.startswith('visual.eq.')}
+        preset_steppers=[by_id['browser.next'],by_id['browser.previous']]
         for grouped in (True,False):
             with self.subTest(grouped=grouped):
                 links=read(skins/'Q-Links.json')
@@ -161,8 +162,12 @@ class ParameterCatalogTests(unittest.TestCase):
                 if grouped:
                     self.assertEqual(len(bound),len(mapping))
                     appended=row_categories+favorite_controls+category_selection
-                    self.assertEqual(set(mapping[-len(eq_response):]),eq_response)
-                    before_eq=mapping[:-len(eq_response)]
+                    latest_additions=preset_steppers+[by_id[identity] for identity in
+                        ('visual.settings.view','visual.filter0.response','visual.filter1.response')]
+                    self.assertEqual(mapping[-len(latest_additions):],latest_additions)
+                    before_steppers=mapping[:-len(latest_additions)]
+                    self.assertEqual(set(before_steppers[-len(eq_response):]),eq_response)
+                    before_eq=before_steppers[:-len(eq_response)]
                     self.assertEqual(set(before_eq[-len(destination_picker):]),destination_picker)
                     before_destinations=before_eq[:-len(destination_picker)]
                     self.assertEqual(set(before_destinations[-len(category_editor):]),category_editor)
@@ -206,18 +211,54 @@ class ParameterCatalogTests(unittest.TestCase):
                 picker,=(node for node in matrix_nodes if dict(node['componentData'])['type']=='MatrixChoicePicker')
                 def handle(identity):
                     return f'Parameter {mapping.index(by_id[identity])}'
+
+                def remaps(node):
+                    return {pair['key']:pair['value']
+                            for pair in map(dict,dict(node['handle remapping'])['map'])}
+
+                def gates(node):
+                    return set(dict(node['bounds']).get('additionalInvalidatingHandles',[]))
+
                 confirm=handle('ui.choice.shared.confirm')
                 cursor_handle=handle('ui.choice.shared.cursor')
-                self.assertEqual(dict(picker['bounds'])['additionalInvalidatingHandles'],
-                                 [f'RangedEnabling/2/3/4/{handle("ui.choice.shared.open")}'])
+                mode=handle('ui.choice.shared.open')
+                count=handle('ui.choice.shared.count')
+                list_gate=f'IndexedEnabling/2/4/{mode}'
+                keyboard_gate=f'IndexedEnabling/3/4/{mode}'
+                picker_strings={dict(entry)['key']:dict(entry)['value'] for entry in replacements}
+                self.assertEqual(picker_strings.get(mode),['Closed','Options','Matrix list','Matrix search'])
+                self.assertEqual(picker_strings.get(count),[str(i) for i in range(11)])
+                self.assertEqual(gates(picker),{f'RangedEnabling/2/3/4/{mode}'})
+                self.assertEqual(remaps(picker),{'Data':cursor_handle})
+                picker_children={dict(dict(node)['componentData'])['name']:dict(node)
+                                 for node in definitions['MatrixChoicePicker']['componentsData']}
+                for name,expected in (
+                        ('Matrix choice scrollbar',{list_gate,f'RangedEnabling/8/10/11/{count}'}),
+                        ('No matrix choice matches',{list_gate,f'IndexedEnabling/0/11/{count}'}),
+                        ('Matrix keyboard',{keyboard_gate})):
+                    self.assertEqual(gates(picker_children[name]),expected)
+                self.assertEqual(remaps(picker_children['Matrix keyboard']),{'Data':keyboard_gate})
+                # Native rows have their own real handles and list gate, so a
+                # separate unbound container cannot hide every valid row.
+                for name,definition in definitions.items():
+                    if name.startswith('MatrixChoice'):
+                        for node in map(dict,definition['componentsData']):
+                            self.assertFalse(any(key==value for key,value in remaps(node).items()),name)
                 for row in range(7):
+                    row_target=handle(f'ui.choice.shared.row{row}')
+                    node=picker_children[f'Matrix choice row {row+1}']
+                    self.assertEqual(dict(node['componentData'])['type'],f'MatrixChoiceRow{row}')
+                    self.assertEqual(remaps(node),{'Data':cursor_handle})
+                    self.assertEqual(gates(node),{list_gate,f'NonZero/{row_target}'})
                     definition=definitions[f'MatrixChoiceRow{row}']
                     actions={dict(action)['onAction']:dict(action)['handleName'] for action in definition['actions']}
                     self.assertEqual(actions,{'Mouse Down':handle(f'browser.select.{row}'),
                                               'Double Click':handle(f'browser.load.{row}'),
                                               'Enter Pressed':confirm})
-                    value,=(dict(dict(node)['componentData']) for node in definition['componentsData']
+                    value_node,=(dict(node) for node in definition['componentsData']
                             if dict(dict(node)['componentData'])['name']=='Matrix choice name')
+                    self.assertEqual(remaps(value_node),{'Data':row_target})
+                    value=dict(value_node['componentData'])
                     text_style=dict(dict(value['data'])['textStyle'])
                     self.assertGreaterEqual(dict(text_style['font'])['height'],28)
                 self.assertEqual({dict(action)['handleName'] for action in definitions['MatrixChoiceSelect']['actions']},{confirm})

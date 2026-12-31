@@ -30,7 +30,7 @@ is updated when present and is never manufactured for a portable patch.
 
 Eight appended readonly, host-hidden, storage-only metadata records retain the
 native validity flag and seven coordinates. Their canonical MPC indices are
-6489–6496. They consume no compact control aliases. The preceding6489 indices
+6492–6499. They consume no compact control aliases. The preceding6492 indices
 and existing alias assignments remain unchanged. MPC snapshots and canonical
 save projections carry the metadata. Legacy states omitting the entire group
 load; partial groups or invalid values reject atomically.
@@ -79,8 +79,10 @@ before opening the output.
 
 Private receipts retain source/resource hashes, commands, scalar results,
 failures and scratch cleanup; firmware-derived resources remain ignored.
-The [public scalar validation record](../validation/ti2-native-equalizer-controls.json)
-identifies the final source hashes, passing cohorts and incomplete overall gate.
+The [original component record](../validation/ti2-native-equalizer-controls.json)
+retains the pre-merge source hashes and cohorts. The
+[merge validation](../validation/ti2-native-equalizer-main-merge.json) records
+the integrated sources, parameter compatibility and incomplete overall gate.
 
 - Stream checks compare1024 retained vectors, all896 raw input coordinates,
   fractional edits, enable transitions, exact audio/PART/scratch and processing
@@ -112,8 +114,8 @@ captured arrays were deleted after receipts were saved.
 
 ## Integration with the current MPC editor
 
-The merge preserves the6489 canonical IDs and compact aliases published by
-`138e64b`. The eight storage-only EQ records append at6489–6496. The new EQ
+The merge preserves the6492 canonical IDs and compact aliases published by
+`b16ff77`. The eight storage-only EQ records append at6492–6499. The new EQ
 response page and its three drag controls remain available; their gestures
 now write original0–127 coordinates. The response uses coefficients from the
 original word processor and the same immutable private resource as audio,

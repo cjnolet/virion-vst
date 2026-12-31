@@ -6210,6 +6210,103 @@ void testArpVelocityKnobEcho() {
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
 }
 
+void testColdSoftKnobPresetSteppers() {
+    using namespace virion_ti_soft;
+    CachedHost host;
+    auto* effect=createVirionEffect(nullptr);
+    check(effect && effect->numParams<kParamCount,"the cold preset stepper uses the compact MPC bindings");
+    auto& plugin=*static_cast<Virion*>(effect->object);
+    effect->user=&host;plugin.host_=&CachedHost::callback;
+    host.headerUsesIndexedName=plugin.usesFactoryPresetFiles();
+    for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin.getNormalised(index));
+    host.checkMainBindingsOnHeader.store(true);
+    plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
+
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    const auto wait=[&](auto ready) {
+        for(int tick=0;tick<1500;++tick) {
+            effect->processReplacing(effect,nullptr,outputs,32);
+            if(ready())return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return false;
+    };
+    std::array<int,count> physical{};
+    for(int slot=0;slot<count;++slot)physical[size_t(slot)]=plugin.hostParameter(knob(slot));
+    const auto checkMain=[&] {
+        check(!plugin.getBool(kUIBrowserOpenIndex) && plugin.getInt(kUIPageIndex)==0,
+              "stepping leaves the cold MAIN view and closed preset list in place");
+        for(int slot=0;slot<count;++slot) {
+            const int index=physical[size_t(slot)];
+            check(index>=0 && plugin.hostParameter(knob(slot))==index && plugin.canonicalHostParameter(index)==knob(slot),
+                  "each MAIN Soft Knob keeps its original compact host parameter");
+            char name[64]{};
+            VstParameterProperties properties{};
+            effect->dispatcher(effect,effGetParamName,index,0,name,0);
+            check(effect->dispatcher(effect,effGetParameterProperties,index,0,&properties,0)==1 &&
+                  std::string_view(name)==hostNames[size_t(slot)] &&
+                  std::string_view(properties.label)==hostNames[size_t(slot)],
+                  "each MAIN Q-Link retains its Soft Knob name and properties");
+        }
+    };
+
+    VirionPresetLibrary library;library.load();
+    auto order=library.categories[0];
+    std::stable_sort(order.begin(),order.end(),[&](int left,int right) {
+        return VirionPresetLibrary::searchTitle(library.entries[size_t(left)])<
+               VirionPresetLibrary::searchTitle(library.entries[size_t(right)]);
+    });
+    const int initial=plugin.currentProgram();
+    const auto starting=std::find(order.begin(),order.end(),initial);
+    check(order.size()>=3 && starting!=order.end(),"the cold preset belongs to a sortable factory list");
+    int position=int(starting-order.begin());
+    const int size=int(order.size());
+    checkMain();
+    const auto step=[&](int command,int delta) {
+        const int button=plugin.hostParameter(command);
+        check(button>=0 && !effect->dispatcher(effect,effCanBeAutomated,button,0,nullptr,0),
+              "preset steppers are published momentary UI commands with automation disabled");
+        const auto priorRefreshes=host.rebuilds.load();
+        position=(position+size+delta)%size;
+        const int program=order[size_t(position)];
+        const auto title=host.headerUsesIndexedName?plugin.filePresetTitle(program):plugin.presetName(program);
+        const auto expected=std::make_pair(host.headerUsesIndexedName?0:plugin.presetHostSlot(program),
+                                           title.substr(0,kVstMaxProgNameLen));
+        effect->setParameter(effect,button,1.f);
+        check(effect->getParameter(effect,button)==0.f,"the command resets for the next touch");
+        if(!wait([&]{return plugin.currentProgram()==program && host.rebuilds.load()>priorRefreshes;})) {
+            std::cerr<<"Preset step "<<delta<<": expected program "<<program<<", got "<<plugin.currentProgram()
+                     <<", header refresh count "<<priorRefreshes<<" -> "<<host.rebuilds.load()<<'\n';
+            check(false,"one step loads the adjacent preset and refreshes the native header");
+        }
+        check(host.rebuilds.load()==priorRefreshes+1 && host.header()==expected &&
+              host.headerWithStaleMainBindings.load()==0,
+              "the native header refresh sees the exact preset and current MAIN Soft Knob readouts");
+        checkMain();
+    };
+    // Send the first tap before processing audio or switching tabs.
+    step(kBrowserNextIndex,1);step(kBrowserNextIndex,1);
+    step(kBrowserPreviousIndex,-1);step(kBrowserPreviousIndex,-1);
+
+    auto saved=parameterPrefixState(plugin,kBrowserCurrentIndex+1);
+    const auto& oldCommand=plugin.param(kBrowserNextIndex).id;
+    const auto record=std::search(saved.begin(),saved.end(),oldCommand.begin(),oldCommand.end());
+    check(record!=saved.end() && saved.end()-record>=std::ptrdiff_t(oldCommand.size()+2*sizeof(float)),
+          "the legacy chunk contains the old Next command record");
+    const std::array<float,2> pressed{{1.f,1.f}};
+    std::memcpy(&*(record+std::ptrdiff_t(oldCommand.size())),pressed.data(),sizeof(pressed));
+    const int refreshes=host.rebuilds.load();
+    check(effect->dispatcher(effect,effSetChunk,0,VstIntPtr(saved.size()),saved.data(),0)==1,
+          "the host accepts a legacy project containing a pressed preset stepper");
+    const auto quiet=std::chrono::steady_clock::now()+std::chrono::milliseconds(250);
+    check(wait([&]{return std::chrono::steady_clock::now()>=quiet;}) &&
+          plugin.currentProgram()==initial && host.rebuilds.load()==refreshes,
+          "restoring a saved command cannot replay the preset step or refresh the header");
+    checkMain();
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+    std::cout<<"PASS: cold MAIN preset steppers retain all three Soft Knob bindings and update the native header\n";
+}
+
 void testSoftKnobBrowserRecall() {
     using namespace virion_ti_soft;
     constexpr int slot=1;
@@ -7155,7 +7252,7 @@ void testCompactHostParameters() {
     checkCategoryReadback(kBrowserCategoryCursorRowIndex);
     for(const auto* rows:{&kBrowserCategoryRows,&kBrowserCategoryCheckedRows})
         for(const int index:*rows)checkCategoryReadback(index);
-    for(const int index:{kBrowserCategoryIndex,kBrowserPageIndex,kBrowserPreviousIndex,kBrowserNextIndex,kBrowserCommandIndex})
+    for(const int index:{kBrowserCategoryIndex,kBrowserPageIndex,kBrowserCommandIndex})
         check(plugin.hostParameter(index)<0,"legacy category and paging actions remain internal");
 
     // This is the SDK's old ID-based state format without appended parameters.
@@ -7459,6 +7556,209 @@ void testPresetMenuOrder() {
     std::cout<<"PASS: all256 final category-prefixed host names sorted, exact patch fields, menu readback, state and bounds\n";
 }
 
+void testSettingsView() {
+    CachedHost host;
+    auto* effect=createVirionEffect(nullptr);
+    check(effect,"Settings uses a valid published MPC parameter map");
+    auto& plugin=*static_cast<Virion*>(effect->object);
+    effect->user=&host;plugin.host_=&CachedHost::callback;
+    const auto physical=[&](int canonical) {
+        const int index=plugin.hostParameter(canonical);
+        check(index>=0 && plugin.canonicalHostParameter(index)==canonical,"Settings control resolves through the MPC map");
+        return index;
+    };
+    const auto write=[&](int canonical,int value) {
+        effect->setParameter(effect,physical(canonical),plugin.param(canonical).toNormalised(float(value)));
+    };
+    const int view=physical(kSettingsViewIndex);
+    check(!effect->dispatcher(effect,effCanBeAutomated,view,0,nullptr,0),
+          "the Settings page view is an output, excluded from automation");
+    const auto wait=[](auto condition) {
+        for(int tick=0;tick<1500;++tick) {
+            if(condition())return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return false;
+    };
+    const auto expectView=[&](int state,const char* message) {
+        const float normal=plugin.param(kSettingsViewIndex).toNormalised(float(state));
+        check(wait([&]{return effect->getParameter(effect,view)==normal &&
+                             host.values[kSettingsViewIndex].load()==normal;}),message);
+    };
+    const auto staleReadouts=[&] {
+        write(kSettingsViewIndex,7);
+        write(kSoftKnobNameDraftIndex,1048575);
+        // Some compact maps omit the old modal readouts once no skin uses them.
+        for(const auto index:{kSoftDestinationPickerMode,kPresetCategoryEditorMode})
+            if(plugin.hostParameter(index)>=0)write(index,index==kSoftDestinationPickerMode?2:4);
+    };
+    const auto rename=[&](int key){write(kSoftKnobNameCommandIndex,key);};
+    const auto destinations=[&](int key){write(kSoftDestinationPickerCommand,key);};
+    const auto categories=[&](int key){write(kPresetCategoryEditorCommand,key);};
+
+    staleReadouts();
+    rename(1);destinations(2);destinations(4);
+    categories(VirionPresetCategoryEditor::openManage);categories(VirionPresetCategoryEditor::openAdd);
+    const auto coldTick=plugin.visualWorkerTick();
+    check(wait([&]{return plugin.visualWorkerTick()>=coldTick+3;}) &&
+          effect->getParameter(effect,view)==0.f,
+          "cold host setter traffic cannot open a Settings editor before prepare");
+    plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
+    expectView(0,"first Settings starts with its control surface visible");
+    staleReadouts();
+    expectView(0,"stale readout writes cannot open a Settings editor");
+
+    rename(1);expectView(1,"tapping a Soft Knob name opens just the rename keyboard");
+    const int draft=physical(kSoftKnobNameDraftIndex);
+    const float before=effect->getParameter(effect,draft);
+    check(before>0,"the rename keyboard owns a live draft");
+    write(kSoftKnobNameDraftIndex,0);
+    check(effect->getParameter(effect,draft)==before,"host writes cannot change the active rename draft");
+    rename(27);expectView(0,"Cancel restores the Settings controls");
+    rename(2);expectView(1,"the rename keyboard can open again");
+    rename(127);rename('Q');rename(13);expectView(0,"Save closes the rename keyboard");
+
+    destinations(1);expectView(2,"destination search opens on the results list");
+    destinations(4);expectView(3,"tapping search opens only the destination keyboard");
+    destinations(13);expectView(2,"Done returns to the destination results");
+    destinations(5);expectView(0,"closing the destination list restores the Settings controls");
+    categories(VirionPresetCategoryEditor::openManage);expectView(6,"the category manager displays its list");
+    categories(VirionPresetCategoryEditor::openAdd);expectView(7,"adding a category opens only its name keyboard");
+    categories(VirionPresetCategoryEditor::cancel);expectView(6,"canceling the name returns to the category list");
+    categories(VirionPresetCategoryEditor::cancel);expectView(0,"closing categories restores the Settings controls");
+
+    destinations(3);expectView(2,"prepare the open-list reset case");
+    plugin.reset();expectView(0,"reset closes the Settings editor");
+    // An old ID-keyed chunk can contain command presses and renderer readouts.
+    auto saved=parameterPrefixState(plugin,kParamCount);
+    const auto staleRecord=[&](int canonical,int value) {
+        const auto& id=plugin.param(canonical).id;
+        const auto field=std::search(saved.begin(),saved.end(),id.begin(),id.end());
+        const std::array<float,2> values{{float(value),plugin.param(canonical).toNormalised(float(value))}};
+        check(field!=saved.end() && saved.end()-field>=std::ptrdiff_t(id.size()+sizeof(values)),
+              "the legacy project fixture contains each stale Settings field");
+        const auto offset=field+std::ptrdiff_t(id.size());
+        std::memcpy(&*offset,values.data(),sizeof(values));
+    };
+    staleRecord(kSoftKnobNameCommandIndex,3);staleRecord(kSoftKnobNameDraftIndex,1048575);
+    staleRecord(kSoftDestinationPickerCommand,2);staleRecord(kSoftDestinationPickerMode,2);
+    staleRecord(kPresetCategoryEditorCommand,VirionPresetCategoryEditor::openManage);
+    staleRecord(kPresetCategoryEditorMode,VirionPresetCategoryEditor::add);staleRecord(kSettingsViewIndex,7);
+    rename(3);expectView(1,"prepare the open-keyboard project recall case");
+    check(effect->dispatcher(effect,effSetChunk,0,VstIntPtr(saved.size()),saved.data(),0)==1,
+          "the MPC restores a legacy project with stale Settings fields");
+    expectView(0,"project recall closes the current keyboard and ignores saved editor state");
+    const auto restoredTick=plugin.visualWorkerTick();
+    check(wait([&]{return plugin.visualWorkerTick()>=restoredTick+3;}) &&
+          effect->getParameter(effect,view)==0.f && host.values[kSettingsViewIndex].load()==0.f,
+          "restored command fields cannot reopen a Settings editor on later worker ticks");
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+    std::cout<<"PASS: MPC Settings body, editor views, cold setters, reset and project recall\n";
+}
+
+void testFilterResponseSlope() {
+    using namespace virion;
+    CachedHost host;
+    auto* effect=createVirionEffect(nullptr);
+    check(effect && effect->numParams<kParamCount,"filter slopes use the compact MPC host profile");
+    auto& plugin=*static_cast<Virion*>(effect->object);
+    effect->user=&host;plugin.host_=&CachedHost::callback;
+
+    constexpr double cutoff=750,rate=48000;
+    Patch patch;
+    patch.ti2ClassicFilters=false;
+    patch.filter1Mode=patch.filter2Mode=FilterMode::lowpass12;
+    patch.cutoffHz=patch.cutoff2Hz=cutoff;
+    patch.resonanceQ=patch.resonance2Q=std::sqrt(.5);
+    loadPatchFixture(plugin,valuesForPatch(patch));
+    const auto physical=[&](int canonical) {
+        const int slot=plugin.hostParameter(canonical);
+        check(slot>=0 && plugin.canonicalHostParameter(slot)==canonical,
+              "filter response controls resolve through their advertised host indices");
+        return slot;
+    };
+    const auto write=[&](int canonical,float value) {
+        effect->setParameter(effect,physical(canonical),plugin.param(canonical).toNormalised(value));
+    };
+    write(kEngineThreadIndex,0);
+    const int slope=kFilterResponseParameters[0];
+    const int slopeHost=physical(slope);
+    check(!effect->dispatcher(effect,effCanBeAutomated,slopeHost,0,nullptr,0),
+          "the filter slope is a readout rather than an automation target");
+    plugin.internalSetSampleRate(rate);plugin.internalSetBlockSize(32);plugin.internalResume();
+
+    constexpr std::array points{0,48,144,192,216,240,276,288};
+    const auto sample=[&](unsigned filter,int point) {
+        const int index=virion_native_graph::parameter(3+int(filter),point);
+        physical(index);
+        return host.values[size_t(index)].load();
+    };
+    const auto cachedSlope=[&](int index) {
+        return int(plugin.param(index).toPlain(host.values[size_t(index)].load()));
+    };
+    const auto expect=[&](FilterMode shape,unsigned sections,const char* label) {
+        bool ready=false;
+        for(unsigned tick=0;tick<3000;++tick) {
+            if(plugin.visualsReady() && host.values[kNativeFilterFrameIndex].load()==0.f &&
+               cachedSlope(slope)==int(shape) &&
+               host.parameterCallbacks[virion_native_graph::parameter(3,points.front())].load()) {
+                ready=true;break;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        check(ready,"the native host receives the slope and a settled detail frame");
+        char name[32]{};
+        effect->dispatcher(effect,effGetParamDisplay,slopeHost,0,name,0);
+        check(std::string_view(name)==label && cachedSlope(kFilterResponseParameters[1])==int(FilterMode::lowpass12),
+              "the MPC label follows Filter 1's active slope while Filter 2 stays at 12 dB/oct");
+        const bool highpass=shape==FilterMode::highpass12 || shape==FilterMode::highpass24;
+        const double currentCutoff=plugin.get(kFilterBaseCutoffParameters[0]);
+        for(const int point:points) {
+            const double hz=virion_visual::filterResponseFrequency(point,virion_visual::filterPoints,rate);
+            const double warpedRatio=std::tan(pi*hz/rate)/std::tan(pi*currentCutoff/rate);
+            const double ratio=highpass?1./warpedRatio:warpedRatio;
+            // A Butterworth section has power gain 1/(1+r^4). Serial 6
+            // doubles its dB attenuation without changing the graph scale.
+            const double db=-10.*sections*std::log10(1.+std::pow(ratio,4.));
+            const double expected=std::clamp((db-virion_visual::filterDbMin)/
+                (virion_visual::filterDbMax-virion_visual::filterDbMin),0.,1.);
+            const float published=sample(0,point);
+            if(std::abs(published-expected)>=1./(virion_native_graph::levels-1)) {
+                std::cerr<<"Filter mode "<<int(shape)<<" at "<<hz<<" Hz: plotted "<<published
+                         <<", expected "<<expected<<'\n';
+                check(false,"the compact host's plotted points match the active filter shape and section count");
+            }
+        }
+    };
+
+    expect(FilterMode::lowpass12,1,"12 dB/oct");
+    const float lowpass12=sample(0,192);
+    const float second=sample(1,192);
+    write(kFilterRoutingIndex,float(FilterRouting::serial6));
+    expect(FilterMode::lowpass24,2,"24 dB/oct");
+    check(lowpass12-sample(0,192)>.1f && sample(1,192)==second,
+          "Serial 6 steepens Filter 1's stopband while the portable Filter 2 response stays fixed");
+
+    write(kFilterModeParameters[0],float(FilterMode::highpass12));
+    expect(FilterMode::highpass24,2,"24 dB/oct");
+    write(kFilterRoutingIndex,float(FilterRouting::serial));
+    expect(FilterMode::highpass12,1,"12 dB/oct");
+    write(slope,float(FilterMode::lowpass24));
+    expect(FilterMode::highpass12,1,"12 dB/oct");
+
+    write(kFilterModeParameters[0],float(FilterMode::lowpass12));
+    write(kFilterBaseCutoffParameters[0],20);
+    expect(FilterMode::lowpass12,1,"12 dB/oct");
+    check(sample(0,0)-sample(0,48)>.04f,"minimum cutoff retains its passband and roll-off on the compact plot");
+    write(kFilterBaseCutoffParameters[0],18000);
+    expect(FilterMode::lowpass12,1,"12 dB/oct");
+    check(sample(0,240)-sample(0,276)>.1f && sample(0,276)>0.f,
+          "maximum cutoff has a visible roll-off inside the compact plot's high end");
+
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+    std::cout<<"PASS: compact MPC plots and slope readouts follow LP/HP, Serial 4/6 and both cutoff extremes\n";
+}
+
 int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--wavetable-control-state-test"){testWavetableControls();return 0;}
     if(argc==2 && std::string(argv[1])=="--patch-volume-state-test"){testPatchVolumeProvenance();return 0;}
@@ -7467,7 +7767,10 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--preset-menu-order-test"){testPresetMenuOrder();return 0;}
     if(argc==2 && std::string(argv[1])=="--matrix-destination-search-test"){testMatrixDestinationSearchDelivery();return 0;}
     if(argc==2 && std::string(argv[1])=="--cold-oscillator-plots-test"){testColdOscillatorPlotEdits();return 0;}
-    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testCompactHostParameters();testCompactPresetCategories();testSoftKnobBrowserRecall();testArpVelocityKnobEcho();testMatrixMenuRestore();testEngineProjectSettings();testMatrixDestinationSearchDelivery();testSoftKnobControllerProjectRecall();return 0;}
+    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testColdSoftKnobPresetSteppers();testCompactHostParameters();testCompactPresetCategories();testSoftKnobBrowserRecall();testArpVelocityKnobEcho();testMatrixMenuRestore();testEngineProjectSettings();testMatrixDestinationSearchDelivery();testSoftKnobControllerProjectRecall();testSettingsView();testFilterResponseSlope();return 0;}
+    if(argc==2 && std::string(argv[1])=="--filter-response-slope-test"){testFilterResponseSlope();return 0;}
+    if(argc==2 && std::string(argv[1])=="--settings-view-test"){testSettingsView();return 0;}
+    if(argc==2 && std::string(argv[1])=="--cold-soft-knob-preset-stepper-test"){testColdSoftKnobPresetSteppers();return 0;}
     if(argc==2 && std::string(argv[1])=="--compact-soft-knob-controller-project-test"){testSoftKnobControllerProjectRecall();return 0;}
     if(argc==2 && std::string(argv[1])=="--compact-preset-category-test"){testCompactPresetCategories();return 0;}
     if(argc==2 && std::string(argv[1])=="--soft-knob-browser-recall-test"){testSoftKnobBrowserRecall();return 0;}

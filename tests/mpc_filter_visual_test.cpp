@@ -52,6 +52,158 @@ double analogLinearImpulse(const virion::ti2::AnalogCoefficients& c,unsigned pol
     }
     return std::abs(sum);
 }
+
+void filterViewportEdges(const virion::ti2::FilterTables* tables=nullptr) {
+    using namespace virion;
+    using namespace virion_visual;
+    if(tables && !tables->hasFullVoiceSaturation)return;
+    auto engine=std::make_unique<Engine>();
+    if(tables)check(engine->setTI2FilterTables(*tables),"the viewport test uses the production coefficient tables");
+    constexpr int segments=filterPoints, shoulder=segments*5/6;
+    constexpr int previewFineStart=216, previewCoarseStride=12, previewFineStride=6;
+    constexpr std::array cutoffs{20.,18000.,20480.};
+    for(const double rate:{44100.,48000.}) {
+        const auto frequency=[&](int point){return filterResponseFrequency(point,segments,rate);};
+        check(frequency(0)>0 && frequency(0)<=5 && frequency(segments)>20480 && frequency(segments)<rate*.5,
+              "the chart extends beyond both cutoff endpoints without exceeding Nyquist");
+        check(std::abs(frequency(shoulder)-.45*rate)<1e-8,
+              "the final part of the axis reserves room above the high cutoff");
+        for(int point=1;point<=segments;++point) {
+            const int first=point<=shoulder?0:shoulder;
+            const double ratio=frequency(point)/frequency(point-1);
+            check(ratio>1 && std::abs(ratio-frequency(first+1)/frequency(first))<1e-12,
+                  "each part of the filter axis advances in equal logarithmic intervals");
+        }
+
+        for(size_t index=0;index<(tables?cutoffs.size():cutoffs.size()-1);++index)
+        for(const bool highpass:{false,true})
+        for(const auto routing:{FilterRouting::serial,FilterRouting::serial6}) {
+            Patch patch;
+            patch.ti2OscillatorMix=patch.tiModulation.enabled=tables!=nullptr;
+            patch.filter1Mode=highpass?FilterMode::highpass12:FilterMode::lowpass12;
+            patch.filter2Mode=FilterMode::lowpass12;
+            patch.filterRouting=routing;
+            patch.cutoffHz=cutoffs[index];
+            patch.resonanceQ=.707;
+            const auto model=engine->staticFilterDisplay(engine->settledFilterDisplay(patch,rate),0,rate);
+            Filter filter;
+            const bool configured=engine->configureStaticFilter(filter,model);
+            check(configured==(tables!=nullptr),"viewport probes use the intended portable or TI2 backend");
+            const ConfiguredFilterResponse nativeResponse(filter,model.mode,rate);
+            const auto level=[&](int point) {
+                const double hz=frequency(point);
+                const double gain=configured?nativeResponse(hz):
+                    response(model.mode,model.cutoff,model.resonance,hz,rate,model.cascade);
+                return 20*std::log10(std::max(1e-12,gain));
+            };
+            const double pass=level(highpass?segments:0), stop=level(highpass?0:segments);
+            check(pass>filterDbMin+20 && pass-stop>15,
+                  "at each cutoff extreme the visible passband and opposite stopband remain distinct");
+            // Six-point sampling in the upper preview band must carry an
+            // actual transition above the clipped dB floor before the edge.
+            bool transition=false;
+            for(int point=previewCoarseStride;point<segments;
+                point+=point<previewFineStart?previewCoarseStride:previewFineStride) {
+                const double db=level(point);
+                if(db>filterDbMin+2 && db<pass-3)transition=true;
+            }
+            check(transition,"the preview samples retain a visible filter shoulder inside the plot");
+        }
+    }
+}
+
+void effectiveFilterSlopes(const virion::ti2::FilterTables* tables=nullptr) {
+    using namespace virion;
+    if(tables && !tables->hasFullVoiceSaturation)return;
+    auto engine=std::make_unique<Engine>();
+    if(tables)check(engine->setTI2FilterTables(*tables),"the slope test loads the production TI2 coefficient resource");
+
+    const auto responseIndex=virion_visual::filterResponseIndex;
+    check(responseIndex(FilterMode::bandpass,false,false)==4 &&
+          responseIndex(FilterMode::bandpass,true,true)==11 &&
+          responseIndex(FilterMode::notch,false,false)==5 &&
+          responseIndex(FilterMode::notch,true,true)==12 &&
+          responseIndex(FilterMode::bypass,true,false)==6,
+          "band-pass and notch reflect the actual cascade while bypass remains bypass");
+    for(unsigned poles=1;poles<=4;++poles) {
+        const auto mode=FilterMode(unsigned(FilterMode::analog1)+poles-1);
+        check(responseIndex(mode,true,true)==int(mode) && responseIndex(mode,false,false)==13,
+              "analog response reports its own pole tap or unavailable resources");
+    }
+
+    struct Probe {
+        FilterMode shallow,deep;
+        double cutoff,stopbandFrequency;
+        bool highpass;
+    };
+    const std::array<Probe,2> probes{{
+        {FilterMode::lowpass12,FilterMode::lowpass24,1000.,2500.,false},
+        {FilterMode::highpass12,FilterMode::highpass24,1200.,400.,true},
+    }};
+    for(const double rate:{44100.,48000.})for(const auto& probe:probes) {
+        Patch patch;
+        patch.ti2OscillatorMix=patch.tiModulation.enabled=tables!=nullptr;
+        patch.filterCutoffLink=false;
+        patch.cutoffHz=patch.cutoff2Hz=probe.cutoff;
+        patch.resonanceQ=patch.resonance2Q=.707;
+        const auto compare=[&](FilterMode stored,FilterRouting routing,unsigned which,FilterMode shownMode) {
+            patch.filterRouting=routing;
+            patch.filter1Mode=patch.filter2Mode=stored;
+            const auto settled=engine->settledFilterDisplay(patch,rate);
+            const auto model=engine->staticFilterDisplay(settled,which,rate);
+            check(model.recovered==(tables!=nullptr),"portable and routed TI2 slope probes use their intended engine backend");
+            check(responseIndex(model.mode,model.cascade,model.recovered)==int(shownMode),
+                  "the slope shown for a filter agrees with its effective engine mode and cascade");
+
+            Filter filter;
+            const bool configured=engine->configureStaticFilter(filter,model);
+            std::array<int32_t,10> coefficients{};
+            if(configured) {
+                check(filter.recoveredCoefficients(coefficients),"the TI2 slope display has native coefficients");
+                const bool cascaded=coefficients[5]!=4194304 ||
+                    std::any_of(coefficients.begin()+6,coefficients.end(),[](int32_t word){return word!=0;});
+                check(cascaded==(shownMode==probe.deep),"the rendered TI2 stopband uses the expected number of sections");
+            } else filter.configure(model.cutoff,model.resonance,rate,model.cascade);
+            const virion_visual::ConfiguredFilterResponse nativeResponse(filter,model.mode,rate);
+            std::array<double,2> levels{};
+            for(size_t bin=0;bin<levels.size();++bin) {
+                const double frequency=probe.stopbandFrequency*(1u<<bin);
+                const double displayed=configured?nativeResponse(frequency):
+                    virion_visual::response(model.mode,model.cutoff,model.resonance,frequency,rate,model.cascade);
+                const double independent=configured?idealImpulse(coefficients,frequency,rate,32768):
+                    nativeImpulse(filter,model.mode,frequency,rate,1.);
+                check(std::abs(displayed-independent)<2e-7*std::max(1.,independent),
+                      "both octave probe points agree with the filter's independent time-domain response");
+                levels[bin]=20*std::log10(displayed);
+                check(levels[bin]>virion_visual::filterDbMin && levels[bin]<virion_visual::filterDbMax,
+                      "the octave probe samples fall within the visible dB range");
+            }
+            const double slope=(probe.highpass?1.:-1.)*(levels[1]-levels[0]);
+            const double nominal=shownMode==probe.deep?24.:12.;
+            check(std::abs(slope-nominal)<2.5,
+                  "the measured stopband changes by approximately its nominal dB per octave");
+            return levels;
+        };
+        if(tables) {
+            // The legacy stored shape aliases have the same response in a
+            // fixed TI2 route. F1 gains a section through Serial 6, while
+            // F2 keeps one even when its gain/resonance coupling changes.
+            const auto serial4=compare(probe.shallow,FilterRouting::serial,0,probe.shallow);
+            check(serial4==compare(probe.deep,FilterRouting::serial,0,probe.shallow),
+                  "stored slope aliases do not override recovered TI2 routing");
+            compare(probe.shallow,FilterRouting::serial6,0,probe.deep);
+            compare(probe.deep,FilterRouting::serial6,1,probe.shallow);
+        } else {
+            for(unsigned which=0;which<2;++which) {
+                compare(probe.shallow,FilterRouting::serial,which,probe.shallow);
+                compare(probe.deep,FilterRouting::serial,which,probe.deep);
+            }
+            compare(probe.shallow,FilterRouting::serial6,0,probe.deep);
+            compare(probe.shallow,FilterRouting::serial6,1,probe.shallow);
+        }
+    }
+}
+
 void configuredResponses(const virion::ti2::FilterTables* tables=nullptr) {
     using namespace virion;
     for(const double rate:{44100.,48000.}) {
@@ -136,10 +288,14 @@ void configuredResponses(const virion::ti2::FilterTables* tables=nullptr) {
 
 int main(int argc,char** argv) {
     configuredResponses();
+    effectiveFilterSlopes();
+    filterViewportEdges();
     if(argc==2) {
         std::ifstream input(argv[1]);auto tables=std::make_unique<virion::ti2::FilterTables>();
         check(virion::ti2::loadFilterTables(input,*tables) && tables->hasAnalog,"actual filter response resource loads");
         configuredResponses(tables.get());
+        effectiveFilterSlopes(tables.get());
+        filterViewportEdges(tables.get());
     }
     // Compare the display transfer function with the actual native DSP impulse
     // response, independently of its analytic formula and UI encoding.
@@ -164,5 +320,5 @@ int main(int argc,char** argv) {
     for(int mode=7;mode<=10;++mode)if(virion_visual::response(virion::FilterMode(mode),1000,1,1000,48000)!=0)return 2;
     const double peak=20*std::log10(virion_visual::response(virion::FilterMode::lowpass24,1000,10,1000,48000));
     if(peak>virion_visual::filterDbMax || peak<39)return 3;
-    std::cout<<"PASS: generic and native coefficient responses, low-cutoff resonant peaks, analog small-signal taps, state isolation and finite display bounds at 44.1/48 kHz\n";
+    std::cout<<"PASS: viewport edge shoulders, effective LP/HP slopes, generic and native coefficient responses, low-cutoff peaks, analog taps, state isolation and finite display bounds at 44.1/48 kHz\n";
 }

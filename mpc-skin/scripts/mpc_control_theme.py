@@ -9,6 +9,7 @@ import re
 PANEL_COLOUR='ff212225'
 BODY_COLOUR='ff18191d'
 BODY_COMPONENT='NativeDropdownBody'
+WHEEL_FOCUS_EDGE='NativeWheelFocusEdge'
 
 
 def get(node,key,default=None):
@@ -170,6 +171,24 @@ def install_parameter_focus(ui, definitions, tabs, parameters):
         children=get(by_name[key],'componentsData')
         outline=next((node for node in children
                       if get(get(node,'componentData'),'type')=='Focus'),None)
+        if key.startswith('WheelSelector') and outline is not None:
+            # The focus indicator sits over the original control. Use
+            # actionless, mouse-transparent edges so that control still
+            # receives taps while the wheel cursor owns hardware focus.
+            if WHEEL_FOCUS_EDGE not in by_name:
+                edge=ui.component_definition([],[],'fff4f3ef',ignore_mouse=True)
+                definitions.append(ui.obj(('key',WHEEL_FOCUS_EDGE),('value',edge)))
+                by_name[WHEEL_FOCUS_EDGE]=edge
+            x,y,width,height=rect(outline)
+            thickness=2
+            edges=((x,y,width,thickness),(x,y+height-thickness,width,thickness),
+                   (x,y+thickness,thickness,height-2*thickness),
+                   (x+width-thickness,y+thickness,thickness,height-2*thickness))
+            index=children.index(outline)
+            children[index:index+1]=[ui.entry('wheel focus edge',WHEEL_FOCUS_EDGE,
+                ui.obj(('version',1),('handleName','Data')),' '.join(map(str,edge)),
+                'No','Show','WhenFocussed') for edge in edges]
+            continue
         if outline is None:
             outline=ui.entry('focus','Focus',ui.focus_data('fff4f3ef'),
                              '0 0 1 1','No','Show','WhenFocussed')

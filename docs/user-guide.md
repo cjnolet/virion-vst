@@ -195,7 +195,7 @@ Oscillator 2 also has **FM Amount** and **FM Mode** in the six table-based types
 
 ## Filters
 
-The **FILTER** tab opens **Dual Filters**, with independent controls and a response plot for each filter. The plot shows the static response of the selected filter. The effective cutoff and Q readouts help when a cutoff is linked to another control. Open the second page, **FILTER COMMON**, for routing, drive, and shared settings.
+The **FILTER** tab opens **Dual Filters**, with independent controls and a response plot for each filter. The plot shows the static response, and the header gives the active slope in dB per octave. The frequency axis is logarithmic, with extra room near its upper end so you can see the roll-off at high cutoff settings. On TI presets, **Serial 4** gives a classic low-pass Filter 1 a 12 dB/octave slope. **Serial 6** adds a second section for 24 dB/octave. The effective cutoff and Q readouts help when a cutoff is linked to another control. Open **FILTER COMMON** for routing, drive, and shared settings.
 
 ### Filter 1 and Filter 2
 
@@ -439,7 +439,7 @@ These are the sound parameters in the DAW’s generic editor. Values below are i
 
 | DAW parameter | Values | What it controls |
 | --- | --- | --- |
-| **Filter 1 Mode**, **Filter 2 Mode** | Low Pass 12, Low Pass 24, High Pass 12, High Pass 24, Band Pass, Band Stop, Bypass. Filter 1 also offers Analog 1 Pole through Analog 4 Pole. | Filter response and slope. |
+| **Filter 1 Mode**, **Filter 2 Mode** | Low Pass 12, Low Pass 24, High Pass 12, High Pass 24, Band Pass, Band Stop, Bypass. Filter 1 also offers Analog 1 Pole through Analog 4 Pole. | Filter shape and slope for native presets. On TI presets, Filter Routing determines the slope of the classic shapes. |
 | **Filter 1 Cutoff**, **Filter 2 Cutoff** | 20–20,480 Hz | Cutoff frequency. With Cutoff Link on, use the linked offset to set Filter 2 relative to Filter 1. |
 | **Filter 1 Resonance**, **Filter 2 Resonance** | 0.5–10 Q | Emphasis around the cutoff. |
 | **Filter Routing** | Serial 4, Parallel, Serial 6, Split | How the two filters are fed and combined. |

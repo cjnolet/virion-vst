@@ -10,6 +10,17 @@ constexpr int tableLayers=5,tableRearSegments=32,tableFrontSegments=64;
 constexpr int legacyCount=primaryCount+3*(tableLayers*tableRearSegments+tableFrontSegments);
 constexpr int visualCount=legacyCount+2*(filterPoints-96);
 constexpr double filterDbMin=-60,filterDbMax=42;
+inline double filterResponseFrequency(int point,int segments,double rate) {
+    constexpr double lowestHz=5.;
+    constexpr double highEndStart=5./6.;
+    const double position=double(point)/segments;
+    const double highEndHz=.45*rate, lastHz=.499*rate;
+    // Keep frequency logarithmic within each range. Expand the last band
+    // so a cutoff close to Nyquist still has room for its roll-off.
+    if(position<=highEndStart)
+        return lowestHz*std::pow(highEndHz/lowestHz,position/highEndStart);
+    return highEndHz*std::pow(lastHz/highEndHz,(position-highEndStart)/(1.-highEndStart));
+}
 constexpr int lineLevels=64,lineFrames=lineLevels*lineLevels;
 inline int quantize(double value,int levels=lineLevels){return std::clamp(int(std::lround(value*(levels-1))),0,levels-1);}
 inline float segment(double start,double end,int levels=lineLevels){return float(quantize(start,levels)*levels+quantize(end,levels))/float(levels*levels-1);}

@@ -48,7 +48,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=139;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=140;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -206,6 +206,8 @@ public:
         if(browserCategoryRow(index)>=0 || browserCategoryPickerReadout(index))return true;
         if(runtimeSettingsReadout(index))return true;
         if(isEQResponse(index))return true;
+        if(std::find(kFilterResponseParameters.begin(),kFilterResponseParameters.end(),index)!=
+           kFilterResponseParameters.end())return true;
         if(!nativeTabs_ || index<0 || index>=kParamCount)return false;
         if(index==kPatchComplexityIndex || index==kPatchCapacityIndex || index==kPatchFxIndex || index==kPatchNoteLimitIndex)return true;
         if(index==kNativeFilterFrameIndex)return true;
@@ -350,6 +352,7 @@ public:
             values_[size_t(index)]->store(index==kPresetCategoryEditorCommand?0.f:
                 visualObserved_[size_t(index)].load(std::memory_order_acquire),std::memory_order_relaxed);
             if(index==kPresetCategoryEditorCommand && nativeTabs_ && std::isfinite(plain) && plain>0 &&
+               hostReady_.load(std::memory_order_acquire) && !hostProxyEcho(index) &&
                !choiceRestoreInProgress()) {
                 const int key=int(std::lround(plain));
                 if(presetCategoryEditor_.post(key,currentProgram()))queueHostUpdate(index);
@@ -1017,9 +1020,7 @@ public:
         hostReady_.store(true,std::memory_order_release);
     }
     void reset() override {
-        closeSoftKnobNameDraft();
-        closeSoftDestinationPicker();
-        presetCategoryEditor_.close();
+        closeSettingsEditors();
         nativeGraphDemand_.store(0,std::memory_order_release);
         // The host can process a click on a restored picker before the first
         // audio callback consumes its pending state reset.
@@ -1080,7 +1081,7 @@ public:
         syncSourceLayouts(false);
         syncLfoWaveforms();
         last_.fill(std::numeric_limits<float>::quiet_NaN());
-        if(!loadingBrowser_.load(std::memory_order_acquire)) {
+        if(!nativeTabs_ && !loadingBrowser_.load(std::memory_order_acquire)) {
             pendingBrowserProgram_.store(-1);
             pendingBrowserSteps_.store(0);
         }
@@ -1386,6 +1387,8 @@ public:
             return param(index).toNormalised(float(choiceCursorForTarget(kChoicePanelBindings[size_t(panel)])));
         if(index==kSoftKnobNameDraftIndex)
             return param(index).toNormalised(float(softNameDraftRevision_.load(std::memory_order_acquire)));
+        if(index==kSettingsViewIndex)
+            return param(index).toNormalised(float(settingsView()));
         // The native vertical scrollbar draws its maximum at the top.
         if(index==kBrowserScrollIndex || index==kBrowserCategoryScrollIndex)return 1.f-getNormalised(index);
         if(index==kSoftDestinationPickerScroll && !matrixSearchActive() &&
@@ -2435,11 +2438,15 @@ private:
         // Only the SDK's UI-thread bulk entry waits. The audio path below
         // attempts this gate once and keeps rendering if restoration owns it.
         while(choiceCommandGate_.test_and_set(std::memory_order_acquire))std::this_thread::yield();
+        if(nativeTabs_) {
+            // Cancel commands at the restore boundary. The first audio block
+            // can reset later, after the user has already tapped Next.
+            pendingBrowserProgram_.store(-1,std::memory_order_release);
+            pendingBrowserSteps_.store(0,std::memory_order_release);
+        }
         discardPendingOscillatorEdits();
         clearSoftControllerGestures();
-        closeSoftKnobNameDraft();
-        closeSoftDestinationPicker();
-        presetCategoryEditor_.close();
+        closeSettingsEditors();
         closeBrowserCategoryPicker();
         closeSharedChoice();
         closeMatrixChoice();
@@ -2469,11 +2476,14 @@ private:
         if(program<0 || program>=int(compactPrograms_.size()))return false;
         if(fromAudio) {
             if(choiceRestoreInProgress() || choiceCommandGate_.test_and_set(std::memory_order_acquire))return false;
-            if(choiceRestoreInProgress()){choiceCommandGate_.clear(std::memory_order_release);return false;}
+            if(choiceRestoreInProgress() || pendingBrowserProgram_.load(std::memory_order_acquire)!=program) {
+                choiceCommandGate_.clear(std::memory_order_release);
+                return false;
+            }
             choiceRestoreDepth_.fetch_add(1,std::memory_order_acq_rel);
             discardPendingOscillatorEdits();
             uiBindingGeneration_.fetch_add(1,std::memory_order_acq_rel);
-            closeSoftKnobNameDraft();
+            closeSettingsEditors();
             closeSharedChoice();
             closeMatrixChoice();
             nativeGraphDemand_.store(0,std::memory_order_release);
@@ -2674,6 +2684,29 @@ private:
             setNormalised(kSoftKnobNameWords[size_t(slot)][word],float(code)/16777216.f);
         }
     }
+    enum SettingsView {
+        settingsControls, settingsRename, settingsDestinations, settingsDestinationSearch,
+        settingsCategoryOffset=settingsDestinationSearch,
+        settingsCategoryDelete=settingsCategoryOffset+VirionPresetCategoryEditor::confirm
+    };
+    int settingsView() const {
+        if(choiceRestoreInProgress())return settingsControls;
+        const int category=int(param(kPresetCategoryEditorMode).toPlain(
+            visualObserved_[kPresetCategoryEditorMode].load(std::memory_order_acquire)));
+        if(category>=VirionPresetCategoryEditor::first && category<=VirionPresetCategoryEditor::confirm)
+            return settingsCategoryOffset+category;
+        const int destination=int(param(kSoftDestinationPickerMode).toPlain(
+            visualObserved_[kSoftDestinationPickerMode].load(std::memory_order_acquire)));
+        if(destination==VirionSoftDestinationPicker::search)return settingsDestinationSearch;
+        if(destination==VirionSoftDestinationPicker::list)return settingsDestinations;
+        return softNameDraftRevision_.load(std::memory_order_acquire)?settingsRename:settingsControls;
+    }
+    void closeSettingsEditors() {
+        closeSoftKnobNameDraft();
+        closeSoftDestinationPicker();
+        presetCategoryEditor_.close();
+        writeBrowserValue(kPresetCategoryEditorMode,VirionPresetCategoryEditor::closed);
+    }
     void closeSoftDestinationPicker() {
         if(getInt(kSoftDestinationPickerMode)==VirionSoftDestinationPicker::closed)return;
         writeChoiceUI(kSoftDestinationPickerMode,VirionSoftDestinationPicker::closed);
@@ -2700,7 +2733,7 @@ private:
         const bool command=index==kSoftDestinationPickerCommand;
         const float previous=visualObserved_[size_t(index)].load(std::memory_order_acquire);
         values_[size_t(index)]->store(command?0.f:previous,std::memory_order_relaxed);
-        if(!nativeTabs_ || !std::isfinite(plain))return;
+        if(!nativeTabs_ || !hostReady_.load(std::memory_order_acquire) || !std::isfinite(plain))return;
         if(command && plain>0)queueHostUpdate(index);
         if(index!=kSoftDestinationPickerScroll && !command)return;
         if((command && plain<=0) || hostProxyEcho(index) || choiceRestoreInProgress() ||
@@ -2765,7 +2798,8 @@ private:
     }
     void editSoftKnobName(float plain) {
         values_[size_t(kSoftKnobNameCommandIndex)]->store(0,std::memory_order_relaxed);
-        if(!nativeTabs_ || !std::isfinite(plain) || plain<=0)return;
+        if(!nativeTabs_ || !hostReady_.load(std::memory_order_acquire) || !std::isfinite(plain) ||
+           plain<=0 || hostProxyEcho(kSoftKnobNameCommandIndex) || choiceRestoreInProgress())return;
         const auto categoryMode=presetCategoryEditor_.mode();
         if(categoryMode!=VirionPresetCategoryEditor::closed && categoryMode!=VirionPresetCategoryEditor::filter)return;
         if(categoryMode==VirionPresetCategoryEditor::filter && plain<=3)presetCategoryEditor_.close();
@@ -3935,7 +3969,8 @@ private:
                     hostUpdateCursor_=index;
                     break;
                 }
-                if(index==kPresetCategoryEditorMode && getInt(index)==VirionPresetCategoryEditor::confirm) {
+                if((index==kPresetCategoryEditorMode && getInt(index)==VirionPresetCategoryEditor::confirm) ||
+                   (index==kSettingsViewIndex && settingsView()==settingsCategoryDelete)) {
                     // Publish the category name before the delete button can
                     // become active, even when the visual budget is full.
                     const int statusHost=hostParameter(kPresetCategoryEditorStatus);
@@ -4353,6 +4388,11 @@ private:
     bool editPresetBrowser(int index,float plain) {
         if(editBrowserCategoryPicker(index,plain))return true;
         const bool live=!choiceRestoreInProgress() && !loadingBrowser_;
+        if(nativeTabs_ && (index==kBrowserPreviousIndex || index==kBrowserNextIndex)) {
+            values_[size_t(index)]->store(0,std::memory_order_relaxed);
+            if(plain>=.5f)requestBrowserStep(index,index==kBrowserPreviousIndex?-1:1);
+            return true;
+        }
         if(index==kBrowserConfirmIndex ||
            (index>=kBrowserSelectRows.front() && index<=kBrowserSelectRows.back())) {
             values_[size_t(index)]->store(0,std::memory_order_relaxed);
@@ -4409,13 +4449,7 @@ private:
             }
             if(index==kBrowserSearchCommandIndex &&
                (command==VirionPresetSearch::previousPreset || command==VirionPresetSearch::nextPreset)) {
-                // Accept another tap during audio application, but never
-                // treat legacy saved command records as user actions.
-                if(stateRestoreThread_.load(std::memory_order_acquire)!=std::this_thread::get_id()) {
-                    pendingBrowserSteps_.fetch_add(command==VirionPresetSearch::previousPreset?-1:1);
-                    requestBrowserView();
-                    queueHostUpdate(index);
-                }
+                requestBrowserStep(index,command==VirionPresetSearch::previousPreset?-1:1);
                 return true;
             }
             if(!live)return true;
@@ -4514,6 +4548,14 @@ private:
         browserSearchActive_.store(false,std::memory_order_release);
         pendingBrowserDelta_.fetch_add(delta);
     }
+    void requestBrowserStep(int index,int delta) {
+        // Accept another tap during audio application, but never replay a
+        // saved momentary command as a user action.
+        if(stateRestoreThread_.load(std::memory_order_acquire)==std::this_thread::get_id())return;
+        pendingBrowserSteps_.fetch_add(delta);
+        requestBrowserView();
+        queueHostUpdate(index);
+    }
     const std::vector<int>& filteredPrograms()const{return presetLibrary_.categories[size_t(std::clamp(getInt(kBrowserCategoryIndex),0,24))];}
     void refreshBrowser() {
 #ifdef VIRION_ADAPTER_TEST
@@ -4597,14 +4639,17 @@ private:
             }
         };
         int idle=-1;
-        if(pendingBrowserProgram_.load(std::memory_order_acquire)==idle) {
-            const int delta=pendingBrowserSteps_.exchange(0,std::memory_order_acq_rel);
-            if(delta) {
+        if(pendingBrowserSteps_.load(std::memory_order_acquire) &&
+           pendingBrowserProgram_.load(std::memory_order_acquire)==idle &&
+           !choiceCommandGate_.test_and_set(std::memory_order_acquire)) {
+            if(!choiceRestoreInProgress() && revision==browserViewRevision_.load(std::memory_order_acquire)) {
+                const int delta=pendingBrowserSteps_.exchange(0,std::memory_order_acq_rel);
                 const int current=currentProgram();
                 const int program=presetSearch_.step(current,delta);
                 if(program>=0 && program!=current)
                     pendingBrowserProgram_.compare_exchange_strong(idle,program,std::memory_order_acq_rel);
             }
+            choiceCommandGate_.clear(std::memory_order_release);
         }
         if(!viewChanged)return;
         if(getBool(kUIBrowserOpenIndex)) {
@@ -4976,6 +5021,7 @@ private:
                 virion::Filter measuredFilter;
                 cache.measured=engine_.configureStaticFilter(measuredFilter,model);
                 cache.configured.emplace(measuredFilter,model.mode,rate);
+                cache.responseIndex=virion_visual::filterResponseIndex(model.mode,model.cascade,cache.measured);
                 cache.key=key;cache.present.fill(false);cache.valid=true;
 #ifdef VIRION_ADAPTER_TEST
                 visualFilterConfigurations_[size_t(filter)].fetch_add(1,std::memory_order_release);
@@ -4984,7 +5030,7 @@ private:
             const auto response=[&](int point,int count){
                 const bool reusable=count==virion_visual::filterPoints && point>=0 && point<=count;
                 if(reusable && cache.present[size_t(point)])return cache.values[size_t(point)];
-                const double frequency=20*std::pow(900.0,double(point)/count);
+                const double frequency=virion_visual::filterResponseFrequency(point,count,rate);
                 const double magnitude=cache.measured?(*cache.configured)(frequency):
                     virion_visual::response(model.mode,model.cutoff,model.resonance,frequency,rate,model.cascade);
                 const double result=std::clamp((20*std::log10(std::max(1e-6,magnitude))-virion_visual::filterDbMin)/(virion_visual::filterDbMax-virion_visual::filterDbMin),0.0,1.0);
@@ -5024,7 +5070,8 @@ private:
         constexpr size_t tableStride=tableSize+4;
         constexpr size_t firstComplexityValue=firstTableValue+3*tableStride;
         constexpr size_t voiceLimitValue=firstComplexityValue+4;
-        constexpr size_t valueCount=voiceLimitValue+1;
+        constexpr size_t firstFilterResponseValue=voiceLimitValue+1;
+        constexpr size_t valueCount=firstFilterResponseValue+kFilterResponseParameters.size();
         std::array<float,valueCount> notified{};notified.fill(std::numeric_limits<float>::quiet_NaN());
         std::array<int,valueCount> queue{};
         std::array<virion_native_graph::Inputs,virion_native_graph::graphCount> cachedInputs{};
@@ -5065,6 +5112,7 @@ private:
             if(value==firstComplexityValue+2)return kPatchFxIndex;
             if(value==firstComplexityValue+3)return kPatchNoteLimitIndex;
             if(value==voiceLimitValue)return kVoiceLimitIndex;
+            if(value>=firstFilterResponseValue)return kFilterResponseParameters[value-firstFilterResponseValue];
             if(value>=firstTableValue) {
                 const size_t source=(value-firstTableValue)/tableStride,point=(value-firstTableValue)%tableStride;
                 if(point==tableSize)return kNativeTableSingleParameters[source];
@@ -5089,6 +5137,11 @@ private:
             provisionSelectedVoiceBanks();
             updatePresetFavorites();
             if(!choiceRestoreInProgress())updatePresetCategories();
+            if(nativeTabs_) {
+                const float view=param(kSettingsViewIndex).toNormalised(float(settingsView()));
+                if(visualObserved_[kSettingsViewIndex].exchange(view,std::memory_order_acq_rel)!=view)
+                    queueHostUpdate(kSettingsViewIndex);
+            }
             updateBrowserCategoryPicker();
             updatePresetBrowser();
 #ifdef VIRION_ADAPTER_TEST
@@ -5372,6 +5425,8 @@ private:
                             const size_t value=previewFrame?firstPreviewValue+size_t(filterLayer-1)*previewBankSize+sample:position;
                             stage(value,previewFrame?filterPreviewValues_[sample%2][sample/2]:visualBuffer_[position]);
                         }
+                        for(size_t filter=0;filter<filterVisualCache_.size();++filter)
+                            stage(firstFilterResponseValue+filter,float(filterVisualCache_[filter].responseIndex));
                         if(visibleFilterLayer()!=filterLayer)queue[count++]=filterFrameValue;
                     } else {
                         if(automaticGraphs_)for(size_t osc=0;osc<3;++osc)if(graphs&(1u<<osc)) {
@@ -5397,6 +5452,9 @@ private:
                                 const size_t position=size_t(virion_native_graph::offset(graph)+point);
                                 stage(position,visualBuffer_[position]);
                             }
+                            if(graph==3 || graph==4)
+                                stage(firstFilterResponseValue+size_t(graph-3),
+                                      float(filterVisualCache_[size_t(graph-3)].responseIndex));
                             if(scopePaths_ && graph<3) {
                                 const size_t base=firstTableValue+size_t(graph)*tableStride;
                                 const size_t offset=size_t(virion_native_graph::offset(graph));
@@ -5553,7 +5611,7 @@ private:
     static constexpr bool runtimeSettingsReadout(int index) noexcept {
         return index==kSettingsHealthIndex || index==kSettingsVoiceStealIndex || index==kVoiceLimitIndex ||
             index==kSettingsActiveVoicesIndex || index==kSettingsNoteAllocationIndex || index==kSettingsAudioIssueIndex ||
-            index==kSettingsMissedCallbacksIndex;
+            index==kSettingsMissedCallbacksIndex || index==kSettingsViewIndex;
     }
     using ControllerValues=std::array<int,15>;
     struct AudioSettings {
@@ -6546,6 +6604,8 @@ private:
         result[kSettingsVoiceStealIndex]=true;
         result[kSettingsActiveVoicesIndex]=true;
         result[kSettingsNoteAllocationIndex]=true;
+        result[kSettingsViewIndex]=true;
+        for(const int index:kFilterResponseParameters)result[size_t(index)]=true;
         result[kVoiceLimitIndex]=true;
         result[kNativeFilterPreviewIndex]=true;result[kNativeFilterFrameIndex]=true;
         for(const auto& bank:kAllNativeFilterPreviewParameters)for(const int index:bank)result[size_t(index)]=true;
@@ -6725,6 +6785,7 @@ private:
         std::array<double,virion_visual::filterPoints+1> values{};
         std::array<bool,virion_visual::filterPoints+1> present{};
         std::optional<virion_visual::ConfiguredFilterResponse> configured;
+        int responseIndex=0;
         bool valid=false,measured=false;
     };
     // Display-worker ownership only; no audio state or serialized data.

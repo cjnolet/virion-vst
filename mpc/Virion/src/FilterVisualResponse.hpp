@@ -3,6 +3,23 @@
 #include <complex>
 
 namespace virion_visual {
+// The graph and its slope label use the effective engine mode. In TI routing,
+// a classic shape can gain a second section without changing its stored mode.
+inline int filterResponseIndex(virion::FilterMode mode,bool cascade,bool recovered) {
+    using virion::FilterMode;
+    if(virion::analogFilterMode(mode) && !recovered)return 13;
+    if(cascade) {
+        switch(mode) {
+            case FilterMode::lowpass12:return int(FilterMode::lowpass24);
+            case FilterMode::highpass12:return int(FilterMode::highpass24);
+            case FilterMode::bandpass:return 11;
+            case FilterMode::notch:return 12;
+            default:break;
+        }
+    }
+    return int(mode);
+}
+
 namespace filter_detail {
 using Complex=std::complex<double>;
 constexpr double responseLimit=1e12;

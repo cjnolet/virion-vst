@@ -12,6 +12,9 @@ from mpc_navigation import get, put
 from mpc_soft_destination_picker import SEARCH_HIT_FACE
 
 
+LIST_TOP = 136
+
+
 def install(ui, definitions, tab, physical, parameters):
     def define(key, children, actions=(), background='00000000', **kwargs):
         definition=ui.component_definition(list(actions),children,background,**kwargs)
@@ -35,9 +38,9 @@ def install(ui, definitions, tab, physical, parameters):
     keyboard_gate=f'IndexedEnabling/3/4/{mode}'
     confirm_action=ui.action('Enter Pressed','Toggle Switch',confirm)
 
-    def component(name,key,bounds,*,focus='Children',target='Data',gate=None):
+    def component(name,key,bounds,*,focus='Children',target=None,gate=None):
         return ui.entry(name,key,ui.obj(('version',1),('handleName','Data')),bounds,focus,
-                        'Hide' if gate else 'Show','Always',remap=[('Data',target)],
+                        'Hide' if gate else 'Show','Always',remap=[('Data',target)] if target else (),
                         invalidating=[gate] if gate else None)
 
     def button(name,text,code,bounds,face):
@@ -73,7 +76,7 @@ def install(ui, definitions, tab, physical, parameters):
     rows=[]
     for row in range(PRESET_LIST_ROWS):
         name=f'MatrixChoiceRow{row}'
-        y=row*PRESET_ROW_HEIGHT
+        y=LIST_TOP+row*PRESET_ROW_HEIGHT
         row_target=shared(f'row{row}')
         define(name,[
             component('Matrix choice highlight','MatrixChoiceHighlight',f'0 0 {PRESET_ROW_WIDTH} {PRESET_ROW_HEIGHT}',
@@ -88,20 +91,22 @@ def install(ui, definitions, tab, physical, parameters):
             ui.action('Double Click','Toggle Switch',handle(f'browser.load.{row}')),
             confirm_action,
         ])
-        rows.append(component(f'Matrix choice row {row+1}',name,
-                              f'0 {y} {PRESET_ROW_WIDTH} {PRESET_ROW_HEIGHT}',
-                              focus='Yes',target=cursor,gate=f'NonZero/{row_target}'))
+        item=component(f'Matrix choice row {row+1}',name,
+                       f'0 {y} {PRESET_ROW_WIDTH} {PRESET_ROW_HEIGHT}',
+                       focus='Yes',target=cursor,gate=list_gate)
+        when(item,f'NonZero/{row_target}',ui)
+        rows.append(item)
     rows.append(ui.entry('Matrix choice scrollbar','Slider',
                          ui.obj(('version',3),('sliderType','TrackAndThumb'),('direction','Vertical'),
                                 ('thumbImage','preset-scroll-thumb.png'),('thumbTrackVisible',True),
                                 ('revealedImage',''),('handleName',handle('ui.softDestinationPicker.scroll'))),
-                         f'{PRESET_SCROLL_X} 0 {PRESET_SCROLL_WIDTH} {PRESET_SCROLL_HEIGHT}',
-                         'No','Hide','Always',invalidating=[f'RangedEnabling/8/10/11/{shared("count")}']))
-    empty=label('No matrix choice matches','No matches','0 41 1232 70',28,
+                         f'{PRESET_SCROLL_X} {LIST_TOP} {PRESET_SCROLL_WIDTH} {PRESET_SCROLL_HEIGHT}',
+                         'No','Hide','Always',invalidating=[list_gate,f'RangedEnabling/8/10/11/{shared("count")}']))
+    empty=label('No matrix choice matches','No matches',f'0 {LIST_TOP+41} 1232 70',28,
                 'ffb8bac0',align='horizontallyCentred verticallyCentred')
+    when(empty,list_gate,ui)
     when(empty,f'IndexedEnabling/0/11/{shared("count")}',ui)
     rows.append(empty)
-    define('MatrixChoiceRows',rows)
 
     keyboard=keyboard_keys(context,command,'MatrixChoiceKeyCaptions','Matrix search',
                            'Local/2/matrixChoiceSymbols')
@@ -120,8 +125,11 @@ def install(ui, definitions, tab, physical, parameters):
         label('Matrix choice title',None,'16 10 940 56',32,kind='Value',target=shared('title')),
         *button('Close matrix picker','CLOSE',5,'1026 10 194 60','preset-key-194-60.png'),
         component('Matrix search field','MatrixChoiceSearchField','0 74 1232 48'),
-        component('Matrix results','MatrixChoiceRows',f'0 136 1232 {PRESET_SCROLL_HEIGHT}',gate=list_gate),
-        component('Matrix keyboard','MatrixChoiceKeyboard','0 126 1232 390',gate=keyboard_gate),
+        # Mount the rows directly, as in MAIN's preset list. Each focusable
+        # row resolves its own cursor instead of inheriting a panel binding.
+        *rows,
+        component('Matrix keyboard','MatrixChoiceKeyboard','0 126 1232 390',
+                  target=keyboard_gate,gate=keyboard_gate),
         select,
     ],[confirm_action],background='ff141517')
     get(root,'componentsData').append(component('Searchable matrix picker','MatrixChoicePicker',

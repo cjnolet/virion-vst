@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "status": "merge_scope_validated",
+  "mapping_complete": false,
+  "upstream_revision": "b16ff775153722a5ca236eec0e41910d481fa924",
+  "feature_revision": "9eab3b0",
+  "validated_shared_dsp_revision": "99d9ef1",
+  "source_sha256": {
+    "include/virion/engine.hpp": "9bbe2b442620df018e8c6b05599a15f7ce923e7536e814bb880be9add1b73c7d",
+    "include/virion/effects.hpp": "f9f4a0ba9f0c56b8e4c8f39fc445ab2a8e720d7c8327be1c72b2dfa74c3842e5",
+    "include/virion/ti2_equalizer_runtime.hpp": "12ed516fea0138cf5641b2cff3de0bca10e9869839de87a992ac7d475eda84d8",
+    "mpc/Virion/src/Virion.cpp": "8389123b41460c268bf2ab521926ed2f209944b982c05afb7bc6a4e960af3315",
+    "mpc/Virion/src/EqResponse.hpp": "2c145639c86d8bd2667e719ac774f4451d1b05cd79cae1a75052a7521f6896bf",
+    "mpc/Virion/src/Parameters.hpp": "a90aa022f09cb498fa00806afa4613a489eccbb058ff2ec3ed714d6ac29f7704",
+    "mpc/Virion/parameters.json": "cb59f95fe7720d9379d0d62f164ac94d042fddac3da041ac24158b37a3c2e9ac",
+    "mpc/Virion/skins/TUI.json": "45fe84df0c4d19290a208bcd0a8be8fb7aa658fc2cac1504fa7b3105c93ea9b2",
+    "mpc-skin/scripts/mpc_eq_panel.py": "7b2bd92ba904644bdf76b6e2231ed2ef02fb8db83404472ec2b20571ed5804c9",
+    "tests/mpc_adapter_test.cpp": "c5b44eccc0e6ce45e001f89d4890a8fdd11f17370c9f77fae4ffa69b86b929d6",
+    "tests/ti2_equalizer_runtime_test.cpp": "599d7b06554495f171ae74bc71ec529f1b82297cec3477312fb1f0a1cccd8d1a",
+    "tests/cli_test.py": "44933f48303d3d665a34c17f97eb7a07b24941f3d5272f33773ba15c3465d6d3"
+  },
+  "parameter_compatibility": {
+    "published_canonical_ids_and_aliases_preserved": 6492,
+    "canonical_count": 6500,
+    "new_storage_only_records": 8,
+    "new_mpc_control_slots": 0,
+    "compact_host_slots": 2072,
+    "mpc_slot_limit": 4096
+  },
+  "validation": {
+    "mpc_adapter_full": "pass",
+    "mpc_feature_state": "pass",
+    "mpc_eq_response": "pass",
+    "mpc_cold_oscillator_plots": "pass",
+    "mpc_compact_host_profile": "pass",
+    "native_skin_tests": 41,
+    "filter_visual_test": "pass",
+    "build_resource_preflight_tests": 7,
+    "cli_and_source_cli": "pass; six source CLI tests",
+    "ubsan_native_eq_bypass_and_fold_order": "pass",
+    "fold_order_stereo_frames": 98304,
+    "mono_lfo_clock": "pass",
+    "desktop_universal_build": [
+      "arm64",
+      "x86_64"
+    ],
+    "desktop_validator": "pass",
+    "desktop_host_rates": [
+      44100,
+      48000,
+      96000
+    ],
+    "desktop_audio_automation_state": "pass",
+    "desktop_reuse_scope": "Shared DSP and all desktop sources are byte-identical to the validated99d9ef1 tree; later upstream changes affect only MPC editor/build documentation.",
+    "strict_mapping_audit": "incomplete; expected failing gate"
+  },
+  "frontend_inventory": {
+    "mpc_parameter_count": 536,
+    "mpc_status_counts": {
+      "legacy_or_virion_control": 19,
+      "native_coordinate_and_processor_guard": 25,
+      "unverified": 484,
+      "exact_coordinate_only_backend_not_qualified": 8
+    },
+    "desktop_count": 84,
+    "desktop_status_counts": {
+      "legacy_or_virion_control": 8,
+      "unverified": 64,
+      "native_coordinate_and_processor_guard": 12
+    }
+  },
+  "limits": [
+    "Full TI2 control/voice/effect/scheduler integration remains incomplete.",
+    "Envelope3/4 ordinary playback and complete original post-FX gain ownership remain unfinished.",
+    "Full EDM desktop catalog remains unqualified because the archived filter/room fixture is incomplete.",
+    "The EQ plot shows the coefficient transfer, excluding word rounding, clipping and live modulation. A0.25FS/4096-sample original impulse cohort has maximum0.430764dB error; the earlier0.0625FS cohort failed the0.5dB bound at0.632774dB and remains unqualified.",
+    "No MPC hardware, Intel-host audio or CPU-parity qualification."
+  ],
+  "retained_failures": [
+    "Old physical EQ graph fixture exceeded the TI2 gain range; replaced by the native16dB endpoint without relaxing positive/cut assertions.",
+    "Cache/readout tests assumed oscillator tables were the sole48k core owner; corrected to observe the actual core rate after native EQ provisioning.",
+    "A test initially referenced an unavailable feature-audit-only accessor; replaced with a read-only adapter-test accessor.",
+    "Concurrent desktop/audit-consumer builds timed out; completed desktop build was rerun serially with enough time. The extra preset-feature-audit consumer compile was not repeated in the final CLI cohort."
+  ],
+  "owned_scratch_removed": true,
+  "private_resources_published": false,
+  "installation_performed": false
+}

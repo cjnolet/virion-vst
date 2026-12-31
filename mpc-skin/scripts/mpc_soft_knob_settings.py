@@ -1,8 +1,9 @@
 """Settings-only Soft Knob names, live dials and TI destination selectors."""
 
 from mpc_choice_panels import button_art
-from mpc_extra_panels import keyboard_button, keyboard_keys, when
+from mpc_extra_panels import keyboard_button, keyboard_keys
 import mpc_soft_destination_picker
+import mpc_settings_view
 
 
 NAME_BUTTON_FACE='soft-knob-name-button.png'
@@ -13,11 +14,7 @@ def assets(out):
     mpc_soft_destination_picker.assets(out)
 
 
-def destination_picker_closed(c):
-    return mpc_soft_destination_picker.closed(c)
-
-
-def build(c,*,body_start):
+def build(c):
     ui=c.ui
     command=f'Parameter {c.byid["ui.softKnob.nameCommand"]}'
     draft=f'Parameter {c.byid["ui.softKnob.nameDraft"]}'
@@ -54,10 +51,6 @@ def build(c,*,body_start):
         c.draw.rounded_rectangle((left+16,558,left+384,606),radius=5,fill='#141517',outline='#62666e')
         c.children.extend(mpc_soft_destination_picker.opener(c,slot,left,destination))
         c.mapping[f'Q-Link {slot+1}']=dial
-    for control in c.children[body_start:]:
-        when(control,f'IndexedEnabling/0/2/{draft}',ui)
-        when(control,destination_picker_closed(c),ui)
-
     c.define('SoftKnobNameKeyboard',keyboard_keys(c,command,'SoftKnobNameKeyCaptions','Rename',
              'Local/2/softKnobNameSymbols',save_code=13),[])
     cancel_bounds='1026 10 194 60'
@@ -69,13 +62,9 @@ def build(c,*,body_start):
         c.label('Soft Knob rename cancel caption','CANCEL',cancel_bounds,22,'fff4f3ef',
                 align='horizontallyCentred verticallyCentred'),
         keyboard_button(c,'Cancel Soft Knob rename',27,cancel_bounds,command,'preset-key-194-60.png'),
-        ui.entry('Soft Knob name keyboard','SoftKnobNameKeyboard',ui.obj(('version',1),('handleName','Data')),
-                 '0 135 1232 390','Children','Show','Always')],
+        mpc_settings_view.panel(c,'Soft Knob name keyboard','SoftKnobNameKeyboard','0 135 1232 390',1)],
         [],background='ff141517')
-    c.children.append(ui.entry('Soft Knob rename dialog','SoftKnobRenameDialog',
-        ui.obj(('version',1),('handleName','Data')),'24 88 1232 540',
-        'Children','Show','Always',invalidating=[f'NonZero/{draft}',destination_picker_closed(c)]))
-    mpc_soft_destination_picker.build(c)
+    return mpc_settings_view.panel(c,'Soft Knob rename dialog','SoftKnobRenameDialog','24 88 1232 540',1)
 
 
 def render(c):

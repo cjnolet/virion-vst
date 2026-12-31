@@ -1,20 +1,20 @@
 """Filter settings and response charts shared by MAIN and FILTER."""
-import math
-
 from PIL import Image, ImageDraw
-import mpc_graphics as graphics
 import mpc_native_curves
 import mpc_skin_theme as theme
 import mpc_extra_panels
 
-DETAIL_PLOT_WIDTH = 576
+# The final sample is at x=576. Leave its stroke room on the right.
+DETAIL_PLOT_WIDTH = 578
 DETAIL_PLOT_HEIGHT = 192
 DETAIL_LINE_WIDTH = 4
 RESPONSE_COLOURS = ('#ff304a', '#d5d8dc')
-RESPONSE_MIN_HZ = 20
-RESPONSE_MAX_HZ = 18000
-RESPONSE_FREQUENCY_TICKS = (RESPONSE_MIN_HZ, 50, 100, 200, 500, 1000, 2000, 5000, 10000, RESPONSE_MAX_HZ)
-RESPONSE_DECADE_TICKS = (100, 1000, 10000)
+# In FilterVisualResponse.hpp order: ordinary shapes and Analog taps,
+# followed by the extra cascaded shapes and the unavailable model.
+RESPONSE_SLOPES = ('12 dB/oct', '24 dB/oct', '12 dB/oct', '24 dB/oct',
+                   '6 dB/oct per side', '1 stage', 'Flat',
+                   '6 dB/oct', '12 dB/oct', '18 dB/oct', '24 dB/oct',
+                   '12 dB/oct per side', '2 stages', 'Unavailable')
 LEGACY_FIELDS = frozenset((
     'filterEnvelopeOctaves', 'keyTracking', 'velocityToCutoff',
     'ti2ClassicFilters', 'ti2Serial6', 'ti2ParallelMix', 'analogDriveRaw',
@@ -25,29 +25,6 @@ SETTINGS_LABELS = ('Per-filter', 'Routing / Voice', 'Envelope')
 def response_viewport_height(height, line_width):
     # Keep the envelope geometry intact and clip the stroke at the dB floor.
     return height - line_width // 2 - 2
-
-
-def draw_response_grid(draw, x, y, width, height, line_width, *, frequency_font=None, db_font=None):
-    visible_height = response_viewport_height(height, line_width)
-    # Both traces sample the same 20 Hz–18 kHz logarithmic frequency range.
-    frequencies = RESPONSE_FREQUENCY_TICKS if frequency_font else RESPONSE_FREQUENCY_TICKS[1:-1]
-    span = math.log(RESPONSE_MAX_HZ / RESPONSE_MIN_HZ)
-    for hz in frequencies:
-        xx = x + round(math.log(hz / RESPONSE_MIN_HZ) / span * (width - 1))
-        colour = '#393b40' if hz in RESPONSE_DECADE_TICKS else '#2d2f34'
-        draw.line((xx, y, xx, y + visible_height - 1), fill=colour)
-        if frequency_font:
-            label = f'{hz // 1000}k' if hz >= 1000 else str(hz)
-            anchor = 'la' if hz == RESPONSE_MIN_HZ else 'ra' if hz == RESPONSE_MAX_HZ else 'ma'
-            draw.text((xx, y + height + 4), label, font=frequency_font, fill='#aeb0b7', anchor=anchor)
-
-    for db in (-48, -24, 0, 24) if db_font else (0,):
-        level = (db - graphics.FILTER_DB_MIN) / (graphics.FILTER_DB_MAX - graphics.FILTER_DB_MIN)
-        yy = y + math.floor(mpc_native_curves.native_y(level, height))
-        draw.line((x, yy, x + width - 1, yy), fill='#62666e' if db == 0 else '#393b40')
-        if db_font:
-            draw.text((x + 5, yy - 2), f'{db:+d} dB' if db else '0 dB', font=db_font,
-                      fill='#d5d8dc' if db == 0 else '#aeb0b7', anchor='ls')
 
 
 def render_response(image, x, y, width, height, samples, colour, line_width):

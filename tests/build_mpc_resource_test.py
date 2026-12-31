@@ -19,6 +19,21 @@ build=importlib.util.module_from_spec(spec);spec.loader.exec_module(build)
 
 
 class ResourcePreflightTests(unittest.TestCase):
+    def test_compact_host_diagnostics_require_exact_chunk_and_one_known_transient(self):
+        reset='FAIL  param 3 "Soft Knob 1": saved 0.32623 but after effSetChunk it is 0.00000 ("0")'
+        search='FAIL  param 1783 "Soft Knob Destination Search": saved 0.32623 but after effSetChunk it is 0.83280 ("Search destinations...")'
+        mismatch='FAIL  state round-trip: 1 parameter(s) did not come back from the saved chunk'
+        exact='PASS  state round-trip: re-saved chunk is byte-identical'
+        for report,expected in [
+                ([reset,mismatch,exact],'a Soft Knob’s transient controller position'),
+                ([search,mismatch,exact],'the discarded search draft'),
+                ([search,mismatch],None),
+                ([search,reset,mismatch,exact],None),
+                ([search.replace('Search destinations...','lead'),mismatch,exact],None),
+                ([search.replace('Soft Knob Destination Search','Filter 1 Cutoff'),mismatch,exact],None)]:
+            with self.subTest(report=report):
+                self.assertEqual(build.compact_host_transient_reset('\n'.join(report)),expected)
+
     def test_finished_archive_contains_slider_images(self):
         images={'thumbImage':'preset-scroll-thumb.png','revealedImage':''}
         # The SDK walker supplies the path of each field to the reference scan.

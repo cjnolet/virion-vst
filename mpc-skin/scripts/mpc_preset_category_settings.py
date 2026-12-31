@@ -2,12 +2,12 @@
 
 from mpc_choice_panels import button_art
 from mpc_extra_panels import keyboard_button, keyboard_keys, when
+import mpc_settings_view
 
 
 PREFIX = 'ui.presetCategories.'
 PANEL = 'PresetCategoryDialog'
 ROWS = 7
-MODE_STEPS = 7
 STRIP_X = (24, 524, 1024)
 STRIP_Y = 314
 STRIP_SIZE = (480, 44)
@@ -32,16 +32,8 @@ def _handle(c, name):
 
 
 def _mode(c, first, last=None):
-    handle = _handle(c, 'mode')
-    if last is None:
-        return f'IndexedEnabling/{first}/{MODE_STEPS}/{handle}'
-    return f'RangedEnabling/{first}/{last}/{MODE_STEPS}/{handle}'
-
-
-def settings_idle(c):
-    # MAIN has its own category picker. Use a direct gate for Settings so
-    # its controls only depend on whether the Settings category dialog is open.
-    return _mode(c, 0)
+    offset = mpc_settings_view.CATEGORY_OFFSET
+    return mpc_settings_view.gate(c, offset + first, None if last is None else offset + last)
 
 
 def _bounds(x, y, size):
@@ -68,11 +60,10 @@ def _button(c, name, caption, command, x, y, size=FOOTER_SIZE, *, gate=None, war
     return [label, _touch(c, name, command, x, y, size, gate=gate, warning=warning)]
 
 
-def _component(c, name, kind, bounds, *, gate=None):
-    ui = c.ui
-    return ui.entry(name, kind, ui.obj(('version', 1), ('handleName', 'Data')),
-                    bounds, 'Children', 'Show', 'Always',
-                    invalidating=[gate] if gate else None)
+def _panel(c, name, kind, bounds, first, last=None):
+    offset = mpc_settings_view.CATEGORY_OFFSET
+    return mpc_settings_view.panel(c, name, kind, bounds, offset + first,
+                                   None if last is None else offset + last)
 
 
 def _define_dialog(c):
@@ -95,12 +86,12 @@ def _define_dialog(c):
         'Local/2/presetCategoryNameSymbols', save_code=13), [])
     c.define('PresetCategoryNameEntry', [
         _value(c, 'New category draft', _handle(c, 'draft'), '16 67 1200 48', size=28),
-        _component(c, 'Category name keyboard', 'PresetCategoryNameKeyboard', '0 122 1232 390'),
+        _panel(c, 'Category name keyboard', 'PresetCategoryNameKeyboard', '0 122 1232 390', 4),
     ], [])
 
     dialog = [
-        _component(c, 'Manage or assign categories', 'PresetCategoryRows', '0 0 1232 540', gate=_mode(c, 1, 3)),
-        _component(c, 'Enter category name', 'PresetCategoryNameEntry', '0 0 1232 540', gate=_mode(c, 4)),
+        _panel(c, 'Manage or assign categories', 'PresetCategoryRows', '0 0 1232 540', 1, 3),
+        _panel(c, 'Enter category name', 'PresetCategoryNameEntry', '0 0 1232 540', 4),
     ]
     for mode, title, subtitle in (
             (1, 'CATEGORY 1', 'Choose a category for this preset.'),
@@ -134,7 +125,7 @@ def _define_dialog(c):
     c.define(PANEL, dialog, [], background='ff141517')
 
 
-def build(c,*,destination_closed):
+def build(c):
     """Append the category controls to the first Settings page."""
     strip = []
     for slot, x in enumerate(STRIP_X[:2]):
@@ -145,15 +136,10 @@ def build(c,*,destination_closed):
                             f'{x+12} {STRIP_Y+19} 456 25', size=24))
         strip.append(_touch(c, f'Change preset category {number}', number, x, STRIP_Y, STRIP_SIZE))
     strip.extend(_button(c, 'Manage preset categories', 'MANAGE CATEGORIES', 3, STRIP_X[2], STRIP_Y, MANAGE_SIZE))
-    soft_name = f'Parameter {c.byid["ui.softKnob.nameDraft"]}'
-    for node in strip:
-        when(node, settings_idle(c), c.ui)
-        when(node, f'IndexedEnabling/0/2/{soft_name}', c.ui)
-        when(node, destination_closed, c.ui)
     c.children.extend(strip)
 
     _define_dialog(c)
-    c.children.append(_component(c, 'Settings preset category dialog', PANEL, '24 88 1232 540', gate=_mode(c, 1, 5)))
+    return _panel(c, 'Settings preset category dialog', PANEL, '24 88 1232 540', 1, 5)
 
 
 def render(c):

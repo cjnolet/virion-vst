@@ -141,7 +141,7 @@ Analytic oscillator traces fit their sampled minimum and maximum to the plot
 height. Silent or constant traces remain centered.
 
 Each filter panel has a 576 × 192 response graph and two rows of controls.
-The graph's dB grid follows the native scalar curve's pixel centres.
+The response curves use logarithmic frequency and a linear dB scale.
 The graphs are read-only, with tuning on the knobs and switches. The separate
 Offset alias respects the DSP range without renumbering or narrowing the
 legacy saved parameter. Curves and readouts include settled macro/link clamps.

@@ -186,6 +186,9 @@ def project(ui, tui, qlinks, parameters, *, grouped=False):
     for slot in range(3):
         for suffix in ('confirm', 'cursor', 'open'):
             used.add(physical[f'ui.choice.tiModulation.softDestination{slot}.{suffix}'])
+    # The unified Settings view replaces these two visibility handles. Keep
+    # their existing slots so project Q-Links and automation keep their IDs.
+    used.update(physical[key] for key in ('ui.presetCategories.mode', 'ui.softDestinationPicker.mode'))
 
     sound = {aliases.get(index, index) for index, parameter in enumerate(parameters)
              if not parameter.get('readonly') and not parameter['id'].startswith(('browser.', 'ui.', 'visual.'))}
