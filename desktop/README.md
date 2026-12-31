@@ -63,3 +63,11 @@ Use the same content folder when reopening a project that uses EDM presets.
 ## Build from source
 
 See [Build Desktop VST3](../docs/build.md#desktop-vst3).
+
+Character effects use the private `Content/ti2-character.bin` resource. Select
+Vintage 1/2/3, Pad Opener, Lead/Bass Enhancer, Stereo Widener or Speaker Cabinet
+in the Character Type menu. Widener and Cabinet expose Amount and Tune. Cabinet
+has one original model; there is no separate cabinet-type or microphone selector.
+Fixed profiles ignore Amount/Tune, and the original Vintage 3 template is empty.
+See [native Character playback](../docs/research/ti2-character-playback.md) for
+resource generation, packaging, verification and fidelity limits.

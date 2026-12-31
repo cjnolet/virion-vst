@@ -1,0 +1,344 @@
+{
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "f_image_sha256": "f33b85ed4c95dba4113f0c4354eefcdfcc04f628e4282d0cbb7e5fa9a7eed2fe",
+  "scope": "Original Character8 Speaker Cabinet controls,2 parallel bandpasses,scaled gain and retained alias histories; not complete Single playback",
+  "runs": [
+    {
+      "name": "original-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O2",
+        "-DDSP56300_DEBUGGER=0",
+        "-DASMJIT_STATIC",
+        "-isystem",
+        "/Users/cnolet/Documents/New project 2/virion-mpc/private/gearmulator/source/cpu/dsp56300/source",
+        "-isystem",
+        "/Users/cnolet/Documents/New project 2/virion-mpc/private/gearmulator/source/cpu/dsp56300/source/asmjit/src",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/comparison/reference/character_cabinet_check.cpp",
+        "../virion-ti2-completion-100/private/ti2-completion-100/reference-interpreter-fresh/dsp/dsp56kEmu/libdsp56kEmu.a",
+        "../virion-ti2-completion-100/private/ti2-completion-100/reference-interpreter-fresh/dsp/dsp56kBase/libdsp56kBase.a",
+        "../virion-ti2-completion-100/private/ti2-completion-100/reference-interpreter-fresh/dsp/asmjit/libasmjit.a",
+        "-lpthread",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/check"
+      ]
+    },
+    {
+      "name": "original-test",
+      "exit": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS contexts=32768 highFractionContexts=262140 controlWords=1179632 coefficientWords=2949080 audioWords=2804728 stateWords=720896 constructorWords=19456 maxError=0\n",
+      "stderr": "",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/check",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/seed",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/cabinet.bin",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/plan"
+      ]
+    },
+    {
+      "name": "ti2_character_cabinet-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O2",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/ti2_character_cabinet_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/ti2_character_cabinet"
+      ]
+    },
+    {
+      "name": "ti2_character_cabinet-test",
+      "exit": 0,
+      "stdout": "PASS Speaker Cabinet controls, retained parallel histories, runtime rollback/copy and zero allocations\n",
+      "stderr": "",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/ti2_character_cabinet",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/cabinet.bin",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/main-graph.bin"
+      ]
+    },
+    {
+      "name": "ti2_character_graph-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O2",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/ti2_character_graph_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/ti2_character_graph"
+      ]
+    },
+    {
+      "name": "ti2_character_graph-test",
+      "exit": 0,
+      "stdout": "PASS: original fixed-Character graph construction, persistent histories, gain lifecycle, vector-copy continuation, guarded updates and zero allocations\n",
+      "stderr": "",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/ti2_character_graph"
+      ]
+    },
+    {
+      "name": "ti2_character_runtime-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O2",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/ti2_character_runtime_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/ti2_character_runtime"
+      ]
+    },
+    {
+      "name": "ti2_character_runtime-test",
+      "exit": 0,
+      "stdout": "PASS: fixed Character owned resources, original64 vectors, partition/copy continuation, guarded explicit construction and zero allocations\n",
+      "stderr": "",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/ti2_character_runtime"
+      ]
+    },
+    {
+      "name": "ti2_filterbank_vowel-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O2",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/ti2_filterbank_vowel_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/ti2_filterbank_vowel"
+      ]
+    },
+    {
+      "name": "ti2_filterbank_vowel-test",
+      "exit": 0,
+      "stdout": "PASS Vowel resources, full-range controls, ignored shapes, lifecycle/rollback and zero allocations\n",
+      "stderr": "",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/ti2_filterbank_vowel"
+      ]
+    },
+    {
+      "name": "ti2_filterbank_ring-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O2",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/ti2_filterbank_ring_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/ti2_filterbank_ring"
+      ]
+    },
+    {
+      "name": "ti2_filterbank_ring-test",
+      "exit": 0,
+      "stdout": "PASS Ring1 controls/resources, retained guard/shared phase, dry first-word rounding, alias outputs, rollback and zero allocations\n",
+      "stderr": "",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/ti2_filterbank_ring"
+      ]
+    },
+    {
+      "name": "ti2_filterbank_frequency_shift-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O2",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/ti2_filterbank_frequency_shift_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/ti2_filterbank_frequency_shift"
+      ]
+    },
+    {
+      "name": "ti2_filterbank_frequency_shift-test",
+      "exit": 0,
+      "stdout": "PASS Frequency Shifter2 controls/resources,20 retained allpass sections, shared phase, alias outputs, rollback and zero allocations\n",
+      "stderr": "",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/ti2_filterbank_frequency_shift"
+      ]
+    },
+    {
+      "name": "ti2_analog_boost_word-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O2",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/ti2_analog_boost_word_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/ti2_analog_boost_word"
+      ]
+    },
+    {
+      "name": "ti2_analog_boost_word-test",
+      "exit": 0,
+      "stdout": "PASS Analog Boost continuous controls, retained guard/history, atomic runtime admission and zero allocations\n",
+      "stderr": "",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/ti2_analog_boost_word"
+      ]
+    },
+    {
+      "name": "ti2_word_output-build",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O2",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/ti2_word_output_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/ti2_word_output"
+      ]
+    },
+    {
+      "name": "ti2_word_output-test",
+      "exit": 0,
+      "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+      "stderr": "",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/ti2_word_output",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-2y6n1p94/main-graph.bin"
+      ]
+    }
+  ],
+  "dsp_lab": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+      "requested_revision": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+      "vcs": "git"
+    }
+  },
+  "libraries_sha256": {
+    "dsp/dsp56kEmu/libdsp56kEmu.a": "358ea232990ec902627294a159a2fad151cbc4a4318fa774019b4d0c8bb50877",
+    "dsp/dsp56kBase/libdsp56kBase.a": "090cef1cba13990b7c73b4d723cebebd57afbe8100b6ce1e219afca79018e3a4",
+    "dsp/asmjit/libasmjit.a": "ef0345727ea7fc92297b830f461b4b118ca6a42af5bdcf174bb796a77c330337"
+  },
+  "source_sha256": "31bd6547e26f3d9e8b52c95f023bad1c47cb3bbd27d66a427c89dbb8cbd58fa3",
+  "binary_sha256": "a515929b8b6c9f0e067a3b1ff7bbf971568338b9cdf17b335ae6074ce4879bbd",
+  "resource_sha256": "720f29525099f1a8027674c987bf62e67f6352fb595f56b87febeaab0915fbca",
+  "driver_sha256": "6984d36016b6383c5cfb57d0b1a27d8cbdcf0530808cb45781326f45912a24dc",
+  "extractor_sha256": "d029ac12ec2c8c83d624e66a0ee30e847cae2c5c5777870f9e0a1d5425fc68db",
+  "headers_sha256": {
+    "ti2_character_cabinet.hpp": "70d64f5753b05c58ed86d2ae7409b755f8730915097c227c331bf88c995c2bb5",
+    "ti2_filterbank_vowel.hpp": "97cd8454fc448db9d76973c7f7d6a8ed47dff0fc28608f6a51f820ac9dc86943",
+    "ti2_character_graph.hpp": "9f91f64da7c95d88715be532156aaa2dea681a38ecf7250c84c14f0713699662"
+  },
+  "native_sources_sha256": {
+    "ti2_character_cabinet": "2dcc630dd1f41207740577884ea67e9d8f368e169ace6dd20d5b126add0dd258",
+    "ti2_character_graph": "08fa113437feba1df75c1a2485471fe4da62aca8ead286c71a482fbc04b6a184",
+    "ti2_character_runtime": "203f59d99d05f0be17c23b07781d9541776ddcdc669091c78404e45ac60a6014",
+    "ti2_filterbank_vowel": "0eb186bfe0cec8d7e980bd83af2135801b8d39fe5ee0034732d4bee67720046a",
+    "ti2_filterbank_ring": "acbe535cdc8861926a54b24c152026cc3542d6f492a34ac5185520a472cc9c65",
+    "ti2_filterbank_frequency_shift": "2056b0a23eb7f2231d20589c6cdf8c17c261068a07676482ebf5e3b81881b69c",
+    "ti2_analog_boost_word": "0427e023867db80f86990d1e056d2cb789ace429b137a4caa87df85983abde51",
+    "ti2_word_output": "550948d21c87a1c41797e2baa455674e362fa7f6bda6adaaafa1e1c18f9b3c51"
+  },
+  "scratch_removed": true
+}

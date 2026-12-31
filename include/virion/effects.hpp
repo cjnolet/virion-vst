@@ -2,7 +2,7 @@
 #include "patch.hpp"
 #include "ti2_analog_boost.hpp"
 #include "ti2_analog_boost_runtime.hpp"
-#include "ti2_character_runtime.hpp"
+#include "ti2_character_effect.hpp"
 #include "effects_common.hpp"
 #include "extended_effects.hpp"
 #include "ti2_classic_chorus.hpp"
@@ -88,20 +88,18 @@ public:
         return nativeAnalogBoost_.resource();
     }
     bool ti2AnalogBoostStarted()const noexcept{return nativeAnalogBoost_.started();}
-    // Setup ownership for the recovered fixed Character banks. Normal audio
-    // admission remains open until its native bus and original allocation
-    // boundaries are qualified; the status never claims an approximate path
-    // implements the selected TI2 profile.
-    bool setTI2FixedCharacterResource(const ti2::character::FixedCoefficientBank& bank) noexcept {
-        return fixedCharacter_.setResource(bank);
+    bool setTI2CharacterResource(ti2::character::Effect::Resource resource) noexcept {
+        return character_.setResource(std::move(resource));
     }
-    enum class TI2FixedCharacterStatus { notSelected, unsupportedRate, missingResource, unqualifiedBoundary };
+    bool setTI2FixedCharacterResource(const ti2::character::FixedCoefficientBank& bank) noexcept {
+        return character_.setFixedResource(bank);
+    }
+    using TI2CharacterStatus=ti2::character::Effect::Status;
+    using TI2FixedCharacterStatus=TI2CharacterStatus;
+    TI2CharacterStatus ti2CharacterStatus()const noexcept {return character_.status();}
     TI2FixedCharacterStatus ti2FixedCharacterStatus()const noexcept {
-        if(expanded_ || researchModels_ || !baseSettings_.characterEnabled ||
-           !ti2::character::fixedTopology(baseSettings_.characterType))return TI2FixedCharacterStatus::notSelected;
-        if(rate_!=44100. && rate_!=48000.)return TI2FixedCharacterStatus::unsupportedRate;
-        if(!fixedCharacter_.resource(unsigned(rate_)))return TI2FixedCharacterStatus::missingResource;
-        return TI2FixedCharacterStatus::unqualifiedBoundary;
+        return ti2::character::fixedTopology(baseSettings_.characterType)
+            ? character_.status():TI2CharacterStatus::notSelected;
     }
     // Instance-only research profile. New whole-chain models remain opt-in
     // while their full-preset fidelity and stage placement are investigated.
@@ -129,6 +127,7 @@ public:
         }
         for (auto& value : controls_) value.prepare(rate_);
         extended_.prepare(rate_);
+        character_.prepare(rate_);
         tiDistortion_.prepare(rate_);
         phaser_.prepare(rate_);
         equalizer_.prepare(rate_);
@@ -190,14 +189,18 @@ public:
         equalizer_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & eqModule)!=0);
         extended_.setTIEqualizerProfile(importedTI_&&!expanded_);
         extended_.setTICharacterProfile(importedTI_&&(!expanded_||!researchModels_));
-        // Original-output controls verify the independent post-Distortion
-        // Cabinet for every selector, separately from each shaper's fidelity.
-        extended_.setTICabinetProfile(importedTI_ && !researchModels_ &&
+        // Recovered Character owns the normal per-part output. Preserve
+        // the separate expanded profile's existing insert routing.
+        extended_.setTICabinetProfile(importedTI_ && expanded_ && !researchModels_ &&
                                      baseSettings_.characterType==8);
         extended_.setTIVariSlopeProfile(importedTI_&&!expanded_&&!researchModels_);
         extended_.setTICarrierFilterBankProfile(importedTI_&&!expanded_&&!researchModels_);
         extended_.setSettings(equalizerSettings(effective,rate_,importedTI_&&!expanded_), tempo);
         configureAnalogBoost();
+        character_.configure(!expanded_ && !researchModels_ && baseSettings_.characterEnabled,
+            baseSettings_.characterType,
+            baseSettings_.ti2CharacterRawValid?baseSettings_.ti2CharacterAmountRaw/127.:baseSettings_.characterAmount,
+            baseSettings_.ti2CharacterRawValid?20.*std::pow(50.,baseSettings_.ti2CharacterTuneRaw/127.):baseSettings_.characterTuneHz);
         setLegacyControls(effective, immediate);
     }
     bool distortionBeforePatchVolume(bool hasMatrixEffectRoutes, bool hasDistortionMixRoute) const noexcept {
@@ -320,6 +323,7 @@ public:
         extended_.reset(clearDelayBuffers);
         analogBoost_.reset();
         nativeAnalogBoost_.reset();
+        character_.reset();
         tiDistortion_.reset();
         phaser_.reset();
         equalizer_.reset();
@@ -471,6 +475,16 @@ public:
     }
     template <typename BusHighpass>
     Stereo process(Stereo input, BusHighpass busHighpass, double postDistortionGain = 1.0) {
+        const auto result=processBeforeCharacter(input,busHighpass,postDistortionGain);
+        // MAIN's Character graph consumes the completed per-part FX output,
+        // before program tail/POSTMIX. Keep it outside every reverb return path.
+        if(character_.status()==TI2CharacterStatus::ready && baseSettings_.characterType!=3)
+            recordWetWork(EffectModule::character);
+        return character_.process(result);
+    }
+private:
+    template <typename BusHighpass>
+    Stereo processBeforeCharacter(Stereo input, BusHighpass busHighpass, double postDistortionGain) {
         if(baseSettings_.ti2PhaserRawValid && phaser_.requiresOriginalProcessing() && !phaser_.eligible())return {};
         if(nativeAnalogBoost_.requiresOriginalProcessing() &&
            (!nativeAnalogBoost_.eligible()||!nativeAnalogBoost_.resource()))return {};
@@ -540,7 +554,6 @@ public:
         if(overdriveBeforeHighpass)result=busHighpass(result);
         if(equalizerAfterNonlinearInsert)result=busHighpass(processEqualizer(result));
         if(equalizerAfterShaper)result=processEqualizer(result);
-        if (extended_.usesTICabinet()) result=extended_.processTICharacter(result);
         if(!baseSettings_.ti2CharacterRawValid)result=analogBoost_.process(result);
         if (postDistortionGain != 1.0) {
             result.left *= postDistortionGain;
@@ -693,6 +706,7 @@ public:
         }
         return processNativeAnalogBoost({blend(result.left,wetReturn.left,c[reverbMix]),blend(result.right,wetReturn.right,c[reverbMix])});
     }
+public:
 #ifdef VIRION_PRESET_FEATURE_AUDIT
     std::uint64_t presetChorusNonzeroInputsForAudit()const {return presetChorusNonzeroInputs_;}
     const EffectsSettings& presetBaseSettingsForAudit()const {return baseSettings_;}
@@ -837,7 +851,7 @@ private:
     ti2::LegacyDistortion tiDistortion_;
     ti2::AnalogBoost analogBoost_;
     ti2::analog_boost_word::Runtime nativeAnalogBoost_;
-    ti2::character::FixedRuntime fixedCharacter_;
+    ti2::character::Effect character_;
     ti2_phaser::Runtime phaser_;
     ti2::equalizer::Runtime equalizer_;
     ti2::room::Runtime room_;

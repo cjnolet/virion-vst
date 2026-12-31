@@ -144,6 +144,7 @@ project to another MPC.
 | `ti2-arpeggiator.patterns` | Factory arpeggiator patterns |
 | `ti2-effect-presets.tables` | TI2 effect profiles |
 | `ti2-analog-boost.bin` | Analog Boost |
+| `ti2-character.bin` | Native Vintage 1/2, Pad Opener, Lead/Bass Enhancer, Stereo Widener and Speaker Cabinet (44.1/48 kHz). Vintage 3 is the original empty template. |
 | `ti2-phaser.bin` | Phaser |
 | `ti2-equalizer.bin` | Native TI2 EQ; required for authored nonneutral gains or possible Mid Gain modulation |
 

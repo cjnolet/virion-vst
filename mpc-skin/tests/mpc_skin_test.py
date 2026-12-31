@@ -551,6 +551,8 @@ class MpcSkinTests(unittest.TestCase):
                 if NATIVE_TABS:self.assertNotIn('atomizerMix',ids)
             for character in range(9):
                 ids=active(color_page,distortionType=kind,characterType=character)
+                self.assertIn('characterEnabled',ids)
+                self.assertIn('characterType',ids)
                 self.assertEqual('characterTuneHz' in ids,character in (0,7,8))
                 self.assertEqual('characterAmount' in ids,character in (0,7,8))
         atomizer={'atomizerMix','atomizerBeats','atomizerReverse','atomizerFreeze',
@@ -601,6 +603,37 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(actual,expected)
         tune=f'Parameter {byid["effects.characterTuneHz"]}'
         self.assertLessEqual(sum(n for (handle,_,_),n in actual.items() if handle==tune),6)
+
+    def test_native_tab_character_effect_bindings(self):
+        if not NATIVE_TABS:self.skipTest('native artifact check')
+        from mpc_effects import CHOICES
+        byid={p['id']:i for i,p in enumerate(self.params)}
+        self.assertEqual(CHOICES['characterType'],['Analog Boost','Vintage 1','Vintage 2',
+            'Vintage 3','Pad Opener','Lead Enhancer','Bass Enhancer','Stereo Widener','Speaker Cabinet'])
+        physical=lambda key:self.native_aliases.get(byid['effects.'+key],byid['effects.'+key])
+        controls=[value for _,value in self.sdk_validation.walk(self.native_tui)
+            if isinstance(value,dict) and value.get('componentData',{}).get('name','').startswith('Effect control ')]
+        for key in ('characterEnabled','characterType','characterAmount','characterTuneHz'):
+            handle=f'Parameter {physical(key)}'
+            bound=[n for n in controls if any(m.get('value')==handle for m in n.get('handle remapping',{}).get('map',[]))]
+            self.assertTrue(bound,key+' reaches a native skin control')
+            if key not in ('characterAmount','characterTuneHz'):continue
+            for selector in range(9):
+                for distortion in range(26):
+                    visible=0
+                    for node in bound:
+                        matches=True
+                        for predicate in node.get('bounds',{}).get('additionalInvalidatingHandles',[]):
+                            fields=predicate.split('/')
+                            if not fields[-1].startswith('Parameter '):continue
+                            alias=int(fields[-1].split()[-1])
+                            if alias==physical('characterType'):value=selector
+                            elif alias==physical('distortionType'):value=distortion
+                            else:value=0
+                            if fields[0]=='IndexedEnabling':matches &= value==int(fields[1])
+                            elif fields[0]=='RangedEnabling':matches &= int(fields[1])<=value<=int(fields[2])
+                        visible+=int(matches)
+                    self.assertEqual(visible,int(selector in (0,7,8)),(key,selector,distortion))
 
     def test_fx_selectors_cover_native_ranges_and_recovered_presets(self):
         sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))

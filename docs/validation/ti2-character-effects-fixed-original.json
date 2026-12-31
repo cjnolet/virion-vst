@@ -1,0 +1,23 @@
+{
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "f_image_sha256": "f33b85ed4c95dba4113f0c4354eefcdfcc04f628e4282d0cbb7e5fa9a7eed2fe",
+  "scope": "Original instruction audio comparison for the actual private Vintage1/2, Pad/Lead/Bass playback banks at both rates; filter construction/retained histories and gain ramps, not complete preset/host parity",
+  "resource_sha256": "31858566f0355ab5331f6ca42f29ad6ae9d16ca1cf73007854adde6c31e42b6e",
+  "runs": [
+    {
+      "rate": 44100,
+      "exit": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS: original constructors=1024 constructor_words=5632 gain_blocks=4096 gain_outputs=175268 graph_outputs=381980 graph_vectors=4480 graph_states=123648\n",
+      "stderr": ""
+    },
+    {
+      "rate": 48000,
+      "exit": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS: original constructors=1024 constructor_words=5632 gain_blocks=4096 gain_outputs=175268 graph_outputs=381980 graph_vectors=4480 graph_states=123648\n",
+      "stderr": ""
+    }
+  ],
+  "source_sha256": "7d4fe4287c2d39551e2b308fa1760f4d3bf05302c572bd753b5aeabbd8d58b75",
+  "binary_sha256": "9ad1a71ab0701a6a57266020944343992b91e8120cf8bd389717383d318cf50f",
+  "scratch_removed": true
+}

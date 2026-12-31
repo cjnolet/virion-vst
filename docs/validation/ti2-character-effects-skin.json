@@ -1,0 +1,55 @@
+{
+  "scope": "Native Character floating-bus integration, exact independent word-processor agreement, Engine audibility, resource loading, real MPC host parameter aliases and skin visibility. No full-preset/hardware parity claim",
+  "resource_sha256": "31858566f0355ab5331f6ca42f29ad6ae9d16ca1cf73007854adde6c31e42b6e",
+  "ubsan": false,
+  "runs": [
+    {
+      "name": "skin-visibility",
+      "command": [
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/dsp-lab-r6-effect-bypass/.venv/bin/python",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/mpc-skin/tests/mpc_skin_test.py",
+        "--sdk",
+        "/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk",
+        "--native-tabs",
+        "MpcSkinTests.test_native_tab_character_effect_bindings",
+        "MpcSkinTests.test_fx_selectors_cover_native_ranges_and_recovered_presets",
+        "MpcSkinTests.test_all_fx_bypass_buttons_bind_persistent_native_controls"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.607s\n\nOK\n"
+    }
+  ],
+  "envelopes_sha256": "88c17a23bcf768caf81d794bc9db5031a1d01c9058af38bedff0fa2e1b4f44fa",
+  "skin_sources_sha256": {
+    "mpc-skin/tests/mpc_skin_test.py": "bdbc5e40ae9a39527b3d2e05d00a8608f8f43bd91630f12de06e8e45956b3b5e",
+    "mpc-skin/scripts/mpc_effects.py": "a55974702c61ea061b3f243f38bafb30b5cc09190eaac1104a40bcac56ff2a06",
+    "mpc/Virion/skins/TUI.json": "5c6e62d7c8d3590c5f2f5e92de8bb153a79fe45e153db44dbaafcbaaf0226125",
+    "mpc/Virion/parameters.json": "d3b3c17bde1be2e327184225d960ba3e9e123d20e0540063117a3bc1aa09c27e",
+    "mpc/Virion/src/Parameters.hpp": "227c457590a5eebdb1437a4acb2a3b2e83d1f97acd6c14d161c2f573e3065f76",
+    "mpc/Virion/skin-layout.json": "a6287e18f5fd3aee7a7664c624b0aab81f25f8b7b831135310096e9da2bfa843"
+  },
+  "sources_sha256": {
+    "include/virion/ti2_canonical_character_control.hpp": "62843bda881773babb6874bbcdc4caf44fda1ebf06a4e49abee8d5b39333009e",
+    "include/virion/ti2_canonical_fixed_character.hpp": "675276df35068312cf7c9681ada77537467c947b39c00be2de7fb7d4a8247db4",
+    "include/virion/ti2_character_cabinet.hpp": "70d64f5753b05c58ed86d2ae7409b755f8730915097c227c331bf88c995c2bb5",
+    "include/virion/ti2_character_coefficients.hpp": "deeced6763c7f97ee9e9a973872bf9a7b2cf6e2a2661f58d8e46919152da82ac",
+    "include/virion/ti2_character_effect.hpp": "e23939d962c48e0880cbaec3cea839ed9f7444d40d55e0081594175d126334af",
+    "include/virion/ti2_character_graph.hpp": "9f91f64da7c95d88715be532156aaa2dea681a38ecf7250c84c14f0713699662",
+    "include/virion/ti2_character_kernels.hpp": "fbfe21c8ad4b1a573dddfebac406c355483083cfc78fca33d8e980f9def62adb",
+    "include/virion/ti2_character_lifecycle.hpp": "05b351ee8c42f1f56a0a3506dfad274a5d9b61c87623326c54b0a01cc17b1f60",
+    "include/virion/ti2_character_profiles.hpp": "564bc0ee424345610367ccab4da13a2370e93f3917fdd2c81dfbfbdf155a98ac",
+    "include/virion/ti2_character_runtime.hpp": "9d7477f2e61a2a58a75ecee402dbc9fac918cf482f267bf17e57190446c17e7e",
+    "include/virion/ti2_character_vintage3.hpp": "6d2a9bf7460db83db3e8831197f789cba830375543e38b0ef8811e17d3c05fa4",
+    "include/virion/ti2_character_widener.hpp": "a4c355925509508a3550a28f8fb83564f8e71d105012aa9600feffc38f13ceea",
+    "include/virion/effects.hpp": "34e804ce5722ed0552a69841bd2557af57fa93511382cea9dbf10ba55bddd397",
+    "include/virion/engine.hpp": "0d28349f7096b55608a0978224b5612ad6347cf6a0b5479b6ce936620a597e4e",
+    "mpc/Virion/src/Virion.cpp": "473e38013923e05eeea47f3c90ac25ce6041e1690ba64cdb46b0625894401481",
+    "desktop/DesktopContent.hpp": "403545306b076958ea8a0dc73f94eff8d885a596fed5206fe6c55a15115489ea",
+    "tests/ti2_character_effect_test.cpp": "d045f42e73b0ff379aebfc8314d0df0c409d32ac5c0dcd7aa16bcef2e94b7f7f",
+    "tests/ti2_character_effect_fixture.hpp": "e3ca8849ccb8290157b76bce665dd90b854d58d456553c32b7fcf2c1b788b83d",
+    "tests/mpc_character_skin_test.cpp": "e2dee977bbf3178d4abed70f1653ef76d2d07f41e1ed90a663488faf1bae88be",
+    "tests/desktop_character_content_test.cpp": "1b1ac1a4ad43adee9b50a470c214bd3438b8dfaa9bcfde21bbf15bfe87f800f9"
+  },
+  "scratch_removed": true
+}

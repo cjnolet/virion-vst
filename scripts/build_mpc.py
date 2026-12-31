@@ -72,6 +72,7 @@ def main():
     parser.add_argument('--allow-legacy-filter-tables',action='store_true',
                         help='diagnostic package only: allow older filter tables with incomplete TI2 saturation coverage')
     parser.add_argument('--ti2-arp',type=Path,help='private extracted arpeggiator patterns')
+    parser.add_argument('--ti2-character',type=Path,help='private recovered 44.1/48 kHz Character resource bundle')
     parser.add_argument('--ti2-analog-boost',type=Path,help='private extracted 48 kHz Analog Boost tables')
     parser.add_argument('--ti2-analog-boost-word',type=Path,help='private original continuous Analog Boost resource')
     parser.add_argument('--ti2-phaser',type=Path,help='private extracted v2/48 kHz Phaser resource')
@@ -100,7 +101,7 @@ def main():
     resources=[(args.ti2_oscillators,'ti2-oscillators.tables'),(args.ti2_waves,'ti2-waves.t2w'),
                (args.ti2_envelopes,'ti2-envelope.tables'),(args.ti2_effects,'ti2-effect-presets.tables'),
                (args.ti2_filters,'ti2-filter.tables'),(args.ti2_arp,'ti2-arpeggiator.patterns'),
-               (args.ti2_analog_boost_word,'ti2-analog-boost-word.bin'),(args.ti2_analog_boost,'ti2-analog-boost.bin'),(args.ti2_phaser,'ti2-phaser.bin'),
+               (args.ti2_character,'ti2-character.bin'),(args.ti2_analog_boost_word,'ti2-analog-boost-word.bin'),(args.ti2_analog_boost,'ti2-analog-boost.bin'),(args.ti2_phaser,'ti2-phaser.bin'),
                (args.ti2_equalizer,'ti2-equalizer.bin')]
     for source,_ in resources:
         if source and not source.is_file():parser.error(f'resource not found: {source}')

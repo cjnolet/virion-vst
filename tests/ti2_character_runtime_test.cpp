@@ -69,7 +69,7 @@ int main() {
     effects->setSettings(settings,120,true,true);
     check(effects->ti2FixedCharacterStatus()==Admission::missingResource);
     check(effects->setTI2FixedCharacterResource(b));
-    check(effects->ti2FixedCharacterStatus()==Admission::unqualifiedBoundary);
+    check(effects->ti2FixedCharacterStatus()==Admission::ready);
     effects->prepare(96000);effects->setSettings(settings,120,true,true);
     check(effects->ti2FixedCharacterStatus()==Admission::unsupportedRate);
     settings.characterType=0;effects->setSettings(settings,120,true,true);

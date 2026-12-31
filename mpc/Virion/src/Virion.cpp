@@ -1994,6 +1994,7 @@ public:
 #ifdef VIRION_ADAPTER_TEST
     const virion::Patch& audiblePatch() const {return engine_.patch();}
     double audibleSampleRate() const {return engine_.sampleRate();}
+    auto audibleCharacterStatus()const {return engine_.ti2CharacterStatus();}
     auto audibleMatrixControllerSlot(unsigned slot) const {return engine_.tiMatrixControllerSlot(slot);}
     unsigned audiblePatchComplexity() const {return engine_.patchComplexity();}
     float previewSoftKnobNormal(int slot)const {return softKnobNormal(softSoundTarget(slot));}
@@ -5600,6 +5601,13 @@ private:
             }
         }
         {
+            std::ifstream input(mpc::contentPath("ti2-character.bin"),std::ios::binary);
+            if(input) {
+                const auto resource=virion::ti2::character::EffectResources::load(input);
+                characterReady_=resource && engine_.setTI2CharacterResource(resource);
+            }
+        }
+        {
             std::ifstream input(mpc::contentPath("ti2-phaser.bin"),std::ios::binary);
             if(input) {
                 const auto tables=virion::ti2_phaser::loadTables(input);
@@ -6645,7 +6653,7 @@ private:
     std::atomic<bool> voiceBankBlockSupported_{false};
     bool wasPlaying_=false;
     bool analogBoostWordReady_=false;
-    bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false,analogBoostReady_=false;
+    bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false,analogBoostReady_=false,characterReady_=false;
     inline static constexpr auto kFactoryTransientParameters=[] {
         std::array<bool,kParamCount> result{};
         for(const int index:kVisualBank0)result[size_t(index)]=true;

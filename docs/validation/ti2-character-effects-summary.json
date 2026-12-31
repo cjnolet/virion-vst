@@ -1,0 +1,58 @@
+{
+  "scope": "Requested native TI2 Character effects and existing skin bindings; no installation, full-preset parity, complete owner-pool transition scheduler or hardware qualification claim",
+  "resource_sha256": "31858566f0355ab5331f6ca42f29ad6ae9d16ca1cf73007854adde6c31e42b6e",
+  "resource_bytes": 21634,
+  "checks": {
+    "native-o2": {
+      "receipt": "ti2-character-effects-native-o2.json",
+      "sha256": "08d1c4221f2e9e74a3d39293bb8c6aa20df104323b0392129855b97b9065d3a9",
+      "passing_runs": 14
+    },
+    "native-ubsan": {
+      "receipt": "ti2-character-effects-native-ubsan.json",
+      "sha256": "47e0dabb29362708c7498b397036d289658a4b96b4ee4cdbbd92f10aeb3863de",
+      "passing_runs": 14
+    },
+    "mpc-o2": {
+      "receipt": "ti2-character-effects-mpc-o2.json",
+      "sha256": "248d3ebd97e9f0bff908f32df521a892bb643dd29915ed45d93e5933446d6ef1",
+      "passing_runs": 2
+    },
+    "mpc-ubsan": {
+      "receipt": "ti2-character-effects-mpc-ubsan.json",
+      "sha256": "bc0830ee3644e95926e4bd6c2af5ebecea32f4d113e5e4c4c93bae0efeb6ef7e",
+      "passing_runs": 2
+    },
+    "skin": {
+      "receipt": "ti2-character-effects-skin.json",
+      "sha256": "7eb1594c3c2d19be10e50d898caf1476d1e3ed16717edcaf45a5e44da73d7fe9",
+      "passing_runs": 1
+    },
+    "fixed-original": {
+      "receipt": "ti2-character-effects-fixed-original.json",
+      "sha256": "c4f8faa316930f92fe13558615a95f2c19af342debb39692604a437c469d23be",
+      "passing_runs": 2
+    },
+    "widener-original": {
+      "receipt": "ti2-character-effects-widener-original.json",
+      "sha256": "8f4498da33642dfb112b9f9e321e79276cb5619a02e544325488be63c5853504",
+      "passing_runs": 18
+    },
+    "cabinet-original": {
+      "receipt": "ti2-character-effects-cabinet-original.json",
+      "sha256": "4202243eed9a6760d1ad1e52cc456f2e2ae6bf683239518617916633b8d74829",
+      "passing_runs": 18
+    },
+    "production-build": {
+      "receipt": "ti2-character-effects-production-build.json",
+      "sha256": "42b6b6df1151cf67de2a81708f3835dc4b798b048206f944756d165f366cb06c",
+      "passing_runs": 2
+    }
+  },
+  "known_baseline_skin_failures": 2,
+  "baseline_receipt": "ti2-character-effects-skin-baseline.json",
+  "retained_private_resources": [
+    "private/character-effects/ti2-character.bin",
+    "mpc/Virion/Content/ti2-character.bin"
+  ]
+}

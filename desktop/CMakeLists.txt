@@ -116,6 +116,7 @@ if(VIRION_CONTENT_DIR)
         ti2-oscillators.tables
         ti2-waves.t2w
         ti2-analog-boost-word.bin
+        ti2-character.bin
         ti2-analog-boost.bin
         ti2-phaser.bin
         ti2-equalizer.bin

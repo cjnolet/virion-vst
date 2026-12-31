@@ -247,6 +247,10 @@ public:
         return effects_.ti2AnalogBoostWordResource()&&(sampleRate_==44100.||sampleRate_==48000.)&&
             !effects_.ti2ResearchModels();
     }
+    bool setTI2CharacterResource(ti2::character::Effect::Resource resource) noexcept {
+        return !activeVoices() && effects_.setTI2CharacterResource(std::move(resource));
+    }
+    Effects::TI2CharacterStatus ti2CharacterStatus()const noexcept {return effects_.ti2CharacterStatus();}
     bool setTI2PhaserTables(const ti2_phaser::words::Tables* tables) noexcept {
         if(activeVoices() || (!tables && (ti2_phaser::required(patch_) ||
             (patch_.effects.ti2PhaserRawValid && effects_.ti2PhaserAllocated()))))return false;
