@@ -5,6 +5,13 @@ corresponding TI2 processing. **That target is not complete.** The normal plugin
 still runs approximate paths; this checkpoint must not be packaged or described
 as a fallback-free engine.
 
+The [common-distortion stream](ti2-native-common-distortion-stream.md) now
+provides qualified, allocation-free sample scheduling of the recovered
+selectors12..17 graph. Its retained outputs and histories match the vector
+graph and original instructions. Ordinary distortion playback still needs
+the actual bus/control/resource/lifecycle integration; this component alone
+does not remove the existing floating or tanh substitutes.
+
 The [native graph construction](ti2-native-graph-construction.md),
 [copied-code FX dispatch](ti2-native-relocated-fx.md) and
 [retained compiler admission](ti2-native-compiled-fx.md) now connect actual

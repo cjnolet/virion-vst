@@ -13,10 +13,22 @@ from extract_main_graph_plan import recover as main_graph_rows,resource as main_
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for n in ('firmware','original-source','original-build','output'):p.add_argument('--'+n,type=Path,required=True)
- p.add_argument('--ubsan',action='store_true');p.add_argument('--live-context',type=Path,required=True);p.add_argument('--epoch',type=int,default=0);p.add_argument('--core',type=int,choices=(0,1),default=0);a=p.parse_args();require(not a.output.exists(),'Use a fresh receipt');root=Path(__file__).resolve().parents[1]
+ p.add_argument('--ubsan',action='store_true');p.add_argument('--common-stream',action='store_true');p.add_argument('--live-context',type=Path);p.add_argument('--epoch',type=int,default=0);p.add_argument('--core',type=int,choices=(0,1),default=0);a=p.parse_args();require(not a.output.exists(),'Use a fresh receipt');root=Path(__file__).resolve().parents[1]
  sys.path.insert(0,str(root/'comparison'));from reference_diagnostics import check_reference_log
  require(sha256(a.firmware)==FIRMWARE_SHA256,'Unexpected firmware');_,_,memory,origin=extract(a.firmware.read_bytes());payload,recipe=recover(memory)
+ if not a.common_stream and a.live_context is None:p.error('--live-context is required for the broad legacy/common cohort')
  report=dict(**origin,scope='Additional common56B80 inner instruction boundaries; explicit resources and controls; no automatic/full-preset claim',runs=[],dsp_lab=json.loads(importlib.metadata.distribution('freqheads-dsp-lab').read_text('direct_url.json')))
+ report['cohort']='scoped-common-stream-12-17-static-v1' if a.common_stream else 'broad-live-common-v1'
+ cache=a.original_build/'CMakeCache.txt'
+ require(cache.is_file(),'Reference build must retain its CMakeCache provenance')
+ cache_text=cache.read_text()
+ require('DSP56K_FORCE_INTERPRETER:BOOL=ON' in cache_text and 'DSP56300_DEBUGGER:BOOL=OFF' in cache_text,
+         'Require the qualified FORCE_INTERPRETER, DEBUGGER=0 archive cohort')
+ report['reference_backend']='matching_FORCE_INTERPRETER'
+ report['reference_cache_sha256']=sha256(cache)
+ report['cohort_policy']=dict(seed=700070,frames=64,selectors=list(range(12,18)) if a.common_stream else [5,6,7,12,13,14,15,16,17],
+     retained_vectors_per_selector=8192,exact_words=True,fitted_gain=False,fitted_delay=False,
+     broad_rng_unchanged=not a.common_stream,mutable_wave_required=not a.common_stream)
  def run(name,cmd,original=False):
   r=subprocess.run([str(x) for x in cmd],capture_output=True,text=True,timeout=240);report['runs'].append(dict(name=name,exit=r.returncode,stdout=r.stdout,stderr=r.stderr,command=[str(x) for x in cmd]));print(name,r.returncode,flush=True)
   if r.returncode:raise RuntimeError(name)
@@ -36,13 +48,13 @@ def main():
    flags=['-std=c++17','-Wall','-Wextra','-Werror','-pedantic','-I'+str(root/'include'),'-I'+str(get_include()),'-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1']
    extra=['-O2','-fsanitize=undefined','-fno-sanitize-recover=all'] if a.ubsan else ['-O2'];source=root/'comparison/reference/distortion_common_word_check.cpp';binary=scratch/'check'
    report['libraries_sha256']={str(q.relative_to(a.original_build)):sha256(q) for q in (libs/'dsp56kEmu/libdsp56kEmu.a',libs/'dsp56kBase/libdsp56kBase.a',libs/'asmjit/libasmjit.a')}
-   run('original-build',['c++',*flags,*extra,'-DDSP56300_DEBUGGER=0','-DASMJIT_STATIC','-isystem',cpu,'-isystem',cpu/'asmjit/src',source,libs/'dsp56kEmu/libdsp56kEmu.a',libs/'dsp56kBase/libdsp56kBase.a',libs/'asmjit/libasmjit.a','-lpthread','-o',binary])
+   run('original-build',['c++',*flags,*extra,'-DDSP56K_FORCE_INTERPRETER','-DDSP56300_DEBUGGER=0','-DASMJIT_STATIC','-isystem',cpu,'-isystem',cpu/'asmjit/src',source,libs/'dsp56kEmu/libdsp56kEmu.a',libs/'dsp56kBase/libdsp56kBase.a',libs/'asmjit/libasmjit.a','-lpthread','-o',binary])
    report['source_sha256']=sha256(source);report['binary_sha256']=sha256(binary);report['resource_sha256']=sha256(resource);report['recipe']=recipe
-   report['driver_sha256']=sha256(Path(__file__));report['extractor_sha256']=sha256(root/'research/extract_distortion_common_word.py');report['controls_sha256']=sha256(controls);report['headers_sha256']={n:sha256(root/'include/virion'/n) for n in ('ti2_distortion_common_word.hpp','ti2_distortion_classic_word.hpp','ti2_distortion_classic_controls.hpp','ti2_distortion_classic_graph.hpp','ti2_word_output_resources.hpp','ti2_word_output_runtime.hpp','ti2_word_output_plan.hpp')}
-   run('original-test',[binary,seed,controls,common],True)
+   report['driver_sha256']=sha256(Path(__file__));report['extractor_sha256']=sha256(root/'research/extract_distortion_common_word.py');report['controls_sha256']=sha256(controls);report['headers_sha256']={n:sha256(root/'include/virion'/n) for n in ('ti2_distortion_common_word.hpp','ti2_distortion_classic_word.hpp','ti2_distortion_classic_controls.hpp','ti2_distortion_classic_graph.hpp','ti2_distortion_common_stream.hpp','ti2_word_output_resources.hpp','ti2_word_output_runtime.hpp','ti2_word_output_plan.hpp')}
+   run('original-test',[binary,seed,controls,common,*(['--common-stream'] if a.common_stream else [])],True)
 
-   for stem in ('ti2_distortion_common_graph','ti2_distortion_classic_word','ti2_distortion_classic_graph','ti2_word_output','ti2_analog_boost_word','ti2_character_cabinet','ti2_character_widener'):
-    native=scratch/stem;source=root/'tests'/(stem+'_test.cpp');report.setdefault('native_sources_sha256',{})[stem]=sha256(source);run(stem+'-build',['c++',*flags,*extra,source,root/'tests/allocation_probe.cpp','-o',native]);args=[resource,controls,common,graph] if stem=='ti2_distortion_common_graph' else [resource,controls,graph] if stem=='ti2_distortion_classic_graph' else [resource] if stem=='ti2_distortion_classic_word' else [graph] if stem=='ti2_word_output' else [];run(stem+'-test',[native,*args])
+   for stem in (('ti2_distortion_common_stream',) if a.common_stream else ('ti2_distortion_common_graph','ti2_distortion_classic_word','ti2_distortion_classic_graph','ti2_word_output','ti2_analog_boost_word','ti2_character_cabinet','ti2_character_widener')):
+    native=scratch/stem;source=root/'tests'/(stem+'_test.cpp');report.setdefault('native_sources_sha256',{})[stem]=sha256(source);run(stem+'-build',['c++',*flags,*extra,source,root/'tests/allocation_probe.cpp','-o',native]);args=[controls,common] if stem=='ti2_distortion_common_stream' else [resource,controls,common,graph] if stem=='ti2_distortion_common_graph' else [resource,controls,graph] if stem=='ti2_distortion_classic_graph' else [resource] if stem=='ti2_distortion_classic_word' else [graph] if stem=='ti2_word_output' else [];run(stem+'-test',[native,*args])
     if stem=='ti2_distortion_common_graph':run(stem+'-synthetic-contract-test',[native])
 
  finally:
