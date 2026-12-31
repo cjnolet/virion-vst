@@ -34,9 +34,24 @@ int main() {
     Patch portable;
     assert(ti2::setEnvelopeParameter(portable,true,0,127));
     assert(!portable.ti2OriginalParameters.present);
+    for(unsigned raw=0;raw<128;++raw) {
+        const auto source=patch.ti2OriginalParameters.values;
+        assert(ti2::setAmplitudeVelocityParameter(patch,raw));
+        assert(ti2::amplitudeVelocityParameter(patch)==raw);
+        assert(patch.ti2AmplitudeVelocityDepth==raw && patch.ti2OriginalParameters.read(188)==raw);
+        assert(patch.amplitudeVelocityAmount==(int(raw)-64)/64.);
+        for(unsigned i=0;i<512;++i)if(i!=188)assert(patch.ti2OriginalParameters.values[i]==source[i]);
+    }
+    const auto velocityBefore=patch;
+    assert(!ti2::setAmplitudeVelocityParameter(patch,128) && samePatch(velocityBefore,patch));
+    portable.amplitudeVelocityAmount=0.;assert(ti2::amplitudeVelocityParameter(portable)==64);
+    portable.amplitudeVelocityAmount=-1.;assert(ti2::amplitudeVelocityParameter(portable)==0);
+    portable.amplitudeVelocityAmount=1.;assert(ti2::amplitudeVelocityParameter(portable)==127);
     for(unsigned id=40;id<=47;++id) {
         const auto* control=desktop::findParameter(id);
         assert(control && control->minimum==0 && control->maximum==127 && control->steps==127);
+        constexpr unsigned offsets[]{0,1,2,4};
+        assert(control->ti2OriginalOrdinal==int((id<44?59:54)+offsets[(id-40)%4]));
         for(unsigned byte=0;byte<128;++byte) {
             assert(desktop::setParameter(patch,id,byte/127.));
             assert(control->read(patch)==byte);

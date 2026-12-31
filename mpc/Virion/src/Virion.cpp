@@ -1075,14 +1075,33 @@ public:
                     for(const int parameter:{normal,raw}) {normalized_[size_t(parameter)]=getNormalised(parameter);snapshot_[size_t(parameter)]=get(parameter);}
                 }
             }
+            {
+                const int normal=kAmplitudeVelocityParameter,raw=kRawAmplitudeVelocityParameter;
+                const bool n=std::isfinite(last_[size_t(normal)])&&normalized_[size_t(normal)]!=last_[size_t(normal)];
+                const bool r=std::isfinite(last_[size_t(raw)])&&normalized_[size_t(raw)]!=last_[size_t(raw)];
+                if(n||r||snapshot_[size_t(normal)]!=snapshot_[size_t(raw)]) {
+                    const bool useRaw=r&&snapshot_[kTI2AmplitudeVelocityIndex]>=.5f;
+                    const double byte=std::clamp(std::round(double(snapshot_[size_t(useRaw?raw:normal)])),0.,127.);
+                    publishParameter(normal,float(byte));publishParameter(raw,float(byte));
+                    for(const int index:{normal,raw}) {snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);}
+                }
+            }
             const auto patch=makePatch(snapshot_);
-            for(const int index:{kTI2AmplitudeIndex,kTI2FilterEnvelopeIndex})if(snapshot_[size_t(index)]<.5f) {
+            for(const int index:{kTI2AmplitudeIndex,kTI2FilterEnvelopeIndex,kTI2AmplitudeVelocityIndex})if(snapshot_[size_t(index)]<.5f) {
                 publishParameter(index,1.f);
                 snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
             }
             if(patch.ti2OriginalParameters.present)for(size_t i=0;i<kTIOriginalEnvelopeParameters.size();++i) {
                 const int index=kTIOriginalEnvelopeParameters[i];
                 const float byte=patch.ti2OriginalParameters.values[54+i];
+                if(snapshot_[size_t(index)]!=byte) {
+                    publishParameter(index,byte);
+                    snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
+                }
+            }
+            if(patch.ti2OriginalParameters.present) {
+                const int index=kTIOriginalAmplitudeVelocityParameter;
+                const float byte=patch.ti2OriginalParameters.values[188];
                 if(snapshot_[size_t(index)]!=byte) {
                     publishParameter(index,byte);
                     snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
@@ -1113,7 +1132,8 @@ public:
             for(size_t osc=0;osc<3;++osc)if((osc<2 || legacyThird) && getBool(kOscillatorNativeRequiredParameters[osc]) && nativeOscillatorType(osc)>=2)sourceMask|=1u<<osc;
             const bool independentThird=virion::independentOscillator3(patch) && patch.oscillator3Level>0;
             const auto uses=[&](virion::Waveform wave){return patch.oscillator1==wave || patch.oscillator2==wave || (independentThird && patch.oscillator3==wave);};
-            if((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !envelopeReady_)status=1;
+            if(((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !envelopeReady_) ||
+                (patch.ti2AmplitudeVelocity && !engine_.hasTI2AmplitudeVelocityResource()))status=1;
             else if(uses(virion::Waveform::wavetable) && !wavesReady_ && !oscillatorsReady_)status=2;
             else if(!classicReady_ && !oscillatorsReady_ &&
                 ((patch.oscillator1==virion::Waveform::classic&&patch.classicWaveIds[0]>=2)||

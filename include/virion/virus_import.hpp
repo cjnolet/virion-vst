@@ -233,7 +233,9 @@ template<bool Diagnostics> inline VirusImport projectVirusSingle(const VirusSing
         if(patch.ti2ControlSmoothMode>20)VIRION_TI_IMPORT_WARNING("Undefined original Control Smooth mode is retained and requires explicit rejection.");
     }
     patch.amplitudeVelocityAmount = bipolar(get(188));
-    if(patch.amplitudeVelocityAmount!=0) VIRION_TI_IMPORT_WARNING("TI2 amplitude-velocity controls use the recovered native lookup law when version-3 envelope tables are installed; portable playback retains the linear approximation.");
+    if(patch.amplitudeVelocityAmount!=0) VIRION_TI_IMPORT_WARNING(patch.ti2AmplitudeVelocity?
+        "Native TI2 amplitude-velocity playback requires version-3 envelope lookup data; missing data rejects native playback.":
+        "Legacy amplitude-velocity data retains a portable carrier for migration to native controls.");
     patch.ti2Amplitude=true;
     for(std::size_t i=0;i<5;++i)patch.ti2AmplitudeControls[i]=static_cast<std::uint8_t>(get(59+i));
     VIRION_TI_IMPORT_WARNING("TI2 amplitude controls retained; installing the private envelope resource enables recovered native amplitude stages (full voice matching remains unverified).");

@@ -27,6 +27,9 @@ struct Parameter {
     const char* const* choices;
     double (*read)(const Patch&) noexcept;
     void (*write)(Patch&, double) noexcept;
+    // Set only for original-coordinate editors backed by native DSP admission.
+    // A retained original byte or an approximate Hz carrier is insufficient.
+    std::int16_t ti2OriginalOrdinal = -1;
 
     double toPlain(double normalized) const noexcept {
         if (!std::isfinite(normalized) || normalized <= 0.) return minimum;
@@ -135,7 +138,7 @@ constexpr Parameter envelope(std::uint32_t id, const char* title) {
             [](const Patch& patch) noexcept { return double(ti2::envelopeParameter(patch, amplitude, Stage)); },
             [](Patch& patch, double plain) noexcept {
                 ti2::setEnvelopeParameter(patch, amplitude, Stage, unsigned(plain));
-            }};
+            }, std::int16_t((amplitude ? 59 : 54) + Stage)};
 }
 
 template<std::size_t Index, auto Member>

@@ -10,7 +10,7 @@
 namespace {
 void check(bool ok,const char* message){if(!ok){std::cerr<<"FAIL: "<<message<<'\n';std::exit(1);}}
 virion::ti2::EnvelopeTables tables(){
-    virion::ti2::EnvelopeTables t;t.hasSustainSlope=true;
+    virion::ti2::EnvelopeTables t;t.hasSustainSlope=true;t.hasVelocityGuard=true;
     t.attack.fill(16384);t.decay.fill(8192);
     for(unsigned i=0;i<33;++i)t.sustain[i]=static_cast<int>(i*200000);
     return t;
@@ -425,6 +425,9 @@ int main(int argc,char** argv){
             check(!engine->setPatch(native),"native envelope rejects a missing original resource");
             check(virion::samePatch(engine->patch(),before),"missing envelope resource leaves the current patch unchanged");
         }
+        auto velocity=before;velocity.ti2AmplitudeVelocity=true;
+        check(!engine->setPatch(velocity) && virion::samePatch(engine->patch(),before),
+              "authored native velocity rejects a missing lookup resource without changing the patch");
     }
     using namespace virion;
     testFilterCutoffControlEndpoint();
@@ -532,7 +535,7 @@ int main(int argc,char** argv){
     fl.render(ll.data(),lr.data(),size);double difference=0;for(unsigned j=0;j<size;++j)difference+=std::abs(al[j]-ll[j]);check(difference>1e-3,"recovered filter envelope reaches audible cutoff modulation");
     }
     {
-    // The new velocity path must drive audio, leave old-resource playback intact,
+    // The native velocity path must drive audio, reject missing lookup words,
     // and keep its cached gain independent of callback partitioning.
     std::array<float,size> ll{},lr{};
     Engine va,vb,vlegacy;auto velocityResource=tables();velocityResource.hasVelocityGuard=true;velocityResource.velocityGuard=123;
@@ -540,7 +543,12 @@ int main(int argc,char** argv){
     auto noGuard=velocityResource;noGuard.hasVelocityGuard=false;check(vlegacy.setTI2EnvelopeTables(noGuard),"legacy resource remains supported");
     Patch vp;vp.oscillator1=vp.oscillator2=Waveform::sine;vp.filter1Mode=vp.filter2Mode=FilterMode::bypass;
     vp.amplitude={0,0,1,0};vp.gain=.01;vp.amplitudeVelocityAmount=0;vp.ti2AmplitudeVelocity=true;vp.ti2AmplitudeVelocityDepth=127;
-    check(va.setPatch(vp)&&vb.setPatch(vp)&&vlegacy.setPatch(vp),"native velocity metadata binds");
+    check(va.setPatch(vp)&&vb.setPatch(vp),"native velocity metadata binds");
+    check(!vlegacy.setPatch(vp),"a table without the original guard cannot substitute a linear velocity law");
+    auto portableVelocity=vp;portableVelocity.ti2AmplitudeVelocity=false;
+    check(vlegacy.setPatch(portableVelocity),"explicit legacy velocity fixture remains available for comparison");
+    check(!va.setTI2EnvelopeTables(noGuard) && va.hasTI2AmplitudeVelocityResource(),
+          "removing a required velocity lookup preserves the installed native resource");
     va.noteOn(69,32);vb.noteOn(69,32);vlegacy.noteOn(69,32);
     allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
     va.render(al.data(),ar.data(),size);for(unsigned j=0;j<size;){auto n=std::min(37u,size-j);vb.render(bl.data()+j,br.data()+j,n);j+=n;}

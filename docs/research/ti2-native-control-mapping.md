@@ -61,21 +61,77 @@ cutoff, resonance, LFO, distortion, envelope and ambience transforms are removed
 so they cannot override the authored native coordinates. These records are
 distinct from the TI2's assigned Soft Knobs, which remain available.
 
+## Amplitude velocity
+
+The MPC `amplitudeVelocityAmount` editor now uses original raw188, integer 0–127,
+including the inverted half of its range. Its published parameter index16 and
+existing aliases are preserved. The shared setter updates the native depth,
+legacy migration carrier, and original byte188 when original provenance exists.
+MPC synchronizes visible input, retained raw alias and original-byte state during
+edits and recall. Older normalized automation needs remapping.
+
+Native velocity rendering now requires an envelope resource with the original
+velocity guard word and a usable neutral lookup denominator. Missing or
+incompatible resources reject the patch atomically; replacing a required
+resource with a guardless version also fails atomically. Both rendering paths
+use the original lookup in native mode. The linear velocity law remains only
+for explicitly legacy Patch data, not as a native resource fallback.
+
+## Frontend coverage audit
+
+`scripts/dump_mpc_fields.cpp` exports the actual exact-byte binding registry with
+`--ti2-byte-bindings` and desktop descriptors with `--desktop-controls`. Compile
+it using the pinned DSP Lab headers as for other native tools, then supply those
+two JSON exports to:
+
+```sh
+python scripts/audit_ti2_control_coverage.py \
+  --byte-bindings /path/to/byte-bindings.json \
+  --desktop-controls /path/to/desktop-controls.json \
+  --output /path/to/frontend-audit.json --require-complete
+```
+
+The audit walks definitions reachable from native tabs, resolves local handle
+remapping and compact parameter aliases, and includes published Q-Links and
+known mode-dependent source/filter targets. Unchanged compact aliases retain
+their identity; only relocated aliases are inverted. Display-only `visual.*`
+outputs are excluded. Callback semantics, dynamic Soft Knob destinations and
+unlisted interactive SDK component types remain unqualified. The command's
+strict mode intentionally fails while this coverage is incomplete.
+
+The current inventory contains 650 reachable MPC parameter identities, including
+editor commands, navigation and dispatchers; it is not a count of sound knobs.
+Eleven have reviewed native coordinates and processor resource guards (AMP and
+filter ADSR, their two slopes, and amplitude velocity), eight additional inputs
+have exact-coordinate bindings without qualified backend integration, 29 have
+identified legacy or Virion behavior, and 602 remain unverified. Of 84 desktop
+descriptors, eight ADSR controls have reviewed native coordinates and processor
+guards, nine have identified legacy or Virion behavior, and 67 remain unverified.
+The nine are Patch Volume, shared filter envelope amount, Phaser Mix and the six
+software effect bypasses. Unverified does not mean nonnative.
+There are no unknown compact aliases. Four unresolved local handles are keyboard
+symbol toggles rather than sound parameters.
+
+Phaser is a concrete remaining blocker: raw212–218 are retained, but exposed
+controls use converted units, the frequency conversion collapses125/126/127,
+and missing tables or unsupported runtime profiles can select alternate
+processing. Native lifecycle and fractional matrix automation are also still
+unqualified. Converting its knob ranges alone would not resolve these gaps.
+
 ## Remaining implementation blockers
 
-- Inventory live MPC components, their indirect UI proxies and Q-Link targets,
-  plus desktop controls. `skin-layout.json` alone does not enumerate every
-  control; counting all TUI handle strings also includes inactive definitions
-  and display components, so neither count certifies coverage.
+- Complete the frontend audit's unresolved callback and dynamic-control
+  semantics. `skin-layout.json` alone does not enumerate every control;
+  counting all TUI handle strings also includes inactive definitions and
+  display components, so neither count certifies coverage.
 - Keep mode-specific TI2 aliases tied to the same original byte. OSC3's combined
   original selector and the shared oscillator/effect coordinates cannot be
   represented by independent portable knobs without explicit ownership rules.
 - Replace lossy inverse conversions. For example, two original Low EQ frequency
   steps share a displayed Hz value, and the legacy oscillator coarse fields
   include global transpose. Readback cannot reconstruct those identities.
-- Rebind the remaining legacy frontend domains. The amplitude velocity editor,
-  for example, is still a percentage carrier distinct from original raw188;
-  the existence of its retained raw field does not make that editor native.
+- Rebind the remaining legacy frontend domains, including Phaser. The existence
+  of a retained raw field does not make its visible editor or backend native.
 - Remove or explicitly migrate Virion sound controls with no direct TI2
   counterpart: shared legacy filter modulation controls, unison phase spread,
   expanded effects, software effect bypasses, and the extra synth-bus Atomizer
@@ -116,6 +172,28 @@ mapping or TI2 sonic-parity claim follows from this checkpoint.
   Original5927 indices and existing native alias assignments remain unchanged.
 - All33 native skin checks pass. Only generated envelope value suffixes change;
   Q-Link routes and navigation remain unchanged.
+
+The velocity follow-up also passes all 128 input values, raw188/alias/state
+synchronization, missing-guard and resource-replacement rejection, audible
+native-vs-explicit-legacy velocity checks, callback splitting and allocation
+checks. The full MPC adapter and all 33 skin checks pass; the generated velocity
+readout drops its former percent suffix. These checks qualify this path, not
+the remaining frontend inventory or the complete voice/effect graph.
+
+A follow-up regression cohort passes velocity controls, Phaser runtime,
+performance-matrix engine, controller lifecycle, original parameter state,
+preset I/O, patch updates, engine, effects, legacy parameter upgrades, legacy
+unison import, envelope parameters, envelope engine, live bindings and importer
+tests. The general feature test crashes with the platform's default stack on
+both unchanged base `03765d0` and this candidate; both pass with a 32 MiB Mach-O
+executable stack reservation. This test setup issue is retained separately
+from DSP regressions. No system stack configuration or audio threshold changed.
+The actual controller-lifecycle and performance-matrix MPC adapters also pass
+with fresh disposable content fixtures. CLI checks pass for native conversion,
+render equivalence, missing-resource rejection and output guards using freshly
+compiled tools. These functional tests do not qualify missing original DSP.
+The legacy host parameter-order check passes on the final sources, preserving
+published parameter identities and host read/write bindings.
 
 These checks do not include an installed MPC, a rebuilt VST3 bundle, or a new
 original-firmware audio equivalence cohort. Private validation receipts retain

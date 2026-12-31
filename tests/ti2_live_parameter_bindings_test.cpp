@@ -1,8 +1,17 @@
 #include "virion/ti2_live_controls.hpp"
+#include "virion/ti2_envelope_parameters.hpp"
 #include <cstdlib>
 #include <iostream>
+#include <string>
 namespace lc=virion::ti2::live_controls;
 double plain(const virion::Patch& p,std::string_view id){
+ if(id=="amplitudeVelocityAmount")return virion::ti2::amplitudeVelocityParameter(p);
+ constexpr const char* stages[]{"attack","decay","sustain","release"};
+ constexpr unsigned offsets[]{0,1,2,4};
+ for(unsigned i=0;i<4;++i) {
+  if(id==std::string("amplitude.")+stages[i])return virion::ti2::envelopeParameter(p,true,offsets[i]);
+  if(id==std::string("filterEnvelope.")+stages[i])return virion::ti2::envelopeParameter(p,false,offsets[i]);
+ }
  if(id=="ti2Amplitude0")return double(p.ti2AmplitudeControls[0]);
  if(id=="ti2Amplitude1")return double(p.ti2AmplitudeControls[1]);
  if(id=="ti2Amplitude2")return double(p.ti2AmplitudeControls[2]);

@@ -93,9 +93,9 @@ def main():
         # Public synthetic coefficient fixture. Imported native envelopes now
         # require their resource instead of falling back to portable ADSR.
         resource=work/'envelopes.tables'
-        resource.write_text('VirionEnvelopeTables 2 37\nattack\n'+' '.join(['16384']*33)+
+        resource.write_text('VirionEnvelopeTables 3 37\nattack\n'+' '.join(['16384']*33)+
             '\ndecay\n'+' '.join(['8192']*37)+'\nsustain\n'+
-            ' '.join(str(i*200000) for i in range(33))+'\n')
+            ' '.join(str(i*200000) for i in range(33))+'\nvelocityGuard 0\n')
         before_resource=resource.read_bytes()
         no_envelopes=work/'missing-envelopes.wav'
         run(SEQUENCE,no_envelopes,native,events,48000,24000,256,success=False)
