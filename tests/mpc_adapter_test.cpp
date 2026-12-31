@@ -4678,20 +4678,36 @@ void testPresetFeatureState() {
     check(plugin->audiblePatch().effects.ti2PhaserFrequencyRaw==127 &&
           !plugin->audiblePatch().effects.ti2PhaserFrequencyEdited,"original high Phaser coordinate survives a clipped display");
     const auto phaserSaved=plugin->internalSaveState();
-    plugin->set(kPhaserFrequencyIndex,9000);step();
-    check(plugin->audiblePatch().effects.ti2PhaserFrequencyEdited,"a live Phaser frequency gesture supersedes the retained coordinate");
-    plugin->set(kPhaserFrequencyIndex,18000);step();
-    check(plugin->audiblePatch().effects.ti2PhaserFrequencyEdited,"returning to the display ceiling does not silently restore the original high coordinate");
+    for(unsigned raw:{64u,125u,126u,127u}) {
+        plugin->set(kPhaserFrequencyIndex,float(raw));step();
+        check(plugin->audiblePatch().effects.ti2PhaserFrequencyRaw==raw &&
+              !plugin->audiblePatch().effects.ti2PhaserFrequencyEdited,
+              "native Phaser frequency gestures retain all original coordinates including the three high endpoints");
+    }
     check(plugin->internalLoadState(phaserSaved.data(),phaserSaved.size()),"original Phaser state restores");step();
     check(plugin->audiblePatch().effects.ti2PhaserFrequencyRaw==127 &&
           !plugin->audiblePatch().effects.ti2PhaserFrequencyEdited,"state restore keeps the original coordinate authoritative");
+    {
+        Virion::ChoiceRestoreScope restoring(*plugin);
+        plugin->set(kPhaserFrequencyIndex,127);plugin->set(kRawPhaserParameters[0],125);
+    }
+    const auto clippedLegacy=plugin->internalSaveState();
+    check(plugin->internalLoadState(clippedLegacy.data(),clippedLegacy.size()),"historical clipped frequency state reloads");step();
+    check(plugin->getInt(kPhaserFrequencyIndex)==125 && plugin->audiblePatch().effects.ti2PhaserFrequencyRaw==125,
+          "restored original raw125 stays authoritative over a historical display ceiling");
+    plugin->set(kPhaserFrequencyIndex,126);step();
+    check(plugin->getInt(kRawPhaserParameters[0])==126 && plugin->audiblePatch().effects.ti2PhaserFrequencyRaw==126,
+          "a new editor gesture replaces the restored original coordinate");
     const auto oldState=parameterPrefixState(*plugin,5826);
     check(plugin->internalLoadState(oldState.data(),oldState.size()),"pre-recovered-control project loads");step();
     const auto& old=plugin->audiblePatch();
-    check(!old.effects.ti2PhaserRawValid && old.tiModulation.unisonLfoPhase==64 &&
+    check(old.effects.ti2PhaserRawValid && !old.effects.ti2PhaserFrequencyEdited && old.tiModulation.unisonLfoPhase==64 &&
           old.tiModulation.shapeVelocity==std::array<std::uint8_t,2>{{64,64}} &&
           old.tiModulation.panoramaVelocity==64 && old.ti2Filter1CarrierHz==0,
-          "old project omissions reset later TI playback metadata instead of inheriting the preceding patch");
+          "old project omissions reset later TI playback metadata and migrate Phaser to native editor coordinates");
+    for(unsigned axis=0;axis<7;++axis)
+        check(virion::ti2_phaser::parameter(old.effects,axis)==unsigned(plugin->getInt(kPhaserParameters[axis])),
+              "legacy omitted raw Phaser metadata is rebuilt from the current native editors");
 }
 
 void testFixedOsc2PitchState() {
@@ -4959,7 +4975,13 @@ void testOscillatorTypes() {
         {"amplitude.attack",10},{"amplitude.decay",150},{"amplitude.sustain",65},{"amplitude.release",250},
         {"filterEnvelope.attack",5},{"filterEnvelope.decay",250},{"filterEnvelope.sustain",0},{"filterEnvelope.release",200}}};
     unsigned envelopeMigrations=0;
-    unsigned velocityMigrations=0;
+    unsigned velocityMigrations=0,phaserMigrations=0;
+    struct PhaserMigration {const char* id;std::array<float,4> old;float nativeDefault;};
+    const std::array<PhaserMigration,7> phaserRanges{{
+        {"effects.phaserStages",{1,6,4,1},3},{"effects.phaserMix",{0,100,0,1},0},
+        {"effects.phaserRateHz",{.01f,20,.3f,1},57},{"effects.phaserDepth",{0,100,80,1},102},
+        {"effects.phaserFrequencyHz",{20,18000,1000,1},72},{"effects.phaserFeedback",{-95,95,0,1},64},
+        {"effects.phaserSpread",{0,100,100,1},127}}};
     for(int index=0;index<4351;++index) {
         if(isRetiredLegacyModulationParameter(index))continue;
         const auto& p=plugin->param(index);
@@ -4973,6 +4995,11 @@ void testOscillatorTypes() {
             check(p.min==0 && p.max==127 && p.def==127 && p.skew==1,
                   "amplitude velocity exposes original raw188 coordinates");
             metadata={-100,100,100,1};++velocityMigrations;
+        }
+        for(const auto& migration:phaserRanges)if(p.id==migration.id) {
+            check(p.min==0 && p.max==(p.id=="effects.phaserStages"?5:127) && p.def==migration.nativeDefault && p.skew==1,
+                  "authorized Phaser migration exposes original coordinate range and migrated default");
+            metadata=migration.old;++phaserMigrations;
         }
         for(const auto& migration:migratedEnvelopes)if(p.id==migration.first) {
             const bool sustain=p.id.find("sustain")!=std::string::npos;
@@ -4990,6 +5017,7 @@ void testOscillatorTypes() {
         }
     }
     check(envelopeMigrations==8,"all authorized native envelope ranges are verified separately");
+    check(phaserMigrations==7,"all seven authorized Phaser ranges are verified separately");
     check(velocityMigrations==1,"native amplitude velocity migration is verified separately");
     check(fingerprint==0x26c1fba0b684b7bfULL,"surviving original parameter IDs, ranges, defaults and skews remain stable");
     for(int index=4351;index<4363;++index) {
@@ -6784,6 +6812,8 @@ int main(int argc,char** argv) {
     for(bool amplitude:{false,true})for(unsigned stage=0;stage<5;++stage)
         virion::ti2::setEnvelopeParameter(native,amplitude,stage,virion::ti2::envelopeParameter(native,amplitude,stage));
     virion::ti2::setAmplitudeVelocityParameter(native,virion::ti2::amplitudeVelocityParameter(native));
+    for(unsigned axis=0;axis<7;++axis)
+        virion::ti2_phaser::setParameter(native,axis,virion::ti2_phaser::parameter(native.effects,axis));
     const auto values=valuesForPatch(native);
     virion::Patch copy;applyNative(copy,[&](int index){return double(values[size_t(index)]);});
     std::vector<double> original;
@@ -6916,6 +6946,14 @@ int main(int argc,char** argv) {
               "each amplitude velocity coordinate reaches the native input, alias and retained raw188 byte");
         check(plugin->audiblePatch().ti2AmplitudeVelocity && plugin->audiblePatch().ti2AmplitudeVelocityDepth==raw,
               "amplitude velocity edits reach the actual native renderer input");
+    }
+    for(size_t axis=0;axis<kPhaserParameters.size();++axis)for(unsigned raw=0;raw<=(axis==6?5u:127u);++raw) {
+        plugin->set(kPhaserParameters[axis],float(raw));plugin->process(ctx);
+        check(plugin->getInt(kPhaserParameters[axis])==int(raw) && plugin->getInt(kRawPhaserParameters[axis])==int(raw) &&
+              plugin->getInt(kTIOriginalPhaserParameters[axis])==int(raw),
+              "every native Phaser coordinate reaches visible editor, raw alias and original byte");
+        check(virion::ti2_phaser::parameter(plugin->audiblePatch().effects,unsigned(axis))==raw,
+              "every native Phaser coordinate reaches the actual processor input");
     }
     const auto nativeEnvelopeState=plugin->internalSaveState();
     plugin->set(kFilterEnvParameters[0],1);plugin->set(kAmplitudeVelocityParameter,1);plugin->process(ctx);

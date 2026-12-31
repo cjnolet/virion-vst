@@ -1,10 +1,16 @@
 #include "virion/ti2_live_controls.hpp"
 #include "virion/ti2_envelope_parameters.hpp"
+#include "virion/ti2_phaser_parameters.hpp"
 #include <cstdlib>
 #include <iostream>
 #include <string>
 namespace lc=virion::ti2::live_controls;
 double plain(const virion::Patch& p,std::string_view id){
+ if(id.substr(0,14)=="effects.phaser") {
+  const auto* binding=lc::parameterBinding(id);
+  if(binding)for(unsigned axis=0;axis<7;++axis)
+   if(virion::ti2_phaser::parameterOrdinals[axis]==binding->ordinal)return virion::ti2_phaser::parameter(p.effects,axis);
+ }
  if(id=="amplitudeVelocityAmount")return virion::ti2::amplitudeVelocityParameter(p);
  constexpr const char* stages[]{"attack","decay","sustain","release"};
  constexpr unsigned offsets[]{0,1,2,4};

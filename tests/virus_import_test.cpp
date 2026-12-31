@@ -1,4 +1,5 @@
 #include "virion/engine.hpp"
+#include "ti2_phaser_fixture.hpp"
 #include "virion/preset_io.hpp"
 #include "virion/virus_import.hpp"
 #include <cstdlib>
@@ -799,7 +800,8 @@ int main() {
     for(auto& table:classic.tables) check(table.prepare({sine}),"synthetic classic wave prepares");
     for(unsigned i=1;i<64;++i) patterns.patterns[i].push_back({32768,65536,100});
     ti2::FilterTables filterTables;filterTables.hasAnalog=true;filterTables.exponential.fill(0x7fffff);
-    Engine engine;check(engine.setTI2FilterTables(filterTables),"synthetic analog resources install for bank integration");engine.setWavetables(&waves);engine.setClassicWaveforms(&classic);engine.setArpPatterns(&patterns);
+    const auto phaser=virion::test::phaserFixture();check(bool(phaser),"synthetic Phaser resource validates for bank plumbing");
+    Engine engine;check(engine.setTI2PhaserTables(&*phaser),"synthetic Phaser resource installs for bank plumbing");check(engine.setTI2FilterTables(filterTables),"synthetic analog resources install for bank integration");engine.setWavetables(&waves);engine.setClassicWaveforms(&classic);engine.setArpPatterns(&patterns);
     ti2::EnvelopeTables envelopeTables;envelopeTables.hasSustainSlope=true;envelopeTables.hasVelocityGuard=true;
     envelopeTables.attack.fill(16384);envelopeTables.decay.fill(8192);
     for(unsigned i=0;i<33;++i)envelopeTables.sustain[i]=std::int32_t(i*200000);

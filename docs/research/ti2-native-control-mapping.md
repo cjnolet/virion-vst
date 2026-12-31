@@ -101,22 +101,43 @@ strict mode intentionally fails while this coverage is incomplete.
 
 The current inventory contains 650 reachable MPC parameter identities, including
 editor commands, navigation and dispatchers; it is not a count of sound knobs.
-Eleven have reviewed native coordinates and processor resource guards (AMP and
-filter ADSR, their two slopes, and amplitude velocity), eight additional inputs
-have exact-coordinate bindings without qualified backend integration, 29 have
+Eighteen have reviewed native coordinates and processor resource guards (AMP and
+filter ADSR, their two slopes, amplitude velocity, and seven Phaser controls), eight additional inputs
+have exact-coordinate bindings without qualified backend integration, 22 have
 identified legacy or Virion behavior, and 602 remain unverified. Of 84 desktop
-descriptors, eight ADSR controls have reviewed native coordinates and processor
-guards, nine have identified legacy or Virion behavior, and 67 remain unverified.
-The nine are Patch Volume, shared filter envelope amount, Phaser Mix and the six
+descriptors, eight ADSR controls and Phaser Mix have reviewed native coordinates and processor
+guards, eight have identified legacy or Virion behavior, and 67 remain unverified.
+The eight are Patch Volume, shared filter envelope amount and the six
 software effect bypasses. Unverified does not mean nonnative.
 There are no unknown compact aliases. Four unresolved local handles are keyboard
 symbol toggles rather than sound parameters.
 
-Phaser is a concrete remaining blocker: raw212–218 are retained, but exposed
-controls use converted units, the frequency conversion collapses125/126/127,
-and missing tables or unsupported runtime profiles can select alternate
-processing. Native lifecycle and fractional matrix automation are also still
-unqualified. Converting its knob ranges alone would not resolve these gaps.
+## Phaser controls and admission
+
+The seven existing MPC Phaser editors now use original raw212–218, with stages
+at 0–5 and the six other controls at 0–127. Desktop Phaser Mix uses raw213 at 0–127.
+The shared editor updates native raw controls, compatibility carriers and the
+retained original byte when present. Frequency 125,126,127 stay distinct even
+though the compatibility Hz carrier collapses all three to 18 kHz. A historical
+frequency-edit marker is migrated once; a new gesture does not revive stale
+original bytes. Published parameter IDs and compact aliases are unchanged.
+Older normalized Phaser automation needs remapping.
+
+The native processor reads raw coordinates directly. Native wet Phaser playback
+requires the private v2 tables, a 48 kHz engine, and the original effect topology.
+Missing resources and incompatible expanded/research profiles reject the patch
+without changing the active patch. Unsupported rate changes reject before
+mutating the engine. Fresh dry Phaser needs no tables; Mix routes from the TI
+matrix, assignable LFOs or assigned Soft Knobs require them even at a zero base
+Mix. Resource removal cannot discard a selected native processor or its running
+clock. Provisioned helper voice banks copy immutable Phaser tables and keep
+effect histories on the primary bus.
+
+An authored native Phaser never selects the alternate processor on resource or
+profile failure. Explicit legacy Patch data still has its migration path.
+Original lifecycle, fractional matrix automation and whole-chain audio
+equivalence remain unqualified; original coordinates and a processor guard do
+not establish those properties.
 
 ## Remaining implementation blockers
 
@@ -130,7 +151,7 @@ unqualified. Converting its knob ranges alone would not resolve these gaps.
 - Replace lossy inverse conversions. For example, two original Low EQ frequency
   steps share a displayed Hz value, and the legacy oscillator coarse fields
   include global transpose. Readback cannot reconstruct those identities.
-- Rebind the remaining legacy frontend domains, including Phaser. The existence
+- Rebind the remaining legacy frontend domains. The existence
   of a retained raw field does not make its visible editor or backend native.
 - Remove or explicitly migrate Virion sound controls with no direct TI2
   counterpart: shared legacy filter modulation controls, unison phase spread,
@@ -194,6 +215,28 @@ render equivalence, missing-resource rejection and output guards using freshly
 compiled tools. These functional tests do not qualify missing original DSP.
 The legacy host parameter-order check passes on the final sources, preserving
 published parameter identities and host read/write bindings.
+
+The Phaser follow-up passes all 774 supported MPC coordinates (six seven-bit
+axes and six stage selections), with agreement between editor, raw alias,
+original byte and audible Patch input. Desktop Mix passes all 128 coordinates.
+The full MPC adapter passes, including queued confirmations saved before audio
+processing, original high-frequency state recall, and dense/compact factory
+replay. All 33 native skin checks pass. All 6,440 IDs and existing compact aliases
+remain unchanged; no new controls or parameter slots are added.
+
+Processor checks pass with the local TI2 Phaser resource for control endpoints,
+missing-resource/profile/rate rejection, idle resource retention, native voice
+bank provisioning, callback splitting and allocation behavior. Bank-import
+plumbing uses an explicitly synthetic coefficient fixture and passes all 256
+imports; this is separate from original-resource fidelity checks. The focused
+resource-backed direct/queued-worker test passes at declared latency for both
+48 kHz and 44.1 kHz host rates. The engine remains at its supported native rate.
+
+The initial missing UI-output directory and import-path setup failures are
+retained with their corrected generation checks. The bank fixture's missing
+resource, legacy omitted-metadata assertion, queued-save alias mismatch and
+bulk-replay observer failure are retained with their fixes and passing reruns.
+No sound thresholds or historical fingerprints for unrelated controls changed.
 
 These checks do not include an installed MPC, a rebuilt VST3 bundle, or a new
 original-firmware audio equivalence cohort. Private validation receipts retain

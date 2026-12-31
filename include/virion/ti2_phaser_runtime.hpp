@@ -1,6 +1,6 @@
 #pragma once
 #include "ti2_phaser.hpp"
-#include "patch.hpp"
+#include "ti2_phaser_parameters.hpp"
 #include "effects_common.hpp"
 #include <optional>
 
@@ -23,24 +23,12 @@ public:
     void setBase(EffectsSettings settings,bool expanded,bool research) noexcept {
         settings=sanitized(settings);
         base_=settings;expanded_=expanded;research_=research;
-        const auto axis=[](double v){return unsigned(std::clamp(std::llround(v),0LL,127LL));};
-        raw_={axis(12.7*std::log2(settings.phaserFrequencyHz/20.)),
-              axis(settings.phaserDepth*127.),axis(settings.phaserSpread*127.),
-              axis(std::log(settings.phaserRateHz/.01)/std::log(2000.)*127.),
-              axis(settings.phaserMix*127.),axis(settings.phaserFeedback/.95*64.+64.),
-              unsigned(settings.phaserStages)-1};
-        // Frequency is the one non-injective historical UI carrier: raw
-        // 125/126/127 all show18kHz. Keep the original source coordinate until
-        // an explicit frequency edit replaces it. Other axes round-trip their
-        // original byte coordinates through the existing UI carriers.
-        if(settings.ti2PhaserRawValid && !settings.ti2PhaserFrequencyEdited) {
-            const auto original=std::min(18000.,20.*std::exp2(10.*settings.ti2PhaserFrequencyRaw/127.));
-            if(std::abs(settings.phaserFrequencyHz-original)<=2e-6*std::max(1.,original))
-                raw_.frequency=settings.ti2PhaserFrequencyRaw;
-        }
+        raw_={parameter(settings,0),parameter(settings,1),parameter(settings,2),
+              parameter(settings,3),parameter(settings,4),parameter(settings,5),parameter(settings,6)};
         effective_=raw_;enabled_=settings.phaserEnabled;positiveMix_=effective_.mix>0;
     }
     bool configured()const noexcept {return bool(tables_);}
+    const words::Tables* tables()const noexcept {return tables_?&*tables_:nullptr;}
     bool eligible()const noexcept {return tables_ && rate_==48000. && !expanded_ && !research_;}
     bool allocated()const noexcept {return allocated_;}
     bool wetWork()const noexcept {return lastWet_;}

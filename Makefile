@@ -328,7 +328,7 @@ source-packet-test:
 phase-consistency-test:
 	"$(PYTHON)" tests/ti2_phase_consistency_test.py
 
-build/virus-import-test: tests/virus_import_test.cpp $(HEADERS) | build
+build/virus-import-test: tests/virus_import_test.cpp tests/ti2_phaser_fixture.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
 build/ti2-kernel-test: tests/ti2_kernel_test.cpp $(HEADERS) | build
@@ -388,7 +388,7 @@ build/ti2-phaser-control-words-test: tests/ti2_phaser_control_words_test.cpp tes
 build/ti2-phaser-test: tests/ti2_phaser_test.cpp tests/allocation_probe.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
-build/ti2-phaser-runtime-test: tests/ti2_phaser_runtime_test.cpp tests/allocation_probe.cpp $(HEADERS) | build
+build/ti2-phaser-runtime-test: tests/ti2_phaser_runtime_test.cpp tests/ti2_phaser_fixture.hpp tests/allocation_probe.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/rhythm-delay-stability-test: tests/rhythm_delay_stability_test.cpp $(HEADERS) | build

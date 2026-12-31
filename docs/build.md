@@ -52,7 +52,8 @@ Run these commands from the repository root.
 ```sh
 .venv/bin/python -m pip install Pillow
 .venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk \
-  --target native --ti2-envelopes /path/to/ti2-envelope.tables
+  --target native --ti2-envelopes /path/to/ti2-envelope.tables \
+  --ti2-phaser /path/to/ti2-phaser.bin
 ```
 
 The native target checks the MPC wrapper on your computer. Native amplitude
@@ -61,10 +62,18 @@ amplitude velocity also requires its version-3-or-later lookup guard; validation
 copies it into its test fixture. To package it for an MPC, also supply a
 compatible version 8 TI2 filter table.
 
+Native Phaser editors use original raw212–218. Wet Phaser playback and possible
+Mix receivers require the private v2 Phaser resource at a 48 kHz engine rate;
+missing resources or incompatible effect profiles reject playback. Fresh dry
+Phaser with no Mix receiver needs no tables. Desktop content loading already
+selects the 48 kHz engine and host-rate converter when this resource is present.
+Older normalized Phaser automation needs remapping to the new native ranges.
+
 ```sh
 .venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk \
   --target all --package --ti2-filters /path/to/ti2-filter-v8.tables \
-  --ti2-envelopes /path/to/ti2-envelope.tables
+  --ti2-envelopes /path/to/ti2-envelope.tables \
+  --ti2-phaser /path/to/ti2-phaser.bin
 ```
 
 Find the installation ZIP under `mpc/Virion/dist/` and the validation log

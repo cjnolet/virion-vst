@@ -208,6 +208,8 @@ public:
         if(ti2OscillatorsLoaded_ && requested!=48000)throw std::invalid_argument("TI2 oscillator adapter requires 48000 Hz");
         if((ti2TablesLoaded_ || ti2FiltersLoaded_) && requested!=48000 && requested!=44100)
             throw std::invalid_argument("TI2 envelopes require 44100 or 48000 Hz");
+        if(ti2_phaser::required(patch_) && requested!=48000.)
+            throw std::invalid_argument("Native TI2 Phaser requires 48000 Hz");
         invalidateFilterDesignCache();
         controlsSettled_=false;
         sampleRate_ = requested;
@@ -230,9 +232,14 @@ public:
         return !activeVoices() && effects_.setTI2AnalogBoostResource(std::move(resource));
     }
     bool setTI2PhaserTables(const ti2_phaser::words::Tables* tables) noexcept {
-        if(activeVoices())return false;
+        if(activeVoices() || (!tables && (ti2_phaser::required(patch_) ||
+            (patch_.effects.ti2PhaserRawValid && effects_.ti2PhaserAllocated()))))return false;
         effects_.setTI2PhaserTables(tables);
         return true;
+    }
+    bool supportsTI2Phaser(const Patch& patch)const noexcept {
+        return !ti2_phaser::required(patch) || (effects_.hasTI2PhaserTables() &&
+            sampleRate_==48000. && !patch.effects.expanded && !effects_.ti2ResearchModels());
     }
     bool hasTI2AmplitudeVelocityResource() const noexcept {
         return ti2TablesLoaded_ && ti2Tables_.hasVelocityGuard &&
@@ -276,7 +283,7 @@ public:
     // Instance-only sonic research. The validated reset/bypass, preset and
     // control-lifetime fixes are automatic and do not need this profile.
     bool setTI2EffectResearchModels(bool enabled){
-        if(activeVoices())return false;
+        if(activeVoices() || (enabled && ti2_phaser::required(patch_)))return false;
         effects_.setTI2ResearchModels(enabled);return true;
     }
     bool ti2EffectResearchModels()const{return effects_.ti2ResearchModels();}
@@ -522,7 +529,7 @@ public:
         arpPatterns_ = patterns; return true;
     }
     bool setPatch(Patch patch) {
-        if(patch.ti2ControlSmoothMode>20)return false;
+        if(patch.ti2ControlSmoothMode>20 || !supportsTI2Phaser(patch))return false;
         // An authored TI2 envelope must not silently become a portable ADSR
         // when its original coefficient resource is unavailable.
         if((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !ti2TablesLoaded_)return false;
@@ -1460,6 +1467,7 @@ public:
         auto bank=std::make_unique<Engine>(rate,voiceLimit_);
         if(!bank->setWavetables(wavetables_) || !bank->setClassicWaveforms(classicWaves_) ||
            (arpPatterns_ && !bank->setArpPatterns(arpPatterns_)) ||
+           (effects_.hasTI2PhaserTables() && !bank->setTI2PhaserTables(effects_.ti2PhaserTables())) ||
            (ti2FiltersLoaded_ && !bank->setTI2FilterTables(ti2FilterTables_)) ||
            (ti2TablesLoaded_ && !bank->setTI2EnvelopeTables(ti2Tables_)) ||
            (ti2WavesLoaded_ && !bank->setTI2Waves(ti2Waves_)) ||
