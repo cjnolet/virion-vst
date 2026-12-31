@@ -72,6 +72,14 @@ The native skin maps canonical parameters 4096 and above through retired
 low-numbered graph slots. The mapping applies to skin and Q-Link handles.
 Saved projects and presets retain canonical parameter IDs.
 
+Alias assignments are pinned in the schema's `nativeMpcAlias` metadata. Native
+tabs do not allocate aliases for the legacy oscillator dial/caption/readout
+carriers or unused filter-preview samples (`nativeMpcAliasRequired: false`).
+Packed Soft Knob name words remain saved state without host controls
+(`nativeStorageOnly: true`). New controls use vacant aliases while existing
+assignments stay fixed. Keep the canonical IDs and values when reclaiming a
+handle; removing a saved field or renumbering live aliases breaks compatibility.
+
 The research **PAGES** picker supplies explicit page events, normalized Q-Link
 proxies and controls shared across modes. Its single native root still creates
 the page objects eagerly. The runtime scopes graph work and UI notifications

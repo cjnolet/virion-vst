@@ -3774,6 +3774,11 @@ void testNativeParameterAliases() {
     check(kNativeMpcParameterLimit==4096 && kNativeMpcParameterAliases.size()==size_t(kParamCount-4096),
           "native host alias table covers the complete canonical high-index suffix");
     for(int canonical=kNativeMpcParameterLimit;canonical<kParamCount;++canonical) {
+        if(kNativeMpcParameterAliases[size_t(canonical-kNativeMpcParameterLimit)]<0) {
+            check(plugin->hostParameter(canonical)==-1,
+                  "saved-state and unused legacy UI carriers have no physical native MPC handle");
+            continue;
+        }
         if(isRetiredLegacyModulationParameter(canonical) || isHostHiddenParameter(canonical)) {
             check(plugin->hostParameter(canonical)==-1,"hidden high-index controls have no native alias");
             const int oldAlias=kNativeMpcParameterAliases[size_t(canonical-kNativeMpcParameterLimit)];

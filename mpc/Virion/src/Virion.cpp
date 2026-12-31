@@ -133,7 +133,7 @@ private:
     int legacyHostParameter(int index) const {
         if(!nativeTabs_ || index<kNativeMpcParameterLimit || index>=kParamCount)return index;
         const int alias=kNativeMpcParameterAliases[size_t(index-kNativeMpcParameterLimit)];
-        return alias>=0?alias:index;
+        return alias;
     }
     void loadHostProjection() {
         std::ifstream profile(mpc::contentPath("virion-mpc-parameters.profile"));

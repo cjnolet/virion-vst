@@ -1012,6 +1012,30 @@ def generate_header(parameters):
     (PROJECT/'src/Parameters.hpp').write_text('\n'.join(lines)+'\n')
 
 
+def configure_native_mpc_aliases(parameters, previous_aliases):
+    """Release unused native handles without shifting any surviving alias."""
+    unused_preview={graphics.native_filter_preview_key(bank,channel,point)
+                    for bank in range(2) for channel in range(2)
+                    for point in graphics.NATIVE_FILTER_PREVIEW_PARAMETER_POINTS
+                    if point not in graphics.NATIVE_FILTER_PREVIEW_POINTS}
+    for parameter in parameters:
+        identity=parameter['id']
+        # Native oscillator tabs bind to actual sound controls. These older
+        # normalized dials/captions/readouts remain available to the legacy UI.
+        if (re.fullmatch(r'ui\.osc[123]\.knob\.\d+(\.(caption|readout))?',identity)
+                or identity in unused_preview):
+            parameter['nativeMpcAliasRequired']=False
+        if identity.startswith('ui.softKnob.customName.'):
+            parameter.update(hostHidden=True,nativeStorageOnly=True)
+        parameter.pop('nativeMpcAlias',None)
+        if identity in previous_aliases:
+            parameter['nativeMpcAlias']=previous_aliases[identity]
+    aliases=graphics.native_mpc_parameter_aliases(parameters)
+    for index,parameter in enumerate(parameters):
+        parameter.pop('nativeMpcAlias',None)
+        if index in aliases:parameter['nativeMpcAlias']=aliases[index]
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('fields',type=Path);args=ap.parse_args()
     fields=json.loads(args.fields.read_text());schema=PROJECT/'parameters.json'
@@ -1024,6 +1048,8 @@ def main():
         parameters=[descriptor(next(f for f in fields if f['field']=='gain'))]
         for name,default in [('Brightness',50),('Resonance',50),('Movement',50),('Character',0),('Attack',50),('Release',50),('Space',0),('Width',100)]:
             parameters.append(dict(id='macro.'+name.lower(),name=name,kind='float',min=0,max=100,default=default,scale=1,unit='%'))
+    previous_aliases={parameters[index]['id']:slot for index,slot in
+                      graphics.native_mpc_parameter_aliases(parameters).items()}
     retire_flat_modulation(parameters)
     present={p.get('field') for p in parameters}
     for field in fields:
@@ -1495,6 +1521,7 @@ def main():
         if not any(p['id']==prefix+field for p in parameters):
             parameters.append(dict(id=prefix+field,name=name,kind=kind,min=0,max=maximum,
                                    default=default,scale=1,unit='',readonly=True))
+    configure_native_mpc_aliases(parameters,previous_aliases)
     schema.write_text(json.dumps(parameters,indent=2)+'\n');generate_header(parameters)
     print(f'{len(fields)} native fields, {len(parameters)} total parameters; every native field bound.')
 

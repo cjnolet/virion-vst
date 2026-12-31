@@ -2726,9 +2726,11 @@ class MpcSkinTests(unittest.TestCase):
         aliases=self.native_aliases
         storage_only={index for index,parameter in enumerate(self.params) if parameter.get('nativeStorageOnly')}
         self.assertEqual({self.params[index]['id'] for index in storage_only},
-                         {'effects.ti2DistortionQualityValid','effects.ti2DistortionQualityRaw'})
+                         {'effects.ti2DistortionQualityValid','effects.ti2DistortionQualityRaw'} |
+                         {f'ui.softKnob.customName.{slot}.{word}' for slot in range(3) for word in range(11)})
         self.assertTrue(all(self.params[index].get('hostHidden') for index in storage_only))
-        self.assertEqual(list(aliases),[index for index in range(limit,len(self.params)) if index not in storage_only])
+        self.assertEqual(list(aliases),[index for index in range(limit,len(self.params))
+                                      if index not in storage_only and self.params[index].get('nativeMpcAliasRequired',True)])
         self.assertEqual(len(aliases),len(set(aliases.values())))
         retired=set(mpc_graphics.bank_keys(1))
         self.assertTrue(all(index<limit and (self.params[index]['id'] in retired or
@@ -2750,7 +2752,7 @@ class MpcSkinTests(unittest.TestCase):
             for channel in range(2):
                 for point in mpc_graphics.NATIVE_FILTER_PREVIEW_PARAMETER_POINTS:
                     key=mpc_graphics.native_filter_preview_key(bank,channel,point)
-                    self.assertEqual(aliases[byid[key]] in used,
+                    self.assertEqual(aliases.get(byid[key],byid[key]) in used,
                                      point in mpc_graphics.NATIVE_FILTER_PREVIEW_POINTS,key)
         for osc in range(3):
             keys=[mpc_graphics.native_table_reference_key(osc,layer,point)
