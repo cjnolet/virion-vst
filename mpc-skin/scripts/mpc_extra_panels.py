@@ -7,11 +7,15 @@ from PIL import Image,ImageDraw
 import mpc_skin_theme as theme
 import mpc_effects
 from mpc_choice_panels import button_art
+from mpc_parameter_catalog import BROWSER_CURRENT_CATEGORIES
 from itertools import product
 from math import cos, pi, sin
 
 WHITE='#f4f3ef';MUTED='#aeb0b7';RED='#ed2443';PANEL='#212225';EDGE='#393b40'
 PRESET_STEPPERS=(('Previous preset',1,328,-1),('Next preset',2,1200,1))
+PRESET_HEADER_Y=86
+PRESET_HEADER_HEIGHT=60
+PRESET_HEADER_TITLE_HEIGHT=24
 PRESET_FAVORITE_X=392
 PRESET_FAVORITE_TINT='#ffcf67'
 PRESET_SEARCH_FACE='preset-search-box.png'
@@ -224,18 +228,21 @@ def browser(c):
     category=b['browser.categories']
     category_summary=f'Parameter {b["browser.categorySummary"]}'
     ordinary_categories=f'NonZero/{category_summary}'
-    category_value=ui.entry('value','Label',ui.label_data('Value','fff4f3ef',24,'left verticallyCentred'),
-                            '14 20 230 34','No','Show','Always',remap=[('Data',category_summary)])
-    favorites_value=c.label('Favorites filter','Favorites','14 20 110 34',22,'ffffcf67')
-    favorites_suffix=c.label('Other categories active','+ categories','124 20 120 34',18,'fff4f3ef')
+    category_value=ui.entry('value','Label',ui.label_data('Value','fff4f3ef',28,'left verticallyCentred'),
+                            '14 24 230 36','No','Show','Always',remap=[('Data',category_summary)])
+    favorites_value=c.label('Favorites filter','Favorites','14 24 110 36',24,'ffffcf67',
+                            align='left verticallyCentred')
+    favorites_suffix=c.label('Other categories active','+ categories','124 24 120 36',20,'fff4f3ef',
+                             align='left verticallyCentred')
     when(category_value,favorites_off,ui)
     when(favorites_value,favorites_on,ui)
     when(favorites_suffix,favorites_on,ui)
     when(favorites_suffix,ordinary_categories,ui)
     c.children.append(entry(category_cursor,'BrowserCategory',[
-        c.label('title','CATEGORIES','14 0 252 20',12),
-        category_value,favorites_value,favorites_suffix,c.label('arrow','v','246 20 24 32',19,'fff4f3ef')],
-        '24 88 280 56',[ui.action('Mouse Down','Toggle Switch',categories_open),
+        c.label('title','CATEGORIES','14 0 252 24',20,align='left verticallyCentred'),
+        category_value,favorites_value,favorites_suffix,
+        c.label('arrow','v','246 24 24 36',20,'fff4f3ef',align='horizontallyCentred verticallyCentred')],
+        f'24 {PRESET_HEADER_Y} 280 {PRESET_HEADER_HEIGHT}',[ui.action('Mouse Down','Toggle Switch',categories_open),
                          ui.action('Enter Pressed','Toggle Switch',category_confirm)],background='ff212225'))
     for selected,name in ((False,'Favorite current preset'),(True,'Unfavorite current preset')):
         face=preset_favorite_face(selected)
@@ -243,16 +250,24 @@ def browser(c):
                                    f'{PRESET_FAVORITE_X} 88 56 56','No','Hide','Always',
                                    remap=[('Data',search_command)],
                                    invalidating=[f'IndexedEnabling/{int(selected)}/2/{favorite}']))
-    count=ui.entry('Preset count','Label',ui.label_data('Value','ffb8bac0',18,'right verticallyCentred'),
-                   '416 0 260 20','No','Show','Always',remap=[('Data',count_handle)])
+    count=ui.entry('Preset count','Label',ui.label_data('Value','ffb8bac0',22,'right verticallyCentred'),
+                   '416 0 260 24','No','Show','Always',remap=[('Data',count_handle)])
     when(count,'IndexedEnabling/0/2/'+open_handle,ui)
+    current_category=f'Parameter {b[BROWSER_CURRENT_CATEGORIES]}'
+    current_origin=c.label('Preset origin','User','284 24 52 36',22,'ffaeb0b7',align='right verticallyCentred')
+    when(current_origin,f'IndexedEnabling/1/2/{current_category}',ui)
     c.children.append(entry(cursor,'BrowserCurrent',[
-        c.label('title','PRESET','14 0 396 20',12),
-        ui.entry('value','Label',ui.label_data('Value','fff4f3ef',25),
-                 '14 20 670 34','No','Show','Always',
-                 remap=[('Data',f"Parameter {b['browser.current']}")]),count,
-        c.label('arrow','v','698 20 24 32',19,'fff4f3ef')],
-        '456 88 736 56',[*bank_and_toggle('Mouse Down',open_handle),
+        c.label('title','PRESET','14 0 396 24',20,align='left verticallyCentred'),
+        ui.entry('value','Label',ui.label_data('Value','fff4f3ef',29,'left verticallyCentred'),
+                 '14 24 264 36','No','Show','Always',
+                 remap=[('Data',f"Parameter {b['browser.current']}")]),
+        current_origin,
+        ui.entry('Preset categories','Label',ui.label_data('Value','ffaeb0b7',23,'right verticallyCentred'),
+                 '342 24 344 36','No','Show','Always',
+                 remap=[('Data',current_category)]),
+        count,
+        c.label('arrow','v','698 24 24 36',20,'fff4f3ef',align='horizontallyCentred verticallyCentred')],
+        f'456 {PRESET_HEADER_Y} 736 {PRESET_HEADER_HEIGHT}',[*bank_and_toggle('Mouse Down',open_handle),
                          *bank_and_toggle('Enter Pressed',confirm)]))
     for name,command,x,_ in PRESET_STEPPERS:
         face=f'preset-step-{command}.png'
@@ -270,8 +285,9 @@ def browser(c):
                                    bounds,'No','Hide','Always',
                                    remap=[('Data',search_command)]))
     for x,w in [(24,280),(456,736)]:
-        c.draw.rounded_rectangle((x,88,x+w,144),radius=7,fill=PANEL,outline=EDGE)
-    c.slots.append(dict(index=category,x=24,y=88,w=280,h=56,style='browser'))
+        c.draw.rounded_rectangle((x,PRESET_HEADER_Y,x+w,PRESET_HEADER_Y+PRESET_HEADER_HEIGHT),
+                                 radius=7,fill=PANEL,outline=EDGE)
+    c.slots.append(dict(index=category,x=24,y=PRESET_HEADER_Y,w=280,h=PRESET_HEADER_HEIGHT,style='browser'))
 
     search=entry(b['browser.searchText'],'PresetSearchBox',[
         c.label('Search text',None,f'{PRESET_SEARCH_TEXT_X} 0 1064 48',26,'fff4f3ef','Value'),
@@ -288,11 +304,14 @@ def browser(c):
         row_handle=f'Parameter {index}'
         row_category=f"Parameter {b[f'visual.browserRowCategory.{row}']}"
         row_bounds=f'0 0 {PRESET_ROW_WIDTH} {PRESET_ROW_HEIGHT}'
+        origin=c.label('preset origin','User','744 0 52 44',20,'ffaeb0b7',align='right verticallyCentred')
+        when(origin,f'IndexedEnabling/1/2/{row_category}',ui)
         kids=[ui.entry('preset selection highlight','PresetRowHighlight',ui.obj(('version',1),('handleName','Data')),
                        row_bounds,'No','Show','Always',
                        invalidating=[f'IndexedEnabling/{row+1}/{PRESET_LIST_ROWS+1}/{selection}']),
               ui.entry('preset name','Label',ui.label_data('Value','fff4f3ef',23),
-                       '16 0 780 44','No','Show','Always',remap=[('Data',row_handle)]),
+                       '16 0 690 44','No','Show','Always',remap=[('Data',row_handle)]),
+              origin,
               ui.entry('preset category','Label',ui.label_data('Value','ffaeb0b7',20,'right verticallyCentred'),
                        '812 0 356 44','No','Show','Always',remap=[('Data',row_category)]),
               ui.entry('preset divider','Separator',
@@ -678,7 +697,6 @@ def render(c):
     page=c.page;d=c.draw;params=c.params;byid=c.byid;paste=c.paste;im=c.image
     if page['kind']=='legacyPerformance':
         d.text((38,90),'CATEGORY',font=c.font(12),fill=MUTED);d.text((38,112),c.value(params[byid['browser.category']]),font=c.font(22),fill=WHITE);d.text((274,112),'v',font=c.font(19),fill=WHITE)
-        d.text((342,90),'PRESET',font=c.font(12),fill=MUTED);d.text((342,112),c.actual.get('program','EDM'),font=c.font(23),fill=WHITE);d.text((1220,112),'v',font=c.font(19),fill=WHITE)
     if page['kind']=='lfopanels':
         for channel in range(2):
             x=24+628*channel;d.text((x+14,98),f'LFO {channel+1}  >',font=c.font(21),fill=WHITE);d.text((x+200,98),c.value(params[byid[f'ui.lfo{channel}.waveform']]),font=c.font(21),fill=WHITE)

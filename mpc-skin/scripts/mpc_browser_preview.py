@@ -3,7 +3,8 @@ from PIL import Image,ImageDraw
 
 from mpc_extra_panels import (PRESET_CATEGORY_DONE, PRESET_CATEGORY_HEADER, PRESET_CATEGORY_HINT,
                               PRESET_CATEGORY_SELECTION_FACE,
-                              PRESET_FAVORITE_TINT, PRESET_LIST_ROWS, PRESET_LIST_TOP,
+                              PRESET_FAVORITE_TINT, PRESET_HEADER_HEIGHT, PRESET_HEADER_TITLE_HEIGHT,
+                              PRESET_HEADER_Y, PRESET_LIST_ROWS, PRESET_LIST_TOP,
                               PRESET_ROW_HEIGHT, PRESET_ROW_WIDTH, PRESET_SCROLL_HEIGHT,
                               PRESET_SCROLL_HINT, PRESET_SCROLL_WIDTH, PRESET_SCROLL_X,
                               PRESET_SEARCH_FACE, PRESET_SEARCH_TEXT_X, PRESET_SELECT_BOUNDS,
@@ -13,13 +14,27 @@ from mpc_extra_panels import (PRESET_CATEGORY_DONE, PRESET_CATEGORY_HEADER, PRES
 def _category_trigger(draw,font,favorites,selected):
     label='Favorites' if favorites else (
         f'{len(selected)} selected' if len(selected)>1 else next(iter(selected),'All categories'))
-    draw.rounded_rectangle((24,88,303,143),radius=7,fill='#212225',outline='#393b40')
-    draw.text((38,98),'CATEGORIES',font=font(15),fill='#aeb0b7',anchor='lm')
-    draw.text((38,125),label,font=font(22 if favorites else 24),
+    title_y=PRESET_HEADER_Y+PRESET_HEADER_TITLE_HEIGHT/2
+    value_y=PRESET_HEADER_Y+(PRESET_HEADER_TITLE_HEIGHT+PRESET_HEADER_HEIGHT)/2
+    draw.rounded_rectangle((24,PRESET_HEADER_Y,303,PRESET_HEADER_Y+PRESET_HEADER_HEIGHT-1),
+                           radius=7,fill='#212225',outline='#393b40')
+    draw.text((38,title_y),'CATEGORIES',font=font(20),fill='#b8bac0',anchor='lm')
+    draw.text((38,value_y),label,font=font(23 if favorites else 28),
               fill=PRESET_FAVORITE_TINT if favorites else '#f4f3ef',anchor='lm')
     if favorites and selected:
-        draw.text((148,125),'+ categories',font=font(18),fill='#f4f3ef',anchor='lm')
-    draw.text((278,125),'v',font=font(19),fill='#f4f3ef',anchor='mm')
+        draw.text((148,value_y),'+ categories',font=font(18),fill='#f4f3ef',anchor='lm')
+    draw.text((282,value_y),'v',font=font(20),fill='#f4f3ef',anchor='mm')
+
+
+def _selected_categories(mask,choices):
+    return [name for bit,name in enumerate(choices[1:]) if mask & (1<<bit)]
+
+
+def render_category_trigger(c):
+    favorites=c.params[c.byid['browser.favoritesFilter']]['default']>=.5
+    mask=round(c.params[c.byid['browser.categories']]['default'])
+    choices=c.params[c.byid['browser.category']]['choices']
+    _category_trigger(c.draw,c.font,favorites,_selected_categories(mask,choices))
 
 
 def _scrollbar(image,draw,skins,scroll):
@@ -78,6 +93,7 @@ def render(skins,out,params,actual,font):
     values=actual['values']
     program_names=actual['program_names']
     program_categories=actual.get('program_categories',())
+    program_users=actual.get('program_users',())
     count=round(values[byid['browser.count']])
     scroll=values[byid['browser.scroll']]
     selection=round(values[byid['visual.browserSelectionRow']])
@@ -87,7 +103,7 @@ def render(skins,out,params,actual,font):
     favorites=values[byid['browser.favoritesFilter']]>=.5
     mask=round(values[byid['browser.categories']])
     choices=params[byid['browser.category']]['choices']
-    selected=[name for bit,name in enumerate(choices[1:]) if mask & (1<<bit)]
+    selected=_selected_categories(mask,choices)
     _category_trigger(draw,font,favorites,selected)
     draw.rectangle((24,150,1255,619),fill='#141517')
     search_box=Image.open(skins/PRESET_SEARCH_FACE).convert('RGBA')
@@ -109,7 +125,13 @@ def render(skins,out,params,actual,font):
             if row+1==selection:
                 draw.rectangle((list_x,y,list_x+PRESET_ROW_WIDTH-1,y+PRESET_ROW_HEIGHT-1),
                                fill=PRESET_SELECTION_BACKGROUND)
-            draw.text((40,y+22),title,font=font(21),fill='#f4f3ef',anchor='lm')
+            title_font=font(23)
+            while title and draw.textlength(title,font=title_font)>690:
+                title=title[:-2]+'…'
+                if title=='…':break
+            draw.text((40,y+22),title,font=title_font,fill='#f4f3ef',anchor='lm')
+            if program<len(program_users) and program_users[program]:
+                draw.text((list_x+796,y+22),'User',font=font(20),fill='#aeb0b7',anchor='rm')
             if category:
                 draw.text((list_x+PRESET_ROW_WIDTH-16,y+22),category,font=font(18),fill='#aeb0b7',anchor='rm')
             draw.line((40,y+44,list_x+PRESET_ROW_WIDTH-16,y+44),fill='#303236',width=1)

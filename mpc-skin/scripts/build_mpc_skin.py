@@ -419,6 +419,7 @@ def build(sdk, *, native_tabs=False):
     mpc_preset_category_settings.assets(out)
     mpc_source_panels.assets(out,font)
     graphics.make_assets(out)
+    if native_tabs:mpc_eq_panel.assets(out)
     definitions=[];tabs=[];qlinks=[];layout=[]
     def label(name,text,bounds,size=20,colour='ffb8bac0',kind='Text',align='left',unit='',*,value_parameter=None):
         bold=kind=='Text' and name in ('name','caption','osc','filter') and size>=19
@@ -571,16 +572,16 @@ def build(sdk, *, native_tabs=False):
             elif style=='unisonHeader':
                 children=[label('name','UNISON','0 0 86 48',16,'fff4f3ef'),ui.entry('dial','Knob',ui.knob_filmstrip_data('knob-48-uni.png',127),'96 0 48 48','No','Show','Always'),readout('158 0 64 48',21,unit='')]
             elif style in ('mainCompact','mainCompactShared'):
+                align='horizontallyCentred verticallyCentred'
                 if style=='mainCompactShared':
-                    align='horizontallyCentred verticallyCentred'
-                    name=label('name',None,'0 0 120 20',16,'fff4f3ef','Value',align,value_parameter=caption)
-                    value_label=label('value',None,'48 19 72 39',16,'fff4f3ef','Value',align,
+                    name=label('name',None,f'0 0 {w} 24',20,'fff4f3ef','Value',align,value_parameter=caption)
+                    value_label=label('value',None,f'0 68 {w} 28',20,'fff4f3ef','Value',align,
                                       value_parameter=byid[p['id']+'.readout'])
                 else:
-                    name=label('name',title,'0 0 120 20',16,'fff4f3ef',align='horizontallyCentred verticallyCentred')
-                    value_label=readout('48 19 72 39',16)
+                    name=label('name',title,f'0 0 {w} 24',20,'fff4f3ef',align=align)
+                    value_label=readout(f'0 68 {w} 28',20,align=align)
                 children=[name,ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-48-{"bi" if bipolar else "uni"}.png',127),
-                            '2 18 44 44','No','Show','Always'),value_label]
+                            f'{(w-44)//2} 24 44 44','No','Show','Always'),value_label]
             elif style=='mainfilter':
                 children=[label('name',title,'8 0 272 24',17,'fff4f3ef'),ui.entry('dial','Knob',ui.knob_filmstrip_data('knob-80-uni.png',127),'8 24 80 80','No','Show','Always'),readout('102 42 180 44',23)]
             elif style=='wtmini':
@@ -636,9 +637,9 @@ def build(sdk, *, native_tabs=False):
         return ui.entry(theme.title(p),key,ui.obj(('version',1),('handleName','Data')),f'{x} {y} {w} {h}','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')])
     inactive_controls={}
     inactive_images=set()
-    def inactive_knob(node,index,caption):
+    def inactive_knob(node,index,caption,*,fixed_position=None,static_readout=None):
         # Use a FilmStrip Image rather than a Knob. It can display the stored
-        # parameter position without exposing a gesture or hardware focus.
+        # parameter or a default position without enabling gestures or focus.
         get,put=mpc_navigation.get,mpc_navigation.put
         active=get(node,'componentData')
         definition=next(get(row,'value') for row in definitions if get(row,'key')==get(active,'type'))
@@ -648,9 +649,15 @@ def build(sdk, *, native_tabs=False):
             kind=get(component,'type')
             if kind=='Focus':continue
             if kind=='Label':
-                children.append(deepcopy(child))
+                label_copy=deepcopy(child)
+                if static_readout is not None and get(component,'name')=='value':
+                    data=get(get(label_copy,'componentData'),'data')
+                    put(data,'type','Text')
+                    put(data,'handleName',mpc_static_panels.STATIC_TEXT_HANDLE)
+                    put(data,'text',static_readout)
+                children.append(label_copy)
                 continue
-            if kind!='Knob':raise ValueError('Unexpected child in a disabled oscillator knob: '+kind)
+            if kind!='Knob':raise ValueError('Unexpected child in a disabled knob: '+kind)
             bounds=get(get(child,'bounds'),'bounds')
             _,_,size,height=map(int,bounds.split())
             if size!=height:raise ValueError('Disabled knob requires square bounds')
@@ -662,7 +669,8 @@ def build(sdk, *, native_tabs=False):
                 strip.save(out/asset,optimize=True)
                 inactive_images.add(asset)
             data=ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image',asset),
-                        ('numFrames',INACTIVE_KNOB_FRAMES),('handleName','Data'))
+                        ('numFrames',INACTIVE_KNOB_FRAMES),('handleName',
+                            'Data' if fixed_position is None else mpc_native_curves.fixed(fixed_position)))
             children.append(ui.entry('Saved knob position','Image',data,bounds,'No','Show','Always'))
         bounds=get(get(node,'bounds'),'bounds')
         if not any(get(get(child,'componentData'),'name').startswith('name') for child in children):
@@ -787,7 +795,7 @@ def build(sdk, *, native_tabs=False):
                 d.rounded_rectangle((536,92,1256,310),radius=8,fill=PANEL,outline=EDGE)
                 mpc_pitch_bend_settings.build(SimpleNamespace(ui=ui,byid=byid,control=control,
                     define=define,label=label,children=children,slots=slots,mapping=mapping))
-                settings=SimpleNamespace(ui=ui,byid=byid,draw=d,font=font,
+                settings=SimpleNamespace(ui=ui,byid=byid,params=params,draw=d,font=font,
                     children=children,mapping=mapping,define=define,label=label)
                 rename_dialog=mpc_soft_knob_settings.build(settings)
                 category_dialog=mpc_preset_category_settings.build(settings)
@@ -880,7 +888,7 @@ def build(sdk, *, native_tabs=False):
         elif page['kind']=='eq':
             mpc_eq_panel.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,
                 children=children,slots=slots,mapping=mapping,define=define,label=label,control=control,
-                definitions=definitions,rects=rects))
+                inactive_knob=inactive_knob,norm=norm,definitions=definitions,rects=rects))
         elif mpc_source_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,rects=rects,define=define,label=label,control=control,inactive_knob=inactive_knob,definitions=definitions,line_segment=line_segment,graph_shield=graph_shield),native_tabs=native_tabs):
             pass
         elif mpc_ti_matrix.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,font=font,children=children,slots=slots,mapping=mapping,define=define,native_tabs=native_tabs)):
@@ -1072,10 +1080,11 @@ def build(sdk, *, native_tabs=False):
                                    ('value',arp_detents)) for step in range(32))
         # The MPC takes its hardware step size from the skin. An increment
         # moves down the list in browse order.
-        cursor=byid['browser.cursor']
-        preset_detents=int(params[cursor]['max'])+1
-        replacements.append(ui.obj(('key',f'Parameter {cursor}'),
-                                   ('value',[str(rank) for rank in range(1,preset_detents+1)])))
+        for identity in ('browser.cursor','ui.presetCategories.cursor','ui.choice.shared.cursor','ui.softDestinationPicker.cursor'):
+            cursor=byid[identity]
+            detents=int(params[cursor]['max'])+1
+            replacements.append(ui.obj(('key',f'Parameter {cursor}'),
+                                       ('value',[str(rank) for rank in range(1,detents+1)])))
     tui=ui.obj(('pageData',ui.obj(('version',1),('componentDefinitions',ui.obj(('version',2),('importFiles',[]),('localComponentDefinitions',definitions))),
         ('replacementStrings',replacements),('info',ui.obj(('version',1),('type','CompleteDescription'))),('tabs',tabs))))
     if native_tabs:bind_native_mpc_parameters(tui,qlinks,params)
@@ -1134,14 +1143,15 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
             fh=fh or asset.width;frame=min(frames-1,max(0,round(pos*(frames-1))));asset=asset.crop((0,frame*fh,asset.width,(frame+1)*fh))
         if size is not None and asset.size!=size:asset=asset.resize(size,Image.Resampling.LANCZOS)
         im.paste(asset,(x,y),asset)
-    def render_inactive_knob(im,draw,slot,parameter,pulse_region):
+    def render_inactive_knob(im,draw,slot,parameter,pulse_region=None):
         for child in inactive_controls[slot['index']]:
             component=dict(mpc_navigation.get(child,'componentData'))
             data=dict(component['data'])
             x,y,w,h=map(int,mpc_navigation.get(mpc_navigation.get(child,'bounds'),'bounds').split())
             x+=slot['x'];y+=slot['y']
             if component['type']=='Image':
-                paste(im,data['image'],x,y,norm(parameter),frames=data['numFrames'])
+                position=slot.get('inactive_position',norm(parameter))
+                paste(im,data['image'],x,y,position,frames=data['numFrames'])
                 continue
             if component['name'] in ('name 0','name 1') and int(component['name'][-1])!=pulse_region:
                 continue
@@ -1205,6 +1215,9 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
             if slot.get('link_state') is not None and round(params[byid['filterCutoffLink']]['default'])!=slot['link_state']:continue
             if slot.get('filter_modes') is not None and round(params[byid[f"filter{slot['filter']+1}Mode"]]['default']) not in slot['filter_modes']:continue
             p=params[slot['index']];x=slot['x'];y=slot['y'];w=slot['w'];style=slot['style']
+            if 'eq_band_enabled' in slot and not params[slot['eq_band_enabled']]['default']:
+                render_inactive_knob(im,d,slot,p)
+                continue
             if style in ('mode','fxmini','fxheader','fxenable','fxswitch','chip','modSelect','modDepth','browser','source.mode','source.tableSelector','source.fmSelector','subWaveSwitch') or style.startswith('step.'):continue
             if style in ('sourceFMMode','filterSelect'):
                 d.text((x+w/2,y+11),slot.get('caption') or theme.title(p),font=font(14),fill=WHITE,anchor='mm')
@@ -1238,9 +1251,12 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
                 d.text((x+76,y+48),value(p),font=font(20),fill=WHITE,anchor='lm')
             elif style=='mainCompact':
                 caption=slot['caption']
-                d.text((x+60,y+10),caption,font=font_at_size(label_size(16,120,20,caption)),fill=WHITE,anchor='mm')
-                paste(im,f'knob-48-{"bi" if p["min"]<0 else "uni"}.png',x+2,y+18,norm(p),size=(44,44))
-                d.text((x+48,y+38),value(p),font=font_at_size(label_size(16,72,39)),fill=WHITE,anchor='lm')
+                bold='component_index' not in slot
+                d.text((x+w/2,y+12),caption,font=font_at_size(label_size(20,w,24,caption,bold),bold),
+                       fill=WHITE,anchor='mm')
+                paste(im,f'knob-48-{"bi" if p["min"]<0 and bold else "uni"}.png',
+                      x+(w-44)//2,y+24,norm(p),size=(44,44))
+                d.text((x+w/2,y+82),value(p),font=font(20),fill=WHITE,anchor='mm')
             elif style in ('filtermini','sharedKnob'):
                 d.text((x+68,y+10),slot.get('caption') or theme.title(p),font=font(14),fill=WHITE,anchor='mm');paste(im,f'knob-64-{"bi" if "component_index" not in slot and p["min"]<0 else "uni"}.png',x+36,y+22,norm(p));d.text((x+68,y+99),value(p),font=font(14),fill=WHITE,anchor='mm')
             elif style=='classicShape':

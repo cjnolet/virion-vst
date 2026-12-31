@@ -131,7 +131,7 @@ def install(ui, definitions, tab, physical, parameters):
         component('Matrix keyboard','MatrixChoiceKeyboard','0 126 1232 390',
                   target=keyboard_gate,gate=keyboard_gate),
         select,
-    ],[confirm_action],background='ff141517')
+    ],background='ff141517')
     get(root,'componentsData').append(component('Searchable matrix picker','MatrixChoicePicker',
-                                              '24 88 1232 540',focus='Yes',target=cursor,
+                                              '24 88 1232 540',target=cursor,
                                               gate=f'RangedEnabling/2/3/4/{mode}'))

@@ -32,13 +32,13 @@ preferences above. If you need an installation package, see
 | **FILTER** | Edit both filters on the first page. Open **FILTER COMMON** for routing, balance, cutoff link, saturation, and the other shared controls. |
 | **ENV** | Edit Amp and Filter on the first page. Choose **MOD ENV** to edit Mod 1 and Mod 2. |
 | **LFO** | Edit LFO 1 and LFO 2 and see their waveforms. |
-| **MATRIX** | Edit the six modulation routing slots. |
 | **FX** | Reverb and Delay, Chorus and Phaser, Distortion and Analog Colorizer, and Atomizer and Filter Bank. Each effect has a bypass switch beside its name. |
-| **ARP** | Open **ARP** for steps 1–16 and **ARP17–32** for the second step bank. |
-| **SETTINGS** | Set key mode, glide, patch gain, master volume, pitch bend, and Soft Knob assignments. **SETTINGS 2** shows engine controls and voice statistics. |
 | **EQ** | Choose Low, Mid, or High and drag on the response graph to edit frequency and gain. Use the Mid Q knob to set the bell width. |
+| **ARP** | Open **ARP** for steps 1–16 and **ARP17–32** for the second step bank. |
+| **MATRIX** | Edit the six modulation routing slots. |
+| **SETTINGS** | Set key mode, glide, patch gain, master volume, pitch bend, and Soft Knob assignments. **SETTINGS 2** shows engine controls and voice statistics. |
 
-**FX**, **ARP**, **SETTINGS**, and **EQ** use function positions 7–10. Access to those
+**EQ**, **ARP**, **MATRIX**, and **SETTINGS** use function positions 7–10. Access to those
 positions depends on the MPC model and firmware.
 
 The Virus TI modulation matrix has six slots. Choose one source and up to three

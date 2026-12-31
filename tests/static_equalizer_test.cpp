@@ -1,5 +1,6 @@
 #define VIRION_EFFECTS_TEST_COUNTERS 1
 #include "virion/effects.hpp"
+#include "virion/patch_equal.hpp"
 #include "virion/preset_io.hpp"
 #include "allocation_probe.hpp"
 #include <cstdlib>
@@ -71,6 +72,99 @@ void staticResponse() {
         check(subject.wetWorkCounts()==before,"flat EQ sleeps");
     }
 }
+void perBandBypass() {
+    constexpr std::array switches{&EffectsSettings::eqLowEnabled,&EffectsSettings::eqMidEnabled,
+                                  &EffectsSettings::eqHighEnabled};
+    constexpr std::array gains{&EffectsSettings::eqLowGainDb,&EffectsSettings::eqMidGainDb,
+                               &EffectsSettings::eqHighGainDb};
+    const auto coefficients=[](const ExtendedEffects::EqualizerSection& band) {
+        return std::array{band.b0,band.b1,band.b2,band.a1,band.a2};
+    };
+    for(const bool imported:{false,true})for(const bool expanded:{false,true}) {
+        Effects subject,reference;
+        subject.prepare(48000);reference.prepare(48000);
+        auto full=dry();full.expanded=expanded;
+        full.eqLowGainDb=12;full.eqMidGainDb=-8;full.eqHighGainDb=4;
+        for(std::size_t band=0;band<switches.size();++band) {
+            subject.setSettings(full,120,true,imported);
+            reference.setSettings(full,120,true,imported);
+            subject.reset();reference.reset();
+            for(unsigned i=0;i<256;++i) {
+                const auto in=input(i,48000);
+                (void)subject.process(in);(void)reference.process(in);
+            }
+            auto bypassed=full;bypassed.*switches[band]=false;
+            auto flat=full;flat.*gains[band]=0;
+            subject.setSettings(bypassed,120,true,imported);
+            reference.setSettings(flat,120,true,imported);
+            for(unsigned i=256;i<1024;++i) {
+                const auto in=input(i,48000);
+                const auto a=subject.process(in),b=reference.process(in);
+                check(a.left==b.left && a.right==b.right,
+                      "an explicitly disabled band matches zero gain and retains the other bands' history");
+            }
+            Patch shown,expected;shown.tiModulation.enabled=expected.tiModulation.enabled=imported;
+            shown.effects=bypassed;expected.effects=flat;
+            const auto a=Effects::baseEqualizerCoefficients(shown,48000);
+            const auto b=Effects::baseEqualizerCoefficients(expected,48000);
+            for(std::size_t i=0;i<a.size();++i)
+                check(coefficients(a[i])==coefficients(b[i]),"the display transfer omits only the disabled band");
+        }
+    }
+}
+void bandBypassModulation() {
+    for(const bool expanded:{false,true}) {
+        Effects subject;subject.prepare(48000);
+        subject.setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(117));
+        auto s=dry();s.expanded=expanded;s.eqMidEnabled=false;
+        subject.setSettings(s,120,true,true);
+        std::array<double,128> offsets{};offsets[117]=.25;
+        subject.setTIMatrixModulation(offsets);
+        const auto wet=subject.wetWorkCounts();
+        for(unsigned i=0;i<256;++i) {
+            const auto in=input(i,48000),out=subject.process(in);
+            check(in.left==out.left && in.right==out.right,"modulation cannot wake a disabled Mid band");
+        }
+        check(subject.wetWorkCounts()==wet,"an EQ with no active band performs no wet work");
+        s.eqMidEnabled=true;
+        subject.setSettings(s,120,true,true);
+        double moved=0;
+        for(unsigned i=0;i<256;++i) {
+            const auto in=input(i,48000),out=subject.process(in);
+            moved+=std::abs(in.left-out.left);
+        }
+        check(moved>.01,"re-enabling Mid restores its retained modulation offset");
+        s.eqMidEnabled=false;
+        subject.setSettings(s,120,true,true);
+        s.eqMidEnabled=true;
+        subject.setSettings(s,120,true,true);
+        const auto silence=subject.process({0,0});
+        check(silence.left==0 && silence.right==0,"re-enabling a band cannot revive its old history");
+    }
+}
+void bandBypassPersistence() {
+    Patch preset;
+    preset.effects.eqLowEnabled=preset.effects.eqMidEnabled=preset.effects.eqHighEnabled=false;
+    preset.effects.eqLowGainDb=12;preset.effects.eqMidGainDb=-8;preset.effects.eqHighGainDb=4;
+    for(const auto save:{savePreset,saveSparsePreset}) {
+        std::ostringstream output;
+        check(save(output,preset),"EQ band switches and saved knob settings serialize");
+        Patch restored;std::istringstream encoded(output.str());
+        check(loadPreset(encoded,restored) && samePatch(preset,restored),"native presets recall the switches and saved gains");
+
+        auto older=output.str();
+        for(const char* key:{"eqLowEnabled","eqMidEnabled","eqHighEnabled"}) {
+            const std::string line=std::string("effects.")+key+" 0\n";
+            const auto position=older.find(line);
+            check(position!=std::string::npos,"each switched-off band is present in saved state");
+            older.erase(position,line.size());
+        }
+        std::istringstream oldState(older);
+        check(loadPreset(oldState,restored) && restored.effects.eqLowEnabled &&
+              restored.effects.eqMidEnabled && restored.effects.eqHighEnabled &&
+              restored.effects.eqMidGainDb==preset.effects.eqMidGainDb,"older presets default every band to enabled");
+    }
+}
 void lifecycle() {
     Effects subject,reference;subject.prepare(48000);reference.prepare(48000);
     auto s=dry();s.eqLowGainDb=16;s.eqMidGainDb=-16;s.eqHighGainDb=16;
@@ -134,6 +228,7 @@ void neutralReducerAssignment() {
 }
 }
 int main() {
-    staticResponse();lifecycle();reducerOrder();neutralReducerAssignment();
-    std::cout<<"PASS: unassigned static EQ, native/imported presets, bypass, rates, assignment lifecycle, state, order and allocation\n";
+    staticResponse();perBandBypass();bandBypassModulation();bandBypassPersistence();
+    lifecycle();reducerOrder();neutralReducerAssignment();
+    std::cout<<"PASS: static EQ, per-band bypass and display, modulation, state, order and allocation\n";
 }

@@ -187,6 +187,7 @@ struct CachedHost {
     std::array<std::atomic<unsigned>,6> choiceEchoTicks{};
     std::atomic<unsigned> headerQueries{0},headerDuringRestore{0};
     std::atomic<bool> checkMainBindingsOnHeader{false};
+    std::atomic<bool> checkRenameDraftOnShow{false};
     std::atomic<unsigned> headerWithStaleMainBindings{0};
     std::atomic<unsigned> browserCloses{0},closeWithStaleMainBindings{0};
     bool cachedSoftKnobsMatch(AEffect* effect,Virion& plugin) const {
@@ -270,6 +271,9 @@ struct CachedHost {
             check(index>=0,"host notifications never target an unbound slot");
             host.notificationCallbacks.fetch_add(1);
             host.parameterCallbacks[size_t(index)].fetch_add(1);
+            if(index==kSettingsViewIndex && host.checkRenameDraftOnShow.load() && plugin->param(index).toPlain(value)==1)
+                check(host.values[kSoftKnobNameDraftIndex].load()==plugin->hostParameterValue(kSoftKnobNameDraftIndex),
+                      "the rename text is delivered before the MPC shows its keyboard");
             if(graphParameters[size_t(index)])host.graphCallbacks.fetch_add(1);
             if(index==kNativeFilterFrameIndex && value==0.f) {
                 int ready=0;
@@ -745,8 +749,11 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455-96+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+7+5+int(virion::ti2PhaserFieldCount)+int(virion::ti2EqualizerFieldCount)+int(virion::ti2CharacterFieldCount)+int(virion::ti2DistortionFieldCount)+3+int(virion::ti2::originalParameterCount)+1,
-          "native fields include matrix/portable LFO settings, TI velocity controls, cutoff carrier, linked LFO phase, Smooth and raw Patch Volume");
+    constexpr int nativeFieldsInVersion043=1055;
+    constexpr int explicitFilterSlopeField=1;
+    check(kNativeFieldCount==nativeFieldsInVersion043+int(virion::ti2CharacterFieldCount)+
+          explicitFilterSlopeField+int(virion::eqBandEnableFieldCount),
+          "native fields include the installed playback state, Analog Boost, explicit filter slopes and three EQ band switches");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
     for(size_t osc=0;osc<3;++osc) {
@@ -1883,6 +1890,40 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
         for(const int index:ids)count+=callbacks(index);
         return count;
     };
+    const auto filterDetail=[&] {
+        std::array<float,virion_native_graph::nativeFilterPoints.size()> detail{};
+        for(size_t point=0;point<detail.size();++point)
+            detail[point]=cached(virion_native_graph::parameter(3,virion_native_graph::nativeFilterPoints[point]));
+        return detail;
+    };
+    const auto edit=[&](int index,float plain) {
+        const int physical=plugin->hostParameter(index);
+        check(physical>=0,"the automatic filter and browser controls are mapped in the active profile");
+        effect.setParameter(&effect,physical,plugin->param(index).toNormalised(plain));
+    };
+    const int resonance=indexOf(*plugin,"resonanceQ");
+    float cutoff=2800.f,q=3.5f;
+    for(const int overlay:{kUIBrowserOpenIndex,kBrowserCategoriesOpenIndex}) {
+        // The native FILTER tab switch does not write a plugin parameter.
+        // Its controls must work even when MAIN left an overlay open.
+        const auto openingTick=plugin->visualWorkerTick();
+        edit(overlay,1.f);
+        check(wait([&]{return plugin->getBool(overlay) && plugin->visualsReady() &&
+                              plugin->visualWorkerTick()>=openingTick+2;}),"the MAIN overlay is open before switching to FILTER");
+        const auto scopes=wavePoints(callbacks);
+        const auto table=tableCallbacks();
+        for(const auto& [index,value]:std::array{std::pair{kFilterBaseCutoffParameters[0],cutoff},std::pair{resonance,q}}) {
+            const auto prior=filterDetail();
+            edit(index,value);
+            check(wait([&]{return plugin->visualsReady() && cached(kNativeFilterFrameIndex)==0.f && filterDetail()!=prior;}),
+                  "a cutoff or resonance edit refreshes Detail even while a MAIN browser flag remains open");
+            check(plugin->getBool(overlay) && wavePoints(callbacks)==scopes && tableCallbacks()==table,
+                  "live filters leave the browser open and do not refresh hidden oscillator plots");
+        }
+        edit(overlay,0.f);
+        check(wait([&]{return !plugin->getBool(overlay) && plugin->visualsReady();}),"the browser closes normally after editing filters");
+        cutoff=540.f;q=6.f;
+    }
     const auto wavesBeforeTuning=wavePoints(cached);
     const auto waveCallbacksBeforeTuning=wavePoints(callbacks);
     const auto tableBeforeTuning=surface();
@@ -2796,6 +2837,8 @@ void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
     transient[kSoftKnobNameCommandIndex]=true;transient[kSoftKnobNameDraftIndex]=true;
     for(int index=kPresetCategoryEditorCommand;index<=kPresetCategoryEditorRows.back();++index)
         transient[size_t(index)]=true;
+    for(int index=kPresetCategoryEditorCursor;index<=kPresetCategoryEditorCount;++index)
+        transient[size_t(index)]=true;
     for(int index=kSoftDestinationPickerCommand;index<=kSoftDestinationPickerMode;++index)
         transient[size_t(index)]=true;
     for(const int index:{kSharedChoiceOpen,kSharedChoiceCursor,kSharedChoiceCommand,kSharedChoiceConfirm,
@@ -3130,6 +3173,20 @@ void testNativePresetHeaderRefresh() {
         effect.dispatcher(&effect,effGetProgramName,0,0,name,0);
         return std::make_pair(program,std::string(name));
     };
+    const auto localHeaderMatches=[&](int program) {
+        const auto read=[&](int index) {
+            char text[32]{};
+            const int physical=plugin->hostParameter(index);
+            check(physical>=0,"the MAIN preset title and category readouts are published");
+            effect.dispatcher(&effect,effGetParamDisplay,physical,0,text,0);
+            return std::string(text);
+        };
+        const auto displayName=plugin->presetName(program);
+        const auto separator=displayName.find(" / ");
+        return separator!=std::string::npos &&
+            read(kBrowserCurrentIndex)==displayName.substr(separator+3,31) &&
+            read(kBrowserCurrentCategoriesIndex)==plugin->browserCategoryText(program);
+    };
     const auto noRefresh=[&](int count,const char* message) {
         const auto due=std::chrono::steady_clock::now()+std::chrono::milliseconds(250);
         const auto tick=plugin->visualWorkerTick();
@@ -3141,6 +3198,8 @@ void testNativePresetHeaderRefresh() {
     process();check(wait([&]{return plugin->visualsReady();}),"native preset header probe starts settled");
     host.queryHeader(&effect);
     check(host.header()==expected(plugin->currentProgram()),"initial host header reads the committed native program");
+    check(wait([&]{return localHeaderMatches(plugin->currentProgram());}),
+          "the initial MAIN header shows the bare preset title and its category tags");
     check(host.rebuilds.load()==0,"native startup needs no preset-header invalidation");
     std::array<int,3> rows{},programs{};size_t found=0;
     for(size_t row=0;row<kBrowserRows.size() && found<rows.size();++row) {
@@ -3182,14 +3241,19 @@ void testNativePresetHeaderRefresh() {
     check(wait([&]{return host.rebuilds.load()>0;}),"committed in-skin preset changes eventually invalidate the native host header");
     check(host.rebuilds.load()==1 && host.headerQueries.load()==beforeQueries+1 &&
           host.header()==expected(programs.back()),"one coalesced synchronous host re-query receives the latest program index and title");
-    check(wait([&]{return host.values[kBrowserCurrentIndex].load()==plugin->getNormalised(kBrowserCurrentIndex);}),
-          "the local cached preset label also reaches the final committed selection");
+    check(wait([&]{return host.values[kBrowserCurrentIndex].load()==plugin->getNormalised(kBrowserCurrentIndex) &&
+                          host.values[kBrowserCurrentCategoriesIndex].load()==plugin->hostParameterValue(kBrowserCurrentCategoriesIndex) &&
+                          localHeaderMatches(programs.back());}),
+          "the local cached title and category tags reach the same final browser selection");
     noRefresh(1,"the settled in-skin burst produces no second broad refresh");
     check(browserRowCallbacks()==originalRowCallbacks,
           "switching presets without browsing preserves the derived rows without resending them");
     select(rows.back());noRefresh(1,"reselecting the same native preset identity schedules no broad refresh");
     selectFromHost(programs.front());
     check(metadata()==expected(programs.front()),"host-originated program selection publishes its committed metadata");
+    check(wait([&]{return localHeaderMatches(programs.front()) &&
+                          host.values[kBrowserCurrentCategoriesIndex].load()==plugin->hostParameterValue(kBrowserCurrentCategoriesIndex);}),
+          "the MAIN title and category tags also follow a host-originated preset change");
     noRefresh(1,"host-originated native program selection schedules no redundant broad refresh");
     check(browserRowCallbacks()==originalRowCallbacks,
           "the host's preset selector cannot trigger a redundant browser row refresh");
@@ -3204,6 +3268,9 @@ void testNativePresetHeaderRefresh() {
     process();
     check(plugin->currentProgram()==programs.front() && metadata()==expected(programs.front()),
           "chunk restoration publishes the saved committed native program metadata");
+    check(wait([&]{return localHeaderMatches(programs.front()) &&
+                          host.values[kBrowserCurrentCategoriesIndex].load()==plugin->hostParameterValue(kBrowserCurrentCategoriesIndex);}),
+          "chunk restoration derives the bare MAIN title and category tags from the saved preset identity");
     noRefresh(1,"host-originated chunk restoration cancels a pending in-skin header refresh");
     check(host.headerDuringRestore.load()==0 && host.audioCallbacks.load()==0,
           "native header callbacks run after restoration gates release and outside the audio thread");
@@ -3213,6 +3280,7 @@ void testNativePresetHeaderRefresh() {
 }
 
 void testPresetCategoryEditor() {
+    using Editor=VirionPresetCategoryEditor;
     CachedHost host;
     AEffect effect{};effect.user=&host;effect.dispatcher=&virionDispatcher;
     effect.setParameter=&virionSetParameter;effect.getParameter=&virionGetParameter;
@@ -3232,6 +3300,12 @@ void testPresetCategoryEditor() {
     const auto key=[&](int code) {
         virionSetParameter(&effect,command,plugin->param(kPresetCategoryEditorCommand).toNormalised(float(code)));
     };
+    const auto write=[&](int index,float value) {
+        const int physical=plugin->hostParameter(index);
+        check(physical>=0 && !virionDispatcher(&effect,effCanBeAutomated,physical,0,nullptr,0),
+              "Settings category navigation uses transient non-automatable host controls");
+        effect.setParameter(&effect,physical,plugin->param(index).toNormalised(value));
+    };
     const auto wait=[&](const auto& condition) {
         for(int tick=0;tick<1000;++tick) {
             if(condition())return true;
@@ -3243,34 +3317,105 @@ void testPresetCategoryEditor() {
     const auto status=[&](std::string_view expected) {
         return wait([&]{return text(kPresetCategoryEditorStatus)==expected;});
     };
-    const auto select=[&](const std::string& label) {
-        for(size_t row=0;row<kPresetCategoryEditorRows.size();++row)
-            if(text(kPresetCategoryEditorRows[row])==label) {
-                key(VirionPresetCategoryEditor::firstRow+int(row));
-                return true;
-            }
-        return false;
+    const auto highlighted=[&] {
+        const int row=plugin->getInt(kPresetCategoryEditorSelectionRow)-1;
+        return row>=0 && size_t(row)<kPresetCategoryEditorRows.size()?text(kPresetCategoryEditorRows[size_t(row)]):std::string{};
     };
+    const auto select=[&](const std::string& label,bool secondTap=true) {
+        int row=-1;
+        const auto opened=plugin->visualWorkerTick();
+        if(!wait([&]{
+            if(plugin->visualWorkerTick()<opened+2)return false;
+            for(size_t i=0;i<kPresetCategoryEditorRows.size();++i) {
+                const int index=kPresetCategoryEditorRows[i];
+                if(host.values[size_t(index)].load()==plugin->getNormalised(index) && text(index)==label) {
+                    row=int(i);return true;
+                }
+            }
+            return false;
+        }))return false;
+        key(Editor::firstRow+row);
+        if(secondTap)key(Editor::firstRow+row);
+        return true;
+    };
+    const int thumb=plugin->hostParameter(kPresetCategoryEditorScroll);
+    check(thumb>=0,"Settings category scrollbar is mapped");
     const std::string label="A TEST CHORDS";
     const int program=plugin->currentProgram();
+    const int headerCategories=plugin->hostParameter(kBrowserCurrentCategoriesIndex);
+    check(headerCategories>=0 && !virionDispatcher(&effect,effCanBeAutomated,headerCategories,0,nullptr,0),
+          "the MAIN category header is a transient display excluded from automation");
+    const auto menuName=plugin->presetName(program);
+    const auto categorySeparator=menuName.find(" / ");
+    check(categorySeparator!=std::string::npos,"the native preset menu retains its category prefix");
+    const auto bareTitle=menuName.substr(categorySeparator+3,31);
+    check(wait([&]{return text(kBrowserCurrentIndex)==bareTitle &&
+                          text(kBrowserCurrentCategoriesIndex)==plugin->browserCategoryText(program);}),
+          "MAIN shows the bare preset title and the same category labels as the preset list");
+    const auto originalFirst=text(kPresetCategoryEditorSlots[0]);
     const auto originalSecond=text(kPresetCategoryEditorSlots[1]);
-    check(!text(kPresetCategoryEditorSlots[0]).empty() && !originalSecond.empty(),
+    check(!originalFirst.empty() && !originalSecond.empty(),
           "Settings reads both active category labels");
-    key(3);check(mode(3),"manage category dialog opens");
-    key(6);check(mode(4),"Add opens the name keyboard");
+    key(Editor::openFirst);
+    check(mode(Editor::first) && wait([&]{return highlighted()==originalFirst &&
+          plugin->getInt(kPresetCategoryEditorCount)>int(Editor::rowCount);}),
+          "the assignment list opens with the current category scrolled into view and highlighted");
+    const auto ready=plugin->visualWorkerTick();
+    check(wait([&]{return plugin->visualWorkerTick()>=ready+2;}),"the open rows have been delivered to the host");
+    plugin->deferHostUpdatesForTest(true);
+    write(kPresetCategoryEditorScroll,0);
+    check(wait([&]{return effect.getParameter(&effect,thumb)==0.f;}),"the scrollbar reaches the last category viewport");
+    const auto atBottom=highlighted();
+    key(Editor::firstRow);key(Editor::firstRow);
+    const auto stale=plugin->visualWorkerTick();
+    check(wait([&]{return plugin->visualWorkerTick()>=stale+2;}) && highlighted()==atBottom &&
+          plugin->getInt(kPresetCategoryEditorMode)==Editor::first,
+          "a tap on a row from the previously delivered viewport cannot assign a newly scrolled row");
+    plugin->deferHostUpdatesForTest(false);
+    write(kPresetCategoryEditorCursor,0);
+    check(wait([&]{return effect.getParameter(&effect,thumb)==1.f && highlighted()=="Uncategorized";}),
+          "turning the wheel to the first category reveals it and synchronizes the scrollbar");
+    key(Editor::openAdd);check(mode(Editor::add),"Add opens the name keyboard from a category slot");
+    key('X');key(Editor::cancel);
+    check(mode(Editor::first) && highlighted()=="Uncategorized","Cancel returns to the same list and position");
+    key(Editor::openAdd);check(mode(Editor::add),"Add can reopen the name keyboard");
     for(const unsigned char ch:label)key(ch);
     check(wait([&]{return text(kPresetCategoryEditorDraft)==label;}),"the keyboard's repeated commands produce a live draft");
-    key(13);check(mode(3),"Save creates a category and returns to the list");
-    key(27);check(mode(0),"Done closes the manager");
-
-    key(1);check(mode(1) && select(label),"category 1 lists the new name");
+    key(Editor::save);
+    check(mode(Editor::first) && wait([&]{return highlighted()==label;}) && text(kPresetCategoryEditorSlots[0])==originalFirst,
+          "Save creates and highlights the category in the originating list without assigning it");
+    check(select(label,false),"the created name accepts a first tap");
+    const auto afterTap=plugin->visualWorkerTick();
+    check(wait([&]{return plugin->visualWorkerTick()>=afterTap+3;}) &&
+          plugin->getInt(kPresetCategoryEditorMode)==Editor::first && text(kPresetCategoryEditorSlots[0])==originalFirst,
+          "the first tap only selects even when the category was pre-highlighted");
+    const auto priorHeaderTags=text(kBrowserCurrentCategoriesIndex);
+    const auto priorHeaderValue=plugin->hostParameterValue(kBrowserCurrentCategoriesIndex);
+    const auto priorHeaderCallbacks=host.parameterCallbacks[size_t(kBrowserCurrentCategoriesIndex)].load();
+    check(select(label,false),"the second tap confirms the highlighted category");
     check(mode(0) && text(kPresetCategoryEditorSlots[0])==label &&
           text(kPresetCategoryEditorSlots[1])==originalSecond && plugin->currentProgram()==program,
           "selecting a category changes only the chosen slot on the original preset");
-    key(2);check(mode(2) && select(label),"category 2 uses the same available list");
+    check(wait([&]{
+        const auto tags=plugin->browserCategoryText(program);
+        const float current=plugin->hostParameterValue(kBrowserCurrentCategoriesIndex);
+        return tags!=priorHeaderTags && tags.find(label)!=std::string::npos &&
+            text(kBrowserCurrentCategoriesIndex)==tags && text(kBrowserCurrentIndex)==bareTitle &&
+            current!=priorHeaderValue && host.values[size_t(kBrowserCurrentCategoriesIndex)].load()==current &&
+            host.parameterCallbacks[size_t(kBrowserCurrentCategoriesIndex)].load()>priorHeaderCallbacks;
+    }),"editing category metadata invalidates the cached MAIN tags without renaming or loading the preset");
+    key(Editor::openSecond);check(mode(Editor::second),"category 2 uses the same available list");
+    write(kPresetCategoryEditorCursor,1);
+    check(wait([&]{return highlighted()==label;}),"the wheel highlights the new category alphabetically");
+    write(kPresetCategoryEditorConfirm,1);
     check(mode(0) && text(kPresetCategoryEditorSlots[1])==label,"either preset category slot can be edited");
-    check(plugin->browserCategoryText(program).find("A TEST")!=std::string::npos,
-          "the browser row label refreshes to the edited categories");
+    check(wait([&]{return plugin->browserCategoryText(program).find("A TEST")!=std::string::npos &&
+                          text(kBrowserCurrentCategoriesIndex)==plugin->browserCategoryText(program);}),
+          "the MAIN and browser row tags match after either category is edited");
+    const auto saved=plugin->internalSaveState();
+    const auto& headerID=plugin->param(kBrowserCurrentCategoriesIndex).id;
+    check(std::search(saved.begin(),saved.end(),headerID.begin(),headerID.end())==saved.end(),
+          "the derived MAIN header categories are absent from saved projects");
 
     const auto browserWrite=[&](int index,float plain) {
         const int physical=plugin->hostParameter(index);
@@ -3304,7 +3449,7 @@ void testPresetCategoryEditor() {
     }),"All / Clear removes the custom filter and marks only the clear row");
     browserWrite(kBrowserCategoriesOpenIndex,0);
 
-    key(3);check(mode(3) && select(label),"manage opens the category protection check");
+    key(Editor::openManage);check(mode(Editor::manage) && select(label),"manage opens the category protection check");
     check(status("Category is in use") && mode(3),"an assigned category cannot reach delete confirmation");
     key(24);key(27);check(mode(0),"a raw Delete command outside confirmation cannot remove a category");
 
@@ -3316,9 +3461,9 @@ void testPresetCategoryEditor() {
                  "deleting an empty category names the target and requests confirmation");
     key(27);check(mode(3) && select(label) && mode(5),"Cancel keeps the category available");
     key(24);check(mode(3),"explicitly confirming deletes the unassigned category");
-    check(!select(label) && text(kPresetCategoryEditorSlots[0])=="Uncategorized" &&
+    check(wait([&]{return highlighted()!=label;}) && !select(label) && text(kPresetCategoryEditorSlots[0])=="Uncategorized" &&
           text(kPresetCategoryEditorSlots[1])=="Uncategorized","deletion removes the option and leaves both slots cleared");
-    std::cout<<"PASS: Settings category fields, keyboard, browser filter, protected deletion, confirm and cancel\n";
+    std::cout<<"PASS: Settings category list, scrollbar, wheel, two-tap and button confirm, name entry, browser filters and protected deletion\n";
 }
 
 void testSoftKnobDestinationPicker() {
@@ -3348,62 +3493,125 @@ void testSoftKnobDestinationPicker() {
         return false;
     };
     const auto mode=[&](int state) {return plugin->getInt(kSoftDestinationPickerMode)==state;};
+    const auto cursor=[&]{return plugin->getInt(kSoftDestinationPickerCursor);};
+    const auto count=[&]{return plugin->getInt(kSoftDestinationPickerCount);};
+    const auto token=[&](size_t row){return plugin->getInt(kSoftDestinationPickerRows[row]);};
+    const auto confirm=[&]{write(kSoftDestinationPickerConfirm,1);};
+    const auto tap=[&](size_t row){write(kBrowserSelectRows[row],1);};
+    const auto doubleTap=[&](size_t row){write(kBrowserLoads[row],1);};
     const auto presented=[&](size_t row) {
         const int index=kSoftDestinationPickerRows[row];
         return host.parameterNotifications[size_t(index)].load()>0 &&
             host.values[size_t(index)].load()==plugin->getNormalised(index);
     };
-    for(int index=kSoftDestinationPickerCommand;index<=kSoftDestinationPickerMode;++index)
+    const auto eachControl=[](auto checkControl) {
+        for(int index=kSoftDestinationPickerCommand;index<=kSoftDestinationPickerMode;++index)checkControl(index);
+        for(const int index:{kSoftDestinationPickerCursor,kSoftDestinationPickerConfirm,kSoftDestinationPickerCount})checkControl(index);
+    };
+    eachControl([&](int index) {
         check(!virionDispatcher(&effect,effCanBeAutomated,plugin->hostParameter(index),0,nullptr,0),
               "destination picker controls are not automatable");
+    });
     plugin->set(kTISoftDestinationParameters[0],81);
     plugin->set(kTISoftDestinationParameters[1],0);
+    plugin->set(kTISoftDestinationParameters[2],0);
     key(1);
-    check(wait([&]{return mode(1) && plugin->getInt(kSoftDestinationPickerRows.back())==210 && presented(6);}),
+    check(wait([&]{return mode(1) && count()==128 && cursor()>6 && token(6)==210 && presented(6);}),
           "opening scrolls to and highlights the Soft Knob's existing Punch Intensity destination");
     key(4);
     for(unsigned char letter:std::string("oSc 2 InTeR"))key(letter);
     check(mode(2) && plugin->displayText(kSoftDestinationPickerSearchText)=="oSc 2 InTeR",
           "the on-screen keyboard writes the destination search text");
+    confirm();tap(0);doubleTap(0);
+    check(mode(2) && plugin->getInt(kTISoftDestinationParameters[0])==81,
+          "Select and row taps cannot commit a destination while the search keyboard is open");
     key(13);
-    check(wait([&]{return mode(1) && plugin->getInt(kSoftDestinationPickerRows[0])==127 &&
-                          plugin->getInt(kSoftDestinationPickerRows[1])==0 && presented(0);}),
-          "case-insensitive search returns the original Osc 2 Interpolation destination code");
+    check(wait([&]{return mode(1) && count()==1 && cursor()==0 && token(0)==255 && token(1)==0 && presented(0);}),
+          "case-insensitive search shows and highlights the original Osc 2 Interpolation destination code");
     check(plugin->getInt(kTISoftDestinationParameters[0])==81,"searching does not apply a destination");
-    key(16);
+    tap(0);
+    check(mode(1) && plugin->getInt(kTISoftDestinationParameters[0])==81,
+          "the first touch stages even a result that already has the highlight");
+    confirm();
     check(wait([&]{return mode(0) && plugin->getInt(kTISoftDestinationParameters[0])==126;}) &&
           plugin->getInt(kTISoftDestinationParameters[1])==0,
-          "a row tap assigns the result to the intended Soft Knob");
+          "Select confirms the staged result for the intended Soft Knob");
 
     key(2);
-    check(wait([&]{return mode(1) && plugin->getInt(kSoftDestinationPickerRows[0])==129 && presented(0);}),
+    check(wait([&]{return mode(1) && count()==128 && cursor()==0 && token(0)==129 && presented(0) && presented(1);}),
           "opening another Soft Knob starts with fresh search and highlights Off");
     plugin->deferHostUpdatesForTest(true);
     write(kSoftDestinationPickerScroll,0);
-    check(plugin->getInt(kSoftDestinationPickerRows[0])!=129 && !presented(0),
-          "scrolling reaches a different destination page while host updates are deferred");
-    key(16);
-    check(mode(1) && plugin->getInt(kTISoftDestinationParameters[1])==0,
-          "a stale row tap cannot assign a destination the screen has not received");
+    check(cursor()==121 && token(0)>128 && token(0)!=129 && !presented(0) && !presented(1),
+          "scrolling reaches the last viewport and moves selection to its first visible row");
+    tap(1);doubleTap(1);
+    check(mode(1) && cursor()==121 && plugin->getInt(kTISoftDestinationParameters[1])==0,
+          "stale single and double taps cannot stage or assign a row the screen has yet to receive");
     plugin->deferHostUpdatesForTest(false);
-    check(wait([&]{return presented(0);}),"the host receives the scrolled destination rows");
-    const auto destination=unsigned(plugin->getInt(kSoftDestinationPickerRows[0])-1)%128;
-    key(16);
+    check(wait([&]{return presented(0) && presented(1);}),"the host receives the scrolled destination rows");
+    tap(0);tap(0);
+    check(mode(1) && plugin->getInt(kTISoftDestinationParameters[1])==0,
+          "repeated single taps on a delivered row stage without committing");
+    const int rowBeforeHighlight=token(1);
+    check(rowBeforeHighlight>0 && rowBeforeHighlight<=128,"the next delivered destination is initially unhighlighted");
+    plugin->deferHostUpdatesForTest(true);
+    tap(1);
+    check(mode(1) && cursor()==122 && token(1)==rowBeforeHighlight+128 && !presented(1) &&
+          plugin->getInt(kTISoftDestinationParameters[1])==0,
+          "the first tap stages a different row while the highlight callback remains deferred");
+    doubleTap(1);
+    plugin->deferHostUpdatesForTest(false);
+    const int destination=rowBeforeHighlight-1;
     check(wait([&]{return mode(0) && plugin->getInt(kTISoftDestinationParameters[1])==int(destination);}),
-          "a delivered row assigns its own code after scrolling");
+          "a native double tap accepts the still-delivered row identity despite a deferred highlight");
+
+    key(3);
+    check(wait([&]{return mode(1) && count()==128 && token(0)==129;}),"wheel test opens on Off in the third picker");
+    write(kSoftDestinationPickerCount,1);
+    check(count()==128,"writing the count readout cannot change the available destinations");
+    write(kSoftDestinationPickerCursor,127);
+    check(wait([&]{return cursor()==127 && token(6)>128 && presented(6) &&
+                          plugin->getNormalised(kSoftDestinationPickerScroll)==0;}),
+          "wheel focus crosses viewports and reveals the final result and scrollbar position");
+    const int wheelDestination=token(6)-129;
+    check(plugin->getInt(kTISoftDestinationParameters[2])==0,"wheel browsing stages without applying the destination");
+    confirm();
+    check(wait([&]{return mode(0) && count()==0 && cursor()==0 &&
+                          plugin->getInt(kTISoftDestinationParameters[2])==wheelDestination;}),
+          "wheel push confirms only the focused destination and clears the transient readouts");
 
     key(3);key(4);key('X');key(5);
     check(mode(0) && plugin->displayText(kSoftDestinationPickerSearchText)=="Search destinations...",
           "closing search discards it");
     key(3);key(4);key('Z');
     const auto chunk=plugin->internalSaveState();
-    for(int index=kSoftDestinationPickerCommand;index<=kSoftDestinationPickerMode;++index) {
+    eachControl([&](int index) {
         const auto& id=plugin->param(index).id;
         check(std::search(chunk.begin(),chunk.end(),id.begin(),id.end())==chunk.end(),
-              "search, scroll and rows are absent from saved state");
-    }
+              "search, scroll, cursor, confirmation, count and rows are absent from saved state");
+    });
     plugin->setProgram(1);
     check(wait([&]{return mode(0);}),"recalling a preset closes the destination editor");
+    key(1);
+    write(kUIBrowserOpenIndex,1);
+    check(wait([&]{return mode(0) && plugin->getBool(kUIBrowserOpenIndex) &&
+                          plugin->getInt(kBrowserRows[0])>0;}),
+          "opening MAIN presets releases the Settings picker and the shared row actions");
+    size_t different=0;
+    while(different<kBrowserSelectRows.size() &&
+          (plugin->getInt(kBrowserRows[different])<=0 ||
+           plugin->getInt(kBrowserRows[different])==plugin->currentProgram()+1))++different;
+    check(different<kBrowserSelectRows.size(),"MAIN shows another preset to select");
+    const int nextProgram=plugin->getInt(kBrowserRows[different])-1;
+    tap(different);
+    doubleTap(different);
+    check(wait([&]{return plugin->currentProgram()==nextProgram;}),
+          "the borrowed double-tap action returns to MAIN preset selection");
+    write(kUIBrowserOpenIndex,1);
+    key(1);
+    check(mode(1) && !plugin->getBool(kUIBrowserOpenIndex),
+          "opening the Soft Knob picker releases a previously open MAIN browser");
+    key(5);
     const int scroll=plugin->hostParameter(kSoftDestinationPickerScroll);
     const auto scrollReadback=[&]{return virionGetParameter(&effect,scroll);};
     const auto savedClosed=plugin->internalSaveState();
@@ -3414,12 +3622,13 @@ void testSoftKnobDestinationPicker() {
     };
     openAtTail();
     plugin->reset();
-    check(mode(0) && scrollReadback()==1,"closing through reset hides any prior scrollbar position from the host");
+    check(mode(0) && count()==0 && cursor()==0 && scrollReadback()==1,
+          "reset closes the picker and clears its focus and scrollbar readbacks");
     openAtTail();
     check(plugin->internalLoadState(savedClosed.data(),savedClosed.size()),"closed destination project state reloads");
     plugin->reset();
     check(mode(0) && scrollReadback()==1,"recalled projects show the default scroll readback without saving transient picker state");
-    std::cout<<"PASS: searchable Soft Knob destinations, original route codes, scroll and stale row protection\n";
+    std::cout<<"PASS: Soft Knob destination search, scrollbar, wheel, double tap and Select, stale rows and transient state\n";
 }
 
 void testSoftKnobSettings() {
@@ -3496,14 +3705,28 @@ void testSoftKnobSettings() {
         return std::string(text);
     };
     const auto keyboardOpen=[&]{return virionGetParameter(&effect,draft)>=.5f;};
+    plugin->set(kTISoftNameParameters[0],0);
+    plugin->set(kTISoftDestinationParameters[0],27);
+    plugin->set(kTISoftDelayTypeIndex,1);
     const auto autoName=name(0);
     const auto search=plugin->displayText(kBrowserSearchTextIndex);
     const auto program=plugin->currentProgram();
     key(1);
-    check(keyboardOpen() && draftText().empty(),"a knob with automatic labelling opens an empty draft");
+    check(keyboardOpen() && autoName=="Tape Clocked Delay" && draftText()==autoName,
+          "an automatic effect caption, including its suffix, prefills the rename draft");
+    key(13);
+    check(!keyboardOpen() && name(0)==autoName &&
+          std::all_of(kSoftKnobNameWords[0].begin(),kSoftKnobNameWords[0].end(),
+                      [&](int index){return plugin->getNormalised(index)==0.f;}),
+          "saving an untouched draft preserves the automatic name instead of creating a custom one");
+    plugin->set(kTISoftDelayTypeIndex,3);
+    const auto updatedName=name(0);
+    key(1);
+    check(keyboardOpen() && updatedName=="Tape Doppler Delay" && draftText()==updatedName,
+          "renaming again prefills the current caption after its effect type changes");
     const float revision=virionGetParameter(&effect,draft);
-    key('A');key('A');key(32);key('1');key(8);key('!');
-    check(draftText()=="AA !" && std::abs(virionGetParameter(&effect,draft)-revision)>.1f && name(0)==autoName,
+    key(127);key('A');key('A');key(32);key('1');key(8);key('!');
+    check(draftText()=="AA !" && std::abs(virionGetParameter(&effect,draft)-revision)>.1f && name(0)==updatedName,
           "the keyboard handles repeated keys, spaces, symbols and editing in a live unsaved draft");
     key(13);
     check(!keyboardOpen() && name(0)=="AA !" && plugin->currentProgram()==program &&
@@ -3513,6 +3736,7 @@ void testSoftKnobSettings() {
     key('A');key(13);
     check(name(0)=="AA !","typing and saving while closed does not edit any knob");
 
+    const auto secondAutoName=name(1);
     check(rename(1,"Caf\xc3\xa9")==1,"reuse an existing UTF-8 label");
     key(2);
     check(draftText()=="Caf\xc3\xa9","an existing custom name is loaded into the draft");
@@ -3521,9 +3745,14 @@ void testSoftKnobSettings() {
     key(127);key('Z');key(27);
     check(!keyboardOpen() && name(1)=="Caf\xc3\xa9","Cancel preserves the saved name");
     key(2);key(127);key(13);
-    check(!keyboardOpen() && name(1)!="Caf\xc3\xa9","Clear and Save restore the automatic label");
+    check(!keyboardOpen() && name(1)==secondAutoName,"Clear and Save restore the automatic label");
 
+    const std::string fullUtf8Name=std::string(29,'B')+"\xc3\xa9";
+    check(rename(2,fullUtf8Name.c_str())==1,"store a custom name ending with UTF-8 at the ABI limit");
     key(3);
+    key('X');
+    check(draftText()==fullUtf8Name,"prefill retains a whole UTF-8 character at the 31-byte limit");
+    key(127);
     for(int i=0;i<36;++i)key('X');
     check(draftText()==std::string(31,'X'),"the draft fits the MPC's 31-byte text display");
     key(13);
@@ -5970,9 +6199,9 @@ void testCompactChoicePicker(AEffect& effect,Virion& plugin) {
     const int filter=kFilterModeParameters[0];
     plugin.set(filter,float(virion::FilterMode::highpass24));
     auto filterChoice=choosePanel(filter);
-    check(filterChoice.count==8 && plugin.getInt(kSharedChoiceCursor)==1 &&
-          text(kSharedChoiceRows[1])=="> High Pass",
-          "Serial 6 High Pass opens on its single TI shape");
+    check(filterChoice.count==11 && plugin.getInt(kSharedChoiceCursor)==3 &&
+          text(kSharedChoiceRows[3])=="> HP24",
+          "Filter 1 opens on its stored 24 dB option");
     const int original=plugin.getInt(filter);
     write(kSharedChoiceCursor,2);
     write(kSharedChoiceCommand,13);
@@ -5982,17 +6211,19 @@ void testCompactChoicePicker(AEffect& effect,Virion& plugin) {
     for(size_t which=0;which<kFilterModeParameters.size();++which) {
         const int mode=kFilterModeParameters[which],knob=kFilterModeCursors[which];
         const auto modeMenu=choosePanel(mode);
-        check(modeMenu.count==(which?4:8),"each filter offers only its original TI menu");
+        check(modeMenu.count==(which?7:11) && text(kSharedChoiceRows[1])=="LP24" &&
+              text(kSharedChoiceRows[6])=="Bypass","each filter offers its original slope and bypass options");
         write(kSharedChoiceCursor,0);
         write(kSharedChoiceConfirm,1);
         process();
-        check(plugin.getInt(mode)==int(which?virion::FilterMode::lowpass12:virion::FilterMode::lowpass24),
-              "the low-pass shape follows each filter's TI routing");
-        write(knob,1);
+        check(plugin.getInt(mode)==int(virion::FilterMode::lowpass12) &&
+              (plugin.getInt(kFilterSlopeOverridesIndex)&(1<<which)),
+              "selecting LP12 saves an explicit 12 dB slope even with Serial 6 routing");
+        write(knob,3);
         process();
-        check(!plugin.getBool(kSharedChoiceOpen) && text(knob)=="High Pass" &&
-              plugin.getInt(mode)==int(which?virion::FilterMode::highpass12:virion::FilterMode::highpass24),
-              "the physical mode Q-Link selects a TI shape without opening its picker");
+        check(!plugin.getBool(kSharedChoiceOpen) && text(knob)=="HP24" &&
+              plugin.getInt(mode)==int(virion::FilterMode::highpass24),
+              "the physical mode Q-Link selects HP24 without opening its picker");
     }
     choosePanel(kFilterRoutingIndex);
     check(text(kSharedChoiceRows[1])=="> Serial 6" && text(kSharedChoiceRows[2])=="Parallel 4",
@@ -6001,8 +6232,12 @@ void testCompactChoicePicker(AEffect& effect,Virion& plugin) {
     write(kSharedChoiceConfirm,1);
     process();
     check(plugin.getInt(kFilterRoutingIndex)==int(virion::FilterRouting::serial) &&
-          !plugin.getBool(kLegacyFilterSerial6Index) && plugin.getInt(filter)==int(virion::FilterMode::highpass12),
-          "choosing Serial 4 replaces the previous Serial 6 slope");
+          !plugin.getBool(kLegacyFilterSerial6Index) && plugin.getInt(filter)==int(virion::FilterMode::highpass24),
+          "routing changes preserve an explicitly selected independent slope");
+    const auto oldFilters=parameterPrefixState(plugin,kFilterSlopeOverridesIndex);
+    check(plugin.internalLoadState(oldFilters.data(),oldFilters.size()) &&
+          !plugin.getInt(kFilterSlopeOverridesIndex),"older host chunks restore routing-controlled filter slopes");
+    process();
     const int oscillator=indexOf(plugin,"wavetable0.id");
     if(plugin.hostParameter(kChoiceOpenForParameter[size_t(oscillator)])>=0) {
         const auto tableChoice=choosePanel(oscillator);
@@ -6078,9 +6313,25 @@ void testMatrixDestinationSearchDelivery() {
     check(plugin->getInt(raw.destinations[1])==0 && plugin->getInt(kSharedChoiceOpen)==2 &&
           plugin->currentProgram()==program,"a double tap on a stale row cannot commit a route or load a preset");
     plugin->deferHostUpdatesForTest(false);
-    const auto query=[&](std::string_view text,int confirm) {
+    const auto query=[&](std::string_view text,int confirm,int route) {
         write(kSoftDestinationPickerCommand,4);
         write(kSoftDestinationPickerCommand,127);
+        const int secondRow=kSharedChoiceRows[1];
+        check(wait([&]{return plugin->getInt(secondRow)>0 &&
+                     host.values[size_t(secondRow)].load()==plugin->getNormalised(secondRow);}),
+              "the keyboard can be open while the host has cached valid list rows");
+        const int cursor=plugin->getInt(kSharedChoiceCursor);
+        const int highlighted=plugin->getInt(kSharedChoicePage);
+        const int original=plugin->getInt(route);
+        write(kSharedChoiceCursor,cursor+9);
+        write(kBrowserSelectRows[1],1);
+        write(kBrowserLoads[1],1);
+        write(kSharedChoiceConfirm,1);
+        plugin->process(ctx);
+        check(plugin->getInt(kSharedChoiceOpen)==3 && plugin->getInt(kSharedChoiceCursor)==cursor &&
+              plugin->getInt(kSharedChoicePage)==highlighted && plugin->getInt(route)==original &&
+              plugin->currentProgram()==program,
+              "wheel, list touch and Select gestures cannot change a route while the keyboard is open");
         for(unsigned char c:text)write(kSoftDestinationPickerCommand,float(c));
         write(confirm,1);
         check(plugin->getInt(kSharedChoiceOpen)==3 &&
@@ -6088,7 +6339,7 @@ void testMatrixDestinationSearchDelivery() {
               "a wheel press still focused on the field leaves the search draft open");
         write(kSoftDestinationPickerCommand,13);
     };
-    query("OsC iNiTiAl PhAsE",fieldConfirm);
+    query("OsC iNiTiAl PhAsE",fieldConfirm,raw.destinations[1]);
     check(wait([&]{return presented() && plugin->displayText(firstRow)=="Osc Initial Phase" &&
                           plugin->getInt(kSharedChoiceCount)==1;}),
           "case-insensitive search returns the original TI destination");
@@ -6099,7 +6350,7 @@ void testMatrixDestinationSearchDelivery() {
           plugin->getInt(raw.amounts[1])==19 && plugin->getInt(raw.destinations[0])==adjacent &&
           plugin->currentProgram()==program,"double tap commits only that destination and retains its amount");
 
-    write(opener,1);query("No such destination",fieldConfirm);
+    write(opener,1);query("No such destination",fieldConfirm,raw.destinations[1]);
     check(plugin->getInt(kSharedChoiceCount)==0,"a query can have no matches");
     write(kSharedChoiceConfirm,1);plugin->process(ctx);
     check(plugin->getInt(kSharedChoiceOpen)==2 && plugin->getInt(raw.destinations[1])==88,
@@ -6130,7 +6381,7 @@ void testMatrixDestinationSearchDelivery() {
           plugin->getInt(raw.destinations[1])==88 && plugin->currentProgram()==program,
           "stale Destination taps cannot confirm a Source or load a preset");
     plugin->deferHostUpdatesForTest(false);
-    query("lFo 2 BiPoLaR",sourceConfirm);
+    query("lFo 2 BiPoLaR",sourceConfirm,lastRaw.source);
     check(wait([&]{return presented() && plugin->displayText(firstRow)=="LFO 2 bipolar" &&
                           plugin->getInt(kSharedChoiceCount)==1;}),
           "the last matrix slot supports case-insensitive source search");
@@ -6138,7 +6389,47 @@ void testMatrixDestinationSearchDelivery() {
     check(wait([&]{return plugin->getInt(kSharedChoiceOpen)==0 && plugin->getInt(lastRaw.source)==22;}) &&
           plugin->getInt(lastRaw.destinations[0])==88 && plugin->getInt(lastRaw.amounts[0])==-23 &&
           plugin->currentProgram()==program,"Source double tap commits the TI code and preserves destination and amount");
-    std::cout<<"PASS: matrix source and destination search, browser handoff, exact TI codes, stale row guards and cancellation\n";
+
+    const auto confirmWheelChoice=[&](int open,int confirm,int route,const auto& codes) {
+        const auto& binding=kChoicePanelBindings[size_t(kChoicePanelForControl[size_t(open)])];
+        const int original=plugin->getInt(route);
+        write(open,1);
+        check(wait([&]{return plugin->getInt(kSharedChoiceOpen)==2 && presented();}),
+              "the host displays the initial wheel selection");
+        const int rank=plugin->getInt(kSharedChoiceCursor)<14?20:1;
+        plugin->deferHostUpdatesForTest(true);
+        write(kSharedChoiceCursor,rank);
+        check(plugin->getInt(kSharedChoiceCursor)==rank,"the wheel moves the Matrix cursor");
+        write(kSharedChoiceCursor,rank+1);
+        const int selected=plugin->getInt(binding.cursor);
+        const int row=plugin->getInt(kSharedChoicePage)-1;
+        check(selected>=0 && size_t(selected)<codes.size() && row>=0 &&
+              row<VirionMatrixChoiceSearch::visibleRows && plugin->getInt(kSharedChoiceCursor)==rank+1 &&
+              plugin->displayText(kSharedChoiceRows[size_t(row)])==plugin->param(binding.cursor).choices[size_t(selected)] &&
+              !presented(),"a second wheel detent stages the matching row before the host receives it");
+        const int expected=int(codes[size_t(selected)]);
+        check(expected!=original,"wheel navigation stages a different TI code");
+        write(kBrowserSelectRows[0],1);
+        write(kBrowserLoads[0],1);
+        plugin->process(ctx);
+        check(plugin->getInt(kSharedChoiceOpen)==2 && plugin->getInt(kSharedChoiceCursor)==rank+1 &&
+              plugin->getInt(route)==original && plugin->currentProgram()==program,
+              "stale touch gestures cannot replace or apply the staged wheel choice");
+        write(confirm,plugin->getBool(confirm)?0.f:1.f);
+        check(plugin->getInt(route)==original,"confirmation applies through the normal process callback");
+        plugin->process(ctx);
+        check(plugin->getInt(kSharedChoiceOpen)==0 && plugin->getInt(route)==expected &&
+              plugin->currentProgram()==program,
+              "one confirmation applies the staged TI option before the scrolled rows reach the host");
+        plugin->deferHostUpdatesForTest(false);
+    };
+    confirmWheelChoice(opener,kSharedChoiceConfirm,raw.destinations[1],kTIMatrixDestinationCodes);
+    check(plugin->getInt(raw.amounts[1])==19 && plugin->getInt(raw.destinations[0])==adjacent,
+          "Select preserves the Matrix destination amount and the adjacent destination");
+    confirmWheelChoice(sourceOpen,sourceConfirm,lastRaw.source,kTIMatrixSourceCodes);
+    check(plugin->getInt(lastRaw.destinations[0])==88 && plugin->getInt(lastRaw.amounts[0])==-23,
+          "the Source field's wheel press preserves its destination and amount");
+    std::cout<<"PASS: matrix source and destination search, wheel and Select, stale row guards and cancellation\n";
 }
 
 void testArpVelocityKnobs(AEffect& effect,Virion& plugin) {
@@ -6280,6 +6571,28 @@ void testColdSoftKnobPresetSteppers() {
     const int initial=plugin.currentProgram();
     const auto starting=std::find(order.begin(),order.end(),initial);
     check(order.size()>=3 && starting!=order.end(),"the cold preset belongs to a sortable factory list");
+    const auto filterModes=[&] {
+        return std::array{plugin.getInt(kFilterModeParameters[0]),plugin.getInt(kFilterModeParameters[1])};
+    };
+    const auto initialFilterModes=filterModes();
+    const auto cachedFilterModesMatch=[&] {
+        for(const int mode:kFilterModeParameters) {
+            if(host.values[size_t(mode)].load()!=plugin.getNormalised(mode))return false;
+        }
+        return true;
+    };
+    const auto editFilterModes=[&] {
+        for(const int mode:kFilterModeParameters) {
+            const int physical=plugin.hostParameter(mode);
+            check(physical>=0,"the MAIN type label reads the current filter's published mode");
+            const auto next=plugin.getInt(mode)==int(virion::FilterMode::bypass)?
+                            virion::FilterMode::highpass24:virion::FilterMode::bypass;
+            const float normal=plugin.param(mode).toNormalised(float(next));
+            host.values[size_t(mode)].store(normal);
+            effect->setParameter(effect,physical,normal);
+            check(plugin.getInt(mode)==int(next),"editing the exposed filter mode changes its readout");
+        }
+    };
     int position=int(starting-order.begin());
     const int size=int(order.size());
     checkMain();
@@ -6312,11 +6625,15 @@ void testColdSoftKnobPresetSteppers() {
               "the stepper never requests a display rebuild that can discard the MAIN Q-Link bank");
         host.queryHeader(effect);
         check(host.header()==expected,"native program queries see the loaded preset");
+        check(wait(cachedFilterModesMatch),"the two MAIN filter type labels receive the loaded preset's modes");
         checkMain();
     };
     // Send the first tap before processing audio or switching tabs.
     step(kBrowserNextIndex,1);step(kBrowserNextIndex,1);
     step(kBrowserPreviousIndex,-1);step(kBrowserPreviousIndex,-1);
+    editFilterModes();
+    step(kBrowserNextIndex,1);step(kBrowserPreviousIndex,-1);
+    check(filterModes()==initialFilterModes,"returning to the original preset restores both filter types");
 
     auto saved=parameterPrefixState(plugin,kBrowserCurrentIndex+1);
     const auto& oldCommand=plugin.param(kBrowserNextIndex).id;
@@ -6325,6 +6642,7 @@ void testColdSoftKnobPresetSteppers() {
           "the legacy chunk contains the old Next command record");
     const std::array<float,2> pressed{{1.f,1.f}};
     std::memcpy(&*(record+std::ptrdiff_t(oldCommand.size())),pressed.data(),sizeof(pressed));
+    editFilterModes();
     const int refreshes=host.rebuilds.load();
     check(effect->dispatcher(effect,effSetChunk,0,VstIntPtr(saved.size()),saved.data(),0)==1,
           "the host accepts a legacy project containing a pressed preset stepper");
@@ -6332,6 +6650,8 @@ void testColdSoftKnobPresetSteppers() {
     check(wait([&]{return std::chrono::steady_clock::now()>=quiet;}) &&
           plugin.currentProgram()==initial && host.rebuilds.load()==refreshes,
           "restoring a saved command cannot replay the preset step or refresh the header");
+    check(filterModes()==initialFilterModes && wait(cachedFilterModesMatch),
+          "project recall refreshes both MAIN filter type labels");
     checkMain();
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
     std::cout<<"PASS: cold MAIN preset steppers deliver the title and all three Soft Knobs without a display rebuild\n";
@@ -6582,7 +6902,7 @@ void testSoftKnobBrowserRecall() {
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
 }
 
-void testCompactPresetCategories() {
+void testCompactPresetCategories(bool requireUserPreset=false) {
     CachedHost host;
     auto* effect=createVirionEffect(nullptr);
     check(effect && effect->numParams<kParamCount,"the preset browser uses the compact MPC skin bindings");
@@ -6742,6 +7062,17 @@ void testCompactPresetCategories() {
         if(first.empty())return second;
         return second.empty()?first:first+" / "+second;
     };
+    const auto presetCategoriesMatch=[&](int index,int program) {
+        const int physical=plugin.hostParameter(index);
+        check(physical>=0,"the existing preset category handle carries the User badge");
+        const float value=effect->getParameter(effect,physical);
+        if(host.values[size_t(index)].load()!=value)return false;
+        const bool user=program>=0 && library.entries[size_t(program)].user;
+        if(user ? value<.75f : value>=.25f)return false;
+        char categoryText[64]{};
+        effect->dispatcher(effect,effGetParamDisplay,physical,0,categoryText,0);
+        return categoryText==expectedCategory(program);
+    };
     const auto bottom=[](const auto& entries) {return entries.size()>visibleRows?entries.size()-visibleRows:0;};
     const auto viewMatches=[&](const std::vector<int>& entries,size_t top) {
         if(plugin.getInt(kBrowserCountIndex)!=int(entries.size()) ||
@@ -6752,11 +7083,7 @@ void testCompactPresetCategories() {
             const int value=offset<entries.size()?entries[offset]+1:0;
             const float normal=plugin.param(index).toNormalised(float(value));
             if(plugin.getInt(index)!=value || host.values[size_t(index)].load()!=normal ||
-               host.values[size_t(category)].load()!=normal)return false;
-            const int physical=plugin.hostParameter(category);
-            char categoryText[64]{};
-            effect->dispatcher(effect,effGetParamDisplay,physical,0,categoryText,0);
-            if(effect->getParameter(effect,physical)!=normal || categoryText!=expectedCategory(value-1))return false;
+               !presetCategoriesMatch(category,value-1))return false;
         }
         return true;
     };
@@ -6786,11 +7113,28 @@ void testCompactPresetCategories() {
 
     std::vector<int> filteredUser;
     for(int program:ordered)if(library.entries[size_t(program)].user)filteredUser.push_back(program);
+    if(requireUserPreset)check(!filteredUser.empty(),"the User badge fixture contains a real external user preset");
     write(kBrowserConfirmIndex,1);
     check(wait([&]{return viewMatches(filteredUser,0) && selectionMatches(1u) &&
                          highlightedProgram()==(filteredUser.empty()?-1:filteredUser.front());}) &&
           !plugin.getBool(kBrowserCategoriesOpenIndex) && plugin.currentProgram()==initialProgram,
           "explicitly opening Presets honors the category chosen on MAIN even when it excludes the active preset");
+    if(!filteredUser.empty()) {
+        constexpr int header=kBrowserCurrentCategoriesIndex;
+        const auto closedHeaderMatches=[&](int program,unsigned before) {
+            return plugin.currentProgram()==program && !plugin.getBool(kUIBrowserOpenIndex) &&
+                   host.values[kUIBrowserOpenIndex].load()==0.f &&
+                   host.parameterCallbacks[header].load()>before && presetCategoriesMatch(header,program);
+        };
+        const auto beforeUser=host.parameterCallbacks[header].load();
+        write(kBrowserConfirmIndex,1);
+        check(wait([&]{return closedHeaderMatches(filteredUser.front(),beforeUser);}),
+              "confirming a User row shows the closed MAIN badge and preserves the category text");
+        const auto beforeFactory=host.parameterCallbacks[header].load();
+        effect->dispatcher(effect,effSetProgram,0,plugin.presetHostSlot(initialProgram),nullptr,0);
+        check(wait([&]{return closedHeaderMatches(initialProgram,beforeFactory);}),
+              "a native factory selection clears the closed MAIN User badge");
+    }
     write(kUIBrowserOpenIndex,0);
     const float earlierCategoryRow=categoryValue(kBrowserCategoryRows.front());
     write(kBrowserCategoryConfirmIndex,1);
@@ -6843,6 +7187,17 @@ void testCompactPresetCategories() {
     check(effect->getParameter(effect,retiredDrag)==.5f && effect->getParameter(effect,scrollbar)==.625f &&
           plugin.currentProgram()==initialProgram && plugin.getBool(kUIBrowserOpenIndex),
           "the retired drag handle cannot scroll, load a program, or close the browser");
+    if(!filteredUser.empty()) {
+        const auto limit=ordered.begin()+bottom(ordered)+1;
+        const auto factory=std::find_if(ordered.begin(),limit,[&](int program) {
+            return !library.entries[size_t(program)].user;
+        });
+        check(factory!=limit,"the User badge fixture can recycle its first row for a factory preset");
+        const auto factoryTop=size_t(factory-ordered.begin());
+        drag(1.f-float(factoryTop)/float(bottom(ordered)));
+        check(wait([&]{return viewMatches(ordered,factoryTop);}),
+              "the recycled first row clears the User badge when it displays a factory preset");
+    }
     drag(1.f);
     check(wait([&]{return viewMatches(ordered,0);}),"the scrollbar still reaches the start");
     const int markedProgram=plugin.currentProgram();
@@ -7041,13 +7396,18 @@ void testCompactPresetCategories() {
         const auto& id=plugin.param(category).id;
         check(std::search(project.begin(),project.end(),id.begin(),id.end())==project.end() &&
               std::search(preset.begin(),preset.end(),id.begin(),id.end())==preset.end(),
-              "derived row category labels do not enter project or preset chunks");
+              "derived row categories and User badges do not enter project or preset chunks");
+        check(!effect->dispatcher(effect,effCanBeAutomated,plugin.hostParameter(category),0,nullptr,0),
+              "the reused category and User badge handles stay out of automation");
     }
     const auto transientAbsent=[&](int index) {
         const auto& id=plugin.param(index).id;
         return std::search(project.begin(),project.end(),id.begin(),id.end())==project.end() &&
                std::search(preset.begin(),preset.end(),id.begin(),id.end())==preset.end();
     };
+    check(transientAbsent(kBrowserCurrentCategoriesIndex),"the derived MAIN category and User badge are transient");
+    check(!effect->dispatcher(effect,effCanBeAutomated,plugin.hostParameter(kBrowserCurrentCategoriesIndex),0,nullptr,0),
+          "the reused MAIN category and User badge handle stays out of automation");
     for(const int index:{kBrowserCursorIndex,kBrowserConfirmIndex,kBrowserDragIndex,kBrowserSelectionRowIndex})
         check(transientAbsent(index),"preset navigation and highlighting are transient UI state");
     for(const int index:kBrowserSelectRows)
@@ -7512,6 +7872,8 @@ void testNativeEQResponse() {
     set("effects.eqMidFrequencyHz",72);
     set("effects.eqMidQ",50);
     set("effects.eqHighGainDb",16);
+    constexpr float neutralGain=64.f;
+    check(plugin.getBool(kTI2EqualizerRawValidIndex),"the EQ gestures select the recovered native EQ path");
     Curve edited{};
     const bool editedReady=wait([&]{
         edited=response();
@@ -7527,20 +7889,54 @@ void testNativeEQResponse() {
     set("effects.eqMidQ",90);
     check(wait([&]{const auto moved=response();return moved!=edited && displayed(moved);}),
           "the frequency and Q controls update the displayed response");
+    const auto allBands=response();
+    const auto beforeToggles=parameterPrefixState(plugin,kEQBandEnableParameters.front());
+    constexpr std::array switches{"effects.eqLowEnabled","effects.eqMidEnabled","effects.eqHighEnabled"};
+    constexpr std::array gains{"effects.eqLowGainDb","effects.eqMidGainDb","effects.eqHighGainDb"};
+    constexpr std::array frequencies{"effects.eqLowFrequencyHz","effects.eqMidFrequencyHz","effects.eqHighFrequencyHz"};
+    for(size_t band=0;band<switches.size();++band) {
+        const float gain=plugin.get(indexOf(plugin,gains[band]));
+        const int frequency=indexOf(plugin,frequencies[band]);
+        const float savedFrequency=plugin.get(frequency);
+        set(gains[band],neutralGain);
+        Curve oneFlat{};
+        check(wait([&]{oneFlat=response();return oneFlat!=allBands && displayed(oneFlat);}),
+               "native neutral gain isolates the response of the other two bands");
+        set(gains[band],gain);
+        check(wait([&]{return displayed(allBands);}),"restoring the band gain restores the combined response");
+        set(switches[band],0);
+        check(wait([&]{return displayed(oneFlat);}),"bypassing one band matches its native neutral-gain response");
+        set(gains[band],4);
+        set(frequencies[band],plugin.param(frequency).min);
+        check(plugin.get(indexOf(plugin,gains[band]))==gain && plugin.get(frequency)==savedFrequency,
+              "disabled band knobs reject native MPC Q-Link edits and retain the saved settings");
+        set(switches[band],1);
+        check(wait([&]{return displayed(allBands);}),"re-enabling the band restores its response");
+    }
+    for(const auto* toggle:switches)set(toggle,0);
+    Curve flat;flat.fill(.5f);
+    check(wait([&]{return displayed(flat);}),"all three band switches can be off independently of the master switch");
+    const auto bandsOff=plugin.internalSaveState();
+    check(plugin.internalLoadState(beforeToggles.data(),beforeToggles.size()) &&
+          wait([&]{return displayed(allBands);}),"older projects default to three enabled bands");
+    check(plugin.internalLoadState(bandsOff.data(),bandsOff.size()) &&
+          wait([&]{return displayed(flat);}),"project recall restores the three bypass states");
+    for(const auto* toggle:switches)set(toggle,1);
+    check(wait([&]{return displayed(allBands);}),"project recall retains stored EQ settings even with every band off");
     effect->setParameter(effect,output[0],0);
     check(response().front()>.6f,"host echo cannot overwrite the EQ response");
     const auto saved=plugin.internalSaveState();
     const std::string_view chunk(reinterpret_cast<const char*>(saved.data()),saved.size());
     check(chunk.find("visual.eq.")==std::string_view::npos,"EQ points stay out of the project chunk");
+    const auto beforeMasterToggle=plugin.visualWorkerTick();
     set("effects.eqEnabled",0);
-    const auto nativeEdited=response();
-    check(wait([&]{return displayed(nativeEdited);}),"Virion bypass metadata cannot flatten native EQ");
-    for(const auto* name:{"effects.eqLowGainDb","effects.eqMidGainDb","effects.eqHighGainDb"})set(name,64);
-    Curve flat;flat.fill(.5f);
+    check(!plugin.getBool(indexOf(plugin,"effects.eqEnabled")) &&
+          wait([&]{return plugin.visualWorkerTick()>=beforeMasterToggle+8 && displayed(allBands);}),
+          "the legacy master switch preserves the native EQ response");
+    for(const auto* gain:gains)set(gain,neutralGain);
     check(wait([&]{return displayed(flat);}),"native neutral gains flatten the graph");
     check(plugin.internalLoadState(saved.data(),saved.size()),"the EQ settings reload");
-    check(wait([&]{const auto restored=response();return restored!=flat && displayed(restored);}),
-          "the graph redraws the restored EQ");
+    check(wait([&]{return displayed(allBands);}),"the graph redraws the exact restored EQ");
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
     std::cout<<"PASS: EQ response follows audible controls, bypass and chunk restore through native host bindings\n";
 }
@@ -7645,8 +8041,21 @@ void testSettingsView() {
     staleReadouts();
     expectView(0,"stale readout writes cannot open a Settings editor");
 
-    rename(1);expectView(1,"tapping a Soft Knob name opens just the rename keyboard");
+    host.checkRenameDraftOnShow.store(true);
+    plugin.deferHostUpdatesForTest(true);
+    rename(1);
+    const auto open=plugin.visualWorkerTick();
+    check(wait([&]{return plugin.visualWorkerTick()>=open+2 && effect->getParameter(effect,view)>0.f;}),
+          "the rename draft and view are queued together");
+    plugin.deferHostUpdatesForTest(false,kSettingsViewIndex);
+    expectView(1,"tapping a Soft Knob name opens just the rename keyboard");
+    host.checkRenameDraftOnShow.store(false);
     const int draft=physical(kSoftKnobNameDraftIndex);
+    char shownName[32]{},draftName[32]{};
+    effect->dispatcher(effect,effGetParamDisplay,physical(kSoftKnobNameEditors[0]),0,shownName,0);
+    effect->dispatcher(effect,effGetParamDisplay,draft,0,draftName,0);
+    check(*shownName && std::strcmp(draftName,shownName)==0,
+          "the compact Settings rename textbox starts with the visible Soft Knob caption");
     const float before=effect->getParameter(effect,draft);
     check(before>0,"the rename keyboard owns a live draft");
     write(kSoftKnobNameDraftIndex,0);
@@ -7777,11 +8186,16 @@ void testFilterResponseSlope() {
           "Serial 6 steepens Filter 1's stopband while the portable Filter 2 response stays fixed");
 
     write(kFilterModeParameters[0],float(FilterMode::highpass12));
-    expect(FilterMode::highpass24,2,"24 dB/oct");
+    expect(FilterMode::highpass12,1,"12 dB/oct");
     write(kFilterRoutingIndex,float(FilterRouting::serial));
     expect(FilterMode::highpass12,1,"12 dB/oct");
     write(slope,float(FilterMode::lowpass24));
     expect(FilterMode::highpass12,1,"12 dB/oct");
+
+    write(kFilterModeParameters[0],float(FilterMode::lowpass24));
+    expect(FilterMode::lowpass24,2,"24 dB/oct");
+    check(lowpass12-sample(0,192)>.1f && sample(1,192)==second,
+          "selecting LP24 changes only Filter 1's curve in Serial 4");
 
     write(kFilterModeParameters[0],float(FilterMode::lowpass12));
     write(kFilterBaseCutoffParameters[0],20);
@@ -7792,8 +8206,19 @@ void testFilterResponseSlope() {
     check(sample(0,240)-sample(0,276)>.1f && sample(0,276)>0.f,
           "maximum cutoff has a visible roll-off inside the compact plot's high end");
 
+    const auto priorSecond=sample(1,192);
+    const int cutoff2=physical(kTIMainFilter2QLinkIndex);
+    const float farCutoff=plugin.param(kFilterBaseCutoffParameters[1]).toNormalised(4200);
+    effect->setParameter(effect,cutoff2,farCutoff);
+    expect(FilterMode::lowpass12,1,"12 dB/oct");
+    check(sample(1,192)-priorSecond>.1f,"the Filter 2 cutoff Q-Link moves its visible response");
+    const auto priorPeak=sample(1,192);
+    write(kFilterBaseQParameters[1],8.5f);
+    expect(FilterMode::lowpass12,1,"12 dB/oct");
+    check(sample(1,192)-priorPeak>.05f,"Filter 2 resonance moves the peak on the published curve");
+
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
-    std::cout<<"PASS: compact MPC plots and slope readouts follow LP/HP, Serial 4/6 and both cutoff extremes\n";
+    std::cout<<"PASS: compact MPC plots follow explicit LP/HP slopes, imported routing, and both cutoff extremes\n";
 }
 
 int main(int argc,char** argv) {
@@ -7810,6 +8235,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--cold-soft-knob-preset-stepper-test"){testColdSoftKnobPresetSteppers();return 0;}
     if(argc==2 && std::string(argv[1])=="--compact-soft-knob-controller-project-test"){testSoftKnobControllerProjectRecall();return 0;}
     if(argc==2 && std::string(argv[1])=="--compact-preset-category-test"){testCompactPresetCategories();return 0;}
+    if(argc==2 && std::string(argv[1])=="--compact-user-preset-badge-test"){testCompactPresetCategories(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--soft-knob-browser-recall-test"){testSoftKnobBrowserRecall();return 0;}
     if(argc==2 && std::string(argv[1])=="--mixed-preset-bank-test") {
         auto plugin=std::make_unique<Virion>();

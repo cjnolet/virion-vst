@@ -227,10 +227,18 @@ def render(c):
                          fill='#'+record['body_colour'][-6:])
         p=c.params[record['parameter']]
         for label in record['labels']:
+            if (record['component']=='BrowserCurrent' and label['name']=='Preset origin' and
+                not c.actual.get('program_user',False)):
+                continue
             bx,by,bw,bh=label['bounds']
             text=label['text']
             if label['kind']=='Value':
-                text=c.actual.get('program','EDM') if p['id']=='browser.current' else c.value(p)
+                if record['component']=='BrowserCurrent':
+                    text={'value':c.actual.get('program','EDM'),
+                          'Preset categories':c.actual.get('program_category',''),
+                          'Preset count':c.actual.get('browser_count','')}.get(label['name'],'')
+                else:
+                    text=c.value(p)
             align=label['align'] or ''
             anchor='rm' if 'right' in align else 'mm' if 'horizontallyCentred' in align else 'lm'
             tx=x+bx+(bw if anchor=='rm' else bw/2 if anchor=='mm' else 0)

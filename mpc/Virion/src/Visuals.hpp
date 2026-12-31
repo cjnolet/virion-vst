@@ -9,17 +9,61 @@ constexpr int primaryCount=7*96;
 constexpr int tableLayers=5,tableRearSegments=32,tableFrontSegments=64;
 constexpr int legacyCount=primaryCount+3*(tableLayers*tableRearSegments+tableFrontSegments);
 constexpr int visualCount=legacyCount+2*(filterPoints-96);
-constexpr double filterDbMin=-60,filterDbMax=42;
+constexpr double filterDbMin=-40,filterDbMax=44;
+constexpr double filterAxisLowHz=5.,filterAxisKnee=.7,filterAxisKneeLog=.84;
+inline double filterAxisLogPosition(double position) {
+    // Give upper cutoffs some room before Nyquist. Join the logarithmic
+    // regions with the same slope so a moving cutoff crosses no visual seam.
+    const double x=std::clamp(position,0.,1.);
+    if(x<=filterAxisKnee)return x*filterAxisKneeLog/filterAxisKnee;
+    constexpr double width=1.-filterAxisKnee;
+    constexpr double remaining=1.-filterAxisKneeLog;
+    constexpr double start=width*filterAxisKneeLog/filterAxisKnee;
+    constexpr double finish=.012;
+    const double t=(x-filterAxisKnee)/width;
+    return filterAxisKneeLog+t*(start+t*((3*remaining-2*start-finish)+t*(start+finish-2*remaining)));
+}
+inline double filterResponseFrequencyAt(double position,double rate) {
+    return filterAxisLowHz*std::pow(.499*rate/filterAxisLowHz,filterAxisLogPosition(position));
+}
 inline double filterResponseFrequency(int point,int segments,double rate) {
-    constexpr double lowestHz=5.;
-    constexpr double highEndStart=5./6.;
-    const double position=double(point)/segments;
-    const double highEndHz=.45*rate, lastHz=.499*rate;
-    // Keep frequency logarithmic within each range. Expand the last band
-    // so a cutoff close to Nyquist still has room for its roll-off.
-    if(position<=highEndStart)
-        return lowestHz*std::pow(highEndHz/lowestHz,position/highEndStart);
-    return highEndHz*std::pow(lastHz/highEndHz,(position-highEndStart)/(1.-highEndStart));
+    return filterResponseFrequencyAt(double(point)/segments,rate);
+}
+inline double filterResponseLevel(double magnitude) {
+    const double db=20*std::log10(std::max(1e-6,magnitude));
+    return std::clamp((db-filterDbMin)/(filterDbMax-filterDbMin),0.,1.);
+}
+
+// One extra extremum search keeps sharp peaks and notches visible during a
+// drag. Only the nearest displayed vertex carries the refined value.
+template<size_t N,class Level>
+void refineFilterMotion(std::array<double,N>& samples,const std::array<int,N>& bins,bool notch,Level level) {
+    const double direction=notch?-1.:1.;
+    size_t best=0;
+    double prominence=0;
+    for(size_t i=1;i+1<N;++i) {
+        const double contrast=std::min(direction*(samples[i]-samples[i-1]),
+                                       direction*(samples[i]-samples[i+1]));
+        if(contrast>prominence){best=i;prominence=contrast;}
+    }
+    if(!best)return;
+    double left=bins[best-1],right=bins[best+1];
+    constexpr double fraction=.381966011250105;
+    double a=left+(right-left)*fraction,b=right-(right-left)*fraction;
+    double fa=direction*level(a),fb=direction*level(b);
+    for(int step=0;step<8;++step) {
+        if(fa<fb) {
+            left=a;a=b;fa=fb;b=right-(right-left)*fraction;fb=direction*level(b);
+        } else {
+            right=b;b=a;fb=fa;a=left+(right-left)*fraction;fa=direction*level(a);
+        }
+    }
+    const double where=fa>fb?a:b;
+    auto closest=best;
+    for(const size_t neighbour:{best-1,best+1})
+        if(std::abs(bins[neighbour]-where)<std::abs(bins[closest]-where))closest=neighbour;
+    const double refined=std::max(fa,fb);
+    if(refined>direction*samples[closest])samples[closest]=direction*refined;
 }
 constexpr int lineLevels=64,lineFrames=lineLevels*lineLevels;
 inline int quantize(double value,int levels=lineLevels){return std::clamp(int(std::lround(value*(levels-1))),0,levels-1);}

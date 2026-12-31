@@ -56,6 +56,7 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
         VIRION_FIELD(filter2VelocityResonance);
         VIRION_FIELD(filterEnvelopeSlope);
         VIRION_FIELD(filterSaturation);
+        VIRION_FIELD(filterSlopeOverrides);
         VIRION_FIELD(ti2ClassicFilters);VIRION_FIELD(ti2Serial6);VIRION_FIELD(ti2ParallelMix);VIRION_FIELD(analogDriveRaw);
         VIRION_FIELD(ti2FilterEnvelope);
         for(const unsigned i:{0u,1u,2u,4u})visit("ti2FilterEnvelope"+std::to_string(i),patch.ti2FilterEnvelopeControls[i]);
@@ -199,6 +200,7 @@ inline bool validDiscreteField(const std::string& name, double value) {
     if(name.rfind("ti2OriginalRaw",0)==0)return value>=0 && value<=127 && value==std::floor(value);
     if(name=="ti2ControlSmoothMode")return value>=0 && value<=20 && value==std::floor(value);
     if(name=="ti2PatchVolumeRaw")return value>=0 && value<=127 && value==std::floor(value);
+    if(name=="filterSlopeOverrides")return value>=0 && value<=3 && value==std::floor(value);
     if (name == "keyMode") return value >= 0 && value <= 5 && std::floor(value) == value;
     if (name == "matrixMode") return value >= 0 && value <= int(MatrixMode::native) && std::floor(value)==value;
     if (name == "tiModulation.portamento" || name == "tiModulation.bendUp" || name == "tiModulation.bendDown")
@@ -317,10 +319,14 @@ inline const std::map<std::string,double>& sparsePresetDefaults() {
         values.emplace("ti2PatchVolumeRaw",127);
         values.emplace("oscillator3Routing",0);
         values.emplace("ti2Filter1CarrierHz",0);
+        values.emplace("filterSlopeOverrides",0);
         values.emplace("tiModulation.shapeVelocity0",64);
         values.emplace("tiModulation.shapeVelocity1",64);
         values.emplace("tiModulation.panoramaVelocity",64);
         values.emplace("tiModulation.unisonLfoPhase",64);
+#define VIRION_DEFAULT_EQ_BAND(type,name,value,low,high) values.emplace("effects." #name,value);
+        VIRION_EQ_BAND_ENABLE_FIELDS(VIRION_DEFAULT_EQ_BAND)
+#undef VIRION_DEFAULT_EQ_BAND
 #define VIRION_DEFAULT_TI_PHASER(type,name,value,low,high) values.emplace("effects." #name,value);
         VIRION_TI_PHASER_FIELDS(VIRION_DEFAULT_TI_PHASER)
 #undef VIRION_DEFAULT_TI_PHASER
@@ -533,12 +539,20 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
 #define VIRION_COUNT_PRESENT_FX_BYPASS(type,name,value,low,high) bypassFields+=seen.count("effects." #name)!=0;
         VIRION_EFFECT_BYPASS_FIELDS(VIRION_COUNT_PRESENT_FX_BYPASS)
 #undef VIRION_COUNT_PRESENT_FX_BYPASS
-        if(!bypassFields){expected-=effectBypassFieldCount;effectFields+=effectBypassFieldCount;}
+        if(!bypassFields)expected-=effectBypassFieldCount;
         else if(bypassFields!=effectBypassFieldCount)return fail("Incomplete effect bypass controls");
-        if(effectFields==effectBypassFieldCount && !bypassFields)expected-=extendedEffectFieldCount-effectBypassFieldCount;
-        else if(effectFields!=extendedEffectFieldCount)return fail("Incomplete extended effect controls");
+        unsigned bandFields=0;
+#define VIRION_COUNT_PRESENT_EQ_BAND(type,name,value,low,high) bandFields+=seen.count("effects." #name)!=0;
+        VIRION_EQ_BAND_ENABLE_FIELDS(VIRION_COUNT_PRESENT_EQ_BAND)
+#undef VIRION_COUNT_PRESENT_EQ_BAND
+        if(!bandFields)expected-=eqBandEnableFieldCount;
+        else if(bandFields!=eqBandEnableFieldCount)return fail("Incomplete EQ band enable controls");
+        constexpr unsigned originalFields=extendedEffectFieldCount-effectBypassFieldCount-eqBandEnableFieldCount;
+        if(!effectFields)expected-=originalFields;
+        else if(effectFields-bypassFields-bandFields!=originalFields)return fail("Incomplete extended effect controls");
     }
     if(advanced && !seen.count("analogDriveRaw"))--expected;
+    if(advanced && !seen.count("filterSlopeOverrides"))--expected;
     if(advanced && !seen.count("ti2ClassicFilters"))--expected;
     if(advanced && !seen.count("ti2Serial6"))--expected;
     if(advanced && !seen.count("ti2ParallelMix"))--expected;

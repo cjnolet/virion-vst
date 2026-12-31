@@ -75,18 +75,23 @@ public:
         return state_;
     }
 
-    Result add(std::string_view text) {
+    Result add(std::string_view text,unsigned* added=nullptr) {
         const auto name=cleanName(text);
         if(!validName(name))return Result::invalid;
         const auto key=foldName(name);
         const std::lock_guard<std::mutex> lock(mutex_);
         Snapshot next=state_;
+        const auto commitCategory=[&](unsigned code) {
+            const auto result=commit(std::move(next));
+            if(result==Result::ok && added)*added=code;
+            return result;
+        };
         for(unsigned code=1;code<firstCustom;++code) {
             if(foldName(VirionPresetLibrary::categoryNames[code])!=key)continue;
             if(!state_.names[code].empty())return Result::duplicate;
             // An imported TI tag always has its original code and spelling.
             next.names[code]=VirionPresetLibrary::categoryNames[code];
-            return commit(std::move(next));
+            return commitCategory(code);
         }
         auto free=next.names.end();
         for(auto candidate=next.names.begin()+firstCustom;candidate!=next.names.end();++candidate) {
@@ -96,7 +101,7 @@ public:
         }
         if(free==next.names.end())return Result::full;
         *free=name;
-        return commit(std::move(next));
+        return commitCategory(unsigned(free-next.names.begin()));
     }
 
     Result assign(std::string_view key,Slots imported,size_t slot,unsigned code,

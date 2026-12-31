@@ -906,6 +906,8 @@ void testCumulativeCallbackCount() {
     instance.process(256,{{0,0x90,60,100}});
     instance.waitForWorker();
     instance.waitForDisplay();
+    const bool compactBuiltIn=instance.effect->numParams<kParamCount && !plugin.usesFactoryPresetFiles();
+    const auto initialDisplayRefreshes=instance.displayRefreshes.load(std::memory_order_relaxed);
     check(plugin.activeVoiceBanksForTest()==4 && plugin.missedCallbacksForTest()==0,
           "four-bank counter starts at zero and excludes startup latency");
     auto preset=instance.savePreset();
@@ -939,8 +941,10 @@ void testCumulativeCallbackCount() {
     plugin.pauseEngineWorkerForTest(false);
     instance.waitForWorker();
     check(waitFor([&] {return instance.health()==0 &&
-        instance.parameterDisplay(kSettingsMissedCallbacksIndex).find(" / 13 missed")!=std::string::npos;}),
+        instance.parameterDisplay(kSettingsMissedCallbacksIndex)=="Ready / 13 missed";}),
         "the total remains after the live warning clears");
+    if(compactBuiltIn)check(instance.displayRefreshes.load(std::memory_order_relaxed)==initialDisplayRefreshes,
+          "compact status updates and reason changes never rebuild the editor");
     const int host=plugin.hostParameter(kSettingsMissedCallbacksIndex);
     instance.effect->setParameter(instance.effect,host,0.f);
     check(instance.dispatch(effCanBeAutomated,host)==0 && plugin.missedCallbacksForTest()==13 &&
@@ -972,10 +976,14 @@ void testCumulativeCallbackCount() {
     check(waitFor([&] {return instance.parameterDisplay(kSettingsMissedCallbacksIndex).find(" / 16777217 missed")!=std::string::npos;}),
           "counter text retains exact integer precision beyond float's numeric range");
     const auto displays=instance.displayRefreshes.load(std::memory_order_relaxed);
+    const auto previousNormal=instance.effect->getParameter(instance.effect,host);
     instance.process(256);instance.waitForWorker();
     check(waitFor([&] {return instance.parameterDisplay(kSettingsMissedCallbacksIndex).find(" / 16777218 missed")!=std::string::npos &&
-        instance.displayRefreshes.load(std::memory_order_relaxed)>displays;}),
-        "unchanged numeric handles still request a fresh exact counter label");
+        (compactBuiltIn ? instance.effect->getParameter(instance.effect,host)!=previousNormal :
+                         instance.displayRefreshes.load(std::memory_order_relaxed)>displays);}),
+        "the exact counter label refreshes beyond the range of the numeric count");
+    if(compactBuiltIn)check(instance.displayRefreshes.load(std::memory_order_relaxed)==displays,
+          "the compact counter refreshes locally beyond float's numeric count range");
     plugin.seedMissedCallbacksForTest(std::numeric_limits<uint32_t>::max()-1);
     instance.process(256);instance.waitForWorker();
     check(waitFor([&] {return instance.parameterDisplay(kSettingsMissedCallbacksIndex).find(" / 4294967295+ missed")!=std::string::npos;}),
