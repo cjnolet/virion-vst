@@ -113,7 +113,8 @@ int main(int argc,char** argv) {
     VirionPresetLibrary library;
     library.loadFromDrives(drives,[&](size_t index,const VirionPresetEntry& entry,const virion::Patch& patch) {
         check(index==visits++,"visitor receives contiguous program indices");
-        if(entry.name=="USER: My patch")restoredNative=patch.cutoffHz==1234;
+        if(entry.name=="USER: My patch")restoredNative=patch.cutoffHz==1234 && !patch.effects.expanded;
+        else check(patch.effects.expanded,"factory and newly imported Virus patches default to the expanded effects chain");
     });
     check(library.entries.size()==515 && visits==515,"factory plus two 128-patch banks, two singles and one native patch");
     check(library.userCount==259 && library.categories[1].size()==259,"all extracted bank patches belong to User");

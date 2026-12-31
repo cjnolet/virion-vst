@@ -65,13 +65,13 @@ static void runtime(const ab::Resources& resource) {
         allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
         for(unsigned block=0;block<512;++block) {
             const auto amount=block%7<3?0:block%128,tune=block*37%128;
-            auto fx=settings(amount,tune);stream.setBase(fx,false,false);
+            auto fx=settings(amount,tune);stream.setBase(fx,false);
             assert(expected.receive(225,int(amount*65536))&&expected.receive(226,int(tune*65536)));
             assert(expected.visit(resource,resource.filter.rateWords[rate==48000.]));
             for(unsigned i=0;i<64;++i) {
                 // A mid-vector host update takes effect at the next visit;
                 // callback partitioning and repeated snapshots cannot reset it.
-                if(i==31)stream.setBase(fx,false,false);
+                if(i==31)stream.setBase(fx,false);
                 const auto input=signal(block*64+i);
                 const auto word=expected.process({ab::Runtime::busWord(input.left),ab::Runtime::busWord(input.right)});
                 const auto actual=stream.process(input);assert(actual);
@@ -91,16 +91,16 @@ static void runtime(const ab::Resources& resource) {
         }
         copy.reset();assert(!copy.started()&&copy.index()==0&&stream.started());
     }
-    ab::Runtime stream;auto fx=settings();stream.prepare(48000);stream.setBase(fx,false,false);
+    ab::Runtime stream;auto fx=settings();stream.prepare(48000);stream.setBase(fx,false);
     assert(!stream.process({.5,-.25})); // missing resource cannot become dry
-    assert(stream.setResource(&resource));stream.setBase(fx,true,false);assert(!stream.process({.5,-.25}));
-    stream.setBase(fx,false,true);assert(!stream.process({.5,-.25}));
-    stream.prepare(96000);stream.setBase(fx,false,false);assert(!stream.process({.5,-.25}));
-    fx=settings(0);stream.setBase(fx,false,false);const auto dry=stream.process({.5,-.25});
+    assert(stream.setResource(&resource));stream.setBase(fx,true);assert(!stream.process({.5,-.25}));
+    stream.setBase(fx,true);assert(!stream.process({.5,-.25}));
+    stream.prepare(96000);stream.setBase(fx,false);assert(!stream.process({.5,-.25}));
+    fx=settings(0);stream.setBase(fx,false);const auto dry=stream.process({.5,-.25});
     assert(dry&&dry->left==.5&&dry->right==-.25);
     // The original null guard never visits the audio kernel. Provisioning a
     // resource alone must not quantize or clamp an otherwise dry float bus.
-    stream.prepare(48000);stream.setBase(fx,false,false);
+    stream.prepare(48000);stream.setBase(fx,false);
     const virion::Stereo fractional{.1234567890123,-1.125};
     const auto untouched=stream.process(fractional);
     assert(untouched&&untouched->left==fractional.left&&untouched->right==fractional.right);
@@ -112,7 +112,8 @@ static void engine(const ab::Resources& resource) {
     assert(!synth->setTI2AnalogBoostWordResource(nullptr));
     assert(!synth->setTI2EffectResearchModels(true));
     stable=synth->patch();patch.effects.expanded=true;
-    assert(!synth->setPatch(patch)&&virion::samePatch(synth->patch(),stable));
+    assert(synth->setPatch(patch)&&synth->patch().effects.expanded);
+    assert(synth->setPatch(stable));
     bool rejected=false;try{synth->prepare(96000);}catch(const std::invalid_argument&){rejected=true;}
     assert(rejected&&synth->sampleRate()==48000);
     auto bank=synth->prepareVoiceBank(48000,true,false,false);assert(bank&&bank->setPatch(stable));
@@ -128,12 +129,13 @@ static void engine(const ab::Resources& resource) {
     assert(offset==input.size()&&left==splitLeft&&right==splitRight);
     auto neutral=stable;assert(ch::setParameter(neutral,0,0)&&synth->setPatch(neutral));
     synth->renderEffectsBus(input.data(),left.data(),right.data(),128);
-    neutral.effects.expanded=true;const auto retained=synth->patch();
-    assert(!synth->setPatch(neutral)&&virion::samePatch(synth->patch(),retained));
+    neutral.effects.expanded=true;assert(synth->setPatch(neutral));
+    synth->renderEffectsBus(input.data(),left.data(),right.data(),128);
     assert(!synth->setTI2AnalogBoostWordResource(nullptr));
+    assert(!synth->setTI2EffectResearchModels(true));
     virion::Effects effects;effects.prepare(48000);assert(effects.setTI2AnalogBoostWordResource(&resource));
     auto fx=settings();fx.characterEnabled=false;effects.setSettings(fx,120,true,true);
-    ab::Runtime expected;expected.prepare(48000);assert(expected.setResource(&resource));expected.setBase(fx,false,false);
+    ab::Runtime expected;expected.prepare(48000);assert(expected.setResource(&resource));expected.setBase(fx,false);
     // Isolate the ordinary Effects path: no other effects, identity high-pass.
     for(unsigned i=0;i<1024;++i) {
         const auto actual=effects.process(signal(i));const auto word=expected.process(signal(i));assert(word);
@@ -141,11 +143,13 @@ static void engine(const ab::Resources& resource) {
     }
     assert(effects.wetWorkCounts()[unsigned(virion::EffectModule::character)]==1024);
     fx.expanded=true;effects.setSettings(fx,120,true,true);
-    const auto silence=effects.process({.5,-.25});assert(silence.left==0&&silence.right==0);
+    expected.prepare(48000);expected.setBase(fx,false);
+    const auto expanded=effects.process({.5,-.25});const auto sample=expected.process({.5,-.25});
+    assert(sample&&expanded.left==sample->left&&expanded.right==sample->right);
 }
 static void ordering(const ab::Resources& resource) {
-    for(unsigned scene=0;scene<3;++scene) {
-        auto fx=settings(97,85);
+    for(bool expanded:{false,true})for(bool imported:{false,true})for(unsigned scene=0;scene<3;++scene) {
+        auto fx=settings(97,85);fx.expanded=expanded;fx.characterEnabled=false;
         if(scene==0){fx.chorusMix=.4;fx.chorusDepthMs=1.7;}
         if(scene==1){fx.delayMix=.4;fx.delaySeconds=.002;fx.delayFeedback=.2;}
         if(scene==2){fx.reverbMix=.4;fx.reverbSize=.3;}
@@ -153,8 +157,8 @@ static void ordering(const ab::Resources& resource) {
         virion::Effects chain,preceding;
         chain.prepare(48000);preceding.prepare(48000);
         assert(chain.setTI2AnalogBoostWordResource(&resource));
-        chain.setSettings(fx,120,true,true);preceding.setSettings(without,120,true,true);
-        ab::Runtime final;final.prepare(48000);assert(final.setResource(&resource));final.setBase(fx,false,false);
+        chain.setSettings(fx,120,true,imported);preceding.setSettings(without,120,true,imported);
+        ab::Runtime final;final.prepare(48000);assert(final.setResource(&resource));final.setBase(fx,false);
         allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
         for(unsigned i=0;i<16384;++i) {
             const auto input=i<1024?signal(i):virion::Stereo{};

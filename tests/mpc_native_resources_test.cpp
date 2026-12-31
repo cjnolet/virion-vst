@@ -135,9 +135,18 @@ static void testAmpSustainSlope(){
              <<", falling energy "<<fallingEnergy<<'\n';
 }
 
-int main(int argc,char**){
+int main(int argc,char** argv){
     auto plugin=std::make_unique<Virion>();
-    if(argc>1){check(!plugin->nativeOscillatorsReady(),"partial/invalid resource pairs must retain the legacy backend");plugin->prepare(44100,256);check(plugin->info().latencySamples==0,"legacy backend must not add SRC latency");return 0;}
+    if(argc>1) {
+        const std::string_view mode=argv[1];
+        check(argc==2 && (mode=="--missing" || mode=="--eq-only"),"recognized partial resource fixture");
+        check(!plugin->nativeOscillatorsReady(),"partial/invalid resource pairs retain legacy oscillators");
+        plugin->prepare(44100,256);
+        const int expectedLatency=mode=="--eq-only"?120:0;
+        check(plugin->info().latencySamples==expectedLatency,
+              "native EQ requires 48 kHz conversion even when the oscillator resources are absent");
+        return 0;
+    }
     check(plugin->nativeOscillatorsReady(),"private native resource pair must actually load");
     plugin->prepare(44100,256);check(plugin->info().latencySamples==120,"44.1 kHz native backend declares 120 host frames latency");
     std::array<float,256> l{},r{};

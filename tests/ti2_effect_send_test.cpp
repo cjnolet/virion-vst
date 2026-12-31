@@ -223,7 +223,11 @@ int main(){
     assert(importedDefault==playback(true,false,-1,true));
     assert(importedDefault!=playback(true,false,0));
     assert(playback(false,false,-1)==playback(false,false,0));
-    assert(playback(true,true,-1)==playback(true,true,0));
+    const auto importedExpandedDefault=playback(true,true,-1);
+    assert(importedExpandedDefault==playback(true,true,1));
+    assert(importedExpandedDefault==playback(true,true,-1,true));
+    assert(importedExpandedDefault!=playback(true,true,0));
+    assert(playback(false,true,-1)==playback(false,true,0));
     Engine e;assert(!e.setTI2EffectSends(true));assert(e.setTI2EnvelopeTables(t));
     assert(e.setTI2EffectSends(true));e.prepare(48000);e.noteOn(60,100);
     assert(!e.setTI2EffectSends(false));assert(e.activeVoices()==1);

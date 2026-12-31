@@ -5255,6 +5255,11 @@ void testOscillatorTypes() {
         const bool activeModeDefault=p.id=="effects.filterBankType" || p.id=="effects.atomizerMode";
         if(activeModeDefault)check(p.def==1.0f,"FX selector defaults to its first active mode");
         std::array<float,4> metadata{{p.min,p.max,(filterSettings||activeModeDefault)?0.f:p.def,p.skew}};
+        if(p.id=="effects.expanded") {
+            check(p.min==0 && p.max==1 && p.def==1 && p.skew==1,
+                  "the retained FX parameter has the new default and its existing range");
+            metadata[2]=0.f; // Compare every other legacy default against its stored fingerprint.
+        }
         if(p.id=="amplitudeVelocityAmount") {
             check(p.min==0 && p.max==127 && p.def==127 && p.skew==1,
                   "amplitude velocity exposes original raw188 coordinates");
@@ -6225,6 +6230,7 @@ void testColdSoftKnobPresetSteppers() {
     auto* effect=createVirionEffect(nullptr);
     check(effect && effect->numParams<kParamCount,"the cold preset stepper uses the compact MPC bindings");
     auto& plugin=*static_cast<Virion*>(effect->object);
+    check(!plugin.usesFactoryPresetFiles(),"the compact stepper fixture uses built-in factory programs");
     effect->user=&host;plugin.host_=&CachedHost::callback;
     host.headerUsesIndexedName=plugin.usesFactoryPresetFiles();
     for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin.getNormalised(index));
@@ -6283,14 +6289,23 @@ void testColdSoftKnobPresetSteppers() {
                                            title.substr(0,kVstMaxProgNameLen));
         effect->setParameter(effect,button,1.f);
         check(effect->getParameter(effect,button)==0.f,"the command resets for the next touch");
-        if(!wait([&]{return plugin.currentProgram()==program && host.rebuilds.load()>priorRefreshes;})) {
+        if(!wait([&]{return plugin.currentProgram()==program &&
+                            host.values[kBrowserCurrentIndex].load()==plugin.getNormalised(kBrowserCurrentIndex) &&
+                            host.cachedSoftKnobsMatch(effect,plugin);})) {
             std::cerr<<"Preset step "<<delta<<": expected program "<<program<<", got "<<plugin.currentProgram()
-                     <<", header refresh count "<<priorRefreshes<<" -> "<<host.rebuilds.load()<<'\n';
-            check(false,"one step loads the adjacent preset and refreshes the native header");
+                     <<'\n';
+            check(false,"one step loads the adjacent preset and delivers the local title and Soft Knob readouts");
         }
-        check(host.rebuilds.load()==priorRefreshes+1 && host.header()==expected &&
-              host.headerWithStaleMainBindings.load()==0,
-              "the native header refresh sees the exact preset and current MAIN Soft Knob readouts");
+        // Let the old delayed display callback reach its due time. A query
+        // for the current program should still get the new title.
+        const auto settled=std::chrono::steady_clock::now()+std::chrono::milliseconds(250);
+        const auto tick=plugin.visualWorkerTick();
+        check(wait([&]{return std::chrono::steady_clock::now()>=settled && plugin.visualWorkerTick()>=tick+8;}),
+              "the visual worker settles after the preset step");
+        check(host.rebuilds.load()==priorRefreshes,
+              "the stepper never requests a display rebuild that can discard the MAIN Q-Link bank");
+        host.queryHeader(effect);
+        check(host.header()==expected,"native program queries see the loaded preset");
         checkMain();
     };
     // Send the first tap before processing audio or switching tabs.
@@ -6313,7 +6328,7 @@ void testColdSoftKnobPresetSteppers() {
           "restoring a saved command cannot replay the preset step or refresh the header");
     checkMain();
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
-    std::cout<<"PASS: cold MAIN preset steppers retain all three Soft Knob bindings and update the native header\n";
+    std::cout<<"PASS: cold MAIN preset steppers deliver the title and all three Soft Knobs without a display rebuild\n";
 }
 
 void testSoftKnobBrowserRecall() {
@@ -6438,11 +6453,18 @@ void testSoftKnobBrowserRecall() {
                           host.sharedEchoes.load()==1 && host.values[size_t(knobIndex)].load()==firstValue;}) &&
           plugin.getNormalised(resonance)==firstValue && plugin.getNormalised(delay)==recalledDelay,
           "the delayed host readout and synchronous dial echo preserve the user's edit");
-    check(wait([&]{return host.rebuilds.load()>refreshesBeforeRecall;}) &&
-          host.headerWithStaleMainBindings.load()==0,
-          "the MPC header refresh observes MAIN and all three current Soft Knob bindings");
-    check(host.browserCloses.load()==1 && host.closeWithStaleMainBindings.load()==0,
+    check(wait([&]{return host.browserCloses.load()==1;}) && host.closeWithStaleMainBindings.load()==0,
           "the browser closes only after the MPC has all three current Soft Knob bindings");
+    if(effect->numParams<kParamCount && !plugin.usesFactoryPresetFiles()) {
+        const auto closedUntil=std::chrono::steady_clock::now()+std::chrono::milliseconds(250);
+        check(wait([&]{return std::chrono::steady_clock::now()>=closedUntil;}) &&
+              host.rebuilds.load()==refreshesBeforeRecall,
+              "the compact browser keeps the MAIN bank without a full display refresh");
+    } else {
+        check(wait([&]{return host.rebuilds.load()>refreshesBeforeRecall;}) &&
+              host.headerWithStaleMainBindings.load()==0,
+              "the legacy header notification observes the current MAIN bindings");
+    }
     host.checkMainBindingsOnHeader.store(false);
     const auto publicationTick=plugin.visualWorkerTick();
     check(wait([&]{return plugin.visualWorkerTick()>publicationTick;}),"the dial publication completes");

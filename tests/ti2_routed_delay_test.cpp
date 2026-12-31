@@ -70,8 +70,10 @@ int main() {
     c=Case{};c.imported=false;
     check(!bandwidthNull(c),"native-authored routed effect retains existing bandwidth semantics");
     c=Case{};c.expanded=true;
-    check(!bandwidthNull(c),"Expanded effect retains existing bandwidth semantics");
+    check(bandwidthNull(c),"expanded imported Classic delay ignores the Tape bandwidth control");
+    c.imported=false;
+    check(!bandwidthNull(c),"expanded native-authored delay retains its bandwidth control");
     c=Case{};c.research=true;
     check(!bandwidthNull(c),"experimental topology retains its existing bandwidth semantics");
-    std::cout<<"PASS: imported selective Classic bandwidth nulls; rates, modulation, reset, allocations and Tape/native/Expanded/research exclusions\n";
+    std::cout<<"PASS: imported selective Classic bandwidth nulls; rates, modulation, reset, allocations and Tape/native-authored/research exclusions\n";
 }

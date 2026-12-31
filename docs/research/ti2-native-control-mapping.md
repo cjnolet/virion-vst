@@ -132,12 +132,12 @@ outputs are excluded. Callback semantics, dynamic Soft Knob destinations and
 unlisted interactive SDK component types remain unqualified. The command's
 strict mode intentionally fails while this coverage is incomplete.
 
-The current inventory contains 536 reachable MPC parameter identities, including
+The current inventory contains 535 reachable MPC parameter identities, including
 editor commands, navigation and dispatchers; it is not a count of sound knobs.
 Twenty-five have reviewed native coordinates and processor resource guards
 (AMP and filter ADSR, their two slopes, amplitude velocity, seven Phaser controls
 and seven EQ controls), eleven additional inputs have exact-coordinate bindings
-without qualified backend integration, 19 have identified legacy or Virion
+without qualified backend integration, 18 have identified legacy or Virion
 behavior, and 481 remain unverified. Of 84 desktop descriptors, eight ADSR
 controls, Phaser Mix and three EQ gains have reviewed native coordinates and
 processor guards, eight have identified legacy or Virion behavior, and 64 remain
@@ -160,7 +160,7 @@ Older normalized Phaser automation needs remapping.
 
 The native processor reads raw coordinates directly. Native wet Phaser playback
 requires the private v2 tables, a 48 kHz engine, and the original effect topology.
-Missing resources and incompatible expanded/research profiles reject the patch
+Missing resources and the incompatible research profile reject the patch
 without changing the active patch. Unsupported rate changes reject before
 mutating the engine. Fresh dry Phaser needs no tables; Mix routes from the TI
 matrix, assignable LFOs or assigned Soft Knobs require them even at a zero base
@@ -216,7 +216,7 @@ fields migrate old states and no longer own native coefficient selection.
 Ordinary Analog Boost now uses the recovered continuous word coefficient owner
 and original stereo recurrence, after the part's delay/reverb section. It retains
 histories through Amount0 and ignores the Virion Character bypass record. Native
-wet playback requires the private word resource and a supported rate/profile;
+wet playback requires the private word resource and a supported rate/profile (ordinary and expanded FX are admitted);
 missing resources cannot select the old grid or dry substitute. Both wrappers
 and the CLI load the resource. The original instruction comparison reports zero
 word mismatches; parameter, state, resource, ordering and callback tests pass.

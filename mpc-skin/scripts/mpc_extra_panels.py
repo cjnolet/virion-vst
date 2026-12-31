@@ -83,7 +83,7 @@ FX_SWITCH_ON = 'fx-switch-on.png'
 
 
 def native_fx_keys(groups):
-    keys = ['expanded']
+    keys = []
     for title in groups:
         selector, cases = mpc_effects.panel_cases(title, separate=True)
         if selector:
@@ -103,7 +103,7 @@ def effect_control_uses_menu(parameter):
 def fx_caption(key):
     if key.endswith('Enabled'):
         return {'filterBank':'FILTER BANK','character':'COLORATION','eq':'EQ'}.get(key[:-7],key[:-7].upper())+' ON'
-    aliases={'expanded':'EXPANDED FX','reverbType':'ROOM PRESET','chorusType':'ALGORITHM','delayType':'ALGORITHM','delayMode':'MODE / PATTERN','characterType':'COLORATION','distortionType':'ALGORITHM','drive':'DRIVE','distortionMix':'MIX','delaySeconds':'TIME','chorusRateHz':'RATE','chorusDepthMs':'DEPTH','chorusMix':'MIX','reverbSize':'SIZE','reverbDamping':'DAMPING','reverbMix':'MIX'}
+    aliases={'reverbType':'ROOM PRESET','chorusType':'ALGORITHM','delayType':'ALGORITHM','delayMode':'MODE / PATTERN','characterType':'COLORATION','distortionType':'ALGORITHM','drive':'DRIVE','distortionMix':'MIX','delaySeconds':'TIME','chorusRateHz':'RATE','chorusDepthMs':'DEPTH','chorusMix':'MIX','reverbSize':'SIZE','reverbDamping':'DAMPING','reverbMix':'MIX'}
     if key in aliases:return aliases[key]
     import re
     key=re.sub(r'^(reverb|chorus|delay|distortion|atomizer|eq)', '', key)
@@ -505,10 +505,6 @@ def build(c):
         else:
             legacy_groups=FX_STAGES[page['fx_stage']] if kind=='effectpanels' else [FX_FILTER_BANK]
             titles=[title for title,_ in legacy_groups]
-        if kind=='effectpanels':
-            enable=byid['effects.expanded']
-            custom(enable,'Expanded FX',[c.label('caption','EXPANDED FX','0 0 148 15',11,'ffb8bac0',align='horizontallyCentred verticallyCentred'),ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),'24 16 100 48','Yes','Show','Always')],'906 4 148 64',ui.control_actions('knob overlay'),define_here=page['fx_stage']==0)
-            add(enable,906,4,148,64,'fxenable');mapq(16,enable);c.rects.append('906 4 148 64')
         serial=0;effect_definitions=set()
         for group,title in enumerate(titles):
             panel_width=(604 if len(titles)==2 else 1232) if native_groups else (400 if kind=='effectpanels' else 1232)
@@ -695,9 +691,6 @@ def render(c):
             middle=y+slot['h']/2
             d.text((x+(w-26)/2,middle),c.value(p),font=c.font(slot['value_size']),fill=WHITE,anchor='mm')
             d.text((x+w-15,middle),'v',font=c.font(16),fill=WHITE,anchor='mm')
-        elif style=='fxenable':
-            d.text((x+74,y+7),'EXPANDED FX',font=c.font(11),fill=MUTED,anchor='mm')
-            paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+24,y+16)
         elif style=='fxswitch':
             paste(im,FX_SWITCH_ON if p['default'] else FX_SWITCH_OFF,x,y)
         elif style=='fxmini':

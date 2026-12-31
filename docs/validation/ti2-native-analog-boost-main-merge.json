@@ -1,0 +1,108 @@
+{
+  "format": 1,
+  "feature_commit": "3d5117504bc7106219dd645957ebff97f9e24862",
+  "integrated_main": "4726417747509155311c874680bb7bd927ada67c",
+  "overall_ti2_native_mapping_complete": false,
+  "changes": [
+    "Preserve expanded MPC default, version143, current editor and native distortion/EQ/Phaser dispatch",
+    "Dispatch recovered Character0 after part delay/reverb in both FX profiles, before optional Atomizer",
+    "Exclude generic Character0 and legacy grid from native expanded processing",
+    "Preserve6500 existing canonical identities, append3 storage fields,2072 advertised slots"
+  ],
+  "verification": {
+    "native_ubsan": true,
+    "native_original_resource": true,
+    "ordinary_and_expanded_ordering": true,
+    "imported_and_authored_routes": true,
+    "zero_allocation_service": true,
+    "mpc_full": true,
+    "mpc_compact": true,
+    "skin_tests": 41,
+    "cli": true,
+    "source_cli_tests": 6,
+    "desktop_universal": [
+      "arm64",
+      "x86_64"
+    ],
+    "steinberg_validator": true,
+    "hosted_core_and_eq_rates": [
+      44100,
+      48000,
+      96000
+    ],
+    "strict_frontend_audit_exit": 1
+  },
+  "profile_difference": {
+    "ordinary_expanded_dry_equal": false,
+    "diagnosis": "Full-chain difference survives Analog Boost Amount0 with no Analog Boost resource. Inactive native guard is an exact pass-through. Per-profile block splitting and wet/dry checks pass; cross-profile full-chain equivalence remains unqualified.",
+    "failed_assertion_retained": true,
+    "no_fitted_gain_or_delay": true
+  },
+  "remaining_audit": {
+    "mpc_parameter_count": 535,
+    "mpc_status_counts": {
+      "legacy_or_virion_control": 18,
+      "native_coordinate_and_processor_guard": 25,
+      "unverified": 481,
+      "exact_coordinate_only_backend_not_qualified": 11
+    },
+    "desktop_count": 84,
+    "desktop_status_counts": {
+      "legacy_or_virion_control": 8,
+      "unverified": 64,
+      "native_coordinate_and_processor_guard": 12
+    }
+  },
+  "scope_limits": [
+    "Original MAIN/control/selector lifecycle remains unqualified",
+    "Full native mapping and full-patch sonic parity remain incomplete",
+    "Hosted desktop cohort exercises core/EQ; native Analog Boost Content loading is checked separately in the shared native test",
+    "No full EDM catalog, installed-plugin, hardware or performance qualification"
+  ],
+  "evidence_receipt_sha256": {
+    "native_ubsan": "6da0e49f3ff054471814100b511713b1301bf82d24e60c4f9b706b566af49488",
+    "schema": "17a753bd9dc3a8b2dee021ee9409c90892373f69ba95ed5ae635d88b4c8271d5",
+    "mpc_and_skins": "b69d6a3811a72780f044bffd8061a247dbf3284ead4e61873b9b3f4c307c55a9",
+    "cli": "85a4f8407947b69db39a6ba29868730dd9efffafc297f16d36e83c5905b7c887",
+    "desktop": "d8750f99c88d8efeac68380679690e2b795c3c2d38b21672a0fff9922b86f6fd"
+  },
+  "owned_workspaces_removed": true,
+  "private_resources_not_published": true,
+  "source_sha256": {
+    "Makefile": "3ceb10e72818b8ace41dc974ae2a7cac924dfa5c0c8d535ceb6b4cd80c2d8ea8",
+    "desktop/CMakeLists.txt": "2ec8a0fa2bb3bec6343f61ae663063fea733740c9cd3bfdbe0252ea54d0a3350",
+    "desktop/DesktopContent.hpp": "a41973aa80c594b5ebf10649cc534c4c7816d08d380703612674ebdc3138cee5",
+    "desktop/README.md": "df8db6e03d845082be9bd0df4f70a3fcc9b867e26746737cfb1ee00295190722",
+    "docs/RUNTIME_DSP.md": "342ae2543b6505ae696d0286255526e02b18132e7afe2204c47b9cdab842d995",
+    "docs/build.md": "a3f5304c25d7845878f7b7a7c2aca3a0ddf3c97fdf5c5e0d69ee119164ebc688",
+    "docs/research/ti2-analog-boost-integration.md": "70175bf152f79438e1bad387229cdcd9cc5c10fec1182e12e22ce7ff8ae67915",
+    "docs/research/ti2-native-control-mapping.md": "b5f64abb4d012840be518f726d944a9dabbce466adfd125ef5e2cb6d2b4417a6",
+    "docs/validation/ti2-native-analog-boost.json": "40c0b496cf884d0ac69b9d70c3aabc85629c6d7291ee1a58d88cd35f20269f7c",
+    "include/virion/effects.hpp": "4e2e017ffc935aa55754eccc33cb9cb997c921c4858c2bcb99acc48221f898eb",
+    "include/virion/engine.hpp": "8e060f6ac111ff356c82e1725d60be333a7a32c2f24e5b258dceeca9d8c5ce93",
+    "include/virion/extended_effects.hpp": "c7fa1df27685a896cb92dfd0ae8d2915dcdf92bfd9a1e8bf7e00eaa290e1b4f9",
+    "include/virion/patch.hpp": "819543f3887045c39dae8ef351ab67b4f97fcebc2033b64d8721299e67a194ea",
+    "include/virion/patch_equal.hpp": "e024b65b4bd8d1e43d9a779f7c7bdde7a24db634cee851327ca370769ad95881",
+    "include/virion/preset_io.hpp": "1f0cc1952bbd517774ee453783de2599fb12f9a53fb59607d4487eb0c7d3745f",
+    "include/virion/ti2_analog_boost_runtime.hpp": "9f7d75105d09bf6b985e718106afda202b2391229481a96b7e26e7c5086069fc",
+    "include/virion/ti2_character_parameters.hpp": "6e84cd909de2f8e6184a3889d010b1348ff4a02c32dc69ca3a92c6c2f7530b36",
+    "include/virion/ti2_character_settings.hpp": "d9d8f41cf465a884d282b2f7298a207c4e9fc156ba346e72fa026ce4bfa7f485",
+    "include/virion/ti2_live_parameter_bindings.hpp": "2025192bbbdcf9cd5535122671d200b417f8b5ac555af8aa0b1b5f1f09327dc1",
+    "include/virion/virus_import.hpp": "0a05bb0ead31ebddb7bafb0a5045013daaab0868db97b6b33d5f68b509207b97",
+    "mpc/Virion/parameters.json": "a06eee8504add5e7034ccb7c421631662224f16440c764196bc1106124f0bc4c",
+    "mpc/Virion/skins/TUI.json": "370b54cb3933cbe364c4a9a05271c98edb986981c9917a628116467fe56f6b59",
+    "mpc/Virion/src/Parameters.hpp": "a1b646f87ee36a8a3e99e5673de39b47df18e4a602b29e35157a255c23f6a0fa",
+    "mpc/Virion/src/PatchComplexity.hpp": "84841a088463dcb515c12f70252bf332fc13cc9b2f6683168ef867447c557273",
+    "mpc/Virion/src/Virion.cpp": "a3087acbaef0dedba5c926d1a95f5cb6f4e2668e5258f6e2db838113e9337b10",
+    "research/check_analog_boost_word.py": "3f694be5ea7c23ab7adb49889c1452099acb73a5815ae2b3b7e7be56fdc4b1bc",
+    "research/extract_analog_boost_word.py": "ea5dd58f78a2e1c2f9f015a3d8aa9d2b6f6bb5f96961c6170ba725e2d2133d7b",
+    "scripts/build_mpc.py": "d1b348dcbaf2e9caea62cf9262505d2ef1a7f1aced0959eb44cf0ae5055fb6b1",
+    "scripts/configure_mpc.py": "527c91561d7be0107dde9a90cf7e74802c2102afb66a52dcb71d5c70049e0b8b",
+    "scripts/render_sequence.cpp": "ba9bf53445a1c59030e81e57a37c7425a623064a45e0d4db476c77340c418e5c",
+    "tests/cli_test.py": "3180622d2aaebd547328bf000598afe78e23707ebc6ea0875ef1914982eedaae",
+    "tests/mpc_adapter_test.cpp": "b5d153e706ffe828056da4640a5d2c03a70c2b2d410067d8bacbdcaf2d94e931",
+    "tests/ti2_analog_boost_runtime_test.cpp": "32d6acffc750aa71f65572cd54e1cbd394bf9bc3c801627fdfdebc5a4ad24a4d",
+    "tests/ti2_live_parameter_bindings_test.cpp": "0b1d7d997a0d4a10ae3bdea9fcf10be65de2ab745e3f24a1793c909736715b59",
+    "tests/virus_import_test.cpp": "1dce9fe1222c2c07abd7a9d3bb1eab96090ebb63988617b2d400cde28de87556"
+  }
+}

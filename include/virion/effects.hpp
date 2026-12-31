@@ -29,7 +29,7 @@ public:
             // rounding and saturation remain audio-only operations. Missing
             // native resources never select the legacy coefficient designer.
             std::array<ExtendedEffects::EqualizerSection,3> bands{};
-            if(!tables || !tables->valid() || rate!=48000. || settings.expanded)return bands;
+            if(!tables || !tables->valid() || rate!=48000.)return bands;
             ti2::equalizer::State state{};
             state.X(0x37)=state.Y(0x37)=state.Y(0x3d)=0x400000;
             ti2::classic_eq_phaser::WriteJournal writes;
@@ -68,7 +68,7 @@ public:
     bool ti2PhaserAllocated()const noexcept {return phaser_.allocated();}
     bool setTI2EqualizerTables(const ti2::equalizer::Tables* tables)noexcept {
         if(!equalizer_.setTables(tables))return false;
-        equalizer_.setBase(baseSettings_,expanded_,researchModels_);
+        equalizer_.setBase(baseSettings_,researchModels_);
         equalizer_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & eqModule)!=0);
         return true;
     }
@@ -141,6 +141,8 @@ public:
         const bool equalizerWasAdmitted=equalizerAdmitted();
         const bool rotaryWasSelected=usesTIRotary();
         const bool staticPhaserWasAdmitted=staticPhaserProfile_;
+        const bool originalPhaserWasSelected=baseSettings_.ti2PhaserRawValid;
+        const bool originalEqualizerWasSelected=baseSettings_.ti2EqualizerRawValid;
         baseSettings_ = sanitized(settings);
         importedTI_=importedTI;
         staticPhaserProfile_=importedTI_ && !baseSettings_.expanded &&
@@ -159,28 +161,38 @@ public:
         // The alternate processor topology owns different rings. Explicitly
         // changing it must not leave a dormant tail that reappears later.
         if(expanded_!=baseSettings_.expanded)reset();
+        else if(expanded_) {
+            if(originalPhaserWasSelected!=baseSettings_.ti2PhaserRawValid) {
+                extended_.resetModule(EffectModule::phaser);
+                phaser_.reset();
+            }
+            if(originalEqualizerWasSelected!=baseSettings_.ti2EqualizerRawValid) {
+                extended_.resetModule(EffectModule::equalizer);
+                equalizer_.reset();
+            }
+        }
         expanded_ = baseSettings_.expanded;
         if(rotaryWasSelected!=usesTIRotary()) {
             extended_.resetModule(EffectModule::chorus);
             resetChorus();
         }
-        // Supported imported selectors have their own transfers. The broad
-        // research profile is independent of this already implemented slot.
-        // Unsupported selectors still select the existing generic fallback.
-        tiDistortion_.configure(importedTI && !expanded_ ? baseSettings_.distortionType : 0u,
-                                baseSettings_.distortionHighCutHz,importedTI && !expanded_ && !researchModels_,
+        // The selector owns the transfer. Patch provenance and FX profile
+        // only determine the surrounding insert order and legacy fallback.
+        tiDistortion_.configure(baseSettings_.distortionType,
+                                baseSettings_.distortionHighCutHz,true,
                                 baseSettings_.distortionTone,baseSettings_.distortionTreble,
-                                baseSettings_.ti2DistortionQualityValid?baseSettings_.ti2DistortionQualityRaw:-1.);
+                                baseSettings_.ti2DistortionQualityValid?baseSettings_.ti2DistortionQualityRaw:
+                                    EffectsSettings{}.ti2DistortionQualityRaw);
         const auto effective = modulatedSettings();
         phaser_.setBase(baseSettings_,expanded_,researchModels_);
         phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0);
-        equalizer_.setBase(baseSettings_,expanded_,researchModels_);
+        equalizer_.setBase(baseSettings_,researchModels_);
         equalizer_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & eqModule)!=0);
         extended_.setTIEqualizerProfile(importedTI_&&!expanded_);
-        extended_.setTICharacterProfile(importedTI_&&!expanded_);
+        extended_.setTICharacterProfile(importedTI_&&(!expanded_||!researchModels_));
         // Original-output controls verify the independent post-Distortion
         // Cabinet for every selector, separately from each shaper's fidelity.
-        extended_.setTICabinetProfile(importedTI_ && !expanded_ && !researchModels_ &&
+        extended_.setTICabinetProfile(importedTI_ && !researchModels_ &&
                                      baseSettings_.characterType==8);
         extended_.setTIVariSlopeProfile(importedTI_&&!expanded_&&!researchModels_);
         extended_.setTICarrierFilterBankProfile(importedTI_&&!expanded_&&!researchModels_);
@@ -254,10 +266,17 @@ public:
 private:
     Stereo processEqualizer(Stereo input)noexcept {
         if(!baseSettings_.ti2EqualizerRawValid)return extended_.processTIEqualizer(input);
+        return processRecoveredEqualizer(input).value_or(Stereo{});
+    }
+    std::optional<Stereo> processRecoveredEqualizer(Stereo input)noexcept {
         const auto output=equalizer_.process(input);
-        if(!output)return {}; // Rejected native resource/coordinate; no alternate DSP.
         if(equalizer_.wetWork())recordWetWork(EffectModule::equalizer);
-        return *output;
+        return output;
+    }
+    std::optional<Stereo> processRecoveredPhaser(Stereo input)noexcept {
+        const auto output=phaser_.process(input);
+        if(phaser_.wetWork())recordWetWork(EffectModule::phaser);
+        return output;
     }
     template<class ValueAt>
     void applyTIMatrixValues(ValueAt valueAt) {
@@ -452,23 +471,33 @@ public:
     }
     template <typename BusHighpass>
     Stereo process(Stereo input, BusHighpass busHighpass, double postDistortionGain = 1.0) {
-        // Engine admission rejects this combination atomically. Direct
-        // Effects callers must not route an authored native EQ through the
-        // alternate topology merely by bypassing that admission endpoint.
-        if(expanded_ && baseSettings_.ti2EqualizerRawValid && equalizer_.requiresOriginalProcessing())return {};
         if(baseSettings_.ti2PhaserRawValid && phaser_.requiresOriginalProcessing() && !phaser_.eligible())return {};
         if(nativeAnalogBoost_.requiresOriginalProcessing() &&
            (!nativeAnalogBoost_.eligible()||!nativeAnalogBoost_.resource()))return {};
-        if (expanded_) return extended_.process(busHighpass(input));
+        if(expanded_) {
+            const bool originalInserts=importedTI_&&!researchModels_;
+            return extended_.process(originalInserts?input:busHighpass(input),
+                [this,&busHighpass,originalInserts](Stereo signal) {
+                    return processExpandedInserts(signal,busHighpass,originalInserts);
+                },
+                [this,postDistortionGain](Stereo signal) {
+                    const auto colored=baseSettings_.ti2CharacterRawValid?signal:analogBoost_.process(signal);
+                    return Stereo{colored.left*postDistortionGain,colored.right*postDistortionGain};
+                },
+                [this](Stereo signal)->std::optional<Stereo>{
+                    if(!baseSettings_.ti2PhaserRawValid)return extended_.processTIPhaser(signal);
+                    if(!phaser_.requiresOriginalProcessing())return signal;
+                    return processRecoveredPhaser(signal);
+                },originalInserts,originalInserts&&legacySendCurve_,
+                [this](Stereo signal){return processNativeAnalogBoost(signal);});
+        }
+
         std::array<double, controlCount> c{};
         for (std::size_t i = 0; i < c.size(); ++i) c[i] = controls_[i].next();
         const auto distortionType = baseSettings_.distortionType;
         // The qualified zero-Drive Fold null shares the dry EQ and output
         // high-pass path. A nonzero Mix alone does not admit this insert.
-        const bool neutralFold = importedTI_ && !researchModels_ && c[drive] == 1.0 &&
-            (distortionType == 14 || distortionType == 15 || distortionType == 17) &&
-            baseSettings_.distortionHighCutHz == 20. && baseSettings_.distortionTreble == 0. &&
-            baseSettings_.distortionTone == 0.;
+        const bool neutralFold = neutralFoldControls(baseSettings_,c[drive]);
         const bool distortion = admit(EffectModule::distortion, baseSettings_.distortionEnabled &&
             distortionType && c[distortionMix] > 0.0 && !neutralFold);
         const bool equalizer=equalizerAdmitted();
@@ -477,7 +506,7 @@ public:
         const bool carrierBank=extended_.usesTICarrierFilterBank();
         const bool wetCarrierBank=carrierBank && baseSettings_.filterBankEnabled && baseSettings_.filterBankMix>0;
         const bool equalizerAfterCarrier=equalizer && wetCarrierBank;
-        // The imported Wave Shaper generates harmonics before the EQ bands.
+        // Wave Shaper generates harmonics before the EQ bands.
         const bool equalizerAfterShaper=equalizer && distortion && tiDistortion_.waveShaper() && !equalizerAfterCarrier;
         // Original Rectifier and Triangle Fold are processed at EQ ingress; their
         // boosted EQ output then reaches the common signed-word high-pass.
@@ -505,23 +534,8 @@ public:
         if(eqBeforeHighpass)result=busHighpass(result);
         if (distortion&&tiDistortion_.enabled()) {
             if (!rateBeforeHighpass && !shifterBeforeOldRate) result = processTIDistortion(result, c[drive], c[distortionMix]);
-        } else if (distortion && !(importedTI_ && c[drive]==1.0 &&
-                   (distortionType==18 || distortionType==19))) {
-            // New TI reducers branch around their entire wet processor at
-            // raw Drive zero. The normalized generic tanh is not a dry null.
-            // The observed smoothed drive changes only while this control moves.
-            // Retain the original tanh expression and do not skip smoother steps.
-            if(!normalizationValid_ || normalizationDrive_!=c[drive] ||
-               std::signbit(normalizationDrive_)!=std::signbit(c[drive])) {
-                normalizationDrive_=c[drive];normalization_=std::tanh(c[drive]);normalizationValid_=true;
-            }
-            const double normal=normalization_;
-            // Preserve imported carriers and already-correct Legacy consumers.
-            const auto weight=importedTI_ && !researchModels_ &&
-                (baseSettings_.distortionType==6 || baseSettings_.distortionType==18)
-                ? ti2::LegacyDistortion::mixWeight(c[distortionMix]) : c[distortionMix];
-            result.left = blend(result.left, std::tanh(c[drive] * result.left) / normal, weight);
-            result.right = blend(result.right, std::tanh(c[drive] * result.right) / normal, weight);
+        } else if (distortion) {
+            result=processFallbackDistortion(result,c[drive],c[distortionMix],distortionType);
         }
         if(overdriveBeforeHighpass)result=busHighpass(result);
         if(equalizerAfterNonlinearInsert)result=busHighpass(processEqualizer(result));
@@ -565,9 +579,8 @@ public:
             phase_ += c[chorusRate] / rate_;
             if (phase_ >= 1.0) phase_ -= 1.0;
         }
-        if(const auto native=phaser_.process(result)) {
+        if(const auto native=processRecoveredPhaser(result)) {
             result=*native;
-            if(phaser_.wetWork())recordWetWork(EffectModule::phaser);
         } else if(baseSettings_.ti2PhaserRawValid && phaser_.requiresOriginalProcessing()) {
             return {}; // An invalid original vector must not emit dry substitute audio.
         } else if(!baseSettings_.ti2PhaserRawValid && (importedTI_ || researchModels_ || (legacyModules_ & phaserModule))) {
@@ -703,9 +716,55 @@ private:
         if(output&&nativeAnalogBoost_.owner().active())recordWetWork(EffectModule::character);
         return output?*output:Stereo{};
     }
+    static bool neutralFoldControls(const EffectsSettings& fx,double drive) noexcept {
+        return drive==1.&&(fx.distortionType==14||fx.distortionType==15||fx.distortionType==17)&&
+            fx.distortionHighCutHz==20.&&fx.distortionTreble==0.&&fx.distortionTone==0.;
+    }
+    static bool neutralReducerControls(unsigned type,double drive) noexcept {
+        return drive==1.&&(type==18||type==19);
+    }
+    Stereo processFallbackDistortion(Stereo input,double drive,double mix,unsigned type) {
+        if(neutralReducerControls(type,drive))return input;
+        if(!normalizationValid_ || normalizationDrive_!=drive ||
+           std::signbit(normalizationDrive_)!=std::signbit(drive)) {
+            normalizationDrive_=drive;normalization_=std::tanh(drive);normalizationValid_=true;
+        }
+        const auto weight=importedTI_ && !researchModels_ && (type==6||type==18)
+            ? ti2::LegacyDistortion::mixWeight(mix) : mix;
+        return {blend(input.left,std::tanh(drive*input.left)/normalization_,weight),
+                blend(input.right,std::tanh(drive*input.right)/normalization_,weight)};
+    }
+    template<class BusHighpass>
+    std::optional<Stereo> processExpandedInserts(Stereo input,BusHighpass& busHighpass,bool originalInserts) {
+        const auto& fx=extended_.settings();
+        const bool hasTITransfer=tiDistortion_.enabled();
+        const bool neutralFold=neutralFoldControls(fx,fx.drive);
+        const bool distortion=admit(EffectModule::distortion,(originalInserts||hasTITransfer)&&
+            fx.distortionEnabled&&fx.distortionType&&fx.distortionMix>0&&!neutralFold);
+        const bool recovered=distortion&&hasTITransfer;
+        const bool nativeEq=baseSettings_.ti2EqualizerRawValid;
+        const bool nonlinearEqIngress=originalInserts&&recovered&&(fx.distortionType==7||fx.distortionType==16)&&
+            nativeEq&&equalizer_.hasWetControls();
+        const bool distortionBeforeHighpass=originalInserts&&recovered&&tiDistortion_.precedesOutputHighpass();
+        const bool eqBeforeHighpass=originalInserts&&nativeEq&&(!distortion||nonlinearEqIngress);
+        if(distortion)recordWetWork(EffectModule::distortion);
+        if(nonlinearEqIngress)input=processTIDistortion(input,fx.drive,fx.distortionMix);
+        if(originalInserts&&!eqBeforeHighpass&&!distortionBeforeHighpass)input=busHighpass(input);
+        auto signal=nativeEq?processRecoveredEqualizer(input):std::optional<Stereo>{extended_.processTIEqualizer(input)};
+        if(!signal)return {};
+        if(distortion&&!nonlinearEqIngress) {
+            *signal=recovered?processTIDistortion(*signal,fx.drive,fx.distortionMix):
+                processFallbackDistortion(*signal,fx.drive,fx.distortionMix,fx.distortionType);
+        }
+        if(eqBeforeHighpass||distortionBeforeHighpass)*signal=busHighpass(*signal);
+        if(!originalInserts)*signal=extended_.processDistortion(*signal,!hasTITransfer&&!neutralFold&&
+            !neutralReducerControls(fx.distortionType,fx.drive));
+        return signal;
+    }
     void configureAnalogBoost() noexcept {
-        nativeAnalogBoost_.setBase(baseSettings_,expanded_,researchModels_);
-        analogBoost_.configure(!baseSettings_.ti2CharacterRawValid&&importedTI_&&!expanded_&&!researchModels_&&
+        nativeAnalogBoost_.setBase(baseSettings_,researchModels_);
+        analogBoost_.configure(!baseSettings_.ti2CharacterRawValid&&importedTI_&&!researchModels_&&
+
                                baseSettings_.characterEnabled&&baseSettings_.characterType==0,
                                rate_,baseSettings_.characterAmount,baseSettings_.characterTuneHz);
     }

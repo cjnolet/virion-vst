@@ -4797,7 +4797,7 @@ inline void declareParameters(mpc::Plugin& plugin) {
     {auto p=mpc::intParam("hyper2.density","Osc 3 Hypersaw Density",0,127,0,"");p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("hyper2.spread","Osc 3 Hypersaw Spread",0,127,0,"");p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("hyper2.sync","Osc 3 Hypersaw Sync",0,127,0,"");p.automatable=false;plugin.addParam(p);}
-    plugin.addParam(mpc::boolParam("effects.expanded","Expanded",false));
+    plugin.addParam(mpc::boolParam("effects.expanded","Expanded",true));
     plugin.addParam(mpc::intParam("effects.chorusType","Chorus Type",0.0,6.0,1,""));
     plugin.addParam(mpc::intParam("effects.chorusWaveform","Chorus Waveform",0.0,5.0,0,""));
     plugin.addParam(mpc::floatParam("effects.chorusDelayMs","Chorus Delay Ms",0.05,40.0,12,"ms",2,1));

@@ -245,7 +245,7 @@ public:
         const bool selected=patch.effects.ti2CharacterRawValid&&patch.effects.characterType==0;
         if(!selected||(!ti2::character::analogBoostRequired(patch.effects)&&!effects_.ti2AnalogBoostStarted()))return true;
         return effects_.ti2AnalogBoostWordResource()&&(sampleRate_==44100.||sampleRate_==48000.)&&
-            !patch.effects.expanded&&!effects_.ti2ResearchModels();
+            !effects_.ti2ResearchModels();
     }
     bool setTI2PhaserTables(const ti2_phaser::words::Tables* tables) noexcept {
         if(activeVoices() || (!tables && (ti2_phaser::required(patch_) ||
@@ -256,7 +256,7 @@ public:
     bool supportsTI2Phaser(const Patch& patch)const noexcept {
         const bool running=patch.effects.ti2PhaserRawValid && effects_.ti2PhaserAllocated();
         return !(ti2_phaser::required(patch)||running) || (effects_.hasTI2PhaserTables() &&
-            sampleRate_==48000. && !patch.effects.expanded && !effects_.ti2ResearchModels());
+            sampleRate_==48000. && !effects_.ti2ResearchModels());
     }
     bool setTI2EqualizerTables(const ti2::equalizer::Tables* tables)noexcept {
         if(activeVoices() || (!tables && (ti2::equalizer::required(patch_) ||
@@ -266,7 +266,7 @@ public:
     bool supportsTI2Equalizer(const Patch& patch)const noexcept {
         if(!patch.effects.ti2EqualizerRawValid)return true;
         if(!ti2::equalizer::required(patch) && !effects_.ti2EqualizerStarted())return true;
-        return sampleRate_==48000. && !patch.effects.expanded && !effects_.ti2ResearchModels() &&
+        return sampleRate_==48000. && !effects_.ti2ResearchModels() &&
             effects_.hasTI2EqualizerTables() && effects_.supportsTI2Equalizer(patch.effects);
     }
     bool hasTI2AmplitudeVelocityResource() const noexcept {

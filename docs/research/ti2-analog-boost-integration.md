@@ -37,8 +37,9 @@ packaging uses the flag of the same name. The old `--ti2-analog-boost` grid is
 an explicit legacy resource and cannot satisfy native admission. Nothing runs
 firmware in production.
 
-Native wet playback requires this resource,44100 or48000 Hz, and the ordinary
-effect profile. Incompatible patch/profile/rate edits preserve the active
+Native wet playback requires this resource,44100 or48000 Hz, and a supported
+effect profile. Ordinary and expanded buses dispatch the same recovered owner;
+the research profile remains unsupported. Incompatible patch/profile/rate edits preserve the active
 patch. Resources cannot be removed while a native owner is retained. Direct
 Effects callers fail closed instead of returning dry audio or another model.
 A fresh Amount0 owner can remain dry without the resource. MPC and desktop use
@@ -63,7 +64,7 @@ These are component comparisons, not full-preset or hardware measurements.
 Native tests cover all256 Amount/Tune input positions, original bytes, sparse
 and dense state, legacy migration, incomplete/invalid state rejection, both
 native rates, histories, reset/copy, callback partitions, worker resources,
-effect ordering, bypass metadata, allocation-free service and atomic admission.
+effect ordering in both buses, bypass metadata, allocation-free service and atomic admission.
 CLI tests cover actual resource loading, audible wet/dry distinction, split
 blocks, missing/malformed resources, profiles, rates and output preservation.
 The desktop Content-loader test independently checks the resource filename,
@@ -83,3 +84,16 @@ renders and test bundles are disposable and are removed after each run.
 The strict frontend audit continues to fail. Character's selector and two raw
 coordinates are exact bindings, but their complete mode/lifecycle/backend
 contract remains unqualified. See the [remaining native mapping work](ti2-native-control-mapping.md).
+
+
+## Main integration
+
+The merge preserves main's expanded MPC effect default and native distortion,
+EQ and Phaser dispatch. Expanded FX skips its generic Character0 transfer for
+native raw controls and invokes the recovered owner after part delay/reverb,
+before the optional Atomizer extension. The legacy grid is excluded from that
+native route. Ordinary/expanded ordering and both imported/authored settings
+are checked against the same final native processor. The earlier validation
+receipt describes the pre-merge profile contract; the
+[main integration receipt](../validation/ti2-native-analog-boost-main-merge.json)
+records the combined sources and checks.

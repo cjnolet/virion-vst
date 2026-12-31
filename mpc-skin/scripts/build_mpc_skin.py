@@ -248,6 +248,7 @@ def build_pages(parameters,*,native_tabs=False):
     mix=mixer+['noiseLevel','unison']
     filters=['cutoffHz','resonanceQ','cutoff2Hz','resonance2Q']
     interpolation_switches={f'wavetable{osc}.interpolate' for osc in range(3)}
+    used.add(table['effects.expanded'])  # Retain existing project and automation bindings.
     used.update(table[key] for key in ('gain','project.masterVolume'))  # Settings or legacy header levels.
     used.update(table[key] for key in mpc_pitch_bend_settings.PARAMETERS)
     if native_tabs:
@@ -321,7 +322,7 @@ def build_pages(parameters,*,native_tabs=False):
         for stage in range(3):native_fx_page(stage)
     else:
         for stage,groups in enumerate(mpc_extra_panels.FX_STAGES):
-            page('FX',f'STEP {stage+1} / 2', ['effects.expanded']+['effects.'+key for _,keys in groups for key in keys],'effectpanels')
+            page('FX',f'STEP {stage+1} / 2',['effects.'+key for _,keys in groups for key in keys],'effectpanels')
             pages[-1]['fx_stage']=stage
         page('FX','FX FILTER BANK',['effects.'+key for key in mpc_extra_panels.FX_FILTER_BANK[1]],'effectbank')
     arp_settings=list(mpc_extra_panels.ARP_SETTINGS)

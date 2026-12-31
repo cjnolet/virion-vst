@@ -9,6 +9,7 @@
 #include "ti2_filterbank_carrier.hpp"
 #include "ti2_vari_slope.hpp"
 #include <complex>
+#include <optional>
 
 namespace virion {
 // Native processors. Firmware selector/profile data is separate from proof of
@@ -129,7 +130,7 @@ public:
     // Copy the table for both return paths. Expanded Effects remains an
     // independent comparison option.
     void setTI2SendCurve(const std::array<std::int32_t,33>* sustain, bool expanded){
-        sendCurve_=sustain!=nullptr && expanded;if(sustain)sendSustain_=*sustain;
+        hasSendCurve_=sustain!=nullptr;sendCurve_=hasSendCurve_&&expanded;if(sustain)sendSustain_=*sustain;
         delaySendMix_=-1.;
         configureSendWeights();
     }
@@ -353,32 +354,67 @@ public:
         for(auto& channel:cabinet_)for(auto& filter:channel)filter.reset();
         low_={};distLow_={};chorusLow_={};delayLow_={};characterLow_={};distPrevious_={};rateHeld_={};rateCounter_={};chorusFeedback_={};phaserState_={};phaserPrevious_={};bankLow_={};bankBand_={};bankPole_={};hilbertHistory_={};reverbDamp_={};reverbLast_={};delayPrevious_={delayL_,delayR_};atomizerWrites_=atomizerStart_=0;atomizerPhase_=0;atomizerAnchored_=false;phase_=delayPhase_=ringPhase_=phaserPhase_=0;sample_=0;noise_=0x68127531;activeModules_=0;
     }
+    Stereo processDistortion(Stereo input,bool usePortableTransfer=true) {
+        const auto& s=settings_;
+        if(!admit(EffectModule::distortion,usePortableTransfer&&s.distortionEnabled&&s.distortionType&&s.distortionMix>0))return input;
+        recordWetWork(EffectModule::distortion);
+        std::array<double,2> x{{input.left,input.right}};
+        for(unsigned c=0;c<2;++c) {
+            const double dry=x[c];
+            double wet=0;
+            const unsigned quality=s.distortionQuality;
+            for(unsigned n=0;n<quality;++n)wet+=distort(distPrevious_[c]+(dry-distPrevious_[c])*(n+1)/quality,c);
+            distPrevious_[c]=dry;wet/=quality;
+            low_[c]+=.05*(dry-low_[c]);wet+=s.distortionTreble*(dry-low_[c]);
+            x[c]=blend(dry,distTone_[c].process(wet),s.distortionMix);
+        }
+        return {x[0],x[1]};
+    }
+    const EffectsSettings& settings() const noexcept {return settings_;}
     Stereo process(Stereo input){
-        // Conservative ownership: any processing may have written/advanced rings.
-        // Legacy Effects never enters this path, so its resets need not clear
-        // these still-pristine extended buffers. Scalar resets remain complete.
+        return process(input,
+            [this](Stereo signal)->std::optional<Stereo>{return processDistortion(processTIEqualizer(signal));},
+            [](Stereo signal){return signal;},
+            [this](Stereo signal)->std::optional<Stereo>{return processTIPhaser(signal);});
+    }
+    template<class InsertStage,class PostInsertStage,class PhaserStage>
+    Stereo process(Stereo input,InsertStage inserts,PostInsertStage postInsert,PhaserStage phaserStage,
+                   bool imported=false,bool importedSend=false){
+        return process(input,inserts,postInsert,phaserStage,imported,importedSend,
+                       [](Stereo signal){return signal;});
+    }
+    template<class InsertStage,class PostInsertStage,class PhaserStage,class CharacterStage>
+    Stereo process(Stereo input,InsertStage inserts,PostInsertStage postInsert,PhaserStage phaserStage,
+                   bool imported,bool importedSend,CharacterStage characterStage){
+        // Native and portable inserts share the expanded time effects.
         delayStateDirty_=true;
         const auto& s=settings_;std::array<double,2> x{{input.left,input.right}};
-        const bool color=admit(EffectModule::character,characterActive());
-        const bool distortion=admit(EffectModule::distortion,s.distortionEnabled&&s.distortionType&&s.distortionMix>0);
+        // Native Character0 runs through the final part-stage callback below.
+        const bool color=admit(EffectModule::character,characterActive()&&!((tiCharacterProfile_||s.ti2CharacterRawValid)&&s.characterType==0));
+        const bool cabinet=color&&tiCabinetProfile_;
         if(color)recordWetWork(EffectModule::character);
-        if(distortion)recordWetWork(EffectModule::distortion);
-        for(unsigned c=0;c<2;++c){
-            double v=color?character(x[c],c):x[c];
-            v=equalize(v,c);
-            if(distortion){const double dry=v;double wet=0;
-                const unsigned quality=s.distortionQuality;for(unsigned n=0;n<quality;++n)wet+=distort(distPrevious_[c]+(v-distPrevious_[c])*(n+1)/quality,c);
-                distPrevious_[c]=v;wet/=quality;low_[c]+=.05*(v-low_[c]);wet+=s.distortionTreble*(v-low_[c]);wet=distTone_[c].process(wet);v=blend(dry,wet,s.distortionMix);}
-            x[c]=v;
-        }
+        if(color&&!cabinet)for(unsigned c=0;c<2;++c)x[c]=character(x[c],c);
+        const auto inserted=inserts({x[0],x[1]});
+        if(!inserted)return {};
+        x={inserted->left,inserted->right};
+        if(cabinet)for(unsigned c=0;c<2;++c)x[c]=character(x[c],c);
         if(color)widen(x);
+        const auto post=postInsert({x[0],x[1]});
+        x={post.left,post.right};
         x=filterBank(x);
         x=chorus(x,chorus_,phase_,s.chorusDepthMs,s.chorusMix);
-        x=phaser(x);
-        x=delay(x,delay_,sendCurve_,delayTime_,s.delayFeedback,s.delayMix);x=reverb(x);x=atomizer(x);
+        const auto phased=phaserStage({x[0],x[1]});
+        if(!phased)return {};
+        x={phased->left,phased->right};
+        const bool classicDelay=s.delayMode>=1&&s.delayMode<=5;
+        const bool classicDelaySend=sendCurve_||(importedSend&&classicDelay);
+        x=delay(x,delay_,classicDelaySend,delayTime_,s.delayFeedback,s.delayMix,imported&&classicDelay,imported);
+        x=reverb(x,importedSend);
+        const auto characterized=characterStage({x[0],x[1]});
+        x={characterized.left,characterized.right};
+        x=atomizer(x);
         if(active(EffectModule::chorus))phase_=fract(phase_+s.chorusRateHz/rate_);
         if(active(EffectModule::delay))delayPhase_=fract(delayPhase_+s.delayModRateHz/rate_);
-        if(active(EffectModule::phaser))phaserPhase_=fract(phaserPhase_+s.phaserRateHz/rate_);
         return {finite(x[0]),finite(x[1])};
     }
 private:
@@ -695,7 +731,7 @@ private:
         distortionPole_=.01+.4/settings_.drive;
     }
     void configureSendWeights(){
-        if(!sendCurve_)return;
+        if(!hasSendCurve_)return;
         delaySendMix_=settings_.delayMix;
         delaySend_=classicDelaySendWeights(delaySendMix_);
         reverbSend_=ti2::effectSendWeights(sendSustain_,settings_.reverbMix,false);
@@ -734,7 +770,7 @@ private:
         reverbLast_[c]=finite(wet);
         return wet;
     }
-    std::array<double,2> reverb(std::array<double,2> x){
+    std::array<double,2> reverb(std::array<double,2> x,bool importedSend=false){
         const auto& s=settings_;
         if(!admit(EffectModule::reverb,s.reverbEnabled&&s.reverbMode&&s.reverbMix>0))return x;
         recordWetWork(EffectModule::reverb);
@@ -744,7 +780,7 @@ private:
             for(unsigned i=0;i<2;++i){const double past=diffuser_[c][i].read(diffuserLengths_[c][i]),v=past-.5*wet[c];diffuser_[c][i].write(wet[c]+.5*v);wet[c]=v;}
             wet[c]=reverbOutput(wet[c],c);}
         if(!s.reverbMode)return x;
-        if(sendCurve_&&s.reverbMode==1)
+        if((sendCurve_||importedSend)&&s.reverbMode==1)
             return {x[0]*reverbSend_[0]+wet[0]*reverbSend_[1],x[1]*reverbSend_[0]+wet[1]*reverbSend_[1]};
         return {blend(x[0],wet[0],s.reverbMix),blend(x[1],wet[1],s.reverbMix)};
     }
@@ -783,7 +819,7 @@ private:
     std::array<std::int32_t,64> classicColorPairs_{};
     std::array<std::int32_t,2> classicColorRateOffsets_{};
     std::array<double,3> classicColorCoefficients_{};
-    bool sendCurve_=false,delayStateDirty_=false;std::array<std::int32_t,33> sendSustain_{};
+    bool hasSendCurve_=false,sendCurve_=false,delayStateDirty_=false;std::array<std::int32_t,33> sendSustain_{};
     std::array<double,2> delaySend_{},reverbSend_{};
     double delaySendMix_=0;
     std::uint64_t sample_=0,atomizerWrites_=0,atomizerStart_=0;double atomizerPhase_=0;std::uint32_t noise_=0x68127531;

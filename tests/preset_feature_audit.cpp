@@ -62,7 +62,9 @@ int main(int argc,char** argv) {
         out<<"{\"id\":"<<std::quoted(id)<<",\"group\":"<<std::quoted(group)<<",\"name\":"<<std::quoted(wire.name())<<",\"excluded\":"<<(skip?"true":"false");
         if(skip){++excluded;out<<"}\n";continue;}
         const auto raw=virion::canonicalTIParameterView(wire);
-        auto imported=virion::importVirusSingle(wire);const auto& patch=imported.patch;
+        auto imported=virion::importVirusSingle(wire);
+        imported.patch.effects.expanded=true;
+        const auto& patch=imported.patch;
         auto expected=valuesForPatch(patch);
         const int canonical=int(eligible++);
         expected[kBrowserCurrentIndex]=float(canonical);

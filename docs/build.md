@@ -77,7 +77,7 @@ The seven EQ editors use original 0–127 coordinates, with gain neutral at 64.
 Native wet EQ and possible Mid Gain receivers require `ti2-equalizer.bin` v1
 and a 48 kHz engine. The EQ bypass record does not disable native EQ; set its
 three gains to 64 to flatten it. Missing tables, unsupported rates, and
-expanded/research effect profiles reject native wet EQ. Desktop loads the
+the research effect profile reject native wet EQ. Expanded FX retains native EQ. Desktop loads the
 same resource and uses its 48 kHz core behind host-rate conversion. Old EQ
 automation in dB, Hz, or Q needs remapping. See the
 [native EQ contract](research/ti2-equalizer-integration.md).
@@ -87,7 +87,7 @@ Soft Knob destinations85/86. Native Analog Boost requires the private
 `ti2-analog-boost-word.bin` resource. Both wrappers load it; MPC and desktop
 select their 48 kHz core when it is available. The CLI accepts
 `--ti2-analog-boost-word /path/to/resource` at44100 or48000 Hz. Missing resources
-and incompatible profiles reject native wet playback. The old grid resource
+and the research profile reject native wet playback. Ordinary and expanded FX retain the native Analog Boost processor. The old grid resource
 does not satisfy this guard. Original Amount0 controls dry output independently
 of the legacy Character bypass record. Other Character processors, original
 owner allocation and full control scheduling remain unqualified. See the

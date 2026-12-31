@@ -24,13 +24,13 @@ public:
     }
     void prepare(double rate)noexcept {rate_=rate;reset();}
     void reset()noexcept {owner_={};index_=0;started_=false;}
-    void setBase(const EffectsSettings& fx,bool expanded,bool research)noexcept {
+    void setBase(const EffectsSettings& fx,bool research)noexcept {
         selected_=fx.ti2CharacterRawValid&&fx.characterType==0;
-        expanded_=expanded;research_=research;
+        research_=research;
         controls_={int(character::parameter(fx,0)*65536u),int(character::parameter(fx,1)*65536u)};
     }
     const Resources* resource()const noexcept{return resource_?&*resource_:nullptr;}
-    bool eligible()const noexcept{return (rate_==44100.||rate_==48000.)&&!expanded_&&!research_;}
+    bool eligible()const noexcept{return (rate_==44100.||rate_==48000.)&&!research_;}
     bool started()const noexcept{return started_;}
     bool requiresOriginalProcessing()const noexcept{return selected_&&(started_||controls_.amount!=0);}
     unsigned index()const noexcept{return index_;}
@@ -60,6 +60,6 @@ private:
     std::optional<Resources> resource_{};
     Owner owner_{};Controls controls_{};
     double rate_=48000.;unsigned index_=0;
-    bool selected_=false,expanded_=false,research_=false,started_=false;
+    bool selected_=false,research_=false,started_=false;
 };
 } // namespace virion::ti2::analog_boost_word

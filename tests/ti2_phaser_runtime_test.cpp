@@ -49,8 +49,8 @@ Audio render(const p::words::Tables& tables,virion::EffectsSettings settings) {
     check(runtime.allocated()&&runtime.phase()!=0,"Phaser allocates and clocks on the supplied bus");
     return result;
 }
-void bus(const p::words::Tables& tables) {
-    virion::Patch patch;patch.effects=fixture();
+Audio bus(const p::words::Tables& tables,bool expanded) {
+    virion::Patch patch;patch.effects=fixture();patch.effects.expanded=expanded;
     auto a=std::make_unique<virion::Engine>(),b=std::make_unique<virion::Engine>(),plain=std::make_unique<virion::Engine>();
     const auto eq=virion::test::equalizerFixture();
     for(auto* engine:{a.get(),b.get(),plain.get()})check(engine->setTI2EqualizerTables(&eq),"fixture's independently selected EQ has its own native resource");
@@ -72,10 +72,9 @@ void bus(const p::words::Tables& tables) {
     check(al!=dl || ar!=dr,"aggregate bus uses Phaser without a voice-activity guess");
     check(a->presetEffectWorkForAudit()[size_t(virion::EffectModule::phaser)]>0,"static Phaser records work without a matrix assignment");
     check(a->setPatch(dry),"allocated Phaser retains its native clock at original Mix0");
-    auto expandedDry=dry;expandedDry.effects.expanded=true;
-    check(!a->setPatch(expandedDry)&&virion::samePatch(a->patch(),dry),"expanded edit rejects a retained native Phaser atomically even at Mix0");
     check(!a->setTI2EffectResearchModels(true),"research edit rejects a retained native Phaser clock at Mix0");
     a->noteOn(60,100);check(!a->setTI2PhaserTables(nullptr),"active resource replacement is rejected");a->panic();
+    return {{std::vector<double>(al.begin(),al.end()),std::vector<double>(ar.begin(),ar.end())}};
 }
 }
 int main(int argc,char** argv) {
@@ -149,13 +148,22 @@ int main(int argc,char** argv) {
             virion::Effects direct;direct.prepare(48000);direct.setTI2PhaserTables(&tables);
             auto expanded=wet;expanded.expanded=true;
             direct.setSettings(expanded,120,true);
-            const auto rejected=direct.process({.125,-.0625});
-            check(rejected.left==0&&rejected.right==0,"direct native Phaser cannot enter expanded DSP");
+            p::Runtime oracle;oracle.setTables(&tables);oracle.prepare(48000);oracle.setBase(wet,false,false);
+            for(unsigned i=0;i<129;++i) {
+                const auto actual=direct.process(input(i));
+                const auto expected=oracle.process(input(i));
+                check(expected && actual.left==expected->left && actual.right==expected->right,
+                      "expanded Phaser uses the original processor at the insert slot");
+            }
+            direct.reset();
             check(p::setParameter(expanded,4,0),"expanded wake-up fixture starts at dry native Mix");
             direct.setTILegacyModules(modules);direct.setSettings(expanded,120,true);
             std::array<double,128> matrix{};matrix[102]=.25;direct.setTIMatrixModulation(matrix);
-            const auto rejectedModulation=direct.process({.125,-.0625});
-            check(rejectedModulation.left==0&&rejectedModulation.right==0,"direct native Phaser Mix modulation cannot select generic expanded DSP");
+            oracle.reset();oracle.setBase(expanded,false,false);oracle.setMatrix(matrix,true);
+            const auto actual=direct.process({.125,-.0625});
+            const auto expected=oracle.process({.125,-.0625});
+            check(expected && actual.left==expected->left && actual.right==expected->right,
+                  "expanded Phaser applies native Mix modulation to an initially dry insert");
         }
     }
     for(unsigned axis=0;axis<7;++axis) {
@@ -173,7 +181,13 @@ int main(int argc,char** argv) {
     for(unsigned i=0;i<128;++i){const auto x=input(i);const auto y=runtime.process(x);check(y&&y->left==x.left&&y->right==x.right,"allocated Mix0 emits exact dry");}
     check(runtime.phase()!=phase,"allocated Mix0 preserves a running clock");runtime.reset();check(!runtime.allocated()&&runtime.phase()==0,"explicit native reset starts a fresh phase0 instance");
     for(double rate:{44100.,96000.}) {runtime.prepare(rate);runtime.setBase(fixture(),false,false);check(!runtime.process({.1,-.2}),"native runtime rejects unsupported engine rates");}
-    runtime.prepare(48000);for(unsigned profile=0;profile<2;++profile){runtime.setBase(fixture(),profile==0,profile==1);check(!runtime.process({.1,-.2}),"native runtime rejects incompatible profiles");}
+    runtime.prepare(48000);runtime.setBase(fixture(),true,false);
+    check(bool(runtime.process({.1,-.2})),"expanded topology admits the original Phaser");
+    runtime.setBase(fixture(),true,true);
+    check(!runtime.process({.1,-.2}),"research topology cannot substitute for original controls");
+    auto approximate=fixture();approximate.ti2PhaserRawValid=false;
+    runtime.setBase(approximate,true,false);
+    check(!runtime.process({.1,-.2}),"authored expanded controls retain their separate Phaser");
     check(p::Runtime::busWord(-2)==-8388608 && p::Runtime::busWord(2)==8388607,"native float bridge saturates at signed24");
     check(p::Runtime::busWord(std::numeric_limits<double>::quiet_NaN())==0,"nonfinite input has the declared zero fallback");
     {
@@ -200,7 +214,7 @@ int main(int argc,char** argv) {
         check(!engine->setTI2PhaserTables(nullptr),"required Phaser resource cannot be removed while idle");
         check(!engine->setTI2EffectResearchModels(true),"research profile cannot substitute for authored native Phaser");
         auto expanded=patch;expanded.effects.expanded=true;
-        check(!engine->setPatch(expanded),"expanded topology cannot substitute for authored native Phaser");
+        check(engine->setPatch(expanded),"expanded topology admits resource-backed native Phaser");
         bool rejected=false;try{engine->prepare(44100);}catch(const std::invalid_argument&){rejected=true;}
         check(rejected&&engine->sampleRate()==48000.,"unsupported Phaser rate rejects before changing the engine");
     }
@@ -222,6 +236,6 @@ int main(int argc,char** argv) {
               p::parameter(old.effects,0)==migrated && old.ti2OriginalParameters.values[216]==migrated,
               "editing a different axis migrates a historical frequency gesture into native state without resurrecting old bytes");
     }
-    bus(tables);
+    check(bus(tables,false)==bus(tables,true),"native Phaser and EQ alone are sample-identical in both chains");
     std::cout<<"PASS: original control metadata, all Phaser axes, aggregate bus, cadence, Mix0 lifecycle, profiles and zero allocations\n";
 }

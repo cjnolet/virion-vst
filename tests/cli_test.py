@@ -229,11 +229,22 @@ def main():
         run(SEQUENCE, boost_split, boost_dry, events, 48000, 24000, 256,
             '--ti2-envelopes', resource)
         assert boost_split.read_bytes() != before_boost
+        ordinary_boost_dry = boost_split.read_bytes()
         boost_expanded = work / 'analog-boost-expanded.virion'
         boost_expanded.write_text(preset_setting(boost_text, 'effects.expanded', 1))
-        run(SEQUENCE, boost_output, boost_expanded, events, 48000, 24000, 256,
-            '--ti2-envelopes', resource, '--ti2-analog-boost-word', boost_resource, success=False)
-        assert boost_output.read_bytes() == before_boost
+        expanded_boost_output = work / 'analog-boost-expanded.wav'
+        run(SEQUENCE, expanded_boost_output, boost_expanded, events, 48000, 24000, 256,
+            '--ti2-envelopes', resource, '--ti2-analog-boost-word', boost_resource)
+        run(SEQUENCE, boost_split, boost_expanded, events, 48000, 24000, 37,
+            '--ti2-envelopes', resource, '--ti2-analog-boost-word', boost_resource)
+        assert expanded_boost_output.read_bytes() == boost_split.read_bytes()
+        expanded_boost_dry = work / 'analog-boost-expanded-dry.virion'
+        expanded_boost_dry.write_text(preset_setting(boost_dry.read_text(), 'effects.expanded', 1))
+        run(SEQUENCE, boost_split, expanded_boost_dry, events, 48000, 24000, 256,
+            '--ti2-envelopes', resource)
+        assert expanded_boost_output.read_bytes() != boost_split.read_bytes()
+        print('Analog Boost full-chain profile diagnostic: dry_equal=' +
+              str(ordinary_boost_dry == boost_split.read_bytes()))
         run(SEQUENCE, boost_output, boost_preset, events, 48000, 24000, 256,
             '--ti2-envelopes', resource, success=False)
         assert boost_output.read_bytes() == before_boost
@@ -293,13 +304,12 @@ def main():
         render(with_resource,reverb_off,events,48000,24000,37,'--ti2-effects',effect_resource,'--ti2-envelopes',resource)
         assert without_resource.read_bytes()==with_resource.read_bytes()
         expanded=work/'expanded.virion'
-        # Explicitly legacy expanded EQ remains a separate compatibility
-        # cohort. An authored native wet EQ must reject this topology.
+        # Expanded FX now dispatches the original native EQ insert. Keep
+        # its legacy EQ compatibility cohort separate.
         expanded.write_text(preset_setting(native.read_text(), 'effects.expanded', 1))
-        rejected_eq = render(with_effects, expanded, events, 48000, 24000, 256,
-                             '--ti2-effects', effect_resource, '--ti2-envelopes', resource,
-                             success=False)
-        assert 'missing or incompatible' in rejected_eq.stderr
+        render(with_effects, expanded, events, 48000, 24000, 256,
+               '--ti2-effects', effect_resource, '--ti2-envelopes', resource)
+        assert with_effects.is_file()
         expanded.write_text(preset_setting(expanded.read_text(), 'effects.ti2EqualizerRawValid', 0))
         render(with_effects,expanded,events,48000,24000,256,'--ti2-effects',effect_resource,'--ti2-envelopes',resource)
         other_block=work/'effects-small-block.wav'
