@@ -27,7 +27,7 @@ std::size_t integer(const char* text, std::size_t low, std::size_t high) {
 }
 int main(int argc, char** argv) {
     try {
-        std::string effectPath,envelopePath,filterPath,wavePath,oscillatorPath,analogBoostPath,phaserPath,equalizerPath;
+        std::string effectPath,envelopePath,filterPath,wavePath,oscillatorPath,analogBoostPath,analogBoostWordPath,phaserPath,equalizerPath;
         bool explicitTempo=false;double requestedTempo=120;
         bool explicitWavetableBackend=false;
         auto wavetableBackend=virion::WavetableBackend::scalar;
@@ -50,6 +50,7 @@ int main(int argc, char** argv) {
             }
             else if(flag=="--ti2-effects" && effectPath.empty())effectPath=argv[argc-1];
             else if(flag=="--ti2-analog-boost" && analogBoostPath.empty())analogBoostPath=argv[argc-1];
+            else if(flag=="--ti2-analog-boost-word" && analogBoostWordPath.empty())analogBoostWordPath=argv[argc-1];
             else if(flag=="--ti2-phaser" && phaserPath.empty())phaserPath=argv[argc-1];
             else if(flag=="--ti2-equalizer" && equalizerPath.empty())equalizerPath=argv[argc-1];
             else if(flag=="--ti2-envelopes" && envelopePath.empty())envelopePath=argv[argc-1];
@@ -73,7 +74,7 @@ int main(int argc, char** argv) {
             argc-=2;
         }
         if (argc < 6 || argc > 11) throw std::runtime_error(
-            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-analog-boost private-resource] [--ti2-phaser private-resource] [--ti2-equalizer private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--wavetable-backend scalar|vital-float4] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-effect-sends 0|1] [--ti2-effect-research-models 0|1] [--paired-filters 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-classic-cycle-pitch 0|1] [--ti2-classic-cycle-shapes 0|1] [--ti2-fine-base 0|1] [--ti2-fine-drift 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
+            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-analog-boost private-resource] [--ti2-analog-boost-word private-resource] [--ti2-phaser private-resource] [--ti2-equalizer private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--wavetable-backend scalar|vital-float4] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-effect-sends 0|1] [--ti2-effect-research-models 0|1] [--paired-filters 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-classic-cycle-pitch 0|1] [--ti2-classic-cycle-shapes 0|1] [--ti2-fine-base 0|1] [--ti2-fine-drift 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
         const auto rate = integer(argv[4], 8000, 192000);
         const auto frames = integer(argv[5], 1, 192000 * 600);
         const auto blockSize = argc >= 7 ? integer(argv[6], 1, 65536) : 256;
@@ -167,6 +168,14 @@ int main(int argc, char** argv) {
             auto tables=std::make_shared<virion::ti2::AnalogBoostTables>();
             if(!tables->load(file) || !engine.setTI2AnalogBoostResource(std::move(tables)))
                 throw std::runtime_error("Invalid TI2 Analog Boost resource");
+        }
+        if(!analogBoostWordPath.empty()) {
+            if((rate!=44100&&rate!=48000)||!cli::distinct(analogBoostWordPath,argv[1]))
+                throw std::runtime_error("Native TI2 Analog Boost needs 44100/48000 Hz and a distinct output path");
+            std::ifstream file(analogBoostWordPath,std::ios::binary);
+            const auto resource=virion::ti2::analog_boost_word::loadResources(file);
+            if(!resource||!engine.setTI2AnalogBoostWordResource(&*resource))
+                throw std::runtime_error("Invalid native TI2 Analog Boost word resource");
         }
         if(!phaserPath.empty()) {
             if(rate!=48000 || !cli::distinct(phaserPath,argv[1]))

@@ -123,6 +123,7 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
         VIRION_EXTENDED_EFFECT_FIELDS(VIRION_VISIT_FX)
         VIRION_TI_PHASER_FIELDS(VIRION_VISIT_FX)
         VIRION_TI_EQUALIZER_FIELDS(VIRION_VISIT_FX)
+    VIRION_TI_CHARACTER_FIELDS(VIRION_VISIT_FX)
     VIRION_TI_DISTORTION_FIELDS(VIRION_VISIT_FX)
 #undef VIRION_VISIT_FX
     }
@@ -231,6 +232,7 @@ inline bool validDiscreteField(const std::string& name, double value) {
     VIRION_EXTENDED_EFFECT_FIELDS(VIRION_VALIDATE_FX)
     VIRION_TI_PHASER_FIELDS(VIRION_VALIDATE_FX)
     VIRION_TI_EQUALIZER_FIELDS(VIRION_VALIDATE_FX)
+    VIRION_TI_CHARACTER_FIELDS(VIRION_VALIDATE_FX)
     VIRION_TI_DISTORTION_FIELDS(VIRION_VALIDATE_FX)
 #undef VIRION_VALIDATE_FX
     if (name.compare(0, 9, "wavetable") == 0 && name.size() >= 3 && name.substr(name.size()-3) == ".id")
@@ -325,6 +327,9 @@ inline const std::map<std::string,double>& sparsePresetDefaults() {
 #define VIRION_DEFAULT_TI_EQUALIZER(type,name,value,low,high) values.emplace("effects." #name,value);
         VIRION_TI_EQUALIZER_FIELDS(VIRION_DEFAULT_TI_EQUALIZER)
 #undef VIRION_DEFAULT_TI_EQUALIZER
+#define VIRION_DEFAULT_TI_CHARACTER(type,name,value,low,high) values.emplace("effects." #name,value);
+        VIRION_TI_CHARACTER_FIELDS(VIRION_DEFAULT_TI_CHARACTER)
+#undef VIRION_DEFAULT_TI_CHARACTER
 #define VIRION_DEFAULT_TI_DISTORTION(type,name,value,low,high) values.emplace("effects." #name,value);
         VIRION_TI_DISTORTION_FIELDS(VIRION_DEFAULT_TI_DISTORTION)
 #undef VIRION_DEFAULT_TI_DISTORTION
@@ -509,6 +514,12 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
 #undef VIRION_COUNT_TI_PHASER
         if(!phaserFields)expected-=ti2PhaserFieldCount;
         else if(phaserFields!=ti2PhaserFieldCount)return fail("Incomplete original Phaser controls");
+        unsigned characterFields=0;
+#define VIRION_COUNT_TI_CHARACTER(type,name,value,low,high) characterFields+=seen.count("effects." #name)!=0;
+        VIRION_TI_CHARACTER_FIELDS(VIRION_COUNT_TI_CHARACTER)
+#undef VIRION_COUNT_TI_CHARACTER
+        if(!characterFields)expected-=ti2CharacterFieldCount;
+        else if(characterFields!=ti2CharacterFieldCount)return fail("Incomplete original Character controls");
         unsigned equalizerFields=0;
 #define VIRION_COUNT_TI_EQUALIZER(type,name,value,low,high) equalizerFields+=seen.count("effects." #name)!=0;
         VIRION_TI_EQUALIZER_FIELDS(VIRION_COUNT_TI_EQUALIZER)

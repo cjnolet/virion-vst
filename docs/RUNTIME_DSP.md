@@ -1142,3 +1142,12 @@ processing checks; this helper alone does not activate ordinary playback.
 
 
 The [canonical Moog owner](research/ti2-completion-100/agent100-moog.md) executes actual P4FFD2 with live resource words, original code-tap writes, actual indexed/postincrement modifiers and shared histories/RNG. Its register carrier is shared across TI2 canonical call owners. Classic source/saturation graph composition remains under integration; the qualified component adds no floating fallback.
+
+
+Native Analog Boost's floating bus adapter composes the maintained
+`analog_boost_word::Owner` and DSP Lab's `fixedFirstOrder24Q22` kernel. Original
+curves, raw225/226, coefficient production, one-visit guard, part-effect ordering
+and admission belong to Virion. The adapter owns a continuous64-frame coefficient
+clock and signed24 input/decode boundary, without claiming original MAIN service
+or owner-lifetime parity. No generic filter replacement or extra smoothing is
+introduced. See [its contract](research/ti2-analog-boost-integration.md).

@@ -745,7 +745,7 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455-96+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+7+5+int(virion::ti2PhaserFieldCount)+int(virion::ti2EqualizerFieldCount)+int(virion::ti2DistortionFieldCount)+3+int(virion::ti2::originalParameterCount)+1,
+    check(kNativeFieldCount==455-96+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+7+5+int(virion::ti2PhaserFieldCount)+int(virion::ti2EqualizerFieldCount)+int(virion::ti2CharacterFieldCount)+int(virion::ti2DistortionFieldCount)+3+int(virion::ti2::originalParameterCount)+1,
           "native fields include matrix/portable LFO settings, TI velocity controls, cutoff carrier, linked LFO phase, Smooth and raw Patch Volume");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
@@ -3575,14 +3575,15 @@ void testNativeSoftKnobs() {
         effect.setParameter(&effect,plugin->hostParameter(knob(slot)),value);
         process();
     };
-    for(const auto& route:std::array<std::pair<unsigned,const char*>,16>{{
+    for(const auto& route:std::array<std::pair<unsigned,const char*>,18>{{
             {42,"resonanceQ"},{82,"ringModLevel"},{89,"oscillator3Level"},
             {39,"tiModulation.filterFmDepth"},{65,"tiModulation.velocityFmDepth"},{81,"tiModulation.punch"},
             {48,"tiModulation.lfo0.contour"},{49,"tiModulation.lfo1Depth0"},
             {53,"tiModulation.lfo1Depth4"},{58,"tiModulation.lfo2Depth3"},
             {60,"tiModulation.lfo3Rate"},{61,"tiModulation.lfo2.amount"},
             {92,"tiModulation.lfo0.amount"},{93,"tiModulation.lfo1.amount"},
-            {105,"arpeggiator.mode"},{118,"effects.reverbMix"}}})
+            {105,"arpeggiator.mode"},{118,"effects.reverbMix"},
+            {85,"effects.characterAmount"},{86,"effects.characterTuneHz"}}})
         check(kTISoftSoundTargets[route.first]==indexOf(*plugin,route.second),
               "direct Soft Knob targets use the TI destination ordinals");
     check(matrixMixEffect(101)==MixEffect::none && matrixMixEffect(102)==MixEffect::phaser,
@@ -5231,7 +5232,7 @@ void testOscillatorTypes() {
         {"amplitude.attack",10},{"amplitude.decay",150},{"amplitude.sustain",65},{"amplitude.release",250},
         {"filterEnvelope.attack",5},{"filterEnvelope.decay",250},{"filterEnvelope.sustain",0},{"filterEnvelope.release",200}}};
     unsigned envelopeMigrations=0;
-    unsigned velocityMigrations=0,phaserMigrations=0,equalizerMigrations=0;
+    unsigned velocityMigrations=0,phaserMigrations=0,equalizerMigrations=0,characterMigrations=0;
     struct PhaserMigration {const char* id;std::array<float,4> old;float nativeDefault;};
     const std::array<PhaserMigration,7> phaserRanges{{
         {"effects.phaserStages",{1,6,4,1},3},{"effects.phaserMix",{0,100,0,1},0},
@@ -5269,6 +5270,13 @@ void testOscillatorTypes() {
                   "authorized EQ migration exposes original integer coordinates and native default");
             metadata=migration.old;++equalizerMigrations;
         }
+        if(p.id=="effects.characterAmount"||p.id=="effects.characterTuneHz") {
+            const bool tune=p.id=="effects.characterTuneHz";
+            check(p.min==0&&p.max==127&&p.def==(tune?52:0)&&p.skew==1,
+                  "authorized Character migration exposes original receiver coordinates");
+            metadata=tune?std::array<float,4>{20,1000,100,1}:std::array<float,4>{0,100,0,1};
+            ++characterMigrations;
+        }
         for(const auto& migration:migratedEnvelopes)if(p.id==migration.first) {
             const bool sustain=p.id.find("sustain")!=std::string::npos;
             const float expected=float(std::lround(sustain?migration.second*1.27:std::log2(1.+migration.second)*127/14));
@@ -5287,6 +5295,7 @@ void testOscillatorTypes() {
     check(envelopeMigrations==8,"all authorized native envelope ranges are verified separately");
     check(phaserMigrations==7,"all seven authorized Phaser ranges are verified separately");
     check(equalizerMigrations==7,"all seven authorized EQ ranges are verified separately");
+    check(characterMigrations==2,"both authorized Character ranges are verified separately");
     check(velocityMigrations==1,"native amplitude velocity migration is verified separately");
     check(fingerprint==0x26c1fba0b684b7bfULL,"surviving original parameter IDs, ranges, defaults and skews remain stable");
     for(int index=4351;index<4363;++index) {
@@ -7869,6 +7878,8 @@ int main(int argc,char** argv) {
         virion::ti2_phaser::setParameter(native,axis,virion::ti2_phaser::parameter(native.effects,axis));
     for(unsigned axis=0;axis<7;++axis)
         virion::ti2::equalizer::setParameter(native,axis,virion::ti2::equalizer::parameter(native,axis));
+    for(unsigned axis=0;axis<2;++axis)
+        virion::ti2::character::setParameter(native,axis,virion::ti2::character::parameter(native.effects,axis));
     const auto values=valuesForPatch(native);
     virion::Patch copy;applyNative(copy,[&](int index){return double(values[size_t(index)]);});
     std::vector<double> original;
@@ -8017,6 +8028,14 @@ int main(int argc,char** argv) {
               "every EQ coordinate reaches the editor, hidden state and original byte");
         check(virion::ti2::equalizer::parameter(plugin->audiblePatch(),unsigned(axis))==raw,
               "every EQ coordinate reaches the actual native processor input");
+    }
+    for(size_t axis=0;axis<kCharacterParameters.size();++axis)for(unsigned raw=0;raw<128;++raw) {
+        plugin->set(kCharacterParameters[axis],float(raw));plugin->process(ctx);
+        check(plugin->getInt(kCharacterParameters[axis])==int(raw) && plugin->getInt(kRawCharacterParameters[axis])==int(raw) &&
+              plugin->getInt(kTIOriginalCharacterParameters[axis])==int(raw),
+              "every Character coordinate reaches the editor, hidden state and original byte");
+        check(virion::ti2::character::parameter(plugin->audiblePatch().effects,unsigned(axis))==raw,
+              "every Character coordinate reaches the actual processor input");
     }
     const auto nativeEnvelopeState=plugin->internalSaveState();
     plugin->set(kFilterEnvParameters[0],1);plugin->set(kAmplitudeVelocityParameter,1);plugin->process(ctx);

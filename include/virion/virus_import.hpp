@@ -6,6 +6,7 @@
 #include "ti2_classic_controls.hpp"
 #include "ti2_filterbank_carrier.hpp"
 #include "ti2_equalizer_parameters.hpp"
+#include "ti2_character_parameters.hpp"
 
 namespace virion {
 // Filter Bank carrier measurements follow a two-step exponential table.
@@ -496,7 +497,7 @@ template<bool Diagnostics> inline VirusImport projectVirusSingle(const VirusSing
         for(unsigned axis=0;axis<raw.size();++axis)raw[axis]=get(ti2::equalizer::parameterOrdinals[axis]);
         ti2::equalizer::setParameters(fx,raw);
     }
-    fx.characterAmount=normal(get(225));fx.characterTuneHz=20*std::pow(50.,normal(get(226)));
+    ti2::character::setParameters(fx,get(225),get(226));
     fx.distortionType=static_cast<std::uint8_t>(std::min(get(228),25u));
     fx.delayMode=static_cast<std::uint8_t>(get(112)<=22?source.parameters[112]:1);
     fx.delayModRateHz=.01*std::pow(2000.,normal(get(116)));fx.delayModDepthMs=50*normal(get(117));

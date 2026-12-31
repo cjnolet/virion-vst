@@ -1,0 +1,173 @@
+{
+  "format": 1,
+  "base_commit": "2467c10a413699f0304d47ce21a3f94fc4b3d3aa",
+  "overall_ti2_native_mapping_complete": false,
+  "scope": "Native Character Amount/Tune coordinates and ordinary selector0 Analog Boost DSP integration; not complete TI2 control, graph, scheduler, lifecycle or sonic parity",
+  "controls": [
+    {
+      "id": "effects.characterAmount",
+      "canonical_index": 4242,
+      "ordinal": 225,
+      "minimum": 0,
+      "maximum": 127
+    },
+    {
+      "id": "effects.characterTuneHz",
+      "canonical_index": 4243,
+      "ordinal": 226,
+      "minimum": 0,
+      "maximum": 127
+    }
+  ],
+  "soft_destinations": {
+    "85": "effects.characterAmount",
+    "86": "effects.characterTuneHz"
+  },
+  "schema": {
+    "previous_canonical_count": 6500,
+    "canonical_count": 6503,
+    "native_patch_fields": 1058,
+    "ti_playback_metadata": 543,
+    "mpc_advertised_slots": 2072,
+    "existing_ids_preserved": true,
+    "appended_hidden_fields": [
+      "effects.ti2CharacterRawValid",
+      "effects.ti2CharacterAmountRaw",
+      "effects.ti2CharacterTuneRaw"
+    ]
+  },
+  "resource": {
+    "filename": "ti2-analog-boost-word.bin",
+    "bytes": 1051,
+    "sha256": "543232ac1d3119b1668ac28bced8e37fea18d402bb9e394438a889a269b1a3ca",
+    "distribution": "private local input; not included"
+  },
+  "original_component": {
+    "coefficient_cases": 302140,
+    "coefficient_words": 1208560,
+    "receiver_words": 133118,
+    "vector_and_state_words": 1089536,
+    "distinct_word_comparisons_per_run": 2431214,
+    "maximum_word_error": 0,
+    "optimized_pass": true,
+    "ubsan_pass": true,
+    "mmu_and_fault_gate_pass": true
+  },
+  "integration": {
+    "raw_endpoints_and_state_pass": true,
+    "native_rates": [
+      44100,
+      48000
+    ],
+    "original_word_arithmetic": true,
+    "placement": "after part delay/reverb, before tail/output owner",
+    "coefficient_clock": "continuous64 native adapter policy; original MAIN scheduling unqualified",
+    "active_float_boundary": "signed24 input and decode by8388608",
+    "inactive_guard": "exact floating null",
+    "retained_guard_and_histories": true,
+    "legacy_grid_not_a_native_fallback": true,
+    "missing_resource_and_profile_rejection": true,
+    "allocation_free_processing": true
+  },
+  "validation": {
+    "native_and_engine_ubsan": true,
+    "original_word_component": true,
+    "desktop_content_loader_and_rejection": true,
+    "mpc_full": true,
+    "mpc_compact": true,
+    "native_skin_checks": 41,
+    "desktop_architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "steinberg_validator": true,
+    "hosted_core_and_eq_rates": [
+      44100,
+      48000,
+      96000
+    ],
+    "cli": true,
+    "source_cli_checks": 6,
+    "strict_frontend_audit_exit": 1,
+    "extra_feature_consumer_compile": false
+  },
+  "remaining_frontend_audit": {
+    "mpc_parameter_count": 536,
+    "mpc_status_counts": {
+      "legacy_or_virion_control": 19,
+      "native_coordinate_and_processor_guard": 25,
+      "unverified": 481,
+      "exact_coordinate_only_backend_not_qualified": 11
+    },
+    "desktop_count": 84,
+    "desktop_status_counts": {
+      "legacy_or_virion_control": 8,
+      "unverified": 64,
+      "native_coordinate_and_processor_guard": 12
+    }
+  },
+  "unqualified": [
+    "Complete ordinary Envelope3/4 integration",
+    "Original post-effects Patch Volume",
+    "Remaining oscillator/filter/effect frontend domains",
+    "Original source, control, matrix, voice and scheduler ownership",
+    "Other Character processors and selector/program lifecycle",
+    "Remaining Virion-only/bypass controls",
+    "Callback and dynamic-control audit coverage",
+    "Full desktop EDM catalog",
+    "Hardware audio and performance",
+    "Whole-patch TI2 sonic equivalence"
+  ],
+  "cleanup": {
+    "all_owned_workspaces_removed": true,
+    "generated_bytecode_removed": true,
+    "private_resource_retained_as_maintained_input": true,
+    "removed_workspace_receipts_verified": 24
+  },
+  "failed_attempts_preserved": true,
+  "evidence_receipt_sha256": {
+    "original_component": "a3197bb34207a9aaa4fab35c49979820d143336093ae2fe9b5705f9d61238b07",
+    "native_ubsan_and_exact_dry_null": "6236f03f2d6ee29d08e50acfd9943d34e04d0c677abd1b6f930fc63553733ae9",
+    "desktop_content_loader_ubsan": "0a9b57f617a247e435ecb99dc403146066d95aa1e35805d947c6ebe36f726284",
+    "mpc_full_and_compact": "960e38f49844b9879710a634a1d0472841e2c4739a85233c4710e11c8d4f5c3c",
+    "desktop_universal_validator_and_host": "85561bd57230cd1f8fa69c5292bb0a0475e6b65dae802ae2b1daa7ec03325e94",
+    "cli_and_strict_frontend_audit": "88a04798fe820a726ff0fcf0dd92f277ff1f11894957a107c04e81ba9e2c6578",
+    "native_skins": "bae4ae90dded4f9d7bf7fa9dd1b764feb97c6e3af9074ae21dca922c1ee0316d",
+    "schema_stability": "1905d073e3ca42960ede156a2ca8a928bb97473c4ec8242e43078b223434b12c"
+  },
+  "source_sha256": {
+    "Makefile": "3ceb10e72818b8ace41dc974ae2a7cac924dfa5c0c8d535ceb6b4cd80c2d8ea8",
+    "desktop/CMakeLists.txt": "2ec8a0fa2bb3bec6343f61ae663063fea733740c9cd3bfdbe0252ea54d0a3350",
+    "desktop/DesktopContent.hpp": "a41973aa80c594b5ebf10649cc534c4c7816d08d380703612674ebdc3138cee5",
+    "desktop/README.md": "df8db6e03d845082be9bd0df4f70a3fcc9b867e26746737cfb1ee00295190722",
+    "docs/RUNTIME_DSP.md": "342ae2543b6505ae696d0286255526e02b18132e7afe2204c47b9cdab842d995",
+    "docs/build.md": "e7e089705e56b2c408d3424437af39632e9de91aec67a18796dd36b8464a5b9a",
+    "docs/research/ti2-analog-boost-integration.md": "07a920c5d2cb742531af4f4c3aad1563a3ed909816d27f0c430a244d9bdf7c89",
+    "docs/research/ti2-native-control-mapping.md": "5e781ecd8a5e005cffae8bb3fb35dde7edab5d51d7a768729a0efd5a11d9465b",
+    "include/virion/effects.hpp": "49b5ec7b2774d5ed28f63a585e6715b2a5429467c08e6b17072a8e04940e38ca",
+    "include/virion/engine.hpp": "51fb6d3b0b0f8bfd2486983672a17a331c9ef56cd36d541705d37266f6fd018a",
+    "include/virion/patch.hpp": "819543f3887045c39dae8ef351ab67b4f97fcebc2033b64d8721299e67a194ea",
+    "include/virion/patch_equal.hpp": "e024b65b4bd8d1e43d9a779f7c7bdde7a24db634cee851327ca370769ad95881",
+    "include/virion/preset_io.hpp": "1f0cc1952bbd517774ee453783de2599fb12f9a53fb59607d4487eb0c7d3745f",
+    "include/virion/ti2_analog_boost_runtime.hpp": "a92d1f8ac6fb7e6494a2e90774e55a67bc7c83100fa0c3b29457e0f4a266332b",
+    "include/virion/ti2_character_parameters.hpp": "6e84cd909de2f8e6184a3889d010b1348ff4a02c32dc69ca3a92c6c2f7530b36",
+    "include/virion/ti2_character_settings.hpp": "d9d8f41cf465a884d282b2f7298a207c4e9fc156ba346e72fa026ce4bfa7f485",
+    "include/virion/ti2_live_parameter_bindings.hpp": "2025192bbbdcf9cd5535122671d200b417f8b5ac555af8aa0b1b5f1f09327dc1",
+    "include/virion/virus_import.hpp": "0a05bb0ead31ebddb7bafb0a5045013daaab0868db97b6b33d5f68b509207b97",
+    "mpc/Virion/parameters.json": "af2d2db802ff1d71b14a784de7cf6298969f515955e81be15c99bcc8c7875d20",
+    "mpc/Virion/skins/TUI.json": "758e8d5b9e67a4af81c084628969f66dfa7029fa17998ef43ad11127e1930df8",
+    "mpc/Virion/src/Parameters.hpp": "d63ef1747a0e9f9b4e0c52d5c4c9e6bdc1fa90ee5cdeee9cbe70248d6d32b9dc",
+    "mpc/Virion/src/PatchComplexity.hpp": "84841a088463dcb515c12f70252bf332fc13cc9b2f6683168ef867447c557273",
+    "mpc/Virion/src/Virion.cpp": "7da4f24f190c62816f837b7a24d24092af51deab7bcf7e73e83589960a435269",
+    "research/check_analog_boost_word.py": "3f694be5ea7c23ab7adb49889c1452099acb73a5815ae2b3b7e7be56fdc4b1bc",
+    "research/extract_analog_boost_word.py": "ea5dd58f78a2e1c2f9f015a3d8aa9d2b6f6bb5f96961c6170ba725e2d2133d7b",
+    "scripts/build_mpc.py": "0746ef8c2f1c0af09e9ebc0dde80c9d516a28d39afea0496f280f893dd273ef9",
+    "scripts/configure_mpc.py": "56861860c56ad10b269e8f0bc48dd8e2f1d4f294841fa0d13d2d60d08ad46686",
+    "scripts/render_sequence.cpp": "ba9bf53445a1c59030e81e57a37c7425a623064a45e0d4db476c77340c418e5c",
+    "tests/cli_test.py": "e88a0733d23a40cc3f28e3b430e4165e3fc777ebbd8551d9412550221b688164",
+    "tests/mpc_adapter_test.cpp": "2e7e2cfef92b2616f9a4fd5b95b50c11b0e2abd8b6be2e44b20ec7ce5d6caa23",
+    "tests/ti2_analog_boost_runtime_test.cpp": "53d81ce327e457346ffd2591cd17c7c8c2fbbaea16da26977518984e09b9124f",
+    "tests/ti2_live_parameter_bindings_test.cpp": "0b1d7d997a0d4a10ae3bdea9fcf10be65de2ab745e3f24a1793c909736715b59",
+    "tests/virus_import_test.cpp": "1dce9fe1222c2c07abd7a9d3bb1eab96090ebb63988617b2d400cde28de87556"
+  }
+}

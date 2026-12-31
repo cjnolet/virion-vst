@@ -35,7 +35,9 @@ To use a separate content folder, place the
 that folder. Use version 9 oscillator tables, version 4 envelope tables,
 version 8 filter tables, and version 3 effect tables. Include
 `ti2-equalizer.bin` v1 for authored EQ, `ti2-phaser.bin` v2 for wet Phaser,
-and the Analog Boost resource for patches that use it. Place the [two EDM banks](../presets/README.md) in its
+and `ti2-analog-boost-word.bin` for native Analog Boost. The old
+`ti2-analog-boost.bin` grid cannot satisfy native Analog Boost admission.
+Place the [two EDM banks](../presets/README.md) in its
 `Presets/` subfolder.
 
 Quit your DAW and launch it again from Terminal. Substitute your DAW's name

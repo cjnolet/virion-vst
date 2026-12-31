@@ -85295,7 +85295,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ %]/Parameter 2084"
+                    "handleName": "Parameter 2084"
                   }
                 },
                 "handle remapping": {
@@ -85470,7 +85470,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ Hz]/Parameter 2085"
+                    "handleName": "Parameter 2085"
                   }
                 },
                 "handle remapping": {

@@ -58,6 +58,9 @@ inline constexpr ParameterBinding parameterBindings[]{
  {"effects.ti2EqMidGainRaw",220,0,127,0},{"effects.ti2EqMidFrequencyRaw",221,0,127,0},
  {"effects.ti2EqMidQRaw",222,0,127,0},{"effects.ti2EqHighGainRaw",224,0,127,0},
  {"effects.ti2EqHighFrequencyRaw",174,0,127,0},
+ {"effects.characterType",282,0,8,0},
+ {"effects.characterAmount",225,0,127,0},{"effects.characterTuneHz",226,0,127,0},
+ {"effects.ti2CharacterAmountRaw",225,0,127,0},{"effects.ti2CharacterTuneRaw",226,0,127,0},
  {"ti2ControlSmoothMode",153,0,20,0},{"ti2PatchVolumeRaw",91,0,127,0}
 };
 inline const ParameterBinding* parameterBinding(std::string_view id)noexcept {

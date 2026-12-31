@@ -203,6 +203,59 @@ def main():
                               success=False)
             assert 'Invalid TI2 Equalizer resource' in rejected_eq.stderr
             assert eq_output.read_bytes() == before_eq_output
+        # Public synthetic continuous Character0 resource. Test the native
+        # CLI path separately from the historical nearest-grid resource.
+        hp_bytes = struct.pack('<8I', 0x50484d56, 1, 258, 2, 0x4f0bc, 0x1f04,
+                               0x594a8, 0x594cd) + b''.join(
+            word.to_bytes(3, 'little') for word in [0x100000] * 258 + [0, 0, 1, 2])
+        boost_bytes = struct.pack('<8I', 0x57424156, 1, 65, 0x46d2c, 0x57c8d,
+                                  0x57cdf, 225, 226) + hp_bytes + b''.join(
+            word.to_bytes(3, 'little') for word in [0] * 65 + [0x10000, 0x20000])
+        boost_resource = work / 'analog-boost-word.bin';boost_resource.write_bytes(boost_bytes)
+        boost_text = preset_setting(native.read_text(), 'effects.ti2CharacterAmountRaw', 96)
+        for band in ('Low', 'Mid', 'High'):
+            boost_text = preset_setting(boost_text, f'effects.ti2Eq{band}GainRaw', 64)
+        boost_preset = work / 'analog-boost.virion';boost_preset.write_text(boost_text)
+        boost_output = work / 'analog-boost.wav';boost_split = work / 'analog-boost-split.wav'
+        for rate in (44100, 48000):
+            run(SEQUENCE, boost_output, boost_preset, events, rate, 24000, 256,
+                '--ti2-envelopes', resource, '--ti2-analog-boost-word', boost_resource)
+            run(SEQUENCE, boost_split, boost_preset, events, rate, 24000, 37,
+                '--ti2-envelopes', resource, '--ti2-analog-boost-word', boost_resource)
+            assert boost_output.read_bytes() == boost_split.read_bytes()
+        before_boost = boost_output.read_bytes()
+        boost_dry = work / 'analog-boost-dry.virion'
+        boost_dry.write_text(preset_setting(boost_text, 'effects.ti2CharacterAmountRaw', 0))
+        run(SEQUENCE, boost_split, boost_dry, events, 48000, 24000, 256,
+            '--ti2-envelopes', resource)
+        assert boost_split.read_bytes() != before_boost
+        boost_expanded = work / 'analog-boost-expanded.virion'
+        boost_expanded.write_text(preset_setting(boost_text, 'effects.expanded', 1))
+        run(SEQUENCE, boost_output, boost_expanded, events, 48000, 24000, 256,
+            '--ti2-envelopes', resource, '--ti2-analog-boost-word', boost_resource, success=False)
+        assert boost_output.read_bytes() == before_boost
+        run(SEQUENCE, boost_output, boost_preset, events, 48000, 24000, 256,
+            '--ti2-envelopes', resource, success=False)
+        assert boost_output.read_bytes() == before_boost
+        boost_bypass = work / 'analog-boost-bypass.virion'
+        boost_bypass.write_text(preset_setting(boost_text, 'effects.characterEnabled', 0))
+        run(SEQUENCE, boost_split, boost_bypass, events, 48000, 24000, 37,
+            '--ti2-envelopes', resource, '--ti2-analog-boost-word', boost_resource)
+        assert boost_split.read_bytes() == before_boost
+        for payload in (boost_bytes[:-1], boost_bytes + b'x', b'invalid'):
+            malformed = work / 'malformed-analog-boost.bin';malformed.write_bytes(payload)
+            run(SEQUENCE, boost_output, boost_preset, events, 48000, 24000, 256,
+                '--ti2-envelopes', resource, '--ti2-analog-boost-word', malformed, success=False)
+            assert boost_output.read_bytes() == before_boost
+        for rate in (32000, 96000):
+            run(SEQUENCE, boost_output, boost_preset, events, rate, 24000, 256,
+                '--ti2-analog-boost-word', boost_resource, success=False)
+            assert boost_output.read_bytes() == before_boost
+        boost_alias = work / 'analog-boost-alias.bin';boost_alias.symlink_to(boost_resource)
+        for target in (boost_resource, boost_alias):
+            run(SEQUENCE, target, boost_preset, events, 48000, 24000, 256,
+                '--ti2-analog-boost-word', boost_resource, success=False)
+            assert boost_resource.read_bytes() == boost_bytes
         sequence_direct=work/'sequence-direct.wav' ;sequence_native=work/'sequence-native.wav'
         render(sequence_direct,midi,events,48000,24000,256,'-','-','-',0,'--ti2-envelopes',resource)
         render(sequence_native,native,events,48000,24000,256,'--ti2-envelopes',resource)

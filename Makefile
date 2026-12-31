@@ -42,7 +42,7 @@ TI2_COMPLETION_SOURCES := $(wildcard tests/ti2_control_*_test.cpp tests/ti2_char
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_primary_source_test.cpp tests/ti2_canonical_classic_filter_test.cpp tests/ti2_canonical_filter_voice_test.cpp tests/ti2_canonical_midi_output_test.cpp tests/ti2_canonical_note_live_test.cpp tests/ti2_note_call_context_test.cpp tests/ti2_canonical_source_voice_init_test.cpp tests/ti2_note_owner_test.cpp tests/ti2_canonical_source_init_test.cpp tests/ti2_canonical_live_controls_test.cpp tests/ti2_canonical_control_receivers_test.cpp tests/ti2_physical_note_control_test.cpp tests/ti2_auxiliary_receivers_test.cpp tests/ti2_canonical_startup_test.cpp tests/ti2_live_queue_adoption_test.cpp tests/ti2_program_context_test.cpp tests/ti2_arpeggiator_test.cpp tests/ti2_live_controls_test.cpp tests/ti2_live_parameter_bindings_test.cpp tests/ti2_canonical_memory_test.cpp tests/ti2_compiled_source_test.cpp tests/ti2_descriptor_compiler_test.cpp tests/ti2_filter_routing_words_test.cpp tests/ti2_filterbank_comb_memory_test.cpp tests/ti2_program_code_relocation_test.cpp tests/ti2_source_bindings_test.cpp tests/ti2_wave_cache_fft_test.cpp tests/ti2_wave_cache_producer_test.cpp tests/ti2_wave_cache_service_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_lfo_custom_canonical_test.cpp tests/ti2_canonical_midi_router_test.cpp tests/ti2_canonical_voice_chain_test.cpp tests/ti2_canonical_voice_noise_test.cpp tests/ti2_original_parameters_test.cpp tests/ti2_envelope_parameters_test.cpp tests/ti2_canonical_voice_envelope_test.cpp tests/ti2_canonical_voice_controls_test.cpp tests/ti2_canonical_primary_frontend_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_ordinary_envelope_test.cpp
-TI2_COMPLETION_SOURCES += tests/ti2_equalizer_stream_test.cpp tests/ti2_equalizer_runtime_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_analog_boost_runtime_test.cpp tests/ti2_equalizer_stream_test.cpp tests/ti2_equalizer_runtime_test.cpp
 TI2_COMPLETION_BINS := $(patsubst tests/%_test.cpp,build/%-test,$(TI2_COMPLETION_SOURCES))
 .PHONY: ti2-completion-test
 all: $(TI2_COMPLETION_BINS)
@@ -51,6 +51,7 @@ ti2-completion-test: $(TI2_COMPLETION_BINS)
 	@set -e; for binary in $(TI2_COMPLETION_BINS); do "$$binary"; done
 $(TI2_COMPLETION_BINS): build/%-test: tests/%_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+build/ti2_analog_boost_runtime-test: desktop/DesktopContent.hpp
 build/ti2_control_classic_eq_phaser-test build/ti2_control_classic_chorus-test build/ti2_distortion_classic_word-test build/ti2_distortion_classic_graph-test: tests/ti2_distortion_native_fixture.hpp
 build/ti2_control_varislope-test build/ti2_control_tape_delay-test build/ti2_control_modern_chorus-test: tests/ti2_distortion_native_fixture.hpp
 build/ti2_filterbank_comb_memory-test build/ti2_control_filterbank_comb_memory-test: tests/ti2_filterbank_comb_memory_fixture.hpp

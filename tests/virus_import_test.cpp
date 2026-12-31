@@ -815,6 +815,9 @@ int main() {
     const auto phaser=virion::test::phaserFixture();check(bool(phaser),"synthetic Phaser resource validates for bank plumbing");
     Engine engine;check(engine.setTI2PhaserTables(&*phaser),"synthetic Phaser resource installs for bank plumbing");check(engine.setTI2FilterTables(filterTables),"synthetic analog resources install for bank integration");engine.setWavetables(&waves);engine.setClassicWaveforms(&classic);engine.setArpPatterns(&patterns);
     const auto eq=virion::test::equalizerFixture();check(engine.setTI2EqualizerTables(&eq),"synthetic original-EQ resource installs for bank plumbing");
+    ti2::analog_boost_word::Resources boost;boost.filter.curve.fill(0x100000);
+    boost.filter.rateWords={1,2};boost.tuneLow=0x10000;boost.tuneHigh=0x20000;
+    check(engine.setTI2AnalogBoostWordResource(&boost),"synthetic original Analog Boost resource installs for bank plumbing, without a fidelity claim");
     ti2::EnvelopeTables envelopeTables;envelopeTables.hasSustainSlope=true;envelopeTables.hasVelocityGuard=true;
     envelopeTables.attack.fill(16384);envelopeTables.decay.fill(8192);
     for(unsigned i=0;i<33;++i)envelopeTables.sustain[i]=std::int32_t(i*200000);

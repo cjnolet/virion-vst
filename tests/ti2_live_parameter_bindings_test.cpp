@@ -7,6 +7,9 @@
 #include <string>
 namespace lc=virion::ti2::live_controls;
 double plain(const virion::Patch& p,std::string_view id){
+ if(id=="effects.characterType")return p.effects.characterType;
+ if(id=="effects.characterAmount"||id=="effects.ti2CharacterAmountRaw")return virion::ti2::character::parameter(p.effects,0);
+ if(id=="effects.characterTuneHz"||id=="effects.ti2CharacterTuneRaw")return virion::ti2::character::parameter(p.effects,1);
  if(id.substr(0,10)=="effects.eq"||id.substr(0,13)=="effects.ti2Eq") {
   const auto* binding=lc::parameterBinding(id);
   if(binding)for(unsigned axis=0;axis<7;++axis)

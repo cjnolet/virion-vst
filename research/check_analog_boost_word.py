@@ -10,11 +10,23 @@ from extract_analog_boost_word import resource
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    for name in ('firmware','original-source','original-build','dsp-include','output'):
+    inputs=parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument('--firmware',type=Path)
+    inputs.add_argument('--command-words',type=Path)
+    for name in ('original-source','original-build','dsp-include','output'):
         parser.add_argument('--'+name,type=Path,required=True)
     args=parser.parse_args();root=Path(__file__).resolve().parents[1]
     if args.output.exists():raise ValueError('Use a fresh receipt')
-    _,_,memory,provenance=extract(args.firmware.read_bytes())
+    if args.command_words:
+        from reconstruct_dsp import reconstruct
+        if sha256(args.command_words)!='1fd456eb3d3f6f9ec3048a68886a84ac1f98a4ef68a9beabbccb36af06f3ae13':
+            raise ValueError('Unexpected decoded TI2 firmware')
+        _,memory=reconstruct([int(word,16) for word in args.command_words.read_text().split()])
+        provenance=dict(command_words_sha256=sha256(args.command_words))
+    else:
+        from extract_main_highpass import FIRMWARE_SHA256
+        if sha256(args.firmware)!=FIRMWARE_SHA256:raise ValueError('Unexpected TI2 firmware')
+        _,_,memory,provenance=extract(args.firmware.read_bytes())
     report=dict(**provenance,scope='Original Character0 coefficient/receiver/stereo retained vector/guard instruction differential; no complete preset or hardware claim',seed=500050,
         source_sha256={name:sha256(root/name) for name in ('include/virion/ti2_analog_boost_word.hpp','comparison/reference/analog_boost_word_check.cpp','tests/ti2_analog_boost_word_test.cpp','research/extract_analog_boost_word.py')},runs=[])
     def run(command):

@@ -212,6 +212,9 @@ public:
             throw std::invalid_argument("Native TI2 Phaser requires 48000 Hz");
         if(ti2::equalizer::required(patch_) && requested!=48000.)
             throw std::invalid_argument("Native TI2 EQ requires 48000 Hz");
+        if((ti2::character::analogBoostRequired(patch_.effects)||effects_.ti2AnalogBoostStarted())&&
+           requested!=44100.&&requested!=48000.)
+            throw std::invalid_argument("Native TI2 Analog Boost requires 44100 or 48000 Hz");
         invalidateFilterDesignCache();
         controlsSettled_=false;
         sampleRate_ = requested;
@@ -232,6 +235,17 @@ public:
     void setTI2EffectPresets(const ti2::EffectPresets& presets) { effects_.setPresets(presets); }
     bool setTI2AnalogBoostResource(ti2::AnalogBoost::Resource resource) noexcept {
         return !activeVoices() && effects_.setTI2AnalogBoostResource(std::move(resource));
+    }
+    bool setTI2AnalogBoostWordResource(const ti2::analog_boost_word::Resources* resource)noexcept {
+        if(activeVoices()||(!resource&&(ti2::character::analogBoostRequired(patch_.effects)||
+            effects_.ti2AnalogBoostStarted())))return false;
+        return effects_.setTI2AnalogBoostWordResource(resource);
+    }
+    bool supportsTI2AnalogBoost(const Patch& patch)const noexcept {
+        const bool selected=patch.effects.ti2CharacterRawValid&&patch.effects.characterType==0;
+        if(!selected||(!ti2::character::analogBoostRequired(patch.effects)&&!effects_.ti2AnalogBoostStarted()))return true;
+        return effects_.ti2AnalogBoostWordResource()&&(sampleRate_==44100.||sampleRate_==48000.)&&
+            !patch.effects.expanded&&!effects_.ti2ResearchModels();
     }
     bool setTI2PhaserTables(const ti2_phaser::words::Tables* tables) noexcept {
         if(activeVoices() || (!tables && (ti2_phaser::required(patch_) ||
@@ -299,8 +313,8 @@ public:
     // control-lifetime fixes are automatic and do not need this profile.
     bool setTI2EffectResearchModels(bool enabled){
         const bool retainedNative=(patch_.effects.ti2PhaserRawValid && effects_.ti2PhaserAllocated()) ||
-            (patch_.effects.ti2EqualizerRawValid && effects_.ti2EqualizerStarted());
-        if(activeVoices() || (enabled && (ti2_phaser::required(patch_)||ti2::equalizer::required(patch_)||retainedNative)))return false;
+            (patch_.effects.ti2EqualizerRawValid && effects_.ti2EqualizerStarted()) || effects_.ti2AnalogBoostStarted();
+        if(activeVoices() || (enabled && (ti2_phaser::required(patch_)||ti2::equalizer::required(patch_)||ti2::character::analogBoostRequired(patch_.effects)||retainedNative)))return false;
         effects_.setTI2ResearchModels(enabled);return true;
     }
     bool ti2EffectResearchModels()const{return effects_.ti2ResearchModels();}
@@ -546,7 +560,7 @@ public:
         arpPatterns_ = patterns; return true;
     }
     bool setPatch(Patch patch) {
-        if(patch.ti2ControlSmoothMode>20 || !supportsTI2Phaser(patch) || !supportsTI2Equalizer(patch))return false;
+        if(patch.ti2ControlSmoothMode>20 || !supportsTI2Phaser(patch) || !supportsTI2Equalizer(patch) || !supportsTI2AnalogBoost(patch))return false;
         // An authored TI2 envelope must not silently become a portable ADSR
         // when its original coefficient resource is unavailable.
         if((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !ti2TablesLoaded_)return false;
@@ -1488,6 +1502,7 @@ public:
            (arpPatterns_ && !bank->setArpPatterns(arpPatterns_)) ||
            (effects_.hasTI2PhaserTables() && !bank->setTI2PhaserTables(effects_.ti2PhaserTables())) ||
            (effects_.hasTI2EqualizerTables() && !bank->setTI2EqualizerTables(effects_.ti2EqualizerTables())) ||
+           (effects_.ti2AnalogBoostWordResource() && !bank->setTI2AnalogBoostWordResource(effects_.ti2AnalogBoostWordResource())) ||
            (ti2FiltersLoaded_ && !bank->setTI2FilterTables(ti2FilterTables_)) ||
            (ti2TablesLoaded_ && !bank->setTI2EnvelopeTables(ti2Tables_)) ||
            (ti2WavesLoaded_ && !bank->setTI2Waves(ti2Waves_)) ||

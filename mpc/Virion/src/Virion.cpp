@@ -707,6 +707,14 @@ public:
         // Live editors mirror raw aliases immediately. Bulk replay owns its
         // saved metadata; queued choices have a separate save-time projection.
         if(numParams()==kParamCount && !loadingBrowser_ && !choiceRestoreInProgress()) {
+            for(size_t axis=0;axis<kCharacterParameters.size();++axis)if(index==kCharacterParameters[axis]) {
+                if(!getBool(kTI2CharacterRawValidIndex)) {
+                    for(size_t other=0;other<kCharacterParameters.size();++other)
+                        publishParameter(kRawCharacterParameters[other],get(kCharacterParameters[other]));
+                } else publishParameter(kRawCharacterParameters[axis],float(std::round(plain)));
+                publishParameter(kTI2CharacterRawValidIndex,1);
+                break;
+            }
             for(size_t axis=0;axis<kEqualizerParameters.size();++axis)if(index==kEqualizerParameters[axis]) {
                 if(!getBool(kTI2EqualizerRawValidIndex)) {
                     for(size_t other=0;other<kEqualizerParameters.size();++other)
@@ -981,7 +989,7 @@ public:
         // A host can start the synchronous renderer without an explicit resume.
         // Honor its initial project value before applying the normal resume policy.
         if(!hostReady_.load(std::memory_order_acquire))adaptivePolyphony_=getBool(kAdaptivePolyphonyIndex);
-        const bool nativeRate=oscillatorsReady_ || ti2EqualizerTables_.has_value();
+        const bool nativeRate=oscillatorsReady_ || ti2EqualizerTables_.has_value() || analogBoostWordReady_;
         const double engineRate=nativeRate?48000:rate;
         engine_.prepare(engineRate);
         engine_.setAdaptivePolyphony(adaptivePolyphony_);
@@ -1184,6 +1192,16 @@ public:
                     publishParameter(index,byte);snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
                 }
             }
+            for(size_t axis=0;axis<kCharacterParameters.size();++axis) {
+                const int normal=kCharacterParameters[axis],raw=kRawCharacterParameters[axis];
+                const bool r=std::isfinite(last_[size_t(raw)])&&normalized_[size_t(raw)]!=last_[size_t(raw)];
+                const bool restored=!std::isfinite(last_[size_t(raw)]);
+                const bool useRaw=(r||restored)&&snapshot_[kTI2CharacterRawValidIndex]>=.5f;
+                const float byte=float(std::clamp(std::round(double(snapshot_[size_t(useRaw?raw:normal)])),0.,127.));
+                for(const int index:{normal,raw})if(snapshot_[size_t(index)]!=byte) {
+                    publishParameter(index,byte);snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
+                }
+            }
             const auto patch=makePatch(snapshot_);
             for(const int index:{kTI2AmplitudeIndex,kTI2FilterEnvelopeIndex,kTI2AmplitudeVelocityIndex})if(snapshot_[size_t(index)]<.5f) {
                 publishParameter(index,1.f);
@@ -1205,12 +1223,20 @@ public:
                     snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
                 }
             }
-            for(const auto setting:{std::pair<int,float>{kTI2EqualizerRawValidIndex,1.f},
+            for(const auto setting:{std::pair<int,float>{kTI2CharacterRawValidIndex,1.f},
+                                    std::pair<int,float>{kTI2EqualizerRawValidIndex,1.f},
                                     std::pair<int,float>{kTI2PhaserRawValidIndex,1.f},
                                     std::pair<int,float>{kPhaserFrequencyEditedIndex,0.f}}) {
                 const int index=setting.first;
                 if(snapshot_[size_t(index)]!=setting.second) {
                     publishParameter(index,setting.second);snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
+                }
+            }
+            if(patch.ti2OriginalParameters.present)for(size_t axis=0;axis<kTIOriginalCharacterParameters.size();++axis) {
+                const int index=kTIOriginalCharacterParameters[axis];
+                const float byte=patch.ti2OriginalParameters.values[virion::ti2::character::parameterOrdinals[axis]];
+                if(snapshot_[size_t(index)]!=byte) {
+                    publishParameter(index,byte);snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
                 }
             }
             if(patch.ti2OriginalParameters.present)for(size_t axis=0;axis<kTIOriginalEqualizerParameters.size();++axis) {
@@ -1254,7 +1280,7 @@ public:
             const auto uses=[&](virion::Waveform wave){return patch.oscillator1==wave || patch.oscillator2==wave || (independentThird && patch.oscillator3==wave);};
             if(((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !envelopeReady_) ||
                 (patch.ti2AmplitudeVelocity && !engine_.hasTI2AmplitudeVelocityResource()))status=1;
-            else if(!engine_.supportsTI2Phaser(patch) || !engine_.supportsTI2Equalizer(patch))status=5;
+            else if(!engine_.supportsTI2Phaser(patch) || !engine_.supportsTI2Equalizer(patch) || !engine_.supportsTI2AnalogBoost(patch))status=5;
             else if(uses(virion::Waveform::wavetable) && !wavesReady_ && !oscillatorsReady_)status=2;
             else if(!classicReady_ && !oscillatorsReady_ &&
                 ((patch.oscillator1==virion::Waveform::classic&&patch.classicWaveIds[0]>=2)||
@@ -4785,6 +4811,15 @@ private:
             if(touched)(*touched)[size_t(target)]=true;if(normals)(*normals)[size_t(target)]=normal;
             assign(binding.open,0);
             if(target==kOscillator3ModeIndex)assign(kOscillator3RoutingIndex,float(integer(target)+1));
+            if(std::find(kCharacterParameters.begin(),kCharacterParameters.end(),target)!=kCharacterParameters.end()) {
+                const auto projected=makePatch(values);
+                for(unsigned axis=0;axis<2;++axis) {
+                    assign(kRawCharacterParameters[axis],float(virion::ti2::character::parameter(projected.effects,axis)));
+                    if(projected.ti2OriginalParameters.present)
+                        assign(kTIOriginalCharacterParameters[axis],float(projected.ti2OriginalParameters.values[virion::ti2::character::parameterOrdinals[axis]]));
+                }
+                assign(kTI2CharacterRawValidIndex,1);
+            }
             if(std::find(kEqualizerParameters.begin(),kEqualizerParameters.end(),target)!=kEqualizerParameters.end()) {
                 const auto projected=makePatch(values);
                 for(unsigned axis=0;axis<7;++axis) {
@@ -5541,6 +5576,14 @@ private:
             if(input) {
                 auto tables=std::make_shared<virion::ti2::AnalogBoostTables>();
                 analogBoostReady_=tables->load(input) && engine_.setTI2AnalogBoostResource(std::move(tables));
+            }
+        }
+        {
+            std::ifstream input(mpc::contentPath("ti2-analog-boost-word.bin"),std::ios::binary);
+            if(input) {
+                const auto resource=virion::ti2::analog_boost_word::loadResources(input);
+                analogBoostWordReady_=resource && engine_.setTI2AnalogBoostWordResource(&*resource);
+                analogBoostReady_|=analogBoostWordReady_;
             }
         }
         {
@@ -6588,6 +6631,7 @@ private:
     std::atomic<UsableNotesReadout> usableNoteReadout_{UsableNotesReadout{}};
     std::atomic<bool> voiceBankBlockSupported_{false};
     bool wasPlaying_=false;
+    bool analogBoostWordReady_=false;
     bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false,analogBoostReady_=false;
     inline static constexpr auto kFactoryTransientParameters=[] {
         std::array<bool,kParamCount> result{};

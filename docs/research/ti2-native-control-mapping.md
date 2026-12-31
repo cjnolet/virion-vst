@@ -136,9 +136,9 @@ The current inventory contains 536 reachable MPC parameter identities, including
 editor commands, navigation and dispatchers; it is not a count of sound knobs.
 Twenty-five have reviewed native coordinates and processor resource guards
 (AMP and filter ADSR, their two slopes, amplitude velocity, seven Phaser controls
-and seven EQ controls), eight additional inputs have exact-coordinate bindings
+and seven EQ controls), eleven additional inputs have exact-coordinate bindings
 without qualified backend integration, 19 have identified legacy or Virion
-behavior, and 484 remain unverified. Of 84 desktop descriptors, eight ADSR
+behavior, and 481 remain unverified. Of 84 desktop descriptors, eight ADSR
 controls, Phaser Mix and three EQ gains have reviewed native coordinates and
 processor guards, eight have identified legacy or Virion behavior, and 64 remain
 unverified.
@@ -205,6 +205,27 @@ EQ resource loading, block splitting, malformed resources, rate/profile
 rejection and output preservation. The strict frontend audit still fails, as
 required by its unresolved entries. See [the EQ contract and exact evidence
 scope](ti2-equalizer-integration.md).
+
+## Character Amount/Tune and native Analog Boost
+
+MPC Character Amount/Tune now use original raw225/226, including assigned Soft
+Knob destinations85/86. The existing IDs and compact aliases remain stable;
+three hidden state fields append after all6500 prior canonical values. Physical
+fields migrate old states and no longer own native coefficient selection.
+
+Ordinary Analog Boost now uses the recovered continuous word coefficient owner
+and original stereo recurrence, after the part's delay/reverb section. It retains
+histories through Amount0 and ignores the Virion Character bypass record. Native
+wet playback requires the private word resource and a supported rate/profile;
+missing resources cannot select the old grid or dry substitute. Both wrappers
+and the CLI load the resource. The original instruction comparison reports zero
+word mismatches; parameter, state, resource, ordering and callback tests pass.
+
+The native64-frame coefficient service and float bridge remain declared adapter
+policies. Original control/owner scheduling and the other Character selectors
+remain unqualified, so these three identities stay in the audit's
+exact-coordinate-only category. See the [integration contract and validation
+scope](ti2-analog-boost-integration.md). Overall native mapping is still incomplete.
 
 ## Remaining implementation blockers
 
