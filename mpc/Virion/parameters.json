@@ -224,12 +224,13 @@
     "name": "Env Amp Velocity Amount",
     "field": "amplitudeVelocityAmount",
     "expression": "amplitudeVelocityAmount",
-    "kind": "float",
-    "default": 100,
-    "min": -100,
-    "max": 100,
-    "scale": 0.01,
-    "unit": "%"
+    "kind": "int",
+    "default": 127,
+    "min": 0,
+    "max": 127,
+    "scale": 1,
+    "unit": "",
+    "nativeAmplitudeVelocity": true
   },
   {
     "id": "wavetable0.id",

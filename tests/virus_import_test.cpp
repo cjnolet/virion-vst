@@ -701,6 +701,7 @@ int main() {
         // on a missing-resource fallback from authored native mode.
         auto calibrationPatch=converted.patch;
         calibrationPatch.ti2Amplitude=calibrationPatch.ti2FilterEnvelope=false;
+        calibrationPatch.ti2AmplitudeVelocity=false;
         double first=0;
         for(int velocity:{64,100,127}) {
             Engine synth;check(synth.setPatch(calibrationPatch),"legacy volume calibration probe loads");synth.prepare(48000);synth.noteOn(69,velocity);
@@ -799,7 +800,7 @@ int main() {
     for(unsigned i=1;i<64;++i) patterns.patterns[i].push_back({32768,65536,100});
     ti2::FilterTables filterTables;filterTables.hasAnalog=true;filterTables.exponential.fill(0x7fffff);
     Engine engine;check(engine.setTI2FilterTables(filterTables),"synthetic analog resources install for bank integration");engine.setWavetables(&waves);engine.setClassicWaveforms(&classic);engine.setArpPatterns(&patterns);
-    ti2::EnvelopeTables envelopeTables;envelopeTables.hasSustainSlope=true;
+    ti2::EnvelopeTables envelopeTables;envelopeTables.hasSustainSlope=true;envelopeTables.hasVelocityGuard=true;
     envelopeTables.attack.fill(16384);envelopeTables.decay.fill(8192);
     for(unsigned i=0;i<33;++i)envelopeTables.sustain[i]=std::int32_t(i*200000);
     check(engine.setTI2EnvelopeTables(envelopeTables),"synthetic native envelope resources install for bank integration");

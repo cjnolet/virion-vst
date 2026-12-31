@@ -17,6 +17,7 @@ inline constexpr std::array<int,4> kRawFilterEnvParameters{4159,4160,4161,4162};
 constexpr int kTI2FilterEnvelopeIndex=4158;
 inline constexpr std::array<int,4> kRawAmpParameters{10,11,12,14};
 inline constexpr std::array<int,10> kTIOriginalEnvelopeParameters{5982,5983,5984,5985,5986,5987,5988,5989,5990,5991};
+constexpr int kAmplitudeVelocityParameter=16,kRawAmplitudeVelocityParameter=4189,kTI2AmplitudeVelocityIndex=4188,kTIOriginalAmplitudeVelocityParameter=6116;
 inline constexpr std::array<int,3> kWavetableIdParameters{17,22,27};
 inline constexpr std::array<int,3> kWavetableChosenParameters{5115,5116,5117};
 inline constexpr std::array<int,3> kWavetablePositionParameters{18,23,28};
@@ -556,7 +557,7 @@ inline void declareParameters(mpc::Plugin& plugin) {
     plugin.addParam(mpc::intParam("ti2Amplitude3","Env Amp Slope",0,127,64,""));
     {auto p=mpc::intParam("ti2Amplitude4","Env Amp Release Byte",0,127,0,"");p.automatable=false;plugin.addParam(p);}
     plugin.addParam(mpc::choiceParam("subWaveform","Osc Mixer Sub Waveform",{"Sine","Square","Triangle"},0));
-    plugin.addParam(mpc::floatParam("amplitudeVelocityAmount","Env Amp Velocity Amount",-100,100,100,"%",0,1));
+    plugin.addParam(mpc::intParam("amplitudeVelocityAmount","Env Amp Velocity Amount",0,127,127,""));
     plugin.addParam(mpc::intParam("wavetable0.id","Osc 1 Wavetable Select",0,99,0,""));
     plugin.addParam(mpc::floatParam("wavetable0.position","Osc 1 Wavetable Position",0,100,0,"%",0,1));
     {auto p=mpc::boolParam("wavetable0.interpolate","Osc 1 Wavetable Interp Switch",true);p.automatable=false;plugin.addParam(p);}
@@ -6990,7 +6991,6 @@ template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.ti2AmplitudeControls[3]=static_cast<std::decay_t<decltype(patch.ti2AmplitudeControls[3])>>(read(13)*1);
     patch.ti2AmplitudeControls[4]=static_cast<std::decay_t<decltype(patch.ti2AmplitudeControls[4])>>(read(14)*1);
     patch.subWaveform=static_cast<std::decay_t<decltype(patch.subWaveform)>>(read(15)*1);
-    patch.amplitudeVelocityAmount=static_cast<std::decay_t<decltype(patch.amplitudeVelocityAmount)>>(read(16)*0.01);
     patch.wavetableIds[0]=static_cast<std::decay_t<decltype(patch.wavetableIds[0])>>(read(17)*1);
     patch.wavetablePositions[0]=static_cast<std::decay_t<decltype(patch.wavetablePositions[0])>>(read(18)*0.01);
     patch.wavetableInterpolation[0]=static_cast<std::decay_t<decltype(patch.wavetableInterpolation[0])>>(read(19)*1);
@@ -8031,6 +8031,7 @@ template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     virion::ti2::setEnvelopeParameter(patch,false,4,unsigned(read(193)));
     virion::ti2::setEnvelopeParameter(patch,true,3,patch.ti2AmplitudeControls[3]);
     virion::ti2::setEnvelopeParameter(patch,false,3,patch.filterEnvelopeSlope);
+    virion::ti2::setAmplitudeVelocityParameter(patch,unsigned(read(16)));
 }
 inline int oscillator3ModeForPatch(const virion::Patch& patch) {
     if(patch.oscillator3Routing==virion::Oscillator3Routing::legacy)
@@ -8055,7 +8056,7 @@ inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     values[13]=float(double(patch.ti2AmplitudeControls[3])/1);
     values[14]=float(double(patch.ti2AmplitudeControls[4])/1);
     values[15]=float(double(patch.subWaveform)/1);
-    values[16]=float(double(patch.amplitudeVelocityAmount)/0.01);
+    values[16]=float(virion::ti2::amplitudeVelocityParameter(patch));
     values[17]=float(double(patch.wavetableIds[0])/1);
     values[18]=float(double(patch.wavetablePositions[0])/0.01);
     values[19]=float(double(patch.wavetableInterpolation[0])/1);

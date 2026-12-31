@@ -232,6 +232,10 @@ public:
         effects_.setTI2PhaserTables(tables);
         return true;
     }
+    bool hasTI2AmplitudeVelocityResource() const noexcept {
+        return ti2TablesLoaded_ && ti2Tables_.hasVelocityGuard &&
+            ti2::amplitudeVelocityWord(ti2Tables_,64,127)>0;
+    }
     bool setTI2EnvelopeTables(const ti2::EnvelopeTables& tables) {
         if(activeVoices() || (sampleRate_!=44100 && sampleRate_!=48000))return false;
         const auto valid=[](const auto& data,bool ascending) {
@@ -247,6 +251,8 @@ public:
            !valid(tables.decay,false) || !valid(tables.sustain,true))return false;
         // Nonzero coefficients are required to leave attack/release stages.
         if(tables.attack.back()==0 || tables.decay[32]==0)return false;
+        if(patch_.ti2AmplitudeVelocity && (!tables.hasVelocityGuard ||
+            ti2::amplitudeVelocityWord(tables,64,127)<=0))return false;
         ti2Tables_=tables;ti2TablesLoaded_=true;refreshTI2Envelope();
         setChannelVolume(channelVolumeInput_);
         effects_.setTI2ClassicChorusRateCurve(tables.decay);
@@ -518,6 +524,7 @@ public:
         // An authored TI2 envelope must not silently become a portable ADSR
         // when its original coefficient resource is unavailable.
         if((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !ti2TablesLoaded_)return false;
+        if(patch.ti2AmplitudeVelocity && !hasTI2AmplitudeVelocityResource())return false;
         if((analogFilterMode(patch.filter1Mode)||analogFilterMode(patch.filter2Mode)) &&
             (!ti2FiltersLoaded_||!ti2FilterTables_.hasAnalog))return false;
         for (auto identity : patch.wavetableIds) if (identity > 99) return false;
@@ -2254,18 +2261,7 @@ private:
                             sample.right = filterLane(voice.lanes[1], sample.right / unisonDivisor);
                         }
                     }
-                    const double velocityAmount = patch_.amplitudeVelocityAmount;
-                    double velocityGain = velocityAmount >= 0 ? 1-velocityAmount*(1-voice.velocity) :
-                        1+velocityAmount*voice.velocity;
-                    if(patch_.ti2AmplitudeVelocity&&ti2TablesLoaded_&&ti2Tables_.hasVelocityGuard) {
-                        if(voice.ti2VelocityDepth!=patch_.ti2AmplitudeVelocityDepth) {
-                            voice.ti2VelocityDepth=patch_.ti2AmplitudeVelocityDepth;
-                            const auto neutral=ti2::amplitudeVelocityWord(ti2Tables_,64,127);
-                            voice.ti2VelocityGain=neutral>0?double(ti2::amplitudeVelocityWord(ti2Tables_,voice.ti2VelocityDepth,
-                                unsigned(std::llround(voice.velocity*127))))/neutral:0.0;
-                        }
-                        velocityGain=voice.ti2VelocityGain;
-                    }
+                    const double velocityGain=amplitudeVelocityGain(voice);
                     const double scale = amp * velocityGain * punchGain(voice,mod) * std::clamp(1.0 + mod.amplitude, 0.0, 2.0) / (sharedFilter ? 1 : unisonDivisor);
                     sample.left *= scale; sample.right *= scale;
                 }
@@ -2718,18 +2714,7 @@ private:
                             sample.left+=filtered*lane.panLeft;sample.right+=filtered*lane.panRight;
                         }
                     }
-                    const double velocityAmount = patch_.amplitudeVelocityAmount;
-                    double velocityGain = velocityAmount >= 0 ? 1-velocityAmount*(1-voice.velocity) :
-                        1+velocityAmount*voice.velocity;
-                    if(patch_.ti2AmplitudeVelocity&&ti2TablesLoaded_&&ti2Tables_.hasVelocityGuard) {
-                        if(voice.ti2VelocityDepth!=patch_.ti2AmplitudeVelocityDepth) {
-                            voice.ti2VelocityDepth=patch_.ti2AmplitudeVelocityDepth;
-                            const auto neutral=ti2::amplitudeVelocityWord(ti2Tables_,64,127);
-                            voice.ti2VelocityGain=neutral>0?double(ti2::amplitudeVelocityWord(ti2Tables_,voice.ti2VelocityDepth,
-                                unsigned(std::llround(voice.velocity*127))))/neutral:0.0;
-                        }
-                        velocityGain=voice.ti2VelocityGain;
-                    }
+                    const double velocityGain=amplitudeVelocityGain(voice);
                     const double scale = amp * velocityGain * punchGain(voice,mod) * std::clamp(1.0 + mod.amplitude, 0.0, 2.0) / (patch_.ti2UnisonMix?1:count);
                     if constexpr (AcrossNotes) {
                         if (recovered) {
@@ -4287,6 +4272,19 @@ private:
         }
     }
 
+    double amplitudeVelocityGain(Voice& voice) const noexcept {
+        if(patch_.ti2AmplitudeVelocity) {
+            if(voice.ti2VelocityDepth!=patch_.ti2AmplitudeVelocityDepth) {
+                voice.ti2VelocityDepth=patch_.ti2AmplitudeVelocityDepth;
+                const auto neutral=ti2::amplitudeVelocityWord(ti2Tables_,64,127);
+                voice.ti2VelocityGain=double(ti2::amplitudeVelocityWord(ti2Tables_,voice.ti2VelocityDepth,
+                    unsigned(std::llround(voice.velocity*127))))/neutral;
+            }
+            return voice.ti2VelocityGain;
+        }
+        const double amount=patch_.amplitudeVelocityAmount;
+        return amount>=0?1-amount*(1-voice.velocity):1+amount*voice.velocity;
+    }
     double punchGain(Voice& voice, const Modulation& mod) const {
         const auto length = unsigned(.008*sampleRate_);
         if (voice.punchFrames >= length) return 1.;

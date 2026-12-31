@@ -1,6 +1,8 @@
 // Build-time inspection only: enumerate every serializable native patch field.
 #include "../include/virion/preset_io.hpp"
 #include "../include/virion/virus_sysex.hpp"
+#include "../include/virion/ti2_live_parameter_bindings.hpp"
+#include "../desktop/DesktopParameters.hpp"
 #include <fstream>
 #include <iostream>
 #include <iomanip>
@@ -24,6 +26,25 @@ template<class T> const char* choices() {
     return "";
 }
 int main(int argc,char** argv) {
+    if(argc==2 && std::string(argv[1])=="--ti2-byte-bindings") {
+        std::cout<<"[";bool first=true;
+        for(const auto& binding:virion::ti2::live_controls::parameterBindings) {
+            if(!first)std::cout<<',';first=false;
+            std::cout<<"{\"id\":"<<std::quoted(std::string(binding.id))<<",\"ordinal\":"<<binding.ordinal
+                <<",\"min\":"<<binding.minimum<<",\"max\":"<<binding.maximum<<",\"offset\":"<<binding.offset<<'}';
+        }
+        std::cout<<"]\n";return 0;
+    }
+    if(argc==2 && std::string(argv[1])=="--desktop-controls") {
+        std::cout<<"[";bool first=true;
+        for(const auto& parameter:virion::desktop::parameters) {
+            if(!first)std::cout<<',';first=false;
+            std::cout<<"{\"id\":"<<parameter.id<<",\"name\":"<<std::quoted(parameter.title)
+                <<",\"min\":"<<parameter.minimum<<",\"max\":"<<parameter.maximum<<",\"steps\":"<<parameter.steps
+                <<",\"unit\":"<<std::quoted(parameter.units)<<",\"native_enforced_ordinal\":"<<parameter.ti2OriginalOrdinal<<'}';
+        }
+        std::cout<<"]\n";return 0;
+    }
     if(argc==3 && std::string(argv[1])=="--presets") {
         std::cout<<"[";bool first=true;
         for(int bank=1;bank<=2;++bank) {

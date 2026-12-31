@@ -11,6 +11,11 @@ namespace virion::ti2::live_controls {
 // physical display curves. Lookup never changes the host parameter schema.
 struct ParameterBinding {std::string_view id;unsigned ordinal;int minimum,maximum,offset;};
 inline constexpr ParameterBinding parameterBindings[]{
+ {"amplitude.attack",59,0,127,0},{"amplitude.decay",60,0,127,0},
+ {"amplitude.sustain",61,0,127,0},{"amplitude.release",63,0,127,0},
+ {"filterEnvelope.attack",54,0,127,0},{"filterEnvelope.decay",55,0,127,0},
+ {"filterEnvelope.sustain",56,0,127,0},{"filterEnvelope.release",58,0,127,0},
+ {"amplitudeVelocityAmount",188,0,127,0},
  {"ti2Amplitude0",59,0,127,0},{"ti2Amplitude1",60,0,127,0},
  {"ti2Amplitude2",61,0,127,0},{"ti2Amplitude3",62,0,127,0},{"ti2Amplitude4",63,0,127,0},
  {"ti2FilterEnvelope0",54,0,127,0},{"ti2FilterEnvelope1",55,0,127,0},

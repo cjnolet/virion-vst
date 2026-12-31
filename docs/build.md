@@ -56,7 +56,8 @@ Run these commands from the repository root.
 ```
 
 The native target checks the MPC wrapper on your computer. Native amplitude
-and filter envelope controls require the extracted envelope resource; validation
+and filter envelope controls require the extracted envelope resource. Native
+amplitude velocity also requires its version-3-or-later lookup guard; validation
 copies it into its test fixture. To package it for an MPC, also supply a
 compatible version 8 TI2 filter table.
 

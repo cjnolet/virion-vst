@@ -394,6 +394,10 @@ NATIVE_ENVELOPE_COORDINATES={
 
 def envelope_host_metadata(parameter,defaults):
     identity=parameter['id']
+    if identity=='amplitudeVelocityAmount':
+        parameter.update(kind='int',min=0,max=127,default=max(0,min(127,int(64+64*defaults[identity]+.5))),
+                         scale=1,unit='',nativeAmplitudeVelocity=True)
+        parameter.pop('skew',None)
     if identity in NATIVE_ENVELOPE_COORDINATES:
         amplitude,stage=NATIVE_ENVELOPE_COORDINATES[identity]
         carrier=defaults[identity]
@@ -582,6 +586,7 @@ def generate_header(parameters):
            f'constexpr int kTI2FilterEnvelopeIndex={byid["ti2FilterEnvelope"]};',
            'inline constexpr std::array<int,4> kRawAmpParameters{'+','.join(str(byid['ti2Amplitude'+str(i)]) for i in [0,1,2,4])+'};',
            'inline constexpr std::array<int,10> kTIOriginalEnvelopeParameters{'+','.join(str(byid[f'ti2OriginalRaw{i}']) for i in range(54,64))+'};',
+           f'constexpr int kAmplitudeVelocityParameter={byid["amplitudeVelocityAmount"]},kRawAmplitudeVelocityParameter={byid["ti2AmplitudeVelocityDepth"]},kTI2AmplitudeVelocityIndex={byid["ti2AmplitudeVelocity"]},kTIOriginalAmplitudeVelocityParameter={byid["ti2OriginalRaw188"]};',
            'inline constexpr std::array<int,3> kWavetableIdParameters{'+','.join(str(byid[f'wavetable{i}.id']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kWavetableChosenParameters{'+','.join(str(byid[f'ui.osc{i+1}.tableChosen']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kWavetablePositionParameters{'+','.join(str(byid[f'wavetable{i}.position']) for i in range(3))+'};',
@@ -721,7 +726,7 @@ def generate_header(parameters):
     lines += ['}','template<class Read> inline void applyNative(virion::Patch& patch,Read read) {']
     for i,p in enumerate(parameters):
         if 'expression' not in p:continue
-        if 'nativeEnvelopeStage' in p:continue
+        if 'nativeEnvelopeStage' in p or p.get('nativeAmplitudeVelocity'):continue
         field='patch.'+p['expression']
         lines.append(f'    {field}=static_cast<std::decay_t<decltype({field})>>(read({i})*{p["scale"]});')
     for i,p in enumerate(parameters):
@@ -730,6 +735,7 @@ def generate_header(parameters):
             lines.append(f'    virion::ti2::setEnvelopeParameter(patch,{amplitude},{p["nativeEnvelopeStage"]},unsigned(read({i})));')
     lines.append('    virion::ti2::setEnvelopeParameter(patch,true,3,patch.ti2AmplitudeControls[3]);')
     lines.append('    virion::ti2::setEnvelopeParameter(patch,false,3,patch.filterEnvelopeSlope);')
+    lines.append(f'    virion::ti2::setAmplitudeVelocityParameter(patch,unsigned(read({byid["amplitudeVelocityAmount"]})));')
     lines+=['}','inline int oscillator3ModeForPatch(const virion::Patch& patch) {',
             '    if(patch.oscillator3Routing==virion::Oscillator3Routing::legacy)',
             '        return virion::oscillator3LevelInUse(patch)?2:0;',
@@ -740,6 +746,8 @@ def generate_header(parameters):
         if 'nativeEnvelopeStage' in p:
             amplitude=str(p['nativeEnvelopeAmplitude']).lower()
             value=f'float(virion::ti2::envelopeParameter(patch,{amplitude},{p["nativeEnvelopeStage"]}))'
+        if p.get('nativeAmplitudeVelocity'):
+            value='float(virion::ti2::amplitudeVelocityParameter(patch))'
         if p['id'] in ('ui.lfo0.waveform','ui.lfo1.waveform'):
             lfo=int(p['id'][6])
             value=f'float(virion::tiLfoWaveform(patch.lfos[{lfo}].waveform,patch.tiModulation.lfos[{lfo}].extraWave))'

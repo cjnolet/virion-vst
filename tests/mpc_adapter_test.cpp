@@ -4959,6 +4959,7 @@ void testOscillatorTypes() {
         {"amplitude.attack",10},{"amplitude.decay",150},{"amplitude.sustain",65},{"amplitude.release",250},
         {"filterEnvelope.attack",5},{"filterEnvelope.decay",250},{"filterEnvelope.sustain",0},{"filterEnvelope.release",200}}};
     unsigned envelopeMigrations=0;
+    unsigned velocityMigrations=0;
     for(int index=0;index<4351;++index) {
         if(isRetiredLegacyModulationParameter(index))continue;
         const auto& p=plugin->param(index);
@@ -4968,6 +4969,11 @@ void testOscillatorTypes() {
         const bool filterSettings=p.id=="ui.filter.settings";
         if(filterSettings)check(p.def==1.0f && !p.automatable,"FILTER opens on its Common page");
         std::array<float,4> metadata{{p.min,p.max,filterSettings?0.f:p.def,p.skew}};
+        if(p.id=="amplitudeVelocityAmount") {
+            check(p.min==0 && p.max==127 && p.def==127 && p.skew==1,
+                  "amplitude velocity exposes original raw188 coordinates");
+            metadata={-100,100,100,1};++velocityMigrations;
+        }
         for(const auto& migration:migratedEnvelopes)if(p.id==migration.first) {
             const bool sustain=p.id.find("sustain")!=std::string::npos;
             const float expected=float(std::lround(sustain?migration.second*1.27:std::log2(1.+migration.second)*127/14));
@@ -4984,6 +4990,7 @@ void testOscillatorTypes() {
         }
     }
     check(envelopeMigrations==8,"all authorized native envelope ranges are verified separately");
+    check(velocityMigrations==1,"native amplitude velocity migration is verified separately");
     check(fingerprint==0x26c1fba0b684b7bfULL,"surviving original parameter IDs, ranges, defaults and skews remain stable");
     for(int index=4351;index<4363;++index) {
         const auto& p=plugin->param(index);
@@ -6776,6 +6783,7 @@ int main(int argc,char** argv) {
     // migration and its quantization have separate exhaustive helper coverage.
     for(bool amplitude:{false,true})for(unsigned stage=0;stage<5;++stage)
         virion::ti2::setEnvelopeParameter(native,amplitude,stage,virion::ti2::envelopeParameter(native,amplitude,stage));
+    virion::ti2::setAmplitudeVelocityParameter(native,virion::ti2::amplitudeVelocityParameter(native));
     const auto values=valuesForPatch(native);
     virion::Patch copy;applyNative(copy,[&](int index){return double(values[size_t(index)]);});
     std::vector<double> original;
@@ -6813,6 +6821,8 @@ int main(int argc,char** argv) {
         check(plugin->get(normal)==plugin->param(normal).def && plugin->get(raw)==plugin->get(normal),
               "initial native envelope defaults and retained raw aliases start in the same coordinate");
     }
+    check(plugin->getInt(kAmplitudeVelocityParameter)==127 && plugin->getInt(kRawAmplitudeVelocityParameter)==127,
+          "native amplitude velocity defaults and retained aliases agree on startup");
     for(int block=0;block<8;++block) {
         float* smallOutputs[]{sl.data()+block*32,sr.data()+block*32};
         auto smallNote=note;smallNote.sampleOffset=4;
@@ -6899,12 +6909,22 @@ int main(int argc,char** argv) {
             check(plugin->getInt(original)==endpoint,"native envelope edits synchronize original-byte state");
         }
     }
+    for(unsigned raw=0;raw<128;++raw) {
+        plugin->set(kAmplitudeVelocityParameter,float(raw));plugin->process(ctx);
+        check(plugin->getInt(kAmplitudeVelocityParameter)==int(raw) && plugin->getInt(kRawAmplitudeVelocityParameter)==int(raw) &&
+              plugin->getInt(kTIOriginalAmplitudeVelocityParameter)==int(raw),
+              "each amplitude velocity coordinate reaches the native input, alias and retained raw188 byte");
+        check(plugin->audiblePatch().ti2AmplitudeVelocity && plugin->audiblePatch().ti2AmplitudeVelocityDepth==raw,
+              "amplitude velocity edits reach the actual native renderer input");
+    }
     const auto nativeEnvelopeState=plugin->internalSaveState();
-    plugin->set(kFilterEnvParameters[0],1);plugin->process(ctx);
+    plugin->set(kFilterEnvParameters[0],1);plugin->set(kAmplitudeVelocityParameter,1);plugin->process(ctx);
     check(plugin->internalLoadState(nativeEnvelopeState.data(),nativeEnvelopeState.size()),"native envelope state reloads");
     plugin->process(ctx);
     check(plugin->getInt(kFilterEnvParameters[0])==127 && plugin->getInt(kRawFilterEnvParameters[0])==127 &&
           plugin->getInt(kTIOriginalEnvelopeParameters[0])==127,"native control, retained alias and original byte recall the same endpoint");
+    check(plugin->getInt(kAmplitudeVelocityParameter)==127 && plugin->getInt(kRawAmplitudeVelocityParameter)==127 &&
+          plugin->getInt(kTIOriginalAmplitudeVelocityParameter)==127,"native velocity coordinate and raw188 recall the same endpoint");
     testFilterReadoutsAndOffset();testRecoveredFilterReadouts();testTIOscillatorDrive();testTICommonOscillatorFM();testPresetFeatureState();testPatchVolumeProvenance();
     testClassicControls();
     check(osc3_width_regression::run()==0,"imported OSC3 effective width, pending state, previews and shared knob");

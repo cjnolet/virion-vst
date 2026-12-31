@@ -2,6 +2,19 @@
 #include "patch.hpp"
 
 namespace virion::ti2 {
+inline unsigned amplitudeVelocityParameter(const Patch& patch) noexcept {
+    if(patch.ti2AmplitudeVelocity)return patch.ti2AmplitudeVelocityDepth;
+    const double raw=64.+64.*patch.amplitudeVelocityAmount;
+    return std::isfinite(raw)?unsigned(std::clamp(std::round(raw),0.,127.)):64u;
+}
+inline bool setAmplitudeVelocityParameter(Patch& patch,unsigned raw) noexcept {
+    if(raw>127)return false;
+    patch.ti2AmplitudeVelocity=true;
+    patch.ti2AmplitudeVelocityDepth=std::uint8_t(raw);
+    patch.amplitudeVelocityAmount=(int(raw)-64)/64.;
+    patch.ti2OriginalParameters.write(188,raw);
+    return true;
+}
 // Original parameter coordinates. Seconds below are compatibility carriers for
 // old state/readouts, never the control domain or the recovered timing law.
 inline unsigned envelopeParameter(const Patch& patch,bool amplitude,unsigned stage) noexcept {
