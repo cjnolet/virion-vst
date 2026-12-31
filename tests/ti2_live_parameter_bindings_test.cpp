@@ -1,11 +1,17 @@
 #include "virion/ti2_live_controls.hpp"
 #include "virion/ti2_envelope_parameters.hpp"
 #include "virion/ti2_phaser_parameters.hpp"
+#include "virion/ti2_equalizer_parameters.hpp"
 #include <cstdlib>
 #include <iostream>
 #include <string>
 namespace lc=virion::ti2::live_controls;
 double plain(const virion::Patch& p,std::string_view id){
+ if(id.substr(0,10)=="effects.eq"||id.substr(0,13)=="effects.ti2Eq") {
+  const auto* binding=lc::parameterBinding(id);
+  if(binding)for(unsigned axis=0;axis<7;++axis)
+   if(virion::ti2::equalizer::parameterOrdinals[axis]==binding->ordinal)return virion::ti2::equalizer::parameter(p,axis);
+ }
  if(id.substr(0,14)=="effects.phaser") {
   const auto* binding=lc::parameterBinding(id);
   if(binding)for(unsigned axis=0;axis<7;++axis)

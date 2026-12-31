@@ -96,9 +96,30 @@ def main():
         resource.write_text('VirionEnvelopeTables 3 37\nattack\n'+' '.join(['16384']*33)+
             '\ndecay\n'+' '.join(['8192']*37)+'\nsustain\n'+
             ' '.join(str(i*200000) for i in range(33))+'\nvelocityGuard 0\n')
+        # Public synthetic EQ curves match the C++ routing fixture. Provision
+        # imported, nonneutral EQ instead of silently bypassing authored gains.
+        eq_curve = [0] * 0x279
+        for index in range(32):
+            eq_curve[0x46cc1 - 0x46b18 + 2 * index] = 0x200000
+            eq_curve[0x46cc2 - 0x46b18 + 2 * index] = 0x100000
+        for index in range(17):
+            eq_curve[0x46d44 - 0x46b18 + index] = (index - 8) * 0x40000
+            eq_curve[0x46d55 - 0x46b18 + index] = 0x400000
+            eq_curve[0x46d66 - 0x46b18 + index] = 0x100000
+        eq_original = struct.pack('<8I', 0x50455156, 1, 0x46b18, 0x279, 6,
+                                  0x56388, 0x50773, 0x509d6) + b''.join(
+            (word & 0xffffff).to_bytes(3, 'little') for word in eq_curve + [0] * 6)
+        equalizer_bytes = struct.pack('<8I', 0x51455656, 1, 48000,
+                                      len(eq_original), 0, 0x50773, 0, 0) + eq_original
+        equalizer = work / 'equalizer.bin'
+        equalizer.write_bytes(equalizer_bytes)
+
+        def render(*args, success=True):
+            return run(SEQUENCE, *args, '--ti2-equalizer', equalizer, success=success)
+
         before_resource=resource.read_bytes()
         no_envelopes=work/'missing-envelopes.wav'
-        run(SEQUENCE,no_envelopes,native,events,48000,24000,256,success=False)
+        render(no_envelopes,native,events,48000,24000,256,success=False)
         assert not no_envelopes.exists()
         cc_preset=work/'cc-matrix.virion'
         cc_preset.write_text('VirionPatch 3\ntiModulation.enabled 1\n'
@@ -112,7 +133,7 @@ def main():
                                               ('high',8,126,256),('full',8,127,256),
                                               ('split',8,127,37)]:
             cc_events.write_text(f'0 note_on 69 100\n1024 cc {controller} {value}\n')
-            run(SEQUENCE,cc_output,cc_preset,cc_events,48000,4096,block)
+            render(cc_output,cc_preset,cc_events,48000,4096,block)
             with wave.open(str(cc_output)) as audio:
                 frame_bytes=audio.getnchannels()*audio.getsampwidth()
                 assert frame_bytes==6
@@ -125,7 +146,7 @@ def main():
         for controller,value in [(-1,0),(128,0),(8,-1),(8,128),(8,1.5)]:
             cc_events.write_text(f'0 cc {controller} {value}\n')
             before=cc_output.read_bytes()
-            run(SEQUENCE,cc_output,cc_preset,cc_events,48000,4096,256,success=False)
+            render(cc_output,cc_preset,cc_events,48000,4096,256,success=False)
             assert cc_output.read_bytes()==before
         # Synthetic format fixture, never firmware-derived data. Exercise the
         # actual CLI's optional Phaser resource and output-preservation guards.
@@ -138,25 +159,53 @@ def main():
             (word & 0xffffff).to_bytes(3,'little') for word in phaser_words)
         phaser.write_bytes(phaser_bytes)
         phaser_output=work/'phaser.wav'
-        run(SEQUENCE,phaser_output,native,events,48000,24000,32,'--ti2-phaser',phaser,'--ti2-envelopes',resource)
+        render(phaser_output,native,events,48000,24000,32,'--ti2-phaser',phaser,'--ti2-envelopes',resource)
         assert phaser_output.is_file()
-        run(SEQUENCE,phaser,native,events,48000,24000,32,'--ti2-phaser',phaser,success=False)
+        render(phaser,native,events,48000,24000,32,'--ti2-phaser',phaser,success=False)
         assert phaser.read_bytes()==phaser_bytes
         phaser_alias=work/'phaser-alias.bin';phaser_alias.symlink_to(phaser)
-        run(SEQUENCE,phaser_alias,native,events,48000,24000,32,'--ti2-phaser',phaser,success=False)
+        render(phaser_alias,native,events,48000,24000,32,'--ti2-phaser',phaser,success=False)
         assert phaser.read_bytes()==phaser_bytes
         bad_phaser_output=work/'bad-phaser.wav'
-        run(SEQUENCE,bad_phaser_output,native,events,44100,24000,32,'--ti2-phaser',phaser,success=False)
+        render(bad_phaser_output,native,events,44100,24000,32,'--ti2-phaser',phaser,success=False)
         for payload in (phaser_bytes[:-1],phaser_bytes+b'x',b'invalid'):
             malformed=work/'malformed-phaser.bin';malformed.write_bytes(payload)
-            run(SEQUENCE,bad_phaser_output,native,events,48000,24000,32,'--ti2-phaser',malformed,success=False)
+            render(bad_phaser_output,native,events,48000,24000,32,'--ti2-phaser',malformed,success=False)
             assert not bad_phaser_output.exists()
-        sequence_direct=work/'sequence-direct.wav';sequence_native=work/'sequence-native.wav'
-        run(SEQUENCE,sequence_direct,midi,events,48000,24000,256,'-','-','-',0,'--ti2-envelopes',resource)
-        run(SEQUENCE,sequence_native,native,events,48000,24000,256,'--ti2-envelopes',resource)
+        eq_output = work / 'equalizer.wav'
+        eq_split = work / 'equalizer-split.wav'
+        render(eq_output, native, events, 48000, 24000, 256, '--ti2-envelopes', resource)
+        render(eq_split, native, events, 48000, 24000, 37, '--ti2-envelopes', resource)
+        assert eq_output.read_bytes() == eq_split.read_bytes()
+        before_eq_output = eq_output.read_bytes()
+        rejected_eq = run(SEQUENCE, eq_output, native, events, 48000, 24000, 256,
+                          '--ti2-envelopes', resource, success=False)
+        assert 'missing or incompatible' in rejected_eq.stderr
+        assert eq_output.read_bytes() == before_eq_output
+        for target in (equalizer, work / 'equalizer-alias.bin'):
+            if target != equalizer:
+                target.symlink_to(equalizer)
+            render(target, native, events, 48000, 24000, 256,
+                   '--ti2-envelopes', resource, success=False)
+            assert equalizer.read_bytes() == equalizer_bytes
+        rejected_rate = render(eq_output, native, events, 44100, 24000, 256,
+                               '--ti2-envelopes', resource, success=False)
+        assert 'Equalizer needs 48 kHz' in rejected_rate.stderr
+        assert eq_output.read_bytes() == before_eq_output
+        for payload in (equalizer_bytes[:-1], equalizer_bytes + b'x', b'invalid'):
+            malformed = work / 'malformed-equalizer.bin'
+            malformed.write_bytes(payload)
+            rejected_eq = run(SEQUENCE, eq_output, native, events, 48000, 24000, 256,
+                              '--ti2-envelopes', resource, '--ti2-equalizer', malformed,
+                              success=False)
+            assert 'Invalid TI2 Equalizer resource' in rejected_eq.stderr
+            assert eq_output.read_bytes() == before_eq_output
+        sequence_direct=work/'sequence-direct.wav' ;sequence_native=work/'sequence-native.wav'
+        render(sequence_direct,midi,events,48000,24000,256,'-','-','-',0,'--ti2-envelopes',resource)
+        render(sequence_native,native,events,48000,24000,256,'--ti2-envelopes',resource)
         assert sequence_direct.read_bytes()==sequence_native.read_bytes()
         sequence_header=work/'sequence-header.wav'
-        run(SEQUENCE,sequence_header,content_native,events,48000,24000,256,'--ti2-envelopes',resource)
+        render(sequence_header,content_native,events,48000,24000,256,'--ti2-envelopes',resource)
         assert sequence_header.read_bytes()==sequence_native.read_bytes()
         # Broader legacy room models remain opt-in. A genuine Off control
         # stays independent of the optional resource in the default path.
@@ -168,31 +217,45 @@ def main():
         effect_lines += ['sharedDelayRecords','0 0 0 8388607 -1 0 -2 0 -3 0 '+'12 8388607 '*21]
         effect_resource.write_text('\n'.join(effect_lines)+'\n')
         with_effects=work/'with-effects.wav'
-        run(SEQUENCE,with_effects,native,events,48000,24000,37,'--ti2-effects',effect_resource,'--ti2-envelopes',resource)
+        render(with_effects,native,events,48000,24000,37,'--ti2-effects',effect_resource,'--ti2-envelopes',resource)
         assert with_effects.read_bytes()==sequence_native.read_bytes()
         research_effects=work/'research-effects.wav'
-        run(SEQUENCE,research_effects,native,events,48000,24000,37,'--ti2-effects',effect_resource,'--ti2-effect-research-models',1,'--ti2-envelopes',resource)
-        assert research_effects.read_bytes()!=sequence_native.read_bytes()
+        rejected_eq = render(research_effects,native,events,48000,24000,37,'--ti2-effects',effect_resource,'--ti2-effect-research-models',1,'--ti2-envelopes',resource,success=False)
+        assert 'missing or incompatible' in rejected_eq.stderr
+        assert not research_effects.exists()
+        legacy_eq = work / 'legacy-equalizer.virion'
+        legacy_eq.write_text(preset_setting(native.read_text(), 'effects.ti2EqualizerRawValid', 0))
+        legacy_eq_output = work / 'legacy-equalizer.wav'
+        render(legacy_eq_output,legacy_eq,events,48000,24000,37,'--ti2-envelopes',resource)
+        render(research_effects,legacy_eq,events,48000,24000,37,'--ti2-effects',effect_resource,'--ti2-effect-research-models',1,'--ti2-envelopes',resource)
+        assert research_effects.read_bytes()!=legacy_eq_output.read_bytes()
         reverb_off=work/'reverb-off.virion'
         reverb_off.write_text(preset_setting(native.read_text(),'effects.reverbMode',0))
         without_resource=work/'off-without-resource.wav'
         with_resource=work/'off-with-resource.wav'
-        run(SEQUENCE,without_resource,reverb_off,events,48000,24000,256,'--ti2-envelopes',resource)
-        run(SEQUENCE,with_resource,reverb_off,events,48000,24000,37,'--ti2-effects',effect_resource,'--ti2-envelopes',resource)
+        render(without_resource,reverb_off,events,48000,24000,256,'--ti2-envelopes',resource)
+        render(with_resource,reverb_off,events,48000,24000,37,'--ti2-effects',effect_resource,'--ti2-envelopes',resource)
         assert without_resource.read_bytes()==with_resource.read_bytes()
         expanded=work/'expanded.virion'
-        expanded.write_text(preset_setting(native.read_text(),'effects.expanded',1))
-        run(SEQUENCE,with_effects,expanded,events,48000,24000,256,'--ti2-effects',effect_resource,'--ti2-envelopes',resource)
+        # Explicitly legacy expanded EQ remains a separate compatibility
+        # cohort. An authored native wet EQ must reject this topology.
+        expanded.write_text(preset_setting(native.read_text(), 'effects.expanded', 1))
+        rejected_eq = render(with_effects, expanded, events, 48000, 24000, 256,
+                             '--ti2-effects', effect_resource, '--ti2-envelopes', resource,
+                             success=False)
+        assert 'missing or incompatible' in rejected_eq.stderr
+        expanded.write_text(preset_setting(expanded.read_text(), 'effects.ti2EqualizerRawValid', 0))
+        render(with_effects,expanded,events,48000,24000,256,'--ti2-effects',effect_resource,'--ti2-envelopes',resource)
         other_block=work/'effects-small-block.wav'
-        run(SEQUENCE,other_block,expanded,events,48000,24000,37,'--ti2-effects',effect_resource,'--ti2-envelopes',resource)
+        render(other_block,expanded,events,48000,24000,37,'--ti2-effects',effect_resource,'--ti2-envelopes',resource)
         assert with_effects.read_bytes()==other_block.read_bytes()
         assert with_effects.read_bytes()!=sequence_native.read_bytes()
         saved_effects=effect_resource.read_bytes()
-        run(SEQUENCE,effect_resource,expanded,events,48000,24000,256,'--ti2-effects',effect_resource,success=False)
+        render(effect_resource,expanded,events,48000,24000,256,'--ti2-effects',effect_resource,success=False)
         assert effect_resource.read_bytes()==saved_effects
         invalid_effects=work/'invalid-effects.tables';invalid_effects.write_text('VirionEffectPresets 2\n')
         bad_effect_output=work/'bad-effect.wav'
-        run(SEQUENCE,bad_effect_output,expanded,events,48000,24000,256,'--ti2-effects',invalid_effects,success=False)
+        render(bad_effect_output,expanded,events,48000,24000,256,'--ti2-effects',invalid_effects,success=False)
         assert not bad_effect_output.exists()
         # A converted preset has no implicit host tempo. Preserve original source
         # tempo explicitly when comparing clocked modulation through native overrides.
@@ -204,82 +267,82 @@ def main():
         tempo_source=work/'tempo.syx';tempo_source.write_bytes(tempo_message)
         tempo_preset=work/'tempo.virion';run(PRESET,'convert-virus',tempo_source,0,tempo_preset)
         tempo_direct=work/'tempo-direct.wav';tempo_override=work/'tempo-override.wav';tempo_default=work/'tempo-default.wav'
-        run(SEQUENCE,tempo_direct,tempo_source,events,48000,24000,256,'--ti2-envelopes',resource)
-        run(SEQUENCE,tempo_override,tempo_preset,events,48000,24000,37,'--tempo',93,'--ti2-envelopes',resource)
-        run(SEQUENCE,tempo_default,tempo_preset,events,48000,24000,256,'--ti2-envelopes',resource)
+        render(tempo_direct,tempo_source,events,48000,24000,256,'--ti2-envelopes',resource)
+        render(tempo_override,tempo_preset,events,48000,24000,37,'--tempo',93,'--ti2-envelopes',resource)
+        render(tempo_default,tempo_preset,events,48000,24000,256,'--ti2-envelopes',resource)
         assert tempo_direct.read_bytes()==tempo_override.read_bytes()
         assert tempo_direct.read_bytes()!=tempo_default.read_bytes()
         for invalid_tempo in ('nan','inf','93junk','19','301'):
             rejected=work/'rejected-tempo.wav'
-            run(SEQUENCE,rejected,tempo_preset,events,48000,24000,256,'--tempo',invalid_tempo,success=False)
+            render(rejected,tempo_preset,events,48000,24000,256,'--tempo',invalid_tempo,success=False)
             assert not rejected.exists()
-        run(SEQUENCE,events,native,events,48000,24000,256,success=False)
+        render(events,native,events,48000,24000,256,success=False)
         assert events.read_text().startswith('0 note_on')
-        run(SEQUENCE,syx,syx,events,48000,24000,256,success=False)
+        render(syx,syx,events,48000,24000,256,success=False)
         assert syx.read_bytes()==message
         recovered=work/'recovered.wav';recovered_native=work/'recovered-native.wav'
-        result=run(SEQUENCE,recovered,midi,events,48000,24000,256,'--ti2-envelopes',resource)
+        result=render(recovered,midi,events,48000,24000,256,'--ti2-envelopes',resource)
         assert 'Native TI2 amplitude stages enabled' in result.stderr
-        run(SEQUENCE,recovered_native,native,events,48000,24000,37,'--ti2-envelopes',resource)
+        render(recovered_native,native,events,48000,24000,37,'--ti2-envelopes',resource)
         assert recovered.read_bytes()==recovered_native.read_bytes()
         assert recovered.read_bytes()==sequence_direct.read_bytes()
         section_preset=work/'section.virion'
         section_preset.write_text(preset_setting(native.read_text(),'oscillatorSectionGain',.5))
         section_default=work/'section-default.wav';section_enabled=work/'section-enabled.wav';section_other=work/'section-other.wav'
-        run(SEQUENCE,section_default,section_preset,events,48000,24000,256,'--ti2-envelopes',resource)
-        run(SEQUENCE,section_other,section_preset,events,48000,24000,37,'--ti2-envelopes',resource,'--ti2-section-gain',0)
+        render(section_default,section_preset,events,48000,24000,256,'--ti2-envelopes',resource)
+        render(section_other,section_preset,events,48000,24000,37,'--ti2-envelopes',resource,'--ti2-section-gain',0)
         assert section_default.read_bytes()==section_other.read_bytes()
-        run(SEQUENCE,section_enabled,section_preset,events,48000,24000,256,'--ti2-envelopes',resource,'--ti2-section-gain',1)
-        run(SEQUENCE,section_other,section_preset,events,48000,24000,37,'--ti2-section-gain',1,'--ti2-envelopes',resource)
+        render(section_enabled,section_preset,events,48000,24000,256,'--ti2-envelopes',resource,'--ti2-section-gain',1)
+        render(section_other,section_preset,events,48000,24000,37,'--ti2-section-gain',1,'--ti2-envelopes',resource)
         assert section_enabled.read_bytes()==section_other.read_bytes()
         assert section_enabled.read_bytes()!=section_default.read_bytes()
         rejected_section=work/'rejected-section.wav'
         for value in ('2','-1','nan'):
-            run(SEQUENCE,rejected_section,native,events,48000,24000,256,'--ti2-section-gain',value,success=False)
+            render(rejected_section,native,events,48000,24000,256,'--ti2-section-gain',value,success=False)
             assert not rejected_section.exists()
-        run(SEQUENCE,rejected_section,native,events,48000,24000,256,'--ti2-section-gain',1,success=False)
+        render(rejected_section,native,events,48000,24000,256,'--ti2-section-gain',1,success=False)
         assert not rejected_section.exists()
-        run(SEQUENCE,resource,native,events,48000,24000,256,'--ti2-envelopes',resource,success=False)
+        render(resource,native,events,48000,24000,256,'--ti2-envelopes',resource,success=False)
         assert resource.read_bytes()==before_resource
         unsupported=work/'unsupported-rate.wav'
-        run(SEQUENCE,unsupported,native,events,96000,24000,256,'--ti2-envelopes',resource,success=False)
+        render(unsupported,native,events,96000,24000,256,'--ti2-envelopes',resource,success=False)
         assert not unsupported.exists()
         filters=work/'filters.tables'
         filters.write_text('VirionFilterTables 1\nfeedback\n'+' '.join(['0']*288)+
             '\nfrequency\n'+' '.join(['0']*32)+''.join('\ngain'+str(i)+'\n'+' '.join(['8388607']*9) for i in range(4))+'\n')
         combined=work/'combined.wav';combined_native=work/'combined-native.wav'
-        run(SEQUENCE,combined,midi,events,48000,24000,256,'--ti2-filters',filters,'--ti2-envelopes',resource)
-        run(SEQUENCE,combined_native,native,events,48000,24000,37,'--ti2-envelopes',resource,'--ti2-filters',filters)
+        render(combined,midi,events,48000,24000,256,'--ti2-filters',filters,'--ti2-envelopes',resource)
+        render(combined_native,native,events,48000,24000,37,'--ti2-envelopes',resource,'--ti2-filters',filters)
         assert combined.read_bytes()==combined_native.read_bytes()
         # Setup-only opt-in: normal and paired processing preserve the same
         # authored four-lane resource-backed render across callback sizes.
         paired_preset=work/'paired.virion'
         paired_preset.write_text(preset_setting(native.read_text(),'unison',4))
         scalar_out=work/'paired-off.wav';paired_out=work/'paired-on.wav'
-        run(SEQUENCE,scalar_out,paired_preset,events,48000,24000,256,
+        render(scalar_out,paired_preset,events,48000,24000,256,
             '--ti2-filters',filters,'--paired-filters',0,'--ti2-envelopes',resource)
-        run(SEQUENCE,paired_out,paired_preset,events,48000,24000,37,
+        render(paired_out,paired_preset,events,48000,24000,37,
             '--paired-filters',1,'--ti2-filters',filters,'--ti2-envelopes',resource)
         assert scalar_out.read_bytes()==paired_out.read_bytes()
         rejected_pair=work/'invalid-paired.wav'
         for value in ('2','-1','invalid'):
-            run(SEQUENCE,rejected_pair,paired_preset,events,48000,24000,256,
+            render(rejected_pair,paired_preset,events,48000,24000,256,
                 '--paired-filters',value,success=False)
-        run(SEQUENCE,rejected_pair,paired_preset,events,48000,24000,256,
+        render(rejected_pair,paired_preset,events,48000,24000,256,
             '--paired-filters',0,'--paired-filters',1,success=False)
         assert not rejected_pair.exists()
         recovered_filter=work/'experimental-filter.wav';recovered_native=work/'experimental-filter-native.wav'
-        run(SEQUENCE,recovered_filter,midi,events,48000,24000,256,'--ti2-envelopes',resource,'--ti2-filter-envelope',1)
-        run(SEQUENCE,recovered_native,native,events,48000,24000,37,'--ti2-filter-envelope',1,'--ti2-envelopes',resource)
+        render(recovered_filter,midi,events,48000,24000,256,'--ti2-envelopes',resource,'--ti2-filter-envelope',1)
+        render(recovered_native,native,events,48000,24000,37,'--ti2-filter-envelope',1,'--ti2-envelopes',resource)
         assert recovered_filter.read_bytes()==recovered_native.read_bytes()
         invalid_filter=work/'invalid-filter-mode.wav'
-        run(SEQUENCE,invalid_filter,native,events,48000,24000,256,'--ti2-filter-envelope',2,success=False)
-        run(SEQUENCE,invalid_filter,native,events,48000,24000,256,'--ti2-filter-envelope',1,success=False)
+        render(invalid_filter,native,events,48000,24000,256,'--ti2-filter-envelope',2,success=False)
+        render(invalid_filter,native,events,48000,24000,256,'--ti2-filter-envelope',1,success=False)
         assert not invalid_filter.exists()
         filter_bytes=filters.read_bytes()
-        run(SEQUENCE,filters,native,events,48000,24000,256,'--ti2-filters',filters,success=False)
+        render(filters,native,events,48000,24000,256,'--ti2-filters',filters,success=False)
         assert filters.read_bytes()==filter_bytes
-        run(SEQUENCE,unsupported,native,events,96000,24000,256,'--ti2-filters',filters,success=False)
+        render(unsupported,native,events,96000,24000,256,'--ti2-filters',filters,success=False)
         assert not unsupported.exists()
         analog_parameters=bytearray(parameters);analog_parameters[51]=6;analog_parameters[36]=64
         analog_message=bytearray([0xf0,0,0x20,0x33,1,0x10,0x10,1,2])+analog_parameters[:256]
@@ -288,23 +351,23 @@ def main():
         analog_source=work/'analog.syx';analog_source.write_bytes(analog_message)
         analog_native=work/'analog.virion';run(PRESET,'convert-virus',analog_source,0,analog_native)
         missing_analog=work/'missing-analog.wav'
-        run(SEQUENCE,missing_analog,analog_source,events,48000,24000,256,success=False)
-        run(SEQUENCE,missing_analog,analog_source,events,48000,24000,256,'--ti2-filters',filters,success=False)
+        render(missing_analog,analog_source,events,48000,24000,256,success=False)
+        render(missing_analog,analog_source,events,48000,24000,256,'--ti2-filters',filters,success=False)
         assert not missing_analog.exists()
         analog_resource=work/'analog.tables'
         analog_resource.write_text(filters.read_text().replace('VirionFilterTables 1','VirionFilterTables 2')+
             '\nanalogResonance\n'+' '.join(['0']*17)+'\nanalogWarp\n'+' '.join(['0']*18)+
             '\nexponential\n'+' '.join(str(min(8388607,round(2**(i/64-1)*8388608))) for i in range(65))+'\n')
         analog_direct=work/'analog-direct.wav';analog_converted=work/'analog-converted.wav'
-        run(SEQUENCE,analog_direct,analog_source,events,48000,24000,256,'--ti2-filters',analog_resource,'--ti2-envelopes',resource)
-        run(SEQUENCE,analog_converted,analog_native,events,48000,24000,37,'--ti2-filters',analog_resource,'--ti2-envelopes',resource)
+        render(analog_direct,analog_source,events,48000,24000,256,'--ti2-filters',analog_resource,'--ti2-envelopes',resource)
+        render(analog_converted,analog_native,events,48000,24000,37,'--ti2-filters',analog_resource,'--ti2-envelopes',resource)
         assert analog_direct.read_bytes()==analog_converted.read_bytes()
         parallel_resource=work/'parallel.tables'
         parallel_resource.write_text(analog_resource.read_text().replace('VirionFilterTables 2','VirionFilterTables 3')+
             '\nbalanceCurve\n'+' '.join(str(min(8388607,-8388608+2097152*i)) for i in range(9))+
             '\nparallelProfile\n1048576 2097152 0 2097152 -1048576 0\n')
-        run(SEQUENCE,combined,midi,events,48000,24000,256,'--ti2-filters',parallel_resource,'--ti2-envelopes',resource)
-        run(SEQUENCE,combined_native,native,events,48000,24000,37,'--ti2-envelopes',resource,'--ti2-filters',parallel_resource)
+        render(combined,midi,events,48000,24000,256,'--ti2-filters',parallel_resource,'--ti2-envelopes',resource)
+        render(combined_native,native,events,48000,24000,37,'--ti2-envelopes',resource,'--ti2-filters',parallel_resource)
         assert combined.read_bytes()==combined_native.read_bytes()
         timed=run(BENCHMARK,'init',48000,256,1,1,1,'--ti2-envelopes',resource,'--ti2-filters',parallel_resource,'--first-note',69)
         cpu=json.loads(timed.stdout)

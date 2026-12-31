@@ -6,6 +6,7 @@
 #include "virion/ti2_classic_phaser.hpp"
 #include "allocation_probe.hpp"
 #include "ti2_phaser_fixture.hpp"
+#include "ti2_equalizer_fixture.hpp"
 #include <fstream>
 #include <cstdlib>
 #include <iostream>
@@ -51,6 +52,8 @@ Audio render(const p::words::Tables& tables,virion::EffectsSettings settings) {
 void bus(const p::words::Tables& tables) {
     virion::Patch patch;patch.effects=fixture();
     auto a=std::make_unique<virion::Engine>(),b=std::make_unique<virion::Engine>(),plain=std::make_unique<virion::Engine>();
+    const auto eq=virion::test::equalizerFixture();
+    for(auto* engine:{a.get(),b.get(),plain.get()})check(engine->setTI2EqualizerTables(&eq),"fixture's independently selected EQ has its own native resource");
     check(a->setTI2PhaserTables(&tables)&&b->setTI2PhaserTables(&tables),"aggregate owner accepts immutable resource");
     for(auto* engine:{a.get(),b.get()})check(engine->setPatch(patch),"aggregate native patch loads");
     auto dry=patch;p::setParameter(dry,4,0);check(plain->setPatch(dry),"fresh native Mix0 needs no resource");
@@ -68,6 +71,10 @@ void bus(const p::words::Tables& tables) {
     check(al==bl&&ar==br,"aggregate Phaser retains vector cadence across callback splits");
     check(al!=dl || ar!=dr,"aggregate bus uses Phaser without a voice-activity guess");
     check(a->presetEffectWorkForAudit()[size_t(virion::EffectModule::phaser)]>0,"static Phaser records work without a matrix assignment");
+    check(a->setPatch(dry),"allocated Phaser retains its native clock at original Mix0");
+    auto expandedDry=dry;expandedDry.effects.expanded=true;
+    check(!a->setPatch(expandedDry)&&virion::samePatch(a->patch(),dry),"expanded edit rejects a retained native Phaser atomically even at Mix0");
+    check(!a->setTI2EffectResearchModels(true),"research edit rejects a retained native Phaser clock at Mix0");
     a->noteOn(60,100);check(!a->setTI2PhaserTables(nullptr),"active resource replacement is rejected");a->panic();
 }
 }
@@ -129,6 +136,28 @@ int main(int argc,char** argv) {
         check(!virion::loadPreset(invalid,restored),"invalid Phaser metadata is rejected");
     }
     const auto reference=render(tables,fixture());
+    auto disabled=fixture();disabled.phaserEnabled=false;
+    check(render(tables,disabled)==reference,"Virion bypass metadata cannot disable an authored native Phaser");
+    {
+        // Isolate Phaser admission from the imported fixture's separate EQ.
+        auto wet=fixture();
+        check(virion::ti2::equalizer::setParameters(wet,{64,64,64,64,64,64,64}),"isolated Phaser fixture has native neutral EQ");
+        virion::Effects missing;missing.prepare(48000);missing.setSettings(wet,120,true);
+        const auto unavailable=missing.process({.125,-.0625});
+        check(unavailable.left==0&&unavailable.right==0,"direct native wet Phaser rejects missing resources without a dry substitute");
+        for(auto modules:{0u,virion::Effects::tiLegacyModuleForMatrixDestination(102)}) {
+            virion::Effects direct;direct.prepare(48000);direct.setTI2PhaserTables(&tables);
+            auto expanded=wet;expanded.expanded=true;
+            direct.setSettings(expanded,120,true);
+            const auto rejected=direct.process({.125,-.0625});
+            check(rejected.left==0&&rejected.right==0,"direct native Phaser cannot enter expanded DSP");
+            check(p::setParameter(expanded,4,0),"expanded wake-up fixture starts at dry native Mix");
+            direct.setTILegacyModules(modules);direct.setSettings(expanded,120,true);
+            std::array<double,128> matrix{};matrix[102]=.25;direct.setTIMatrixModulation(matrix);
+            const auto rejectedModulation=direct.process({.125,-.0625});
+            check(rejectedModulation.left==0&&rejectedModulation.right==0,"direct native Phaser Mix modulation cannot select generic expanded DSP");
+        }
+    }
     for(unsigned axis=0;axis<7;++axis) {
         auto fx=fixture();
         constexpr unsigned edits[]{70,25,0,90,108,37,1};
@@ -149,6 +178,8 @@ int main(int argc,char** argv) {
     check(p::Runtime::busWord(std::numeric_limits<double>::quiet_NaN())==0,"nonfinite input has the declared zero fallback");
     {
         auto engine=std::make_unique<virion::Engine>();virion::Patch patch;patch.effects=fixture();
+        const auto eq=virion::test::equalizerFixture();
+        check(engine->setTI2EqualizerTables(&eq),"Phaser admission fixture provisions its nonneutral EQ independently");
         const auto before=engine->patch();
         check(!engine->setPatch(patch)&&virion::samePatch(before,engine->patch()),"native wet Phaser rejects absent tables atomically");
         auto dry=patch;p::setParameter(dry,4,0);

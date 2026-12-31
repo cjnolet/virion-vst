@@ -132,6 +132,7 @@ project to another MPC.
 | `ti2-effect-presets.tables` | TI2 effect profiles |
 | `ti2-analog-boost.bin` | Analog Boost |
 | `ti2-phaser.bin` | Phaser |
+| `ti2-equalizer.bin` | Native TI2 EQ; required for authored nonneutral gains or possible Mid Gain modulation |
 
 If every preset is silent, check the track's MIDI input and volume first.
 

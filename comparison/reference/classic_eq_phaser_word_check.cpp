@@ -1,5 +1,6 @@
 // Executes user-supplied original instructions; no firmware or tables included.
 #include "virion/ti2_classic_eq_phaser_word.hpp"
+#include "virion/ti2_equalizer_stream.hpp"
 #include "dsp56kEmu/dsp.h"
 #include <fstream>
 #include <iostream>
@@ -9,6 +10,7 @@
 struct RateContext {int scale=0,offset=0,noise=0;};
 static std::vector<RateContext> qualificationRates{{0x400000,0,12345},{0x3acccd,-300000,-23456}};
 static bool actualRateWords=false;
+static bool streamingEqualizer=false;
 namespace eq_oracle {
 using namespace dsp56k;namespace c=virion::ti2::classic_eq_phaser;
 int run(int argc,char**argv){if(argc!=2)return 2;DefaultMemoryValidator val;Peripherals56362 px;Peripherals56367 py;Memory m(val,0x100000,0x100000,0x20000);DSP dsp(m,&px,&py);std::ifstream seed(argv[1]);unsigned area,at,w;while(seed>>std::hex>>area>>at>>w)m.set(EMemArea(area),at,w);if(!seed.eof())return 2;
@@ -19,7 +21,14 @@ int run(int argc,char**argv){if(argc!=2)return 2;DefaultMemoryValidator val;Peri
  c::Context context;context.scratch.frequency46AC9=word();context.scratch.shape46ACB=word();context.scratch.gain46ACD=word();context.scratch.width46ACE=word();context.scratch.callback46ACF=word();context.scratch.gainXF=word();for(auto&v:context.scratch.coefficientsX)v=word();for(auto&v:context.scratch.coefficientsY)v=word();for(auto&v:context.scratch.historyX)v=word();for(auto&v:context.scratch.historyY)v=word();for(auto&v:context.scratch.phaserYC00)v=word();context.enabled48085=n%17?1:0;context.rate484B7=qualificationRates[(n/48)%qualificationRates.size()].offset;c::Stereo audio;for(auto&row:audio)for(auto&v:row)v=word();
  put(MemArea_Y,0x46ac9,context.scratch.frequency46AC9);put(MemArea_Y,0x46acb,context.scratch.shape46ACB);put(MemArea_Y,0x46acd,context.scratch.gain46ACD);put(MemArea_Y,0x46ace,context.scratch.width46ACE);put(MemArea_Y,0x46acf,context.scratch.callback46ACF);put(MemArea_X,0xf,context.scratch.gainXF);for(unsigned k=0;k<5;++k){put(MemArea_X,0xb30+k,context.scratch.coefficientsX[k]);put(MemArea_Y,0xb30+k,context.scratch.coefficientsY[k]);}for(unsigned k=0;k<4;++k){put(MemArea_X,0x10+k,context.scratch.historyX[k]);put(MemArea_Y,0x10+k,context.scratch.historyY[k]);}for(unsigned k=0;k<24;++k)put(MemArea_Y,0xc00+k,context.scratch.phaserYC00[k]);
  for(unsigned k=0x37;k<=0x50;++k){put(MemArea_X,0x1000+k,state.X(k));put(MemArea_Y,0x1000+k,state.Y(k));}put(MemArea_X,0,0x1000);put(MemArea_Y,0,0x1000);put(MemArea_X,0x1f00,0x74000);put(MemArea_X,0x1f01,0x74100);put(MemArea_X,0x48085,context.enabled48085);put(MemArea_X,0x484b7,context.rate484B7);for(unsigned j=0;j<64;++j){put(MemArea_X,0x74000+j,audio[0][j]);put(MemArea_X,0x74100+j,audio[1][j]);}wr(Reg_R1,0x1000);wr(Reg_R4,0x1000);
- if(!c::equalize(state,r,context,audio)||!run(0x50773)){std::cerr<<"reject n="<<n<<'\n';return 2;}
+ if(streamingEqualizer){
+  namespace e=virion::ti2::equalizer;
+  const auto plan=e::prepare(state,r,context.rate484B7,context.enabled48085!=0,context.scratch);
+  if(!plan){std::cerr<<"streaming plan reject n="<<n<<'\n';return 2;}
+  for(unsigned i=0;i<64;++i){const auto sample=e::step(state,*plan,{audio[0][i],audio[1][i]});audio[0][i]=sample[0];audio[1][i]=sample[1];}
+  context.scratch=e::finish(state,*plan);
+ }else if(!c::equalize(state,r,context,audio)){std::cerr<<"reject n="<<n<<'\n';return 2;}
+ if(!run(0x50773)){std::cerr<<"original reject n="<<n<<'\n';return 2;}
  for(unsigned ch=0;ch<2;++ch)for(unsigned j=0;j<64;++j){const auto actual=get(MemArea_X,(ch?0x74100:0x74000)+j);if(actual!=audio[ch][j]){std::cerr<<"audio n="<<n<<" ch="<<ch<<" j="<<j<<" actual="<<actual<<" expected="<<audio[ch][j]<<'\n';return 1;}++checks;}
  for(const auto pair:std::array<std::pair<unsigned,int>,6>{{{0x46ac9,context.scratch.frequency46AC9},{0x46acb,context.scratch.shape46ACB},{0x46acd,context.scratch.gain46ACD},{0x46ace,context.scratch.width46ACE},{0x46acf,context.scratch.callback46ACF},{0,0}}})if(pair.first&&get(MemArea_Y,pair.first)!=pair.second){std::cerr<<"scratch n="<<n<<" address="<<std::hex<<pair.first<<" actual="<<get(MemArea_Y,pair.first)<<" expected="<<pair.second<<'\n';return 1;}else if(pair.first)++checks;
  for(unsigned ch=0;ch<2;++ch){for(unsigned k=0;k<5;++k){const auto expected=(ch?context.scratch.coefficientsY:context.scratch.coefficientsX)[k];if(get(ch?MemArea_Y:MemArea_X,0xb30+k)!=expected){std::cerr<<"coefficient n="<<n<<" ch="<<ch<<" k="<<k<<'\n';return 1;}++checks;}for(unsigned k=0;k<4;++k){const auto expected=(ch?context.scratch.historyY:context.scratch.historyX)[k];if(get(ch?MemArea_Y:MemArea_X,0x10+k)!=expected){std::cerr<<"scratch history n="<<n<<" ch="<<ch<<" k="<<k<<" actual="<<get(ch?MemArea_Y:MemArea_X,0x10+k)<<" expected="<<expected<<'\n';return 1;}++checks;}}
@@ -27,7 +36,7 @@ int run(int argc,char**argv){if(argc!=2)return 2;DefaultMemoryValidator val;Peri
  for(unsigned k=0x37;k<=0x50;++k)for(unsigned ch=0;ch<2;++ch){const auto actual=get(ch?MemArea_Y:MemArea_X,0x1000+k),expected=ch?state.Y(k):state.X(k);if(actual!=expected){std::cerr<<"state n="<<n<<" k="<<std::hex<<k<<" ch="<<ch<<" actual="<<actual<<" expected="<<expected<<'\n';return 1;}++checks;}
  if(get(MemArea_X,0xf)!=context.scratch.gainXF){std::cerr<<"gain "<<n<<'\n';return 1;}
  }
- std::cout<<"PASS original EQ words="<<checks<<'\n';return 0;}
+ std::cout<<(streamingEqualizer?"PASS original streaming EQ words=":"PASS original EQ words=")<<checks<<'\n';return 0;}
 }
 
 namespace phaser_oracle {
@@ -132,6 +141,7 @@ int main(int argc,char** argv){
  if(argc!=3&&argc!=4)return 2;
  if(argc==4){std::ifstream f(argv[3]);RateContext row;qualificationRates.clear();while(f>>row.scale>>row.offset>>row.noise){if(!virion::ti2::classic_eq_phaser::word(row.scale)||!virion::ti2::classic_eq_phaser::word(row.offset)||!virion::ti2::classic_eq_phaser::word(row.noise))return 2;qualificationRates.push_back(row);}if(!f.eof()||qualificationRates.empty())return 2;actualRateWords=true;}
  const std::string mode=argv[2];
+ if(mode=="eq-stream"){streamingEqualizer=true;return eq_oracle::run(2,argv);}
  if(mode=="eq")return eq_oracle::run(2,argv);
  if(mode=="phaser")return phaser_oracle::run(2,argv);
  if(mode=="producers")return producers_oracle::run(2,argv);

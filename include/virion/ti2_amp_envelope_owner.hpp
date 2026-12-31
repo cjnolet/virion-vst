@@ -75,14 +75,20 @@ inline bool loadDescriptors(std::istream& input,Descriptors& destination,std::ui
 inline std::uint32_t address(std::int64_t x) noexcept {
     return std::uint32_t(x)&0xffffffu;
 }
-// P4F3CF, AMP only. Negative X49238 does absolutely nothing. Zero restarts
-// the descriptor and clears its marker but preserves BOTH level fractions.
-// The timer remains untouched in all three branches.
-inline void initialize(State& s,std::uint32_t partR1,std::int32_t trigger) noexcept {
+// Common P4F3CF/DC/E8/F4 initialization. Caller supplies the original bank's
+// initial high word (AMP $1000, the other banks zero). Negative X49238 does
+// absolutely nothing. Zero restarts the descriptor and clears its marker but
+// preserves BOTH level fractions. All branches preserve the timer. Inputs are
+// original signed24 words and a descriptor base satisfying Descriptors' bounds.
+inline void initializeAtLevel(State& s,std::uint32_t partR1,std::int32_t trigger,
+                              std::int32_t initialHigh) noexcept {
     if(trigger<0)return;
     s.envelope.stage=address(std::int64_t(partR1)-0x40);s.marker=0;
-    if(trigger>0)s.envelope.level48=(std::int64_t{0x1000}<<24)|
-        (std::uint64_t(s.envelope.level48)&0xffffffu);
+    if(trigger>0)s.envelope.level48=std::int64_t(initialHigh)*(std::int64_t{1}<<24)+
+        std::int64_t(std::uint64_t(s.envelope.level48)&0xffffffu);
+}
+inline void initialize(State& s,std::uint32_t partR1,std::int32_t trigger) noexcept {
+    initializeAtLevel(s,partR1,trigger,0x1000);
 }
 // P563F0..F2 (also P55E87..89). Release changes only the AMP pointer.
 // The event owner supplies its original X1F84 decision; no guessed note gate.

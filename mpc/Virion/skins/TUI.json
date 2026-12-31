@@ -99246,14 +99246,14 @@
                 "onAction": "Double Click",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               },
               {
                 "version": 1,
                 "onAction": "Enter Pressed",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               }
             ],
             "backgroundData": {
@@ -99346,7 +99346,7 @@
                   "data": {
                     "version": 5,
                     "knobType": "GenericNoLabel",
-                    "polarity": "BiPolar",
+                    "polarity": "UniPolar",
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
                   }
@@ -99385,7 +99385,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ dB]/Data"
+                    "handleName": "Data"
                   }
                 },
                 "handle remapping": {
@@ -99560,7 +99560,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ Hz]/Data"
+                    "handleName": "Data"
                   }
                 },
                 "handle remapping": {
@@ -99596,14 +99596,14 @@
                 "onAction": "Double Click",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               },
               {
                 "version": 1,
                 "onAction": "Enter Pressed",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               }
             ],
             "backgroundData": {
@@ -99696,7 +99696,7 @@
                   "data": {
                     "version": 5,
                     "knobType": "GenericNoLabel",
-                    "polarity": "BiPolar",
+                    "polarity": "UniPolar",
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
                   }
@@ -99735,7 +99735,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ dB]/Data"
+                    "handleName": "Data"
                   }
                 },
                 "handle remapping": {
@@ -99910,7 +99910,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ Hz]/Data"
+                    "handleName": "Data"
                   }
                 },
                 "handle remapping": {
@@ -100121,14 +100121,14 @@
                 "onAction": "Double Click",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               },
               {
                 "version": 1,
                 "onAction": "Enter Pressed",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               }
             ],
             "backgroundData": {
@@ -100221,7 +100221,7 @@
                   "data": {
                     "version": 5,
                     "knobType": "GenericNoLabel",
-                    "polarity": "BiPolar",
+                    "polarity": "UniPolar",
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
                   }
@@ -100260,7 +100260,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ dB]/Data"
+                    "handleName": "Data"
                   }
                 },
                 "handle remapping": {
@@ -100435,7 +100435,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ Hz]/Data"
+                    "handleName": "Data"
                   }
                 },
                 "handle remapping": {

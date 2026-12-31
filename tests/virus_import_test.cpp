@@ -1,5 +1,6 @@
 #include "virion/engine.hpp"
 #include "ti2_phaser_fixture.hpp"
+#include "ti2_equalizer_fixture.hpp"
 #include "virion/preset_io.hpp"
 #include "virion/virus_import.hpp"
 #include <cstdlib>
@@ -802,6 +803,7 @@ int main() {
     ti2::FilterTables filterTables;filterTables.hasAnalog=true;filterTables.exponential.fill(0x7fffff);
     const auto phaser=virion::test::phaserFixture();check(bool(phaser),"synthetic Phaser resource validates for bank plumbing");
     Engine engine;check(engine.setTI2PhaserTables(&*phaser),"synthetic Phaser resource installs for bank plumbing");check(engine.setTI2FilterTables(filterTables),"synthetic analog resources install for bank integration");engine.setWavetables(&waves);engine.setClassicWaveforms(&classic);engine.setArpPatterns(&patterns);
+    const auto eq=virion::test::equalizerFixture();check(engine.setTI2EqualizerTables(&eq),"synthetic original-EQ resource installs for bank plumbing");
     ti2::EnvelopeTables envelopeTables;envelopeTables.hasSustainSlope=true;envelopeTables.hasVelocityGuard=true;
     envelopeTables.attack.fill(16384);envelopeTables.decay.fill(8192);
     for(unsigned i=0;i<33;++i)envelopeTables.sustain[i]=std::int32_t(i*200000);

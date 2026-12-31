@@ -1,0 +1,166 @@
+#define VIRION_EFFECTS_TEST_COUNTERS
+#include "virion/engine.hpp"
+#include "virion/preset_io.hpp"
+#include "virion/virus_import.hpp"
+#include "allocation_probe.hpp"
+#include "ti2_equalizer_fixture.hpp"
+#include "../desktop/DesktopParameters.hpp"
+#include <cassert>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <memory>
+#include <sstream>
+#include <vector>
+
+namespace e=virion::ti2::equalizer;
+namespace c=virion::ti2::classic_eq_phaser;
+static virion::EffectsSettings settings(){
+    virion::EffectsSettings fx;
+    assert(e::setParameters(fx,{80,64,80,64,64,80,64}));
+    return fx;
+}
+static virion::Stereo input(unsigned i){
+    return {(int(i*7919u%1048576u)-524288)/8388608.,(int(i*1213u%524288u)-262144)/8388608.};
+}
+static void parameterState(){
+    virion::VirusSingle source;source.parameters[0]=12;
+    auto patch=virion::importVirusSingle(source).patch;
+    assert(patch.effects.ti2EqualizerRawValid);
+    for(unsigned axis=0;axis<7;++axis)for(unsigned raw=0;raw<128;++raw){
+        assert(e::setParameter(patch,axis,raw));
+        assert(e::parameter(patch,axis)==raw && patch.ti2OriginalParameters.values[e::parameterOrdinals[axis]]==raw);
+        std::ostringstream saved;assert(virion::saveSparsePreset(saved,patch));
+        std::istringstream text(saved.str());virion::Patch restored;
+        assert(virion::loadPreset(text,restored)&&virion::samePatch(patch,restored));
+        assert(e::parameter(restored,axis)==raw);
+    }
+    const auto held=patch;
+    assert(!e::setParameter(patch,7,0)&&!e::setParameter(patch,0,128)&&virion::samePatch(patch,held));
+    virion::Patch portable;assert(!portable.ti2OriginalParameters.present);
+    assert(e::setParameter(portable,1,65)&&e::parameter(portable,1)==65&&!portable.ti2OriginalParameters.present);
+    const auto odd=portable.effects.eqLowFrequencyHz;
+    assert(e::setParameter(portable,1,64)&&portable.effects.eqLowFrequencyHz==odd&&e::parameter(portable,1)==64);
+    // Old states recover the exact original odd byte only when their visible
+    // carrier still matches. A portable edit must survive migration.
+    patch=held;patch.effects.ti2EqualizerRawValid=false;
+    patch.ti2OriginalParameters.values[173]=65;patch.effects.eqLowFrequencyHz=e::lowFrequencyDisplay(65);
+    assert(e::parameter(patch,1)==65);
+    patch.effects.eqLowFrequencyHz=458;assert(e::parameter(patch,1)==126);
+    for(const auto id:{84u,85u,86u}) {
+        const auto* control=virion::desktop::findParameter(id);assert(control);
+        assert(control->minimum==0&&control->maximum==127&&control->steps==127);
+        for(unsigned raw=0;raw<128;++raw){
+            control->write(patch,control->toPlain(raw/127.));
+            assert(control->read(patch)==raw && patch.ti2OriginalParameters.values[unsigned(control->ti2OriginalOrdinal)]==raw);
+        }
+    }
+    std::ostringstream dense;assert(virion::savePreset(dense,held));
+    std::istringstream lines(dense.str());std::string line,legacy,partial;
+    while(std::getline(lines,line)) {
+        if(line.rfind("effects.ti2Eq",0)!=0)legacy+=line+'\n';
+        if(line.rfind("effects.ti2EqLowGainRaw ",0)!=0)partial+=line+'\n';
+    }
+    virion::Patch restored;
+    std::istringstream old(legacy),incomplete(partial);
+    assert(virion::loadPreset(old,restored)&&!restored.effects.ti2EqualizerRawValid);
+    const auto stable=restored;
+    assert(!virion::loadPreset(incomplete,restored)&&virion::samePatch(restored,stable));
+    for(const auto* field:{"effects.ti2EqLowGainRaw 128","effects.ti2EqLowGainRaw -1",
+            "effects.ti2EqLowGainRaw 1.5","effects.ti2EqualizerRawValid 2"}) {
+        std::istringstream invalid(std::string("VirionPatch 3\n")+field+'\n');
+        assert(!virion::loadPreset(invalid,restored)&&virion::samePatch(restored,stable));
+    }
+}
+static void runtime(const e::Tables& tables){
+    auto fx=settings();e::Runtime streaming;streaming.prepare(48000);assert(streaming.setTables(&tables));
+    streaming.setBase(fx,false,false);
+    c::State state;state.X(0x37)=state.Y(0x37)=state.Y(0x3d)=0x400000;
+    c::Context ctx;ctx.enabled48085=1;ctx.rate484B7=tables.rateOffset;
+    c::WriteJournal writes;std::array<double,128> offsets{};
+    allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+    for(unsigned vector=0;vector<1024;++vector){
+        auto raw=std::array<unsigned,7>{{80,64,80,64,64,80,64}};
+        raw[vector/128%7]=vector%128;assert(e::setParameters(fx,raw));
+        streaming.setBase(fx,false,false);
+        if(vector>=896)for(unsigned i=0;i<3;++i)offsets[117+i]=(int(vector%17)-8)/37.;
+        streaming.setMatrix(offsets,vector>=896);
+        for(unsigned i=0;i<7;++i)assert(c::receive(state,tables.original,e::parameterOrdinals[i],streaming.controls()[i],writes)==c::Status::applied);
+        c::Stereo expected{};
+        for(unsigned i=0;i<64;++i){const auto sample=input(64*vector+i);expected[0][i]=e::Runtime::busWord(sample.left);expected[1][i]=e::Runtime::busWord(sample.right);}
+        assert(c::equalize(state,tables.original,ctx,expected));
+        for(unsigned i=0;i<64;++i){
+            const auto actual=streaming.process(input(64*vector+i));assert(actual);
+            assert(actual->left==expected[0][i]/8388608.&&actual->right==expected[1][i]/8388608.);
+        }
+        assert(streaming.state().x==state.x && streaming.state().y==state.y && streaming.scratch().gainXF==ctx.scratch.gainXF);
+    }
+    allocation_probe::trackAllocations=false;assert(!allocation_probe::allocations);
+    assert(streaming.started()&&streaming.index()==0);
+    auto copy=streaming;
+    for(unsigned i=0;i<65;++i){const auto a=streaming.process(input(i)),b=copy.process(input(i));assert(a&&b&&a->left==b->left&&a->right==b->right);}
+    copy.reset();assert(copy.index()==0&&!copy.started()&&streaming.started());
+}
+static void aggregate(const e::Tables& tables){
+    auto patch=virion::Patch{};patch.effects=settings();
+    auto a=std::make_unique<virion::Engine>(),b=std::make_unique<virion::Engine>();
+    const auto before=a->patch();assert(!a->setPatch(patch)&&virion::samePatch(a->patch(),before));
+    assert(a->setTI2EqualizerTables(&tables)&&b->setTI2EqualizerTables(&tables));
+    assert(a->setPatch(patch)&&b->setPatch(patch));
+    auto worker=a->prepareVoiceBank(48000,false,false,false);assert(worker&&worker->setPatch(patch));
+    assert(!a->setTI2EqualizerTables(nullptr));
+    auto bad=patch;bad.effects.expanded=true;assert(!a->setPatch(bad)&&virion::samePatch(a->patch(),patch));
+    assert(!a->setTI2EffectResearchModels(true));
+    try{a->prepare(44100);assert(false);}catch(const std::invalid_argument&){}
+    assert(a->sampleRate()==48000&&virion::samePatch(a->patch(),patch));
+    std::array<virion::Stereo,4096> signal{};
+    std::array<float,4096> al{},ar{},bl{},br{};
+    for(unsigned i=0;i<signal.size();++i)signal[i]=input(i);
+    e::Runtime reference;reference.prepare(48000);assert(reference.setTables(&tables));reference.setBase(patch.effects,false,false);
+    a->renderEffectsBus(signal.data(),al.data(),ar.data(),signal.size());
+    for(unsigned at=0;at<signal.size();){const unsigned count=std::min(37u,unsigned(signal.size())-at);b->renderEffectsBus(signal.data()+at,bl.data()+at,br.data()+at,count);at+=count;}
+    assert(al==bl&&ar==br);
+    for(unsigned i=0;i<signal.size();++i){const auto value=reference.process(signal[i]);assert(value);assert(al[i]==float(value->left)&&ar[i]==float(value->right));}
+    auto retainedNeutral=patch;
+    assert(e::setParameters(retainedNeutral.effects,{64,64,64,64,64,64,64}));
+    assert(a->setPatch(retainedNeutral));
+    auto retainedExpanded=retainedNeutral;retainedExpanded.effects.expanded=true;
+    assert(!a->setPatch(retainedExpanded)&&virion::samePatch(a->patch(),retainedNeutral));
+    assert(!a->setTI2EffectResearchModels(true));
+    // A neutral native EQ is resource-free until an assignment can raise gain.
+    virion::Engine dry;auto neutral=patch;assert(e::setParameters(neutral.effects,{64,64,64,64,64,64,64}));
+    assert(dry.setPatch(neutral));
+    neutral.tiModulation.enabled=true;neutral.tiModulation.softDestinations[0]=112;
+    assert(!dry.setPatch(neutral));neutral.tiModulation.softDestinations[0]=113;assert(dry.setPatch(neutral));
+    virion::Effects direct;direct.prepare(48000);assert(direct.setTI2EqualizerTables(&tables));
+    auto unsupported=patch.effects;unsupported.expanded=true;direct.setSettings(unsupported,120,true);
+    const auto rejected=direct.process({.125,-.0625});
+    assert(rejected.left==0&&rejected.right==0);
+    // An initially neutral gain can become wet through the direct Effects
+    // modulation endpoint; the expanded branch must not select generic EQ.
+    for(auto modules:{0u,virion::Effects::tiLegacyModuleForMatrixDestination(117)}) {
+        virion::Effects modulated;modulated.prepare(48000);
+        assert(modulated.setTI2EqualizerTables(&tables));
+        auto neutralExpanded=neutral.effects;neutralExpanded.expanded=true;
+        modulated.setTILegacyModules(modules);
+        modulated.setSettings(neutralExpanded,120,true);
+        std::array<double,128> offsets{};offsets[117]=.125;
+        modulated.setTIMatrixModulation(offsets);
+        const auto rejectedModulation=modulated.process({.125,-.0625});
+        assert(rejectedModulation.left==0&&rejectedModulation.right==0);
+    }
+}
+int main(int argc,char** argv){
+    auto tables=virion::test::equalizerFixture();assert(argc==1||argc==2);
+    if(argc==2){
+        std::ifstream file(argv[1],std::ios::binary);const auto loaded=e::loadTables(file);assert(loaded);tables=*loaded;
+        file.clear();file.seekg(0);std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(file)),{});
+        assert(e::Tables::parse(bytes.data(),bytes.size())&&!e::Tables::parse(bytes.data(),bytes.size()-1));
+        bytes.push_back(0);assert(!e::Tables::parse(bytes.data(),bytes.size()));bytes.pop_back();
+        for(unsigned at:{0u,4u,8u,12u,20u,24u,28u,32u}) {
+            auto corrupt=bytes;corrupt[at]^=1;assert(!e::Tables::parse(corrupt.data(),corrupt.size()));
+        }
+    }
+    parameterState();runtime(tables);aggregate(tables);
+    std::cout<<"PASS native EQ lossless896 input coordinates/state, original word-DSP runtime, 1024 retained vectors/fractional edits, Engine bus/reference equality, callback splits, worker resources and atomic admission\n";
+}

@@ -25,11 +25,13 @@ unsigned wantedEffects(const virion::EffectsSettings& fx) {
     // Stereo Widener7 is neutral at zero Amount; Cabinet8 is still a filter.
     if(fx.characterEnabled && fx.characterType!=3 && ((fx.characterType==0 || fx.characterType==7)?
        fx.characterAmount>0:true))mask|=bit(M::character);
-    if(fx.eqEnabled && (fx.eqLowGainDb!=0 || fx.eqMidGainDb!=0 || fx.eqHighGainDb!=0))mask|=bit(M::equalizer);
+    if(fx.ti2EqualizerRawValid?virion::ti2::equalizer::wet(fx):
+       fx.eqEnabled && (fx.eqLowGainDb!=0 || fx.eqMidGainDb!=0 || fx.eqHighGainDb!=0))mask|=bit(M::equalizer);
     if(fx.distortionEnabled && fx.distortionType && fx.distortionMix>0)mask|=bit(M::distortion);
     if(fx.filterBankEnabled && fx.filterBankType && (fx.filterBankMix>0 || fx.filterBankType>=5))mask|=bit(M::filterBank);
     if(fx.chorusEnabled && fx.chorusType && (fx.chorusType==6?fx.chorusSecondaryMix:fx.chorusMix)>0)mask|=bit(M::chorus);
-    if(fx.phaserEnabled && fx.phaserMix>0)mask|=bit(M::phaser);
+    if(fx.ti2PhaserRawValid?virion::ti2_phaser::parameter(fx,4)>0:
+       fx.phaserEnabled && fx.phaserMix>0)mask|=bit(M::phaser);
     if(fx.delayEnabled && (fx.delayType || fx.delayMode) && fx.delayMix>0)mask|=bit(M::delay);
     if(fx.reverbEnabled && fx.reverbMode && fx.reverbMix>0)mask|=bit(M::reverb);
     return mask;

@@ -22,6 +22,17 @@ Virion. Virion owns the recovered coefficient tables, topology, 64-frame vector
 cadence, native float bridge, control projection, resource ownership and bus
 placement. See [the integration contract and remaining qualification](research/ti2-phaser-integration.md).
 
+The native EQ stream also uses these signed24/Q22 fixed filters and integer
+transfers, with the immutable DSP Lab pin
+`22502a639b0f92634b7be846572f1e33f7096d29`. Virion owns the original 50773
+coefficient preparation, private curves, Q16 receiver laws, MID → LOW → HIGH
+cascade, shared PART histories, gain/headroom composition and float-bus bridge.
+Processing allocates nothing. Coefficients update on a continuous 64-frame
+core clock, including idle frames, independently of host callback boundaries.
+That adapter clock and float bridge do not qualify the complete original
+scheduler or effect chain. See [native EQ integration](research/ti2-equalizer-integration.md)
+for the explicit admission and validation scope.
+
 
 The original-word Character and filter-routing components also use
 `fixedSecondOrder24Q22ShiftedFeedforward<Shift, Rounding>` from

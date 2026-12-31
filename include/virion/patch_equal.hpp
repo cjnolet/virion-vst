@@ -48,6 +48,7 @@ inline bool patchValueEqual(const EffectsSettings& a,const EffectsSettings& b) {
 #define VIRION_EQUAL_FX_FIELD(type,name,initial,minimum,maximum) if(!patchValueEqual(a.name,b.name))return false;
     VIRION_EXTENDED_EFFECT_FIELDS(VIRION_EQUAL_FX_FIELD)
     VIRION_TI_PHASER_FIELDS(VIRION_EQUAL_FX_FIELD)
+    VIRION_TI_EQUALIZER_FIELDS(VIRION_EQUAL_FX_FIELD)
     VIRION_TI_DISTORTION_FIELDS(VIRION_EQUAL_FX_FIELD)
 #undef VIRION_EQUAL_FX_FIELD
     return patchValueEqual(a.drive,b.drive) &&

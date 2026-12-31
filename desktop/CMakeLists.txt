@@ -117,6 +117,7 @@ if(VIRION_CONTENT_DIR)
         ti2-waves.t2w
         ti2-analog-boost.bin
         ti2-phaser.bin
+        ti2-equalizer.bin
         Presets/EDM-Soundbank-1.mid
         Presets/EDM-Soundbank-2.mid
     )

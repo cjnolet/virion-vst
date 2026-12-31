@@ -28,6 +28,19 @@ import mpc_native_table_surface
 
 
 class MpcSkinTests(unittest.TestCase):
+    def test_native_tab_equalizer_original_coordinates(self):
+        params={p['id']:p for p in self.params}
+        names=('LowGainDb','LowFrequencyHz','MidGainDb','MidFrequencyHz','MidQ','HighGainDb','HighFrequencyHz')
+        for axis,name in enumerate(names):
+            parameter=params['effects.eq'+name]
+            self.assertEqual((parameter['kind'],parameter['min'],parameter['max'],parameter['unit']),('int',0,127,''))
+            self.assertEqual(parameter['nativeEqualizerAxis'],axis)
+        metadata=[p for p in self.params if p['id'].startswith('effects.ti2Eq')]
+        self.assertEqual(len(metadata),8)
+        for parameter in metadata:
+            self.assertTrue(parameter['readonly'] and parameter['hostHidden'] and parameter['nativeStorageOnly'])
+            self.assertNotIn('nativeMpcAlias',parameter)
+
     @classmethod
     def setUpClass(cls):
         sdk=SDK or os.environ.get('MPC_PLUGIN_SDK')
@@ -395,7 +408,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(len(CHOICES['delayMode']),23)
         self.assertEqual(len(CHOICES['filterBankType']),12)
         for name in ['eqLowGainDb','eqMidGainDb','eqHighGainDb']:
-            self.assertEqual((params['effects.'+name]['min'],params['effects.'+name]['max']),(-24,24))
+            self.assertEqual((params['effects.'+name]['min'],params['effects.'+name]['max']),(0,127))
         self.assertEqual(params['effects.atomizerTranspose']['unit'],'st')
         self.assertEqual(params['effects.frequencyShiftHz']['min'],-20000)
 
