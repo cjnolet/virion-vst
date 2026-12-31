@@ -10,7 +10,8 @@
 #include "ti2_analog.hpp"
 
 namespace virion::ti2 {
-// Analytic approximations of the TI2 insert's selector-specific transfers.
+// Remaining legacy approximations. Selectors12..17 have no implementation
+// here: Effects routes them exclusively to the recovered native common graph.
 // Coefficients and shaper nodes are generated here from their control laws.
 class LegacyDistortion {
 public:
@@ -43,13 +44,13 @@ public:
         if(type_==6)reset();
     }
 
-    void configure(unsigned type, double highCutHz, bool ordinaryImported = false, double tone = 0.0, double treble = 0.0, double rawQuality = -1.0) {
+    void configure(unsigned type, double highCutHz, bool ordinaryImported = false, double tone = 0.0, double /*treble*/ = 0.0, double rawQuality = -1.0) {
         const auto nextQuality=std::clamp(rawQuality,0.,127.);
         if(nextQuality!=bitQualityRaw_){bitQualityRaw_=nextQuality;lastDrive_=-1.;}
         const bool waveShaper = type == 6 && ordinaryImported && waveShaperLoaded_ &&
             rate_ == 48000.0;
-        const auto next = (type >= 1 && type <= 5) || (type >= 7 && type <= 12) ||
-            ((type == 19 || (type == 18 && rate_==48000.0)) && ordinaryImported && rawQuality>=0.) || type == 13 || type == 16 || type == 20 || type == 21 || type == 22 || type == 23 || type == 24 || type == 25 || waveShaper ? type : 0;
+        const auto next = (type >= 1 && type <= 5) || (type >= 7 && type <= 11) ||
+            ((type == 19 || (type == 18 && rate_==48000.0)) && ordinaryImported && rawQuality>=0.) || type == 20 || type == 21 || type == 22 || type == 23 || type == 24 || type == 25 || waveShaper ? type : 0;
         const bool changedType = next != type_;
         if (changedType) reset();
         type_ = next;
@@ -57,10 +58,6 @@ public:
         const auto toneRaw=std::clamp(64.0+64.0*tone,0.0,127.0);
         if((type_==20 || type_==22 || type_==23 || type_==24) && (changedType || toneRaw_!=toneRaw)) {
             toneRaw_=toneRaw;onionToneReady_=false;lastDrive_=-1.0;
-        }
-        const auto trebleRaw=std::clamp(127.*treble,0.,127.);
-        if(type_==13 && (changedType || trebleRaw_!=trebleRaw)) {
-            trebleRaw_=trebleRaw;onionToneReady_=false;lastDrive_=-1.;
         }
         if (highCutHz != highCutHz_ || changedType) configureHighCut(highCutHz);
     }
@@ -70,7 +67,7 @@ public:
     bool waveShaper() const noexcept { return type_ == 6; }
     // Original compiled lists place these inserts and their dry/wet blend
     // before the part's output high-pass (P:$1421/$1442).
-    bool precedesOutputHighpass() const noexcept { return type_==18 || type_==19 || type_==13 || type_==20 || type_==21 || type_==22 || type_==23 || type_==24 || type_==25; }
+    bool precedesOutputHighpass() const noexcept { return type_==18 || type_==19 || type_==20 || type_==21 || type_==22 || type_==23 || type_==24 || type_==25; }
     // Patch Volume follows the nonlinear insert for Light/Soft/Medium too.
     bool volumeFollowsShaper() const noexcept { return (type_ >= 1 && type_ <= 4) || modern(); }
 
@@ -163,9 +160,6 @@ public:
             } else if (type_ == 8) {
                 const auto u = std::clamp(bitReducerInputScale_ * value, -1.0, 1.0);
                 out[channel] = std::nearbyint(u * preGain_) * postGain_;
-            } else if (type_ == 12) {
-                const auto u = std::clamp(preGain_ * value, -1.0, 1.0);
-                out[channel] = postGain_ * u * (2.0 - std::abs(u));
             } else {
                 if (type_ == 7) value *= value <= 0.0 ? rectifierLow_ : rectifierHigh_;
                 out[channel] = dsp_lab::runtime::biquadValue<dsp_lab::runtime::BiquadArithmetic::sequential>(
@@ -174,7 +168,7 @@ public:
                 previousInput_[channel] = value;
                 previousOutput_[channel] = std::abs(out[channel]) < 1e-30 ? 0.0 : out[channel];
             }
-            if (type_ <= 5 || type_ == 7 || type_ == 12) {
+            if (type_ <= 5 || type_ == 7) {
                 const auto wet = out[channel];
                 auto& delay = wetDelay_[channel];
                 if (shaperDelay_ >= 1.0) out[channel] = delay.read(shaperDelay_);
@@ -186,7 +180,7 @@ public:
     }
 
 private:
-    bool modern() const noexcept { return type_ == 18 || type_ == 19 || type_ == 13 || type_ == 16 || type_ == 20 || type_ == 21 || type_ == 22 || type_ == 23 || type_ == 24 || type_ == 25; }
+    bool modern() const noexcept { return type_ == 18 || type_ == 19 || type_ == 20 || type_ == 21 || type_ == 22 || type_ == 23 || type_ == 24 || type_ == 25; }
 
     static const std::array<double,65>& mintCurve() {
         static const auto curve = [] {
@@ -252,17 +246,6 @@ private:
         mintFilters_[1]=spiceLowPass(62.057037353515625+24.70672607421875);
         const auto hp=spiceLowPass(5.9996337890625+24.70672607421875);
         mintFilters_[2]={1.0-hp.currentInput,hp.currentInput-1.0,hp.feedback};
-    }
-
-    void configureBounceTreble() {
-        if(onionToneReady_)return;
-        const auto amount=.5*trebleRaw_;
-        const auto lowGain=std::exp2((64./3.)*((98.-.25*amount)/128.-1.));
-        const auto highGain=std::exp2((64./3.)*((98.+.25*amount)/128.-1.));
-        const auto shelf=spiceLowPass(amount+5.0591888427734375+24.70672607421875);
-        const auto low=.5*shelf.currentInput,high=.5*(1.-shelf.currentInput);
-        mintFilters_[0]={64.*(low*lowGain+high*highGain),64.*(low*lowGain-high*highGain),shelf.feedback};
-        onionToneReady_=true;
     }
 
     void configurePepper(double raw) {
@@ -387,22 +370,6 @@ private:
             if(bitPostShift_>=0)result*=int64_t{1}<<bitPostShift_;
             else result=filterFloor(result,int64_t{1}<<(-bitPostShift_));
             wet=double(filterWord(result))/(8388608.*modernBusScale_);
-        } else if (type_==13) {
-            const auto input=trebleRaw_==0. ? inputWord : mintFilter(inputWord,channel,0);
-            if(driveRaw_==0.)wet=input/modernBusScale_;
-            else {
-                const auto u=std::clamp(input*preGain_,-1.,1.);
-                const auto coordinate=192.*u;
-                const auto first=std::floor(coordinate),fraction=coordinate-first;
-                const auto a=std::sin(3.14159265358979323846*first/128.);
-                const auto b=std::sin(3.14159265358979323846*(first+1.)/128.);
-                wet=postGain_*(a+fraction*(b-a))/modernBusScale_;
-            }
-        } else if (type_==16) {
-            const auto position=1.0+inputWord*preGain_;
-            const auto wrapped=position-4.0*std::floor(position*.25);
-            wet=postGain_*(1.0-std::abs(wrapped-2.0));
-            wet=value+shapeAmount_*(wet-value);
         } else if (type_==22) {
             const auto input=mintFilter(inputWord,channel,0);
             const auto coordinate=std::min(64.,std::abs(input*preGain_));
@@ -595,19 +562,12 @@ private:
             // Mint uses one-quarter of the pre-gain word and 64 signed nodes.
             if (type_ == 20 || type_ == 21 || type_ == 22) preGain_ = (k == -.080078125 ? 31.0 : std::floor(32.0 * preGain_)) * .25;
             postGain_ = std::min(1.0,std::exp2((64.0 / 3.0) * (compensation - .140625) - 41.0 / 24.0));
-            if (type_ == 13) {
-                configureBounceTreble();
-                constexpr double descriptor=0x0d7356/65536.;
-                preGain_=std::exp2((64./3.)*k+41./24.-descriptor/6.);
-            }
             if (type_ == 20) configureMintTone();
             if (type_ == 21) configureCurry(raw);
             if (type_ == 22) configureSaffronTone();
             if (type_ == 23) configureOnionTone();
             if (type_ == 24) configurePepper(raw);
             if (type_ == 23 || type_ == 24 || type_ == 25) preGain_ = std::exp2((64.0 / 3.0) * k + 17.0 / 24.0);
-            if (type_ == 16) postGain_ /= modernBusScale_;
-            shapeAmount_ = std::clamp(raw,0.0,1.0);
             return;
         }
         if (type_ <= 5 || type_ == 8) {
@@ -634,13 +594,6 @@ private:
                     postGain_ = 1.61 * output;
                 }
             }
-            return;
-        }
-        if (type_ == 12) {
-            const double k = std::max(0.0, .625 * q - .09375);
-            const double a = std::max(0.0, .328125 - k);
-            preGain_ = std::exp2((64.0 / 3.0) * k - 1.0);
-            postGain_ = std::min(1.0, std::exp2((64.0 / 3.0) * ((4.0 / 3.0) * a * a - .140625)));
             return;
         }
         if (type_ == 9) {
@@ -673,7 +626,7 @@ private:
     std::uint32_t modernRatePhase_=0,modernRateIncrement_=0;
     std::array<int32_t,2> modernRateHeld_{},modernRatePrevious_{};
     double bitQualityRaw_=127.;int64_t bitQualityWord_=8388607;int64_t bitPre_=0,bitPost_=0;int bitPreShift_=0,bitPostShift_=0;
-    double toneRaw_=64.,trebleRaw_=0.,driveRaw_=0.,pepperB0_=0.,pepperA1_=0.,pepperA2_=0.;
+    double toneRaw_=64.,driveRaw_=0.,pepperB0_=0.,pepperA1_=0.,pepperA2_=0.;
     std::array<std::array<double,4>,2> pepperState_{};
     std::array<double, 23> rateNodes_{};
     std::array<double, 2> previousInput_{}, previousOutput_{}, held_{};
@@ -691,7 +644,7 @@ private:
     unsigned type_ = 0;
     double rate_ = 48000.0, highCutHz_ = 20.0, shaperDelay_ = 0.0, rectifierLow_ = 1.0, rectifierHigh_ = 1.0;
     double lastDrive_ = -1.0, b0_ = 0.0, b1_ = 0.0, a1_ = 0.0;
-    double preGain_ = 1.0, postGain_ = 1.0, shapeAmount_ = 1.0;
+    double preGain_ = 1.0, postGain_ = 1.0;
     bool cutActive_ = false;
     double cutB0_ = 0.0, cutA1_ = 0.0, cutA2_ = 0.0;
 };

@@ -374,8 +374,15 @@ public:
         for(auto& channel:cabinet_)for(auto& filter:channel)filter.reset();
         low_={};distLow_={};chorusLow_={};delayLow_={};characterLow_={};distPrevious_={};rateHeld_={};rateCounter_={};chorusFeedback_={};phaserState_={};phaserPrevious_={};bankLow_={};bankBand_={};bankPole_={};hilbertHistory_={};reverbDamp_={};reverbLast_={};delayPrevious_={delayL_,delayR_};atomizerWrites_=atomizerStart_=0;atomizerPhase_=0;atomizerAnchored_=false;phase_=delayPhase_=ringPhase_=phaserPhase_=0;sample_=0;noise_=0x68127531;activeModules_=0;
     }
-    Stereo processDistortion(Stereo input,bool usePortableTransfer=true) {
+    std::optional<Stereo> processDistortion(Stereo input,bool usePortableTransfer=true) {
         const auto& s=settings_;
+        // These selectors belong to CommonRuntime, including its Mix0 visits.
+        // A standalone portable caller must supply that owner rather than
+        // selecting a different transfer or treating the request as bypass.
+        if(usePortableTransfer&&s.distortionEnabled&&s.distortionType>=12&&s.distortionType<=17) {
+            admit(EffectModule::distortion,false);
+            return std::nullopt;
+        }
         if(!admit(EffectModule::distortion,usePortableTransfer&&s.distortionEnabled&&s.distortionType&&s.distortionMix>0))return input;
         recordWetWork(EffectModule::distortion);
         std::array<double,2> x{{input.left,input.right}};
@@ -388,7 +395,7 @@ public:
             low_[c]+=.05*(dry-low_[c]);wet+=s.distortionTreble*(dry-low_[c]);
             x[c]=blend(dry,distTone_[c].process(wet),s.distortionMix);
         }
-        return {x[0],x[1]};
+        return Stereo{x[0],x[1]};
     }
     const EffectsSettings& settings() const noexcept {return settings_;}
     Stereo process(Stereo input){
@@ -405,7 +412,7 @@ public:
     }
     template<class InsertStage,class PostInsertStage,class PhaserStage,class CharacterStage>
     Stereo process(Stereo input,InsertStage inserts,PostInsertStage postInsert,PhaserStage phaserStage,
-                   bool imported,bool importedSend,CharacterStage characterStage){
+                   bool imported,bool importedSend,CharacterStage characterStage,bool filterBankBeforeInserts=false){
         // Native and portable inserts share the expanded time effects.
         delayStateDirty_=true;
         const auto& s=settings_;std::array<double,2> x{{input.left,input.right}};
@@ -414,6 +421,7 @@ public:
         const bool cabinet=color&&tiCabinetProfile_;
         if(color)recordWetWork(EffectModule::character);
         if(color&&!cabinet)for(unsigned c=0;c<2;++c)x[c]=character(x[c],c);
+        if(filterBankBeforeInserts)x=filterBank(x);
         const auto inserted=inserts({x[0],x[1]});
         if(!inserted)return {};
         x={inserted->left,inserted->right};
@@ -421,7 +429,7 @@ public:
         if(color)widen(x);
         const auto post=postInsert({x[0],x[1]});
         x={post.left,post.right};
-        x=filterBank(x);
+        if(!filterBankBeforeInserts)x=filterBank(x);
         x=chorus(x,chorus_,phase_,s.chorusDepthMs,s.chorusMix);
         const auto phased=phaserStage({x[0],x[1]});
         if(!phased)return {};
@@ -563,9 +571,6 @@ private:
         case 9:case 18:{const auto period=1u+unsigned((s.drive-1)*3);if(rateCounter_[channel]++%period==0)rateHeld_[channel]=input;y=rateHeld_[channel];break;}
         case 10:distLow_[channel]+=distortionPole_*(input-distLow_[channel]);y=distLow_[channel];break;
         case 11:distLow_[channel]+=distortionPole_*(input-distLow_[channel]);y=input-distLow_[channel];break;
-        case 12:y=std::tanh(v*.8)+.15*std::sin(v*2);break;case 13:y=1-2*std::abs(fract(v*.25+.25)*2-1);break;
-        case 14:y=2*std::abs(fract(v*.5)*2-1)-1;break;case 15:y=std::sin(v*pi*.5);break;
-        case 16:y=2*std::abs(2*fract(v*.25+.25)-1)-1;break;case 17:y=2*fract(v*.5+.5)-1;break;
         default:{const double bias=distortionBias_;const double k=distortionK_;y=(std::tanh(v*k+bias)-distortionBiasTanh_)/distortionBiasDenominator_+.03*(s.distortionType-20)*std::sin(v);break;}}
         return y*(1+.25*s.distortionTone);
     }

@@ -1,5 +1,6 @@
 #include "virion/effects.hpp"
 #include "allocation_probe.hpp"
+#include "ti2_distortion_common_fixture.hpp"
 #include <array>
 #include <cstdlib>
 #include <cstring>
@@ -29,6 +30,7 @@ std::vector<Stereo> render(unsigned kind, unsigned type, unsigned rawMix,
     Effects fx;
     fx.prepare(rate);
     fx.setTI2ResearchModels(kind == 2);
+    const auto common=distortion_native_fixture::commonTables();check(fx.setTI2CommonDistortionTables(&common),"common resource rejected");
     auto s = settings(kind, type, rawMix);
     fx.setSettings(s, 120., true, kind != 1);
     std::vector<Stereo> result(1024);

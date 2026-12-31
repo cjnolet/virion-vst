@@ -1180,3 +1180,22 @@ resource epoch is inferred by this endpoint. The caller must publish successful
 journals to the same bank and supply its actual frame context. Whole-graph
 rejection preserves registers, callback policy and the preceding journal.
 The ordinary renderer does not yet own this complete canonical frame lifecycle.
+
+The [common-distortion stream](research/ti2-native-common-distortion-stream.md)
+uses the same pinned DSP Lab fixed-point kernels as its vector graph:
+`fixedSecondOrder24Q22ShiftedFeedforward<5, nearestEven>` for the projected
+treble section, signed24 interpolation for private folding records and the
+existing exact gain/biquad transfers. Virion owns selector12..17 topology,
+coefficient producers,64-sample cadence and retained histories. The typed
+`beginOriginal`/`begin` and `step` APIs require explicit original resources and
+word controls; they infer no float bus scale. Failure is transactional at begin
+or at one stereo sample, with zero processing allocation and zero buffering
+latency. Whole-vector rollback remains the vector graph's separate contract.
+
+`CommonRuntime` now binds that stream into ordinary/expanded Effects for
+selectors12..17. It uses the existing normalized signed24 Engine/Character bus,
+native control coordinates and modern MAIN globals, with no fitted gain.
+Resources are immutable setup-time copies propagated into voice banks; rendering
+allocates no memory. Its48kHz/64-frame control clock and selector/reset policy
+are explicit adapter contracts, separate from full TI2 owner/pool scheduling.
+See the [playback qualification](research/ti2-native-common-distortion-playback.md).

@@ -3,6 +3,7 @@
 #include "virion/preset_io.hpp"
 #include "virion/patch_equal.hpp"
 #include "allocation_probe.hpp"
+#include "ti2_distortion_common_fixture.hpp"
 #include <cstdlib>
 #include <iostream>
 #include <sstream>
@@ -273,6 +274,9 @@ void importedNeutralFoldContracts() {
         Effects folded, bypassed;
         folded.prepare(48000);
         bypassed.prepare(48000);
+        const auto tables=distortion_native_fixture::commonTables();
+        check(folded.setTI2CommonDistortionTables(&tables),"native neutral Fold resources bind");
+        ti2::distortion_classic_word::CommonRuntime native;native.prepare(48000);check(native.setTables(&tables),"native neutral Fold reference binds");
         auto settings = dry(false);
         settings.eqLowGainDb = 12.0;
         settings.drive = 1.0;
@@ -282,13 +286,14 @@ void importedNeutralFoldContracts() {
         bypassed.setSettings(settings, 120, true, true);
         settings.distortionType = selector;
         settings.distortionMix = .5;
-        folded.setSettings(settings, 120, true, true);
+        folded.setSettings(settings, 120, true, true);native.setBase(settings,false);
         for (unsigned i = 0; i < 512; ++i) {
             const Stereo input{.4 * std::sin(.03 * i), .35 * std::cos(.02 * i)};
             const auto observed = folded.process(input, outputBus);
-            const auto reference = bypassed.process(input, outputBus);
+            const auto words=native.process(input);check(bool(words),"neutral Fold word graph succeeds");
+            const auto reference = bypassed.process(*words, outputBus);
             check(observed.left == reference.left && observed.right == reference.right,
-                  "neutral imported Fold keeps the dry EQ/output ordering");
+                  "neutral Fold word output keeps EQ/output ordering");
         }
         check(folded.wetWorkCounts()[unsigned(EffectModule::distortion)] == 0,
               "neutral imported Fold performs zero wet work");

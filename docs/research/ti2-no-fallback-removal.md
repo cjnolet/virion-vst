@@ -5,6 +5,14 @@ corresponding TI2 processing. **That target is not complete.** The normal plugin
 still runs approximate paths; this checkpoint must not be packaged or described
 as a fallback-free engine.
 
+The [native common-distortion playback](ti2-native-common-distortion-playback.md)
+now replaces ordinary Wide/Bounce/Fold processing, selectors12..17, with the
+qualified stream and modern MAIN globals. Their legacy approximations are
+deleted and their generic tanh path is no longer admitted. Both wrappers load
+the private resource; unsupported configurations reject selection. Original
+program-pool lifetime, wider graph activation and complete-engine fidelity
+remain open.
+
 The [native graph construction](ti2-native-graph-construction.md),
 [copied-code FX dispatch](ti2-native-relocated-fx.md) and
 [retained compiler admission](ti2-native-compiled-fx.md) now connect actual

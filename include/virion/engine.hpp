@@ -222,6 +222,8 @@ public:
             throw std::invalid_argument("Native TI2 Phaser requires 48000 Hz");
         if(ti2::equalizer::required(patch_) && requested!=48000.)
             throw std::invalid_argument("Native TI2 EQ requires 48000 Hz");
+        if(ti2::distortion_classic_word::CommonRuntime::selected(patch_.effects) && requested!=48000.)
+            throw std::invalid_argument("Native TI2 common distortion requires 48000 Hz");
         if((ti2::character::required(patch_.effects)||effects_.ti2CharacterStarted())&&
            requested!=44100.&&requested!=48000.)
             throw std::invalid_argument("Native TI2 Character requires 44100 or 48000 Hz");
@@ -270,6 +272,14 @@ public:
         return effects_.setTI2CharacterResource(std::move(resource));
     }
     Effects::TI2CharacterStatus ti2CharacterStatus()const noexcept {return effects_.ti2CharacterStatus();}
+    bool setTI2CommonDistortionTables(const ti2::distortion_classic_word::CommonTables* tables) {
+        if(activeVoices()||(!tables&&(ti2::distortion_classic_word::CommonRuntime::selected(patch_.effects)||
+            effects_.ti2CommonDistortionStarted())))return false;
+        return effects_.setTI2CommonDistortionTables(tables);
+    }
+    bool supportsTI2CommonDistortion(const Patch& patch)const noexcept {
+        return effects_.supportsTI2CommonDistortion(patch.effects);
+    }
     bool setTI2PhaserTables(const ti2_phaser::words::Tables* tables) noexcept {
         if(activeVoices() || (!tables && (ti2_phaser::required(patch_) ||
             (patch_.effects.ti2PhaserRawValid && effects_.ti2PhaserAllocated()))))return false;
@@ -336,8 +346,8 @@ public:
     // control-lifetime fixes are automatic and do not need this profile.
     bool setTI2EffectResearchModels(bool enabled){
         const bool retainedNative=(patch_.effects.ti2PhaserRawValid && effects_.ti2PhaserAllocated()) ||
-            (patch_.effects.ti2EqualizerRawValid && effects_.ti2EqualizerStarted()) || effects_.ti2CharacterStarted();
-        if(activeVoices() || (enabled && (ti2_phaser::required(patch_)||ti2::equalizer::required(patch_)||ti2::character::required(patch_.effects)||retainedNative)))return false;
+            (patch_.effects.ti2EqualizerRawValid && effects_.ti2EqualizerStarted()) || effects_.ti2CharacterStarted() || effects_.ti2CommonDistortionStarted();
+        if(activeVoices() || (enabled && (ti2::distortion_classic_word::CommonRuntime::selected(patch_.effects)||ti2_phaser::required(patch_)||ti2::equalizer::required(patch_)||ti2::character::required(patch_.effects)||retainedNative)))return false;
         effects_.setTI2ResearchModels(enabled);return true;
     }
     bool ti2EffectResearchModels()const{return effects_.ti2ResearchModels();}
@@ -583,7 +593,7 @@ public:
         arpPatterns_ = patterns; return true;
     }
     bool setPatch(Patch patch) {
-        if(patch.ti2ControlSmoothMode>20 || !supportsTI2Phaser(patch) || !supportsTI2Equalizer(patch) || !supportsTI2AnalogBoost(patch) || !supportsTI2Character(patch))return false;
+        if(patch.ti2ControlSmoothMode>20 || !supportsTI2CommonDistortion(patch) || !supportsTI2Phaser(patch) || !supportsTI2Equalizer(patch) || !supportsTI2AnalogBoost(patch) || !supportsTI2Character(patch))return false;
         // An authored TI2 envelope must not silently become a portable ADSR
         // when its original coefficient resource is unavailable.
         if((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !ti2TablesLoaded_)return false;
@@ -1676,6 +1686,7 @@ public:
         auto bank=std::make_unique<Engine>(rate,voiceLimit_);
         if(!bank->setWavetables(wavetables_) || !bank->setClassicWaveforms(classicWaves_) ||
            (arpPatterns_ && !bank->setArpPatterns(arpPatterns_)) ||
+           (effects_.ti2CommonDistortionTables() && !bank->setTI2CommonDistortionTables(effects_.ti2CommonDistortionTables())) ||
            (effects_.hasTI2PhaserTables() && !bank->setTI2PhaserTables(effects_.ti2PhaserTables())) ||
            (effects_.hasTI2EqualizerTables() && !bank->setTI2EqualizerTables(effects_.ti2EqualizerTables())) ||
            (effects_.ti2CharacterResource() && !bank->setTI2CharacterResource(effects_.ti2CharacterResource())) ||

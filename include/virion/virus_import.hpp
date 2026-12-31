@@ -448,7 +448,9 @@ template<bool Diagnostics> inline VirusImport projectVirusSingle(const VirusSing
     if (fx.delayMix > 0.0) VIRION_TI_IMPORT_WARNING("Ordinary imported Classic Simple/2:1 delay has recovered static mono routing, ratio, feedback and resource-backed send controls; other algorithms, color, modulation and full-chain parity remain approximate.");
     fx.drive = 1.0 + 19.0 * normal(get(229));
     fx.distortionMix = source.parameterCount == 512 ? normal(get(328)) : 1.0;
-    if (get(228)) {
+    if(get(228)>=12 && get(228)<=17) {
+        VIRION_TI_IMPORT_WARNING("This distortion requires the native TI2 common distortion resource and a 48 kHz engine.");
+    } else if (get(228)) {
         VIRION_TI_IMPORT_WARNING("Virus distortion playback uses native approximations.");
     }
     if (source.parameterCount == 512) {
