@@ -59,10 +59,12 @@ inline unsigned globalEffectCount(const virion::Patch& patch,bool researchModels
     const std::array<bool,9> admitted{{
         fx.distortionEnabled&&fx.distortionType&&fx.distortionMix>0,
         (extended||tiCabinet||tiAnalogBoost)&&fx.characterEnabled&&(fx.characterType!=0||fx.characterAmount>0),
-        fx.eqEnabled&&(std::abs(fx.eqLowGainDb)>1e-10||std::abs(fx.eqMidGainDb)>1e-10||std::abs(fx.eqHighGainDb)>1e-10),
+        fx.ti2EqualizerRawValid?virion::ti2::equalizer::wet(fx):
+            fx.eqEnabled&&(std::abs(fx.eqLowGainDb)>1e-10||std::abs(fx.eqMidGainDb)>1e-10||std::abs(fx.eqHighGainDb)>1e-10),
         fx.filterBankEnabled&&fx.filterBankType&&(tiVariSlope||((extended||tiCarrierBank||route(78))&&fx.filterBankMix>0)),
         fx.chorusEnabled&&fx.chorusType&&chorusMix>0,
-        (extended||route(102))&&fx.phaserEnabled&&fx.phaserMix>0,
+        fx.ti2PhaserRawValid?virion::ti2_phaser::parameter(fx,4)>0:
+            (extended||route(102))&&fx.phaserEnabled&&fx.phaserMix>0,
         fx.delayEnabled&&(fx.delayType||fx.delayMode)&&fx.delayMix>0,
         fx.reverbEnabled&&fx.reverbMode&&fx.reverbMix>0,
         extended&&fx.atomizerEnabled&&fx.atomizerMode&&fx.atomizerMix>0

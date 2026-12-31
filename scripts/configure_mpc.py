@@ -396,10 +396,20 @@ NATIVE_PHASER_COORDINATES={
     'effects.phaser'+name:axis for axis,name in enumerate(
         ('FrequencyHz','Depth','Spread','RateHz','Mix','Feedback','Stages'))
 }
+NATIVE_EQUALIZER_NAMES=('LowGain','LowFrequency','MidGain','MidFrequency','MidQ','HighGain','HighFrequency')
+NATIVE_EQUALIZER_COORDINATES={
+    'effects.eq'+name+('Db' if 'Gain' in name else 'Hz' if 'Frequency' in name else ''):axis
+    for axis,name in enumerate(NATIVE_EQUALIZER_NAMES)
+}
 
 
 def envelope_host_metadata(parameter,defaults):
     identity=parameter['id']
+    if identity in NATIVE_EQUALIZER_COORDINATES:
+        axis=NATIVE_EQUALIZER_COORDINATES[identity]
+        parameter.update(kind='int',min=0,max=127,default=defaults['effects.ti2Eq'+NATIVE_EQUALIZER_NAMES[axis]+'Raw'],
+                         scale=1,unit='',nativeEqualizerAxis=axis)
+        parameter.pop('skew',None)
     if identity in NATIVE_PHASER_COORDINATES:
         axis=NATIVE_PHASER_COORDINATES[identity];v=defaults[identity]
         raw=(12.7*math.log2(v/20) if axis==0 else v*127 if axis in (1,2,4)
@@ -488,6 +498,9 @@ def descriptor(field):
         return d
     if key.startswith('effects.ti2Phaser'):
         d.update(readonly=True,max=1 if kind=='bool' else 5 if key.endswith('StageRaw') else 127)
+        return d
+    if key.startswith('effects.ti2Eq'):
+        d.update(readonly=True,hostHidden=True,nativeStorageOnly=True,max=1 if kind=='bool' else 127)
         return d
     if key.startswith('tiModulation.'):
         if key.endswith(('.enabled','.envelope','.mono')) or key in ('tiModulation.lfo3Sync','tiModulation.portableFixedLfo'):
@@ -588,7 +601,7 @@ def generate_header(parameters):
     patch_parameters=[i for i,p in enumerate(parameters)
                       if i in editable or 'expression' in p]
     byid={p['id']:i for i,p in enumerate(parameters)}
-    lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>','#include "virion/ti2_envelope_parameters.hpp"','#include "virion/ti2_phaser_parameters.hpp"',f'constexpr int kParamCount={len(parameters)};',
+    lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>','#include "virion/ti2_envelope_parameters.hpp"','#include "virion/ti2_phaser_parameters.hpp"','#include "virion/ti2_equalizer_parameters.hpp"',f'constexpr int kParamCount={len(parameters)};',
            f'constexpr int kOscillator3ModeIndex={byid["oscillator3Mode"]},kOscillator3RoutingIndex={byid["oscillator3Routing"]};',
            'inline constexpr std::array<int,2> kOscillatorDepthParameters{'+
                ','.join(str(byid[key]) for key in ('tiModulation.filterOsc2PitchDepth',
@@ -654,11 +667,16 @@ def generate_header(parameters):
            'inline constexpr std::array<int,2> kFilterModeCursors{'+','.join(str(byid[f'ui.choice.filter{n}Mode.cursor']) for n in (1,2))+'};',
            f'constexpr int kTIFilter1CarrierIndex={byid["ti2Filter1CarrierHz"]};',
            'inline constexpr std::array<int,7> kPhaserParameters{'+','.join(str(byid[key]) for key in NATIVE_PHASER_COORDINATES)+'};',
+           'inline constexpr std::array<int,7> kEqualizerParameters{'+','.join(str(byid[key]) for key in NATIVE_EQUALIZER_COORDINATES)+'};',
+           'inline constexpr std::array<int,7> kRawEqualizerParameters{'+','.join(str(byid['effects.ti2Eq'+name+'Raw']) for name in NATIVE_EQUALIZER_NAMES)+'};',
+           'inline constexpr std::array<int,7> kTIOriginalEqualizerParameters{'+','.join(str(byid[f'ti2OriginalRaw{i}']) for i in (223,173,220,221,222,224,174))+'};',
+           f'constexpr int kTI2EqualizerRawValidIndex={byid["effects.ti2EqualizerRawValid"]};',
            'inline constexpr std::array<int,7> kRawPhaserParameters{'+','.join(str(byid['effects.ti2Phaser'+name+'Raw']) for name in ('Frequency','Depth','Spread','Rate','Mix','Feedback','Stage'))+'};',
            'inline constexpr std::array<int,7> kTIOriginalPhaserParameters{'+','.join(str(byid[f'ti2OriginalRaw{i}']) for i in (216,215,218,214,213,217,212))+'};',
            f'constexpr int kTI2PhaserRawValidIndex={byid["effects.ti2PhaserRawValid"]};',
            f'constexpr int kPhaserFrequencyIndex={byid["effects.phaserFrequencyHz"]},kPhaserFrequencyEditedIndex={byid["effects.ti2PhaserFrequencyEdited"]};',
-           'inline constexpr std::array<int,532> kTIPlaybackMetadataParameters{'+','.join(str(byid[key]) for key in (
+           'inline constexpr std::array<int,540> kTIPlaybackMetadataParameters{'+','.join(str(byid[key]) for key in (
+               'effects.ti2EqualizerRawValid',*(f'effects.ti2Eq{name}Raw' for name in NATIVE_EQUALIZER_NAMES),
                'tiModulation.shapeVelocity0','tiModulation.shapeVelocity1','tiModulation.panoramaVelocity',
                'ti2Filter1CarrierHz','tiModulation.unisonLfoPhase','effects.ti2PhaserRawValid',
                'effects.ti2PhaserFrequencyRaw','effects.ti2PhaserDepthRaw','effects.ti2PhaserSpreadRaw',
@@ -756,7 +774,7 @@ def generate_header(parameters):
     lines += ['}','template<class Read> inline void applyNative(virion::Patch& patch,Read read) {']
     for i,p in enumerate(parameters):
         if 'expression' not in p:continue
-        if 'nativeEnvelopeStage' in p or p.get('nativeAmplitudeVelocity') or 'nativePhaserAxis' in p:continue
+        if 'nativeEnvelopeStage' in p or p.get('nativeAmplitudeVelocity') or 'nativePhaserAxis' in p or 'nativeEqualizerAxis' in p:continue
         field='patch.'+p['expression']
         lines.append(f'    {field}=static_cast<std::decay_t<decltype({field})>>(read({i})*{p["scale"]});')
     for i,p in enumerate(parameters):
@@ -766,6 +784,8 @@ def generate_header(parameters):
     for i,p in enumerate(parameters):
         if 'nativePhaserAxis' in p:
             lines.append(f'    virion::ti2_phaser::setParameter(patch,{p["nativePhaserAxis"]},unsigned(read({i})));')
+        if 'nativeEqualizerAxis' in p:
+            lines.append(f'    virion::ti2::equalizer::setParameter(patch,{p["nativeEqualizerAxis"]},unsigned(read({i})));')
     lines.append('    virion::ti2::setEnvelopeParameter(patch,true,3,patch.ti2AmplitudeControls[3]);')
     lines.append('    virion::ti2::setEnvelopeParameter(patch,false,3,patch.filterEnvelopeSlope);')
     lines.append(f'    virion::ti2::setAmplitudeVelocityParameter(patch,unsigned(read({byid["amplitudeVelocityAmount"]})));')
@@ -789,6 +809,8 @@ def generate_header(parameters):
             value=f'float(virion::ti2::envelopeParameter(patch,{amplitude},{p["nativeEnvelopeStage"]}))'
         if 'nativePhaserAxis' in p:
             value=f'float(virion::ti2_phaser::parameter(patch.effects,{p["nativePhaserAxis"]}))'
+        if 'nativeEqualizerAxis' in p:
+            value=f'float(virion::ti2::equalizer::parameter(patch,{p["nativeEqualizerAxis"]}))'
         if p.get('nativeAmplitudeVelocity'):
             value='float(virion::ti2::amplitudeVelocityParameter(patch))'
         if p['id'] in ('ui.lfo0.waveform','ui.lfo1.waveform'):

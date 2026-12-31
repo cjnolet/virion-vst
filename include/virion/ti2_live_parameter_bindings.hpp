@@ -50,6 +50,14 @@ inline constexpr ParameterBinding parameterBindings[]{
  {"effects.ti2PhaserSpreadRaw",218,0,127,0},{"effects.ti2PhaserRateRaw",214,0,127,0},
  {"effects.ti2PhaserMixRaw",213,0,127,0},{"effects.ti2PhaserFeedbackRaw",217,0,127,0},
  {"effects.ti2PhaserStageRaw",212,0,5,0},
+ {"effects.eqLowGainDb",223,0,127,0},{"effects.eqLowFrequencyHz",173,0,127,0},
+ {"effects.eqMidGainDb",220,0,127,0},{"effects.eqMidFrequencyHz",221,0,127,0},
+ {"effects.eqMidQ",222,0,127,0},{"effects.eqHighGainDb",224,0,127,0},
+ {"effects.eqHighFrequencyHz",174,0,127,0},
+ {"effects.ti2EqLowGainRaw",223,0,127,0},{"effects.ti2EqLowFrequencyRaw",173,0,127,0},
+ {"effects.ti2EqMidGainRaw",220,0,127,0},{"effects.ti2EqMidFrequencyRaw",221,0,127,0},
+ {"effects.ti2EqMidQRaw",222,0,127,0},{"effects.ti2EqHighGainRaw",224,0,127,0},
+ {"effects.ti2EqHighFrequencyRaw",174,0,127,0},
  {"ti2ControlSmoothMode",153,0,20,0},{"ti2PatchVolumeRaw",91,0,127,0}
 };
 inline const ParameterBinding* parameterBinding(std::string_view id)noexcept {

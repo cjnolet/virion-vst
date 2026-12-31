@@ -112988,7 +112988,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ Hz]/Parameter 2087"
+                    "handleName": "Parameter 2087"
                   }
                 },
                 "handle remapping": {
@@ -113024,14 +113024,14 @@
                 "onAction": "Double Click",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               },
               {
                 "version": 1,
                 "onAction": "Enter Pressed",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               }
             ],
             "backgroundData": {
@@ -113124,7 +113124,7 @@
                   "data": {
                     "version": 5,
                     "knobType": "GenericNoLabel",
-                    "polarity": "BiPolar",
+                    "polarity": "UniPolar",
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
                   }
@@ -113163,7 +113163,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ dB]/Parameter 2086"
+                    "handleName": "Parameter 2086"
                   }
                 },
                 "handle remapping": {
@@ -113338,7 +113338,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ Hz]/Parameter 2089"
+                    "handleName": "Parameter 2089"
                   }
                 },
                 "handle remapping": {
@@ -113374,14 +113374,14 @@
                 "onAction": "Double Click",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               },
               {
                 "version": 1,
                 "onAction": "Enter Pressed",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               }
             ],
             "backgroundData": {
@@ -113474,7 +113474,7 @@
                   "data": {
                     "version": 5,
                     "knobType": "GenericNoLabel",
-                    "polarity": "BiPolar",
+                    "polarity": "UniPolar",
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
                   }
@@ -113513,7 +113513,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ dB]/Parameter 2088"
+                    "handleName": "Parameter 2088"
                   }
                 },
                 "handle remapping": {
@@ -113863,7 +113863,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ Hz]/Parameter 2092"
+                    "handleName": "Parameter 2092"
                   }
                 },
                 "handle remapping": {
@@ -113899,14 +113899,14 @@
                 "onAction": "Double Click",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               },
               {
                 "version": 1,
                 "onAction": "Enter Pressed",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               }
             ],
             "backgroundData": {
@@ -113999,7 +113999,7 @@
                   "data": {
                     "version": 5,
                     "knobType": "GenericNoLabel",
-                    "polarity": "BiPolar",
+                    "polarity": "UniPolar",
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
                   }
@@ -114038,7 +114038,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ dB]/Parameter 2091"
+                    "handleName": "Parameter 2091"
                   }
                 },
                 "handle remapping": {
@@ -409377,7 +409377,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "88 218 769 173",
+                "bounds": "166 247 445 115",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/0/3/Local/3/eqBand"
                 ]
@@ -409568,7 +409568,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "88 218 1153 173",
+                "bounds": "88 247 1153 115",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/1/3/Local/3/eqBand"
                 ]
@@ -409788,7 +409788,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "740 218 501 173",
+                "bounds": "740 247 501 115",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/2/3/Local/3/eqBand"
                 ]

@@ -2,6 +2,7 @@
 #include "virion/preset_io.hpp"
 #include "virion/presets.hpp"
 #include "virion/ti2_phaser_resource.hpp"
+#include "virion/ti2_equalizer_resource.hpp"
 #include "patch_files.hpp"
 #include <fstream>
 #include <iostream>
@@ -26,7 +27,7 @@ std::size_t integer(const char* text, std::size_t low, std::size_t high) {
 }
 int main(int argc, char** argv) {
     try {
-        std::string effectPath,envelopePath,filterPath,wavePath,oscillatorPath,analogBoostPath,phaserPath;
+        std::string effectPath,envelopePath,filterPath,wavePath,oscillatorPath,analogBoostPath,phaserPath,equalizerPath;
         bool explicitTempo=false;double requestedTempo=120;
         bool explicitWavetableBackend=false;
         auto wavetableBackend=virion::WavetableBackend::scalar;
@@ -50,6 +51,7 @@ int main(int argc, char** argv) {
             else if(flag=="--ti2-effects" && effectPath.empty())effectPath=argv[argc-1];
             else if(flag=="--ti2-analog-boost" && analogBoostPath.empty())analogBoostPath=argv[argc-1];
             else if(flag=="--ti2-phaser" && phaserPath.empty())phaserPath=argv[argc-1];
+            else if(flag=="--ti2-equalizer" && equalizerPath.empty())equalizerPath=argv[argc-1];
             else if(flag=="--ti2-envelopes" && envelopePath.empty())envelopePath=argv[argc-1];
             else if(flag=="--ti2-oscillators" && oscillatorPath.empty())oscillatorPath=argv[argc-1];
             else if(flag=="--ti2-waves" && wavePath.empty())wavePath=argv[argc-1];
@@ -71,7 +73,7 @@ int main(int argc, char** argv) {
             argc-=2;
         }
         if (argc < 6 || argc > 11) throw std::runtime_error(
-            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-analog-boost private-resource] [--ti2-phaser private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--wavetable-backend scalar|vital-float4] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-effect-sends 0|1] [--ti2-effect-research-models 0|1] [--paired-filters 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-classic-cycle-pitch 0|1] [--ti2-classic-cycle-shapes 0|1] [--ti2-fine-base 0|1] [--ti2-fine-drift 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
+            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-analog-boost private-resource] [--ti2-phaser private-resource] [--ti2-equalizer private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--wavetable-backend scalar|vital-float4] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-effect-sends 0|1] [--ti2-effect-research-models 0|1] [--paired-filters 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-classic-cycle-pitch 0|1] [--ti2-classic-cycle-shapes 0|1] [--ti2-fine-base 0|1] [--ti2-fine-drift 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
         const auto rate = integer(argv[4], 8000, 192000);
         const auto frames = integer(argv[5], 1, 192000 * 600);
         const auto blockSize = argc >= 7 ? integer(argv[6], 1, 65536) : 256;
@@ -174,6 +176,14 @@ int main(int argc, char** argv) {
             if(!tables || !engine.setTI2PhaserTables(&*tables))
                 throw std::runtime_error("Invalid TI2 Phaser resource (requires v2/48 kHz)");
         }
+        if(!equalizerPath.empty()) {
+            if(rate!=48000 || !cli::distinct(equalizerPath,argv[1]))
+                throw std::runtime_error("TI2 Equalizer needs 48 kHz and a distinct output path");
+            std::ifstream file(equalizerPath,std::ios::binary);
+            const auto tables=virion::ti2::equalizer::loadTables(file);
+            if(!tables || !engine.setTI2EqualizerTables(&*tables))
+                throw std::runtime_error("Invalid TI2 Equalizer resource (requires v1/48 kHz)");
+        }
         if(!envelopePath.empty()) {
             if(!cli::distinct(envelopePath,argv[1]))throw std::runtime_error("Output must differ from envelope resource");
             std::ifstream resource(envelopePath);virion::ti2::EnvelopeTables tables;std::string error;
@@ -232,7 +242,7 @@ int main(int argc, char** argv) {
             throw std::runtime_error("Static OSC2 fine base requires classic pitch, keytracking, 48k raw tables and inactive voices; it omits evolving fine state");
         if(highFineOverride>=0&&!engine.setTI2HighFinePitch(highFineOverride!=0))throw std::runtime_error("High-fine profile requires 48k raw oscillator tables, keyfollow enabled, and inactive voices");
         if(residentWaveOverride>=0&&!engine.setTI2ResidentWave(residentWaveOverride!=0))throw std::runtime_error("Resident-wave profile requires installed TI2 wave identity 0 and inactive voices");
-        if (!engine.setPatch(patch)) throw std::runtime_error("Required native oscillator/arp/filter/envelope resources are missing or incompatible");
+        if (!engine.setPatch(patch)) throw std::runtime_error("Required native oscillator/arp/filter/envelope/effect resources are missing or incompatible");
         engine.setTempo(explicitTempo?requestedTempo:tempo);
         engine.prepare(static_cast<double>(rate));
         if(fineDriftOverride>=0 && !engine.setTI2FineDrift(fineDriftOverride!=0))

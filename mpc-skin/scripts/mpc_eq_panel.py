@@ -42,6 +42,16 @@ def band_keys(band):
     return f'effects.eq{band}FrequencyHz', f'effects.eq{band}GainDb'
 
 
+def band_geometry(band, frequency, gain):
+    if 'nativeEqualizerAxis' in frequency:
+        # The gesture edits the original normalized seven-bit coordinates.
+        # Hz positions are display extents, never an inverse DSP conversion.
+        low, high = {'Low': (32, 458), 'Mid': (20, 20000), 'High': (1000, 20000)}[band]
+        return frequency_x(low), frequency_x(high), int(gain_y(16)), int(gain_y(-16))
+    return (frequency_x(frequency['min']), frequency_x(frequency['max']),
+            int(gain_y(gain['max'])), int(gain_y(gain['min'])))
+
+
 def build(c):
     if c.page['kind'] != 'eq':
         return False
@@ -88,8 +98,7 @@ def build(c):
         freq_key, gain_key = band_keys(band)
         freq = c.params[c.byid[freq_key]]
         gain = c.params[c.byid[gain_key]]
-        left, right = frequency_x(freq['min']), frequency_x(freq['max'])
-        top, bottom = int(gain_y(gain['max'])), int(gain_y(gain['min']))
+        left, right, top, bottom = band_geometry(band, freq, gain)
         axes = ui.obj(('version', 1), ('xPositionHandle', f'Parameter {c.byid[freq_key]}'),
                       ('yPositionHandle', f'Parameter {c.byid[gain_key]}'), ('image', 'puck-red.png'))
         c.children.append(ui.entry(f'{band} frequency and gain', 'XYPad', axes,
@@ -135,8 +144,14 @@ def render(c):
         if position == 0:
             d.rectangle((x + 16, y + 53, x + 177, y + 55), fill='#ff304a')
     freq_key, gain_key = band_keys('Low')
-    x = frequency_x(c.params[c.byid[freq_key]]['default'])
-    y = gain_y(c.params[c.byid[gain_key]]['default'])
+    frequency, gain = c.params[c.byid[freq_key]], c.params[c.byid[gain_key]]
+    if 'nativeEqualizerAxis' in frequency:
+        left, right, top, bottom = band_geometry('Low', frequency, gain)
+        x = left + (right-left)*frequency['default']/127
+        y = bottom + (top-bottom)*gain['default']/127
+    else:
+        x = frequency_x(frequency['default'])
+        y = gain_y(gain['default'])
     d.ellipse((x - 9, y - 9, x + 9, y + 9), fill='#ff304a', outline=WHITE, width=2)
     enabled = c.params[c.byid['effects.eqEnabled']]['default']
     c.paste(c.image, FX_SWITCH_ON if enabled else FX_SWITCH_OFF, ENABLE_X, ENABLE_Y)

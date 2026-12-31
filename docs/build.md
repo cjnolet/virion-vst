@@ -53,7 +53,8 @@ Run these commands from the repository root.
 .venv/bin/python -m pip install Pillow
 .venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk \
   --target native --ti2-envelopes /path/to/ti2-envelope.tables \
-  --ti2-phaser /path/to/ti2-phaser.bin
+  --ti2-phaser /path/to/ti2-phaser.bin \
+  --ti2-equalizer /path/to/ti2-equalizer.bin
 ```
 
 The native target checks the MPC wrapper on your computer. Native amplitude
@@ -68,12 +69,24 @@ missing resources or incompatible effect profiles reject playback. Fresh dry
 Phaser with no Mix receiver needs no tables. Desktop content loading already
 selects the 48 kHz engine and host-rate converter when this resource is present.
 Older normalized Phaser automation needs remapping to the new native ranges.
+Native Phaser ignores the legacy software bypass flag; use original Mix0
+for dry output.
+
+The seven EQ editors use original 0–127 coordinates, with gain neutral at 64.
+Native wet EQ and possible Mid Gain receivers require `ti2-equalizer.bin` v1
+and a 48 kHz engine. The EQ bypass record does not disable native EQ; set its
+three gains to 64 to flatten it. Missing tables, unsupported rates, and
+expanded/research effect profiles reject native wet EQ. Desktop loads the
+same resource and uses its 48 kHz core behind host-rate conversion. Old EQ
+automation in dB, Hz, or Q needs remapping. See the
+[native EQ contract](research/ti2-equalizer-integration.md).
 
 ```sh
 .venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk \
   --target all --package --ti2-filters /path/to/ti2-filter-v8.tables \
   --ti2-envelopes /path/to/ti2-envelope.tables \
-  --ti2-phaser /path/to/ti2-phaser.bin
+  --ti2-phaser /path/to/ti2-phaser.bin \
+  --ti2-equalizer /path/to/ti2-equalizer.bin
 ```
 
 Find the installation ZIP under `mpc/Virion/dist/` and the validation log
@@ -97,3 +110,8 @@ Demos are saved to `build/`. See the [engine reference](engine.md) and
 Imported TI Singles select native envelopes. Render them with `render-sequence`
 and `--ti2-envelopes /path/to/ti2-envelope.tables`. `render-demo` cannot load
 those resources and rejects such patches before opening its output file.
+
+For imported presets with authored EQ, also supply
+`--ti2-equalizer /path/to/ti2-equalizer.bin` to `render-sequence` at 48000 Hz.
+Use `--ti2-phaser /path/to/ti2-phaser.bin` for authored wet Phaser. These
+resources are private local inputs and are not included in the source tree.

@@ -327,7 +327,7 @@ Keep the patch’s saved **Expanded FX** setting to hear it as saved. Switching 
 | **Classic Delay** | **Mode / Pattern** selects **Off**, **Simple Delay**, **Ping Pong 2:1**, **4:3**, **4:1**, **8:7**, or one of the rhythm patterns. **Sync** switches from **Time** in milliseconds to **Beats**. **Mix** sets the echo level and **Feedback** controls how many repeats ring out. **Mod Rate**, **Mod Depth**, and **Waveform** shape the echo pitch motion. **Bandwidth** and **Color** shape the repeats where the selected algorithm uses them. |
 | **Tape Delay** | **Tape Clocked** provides independent **Left Clock** and **Right Clock** divisions. **Tape Free** and **Tape Doppler** have a **Tape Ratio** plus **Sync** and **Time** or **Beats**. Doppler emphasizes pitch motion as delay time changes. The ratio choices are **1/4**, **2/4**, **3/4**, **4/4**, **4/3**, **4/2**, and **4/1**. Clocked left and right choices are **1/32**, **1/16**, and **2/16–8/16**. Tape modes share the delay's **Mix**, **Feedback**, modulation, **Bandwidth** and **Color** controls. |
 | **Chorus** | **Algorithm** selects **Off**, **Classic**, **Vintage**, **Hyper Chorus**, **Air Chorus**, **Vibrato**, or **Rotary Speaker**. Set **Mix**, **Rate**, and **Depth** for the strength, speed, and width of the motion. **Delay** sets the base time for the moving copy, and **Feedback** sends some of that copy back into the effect. **Waveform** sets the modulation shape. **Secondary Mix** applies to a mode's secondary contribution. **Air Chorus** also provides **Balance** and **Crossover**. |
-| **Phaser** | Has its own bypass switch and **Mix** even when Chorus is off. Choose **Stages** from 1–6. **Rate** and **Depth** set the sweep, **Frequency** places it, **Feedback** emphasizes the notches, and **Spread** adds stereo variation. |
+| **Phaser** | Has its own **Mix** even when Chorus is off. Native TI2 Mix uses 0–127; set it to 0 for dry output. The retained bypass switch affects legacy Phaser settings only. Choose **Stages** from 1–6. **Rate** and **Depth** set the sweep, **Frequency** places it, **Feedback** emphasizes the notches, and **Spread** adds stereo variation. |
 
 **Delay rhythm patterns** include 1+1, 2+1, 3+1, 4+1, 5+1, 2+3, 2+5, 3+2, 3+3, 3+4, 3+5, 4+3, 4+5, 5+2, 5+3, 5+4, and 5+5. **Chorus and delay modulation waveforms** are Sine, Triangle, Saw, Square, Sample Hold, and Random Glide.
 
@@ -343,7 +343,7 @@ Keep the patch’s saved **Expanded FX** setting to hear it as saved. Switching 
 
 ### EQ
 
-Open **EQ** and tap **Low**, **Mid**, or **High**. Drag the dot left or right to set frequency and up or down to set gain. Use **Mid Q** to narrow or widen the bell. The curve shows the combined response of the three bands for the current patch settings. The switch flattens the response when you bypass EQ and keeps the band settings available.
+Open **EQ** and tap **Low**, **Mid**, or **High**. Drag the dot left or right to set frequency and up or down to set gain. Use **Mid Q** to narrow or widen the bell. The curve shows the combined response of the three bands for the current patch settings. Native TI2 controls use 0–127, with neutral gain at 64. Set all three gains to 64 to flatten native EQ. Its retained bypass switch affects legacy settings only. Native EQ needs its matching Content resource; older automation in dB, Hz, or Q needs remapping.
 
 ### FX Filter Bank
 
@@ -469,13 +469,13 @@ These are the sound parameters in the DAW’s generic editor. Values below are i
 | **FX Distortion Mix**, **FX Distortion Drive** | 0–100%, 1–20 | Amount of processed signal and drive of the selected distortion type. |
 | **FX Chorus or Rotary Mix** | 0–100% | Wet level for the patch’s Chorus or Rotary algorithm. |
 | **FX Chorus Rate**, **FX Chorus Depth** | 0.01–10 Hz, 0–8 ms | Speed and depth of chorus movement. |
-| **FX Phaser Mix** | 0–100% | Wet phaser level. |
+| **FX Phaser Mix** | 0–127 | Wet phaser level. |
 | **FX Delay Send**, **FX Delay Time**, **FX Delay Feedback** | 0–100%, 0.001–2 s, 0–95% | Delay level, repeat spacing, and regeneration. |
 | **FX Delay Sync**, **FX Delay Clock Period** | Off or On, 1/32–16 beats | Locks the delay to host tempo and sets its synced period. |
 | **FX Reverb Send**, **FX Reverb Size**, **FX Reverb Damping** | 0–100%, 0–100%, 0–95% | Reverb level, room scale, and how quickly highs fade. |
-| **FX EQ Low Gain**, **FX EQ Mid Gain**, **FX EQ High Gain** | −24 to +24 dB | Boosts or cuts the three EQ bands. |
-| **FX Distortion Enabled**, **FX Chorus Enabled**, **FX Phaser Enabled** | Off, On | Bypasses or activates each of these effects. |
-| **FX Delay Enabled**, **FX Reverb Enabled**, **FX EQ Enabled** | Off, On | Bypasses or activates each of these effects. |
+| **FX EQ Low Gain**, **FX EQ Mid Gain**, **FX EQ High Gain** | 0–127 | Original TI2 gain controls; 64 is neutral. |
+| **FX Distortion Enabled**, **FX Chorus Enabled**, **FX Phaser Enabled** | Off, On | Bypasses or activates the legacy effect settings. Native Phaser uses Mix0 for dry output. |
+| **FX Delay Enabled**, **FX Reverb Enabled**, **FX EQ Enabled** | Off, On | Bypasses or activates the legacy effect settings. Native EQ uses neutral gains64. |
 
 ## Matrix and Soft Knob menu options
 
@@ -544,7 +544,8 @@ The plugin uses optional TI2 data files for sounds that depend on original wave 
 | `ti2-filter.tables` | TI2 filter responses and saturation curves. |
 | `ti2-arpeggiator.patterns` | Factory arp steps. |
 | `ti2-effect-presets.tables` | TI2 effect profiles and room data. |
-| `ti2-analog-boost.bin`, `ti2-phaser.bin` | Optional Analog Boost and Phaser data. |
+| `ti2-analog-boost.bin`, `ti2-phaser.bin` | Analog Boost and wet Phaser data for patches that use them. |
+| `ti2-equalizer.bin` | Native EQ data for authored nonneutral gains or gain modulation. |
 
 A saved project or preset carries patch settings. Keep the needed Content files with the destination installation when you move the sound. After restoring missing content, reopen the Virion instance on MPC or relaunch the DAW on desktop. [MPC resource guide](../mpc/Virion/README.md#optional-local-resources) · [Desktop content guide](../desktop/README.md#optional-ti2-resources-and-edm-presets)
 

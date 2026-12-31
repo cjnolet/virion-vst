@@ -25,12 +25,13 @@ public:
         base_=settings;expanded_=expanded;research_=research;
         raw_={parameter(settings,0),parameter(settings,1),parameter(settings,2),
               parameter(settings,3),parameter(settings,4),parameter(settings,5),parameter(settings,6)};
-        effective_=raw_;enabled_=settings.phaserEnabled;positiveMix_=effective_.mix>0;
+        effective_=raw_;enabled_=settings.ti2PhaserRawValid || settings.phaserEnabled;positiveMix_=effective_.mix>0;
     }
     bool configured()const noexcept {return bool(tables_);}
     const words::Tables* tables()const noexcept {return tables_?&*tables_:nullptr;}
     bool eligible()const noexcept {return tables_ && rate_==48000. && !expanded_ && !research_;}
     bool allocated()const noexcept {return allocated_;}
+    bool requiresOriginalProcessing()const noexcept {return allocated_ || effective_.mix>0;}
     bool wetWork()const noexcept {return lastWet_;}
     std::int32_t phase()const noexcept {return state_.phase;}
     unsigned index()const noexcept {return index_;}
@@ -58,11 +59,12 @@ public:
         if(!allocated_) {
             if(!enabled_)return input;
             const auto c=tables_->controls(effective_);
-            if(!c || c->wet<=0)return input;
+            if(!c)return std::nullopt;
+            if(c->wet<=0)return input;
             allocated_=true;
         }
         if(index_==0 && !beginVector(&*tables_,true,effective_,state_,plan_))
-            return input;
+            return std::nullopt;
         const auto output=step({busWord(input.left),busWord(input.right)},index_,plan_,state_);
         index_=(index_+1)%64;
         if(!enabled_ || plan_.controls.wet<=0 || !positiveMix_)return input;

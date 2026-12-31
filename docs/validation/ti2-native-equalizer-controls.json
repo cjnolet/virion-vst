@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "status": "partial_implementation_validated",
+  "mapping_complete": false,
+  "baseline_revision": "8e47735dece9ee631c45c3fcdf7663421621430c",
+  "source_state": "Uncommitted native EQ integration, envelope adapters and effect guard changes; no merge, push or installation.",
+  "dsp_lab_revision": "22502a639b0f92634b7be846572f1e33f7096d29",
+  "source_sha256": {
+    "include/virion/engine.hpp": "55fc360858d6a8ef814a78cc3fb8e17f353946edecbadf842f1d723576e156db",
+    "include/virion/effects.hpp": "2e94d3b0239238e9eb92a15db6b6e2572f3f0f6d7d32f3d655a3e8e78242188a",
+    "include/virion/ti2_equalizer_runtime.hpp": "733e579f1f68a1b05027886e746d87b3926039f4b0cde49fe47a5b01474a9e68",
+    "include/virion/ti2_equalizer_stream.hpp": "34dfb4fa2c012c8d9b35d230f62b147259fd106458e60cf39e18f6d96f903e2a",
+    "include/virion/ti2_equalizer_parameters.hpp": "0b6285075599297f01b7a96f3adb9faa606f7988c0df4a20e51224ffd3847a29",
+    "include/virion/ti2_phaser_runtime.hpp": "4c97948b8ac5effe1aa2338c46b38238b446f7e80453c0d2e271fa8412ecadcc",
+    "mpc/Virion/src/Virion.cpp": "6d364f5b399ff822ba8d2772c35425dc5a830123d1cda1628748d9090761a252",
+    "mpc/Virion/src/PatchComplexity.hpp": "d87c7a29ba85d42ece7529e033ae15c3b3eb505ff4bee1dba5b89a3d44bd7cc7",
+    "desktop/DesktopParameters.hpp": "578fe4616f4339ac69977245248d99254b147328406d79ff9cf5d5afa9c05bb3",
+    "scripts/render_sequence.cpp": "98457617c144c6e26567ec258fa81ee0fefb6a632d70d2c641b4de05dbc65e5a",
+    "tests/ti2_equalizer_runtime_test.cpp": "f698d3f46f1dbaa37c7c084a6118526865d9f44f8be325e4a390fb68ea5942af",
+    "tests/ti2_phaser_runtime_test.cpp": "57948b903551cd66a906b158f729d212c601fe1165562b8c310c9569e89e0407",
+    "tests/cli_test.py": "c7bc1047e62ea976047030fd50d62d3df4a419ca41e4b3cdffa1e16906399522"
+  },
+  "checks": {
+    "eq_input_coordinates": 896,
+    "stream_vectors": 1024,
+    "original_eq_exact_comparisons": 1859584,
+    "original_eq_mismatches": 0,
+    "original_eq_reference": "Uncut original50773 with working MMU mapping; generated and authenticated48k offset cohorts.",
+    "optimized_native_retained_owner_tests": "pass",
+    "ubsan_native_and_legacy_effect_tests": "pass",
+    "mpc_full_adapter_and_feature_state": "pass",
+    "cli_resource_render_and_output_preservation": "pass",
+    "feature_audit_consumer_compile": "pass; generated existing DSP Lab diagnostic stimulus, no full corpus run",
+    "build_resource_preflight_tests": {
+      "count": 6,
+      "status": "pass"
+    },
+    "desktop": {
+      "architectures_built": [
+        "arm64",
+        "x86_64"
+      ],
+      "host_architecture": "arm64",
+      "validator": "pass",
+      "host_rates": [
+        44100,
+        48000,
+        96000
+      ],
+      "eq_coordinates_per_rate": 384,
+      "audio_automation_state": "pass",
+      "full_edm_catalog": "unqualified"
+    },
+    "strict_frontend_audit": "fails intentionally; unresolved mappings and surfaces remain"
+  },
+  "frontend_audit": {
+    "mpc_parameter_count": 650,
+    "mpc_status_counts": {
+      "legacy_or_virion_control": 22,
+      "native_coordinate_and_processor_guard": 25,
+      "unverified": 595,
+      "exact_coordinate_only_backend_not_qualified": 8
+    },
+    "desktop_count": 84,
+    "desktop_status_counts": {
+      "legacy_or_virion_control": 8,
+      "unverified": 64,
+      "native_coordinate_and_processor_guard": 12
+    }
+  },
+  "known_limits": [
+    "Native EQ float bridge and continuous64-frame clock are adapter policies; full original scheduler/effect chain is unqualified.",
+    "Envelope3/4 adapters remain disconnected from ordinary playback.",
+    "Patch Volume still uses calibrated ordinary playback rather than the recovered original post-FX owner.",
+    "Remaining voice/event/controller/processor graph and frontend mappings require integration and qualification.",
+    "Virion-only controls and software bypass editors remain visible; native EQ and Phaser ignore their retained bypass flags.",
+    "Full desktop EDM attempt found6 rather than262 programs because archived FilterTables3/EffectPresets1 do not satisfy current resource readiness; gates were not relaxed.",
+    "Local host checks do not qualify Intel audio, MPC hardware or CPU parity."
+  ],
+  "retained_failed_attempts": [
+    "Original EQ reference without working MMU mapping: invalid and excluded from fidelity results.",
+    "Legacy CLI research/expanded fixtures expected native wet EQ: corrected with explicit native rejection and separate legacy compatibility cohorts.",
+    "Generated audit stimulus initially omitted from compile check: corrected using its existing DSP Lab diagnostic recipe.",
+    "Private enum named in a new test: corrected to use the existing public destination mask API.",
+    "Outer200-second MPC command timeout interrupted full suite after build/features passed: no remaining process, owned scratch removed, complete reruns passed with sufficient timeout."
+  ],
+  "owned_scratch_removed": true
+}

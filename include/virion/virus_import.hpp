@@ -5,6 +5,7 @@
 #include "virus_performance.hpp"
 #include "ti2_classic_controls.hpp"
 #include "ti2_filterbank_carrier.hpp"
+#include "ti2_equalizer_parameters.hpp"
 
 namespace virion {
 // Filter Bank carrier measurements follow a two-step exponential table.
@@ -15,8 +16,7 @@ inline double virusFilterBankShiftHz(unsigned raw) {
 // TI EQ gain controls use quarter-dB steps and expand the final MIDI value
 // to +16 dB. This maps imported controls only; native EQ keeps its wider range.
 inline double virusEqGainDb(unsigned raw) {
-    raw=std::min(raw,127u);
-    return .25*(static_cast<int>(raw==127?128:raw)-64);
+    return ti2::equalizer::gainDisplay(raw);
 }
 // Filter cutoff carriers hold the original 7-bit control on a ten-octave scale.
 inline double virusFilterCutoff(unsigned raw) {
@@ -25,17 +25,7 @@ inline double virusFilterCutoff(unsigned raw) {
 // Nominal TI2 Low EQ frequencies (Hz), one value per pair of raw steps.
 // The original gain-dependent shelf shape is separate from this import unit conversion.
 inline double virusEqLowFrequencyHz(unsigned raw) {
-    constexpr std::array<unsigned, 64> frequency{{
-        32, 33, 35, 36, 38, 40, 41, 43,
-        45, 47, 49, 51, 53, 56, 58, 61,
-        63, 66, 69, 72, 75, 78, 82, 85,
-        89, 93, 97, 101, 105, 110, 114, 119,
-        124, 130, 135, 141, 147, 153, 160, 167,
-        174, 182, 189, 198, 206, 215, 224, 234,
-        244, 254, 265, 277, 288, 301, 314, 327,
-        341, 356, 371, 387, 404, 421, 439, 458
-    }};
-    return frequency[std::min(raw, 127u) / 2];
+    return ti2::equalizer::lowFrequencyDisplay(raw);
 }
 inline bool usesLegacyTIParameterLayout(const VirusSingle& source) {
     return source.parameterCount==512 && (source.parameters[0]==9 || source.parameters[0]==10);
@@ -501,6 +491,11 @@ template<bool Diagnostics> inline VirusImport projectVirusSingle(const VirusSing
     fx.eqHighFrequencyHz=1000*std::pow(20.,normal(get(174)));
     fx.eqMidGainDb=virusEqGainDb(get(220));fx.eqMidFrequencyHz=cutoff(get(221));fx.eqMidQ=.1*std::pow(120.,normal(get(222)));
     fx.eqLowGainDb=virusEqGainDb(get(223));fx.eqHighGainDb=virusEqGainDb(get(224));
+    if(source.parameterCount==512) {
+        std::array<unsigned,7> raw{};
+        for(unsigned axis=0;axis<raw.size();++axis)raw[axis]=get(ti2::equalizer::parameterOrdinals[axis]);
+        ti2::equalizer::setParameters(fx,raw);
+    }
     fx.characterAmount=normal(get(225));fx.characterTuneHz=20*std::pow(50.,normal(get(226)));
     fx.distortionType=static_cast<std::uint8_t>(std::min(get(228),25u));
     fx.delayMode=static_cast<std::uint8_t>(get(112)<=22?source.parameters[112]:1);

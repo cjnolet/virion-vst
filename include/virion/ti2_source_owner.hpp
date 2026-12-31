@@ -60,9 +60,7 @@ inline bool initializeEnvelopes(State& state,const Part& part,Word trigger) noex
     if(trigger<0)return true;
     for(unsigned i=0;i<4;++i) {
         auto& e=state.envelopes[i];
-        e.envelope.stage=part.originalR1-0x40+6*i;e.marker=0;
-        if(trigger>0)e.envelope.level48=(i?0:std::int64_t{0x1000}<<24)|
-            (std::uint64_t(e.envelope.level48)&0xffffffu);
+        amp_envelope::initializeAtLevel(e,part.originalR1+6*i,trigger,i?0:0x1000);
     }
     return true;
 }

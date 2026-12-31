@@ -3,6 +3,7 @@
 #include "virion/patch.hpp"
 #include "virion/ti2_envelope_parameters.hpp"
 #include "virion/ti2_phaser_parameters.hpp"
+#include "virion/ti2_equalizer_parameters.hpp"
 
 #include <algorithm>
 #include <array>
@@ -92,6 +93,12 @@ constexpr Parameter indexed(std::uint32_t id, const char* title, const char* uni
             }};
 }
 
+template<unsigned Axis> constexpr Parameter equalizer(std::uint32_t id,const char* title) {
+    return {id,title,"",127,0.,127.,Mapping::linear,nullptr,
+        [](const Patch& patch)noexcept{return double(ti2::equalizer::parameter(patch,Axis));},
+        [](Patch& patch,double plain)noexcept{ti2::equalizer::setParameter(patch,Axis,unsigned(std::clamp(std::round(plain),0.,127.)));},
+        std::int16_t(ti2::equalizer::parameterOrdinals[Axis])};
+}
 inline constexpr const char* switches[]{"Off", "On"};
 inline constexpr const char* waveforms[]{"Sine", "Saw", "Pulse", "Triangle", "Wavetable", "Classic", "HyperSaw"};
 inline constexpr const char* subWaveforms[]{"Sine", "Square", "Triangle"};
@@ -307,9 +314,9 @@ inline constexpr auto parameters = [] {
         grouped<&Patch::effects, &EffectsSettings::reverbMix, 100>(81, "FX Reverb Send", "%", 0., 100.),
         grouped<&Patch::effects, &EffectsSettings::reverbSize, 100>(82, "FX Reverb Size", "%", 0., 100.),
         grouped<&Patch::effects, &EffectsSettings::reverbDamping, 100>(83, "FX Reverb Damping", "%", 0., 95.),
-        grouped<&Patch::effects, &EffectsSettings::eqLowGainDb>(84, "FX EQ Low Gain", "dB", -24., 24.),
-        grouped<&Patch::effects, &EffectsSettings::eqMidGainDb>(85, "FX EQ Mid Gain", "dB", -24., 24.),
-        grouped<&Patch::effects, &EffectsSettings::eqHighGainDb>(86, "FX EQ High Gain", "dB", -24., 24.),
+        equalizer<0>(84,"FX EQ Low Gain"),
+        equalizer<2>(85,"FX EQ Mid Gain"),
+        equalizer<5>(86,"FX EQ High Gain"),
         grouped<&Patch::effects, &EffectsSettings::distortionEnabled>(90, "FX Distortion Enabled", "", 0., 1.,
                                                                      Mapping::linear, 1, switches),
         grouped<&Patch::effects, &EffectsSettings::chorusEnabled>(91, "FX Chorus Enabled", "", 0., 1.,

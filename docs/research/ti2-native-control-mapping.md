@@ -77,6 +77,39 @@ resource with a guardless version also fails atomically. Both rendering paths
 use the original lookup in native mode. The linear velocity law remains only
 for explicitly legacy Patch data, not as a native resource fallback.
 
+## Ordinary four-envelope integration work
+
+`ti2_ordinary_envelope.hpp` and `ti2_ordinary_envelope_bank.hpp` provide a
+streaming adapter over the original descriptor/state and receiver owners.
+The executing DSP's shared B12–B19 bank stays caller-owned across retained
+parts. Every bank visit refreshes those descriptors, even when only another
+part received an edit. Per-bank sustain revisions preserve the original
+selected-part retarget decision. Release admission belongs to the caller;
+every admitted release performs the original pointer write. The adapter adds
+no sample clock, time conversion, interpolation, or retirement threshold.
+
+The common initialization helper now preserves the original fractions and
+timer for all four banks. Existing source-owner initialization delegates to
+that helper without changing its trigger decisions or bank order.
+
+`tests/ti2_ordinary_envelope_test.cpp` is part of `ti2-completion-test`.
+It checks output and all six state words against the separate canonical P29B
+register/memory implementation, all eight shifts, both native rate words,
+all 128 values of the 20 envelope receivers, shared descriptors across two
+parts, repeated admitted releases, invalid visits and allocation-free service.
+The test can additionally consume private static-template and receiver
+resources. Optimized and undefined-behavior-sanitized runs pass with both
+synthetic and extracted inputs. This is a component comparison; the new
+adapter has not itself been compared directly with firmware execution.
+
+**These adapters are not connected to ordinary Engine playback.** The two
+ordinary render loops still process Envelope 3/4 through
+`patch_.modulationEnvelopes`. Connecting the original source state requires
+the actual dispatched receiver order, retained-part ownership, visit context
+and saved event-owner release decisions. Ordinary native voice indices and
+MIDI note-off flags do not supply those original identities or decisions.
+The frontend coverage counts and incomplete gate therefore remain unchanged.
+
 ## Frontend coverage audit
 
 `scripts/dump_mpc_fields.cpp` exports the actual exact-byte binding registry with
@@ -99,18 +132,20 @@ outputs are excluded. Callback semantics, dynamic Soft Knob destinations and
 unlisted interactive SDK component types remain unqualified. The command's
 strict mode intentionally fails while this coverage is incomplete.
 
-The current inventory contains 650 reachable MPC parameter identities, including
+The current inventory contains 536 reachable MPC parameter identities, including
 editor commands, navigation and dispatchers; it is not a count of sound knobs.
-Eighteen have reviewed native coordinates and processor resource guards (AMP and
-filter ADSR, their two slopes, amplitude velocity, and seven Phaser controls), eight additional inputs
-have exact-coordinate bindings without qualified backend integration, 22 have
-identified legacy or Virion behavior, and 602 remain unverified. Of 84 desktop
-descriptors, eight ADSR controls and Phaser Mix have reviewed native coordinates and processor
-guards, eight have identified legacy or Virion behavior, and 67 remain unverified.
+Twenty-five have reviewed native coordinates and processor resource guards
+(AMP and filter ADSR, their two slopes, amplitude velocity, seven Phaser controls
+and seven EQ controls), eight additional inputs have exact-coordinate bindings
+without qualified backend integration, 19 have identified legacy or Virion
+behavior, and 484 remain unverified. Of 84 desktop descriptors, eight ADSR
+controls, Phaser Mix and three EQ gains have reviewed native coordinates and
+processor guards, eight have identified legacy or Virion behavior, and 64 remain
+unverified.
 The eight are Patch Volume, shared filter envelope amount and the six
 software effect bypasses. Unverified does not mean nonnative.
-There are no unknown compact aliases. Four unresolved local handles are keyboard
-symbol toggles rather than sound parameters.
+There are no unknown compact aliases. Seven unresolved local handles are keyboard symbol toggles and local EQ-band
+selection buttons rather than sound parameters.
 
 ## Phaser controls and admission
 
@@ -139,6 +174,38 @@ Original lifecycle, fractional matrix automation and whole-chain audio
 equivalence remain unqualified; original coordinates and a processor guard do
 not establish those properties.
 
+Native Phaser now ignores the retained Virion bypass flag. Its original Mix
+coordinate controls wet output, and the complexity estimate follows that same
+coordinate even without an assignment. Direct Effects callers fail closed for
+unavailable or incompatible native wet Phaser rather than returning dry audio
+or entering expanded DSP. EQ and Phaser guards also inspect modulation-driven
+gain/Mix changes in the expanded profile, both with and without a legacy module
+mask. An invalid original Phaser vector propagates failure instead of dry audio.
+Engine admission also rejects incompatible profile edits while an original EQ
+or Phaser owner remains running after its gain/Mix returns to neutral. The
+active patch survives rejection; neutral controls do not imply retired owners.
+The visible bypass editors remain a frontend cleanup requirement.
+
+## EQ controls and admission
+
+The seven MPC EQ editors and three desktop gain editors now use original
+seven-bit coordinates. The shared editor and hidden metadata preserve all896
+input positions, including paired Low Frequency labels and capped Mid Frequency
+carriers. Native EQ reaches original50773 arithmetic through the ordinary
+Engine effect bus, requires the private v1 resource for wet or possibly
+modulated gain, and rejects unsupported rates/profiles atomically. Existing
+parameter IDs/aliases remain stable; eight new storage-only records consume no
+MPC control slots. Old EQ automation needs remapping.
+
+Final optimized/UBSan checks pass, as do actual original-instruction comparisons,
+MPC adapter/skin checks and the hosted universal desktop core/EQ cohort. The
+full desktop EDM catalog remains unqualified because the archived fixture lacks
+current filter/room resources. The regenerated CLI cohort also passes imported
+EQ resource loading, block splitting, malformed resources, rate/profile
+rejection and output preservation. The strict frontend audit still fails, as
+required by its unresolved entries. See [the EQ contract and exact evidence
+scope](ti2-equalizer-integration.md).
+
 ## Remaining implementation blockers
 
 - Complete the frontend audit's unresolved callback and dynamic-control
@@ -148,9 +215,10 @@ not establish those properties.
 - Keep mode-specific TI2 aliases tied to the same original byte. OSC3's combined
   original selector and the shared oscillator/effect coordinates cannot be
   represented by independent portable knobs without explicit ownership rules.
-- Replace lossy inverse conversions. For example, two original Low EQ frequency
-  steps share a displayed Hz value, and the legacy oscillator coarse fields
-  include global transpose. Readback cannot reconstruct those identities.
+- Replace the remaining lossy inverse conversions. Legacy oscillator coarse
+  fields include global transpose, so readback cannot reconstruct those
+  identities. The EQ editors now retain authoritative raw coordinates, including
+  distinct Low Frequency steps with the same displayed Hz label.
 - Rebind the remaining legacy frontend domains. The existence
   of a retained raw field does not make its visible editor or backend native.
 - Remove or explicitly migrate Virion sound controls with no direct TI2

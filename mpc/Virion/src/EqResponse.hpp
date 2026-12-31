@@ -22,9 +22,10 @@ inline double equalizerFrequency(std::size_t point) {
 // Evaluate the edited EQ settings with the audio path's coefficient design.
 // Live modulation is outside the editor curve. Hold the Nyquist value when
 // the host sample rate puts part of the fixed display axis above Nyquist.
-inline std::array<float,eqResponsePoints> equalizerResponse(const virion::Patch& patch,double sampleRate) {
+inline std::array<float,eqResponsePoints> equalizerResponse(const virion::Patch& patch,double sampleRate,
+    const virion::ti2::equalizer::Tables* tables=nullptr) {
     const auto rate=virion::bounded(sampleRate,8000.,192000.,48000.);
-    const auto bands=virion::Effects::baseEqualizerCoefficients(patch,rate);
+    const auto bands=virion::Effects::baseEqualizerCoefficients(patch,rate,tables);
     std::array<float,eqResponsePoints> values{};
     for(std::size_t i=0;i<values.size();++i) {
         const auto frequency=std::min(equalizerFrequency(i),rate*.5);

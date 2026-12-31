@@ -122,6 +122,7 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
 #define VIRION_VISIT_FX(type,name,value,low,high) visit("effects." #name,patch.effects.name);
         VIRION_EXTENDED_EFFECT_FIELDS(VIRION_VISIT_FX)
         VIRION_TI_PHASER_FIELDS(VIRION_VISIT_FX)
+        VIRION_TI_EQUALIZER_FIELDS(VIRION_VISIT_FX)
     VIRION_TI_DISTORTION_FIELDS(VIRION_VISIT_FX)
 #undef VIRION_VISIT_FX
     }
@@ -229,6 +230,7 @@ inline bool validDiscreteField(const std::string& name, double value) {
 #define VIRION_VALIDATE_FX(type,field,initial,low,high) if(name=="effects." #field) return value>=low&&value<=high;
     VIRION_EXTENDED_EFFECT_FIELDS(VIRION_VALIDATE_FX)
     VIRION_TI_PHASER_FIELDS(VIRION_VALIDATE_FX)
+    VIRION_TI_EQUALIZER_FIELDS(VIRION_VALIDATE_FX)
     VIRION_TI_DISTORTION_FIELDS(VIRION_VALIDATE_FX)
 #undef VIRION_VALIDATE_FX
     if (name.compare(0, 9, "wavetable") == 0 && name.size() >= 3 && name.substr(name.size()-3) == ".id")
@@ -320,6 +322,9 @@ inline const std::map<std::string,double>& sparsePresetDefaults() {
 #define VIRION_DEFAULT_TI_PHASER(type,name,value,low,high) values.emplace("effects." #name,value);
         VIRION_TI_PHASER_FIELDS(VIRION_DEFAULT_TI_PHASER)
 #undef VIRION_DEFAULT_TI_PHASER
+#define VIRION_DEFAULT_TI_EQUALIZER(type,name,value,low,high) values.emplace("effects." #name,value);
+        VIRION_TI_EQUALIZER_FIELDS(VIRION_DEFAULT_TI_EQUALIZER)
+#undef VIRION_DEFAULT_TI_EQUALIZER
 #define VIRION_DEFAULT_TI_DISTORTION(type,name,value,low,high) values.emplace("effects." #name,value);
         VIRION_TI_DISTORTION_FIELDS(VIRION_DEFAULT_TI_DISTORTION)
 #undef VIRION_DEFAULT_TI_DISTORTION
@@ -504,6 +509,12 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
 #undef VIRION_COUNT_TI_PHASER
         if(!phaserFields)expected-=ti2PhaserFieldCount;
         else if(phaserFields!=ti2PhaserFieldCount)return fail("Incomplete original Phaser controls");
+        unsigned equalizerFields=0;
+#define VIRION_COUNT_TI_EQUALIZER(type,name,value,low,high) equalizerFields+=seen.count("effects." #name)!=0;
+        VIRION_TI_EQUALIZER_FIELDS(VIRION_COUNT_TI_EQUALIZER)
+#undef VIRION_COUNT_TI_EQUALIZER
+        if(!equalizerFields)expected-=ti2EqualizerFieldCount;
+        else if(equalizerFields!=ti2EqualizerFieldCount)return fail("Incomplete original EQ controls");
 #define VIRION_COUNT_PRESENT_FX(type,name,value,low,high) effectFields+=seen.count("effects." #name)!=0;
         VIRION_EXTENDED_EFFECT_FIELDS(VIRION_COUNT_PRESENT_FX)
 #undef VIRION_COUNT_PRESENT_FX

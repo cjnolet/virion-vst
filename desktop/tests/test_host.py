@@ -140,10 +140,44 @@ def check_edm(bundle):
                     "The EDM program selector did not change the engine's patch")
 
 
+def check_native_equalizer(bundle, rate):
+    synth = load_plugin(bundle, plugin_name="Virion")
+    peer = load_plugin(bundle, plugin_name="Virion")
+    controls = [hosted_parameter(synth, f"FX EQ {band} Gain") for band in ("Low", "Mid", "High")]
+    for control in controls:
+        for raw in range(128):
+            setattr(synth, control, raw)
+            require(float(getattr(synth, control)) == raw, f"Native EQ coordinate {raw} did not read back")
+        setattr(synth, control, 64)
+    baseline = render(synth, rate)
+    require(rms(baseline, rate, 0.20, 0.34) > 1e-4, "Neutral native EQ is silent with its resource installed")
+    differences = []
+    for control in controls:
+        setattr(synth, control, 96)
+        changed = render(synth, rate)
+        difference = rms(changed - baseline, rate, 0.20, 0.34)
+        require(difference > 1e-6, f"Native EQ control {control} did not affect audio")
+        differences.append(difference)
+        setattr(synth, control, 64)
+    for control, raw in zip(controls, (17, 96, 127)):
+        setattr(synth, control, raw)
+    reference = render(synth, rate)
+    state_checked = hasattr(type(synth), "raw_state")
+    if state_checked:
+        peer.raw_state = synth.raw_state
+        for control in controls:
+            require(float(getattr(peer, control)) == float(getattr(synth, control)), "Native EQ state lost an original byte")
+        np.testing.assert_allclose(render(peer, rate), reference, atol=1e-7, rtol=2e-6,
+                                   err_msg="Restored native EQ state changed audio")
+    return dict(sample_rate=rate, coordinates_checked=384, band_difference_rms=differences,
+                state_round_trip=state_checked)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bundle", type=Path, help="Path to the built Virion.vst3 bundle")
     parser.add_argument("--edm", action="store_true", help="Test a qualified local EDM resource set")
+    parser.add_argument("--native-eq", action="store_true", help="Test native EQ controls/audio/state; requires ti2-equalizer.bin")
     args = parser.parse_args()
     bundle = args.bundle.resolve(strict=True)
     require(bundle.suffix.lower() == ".vst3", "Provide an explicit .vst3 bundle")
@@ -158,8 +192,10 @@ def main():
     check_midi_controllers(bundle)
     if args.edm:
         check_edm(bundle)
+    equalizer = [check_native_equalizer(bundle, rate) for rate in (44100, 48000, 96000)] if args.native_eq else []
     print(json.dumps({"plugins": discovered, "checks": results,
-                      "midi_pitch_bend_and_sustain": True, "edm_catalog": args.edm}, indent=2))
+                      "midi_pitch_bend_and_sustain": True, "edm_catalog": args.edm,
+                      "native_equalizer": equalizer}, indent=2))
 
 
 if __name__ == "__main__":

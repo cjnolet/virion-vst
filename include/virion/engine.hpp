@@ -210,6 +210,8 @@ public:
             throw std::invalid_argument("TI2 envelopes require 44100 or 48000 Hz");
         if(ti2_phaser::required(patch_) && requested!=48000.)
             throw std::invalid_argument("Native TI2 Phaser requires 48000 Hz");
+        if(ti2::equalizer::required(patch_) && requested!=48000.)
+            throw std::invalid_argument("Native TI2 EQ requires 48000 Hz");
         invalidateFilterDesignCache();
         controlsSettled_=false;
         sampleRate_ = requested;
@@ -238,8 +240,20 @@ public:
         return true;
     }
     bool supportsTI2Phaser(const Patch& patch)const noexcept {
-        return !ti2_phaser::required(patch) || (effects_.hasTI2PhaserTables() &&
+        const bool running=patch.effects.ti2PhaserRawValid && effects_.ti2PhaserAllocated();
+        return !(ti2_phaser::required(patch)||running) || (effects_.hasTI2PhaserTables() &&
             sampleRate_==48000. && !patch.effects.expanded && !effects_.ti2ResearchModels());
+    }
+    bool setTI2EqualizerTables(const ti2::equalizer::Tables* tables)noexcept {
+        if(activeVoices() || (!tables && (ti2::equalizer::required(patch_) ||
+            (patch_.effects.ti2EqualizerRawValid&&effects_.ti2EqualizerStarted()))))return false;
+        return effects_.setTI2EqualizerTables(tables);
+    }
+    bool supportsTI2Equalizer(const Patch& patch)const noexcept {
+        if(!patch.effects.ti2EqualizerRawValid)return true;
+        if(!ti2::equalizer::required(patch) && !effects_.ti2EqualizerStarted())return true;
+        return sampleRate_==48000. && !patch.effects.expanded && !effects_.ti2ResearchModels() &&
+            effects_.hasTI2EqualizerTables() && effects_.supportsTI2Equalizer(patch.effects);
     }
     bool hasTI2AmplitudeVelocityResource() const noexcept {
         return ti2TablesLoaded_ && ti2Tables_.hasVelocityGuard &&
@@ -283,7 +297,9 @@ public:
     // Instance-only sonic research. The validated reset/bypass, preset and
     // control-lifetime fixes are automatic and do not need this profile.
     bool setTI2EffectResearchModels(bool enabled){
-        if(activeVoices() || (enabled && ti2_phaser::required(patch_)))return false;
+        const bool retainedNative=(patch_.effects.ti2PhaserRawValid && effects_.ti2PhaserAllocated()) ||
+            (patch_.effects.ti2EqualizerRawValid && effects_.ti2EqualizerStarted());
+        if(activeVoices() || (enabled && (ti2_phaser::required(patch_)||ti2::equalizer::required(patch_)||retainedNative)))return false;
         effects_.setTI2ResearchModels(enabled);return true;
     }
     bool ti2EffectResearchModels()const{return effects_.ti2ResearchModels();}
@@ -529,7 +545,7 @@ public:
         arpPatterns_ = patterns; return true;
     }
     bool setPatch(Patch patch) {
-        if(patch.ti2ControlSmoothMode>20 || !supportsTI2Phaser(patch))return false;
+        if(patch.ti2ControlSmoothMode>20 || !supportsTI2Phaser(patch) || !supportsTI2Equalizer(patch))return false;
         // An authored TI2 envelope must not silently become a portable ADSR
         // when its original coefficient resource is unavailable.
         if((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !ti2TablesLoaded_)return false;
@@ -1468,6 +1484,7 @@ public:
         if(!bank->setWavetables(wavetables_) || !bank->setClassicWaveforms(classicWaves_) ||
            (arpPatterns_ && !bank->setArpPatterns(arpPatterns_)) ||
            (effects_.hasTI2PhaserTables() && !bank->setTI2PhaserTables(effects_.ti2PhaserTables())) ||
+           (effects_.hasTI2EqualizerTables() && !bank->setTI2EqualizerTables(effects_.ti2EqualizerTables())) ||
            (ti2FiltersLoaded_ && !bank->setTI2FilterTables(ti2FilterTables_)) ||
            (ti2TablesLoaded_ && !bank->setTI2EnvelopeTables(ti2Tables_)) ||
            (ti2WavesLoaded_ && !bank->setTI2Waves(ti2Waves_)) ||
