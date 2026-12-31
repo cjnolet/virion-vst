@@ -670,10 +670,10 @@ def build(sdk, *, native_tabs=False):
                 mpc_soft_knob_settings.build(settings,body_start=body_start)
                 for node in children[body_start:]:
                     mpc_extra_panels.when(node,mpc_preset_category_settings.settings_idle(settings),ui)
-                category_start=len(children)
-                mpc_preset_category_settings.build(settings)
-                for node in children[category_start:]:
-                    mpc_extra_panels.when(node,mpc_soft_knob_settings.destination_picker_closed(settings),ui)
+                # Category editing takes precedence over the two Soft Knob
+                # dialogs if the host is still delivering their open states.
+                mpc_preset_category_settings.build(settings,
+                    destination_closed=mpc_soft_knob_settings.destination_picker_closed(settings))
             else:
                 y,height,width=SETTINGS_ENGINE_ROW
                 for x in (24,440,856):

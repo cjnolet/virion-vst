@@ -39,10 +39,9 @@ def _mode(c, first, last=None):
 
 
 def settings_idle(c):
-    # The custom filter on MAIN is mode 6. Settings remains usable when
-    # navigating here from that filter, as well as when the editor is closed.
-    handle = _handle(c, 'mode')
-    return f'IndexedEnabling/0/{MODE_STEPS}/Min[{handle}, Invert/{handle}]'
+    # MAIN has its own category picker. Use a direct gate for Settings so
+    # its controls only depend on whether the Settings category dialog is open.
+    return _mode(c, 0)
 
 
 def _bounds(x, y, size):
@@ -135,7 +134,7 @@ def _define_dialog(c):
     c.define(PANEL, dialog, [], background='ff141517')
 
 
-def build(c):
+def build(c,*,destination_closed):
     """Append the category controls to the first Settings page."""
     strip = []
     for slot, x in enumerate(STRIP_X[:2]):
@@ -150,6 +149,7 @@ def build(c):
     for node in strip:
         when(node, settings_idle(c), c.ui)
         when(node, f'IndexedEnabling/0/2/{soft_name}', c.ui)
+        when(node, destination_closed, c.ui)
     c.children.extend(strip)
 
     _define_dialog(c)

@@ -77,7 +77,6 @@ def build(c,*,body_start):
         ui.obj(('version',1),('handleName','Data')),'24 88 1232 540',
         'Children','Show','Always',invalidating=[f'NonZero/{draft}',destination_picker_closed(c)]))
     mpc_soft_destination_picker.build(c)
-    when(c.children[-1],f'IndexedEnabling/0/2/{draft}',ui)
 
 
 def render(c):

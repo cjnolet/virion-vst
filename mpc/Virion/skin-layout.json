@@ -18342,7 +18342,7 @@
         "conditions": [
           "IndexedEnabling/0/2/Parameter 5897",
           "IndexedEnabling/0/3/Parameter 5921",
-          "IndexedEnabling/0/7/Min[Parameter 5899, Invert/Parameter 5899]"
+          "IndexedEnabling/0/7/Parameter 5899"
         ],
         "body": [
           0,

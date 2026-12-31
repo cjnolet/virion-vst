@@ -2261,7 +2261,6 @@ class MpcSkinTests(unittest.TestCase):
         self.assertIn(f'NonZero/{handle("mode")}',gates(mounted))
         closed=f'IndexedEnabling/0/3/{handle("mode")}'
         self.assertIn(closed,gates(nodes['Soft Knob rename dialog']))
-        self.assertIn(closed,gates(nodes['Settings preset category dialog']))
         for slot in range(1,4):
             name=f'Soft Knob {slot} destination'
             label=nodes[name]
@@ -2328,16 +2327,25 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(node['componentData']['data']['buttonId'],code)
 
         mode=bound('mode')
-        settings_idle=f'IndexedEnabling/0/7/Min[{mode}, Invert/{mode}]'
+        settings_idle=f'IndexedEnabling/0/7/{mode}'
+        name_idle=f'IndexedEnabling/0/2/Parameter {indices["ui.softKnob.nameDraft"]}'
+        destination_idle=f'IndexedEnabling/0/3/Parameter {indices["ui.softDestinationPicker.mode"]}'
+        idle_gates={settings_idle,name_idle,destination_idle}
         settings=next(tab for tab in self.logical_pages if tab['tabName']=='SETTINGS')
         settings_nodes=named(settings['componentDefinition'])
         for slot in range(2):
             value=settings_nodes[f'Preset category {slot+1}']
             self.assertEqual(mapping(value),[{'key':'Data','value':bound(f'slot{slot}')}])
             uses_command(settings_nodes[f'Change preset category {slot+1}'],slot+1)
-            self.assertIn(settings_idle,gates(value))
+            self.assertEqual(set(gates(value)),idle_gates)
+            self.assertEqual(set(gates(settings_nodes[f'Change preset category {slot+1}'])),idle_gates)
         uses_command(settings_nodes['Manage preset categories'],3)
-        self.assertIn(settings_idle,gates(settings_nodes['Soft Knob rename dialog']))
+        self.assertEqual(set(gates(settings_nodes['Manage preset categories'])),idle_gates)
+        self.assertEqual(set(gates(settings_nodes['Soft Knob rename dialog'])),
+                         {f'NonZero/Parameter {indices["ui.softKnob.nameDraft"]}',
+                          settings_idle,destination_idle})
+        self.assertEqual(set(gates(settings_nodes['Soft Knob destination picker'])),
+                         {f'NonZero/Parameter {indices["ui.softDestinationPicker.mode"]}',settings_idle})
         self.assertEqual(gates(settings_nodes['Settings preset category dialog']),
                          [f'RangedEnabling/1/5/7/{mode}'])
 
