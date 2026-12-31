@@ -5,6 +5,7 @@
 #include "ti2_character_effect_fixture.hpp"
 #include "ti2_distortion_common_fixture.hpp"
 #include "ti2_distortion_rate_fixture.hpp"
+#include "ti2_distortion_spice_fixture.hpp"
 #include <cstdlib>
 #include <iostream>
 #include <memory>
@@ -49,9 +50,11 @@ void verifyTICabinetOrder() {
         mint.prepare(rate);
         const bool nativeCommon=ti2::distortion_classic_word::CommonStream::supports(distortionType);
         const bool nativeReducer=ti2::distortion_rate_word::ModernStream::supports(distortionType);
-        const bool nativeWord=nativeCommon||nativeReducer;
+        const bool nativeSpice=ti2::distortion_spice_word::selector(distortionType);
+        const bool nativeWord=nativeCommon||nativeReducer||nativeSpice;
         const auto nativeTables=distortion_native_fixture::commonTables();
         const auto reducerTables=distortion_native_fixture::modernTables();
+        const auto spiceTables=distortion_native_fixture::spiceTables();
         if(nativeCommon) {
             check(combined.setTI2CommonDistortionTables(&nativeTables)&&mint.setTI2CommonDistortionTables(&nativeTables),"native distortion tables bind");
             if(rate!=48000.) {check(!combined.supportsTI2CommonDistortion(settings),"native common distortion rejects unsupported rate");continue;}
@@ -59,6 +62,10 @@ void verifyTICabinetOrder() {
         if(nativeReducer) {
             check(combined.setTI2ModernReducerTables(&reducerTables)&&mint.setTI2ModernReducerTables(&reducerTables),"native reducer tables bind");
             if(rate!=48000.) {check(!combined.supportsTI2ModernReducers(settings),"native reducer rejects unsupported rate");continue;}
+        }
+        if(nativeSpice) {
+            check(combined.setTI2SpiceDistortionTables(&spiceTables)&&mint.setTI2SpiceDistortionTables(&spiceTables),"native spice tables bind");
+            if(rate!=48000.) {check(!combined.supportsTI2SpiceDistortion(settings),"native spice rejects unsupported rate");continue;}
         }
         cabinet.prepare(rate);
         combined.setSettings(settings,120.,true,true);
@@ -94,16 +101,18 @@ void verifyTICabinetOrder() {
         differs=false;
         ti2::distortion_classic_word::CommonRuntime nativeDry;
         ti2::distortion_rate_word::ModernRuntime reducerDry;
+        ti2::distortion_spice_word::Runtime spiceDry;
         if(nativeWord) {
             nativeDry.prepare(rate);check(nativeDry.setTables(&nativeTables),"native dry reference binds");nativeDry.setBase(dryMint,false);cabinet.reset();
             reducerDry.prepare(rate);check(reducerDry.setTables(&reducerTables),"native reducer dry reference binds");reducerDry.setBase(dryMint,false);
+            spiceDry.prepare(rate);check(spiceDry.setTables(&spiceTables),"native spice dry reference binds");spiceDry.setBase(dryMint,false);
         }
         for (unsigned frame=0; frame<1024; ++frame) {
             const Stereo input{frame==0?.1:0.,frame==40?-.07:0.};
             const auto off=combined.process(input);
             const auto zeroMix=mint.process(input);
             if(nativeWord) {
-                const auto wordDry=nativeCommon?nativeDry.process(input):reducerDry.process(input);check(bool(wordDry),"native Mix0 reference runs");
+                const auto wordDry=nativeCommon?nativeDry.process(input):nativeReducer?reducerDry.process(input):spiceDry.process(input);check(bool(wordDry),"native Mix0 reference runs");
                 const auto expected=cabinet.process(*wordDry);
                 check(expected.left==zeroMix.left&&expected.right==zeroMix.right,"Cabinet consumes native Mix0 word output");
             } else check(off.left==zeroMix.left && off.right==zeroMix.right,
@@ -534,6 +543,7 @@ void verifyLegacyTIDistortion() {
     check(fx.setTI2CommonDistortionTables(&nativeTables)&&dryReference.setTI2CommonDistortionTables(&nativeTables),"modern distortion resource binds");
     const auto reducerTables=distortion_native_fixture::modernTables();
     check(fx.setTI2ModernReducerTables(&reducerTables)&&dryReference.setTI2ModernReducerTables(&reducerTables),"modern reducer resources bind");
+    const auto spiceTables=distortion_native_fixture::spiceTables();check(fx.setTI2SpiceDistortionTables(&spiceTables)&&dryReference.setTI2SpiceDistortionTables(&spiceTables),"native spice resources bind");
     auto settings = dry();
     settings.expanded = false;
     settings.distortionType = 11;
@@ -642,30 +652,32 @@ void verifyNoLegacyCommonDistortion() {
     }
 }
 
-void verifyMintOverdrive() {
-    ti2::LegacyDistortion mint;
-    mint.prepare(48000);
-    mint.configure(20,20.0);
-    constexpr auto rate=48000,frequency=264;
-    double power=0.0,sine=0.0,cosine=0.0;
-    for (unsigned i=0;i<rate*2;++i) {
-        const double phase=2*pi*frequency*i/rate;
-        const double value=.1*std::sin(phase);
-        const auto wet=mint.process({value,0},1.0);
-        check(wet[1]==0,"Mint keeps stereo channels independent");
-        if (i>=rate) {
-            power+=wet[0]*wet[0];
-            sine+=wet[0]*std::sin(phase);
-            cosine+=wet[0]*std::cos(phase);
+void verifySpiceNativeGraphs() {
+    namespace spice=ti2::distortion_spice_word;
+    const auto tables=distortion_native_fixture::spiceTables();
+    for(unsigned selector=20;selector<=25;++selector) {
+        Effects actual;actual.prepare(48000);check(actual.setTI2SpiceDistortionTables(&tables),"native spice graph resource binds");
+        auto settings=dry();settings.expanded=false;settings.characterEnabled=false;
+        settings.distortionType=std::uint8_t(selector);settings.distortionMix=1.;settings.drive=1.;
+        settings.distortionTone=0.;settings.distortionHighCutHz=20.;actual.setSettings(settings,120,true,true);
+        spice::Runtime controls;controls.prepare(48000);check(controls.setTables(&tables),"native spice controls bind");controls.setBase(settings,false);
+        spice::Graph reference;check(reference.construct(selector),"spice graph constructs");
+        for(unsigned vector=0;vector<64;++vector) {
+            spice::Audio input{};std::array<Stereo,64> samples{};
+            for(unsigned i=0;i<64;++i) {
+                samples[i]={.1*std::sin(2*pi*130.8*(vector*64+i)/48000.),0};
+                input[0][i]=ti2::analog_boost_word::Runtime::busWord(samples[i].left);
+            }
+            check(reference.processOriginal(tables.transfer,tables.controls,controls.visit(),input),"original spice graph runs at zero Drive");
+            for(unsigned i=0;i<64;++i) {
+                const auto output=actual.process(samples[i]);
+                check(output.left==input[0][i]/8388608.&&output.right==input[1][i]/8388608.,
+                      "zero Drive spice uses its original filters and transfer rather than a dry shortcut");
+            }
         }
+        actual.reset();const auto silent=actual.process({0,0});
+        check(silent.left==0&&silent.right==0,"native spice reset clears all histories");
     }
-    check(power>.0031*rate && power<.0033*rate &&
-          std::abs(std::atan2(cosine,sine)-62*pi/180)<.035,
-          "Mint retains the measured Drive-zero filter gain and phase");
-    const auto previous=mint.process({0,0},1.0);
-    mint.reset();
-    check(previous[0]!=0.0 && mint.process({0,0},1.0)[0]==0.0,
-          "Mint reset clears its filter histories");
 }
 
 void verifyZeroDriveReducers() {
@@ -776,34 +788,26 @@ void verifyOriginalRateReducerClock() {
 }
 
 void verifyOverdriveOutputHighpassOrder() {
-    for(const double rate:{44100.,48000.,96000.})for(const auto type:{13u,18u,19u,20u,21u,22u,23u,24u,25u}) {
-        if((type==13||type==18||type==19) && rate!=48000.)continue;
+    for(unsigned type:{13u,18u,19u,20u,21u,22u,23u,24u,25u}) {
         auto settings=dry();settings.expanded=false;settings.distortionType=type;
         settings.distortionMix=1.;settings.distortionHighCutHz=20.;settings.drive=12.;
         settings.ti2DistortionQualityValid=true;settings.ti2DistortionQualityRaw=127;
-        Effects chain;chain.prepare(rate);
-        const auto tables=distortion_native_fixture::commonTables();
-        check(chain.setTI2CommonDistortionTables(&tables),"native common tables bind for order check");chain.setSettings(settings,120.,true,true);
-        ti2::distortion_classic_word::CommonRuntime common;common.prepare(rate);check(common.setTables(&tables),"common order reference binds");common.setBase(settings,false);
-        const auto reducerTables=distortion_native_fixture::modernTables();check(chain.setTI2ModernReducerTables(&reducerTables),"reducer order resource binds");
-        ti2::distortion_rate_word::ModernRuntime reducer;reducer.prepare(rate);check(reducer.setTables(&reducerTables),"reducer order reference binds");reducer.setBase(settings,false);
-        ti2::LegacyDistortion shaper;shaper.prepare(rate);shaper.configure(type,20.,true,0.,0.,127.);
+        Effects chain;chain.prepare(48000);
+        const auto commonTables=distortion_native_fixture::commonTables();const auto reducerTables=distortion_native_fixture::modernTables();const auto spiceTables=distortion_native_fixture::spiceTables();
+        check(chain.setTI2CommonDistortionTables(&commonTables)&&chain.setTI2ModernReducerTables(&reducerTables)&&chain.setTI2SpiceDistortionTables(&spiceTables),"native distortion order resources bind");chain.setSettings(settings,120.,true,true);
+        ti2::distortion_classic_word::CommonRuntime common;common.prepare(48000);check(common.setTables(&commonTables),"common order reference binds");common.setBase(settings,false);
+        ti2::distortion_rate_word::ModernRuntime reducer;reducer.prepare(48000);check(reducer.setTables(&reducerTables),"reducer order reference binds");reducer.setBase(settings,false);
+        ti2::distortion_spice_word::Runtime spice;spice.prepare(48000);check(spice.setTables(&spiceTables),"spice order reference binds");spice.setBase(settings,false);
         const auto bus=[](Stereo v){return Stereo{.5*v.left,.75*v.right};};
         for(unsigned i=0;i<4096;++i) {
-            const Stereo input{.3*std::sin(2*pi*173*i/rate),0.};
-            const auto shaped=type==13?*common.process(input):(type==18||type==19)?*reducer.process(input):[&] {const auto v=shaper.process({input.left,input.right},settings.drive);return Stereo{v[0],v[1]};}();
-            const auto expected=bus(shaped);
-            const auto actual=chain.process(input,bus);
-            check(actual.left==expected.left && actual.right==expected.right,
-                  "TI overdrive and Mix precede the part output-highpass callback");
+            const Stereo input{.3*std::sin(2*pi*173*i/48000.),0.};
+            const auto shaped=type==13?common.process(input):(type==18||type==19)?reducer.process(input):spice.process(input);
+            check(bool(shaped),"native order reference runs");const auto expected=bus(*shaped);const auto actual=chain.process(input,bus);
+            check(actual.left==expected.left&&actual.right==expected.right,"native distortion and Mix precede the part output-highpass callback");
         }
-        if(type==18||type==19) {
-            reducer.reset();const auto silent=reducer.process({0,0});
-            check(silent&&silent->left==0&&silent->right==0,"native reducer reset clears all channel histories");
-        } else {
-            shaper.reset();check(type==13 || shaper.process({0.,0.},settings.drive)==std::array<double,2>{0.,0.},
-                                 "overdrive reset clears all channel histories");
-        }
+        common.reset();reducer.reset();spice.reset();
+        const auto silent=type==13?common.process({0,0}):(type==18||type==19)?reducer.process({0,0}):spice.process({0,0});
+        check(silent&&silent->left==0&&silent->right==0,"native distortion reset clears all histories");
     }
 }
 
@@ -817,6 +821,7 @@ void verifyDeferredDistortionPatchVolume() {
     for(auto* engine:{direct.get(),bank.get(),quiet.get()}) {
         check(engine->setTI2CommonDistortionTables(&commonTables),"deferred native distortion resources bind");
         check(engine->setTI2ModernReducerTables(&reducerTables),"deferred native reducer resources bind");
+        const auto spiceTables=distortion_native_fixture::spiceTables();check(engine->setTI2SpiceDistortionTables(&spiceTables),"deferred native spice resources bind");
     }
     std::array<float,frames> left{},right{},bankLeft{},bankRight{},quietLeft{},quietRight{};
     std::array<Stereo,frames> signal{};
@@ -1150,7 +1155,7 @@ int main(){
     check(response(30,-12,0)<.3,"low shelf attenuates lows");
     check(std::abs(response(40,0,-12)-1)<.01,"high shelf leaves distant lows at unity");
     check(response(18000,0,-12)<.32,"high shelf attenuates highs");
-    Effects fx;fx.prepare(48000);const auto reducerTables=distortion_native_fixture::modernTables();check(fx.setTI2ModernReducerTables(&reducerTables),"ordinary reducer resource binds");const auto commonTables=distortion_native_fixture::commonTables();check(fx.setTI2CommonDistortionTables(&commonTables),"ordinary native common resource binds");fx.setSettings(dry());const auto baseline=render(fx);
+    Effects fx;fx.prepare(48000);const auto spiceTables=distortion_native_fixture::spiceTables();check(fx.setTI2SpiceDistortionTables(&spiceTables),"ordinary spice resource binds");const auto reducerTables=distortion_native_fixture::modernTables();check(fx.setTI2ModernReducerTables(&reducerTables),"ordinary reducer resource binds");const auto commonTables=distortion_native_fixture::commonTables();check(fx.setTI2CommonDistortionTables(&commonTables),"ordinary native common resource binds");fx.setSettings(dry());const auto baseline=render(fx);
     // Each implemented family has an audible, deterministic path and full reset.
     unsigned variants=0;
     const auto verify=[&](EffectsSettings s){fx.reset();fx.setSettings(s);const auto a=render(fx);check(difference(a,baseline)>.1,"effect variant changes audio");fx.reset();fx.setSettings(s);check(difference(a,render(fx))==0,"effect reset repeats exactly");++variants;};
@@ -1188,7 +1193,7 @@ int main(){
     verifyLegacyTIDistortion();
     verifyTIVariSlope();
     verifyNoLegacyCommonDistortion();
-    verifyMintOverdrive();
+    verifySpiceNativeGraphs();
     verifyTICabinetOrder();
     verifyTICarrierControls();
     verifyTIEqualizerAfterCarrier();

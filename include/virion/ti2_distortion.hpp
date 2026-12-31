@@ -10,7 +10,7 @@
 #include "ti2_analog.hpp"
 
 namespace virion::ti2 {
-// Remaining legacy approximations. Selectors12..19 have no implementation
+// Remaining legacy approximations. Selectors12..25 have no implementation
 // here: Effects routes them exclusively to recovered native graphs.
 // Coefficients and shaper nodes are generated here from their control laws.
 class LegacyDistortion {
@@ -27,8 +27,6 @@ public:
         rateNodes_[22] = 65.0 / 128.0;
         for (auto& delay : wetDelay_) delay.prepare(static_cast<unsigned>(std::ceil(13.2 * rate / 48000.0)) + 3);
         configureHighCut(highCutHz_);
-        configureMintFilters();
-        (void)mintCurve();
         (void)curveBank();
         (void)gainBank();
         reset();
@@ -44,30 +42,25 @@ public:
         if(type_==6)reset();
     }
 
-    void configure(unsigned type, double highCutHz, bool ordinaryImported = false, double tone = 0.0, double /*treble*/ = 0.0, double /*rawQuality*/ = -1.0) {
+    void configure(unsigned type, double highCutHz, bool ordinaryImported = false, double /*tone*/ = 0.0, double /*treble*/ = 0.0, double /*rawQuality*/ = -1.0) {
         const bool waveShaper = type == 6 && ordinaryImported && waveShaperLoaded_ &&
             rate_ == 48000.0;
         const auto next = (type >= 1 && type <= 5) || (type >= 7 && type <= 11) ||
-            type == 20 || type == 21 || type == 22 || type == 23 || type == 24 || type == 25 || waveShaper ? type : 0;
+            waveShaper ? type : 0;
         const bool changedType = next != type_;
         if (changedType) reset();
         type_ = next;
-        if(changedType)configureMintFilters();
-        const auto toneRaw=std::clamp(64.0+64.0*tone,0.0,127.0);
-        if((type_==20 || type_==22 || type_==23 || type_==24) && (changedType || toneRaw_!=toneRaw)) {
-            toneRaw_=toneRaw;onionToneReady_=false;lastDrive_=-1.0;
-        }
         if (highCutHz != highCutHz_ || changedType) configureHighCut(highCutHz);
     }
 
     bool enabled() const { return type_ != 0; }
     bool oldRateReducer() const { return type_ == 9; }
     bool waveShaper() const noexcept { return type_ == 6; }
-    // Original compiled lists place these inserts and their dry/wet blend
-    // before the part's output high-pass (P:$1421/$1442).
-    bool precedesOutputHighpass() const noexcept { return type_==20 || type_==21 || type_==22 || type_==23 || type_==24 || type_==25; }
+    // MAIN ordering for the recovered inserts belongs to Effects. None of
+    // this remaining legacy group uses its before-highpass insert hook.
+    bool precedesOutputHighpass() const noexcept { return false; }
     // Patch Volume follows the nonlinear insert for Light/Soft/Medium too.
-    bool volumeFollowsShaper() const noexcept { return (type_ >= 1 && type_ <= 4) || modern(); }
+    bool volumeFollowsShaper() const noexcept { return type_ >= 1 && type_ <= 4; }
 
     static double mixWeight(double mix) {
         // Original raw127 expands to 128. Interpolate the last interval
@@ -80,8 +73,6 @@ public:
         previousInput_ = {};
         previousOutput_ = {};
         cutState_ = {};
-        mintState_ = {};
-        pepperState_ = {};
         held_ = {};
         phase_ = 0;
         for (auto& delay : wetDelay_) delay.reset();
@@ -108,16 +99,14 @@ public:
         for (unsigned channel = 0; channel < out.size(); ++channel) {
             auto value = input[channel];
             if (!std::isfinite(value)) value = 0.0;
-            if (modern()) {
-                out[channel] = processModern(value, channel);
-            } else if (type_ == 6) {
-                const auto sample = std::clamp(std::floor(value*modernBusScale_*8388608.0),
+            if (type_ == 6) {
+                const auto sample = std::clamp(std::floor(value*waveShaperBusScale_*8388608.0),
                                                -8388608.0,8388607.0);
                 // The insert doubles the interpolated pre-drive before the
                 // shared wrapped table. Its output multiplier is half scale.
                 const auto driven = filterWord(4*int64_t(sample)*waveShaperPreWord_);
                 const auto wet = shaperSaturation(waveShaperCurve_,driven,waveShaperPostWord_);
-                out[channel] = applyHighCut(wet/(8388608.0*modernBusScale_),channel);
+                out[channel] = applyHighCut(wet/(8388608.0*waveShaperBusScale_),channel);
             } else if (type_ <= 4) {
                 const auto& curve = curveBank()[type_ - 1][value < 0.0 ? 0 : 1];
                 const double coordinate = std::min(std::abs(value * preGain_), 256.0);
@@ -149,228 +138,6 @@ public:
     }
 
 private:
-    bool modern() const noexcept { return type_ == 20 || type_ == 21 || type_ == 22 || type_ == 23 || type_ == 24 || type_ == 25; }
-
-    static const std::array<double,65>& mintCurve() {
-        static const auto curve = [] {
-            std::array<double,65> nodes{};
-            for (unsigned i=0;i<nodes.size();++i) {
-                const auto t=i/64.0;
-                const auto tail=1.0-t;
-                // Rational approximation of the bounded odd Mint curve.
-                nodes[i]=1.0-tail*tail/(1.0+t*(5.99195+t*(11.17847+t*2.96565)));
-            }
-            return nodes;
-        }();
-        return curve;
-    }
-
-    struct FirstOrder {
-        double currentInput, previousInput, feedback;
-    };
-
-    void configureMintFilters() {
-        onionToneReady_=false;
-        // Reference discrete sections at the oscillator engine's native 48 kHz.
-        mintFilters_ = {{{3.3951975,-3.3587136,.8680552},
-                         {.26451992988586426,.26451992988586426,.4709596633911133},
-                         {.19002102,.19002102,.61995796},
-                         {.99680238,-.99680238,.99360476},
-                         {.2404083166475175,.2404083166475175,.519183366704965}}};
-        if (rate_==48000.0) return;
-        constexpr double maxAngle=3.14159265358979323846*.49;
-        for (auto& filter : mintFilters_) {
-            const auto low=(filter.currentInput+filter.previousInput)/(1.0-filter.feedback);
-            const auto high=(filter.currentInput-filter.previousInput)/(1.0+filter.feedback);
-            const auto warped=(1.0-filter.feedback)/(1.0+filter.feedback);
-            const auto g=std::tan(std::min(maxAngle,std::atan(warped)*48000.0/rate_));
-            filter = {(low*g+high)/(1.0+g),(low*g-high)/(1.0+g),(1.0-g)/(1.0+g)};
-        }
-    }
-
-    FirstOrder spiceLowPass(double pitch) const {
-        // Generate the one-semitone coefficient nodes, then interpolate them
-        // at the firmware control coordinate (rather than interpolating Hz).
-        const auto node=std::floor(pitch);
-        const auto coefficient=[this](double n) {
-            const auto g=std::tan(.5*3.14159265358979323846*std::exp2((n-128.)/12.)*48000./rate_);
-            return g/(1.0+g);
-        };
-        const auto a=coefficient(node),b=coefficient(node+1.0);
-        const auto low=a+(pitch-node)*(b-a);
-        return {low,low,1.0-2.0*low};
-    }
-
-    void configureCurry(double raw) {
-        constexpr std::array<double,5> nodes{{0,21,38,51,84}};
-        const auto position=std::clamp(raw/32.0,0.0,3.999999);
-        const auto index=unsigned(position);
-        const auto amount=.5*(nodes[index]+(position-index)*(nodes[index+1]-nodes[index]));
-        const auto lowGain=std::exp2((64.0/3.0)*((98.0-.25*amount)/128.0-1.0));
-        const auto highGain=std::exp2((64.0/3.0)*((98.0+.25*amount)/128.0-1.0));
-        const auto shelf=spiceLowPass(amount+5.0591888427734375+24.70672607421875);
-        const auto low=.5*shelf.currentInput,high=.5*(1.0-shelf.currentInput);
-        mintFilters_[0]={64.0*(low*lowGain+high*highGain),
-                         64.0*(low*lowGain-high*highGain),shelf.feedback};
-        mintFilters_[1]=spiceLowPass(62.057037353515625+24.70672607421875);
-        const auto hp=spiceLowPass(5.9996337890625+24.70672607421875);
-        mintFilters_[2]={1.0-hp.currentInput,hp.currentInput-1.0,hp.feedback};
-    }
-
-    void configurePepper(double raw) {
-        const auto position=std::clamp(raw/32.,0.,3.999999);const auto i=unsigned(position);
-        const auto f=position-i;
-        constexpr std::array<double,5> resonance{{34,50,50,58,61}},shelfAmounts{{106,106,88,64,0}};
-        const auto res=resonance[i]+f*(resonance[i+1]-resonance[i]);
-        const auto amount=.5*(shelfAmounts[i]+f*(shelfAmounts[i+1]-shelfAmounts[i]));
-        const auto lowGain=std::exp2((64./3.)*((98.-.25*amount)/128.-1.));
-        const auto highGain=std::exp2((64./3.)*((98.+.25*amount)/128.-1.));
-        constexpr double offset=24.70672607421875;
-        const auto shelf=spiceLowPass(amount+5.0591888427734375+offset);
-        const auto low=.5*shelf.currentInput,high=.5*(1.-shelf.currentInput);
-        mintFilters_[0]={64.*(low*lowGain+high*highGain),64.*(low*lowGain-high*highGain),shelf.feedback};
-        // Recreate the original integer frequency/resonance grid analytically,
-        // then bilinearly interpolate its coefficient (not Q or frequency).
-        const auto pitch=39.+offset,frequencyNode=std::floor(pitch),frequencyFraction=pitch-frequencyNode;
-        const auto resonancePosition=std::clamp((res-16.)/4.,0.,25.);
-        const auto resonanceNode=std::min(24.,std::floor(resonancePosition));
-        const auto resonanceFraction=resonancePosition-resonanceNode;
-        const auto omega=[this](double n){return 3.14159265358979323846*std::exp2((n-128.)/12.)*48000./rate_;};
-        const auto rounded=[](double v){return std::nearbyint(v*8388608.)/8388608.;};
-        const auto node=[&](double n,double r) {
-            const auto alpha=std::sin(omega(n))/(2.*std::exp2(2.*r/3.-8.));
-            return rounded(.5*(alpha-1.)/(alpha+1.));
-        };
-        const auto first=node(frequencyNode,resonanceNode)+frequencyFraction*(node(frequencyNode+1.,resonanceNode)-node(frequencyNode,resonanceNode));
-        const auto second=node(frequencyNode,resonanceNode+1.)+frequencyFraction*(node(frequencyNode+1.,resonanceNode+1.)-node(frequencyNode,resonanceNode+1.));
-        const auto damping=first+resonanceFraction*(second-first);
-        const auto cosine=rounded(std::cos(omega(frequencyNode)))+frequencyFraction*(rounded(std::cos(omega(frequencyNode+1.)))-rounded(std::cos(omega(frequencyNode))));
-        pepperB0_=.5+damping;pepperA1_=-cosine*(1.-2.*damping);pepperA2_=-2.*damping;
-        if(!onionToneReady_) {
-            const auto tonePosition=std::min(127.99998474121094,2.*toneRaw_)/32.;
-            const auto ti=std::min(3u,unsigned(tonePosition));const auto tf=tonePosition-ti;
-            constexpr std::array<double,5> nodes{{33,42,65,70,87}};
-            mintFilters_[1]=spiceLowPass(nodes[ti]+tf*(nodes[ti+1]-nodes[ti])+offset);
-            onionToneReady_=true;
-        }
-    }
-
-    void configureMintTone() {
-        if(onionToneReady_)return;
-        // The original shifts Tone left once with a signed-word transfer
-        // before interpolating its five post-filter frequency controls.
-        const auto position=std::min(127.99998474121094,2.*toneRaw_)/32.;
-        const auto index=std::min(3u,unsigned(position));
-        const auto fraction=position-index;
-        constexpr std::array<double,5> pitches{{34.060638427734375,40.053558349609375,
-            44.06083679199219,50.049224853515625,70.06063842773438}};
-        mintFilters_[2]=spiceLowPass(pitches[index]+fraction*(pitches[index+1]-pitches[index])+24.70672607421875);
-        onionToneReady_=true;
-    }
-
-    void configureSaffronTone() {
-        if(onionToneReady_)return;
-        constexpr double offset=24.70672607421875,amount=40.;
-        const auto lowGain=std::exp2((64./3.)*((98.-.25*amount)/128.-1.));
-        const auto highGain=std::exp2((64./3.)*((98.+.25*amount)/128.-1.));
-        const auto shelf=spiceLowPass(amount+5.0591888427734375+offset);
-        const auto low=.5*shelf.currentInput,high=.5*(1.-shelf.currentInput);
-        mintFilters_[0]={64.*(low*lowGain+high*highGain),
-                         64.*(low*lowGain-high*highGain),shelf.feedback};
-        const auto position=toneRaw_/32.;const auto index=std::min(3u,unsigned(position));
-        const auto fraction=position-index;
-        constexpr std::array<double,5> decreasing{{127.99998474121094,82,70,40,18}};
-        constexpr std::array<double,5> increasing{{0,20,44,70,88}};
-        const auto lpGain=(decreasing[index]+fraction*(decreasing[index+1]-decreasing[index]))/128.;
-        const auto hpGain=(increasing[index]+fraction*(increasing[index+1]-increasing[index]))/128.;
-        const auto lp=spiceLowPass(27.+offset),hp=spiceLowPass(48.+offset);
-        mintFilters_[1]={lp.currentInput*lpGain,lp.previousInput*lpGain,lp.feedback};
-        mintFilters_[2]={(1.-hp.currentInput)*hpGain,(hp.currentInput-1.)*hpGain,hp.feedback};
-        const auto final=spiceLowPass(94.+offset);
-        constexpr double finalGain=32.*0x0b504f/8388608.;
-        mintFilters_[3]={finalGain*final.currentInput,finalGain*final.previousInput,final.feedback};
-        onionToneReady_=true;
-    }
-
-    void configureOnionTone() {
-        if(onionToneReady_)return;
-        const auto position=toneRaw_/32.;
-        const auto index=std::min(3u,unsigned(position));
-        const auto fraction=position-index;
-        constexpr std::array<double,5> decreasing{{127.99998474121094,96,72,43,16}};
-        constexpr std::array<double,5> increasing{{0,21,50,80,116}};
-        const auto lowGain=(decreasing[index]+fraction*(decreasing[index+1]-decreasing[index]))/128.;
-        const auto highGain=(increasing[index]+fraction*(increasing[index+1]-increasing[index]))/128.;
-        constexpr double offset=24.70672607421875;
-        mintFilters_[0]=spiceLowPass(35.+offset);
-        const auto hp=spiceLowPass(16.+offset);
-        mintFilters_[1]={1.-hp.currentInput,hp.currentInput-1.,hp.feedback};
-        const auto lpPost=spiceLowPass(37.+offset);
-        mintFilters_[2]={lpPost.currentInput*lowGain,lpPost.previousInput*lowGain,lpPost.feedback};
-        const auto hpPost=spiceLowPass(53.+offset);
-        mintFilters_[3]={(1.-hpPost.currentInput)*highGain,(hpPost.currentInput-1.)*highGain,hpPost.feedback};
-        const auto final=spiceLowPass(90.+offset);
-        mintFilters_[4]={2.*final.currentInput,2.*final.previousInput,final.feedback};
-        onionToneReady_=true;
-    }
-
-    double mintFilter(double value,unsigned channel,unsigned stage) {
-        const auto& coefficients=mintFilters_[stage];
-        auto& state=mintState_[channel][stage];
-        const auto next=std::clamp(coefficients.currentInput*value+
-            coefficients.previousInput*state[0]+coefficients.feedback*state[1],-1.0,1.0);
-        state={value,std::abs(next)<1e-30 ? 0.0 : next};
-        return next;
-    }
-
-    double processModern(double value,unsigned channel) {
-        const auto inputWord=std::clamp(value*modernBusScale_,-1.0,1.0);
-        double wet;
-        if (type_==22) {
-            const auto input=mintFilter(inputWord,channel,0);
-            const auto coordinate=std::min(64.,std::abs(input*preGain_));
-            const auto bottom=std::min(63u,static_cast<unsigned>(coordinate));
-            const auto& curve=mintCurve();
-            const auto magnitude=curve[bottom]+(coordinate-bottom)*(curve[bottom+1]-curve[bottom]);
-            const auto shaped=std::copysign(postGain_*magnitude,input);
-            const auto low=mintFilter(shaped,channel,1),high=mintFilter(shaped,channel,2);
-            wet=mintFilter(std::clamp(low+high,-1.,1.),channel,3)/modernBusScale_;
-        } else if (type_==24) {
-            const auto input=mintFilter(inputWord,channel,0);
-            auto& state=pepperState_[channel];
-            const auto band=std::clamp(dsp_lab::runtime::biquadValue<dsp_lab::runtime::BiquadArithmetic::sequential>(
-                input,pepperB0_,0.,-pepperB0_,pepperA1_,pepperA2_,state[0],state[1],state[2],state[3]),-1.,1.);
-            state={input,state[0],band,state[2]};
-            const auto u=std::clamp(band*preGain_,-1.,1.);
-            wet=mintFilter(postGain_*u*(2.-std::abs(u)),channel,1)/modernBusScale_;
-        } else if (type_==23) {
-            const auto filtered=mintFilter(mintFilter(inputWord,channel,0),channel,1);
-            const auto u=std::clamp(filtered*preGain_,-1.0,1.0);
-            const auto shaped=postGain_*u*(2.-std::abs(u));
-            // Both branches read the same shaper output. The half-scale
-            // parallel MAC is doubled by S1 at the destination word store;
-            // it must not become part of the HP feedback history.
-            const auto low=mintFilter(shaped,channel,2);
-            const auto high=mintFilter(shaped,channel,3);
-            wet=mintFilter(std::clamp(high+low,-1.,1.),channel,4)/modernBusScale_;
-        } else if (type_==25) {
-            // Chili uses the original bounded parabolic shaper, followed by
-            // its fixed first-order low pass; it is not a normalized tanh.
-            const auto u=std::clamp(inputWord*preGain_,-1.0,1.0);
-            wet=mintFilter(postGain_*u*(2.0-std::abs(u)),channel,4)/modernBusScale_;
-        } else {
-            auto input=mintFilter(mintFilter(inputWord,channel,0),channel,1);
-            if(type_==21)input=mintFilter(input,channel,2);
-            const auto coordinate=std::min(64.0,std::abs(input*preGain_));
-            const auto bottom=std::min(63u,static_cast<unsigned>(coordinate));
-            const auto& curve=mintCurve();
-            const auto magnitude=curve[bottom]+(coordinate-bottom)*(curve[bottom+1]-curve[bottom]);
-            const auto normalized=std::copysign(postGain_*magnitude,input);
-            wet=(type_==21 ? normalized : mintFilter(mintFilter(normalized,channel,2),channel,3))/modernBusScale_;
-        }
-        return applyHighCut(wet,channel);
-    }
-
     double applyHighCut(double wet,unsigned channel) {
         if (!cutActive_) return wet;
         auto& state=cutState_[channel];
@@ -380,11 +147,9 @@ private:
 
     void configureHighCut(double hz) {
         highCutHz_ = hz;
-        // The original new reducers bypass this control, including at
-        // nonzero Drive. Original h0/h64/h127 buffers are identical.
         const auto position = hz >= 20000.0 ? 127.0 :
             std::clamp(12.7 * std::log2(hz / 20.0), 0.0, 127.0);
-        if (modern() || type_ == 6) {
+        if (type_ == 6) {
             // These inserts use a two-pole Butterworth low pass after
             // shaping. Higher High Cut values lower its corner frequency.
             constexpr auto pi = 3.14159265358979323846;
@@ -468,25 +233,6 @@ private:
             waveShaperPostWord_=int32_t(std::floor(.5*interpolate(waveShaperPostGain_)));
             return;
         }
-        if (modern()) {
-            // Continuous form of the original powers-of-two gain setup.
-            // Convert the input to the fold coordinate where four units
-            // span one period and convert the output to the effect bus.
-            const auto k = std::max(-.080078125, .625 * q - .09375);
-            const auto a = std::max(0.0, .328125 - k);
-            const auto compensation = a > .375 ? a - .1875 : (4.0 / 3.0) * a * a;
-            preGain_ = std::exp2((64.0 / 3.0) * k + 41.0 / 24.0);
-            // Mint uses one-quarter of the pre-gain word and 64 signed nodes.
-            if (type_ == 20 || type_ == 21 || type_ == 22) preGain_ = (k == -.080078125 ? 31.0 : std::floor(32.0 * preGain_)) * .25;
-            postGain_ = std::min(1.0,std::exp2((64.0 / 3.0) * (compensation - .140625) - 41.0 / 24.0));
-            if (type_ == 20) configureMintTone();
-            if (type_ == 21) configureCurry(raw);
-            if (type_ == 22) configureSaffronTone();
-            if (type_ == 23) configureOnionTone();
-            if (type_ == 24) configurePepper(raw);
-            if (type_ == 23 || type_ == 24 || type_ == 25) preGain_ = std::exp2((64.0 / 3.0) * k + 17.0 / 24.0);
-            return;
-        }
         if (type_ <= 5 || type_ == 8) {
             const double position = 8.0 * q;
             const auto node = std::min(7u, unsigned(position));
@@ -539,18 +285,14 @@ private:
     std::array<int32_t,130> waveShaperCurve_{};
     std::array<int32_t,9> waveShaperPreGain_{},waveShaperPostGain_{};
     int32_t waveShaperPreWord_=0,waveShaperPostWord_=0;
-    bool waveShaperLoaded_=false,onionToneReady_=false;
-    double toneRaw_=64.,pepperB0_=0.,pepperA1_=0.,pepperA2_=0.;
-    std::array<std::array<double,4>,2> pepperState_{};
+    bool waveShaperLoaded_=false;
     std::array<double, 23> rateNodes_{};
     std::array<double, 2> previousInput_{}, previousOutput_{}, held_{};
     std::array<std::array<double,2>,2> cutState_{};
-    std::array<FirstOrder,5> mintFilters_{};
-    std::array<std::array<std::array<double,2>,5>,2> mintState_{};
     std::array<dsp_lab::runtime::DelayLine<double>, 2> wetDelay_;
     static constexpr std::uint32_t cycle_ = 1u << 23;
-    // Measured at raw Patch Volume 123 from the TI2 shaper input bus.
-    static constexpr double modernBusScale_ = .30545;
+    // Remaining fitted Wave Shaper boundary, pending its native replacement.
+    static constexpr double waveShaperBusScale_ = .30545;
     static constexpr double digitalInputScale_ = .28;
     static constexpr double bitReducerInputScale_ = 2.0 * digitalInputScale_;
     std::uint32_t phase_ = 0, step_ = cycle_;

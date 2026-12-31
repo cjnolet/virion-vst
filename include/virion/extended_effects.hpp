@@ -379,7 +379,7 @@ public:
         // These selectors belong to native graph owners, including Mix0 visits.
         // A standalone portable caller must supply that owner rather than
         // selecting a different transfer or treating the request as bypass.
-        if(usePortableTransfer&&s.distortionEnabled&&s.distortionType>=12&&s.distortionType<=19) {
+        if(usePortableTransfer&&s.distortionEnabled&&s.distortionType>=12&&s.distortionType<=25) {
             admit(EffectModule::distortion,false);
             return std::nullopt;
         }
@@ -571,7 +571,7 @@ private:
         case 9:{const auto period=1u+unsigned((s.drive-1)*3);if(rateCounter_[channel]++%period==0)rateHeld_[channel]=input;y=rateHeld_[channel];break;}
         case 10:distLow_[channel]+=distortionPole_*(input-distLow_[channel]);y=distLow_[channel];break;
         case 11:distLow_[channel]+=distortionPole_*(input-distLow_[channel]);y=input-distLow_[channel];break;
-        default:{const double bias=distortionBias_;const double k=distortionK_;y=(std::tanh(v*k+bias)-distortionBiasTanh_)/distortionBiasDenominator_+.03*(s.distortionType-20)*std::sin(v);break;}}
+        }
         return y*(1+.25*s.distortionTone);
     }
     std::array<double,2> filterBank(std::array<double,2> x){
@@ -686,10 +686,6 @@ private:
         chorusPole_=1-std::exp(-2*pi*std::min(s.chorusCrossoverHz,rate_*.4)/rate_);
         configureFilterBank();
         configureDistortionDrive();
-        distortionBias_=(int(s.distortionType)-22)*.065+s.distortionTone*.1;
-        distortionK_=1+.18*(s.distortionType-20);
-        distortionBiasTanh_=std::tanh(distortionBias_);
-        distortionBiasDenominator_=1+std::abs(distortionBias_);
         atomizerLength_=std::clamp(rate_*60*s.atomizerBeats/tempo_*std::exp2(-(s.atomizerMode-1)/4.),16.,rate_*8.);
         atomizerStep_=std::exp2(s.atomizerTranspose/12);
         configureSendWeights();
@@ -835,7 +831,7 @@ private:
     EffectsSettings settings_{};ti2::EffectPresets presets_{};bool hasPresets_=false,atomizerAnchored_=false;
     double rate_=48000,tempo_=120,phase_=0,delayPhase_=0,ringPhase_=0,phaserPhase_=0,delayTime_=.375,delayL_=.375,delayR_=.375,reverbGain_=.8,predelaySeconds_=.02;
     double characterPole_=0,chorusPole_=0,bankPoleCoefficient_=0,combAge_=0,combFeedback_=0,bankFeedback_=0;
-    double bitSteps_=0,distortionPole_=0,distortionBias_=0,distortionK_=0,distortionBiasTanh_=0,distortionBiasDenominator_=1;
+    double bitSteps_=0,distortionPole_=0;
     double atomizerLength_=0,atomizerStep_=1;
     bool tiVariSlopeProfile_=false;
     std::array<std::array<FilterStage,3>,2> variSlopeBandpass_{};

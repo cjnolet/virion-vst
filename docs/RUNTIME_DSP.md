@@ -1210,3 +1210,15 @@ buffering or processing allocation is added. The native resource is copied at
 setup and propagated to voice banks; rejection never chooses the removed
 legacy or portable reducer. See the
 [modern reducer qualification](research/ti2-native-modern-reducer-playback.md).
+
+`distortion_spice_word::Stream` and `Runtime` bind the original56C09 spice
+selectors20–25 to ordinary/expanded Effects. They use the same pinned DSP Lab
+fixed-point interpolation, filter, integer-transfer and gain-ramp primitives
+as the vector graph. Virion owns original topology, coefficient design,
+Drive/Mix/Tone/High Cut coordinates,64-frame control cadence, retained histories
+and48kHz adapter lifecycle. The59587 addition preserves the separately rounded
+wide result before destination limiting. No fitted bus gain, buffering,
+latency or processing allocations are added. Immutable private tables are
+bound at setup and propagated into voice banks; unsupported configurations
+reject instead of choosing the removed legacy/portable spice code. See the
+[native spice qualification](research/ti2-native-spice-distortion-playback.md).

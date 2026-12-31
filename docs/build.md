@@ -57,6 +57,7 @@ Run these commands from the repository root.
   --ti2-equalizer /path/to/ti2-equalizer.bin \
   --ti2-distortion-common /path/to/ti2-distortion-common.bin \
   --ti2-distortion-rate /path/to/ti2-distortion-rate.bin \
+  --ti2-distortion-spice /path/to/ti2-distortion-spice.bin \
   --ti2-character /path/to/ti2-character.bin
 ```
 
@@ -80,6 +81,13 @@ Modern Rate Reducer and Bit Reducer require the private
 `--ti2-distortion-rate FILE`. Both wrappers load the same Content filename and
 use host-rate conversion as needed. Missing data rejects these selectors. See
 the [modern reducer contract](research/ti2-native-modern-reducer-playback.md).
+
+Mint, Curry, Saffron, Onion, Pepper and Chili require the private
+`ti2-distortion-spice.bin` resource at a48kHz Engine rate. Extract it using
+`research/extract_distortion_spice_resource.py`; the CLI and MPC builder accept
+`--ti2-distortion-spice FILE`. Both wrappers load that Content filename and
+use host-rate conversion as needed. Missing data rejects these selectors. See
+the [native spice contract](research/ti2-native-spice-distortion-playback.md).
 
 Native Phaser editors use original raw212–218. Wet Phaser playback and possible
 Mix receivers require the private v2 Phaser resource at a 48 kHz engine rate;

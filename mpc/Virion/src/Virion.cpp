@@ -1022,7 +1022,7 @@ public:
         // A host can start the synchronous renderer without an explicit resume.
         // Honor its initial project value before applying the normal resume policy.
         if(!hostReady_.load(std::memory_order_acquire))adaptivePolyphony_=getBool(kAdaptivePolyphonyIndex);
-        const bool nativeRate=oscillatorsReady_ || ti2EqualizerTables_.has_value() || analogBoostWordReady_ || characterReady_ || commonDistortionReady_ || modernReducersReady_;
+        const bool nativeRate=oscillatorsReady_ || ti2EqualizerTables_.has_value() || analogBoostWordReady_ || characterReady_ || commonDistortionReady_ || modernReducersReady_ || spiceDistortionReady_;
         const double engineRate=nativeRate?48000:rate;
         engine_.prepare(engineRate);
         engine_.setAdaptivePolyphony(adaptivePolyphony_);
@@ -1313,7 +1313,7 @@ public:
             const auto uses=[&](virion::Waveform wave){return patch.oscillator1==wave || patch.oscillator2==wave || (independentThird && patch.oscillator3==wave);};
             if(((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !envelopeReady_) ||
                 (patch.ti2AmplitudeVelocity && !engine_.hasTI2AmplitudeVelocityResource()))status=1;
-            else if(!engine_.supportsTI2ModernReducers(patch) || !engine_.supportsTI2CommonDistortion(patch) || !engine_.supportsTI2Phaser(patch) || !engine_.supportsTI2Equalizer(patch) || !engine_.supportsTI2AnalogBoost(patch) || !engine_.supportsTI2Character(patch))status=5;
+            else if(!engine_.supportsTI2SpiceDistortion(patch) || !engine_.supportsTI2ModernReducers(patch) || !engine_.supportsTI2CommonDistortion(patch) || !engine_.supportsTI2Phaser(patch) || !engine_.supportsTI2Equalizer(patch) || !engine_.supportsTI2AnalogBoost(patch) || !engine_.supportsTI2Character(patch))status=5;
             else if(uses(virion::Waveform::wavetable) && !wavesReady_ && !oscillatorsReady_)status=2;
             else if(!classicReady_ && !oscillatorsReady_ &&
                 ((patch.oscillator1==virion::Waveform::classic&&patch.classicWaveIds[0]>=2)||
@@ -5770,6 +5770,13 @@ private:
             }
         }
         {
+            std::ifstream input(mpc::contentPath("ti2-distortion-spice.bin"),std::ios::binary);
+            if(input) {
+                const auto tables=virion::ti2::distortion_spice_word::loadTables(input);
+                spiceDistortionReady_=tables && engine_.setTI2SpiceDistortionTables(&*tables);
+            }
+        }
+        {
             std::ifstream input(mpc::contentPath("ti2-character.bin"),std::ios::binary);
             if(input) {
                 const auto resource=virion::ti2::character::loadResources(input);
@@ -6834,6 +6841,7 @@ private:
     bool characterReady_=false;
     bool commonDistortionReady_=false;
     bool modernReducersReady_=false;
+    bool spiceDistortionReady_=false;
     bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false,analogBoostReady_=false;
     inline static constexpr auto kFactoryTransientParameters=[] {
         std::array<bool,kParamCount> result{};

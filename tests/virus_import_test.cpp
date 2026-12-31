@@ -4,6 +4,7 @@
 #include "ti2_character_fixture.hpp"
 #include "ti2_distortion_common_fixture.hpp"
 #include "ti2_distortion_rate_fixture.hpp"
+#include "ti2_distortion_spice_fixture.hpp"
 #include "virion/preset_io.hpp"
 #include "virion/virus_import.hpp"
 #include <cstdlib>
@@ -819,6 +820,7 @@ int main() {
     Engine engine;check(engine.setTI2PhaserTables(&*phaser),"synthetic Phaser resource installs for bank plumbing");check(engine.setTI2FilterTables(filterTables),"synthetic analog resources install for bank integration");engine.setWavetables(&waves);engine.setClassicWaveforms(&classic);engine.setArpPatterns(&patterns);
     const auto common=distortion_native_fixture::commonTables();check(engine.setTI2CommonDistortionTables(&common),"synthetic native common distortion installs for bank plumbing");
     const auto reducers=distortion_native_fixture::modernTables();check(engine.setTI2ModernReducerTables(&reducers),"synthetic native reducers install for bank plumbing");
+    const auto spices=distortion_native_fixture::spiceTables();check(engine.setTI2SpiceDistortionTables(&spices),"synthetic native spice installs for bank plumbing");
     const auto eq=virion::test::equalizerFixture();check(engine.setTI2EqualizerTables(&eq),"synthetic original-EQ resource installs for bank plumbing");
     ti2::analog_boost_word::Resources boost;boost.filter.curve.fill(0x100000);
     boost.filter.rateWords={1,2};boost.tuneLow=0x10000;boost.tuneHigh=0x20000;

@@ -9,6 +9,7 @@
 #include "ti2_distortion.hpp"
 #include "ti2_distortion_common_runtime.hpp"
 #include "ti2_distortion_rate_runtime.hpp"
+#include "ti2_distortion_spice_runtime.hpp"
 #include "ti2_equalizer_controls.hpp"
 #include "ti2_phaser_runtime.hpp"
 #include "ti2_equalizer_runtime.hpp"
@@ -81,6 +82,16 @@ public:
         return nativeModernReducers_.supports(settings,researchModels_);
     }
     bool ti2ModernReducersStarted()const noexcept{return nativeModernReducers_.started();}
+    bool setTI2SpiceDistortionTables(const ti2::distortion_spice_word::Tables* tables) {
+        return nativeSpiceDistortion_.setTables(tables);
+    }
+    const ti2::distortion_spice_word::Tables* ti2SpiceDistortionTables()const noexcept {
+        return nativeSpiceDistortion_.tables();
+    }
+    bool supportsTI2SpiceDistortion(const EffectsSettings& settings)const noexcept {
+        return nativeSpiceDistortion_.supports(settings,researchModels_);
+    }
+    bool ti2SpiceDistortionStarted()const noexcept{return nativeSpiceDistortion_.started();}
     void setTI2PhaserTables(const ti2_phaser::words::Tables* tables) noexcept {
         phaser_.setTables(tables);
         phaser_.setBase(baseSettings_,expanded_,researchModels_);
@@ -180,6 +191,7 @@ public:
         tiDistortion_.prepare(rate_);
         nativeCommonDistortion_.prepare(rate_);
         nativeModernReducers_.prepare(rate_);
+        nativeSpiceDistortion_.prepare(rate_);
         phaser_.prepare(rate_);
         equalizer_.prepare(rate_);
         nativeCharacter_.prepare(rate_);
@@ -241,6 +253,8 @@ public:
         nativeCommonDistortion_.setMatrix(matrixOffsets_);
         nativeModernReducers_.setBase(baseSettings_,researchModels_);
         nativeModernReducers_.setMatrix(matrixOffsets_);
+        nativeSpiceDistortion_.setBase(baseSettings_,researchModels_);
+        nativeSpiceDistortion_.setMatrix(matrixOffsets_);
         phaser_.setBase(baseSettings_,expanded_,researchModels_);
         phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0);
         equalizer_.setBase(baseSettings_,researchModels_);
@@ -384,6 +398,7 @@ public:
         tiDistortion_.reset();
         nativeCommonDistortion_.reset();
         nativeModernReducers_.reset();
+        nativeSpiceDistortion_.reset();
         phaser_.reset();
         equalizer_.reset();
         room_.reset();
@@ -442,6 +457,7 @@ private:
         const auto effective = modulatedSettings();
         nativeCommonDistortion_.setMatrix(matrixOffsets_);
         nativeModernReducers_.setMatrix(matrixOffsets_);
+        nativeSpiceDistortion_.setMatrix(matrixOffsets_);
         phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0);
         equalizer_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & eqModule)!=0);
         extended_.setModulatedSettings(equalizerSettings(effective,rate_,importedTI_&&!expanded_));
@@ -551,6 +567,7 @@ private:
            !nativeCharacter_.supports(baseSettings_))return {};
         if(!nativeCommonDistortion_.supports(baseSettings_,researchModels_))return {};
         if(!nativeModernReducers_.supports(baseSettings_,researchModels_))return {};
+        if(!nativeSpiceDistortion_.supports(baseSettings_,researchModels_))return {};
         if(expanded_) {
             const bool originalInserts=importedTI_&&!researchModels_;
             return extended_.process((originalInserts||nativeDistortionSelected())?input:busHighpass(input),
@@ -820,9 +837,14 @@ private:
         return output?*output:Stereo{};
     }
     bool nativeDistortionSelected()const noexcept {
-        return nativeCommonDistortion_.selected()||nativeModernReducers_.selected();
+        return nativeCommonDistortion_.selected()||nativeModernReducers_.selected()||nativeSpiceDistortion_.selected();
     }
     std::optional<Stereo> processNativeDistortion(Stereo input) {
+        if(nativeSpiceDistortion_.selected()) {
+            const auto result=nativeSpiceDistortion_.process(input);
+            if(result&&nativeSpiceDistortion_.wetWork())recordWetWork(EffectModule::distortion);
+            return result;
+        }
         if(nativeModernReducers_.selected()) {
             const auto result=nativeModernReducers_.process(input);
             if(result&&nativeModernReducers_.wetWork())recordWetWork(EffectModule::distortion);
@@ -955,6 +977,7 @@ private:
     ti2::LegacyDistortion tiDistortion_;
     ti2::distortion_classic_word::CommonRuntime nativeCommonDistortion_;
     ti2::distortion_rate_word::ModernRuntime nativeModernReducers_;
+    ti2::distortion_spice_word::Runtime nativeSpiceDistortion_;
     ti2::AnalogBoost analogBoost_;
     ti2::character::Bus nativeCharacter_;
     ti2::character::Effect character_;

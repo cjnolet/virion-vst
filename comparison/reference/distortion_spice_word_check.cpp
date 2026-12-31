@@ -1,4 +1,4 @@
-#include "virion/ti2_distortion_spice_graph.hpp"
+#include "virion/ti2_distortion_spice_stream.hpp"
 #include "dsp56kEmu/dsp.h"
 #include <fstream>
 #include <iostream>
@@ -8,12 +8,16 @@ using namespace dsp56k;
 namespace s=virion::ti2::distortion_spice_word;
 namespace c=virion::ti2::distortion_classic_word;
 int main(int argc,char** argv){try{
- if(argc!=4)return 2;
+ if(argc!=4&&argc!=5)return 2;
+ const bool modernMain=argc==5&&std::string(argv[4])=="--modern-main";
+ if(argc==5&&!modernMain)return 2;
  DefaultMemoryValidator validator;Peripherals56362 px;Peripherals56367 py;Memory memory(validator,0x100000,0x100000,0x20000);DSP dsp(memory,&px,&py);
  std::ifstream seed(argv[1]);unsigned area,at,w;while(seed>>std::hex>>area>>at>>w)memory.set(EMemArea(area),at,w);if(!seed.eof())return 2;
  const auto put=[&](EMemArea a,unsigned p,int x){memory.set(a,p,unsigned(x)&0xffffff);};
  const auto get=[&](EMemArea a,unsigned p){const auto x=memory.get(a,p);return x&0x800000?int(x)-0x1000000:int(x);};
  const auto wr=[&](EReg r,unsigned x){dsp.writeReg(r,TReg24(x));};
+ const int mainUnity=get(MemArea_X,0x1f04),mainCoordinate=get(MemArea_Y,0x17),
+     mainLookupOffset=get(MemArea_Y,0x16),mainReload=get(MemArea_X,0x1fa7);
  const auto node=[&](unsigned entry,std::vector<unsigned> args){wr(Reg_SR,0);wr(Reg_SP,0);wr(Reg_SC,0);for(unsigned i=0;i<8;++i)wr(EReg(Reg_M0+i),0xffffff);for(unsigned i=0;i<args.size();++i)put(MemArea_X,0x70000+i,int(args[i]));put(MemArea_X,0x70000+unsigned(args.size()),0x71000);wr(Reg_R3,0x70000);dsp.setPC(entry);unsigned steps=0;while(unsigned(dsp.getPC().var)!=0x71000&&steps++<20000)dsp.execInterpreter();if(unsigned(dsp.getPC().var)!=0x71000)throw std::runtime_error("node timeout");};
  const auto bytes=[](const char* path){std::ifstream f(path,std::ios::binary);return std::vector<unsigned char>((std::istreambuf_iterator<char>(f)),{});};
  const auto cb=bytes(argv[2]),sb=bytes(argv[3]);const auto control=c::ControlResources::parse(cb.data(),cb.size());const auto resource=s::Resources::parse(sb.data(),sb.size());if(!control||!resource)return 2;
@@ -33,11 +37,19 @@ int main(int argc,char** argv){try{
   put(MemArea_P,0x1ef0,0x0bf080);put(MemArea_P,0x1ef1,get(MemArea_P,descriptor+1));dsp.setPC(0x1ef0);unsigned steps=0;while(unsigned(dsp.getPC().var)!=0x1ef2&&steps++<1000)dsp.execInterpreter();if(unsigned(dsp.getPC().var)!=0x1ef2)throw std::runtime_error("constructor timeout");
   for(unsigned i=0;i<count+extra;++i){unsigned expected=i<count?args[i]:(descriptor==0x5af59||descriptor==0x5afec)?0x800000u:0u;check("constructor",get(MemArea_X,0x70200+i),c::rawWord(expected),i);++constructorWords;}
  }}
- for(unsigned selector=20;selector<=25;++selector){currentSelector=selector;s::Inner native;s::Graph graph;if(!native.construct(selector)||!graph.construct(selector))return 2;
+ unsigned streamWords=0,streamStates=0;
+ for(unsigned selector=20;selector<=25;++selector){currentSelector=selector;s::Inner native;s::Graph graph;s::Stream stream;if(!native.construct(selector)||!graph.construct(selector)||!stream.construct(selector))return 2;
   std::array<int,2> dryHistory{{-8388608,-8388608}},wetHistory=dryHistory;std::array<std::array<int,4>,2> highcutHistory{};int countdown=0;unsigned outerWords=0;
   std::array<std::array<std::array<int,2>,2>,6> histories{};std::array<std::array<int,4>,2> bands{};
-  for(unsigned test=0;test<69632;++test){currentTest=test;
+  for(unsigned test=0;test<(modernMain?1024u:69632u);++test){currentTest=test;
    s::Sources source;source.drive=test<256?int(test)*32768:test%7?int(rng()&0x7fffff):word();source.tone=test<256?int(test)*32768:test%5?int(rng()&0x7fffff):word();source.lookupOffset=1;source.unity=test%23?0x7fffff:word();source.rate=control->firstOrder.rateWords[(test/2)%2];source.controlOffset=test%13?0xc0000:word();source.controlCoordinate=test%17?0x7fffff:word();if(test>=4096){source.drive=0x3f0000+int((test-4096)&0xffff);source.tone=0x3f0000+int((test-2048)&0xffff);source.unity=0x7fffff;source.controlOffset=0xc0000;source.controlCoordinate=0x7fffff;}
+   if(modernMain){
+    node(0x5b8ab,{0x56521,0x1fa8});source.controlOffset=get(MemArea_X,0x1fa8);
+    check("modern MAIN offset",source.controlOffset,get(MemArea_X,0x56521),test);
+    source.drive=int(test%128)*65536;source.tone=int(((test/128)*17+test*29)%128)*65536;
+    source.unity=mainUnity;source.controlCoordinate=mainCoordinate;source.lookupOffset=mainLookupOffset;
+    source.rate=control->firstOrder.rateWords[1];
+   }
    put(MemArea_Y,0x43,source.rate);put(MemArea_Y,0x16,source.lookupOffset);put(MemArea_X,0x1f04,source.unity);
    const auto produced=s::produce(*resource,*control,selector,source);if(!produced)throw std::runtime_error("native producer unavailable");const auto& p=*produced;
    const auto fixed=[&](unsigned a){return *resource->at(a);};
@@ -56,7 +68,17 @@ int main(int argc,char** argv){try{
    if(test>=4096)continue;
    s::Audio expected{};for(unsigned ch=0;ch<2;++ch)for(unsigned i=0;i<66;++i){const int value=test%23?word():0;put(MemArea_X,0x72000+ch*512+i,value);if(i<64){expected[ch][i]=value;put(MemArea_X,0x72c00+ch*512+i,value);}}
    auto graphExpected=expected;s::Visit visit;visit.source=source;visit.mix=test%13==0?0x7fffff:test%17==0?0:test%31==0?0x7fffef:test%37==0?0x7ffff0:word();visit.highcut=test%7<3?int(rng()&0x7fffff):0;visit.reload=test%29?128:-visit.highcut;
+   if(modernMain){const unsigned raw=test*13%128;visit.mix=raw==127?0x7fffff:int(raw*65536);visit.reload=mainReload;}
    const auto hc=c::highcutCoefficients(*control,visit.highcut,source.unity,source.rate);if(!hc||!graph.process(*resource,visit,p,*hc,graphExpected))throw std::runtime_error("native outer graph");
+   if(!stream.begin(*resource,visit,p,*hc))throw std::runtime_error("native stream begin");
+   for(unsigned i=0;i<64;++i){const auto output=stream.step(*resource,{expected[0][i],expected[1][i]});if(!output)throw std::runtime_error("native stream step");for(unsigned ch=0;ch<2;++ch){check("stream audio",(*output)[ch],graphExpected[ch][i],i);++streamWords;}}
+   check("stream countdown",stream.highcutCountdown(),graph.highcutCountdown(),0);++streamStates;
+   for(unsigned ch=0;ch<2;++ch){
+    check("stream dry history",stream.dryHistory()[ch].previousTarget,graph.dryHistory()[ch].previousTarget,ch);check("stream wet history",stream.wetHistory()[ch].previousTarget,graph.wetHistory()[ch].previousTarget,ch);streamStates+=2;
+    for(unsigned stage=0;stage<6;++stage){const auto a=stream.history()[stage][ch],b=graph.inner().history()[stage][ch];check("stream first input",a.previousInput,b.previousInput,stage);check("stream first output",a.previousOutput,b.previousOutput,stage);streamStates+=2;}
+    const auto stateCheck=[&](const auto& a,const auto& b){check("stream biquad input1",a.input1,b.input1,ch);check("stream biquad input2",a.input2,b.input2,ch);check("stream biquad output1",a.output1,b.output1,ch);check("stream biquad output2",a.output2,b.output2,ch);streamStates+=4;};
+    stateCheck(stream.bandHistory()[ch],graph.inner().bandHistory()[ch]);stateCheck(stream.highcutHistory()[ch],graph.highcutHistory()[ch]);
+   }
    if(!native.process(*resource,p,expected))throw std::runtime_error("native inner");
    put(MemArea_Y,0x22,64);put(MemArea_Y,0x26,31);put(MemArea_Y,0x27,0);put(MemArea_Y,0x24,63);put(MemArea_Y,0x25,32);put(MemArea_Y,0x20,6);
    const bool mix=visit.mix<0x7ffff0;
@@ -82,5 +104,6 @@ int main(int argc,char** argv){try{
   }
   std::cout<<"PASS outer selector="<<selector<<" audioWords="<<outerWords<<" maxError=0\n";
  }
- std::cout<<"PASS selectors20–25 continuousVectors=24576 denseFractionalProducerContexts=393216 audioWords="<<audioWords<<" controlWords="<<controlWords<<" lookupWords="<<lookupWords<<" constructorWords="<<constructorWords<<" stateWords="<<stateWords<<" maxError=0\n";
+ std::cout<<"PASS spice stream audioWords="<<streamWords<<" stateWords="<<streamStates<<" maxError=0\n";
+ std::cout<<"PASS selectors20–25 continuousVectors="<<(modernMain?6144:24576)<<" denseFractionalProducerContexts="<<(modernMain?0:393216)<<" modernMain="<<modernMain<<" audioWords="<<audioWords<<" controlWords="<<controlWords<<" lookupWords="<<lookupWords<<" constructorWords="<<constructorWords<<" stateWords="<<stateWords<<" maxError=0\n";
  }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}return 0;}

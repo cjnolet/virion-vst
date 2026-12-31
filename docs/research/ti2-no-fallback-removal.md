@@ -17,7 +17,13 @@ The [native modern reducer playback](ti2-native-modern-reducer-playback.md)
 also replaces selectors18/19 in ordinary and expanded playback, using the
 original coefficient producers, rate/bit arithmetic, Mix ramps, cooldown and
 64-frame control clock. Their legacy and duplicate portable algorithms are
-deleted. Other distortion families and the wider engine still use substitutes.
+deleted.
+
+The [native spice playback](ti2-native-spice-distortion-playback.md) replaces
+Mint/Curry/Saffron/Onion/Pepper/Chili20–25 in ordinary and expanded playback.
+The six original nested topologies, controls, ramps and histories now run
+natively; legacy and portable spice substitutes are deleted. Distortion1–11
+and the wider engine still use substitutes.
 
 The [native graph construction](ti2-native-graph-construction.md),
 [copied-code FX dispatch](ti2-native-relocated-fx.md) and

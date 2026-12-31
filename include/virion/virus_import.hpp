@@ -452,6 +452,8 @@ template<bool Diagnostics> inline VirusImport projectVirusSingle(const VirusSing
         VIRION_TI_IMPORT_WARNING("This distortion requires the native TI2 common distortion resource and a 48 kHz engine.");
     } else if(get(228)==18||get(228)==19) {
         VIRION_TI_IMPORT_WARNING("This distortion requires the native TI2 modern reducer resource and a 48 kHz engine.");
+    } else if(get(228)>=20&&get(228)<=25) {
+        VIRION_TI_IMPORT_WARNING("This distortion requires the native TI2 spice distortion resource and a 48 kHz engine.");
     } else if (get(228)) {
         VIRION_TI_IMPORT_WARNING("Virus distortion playback uses native approximations.");
     }

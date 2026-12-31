@@ -10,13 +10,16 @@ from extract_distortion_classic_word import recover,control_resource
 from extract_distortion_common_word import recover as recover_common
 from extract_distortion_common_resource import resource as common_bus_resource
 from extract_distortion_rate_resource import resource as modern_reducer_resource
+from extract_distortion_spice_resource import resource as spice_resource
 from extract_biquad_denominator import FIRMWARE_SHA256
 from extract_main_graph_plan import recover as main_graph_rows,resource as main_graph_resource
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for n in ('firmware','original-source','original-build','output'):p.add_argument('--'+n,type=Path,required=True)
+ p.add_argument('--spice',action='store_true',help='use the spice20..25 resource in the only-MPC cohort')
  p.add_argument('--modern-reducers',action='store_true',help='use the modern reducer resource in the only-MPC cohort')
  p.add_argument('--only-mpc',action='store_true',help='run only the real MPC wrapper cohort, without repeating original/native component checks');p.add_argument('--mpc-sdk',type=Path);p.add_argument('--envelopes',type=Path,help='existing private native-envelope prerequisite for MPC controls');p.add_argument('--ubsan',action='store_true');p.add_argument('--common-stream',action='store_true');p.add_argument('--ordinary-playback',action='store_true');p.add_argument('--live-context',type=Path);p.add_argument('--epoch',type=int,default=0);p.add_argument('--core',type=int,choices=(0,1),default=0);a=p.parse_args();require(not a.output.exists(),'Use a fresh receipt');root=Path(__file__).resolve().parents[1]
+ if a.spice and (not a.only_mpc or a.modern_reducers):p.error('--spice requires --only-mpc and excludes --modern-reducers')
  if a.modern_reducers and not a.only_mpc:p.error('--modern-reducers requires --only-mpc')
  if a.only_mpc and (not a.ordinary_playback or not a.mpc_sdk):p.error('--only-mpc requires --ordinary-playback and --mpc-sdk')
  if a.mpc_sdk and not a.envelopes:p.error('--envelopes is required by the MPC controls')
@@ -25,8 +28,9 @@ def main():
  if a.ordinary_playback:a.common_stream=True
  if not a.common_stream and a.live_context is None:p.error('--live-context is required for the broad legacy/common cohort')
  report=dict(**origin,scope='Additional common56B80 inner instruction boundaries; explicit resources and controls; no automatic/full-preset claim',runs=[],dsp_lab=json.loads(importlib.metadata.distribution('freqheads-dsp-lab').read_text('direct_url.json')))
+ if a.spice:report['scope']='Actual MPC class-wrapper spice20..25 resource, rate, MIDI, state and allocation cohort; original reference not run'
  if a.modern_reducers:report['scope']='Actual MPC class-wrapper modern reducer18/19 resource, rate, MIDI, state and allocation cohort; original reference not run'
- report['cohort']='mpc-modern-reducer-playback-native-v1' if a.modern_reducers else 'mpc-common-playback-native-v1' if a.only_mpc else 'scoped-common-playback-12-17-modern-main-v1' if a.ordinary_playback else 'scoped-common-stream-12-17-static-v1' if a.common_stream else 'broad-live-common-v1'
+ report['cohort']='mpc-spice-playback-native-v1' if a.spice else 'mpc-modern-reducer-playback-native-v1' if a.modern_reducers else 'mpc-common-playback-native-v1' if a.only_mpc else 'scoped-common-playback-12-17-modern-main-v1' if a.ordinary_playback else 'scoped-common-stream-12-17-static-v1' if a.common_stream else 'broad-live-common-v1'
  cache=a.original_build/'CMakeCache.txt'
  require(cache.is_file(),'Reference build must retain its CMakeCache provenance')
  cache_text=cache.read_text()
@@ -38,7 +42,7 @@ def main():
  report['cohort_policy']=dict(seed=700070,frames=64,selectors=list(range(12,18)) if a.common_stream else [5,6,7,12,13,14,15,16,17],
      retained_vectors_per_selector=8192,exact_words=True,fitted_gain=False,fitted_delay=False,
      broad_rng_unchanged=not a.common_stream,mutable_wave_required=not a.common_stream)
- if a.only_mpc:report['cohort_policy']=dict(native_only=True,original_vectors_run=0,selectors=[18,19] if a.modern_reducers else list(range(12,18)))
+ if a.only_mpc:report['cohort_policy']=dict(native_only=True,original_vectors_run=0,selectors=list(range(20,26)) if a.spice else [18,19] if a.modern_reducers else list(range(12,18)))
  def run(name,cmd,original=False,env=None):
   r=subprocess.run([str(x) for x in cmd],capture_output=True,text=True,timeout=240,env=env);report['runs'].append(dict(name=name,exit=r.returncode,stdout=r.stdout,stderr=r.stderr,command=[str(x) for x in cmd]));print(name,r.returncode,flush=True)
   if r.returncode:raise RuntimeError(name)
@@ -51,8 +55,8 @@ def main():
    common=scratch/'common.bin';commonPayload,commonRecipe=recover_common(memory,a.live_context,a.epoch,a.core);common.write_bytes(commonPayload);report['common_recipe']=commonRecipe;report['common_resource_sha256']=sha256(common)
    bus=scratch/'common-bus.bin'
    if a.ordinary_playback:
-    payload,bus_recipe=(modern_reducer_resource(memory) if a.modern_reducers else common_bus_resource(memory));bus.write_bytes(payload);report['bus_resource_sha256']=sha256(bus);report['bus_recipe']=bus_recipe
-    content=scratch/'Content';content.mkdir();(content/('ti2-distortion-rate.bin' if a.modern_reducers else 'ti2-distortion-common.bin')).write_bytes(payload)
+    payload,bus_recipe=(spice_resource(memory) if a.spice else modern_reducer_resource(memory) if a.modern_reducers else common_bus_resource(memory));bus.write_bytes(payload);report['bus_resource_sha256']=sha256(bus);report['bus_recipe']=bus_recipe
+    content=scratch/'Content';content.mkdir();(content/('ti2-distortion-spice.bin' if a.spice else 'ti2-distortion-rate.bin' if a.modern_reducers else 'ti2-distortion-common.bin')).write_bytes(payload)
    graph=scratch/'main-graph.bin';graph.write_bytes(main_graph_resource(main_graph_rows(memory)))
    with seed.open('w') as f:
     for area,name in enumerate(('P','X','Y')):
@@ -72,7 +76,7 @@ def main():
     native=scratch/stem;source=root/'tests'/(stem+'_test.cpp');report.setdefault('native_sources_sha256',{})[stem]=sha256(source);run(stem+'-build',['c++',*flags,*extra,source,root/'tests/allocation_probe.cpp','-o',native]);args=[bus,content] if stem=='ti2_distortion_common_runtime' else [controls,common] if stem=='ti2_distortion_common_stream' else [resource,controls,common,graph] if stem=='ti2_distortion_common_graph' else [resource,controls,graph] if stem=='ti2_distortion_classic_graph' else [resource] if stem=='ti2_distortion_classic_word' else [graph] if stem=='ti2_word_output' else [];run(stem+'-test',[native,*args])
     if stem=='ti2_distortion_common_graph':run(stem+'-synthetic-contract-test',[native])
    if a.ordinary_playback and a.mpc_sdk:
-    report['mpc_policy']=dict(host_rates=[44100,48000,96000],missing_resource_host_rates=[48000],isolated_missing_resource_host_rate=48000,block=128,retained_blocks=24,selectors=[18,19] if a.modern_reducers else list(range(12,18)),note=60,velocity=100,no_gain_or_delay_fit=True)
+    report['mpc_policy']=dict(host_rates=[44100,48000,96000],missing_resource_host_rates=[48000],isolated_missing_resource_host_rate=48000,block=128,retained_blocks=24,selectors=list(range(20,26)) if a.spice else [18,19] if a.modern_reducers else list(range(12,18)),note=60,velocity=100,no_gain_or_delay_fit=True)
     shutil.copy2(a.envelopes,content/'ti2-envelope.tables');report['mpc_envelopes_sha256']=sha256(a.envelopes)
     (content/'Presets').mkdir()
     report['mpc_factory_banks_sha256']={}
@@ -84,9 +88,9 @@ def main():
     run('mpc-common-build',['c++',*flags,*extra,'-I'+str(a.mpc_sdk/'framework'),source,root/'tests/allocation_probe.cpp','-o',native])
     report['mpc_binary_sha256']=sha256(native)
     env=os.environ.copy();env['MPC_PLUGIN_FOLDER']=str(scratch)
-    run('mpc-common-test',[native,*(['--modern-reducers'] if a.modern_reducers else [])],env=env)
+    run('mpc-common-test',[native,*(['--spice'] if a.spice else ['--modern-reducers'] if a.modern_reducers else [])],env=env)
     empty=scratch/'missing';empty.mkdir();shutil.copytree(content/'Presets',empty/'Content/Presets');shutil.copy2(a.envelopes,empty/'Content/ti2-envelope.tables');env['MPC_PLUGIN_FOLDER']=str(empty)
-    run('mpc-common-missing-test',[native,*(['--modern-reducers'] if a.modern_reducers else []),'--missing'],env=env)
+    run('mpc-common-missing-test',[native,*(['--spice'] if a.spice else ['--modern-reducers'] if a.modern_reducers else []),'--missing'],env=env)
 
 
  finally:

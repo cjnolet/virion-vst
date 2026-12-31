@@ -56,6 +56,7 @@ TI2_COMPLETION_SOURCES += tests/ti2_canonical_program_fx_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_distortion_common_stream_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_distortion_common_runtime_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_distortion_rate_stream_test.cpp tests/ti2_distortion_rate_runtime_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_distortion_spice_stream_test.cpp tests/ti2_distortion_spice_runtime_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_ordinary_envelope_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_analog_boost_runtime_test.cpp tests/ti2_equalizer_stream_test.cpp tests/ti2_equalizer_runtime_test.cpp
 TI2_COMPLETION_BINS := $(patsubst tests/%_test.cpp,build/%-test,$(TI2_COMPLETION_SOURCES))
@@ -73,6 +74,8 @@ build/ti2_distortion_common_stream-test: tests/ti2_distortion_native_fixture.hpp
 build/ti2_distortion_common_runtime-test: tests/ti2_distortion_common_fixture.hpp tests/ti2_distortion_native_fixture.hpp
 build/ti2_distortion_rate_runtime-test: desktop/DesktopContent.hpp tests/ti2_distortion_rate_fixture.hpp tests/ti2_distortion_native_fixture.hpp
 build/ti2_distortion_rate_stream-test: tests/ti2_distortion_native_fixture.hpp
+build/ti2_distortion_spice_stream-test: tests/ti2_distortion_native_fixture.hpp
+build/ti2_distortion_spice_runtime-test: desktop/DesktopContent.hpp tests/ti2_distortion_native_fixture.hpp tests/ti2_distortion_spice_fixture.hpp
 build/ti2_control_varislope-test build/ti2_control_tape_delay-test build/ti2_control_modern_chorus-test: tests/ti2_distortion_native_fixture.hpp
 build/ti2_filterbank_comb_memory-test build/ti2_control_filterbank_comb_memory-test: tests/ti2_filterbank_comb_memory_fixture.hpp
 build/ti2_control_modern_chorus-test build/ti2_control_filterbank_comb_memory-test: tests/ti2_modern_chorus_native_fixture.hpp
