@@ -25,6 +25,13 @@ def preset_setting(text, key, value):
     return "\n".join([*lines, f"{key} {value}"]) + "\n"
 
 
+def write_synthetic_envelope_tables(path):
+    # Public coefficient fixture for CLI tests of imported patches.
+    path.write_text('VirionEnvelopeTables 3 37\nattack\n' + ' '.join(['16384'] * 33) +
+                    '\ndecay\n' + ' '.join(['8192'] * 37) + '\nsustain\n' +
+                    ' '.join(str(i * 200000) for i in range(33)) + '\nvelocityGuard 0\n')
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="virion-cli-") as folder:
         work = pathlib.Path(folder)
@@ -90,12 +97,8 @@ def main():
         run(RENDER, work / "invalid.wav", syx, 9999, success=False)
         assert not (work / "invalid.wav").exists()
         events=work/'events.tsv';events.write_text('0 note_on 69 100\n16000 note_off 69 0\n')
-        # Public synthetic coefficient fixture. Imported native envelopes now
-        # require their resource instead of falling back to portable ADSR.
         resource=work/'envelopes.tables'
-        resource.write_text('VirionEnvelopeTables 3 37\nattack\n'+' '.join(['16384']*33)+
-            '\ndecay\n'+' '.join(['8192']*37)+'\nsustain\n'+
-            ' '.join(str(i*200000) for i in range(33))+'\nvelocityGuard 0\n')
+        write_synthetic_envelope_tables(resource)
         before_resource=resource.read_bytes()
         no_envelopes=work/'missing-envelopes.wav'
         run(SEQUENCE,no_envelopes,native,events,48000,24000,256,success=False)
