@@ -1,0 +1,103 @@
+{
+  "status": "Four native gain/mix/ramp nodes and supervisor work join qualified; production activation and ALL fallback removal incomplete",
+  "cohorts": [
+    {
+      "receipt": "graph-nodes-retained-first-o2.json",
+      "receipt_sha256": "3ea99c759c0944eeb44e426ff2846ec5110720c65d40a8057762a1eccc6a11c5",
+      "scope": "Canonical first-order/first-order-add, ordinary and scaled biquad nodes; independent retained native RAM, current coefficients, histories and overlapping audio pointers; whole physical P/X/Y plus continuation, not all volatile registers/flags or normal renderer activation",
+      "ubsan": false,
+      "work_call": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS uncut4actualnonemptygraphnodes independent retained wholeP/X/Y data/address/accumulator registers scenarios=1024 checks=1073772544 max_error=0; condition flags and complete stack are not outputs\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS nonzero64samplemix/actualR5continuation, unknownnext/missingword/capacity atomicrollback and zeroallocation\n"
+        }
+      ]
+    },
+    {
+      "receipt": "graph-nodes-supervisor-final-o2.json",
+      "receipt_sha256": "d488f801a7849e0005104f30f161f817d2cef0607dbc715140b02c357e8d02c4",
+      "scope": "Actual5EE65/5AF96/5AFC4/5AFF2 gain/mix/ramp nodes, optional supervisor0F59/0F60/ring-meter55267 join; independently retained whole physical P/X/Y and data/address/accumulator registers. Condition flags, complete stack and production renderer activation are not outputs",
+      "ubsan": false,
+      "work_call": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nwork_call=1 PASS uncut4actualnonemptygraphnodes independent retained wholeP/X/Y data/address/accumulator registers scenarios=1024 checks=1073772544 max_error=0; condition flags and complete stack are not outputs\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS nonzero64samplemix and real supervisor prefix/node/ring-meter return; unknownnext/missingword/capacity/budget rollback and zeroallocation\n"
+        }
+      ]
+    },
+    {
+      "receipt": "graph-nodes-supervisor-budget-ubsan.json",
+      "receipt_sha256": "4b7b9bdd66176f3775e3e99d38993847f8497a4487dc815383d7d8c48de376ff",
+      "scope": "Actual5EE65/5AF96/5AFC4/5AFF2 gain/mix/ramp nodes, optional supervisor0F59/0F60/ring-meter55267 join; independently retained whole physical P/X/Y and data/address/accumulator registers. Condition flags, complete stack and production renderer activation are not outputs",
+      "ubsan": true,
+      "work_call": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nwork_call=1 PASS uncut4actualnonemptygraphnodes independent retained wholeP/X/Y data/address/accumulator registers scenarios=1024 checks=1073772544 max_error=0; condition flags and complete stack are not outputs\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS nonzero64samplemix and real supervisor prefix/node/ring-meter return; unknownnext/missingword/capacity/budget rollback and zeroallocation\n"
+        }
+      ]
+    }
+  ],
+  "focused_gate": {
+    "exit": 0,
+    "compiler_invocations": 3,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true,
+    "native_runs": [
+      {
+        "name": "ti2_canonical_graph_nodes-test",
+        "exit": 0,
+        "stdout": "PASS nonzero64samplemix and real supervisor prefix/node/ring-meter return; unknownnext/missingword/capacity/budget rollback and zeroallocation\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_canonical_program_supervisor-test",
+        "exit": 0,
+        "stdout": "PASS supervisor idle and actual graph-end paths, explicit frame/queued/node dependency rejection, private policy rollback, late missing/capacity/register/journal rollback and no allocation\n",
+        "stderr": ""
+      },
+      {
+        "name": "ti2_canonical_work_voice_graph-test",
+        "exit": 0,
+        "stdout": "PASS staged native work prefix/ring-meter return, explicit voice continuation, RAM publication, ordered writes, atomic rejection/capacity/budget rollback and zero allocations\n",
+        "stderr": ""
+      }
+    ]
+  },
+  "focused_gate_receipt_sha256": "1906281e22667dc1232cd785f98f927be61ca2a116dc43c3059d8703692cbb62",
+  "provenance_sha256": "2a87bd0338b216c3e3daed8badf24696c2d16f90ac44e8190e5dddfc9d88c451",
+  "limitations": [
+    "Declared component contexts, vectors64..512 and supported modifier modes",
+    "Data/address/accumulator registers, not condition flags or complete hardware stack",
+    "No complete MAIN, program/event ownership, streaming or full-preset parity claim",
+    "Ordinary Engine::render still contains approximations"
+  ]
+}

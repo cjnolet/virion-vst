@@ -45,6 +45,7 @@ TI2_COMPLETION_SOURCES += tests/ti2_canonical_receiver_registry_test.cpp tests/t
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_full_voice_initialization_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_program_supervisor_test.cpp tests/ti2_canonical_work_voice_graph_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_fixed_filter_nodes_test.cpp tests/ti2_canonical_filter_coefficient_nodes_test.cpp tests/ti2_canonical_fixed_character_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_graph_nodes_test.cpp
 TI2_COMPLETION_BINS := $(patsubst tests/%_test.cpp,build/%-test,$(TI2_COMPLETION_SOURCES))
 .PHONY: ti2-completion-test
 all: $(TI2_COMPLETION_BINS)
