@@ -16,6 +16,7 @@ from mpc_choice_panels import PAGE_SIZE
 from mpc_parameter_catalog import BROWSER_CATEGORY_PICKER
 import argparse
 import json
+import math
 from pathlib import Path
 import re
 
@@ -145,7 +146,9 @@ def add_soft_knob_settings_parameters(parameters):
 
 
 def expression(key):
+    if key=='ti2OriginalPresent':return 'ti2OriginalParameters.present'
     patterns=[
+        (r'ti2OriginalRaw(\d+)',r'ti2OriginalParameters.values[\1]'),
         (r'tiModulation.shapeVelocity([01])',r'tiModulation.shapeVelocity[\1]'),
         (r'tiModulation.soft(Destination|Name)(\d+)',r'tiModulation.soft\1s[\2]'),
         (r'tiModulation.slot(\d+)\.(destination|amount)(\d+)',r'tiModulation.slots[\1].\2s[\3]'),
@@ -382,8 +385,22 @@ def arp_parameter_name(key,name):
     return None
 
 
-def envelope_host_metadata(parameter):
+NATIVE_ENVELOPE_COORDINATES={
+    prefix+'.'+name:(amplitude,stage)
+    for prefix,amplitude in (('amplitude',True),('filterEnvelope',False))
+    for name,stage in (('attack',0),('decay',1),('sustain',2),('release',4))
+}
+
+
+def envelope_host_metadata(parameter,defaults):
     identity=parameter['id']
+    if identity in NATIVE_ENVELOPE_COORDINATES:
+        amplitude,stage=NATIVE_ENVELOPE_COORDINATES[identity]
+        carrier=defaults[identity]
+        raw=carrier*127 if stage==2 else math.log2(1+max(0,carrier)*1000)*127/14
+        parameter.update(kind='int',min=0,max=127,default=max(0,min(127,int(raw+.5))),
+                         scale=1,unit='',nativeEnvelopeAmplitude=amplitude,nativeEnvelopeStage=stage)
+        parameter.pop('skew',None)
     if identity in ENVELOPE_STORED_FIELDS:
         # Preserve exact preset bytes, but expose one set of ADSR controls.
         parameter.update(name=ENVELOPE_STORED_FIELDS[identity],
@@ -436,6 +453,9 @@ def descriptor(field):
     if extended:return extended
     key=field['field'];kind=field['kind'];default=field['default']
     d=dict(id=key,name=human(key),field=key,expression=expression(key),kind=kind,default=default,min=0,max=1,scale=1,unit='')
+    if key.startswith('ti2Original'):
+        d.update(readonly=True,hostHidden=True,nativeStorageOnly=True,max=1 if kind=='bool' else 127)
+        return d
     if key.startswith('effects.ti2Distortion'):
         d.update(readonly=True,max=1 if kind=='bool' else 127)
         return d
@@ -537,11 +557,11 @@ def generate_header(parameters):
                 parameter.get('ui_control') or 'expression' in parameter):
             raise ValueError(f'Plot/display output must remain read-only and nonautomatable: {parameter["id"]}')
     editable=[i for i,p in enumerate(parameters) if not p.get('readonly') and not p['id'].startswith('browser.')]
-    # Old projects can still carry macro values that affect the rendered sound.
+    # Old macro records are inert compatibility state.
     patch_parameters=[i for i,p in enumerate(parameters)
-                      if i in editable or 'expression' in p or p['id'].startswith('macro.')]
+                      if i in editable or 'expression' in p]
     byid={p['id']:i for i,p in enumerate(parameters)}
-    lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>',f'constexpr int kParamCount={len(parameters)};',
+    lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>','#include "virion/ti2_envelope_parameters.hpp"',f'constexpr int kParamCount={len(parameters)};',
            f'constexpr int kOscillator3ModeIndex={byid["oscillator3Mode"]},kOscillator3RoutingIndex={byid["oscillator3Routing"]};',
            'inline constexpr std::array<int,2> kOscillatorDepthParameters{'+
                ','.join(str(byid[key]) for key in ('tiModulation.filterOsc2PitchDepth',
@@ -561,6 +581,7 @@ def generate_header(parameters):
            'inline constexpr std::array<int,4> kRawFilterEnvParameters{'+','.join(str(byid['ti2FilterEnvelope'+str(i)]) for i in [0,1,2,4])+'};',
            f'constexpr int kTI2FilterEnvelopeIndex={byid["ti2FilterEnvelope"]};',
            'inline constexpr std::array<int,4> kRawAmpParameters{'+','.join(str(byid['ti2Amplitude'+str(i)]) for i in [0,1,2,4])+'};',
+           'inline constexpr std::array<int,10> kTIOriginalEnvelopeParameters{'+','.join(str(byid[f'ti2OriginalRaw{i}']) for i in range(54,64))+'};',
            'inline constexpr std::array<int,3> kWavetableIdParameters{'+','.join(str(byid[f'wavetable{i}.id']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kWavetableChosenParameters{'+','.join(str(byid[f'ui.osc{i+1}.tableChosen']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kWavetablePositionParameters{'+','.join(str(byid[f'wavetable{i}.position']) for i in range(3))+'};',
@@ -602,14 +623,15 @@ def generate_header(parameters):
            f'constexpr int kFilterCutoffLinkIndex={byid["filterCutoffLink"]};',
            f'constexpr int kTIFilter1CarrierIndex={byid["ti2Filter1CarrierHz"]};',
            f'constexpr int kPhaserFrequencyIndex={byid["effects.phaserFrequencyHz"]},kPhaserFrequencyEditedIndex={byid["effects.ti2PhaserFrequencyEdited"]};',
-           'inline constexpr std::array<int,19> kTIPlaybackMetadataParameters{'+','.join(str(byid[key]) for key in (
+           'inline constexpr std::array<int,532> kTIPlaybackMetadataParameters{'+','.join(str(byid[key]) for key in (
                'tiModulation.shapeVelocity0','tiModulation.shapeVelocity1','tiModulation.panoramaVelocity',
                'ti2Filter1CarrierHz','tiModulation.unisonLfoPhase','effects.ti2PhaserRawValid',
                'effects.ti2PhaserFrequencyRaw','effects.ti2PhaserDepthRaw','effects.ti2PhaserSpreadRaw',
                'effects.ti2PhaserRateRaw','effects.ti2PhaserMixRaw','effects.ti2PhaserFeedbackRaw',
                'effects.ti2PhaserStageRaw','effects.ti2PhaserFrequencyEdited',
                'effects.ti2DistortionQualityValid','effects.ti2DistortionQualityRaw','ti2ControlSmoothMode',
-               'ti2PatchVolumeControls','ti2PatchVolumeRaw'))+'};',
+               'ti2PatchVolumeControls','ti2PatchVolumeRaw','ti2OriginalPresent',
+               *(f'ti2OriginalRaw{ordinal}' for ordinal in range(512))))+'};',
            f'constexpr int kPatchGainIndex={byid["gain"]};',
            f'constexpr int kTIPatchVolumeControlsIndex={byid["ti2PatchVolumeControls"]},kTIPatchVolumeRawIndex={byid["ti2PatchVolumeRaw"]};',
            'inline constexpr std::array<int,3> kScopeWindowParameters{'+','.join(str(byid[f'visual.scope.{i}.window']) for i in range(3))+'};',
@@ -699,8 +721,15 @@ def generate_header(parameters):
     lines += ['}','template<class Read> inline void applyNative(virion::Patch& patch,Read read) {']
     for i,p in enumerate(parameters):
         if 'expression' not in p:continue
+        if 'nativeEnvelopeStage' in p:continue
         field='patch.'+p['expression']
         lines.append(f'    {field}=static_cast<std::decay_t<decltype({field})>>(read({i})*{p["scale"]});')
+    for i,p in enumerate(parameters):
+        if 'nativeEnvelopeStage' in p:
+            amplitude=str(p['nativeEnvelopeAmplitude']).lower()
+            lines.append(f'    virion::ti2::setEnvelopeParameter(patch,{amplitude},{p["nativeEnvelopeStage"]},unsigned(read({i})));')
+    lines.append('    virion::ti2::setEnvelopeParameter(patch,true,3,patch.ti2AmplitudeControls[3]);')
+    lines.append('    virion::ti2::setEnvelopeParameter(patch,false,3,patch.filterEnvelopeSlope);')
     lines+=['}','inline int oscillator3ModeForPatch(const virion::Patch& patch) {',
             '    if(patch.oscillator3Routing==virion::Oscillator3Routing::legacy)',
             '        return virion::oscillator3LevelInUse(patch)?2:0;',
@@ -708,6 +737,9 @@ def generate_header(parameters):
             'inline std::vector<float> valuesForPatch(const virion::Patch& patch) {','    std::vector<float> values(kParamCount);']
     for i,p in enumerate(parameters):
         value=f'float(double(patch.{p["expression"]})/{p["scale"]})' if 'expression' in p else str(p['default'])
+        if 'nativeEnvelopeStage' in p:
+            amplitude=str(p['nativeEnvelopeAmplitude']).lower()
+            value=f'float(virion::ti2::envelopeParameter(patch,{amplitude},{p["nativeEnvelopeStage"]}))'
         if p['id'] in ('ui.lfo0.waveform','ui.lfo1.waveform'):
             lfo=int(p['id'][6])
             value=f'float(virion::tiLfoWaveform(patch.lfos[{lfo}].waveform,patch.tiModulation.lfos[{lfo}].extraWave))'
@@ -1079,7 +1111,7 @@ def main():
     if {p.get('field') for p in parameters if 'field' in p}!={f['field'] for f in fields}:
         raise ValueError('Native fields were removed: preserve the ABI and migrate explicitly')
     for parameter in parameters:
-        if parameter['id'] in ('effects.ti2DistortionQualityValid','effects.ti2DistortionQualityRaw',
+        if parameter['id'].startswith('ti2Original') or parameter['id'] in ('effects.ti2DistortionQualityValid','effects.ti2DistortionQualityRaw',
                                'ti2ControlSmoothMode','ti2PatchVolumeControls','ti2PatchVolumeRaw'):
             # Imported DSP state needs storage, but no MPC control or native skin alias.
             parameter.update(hostHidden=True,nativeStorageOnly=True)
@@ -1450,7 +1482,7 @@ def main():
     for parameter in parameters:
         identity=parameter['id']
         if identity in graph_keys:parameter['default']=(32*64+32)/4095
-        envelope_host_metadata(parameter)
+        envelope_host_metadata(parameter,{field['field']:field['default'] for field in fields})
         if identity in SOURCE_FILTER_NAMES:parameter['name']=SOURCE_FILTER_NAMES[identity]
         # The parameter list can use group prefixes while the editor retains its own labels.
         host_name=(LFO_CONTROL_NAMES.get(identity) or fx_parameter_name(identity)

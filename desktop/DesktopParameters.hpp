@@ -1,6 +1,7 @@
 #pragma once
 
 #include "virion/patch.hpp"
+#include "virion/ti2_envelope_parameters.hpp"
 
 #include <algorithm>
 #include <array>
@@ -13,7 +14,7 @@ namespace virion::desktop {
 
 // Desktop IDs are persistent DAW automation identities. Keep them independent
 // of the MPC's generated parameter order and append new IDs instead of reusing.
-enum class Mapping { linear, logarithmic, envelopeTime };
+enum class Mapping { linear, logarithmic };
 
 struct Parameter {
     std::uint32_t id;
@@ -34,8 +35,6 @@ struct Parameter {
             return minimum + (maximum - minimum) * std::round(normalized * steps) / steps;
         if (mapping == Mapping::logarithmic)
             return minimum * std::pow(maximum / minimum, normalized);
-        if (mapping == Mapping::envelopeTime)
-            return .001 * std::expm1(normalized * std::log1p(maximum * 1000.));
         return minimum + (maximum - minimum) * normalized;
     }
 
@@ -44,8 +43,6 @@ struct Parameter {
         if (plain >= maximum) return 1.;
         if (mapping == Mapping::logarithmic)
             return std::log(plain / minimum) / std::log(maximum / minimum);
-        if (mapping == Mapping::envelopeTime)
-            return std::log1p(plain * 1000.) / std::log1p(maximum * 1000.);
         const double normalized = (plain - minimum) / (maximum - minimum);
         return steps ? std::round(normalized * steps) / steps : normalized;
     }
@@ -133,19 +130,11 @@ constexpr Parameter oscillatorWave(std::uint32_t id, const char* title) {
 
 template<auto Group, auto Member, std::size_t Stage>
 constexpr Parameter envelope(std::uint32_t id, const char* title) {
-    constexpr bool sustain = Stage == 2;
-    return {id, title, sustain ? "%" : "s", 0, 0., sustain ? 100. : 30.,
-            sustain ? Mapping::linear : Mapping::envelopeTime, nullptr,
-            [](const Patch& patch) noexcept { return ((patch.*Group).*Member) * (sustain ? 100. : 1.); },
+    constexpr bool amplitude = Group == &Patch::amplitude;
+    return {id, title, "", 127, 0., 127., Mapping::linear, nullptr,
+            [](const Patch& patch) noexcept { return double(ti2::envelopeParameter(patch, amplitude, Stage)); },
             [](Patch& patch, double plain) noexcept {
-                (patch.*Group).*Member = sustain ? plain * .01 : plain;
-                const auto raw = raw7(sustain ? plain * .01 : std::log2(1. + plain * 1000.) / 14.);
-                // The recovered TI and portable envelope fields share one
-                // editor. Leave its processing mode and the slope untouched.
-                if constexpr (Group == &Patch::amplitude)
-                    patch.ti2AmplitudeControls[Stage] = raw;
-                else
-                    patch.ti2FilterEnvelopeControls[Stage] = raw;
+                ti2::setEnvelopeParameter(patch, amplitude, Stage, unsigned(plain));
             }};
 }
 

@@ -29,15 +29,15 @@ int main(int argc, char** argv) {
         for (const auto& warning : warnings) std::cerr << "Import: " << warning << '\n';
     }
     constexpr std::uint32_t rate = 48000, frames = rate * 11, dataBytes = frames * 4;
+    virion::Engine engine(rate);
+    patch.gain = std::min(patch.gain, 0.12);
+    if (!engine.setPatch(patch)) { std::cerr << "Patch requires external resources; use render-sequence with its libraries\n"; return 1; }
     std::ofstream out(argv[1], std::ios::binary | std::ios::trunc);
     if (!out) { std::cerr << "Cannot create output\n"; return 1; }
     out.write("RIFF", 4); little(out, 36 + dataBytes, 4); out.write("WAVEfmt ", 8);
     little(out, 16, 4); little(out, 1, 2); little(out, 2, 2); little(out, rate, 4);
     little(out, rate * 4, 4); little(out, 4, 2); little(out, 16, 2);
     out.write("data", 4); little(out, dataBytes, 4);
-    virion::Engine engine(rate);
-    patch.gain = std::min(patch.gain, 0.12);
-    if (!engine.setPatch(patch)) { std::cerr << "Patch requires external resources; use render-sequence with its libraries\n"; return 1; }
     engine.setTempo(tempo);
     const std::array<std::array<int, 3>, 4> chords{{{{48, 55, 63}}, {{44, 51, 60}}, {{51, 58, 65}}, {{46, 53, 62}}}};
     std::array<float, 256> left{}, right{};

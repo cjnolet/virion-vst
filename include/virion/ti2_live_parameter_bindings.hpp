@@ -15,6 +15,7 @@ inline constexpr ParameterBinding parameterBindings[]{
  {"ti2Amplitude2",61,0,127,0},{"ti2Amplitude3",62,0,127,0},{"ti2Amplitude4",63,0,127,0},
  {"ti2FilterEnvelope0",54,0,127,0},{"ti2FilterEnvelope1",55,0,127,0},
  {"ti2FilterEnvelope2",56,0,127,0},{"ti2FilterEnvelope4",58,0,127,0},
+ {"filterEnvelopeSlope",57,0,127,0},
  {"ti2PanRaw",10,0,127,0},{"ti2UnisonSpreadRaw",506,0,127,0},
  {"ti2TransposeRaw",93,0,127,0},{"ti2FineRaw",26,0,127,0},
  {"ti2UnisonDetuneRaw",505,0,127,0},{"ti2OscInitPhase",163,0,127,0},

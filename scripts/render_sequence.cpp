@@ -232,7 +232,7 @@ int main(int argc, char** argv) {
             throw std::runtime_error("Static OSC2 fine base requires classic pitch, keytracking, 48k raw tables and inactive voices; it omits evolving fine state");
         if(highFineOverride>=0&&!engine.setTI2HighFinePitch(highFineOverride!=0))throw std::runtime_error("High-fine profile requires 48k raw oscillator tables, keyfollow enabled, and inactive voices");
         if(residentWaveOverride>=0&&!engine.setTI2ResidentWave(residentWaveOverride!=0))throw std::runtime_error("Resident-wave profile requires installed TI2 wave identity 0 and inactive voices");
-        if (!engine.setPatch(patch)) throw std::runtime_error("Required native oscillator/arp/filter resources are missing or incompatible");
+        if (!engine.setPatch(patch)) throw std::runtime_error("Required native oscillator/arp/filter/envelope resources are missing or incompatible");
         engine.setTempo(explicitTempo?requestedTempo:tempo);
         engine.prepare(static_cast<double>(rate));
         if(fineDriftOverride>=0 && !engine.setTI2FineDrift(fineDriftOverride!=0))

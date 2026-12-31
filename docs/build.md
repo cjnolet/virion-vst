@@ -52,15 +52,18 @@ Run these commands from the repository root.
 ```sh
 .venv/bin/python -m pip install Pillow
 .venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk \
-  --target native
+  --target native --ti2-envelopes /path/to/ti2-envelope.tables
 ```
 
-The native target checks the MPC wrapper on your computer. To package it for
-an MPC, supply a compatible version 8 TI2 filter table.
+The native target checks the MPC wrapper on your computer. Native amplitude
+and filter envelope controls require the extracted envelope resource; validation
+copies it into its test fixture. To package it for an MPC, also supply a
+compatible version 8 TI2 filter table.
 
 ```sh
 .venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk \
-  --target all --package --ti2-filters /path/to/ti2-filter-v8.tables
+  --target all --package --ti2-filters /path/to/ti2-filter-v8.tables \
+  --ti2-envelopes /path/to/ti2-envelope.tables
 ```
 
 Find the installation ZIP under `mpc/Virion/dist/` and the validation log
@@ -80,3 +83,7 @@ make all test demo
 
 Demos are saved to `build/`. See the [engine reference](engine.md) and
 [TI preset conversion tools](virus-sysex.md).
+
+Imported TI Singles select native envelopes. Render them with `render-sequence`
+and `--ti2-envelopes /path/to/ti2-envelope.tables`. `render-demo` cannot load
+those resources and rejects such patches before opening its output file.

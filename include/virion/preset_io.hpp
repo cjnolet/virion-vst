@@ -35,6 +35,9 @@ inline bool isModulationMatrixField(const std::string& name) {
 template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanced = true) {
 #define VIRION_FIELD(field) visit(#field, patch.field)
     if (advanced) {
+        visit("ti2OriginalPresent",patch.ti2OriginalParameters.present);
+        for(std::size_t ordinal=0;ordinal<ti2::originalParameterCount;++ordinal)
+            visit("ti2OriginalRaw"+std::to_string(ordinal),patch.ti2OriginalParameters.values[ordinal]);
         VIRION_FIELD(keyMode);
         VIRION_FIELD(ti2ControlSmoothMode);
         VIRION_FIELD(ti2PatchVolumeControls);VIRION_FIELD(ti2PatchVolumeRaw);
@@ -190,6 +193,8 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
     }
 }
 inline bool validDiscreteField(const std::string& name, double value) {
+    if(name=="ti2OriginalPresent")return value==0 || value==1;
+    if(name.rfind("ti2OriginalRaw",0)==0)return value>=0 && value<=127 && value==std::floor(value);
     if(name=="ti2ControlSmoothMode")return value>=0 && value<=20 && value==std::floor(value);
     if(name=="ti2PatchVolumeRaw")return value>=0 && value<=127 && value==std::floor(value);
     if (name == "keyMode") return value >= 0 && value <= 5 && std::floor(value) == value;
@@ -300,6 +305,9 @@ inline const std::map<std::string,double>& sparsePresetDefaults() {
         double value;
         while(input>>key>>value) values.emplace(key,value);
         values.emplace("keyMode",0);
+        values.emplace("ti2OriginalPresent",0);
+        for(std::size_t ordinal=0;ordinal<ti2::originalParameterCount;++ordinal)
+            values.emplace("ti2OriginalRaw"+std::to_string(ordinal),0);
         values.emplace("ti2ControlSmoothMode",0);
         values.emplace("ti2PatchVolumeControls",0);
         values.emplace("ti2PatchVolumeRaw",127);
@@ -461,6 +469,13 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
             if(!seen.count(key))--expected;
     }
     if (advanced && !seen.count("keyMode")) --expected;
+    if(advanced) {
+        std::size_t originalFields=seen.count("ti2OriginalPresent");
+        for(std::size_t ordinal=0;ordinal<ti2::originalParameterCount;++ordinal)
+            originalFields+=seen.count("ti2OriginalRaw"+std::to_string(ordinal));
+        if(originalFields==0)expected-=ti2::originalParameterCount+1;
+        else if(originalFields!=ti2::originalParameterCount+1)return fail("Incomplete original TI2 parameter data");
+    }
     if (advanced && !seen.count("ti2ControlSmoothMode")) --expected;
     if (advanced && !seen.count("ti2PatchVolumeControls") && !seen.count("ti2PatchVolumeRaw"))expected-=2;
     else if (advanced && seen.count("ti2PatchVolumeControls")!=seen.count("ti2PatchVolumeRaw"))return fail("Incomplete TI2 Patch Volume provenance");

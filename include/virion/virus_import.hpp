@@ -76,11 +76,17 @@ struct VirusImport {
     VirusPerformance performance;
 };
 
-// Musical approximations, not recovered Virus DSP transfer functions.
-inline VirusImport importVirusSingle(const VirusSingle& original) {
+// Parameter projection retains the compatibility carriers used by the existing
+// renderer. It is not evidence of a fully reconstructed TI2 audio path.
+namespace detail {
+template<bool Diagnostics> inline VirusImport projectVirusSingle(const VirusSingle& original) {
     VirusImport result; result.source = original;
     const auto source = canonicalTIParameterView(original);
     auto& patch = result.patch;
+    if(source.parameterCount==ti2::originalParameterCount) {
+        patch.ti2OriginalParameters.present=true;
+        patch.ti2OriginalParameters.values=source.parameters;
+    }
     std::array<bool, 512> mapped{};
     const bool legacyLayout=usesLegacyTIParameterLayout(original);
     const auto get = [&](std::size_t offset) -> unsigned {
@@ -93,11 +99,11 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         }
         mapped[origin] = true; return source.parameters[offset];
     };
-    const auto warn = [&](const std::string& message) { result.warnings.push_back(message); };
+#define VIRION_TI_IMPORT_WARNING(message) do { if constexpr (Diagnostics) result.warnings.emplace_back(message); } while(false)
     if(original.parameterCount==512 && original.parameters[0]>=9 && original.parameters[0]<=11)
-        warn("Legacy TI encoding upgraded through the recovered v12 parameter view; native DSP remains approximate.");
-    warn("Approximate playback: native Virion algorithms and scales do not reproduce the Virus TI DSP.");
-    warn("Only the documented subset is mapped; unhandled parameters remain in the retained SysEx source.");
+        VIRION_TI_IMPORT_WARNING("Legacy TI encoding upgraded through the recovered v12 parameter view; native DSP remains approximate.");
+    VIRION_TI_IMPORT_WARNING("Approximate playback: native Virion algorithms and scales do not reproduce the Virus TI DSP.");
+    VIRION_TI_IMPORT_WARNING("Only the documented subset is mapped; unhandled parameters remain in the retained SysEx source.");
     if(source.parameterCount==512) {
         result.performance.present = true;
         constexpr std::array<std::size_t,3> destinations{{190,191,284}};
@@ -124,7 +130,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         patch.tiModulation.shapeVelocity={{std::uint8_t(get(175)),std::uint8_t(get(176))}};
         patch.tiModulation.panoramaVelocity=std::uint8_t(get(189));
         patch.ti2LevelCalibration=(source.parameters[286]>=1&&source.parameters[286]<=7)||(source.parameters[291]>=1&&source.parameters[291]<=7);
-        if(patch.ti2LevelCalibration)warn("Original-resource oscillator playback uses a shared level calibration relative to the classic volume scale; the full firmware gain chain is not reconstructed.");
+        if(patch.ti2LevelCalibration)VIRION_TI_IMPORT_WARNING("Original-resource oscillator playback uses a shared level calibration relative to the classic volume scale; the full firmware gain chain is not reconstructed.");
     }
     if(source.parameterCount==512) {
         patch.ti2WavePhase=(source.parameters[286]>=2&&source.parameters[286]<=7) ||
@@ -150,19 +156,19 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
                 patch.ti2GrainSpread[index]=static_cast<std::uint8_t>(get(index==0?293:313));
                 patch.ti2GrainShift[index]=static_cast<std::uint8_t>(get(index==0?298:318));
                 patch.ti2GrainDetune[index]=static_cast<std::uint8_t>(get(index==0?299:319));
-                warn("Grain/formant playback uses native TI2 ratio, phase and window kernels with version-5 oscillator resources; modulation, tuning, initialization and full-patch parity remain under validation. Portable resources use an approximate wavetable fallback.");
+                VIRION_TI_IMPORT_WARNING("Grain/formant playback uses native TI2 ratio, phase and window kernels with version-5 oscillator resources; modulation, tuning, initialization and full-patch parity remain under validation. Portable resources use an approximate wavetable fallback.");
             }
             if(mode==3) {
                 patch.ti2WavePWM[index]=true;
                 patch.ti2WavePWMWidth[index]=static_cast<std::uint8_t>(get(index==0?18:23));
                 patch.ti2WavePWMDetune[index]=static_cast<std::uint8_t>(get(index==0?299:319));
-                warn("Wave PWM uses native TI2 phase-offset/drift and wavetable kernels with original resources; modulation and voice timing remain uncalibrated. Portable resources retain an approximate two-read fallback.");
+                VIRION_TI_IMPORT_WARNING("Wave PWM uses native TI2 phase-offset/drift and wavetable kernels with original resources; modulation and voice timing remain uncalibrated. Portable resources retain an approximate two-read fallback.");
             }
             patch.wavetableIds[index] = static_cast<std::uint8_t>(std::min(wave,99u));
             patch.wavetablePositions[index] = normal(shape);
             patch.wavetableSharpness[index] = static_cast<std::uint8_t>(get(index == 0 ? 300 : 320));
             patch.wavetableInterpolation[index] = patch.wavetableSharpness[index] < 127;
-            warn("Wavetable playback requires local wave resources; native TI2 lookup kernels require the decoded TI2 resource.");
+            VIRION_TI_IMPORT_WARNING("Wavetable playback requires local wave resources; native TI2 lookup kernels require the decoded TI2 resource.");
             return Waveform::wavetable;
         }
         if(mode==1) {
@@ -170,11 +176,11 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
             if(index==1)patch.classicWaveIds[index]=static_cast<uint8_t>(wave<64?wave:0);
             patch.ti2HyperSaw[index]=true;patch.hyperDensity[index]=static_cast<std::uint8_t>(shape);
             patch.hyperSpread[index]=static_cast<std::uint8_t>(get(index==0?18:23));
-            warn("HyperSaw requires native TI2 oscillator resources; without them the earlier saw approximation remains. Full HyperSaw voice and transition parity remain unverified.");
+            VIRION_TI_IMPORT_WARNING("HyperSaw requires native TI2 oscillator resources; without them the earlier saw approximation remains. Full HyperSaw voice and transition parity remain unverified.");
             return Waveform::saw;
         }
         if (mode != 0) {
-            warn("Unsupported oscillator mode " + std::to_string(mode) + " (HyperSaw/Wave PWM/grain/formant); using saw fallback.");
+            VIRION_TI_IMPORT_WARNING("Unsupported oscillator mode " + std::to_string(mode) + " (HyperSaw/Wave PWM/grain/formant); using saw fallback.");
             return Waveform::saw;
         }
         patch.classicWaveIds[index] = static_cast<std::uint8_t>(std::min(wave,63u));
@@ -184,7 +190,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         if (shape == 64) return Waveform::saw;
         if (shape == 127) return Waveform::pulse;
         if (shape == 0 && wave == 0) return Waveform::sine;
-        warn("Classic spectral/shape playback uses the native morph; TI phase/gain behavior remains uncalibrated.");
+        VIRION_TI_IMPORT_WARNING("Classic spectral/shape playback uses the native morph; TI phase/gain behavior remains uncalibrated.");
         return Waveform::classic;
     };
     patch.oscillator1 = oscillator(0,17,19,286); patch.oscillator2 = oscillator(1,22,24,291);
@@ -200,7 +206,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     patch.oscillatorSectionGain = get(36)/64.0; // TI raw 64 is the neutral section-volume setting.
     patch.oscillatorSync = get(28)!=0;
     if(patch.oscillatorSync && oscillator2AcceptsHardSync(patch))
-        warn("Classic hard sync uses native fractional reset correction; TI discontinuity and phase behavior remain uncalibrated.");
+        VIRION_TI_IMPORT_WARNING("Classic hard sync uses native fractional reset correction; TI discontinuity and phase behavior remain uncalibrated.");
     const auto third = get(169);
     patch.oscillator3Routing = third==0 ? Oscillator3Routing::off :
         third==1 ? Oscillator3Routing::slave : Oscillator3Routing::classic;
@@ -224,17 +230,17 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         patch.ti2PatchVolumeControls=true;
         patch.ti2PatchVolumeRaw=static_cast<std::uint8_t>(get(91));
         patch.ti2ControlSmoothMode=static_cast<std::uint8_t>(get(153));
-        if(patch.ti2ControlSmoothMode>20)warn("Undefined original Control Smooth mode is retained and requires explicit rejection.");
+        if(patch.ti2ControlSmoothMode>20)VIRION_TI_IMPORT_WARNING("Undefined original Control Smooth mode is retained and requires explicit rejection.");
     }
     patch.amplitudeVelocityAmount = bipolar(get(188));
-    if(patch.amplitudeVelocityAmount!=0) warn("TI2 amplitude-velocity controls use the recovered native lookup law when version-3 envelope tables are installed; portable playback retains the linear approximation.");
+    if(patch.amplitudeVelocityAmount!=0) VIRION_TI_IMPORT_WARNING("TI2 amplitude-velocity controls use the recovered native lookup law when version-3 envelope tables are installed; portable playback retains the linear approximation.");
     patch.ti2Amplitude=true;
     for(std::size_t i=0;i<5;++i)patch.ti2AmplitudeControls[i]=static_cast<std::uint8_t>(get(59+i));
-    warn("TI2 amplitude controls retained; installing the private envelope resource enables recovered native amplitude stages (full voice matching remains unverified).");
+    VIRION_TI_IMPORT_WARNING("TI2 amplitude controls retained; installing the private envelope resource enables recovered native amplitude stages (full voice matching remains unverified).");
     patch.amplitude = envelope(59); patch.filterEnvelope = envelope(54);
     patch.ti2FilterEnvelope=true;
     for(const unsigned stage:{0u,1u,2u,4u})patch.ti2FilterEnvelopeControls[stage]=static_cast<std::uint8_t>(get(54+stage));
-    warn("TI2 filter envelope controls retained. The recovered filter envelope uses the private envelope resource.");
+    VIRION_TI_IMPORT_WARNING("TI2 filter envelope controls retained. The recovered filter envelope uses the private envelope resource.");
     patch.cutoffHz = virusFilterCutoff(get(40));
     if(source.parameterCount==512)patch.ti2Filter1CarrierHz=patch.cutoffHz;
     const unsigned cutoff2Value = get(41);
@@ -247,7 +253,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     // TI singles retain reserved A49 values in the dump and play them as Off.
     const bool reservedSaturation = source.parameterCount == 512 && saturation > 14;
     patch.filterSaturation = static_cast<std::uint8_t>(reservedSaturation ? 0 : std::min(saturation, 14u));
-    if (reservedSaturation) warn("Reserved TI voice saturation selector plays as Off.");
+    if (reservedSaturation) VIRION_TI_IMPORT_WARNING("Reserved TI voice saturation selector plays as Off.");
     patch.ti2Serial6=routing==1;
     // Analog1..4 skip the separate classic voice-saturation dispatcher.
     // Its stored selector must not change Filter2's backend. The ladder's
@@ -258,15 +264,15 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     patch.ti2ParallelMix=routing==2 && source.parameters[51]<4 && source.parameters[52]<4;
     patch.filterRouting = routing==3?FilterRouting::split:routing==2?FilterRouting::parallel:routing==1?FilterRouting::serial6:FilterRouting::serial;
     patch.filterBalance = normal(get(48));
-    if (routing > 3) warn("Unknown filter routing; using Serial 4 fallback.");
+    if (routing > 3) VIRION_TI_IMPORT_WARNING("Unknown filter routing; using Serial 4 fallback.");
     patch.analogDriveRaw=static_cast<std::uint8_t>(get(36));
     const auto filter = [&](unsigned mode, bool first) {
         if(first && mode>=4) {
-            if(mode>7)warn("Unknown filter-1 mode clamped to Analog 4 Pole as in the TI2 descriptor table.");
-            warn("Analog ladder modes require the private version 2 native filter resource; complete voice matching remains unverified.");
+            if(mode>7)VIRION_TI_IMPORT_WARNING("Unknown filter-1 mode clamped to Analog 4 Pole as in the TI2 descriptor table.");
+            VIRION_TI_IMPORT_WARNING("Analog ladder modes require the private version 2 native filter resource; complete voice matching remains unverified.");
             return static_cast<FilterMode>(unsigned(FilterMode::analog1)+std::min(mode-4,3u));
         }
-        if(!first && mode>3){warn("Unknown filter-2 mode clamped to band stop.");mode=3;}
+        if(!first && mode>3){VIRION_TI_IMPORT_WARNING("Unknown filter-2 mode clamped to band stop.");mode=3;}
         switch (mode) {
         case 1: return first && routing == 1 ? FilterMode::highpass24 : FilterMode::highpass12;
         case 2: return FilterMode::bandpass;
@@ -276,9 +282,9 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     };
     patch.filter1Mode = filter(get(51), true); patch.filter2Mode = filter(get(52), false);
     if(routing==3 && analogSaturationBypass)
-        warn("Analog Split uses independent oscillator feeds with the private version 8 filter tables.");
+        VIRION_TI_IMPORT_WARNING("Analog Split uses independent oscillator feeds with the private version 8 filter tables.");
     if(routing==0 && patch.filterSaturation==0 && source.parameters[51]<4 && source.parameters[52]<4)
-        warn("Ordinary Serial4 balance requires the private filter resource.");
+        VIRION_TI_IMPORT_WARNING("Ordinary Serial4 balance requires the private filter resource.");
 
 
     patch.filter1EnvelopeOctaves=8*normal(get(44));patch.filter2EnvelopeOctaves=8*normal(get(45));
@@ -295,7 +301,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     // Field identity is independent of filter/saturation algorithm admission.
     // All124 observed v9/v10 firmware upgrades copy raw38 to modern raw50.
     patch.ringModLevel = normal(get(50));
-    warn("The private version 8 filter tables enable recovered per-filter envelope, keyfollow and velocity controls. Earlier paths retain approximations.");
+    VIRION_TI_IMPORT_WARNING("The private version 8 filter tables enable recovered per-filter envelope, keyfollow and velocity controls. Earlier paths retain approximations.");
 
     constexpr std::array<double, 22> beats{{0, 0.0625, 0.125, 0.25, 0.5, 1, 2, 0.1875,
         0.375, 0.75, 1.5, 1.0/6, 1.0/3, 2.0/3, 4.0/3, 8.0/3, 3, 4, 8, 16, 32, 64}};
@@ -314,8 +320,8 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         for(std::size_t i=0;i<32;++i)
             arp.steps[i] = {static_cast<std::uint8_t>(get(384+3*i)),static_cast<std::uint8_t>(get(385+3*i)),(get(386+3*i)&1)!=0};
     }
-    if(arp.mode!=ArpMode::off && arp.pattern) warn("Factory arpeggio requires the local TI pattern library.");
-    if(arp.mode==ArpMode::matrix) warn("Arp>Matrix transfer function remains uncalibrated.");
+    if(arp.mode!=ArpMode::off && arp.pattern) VIRION_TI_IMPORT_WARNING("Factory arpeggio requires the local TI pattern library.");
+    if(arp.mode==ArpMode::matrix) VIRION_TI_IMPORT_WARNING("Arp>Matrix transfer function remains uncalibrated.");
     const auto rawDepth = [&](unsigned offset) {
         return static_cast<std::int8_t>(int(get(offset)) - 64);
     };
@@ -329,10 +335,10 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     ti.enabled = source.parameterCount == 512;
     if(patch.filterSaturation) {
         if(analogSaturationBypass)
-            warn("Analog filters bypass the separate voice-saturation selector and use Oscillator Volume for their ladder drive.");
+            VIRION_TI_IMPORT_WARNING("Analog filters bypass the separate voice-saturation selector and use Oscillator Volume for their ladder drive.");
         else if(usesTI2VoiceSaturation(patch))
-            warn("All voice saturation curves and routings require the private version 8 filter tables.");
-        else warn("The voice saturation selector is preserved for this preset.");
+            VIRION_TI_IMPORT_WARNING("All voice saturation curves and routings require the private version 8 filter tables.");
+        else VIRION_TI_IMPORT_WARNING("The voice saturation selector is preserved for this preset.");
     }
     if (ti.enabled) {
         ti.noiseColor = get(39); ti.bendUp = get(154); ti.bendDown = get(155);
@@ -347,7 +353,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         ti.lfos[i].extraWave = shape > 4 ? std::min(shape, 67u) - 4 : 0;
         const auto clock = get(146 + i);
         if (clock && clock < beats.size()) { lfo.tempoSync = true; lfo.beatsPerCycle = beats[clock]; }
-        else if (clock) warn("Unknown LFO clock divider; using free rate.");
+        else if (clock) VIRION_TI_IMPORT_WARNING("Unknown LFO clock divider; using free rate.");
         if (ti.enabled) {
             ti.lfos[i].envelope = get(offset + 2) != 0;
             ti.lfos[i].mono = get(offset + 3) != 0;
@@ -412,7 +418,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
                 if (destination) slot.targets[leg]={destination->destination,amount*destination->scale};
                 if (from && amount!=0.0) {
                     if (slot.source==ModSource::none || !destination)
-                        warn("Unsupported matrix source/destination " + std::to_string(from) + "/" + std::to_string(to));
+                        VIRION_TI_IMPORT_WARNING("Unsupported matrix source/destination " + std::to_string(from) + "/" + std::to_string(to));
                     else mapped[offsets.source]=mapped[offset]=mapped[offset+1]=true;
                 }
             }
@@ -427,7 +433,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     auto& fx = patch.effects;
     fx.chorusMix = normal(get(105)); fx.chorusRateHz = 0.01 * std::pow(1000.0, normal(get(106)));
     fx.chorusDepthMs = 8.0 * normal(get(107));
-    if (fx.chorusMix > 0.0 && source.parameters[103] != 0) warn("Non-classic chorus type is approximated by native chorus.");
+    if (fx.chorusMix > 0.0 && source.parameters[103] != 0) VIRION_TI_IMPORT_WARNING("Non-classic chorus type is approximated by native chorus.");
     // Off is an execution gate, not a destructive edit of the retained Send.
     // Tape families also have their own type rather than the Classic Mode.
     fx.delayMix = normal(get(113));
@@ -439,30 +445,30 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         fx.delaySync=true;
         fx.delayBeats=beats[delayClock];
     }
-    else if (delayClock) warn("Unsupported delay clock divider; using free delay time.");
-    if (fx.delayMix > 0.0) warn("Ordinary imported Classic Simple/2:1 delay has recovered static mono routing, ratio, feedback and resource-backed send controls; other algorithms, color, modulation and full-chain parity remain approximate.");
+    else if (delayClock) VIRION_TI_IMPORT_WARNING("Unsupported delay clock divider; using free delay time.");
+    if (fx.delayMix > 0.0) VIRION_TI_IMPORT_WARNING("Ordinary imported Classic Simple/2:1 delay has recovered static mono routing, ratio, feedback and resource-backed send controls; other algorithms, color, modulation and full-chain parity remain approximate.");
     fx.drive = 1.0 + 19.0 * normal(get(229));
     fx.distortionMix = source.parameterCount == 512 ? normal(get(328)) : 1.0;
     if (get(228)) {
-        warn("Virus distortion playback uses native approximations.");
+        VIRION_TI_IMPORT_WARNING("Virus distortion playback uses native approximations.");
     }
     if (source.parameterCount == 512) {
         fx.reverbMix = normal(get(258));
         fx.reverbSize = normal(get(260)); fx.reverbDamping = 0.95 * normal(get(261));
-        if (fx.reverbMix > 0.0) warn("Virus reverb type, predelay, feedback and send law are approximated by native reverb.");
+        if (fx.reverbMix > 0.0) VIRION_TI_IMPORT_WARNING("Virus reverb type, predelay, feedback and send law are approximated by native reverb.");
         // OS 5.1.7.00's observed TI2 handler P:$05368F clamps to five,
         // then the allocator adds one. Independent raw5/6/7 reference renders
         // are byte-identical. Native-authored presets still support eight lanes.
         const auto unisonRaw = get(504);
         const auto unison = std::min(unisonRaw,5u);
         patch.unison = static_cast<UnisonCount>(unison+1);
-        if(unisonRaw>5) warn("TI2 OS 5.1.7 reference unison path clamps this setting to six lanes; other firmware profiles are unvalidated.");
+        if(unisonRaw>5) VIRION_TI_IMPORT_WARNING("TI2 OS 5.1.7 reference unison path clamps this setting to six lanes; other firmware profiles are unvalidated.");
         patch.unisonDetuneCents = 100.0*normal(get(505));patch.unisonStereoSpread = normal(get(506));
-        if(unison) warn(patch.ti2OscInitPhase!=0?
+        if(unison) VIRION_TI_IMPORT_WARNING(patch.ti2OscInitPhase!=0?
             "Fixed-phase unison uses coherent lane starts and the recovered sum/pan/taper law; complete tuning and voice parity remain unvalidated.":
             "Free-phase unison uses the recovered sum/pan/taper and linked-LFO phase offsets; complete TI allocation remains uncalibrated.");
-        if (source.parameters[508]) warn("Original external-input routing requires an audio input.");
-        if (source.parameters[510]) warn("Original key-triggered external Atomizer is unavailable. Expanded Effects offers a separate synth-bus loop.");
+        if (source.parameters[508]) VIRION_TI_IMPORT_WARNING("Original external-input routing requires an audio input.");
+        if (source.parameters[510]) VIRION_TI_IMPORT_WARNING("Original key-triggered external Atomizer is unavailable. Expanded Effects offers a separate synth-bus loop.");
     }
     // Preserve the established render path until Expanded Effects is enabled.
     // These physical mappings are native approximations, not recovered TI laws.
@@ -512,13 +518,28 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         fx.distortionQuality=static_cast<std::uint8_t>(1+std::min(get(329),3u));fx.distortionTone=bipolar(get(330));
         fx.atomizerMode=static_cast<std::uint8_t>(std::min(get(510),16u));
     }
-    if(source.parameters[27])warn(patch.ti2WavePhase?
+    if(source.parameters[27])VIRION_TI_IMPORT_WARNING(patch.ti2WavePhase?
         "Native wavetable FM requires original TI2 wave/oscillator resources; source mixing and upstream modulation remain under validation.":
         "Classic FM uses a native depth approximation for internal sources on the TI modulation path.");
-    if (source.parameters[94] > 5) warn("Unknown key mode; using Hold.");
+    if (source.parameters[94] > 5) VIRION_TI_IMPORT_WARNING("Unknown key mode; using Hold.");
     for (std::size_t i = 240; i < 250; ++i) mapped[i] = true;
-    for (std::size_t i = 0; i < std::min(source.parameterCount, source.parameters.size()); ++i)
-        if (!mapped[i]) result.unmappedParameters.push_back(i);
+    if constexpr (Diagnostics)
+        for (std::size_t i = 0; i < std::min(source.parameterCount, source.parameters.size()); ++i)
+            if (!mapped[i]) result.unmappedParameters.push_back(i);
     patch = sanitized(patch, 192000.0); return result;
+#undef VIRION_TI_IMPORT_WARNING
+}
+} // namespace detail
+inline VirusImport importVirusSingle(const VirusSingle& original) {
+    return detail::projectVirusSingle<true>(original);
+}
+// Allocation-free projection for native parameter edits. It preserves the raw
+// Single and never infers absent parameters from approximate display units.
+// Actual native DSP admission and resource checks remain Engine's responsibility.
+inline std::optional<Patch> projectOriginalTI2Parameters(const ti2::OriginalParameters& original) noexcept {
+    if(!original.present || original.values[0]!=12)return {};
+    for(const auto value:original.values)if(value>127)return {};
+    VirusSingle single;single.parameters=original.values;
+    return detail::projectVirusSingle<false>(single).patch;
 }
 } // namespace virion

@@ -723,7 +723,7 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455-96+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+7+5+int(virion::ti2PhaserFieldCount)+int(virion::ti2DistortionFieldCount)+3,
+    check(kNativeFieldCount==455-96+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+7+5+int(virion::ti2PhaserFieldCount)+int(virion::ti2DistortionFieldCount)+3+int(virion::ti2::originalParameterCount)+1,
           "native fields include matrix/portable LFO settings, TI velocity controls, cutoff carrier, linked LFO phase, Smooth and raw Patch Volume");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
@@ -1194,7 +1194,7 @@ void testCachedHostRefresh() {
     check(idlePump([&]{return plugin->visualsReady() && graph(filter)!=before;}),"filter edits reach cached scalar geometry with no audio processing");
     plugin->set(indexOf(*plugin,"cutoffHz"),2000);plugin->set(1,60);
     const int effective=indexOf(*plugin,"visual.filter0.cutoff");
-    check(pump([&]{return std::abs(plugin->get(effective)-2000*std::exp2(.8))<.01 && host.values[size_t(effective)].load()==plugin->getNormalised(effective);}),"effective filter readout includes the brightness macro and reaches the host");
+    check(pump([&]{return std::abs(plugin->get(effective)-2000)<.01 && host.values[size_t(effective)].load()==plugin->getNormalised(effective);}),"effective filter readout preserves cutoff despite a retained legacy brightness value");
     plugin->set(kUIPageIndex,10);check(idlePump([&]{return plugin->visualsReady();}),"LFO page refreshes on entry");
     before=graph(lfo);plugin->set(indexOf(*plugin,"lfo0.waveform"),1);
     check(changed(lfo,before),"LFO shape edits reach cached scalar geometry");
@@ -2235,7 +2235,7 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
     effectEdit("effects.eqLowGainDb",6,1);
     effectEdit("effects.eqEnabled",0,0);
     effectEdit("effects.eqEnabled",1,1);
-    plugin->set(kAmpParameters[3],2000.f);
+    plugin->set(kAmpParameters[3],100.f);
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
     check(wait([&]{return plugin->visualsReady() && plugin->get(kPatchComplexityIndex)>shortScore &&
           plugin->get(kPatchCapacityIndex)<shortCapacity && plugin->getInt(kPatchNoteLimitIndex)==4;}) &&
@@ -2449,7 +2449,11 @@ void testEngineProjectSettings() {
     check(plugin->ready() && audible.unison==virion::UnisonCount::eight,
           "lazy processing applies the shared-filter test patch");
     auto reference=std::make_unique<virion::Engine>();
-    reference->setPatch(audible);
+    virion::ti2::EnvelopeTables envelopeResource;
+    std::ifstream envelopeInput(mpc::contentPath("ti2-envelope.tables"));
+    check(virion::ti2::loadEnvelopeTables(envelopeInput,envelopeResource) &&
+          reference->setTI2EnvelopeTables(envelopeResource) && reference->setPatch(audible),
+          "shared-filter reference binds the same native envelope resource as the plugin");
     const auto separateWork=reference->patchComplexity();
     reference->setSharedUnisonFilter(true);
     const auto sharedWork=reference->patchComplexity();
@@ -3928,10 +3932,10 @@ bool testHeldAmpEnvelopeEdits(bool reportOnly=false) {
     for(const bool native:{false,true}) {
         if(native && !hasTables)continue;
         const std::array<std::pair<const char*,float>,12> edits{{
-            {"amplitude.attack",50},{"amplitude.decay",200},{"amplitude.sustain",70},{"amplitude.release",1000},
+            {"amplitude.attack",50},{"amplitude.decay",70},{"amplitude.sustain",89},{"amplitude.release",100},
             {"ti2Amplitude3",63},{"macro.attack",60},{"macro.release",40},
-            {"filterEnvelope.attack",40},{"filterEnvelope.decay",180},
-            {"filterEnvelope.sustain",50},{"filterEnvelope.release",900},{"modEnvelope0.release",700}}};
+            {"filterEnvelope.attack",40},{"filterEnvelope.decay",68},
+            {"filterEnvelope.sustain",64},{"filterEnvelope.release",98},{"modEnvelope0.release",700}}};
         for(const bool tail:{false,true})for(const auto& edit:edits) {
             virion::Patch patch;patch.oscillator1=patch.oscillator2=virion::Waveform::sine;
             patch.filter1Mode=patch.filter2Mode=virion::FilterMode::bypass;
@@ -4547,9 +4551,9 @@ void testFilterReadoutsAndOffset() {
         const float rawFirst=plugin->get(kFilterBaseCutoffParameters[0]),rawSecond=plugin->get(kFilterBaseCutoffParameters[1]);
         const float rawFirstQ=plugin->get(kFilterBaseQParameters[0]),rawSecondQ=plugin->get(kFilterBaseQParameters[1]);
         plugin->set(1,55);plugin->set(2,60);step(*plugin);
-        const double brightness=std::exp2(.4);
-        check(near(plugin->get(kFilterCutoffParameters[0]),1500*brightness)&&near(plugin->get(kFilterCutoffParameters[1]),2200*brightness),"static effective cutoff readouts include brightness independently");
-        check(near(plugin->get(kFilterQParameters[0]),3)&&near(plugin->get(kFilterQParameters[1]),4),"static resonance readouts include the resonance macro");
+        const double brightness=1.;
+        check(near(plugin->get(kFilterCutoffParameters[0]),1500*brightness)&&near(plugin->get(kFilterCutoffParameters[1]),2200*brightness),"legacy brightness cannot alter original cutoff controls");
+        check(near(plugin->get(kFilterQParameters[0]),2)&&near(plugin->get(kFilterQParameters[1]),3),"legacy resonance cannot alter original resonance controls");
         check(plugin->get(kFilterBaseCutoffParameters[0])==rawFirst&&plugin->get(kFilterBaseCutoffParameters[1])==rawSecond,"read-only displays do not edit stored base cutoffs");
         plugin->set(kFilterCutoffLinkIndex,1);plugin->set(kFilterGraphOffsetIndex,12);step(*plugin);
         check(near(plugin->get(kFilterOffsetIndex),12),"legal offset control edits the retained native offset");
@@ -4558,8 +4562,9 @@ void testFilterReadoutsAndOffset() {
         check(plugin->get(kFilterBaseQParameters[0])==rawFirstQ&&plugin->get(kFilterBaseQParameters[1])==rawSecondQ,"offset edits preserve both stored resonance values");
         plugin->set(kFilterBaseCutoffParameters[0],18000);plugin->set(1,100);plugin->set(2,100);
         plugin->set(kFilterBaseQParameters[1],8);plugin->set(kFilterGraphOffsetIndex,-12);step(*plugin);
-        check(near(plugin->get(kFilterCutoffParameters[0]),engineRate*.45)&&near(plugin->get(kFilterCutoffParameters[1]),engineRate*.225),"linked readout applies the first filter clamp before the offset, as the engine does");
-        check(plugin->get(kFilterQParameters[1])==10,"effective resonance readout shows the audible clamp");
+        const double limited=std::min(18000.,engineRate*.45);
+        check(near(plugin->get(kFilterCutoffParameters[0]),limited)&&near(plugin->get(kFilterCutoffParameters[1]),limited*.5),"linked readout follows the cutoff and offset without a legacy macro override");
+        check(plugin->get(kFilterQParameters[1])==8,"legacy macro values cannot force an unintended resonance clamp");
         plugin->set(kFilterBaseCutoffParameters[0],1500);plugin->set(kFilterBaseQParameters[1],3);
         plugin->set(1,55);plugin->set(2,60);plugin->set(kFilterOffsetIndex,96);step(*plugin);
         for(int block=0;block<3;++block)step(*plugin);
@@ -4950,6 +4955,10 @@ void testOscillatorTypes() {
     // the normalized four-choice aliases. Retired modulation IDs are inert.
     uint64_t fingerprint=14695981039346656037ULL;
     const auto byte=[&](uint8_t value){fingerprint=(fingerprint^value)*1099511628211ULL;};
+    const std::array<std::pair<const char*,float>,8> migratedEnvelopes{{
+        {"amplitude.attack",10},{"amplitude.decay",150},{"amplitude.sustain",65},{"amplitude.release",250},
+        {"filterEnvelope.attack",5},{"filterEnvelope.decay",250},{"filterEnvelope.sustain",0},{"filterEnvelope.release",200}}};
+    unsigned envelopeMigrations=0;
     for(int index=0;index<4351;++index) {
         if(isRetiredLegacyModulationParameter(index))continue;
         const auto& p=plugin->param(index);
@@ -4958,11 +4967,23 @@ void testOscillatorTypes() {
         // retain the original fingerprint for the remaining parameter fields.
         const bool filterSettings=p.id=="ui.filter.settings";
         if(filterSettings)check(p.def==1.0f && !p.automatable,"FILTER opens on its Common page");
-        for(float value:{p.min,p.max,filterSettings?0.f:p.def,p.skew}) {
+        std::array<float,4> metadata{{p.min,p.max,filterSettings?0.f:p.def,p.skew}};
+        for(const auto& migration:migratedEnvelopes)if(p.id==migration.first) {
+            const bool sustain=p.id.find("sustain")!=std::string::npos;
+            const float expected=float(std::lround(sustain?migration.second*1.27:std::log2(1.+migration.second)*127/14));
+            check(p.min==0 && p.max==127 && p.def==expected && p.skew==1,
+                  "authorized envelope migration exposes original coordinates with a converted native default");
+            // Freeze every other original field using the historical metadata
+            // for these eight explicitly authorized range migrations only.
+            metadata={0,sustain?100.f:30000.f,migration.second,sustain?1.f:.25f};
+            ++envelopeMigrations;
+        }
+        for(float value:metadata) {
             uint32_t bits=0;std::memcpy(&bits,&value,sizeof(bits));
             for(unsigned shift=0;shift<32;shift+=8)byte(uint8_t(bits>>shift));
         }
     }
+    check(envelopeMigrations==8,"all authorized native envelope ranges are verified separately");
     check(fingerprint==0x26c1fba0b684b7bfULL,"surviving original parameter IDs, ranges, defaults and skews remain stable");
     for(int index=4351;index<4363;++index) {
         const auto& p=plugin->param(index);
@@ -6751,6 +6772,10 @@ int main(int argc,char** argv) {
     native.arpeggiator.steps[31]={17,81,false};
     native.modulationMatrix.back().source=virion::ModSource::aftertouch;
     native.modulationMatrix.back().targets.back()={virion::ModDestination::classicShape2,2.125};
+    // This roundtrip starts in native envelope coordinates. Portable-state
+    // migration and its quantization have separate exhaustive helper coverage.
+    for(bool amplitude:{false,true})for(unsigned stage=0;stage<5;++stage)
+        virion::ti2::setEnvelopeParameter(native,amplitude,stage,virion::ti2::envelopeParameter(native,amplitude,stage));
     const auto values=valuesForPatch(native);
     virion::Patch copy;applyNative(copy,[&](int index){return double(values[size_t(index)]);});
     std::vector<double> original;
@@ -6765,11 +6790,13 @@ int main(int argc,char** argv) {
     check(!plugin->param(indexOf(*plugin,"ti2PitchControls")).automatable&&
         !plugin->param(indexOf(*plugin,"grain1.mode")).automatable,
         "internal source metadata survives state binding without exposing automation controls");
-    std::array<float,kParamCount> macroValues{};std::copy(values.begin(),values.end(),macroValues.begin());macroValues[3]=100;
-    const auto macroPatch=Virion::makePatch(macroValues);
-    check(macroPatch.modulationMatrix.back().source==native.modulationMatrix.back().source &&
-          macroPatch.modulationMatrix.back().targets.back().amount==native.modulationMatrix.back().targets.back().amount,
-          "macros preserve the final typed matrix target");
+    std::array<float,kParamCount> macroValues{};std::copy(values.begin(),values.end(),macroValues.begin());
+    const auto unmodifiedPatch=Virion::makePatch(macroValues);
+    for(unsigned slot=1;slot<=8;++slot)for(float value:{0.f,100.f}) {
+        macroValues[slot]=value;
+        check(virion::samePatch(Virion::makePatch(macroValues),unmodifiedPatch),
+              "all legacy macro coordinates are inert and cannot override native sound controls");
+    }
     // Zero-ms stages and full FM amount are reachable through the adapter.
     check(plugin->param(indexOf(*plugin,"amplitude.attack")).min==0,"instant attack remains reachable");
     check(plugin->param(indexOf(*plugin,"fmAmount")).max==48,"full native FM range exposed");
@@ -6780,6 +6807,12 @@ int main(int argc,char** argv) {
     mpc::ProcessContext ctx;ctx.outputs=outputs;ctx.numOutputs=2;ctx.numFrames=256;ctx.midi=&note;ctx.numMidiEvents=1;ctx.sampleRate=48000;
     plugin->process(ctx);
     check(energy(left.data(),100)==0 && energy(left.data()+100,156)>0,"MIDI note begins at its exact sample offset");
+    for(bool filter:{false,true})for(size_t stage=0;stage<4;++stage) {
+        const int normal=filter?kFilterEnvParameters[stage]:kAmpParameters[stage];
+        const int raw=filter?kRawFilterEnvParameters[stage]:kRawAmpParameters[stage];
+        check(plugin->get(normal)==plugin->param(normal).def && plugin->get(raw)==plugin->get(normal),
+              "initial native envelope defaults and retained raw aliases start in the same coordinate");
+    }
     for(int block=0;block<8;++block) {
         float* smallOutputs[]{sl.data()+block*32,sr.data()+block*32};
         auto smallNote=note;smallNote.sampleOffset=4;
@@ -6842,21 +6875,36 @@ int main(int argc,char** argv) {
         check(plugin->getInt(kOscillatorModeParameters[osc])==5,"leaving grain restores the chosen oscillator waveform");
     }
     init(*plugin);plugin->process(ctx);plugin->set(kTI2FilterEnvelopeIndex,1);plugin->process(ctx);
-    plugin->set(kFilterEnvParameters[0],1000);plugin->process(ctx);
-    const int expectedAttack=int(std::lround(std::log2(1001.)*127/14));
-    check(plugin->getInt(kRawFilterEnvParameters[0])==expectedAttack,"filter envelope time knob updates recovered raw attack control");
+    plugin->set(kFilterEnvParameters[0],90);plugin->process(ctx);
+    check(plugin->getInt(kRawFilterEnvParameters[0])==90,"filter envelope knob edits original attack coordinate directly");
     plugin->set(kRawFilterEnvParameters[2],77);plugin->process(ctx);
-    check(std::abs(plugin->get(kFilterEnvParameters[2])-77/1.27)<.01,"recovered filter sustain control updates the ordinary envelope editor");
+    check(plugin->getInt(kFilterEnvParameters[2])==77,"recovered filter sustain control updates the ordinary envelope editor without unit conversion");
     plugin->set(kTI2AmplitudeIndex,1);plugin->process(ctx);
+    plugin->set(indexOf(*plugin,"ti2OriginalPresent"),1);
+    plugin->set(indexOf(*plugin,"ti2OriginalRaw0"),12);plugin->process(ctx);
     for(const bool filter:{false,true})for(size_t stage=0;stage<4;++stage) {
         const int normal=filter?kFilterEnvParameters[stage]:kAmpParameters[stage];
         const int raw=filter?kRawFilterEnvParameters[stage]:kRawAmpParameters[stage];
-        plugin->set(normal,stage==2?25.f:float(1091+91*stage));plugin->set(raw,100);plugin->process(ctx);
-        const double displayed=stage==2?100/1.27:std::exp2(1400./127)-1;
+        plugin->set(normal,float(25+stage));plugin->set(raw,100);plugin->process(ctx);
+        const double displayed=100;
         check(plugin->getInt(raw)==100 && std::abs(plugin->get(normal)-displayed)<.02,"simultaneous ADSR edits display the raw program already used by DSP");
         plugin->process(ctx);
         check(std::abs(plugin->get(normal)-displayed)<.02,"simultaneous ADSR reconciliation remains stable on the next callback");
+        for(int endpoint:{0,127}) {
+            plugin->setNormalised(normal,endpoint?1.f:0.f);plugin->process(ctx);
+            constexpr std::array<unsigned,4> offsets{{0,1,2,4}};
+            const int original=kTIOriginalEnvelopeParameters[(filter?0:5)+offsets[stage]];
+            check(plugin->getInt(normal)==endpoint && plugin->getInt(raw)==endpoint &&
+                  plugin->getNormalised(normal)==(endpoint?1.f:0.f),"native envelope control reaches each endpoint without snapping back");
+            check(plugin->getInt(original)==endpoint,"native envelope edits synchronize original-byte state");
+        }
     }
+    const auto nativeEnvelopeState=plugin->internalSaveState();
+    plugin->set(kFilterEnvParameters[0],1);plugin->process(ctx);
+    check(plugin->internalLoadState(nativeEnvelopeState.data(),nativeEnvelopeState.size()),"native envelope state reloads");
+    plugin->process(ctx);
+    check(plugin->getInt(kFilterEnvParameters[0])==127 && plugin->getInt(kRawFilterEnvParameters[0])==127 &&
+          plugin->getInt(kTIOriginalEnvelopeParameters[0])==127,"native control, retained alias and original byte recall the same endpoint");
     testFilterReadoutsAndOffset();testRecoveredFilterReadouts();testTIOscillatorDrive();testTICommonOscillatorFM();testPresetFeatureState();testPatchVolumeProvenance();
     testClassicControls();
     check(osc3_width_regression::run()==0,"imported OSC3 effective width, pending state, previews and shared knob");

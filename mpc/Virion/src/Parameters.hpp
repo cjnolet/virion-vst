@@ -1,7 +1,8 @@
 // Generated from parameters.json; IDs/order are permanent.
 #pragma once
 #include <array>
-constexpr int kParamCount=5927;
+#include "virion/ti2_envelope_parameters.hpp"
+constexpr int kParamCount=6440;
 constexpr int kOscillator3ModeIndex=5781,kOscillator3RoutingIndex=5780;
 inline constexpr std::array<int,2> kOscillatorDepthParameters{5779,5786};
 inline constexpr std::array<int,7> kOscillatorCommonEditorParameters{4187,5779,5786,5595,5594,5596,5597};
@@ -9,12 +10,13 @@ constexpr int kKeyModeIndex=5706,kMonoSwitchIndex=5707,kLastMonoModeIndex=5708;
 inline constexpr std::array<int,3> kPitchBendParameters{5592,5593,5730};
 constexpr int kFilterOsc2PitchDepthIndex=5779;
 inline constexpr std::array<int,202> kEditableParameters{0,13,15,16,17,18,20,21,22,23,25,26,27,28,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146,4226,4227,4228,4229,4230,4231,4232,4233,4234,4235,4236,4237,4238,4239,4240,4241,4242,4243,4244,4245,4246,4247,4248,4249,4250,4251,4252,4253,4254,4255,4256,4257,4258,4259,4260,4261,4262,4263,4264,4265,4266,4267,4268,4269,4270,4271,4272,4273,4274,4275,4276,4277,4278,4279,4280,4281,4282,4283,4284,4285,4286,4287,4288,4289,4290,4344,4345,4346,4347,4349,5590,5591,5592,5593,5596,5598,5661,5662,5663,5664,5665,5666,5667,5668,5669,5706,5838};
-inline constexpr std::array<int,542> kPatchParameters{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146,4158,4159,4160,4161,4162,4165,4166,4167,4168,4169,4170,4171,4172,4173,4174,4175,4176,4177,4178,4179,4180,4181,4182,4183,4184,4185,4186,4187,4188,4189,4190,4191,4192,4193,4194,4195,4196,4197,4198,4199,4200,4201,4202,4203,4204,4205,4206,4207,4208,4209,4210,4211,4212,4213,4214,4215,4216,4217,4218,4219,4220,4221,4222,4223,4224,4225,4226,4227,4228,4229,4230,4231,4232,4233,4234,4235,4236,4237,4238,4239,4240,4241,4242,4243,4244,4245,4246,4247,4248,4249,4250,4251,4252,4253,4254,4255,4256,4257,4258,4259,4260,4261,4262,4263,4264,4265,4266,4267,4268,4269,4270,4271,4272,4273,4274,4275,4276,4277,4278,4279,4280,4281,4282,4283,4284,4285,4286,4287,4288,4289,4290,4344,4345,4346,4347,4348,4349,4350,5161,5162,5163,5164,5165,5166,5167,5168,5169,5170,5171,5172,5173,5174,5175,5176,5177,5178,5179,5180,5181,5182,5183,5184,5185,5186,5187,5188,5189,5190,5191,5192,5193,5194,5195,5196,5197,5198,5199,5200,5201,5202,5491,5492,5493,5494,5495,5496,5497,5498,5499,5500,5501,5502,5503,5504,5505,5506,5507,5508,5509,5510,5511,5512,5513,5514,5515,5516,5517,5518,5519,5520,5521,5522,5523,5524,5525,5526,5527,5528,5529,5530,5531,5532,5533,5534,5535,5536,5537,5538,5539,5540,5541,5542,5543,5544,5545,5546,5547,5548,5549,5550,5551,5552,5553,5554,5555,5556,5557,5558,5559,5560,5561,5562,5563,5564,5565,5566,5567,5568,5569,5570,5571,5572,5573,5584,5585,5586,5587,5588,5589,5590,5591,5592,5593,5594,5595,5596,5597,5598,5661,5662,5663,5664,5665,5666,5667,5668,5669,5706,5730,5779,5780,5786,5791,5792,5826,5827,5828,5829,5838,5843,5844,5845,5846,5847,5848,5849,5850,5851,5922,5923,5924,5925,5926};
+inline constexpr std::array<int,1047> kPatchParameters{0,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146,4158,4159,4160,4161,4162,4165,4166,4167,4168,4169,4170,4171,4172,4173,4174,4175,4176,4177,4178,4179,4180,4181,4182,4183,4184,4185,4186,4187,4188,4189,4190,4191,4192,4193,4194,4195,4196,4197,4198,4199,4200,4201,4202,4203,4204,4205,4206,4207,4208,4209,4210,4211,4212,4213,4214,4215,4216,4217,4218,4219,4220,4221,4222,4223,4224,4225,4226,4227,4228,4229,4230,4231,4232,4233,4234,4235,4236,4237,4238,4239,4240,4241,4242,4243,4244,4245,4246,4247,4248,4249,4250,4251,4252,4253,4254,4255,4256,4257,4258,4259,4260,4261,4262,4263,4264,4265,4266,4267,4268,4269,4270,4271,4272,4273,4274,4275,4276,4277,4278,4279,4280,4281,4282,4283,4284,4285,4286,4287,4288,4289,4290,4344,4345,4346,4347,4348,4349,4350,5161,5162,5163,5164,5165,5166,5167,5168,5169,5170,5171,5172,5173,5174,5175,5176,5177,5178,5179,5180,5181,5182,5183,5184,5185,5186,5187,5188,5189,5190,5191,5192,5193,5194,5195,5196,5197,5198,5199,5200,5201,5202,5491,5492,5493,5494,5495,5496,5497,5498,5499,5500,5501,5502,5503,5504,5505,5506,5507,5508,5509,5510,5511,5512,5513,5514,5515,5516,5517,5518,5519,5520,5521,5522,5523,5524,5525,5526,5527,5528,5529,5530,5531,5532,5533,5534,5535,5536,5537,5538,5539,5540,5541,5542,5543,5544,5545,5546,5547,5548,5549,5550,5551,5552,5553,5554,5555,5556,5557,5558,5559,5560,5561,5562,5563,5564,5565,5566,5567,5568,5569,5570,5571,5572,5573,5584,5585,5586,5587,5588,5589,5590,5591,5592,5593,5594,5595,5596,5597,5598,5661,5662,5663,5664,5665,5666,5667,5668,5669,5706,5730,5779,5780,5786,5791,5792,5826,5827,5828,5829,5838,5843,5844,5845,5846,5847,5848,5849,5850,5851,5922,5923,5924,5925,5926,5927,5928,5929,5930,5931,5932,5933,5934,5935,5936,5937,5938,5939,5940,5941,5942,5943,5944,5945,5946,5947,5948,5949,5950,5951,5952,5953,5954,5955,5956,5957,5958,5959,5960,5961,5962,5963,5964,5965,5966,5967,5968,5969,5970,5971,5972,5973,5974,5975,5976,5977,5978,5979,5980,5981,5982,5983,5984,5985,5986,5987,5988,5989,5990,5991,5992,5993,5994,5995,5996,5997,5998,5999,6000,6001,6002,6003,6004,6005,6006,6007,6008,6009,6010,6011,6012,6013,6014,6015,6016,6017,6018,6019,6020,6021,6022,6023,6024,6025,6026,6027,6028,6029,6030,6031,6032,6033,6034,6035,6036,6037,6038,6039,6040,6041,6042,6043,6044,6045,6046,6047,6048,6049,6050,6051,6052,6053,6054,6055,6056,6057,6058,6059,6060,6061,6062,6063,6064,6065,6066,6067,6068,6069,6070,6071,6072,6073,6074,6075,6076,6077,6078,6079,6080,6081,6082,6083,6084,6085,6086,6087,6088,6089,6090,6091,6092,6093,6094,6095,6096,6097,6098,6099,6100,6101,6102,6103,6104,6105,6106,6107,6108,6109,6110,6111,6112,6113,6114,6115,6116,6117,6118,6119,6120,6121,6122,6123,6124,6125,6126,6127,6128,6129,6130,6131,6132,6133,6134,6135,6136,6137,6138,6139,6140,6141,6142,6143,6144,6145,6146,6147,6148,6149,6150,6151,6152,6153,6154,6155,6156,6157,6158,6159,6160,6161,6162,6163,6164,6165,6166,6167,6168,6169,6170,6171,6172,6173,6174,6175,6176,6177,6178,6179,6180,6181,6182,6183,6184,6185,6186,6187,6188,6189,6190,6191,6192,6193,6194,6195,6196,6197,6198,6199,6200,6201,6202,6203,6204,6205,6206,6207,6208,6209,6210,6211,6212,6213,6214,6215,6216,6217,6218,6219,6220,6221,6222,6223,6224,6225,6226,6227,6228,6229,6230,6231,6232,6233,6234,6235,6236,6237,6238,6239,6240,6241,6242,6243,6244,6245,6246,6247,6248,6249,6250,6251,6252,6253,6254,6255,6256,6257,6258,6259,6260,6261,6262,6263,6264,6265,6266,6267,6268,6269,6270,6271,6272,6273,6274,6275,6276,6277,6278,6279,6280,6281,6282,6283,6284,6285,6286,6287,6288,6289,6290,6291,6292,6293,6294,6295,6296,6297,6298,6299,6300,6301,6302,6303,6304,6305,6306,6307,6308,6309,6310,6311,6312,6313,6314,6315,6316,6317,6318,6319,6320,6321,6322,6323,6324,6325,6326,6327,6328,6329,6330,6331,6332,6333,6334,6335,6336,6337,6338,6339,6340,6341,6342,6343,6344,6345,6346,6347,6348,6349,6350,6351,6352,6353,6354,6355,6356,6357,6358,6359,6360,6361,6362,6363,6364,6365,6366,6367,6368,6369,6370,6371,6372,6373,6374,6375,6376,6377,6378,6379,6380,6381,6382,6383,6384,6385,6386,6387,6388,6389,6390,6391,6392,6393,6394,6395,6396,6397,6398,6399,6400,6401,6402,6403,6404,6405,6406,6407,6408,6409,6410,6411,6412,6413,6414,6415,6416,6417,6418,6419,6420,6421,6422,6423,6424,6425,6426,6427,6428,6429,6430,6431,6432,6433,6434,6435,6436,6437,6438,6439};
 inline constexpr std::array<int,4> kAmpParameters{186,187,188,189};
 inline constexpr std::array<int,4> kFilterEnvParameters{190,191,192,193};
 inline constexpr std::array<int,4> kRawFilterEnvParameters{4159,4160,4161,4162};
 constexpr int kTI2FilterEnvelopeIndex=4158;
 inline constexpr std::array<int,4> kRawAmpParameters{10,11,12,14};
+inline constexpr std::array<int,10> kTIOriginalEnvelopeParameters{5982,5983,5984,5985,5986,5987,5988,5989,5990,5991};
 inline constexpr std::array<int,3> kWavetableIdParameters{17,22,27};
 inline constexpr std::array<int,3> kWavetableChosenParameters{5115,5116,5117};
 inline constexpr std::array<int,3> kWavetablePositionParameters{18,23,28};
@@ -55,7 +57,7 @@ constexpr int kFilterOffsetIndex=4140;
 constexpr int kFilterCutoffLinkIndex=4139;
 constexpr int kTIFilter1CarrierIndex=5829;
 constexpr int kPhaserFrequencyIndex=4238,kPhaserFrequencyEditedIndex=5851;
-inline constexpr std::array<int,19> kTIPlaybackMetadataParameters{5826,5827,5828,5829,5838,5843,5844,5845,5846,5847,5848,5849,5850,5851,5922,5923,5924,5925,5926};
+inline constexpr std::array<int,532> kTIPlaybackMetadataParameters{5826,5827,5828,5829,5838,5843,5844,5845,5846,5847,5848,5849,5850,5851,5922,5923,5924,5925,5926,5927,5928,5929,5930,5931,5932,5933,5934,5935,5936,5937,5938,5939,5940,5941,5942,5943,5944,5945,5946,5947,5948,5949,5950,5951,5952,5953,5954,5955,5956,5957,5958,5959,5960,5961,5962,5963,5964,5965,5966,5967,5968,5969,5970,5971,5972,5973,5974,5975,5976,5977,5978,5979,5980,5981,5982,5983,5984,5985,5986,5987,5988,5989,5990,5991,5992,5993,5994,5995,5996,5997,5998,5999,6000,6001,6002,6003,6004,6005,6006,6007,6008,6009,6010,6011,6012,6013,6014,6015,6016,6017,6018,6019,6020,6021,6022,6023,6024,6025,6026,6027,6028,6029,6030,6031,6032,6033,6034,6035,6036,6037,6038,6039,6040,6041,6042,6043,6044,6045,6046,6047,6048,6049,6050,6051,6052,6053,6054,6055,6056,6057,6058,6059,6060,6061,6062,6063,6064,6065,6066,6067,6068,6069,6070,6071,6072,6073,6074,6075,6076,6077,6078,6079,6080,6081,6082,6083,6084,6085,6086,6087,6088,6089,6090,6091,6092,6093,6094,6095,6096,6097,6098,6099,6100,6101,6102,6103,6104,6105,6106,6107,6108,6109,6110,6111,6112,6113,6114,6115,6116,6117,6118,6119,6120,6121,6122,6123,6124,6125,6126,6127,6128,6129,6130,6131,6132,6133,6134,6135,6136,6137,6138,6139,6140,6141,6142,6143,6144,6145,6146,6147,6148,6149,6150,6151,6152,6153,6154,6155,6156,6157,6158,6159,6160,6161,6162,6163,6164,6165,6166,6167,6168,6169,6170,6171,6172,6173,6174,6175,6176,6177,6178,6179,6180,6181,6182,6183,6184,6185,6186,6187,6188,6189,6190,6191,6192,6193,6194,6195,6196,6197,6198,6199,6200,6201,6202,6203,6204,6205,6206,6207,6208,6209,6210,6211,6212,6213,6214,6215,6216,6217,6218,6219,6220,6221,6222,6223,6224,6225,6226,6227,6228,6229,6230,6231,6232,6233,6234,6235,6236,6237,6238,6239,6240,6241,6242,6243,6244,6245,6246,6247,6248,6249,6250,6251,6252,6253,6254,6255,6256,6257,6258,6259,6260,6261,6262,6263,6264,6265,6266,6267,6268,6269,6270,6271,6272,6273,6274,6275,6276,6277,6278,6279,6280,6281,6282,6283,6284,6285,6286,6287,6288,6289,6290,6291,6292,6293,6294,6295,6296,6297,6298,6299,6300,6301,6302,6303,6304,6305,6306,6307,6308,6309,6310,6311,6312,6313,6314,6315,6316,6317,6318,6319,6320,6321,6322,6323,6324,6325,6326,6327,6328,6329,6330,6331,6332,6333,6334,6335,6336,6337,6338,6339,6340,6341,6342,6343,6344,6345,6346,6347,6348,6349,6350,6351,6352,6353,6354,6355,6356,6357,6358,6359,6360,6361,6362,6363,6364,6365,6366,6367,6368,6369,6370,6371,6372,6373,6374,6375,6376,6377,6378,6379,6380,6381,6382,6383,6384,6385,6386,6387,6388,6389,6390,6391,6392,6393,6394,6395,6396,6397,6398,6399,6400,6401,6402,6403,6404,6405,6406,6407,6408,6409,6410,6411,6412,6413,6414,6415,6416,6417,6418,6419,6420,6421,6422,6423,6424,6425,6426,6427,6428,6429,6430,6431,6432,6433,6434,6435,6436,6437,6438,6439};
 constexpr int kPatchGainIndex=0;
 constexpr int kTIPatchVolumeControlsIndex=5925,kTIPatchVolumeRawIndex=5926;
 inline constexpr std::array<int,3> kScopeWindowParameters{3312,3314,3316};
@@ -75,7 +77,7 @@ constexpr int kClassicNarrowWidthIndex=4178;
 constexpr int kClassicOriginalMixIndex=4182;
 constexpr int kOscillatorSyncIndex=40;
 constexpr int kOscillatorSectionVolumeIndex=3318,kFilterAnalogDriveIndex=1002;
-constexpr int kNativeFieldCount=534;
+constexpr int kNativeFieldCount=1047;
 constexpr int kResourceStatusIndex=306;
 constexpr int kTI2AmplitudeIndex=9;
 constexpr int kMasterVolumeIndex=5656;
@@ -110,7 +112,7 @@ constexpr bool isRetiredLegacyModulationParameter(int index) noexcept {
 }
 inline constexpr auto kHostHiddenParameters=[] {
     std::array<bool,kParamCount> result{};
-    for(const int index:std::array<int,81>{1,2,3,4,5,6,7,8,9,10,11,12,14,19,24,29,1003,1004,1009,1010,1015,1016,1021,1022,4158,4159,4160,4161,4162,4163,4164,4188,4189,4373,4374,4379,4380,4385,4386,4391,4392,4667,4668,5736,5737,5738,5739,5740,5741,5742,5743,5744,5745,5746,5752,5753,5754,5755,5756,5757,5758,5759,5760,5761,5762,5768,5769,5770,5771,5772,5773,5774,5775,5776,5777,5778,5922,5923,5924,5925,5926})result[index]=true;
+    for(const int index:std::array<int,594>{1,2,3,4,5,6,7,8,9,10,11,12,14,19,24,29,1003,1004,1009,1010,1015,1016,1021,1022,4158,4159,4160,4161,4162,4163,4164,4188,4189,4373,4374,4379,4380,4385,4386,4391,4392,4667,4668,5736,5737,5738,5739,5740,5741,5742,5743,5744,5745,5746,5752,5753,5754,5755,5756,5757,5758,5759,5760,5761,5762,5768,5769,5770,5771,5772,5773,5774,5775,5776,5777,5778,5922,5923,5924,5925,5926,5927,5928,5929,5930,5931,5932,5933,5934,5935,5936,5937,5938,5939,5940,5941,5942,5943,5944,5945,5946,5947,5948,5949,5950,5951,5952,5953,5954,5955,5956,5957,5958,5959,5960,5961,5962,5963,5964,5965,5966,5967,5968,5969,5970,5971,5972,5973,5974,5975,5976,5977,5978,5979,5980,5981,5982,5983,5984,5985,5986,5987,5988,5989,5990,5991,5992,5993,5994,5995,5996,5997,5998,5999,6000,6001,6002,6003,6004,6005,6006,6007,6008,6009,6010,6011,6012,6013,6014,6015,6016,6017,6018,6019,6020,6021,6022,6023,6024,6025,6026,6027,6028,6029,6030,6031,6032,6033,6034,6035,6036,6037,6038,6039,6040,6041,6042,6043,6044,6045,6046,6047,6048,6049,6050,6051,6052,6053,6054,6055,6056,6057,6058,6059,6060,6061,6062,6063,6064,6065,6066,6067,6068,6069,6070,6071,6072,6073,6074,6075,6076,6077,6078,6079,6080,6081,6082,6083,6084,6085,6086,6087,6088,6089,6090,6091,6092,6093,6094,6095,6096,6097,6098,6099,6100,6101,6102,6103,6104,6105,6106,6107,6108,6109,6110,6111,6112,6113,6114,6115,6116,6117,6118,6119,6120,6121,6122,6123,6124,6125,6126,6127,6128,6129,6130,6131,6132,6133,6134,6135,6136,6137,6138,6139,6140,6141,6142,6143,6144,6145,6146,6147,6148,6149,6150,6151,6152,6153,6154,6155,6156,6157,6158,6159,6160,6161,6162,6163,6164,6165,6166,6167,6168,6169,6170,6171,6172,6173,6174,6175,6176,6177,6178,6179,6180,6181,6182,6183,6184,6185,6186,6187,6188,6189,6190,6191,6192,6193,6194,6195,6196,6197,6198,6199,6200,6201,6202,6203,6204,6205,6206,6207,6208,6209,6210,6211,6212,6213,6214,6215,6216,6217,6218,6219,6220,6221,6222,6223,6224,6225,6226,6227,6228,6229,6230,6231,6232,6233,6234,6235,6236,6237,6238,6239,6240,6241,6242,6243,6244,6245,6246,6247,6248,6249,6250,6251,6252,6253,6254,6255,6256,6257,6258,6259,6260,6261,6262,6263,6264,6265,6266,6267,6268,6269,6270,6271,6272,6273,6274,6275,6276,6277,6278,6279,6280,6281,6282,6283,6284,6285,6286,6287,6288,6289,6290,6291,6292,6293,6294,6295,6296,6297,6298,6299,6300,6301,6302,6303,6304,6305,6306,6307,6308,6309,6310,6311,6312,6313,6314,6315,6316,6317,6318,6319,6320,6321,6322,6323,6324,6325,6326,6327,6328,6329,6330,6331,6332,6333,6334,6335,6336,6337,6338,6339,6340,6341,6342,6343,6344,6345,6346,6347,6348,6349,6350,6351,6352,6353,6354,6355,6356,6357,6358,6359,6360,6361,6362,6363,6364,6365,6366,6367,6368,6369,6370,6371,6372,6373,6374,6375,6376,6377,6378,6379,6380,6381,6382,6383,6384,6385,6386,6387,6388,6389,6390,6391,6392,6393,6394,6395,6396,6397,6398,6399,6400,6401,6402,6403,6404,6405,6406,6407,6408,6409,6410,6411,6412,6413,6414,6415,6416,6417,6418,6419,6420,6421,6422,6423,6424,6425,6426,6427,6428,6429,6430,6431,6432,6433,6434,6435,6436,6437,6438,6439})result[index]=true;
     return result;
 }();
 constexpr bool isHostHiddenParameter(int index) noexcept {
@@ -724,14 +726,14 @@ inline void declareParameters(mpc::Plugin& plugin) {
     plugin.addParam(mpc::floatParam("effects.reverbSize","Reverb Size",0,100,70.0,"%",0,1));
     plugin.addParam(mpc::floatParam("effects.reverbDamping","Reverb Damping",0,95,40.0,"%",0,1));
     plugin.addParam(mpc::floatParam("effects.reverbMix","Reverb Mix",0,100,0,"%",0,1));
-    plugin.addParam(mpc::floatParam("amplitude.attack","Env Amp Attack",0,30000,10.0,"ms",0,0.25));
-    plugin.addParam(mpc::floatParam("amplitude.decay","Env Amp Decay",0,30000,150.0,"ms",0,0.25));
-    plugin.addParam(mpc::floatParam("amplitude.sustain","Env Amp Sustain",0,100,65.0,"%",0,1));
-    plugin.addParam(mpc::floatParam("amplitude.release","Env Amp Release",0,30000,250.0,"ms",0,0.25));
-    plugin.addParam(mpc::floatParam("filterEnvelope.attack","Env Filter Attack",0,30000,5.0,"ms",0,0.25));
-    plugin.addParam(mpc::floatParam("filterEnvelope.decay","Env Filter Decay",0,30000,250.0,"ms",0,0.25));
-    plugin.addParam(mpc::floatParam("filterEnvelope.sustain","Env Filter Sustain",0,100,0,"%",0,1));
-    plugin.addParam(mpc::floatParam("filterEnvelope.release","Env Filter Release",0,30000,200.0,"ms",0,0.25));
+    plugin.addParam(mpc::intParam("amplitude.attack","Env Amp Attack",0,127,31,""));
+    plugin.addParam(mpc::intParam("amplitude.decay","Env Amp Decay",0,127,66,""));
+    plugin.addParam(mpc::intParam("amplitude.sustain","Env Amp Sustain",0,127,83,""));
+    plugin.addParam(mpc::intParam("amplitude.release","Env Amp Release",0,127,72,""));
+    plugin.addParam(mpc::intParam("filterEnvelope.attack","Env Filter Attack",0,127,23,""));
+    plugin.addParam(mpc::intParam("filterEnvelope.decay","Env Filter Decay",0,127,72,""));
+    plugin.addParam(mpc::intParam("filterEnvelope.sustain","Env Filter Sustain",0,127,0,""));
+    plugin.addParam(mpc::intParam("filterEnvelope.release","Env Filter Release",0,127,69,""));
     plugin.addParam(mpc::floatParam("modEnvelope0.attack","Env Mod 1 Attack",0,30000,10.0,"ms",0,0.25));
     plugin.addParam(mpc::floatParam("modEnvelope0.decay","Env Mod 1 Decay",0,30000,150.0,"ms",0,0.25));
     plugin.addParam(mpc::floatParam("modEnvelope0.sustain","Env Mod 1 Sustain",0,100,65.0,"%",0,1));
@@ -6465,6 +6467,519 @@ inline void declareParameters(mpc::Plugin& plugin) {
     {auto p=mpc::intParam("ti2ControlSmoothMode","Ti2Control Smooth Mode",0,20,0,"");p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::boolParam("ti2PatchVolumeControls","Ti2Patch Volume Controls",false);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("ti2PatchVolumeRaw","Ti2Patch Volume Raw",0,127,127,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ti2OriginalPresent","Ti2Original Present",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw0","Ti2Original Raw0",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw1","Ti2Original Raw1",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw2","Ti2Original Raw2",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw3","Ti2Original Raw3",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw4","Ti2Original Raw4",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw5","Ti2Original Raw5",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw6","Ti2Original Raw6",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw7","Ti2Original Raw7",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw8","Ti2Original Raw8",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw9","Ti2Original Raw9",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw10","Ti2Original Raw10",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw11","Ti2Original Raw11",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw12","Ti2Original Raw12",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw13","Ti2Original Raw13",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw14","Ti2Original Raw14",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw15","Ti2Original Raw15",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw16","Ti2Original Raw16",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw17","Ti2Original Raw17",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw18","Ti2Original Raw18",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw19","Ti2Original Raw19",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw20","Ti2Original Raw20",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw21","Ti2Original Raw21",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw22","Ti2Original Raw22",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw23","Ti2Original Raw23",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw24","Ti2Original Raw24",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw25","Ti2Original Raw25",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw26","Ti2Original Raw26",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw27","Ti2Original Raw27",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw28","Ti2Original Raw28",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw29","Ti2Original Raw29",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw30","Ti2Original Raw30",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw31","Ti2Original Raw31",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw32","Ti2Original Raw32",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw33","Ti2Original Raw33",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw34","Ti2Original Raw34",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw35","Ti2Original Raw35",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw36","Ti2Original Raw36",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw37","Ti2Original Raw37",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw38","Ti2Original Raw38",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw39","Ti2Original Raw39",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw40","Ti2Original Raw40",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw41","Ti2Original Raw41",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw42","Ti2Original Raw42",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw43","Ti2Original Raw43",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw44","Ti2Original Raw44",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw45","Ti2Original Raw45",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw46","Ti2Original Raw46",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw47","Ti2Original Raw47",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw48","Ti2Original Raw48",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw49","Ti2Original Raw49",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw50","Ti2Original Raw50",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw51","Ti2Original Raw51",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw52","Ti2Original Raw52",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw53","Ti2Original Raw53",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw54","Ti2Original Raw54",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw55","Ti2Original Raw55",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw56","Ti2Original Raw56",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw57","Ti2Original Raw57",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw58","Ti2Original Raw58",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw59","Ti2Original Raw59",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw60","Ti2Original Raw60",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw61","Ti2Original Raw61",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw62","Ti2Original Raw62",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw63","Ti2Original Raw63",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw64","Ti2Original Raw64",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw65","Ti2Original Raw65",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw66","Ti2Original Raw66",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw67","Ti2Original Raw67",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw68","Ti2Original Raw68",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw69","Ti2Original Raw69",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw70","Ti2Original Raw70",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw71","Ti2Original Raw71",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw72","Ti2Original Raw72",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw73","Ti2Original Raw73",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw74","Ti2Original Raw74",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw75","Ti2Original Raw75",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw76","Ti2Original Raw76",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw77","Ti2Original Raw77",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw78","Ti2Original Raw78",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw79","Ti2Original Raw79",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw80","Ti2Original Raw80",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw81","Ti2Original Raw81",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw82","Ti2Original Raw82",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw83","Ti2Original Raw83",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw84","Ti2Original Raw84",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw85","Ti2Original Raw85",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw86","Ti2Original Raw86",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw87","Ti2Original Raw87",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw88","Ti2Original Raw88",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw89","Ti2Original Raw89",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw90","Ti2Original Raw90",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw91","Ti2Original Raw91",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw92","Ti2Original Raw92",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw93","Ti2Original Raw93",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw94","Ti2Original Raw94",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw95","Ti2Original Raw95",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw96","Ti2Original Raw96",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw97","Ti2Original Raw97",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw98","Ti2Original Raw98",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw99","Ti2Original Raw99",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw100","Ti2Original Raw100",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw101","Ti2Original Raw101",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw102","Ti2Original Raw102",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw103","Ti2Original Raw103",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw104","Ti2Original Raw104",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw105","Ti2Original Raw105",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw106","Ti2Original Raw106",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw107","Ti2Original Raw107",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw108","Ti2Original Raw108",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw109","Ti2Original Raw109",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw110","Ti2Original Raw110",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw111","Ti2Original Raw111",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw112","Ti2Original Raw112",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw113","Ti2Original Raw113",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw114","Ti2Original Raw114",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw115","Ti2Original Raw115",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw116","Ti2Original Raw116",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw117","Ti2Original Raw117",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw118","Ti2Original Raw118",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw119","Ti2Original Raw119",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw120","Ti2Original Raw120",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw121","Ti2Original Raw121",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw122","Ti2Original Raw122",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw123","Ti2Original Raw123",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw124","Ti2Original Raw124",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw125","Ti2Original Raw125",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw126","Ti2Original Raw126",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw127","Ti2Original Raw127",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw128","Ti2Original Raw128",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw129","Ti2Original Raw129",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw130","Ti2Original Raw130",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw131","Ti2Original Raw131",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw132","Ti2Original Raw132",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw133","Ti2Original Raw133",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw134","Ti2Original Raw134",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw135","Ti2Original Raw135",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw136","Ti2Original Raw136",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw137","Ti2Original Raw137",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw138","Ti2Original Raw138",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw139","Ti2Original Raw139",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw140","Ti2Original Raw140",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw141","Ti2Original Raw141",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw142","Ti2Original Raw142",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw143","Ti2Original Raw143",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw144","Ti2Original Raw144",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw145","Ti2Original Raw145",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw146","Ti2Original Raw146",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw147","Ti2Original Raw147",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw148","Ti2Original Raw148",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw149","Ti2Original Raw149",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw150","Ti2Original Raw150",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw151","Ti2Original Raw151",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw152","Ti2Original Raw152",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw153","Ti2Original Raw153",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw154","Ti2Original Raw154",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw155","Ti2Original Raw155",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw156","Ti2Original Raw156",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw157","Ti2Original Raw157",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw158","Ti2Original Raw158",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw159","Ti2Original Raw159",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw160","Ti2Original Raw160",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw161","Ti2Original Raw161",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw162","Ti2Original Raw162",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw163","Ti2Original Raw163",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw164","Ti2Original Raw164",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw165","Ti2Original Raw165",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw166","Ti2Original Raw166",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw167","Ti2Original Raw167",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw168","Ti2Original Raw168",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw169","Ti2Original Raw169",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw170","Ti2Original Raw170",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw171","Ti2Original Raw171",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw172","Ti2Original Raw172",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw173","Ti2Original Raw173",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw174","Ti2Original Raw174",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw175","Ti2Original Raw175",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw176","Ti2Original Raw176",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw177","Ti2Original Raw177",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw178","Ti2Original Raw178",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw179","Ti2Original Raw179",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw180","Ti2Original Raw180",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw181","Ti2Original Raw181",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw182","Ti2Original Raw182",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw183","Ti2Original Raw183",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw184","Ti2Original Raw184",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw185","Ti2Original Raw185",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw186","Ti2Original Raw186",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw187","Ti2Original Raw187",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw188","Ti2Original Raw188",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw189","Ti2Original Raw189",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw190","Ti2Original Raw190",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw191","Ti2Original Raw191",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw192","Ti2Original Raw192",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw193","Ti2Original Raw193",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw194","Ti2Original Raw194",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw195","Ti2Original Raw195",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw196","Ti2Original Raw196",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw197","Ti2Original Raw197",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw198","Ti2Original Raw198",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw199","Ti2Original Raw199",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw200","Ti2Original Raw200",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw201","Ti2Original Raw201",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw202","Ti2Original Raw202",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw203","Ti2Original Raw203",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw204","Ti2Original Raw204",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw205","Ti2Original Raw205",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw206","Ti2Original Raw206",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw207","Ti2Original Raw207",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw208","Ti2Original Raw208",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw209","Ti2Original Raw209",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw210","Ti2Original Raw210",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw211","Ti2Original Raw211",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw212","Ti2Original Raw212",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw213","Ti2Original Raw213",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw214","Ti2Original Raw214",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw215","Ti2Original Raw215",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw216","Ti2Original Raw216",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw217","Ti2Original Raw217",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw218","Ti2Original Raw218",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw219","Ti2Original Raw219",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw220","Ti2Original Raw220",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw221","Ti2Original Raw221",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw222","Ti2Original Raw222",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw223","Ti2Original Raw223",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw224","Ti2Original Raw224",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw225","Ti2Original Raw225",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw226","Ti2Original Raw226",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw227","Ti2Original Raw227",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw228","Ti2Original Raw228",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw229","Ti2Original Raw229",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw230","Ti2Original Raw230",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw231","Ti2Original Raw231",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw232","Ti2Original Raw232",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw233","Ti2Original Raw233",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw234","Ti2Original Raw234",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw235","Ti2Original Raw235",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw236","Ti2Original Raw236",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw237","Ti2Original Raw237",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw238","Ti2Original Raw238",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw239","Ti2Original Raw239",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw240","Ti2Original Raw240",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw241","Ti2Original Raw241",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw242","Ti2Original Raw242",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw243","Ti2Original Raw243",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw244","Ti2Original Raw244",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw245","Ti2Original Raw245",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw246","Ti2Original Raw246",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw247","Ti2Original Raw247",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw248","Ti2Original Raw248",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw249","Ti2Original Raw249",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw250","Ti2Original Raw250",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw251","Ti2Original Raw251",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw252","Ti2Original Raw252",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw253","Ti2Original Raw253",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw254","Ti2Original Raw254",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw255","Ti2Original Raw255",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw256","Ti2Original Raw256",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw257","Ti2Original Raw257",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw258","Ti2Original Raw258",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw259","Ti2Original Raw259",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw260","Ti2Original Raw260",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw261","Ti2Original Raw261",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw262","Ti2Original Raw262",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw263","Ti2Original Raw263",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw264","Ti2Original Raw264",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw265","Ti2Original Raw265",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw266","Ti2Original Raw266",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw267","Ti2Original Raw267",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw268","Ti2Original Raw268",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw269","Ti2Original Raw269",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw270","Ti2Original Raw270",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw271","Ti2Original Raw271",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw272","Ti2Original Raw272",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw273","Ti2Original Raw273",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw274","Ti2Original Raw274",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw275","Ti2Original Raw275",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw276","Ti2Original Raw276",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw277","Ti2Original Raw277",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw278","Ti2Original Raw278",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw279","Ti2Original Raw279",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw280","Ti2Original Raw280",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw281","Ti2Original Raw281",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw282","Ti2Original Raw282",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw283","Ti2Original Raw283",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw284","Ti2Original Raw284",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw285","Ti2Original Raw285",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw286","Ti2Original Raw286",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw287","Ti2Original Raw287",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw288","Ti2Original Raw288",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw289","Ti2Original Raw289",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw290","Ti2Original Raw290",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw291","Ti2Original Raw291",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw292","Ti2Original Raw292",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw293","Ti2Original Raw293",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw294","Ti2Original Raw294",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw295","Ti2Original Raw295",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw296","Ti2Original Raw296",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw297","Ti2Original Raw297",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw298","Ti2Original Raw298",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw299","Ti2Original Raw299",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw300","Ti2Original Raw300",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw301","Ti2Original Raw301",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw302","Ti2Original Raw302",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw303","Ti2Original Raw303",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw304","Ti2Original Raw304",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw305","Ti2Original Raw305",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw306","Ti2Original Raw306",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw307","Ti2Original Raw307",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw308","Ti2Original Raw308",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw309","Ti2Original Raw309",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw310","Ti2Original Raw310",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw311","Ti2Original Raw311",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw312","Ti2Original Raw312",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw313","Ti2Original Raw313",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw314","Ti2Original Raw314",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw315","Ti2Original Raw315",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw316","Ti2Original Raw316",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw317","Ti2Original Raw317",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw318","Ti2Original Raw318",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw319","Ti2Original Raw319",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw320","Ti2Original Raw320",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw321","Ti2Original Raw321",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw322","Ti2Original Raw322",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw323","Ti2Original Raw323",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw324","Ti2Original Raw324",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw325","Ti2Original Raw325",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw326","Ti2Original Raw326",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw327","Ti2Original Raw327",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw328","Ti2Original Raw328",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw329","Ti2Original Raw329",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw330","Ti2Original Raw330",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw331","Ti2Original Raw331",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw332","Ti2Original Raw332",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw333","Ti2Original Raw333",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw334","Ti2Original Raw334",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw335","Ti2Original Raw335",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw336","Ti2Original Raw336",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw337","Ti2Original Raw337",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw338","Ti2Original Raw338",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw339","Ti2Original Raw339",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw340","Ti2Original Raw340",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw341","Ti2Original Raw341",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw342","Ti2Original Raw342",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw343","Ti2Original Raw343",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw344","Ti2Original Raw344",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw345","Ti2Original Raw345",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw346","Ti2Original Raw346",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw347","Ti2Original Raw347",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw348","Ti2Original Raw348",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw349","Ti2Original Raw349",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw350","Ti2Original Raw350",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw351","Ti2Original Raw351",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw352","Ti2Original Raw352",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw353","Ti2Original Raw353",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw354","Ti2Original Raw354",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw355","Ti2Original Raw355",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw356","Ti2Original Raw356",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw357","Ti2Original Raw357",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw358","Ti2Original Raw358",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw359","Ti2Original Raw359",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw360","Ti2Original Raw360",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw361","Ti2Original Raw361",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw362","Ti2Original Raw362",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw363","Ti2Original Raw363",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw364","Ti2Original Raw364",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw365","Ti2Original Raw365",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw366","Ti2Original Raw366",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw367","Ti2Original Raw367",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw368","Ti2Original Raw368",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw369","Ti2Original Raw369",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw370","Ti2Original Raw370",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw371","Ti2Original Raw371",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw372","Ti2Original Raw372",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw373","Ti2Original Raw373",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw374","Ti2Original Raw374",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw375","Ti2Original Raw375",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw376","Ti2Original Raw376",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw377","Ti2Original Raw377",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw378","Ti2Original Raw378",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw379","Ti2Original Raw379",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw380","Ti2Original Raw380",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw381","Ti2Original Raw381",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw382","Ti2Original Raw382",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw383","Ti2Original Raw383",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw384","Ti2Original Raw384",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw385","Ti2Original Raw385",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw386","Ti2Original Raw386",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw387","Ti2Original Raw387",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw388","Ti2Original Raw388",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw389","Ti2Original Raw389",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw390","Ti2Original Raw390",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw391","Ti2Original Raw391",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw392","Ti2Original Raw392",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw393","Ti2Original Raw393",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw394","Ti2Original Raw394",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw395","Ti2Original Raw395",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw396","Ti2Original Raw396",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw397","Ti2Original Raw397",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw398","Ti2Original Raw398",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw399","Ti2Original Raw399",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw400","Ti2Original Raw400",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw401","Ti2Original Raw401",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw402","Ti2Original Raw402",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw403","Ti2Original Raw403",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw404","Ti2Original Raw404",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw405","Ti2Original Raw405",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw406","Ti2Original Raw406",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw407","Ti2Original Raw407",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw408","Ti2Original Raw408",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw409","Ti2Original Raw409",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw410","Ti2Original Raw410",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw411","Ti2Original Raw411",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw412","Ti2Original Raw412",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw413","Ti2Original Raw413",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw414","Ti2Original Raw414",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw415","Ti2Original Raw415",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw416","Ti2Original Raw416",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw417","Ti2Original Raw417",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw418","Ti2Original Raw418",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw419","Ti2Original Raw419",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw420","Ti2Original Raw420",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw421","Ti2Original Raw421",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw422","Ti2Original Raw422",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw423","Ti2Original Raw423",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw424","Ti2Original Raw424",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw425","Ti2Original Raw425",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw426","Ti2Original Raw426",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw427","Ti2Original Raw427",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw428","Ti2Original Raw428",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw429","Ti2Original Raw429",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw430","Ti2Original Raw430",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw431","Ti2Original Raw431",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw432","Ti2Original Raw432",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw433","Ti2Original Raw433",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw434","Ti2Original Raw434",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw435","Ti2Original Raw435",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw436","Ti2Original Raw436",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw437","Ti2Original Raw437",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw438","Ti2Original Raw438",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw439","Ti2Original Raw439",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw440","Ti2Original Raw440",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw441","Ti2Original Raw441",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw442","Ti2Original Raw442",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw443","Ti2Original Raw443",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw444","Ti2Original Raw444",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw445","Ti2Original Raw445",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw446","Ti2Original Raw446",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw447","Ti2Original Raw447",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw448","Ti2Original Raw448",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw449","Ti2Original Raw449",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw450","Ti2Original Raw450",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw451","Ti2Original Raw451",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw452","Ti2Original Raw452",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw453","Ti2Original Raw453",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw454","Ti2Original Raw454",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw455","Ti2Original Raw455",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw456","Ti2Original Raw456",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw457","Ti2Original Raw457",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw458","Ti2Original Raw458",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw459","Ti2Original Raw459",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw460","Ti2Original Raw460",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw461","Ti2Original Raw461",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw462","Ti2Original Raw462",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw463","Ti2Original Raw463",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw464","Ti2Original Raw464",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw465","Ti2Original Raw465",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw466","Ti2Original Raw466",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw467","Ti2Original Raw467",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw468","Ti2Original Raw468",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw469","Ti2Original Raw469",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw470","Ti2Original Raw470",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw471","Ti2Original Raw471",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw472","Ti2Original Raw472",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw473","Ti2Original Raw473",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw474","Ti2Original Raw474",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw475","Ti2Original Raw475",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw476","Ti2Original Raw476",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw477","Ti2Original Raw477",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw478","Ti2Original Raw478",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw479","Ti2Original Raw479",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw480","Ti2Original Raw480",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw481","Ti2Original Raw481",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw482","Ti2Original Raw482",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw483","Ti2Original Raw483",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw484","Ti2Original Raw484",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw485","Ti2Original Raw485",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw486","Ti2Original Raw486",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw487","Ti2Original Raw487",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw488","Ti2Original Raw488",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw489","Ti2Original Raw489",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw490","Ti2Original Raw490",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw491","Ti2Original Raw491",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw492","Ti2Original Raw492",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw493","Ti2Original Raw493",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw494","Ti2Original Raw494",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw495","Ti2Original Raw495",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw496","Ti2Original Raw496",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw497","Ti2Original Raw497",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw498","Ti2Original Raw498",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw499","Ti2Original Raw499",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw500","Ti2Original Raw500",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw501","Ti2Original Raw501",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw502","Ti2Original Raw502",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw503","Ti2Original Raw503",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw504","Ti2Original Raw504",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw505","Ti2Original Raw505",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw506","Ti2Original Raw506",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw507","Ti2Original Raw507",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw508","Ti2Original Raw508",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw509","Ti2Original Raw509",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw510","Ti2Original Raw510",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OriginalRaw511","Ti2Original Raw511",0,127,0,"");p.automatable=false;plugin.addParam(p);}
 }
 template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.gain=static_cast<std::decay_t<decltype(patch.gain)>>(read(0)*0.01);
@@ -6645,14 +7160,6 @@ template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.effects.reverbSize=static_cast<std::decay_t<decltype(patch.effects.reverbSize)>>(read(183)*0.01);
     patch.effects.reverbDamping=static_cast<std::decay_t<decltype(patch.effects.reverbDamping)>>(read(184)*0.01);
     patch.effects.reverbMix=static_cast<std::decay_t<decltype(patch.effects.reverbMix)>>(read(185)*0.01);
-    patch.amplitude.attack=static_cast<std::decay_t<decltype(patch.amplitude.attack)>>(read(186)*0.001);
-    patch.amplitude.decay=static_cast<std::decay_t<decltype(patch.amplitude.decay)>>(read(187)*0.001);
-    patch.amplitude.sustain=static_cast<std::decay_t<decltype(patch.amplitude.sustain)>>(read(188)*0.01);
-    patch.amplitude.release=static_cast<std::decay_t<decltype(patch.amplitude.release)>>(read(189)*0.001);
-    patch.filterEnvelope.attack=static_cast<std::decay_t<decltype(patch.filterEnvelope.attack)>>(read(190)*0.001);
-    patch.filterEnvelope.decay=static_cast<std::decay_t<decltype(patch.filterEnvelope.decay)>>(read(191)*0.001);
-    patch.filterEnvelope.sustain=static_cast<std::decay_t<decltype(patch.filterEnvelope.sustain)>>(read(192)*0.01);
-    patch.filterEnvelope.release=static_cast<std::decay_t<decltype(patch.filterEnvelope.release)>>(read(193)*0.001);
     patch.modulationEnvelopes[0].attack=static_cast<std::decay_t<decltype(patch.modulationEnvelopes[0].attack)>>(read(194)*0.001);
     patch.modulationEnvelopes[0].decay=static_cast<std::decay_t<decltype(patch.modulationEnvelopes[0].decay)>>(read(195)*0.001);
     patch.modulationEnvelopes[0].sustain=static_cast<std::decay_t<decltype(patch.modulationEnvelopes[0].sustain)>>(read(196)*0.01);
@@ -7001,6 +7508,529 @@ template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.ti2ControlSmoothMode=static_cast<std::decay_t<decltype(patch.ti2ControlSmoothMode)>>(read(5924)*1);
     patch.ti2PatchVolumeControls=static_cast<std::decay_t<decltype(patch.ti2PatchVolumeControls)>>(read(5925)*1);
     patch.ti2PatchVolumeRaw=static_cast<std::decay_t<decltype(patch.ti2PatchVolumeRaw)>>(read(5926)*1);
+    patch.ti2OriginalParameters.present=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.present)>>(read(5927)*1);
+    patch.ti2OriginalParameters.values[0]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[0])>>(read(5928)*1);
+    patch.ti2OriginalParameters.values[1]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[1])>>(read(5929)*1);
+    patch.ti2OriginalParameters.values[2]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[2])>>(read(5930)*1);
+    patch.ti2OriginalParameters.values[3]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[3])>>(read(5931)*1);
+    patch.ti2OriginalParameters.values[4]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[4])>>(read(5932)*1);
+    patch.ti2OriginalParameters.values[5]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[5])>>(read(5933)*1);
+    patch.ti2OriginalParameters.values[6]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[6])>>(read(5934)*1);
+    patch.ti2OriginalParameters.values[7]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[7])>>(read(5935)*1);
+    patch.ti2OriginalParameters.values[8]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[8])>>(read(5936)*1);
+    patch.ti2OriginalParameters.values[9]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[9])>>(read(5937)*1);
+    patch.ti2OriginalParameters.values[10]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[10])>>(read(5938)*1);
+    patch.ti2OriginalParameters.values[11]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[11])>>(read(5939)*1);
+    patch.ti2OriginalParameters.values[12]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[12])>>(read(5940)*1);
+    patch.ti2OriginalParameters.values[13]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[13])>>(read(5941)*1);
+    patch.ti2OriginalParameters.values[14]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[14])>>(read(5942)*1);
+    patch.ti2OriginalParameters.values[15]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[15])>>(read(5943)*1);
+    patch.ti2OriginalParameters.values[16]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[16])>>(read(5944)*1);
+    patch.ti2OriginalParameters.values[17]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[17])>>(read(5945)*1);
+    patch.ti2OriginalParameters.values[18]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[18])>>(read(5946)*1);
+    patch.ti2OriginalParameters.values[19]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[19])>>(read(5947)*1);
+    patch.ti2OriginalParameters.values[20]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[20])>>(read(5948)*1);
+    patch.ti2OriginalParameters.values[21]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[21])>>(read(5949)*1);
+    patch.ti2OriginalParameters.values[22]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[22])>>(read(5950)*1);
+    patch.ti2OriginalParameters.values[23]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[23])>>(read(5951)*1);
+    patch.ti2OriginalParameters.values[24]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[24])>>(read(5952)*1);
+    patch.ti2OriginalParameters.values[25]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[25])>>(read(5953)*1);
+    patch.ti2OriginalParameters.values[26]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[26])>>(read(5954)*1);
+    patch.ti2OriginalParameters.values[27]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[27])>>(read(5955)*1);
+    patch.ti2OriginalParameters.values[28]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[28])>>(read(5956)*1);
+    patch.ti2OriginalParameters.values[29]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[29])>>(read(5957)*1);
+    patch.ti2OriginalParameters.values[30]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[30])>>(read(5958)*1);
+    patch.ti2OriginalParameters.values[31]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[31])>>(read(5959)*1);
+    patch.ti2OriginalParameters.values[32]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[32])>>(read(5960)*1);
+    patch.ti2OriginalParameters.values[33]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[33])>>(read(5961)*1);
+    patch.ti2OriginalParameters.values[34]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[34])>>(read(5962)*1);
+    patch.ti2OriginalParameters.values[35]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[35])>>(read(5963)*1);
+    patch.ti2OriginalParameters.values[36]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[36])>>(read(5964)*1);
+    patch.ti2OriginalParameters.values[37]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[37])>>(read(5965)*1);
+    patch.ti2OriginalParameters.values[38]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[38])>>(read(5966)*1);
+    patch.ti2OriginalParameters.values[39]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[39])>>(read(5967)*1);
+    patch.ti2OriginalParameters.values[40]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[40])>>(read(5968)*1);
+    patch.ti2OriginalParameters.values[41]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[41])>>(read(5969)*1);
+    patch.ti2OriginalParameters.values[42]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[42])>>(read(5970)*1);
+    patch.ti2OriginalParameters.values[43]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[43])>>(read(5971)*1);
+    patch.ti2OriginalParameters.values[44]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[44])>>(read(5972)*1);
+    patch.ti2OriginalParameters.values[45]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[45])>>(read(5973)*1);
+    patch.ti2OriginalParameters.values[46]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[46])>>(read(5974)*1);
+    patch.ti2OriginalParameters.values[47]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[47])>>(read(5975)*1);
+    patch.ti2OriginalParameters.values[48]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[48])>>(read(5976)*1);
+    patch.ti2OriginalParameters.values[49]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[49])>>(read(5977)*1);
+    patch.ti2OriginalParameters.values[50]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[50])>>(read(5978)*1);
+    patch.ti2OriginalParameters.values[51]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[51])>>(read(5979)*1);
+    patch.ti2OriginalParameters.values[52]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[52])>>(read(5980)*1);
+    patch.ti2OriginalParameters.values[53]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[53])>>(read(5981)*1);
+    patch.ti2OriginalParameters.values[54]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[54])>>(read(5982)*1);
+    patch.ti2OriginalParameters.values[55]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[55])>>(read(5983)*1);
+    patch.ti2OriginalParameters.values[56]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[56])>>(read(5984)*1);
+    patch.ti2OriginalParameters.values[57]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[57])>>(read(5985)*1);
+    patch.ti2OriginalParameters.values[58]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[58])>>(read(5986)*1);
+    patch.ti2OriginalParameters.values[59]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[59])>>(read(5987)*1);
+    patch.ti2OriginalParameters.values[60]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[60])>>(read(5988)*1);
+    patch.ti2OriginalParameters.values[61]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[61])>>(read(5989)*1);
+    patch.ti2OriginalParameters.values[62]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[62])>>(read(5990)*1);
+    patch.ti2OriginalParameters.values[63]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[63])>>(read(5991)*1);
+    patch.ti2OriginalParameters.values[64]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[64])>>(read(5992)*1);
+    patch.ti2OriginalParameters.values[65]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[65])>>(read(5993)*1);
+    patch.ti2OriginalParameters.values[66]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[66])>>(read(5994)*1);
+    patch.ti2OriginalParameters.values[67]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[67])>>(read(5995)*1);
+    patch.ti2OriginalParameters.values[68]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[68])>>(read(5996)*1);
+    patch.ti2OriginalParameters.values[69]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[69])>>(read(5997)*1);
+    patch.ti2OriginalParameters.values[70]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[70])>>(read(5998)*1);
+    patch.ti2OriginalParameters.values[71]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[71])>>(read(5999)*1);
+    patch.ti2OriginalParameters.values[72]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[72])>>(read(6000)*1);
+    patch.ti2OriginalParameters.values[73]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[73])>>(read(6001)*1);
+    patch.ti2OriginalParameters.values[74]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[74])>>(read(6002)*1);
+    patch.ti2OriginalParameters.values[75]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[75])>>(read(6003)*1);
+    patch.ti2OriginalParameters.values[76]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[76])>>(read(6004)*1);
+    patch.ti2OriginalParameters.values[77]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[77])>>(read(6005)*1);
+    patch.ti2OriginalParameters.values[78]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[78])>>(read(6006)*1);
+    patch.ti2OriginalParameters.values[79]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[79])>>(read(6007)*1);
+    patch.ti2OriginalParameters.values[80]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[80])>>(read(6008)*1);
+    patch.ti2OriginalParameters.values[81]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[81])>>(read(6009)*1);
+    patch.ti2OriginalParameters.values[82]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[82])>>(read(6010)*1);
+    patch.ti2OriginalParameters.values[83]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[83])>>(read(6011)*1);
+    patch.ti2OriginalParameters.values[84]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[84])>>(read(6012)*1);
+    patch.ti2OriginalParameters.values[85]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[85])>>(read(6013)*1);
+    patch.ti2OriginalParameters.values[86]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[86])>>(read(6014)*1);
+    patch.ti2OriginalParameters.values[87]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[87])>>(read(6015)*1);
+    patch.ti2OriginalParameters.values[88]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[88])>>(read(6016)*1);
+    patch.ti2OriginalParameters.values[89]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[89])>>(read(6017)*1);
+    patch.ti2OriginalParameters.values[90]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[90])>>(read(6018)*1);
+    patch.ti2OriginalParameters.values[91]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[91])>>(read(6019)*1);
+    patch.ti2OriginalParameters.values[92]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[92])>>(read(6020)*1);
+    patch.ti2OriginalParameters.values[93]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[93])>>(read(6021)*1);
+    patch.ti2OriginalParameters.values[94]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[94])>>(read(6022)*1);
+    patch.ti2OriginalParameters.values[95]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[95])>>(read(6023)*1);
+    patch.ti2OriginalParameters.values[96]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[96])>>(read(6024)*1);
+    patch.ti2OriginalParameters.values[97]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[97])>>(read(6025)*1);
+    patch.ti2OriginalParameters.values[98]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[98])>>(read(6026)*1);
+    patch.ti2OriginalParameters.values[99]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[99])>>(read(6027)*1);
+    patch.ti2OriginalParameters.values[100]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[100])>>(read(6028)*1);
+    patch.ti2OriginalParameters.values[101]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[101])>>(read(6029)*1);
+    patch.ti2OriginalParameters.values[102]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[102])>>(read(6030)*1);
+    patch.ti2OriginalParameters.values[103]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[103])>>(read(6031)*1);
+    patch.ti2OriginalParameters.values[104]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[104])>>(read(6032)*1);
+    patch.ti2OriginalParameters.values[105]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[105])>>(read(6033)*1);
+    patch.ti2OriginalParameters.values[106]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[106])>>(read(6034)*1);
+    patch.ti2OriginalParameters.values[107]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[107])>>(read(6035)*1);
+    patch.ti2OriginalParameters.values[108]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[108])>>(read(6036)*1);
+    patch.ti2OriginalParameters.values[109]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[109])>>(read(6037)*1);
+    patch.ti2OriginalParameters.values[110]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[110])>>(read(6038)*1);
+    patch.ti2OriginalParameters.values[111]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[111])>>(read(6039)*1);
+    patch.ti2OriginalParameters.values[112]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[112])>>(read(6040)*1);
+    patch.ti2OriginalParameters.values[113]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[113])>>(read(6041)*1);
+    patch.ti2OriginalParameters.values[114]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[114])>>(read(6042)*1);
+    patch.ti2OriginalParameters.values[115]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[115])>>(read(6043)*1);
+    patch.ti2OriginalParameters.values[116]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[116])>>(read(6044)*1);
+    patch.ti2OriginalParameters.values[117]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[117])>>(read(6045)*1);
+    patch.ti2OriginalParameters.values[118]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[118])>>(read(6046)*1);
+    patch.ti2OriginalParameters.values[119]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[119])>>(read(6047)*1);
+    patch.ti2OriginalParameters.values[120]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[120])>>(read(6048)*1);
+    patch.ti2OriginalParameters.values[121]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[121])>>(read(6049)*1);
+    patch.ti2OriginalParameters.values[122]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[122])>>(read(6050)*1);
+    patch.ti2OriginalParameters.values[123]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[123])>>(read(6051)*1);
+    patch.ti2OriginalParameters.values[124]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[124])>>(read(6052)*1);
+    patch.ti2OriginalParameters.values[125]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[125])>>(read(6053)*1);
+    patch.ti2OriginalParameters.values[126]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[126])>>(read(6054)*1);
+    patch.ti2OriginalParameters.values[127]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[127])>>(read(6055)*1);
+    patch.ti2OriginalParameters.values[128]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[128])>>(read(6056)*1);
+    patch.ti2OriginalParameters.values[129]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[129])>>(read(6057)*1);
+    patch.ti2OriginalParameters.values[130]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[130])>>(read(6058)*1);
+    patch.ti2OriginalParameters.values[131]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[131])>>(read(6059)*1);
+    patch.ti2OriginalParameters.values[132]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[132])>>(read(6060)*1);
+    patch.ti2OriginalParameters.values[133]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[133])>>(read(6061)*1);
+    patch.ti2OriginalParameters.values[134]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[134])>>(read(6062)*1);
+    patch.ti2OriginalParameters.values[135]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[135])>>(read(6063)*1);
+    patch.ti2OriginalParameters.values[136]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[136])>>(read(6064)*1);
+    patch.ti2OriginalParameters.values[137]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[137])>>(read(6065)*1);
+    patch.ti2OriginalParameters.values[138]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[138])>>(read(6066)*1);
+    patch.ti2OriginalParameters.values[139]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[139])>>(read(6067)*1);
+    patch.ti2OriginalParameters.values[140]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[140])>>(read(6068)*1);
+    patch.ti2OriginalParameters.values[141]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[141])>>(read(6069)*1);
+    patch.ti2OriginalParameters.values[142]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[142])>>(read(6070)*1);
+    patch.ti2OriginalParameters.values[143]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[143])>>(read(6071)*1);
+    patch.ti2OriginalParameters.values[144]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[144])>>(read(6072)*1);
+    patch.ti2OriginalParameters.values[145]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[145])>>(read(6073)*1);
+    patch.ti2OriginalParameters.values[146]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[146])>>(read(6074)*1);
+    patch.ti2OriginalParameters.values[147]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[147])>>(read(6075)*1);
+    patch.ti2OriginalParameters.values[148]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[148])>>(read(6076)*1);
+    patch.ti2OriginalParameters.values[149]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[149])>>(read(6077)*1);
+    patch.ti2OriginalParameters.values[150]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[150])>>(read(6078)*1);
+    patch.ti2OriginalParameters.values[151]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[151])>>(read(6079)*1);
+    patch.ti2OriginalParameters.values[152]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[152])>>(read(6080)*1);
+    patch.ti2OriginalParameters.values[153]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[153])>>(read(6081)*1);
+    patch.ti2OriginalParameters.values[154]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[154])>>(read(6082)*1);
+    patch.ti2OriginalParameters.values[155]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[155])>>(read(6083)*1);
+    patch.ti2OriginalParameters.values[156]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[156])>>(read(6084)*1);
+    patch.ti2OriginalParameters.values[157]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[157])>>(read(6085)*1);
+    patch.ti2OriginalParameters.values[158]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[158])>>(read(6086)*1);
+    patch.ti2OriginalParameters.values[159]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[159])>>(read(6087)*1);
+    patch.ti2OriginalParameters.values[160]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[160])>>(read(6088)*1);
+    patch.ti2OriginalParameters.values[161]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[161])>>(read(6089)*1);
+    patch.ti2OriginalParameters.values[162]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[162])>>(read(6090)*1);
+    patch.ti2OriginalParameters.values[163]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[163])>>(read(6091)*1);
+    patch.ti2OriginalParameters.values[164]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[164])>>(read(6092)*1);
+    patch.ti2OriginalParameters.values[165]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[165])>>(read(6093)*1);
+    patch.ti2OriginalParameters.values[166]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[166])>>(read(6094)*1);
+    patch.ti2OriginalParameters.values[167]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[167])>>(read(6095)*1);
+    patch.ti2OriginalParameters.values[168]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[168])>>(read(6096)*1);
+    patch.ti2OriginalParameters.values[169]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[169])>>(read(6097)*1);
+    patch.ti2OriginalParameters.values[170]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[170])>>(read(6098)*1);
+    patch.ti2OriginalParameters.values[171]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[171])>>(read(6099)*1);
+    patch.ti2OriginalParameters.values[172]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[172])>>(read(6100)*1);
+    patch.ti2OriginalParameters.values[173]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[173])>>(read(6101)*1);
+    patch.ti2OriginalParameters.values[174]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[174])>>(read(6102)*1);
+    patch.ti2OriginalParameters.values[175]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[175])>>(read(6103)*1);
+    patch.ti2OriginalParameters.values[176]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[176])>>(read(6104)*1);
+    patch.ti2OriginalParameters.values[177]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[177])>>(read(6105)*1);
+    patch.ti2OriginalParameters.values[178]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[178])>>(read(6106)*1);
+    patch.ti2OriginalParameters.values[179]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[179])>>(read(6107)*1);
+    patch.ti2OriginalParameters.values[180]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[180])>>(read(6108)*1);
+    patch.ti2OriginalParameters.values[181]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[181])>>(read(6109)*1);
+    patch.ti2OriginalParameters.values[182]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[182])>>(read(6110)*1);
+    patch.ti2OriginalParameters.values[183]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[183])>>(read(6111)*1);
+    patch.ti2OriginalParameters.values[184]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[184])>>(read(6112)*1);
+    patch.ti2OriginalParameters.values[185]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[185])>>(read(6113)*1);
+    patch.ti2OriginalParameters.values[186]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[186])>>(read(6114)*1);
+    patch.ti2OriginalParameters.values[187]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[187])>>(read(6115)*1);
+    patch.ti2OriginalParameters.values[188]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[188])>>(read(6116)*1);
+    patch.ti2OriginalParameters.values[189]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[189])>>(read(6117)*1);
+    patch.ti2OriginalParameters.values[190]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[190])>>(read(6118)*1);
+    patch.ti2OriginalParameters.values[191]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[191])>>(read(6119)*1);
+    patch.ti2OriginalParameters.values[192]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[192])>>(read(6120)*1);
+    patch.ti2OriginalParameters.values[193]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[193])>>(read(6121)*1);
+    patch.ti2OriginalParameters.values[194]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[194])>>(read(6122)*1);
+    patch.ti2OriginalParameters.values[195]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[195])>>(read(6123)*1);
+    patch.ti2OriginalParameters.values[196]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[196])>>(read(6124)*1);
+    patch.ti2OriginalParameters.values[197]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[197])>>(read(6125)*1);
+    patch.ti2OriginalParameters.values[198]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[198])>>(read(6126)*1);
+    patch.ti2OriginalParameters.values[199]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[199])>>(read(6127)*1);
+    patch.ti2OriginalParameters.values[200]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[200])>>(read(6128)*1);
+    patch.ti2OriginalParameters.values[201]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[201])>>(read(6129)*1);
+    patch.ti2OriginalParameters.values[202]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[202])>>(read(6130)*1);
+    patch.ti2OriginalParameters.values[203]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[203])>>(read(6131)*1);
+    patch.ti2OriginalParameters.values[204]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[204])>>(read(6132)*1);
+    patch.ti2OriginalParameters.values[205]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[205])>>(read(6133)*1);
+    patch.ti2OriginalParameters.values[206]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[206])>>(read(6134)*1);
+    patch.ti2OriginalParameters.values[207]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[207])>>(read(6135)*1);
+    patch.ti2OriginalParameters.values[208]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[208])>>(read(6136)*1);
+    patch.ti2OriginalParameters.values[209]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[209])>>(read(6137)*1);
+    patch.ti2OriginalParameters.values[210]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[210])>>(read(6138)*1);
+    patch.ti2OriginalParameters.values[211]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[211])>>(read(6139)*1);
+    patch.ti2OriginalParameters.values[212]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[212])>>(read(6140)*1);
+    patch.ti2OriginalParameters.values[213]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[213])>>(read(6141)*1);
+    patch.ti2OriginalParameters.values[214]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[214])>>(read(6142)*1);
+    patch.ti2OriginalParameters.values[215]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[215])>>(read(6143)*1);
+    patch.ti2OriginalParameters.values[216]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[216])>>(read(6144)*1);
+    patch.ti2OriginalParameters.values[217]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[217])>>(read(6145)*1);
+    patch.ti2OriginalParameters.values[218]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[218])>>(read(6146)*1);
+    patch.ti2OriginalParameters.values[219]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[219])>>(read(6147)*1);
+    patch.ti2OriginalParameters.values[220]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[220])>>(read(6148)*1);
+    patch.ti2OriginalParameters.values[221]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[221])>>(read(6149)*1);
+    patch.ti2OriginalParameters.values[222]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[222])>>(read(6150)*1);
+    patch.ti2OriginalParameters.values[223]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[223])>>(read(6151)*1);
+    patch.ti2OriginalParameters.values[224]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[224])>>(read(6152)*1);
+    patch.ti2OriginalParameters.values[225]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[225])>>(read(6153)*1);
+    patch.ti2OriginalParameters.values[226]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[226])>>(read(6154)*1);
+    patch.ti2OriginalParameters.values[227]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[227])>>(read(6155)*1);
+    patch.ti2OriginalParameters.values[228]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[228])>>(read(6156)*1);
+    patch.ti2OriginalParameters.values[229]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[229])>>(read(6157)*1);
+    patch.ti2OriginalParameters.values[230]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[230])>>(read(6158)*1);
+    patch.ti2OriginalParameters.values[231]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[231])>>(read(6159)*1);
+    patch.ti2OriginalParameters.values[232]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[232])>>(read(6160)*1);
+    patch.ti2OriginalParameters.values[233]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[233])>>(read(6161)*1);
+    patch.ti2OriginalParameters.values[234]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[234])>>(read(6162)*1);
+    patch.ti2OriginalParameters.values[235]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[235])>>(read(6163)*1);
+    patch.ti2OriginalParameters.values[236]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[236])>>(read(6164)*1);
+    patch.ti2OriginalParameters.values[237]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[237])>>(read(6165)*1);
+    patch.ti2OriginalParameters.values[238]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[238])>>(read(6166)*1);
+    patch.ti2OriginalParameters.values[239]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[239])>>(read(6167)*1);
+    patch.ti2OriginalParameters.values[240]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[240])>>(read(6168)*1);
+    patch.ti2OriginalParameters.values[241]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[241])>>(read(6169)*1);
+    patch.ti2OriginalParameters.values[242]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[242])>>(read(6170)*1);
+    patch.ti2OriginalParameters.values[243]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[243])>>(read(6171)*1);
+    patch.ti2OriginalParameters.values[244]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[244])>>(read(6172)*1);
+    patch.ti2OriginalParameters.values[245]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[245])>>(read(6173)*1);
+    patch.ti2OriginalParameters.values[246]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[246])>>(read(6174)*1);
+    patch.ti2OriginalParameters.values[247]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[247])>>(read(6175)*1);
+    patch.ti2OriginalParameters.values[248]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[248])>>(read(6176)*1);
+    patch.ti2OriginalParameters.values[249]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[249])>>(read(6177)*1);
+    patch.ti2OriginalParameters.values[250]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[250])>>(read(6178)*1);
+    patch.ti2OriginalParameters.values[251]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[251])>>(read(6179)*1);
+    patch.ti2OriginalParameters.values[252]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[252])>>(read(6180)*1);
+    patch.ti2OriginalParameters.values[253]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[253])>>(read(6181)*1);
+    patch.ti2OriginalParameters.values[254]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[254])>>(read(6182)*1);
+    patch.ti2OriginalParameters.values[255]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[255])>>(read(6183)*1);
+    patch.ti2OriginalParameters.values[256]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[256])>>(read(6184)*1);
+    patch.ti2OriginalParameters.values[257]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[257])>>(read(6185)*1);
+    patch.ti2OriginalParameters.values[258]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[258])>>(read(6186)*1);
+    patch.ti2OriginalParameters.values[259]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[259])>>(read(6187)*1);
+    patch.ti2OriginalParameters.values[260]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[260])>>(read(6188)*1);
+    patch.ti2OriginalParameters.values[261]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[261])>>(read(6189)*1);
+    patch.ti2OriginalParameters.values[262]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[262])>>(read(6190)*1);
+    patch.ti2OriginalParameters.values[263]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[263])>>(read(6191)*1);
+    patch.ti2OriginalParameters.values[264]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[264])>>(read(6192)*1);
+    patch.ti2OriginalParameters.values[265]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[265])>>(read(6193)*1);
+    patch.ti2OriginalParameters.values[266]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[266])>>(read(6194)*1);
+    patch.ti2OriginalParameters.values[267]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[267])>>(read(6195)*1);
+    patch.ti2OriginalParameters.values[268]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[268])>>(read(6196)*1);
+    patch.ti2OriginalParameters.values[269]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[269])>>(read(6197)*1);
+    patch.ti2OriginalParameters.values[270]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[270])>>(read(6198)*1);
+    patch.ti2OriginalParameters.values[271]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[271])>>(read(6199)*1);
+    patch.ti2OriginalParameters.values[272]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[272])>>(read(6200)*1);
+    patch.ti2OriginalParameters.values[273]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[273])>>(read(6201)*1);
+    patch.ti2OriginalParameters.values[274]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[274])>>(read(6202)*1);
+    patch.ti2OriginalParameters.values[275]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[275])>>(read(6203)*1);
+    patch.ti2OriginalParameters.values[276]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[276])>>(read(6204)*1);
+    patch.ti2OriginalParameters.values[277]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[277])>>(read(6205)*1);
+    patch.ti2OriginalParameters.values[278]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[278])>>(read(6206)*1);
+    patch.ti2OriginalParameters.values[279]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[279])>>(read(6207)*1);
+    patch.ti2OriginalParameters.values[280]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[280])>>(read(6208)*1);
+    patch.ti2OriginalParameters.values[281]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[281])>>(read(6209)*1);
+    patch.ti2OriginalParameters.values[282]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[282])>>(read(6210)*1);
+    patch.ti2OriginalParameters.values[283]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[283])>>(read(6211)*1);
+    patch.ti2OriginalParameters.values[284]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[284])>>(read(6212)*1);
+    patch.ti2OriginalParameters.values[285]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[285])>>(read(6213)*1);
+    patch.ti2OriginalParameters.values[286]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[286])>>(read(6214)*1);
+    patch.ti2OriginalParameters.values[287]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[287])>>(read(6215)*1);
+    patch.ti2OriginalParameters.values[288]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[288])>>(read(6216)*1);
+    patch.ti2OriginalParameters.values[289]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[289])>>(read(6217)*1);
+    patch.ti2OriginalParameters.values[290]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[290])>>(read(6218)*1);
+    patch.ti2OriginalParameters.values[291]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[291])>>(read(6219)*1);
+    patch.ti2OriginalParameters.values[292]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[292])>>(read(6220)*1);
+    patch.ti2OriginalParameters.values[293]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[293])>>(read(6221)*1);
+    patch.ti2OriginalParameters.values[294]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[294])>>(read(6222)*1);
+    patch.ti2OriginalParameters.values[295]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[295])>>(read(6223)*1);
+    patch.ti2OriginalParameters.values[296]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[296])>>(read(6224)*1);
+    patch.ti2OriginalParameters.values[297]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[297])>>(read(6225)*1);
+    patch.ti2OriginalParameters.values[298]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[298])>>(read(6226)*1);
+    patch.ti2OriginalParameters.values[299]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[299])>>(read(6227)*1);
+    patch.ti2OriginalParameters.values[300]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[300])>>(read(6228)*1);
+    patch.ti2OriginalParameters.values[301]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[301])>>(read(6229)*1);
+    patch.ti2OriginalParameters.values[302]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[302])>>(read(6230)*1);
+    patch.ti2OriginalParameters.values[303]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[303])>>(read(6231)*1);
+    patch.ti2OriginalParameters.values[304]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[304])>>(read(6232)*1);
+    patch.ti2OriginalParameters.values[305]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[305])>>(read(6233)*1);
+    patch.ti2OriginalParameters.values[306]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[306])>>(read(6234)*1);
+    patch.ti2OriginalParameters.values[307]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[307])>>(read(6235)*1);
+    patch.ti2OriginalParameters.values[308]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[308])>>(read(6236)*1);
+    patch.ti2OriginalParameters.values[309]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[309])>>(read(6237)*1);
+    patch.ti2OriginalParameters.values[310]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[310])>>(read(6238)*1);
+    patch.ti2OriginalParameters.values[311]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[311])>>(read(6239)*1);
+    patch.ti2OriginalParameters.values[312]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[312])>>(read(6240)*1);
+    patch.ti2OriginalParameters.values[313]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[313])>>(read(6241)*1);
+    patch.ti2OriginalParameters.values[314]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[314])>>(read(6242)*1);
+    patch.ti2OriginalParameters.values[315]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[315])>>(read(6243)*1);
+    patch.ti2OriginalParameters.values[316]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[316])>>(read(6244)*1);
+    patch.ti2OriginalParameters.values[317]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[317])>>(read(6245)*1);
+    patch.ti2OriginalParameters.values[318]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[318])>>(read(6246)*1);
+    patch.ti2OriginalParameters.values[319]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[319])>>(read(6247)*1);
+    patch.ti2OriginalParameters.values[320]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[320])>>(read(6248)*1);
+    patch.ti2OriginalParameters.values[321]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[321])>>(read(6249)*1);
+    patch.ti2OriginalParameters.values[322]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[322])>>(read(6250)*1);
+    patch.ti2OriginalParameters.values[323]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[323])>>(read(6251)*1);
+    patch.ti2OriginalParameters.values[324]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[324])>>(read(6252)*1);
+    patch.ti2OriginalParameters.values[325]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[325])>>(read(6253)*1);
+    patch.ti2OriginalParameters.values[326]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[326])>>(read(6254)*1);
+    patch.ti2OriginalParameters.values[327]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[327])>>(read(6255)*1);
+    patch.ti2OriginalParameters.values[328]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[328])>>(read(6256)*1);
+    patch.ti2OriginalParameters.values[329]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[329])>>(read(6257)*1);
+    patch.ti2OriginalParameters.values[330]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[330])>>(read(6258)*1);
+    patch.ti2OriginalParameters.values[331]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[331])>>(read(6259)*1);
+    patch.ti2OriginalParameters.values[332]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[332])>>(read(6260)*1);
+    patch.ti2OriginalParameters.values[333]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[333])>>(read(6261)*1);
+    patch.ti2OriginalParameters.values[334]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[334])>>(read(6262)*1);
+    patch.ti2OriginalParameters.values[335]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[335])>>(read(6263)*1);
+    patch.ti2OriginalParameters.values[336]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[336])>>(read(6264)*1);
+    patch.ti2OriginalParameters.values[337]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[337])>>(read(6265)*1);
+    patch.ti2OriginalParameters.values[338]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[338])>>(read(6266)*1);
+    patch.ti2OriginalParameters.values[339]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[339])>>(read(6267)*1);
+    patch.ti2OriginalParameters.values[340]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[340])>>(read(6268)*1);
+    patch.ti2OriginalParameters.values[341]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[341])>>(read(6269)*1);
+    patch.ti2OriginalParameters.values[342]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[342])>>(read(6270)*1);
+    patch.ti2OriginalParameters.values[343]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[343])>>(read(6271)*1);
+    patch.ti2OriginalParameters.values[344]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[344])>>(read(6272)*1);
+    patch.ti2OriginalParameters.values[345]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[345])>>(read(6273)*1);
+    patch.ti2OriginalParameters.values[346]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[346])>>(read(6274)*1);
+    patch.ti2OriginalParameters.values[347]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[347])>>(read(6275)*1);
+    patch.ti2OriginalParameters.values[348]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[348])>>(read(6276)*1);
+    patch.ti2OriginalParameters.values[349]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[349])>>(read(6277)*1);
+    patch.ti2OriginalParameters.values[350]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[350])>>(read(6278)*1);
+    patch.ti2OriginalParameters.values[351]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[351])>>(read(6279)*1);
+    patch.ti2OriginalParameters.values[352]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[352])>>(read(6280)*1);
+    patch.ti2OriginalParameters.values[353]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[353])>>(read(6281)*1);
+    patch.ti2OriginalParameters.values[354]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[354])>>(read(6282)*1);
+    patch.ti2OriginalParameters.values[355]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[355])>>(read(6283)*1);
+    patch.ti2OriginalParameters.values[356]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[356])>>(read(6284)*1);
+    patch.ti2OriginalParameters.values[357]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[357])>>(read(6285)*1);
+    patch.ti2OriginalParameters.values[358]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[358])>>(read(6286)*1);
+    patch.ti2OriginalParameters.values[359]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[359])>>(read(6287)*1);
+    patch.ti2OriginalParameters.values[360]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[360])>>(read(6288)*1);
+    patch.ti2OriginalParameters.values[361]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[361])>>(read(6289)*1);
+    patch.ti2OriginalParameters.values[362]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[362])>>(read(6290)*1);
+    patch.ti2OriginalParameters.values[363]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[363])>>(read(6291)*1);
+    patch.ti2OriginalParameters.values[364]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[364])>>(read(6292)*1);
+    patch.ti2OriginalParameters.values[365]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[365])>>(read(6293)*1);
+    patch.ti2OriginalParameters.values[366]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[366])>>(read(6294)*1);
+    patch.ti2OriginalParameters.values[367]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[367])>>(read(6295)*1);
+    patch.ti2OriginalParameters.values[368]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[368])>>(read(6296)*1);
+    patch.ti2OriginalParameters.values[369]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[369])>>(read(6297)*1);
+    patch.ti2OriginalParameters.values[370]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[370])>>(read(6298)*1);
+    patch.ti2OriginalParameters.values[371]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[371])>>(read(6299)*1);
+    patch.ti2OriginalParameters.values[372]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[372])>>(read(6300)*1);
+    patch.ti2OriginalParameters.values[373]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[373])>>(read(6301)*1);
+    patch.ti2OriginalParameters.values[374]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[374])>>(read(6302)*1);
+    patch.ti2OriginalParameters.values[375]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[375])>>(read(6303)*1);
+    patch.ti2OriginalParameters.values[376]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[376])>>(read(6304)*1);
+    patch.ti2OriginalParameters.values[377]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[377])>>(read(6305)*1);
+    patch.ti2OriginalParameters.values[378]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[378])>>(read(6306)*1);
+    patch.ti2OriginalParameters.values[379]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[379])>>(read(6307)*1);
+    patch.ti2OriginalParameters.values[380]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[380])>>(read(6308)*1);
+    patch.ti2OriginalParameters.values[381]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[381])>>(read(6309)*1);
+    patch.ti2OriginalParameters.values[382]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[382])>>(read(6310)*1);
+    patch.ti2OriginalParameters.values[383]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[383])>>(read(6311)*1);
+    patch.ti2OriginalParameters.values[384]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[384])>>(read(6312)*1);
+    patch.ti2OriginalParameters.values[385]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[385])>>(read(6313)*1);
+    patch.ti2OriginalParameters.values[386]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[386])>>(read(6314)*1);
+    patch.ti2OriginalParameters.values[387]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[387])>>(read(6315)*1);
+    patch.ti2OriginalParameters.values[388]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[388])>>(read(6316)*1);
+    patch.ti2OriginalParameters.values[389]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[389])>>(read(6317)*1);
+    patch.ti2OriginalParameters.values[390]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[390])>>(read(6318)*1);
+    patch.ti2OriginalParameters.values[391]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[391])>>(read(6319)*1);
+    patch.ti2OriginalParameters.values[392]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[392])>>(read(6320)*1);
+    patch.ti2OriginalParameters.values[393]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[393])>>(read(6321)*1);
+    patch.ti2OriginalParameters.values[394]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[394])>>(read(6322)*1);
+    patch.ti2OriginalParameters.values[395]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[395])>>(read(6323)*1);
+    patch.ti2OriginalParameters.values[396]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[396])>>(read(6324)*1);
+    patch.ti2OriginalParameters.values[397]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[397])>>(read(6325)*1);
+    patch.ti2OriginalParameters.values[398]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[398])>>(read(6326)*1);
+    patch.ti2OriginalParameters.values[399]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[399])>>(read(6327)*1);
+    patch.ti2OriginalParameters.values[400]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[400])>>(read(6328)*1);
+    patch.ti2OriginalParameters.values[401]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[401])>>(read(6329)*1);
+    patch.ti2OriginalParameters.values[402]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[402])>>(read(6330)*1);
+    patch.ti2OriginalParameters.values[403]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[403])>>(read(6331)*1);
+    patch.ti2OriginalParameters.values[404]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[404])>>(read(6332)*1);
+    patch.ti2OriginalParameters.values[405]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[405])>>(read(6333)*1);
+    patch.ti2OriginalParameters.values[406]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[406])>>(read(6334)*1);
+    patch.ti2OriginalParameters.values[407]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[407])>>(read(6335)*1);
+    patch.ti2OriginalParameters.values[408]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[408])>>(read(6336)*1);
+    patch.ti2OriginalParameters.values[409]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[409])>>(read(6337)*1);
+    patch.ti2OriginalParameters.values[410]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[410])>>(read(6338)*1);
+    patch.ti2OriginalParameters.values[411]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[411])>>(read(6339)*1);
+    patch.ti2OriginalParameters.values[412]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[412])>>(read(6340)*1);
+    patch.ti2OriginalParameters.values[413]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[413])>>(read(6341)*1);
+    patch.ti2OriginalParameters.values[414]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[414])>>(read(6342)*1);
+    patch.ti2OriginalParameters.values[415]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[415])>>(read(6343)*1);
+    patch.ti2OriginalParameters.values[416]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[416])>>(read(6344)*1);
+    patch.ti2OriginalParameters.values[417]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[417])>>(read(6345)*1);
+    patch.ti2OriginalParameters.values[418]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[418])>>(read(6346)*1);
+    patch.ti2OriginalParameters.values[419]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[419])>>(read(6347)*1);
+    patch.ti2OriginalParameters.values[420]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[420])>>(read(6348)*1);
+    patch.ti2OriginalParameters.values[421]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[421])>>(read(6349)*1);
+    patch.ti2OriginalParameters.values[422]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[422])>>(read(6350)*1);
+    patch.ti2OriginalParameters.values[423]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[423])>>(read(6351)*1);
+    patch.ti2OriginalParameters.values[424]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[424])>>(read(6352)*1);
+    patch.ti2OriginalParameters.values[425]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[425])>>(read(6353)*1);
+    patch.ti2OriginalParameters.values[426]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[426])>>(read(6354)*1);
+    patch.ti2OriginalParameters.values[427]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[427])>>(read(6355)*1);
+    patch.ti2OriginalParameters.values[428]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[428])>>(read(6356)*1);
+    patch.ti2OriginalParameters.values[429]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[429])>>(read(6357)*1);
+    patch.ti2OriginalParameters.values[430]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[430])>>(read(6358)*1);
+    patch.ti2OriginalParameters.values[431]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[431])>>(read(6359)*1);
+    patch.ti2OriginalParameters.values[432]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[432])>>(read(6360)*1);
+    patch.ti2OriginalParameters.values[433]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[433])>>(read(6361)*1);
+    patch.ti2OriginalParameters.values[434]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[434])>>(read(6362)*1);
+    patch.ti2OriginalParameters.values[435]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[435])>>(read(6363)*1);
+    patch.ti2OriginalParameters.values[436]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[436])>>(read(6364)*1);
+    patch.ti2OriginalParameters.values[437]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[437])>>(read(6365)*1);
+    patch.ti2OriginalParameters.values[438]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[438])>>(read(6366)*1);
+    patch.ti2OriginalParameters.values[439]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[439])>>(read(6367)*1);
+    patch.ti2OriginalParameters.values[440]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[440])>>(read(6368)*1);
+    patch.ti2OriginalParameters.values[441]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[441])>>(read(6369)*1);
+    patch.ti2OriginalParameters.values[442]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[442])>>(read(6370)*1);
+    patch.ti2OriginalParameters.values[443]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[443])>>(read(6371)*1);
+    patch.ti2OriginalParameters.values[444]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[444])>>(read(6372)*1);
+    patch.ti2OriginalParameters.values[445]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[445])>>(read(6373)*1);
+    patch.ti2OriginalParameters.values[446]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[446])>>(read(6374)*1);
+    patch.ti2OriginalParameters.values[447]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[447])>>(read(6375)*1);
+    patch.ti2OriginalParameters.values[448]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[448])>>(read(6376)*1);
+    patch.ti2OriginalParameters.values[449]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[449])>>(read(6377)*1);
+    patch.ti2OriginalParameters.values[450]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[450])>>(read(6378)*1);
+    patch.ti2OriginalParameters.values[451]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[451])>>(read(6379)*1);
+    patch.ti2OriginalParameters.values[452]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[452])>>(read(6380)*1);
+    patch.ti2OriginalParameters.values[453]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[453])>>(read(6381)*1);
+    patch.ti2OriginalParameters.values[454]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[454])>>(read(6382)*1);
+    patch.ti2OriginalParameters.values[455]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[455])>>(read(6383)*1);
+    patch.ti2OriginalParameters.values[456]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[456])>>(read(6384)*1);
+    patch.ti2OriginalParameters.values[457]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[457])>>(read(6385)*1);
+    patch.ti2OriginalParameters.values[458]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[458])>>(read(6386)*1);
+    patch.ti2OriginalParameters.values[459]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[459])>>(read(6387)*1);
+    patch.ti2OriginalParameters.values[460]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[460])>>(read(6388)*1);
+    patch.ti2OriginalParameters.values[461]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[461])>>(read(6389)*1);
+    patch.ti2OriginalParameters.values[462]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[462])>>(read(6390)*1);
+    patch.ti2OriginalParameters.values[463]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[463])>>(read(6391)*1);
+    patch.ti2OriginalParameters.values[464]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[464])>>(read(6392)*1);
+    patch.ti2OriginalParameters.values[465]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[465])>>(read(6393)*1);
+    patch.ti2OriginalParameters.values[466]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[466])>>(read(6394)*1);
+    patch.ti2OriginalParameters.values[467]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[467])>>(read(6395)*1);
+    patch.ti2OriginalParameters.values[468]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[468])>>(read(6396)*1);
+    patch.ti2OriginalParameters.values[469]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[469])>>(read(6397)*1);
+    patch.ti2OriginalParameters.values[470]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[470])>>(read(6398)*1);
+    patch.ti2OriginalParameters.values[471]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[471])>>(read(6399)*1);
+    patch.ti2OriginalParameters.values[472]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[472])>>(read(6400)*1);
+    patch.ti2OriginalParameters.values[473]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[473])>>(read(6401)*1);
+    patch.ti2OriginalParameters.values[474]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[474])>>(read(6402)*1);
+    patch.ti2OriginalParameters.values[475]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[475])>>(read(6403)*1);
+    patch.ti2OriginalParameters.values[476]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[476])>>(read(6404)*1);
+    patch.ti2OriginalParameters.values[477]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[477])>>(read(6405)*1);
+    patch.ti2OriginalParameters.values[478]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[478])>>(read(6406)*1);
+    patch.ti2OriginalParameters.values[479]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[479])>>(read(6407)*1);
+    patch.ti2OriginalParameters.values[480]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[480])>>(read(6408)*1);
+    patch.ti2OriginalParameters.values[481]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[481])>>(read(6409)*1);
+    patch.ti2OriginalParameters.values[482]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[482])>>(read(6410)*1);
+    patch.ti2OriginalParameters.values[483]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[483])>>(read(6411)*1);
+    patch.ti2OriginalParameters.values[484]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[484])>>(read(6412)*1);
+    patch.ti2OriginalParameters.values[485]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[485])>>(read(6413)*1);
+    patch.ti2OriginalParameters.values[486]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[486])>>(read(6414)*1);
+    patch.ti2OriginalParameters.values[487]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[487])>>(read(6415)*1);
+    patch.ti2OriginalParameters.values[488]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[488])>>(read(6416)*1);
+    patch.ti2OriginalParameters.values[489]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[489])>>(read(6417)*1);
+    patch.ti2OriginalParameters.values[490]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[490])>>(read(6418)*1);
+    patch.ti2OriginalParameters.values[491]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[491])>>(read(6419)*1);
+    patch.ti2OriginalParameters.values[492]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[492])>>(read(6420)*1);
+    patch.ti2OriginalParameters.values[493]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[493])>>(read(6421)*1);
+    patch.ti2OriginalParameters.values[494]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[494])>>(read(6422)*1);
+    patch.ti2OriginalParameters.values[495]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[495])>>(read(6423)*1);
+    patch.ti2OriginalParameters.values[496]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[496])>>(read(6424)*1);
+    patch.ti2OriginalParameters.values[497]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[497])>>(read(6425)*1);
+    patch.ti2OriginalParameters.values[498]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[498])>>(read(6426)*1);
+    patch.ti2OriginalParameters.values[499]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[499])>>(read(6427)*1);
+    patch.ti2OriginalParameters.values[500]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[500])>>(read(6428)*1);
+    patch.ti2OriginalParameters.values[501]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[501])>>(read(6429)*1);
+    patch.ti2OriginalParameters.values[502]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[502])>>(read(6430)*1);
+    patch.ti2OriginalParameters.values[503]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[503])>>(read(6431)*1);
+    patch.ti2OriginalParameters.values[504]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[504])>>(read(6432)*1);
+    patch.ti2OriginalParameters.values[505]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[505])>>(read(6433)*1);
+    patch.ti2OriginalParameters.values[506]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[506])>>(read(6434)*1);
+    patch.ti2OriginalParameters.values[507]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[507])>>(read(6435)*1);
+    patch.ti2OriginalParameters.values[508]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[508])>>(read(6436)*1);
+    patch.ti2OriginalParameters.values[509]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[509])>>(read(6437)*1);
+    patch.ti2OriginalParameters.values[510]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[510])>>(read(6438)*1);
+    patch.ti2OriginalParameters.values[511]=static_cast<std::decay_t<decltype(patch.ti2OriginalParameters.values[511])>>(read(6439)*1);
+    virion::ti2::setEnvelopeParameter(patch,true,0,unsigned(read(186)));
+    virion::ti2::setEnvelopeParameter(patch,true,1,unsigned(read(187)));
+    virion::ti2::setEnvelopeParameter(patch,true,2,unsigned(read(188)));
+    virion::ti2::setEnvelopeParameter(patch,true,4,unsigned(read(189)));
+    virion::ti2::setEnvelopeParameter(patch,false,0,unsigned(read(190)));
+    virion::ti2::setEnvelopeParameter(patch,false,1,unsigned(read(191)));
+    virion::ti2::setEnvelopeParameter(patch,false,2,unsigned(read(192)));
+    virion::ti2::setEnvelopeParameter(patch,false,4,unsigned(read(193)));
+    virion::ti2::setEnvelopeParameter(patch,true,3,patch.ti2AmplitudeControls[3]);
+    virion::ti2::setEnvelopeParameter(patch,false,3,patch.filterEnvelopeSlope);
 }
 inline int oscillator3ModeForPatch(const virion::Patch& patch) {
     if(patch.oscillator3Routing==virion::Oscillator3Routing::legacy)
@@ -7195,14 +8225,14 @@ inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     values[183]=float(double(patch.effects.reverbSize)/0.01);
     values[184]=float(double(patch.effects.reverbDamping)/0.01);
     values[185]=float(double(patch.effects.reverbMix)/0.01);
-    values[186]=float(double(patch.amplitude.attack)/0.001);
-    values[187]=float(double(patch.amplitude.decay)/0.001);
-    values[188]=float(double(patch.amplitude.sustain)/0.01);
-    values[189]=float(double(patch.amplitude.release)/0.001);
-    values[190]=float(double(patch.filterEnvelope.attack)/0.001);
-    values[191]=float(double(patch.filterEnvelope.decay)/0.001);
-    values[192]=float(double(patch.filterEnvelope.sustain)/0.01);
-    values[193]=float(double(patch.filterEnvelope.release)/0.001);
+    values[186]=float(virion::ti2::envelopeParameter(patch,true,0));
+    values[187]=float(virion::ti2::envelopeParameter(patch,true,1));
+    values[188]=float(virion::ti2::envelopeParameter(patch,true,2));
+    values[189]=float(virion::ti2::envelopeParameter(patch,true,4));
+    values[190]=float(virion::ti2::envelopeParameter(patch,false,0));
+    values[191]=float(virion::ti2::envelopeParameter(patch,false,1));
+    values[192]=float(virion::ti2::envelopeParameter(patch,false,2));
+    values[193]=float(virion::ti2::envelopeParameter(patch,false,4));
     values[194]=float(double(patch.modulationEnvelopes[0].attack)/0.001);
     values[195]=float(double(patch.modulationEnvelopes[0].decay)/0.001);
     values[196]=float(double(patch.modulationEnvelopes[0].sustain)/0.01);
@@ -12936,13 +13966,526 @@ inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     values[5924]=float(double(patch.ti2ControlSmoothMode)/1);
     values[5925]=float(double(patch.ti2PatchVolumeControls)/1);
     values[5926]=float(double(patch.ti2PatchVolumeRaw)/1);
+    values[5927]=float(double(patch.ti2OriginalParameters.present)/1);
+    values[5928]=float(double(patch.ti2OriginalParameters.values[0])/1);
+    values[5929]=float(double(patch.ti2OriginalParameters.values[1])/1);
+    values[5930]=float(double(patch.ti2OriginalParameters.values[2])/1);
+    values[5931]=float(double(patch.ti2OriginalParameters.values[3])/1);
+    values[5932]=float(double(patch.ti2OriginalParameters.values[4])/1);
+    values[5933]=float(double(patch.ti2OriginalParameters.values[5])/1);
+    values[5934]=float(double(patch.ti2OriginalParameters.values[6])/1);
+    values[5935]=float(double(patch.ti2OriginalParameters.values[7])/1);
+    values[5936]=float(double(patch.ti2OriginalParameters.values[8])/1);
+    values[5937]=float(double(patch.ti2OriginalParameters.values[9])/1);
+    values[5938]=float(double(patch.ti2OriginalParameters.values[10])/1);
+    values[5939]=float(double(patch.ti2OriginalParameters.values[11])/1);
+    values[5940]=float(double(patch.ti2OriginalParameters.values[12])/1);
+    values[5941]=float(double(patch.ti2OriginalParameters.values[13])/1);
+    values[5942]=float(double(patch.ti2OriginalParameters.values[14])/1);
+    values[5943]=float(double(patch.ti2OriginalParameters.values[15])/1);
+    values[5944]=float(double(patch.ti2OriginalParameters.values[16])/1);
+    values[5945]=float(double(patch.ti2OriginalParameters.values[17])/1);
+    values[5946]=float(double(patch.ti2OriginalParameters.values[18])/1);
+    values[5947]=float(double(patch.ti2OriginalParameters.values[19])/1);
+    values[5948]=float(double(patch.ti2OriginalParameters.values[20])/1);
+    values[5949]=float(double(patch.ti2OriginalParameters.values[21])/1);
+    values[5950]=float(double(patch.ti2OriginalParameters.values[22])/1);
+    values[5951]=float(double(patch.ti2OriginalParameters.values[23])/1);
+    values[5952]=float(double(patch.ti2OriginalParameters.values[24])/1);
+    values[5953]=float(double(patch.ti2OriginalParameters.values[25])/1);
+    values[5954]=float(double(patch.ti2OriginalParameters.values[26])/1);
+    values[5955]=float(double(patch.ti2OriginalParameters.values[27])/1);
+    values[5956]=float(double(patch.ti2OriginalParameters.values[28])/1);
+    values[5957]=float(double(patch.ti2OriginalParameters.values[29])/1);
+    values[5958]=float(double(patch.ti2OriginalParameters.values[30])/1);
+    values[5959]=float(double(patch.ti2OriginalParameters.values[31])/1);
+    values[5960]=float(double(patch.ti2OriginalParameters.values[32])/1);
+    values[5961]=float(double(patch.ti2OriginalParameters.values[33])/1);
+    values[5962]=float(double(patch.ti2OriginalParameters.values[34])/1);
+    values[5963]=float(double(patch.ti2OriginalParameters.values[35])/1);
+    values[5964]=float(double(patch.ti2OriginalParameters.values[36])/1);
+    values[5965]=float(double(patch.ti2OriginalParameters.values[37])/1);
+    values[5966]=float(double(patch.ti2OriginalParameters.values[38])/1);
+    values[5967]=float(double(patch.ti2OriginalParameters.values[39])/1);
+    values[5968]=float(double(patch.ti2OriginalParameters.values[40])/1);
+    values[5969]=float(double(patch.ti2OriginalParameters.values[41])/1);
+    values[5970]=float(double(patch.ti2OriginalParameters.values[42])/1);
+    values[5971]=float(double(patch.ti2OriginalParameters.values[43])/1);
+    values[5972]=float(double(patch.ti2OriginalParameters.values[44])/1);
+    values[5973]=float(double(patch.ti2OriginalParameters.values[45])/1);
+    values[5974]=float(double(patch.ti2OriginalParameters.values[46])/1);
+    values[5975]=float(double(patch.ti2OriginalParameters.values[47])/1);
+    values[5976]=float(double(patch.ti2OriginalParameters.values[48])/1);
+    values[5977]=float(double(patch.ti2OriginalParameters.values[49])/1);
+    values[5978]=float(double(patch.ti2OriginalParameters.values[50])/1);
+    values[5979]=float(double(patch.ti2OriginalParameters.values[51])/1);
+    values[5980]=float(double(patch.ti2OriginalParameters.values[52])/1);
+    values[5981]=float(double(patch.ti2OriginalParameters.values[53])/1);
+    values[5982]=float(double(patch.ti2OriginalParameters.values[54])/1);
+    values[5983]=float(double(patch.ti2OriginalParameters.values[55])/1);
+    values[5984]=float(double(patch.ti2OriginalParameters.values[56])/1);
+    values[5985]=float(double(patch.ti2OriginalParameters.values[57])/1);
+    values[5986]=float(double(patch.ti2OriginalParameters.values[58])/1);
+    values[5987]=float(double(patch.ti2OriginalParameters.values[59])/1);
+    values[5988]=float(double(patch.ti2OriginalParameters.values[60])/1);
+    values[5989]=float(double(patch.ti2OriginalParameters.values[61])/1);
+    values[5990]=float(double(patch.ti2OriginalParameters.values[62])/1);
+    values[5991]=float(double(patch.ti2OriginalParameters.values[63])/1);
+    values[5992]=float(double(patch.ti2OriginalParameters.values[64])/1);
+    values[5993]=float(double(patch.ti2OriginalParameters.values[65])/1);
+    values[5994]=float(double(patch.ti2OriginalParameters.values[66])/1);
+    values[5995]=float(double(patch.ti2OriginalParameters.values[67])/1);
+    values[5996]=float(double(patch.ti2OriginalParameters.values[68])/1);
+    values[5997]=float(double(patch.ti2OriginalParameters.values[69])/1);
+    values[5998]=float(double(patch.ti2OriginalParameters.values[70])/1);
+    values[5999]=float(double(patch.ti2OriginalParameters.values[71])/1);
+    values[6000]=float(double(patch.ti2OriginalParameters.values[72])/1);
+    values[6001]=float(double(patch.ti2OriginalParameters.values[73])/1);
+    values[6002]=float(double(patch.ti2OriginalParameters.values[74])/1);
+    values[6003]=float(double(patch.ti2OriginalParameters.values[75])/1);
+    values[6004]=float(double(patch.ti2OriginalParameters.values[76])/1);
+    values[6005]=float(double(patch.ti2OriginalParameters.values[77])/1);
+    values[6006]=float(double(patch.ti2OriginalParameters.values[78])/1);
+    values[6007]=float(double(patch.ti2OriginalParameters.values[79])/1);
+    values[6008]=float(double(patch.ti2OriginalParameters.values[80])/1);
+    values[6009]=float(double(patch.ti2OriginalParameters.values[81])/1);
+    values[6010]=float(double(patch.ti2OriginalParameters.values[82])/1);
+    values[6011]=float(double(patch.ti2OriginalParameters.values[83])/1);
+    values[6012]=float(double(patch.ti2OriginalParameters.values[84])/1);
+    values[6013]=float(double(patch.ti2OriginalParameters.values[85])/1);
+    values[6014]=float(double(patch.ti2OriginalParameters.values[86])/1);
+    values[6015]=float(double(patch.ti2OriginalParameters.values[87])/1);
+    values[6016]=float(double(patch.ti2OriginalParameters.values[88])/1);
+    values[6017]=float(double(patch.ti2OriginalParameters.values[89])/1);
+    values[6018]=float(double(patch.ti2OriginalParameters.values[90])/1);
+    values[6019]=float(double(patch.ti2OriginalParameters.values[91])/1);
+    values[6020]=float(double(patch.ti2OriginalParameters.values[92])/1);
+    values[6021]=float(double(patch.ti2OriginalParameters.values[93])/1);
+    values[6022]=float(double(patch.ti2OriginalParameters.values[94])/1);
+    values[6023]=float(double(patch.ti2OriginalParameters.values[95])/1);
+    values[6024]=float(double(patch.ti2OriginalParameters.values[96])/1);
+    values[6025]=float(double(patch.ti2OriginalParameters.values[97])/1);
+    values[6026]=float(double(patch.ti2OriginalParameters.values[98])/1);
+    values[6027]=float(double(patch.ti2OriginalParameters.values[99])/1);
+    values[6028]=float(double(patch.ti2OriginalParameters.values[100])/1);
+    values[6029]=float(double(patch.ti2OriginalParameters.values[101])/1);
+    values[6030]=float(double(patch.ti2OriginalParameters.values[102])/1);
+    values[6031]=float(double(patch.ti2OriginalParameters.values[103])/1);
+    values[6032]=float(double(patch.ti2OriginalParameters.values[104])/1);
+    values[6033]=float(double(patch.ti2OriginalParameters.values[105])/1);
+    values[6034]=float(double(patch.ti2OriginalParameters.values[106])/1);
+    values[6035]=float(double(patch.ti2OriginalParameters.values[107])/1);
+    values[6036]=float(double(patch.ti2OriginalParameters.values[108])/1);
+    values[6037]=float(double(patch.ti2OriginalParameters.values[109])/1);
+    values[6038]=float(double(patch.ti2OriginalParameters.values[110])/1);
+    values[6039]=float(double(patch.ti2OriginalParameters.values[111])/1);
+    values[6040]=float(double(patch.ti2OriginalParameters.values[112])/1);
+    values[6041]=float(double(patch.ti2OriginalParameters.values[113])/1);
+    values[6042]=float(double(patch.ti2OriginalParameters.values[114])/1);
+    values[6043]=float(double(patch.ti2OriginalParameters.values[115])/1);
+    values[6044]=float(double(patch.ti2OriginalParameters.values[116])/1);
+    values[6045]=float(double(patch.ti2OriginalParameters.values[117])/1);
+    values[6046]=float(double(patch.ti2OriginalParameters.values[118])/1);
+    values[6047]=float(double(patch.ti2OriginalParameters.values[119])/1);
+    values[6048]=float(double(patch.ti2OriginalParameters.values[120])/1);
+    values[6049]=float(double(patch.ti2OriginalParameters.values[121])/1);
+    values[6050]=float(double(patch.ti2OriginalParameters.values[122])/1);
+    values[6051]=float(double(patch.ti2OriginalParameters.values[123])/1);
+    values[6052]=float(double(patch.ti2OriginalParameters.values[124])/1);
+    values[6053]=float(double(patch.ti2OriginalParameters.values[125])/1);
+    values[6054]=float(double(patch.ti2OriginalParameters.values[126])/1);
+    values[6055]=float(double(patch.ti2OriginalParameters.values[127])/1);
+    values[6056]=float(double(patch.ti2OriginalParameters.values[128])/1);
+    values[6057]=float(double(patch.ti2OriginalParameters.values[129])/1);
+    values[6058]=float(double(patch.ti2OriginalParameters.values[130])/1);
+    values[6059]=float(double(patch.ti2OriginalParameters.values[131])/1);
+    values[6060]=float(double(patch.ti2OriginalParameters.values[132])/1);
+    values[6061]=float(double(patch.ti2OriginalParameters.values[133])/1);
+    values[6062]=float(double(patch.ti2OriginalParameters.values[134])/1);
+    values[6063]=float(double(patch.ti2OriginalParameters.values[135])/1);
+    values[6064]=float(double(patch.ti2OriginalParameters.values[136])/1);
+    values[6065]=float(double(patch.ti2OriginalParameters.values[137])/1);
+    values[6066]=float(double(patch.ti2OriginalParameters.values[138])/1);
+    values[6067]=float(double(patch.ti2OriginalParameters.values[139])/1);
+    values[6068]=float(double(patch.ti2OriginalParameters.values[140])/1);
+    values[6069]=float(double(patch.ti2OriginalParameters.values[141])/1);
+    values[6070]=float(double(patch.ti2OriginalParameters.values[142])/1);
+    values[6071]=float(double(patch.ti2OriginalParameters.values[143])/1);
+    values[6072]=float(double(patch.ti2OriginalParameters.values[144])/1);
+    values[6073]=float(double(patch.ti2OriginalParameters.values[145])/1);
+    values[6074]=float(double(patch.ti2OriginalParameters.values[146])/1);
+    values[6075]=float(double(patch.ti2OriginalParameters.values[147])/1);
+    values[6076]=float(double(patch.ti2OriginalParameters.values[148])/1);
+    values[6077]=float(double(patch.ti2OriginalParameters.values[149])/1);
+    values[6078]=float(double(patch.ti2OriginalParameters.values[150])/1);
+    values[6079]=float(double(patch.ti2OriginalParameters.values[151])/1);
+    values[6080]=float(double(patch.ti2OriginalParameters.values[152])/1);
+    values[6081]=float(double(patch.ti2OriginalParameters.values[153])/1);
+    values[6082]=float(double(patch.ti2OriginalParameters.values[154])/1);
+    values[6083]=float(double(patch.ti2OriginalParameters.values[155])/1);
+    values[6084]=float(double(patch.ti2OriginalParameters.values[156])/1);
+    values[6085]=float(double(patch.ti2OriginalParameters.values[157])/1);
+    values[6086]=float(double(patch.ti2OriginalParameters.values[158])/1);
+    values[6087]=float(double(patch.ti2OriginalParameters.values[159])/1);
+    values[6088]=float(double(patch.ti2OriginalParameters.values[160])/1);
+    values[6089]=float(double(patch.ti2OriginalParameters.values[161])/1);
+    values[6090]=float(double(patch.ti2OriginalParameters.values[162])/1);
+    values[6091]=float(double(patch.ti2OriginalParameters.values[163])/1);
+    values[6092]=float(double(patch.ti2OriginalParameters.values[164])/1);
+    values[6093]=float(double(patch.ti2OriginalParameters.values[165])/1);
+    values[6094]=float(double(patch.ti2OriginalParameters.values[166])/1);
+    values[6095]=float(double(patch.ti2OriginalParameters.values[167])/1);
+    values[6096]=float(double(patch.ti2OriginalParameters.values[168])/1);
+    values[6097]=float(double(patch.ti2OriginalParameters.values[169])/1);
+    values[6098]=float(double(patch.ti2OriginalParameters.values[170])/1);
+    values[6099]=float(double(patch.ti2OriginalParameters.values[171])/1);
+    values[6100]=float(double(patch.ti2OriginalParameters.values[172])/1);
+    values[6101]=float(double(patch.ti2OriginalParameters.values[173])/1);
+    values[6102]=float(double(patch.ti2OriginalParameters.values[174])/1);
+    values[6103]=float(double(patch.ti2OriginalParameters.values[175])/1);
+    values[6104]=float(double(patch.ti2OriginalParameters.values[176])/1);
+    values[6105]=float(double(patch.ti2OriginalParameters.values[177])/1);
+    values[6106]=float(double(patch.ti2OriginalParameters.values[178])/1);
+    values[6107]=float(double(patch.ti2OriginalParameters.values[179])/1);
+    values[6108]=float(double(patch.ti2OriginalParameters.values[180])/1);
+    values[6109]=float(double(patch.ti2OriginalParameters.values[181])/1);
+    values[6110]=float(double(patch.ti2OriginalParameters.values[182])/1);
+    values[6111]=float(double(patch.ti2OriginalParameters.values[183])/1);
+    values[6112]=float(double(patch.ti2OriginalParameters.values[184])/1);
+    values[6113]=float(double(patch.ti2OriginalParameters.values[185])/1);
+    values[6114]=float(double(patch.ti2OriginalParameters.values[186])/1);
+    values[6115]=float(double(patch.ti2OriginalParameters.values[187])/1);
+    values[6116]=float(double(patch.ti2OriginalParameters.values[188])/1);
+    values[6117]=float(double(patch.ti2OriginalParameters.values[189])/1);
+    values[6118]=float(double(patch.ti2OriginalParameters.values[190])/1);
+    values[6119]=float(double(patch.ti2OriginalParameters.values[191])/1);
+    values[6120]=float(double(patch.ti2OriginalParameters.values[192])/1);
+    values[6121]=float(double(patch.ti2OriginalParameters.values[193])/1);
+    values[6122]=float(double(patch.ti2OriginalParameters.values[194])/1);
+    values[6123]=float(double(patch.ti2OriginalParameters.values[195])/1);
+    values[6124]=float(double(patch.ti2OriginalParameters.values[196])/1);
+    values[6125]=float(double(patch.ti2OriginalParameters.values[197])/1);
+    values[6126]=float(double(patch.ti2OriginalParameters.values[198])/1);
+    values[6127]=float(double(patch.ti2OriginalParameters.values[199])/1);
+    values[6128]=float(double(patch.ti2OriginalParameters.values[200])/1);
+    values[6129]=float(double(patch.ti2OriginalParameters.values[201])/1);
+    values[6130]=float(double(patch.ti2OriginalParameters.values[202])/1);
+    values[6131]=float(double(patch.ti2OriginalParameters.values[203])/1);
+    values[6132]=float(double(patch.ti2OriginalParameters.values[204])/1);
+    values[6133]=float(double(patch.ti2OriginalParameters.values[205])/1);
+    values[6134]=float(double(patch.ti2OriginalParameters.values[206])/1);
+    values[6135]=float(double(patch.ti2OriginalParameters.values[207])/1);
+    values[6136]=float(double(patch.ti2OriginalParameters.values[208])/1);
+    values[6137]=float(double(patch.ti2OriginalParameters.values[209])/1);
+    values[6138]=float(double(patch.ti2OriginalParameters.values[210])/1);
+    values[6139]=float(double(patch.ti2OriginalParameters.values[211])/1);
+    values[6140]=float(double(patch.ti2OriginalParameters.values[212])/1);
+    values[6141]=float(double(patch.ti2OriginalParameters.values[213])/1);
+    values[6142]=float(double(patch.ti2OriginalParameters.values[214])/1);
+    values[6143]=float(double(patch.ti2OriginalParameters.values[215])/1);
+    values[6144]=float(double(patch.ti2OriginalParameters.values[216])/1);
+    values[6145]=float(double(patch.ti2OriginalParameters.values[217])/1);
+    values[6146]=float(double(patch.ti2OriginalParameters.values[218])/1);
+    values[6147]=float(double(patch.ti2OriginalParameters.values[219])/1);
+    values[6148]=float(double(patch.ti2OriginalParameters.values[220])/1);
+    values[6149]=float(double(patch.ti2OriginalParameters.values[221])/1);
+    values[6150]=float(double(patch.ti2OriginalParameters.values[222])/1);
+    values[6151]=float(double(patch.ti2OriginalParameters.values[223])/1);
+    values[6152]=float(double(patch.ti2OriginalParameters.values[224])/1);
+    values[6153]=float(double(patch.ti2OriginalParameters.values[225])/1);
+    values[6154]=float(double(patch.ti2OriginalParameters.values[226])/1);
+    values[6155]=float(double(patch.ti2OriginalParameters.values[227])/1);
+    values[6156]=float(double(patch.ti2OriginalParameters.values[228])/1);
+    values[6157]=float(double(patch.ti2OriginalParameters.values[229])/1);
+    values[6158]=float(double(patch.ti2OriginalParameters.values[230])/1);
+    values[6159]=float(double(patch.ti2OriginalParameters.values[231])/1);
+    values[6160]=float(double(patch.ti2OriginalParameters.values[232])/1);
+    values[6161]=float(double(patch.ti2OriginalParameters.values[233])/1);
+    values[6162]=float(double(patch.ti2OriginalParameters.values[234])/1);
+    values[6163]=float(double(patch.ti2OriginalParameters.values[235])/1);
+    values[6164]=float(double(patch.ti2OriginalParameters.values[236])/1);
+    values[6165]=float(double(patch.ti2OriginalParameters.values[237])/1);
+    values[6166]=float(double(patch.ti2OriginalParameters.values[238])/1);
+    values[6167]=float(double(patch.ti2OriginalParameters.values[239])/1);
+    values[6168]=float(double(patch.ti2OriginalParameters.values[240])/1);
+    values[6169]=float(double(patch.ti2OriginalParameters.values[241])/1);
+    values[6170]=float(double(patch.ti2OriginalParameters.values[242])/1);
+    values[6171]=float(double(patch.ti2OriginalParameters.values[243])/1);
+    values[6172]=float(double(patch.ti2OriginalParameters.values[244])/1);
+    values[6173]=float(double(patch.ti2OriginalParameters.values[245])/1);
+    values[6174]=float(double(patch.ti2OriginalParameters.values[246])/1);
+    values[6175]=float(double(patch.ti2OriginalParameters.values[247])/1);
+    values[6176]=float(double(patch.ti2OriginalParameters.values[248])/1);
+    values[6177]=float(double(patch.ti2OriginalParameters.values[249])/1);
+    values[6178]=float(double(patch.ti2OriginalParameters.values[250])/1);
+    values[6179]=float(double(patch.ti2OriginalParameters.values[251])/1);
+    values[6180]=float(double(patch.ti2OriginalParameters.values[252])/1);
+    values[6181]=float(double(patch.ti2OriginalParameters.values[253])/1);
+    values[6182]=float(double(patch.ti2OriginalParameters.values[254])/1);
+    values[6183]=float(double(patch.ti2OriginalParameters.values[255])/1);
+    values[6184]=float(double(patch.ti2OriginalParameters.values[256])/1);
+    values[6185]=float(double(patch.ti2OriginalParameters.values[257])/1);
+    values[6186]=float(double(patch.ti2OriginalParameters.values[258])/1);
+    values[6187]=float(double(patch.ti2OriginalParameters.values[259])/1);
+    values[6188]=float(double(patch.ti2OriginalParameters.values[260])/1);
+    values[6189]=float(double(patch.ti2OriginalParameters.values[261])/1);
+    values[6190]=float(double(patch.ti2OriginalParameters.values[262])/1);
+    values[6191]=float(double(patch.ti2OriginalParameters.values[263])/1);
+    values[6192]=float(double(patch.ti2OriginalParameters.values[264])/1);
+    values[6193]=float(double(patch.ti2OriginalParameters.values[265])/1);
+    values[6194]=float(double(patch.ti2OriginalParameters.values[266])/1);
+    values[6195]=float(double(patch.ti2OriginalParameters.values[267])/1);
+    values[6196]=float(double(patch.ti2OriginalParameters.values[268])/1);
+    values[6197]=float(double(patch.ti2OriginalParameters.values[269])/1);
+    values[6198]=float(double(patch.ti2OriginalParameters.values[270])/1);
+    values[6199]=float(double(patch.ti2OriginalParameters.values[271])/1);
+    values[6200]=float(double(patch.ti2OriginalParameters.values[272])/1);
+    values[6201]=float(double(patch.ti2OriginalParameters.values[273])/1);
+    values[6202]=float(double(patch.ti2OriginalParameters.values[274])/1);
+    values[6203]=float(double(patch.ti2OriginalParameters.values[275])/1);
+    values[6204]=float(double(patch.ti2OriginalParameters.values[276])/1);
+    values[6205]=float(double(patch.ti2OriginalParameters.values[277])/1);
+    values[6206]=float(double(patch.ti2OriginalParameters.values[278])/1);
+    values[6207]=float(double(patch.ti2OriginalParameters.values[279])/1);
+    values[6208]=float(double(patch.ti2OriginalParameters.values[280])/1);
+    values[6209]=float(double(patch.ti2OriginalParameters.values[281])/1);
+    values[6210]=float(double(patch.ti2OriginalParameters.values[282])/1);
+    values[6211]=float(double(patch.ti2OriginalParameters.values[283])/1);
+    values[6212]=float(double(patch.ti2OriginalParameters.values[284])/1);
+    values[6213]=float(double(patch.ti2OriginalParameters.values[285])/1);
+    values[6214]=float(double(patch.ti2OriginalParameters.values[286])/1);
+    values[6215]=float(double(patch.ti2OriginalParameters.values[287])/1);
+    values[6216]=float(double(patch.ti2OriginalParameters.values[288])/1);
+    values[6217]=float(double(patch.ti2OriginalParameters.values[289])/1);
+    values[6218]=float(double(patch.ti2OriginalParameters.values[290])/1);
+    values[6219]=float(double(patch.ti2OriginalParameters.values[291])/1);
+    values[6220]=float(double(patch.ti2OriginalParameters.values[292])/1);
+    values[6221]=float(double(patch.ti2OriginalParameters.values[293])/1);
+    values[6222]=float(double(patch.ti2OriginalParameters.values[294])/1);
+    values[6223]=float(double(patch.ti2OriginalParameters.values[295])/1);
+    values[6224]=float(double(patch.ti2OriginalParameters.values[296])/1);
+    values[6225]=float(double(patch.ti2OriginalParameters.values[297])/1);
+    values[6226]=float(double(patch.ti2OriginalParameters.values[298])/1);
+    values[6227]=float(double(patch.ti2OriginalParameters.values[299])/1);
+    values[6228]=float(double(patch.ti2OriginalParameters.values[300])/1);
+    values[6229]=float(double(patch.ti2OriginalParameters.values[301])/1);
+    values[6230]=float(double(patch.ti2OriginalParameters.values[302])/1);
+    values[6231]=float(double(patch.ti2OriginalParameters.values[303])/1);
+    values[6232]=float(double(patch.ti2OriginalParameters.values[304])/1);
+    values[6233]=float(double(patch.ti2OriginalParameters.values[305])/1);
+    values[6234]=float(double(patch.ti2OriginalParameters.values[306])/1);
+    values[6235]=float(double(patch.ti2OriginalParameters.values[307])/1);
+    values[6236]=float(double(patch.ti2OriginalParameters.values[308])/1);
+    values[6237]=float(double(patch.ti2OriginalParameters.values[309])/1);
+    values[6238]=float(double(patch.ti2OriginalParameters.values[310])/1);
+    values[6239]=float(double(patch.ti2OriginalParameters.values[311])/1);
+    values[6240]=float(double(patch.ti2OriginalParameters.values[312])/1);
+    values[6241]=float(double(patch.ti2OriginalParameters.values[313])/1);
+    values[6242]=float(double(patch.ti2OriginalParameters.values[314])/1);
+    values[6243]=float(double(patch.ti2OriginalParameters.values[315])/1);
+    values[6244]=float(double(patch.ti2OriginalParameters.values[316])/1);
+    values[6245]=float(double(patch.ti2OriginalParameters.values[317])/1);
+    values[6246]=float(double(patch.ti2OriginalParameters.values[318])/1);
+    values[6247]=float(double(patch.ti2OriginalParameters.values[319])/1);
+    values[6248]=float(double(patch.ti2OriginalParameters.values[320])/1);
+    values[6249]=float(double(patch.ti2OriginalParameters.values[321])/1);
+    values[6250]=float(double(patch.ti2OriginalParameters.values[322])/1);
+    values[6251]=float(double(patch.ti2OriginalParameters.values[323])/1);
+    values[6252]=float(double(patch.ti2OriginalParameters.values[324])/1);
+    values[6253]=float(double(patch.ti2OriginalParameters.values[325])/1);
+    values[6254]=float(double(patch.ti2OriginalParameters.values[326])/1);
+    values[6255]=float(double(patch.ti2OriginalParameters.values[327])/1);
+    values[6256]=float(double(patch.ti2OriginalParameters.values[328])/1);
+    values[6257]=float(double(patch.ti2OriginalParameters.values[329])/1);
+    values[6258]=float(double(patch.ti2OriginalParameters.values[330])/1);
+    values[6259]=float(double(patch.ti2OriginalParameters.values[331])/1);
+    values[6260]=float(double(patch.ti2OriginalParameters.values[332])/1);
+    values[6261]=float(double(patch.ti2OriginalParameters.values[333])/1);
+    values[6262]=float(double(patch.ti2OriginalParameters.values[334])/1);
+    values[6263]=float(double(patch.ti2OriginalParameters.values[335])/1);
+    values[6264]=float(double(patch.ti2OriginalParameters.values[336])/1);
+    values[6265]=float(double(patch.ti2OriginalParameters.values[337])/1);
+    values[6266]=float(double(patch.ti2OriginalParameters.values[338])/1);
+    values[6267]=float(double(patch.ti2OriginalParameters.values[339])/1);
+    values[6268]=float(double(patch.ti2OriginalParameters.values[340])/1);
+    values[6269]=float(double(patch.ti2OriginalParameters.values[341])/1);
+    values[6270]=float(double(patch.ti2OriginalParameters.values[342])/1);
+    values[6271]=float(double(patch.ti2OriginalParameters.values[343])/1);
+    values[6272]=float(double(patch.ti2OriginalParameters.values[344])/1);
+    values[6273]=float(double(patch.ti2OriginalParameters.values[345])/1);
+    values[6274]=float(double(patch.ti2OriginalParameters.values[346])/1);
+    values[6275]=float(double(patch.ti2OriginalParameters.values[347])/1);
+    values[6276]=float(double(patch.ti2OriginalParameters.values[348])/1);
+    values[6277]=float(double(patch.ti2OriginalParameters.values[349])/1);
+    values[6278]=float(double(patch.ti2OriginalParameters.values[350])/1);
+    values[6279]=float(double(patch.ti2OriginalParameters.values[351])/1);
+    values[6280]=float(double(patch.ti2OriginalParameters.values[352])/1);
+    values[6281]=float(double(patch.ti2OriginalParameters.values[353])/1);
+    values[6282]=float(double(patch.ti2OriginalParameters.values[354])/1);
+    values[6283]=float(double(patch.ti2OriginalParameters.values[355])/1);
+    values[6284]=float(double(patch.ti2OriginalParameters.values[356])/1);
+    values[6285]=float(double(patch.ti2OriginalParameters.values[357])/1);
+    values[6286]=float(double(patch.ti2OriginalParameters.values[358])/1);
+    values[6287]=float(double(patch.ti2OriginalParameters.values[359])/1);
+    values[6288]=float(double(patch.ti2OriginalParameters.values[360])/1);
+    values[6289]=float(double(patch.ti2OriginalParameters.values[361])/1);
+    values[6290]=float(double(patch.ti2OriginalParameters.values[362])/1);
+    values[6291]=float(double(patch.ti2OriginalParameters.values[363])/1);
+    values[6292]=float(double(patch.ti2OriginalParameters.values[364])/1);
+    values[6293]=float(double(patch.ti2OriginalParameters.values[365])/1);
+    values[6294]=float(double(patch.ti2OriginalParameters.values[366])/1);
+    values[6295]=float(double(patch.ti2OriginalParameters.values[367])/1);
+    values[6296]=float(double(patch.ti2OriginalParameters.values[368])/1);
+    values[6297]=float(double(patch.ti2OriginalParameters.values[369])/1);
+    values[6298]=float(double(patch.ti2OriginalParameters.values[370])/1);
+    values[6299]=float(double(patch.ti2OriginalParameters.values[371])/1);
+    values[6300]=float(double(patch.ti2OriginalParameters.values[372])/1);
+    values[6301]=float(double(patch.ti2OriginalParameters.values[373])/1);
+    values[6302]=float(double(patch.ti2OriginalParameters.values[374])/1);
+    values[6303]=float(double(patch.ti2OriginalParameters.values[375])/1);
+    values[6304]=float(double(patch.ti2OriginalParameters.values[376])/1);
+    values[6305]=float(double(patch.ti2OriginalParameters.values[377])/1);
+    values[6306]=float(double(patch.ti2OriginalParameters.values[378])/1);
+    values[6307]=float(double(patch.ti2OriginalParameters.values[379])/1);
+    values[6308]=float(double(patch.ti2OriginalParameters.values[380])/1);
+    values[6309]=float(double(patch.ti2OriginalParameters.values[381])/1);
+    values[6310]=float(double(patch.ti2OriginalParameters.values[382])/1);
+    values[6311]=float(double(patch.ti2OriginalParameters.values[383])/1);
+    values[6312]=float(double(patch.ti2OriginalParameters.values[384])/1);
+    values[6313]=float(double(patch.ti2OriginalParameters.values[385])/1);
+    values[6314]=float(double(patch.ti2OriginalParameters.values[386])/1);
+    values[6315]=float(double(patch.ti2OriginalParameters.values[387])/1);
+    values[6316]=float(double(patch.ti2OriginalParameters.values[388])/1);
+    values[6317]=float(double(patch.ti2OriginalParameters.values[389])/1);
+    values[6318]=float(double(patch.ti2OriginalParameters.values[390])/1);
+    values[6319]=float(double(patch.ti2OriginalParameters.values[391])/1);
+    values[6320]=float(double(patch.ti2OriginalParameters.values[392])/1);
+    values[6321]=float(double(patch.ti2OriginalParameters.values[393])/1);
+    values[6322]=float(double(patch.ti2OriginalParameters.values[394])/1);
+    values[6323]=float(double(patch.ti2OriginalParameters.values[395])/1);
+    values[6324]=float(double(patch.ti2OriginalParameters.values[396])/1);
+    values[6325]=float(double(patch.ti2OriginalParameters.values[397])/1);
+    values[6326]=float(double(patch.ti2OriginalParameters.values[398])/1);
+    values[6327]=float(double(patch.ti2OriginalParameters.values[399])/1);
+    values[6328]=float(double(patch.ti2OriginalParameters.values[400])/1);
+    values[6329]=float(double(patch.ti2OriginalParameters.values[401])/1);
+    values[6330]=float(double(patch.ti2OriginalParameters.values[402])/1);
+    values[6331]=float(double(patch.ti2OriginalParameters.values[403])/1);
+    values[6332]=float(double(patch.ti2OriginalParameters.values[404])/1);
+    values[6333]=float(double(patch.ti2OriginalParameters.values[405])/1);
+    values[6334]=float(double(patch.ti2OriginalParameters.values[406])/1);
+    values[6335]=float(double(patch.ti2OriginalParameters.values[407])/1);
+    values[6336]=float(double(patch.ti2OriginalParameters.values[408])/1);
+    values[6337]=float(double(patch.ti2OriginalParameters.values[409])/1);
+    values[6338]=float(double(patch.ti2OriginalParameters.values[410])/1);
+    values[6339]=float(double(patch.ti2OriginalParameters.values[411])/1);
+    values[6340]=float(double(patch.ti2OriginalParameters.values[412])/1);
+    values[6341]=float(double(patch.ti2OriginalParameters.values[413])/1);
+    values[6342]=float(double(patch.ti2OriginalParameters.values[414])/1);
+    values[6343]=float(double(patch.ti2OriginalParameters.values[415])/1);
+    values[6344]=float(double(patch.ti2OriginalParameters.values[416])/1);
+    values[6345]=float(double(patch.ti2OriginalParameters.values[417])/1);
+    values[6346]=float(double(patch.ti2OriginalParameters.values[418])/1);
+    values[6347]=float(double(patch.ti2OriginalParameters.values[419])/1);
+    values[6348]=float(double(patch.ti2OriginalParameters.values[420])/1);
+    values[6349]=float(double(patch.ti2OriginalParameters.values[421])/1);
+    values[6350]=float(double(patch.ti2OriginalParameters.values[422])/1);
+    values[6351]=float(double(patch.ti2OriginalParameters.values[423])/1);
+    values[6352]=float(double(patch.ti2OriginalParameters.values[424])/1);
+    values[6353]=float(double(patch.ti2OriginalParameters.values[425])/1);
+    values[6354]=float(double(patch.ti2OriginalParameters.values[426])/1);
+    values[6355]=float(double(patch.ti2OriginalParameters.values[427])/1);
+    values[6356]=float(double(patch.ti2OriginalParameters.values[428])/1);
+    values[6357]=float(double(patch.ti2OriginalParameters.values[429])/1);
+    values[6358]=float(double(patch.ti2OriginalParameters.values[430])/1);
+    values[6359]=float(double(patch.ti2OriginalParameters.values[431])/1);
+    values[6360]=float(double(patch.ti2OriginalParameters.values[432])/1);
+    values[6361]=float(double(patch.ti2OriginalParameters.values[433])/1);
+    values[6362]=float(double(patch.ti2OriginalParameters.values[434])/1);
+    values[6363]=float(double(patch.ti2OriginalParameters.values[435])/1);
+    values[6364]=float(double(patch.ti2OriginalParameters.values[436])/1);
+    values[6365]=float(double(patch.ti2OriginalParameters.values[437])/1);
+    values[6366]=float(double(patch.ti2OriginalParameters.values[438])/1);
+    values[6367]=float(double(patch.ti2OriginalParameters.values[439])/1);
+    values[6368]=float(double(patch.ti2OriginalParameters.values[440])/1);
+    values[6369]=float(double(patch.ti2OriginalParameters.values[441])/1);
+    values[6370]=float(double(patch.ti2OriginalParameters.values[442])/1);
+    values[6371]=float(double(patch.ti2OriginalParameters.values[443])/1);
+    values[6372]=float(double(patch.ti2OriginalParameters.values[444])/1);
+    values[6373]=float(double(patch.ti2OriginalParameters.values[445])/1);
+    values[6374]=float(double(patch.ti2OriginalParameters.values[446])/1);
+    values[6375]=float(double(patch.ti2OriginalParameters.values[447])/1);
+    values[6376]=float(double(patch.ti2OriginalParameters.values[448])/1);
+    values[6377]=float(double(patch.ti2OriginalParameters.values[449])/1);
+    values[6378]=float(double(patch.ti2OriginalParameters.values[450])/1);
+    values[6379]=float(double(patch.ti2OriginalParameters.values[451])/1);
+    values[6380]=float(double(patch.ti2OriginalParameters.values[452])/1);
+    values[6381]=float(double(patch.ti2OriginalParameters.values[453])/1);
+    values[6382]=float(double(patch.ti2OriginalParameters.values[454])/1);
+    values[6383]=float(double(patch.ti2OriginalParameters.values[455])/1);
+    values[6384]=float(double(patch.ti2OriginalParameters.values[456])/1);
+    values[6385]=float(double(patch.ti2OriginalParameters.values[457])/1);
+    values[6386]=float(double(patch.ti2OriginalParameters.values[458])/1);
+    values[6387]=float(double(patch.ti2OriginalParameters.values[459])/1);
+    values[6388]=float(double(patch.ti2OriginalParameters.values[460])/1);
+    values[6389]=float(double(patch.ti2OriginalParameters.values[461])/1);
+    values[6390]=float(double(patch.ti2OriginalParameters.values[462])/1);
+    values[6391]=float(double(patch.ti2OriginalParameters.values[463])/1);
+    values[6392]=float(double(patch.ti2OriginalParameters.values[464])/1);
+    values[6393]=float(double(patch.ti2OriginalParameters.values[465])/1);
+    values[6394]=float(double(patch.ti2OriginalParameters.values[466])/1);
+    values[6395]=float(double(patch.ti2OriginalParameters.values[467])/1);
+    values[6396]=float(double(patch.ti2OriginalParameters.values[468])/1);
+    values[6397]=float(double(patch.ti2OriginalParameters.values[469])/1);
+    values[6398]=float(double(patch.ti2OriginalParameters.values[470])/1);
+    values[6399]=float(double(patch.ti2OriginalParameters.values[471])/1);
+    values[6400]=float(double(patch.ti2OriginalParameters.values[472])/1);
+    values[6401]=float(double(patch.ti2OriginalParameters.values[473])/1);
+    values[6402]=float(double(patch.ti2OriginalParameters.values[474])/1);
+    values[6403]=float(double(patch.ti2OriginalParameters.values[475])/1);
+    values[6404]=float(double(patch.ti2OriginalParameters.values[476])/1);
+    values[6405]=float(double(patch.ti2OriginalParameters.values[477])/1);
+    values[6406]=float(double(patch.ti2OriginalParameters.values[478])/1);
+    values[6407]=float(double(patch.ti2OriginalParameters.values[479])/1);
+    values[6408]=float(double(patch.ti2OriginalParameters.values[480])/1);
+    values[6409]=float(double(patch.ti2OriginalParameters.values[481])/1);
+    values[6410]=float(double(patch.ti2OriginalParameters.values[482])/1);
+    values[6411]=float(double(patch.ti2OriginalParameters.values[483])/1);
+    values[6412]=float(double(patch.ti2OriginalParameters.values[484])/1);
+    values[6413]=float(double(patch.ti2OriginalParameters.values[485])/1);
+    values[6414]=float(double(patch.ti2OriginalParameters.values[486])/1);
+    values[6415]=float(double(patch.ti2OriginalParameters.values[487])/1);
+    values[6416]=float(double(patch.ti2OriginalParameters.values[488])/1);
+    values[6417]=float(double(patch.ti2OriginalParameters.values[489])/1);
+    values[6418]=float(double(patch.ti2OriginalParameters.values[490])/1);
+    values[6419]=float(double(patch.ti2OriginalParameters.values[491])/1);
+    values[6420]=float(double(patch.ti2OriginalParameters.values[492])/1);
+    values[6421]=float(double(patch.ti2OriginalParameters.values[493])/1);
+    values[6422]=float(double(patch.ti2OriginalParameters.values[494])/1);
+    values[6423]=float(double(patch.ti2OriginalParameters.values[495])/1);
+    values[6424]=float(double(patch.ti2OriginalParameters.values[496])/1);
+    values[6425]=float(double(patch.ti2OriginalParameters.values[497])/1);
+    values[6426]=float(double(patch.ti2OriginalParameters.values[498])/1);
+    values[6427]=float(double(patch.ti2OriginalParameters.values[499])/1);
+    values[6428]=float(double(patch.ti2OriginalParameters.values[500])/1);
+    values[6429]=float(double(patch.ti2OriginalParameters.values[501])/1);
+    values[6430]=float(double(patch.ti2OriginalParameters.values[502])/1);
+    values[6431]=float(double(patch.ti2OriginalParameters.values[503])/1);
+    values[6432]=float(double(patch.ti2OriginalParameters.values[504])/1);
+    values[6433]=float(double(patch.ti2OriginalParameters.values[505])/1);
+    values[6434]=float(double(patch.ti2OriginalParameters.values[506])/1);
+    values[6435]=float(double(patch.ti2OriginalParameters.values[507])/1);
+    values[6436]=float(double(patch.ti2OriginalParameters.values[508])/1);
+    values[6437]=float(double(patch.ti2OriginalParameters.values[509])/1);
+    values[6438]=float(double(patch.ti2OriginalParameters.values[510])/1);
+    values[6439]=float(double(patch.ti2OriginalParameters.values[511])/1);
     return values;
 }
 constexpr int kVisualFrameIndex=3282;
 inline constexpr std::array<int,1728> kVisualBank0{307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322,323,324,325,326,327,328,329,330,331,332,333,334,335,336,337,338,339,340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365,366,367,368,369,370,371,372,373,374,375,376,377,378,379,380,381,382,383,384,385,386,387,388,389,390,391,392,393,394,395,396,397,398,399,400,401,402,403,404,405,406,407,408,409,410,411,412,413,414,415,416,417,418,419,420,421,422,423,424,425,426,427,428,429,430,431,432,433,434,435,436,437,438,439,440,441,442,443,444,445,446,447,448,449,450,451,452,453,454,455,456,457,458,459,460,461,462,463,464,465,466,467,468,469,470,471,472,473,474,475,476,477,478,479,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,495,496,497,498,499,500,501,502,503,504,505,506,507,508,509,510,511,512,513,514,515,516,517,518,519,520,521,522,523,524,525,526,527,528,529,530,531,532,533,534,535,536,537,538,539,540,541,542,543,544,545,546,547,548,549,550,551,552,553,554,555,556,557,558,559,560,561,562,563,564,565,566,567,568,569,570,571,572,573,574,575,576,577,578,579,580,581,582,583,584,585,586,587,588,589,590,591,592,593,594,595,596,597,598,599,600,601,602,603,604,605,606,607,608,609,610,611,612,613,614,615,616,617,618,619,620,621,622,623,624,625,626,627,628,629,630,631,632,633,634,635,636,637,638,639,640,641,642,643,644,645,646,647,648,649,650,651,652,653,654,655,656,657,658,659,660,661,662,663,664,665,666,667,668,669,670,671,672,673,674,675,676,677,678,679,680,681,682,683,684,685,686,687,688,689,690,691,692,693,694,695,696,697,698,699,700,701,702,703,704,705,706,707,708,709,710,711,712,713,714,715,716,717,718,719,720,721,722,723,724,725,726,727,728,729,730,731,732,733,734,735,736,737,738,739,740,741,742,743,744,745,746,747,748,749,750,751,752,753,754,755,756,757,758,759,760,761,762,763,764,765,766,767,768,769,770,771,772,773,774,775,776,777,778,779,780,781,782,783,784,785,786,787,788,789,790,791,792,793,794,795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,810,811,812,813,814,815,816,817,818,819,820,821,822,823,824,825,826,827,828,829,830,831,832,833,834,835,836,837,838,839,840,841,842,843,844,845,846,847,848,849,850,851,852,853,854,855,856,857,858,859,860,861,862,863,864,865,866,867,868,869,870,871,872,873,874,875,876,877,878,879,880,881,882,883,884,885,886,887,888,889,890,891,892,893,894,895,896,897,898,899,900,901,902,903,904,905,906,907,908,909,910,911,912,913,914,915,916,917,918,919,920,921,922,923,924,925,926,927,928,929,930,931,932,933,934,935,936,937,938,939,940,941,942,943,944,945,946,947,948,949,950,951,952,953,954,955,956,957,958,959,960,961,962,963,964,965,966,967,968,969,970,971,972,973,974,975,976,977,978,1266,1267,1268,1269,1270,1271,1272,1273,1274,1275,1276,1277,1278,1279,1280,1281,1282,1283,1284,1285,1286,1287,1288,1289,1290,1291,1292,1293,1294,1295,1296,1297,1298,1299,1300,1301,1302,1303,1304,1305,1306,1307,1308,1309,1310,1311,1312,1313,1314,1315,1316,1317,1318,1319,1320,1321,1322,1323,1324,1325,1326,1327,1328,1329,1330,1331,1332,1333,1334,1335,1336,1337,1338,1339,1340,1341,1342,1343,1344,1345,1346,1347,1348,1349,1350,1351,1352,1353,1354,1355,1356,1357,1358,1359,1360,1361,1362,1363,1364,1365,1366,1367,1368,1369,1370,1371,1372,1373,1374,1375,1376,1377,1378,1379,1380,1381,1382,1383,1384,1385,1386,1387,1388,1389,1390,1391,1392,1393,1394,1395,1396,1397,1398,1399,1400,1401,1402,1403,1404,1405,1406,1407,1408,1409,1410,1411,1412,1413,1414,1415,1416,1417,1418,1419,1420,1421,1422,1423,1424,1425,1426,1427,1428,1429,1430,1431,1432,1433,1434,1435,1436,1437,1438,1439,1440,1441,1442,1443,1444,1445,1446,1447,1448,1449,1450,1451,1452,1453,1454,1455,1456,1457,1458,1459,1460,1461,1462,1463,1464,1465,1466,1467,1468,1469,1470,1471,1472,1473,1474,1475,1476,1477,1478,1479,1480,1481,1482,1483,1484,1485,1486,1487,1488,1489,1490,1491,1492,1493,1494,1495,1496,1497,1498,1499,1500,1501,1502,1503,1504,1505,1506,1507,1508,1509,1510,1511,1512,1513,1514,1515,1516,1517,1518,1519,1520,1521,1522,1523,1524,1525,1526,1527,1528,1529,1530,1531,1532,1533,1534,1535,1536,1537,1538,1539,1540,1541,1542,1543,1544,1545,1546,1547,1548,1549,1550,1551,1552,1553,1554,1555,1556,1557,1558,1559,1560,1561,1562,1563,1564,1565,1566,1567,1568,1569,1570,1571,1572,1573,1574,1575,1576,1577,1578,1579,1580,1581,1582,1583,1584,1585,1586,1587,1588,1589,1590,1591,1592,1593,1594,1595,1596,1597,1598,1599,1600,1601,1602,1603,1604,1605,1606,1607,1608,1609,1610,1611,1612,1613,1614,1615,1616,1617,1618,1619,1620,1621,1622,1623,1624,1625,1626,1627,1628,1629,1630,1631,1632,1633,1634,1635,1636,1637,1638,1639,1640,1641,1642,1643,1644,1645,1646,1647,1648,1649,1650,1651,1652,1653,1654,1655,1656,1657,1658,1659,1660,1661,1662,1663,1664,1665,1666,1667,1668,1669,1670,1671,1672,1673,1674,1675,1676,1677,1678,1679,1680,1681,1682,1683,1684,1685,1686,1687,1688,1689,1690,1691,1692,1693,1694,1695,1696,1697,1698,1699,1700,1701,1702,1703,1704,1705,1706,1707,1708,1709,1710,1711,1712,1713,1714,1715,1716,1717,1718,1719,1720,1721,1722,1723,1724,1725,1726,1727,1728,1729,1730,1731,1732,1733,1734,1735,1736,1737,1738,1739,1740,1741,1742,1743,1744,1745,1746,1747,1748,1749,1750,1751,1752,1753,1754,1755,1756,1757,1758,1759,1760,1761,1762,1763,1764,1765,1766,1767,1768,1769,1770,1771,1772,1773,1774,1775,1776,1777,1778,1779,1780,1781,1782,1783,1784,1785,1786,1787,1788,1789,1790,1791,1792,1793,1794,1795,1796,1797,1798,1799,1800,1801,1802,1803,1804,1805,1806,1807,1808,1809,1810,1811,1812,1813,1814,1815,1816,1817,1818,1819,1820,1821,1822,1823,1824,1825,1826,1827,1828,1829,1830,1831,1832,1833,1834,1835,1836,1837,1838,1839,1840,1841,1842,1843,1844,1845,1846,1847,1848,1849,1850,1851,1852,1853,1854,1855,1856,1857,1858,1859,1860,1861,1862,1863,1864,1865,1866,1867,1868,1869,1870,1871,1872,1873,1874,1875,1876,1877,1878,1879,1880,1881,1882,1883,1884,1885,1886,1887,1888,1889,1890,1891,1892,1893,1894,1895,1896,1897,1898,1899,1900,1901,1902,1903,1904,1905,1906,1907,1908,1909,1910,1911,1912,1913,1914,1915,1916,1917,1918,1919,1920,1921,1922,1923,1924,1925,1926,1927,1928,1929,1930,1931,1932,1933,1934,1935,1936,1937,3358,3359,3360,3361,3362,3363,3364,3365,3366,3367,3368,3369,3370,3371,3372,3373,3374,3375,3376,3377,3378,3379,3380,3381,3382,3383,3384,3385,3386,3387,3388,3389,3390,3391,3392,3393,3394,3395,3396,3397,3398,3399,3400,3401,3402,3403,3404,3405,3406,3407,3408,3409,3410,3411,3412,3413,3414,3415,3416,3417,3418,3419,3420,3421,3422,3423,3424,3425,3426,3427,3428,3429,3430,3431,3432,3433,3434,3435,3436,3437,3438,3439,3440,3441,3442,3443,3444,3445,3446,3447,3448,3449,3450,3451,3452,3453,3454,3455,3456,3457,3458,3459,3460,3461,3462,3463,3464,3465,3466,3467,3468,3469,3470,3471,3472,3473,3474,3475,3476,3477,3478,3479,3480,3481,3482,3483,3484,3485,3486,3487,3488,3489,3490,3491,3492,3493,3494,3495,3496,3497,3498,3499,3500,3501,3502,3503,3504,3505,3506,3507,3508,3509,3510,3511,3512,3513,3514,3515,3516,3517,3518,3519,3520,3521,3522,3523,3524,3525,3526,3527,3528,3529,3530,3531,3532,3533,3534,3535,3536,3537,3538,3539,3540,3541,3542,3543,3544,3545,3546,3547,3548,3549,3550,3551,3552,3553,3554,3555,3556,3557,3558,3559,3560,3561,3562,3563,3564,3565,3566,3567,3568,3569,3570,3571,3572,3573,3574,3575,3576,3577,3578,3579,3580,3581,3582,3583,3584,3585,3586,3587,3588,3589,3590,3591,3592,3593,3594,3595,3596,3597,3598,3599,3600,3601,3602,3603,3604,3605,3606,3607,3608,3609,3610,3611,3612,3613,3614,3615,3616,3617,3618,3619,3620,3621,3622,3623,3624,3625,3626,3627,3628,3629,3630,3631,3632,3633,3634,3635,3636,3637,3638,3639,3640,3641,3642,3643,3644,3645,3646,3647,3648,3649,3650,3651,3652,3653,3654,3655,3656,3657,3658,3659,3660,3661,3662,3663,3664,3665,3666,3667,3668,3669,3670,3671,3672,3673,3674,3675,3676,3677,3678,3679,3680,3681,3682,3683,3684,3685,3686,3687,3688,3689,3690,3691,3692,3693,3694,3695,3696,3697,3698,3699,3700,3701,3702,3703,3704,3705,3706,3707,3708,3709,3710,3711,3712,3713,3714,3715,3716,3717,3718,3719,3720,3721,3722,3723,3724,3725,3726,3727,3728,3729,3730,3731,3732,3733,3734,3735,3736,3737,3738,3739,3740,3741};
 inline constexpr std::array<int,1728> kVisualBank1{1938,1939,1940,1941,1942,1943,1944,1945,1946,1947,1948,1949,1950,1951,1952,1953,1954,1955,1956,1957,1958,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047,2048,2049,2050,2051,2052,2053,2054,2055,2056,2057,2058,2059,2060,2061,2062,2063,2064,2065,2066,2067,2068,2069,2070,2071,2072,2073,2074,2075,2076,2077,2078,2079,2080,2081,2082,2083,2084,2085,2086,2087,2088,2089,2090,2091,2092,2093,2094,2095,2096,2097,2098,2099,2100,2101,2102,2103,2104,2105,2106,2107,2108,2109,2110,2111,2112,2113,2114,2115,2116,2117,2118,2119,2120,2121,2122,2123,2124,2125,2126,2127,2128,2129,2130,2131,2132,2133,2134,2135,2136,2137,2138,2139,2140,2141,2142,2143,2144,2145,2146,2147,2148,2149,2150,2151,2152,2153,2154,2155,2156,2157,2158,2159,2160,2161,2162,2163,2164,2165,2166,2167,2168,2169,2170,2171,2172,2173,2174,2175,2176,2177,2178,2179,2180,2181,2182,2183,2184,2185,2186,2187,2188,2189,2190,2191,2192,2193,2194,2195,2196,2197,2198,2199,2200,2201,2202,2203,2204,2205,2206,2207,2208,2209,2210,2211,2212,2213,2214,2215,2216,2217,2218,2219,2220,2221,2222,2223,2224,2225,2226,2227,2228,2229,2230,2231,2232,2233,2234,2235,2236,2237,2238,2239,2240,2241,2242,2243,2244,2245,2246,2247,2248,2249,2250,2251,2252,2253,2254,2255,2256,2257,2258,2259,2260,2261,2262,2263,2264,2265,2266,2267,2268,2269,2270,2271,2272,2273,2274,2275,2276,2277,2278,2279,2280,2281,2282,2283,2284,2285,2286,2287,2288,2289,2290,2291,2292,2293,2294,2295,2296,2297,2298,2299,2300,2301,2302,2303,2304,2305,2306,2307,2308,2309,2310,2311,2312,2313,2314,2315,2316,2317,2318,2319,2320,2321,2322,2323,2324,2325,2326,2327,2328,2329,2330,2331,2332,2333,2334,2335,2336,2337,2338,2339,2340,2341,2342,2343,2344,2345,2346,2347,2348,2349,2350,2351,2352,2353,2354,2355,2356,2357,2358,2359,2360,2361,2362,2363,2364,2365,2366,2367,2368,2369,2370,2371,2372,2373,2374,2375,2376,2377,2378,2379,2380,2381,2382,2383,2384,2385,2386,2387,2388,2389,2390,2391,2392,2393,2394,2395,2396,2397,2398,2399,2400,2401,2402,2403,2404,2405,2406,2407,2408,2409,2410,2411,2412,2413,2414,2415,2416,2417,2418,2419,2420,2421,2422,2423,2424,2425,2426,2427,2428,2429,2430,2431,2432,2433,2434,2435,2436,2437,2438,2439,2440,2441,2442,2443,2444,2445,2446,2447,2448,2449,2450,2451,2452,2453,2454,2455,2456,2457,2458,2459,2460,2461,2462,2463,2464,2465,2466,2467,2468,2469,2470,2471,2472,2473,2474,2475,2476,2477,2478,2479,2480,2481,2482,2483,2484,2485,2486,2487,2488,2489,2490,2491,2492,2493,2494,2495,2496,2497,2498,2499,2500,2501,2502,2503,2504,2505,2506,2507,2508,2509,2510,2511,2512,2513,2514,2515,2516,2517,2518,2519,2520,2521,2522,2523,2524,2525,2526,2527,2528,2529,2530,2531,2532,2533,2534,2535,2536,2537,2538,2539,2540,2541,2542,2543,2544,2545,2546,2547,2548,2549,2550,2551,2552,2553,2554,2555,2556,2557,2558,2559,2560,2561,2562,2563,2564,2565,2566,2567,2568,2569,2570,2571,2572,2573,2574,2575,2576,2577,2578,2579,2580,2581,2582,2583,2584,2585,2586,2587,2588,2589,2590,2591,2592,2593,2594,2595,2596,2597,2598,2599,2600,2601,2602,2603,2604,2605,2606,2607,2608,2609,2610,2611,2612,2613,2614,2615,2616,2617,2618,2619,2620,2621,2622,2623,2624,2625,2626,2627,2628,2629,2630,2631,2632,2633,2634,2635,2636,2637,2638,2639,2640,2641,2642,2643,2644,2645,2646,2647,2648,2649,2650,2651,2652,2653,2654,2655,2656,2657,2658,2659,2660,2661,2662,2663,2664,2665,2666,2667,2668,2669,2670,2671,2672,2673,2674,2675,2676,2677,2678,2679,2680,2681,2682,2683,2684,2685,2686,2687,2688,2689,2690,2691,2692,2693,2694,2695,2696,2697,2698,2699,2700,2701,2702,2703,2704,2705,2706,2707,2708,2709,2710,2711,2712,2713,2714,2715,2716,2717,2718,2719,2720,2721,2722,2723,2724,2725,2726,2727,2728,2729,2730,2731,2732,2733,2734,2735,2736,2737,2738,2739,2740,2741,2742,2743,2744,2745,2746,2747,2748,2749,2750,2751,2752,2753,2754,2755,2756,2757,2758,2759,2760,2761,2762,2763,2764,2765,2766,2767,2768,2769,2770,2771,2772,2773,2774,2775,2776,2777,2778,2779,2780,2781,2782,2783,2784,2785,2786,2787,2788,2789,2790,2791,2792,2793,2794,2795,2796,2797,2798,2799,2800,2801,2802,2803,2804,2805,2806,2807,2808,2809,2810,2811,2812,2813,2814,2815,2816,2817,2818,2819,2820,2821,2822,2823,2824,2825,2826,2827,2828,2829,2830,2831,2832,2833,2834,2835,2836,2837,2838,2839,2840,2841,2842,2843,2844,2845,2846,2847,2848,2849,2850,2851,2852,2853,2854,2855,2856,2857,2858,2859,2860,2861,2862,2863,2864,2865,2866,2867,2868,2869,2870,2871,2872,2873,2874,2875,2876,2877,2878,2879,2880,2881,2882,2883,2884,2885,2886,2887,2888,2889,2890,2891,2892,2893,2894,2895,2896,2897,2898,2899,2900,2901,2902,2903,2904,2905,2906,2907,2908,2909,2910,2911,2912,2913,2914,2915,2916,2917,2918,2919,2920,2921,2922,2923,2924,2925,2926,2927,2928,2929,2930,2931,2932,2933,2934,2935,2936,2937,2938,2939,2940,2941,2942,2943,2944,2945,2946,2947,2948,2949,2950,2951,2952,2953,2954,2955,2956,2957,2958,2959,2960,2961,2962,2963,2964,2965,2966,2967,2968,2969,2970,2971,2972,2973,2974,2975,2976,2977,2978,2979,2980,2981,2982,2983,2984,2985,2986,2987,2988,2989,2990,2991,2992,2993,2994,2995,2996,2997,2998,2999,3000,3001,3002,3003,3004,3005,3006,3007,3008,3009,3010,3011,3012,3013,3014,3015,3016,3017,3018,3019,3020,3021,3022,3023,3024,3025,3026,3027,3028,3029,3030,3031,3032,3033,3034,3035,3036,3037,3038,3039,3040,3041,3042,3043,3044,3045,3046,3047,3048,3049,3050,3051,3052,3053,3054,3055,3056,3057,3058,3059,3060,3061,3062,3063,3064,3065,3066,3067,3068,3069,3070,3071,3072,3073,3074,3075,3076,3077,3078,3079,3080,3081,3082,3083,3084,3085,3086,3087,3088,3089,3090,3091,3092,3093,3094,3095,3096,3097,3098,3099,3100,3101,3102,3103,3104,3105,3106,3107,3108,3109,3110,3111,3112,3113,3114,3115,3116,3117,3118,3119,3120,3121,3122,3123,3124,3125,3126,3127,3128,3129,3130,3131,3132,3133,3134,3135,3136,3137,3138,3139,3140,3141,3142,3143,3144,3145,3146,3147,3148,3149,3150,3151,3152,3153,3154,3155,3156,3157,3158,3159,3160,3161,3162,3163,3164,3165,3166,3167,3168,3169,3170,3171,3172,3173,3174,3175,3176,3177,3178,3179,3180,3181,3182,3183,3184,3185,3186,3187,3188,3189,3190,3191,3192,3193,3194,3195,3196,3197,3198,3199,3200,3201,3202,3203,3204,3205,3206,3207,3208,3209,3210,3211,3212,3213,3214,3215,3216,3217,3218,3219,3220,3221,3222,3223,3224,3225,3226,3227,3228,3229,3230,3231,3232,3233,3234,3235,3236,3237,3238,3239,3240,3241,3242,3243,3244,3245,3246,3247,3248,3249,3250,3251,3252,3253,3254,3255,3256,3257,3258,3259,3260,3261,3262,3263,3264,3265,3266,3267,3268,3269,3270,3271,3272,3273,3274,3275,3276,3277,3278,3279,3280,3281,3742,3743,3744,3745,3746,3747,3748,3749,3750,3751,3752,3753,3754,3755,3756,3757,3758,3759,3760,3761,3762,3763,3764,3765,3766,3767,3768,3769,3770,3771,3772,3773,3774,3775,3776,3777,3778,3779,3780,3781,3782,3783,3784,3785,3786,3787,3788,3789,3790,3791,3792,3793,3794,3795,3796,3797,3798,3799,3800,3801,3802,3803,3804,3805,3806,3807,3808,3809,3810,3811,3812,3813,3814,3815,3816,3817,3818,3819,3820,3821,3822,3823,3824,3825,3826,3827,3828,3829,3830,3831,3832,3833,3834,3835,3836,3837,3838,3839,3840,3841,3842,3843,3844,3845,3846,3847,3848,3849,3850,3851,3852,3853,3854,3855,3856,3857,3858,3859,3860,3861,3862,3863,3864,3865,3866,3867,3868,3869,3870,3871,3872,3873,3874,3875,3876,3877,3878,3879,3880,3881,3882,3883,3884,3885,3886,3887,3888,3889,3890,3891,3892,3893,3894,3895,3896,3897,3898,3899,3900,3901,3902,3903,3904,3905,3906,3907,3908,3909,3910,3911,3912,3913,3914,3915,3916,3917,3918,3919,3920,3921,3922,3923,3924,3925,3926,3927,3928,3929,3930,3931,3932,3933,3934,3935,3936,3937,3938,3939,3940,3941,3942,3943,3944,3945,3946,3947,3948,3949,3950,3951,3952,3953,3954,3955,3956,3957,3958,3959,3960,3961,3962,3963,3964,3965,3966,3967,3968,3969,3970,3971,3972,3973,3974,3975,3976,3977,3978,3979,3980,3981,3982,3983,3984,3985,3986,3987,3988,3989,3990,3991,3992,3993,3994,3995,3996,3997,3998,3999,4000,4001,4002,4003,4004,4005,4006,4007,4008,4009,4010,4011,4012,4013,4014,4015,4016,4017,4018,4019,4020,4021,4022,4023,4024,4025,4026,4027,4028,4029,4030,4031,4032,4033,4034,4035,4036,4037,4038,4039,4040,4041,4042,4043,4044,4045,4046,4047,4048,4049,4050,4051,4052,4053,4054,4055,4056,4057,4058,4059,4060,4061,4062,4063,4064,4065,4066,4067,4068,4069,4070,4071,4072,4073,4074,4075,4076,4077,4078,4079,4080,4081,4082,4083,4084,4085,4086,4087,4088,4089,4090,4091,4092,4093,4094,4095,4096,4097,4098,4099,4100,4101,4102,4103,4104,4105,4106,4107,4108,4109,4110,4111,4112,4113,4114,4115,4116,4117,4118,4119,4120,4121,4122,4123,4124,4125};
 inline constexpr int kNativeMpcParameterLimit=4096;
-inline constexpr std::array<int,1831> kNativeMpcParameterAliases{1938,1939,1940,1941,1942,1943,1944,1945,1946,1947,1948,1949,1950,1951,1952,1953,1954,1955,1956,1957,1958,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047,2048,2049,2050,2051,2052,2053,2054,2055,2056,2057,2058,2059,2060,2061,2062,2063,2064,2065,2066,2067,2068,2069,2070,2071,2072,2073,2074,2075,2076,2077,2078,2079,2080,2081,2082,2083,2084,2085,2086,2087,2088,2089,2090,2091,2092,2093,2094,2095,2096,2097,2098,2099,2100,2101,2102,2103,2104,2105,2106,2107,2108,2109,2110,2111,2112,2113,2114,2115,2116,2117,2118,2119,2120,2121,2122,2123,2124,2125,2126,2127,2128,2129,2130,2131,2132,2133,2134,2135,2136,2137,2138,2139,2140,2141,2142,2143,2144,2145,2146,2147,2148,2149,2150,2151,2152,2153,2154,2155,2156,2157,2158,2159,2160,2161,2162,2163,2164,2165,2166,2167,2168,2169,2170,2171,2172,2173,2174,2175,2176,2177,2178,2179,2180,2181,2182,2183,2184,2185,2186,2187,2188,2189,2190,2191,2192,2193,2194,2195,2196,2197,2198,2199,2200,2201,2202,2203,2204,2205,2206,2207,2208,2209,2210,2211,2212,2213,2214,2215,2216,2217,2218,2219,2220,2221,2222,2223,2224,2225,2226,2227,2228,2229,2230,2231,2232,2233,2234,2235,2236,2237,2238,2239,2240,2241,2242,2243,2244,2245,2246,2247,2248,2249,2250,2251,2252,2253,2254,2255,2256,2257,2258,2259,2260,2261,2262,2263,2264,2265,2266,2267,2268,2269,2270,2271,2272,2273,2274,2275,2276,2277,2278,2279,2280,2281,2282,2283,2284,2285,2286,2287,2288,2289,2290,2291,2292,2293,2294,2295,2296,2297,2298,2299,2300,2301,2302,2303,2304,2305,2306,2307,2308,2309,2310,2311,2312,2313,2314,2315,2316,2317,2318,2319,2320,2321,2322,2323,2324,2325,2326,2327,2328,2329,2330,2331,2332,2333,2334,2335,2336,2337,2338,2339,2340,2341,2342,2343,2344,2345,2346,2347,2348,2349,2350,2351,2352,2353,2354,2355,2356,2357,2358,2359,2360,2361,2362,2363,2364,2365,2366,2367,2368,2369,2370,2371,2372,2373,2374,2375,2376,2377,2378,2379,2380,2381,2382,2383,2384,2385,2386,2387,2388,2389,2390,2391,2392,2393,2394,2395,2396,2397,2398,2399,2400,2401,2402,2403,2404,2405,2406,2407,2408,2409,2410,2411,2412,2413,2414,2415,2416,2417,2418,2419,2420,2421,2422,2423,2424,2425,2426,2427,2428,2429,2430,2431,2432,2433,2434,2435,2436,2437,2438,2439,2440,2441,2442,2443,2444,2445,2446,2447,2448,2449,2450,2451,2452,2453,2454,2455,2456,2457,2458,2459,2460,2461,2462,2463,2464,2465,2466,2467,2468,2469,2470,2471,2472,2473,2474,2475,2476,2477,2478,2479,2480,2481,2482,2483,2484,2485,2486,2487,2488,2489,2490,2491,2492,2493,2494,2495,2496,2497,2498,2499,2500,2501,2502,2503,2504,2505,2506,2507,2508,2509,2510,2511,2512,2513,2514,2515,2516,2517,2518,2519,2520,2521,2522,2523,2524,2525,2526,2527,2528,2529,2530,2531,2532,2533,2534,2535,2536,2537,2538,2539,2540,2541,2542,2543,2544,2545,2546,2547,2548,2549,2550,2551,2552,2553,2554,2555,2556,2557,2558,2559,2560,2561,2562,2563,2564,2565,2566,2567,2568,2569,2570,2571,2572,2573,2574,2575,2576,2577,2578,2579,2580,2581,2582,2583,2584,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,2666,2667,2668,2669,2670,2671,2672,2673,2674,2675,2676,2677,2678,-1,-1,2681,2682,-1,-1,2685,2686,-1,-1,2689,2690,-1,-1,2693,2694,-1,-1,2697,2698,-1,-1,2701,2702,-1,-1,2705,2706,-1,-1,2709,2710,-1,-1,2713,2714,-1,-1,2717,2718,-1,-1,2721,2722,-1,-1,2725,2726,-1,-1,2729,2730,-1,-1,2733,2734,-1,-1,2737,2738,-1,-1,2741,2742,-1,-1,2745,2746,-1,-1,2749,2750,2751,2752,2753,2754,2755,2756,2757,2758,2759,2760,2761,2762,2763,2764,2765,2766,2767,2768,2769,2770,2771,2772,2773,2774,2775,2776,-1,-1,2779,2780,-1,-1,2783,2784,-1,-1,2787,2788,-1,-1,2791,2792,-1,-1,2795,2796,-1,-1,2799,2800,-1,-1,2803,2804,-1,-1,2807,2808,-1,-1,2811,2812,-1,-1,2815,2816,-1,-1,2819,2820,-1,-1,2823,2824,-1,-1,2827,2828,-1,-1,2831,2832,-1,-1,2835,2836,-1,-1,2839,2840,-1,-1,2843,2844,-1,-1,2847,2848,2849,2850,2851,2852,2853,2854,2855,2856,2857,2858,2859,2860,2861,2862,2863,2864,2865,2866,2867,2868,2869,2870,2871,2872,2873,2874,2875,2876,2877,2878,2879,2880,2881,2882,2883,2884,2885,2886,2887,2888,2889,2890,2891,2892,2893,2894,2895,2896,2897,2898,2899,2900,2901,2902,2903,2904,2905,2906,2907,2908,2909,2910,2911,2912,2913,2914,2915,2916,2917,2918,2919,2920,2921,2922,2923,2924,2925,2926,2927,2928,2929,2930,2931,2932,2933,2934,2935,2936,2937,2938,2939,2940,2941,2942,2943,2944,2945,2946,2947,2948,2949,2950,2951,2952,2953,2954,2955,2956,2957,2958,2959,2960,2961,2962,2963,2964,2965,2966,2967,2968,2969,2970,2971,2972,2973,2974,2975,2976,2977,2978,2979,2980,2981,2982,2983,2984,2985,2986,2987,2988,2989,2990,2991,2992,2993,2994,2995,2996,2997,2998,2999,3000,3001,3002,3003,3004,3005,3006,3007,3008,3009,3010,3011,3012,3013,3014,3015,3016,3017,3018,3019,3020,3021,3022,3023,3024,3025,3026,3027,3028,3029,3030,3031,3032,3033,3034,3035,3036,3037,3038,3039,3040,3041,3042,3043,3044,3045,3046,3047,3048,3049,3050,3051,3052,3053,3054,3055,3056,3057,3058,3059,3060,3061,3062,3063,3064,3065,3066,3067,3068,3069,3070,3071,3072,3073,3074,3075,3076,3077,3078,3079,3080,3081,3082,3083,3084,3085,3086,3087,3088,3089,3090,3091,3092,3093,3094,3095,3096,3097,3098,3099,3100,3101,3102,3103,3104,3105,3106,3107,3108,3109,3110,3111,3112,3113,3114,3115,3116,3117,3118,3119,3120,3121,3122,3123,3124,3125,3126,3127,3128,3129,3130,3131,3132,3133,3134,3135,3136,3137,3138,3139,3140,3141,3142,3143,3144,3145,3146,3147,3148,3149,3150,3151,3152,3153,3154,3155,3156,3157,3158,3159,3160,3161,3162,3163,3164,3165,3166,3167,3168,3169,3170,3171,3172,3173,3174,3175,3176,3177,3178,3179,3180,3181,3182,3183,3184,3185,3186,3187,3188,3189,3190,3191,3192,3193,3194,3195,3196,3197,3198,3199,3200,3201,3202,3203,3204,3205,3206,3207,3208,3209,3210,3211,3212,3213,3214,3215,3216,3217,3218,3219,3220,3221,3222,3223,3224,3225,3226,3227,3228,3229,3230,3231,3232,3233,3234,3235,3236,3237,3238,3239,3240,3241,3242,3243,3244,3245,3246,3247,3248,3249,3250,3251,3252,3253,3254,3255,3256,3257,3258,3259,3260,3261,3262,3263,3264,3265,3266,3267,3268,3269,3270,3271,3272,3273,3274,3275,3276,3277,3278,3279,3280,3281,3742,3743,3744,3745,3746,3747,3748,3749,3750,3751,3752,3753,3754,3755,3756,3757,3758,3759,3760,3761,3762,3763,3764,3765,3766,3767,3768,3769,3770,3771,3772,3773,3774,3775,3776,3777,3778,3779,3780,3781,3782,3783,3784,3785,3786,3787,3788,3789,3790,3791,3792,3793,3794,3795,3796,3797,3798,3799,3800,3801,3802,3803,3804,3805,3806,3807,3808,3809,3810,3811,3812,3813,3814,3815,3816,3817,3818,3819,3820,3821,3822,3823,3824,3825,3826,3827,3828,3829,3830,3831,3832,3833,3834,3835,3836,3837,3838,3839,3840,3841,3842,3843,3844,3845,3846,3847,3848,3849,3850,3851,3852,3853,3854,3855,3856,3857,3858,3859,3860,3861,3862,3863,3864,3865,3866,3867,3868,3869,3870,3871,3872,3873,3874,3875,3876,3877,3878,3879,3880,3881,3882,3883,3884,3885,3886,3887,3888,3889,3890,3891,3892,3893,3894,3895,3896,3897,3898,3899,3900,3901,3902,3903,3904,3905,3906,3907,3908,3909,3910,3911,3912,3913,3914,3915,3916,3917,3918,3919,3920,3921,3922,3923,3924,3925,3926,3927,3928,3929,3930,3931,3932,3933,3934,3935,3936,3937,3938,3939,3940,3941,3942,3943,3944,3945,3946,3947,3948,3949,3950,3951,3952,3953,3954,3955,3956,3957,3958,3959,3960,3961,3962,3963,3964,3965,3966,3967,3968,3969,3970,3971,3972,3973,3974,3975,3976,3977,3978,3979,3980,3981,3982,3983,3984,3985,3986,3987,3988,3989,3990,3991,3992,3993,3994,3995,3996,3997,3998,3999,4000,4001,4002,4003,4004,4005,4006,4007,4008,4009,4010,4011,4012,4013,4014,4015,4016,4017,4018,4019,4020,4021,4022,4023,4024,4025,4026,4027,4028,4029,4030,4031,4032,4033,4034,4035,4036,4037,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4049,4050,4051,4052,4053,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4065,4066,4067,4068,4069,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4081,4082,4083,4084,4085,4086,4087,4088,4089,4090,4091,4092,4093,4094,4095,1129,1130,1131,1132,1133,1134,1135,1136,1137,1138,1139,1140,1141,1142,1143,1144,1145,1146,1147,1148,1149,1150,1151,1152,1153,1154,1155,1156,1157,1158,1159,1160,1161,1162,1163,1164,1165,1166,1167,1168,1169,1170,1171,1172,1173,1174,1175,1176,1177,1178,1179,1180,1181,1182,1183,1184,1185,1186,1187,1188,1189,1190,1191,1192,1193,1194,1195,1196,1197,1198,1199,1200,1201,1202,1203,1204,1205,1206,1207,1208,1209,1210,1211,1212,1213,1214,1215,1216,1217,1218,1219,1220,1221,1222,1223,1224,1225,1226,1227,1228,1229,1230,1231,1232,1233,1234,1235,1236,1237,1238,1239,1240,1241,1242,1243,1244,1245,1246,1247,1248,1249,1250,1251,1252,1253,1254,1255,1256,-1,-1,-1,-1,-1};
+inline constexpr std::array<int,2344> kNativeMpcParameterAliases{1938,1939,1940,1941,1942,1943,1944,1945,1946,1947,1948,1949,1950,1951,1952,1953,1954,1955,1956,1957,1958,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047,2048,2049,2050,2051,2052,2053,2054,2055,2056,2057,2058,2059,2060,2061,2062,2063,2064,2065,2066,2067,2068,2069,2070,2071,2072,2073,2074,2075,2076,2077,2078,2079,2080,2081,2082,2083,2084,2085,2086,2087,2088,2089,2090,2091,2092,2093,2094,2095,2096,2097,2098,2099,2100,2101,2102,2103,2104,2105,2106,2107,2108,2109,2110,2111,2112,2113,2114,2115,2116,2117,2118,2119,2120,2121,2122,2123,2124,2125,2126,2127,2128,2129,2130,2131,2132,2133,2134,2135,2136,2137,2138,2139,2140,2141,2142,2143,2144,2145,2146,2147,2148,2149,2150,2151,2152,2153,2154,2155,2156,2157,2158,2159,2160,2161,2162,2163,2164,2165,2166,2167,2168,2169,2170,2171,2172,2173,2174,2175,2176,2177,2178,2179,2180,2181,2182,2183,2184,2185,2186,2187,2188,2189,2190,2191,2192,2193,2194,2195,2196,2197,2198,2199,2200,2201,2202,2203,2204,2205,2206,2207,2208,2209,2210,2211,2212,2213,2214,2215,2216,2217,2218,2219,2220,2221,2222,2223,2224,2225,2226,2227,2228,2229,2230,2231,2232,2233,2234,2235,2236,2237,2238,2239,2240,2241,2242,2243,2244,2245,2246,2247,2248,2249,2250,2251,2252,2253,2254,2255,2256,2257,2258,2259,2260,2261,2262,2263,2264,2265,2266,2267,2268,2269,2270,2271,2272,2273,2274,2275,2276,2277,2278,2279,2280,2281,2282,2283,2284,2285,2286,2287,2288,2289,2290,2291,2292,2293,2294,2295,2296,2297,2298,2299,2300,2301,2302,2303,2304,2305,2306,2307,2308,2309,2310,2311,2312,2313,2314,2315,2316,2317,2318,2319,2320,2321,2322,2323,2324,2325,2326,2327,2328,2329,2330,2331,2332,2333,2334,2335,2336,2337,2338,2339,2340,2341,2342,2343,2344,2345,2346,2347,2348,2349,2350,2351,2352,2353,2354,2355,2356,2357,2358,2359,2360,2361,2362,2363,2364,2365,2366,2367,2368,2369,2370,2371,2372,2373,2374,2375,2376,2377,2378,2379,2380,2381,2382,2383,2384,2385,2386,2387,2388,2389,2390,2391,2392,2393,2394,2395,2396,2397,2398,2399,2400,2401,2402,2403,2404,2405,2406,2407,2408,2409,2410,2411,2412,2413,2414,2415,2416,2417,2418,2419,2420,2421,2422,2423,2424,2425,2426,2427,2428,2429,2430,2431,2432,2433,2434,2435,2436,2437,2438,2439,2440,2441,2442,2443,2444,2445,2446,2447,2448,2449,2450,2451,2452,2453,2454,2455,2456,2457,2458,2459,2460,2461,2462,2463,2464,2465,2466,2467,2468,2469,2470,2471,2472,2473,2474,2475,2476,2477,2478,2479,2480,2481,2482,2483,2484,2485,2486,2487,2488,2489,2490,2491,2492,2493,2494,2495,2496,2497,2498,2499,2500,2501,2502,2503,2504,2505,2506,2507,2508,2509,2510,2511,2512,2513,2514,2515,2516,2517,2518,2519,2520,2521,2522,2523,2524,2525,2526,2527,2528,2529,2530,2531,2532,2533,2534,2535,2536,2537,2538,2539,2540,2541,2542,2543,2544,2545,2546,2547,2548,2549,2550,2551,2552,2553,2554,2555,2556,2557,2558,2559,2560,2561,2562,2563,2564,2565,2566,2567,2568,2569,2570,2571,2572,2573,2574,2575,2576,2577,2578,2579,2580,2581,2582,2583,2584,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,2666,2667,2668,2669,2670,2671,2672,2673,2674,2675,2676,2677,2678,-1,-1,2681,2682,-1,-1,2685,2686,-1,-1,2689,2690,-1,-1,2693,2694,-1,-1,2697,2698,-1,-1,2701,2702,-1,-1,2705,2706,-1,-1,2709,2710,-1,-1,2713,2714,-1,-1,2717,2718,-1,-1,2721,2722,-1,-1,2725,2726,-1,-1,2729,2730,-1,-1,2733,2734,-1,-1,2737,2738,-1,-1,2741,2742,-1,-1,2745,2746,-1,-1,2749,2750,2751,2752,2753,2754,2755,2756,2757,2758,2759,2760,2761,2762,2763,2764,2765,2766,2767,2768,2769,2770,2771,2772,2773,2774,2775,2776,-1,-1,2779,2780,-1,-1,2783,2784,-1,-1,2787,2788,-1,-1,2791,2792,-1,-1,2795,2796,-1,-1,2799,2800,-1,-1,2803,2804,-1,-1,2807,2808,-1,-1,2811,2812,-1,-1,2815,2816,-1,-1,2819,2820,-1,-1,2823,2824,-1,-1,2827,2828,-1,-1,2831,2832,-1,-1,2835,2836,-1,-1,2839,2840,-1,-1,2843,2844,-1,-1,2847,2848,2849,2850,2851,2852,2853,2854,2855,2856,2857,2858,2859,2860,2861,2862,2863,2864,2865,2866,2867,2868,2869,2870,2871,2872,2873,2874,2875,2876,2877,2878,2879,2880,2881,2882,2883,2884,2885,2886,2887,2888,2889,2890,2891,2892,2893,2894,2895,2896,2897,2898,2899,2900,2901,2902,2903,2904,2905,2906,2907,2908,2909,2910,2911,2912,2913,2914,2915,2916,2917,2918,2919,2920,2921,2922,2923,2924,2925,2926,2927,2928,2929,2930,2931,2932,2933,2934,2935,2936,2937,2938,2939,2940,2941,2942,2943,2944,2945,2946,2947,2948,2949,2950,2951,2952,2953,2954,2955,2956,2957,2958,2959,2960,2961,2962,2963,2964,2965,2966,2967,2968,2969,2970,2971,2972,2973,2974,2975,2976,2977,2978,2979,2980,2981,2982,2983,2984,2985,2986,2987,2988,2989,2990,2991,2992,2993,2994,2995,2996,2997,2998,2999,3000,3001,3002,3003,3004,3005,3006,3007,3008,3009,3010,3011,3012,3013,3014,3015,3016,3017,3018,3019,3020,3021,3022,3023,3024,3025,3026,3027,3028,3029,3030,3031,3032,3033,3034,3035,3036,3037,3038,3039,3040,3041,3042,3043,3044,3045,3046,3047,3048,3049,3050,3051,3052,3053,3054,3055,3056,3057,3058,3059,3060,3061,3062,3063,3064,3065,3066,3067,3068,3069,3070,3071,3072,3073,3074,3075,3076,3077,3078,3079,3080,3081,3082,3083,3084,3085,3086,3087,3088,3089,3090,3091,3092,3093,3094,3095,3096,3097,3098,3099,3100,3101,3102,3103,3104,3105,3106,3107,3108,3109,3110,3111,3112,3113,3114,3115,3116,3117,3118,3119,3120,3121,3122,3123,3124,3125,3126,3127,3128,3129,3130,3131,3132,3133,3134,3135,3136,3137,3138,3139,3140,3141,3142,3143,3144,3145,3146,3147,3148,3149,3150,3151,3152,3153,3154,3155,3156,3157,3158,3159,3160,3161,3162,3163,3164,3165,3166,3167,3168,3169,3170,3171,3172,3173,3174,3175,3176,3177,3178,3179,3180,3181,3182,3183,3184,3185,3186,3187,3188,3189,3190,3191,3192,3193,3194,3195,3196,3197,3198,3199,3200,3201,3202,3203,3204,3205,3206,3207,3208,3209,3210,3211,3212,3213,3214,3215,3216,3217,3218,3219,3220,3221,3222,3223,3224,3225,3226,3227,3228,3229,3230,3231,3232,3233,3234,3235,3236,3237,3238,3239,3240,3241,3242,3243,3244,3245,3246,3247,3248,3249,3250,3251,3252,3253,3254,3255,3256,3257,3258,3259,3260,3261,3262,3263,3264,3265,3266,3267,3268,3269,3270,3271,3272,3273,3274,3275,3276,3277,3278,3279,3280,3281,3742,3743,3744,3745,3746,3747,3748,3749,3750,3751,3752,3753,3754,3755,3756,3757,3758,3759,3760,3761,3762,3763,3764,3765,3766,3767,3768,3769,3770,3771,3772,3773,3774,3775,3776,3777,3778,3779,3780,3781,3782,3783,3784,3785,3786,3787,3788,3789,3790,3791,3792,3793,3794,3795,3796,3797,3798,3799,3800,3801,3802,3803,3804,3805,3806,3807,3808,3809,3810,3811,3812,3813,3814,3815,3816,3817,3818,3819,3820,3821,3822,3823,3824,3825,3826,3827,3828,3829,3830,3831,3832,3833,3834,3835,3836,3837,3838,3839,3840,3841,3842,3843,3844,3845,3846,3847,3848,3849,3850,3851,3852,3853,3854,3855,3856,3857,3858,3859,3860,3861,3862,3863,3864,3865,3866,3867,3868,3869,3870,3871,3872,3873,3874,3875,3876,3877,3878,3879,3880,3881,3882,3883,3884,3885,3886,3887,3888,3889,3890,3891,3892,3893,3894,3895,3896,3897,3898,3899,3900,3901,3902,3903,3904,3905,3906,3907,3908,3909,3910,3911,3912,3913,3914,3915,3916,3917,3918,3919,3920,3921,3922,3923,3924,3925,3926,3927,3928,3929,3930,3931,3932,3933,3934,3935,3936,3937,3938,3939,3940,3941,3942,3943,3944,3945,3946,3947,3948,3949,3950,3951,3952,3953,3954,3955,3956,3957,3958,3959,3960,3961,3962,3963,3964,3965,3966,3967,3968,3969,3970,3971,3972,3973,3974,3975,3976,3977,3978,3979,3980,3981,3982,3983,3984,3985,3986,3987,3988,3989,3990,3991,3992,3993,3994,3995,3996,3997,3998,3999,4000,4001,4002,4003,4004,4005,4006,4007,4008,4009,4010,4011,4012,4013,4014,4015,4016,4017,4018,4019,4020,4021,4022,4023,4024,4025,4026,4027,4028,4029,4030,4031,4032,4033,4034,4035,4036,4037,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4049,4050,4051,4052,4053,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4065,4066,4067,4068,4069,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4081,4082,4083,4084,4085,4086,4087,4088,4089,4090,4091,4092,4093,4094,4095,1129,1130,1131,1132,1133,1134,1135,1136,1137,1138,1139,1140,1141,1142,1143,1144,1145,1146,1147,1148,1149,1150,1151,1152,1153,1154,1155,1156,1157,1158,1159,1160,1161,1162,1163,1164,1165,1166,1167,1168,1169,1170,1171,1172,1173,1174,1175,1176,1177,1178,1179,1180,1181,1182,1183,1184,1185,1186,1187,1188,1189,1190,1191,1192,1193,1194,1195,1196,1197,1198,1199,1200,1201,1202,1203,1204,1205,1206,1207,1208,1209,1210,1211,1212,1213,1214,1215,1216,1217,1218,1219,1220,1221,1222,1223,1224,1225,1226,1227,1228,1229,1230,1231,1232,1233,1234,1235,1236,1237,1238,1239,1240,1241,1242,1243,1244,1245,1246,1247,1248,1249,1250,1251,1252,1253,1254,1255,1256,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 inline constexpr std::array<int,3> kSourceLayoutParameters{4370,4371,4372};
 inline constexpr std::array<int,7> kNativeCurveEndParameters{4717,4718,4719,4720,4721,4722,4723};
 constexpr int kNativeCurveTimeIndex=4724;
@@ -13070,7 +14613,7 @@ inline constexpr std::array<SharedKnobBinding,61> kSharedKnobs{{
     {5824,-1,-1,4157,-1,-1,0,{{{-1,0},{-1,0},{1001,0,"LEGACY SERIAL 6"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
     {5825,-1,-1,4157,-1,-1,0,{{{-1,0},{-1,0},{172,0,"PAN"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
 }};
-inline constexpr std::array<int,kParamCount> kChoiceOpenForParameter{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1005,-1,1007,-1,-1,1011,-1,1013,-1,-1,1017,-1,1019,-1,-1,1023,-1,1025,3319,-1,-1,3321,-1,1027,-1,1029,1031,1033,1035,1037,-1,-1,-1,1039,1041,-1,-1,-1,1043,-1,-1,1045,-1,-1,1047,-1,-1,1049,-1,-1,1051,-1,-1,1053,-1,-1,1055,-1,-1,1057,-1,-1,1059,-1,-1,1061,-1,-1,1063,-1,-1,1065,-1,-1,1067,-1,-1,1069,-1,-1,1071,-1,-1,1073,-1,-1,1075,-1,-1,1077,-1,-1,1079,-1,-1,1081,-1,-1,1083,-1,-1,1085,-1,-1,1087,-1,-1,1089,-1,-1,1091,-1,-1,1093,-1,-1,1095,-1,-1,1097,-1,-1,1099,-1,-1,1101,-1,-1,1103,-1,-1,1105,1107,-1,-1,-1,1109,1111,3323,-1,-1,3325,3327,-1,-1,-1,-1,-1,1113,1115,-1,-1,1117,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1119,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1121,-1,1123,-1,-1,-1,-1,-1,1125,-1,1127,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1257,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1259,1261,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,3329,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,3346,3348,-1,-1,-1,3350,3352,-1,-1,-1,3354,3356,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4147,4149,-1,-1,-1,4151,-1,-1,-1,-1,-1,4153,4155,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4291,4293,4295,-1,-1,-1,-1,-1,4297,-1,-1,-1,-1,-1,-1,4299,-1,-1,-1,-1,-1,-1,-1,-1,-1,4301,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4303,-1,-1,-1,4305,4307,4309,4311,4313,4315,-1,-1,4317,-1,-1,4319,4321,-1,4323,-1,-1,-1,4325,-1,-1,4327,4329,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4357,4359,4361,-1,-1,-1,-1,-1,-1,-1,-1,-1,4364,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,5203,5205,-1,5207,-1,5209,-1,5211,5213,-1,5215,-1,5217,-1,5219,5221,-1,5223,-1,5225,-1,5227,5229,-1,5231,-1,5233,-1,5235,5237,-1,5239,-1,5241,-1,5243,5245,-1,5247,-1,5249,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,5306,-1,-1,-1,-1,-1,-1,5313,-1,-1,-1,-1,-1,-1,5320,-1,-1,-1,-1,-1,-1,5327,-1,-1,-1,-1,-1,-1,-1,-1,-1,5337,-1,-1,-1,-1,-1,-1,5344,-1,-1,-1,-1,-1,-1,5351,-1,-1,-1,-1,-1,-1,5358,-1,-1,-1,-1,-1,-1,-1,-1,-1,5368,-1,-1,-1,-1,-1,-1,5375,-1,-1,-1,-1,-1,-1,5382,-1,-1,-1,-1,-1,-1,5389,-1,-1,-1,-1,-1,-1,-1,-1,-1,5399,-1,-1,-1,-1,-1,-1,5406,-1,-1,-1,-1,-1,-1,5413,-1,-1,-1,-1,-1,-1,5420,-1,-1,-1,-1,-1,-1,-1,-1,-1,5430,-1,-1,-1,-1,-1,-1,5437,-1,-1,-1,-1,-1,-1,5444,-1,-1,-1,-1,-1,-1,5451,-1,-1,-1,-1,-1,-1,-1,-1,-1,5461,-1,-1,-1,-1,-1,-1,5468,-1,-1,-1,-1,-1,-1,5475,-1,-1,-1,-1,-1,-1,5482,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,5576,5578,-1,-1,-1,-1,-1,-1,-1,-1,5731,5599,5747,5603,5763,5607,5709,-1,-1,-1,5787,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,5670,5672,5674,5676,5678,5680,5682,5684,5686,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,5711,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,5782,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,5839,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
+inline constexpr std::array<int,kParamCount> kChoiceOpenForParameter{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1005,-1,1007,-1,-1,1011,-1,1013,-1,-1,1017,-1,1019,-1,-1,1023,-1,1025,3319,-1,-1,3321,-1,1027,-1,1029,1031,1033,1035,1037,-1,-1,-1,1039,1041,-1,-1,-1,1043,-1,-1,1045,-1,-1,1047,-1,-1,1049,-1,-1,1051,-1,-1,1053,-1,-1,1055,-1,-1,1057,-1,-1,1059,-1,-1,1061,-1,-1,1063,-1,-1,1065,-1,-1,1067,-1,-1,1069,-1,-1,1071,-1,-1,1073,-1,-1,1075,-1,-1,1077,-1,-1,1079,-1,-1,1081,-1,-1,1083,-1,-1,1085,-1,-1,1087,-1,-1,1089,-1,-1,1091,-1,-1,1093,-1,-1,1095,-1,-1,1097,-1,-1,1099,-1,-1,1101,-1,-1,1103,-1,-1,1105,1107,-1,-1,-1,1109,1111,3323,-1,-1,3325,3327,-1,-1,-1,-1,-1,1113,1115,-1,-1,1117,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1119,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1121,-1,1123,-1,-1,-1,-1,-1,1125,-1,1127,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1257,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1259,1261,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,3329,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,3346,3348,-1,-1,-1,3350,3352,-1,-1,-1,3354,3356,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4147,4149,-1,-1,-1,4151,-1,-1,-1,-1,-1,4153,4155,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4291,4293,4295,-1,-1,-1,-1,-1,4297,-1,-1,-1,-1,-1,-1,4299,-1,-1,-1,-1,-1,-1,-1,-1,-1,4301,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4303,-1,-1,-1,4305,4307,4309,4311,4313,4315,-1,-1,4317,-1,-1,4319,4321,-1,4323,-1,-1,-1,4325,-1,-1,4327,4329,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4357,4359,4361,-1,-1,-1,-1,-1,-1,-1,-1,-1,4364,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,5203,5205,-1,5207,-1,5209,-1,5211,5213,-1,5215,-1,5217,-1,5219,5221,-1,5223,-1,5225,-1,5227,5229,-1,5231,-1,5233,-1,5235,5237,-1,5239,-1,5241,-1,5243,5245,-1,5247,-1,5249,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,5306,-1,-1,-1,-1,-1,-1,5313,-1,-1,-1,-1,-1,-1,5320,-1,-1,-1,-1,-1,-1,5327,-1,-1,-1,-1,-1,-1,-1,-1,-1,5337,-1,-1,-1,-1,-1,-1,5344,-1,-1,-1,-1,-1,-1,5351,-1,-1,-1,-1,-1,-1,5358,-1,-1,-1,-1,-1,-1,-1,-1,-1,5368,-1,-1,-1,-1,-1,-1,5375,-1,-1,-1,-1,-1,-1,5382,-1,-1,-1,-1,-1,-1,5389,-1,-1,-1,-1,-1,-1,-1,-1,-1,5399,-1,-1,-1,-1,-1,-1,5406,-1,-1,-1,-1,-1,-1,5413,-1,-1,-1,-1,-1,-1,5420,-1,-1,-1,-1,-1,-1,-1,-1,-1,5430,-1,-1,-1,-1,-1,-1,5437,-1,-1,-1,-1,-1,-1,5444,-1,-1,-1,-1,-1,-1,5451,-1,-1,-1,-1,-1,-1,-1,-1,-1,5461,-1,-1,-1,-1,-1,-1,5468,-1,-1,-1,-1,-1,-1,5475,-1,-1,-1,-1,-1,-1,5482,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,5576,5578,-1,-1,-1,-1,-1,-1,-1,-1,5731,5599,5747,5603,5763,5607,5709,-1,-1,-1,5787,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,5670,5672,5674,5676,5678,5680,5682,5684,5686,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,5711,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,5782,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,5839,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 constexpr int kChoicePanelPageSize=10;
 constexpr int kSharedChoiceOpen=5622;
 constexpr int kSharedChoiceCursor=5623;
@@ -13093,7 +14636,7 @@ struct ChoicePanelBinding { int target,open,page,cursor,confirm,count,valueCount
 inline constexpr std::array<ChoicePanelBinding,173> kChoicePanelBindings{{{15,1005,1006,4375,4376,3,3},{17,1007,1008,4377,4378,100,100},{20,1011,1012,4381,4382,64,64},{22,1013,1014,4383,4384,100,100},{25,1017,1018,4387,4388,64,64},{27,1019,1020,4389,4390,100,100},{30,1023,1024,4393,4394,64,64},{32,1025,1026,4395,4396,6,6},{33,3319,3320,4397,4398,128,128},{36,3321,3322,4399,4400,128,128},{38,1027,1028,4401,4402,3,3},{40,1029,1030,4403,4404,2,2},{41,1031,1032,4405,4406,8,8},{42,1033,1034,4407,4408,64,64},{43,1035,1036,4409,4410,4,4},{44,1037,1038,4411,4412,18,18},{48,1039,1040,4413,4414,2,2},{49,1041,1042,4415,4416,2,2},{53,1043,1044,4417,4418,2,2},{56,1045,1046,4419,4420,2,2},{59,1047,1048,4421,4422,2,2},{62,1049,1050,4423,4424,2,2},{65,1051,1052,4425,4426,2,2},{68,1053,1054,4427,4428,2,2},{71,1055,1056,4429,4430,2,2},{74,1057,1058,4431,4432,2,2},{77,1059,1060,4433,4434,2,2},{80,1061,1062,4435,4436,2,2},{83,1063,1064,4437,4438,2,2},{86,1065,1066,4439,4440,2,2},{89,1067,1068,4441,4442,2,2},{92,1069,1070,4443,4444,2,2},{95,1071,1072,4445,4446,2,2},{98,1073,1074,4447,4448,2,2},{101,1075,1076,4449,4450,2,2},{104,1077,1078,4451,4452,2,2},{107,1079,1080,4453,4454,2,2},{110,1081,1082,4455,4456,2,2},{113,1083,1084,4457,4458,2,2},{116,1085,1086,4459,4460,2,2},{119,1087,1088,4461,4462,2,2},{122,1089,1090,4463,4464,2,2},{125,1091,1092,4465,4466,2,2},{128,1093,1094,4467,4468,2,2},{131,1095,1096,4469,4470,2,2},{134,1097,1098,4471,4472,2,2},{137,1099,1100,4473,4474,2,2},{140,1101,1102,4475,4476,2,2},{143,1103,1104,4477,4478,2,2},{146,1105,1106,4479,4480,2,2},{147,1107,1108,4481,4482,8,8},{151,1109,1110,4483,4484,6,6},{152,1111,1112,4485,4486,6,6},{153,3323,3324,4487,4488,128,128},{156,3325,3326,4489,4490,128,128},{157,3327,3328,4491,4492,128,128},{163,1113,1114,4493,4494,11,11},{164,1115,1116,4495,4496,7,7},{167,1117,1118,4497,4498,4,4},{181,1119,1120,4499,4500,2,2},{198,1121,1122,4501,4502,5,5},{200,1123,1124,4503,4504,2,2},{206,1125,1126,4505,4506,5,5},{208,1127,1128,4507,4508,2,2},{979,1257,1258,4637,4638,25,25},{1000,1259,1260,4639,4640,2,2},{1001,1261,1262,4641,4642,2,2},{3318,3329,3330,4643,4644,128,128},{3331,3346,3347,4645,4646,4,4},{3332,3348,3349,4647,4648,5,5},{3336,3350,3351,4649,4650,4,4},{3337,3352,3353,4651,4652,5,5},{3341,3354,3355,4653,4654,4,4},{3342,3356,3357,4655,4656,5,5},{4134,4147,4148,4657,4658,2,2},{4135,4149,4150,4659,4660,2,2},{4139,4151,4152,4661,4662,2,2},{4145,4153,4154,4663,4664,128,128},{4146,4155,4156,4665,4666,15,15},{4226,4291,4292,4669,4670,2,2},{4227,4293,4294,4671,4672,7,7},{4228,4295,4296,4673,4674,6,6},{4234,4297,4298,4675,4676,6,6},{4241,4299,4300,4677,4678,9,9},{4251,4301,4302,4679,4680,12,12},{4262,4303,4304,4681,4682,26,26},{4266,4305,4306,4683,4684,4,4},{4267,4307,4308,4685,4686,4,4},{4268,4309,4310,4687,4688,23,23},{4269,4311,4312,4689,4690,7,7},{4270,4313,4314,4691,4692,9,9},{4271,4315,4316,4693,4694,9,9},{4274,4317,4318,4695,4696,6,6},{4277,4319,4320,4697,4698,4,4},{4278,4321,4322,4699,4700,4,4},{4280,4323,4324,4701,4702,2,2},{4284,4325,4326,4703,4704,17,17},{4287,4327,4328,4705,4706,2,2},{4288,4329,4330,4707,4708,2,2},{4351,4357,4358,4709,4710,8,8},{4352,4359,4360,4711,4712,8,8},{4353,4361,4362,4713,4714,8,8},{4363,4364,4365,4715,4716,2,2},{5161,5203,5204,5251,5252,12,12},{5162,5205,5206,5253,5254,11,14,kNativeMatrixDestinationValues.data()},{5164,5207,5208,5255,5256,11,14,kNativeMatrixDestinationValues.data()},{5166,5209,5210,5257,5258,11,14,kNativeMatrixDestinationValues.data()},{5168,5211,5212,5259,5260,12,12},{5169,5213,5214,5261,5262,11,14,kNativeMatrixDestinationValues.data()},{5171,5215,5216,5263,5264,11,14,kNativeMatrixDestinationValues.data()},{5173,5217,5218,5265,5266,11,14,kNativeMatrixDestinationValues.data()},{5175,5219,5220,5267,5268,12,12},{5176,5221,5222,5269,5270,11,14,kNativeMatrixDestinationValues.data()},{5178,5223,5224,5271,5272,11,14,kNativeMatrixDestinationValues.data()},{5180,5225,5226,5273,5274,11,14,kNativeMatrixDestinationValues.data()},{5182,5227,5228,5275,5276,12,12},{5183,5229,5230,5277,5278,11,14,kNativeMatrixDestinationValues.data()},{5185,5231,5232,5279,5280,11,14,kNativeMatrixDestinationValues.data()},{5187,5233,5234,5281,5282,11,14,kNativeMatrixDestinationValues.data()},{5189,5235,5236,5283,5284,12,12},{5190,5237,5238,5285,5286,11,14,kNativeMatrixDestinationValues.data()},{5192,5239,5240,5287,5288,11,14,kNativeMatrixDestinationValues.data()},{5194,5241,5242,5289,5290,11,14,kNativeMatrixDestinationValues.data()},{5196,5243,5244,5291,5292,12,12},{5197,5245,5246,5293,5294,11,14,kNativeMatrixDestinationValues.data()},{5199,5247,5248,5295,5296,11,14,kNativeMatrixDestinationValues.data()},{5201,5249,5250,5297,5298,11,14,kNativeMatrixDestinationValues.data()},{5301,5306,5305,5304,5307,40,40},{5308,5313,5312,5311,5314,128,128},{5315,5320,5319,5318,5321,128,128},{5322,5327,5326,5325,5328,128,128},{5332,5337,5336,5335,5338,40,40},{5339,5344,5343,5342,5345,128,128},{5346,5351,5350,5349,5352,128,128},{5353,5358,5357,5356,5359,128,128},{5363,5368,5367,5366,5369,40,40},{5370,5375,5374,5373,5376,128,128},{5377,5382,5381,5380,5383,128,128},{5384,5389,5388,5387,5390,128,128},{5394,5399,5398,5397,5400,40,40},{5401,5406,5405,5404,5407,128,128},{5408,5413,5412,5411,5414,128,128},{5415,5420,5419,5418,5421,128,128},{5425,5430,5429,5428,5431,40,40},{5432,5437,5436,5435,5438,128,128},{5439,5444,5443,5442,5445,128,128},{5446,5451,5450,5449,5452,128,128},{5456,5461,5460,5459,5462,40,40},{5463,5468,5467,5466,5469,128,128},{5470,5475,5474,5473,5476,128,128},{5477,5482,5481,5480,5483,128,128},{5574,5576,5577,5580,5581,68,68},{5575,5578,5579,5582,5583,68,68},{5584,5731,5732,5733,5734,128,128},{5585,5599,5600,5601,5602,88,128},{5586,5747,5748,5749,5750,128,128},{5587,5603,5604,5605,5606,88,128},{5588,5763,5764,5765,5766,128,128},{5589,5607,5608,5609,5610,88,128},{5590,5709,5710,5713,5714,128,128},{5594,5787,5788,5789,5790,7,7},{5661,5670,5671,5688,5689,2,2},{5662,5672,5673,5690,5691,2,2},{5663,5674,5675,5692,5693,2,2},{5664,5676,5677,5694,5695,2,2},{5665,5678,5679,5696,5697,2,2},{5666,5680,5681,5698,5699,2,2},{5667,5682,5683,5700,5701,2,2},{5668,5684,5685,5702,5703,2,2},{5669,5686,5687,5704,5705,2,2},{5706,5711,5712,5715,5716,6,6},{5781,5782,5783,5784,5785,3,3},{5838,5839,5840,5841,5842,128,128}}};
 inline constexpr std::array<int,kChoicePanelBindings.size()> kChoicePanelStableTitles{2,3,5,6,8,9,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242};
 inline constexpr std::array<int,243> kChoicePanelsForStableTitle{-1,-1,0,1,-1,2,3,-1,4,5,-1,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,-1,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172};
-inline constexpr std::array<int,kParamCount> kChoicePanelForControl{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,1,1,-1,-1,2,2,3,3,-1,-1,4,4,5,5,-1,-1,6,6,7,7,10,10,11,11,12,12,13,13,14,14,15,15,16,16,17,17,18,18,19,19,20,20,21,21,22,22,23,23,24,24,25,25,26,26,27,27,28,28,29,29,30,30,31,31,32,32,33,33,34,34,35,35,36,36,37,37,38,38,39,39,40,40,41,41,42,42,43,43,44,44,45,45,46,46,47,47,48,48,49,49,50,50,51,51,52,52,56,56,57,57,58,58,59,59,60,60,61,61,62,62,63,63,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,64,64,65,65,66,66,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,8,8,9,9,53,53,54,54,55,55,67,67,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,68,68,69,69,70,70,71,71,72,72,73,73,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,74,74,75,75,76,76,77,77,78,78,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,79,79,80,80,81,81,82,82,83,83,84,84,85,85,86,86,87,87,88,88,89,89,90,90,91,91,92,92,93,93,94,94,95,95,96,96,97,97,98,98,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,99,99,100,100,101,101,-1,102,102,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,1,1,-1,-1,2,2,3,3,-1,-1,4,4,5,5,-1,-1,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,14,14,15,15,16,16,17,17,18,18,19,19,20,20,21,21,22,22,23,23,24,24,25,25,26,26,27,27,28,28,29,29,30,30,31,31,32,32,33,33,34,34,35,35,36,36,37,37,38,38,39,39,40,40,41,41,42,42,43,43,44,44,45,45,46,46,47,47,48,48,49,49,50,50,51,51,52,52,53,53,54,54,55,55,56,56,57,57,58,58,59,59,60,60,61,61,62,62,63,63,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,64,64,65,65,66,66,67,67,68,68,69,69,70,70,71,71,72,72,73,73,74,74,75,75,76,76,77,77,78,78,-1,-1,79,79,80,80,81,81,82,82,83,83,84,84,85,85,86,86,87,87,88,88,89,89,90,90,91,91,92,92,93,93,94,94,95,95,96,96,97,97,98,98,99,99,100,100,101,101,102,102,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,103,103,104,104,105,105,106,106,107,107,108,108,109,109,110,110,111,111,112,112,113,113,114,114,115,115,116,116,117,117,118,118,119,119,120,120,121,121,122,122,123,123,124,124,125,125,126,126,103,103,104,104,105,105,106,106,107,107,108,108,109,109,110,110,111,111,112,112,113,113,114,114,115,115,116,116,117,117,118,118,119,119,120,120,121,121,122,122,123,123,124,124,125,125,126,126,-1,-1,-1,-1,-1,127,127,127,127,-1,-1,-1,128,128,128,128,-1,-1,-1,129,129,129,129,-1,-1,-1,130,130,130,130,-1,-1,-1,-1,-1,-1,131,131,131,131,-1,-1,-1,132,132,132,132,-1,-1,-1,133,133,133,133,-1,-1,-1,134,134,134,134,-1,-1,-1,-1,-1,-1,135,135,135,135,-1,-1,-1,136,136,136,136,-1,-1,-1,137,137,137,137,-1,-1,-1,138,138,138,138,-1,-1,-1,-1,-1,-1,139,139,139,139,-1,-1,-1,140,140,140,140,-1,-1,-1,141,141,141,141,-1,-1,-1,142,142,142,142,-1,-1,-1,-1,-1,-1,143,143,143,143,-1,-1,-1,144,144,144,144,-1,-1,-1,145,145,145,145,-1,-1,-1,146,146,146,146,-1,-1,-1,-1,-1,-1,147,147,147,147,-1,-1,-1,148,148,148,148,-1,-1,-1,149,149,149,149,-1,-1,-1,150,150,150,150,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,151,151,152,152,151,151,152,152,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,154,154,154,154,156,156,156,156,158,158,158,158,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,161,161,162,162,163,163,164,164,165,165,166,166,167,167,168,168,169,169,161,161,162,162,163,163,164,164,165,165,166,166,167,167,168,168,169,169,-1,-1,-1,159,159,170,170,159,159,170,170,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,153,153,153,153,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,155,155,155,155,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,157,157,157,157,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,171,171,171,171,-1,160,160,160,160,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,172,172,172,172,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
+inline constexpr std::array<int,kParamCount> kChoicePanelForControl{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,1,1,-1,-1,2,2,3,3,-1,-1,4,4,5,5,-1,-1,6,6,7,7,10,10,11,11,12,12,13,13,14,14,15,15,16,16,17,17,18,18,19,19,20,20,21,21,22,22,23,23,24,24,25,25,26,26,27,27,28,28,29,29,30,30,31,31,32,32,33,33,34,34,35,35,36,36,37,37,38,38,39,39,40,40,41,41,42,42,43,43,44,44,45,45,46,46,47,47,48,48,49,49,50,50,51,51,52,52,56,56,57,57,58,58,59,59,60,60,61,61,62,62,63,63,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,64,64,65,65,66,66,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,8,8,9,9,53,53,54,54,55,55,67,67,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,68,68,69,69,70,70,71,71,72,72,73,73,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,74,74,75,75,76,76,77,77,78,78,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,79,79,80,80,81,81,82,82,83,83,84,84,85,85,86,86,87,87,88,88,89,89,90,90,91,91,92,92,93,93,94,94,95,95,96,96,97,97,98,98,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,99,99,100,100,101,101,-1,102,102,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,1,1,-1,-1,2,2,3,3,-1,-1,4,4,5,5,-1,-1,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,14,14,15,15,16,16,17,17,18,18,19,19,20,20,21,21,22,22,23,23,24,24,25,25,26,26,27,27,28,28,29,29,30,30,31,31,32,32,33,33,34,34,35,35,36,36,37,37,38,38,39,39,40,40,41,41,42,42,43,43,44,44,45,45,46,46,47,47,48,48,49,49,50,50,51,51,52,52,53,53,54,54,55,55,56,56,57,57,58,58,59,59,60,60,61,61,62,62,63,63,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,64,64,65,65,66,66,67,67,68,68,69,69,70,70,71,71,72,72,73,73,74,74,75,75,76,76,77,77,78,78,-1,-1,79,79,80,80,81,81,82,82,83,83,84,84,85,85,86,86,87,87,88,88,89,89,90,90,91,91,92,92,93,93,94,94,95,95,96,96,97,97,98,98,99,99,100,100,101,101,102,102,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,103,103,104,104,105,105,106,106,107,107,108,108,109,109,110,110,111,111,112,112,113,113,114,114,115,115,116,116,117,117,118,118,119,119,120,120,121,121,122,122,123,123,124,124,125,125,126,126,103,103,104,104,105,105,106,106,107,107,108,108,109,109,110,110,111,111,112,112,113,113,114,114,115,115,116,116,117,117,118,118,119,119,120,120,121,121,122,122,123,123,124,124,125,125,126,126,-1,-1,-1,-1,-1,127,127,127,127,-1,-1,-1,128,128,128,128,-1,-1,-1,129,129,129,129,-1,-1,-1,130,130,130,130,-1,-1,-1,-1,-1,-1,131,131,131,131,-1,-1,-1,132,132,132,132,-1,-1,-1,133,133,133,133,-1,-1,-1,134,134,134,134,-1,-1,-1,-1,-1,-1,135,135,135,135,-1,-1,-1,136,136,136,136,-1,-1,-1,137,137,137,137,-1,-1,-1,138,138,138,138,-1,-1,-1,-1,-1,-1,139,139,139,139,-1,-1,-1,140,140,140,140,-1,-1,-1,141,141,141,141,-1,-1,-1,142,142,142,142,-1,-1,-1,-1,-1,-1,143,143,143,143,-1,-1,-1,144,144,144,144,-1,-1,-1,145,145,145,145,-1,-1,-1,146,146,146,146,-1,-1,-1,-1,-1,-1,147,147,147,147,-1,-1,-1,148,148,148,148,-1,-1,-1,149,149,149,149,-1,-1,-1,150,150,150,150,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,151,151,152,152,151,151,152,152,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,154,154,154,154,156,156,156,156,158,158,158,158,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,161,161,162,162,163,163,164,164,165,165,166,166,167,167,168,168,169,169,161,161,162,162,163,163,164,164,165,165,166,166,167,167,168,168,169,169,-1,-1,-1,159,159,170,170,159,159,170,170,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,153,153,153,153,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,155,155,155,155,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,157,157,157,157,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,171,171,171,171,-1,160,160,160,160,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,172,172,172,172,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 struct ChoiceControls { int cursor,page; };
 inline constexpr std::array<ChoiceControls,4> kMatrixChoiceControls{{{5125,5126},{5299,5300},{5487,5488},{5489,5490}}};
 constexpr int kTIFirstMatrixChoiceGroup=2;
