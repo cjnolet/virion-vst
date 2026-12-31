@@ -1,0 +1,149 @@
+{
+  "status": "Native supervisor work call and voice graph qualified; normal renderer activation incomplete",
+  "dsp_lab_commit": "2e35916d3851c3bec6376e650f4eb9b99b56c6a6",
+  "cohorts": [
+    {
+      "receipt": "program-supervisor-interpreter-first.json",
+      "receipt_sha256": "2cd7b2512075d6fa80a4b2388076e4b75429ee4c7b4ca62c304190ffb2020f81",
+      "scope": "Eleven uncut concrete helpers with actual empty graphs,192 executed/skipped/last-retired voice loops; DE0body declared stop at53859 before tail, no full frame/dynamic node or async timing claim",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "reference_diagnostics": {
+        "sha256": "04969ec8943b05550eb09408114c2b74c087bc3fcafc1afd0c0c139258358f4f",
+        "emulator_faults": 0
+      },
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS uncut11helpers actualemptygraphs/cost/phase/voiceidle, real192executed/budgetskipped/retiredvoiceloops+DE0bodywith declaredstopat53859beforefirsttailcall wholeP/X/Y/fullregisters scenarios=3072 checks=3221317632 max_error=0"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS supervisor idle and actual graph-end paths, explicit frame/queued/node dependency rejection, private policy rollback, late missing/capacity/register/journal rollback and no allocation"
+        }
+      ]
+    },
+    {
+      "receipt": "program-supervisor-final-ubsan.json",
+      "receipt_sha256": "c4a5f8bc935318f5d3aa045a421662c991cdc686486ababf02fca26b1636aa5a",
+      "scope": "Eleven uncut concrete helpers with actual empty graphs,192 executed/skipped/last-retired voice loops; DE0body declared stop at53859 before tail, no full frame/dynamic node or async timing claim",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "reference_diagnostics": {
+        "sha256": "04969ec8943b05550eb09408114c2b74c087bc3fcafc1afd0c0c139258358f4f",
+        "emulator_faults": 0
+      },
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS uncut11helpers actualemptygraphs/cost/phase/voiceidle, real192executed/budgetskipped/retiredvoiceloops+DE0bodywith declaredstopat53859beforefirsttailcall wholeP/X/Y/fullregisters scenarios=3072 checks=3221317632 max_error=0"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS supervisor idle and actual graph-end paths, explicit frame/queued/node dependency rejection, private policy rollback, late missing/capacity/register/journal rollback and no allocation"
+        }
+      ]
+    },
+    {
+      "receipt": "work-voice-graph-first-o2.json",
+      "receipt_sha256": "38b6aa374c16fbddcb699971b7ac8e72bfeb7fab5ee3adc96986339a621c6cf9",
+      "scope": "Actual P0F59 supervisor work call through native 563DD/56421 voice graph and P0F60/P55267 return; retained canonical RAM and native continuation scratch, not all volatile firmware registers; no normal renderer activation claim",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "reference_diagnostics": {
+        "sha256": "0bcbab889397765c75035fa0afaf5abb900270610be9966eb1075b002bd1ea48",
+        "emulator_faults": 0
+      },
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nreplay_callbacks=72768 packed_visits=1368 nonzero_source_words=2085808 voice_graph=1 PASS native supervisor-work/voice-graph join uncut 563DD primary/OSC3/control/filter/output graph and actual return, independent retained native memory scenarios=4096 exact_checks=47941892 max_error=0; volatile registers not outputs"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS canonical primary frontend, shared noise/scratch, joined Engine source vectors, zero allocations and rollback/retry"
+        }
+      ]
+    },
+    {
+      "receipt": "work-voice-graph-final-ubsan.json",
+      "receipt_sha256": "d3a9404289ac2cd9defe4433eb39838372bf793b34f3426e9e23e4ee03ab7470",
+      "scope": "Actual P0F59 supervisor work call through native 563DD/56421 voice graph and P0F60/P55267 return; retained canonical RAM and native continuation scratch, not all volatile firmware registers; no normal renderer activation claim",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "reference_diagnostics": {
+        "sha256": "0bcbab889397765c75035fa0afaf5abb900270610be9966eb1075b002bd1ea48",
+        "emulator_faults": 0
+      },
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nreplay_callbacks=72768 packed_visits=1368 nonzero_source_words=2085808 voice_graph=1 PASS native supervisor-work/voice-graph join uncut 563DD primary/OSC3/control/filter/output graph and actual return, independent retained native memory scenarios=4096 exact_checks=47941892 max_error=0; volatile registers not outputs"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS canonical primary frontend, shared noise/scratch, joined Engine source vectors, zero allocations and rollback/retry"
+        },
+        {
+          "name": "staged-native",
+          "exit": 0,
+          "stdout": "PASS staged native work prefix/ring-meter return, explicit voice continuation, RAM publication, ordered writes, atomic rejection/capacity/budget rollback and zero allocations"
+        }
+      ]
+    },
+    {
+      "receipt": "work-voice-graph-native-first.json",
+      "receipt_sha256": "f44234969f7f936c7f847d138419915f3e8bb37dd22001f7d86884e636c214d4",
+      "scope": "Native staged supervisor work-call orchestration contracts; deliberate voice continuation stand-in, actual joined DSP compared separately",
+      "ubsan": null,
+      "source_stable": null,
+      "scratch_removed": true,
+      "reference_diagnostics": null,
+      "runs": [
+        {
+          "name": "o2",
+          "exit": 0,
+          "stdout": "PASS staged native work prefix/ring-meter return, explicit voice continuation, RAM publication, ordered writes, atomic rejection/capacity/budget rollback and zero allocations"
+        },
+        {
+          "name": "ubsan",
+          "exit": 0,
+          "stdout": "PASS staged native work prefix/ring-meter return, explicit voice continuation, RAM publication, ordered writes, atomic rejection/capacity/budget rollback and zero allocations"
+        }
+      ]
+    }
+  ],
+  "native_gate": {
+    "receipt": "work-graph-native-gate.json",
+    "receipt_sha256": "bd8331337ce75ac37fa6562872c1ee5f8d4c26e466f923fdd5cca4c51409e0c9",
+    "exit": 0,
+    "compiler_invocations": 217,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true
+  },
+  "default_render_compatibility": {
+    "reference_commit": "8524bfb0eeff19658d2934717156f3b6094e032f",
+    "equal": true,
+    "bytes": 15360480,
+    "sha256": "24d9b8e74e60d0954ee624820a2ee1adf12417c4ba929f88479b0a7e82506c2b"
+  },
+  "limitations": [
+    "Canonical RAM/native continuation scratch only for joined graph; not all firmware volatile registers/flags",
+    "Fixture geometry/linear modifiers0..5/ordinary arithmetic, no async hardware timing claim",
+    "Supervisor DE0 component stops before first tail call at53859",
+    "No complete preset/audio/MAIN FX/native normal-renderer claim"
+  ]
+}

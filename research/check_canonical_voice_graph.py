@@ -19,19 +19,23 @@ def main():
     parser.add_argument('--ubsan', action='store_true')
     parser.add_argument('--replay', action='store_true')
     parser.add_argument('--packed', action='store_true')
+    parser.add_argument('--work-call', action='store_true')
     parser.set_defaults(primary=True)
     args = parser.parse_args()
     if args.output.exists():
         raise RuntimeError('Use a fresh receipt')
     root = Path(__file__).resolve().parents[1]
+    component = 'canonical_work_voice_graph' if args.work_call else 'canonical_voice_graph'
     sys.path.insert(0, str(root / 'comparison'))
     from reference_diagnostics import check_reference_log
     frozen = [root / 'Makefile', root / 'comparison/reference_diagnostics.py', *sorted((root / 'include/virion').glob('*.hpp')),
-              root / 'comparison/reference/canonical_voice_graph_check.cpp',
+              root / ('comparison/reference/' + component + '_check.cpp'),
               root / 'tests/ti2_canonical_primary_frontend_test.cpp',
               Path(__file__).resolve(), *sorted((root / 'research').glob('extract_*.py'))]
+    if args.work_call:
+        frozen.append(root / 'tests/ti2_canonical_work_voice_graph_test.cpp')
     before = {str(p.relative_to(root)): sha256(p) for p in frozen}
-    report = dict(scope='Actual 563DD/56421 voice graph caller through source, OSC3, filter/output passes and return; native retained memory; no normal renderer activation claim',
+    report = dict(scope=('Actual P0F59 supervisor work call through native 563DD/56421 voice graph and P0F60/P55267 return; retained canonical RAM and native continuation scratch, not all volatile firmware registers; no normal renderer activation claim' if args.work_call else 'Actual 563DD/56421 voice graph caller through source, OSC3, filter/output passes and return; native retained memory; no normal renderer activation claim'),
                   source_sha256=before, runs=[], ubsan=args.ubsan,
                   cohort=dict(seed=100022,fixture_scenes=1024,visits=4096,primary_pipeline=True,
                               quality_shifts=list(range(8)),source_frames=512,
@@ -89,12 +93,18 @@ def main():
             commands = [
                 ('original-build', ['c++', *flags, '-DDSP56300_DEBUGGER=0', '-DASMJIT_STATIC',
                                     '-isystem', cpu, '-isystem', cpu / 'asmjit/src',
-                                    root / 'comparison/reference/canonical_voice_graph_check.cpp',
+                                    root / ('comparison/reference/' + component + '_check.cpp'),
                                     *libraries, '-lpthread', '-o', original]),
                 ('original', [original, seed, *resources, str(int(args.replay)+2*int(args.packed))]),
                 ('native-build', ['c++', *flags, root / 'tests/ti2_canonical_primary_frontend_test.cpp',
                                   root / 'tests/allocation_probe.cpp', '-o', native]),
                 ('native', [native])]
+            if args.work_call:
+                staged = scratch / 'staged-native'
+                commands += [
+                    ('staged-native-build', ['c++', *flags, root / 'tests/ti2_canonical_work_voice_graph_test.cpp',
+                                             root / 'tests/allocation_probe.cpp', '-o', staged]),
+                    ('staged-native', [staged])]
             for name, command in commands:
                 try:
                     result = subprocess.run(list(map(str, command)), capture_output=True, text=True, timeout=1800)

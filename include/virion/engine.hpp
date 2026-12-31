@@ -13,6 +13,7 @@
 #include "ti2_canonical_primary_source.hpp"
 #include "ti2_canonical_third_source.hpp"
 #include "ti2_canonical_voice_graph.hpp"
+#include "ti2_canonical_work_voice_graph.hpp"
 #include "ti2_matrix_target.hpp"
 #include "polyphony_budget.hpp"
 #include "arpeggiator.hpp"
@@ -1314,6 +1315,18 @@ public:
             ti2::canonical_primary::WordContext{input.m,input.n[6]},canonical,pending,next.source);
         if(source!=Source::applied)return source==Source::missingWord?Status::missingWord:source==Source::capacity?Status::capacity:source==Source::invalidAddress?Status::invalidAddress:source==Source::invalidInput?Status::invalidInput:Status::vectorUnavailable;
         writes=pending;result=next;return Status::applied;
+    }
+    // Native supervisor work call, voice graph and ring-meter return. Each
+    // successful stage is published to the same caller-owned canonical bank.
+    template<class Read,class ReadCode,class Advance>
+    ti2::canonical_work_voice_graph::Status stepTI2CanonicalWorkVoiceGraph(
+            ti2::canonical_work_voice_graph::Cursor& cursor,ti2::quality_owner::OscillatorCode sourceEpoch,
+            ti2::canonical_work_voice_graph::Registers& context,const Read& read,const ReadCode& readCode,
+            TI2CanonicalControlJournal& writes,ti2::canonical_work_voice_graph::Result& result,const Advance& advance)const noexcept {
+        const auto voice=[&](unsigned entry,auto& q,const auto& memory,auto& pending,auto& output){
+            return stepTI2CanonicalVoiceGraph(ti2::canonical_voice_graph::Entry(entry),sourceEpoch,q,memory,readCode,pending,output,advance);
+        };
+        return ti2::canonical_work_voice_graph::step(cursor,context,read,writes,result,voice);
     }
     // One actual voice-graph stage. The caller publishes its journal and
     // dispatches the returned native graph continuation before the next stage.
