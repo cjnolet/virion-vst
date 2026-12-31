@@ -689,6 +689,9 @@ def generate_header(parameters):
            'inline constexpr std::array<int,2> kCharacterParameters{'+','.join(str(byid[key]) for key in NATIVE_CHARACTER_COORDINATES)+'};',
            'inline constexpr std::array<int,2> kRawCharacterParameters{'+','.join(str(byid['effects.ti2Character'+name+'Raw']) for name in ('Amount','Tune'))+'};',
            'inline constexpr std::array<int,2> kTIOriginalCharacterParameters{'+','.join(str(byid[f'ti2OriginalRaw{i}']) for i in (225,226))+'};',
+           f'constexpr int kCharacterTypeIndex={byid["effects.characterType"]};',
+           f'constexpr int kTIOriginalCharacterTypeIndex={byid["ti2OriginalRaw282"]};',
+           f'constexpr int kTIOriginalCharacterPresentIndex={byid["ti2OriginalPresent"]};',
            f'constexpr int kTI2CharacterRawValidIndex={byid["effects.ti2CharacterRawValid"]};',
            'inline constexpr std::array<int,543> kTIPlaybackMetadataParameters{'+','.join(str(byid[key]) for key in (
                'effects.ti2CharacterRawValid','effects.ti2CharacterAmountRaw','effects.ti2CharacterTuneRaw',

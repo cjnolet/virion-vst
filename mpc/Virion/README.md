@@ -143,7 +143,9 @@ project to another MPC.
 | `ti2-filter.tables` | TI2 filters and saturation |
 | `ti2-arpeggiator.patterns` | Factory arpeggiator patterns |
 | `ti2-effect-presets.tables` | TI2 effect profiles |
-| `ti2-analog-boost.bin` | Analog Boost |
+| `ti2-character.bin` | All nine native Character selectors; required for selectors1–8 |
+| `ti2-analog-boost-word.bin` | Native Analog Boost only; included in the full Character bundle |
+| `ti2-analog-boost.bin` | Legacy Analog Boost grid; cannot satisfy native Character admission |
 | `ti2-phaser.bin` | Phaser |
 | `ti2-equalizer.bin` | Native TI2 EQ; required for authored nonneutral gains or possible Mid Gain modulation |
 

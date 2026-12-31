@@ -426,6 +426,9 @@ private:
         return enabled;
     }
     bool characterActive()const{
+        // Native raw controls select the recovered final part-stage owner.
+        // Its resource/lifecycle failure cannot select an approximate color.
+        if(settings_.ti2CharacterRawValid)return false;
         // OS5.1.7 Vintage3 selects the copy-only four-relocation template.
         // Keep the native-authored approximation outside the imported profile.
         if(tiCharacterProfile_&&settings_.characterType==3)return false;

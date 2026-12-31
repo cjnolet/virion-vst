@@ -8059,6 +8059,24 @@ int main(int argc,char** argv) {
         check(virion::ti2::character::parameter(plugin->audiblePatch().effects,unsigned(axis))==raw,
               "every Character coordinate reaches the actual processor input");
     }
+    for(unsigned selector=0;selector<9;++selector) {
+        plugin->set(kCharacterTypeIndex,float(selector));plugin->process(ctx);
+        check(plugin->getInt(kTIOriginalCharacterTypeIndex)==int(selector),
+              "live Character selector edits synchronize original byte282");
+        check(plugin->audiblePatch().effects.characterType==selector &&
+              plugin->audiblePatch().ti2OriginalParameters.values[282]==selector,
+              "all9 Character selectors reach the active native patch");
+    }
+    plugin->set(kTIOriginalCharacterTypeIndex,127);plugin->process(ctx);
+    const auto unsupportedCharacterState=plugin->internalSaveState();
+    check(plugin->internalLoadState(unsupportedCharacterState.data(),unsupportedCharacterState.size()),
+          "unsupported original Character byte survives state decoding");
+    plugin->process(ctx);
+    check(plugin->getInt(kTIOriginalCharacterTypeIndex)==127,
+          "bulk recall never silently replaces unsupported original Character with Cabinet");
+    plugin->set(kCharacterTypeIndex,4);plugin->process(ctx);
+    check(plugin->getInt(kTIOriginalCharacterTypeIndex)==4 && plugin->audiblePatch().effects.characterType==4,
+          "an actual valid selector gesture replaces unsupported original Character state");
     const auto nativeEnvelopeState=plugin->internalSaveState();
     plugin->set(kFilterEnvParameters[0],1);plugin->set(kAmplitudeVelocityParameter,1);plugin->process(ctx);
     check(plugin->internalLoadState(nativeEnvelopeState.data(),nativeEnvelopeState.size()),"native envelope state reloads");

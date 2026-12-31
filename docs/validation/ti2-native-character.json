@@ -1,0 +1,455 @@
+{
+  "format": 1,
+  "base_revision": "8e69421c89867a08059dd59a09689fec802399fe",
+  "overall_ti2_native_mapping_complete": false,
+  "scope": "All9 Character native word kernels, Type/Amount/Tune, ordinary/expanded routing and wrapper/resource/state integration. Original program/selector lifecycle and complete renderer are unqualified.",
+  "verification": {
+    "native_ubsan": {
+      "receipt_sha256": "5495144a8912e82de47c69ee494cb4766dd7940a1d0f0faadaa6a0ed9e0d8d43",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        }
+      ]
+    },
+    "final_bus_ubsan": {
+      "receipt_sha256": "43eb6a22155fc2edb59415e0100b2a0b2130c069558f39f29725184a7cc4aee4",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        }
+      ]
+    },
+    "bank_and_fixture_ubsan": {
+      "receipt_sha256": "7d673a7818c15d5df607d995c21fb33a66f86ea4d8a5d89b2aa787e39a99f5b3",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        }
+      ]
+    },
+    "mpc_wrappers": {
+      "receipt_sha256": "feae29eff1dc669fa75d2a0c750c93f752f57e22b41fa56df7037ca21a123dde",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "adapter-build",
+          "exit": 0
+        },
+        {
+          "name": "adapter-features",
+          "exit": 0
+        },
+        {
+          "name": "adapter-native-eq-response",
+          "exit": 0
+        },
+        {
+          "name": "adapter-cold-oscillator-plots",
+          "exit": 0
+        },
+        {
+          "name": "adapter-full",
+          "exit": 0
+        },
+        {
+          "name": "compact-profile",
+          "exit": 0
+        },
+        {
+          "name": "adapter-compact",
+          "exit": 0
+        }
+      ]
+    },
+    "cli": {
+      "receipt_sha256": "b69a5c236efdac46fcacbb4cc9e8028fee610254c95118d6019ae392bef0c7b9",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "widener_original": {
+      "receipt_sha256": "ec67407c1f9af3297094a7646f050bacefb33c4c6ab5e9ae4c2f6de1542cf740",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original-build",
+          "exit": 0
+        },
+        {
+          "name": "original-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_widener-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_widener-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_graph-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_graph-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_runtime-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_runtime-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_word_output-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_word_output-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_analog_boost_word-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_analog_boost_word-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_filterbank_ring-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_filterbank_ring-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_filterbank_frequency_shift-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_filterbank_frequency_shift-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_filterbank_vowel-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_filterbank_vowel-test",
+          "exit": 0
+        }
+      ]
+    },
+    "cabinet_original": {
+      "receipt_sha256": "ae9c716f62f6345ecb53a8a3b0aad230369c51fda7e16e58a9b11800ff7284d5",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original-build",
+          "exit": 0
+        },
+        {
+          "name": "original-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_cabinet-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_cabinet-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_graph-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_graph-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_runtime-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_character_runtime-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_filterbank_vowel-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_filterbank_vowel-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_filterbank_ring-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_filterbank_ring-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_filterbank_frequency_shift-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_filterbank_frequency_shift-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_analog_boost_word-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_analog_boost_word-test",
+          "exit": 0
+        },
+        {
+          "name": "ti2_word_output-build",
+          "exit": 0
+        },
+        {
+          "name": "ti2_word_output-test",
+          "exit": 0
+        }
+      ]
+    },
+    "fixed_original": {
+      "receipt_sha256": "d838306bb900f310c96df2f6a4ce75c7b632852d66c5fb04b568589c25300df3",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "build",
+          "exit": 0
+        },
+        {
+          "name": "44100",
+          "exit": 0
+        },
+        {
+          "name": "48000",
+          "exit": 0
+        }
+      ]
+    },
+    "desktop": {
+      "receipt_sha256": "526445442756200115ac5a103d5d4ab8b7f4ec6586de89574d6d76fe9ef91be8",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "configure",
+          "exit": 0
+        },
+        {
+          "name": "build",
+          "exit": 0
+        },
+        {
+          "name": "validator",
+          "exit": 0
+        },
+        {
+          "name": "host",
+          "exit": 0
+        }
+      ]
+    }
+  },
+  "parameter_abi": {
+    "canonical_records": 6503,
+    "native_fields": 1058,
+    "compact_host_slots": 2072,
+    "schema_unchanged": true
+  },
+  "original_differentials": {
+    "fixed": {
+      "rates": [
+        44100,
+        48000
+      ],
+      "per_rate": {
+        "constructors": 1024,
+        "constructor_words": 5632,
+        "gain_blocks": 4096,
+        "gain_outputs": 175268,
+        "graph_outputs": 381980,
+        "graph_vectors": 4480,
+        "graph_states": 123648
+      },
+      "mismatches": 0
+    },
+    "widener": {
+      "constructor_words": 25941,
+      "control_words": 393216,
+      "coefficient_words": 6553520,
+      "audio_words": 2804728,
+      "state_words": 786432,
+      "max_word_error": 0
+    },
+    "cabinet": {
+      "constructor_words": 19456,
+      "control_words": 1179632,
+      "coefficient_words": 2949080,
+      "audio_words": 2804728,
+      "state_words": 720896,
+      "max_word_error": 0
+    },
+    "mmu_fault_gates_passed": true
+  },
+  "frontend_audit": {
+    "mpc_parameter_count": 535,
+    "mpc_status_counts": {
+      "legacy_or_virion_control": 18,
+      "native_coordinate_and_processor_guard": 28,
+      "unverified": 481,
+      "exact_coordinate_only_backend_not_qualified": 8
+    },
+    "desktop_count": 84,
+    "desktop_status_counts": {
+      "legacy_or_virion_control": 8,
+      "unverified": 64,
+      "native_coordinate_and_processor_guard": 12
+    }
+  },
+  "full_mapping_gate": {
+    "expected_exit": 1,
+    "unresolved_handles": 7,
+    "unknown_aliases": 0,
+    "unreviewed_surfaces": [
+      "Callback semantics",
+      "Dynamic Soft Knob destinations",
+      "Interactive SDK component types outside the declared input set"
+    ]
+  },
+  "retained_failures": [
+    "Initial fields compile exceeded an accidentally short tool timeout; owned scratch removed; regenerated successfully.",
+    "Original Widener checker initially lacked pinned headers; corrected with explicit DSP Lab include path.",
+    "Sandbox MMU mapping failed; arithmetic pass was rejected as unqualified; genuine shared-memory rerun passed.",
+    "Fixed checker compiler sign/indentation warnings were corrected without relaxing flags.",
+    "MPC queued-save whitelist omitted original282; corrected and full/compact reruns passed.",
+    "CLI Character fixture ended before its scheduled note-off; corrected duration and all CLI checks passed.",
+    "Ordinary/expanded full-chain waveforms remain unequal even with Analog Boost disabled; within-profile callback equivalence passes."
+  ],
+  "remaining": [
+    "Ordinary Envelope3/4 original owner/receiver/visit integration.",
+    "Original post-FX Patch Volume and complete source/matrix/control/voice ownership and scheduler integration.",
+    "Remaining oscillator/filter/effect frontend domains, Virion-only controls, callback and dynamic Soft Knob coverage.",
+    "Original Character table epochs, selector/program ownership, fades and retirement; complete MAIN lifecycle.",
+    "Full desktop EDM resource catalog and hardware performance remain unqualified."
+  ],
+  "source_sha256": {
+    "Makefile": "dd445191cb9f72fc1cfaa91dd1c8d78b886c6f8e752eb0332d96b006c02bf5f0",
+    "comparison/reference/character_graph_check.cpp": "c30b1ac593bb3e4dce24600b5ea78f649742de671fb37ffb65032c94dea3b120",
+    "desktop/CMakeLists.txt": "82fd47c6838557cb4a86177eb6ae8564e8ff45f54a5bdc9056c55be6e25d0e49",
+    "desktop/DesktopContent.hpp": "753223e55af144c2759595a27e0795e9099b67319e87408bb891fdedac997bec",
+    "desktop/README.md": "77832ccca9f9fe862efab5cad6aeecf6b1497b92118ae18ca10b726aae79a326",
+    "docs/build.md": "d60613e09f383c0d92de4e007aa09fb308c76f0e7d1900363cf333208021d598",
+    "docs/research/ti2-character-integration.md": "79c537c8511c97d7ed4e6afa20c5d8413bc7f1156d712365993ed459778ca117",
+    "docs/research/ti2-native-control-mapping.md": "a35a48d474a76f72a90c4a843a9ef7d251cad1fb0acaff1fe14698bcaf3e2116",
+    "include/virion/effects.hpp": "45d7c36c4046acbd1ffe415c3c7f217333e73095ad7358e24b33ea6ebb3f097e",
+    "include/virion/engine.hpp": "597e2ec15914f8f0336bef841aa237f045f2a14200ec27c4ea78a82a5f8a36fd",
+    "include/virion/extended_effects.hpp": "6f4af4d5fbc99e2d8891ef98227d1feccf99616a4653a1607f4a2b4501e4ff70",
+    "include/virion/ti2_character_bus.hpp": "a7e9b7a03664d2accb8e29bdd07b16ed9c9beea9a396e434c3dabb847675c9c3",
+    "include/virion/ti2_character_parameters.hpp": "4fb86f9255296396c3959be417f3a7baf2141d680e86bc9831e5344de75d227c",
+    "include/virion/ti2_character_resource.hpp": "330aa6b74f1ccfd075e57d0265b586b278b19492bf0f66133d5addd44b03e37a",
+    "mpc/Virion/README.md": "1a19068e76d96a3b9d7e15af32c25835c16ef2603fe1ac64b5069a549286cf06",
+    "mpc/Virion/src/Parameters.hpp": "9e0704d4c8719d888febe9df05b6a2929ff1d10fa3f76368248e5841d7d72a2b",
+    "mpc/Virion/src/PatchComplexity.hpp": "d1892b83981b4e747df6d2314ff386e7b264ed42d4ab24ae5fec1098d7a57c88",
+    "mpc/Virion/src/Virion.cpp": "1a5408985471077a8cb2684268d0e1a2dfb80e01777e7491d83ae80331b34c9b",
+    "research/check_character_cabinet.py": "bb7e7d18a19ede3249a8d49c00ef0a9bc5d451e241a0e144383ee36e384f864a",
+    "research/check_character_fixed.py": "086bb14f623fbb0287878dc83303fcae29cab900e744b2dae243352d7bf4aa23",
+    "research/check_character_widener.py": "dfa654e856fbd211948d92022cfe81d34c2da8e3be984b70d464906e42a5b34a",
+    "research/extract_character_runtime.py": "4521481488f8a6d5c9545e23c44a2062c1e44543b3a908d91d2295f8585f3002",
+    "scripts/audit_ti2_control_coverage.py": "16ac875cf867ef01560e7b47e868067162897ae6b07f6c2a2564035e7c1fbeec",
+    "scripts/build_mpc.py": "0f97f93e5e2e19be1087ceddae647f3ba1a2c158dfb689b01ebc4afa41e08270",
+    "scripts/configure_mpc.py": "0ed36c93209cc64296ac0ed9883b03b4a7d408e4e73a773fdcc82832936ba459",
+    "scripts/render_sequence.cpp": "5da1089a035d4ee067bf31296ee2a3fe9659f9eb886785e931391bd9a2ad6a51",
+    "tests/cli_test.py": "5dbbb3ea9d1655a5e66feb99f0b86016093ede24f24a5f09b34ecc93049a65a7",
+    "tests/mpc_adapter_test.cpp": "7300ca1babdd3c0e4672ae757ae89fa77cc8542b3019dc648bcfa70bc4c34b29",
+    "tests/ti2_character_bus_test.cpp": "544a867d334b32da10d1c5a0b152b3d379ce52d6f583478549f7fbbe31a675a4",
+    "tests/ti2_character_fixture.hpp": "bdfb6f24590d7bdc14155366833c28fd1e8bac41557e79bf03ceae4fe7555399",
+    "tests/virus_import_test.cpp": "ba673fa87755a39eee3b959ad7bf9ca818e6a434a69ba1e44217942ac9418bb8"
+  },
+  "private_inputs_distributed": false,
+  "installed_plugins_changed": false,
+  "committed_or_pushed": false
+}

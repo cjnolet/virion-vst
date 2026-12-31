@@ -55,7 +55,7 @@ Run these commands from the repository root.
   --target native --ti2-envelopes /path/to/ti2-envelope.tables \
   --ti2-phaser /path/to/ti2-phaser.bin \
   --ti2-equalizer /path/to/ti2-equalizer.bin \
-  --ti2-analog-boost-word /path/to/ti2-analog-boost-word.bin
+  --ti2-character /path/to/ti2-character.bin
 ```
 
 The native target checks the MPC wrapper on your computer. Native amplitude
@@ -82,16 +82,19 @@ same resource and uses its 48 kHz core behind host-rate conversion. Old EQ
 automation in dB, Hz, or Q needs remapping. See the
 [native EQ contract](research/ti2-equalizer-integration.md).
 
-Character Amount/Tune now edit original raw225/226 at 0–127, including assigned
-Soft Knob destinations85/86. Native Analog Boost requires the private
-`ti2-analog-boost-word.bin` resource. Both wrappers load it; MPC and desktop
-select their 48 kHz core when it is available. The CLI accepts
-`--ti2-analog-boost-word /path/to/resource` at44100 or48000 Hz. Missing resources
-and the research profile reject native wet playback. Ordinary and expanded FX retain the native Analog Boost processor. The old grid resource
-does not satisfy this guard. Original Amount0 controls dry output independently
-of the legacy Character bypass record. Other Character processors, original
-owner allocation and full control scheduling remain unqualified. See the
-[Analog Boost integration contract](research/ti2-analog-boost-integration.md).
+Character Type edits original raw282 (0–8); Amount/Tune edit raw225/226
+(0–127), including assigned Soft Knob destinations85/86. Supply
+`--ti2-character /path/to/ti2-character.bin` for the complete private Character
+bundle. Both wrappers load it and select their 48 kHz core. The CLI accepts
+the same flag at44100 or48000 Hz. The standalone `--ti2-analog-boost-word`
+resource remains sufficient for selector0 only; the old grid cannot substitute.
+Selectors1–8 require the complete bundle even at Amount0. Fixed profiles ignore
+Amount/Tune, as the original graphs do. Native Character ignores the legacy
+software bypass, and ordinary/expanded FX use the same recovered kernels.
+Missing resources, unsupported rates and the research profile reject playback.
+Original selector/program ownership and scheduling remain unqualified. See the
+[Character contract](research/ti2-character-integration.md) and the earlier
+[Analog Boost contract](research/ti2-analog-boost-integration.md).
 
 ```sh
 .venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk \
@@ -99,7 +102,7 @@ owner allocation and full control scheduling remain unqualified. See the
   --ti2-envelopes /path/to/ti2-envelope.tables \
   --ti2-phaser /path/to/ti2-phaser.bin \
   --ti2-equalizer /path/to/ti2-equalizer.bin \
-  --ti2-analog-boost-word /path/to/ti2-analog-boost-word.bin
+  --ti2-character /path/to/ti2-character.bin
 ```
 
 Find the installation ZIP under `mpc/Virion/dist/` and the validation log

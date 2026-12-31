@@ -58,7 +58,7 @@ inline unsigned globalEffectCount(const virion::Patch& patch,bool researchModels
     const double chorusMix=original&&fx.chorusType==6?fx.chorusSecondaryMix:fx.chorusMix;
     const std::array<bool,9> admitted{{
         fx.distortionEnabled&&fx.distortionType&&fx.distortionMix>0,
-        fx.ti2CharacterRawValid&&fx.characterType==0?virion::ti2::character::analogBoostRequired(fx):
+        fx.ti2CharacterRawValid?virion::ti2::character::wet(fx):
             (extended||tiCabinet||tiAnalogBoost)&&fx.characterEnabled&&(fx.characterType!=0||fx.characterAmount>0),
         fx.ti2EqualizerRawValid?virion::ti2::equalizer::wet(fx):
             fx.eqEnabled&&(std::abs(fx.eqLowGainDb)>1e-10||std::abs(fx.eqMidGainDb)>1e-10||std::abs(fx.eqHighGainDb)>1e-10),
