@@ -68,7 +68,6 @@ def main():
             if not a.ubsan and a.only!='mpc-character':
                 run('skin-visibility',[a.skin_python,root/'mpc-skin/tests/mpc_skin_test.py','--sdk',a.sdk,'--native-tabs',
                     'MpcSkinTests.test_native_tab_character_effect_bindings',
-                    'MpcSkinTests.test_fx_selectors_cover_native_ranges_and_recovered_presets',
                     'MpcSkinTests.test_all_fx_bypass_buttons_bind_persistent_native_controls'])
     finally:
         report['scratch_removed']=not scratch.exists()

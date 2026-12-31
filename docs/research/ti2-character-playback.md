@@ -16,9 +16,10 @@ microphone, convolution/IR or additional cabinet control exists in this graph.
 The skin already binds the Character Type selector to all nine modes. Select
 Speaker Cabinet or Stereo Widener to reveal Amount/Tune. Fixed modes and
 Vintage3 hide those inactive controls. Existing stable parameter indices,
-host aliases, saved fields and preset mappings remain unchanged. Continuous
-Amount/Tune values map to the original receiver coordinate: normalized1 maps
-to `127*65536`, not `8388607`. Tune reverses the existing logarithmic Hz display.
+host aliases, saved fields and preset mappings remain unchanged. Main uses the original raw0..127 Amount/Tune controls. Raw bytes are
+authoritative when present. Legacy normalized/Hz state remains readable;
+normalized1 maps to `127*65536`, not `8388607`, and the legacy logarithmic
+Tune carrier is decoded before processing.
 
 Audio enters/exits the recovered processors at normalized signed24 level,
 with bounded ingress and nearest rounding matching the existing engine bus.
@@ -103,3 +104,17 @@ error. Temporary workspaces and owned Python caches were removed. The private
 21,634-byte playback bundle and its local Content copy are retained deliberately
 for builds; firmware and shared reference inputs were left in their original
 locations. Changes are isolated on `codex/ti2-character-effects`.
+
+Main integration preserves the current native Analog Boost/EQ paths, the
+Settings count of enabled effects, and the current DSP Lab pin `22502a639b0f92634b7be846572f1e33f7096d29`. The separate voice-runtime
+commits on the development base are excluded. Main's MPC velocity processing
+requires a velocity-guard envelope resource (v3 or newer); the integration
+fixture is authenticated v4 data recovered with the existing envelope extractor.
+The earlier v2-fixture failures are retained privately, without weakening that
+resource requirement. Main integration receipts use the `ti2-character-main-`
+prefix; earlier receipts retain their original source/dependency provenance.
+
+The [main integration summary](../validation/ti2-character-main-summary.json)
+indexes the passing combined checks. An unrelated general phaserStages range
+test failure was reproduced on unchanged main and is retained in its baseline
+receipt; Character selector ranges, native controls and visibility pass.

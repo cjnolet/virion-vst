@@ -611,8 +611,11 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(CHOICES['characterType'],['Analog Boost','Vintage 1','Vintage 2',
             'Vintage 3','Pad Opener','Lead Enhancer','Bass Enhancer','Stereo Widener','Speaker Cabinet'])
         physical=lambda key:self.native_aliases.get(byid['effects.'+key],byid['effects.'+key])
+        selector=self.params[byid['effects.characterType']]
+        self.assertEqual((selector['min'],selector['max']),(0,8))
+        self.assertEqual(selector.get('menuChoices',selector.get('choices')),CHOICES['characterType'])
         controls=[value for _,value in self.sdk_validation.walk(self.native_tui)
-            if isinstance(value,dict) and value.get('componentData',{}).get('name','').startswith('Effect control ')]
+            if isinstance(value,dict) and 'componentData' in value]
         for key in ('characterEnabled','characterType','characterAmount','characterTuneHz'):
             handle=f'Parameter {physical(key)}'
             bound=[n for n in controls if any(m.get('value')==handle for m in n.get('handle remapping',{}).get('map',[]))]

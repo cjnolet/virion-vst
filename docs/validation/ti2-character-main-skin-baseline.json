@@ -1,0 +1,9 @@
+{
+  "scope": "Read-only current-main baseline check: unrelated general selector-range test",
+  "base": "2d37b57",
+  "source_sha256": "5f51c4c6f259b958264cf6669a1c220583df4caf329bd5c1f46f00adb5c941a8",
+  "tests": 1,
+  "failures": 1,
+  "errors": 0,
+  "output": "F\n======================================================================\nFAIL: test_fx_selectors_cover_native_ranges_and_recovered_presets (main_baseline_skin_check.MpcSkinTests.test_fx_selectors_cover_native_ranges_and_recovered_presets)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects-main/mpc-skin/tests/mpc_skin_test.py\", line 620, in test_fx_selectors_cover_native_ranges_and_recovered_presets\n    handle=f'Parameter {physical(key)}'\nAssertionError: 0 != 1.0 : phaserStages\n\n----------------------------------------------------------------------\nRan 1 test in 0.169s\n\nFAILED (failures=1)\n"
+}

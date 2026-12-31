@@ -1,0 +1,72 @@
+{
+  "scope": "Native Character floating-bus integration, exact independent word-processor agreement, Engine audibility, resource loading, real MPC host parameter aliases and skin visibility. No full-preset/hardware parity claim",
+  "resource_sha256": "31858566f0355ab5331f6ca42f29ad6ae9d16ca1cf73007854adde6c31e42b6e",
+  "ubsan": false,
+  "runs": [
+    {
+      "name": "mpc_character_skin-build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects-main/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-completion-100/private/ti2-completion-100/environment-22502a6/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O2",
+        "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects-main/tests/mpc_character_skin_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects-main/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-njozkn1_/mpc_character_skin"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "mpc_character_skin-test",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-njozkn1_/mpc_character_skin"
+      ],
+      "exit": 0,
+      "stdout": "PASS 44.1/48 kHz skin host aliases, Character selectors/enable/Amount/Tune and private-resource admission\n",
+      "stderr": ""
+    }
+  ],
+  "envelopes_sha256": "5a8218f78ad033138790bd4ba5b5219a0a33a24c1ac5788b6ece6e25982eea7b",
+  "skin_sources_sha256": {
+    "mpc-skin/tests/mpc_skin_test.py": "02c47c35166049e6672b1d491472a80563ea08c0bb341064e90fb1f0271c4258",
+    "mpc-skin/scripts/mpc_effects.py": "88003f2b804da111900f1d8835bccfb59a7417379341e622f0f5fb160449a07a",
+    "mpc/Virion/skins/TUI.json": "370b54cb3933cbe364c4a9a05271c98edb986981c9917a628116467fe56f6b59",
+    "mpc/Virion/parameters.json": "a06eee8504add5e7034ccb7c421631662224f16440c764196bc1106124f0bc4c",
+    "mpc/Virion/src/Parameters.hpp": "a1b646f87ee36a8a3e99e5673de39b47df18e4a602b29e35157a255c23f6a0fa",
+    "mpc/Virion/skin-layout.json": "a400767e0d92fbbfd51437ab5885a641c4c413809f768a929a1b77009c6ccf4e"
+  },
+  "sources_sha256": {
+    "include/virion/ti2_character_cabinet.hpp": "70d64f5753b05c58ed86d2ae7409b755f8730915097c227c331bf88c995c2bb5",
+    "include/virion/ti2_character_coefficients.hpp": "deeced6763c7f97ee9e9a973872bf9a7b2cf6e2a2661f58d8e46919152da82ac",
+    "include/virion/ti2_character_effect.hpp": "e23939d962c48e0880cbaec3cea839ed9f7444d40d55e0081594175d126334af",
+    "include/virion/ti2_character_graph.hpp": "ce0152bad0dd7a64f27e0cbd7dc313b21c690bdb4ef69ead0398f3f5280dd024",
+    "include/virion/ti2_character_kernels.hpp": "fbfe21c8ad4b1a573dddfebac406c355483083cfc78fca33d8e980f9def62adb",
+    "include/virion/ti2_character_lifecycle.hpp": "05b351ee8c42f1f56a0a3506dfad274a5d9b61c87623326c54b0a01cc17b1f60",
+    "include/virion/ti2_character_parameters.hpp": "6e84cd909de2f8e6184a3889d010b1348ff4a02c32dc69ca3a92c6c2f7530b36",
+    "include/virion/ti2_character_profiles.hpp": "564bc0ee424345610367ccab4da13a2370e93f3917fdd2c81dfbfbdf155a98ac",
+    "include/virion/ti2_character_runtime.hpp": "9d7477f2e61a2a58a75ecee402dbc9fac918cf482f267bf17e57190446c17e7e",
+    "include/virion/ti2_character_settings.hpp": "d9d8f41cf465a884d282b2f7298a207c4e9fc156ba346e72fa026ce4bfa7f485",
+    "include/virion/ti2_character_vintage3.hpp": "6d2a9bf7460db83db3e8831197f789cba830375543e38b0ef8811e17d3c05fa4",
+    "include/virion/ti2_character_widener.hpp": "a4c355925509508a3550a28f8fb83564f8e71d105012aa9600feffc38f13ceea",
+    "include/virion/effects.hpp": "ad01ba6dcf1f7a69b31aa4343d045594374dcaeb73e7e513aa451d7426039b0b",
+    "include/virion/engine.hpp": "4f6e43388ba0af7ce0111077745c397fc08af8ca640659961d686203b24e7fca",
+    "mpc/Virion/src/Virion.cpp": "e034c4e7c4bb18f642fa81b6351b039a236719e9068fba212847a400c2cef66a",
+    "desktop/DesktopContent.hpp": "3ef4ff8e95b22f63bad28ca1804f1e63bcc3c12c2f8e624fe942d7b7fbc49d01",
+    "tests/ti2_character_effect_test.cpp": "d045f42e73b0ff379aebfc8314d0df0c409d32ac5c0dcd7aa16bcef2e94b7f7f",
+    "tests/ti2_character_effect_fixture.hpp": "e3ca8849ccb8290157b76bce665dd90b854d58d456553c32b7fcf2c1b788b83d",
+    "tests/mpc_character_skin_test.cpp": "911774ea77eee8bfdb3d15659118a93649155e0fd00a0cc050959dc1faa0ea3a",
+    "tests/desktop_character_content_test.cpp": "1b1ac1a4ad43adee9b50a470c214bd3438b8dfaa9bcfde21bbf15bfe87f800f9"
+  },
+  "scratch_removed": true
+}
