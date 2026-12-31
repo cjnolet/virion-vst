@@ -10,8 +10,8 @@ enum class Status {applied,invalidInput,missingWord,invalidAddress,unsupportedAd
 // Actual P52CC9 entry inherits the preceding CMP's LT condition. The full
 // scheduler owns flags; this leaf receives that actual condition explicitly.
 // M2 is the actual raw address modifier, never a linear-address assumption.
-template<class Read>Status process(bool actualComparisonLess,Registers& registers,
-                                  const Read& read,Journal& writes)noexcept {
+template<class Read,class WriteJournal=Journal>Status process(bool actualComparisonLess,Registers& registers,
+                                  const Read& read,WriteJournal& writes)noexcept {
  for(unsigned i=0;i<8;++i)if(registers.r[i]>0xffffffu||registers.n[i]>0xffffffu||registers.m[i]>0xffffffu)return Status::invalidInput;
  if(!wave_cache::word(registers.x0)||!wave_cache::word(registers.x1)||!wave_cache::word(registers.y0)||!wave_cache::word(registers.y1))return Status::invalidInput;
  if(registers.a<-(I(1)<<55)||registers.a>=(I(1)<<55)||registers.b<-(I(1)<<55)||registers.b>=(I(1)<<55))return Status::invalidInput;

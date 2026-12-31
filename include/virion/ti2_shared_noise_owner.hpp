@@ -13,26 +13,27 @@ using Buffer=std::array<Word,512>;
 inline Word wrap(std::uint32_t value)noexcept {
     return Word(dsp_lab::sign_extend(value&0xffffffu,24));
 }
-// P922: the original four-cell initialization shares the same noise bank.
-inline std::optional<Word> randomizeFilterSeed(std::array<Word,4>& original,std::int64_t* actualAccumulator=nullptr) noexcept {
+// Actual P922 endpoint and ordered four-cell stores. Store receives the
+// relative cell index at each original write point; a caller staging into an
+// outer transaction owns rollback of any already accepted prefix on failure.
+struct FilterSeedReturn {std::int64_t accumulator=0;Word b=0;unsigned next=0;};
+template<class Store>inline std::optional<Word> randomizeFilterSeedWith(std::array<Word,4>& original,const Store& store,FilterSeedReturn* returned=nullptr)noexcept {
     for(auto x:original)if(x < -8388608||x>8388607)return std::nullopt;
-    auto next=original;
-    std::uint32_t a=std::uint32_t(next[0]);Word b=next[1];
-    unsigned cursor=1;
+    auto next=original;std::uint32_t a=std::uint32_t(next[0]);Word b=next[1];unsigned cursor=1;
     for(unsigned i=0;i<4;++i) {
-        const auto pending=next[cursor];cursor=(cursor+1)&3u;
-        const auto sum=std::uint64_t(a)+std::uint32_t(b);
-        a=std::uint32_t(sum);
-        next[cursor]=wrap(a); // parallel write precedes ROL
-        a=(a&0xff000000u)|(((a<<1)|std::uint32_t(sum>>32))&0xffffffu);
-        b=pending;
+        const auto pending=next[cursor];cursor=(cursor+1)&3u;const auto sum=std::uint64_t(a)+std::uint32_t(b);a=std::uint32_t(sum);
+        next[cursor]=wrap(a);if(!store(cursor,next[cursor]))return std::nullopt;
+        a=(a&0xff000000u)|(((a<<1)|std::uint32_t(sum>>32))&0xffffffu);b=pending;
     }
-    const auto value=wrap((a^0xffffffu)^0x200u);
-    if(actualAccumulator){
-        const auto accumulator=(a&0xff000000u)|(std::uint32_t(value)&0xffffffu);
-        *actualAccumulator=(accumulator<=0x7fffffffu?std::int64_t(accumulator):std::int64_t(accumulator)-0x100000000LL)*0x1000000;
-    }
-    next[cursor]=value;original=next;return value;
+    const auto value=wrap((a^0xffffffu)^0x200u);next[cursor]=value;if(!store(cursor,value))return std::nullopt;
+    FilterSeedReturn result;const auto accumulator=(a&0xff000000u)|(std::uint32_t(value)&0xffffffu);
+    result.accumulator=(accumulator<=0x7fffffffu?std::int64_t(accumulator):std::int64_t(accumulator)-0x100000000LL)*0x1000000;
+    result.b=b;result.next=(cursor+1)&3u;original=next;if(returned)*returned=result;return value;
+}
+// Preserved typed API. Both consumers share the same actual seed algorithm.
+inline std::optional<Word> randomizeFilterSeed(std::array<Word,4>& original,std::int64_t* actualAccumulator=nullptr) noexcept {
+    FilterSeedReturn returned;const auto value=randomizeFilterSeedWith(original,[](unsigned,Word)noexcept{return true;},&returned);
+    if(value&&actualAccumulator)*actualAccumulator=returned.accumulator;return value;
 }
 // Actual X4C000..4C1FF and Y46AC3. Initialization requires a complete supplied
 // owner snapshot. No independent seed, host clock or native RNG is introduced.
