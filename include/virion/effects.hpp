@@ -244,18 +244,22 @@ public:
     }
     static constexpr unsigned tiLegacyModuleForMatrixDestination(unsigned id) {
         if (id == 65 || id == 66) return chorusModule;
-        if (id == 70 || id == 71 || id == 92) return delayModule;
+        if (id == 70 || id == 71) return delayModule;
+        if (id == 92) return delayColorRoute;
         if (id >= 102 && id <= 107) return phaserModule;
-        if (id >= 110 && id <= 112) return reverbModule;
+        if (id == 111) return reverbModule;
+        if (id == 110 || id == 112) return reverbModule | reverbControlRoutes;
+        if (id == 72 || id == 108 || id == 109) return reverbControlRoutes;
         if (id >= 117 && id <= 119) return eqModule;
         if (id == 78 || id == 81 || id == 96) return filterBankModule;
         return 0;
     }
     static constexpr unsigned tiLegacyModuleForSoftDestination(unsigned id) {
         if (id == 25 || id == 26) return chorusModule;
-        if (id == 30 || id == 31 || id == 84) return delayModule;
+        if (id == 30 || id == 31) return delayModule;
+        if (id == 84) return delayColorRoute;
         if (id >= 94 && id <= 99) return phaserModule;
-        if (id == 102 || id == 103) return reverbModule;
+        if (id == 102 || id == 103) return reverbModule | reverbControlRoutes;
         if (id >= 112 && id <= 114) return eqModule;
         if (id == 88 || id == 127) return filterBankModule;
         return 0;
@@ -460,7 +464,7 @@ private:
             if (s.chorusType == 4) linear(66, s.chorusBalance, 2, -1, 1);
             else linear(66, s.chorusFeedback, 1.9, -.95, .95);
         }
-        if ((s.delayMode || s.delayType) && (expanded_ || (legacyModules_ & delayModule))) {
+        if ((s.delayMode || s.delayType) && (expanded_ || (legacyModules_ & (delayModule | delayColorRoute)))) {
             exponential(70, s.delayModRateHz, 2000, .01, 20);
             linear(71, s.delayModDepthMs, 50, 0, 50);
             linear(92, s.delayColor, 2, -1, 1);
@@ -632,7 +636,12 @@ private:
         }
 
         const bool delay=admit(EffectModule::delay,baseSettings_.delayEnabled&&(baseSettings_.delayMode||baseSettings_.delayType)&&c[delayMix]>0);
-        if (delay && (researchModels_ || (legacyModules_ & delayModule))) {
+        // A Color assignment can update the ordinary Classic filter without switching histories.
+        const bool ordinaryColorRoute = (legacyModules_ & delayColorRoute) && !(legacyModules_ & delayModule) &&
+            importedTI_ && !expanded_ && !researchModels_ && baseSettings_.delayType == 0 &&
+            baseSettings_.delayMode >= 1 && baseSettings_.delayMode <= 2 &&
+            legacySendCurve_ && extended_.hasClassicDelayColor();
+        if (delay && (researchModels_ || ((legacyModules_ & (delayModule | delayColorRoute)) && !ordinaryColorRoute))) {
             // A selective modulation route must not replace the measured
             // Classic Simple/Ping Pong Send law with a linear crossfade.
             const bool ordinaryClassic=baseSettings_.delayMode>=1 && baseSettings_.delayMode<=5;
@@ -684,17 +693,25 @@ private:
         if(researchModels_)return extended_.processTIAtomizer(extended_.processTIReverb(result,c[reverbSize],c[reverbDamping],c[reverbMix]));
         if(!admit(EffectModule::reverb,baseSettings_.reverbEnabled&&baseSettings_.reverbMode&&(c[reverbMix]>0 || room_.running())))return processNativeCharacter(result);
         recordWetWork(EffectModule::reverb);
+        // Feedback 1 stays on one stream when its free predelay moves.
+        // Keep routes to the other control receivers on their existing path.
+        const bool routedReverb = (legacyModules_ & reverbModule) != 0;
+        const bool routedPredelay = baseSettings_.reverbMode == 2 && routedReverb &&
+            !(legacyModules_ & reverbControlRoutes) && !baseSettings_.reverbSync;
         const bool originalRoom=importedTI_ && !researchModels_ && !expanded_ && rate_==48000. &&
-            legacySendCurve_ && room_.available() && baseSettings_.reverbMode==1 &&
+            legacySendCurve_ && room_.available() && (baseSettings_.reverbMode==1 || routedPredelay) &&
             matrixOffsets_[72]==0. && matrixOffsets_[108]==0. && matrixOffsets_[109]==0. &&
-            matrixOffsets_[110]==0. && matrixOffsets_[111]==0. && matrixOffsets_[112]==0.;
+            matrixOffsets_[110]==0. && (routedPredelay || matrixOffsets_[111]==0.) && matrixOffsets_[112]==0.;
         if(originalRoom) {
             const auto raw=[](double v){return unsigned(std::clamp(std::llround(v),0LL,127LL));};
-            const auto time=room_.target(baseSettings_.reverbType,raw(baseSettings_.reverbPredelayMs*(127./500.)),
+            const auto predelay = baseSettings_.reverbPredelayMs +
+                (routedPredelay ? 500. * matrixOffsets_[111] : 0.);
+            const auto time=room_.target(baseSettings_.reverbType,raw(predelay*(127./500.)),
                 baseSettings_.reverbSync,baseSettings_.reverbBeats,tempo_);
             if(time) {
+            const auto feedback=baseSettings_.reverbMode==2 ? raw(baseSettings_.reverbFeedback*(64./.95)+64.) : 0u;
             room_.configure(baseSettings_.reverbType,raw(baseSettings_.reverbSize*127.),
-                raw(baseSettings_.reverbDamping*(127./.95)),raw(baseSettings_.reverbColor*64.+64.),*time);
+                raw(baseSettings_.reverbDamping*(127./.95)),raw(baseSettings_.reverbColor*64.+64.),*time,feedback);
             const auto output=room_.process({result.left,result.right},extended_.tiReverbSendWeights(c[reverbMix]));
             return processNativeCharacter({output[0],output[1]});
             }
@@ -866,7 +883,7 @@ private:
     }
     unsigned activeModules_=0;
     static constexpr unsigned eqModule = 1, filterBankModule = 2, phaserModule = 4,
-        chorusModule = 8, delayModule = 16, reverbModule = 32;
+        chorusModule = 8, delayModule = 16, reverbModule = 32, reverbControlRoutes = 64, delayColorRoute = 128;
     unsigned legacyModules_ = 0;
     Stereo processTIDistortion(Stereo input, double drive, double mix) {
         const auto wet = tiDistortion_.process({input.left, input.right}, drive);
