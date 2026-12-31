@@ -435,7 +435,10 @@ public:
         if(!phased)return {};
         x={phased->left,phased->right};
         const bool classicDelay=s.delayMode>=1&&s.delayMode<=5;
-        const bool classicDelaySend=sendCurve_||(importedSend&&classicDelay);
+        // All positive Classic records share receiver113 / the Send preamble.
+        // Keep the independent modes1..5 bandwidth policy above unchanged.
+        const bool classicSendFamily=s.delayType==0&&s.delayMode>=1&&s.delayMode<=22;
+        const bool classicDelaySend=sendCurve_||(importedSend&&classicSendFamily);
         x=delay(x,delay_,classicDelaySend,delayTime_,s.delayFeedback,s.delayMix,imported&&classicDelay,imported);
         x=reverb(x,importedSend);
         const auto characterized=characterStage({x[0],x[1]});

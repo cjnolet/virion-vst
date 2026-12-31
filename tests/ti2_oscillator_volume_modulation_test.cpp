@@ -91,13 +91,13 @@ std::vector<float> render(Patch p,unsigned block=256,unsigned profile=0,unsigned
 #ifndef VIRION_OSC_VOLUME_FIXTURE_ONLY
 int main(int argc,char**argv){
  if(argc==4&&std::string(argv[1])=="--compat"){compatibility(unsigned(std::atoi(argv[2])),unsigned(std::atoi(argv[3])));return 0;}
- for(unsigned source=0;source<4;++source)for(unsigned mode=0;mode<5;++mode){
+ for(unsigned profile:{0u,1u})for(unsigned source=0;source<4;++source)for(unsigned mode=0;mode<5;++mode){
   auto p=patch(source),q=p;route(p);q.oscillatorSectionGain=.25;
-  const auto a=render(p,256,0,mode),b=render(q,256,0,mode);
-  check(a==b,"positive route matches independent static raw16 control for every source/filter path");
-  check(a==render(p,37,0,mode),"route output preserves callback partition");
+  const auto a=render(p,256,profile,mode),b=render(q,256,profile,mode);
+  check(a==b,profile==1?"Expanded FX preserves the independent static A36 target":"positive route matches independent static raw16 control for every source/filter path");
+  check(a==render(p,37,profile,mode),"route output preserves callback partition");
   if(source!=2)check(energy(a)>0,"main/sub/OSC3 opens at static raw0");
-  else check(a==render(patch(source),256,0,mode),"noise stays independent of oscillator volume");
+  else check(a==render(patch(source),256,profile,mode),"noise stays independent of oscillator volume");
  }
  auto p=patch(),q=p;route(p,-8);p.oscillatorSectionGain=.5;q.oscillatorSectionGain=.25;
  check(render(p)==render(q),"negative route enters raw curve and does not attenuate mainVoice again");
@@ -112,11 +112,11 @@ int main(int argc,char**argv){
   if(intervention==2)off.tiModulation.slots[0].amounts[0]=0;
   check(energy(render(off))==0,"source/destination/depth knockout stays silent");}
  check(energy(audible)>0,"volume route positive control is audible");
- for(auto wave:{Waveform::classic,Waveform::saw,Waveform::pulse,Waveform::wavetable})for(unsigned mode=0;mode<5;++mode){
+ for(unsigned profile:{0u,1u})for(auto wave:{Waveform::classic,Waveform::saw,Waveform::pulse,Waveform::wavetable})for(unsigned mode=0;mode<5;++mode){
   p=patch();p.oscillator1=p.oscillator2=wave;
   if(wave==Waveform::wavetable){p.wavetableIds={1,1,0};p.ti2WavePhase=true;}
   q=p;route(p);q.oscillatorSectionGain=.25;
-  check(render(p,256,0,mode)==render(q,256,0,mode),"Classic/endpoint/wavetable model uses the same effective raw section control");
+  check(render(p,256,profile,mode)==render(q,256,profile,mode),"Classic/endpoint/wavetable model uses the same effective raw section control in either FX profile");
  }
  p=patch();route(p,32);p.oscillatorSectionGain=.5;q=patch();q.oscillatorSectionGain=1;
  check(render(p)==render(q),"positive route clamps at existing curve plateau");

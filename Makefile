@@ -28,7 +28,9 @@ all test: build/unison-audio-sharing-test
 all test: build/legacy-ring-import-test
 all test: build/ti2-rectifier-equalizer-order-test build/mono-lfo-clock-test build/ti2-equalizer-order-test build/ti2-equalizer-controls-test build/ti2-classic-delay-test build/ti2-routed-delay-test
 all test: build/static-classic-fm-test build/ti2-noise-curve-test
-all test: build/ti2-oscillator-volume-modulation-test build/ti2-room-reverb-test
+all test: build/ti2-oscillator-volume-modulation-test build/ti2-room-reverb-test build/ti2-saturation-drive-test build/ti2-analog-drive-test
+all test: build/ti2-lfo1-section-word-test build/ti2-lfo1-section-source-test build/ti2-lfo1-section-consumer-test
+all test: build/ti2-lfo-triangle-envelope-test build/ti2-classic-multitap-send-test build/ti2-arp-phaser-frequency-test
 # Keep shared-header edits/pin upgrades visible to incremental make builds.
 # Escape spaces in each dependency path, preserving the list separators.
 dsp_lab_empty :=
@@ -91,8 +93,36 @@ build:
 build/ti2-oscillator-volume-modulation-test: tests/ti2_oscillator_volume_modulation_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
+build/ti2-saturation-drive-test: tests/ti2_saturation_drive_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -DVIRION_PRESET_FEATURE_AUDIT -DVIRION_EFFECTS_TEST_COUNTERS $< tests/allocation_probe.cpp -o $@
+
+build/ti2-analog-drive-test: tests/ti2_analog_drive_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -DVIRION_PRESET_FEATURE_AUDIT -DVIRION_EFFECTS_TEST_COUNTERS $< tests/allocation_probe.cpp -o $@
+
+build/ti2-lfo1-section-word-test: tests/ti2_lfo1_section_word_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+
+build/ti2-lfo1-section-source-test: tests/ti2_lfo1_section_source_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2-lfo1-section-consumer-test: tests/ti2_lfo1_section_consumer_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2-lfo-triangle-envelope-test: tests/ti2_lfo_triangle_envelope_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+.PHONY: test-lfo-triangle-envelope
+test-lfo-triangle-envelope: build/ti2-lfo-triangle-envelope-test
+	./build/ti2-lfo-triangle-envelope-test
+
 build/legacy-ring-import-test: tests/legacy_ring_import_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2-arp-phaser-frequency-test: tests/ti2_arp_phaser_frequency_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) tests/ti2_arp_phaser_frequency_test.cpp tests/allocation_probe.cpp -o $@
+
+build/ti2-classic-multitap-send-test: tests/ti2_classic_multitap_send_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
 build/ti2-classic-delay-test: tests/ti2_classic_delay_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
@@ -273,6 +303,14 @@ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2
 	./build/native-output-rate-test
 	./build/ti2-section-gain-test
 	./build/ti2-oscillator-volume-modulation-test
+	./build/ti2-saturation-drive-test
+	./build/ti2-analog-drive-test
+	./build/ti2-lfo1-section-word-test
+	./build/ti2-lfo1-section-source-test
+	./build/ti2-lfo1-section-consumer-test
+	./build/ti2-lfo-triangle-envelope-test
+	./build/ti2-classic-multitap-send-test
+	./build/ti2-arp-phaser-frequency-test
 	./build/patch-update-test
 	./build/legacy-unison-import-test
 	./build/serial-filter-balance-test

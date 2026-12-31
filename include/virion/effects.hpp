@@ -73,7 +73,7 @@ public:
     void setTI2PhaserTables(const ti2_phaser::words::Tables* tables) noexcept {
         phaser_.setTables(tables);
         phaser_.setBase(baseSettings_,expanded_,researchModels_);
-        phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0);
+        phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0,arpPhaserFrequencyDeltaQ16_);
     }
     bool hasTI2PhaserTables()const noexcept {return phaser_.configured();}
     const ti2_phaser::words::Tables* ti2PhaserTables()const noexcept {return phaser_.tables();}
@@ -172,6 +172,7 @@ public:
         equalizer_.prepare(rate_);
         nativeCharacter_.prepare(rate_);
         matrixOffsets_ = {};
+        arpPhaserFrequencyDeltaQ16_.reset();
         setSettings(EffectsSettings{}, 120.0, true); reset();
     }
     void setSettings(EffectsSettings settings, double tempo = 120.0, bool immediate = false,
@@ -228,7 +229,7 @@ public:
         nativeCommonDistortion_.setBase(baseSettings_,researchModels_);
         nativeCommonDistortion_.setMatrix(matrixOffsets_);
         phaser_.setBase(baseSettings_,expanded_,researchModels_);
-        phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0);
+        phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0,arpPhaserFrequencyDeltaQ16_);
         equalizer_.setBase(baseSettings_,researchModels_);
         equalizer_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & eqModule)!=0);
         extended_.setTIEqualizerProfile(importedTI_&&!expanded_);
@@ -285,7 +286,7 @@ public:
     void setTILegacyModules(unsigned mask) {
         const bool equalizerWasAdmitted=equalizerAdmitted();
         legacyModules_ = mask;
-        phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0);
+        phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0,arpPhaserFrequencyDeltaQ16_);
         equalizer_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & eqModule)!=0);
         if(equalizerWasAdmitted && !equalizerAdmitted())extended_.resetModule(EffectModule::equalizer);
     }
@@ -306,14 +307,16 @@ public:
     // Additive native-control coordinates keyed by TI destination ordinal.
     // Called at control rate; modulated settings are derived from the preset
     // each time, so an offset never feeds back into its own base value.
-    void setTIMatrixModulation(const std::array<double, 128>& offsets) {
-        applyTIMatrixValues([&](std::size_t slot) { return offsets[matrixDestinations_[slot]]; });
+    void setTIMatrixModulation(const std::array<double, 128>& offsets,
+                               std::optional<std::int32_t> arpPhaserDeltaQ16={}) {
+        applyTIMatrixValues([&](std::size_t slot) { return offsets[matrixDestinations_[slot]]; },arpPhaserDeltaQ16);
     }
     static void copyTIMatrixValues(const std::array<double, 128>& offsets,TIMatrixValues& values) noexcept {
         for(std::size_t slot=0;slot<values.size();++slot)values[slot]=offsets[matrixDestinations_[slot]];
     }
-    void setTIMatrixValues(const TIMatrixValues& values) {
-        applyTIMatrixValues([&](std::size_t slot) { return values[slot]; });
+    void setTIMatrixValues(const TIMatrixValues& values,
+                           std::optional<std::int32_t> arpPhaserDeltaQ16={}) {
+        applyTIMatrixValues([&](std::size_t slot) { return values[slot]; },arpPhaserDeltaQ16);
     }
 private:
     Stereo processEqualizer(Stereo input)noexcept {
@@ -331,8 +334,9 @@ private:
         return output;
     }
     template<class ValueAt>
-    void applyTIMatrixValues(ValueAt valueAt) {
-        bool changed = false;
+    void applyTIMatrixValues(ValueAt valueAt,std::optional<std::int32_t> arpPhaserDeltaQ16) {
+        bool changed = arpPhaserFrequencyDeltaQ16_!=arpPhaserDeltaQ16;
+        arpPhaserFrequencyDeltaQ16_=arpPhaserDeltaQ16;
         for (std::size_t slot=0;slot<matrixDestinations_.size();++slot) {
             const auto id=matrixDestinations_[slot];
             const double value = bounded(valueAt(slot), -1.0, 1.0, 0.0);
@@ -364,7 +368,8 @@ public:
     // clearDelayBuffers may be false only while every ring retains its
     // prepared/full-reset contents and cursor (no intervening process call).
     void reset(bool clearDelayBuffers = true) {
-        bool hadModulation = false;
+        bool hadModulation = bool(arpPhaserFrequencyDeltaQ16_);
+        arpPhaserFrequencyDeltaQ16_.reset();
         for (const auto id : matrixDestinations_) {
             hadModulation |= matrixOffsets_[id] != 0.0 && supportsTIMatrixDestination(id, expanded_, legacyModules_);
             matrixOffsets_[id] = 0.0;
@@ -432,7 +437,7 @@ private:
     void applyMatrixModulation(bool immediate) {
         const auto effective = modulatedSettings();
         nativeCommonDistortion_.setMatrix(matrixOffsets_);
-        phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0);
+        phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0,arpPhaserFrequencyDeltaQ16_);
         equalizer_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & eqModule)!=0);
         extended_.setModulatedSettings(equalizerSettings(effective,rate_,importedTI_&&!expanded_));
         if (!expanded_) setLegacyControls(effective, immediate);
@@ -933,6 +938,7 @@ private:
 
     EffectsSettings baseSettings_{};
     std::array<double, 128> matrixOffsets_{};
+    std::optional<std::int32_t> arpPhaserFrequencyDeltaQ16_{};
     double tempo_ = 120.0;
     ExtendedEffects extended_;
     ti2::LegacyDistortion tiDistortion_;

@@ -291,6 +291,42 @@ Further adoption prioritizes reducing Virion-owned DSP maintenance while preserv
 
 ## TI insert and modulation level corrections
 
+Imported Classic Delay modes 1–22 share the recovered Send-curve admission.
+The modes 1–5 bandwidth bypass remains independent; multi-tap, feedback,
+history and modulation algorithms are unchanged. Tape retains its own Send
+law. No global gain or limiter accompanies this control-admission correction.
+
+Qualified assigned LFO1 Sample-and-Hold notifications feeding Oscillator Volume
+use the recovered half-scale source and clear nine low publication bits. The
+source guard leaves its existing random history and clock untouched. Triangle
+envelope LFO1/2 values can use the separate optional version-5 envelope resource:
+the recovered unipolar curve, notification masking, direct/assigned section
+receiver scale and positive depth endpoint are kept distinct from native LFO
+carrier units. Earlier resource versions retain their previous behavior.
+Dynamic contour offsets retain the existing branch until their notification
+history is qualified. See [the value-law report](research/lfo-envelope-triangle-values.md).
+
+The part-effects profile does not select the voice's Oscillator Volume
+destination. Imported destination 22 continues to use the raw A36 section
+curve with Expanded FX enabled. In the resource-backed 48 kHz digital
+saturation path, an admitted nonzero volume offset also updates each mode's
+drive-dependent controls. Modes 1–6 use matching input-drive and output-gain
+curves, including Digital's internal pair. Rectifier preserves the fractional
+Q16 control and its original bounded transfer. Bit reduction, rate reduction
+and saturation filters consume the same prepared control at their existing
+update sites. The first-filter design key includes the input drive, and cached
+controls belong to each voice, including linked Unison lanes. These updates
+add no Patch fields, source evaluations, allocations or audio histories.
+For resource-backed TI2 Analog Filter 1 at 48 kHz, destination 22 also supplies
+the fractional Q16 drive to the existing Analog coefficient law. The unsigned
+static-control API retains its integer behavior. The filter design key includes
+that fractional carrier; this changes neither dither advancement nor audio
+histories. Native-authored and zero-offset controls retain their existing path.
+The supplied-word law is checked against the canonical Moog control component;
+this does not establish original live-writer or full-chain scheduling parity. See the
+[cascade investigation](research/volume-saturation-cascade.md) for validation
+and the explicit full-preset and Analog limits.
+
 Virion retains the selector-specific recovered overdrive graph, Tone/Treble
 coefficient design, fixed-word reducer gain/control laws and dry/wet ordering.
 Their first- and second-order audio sections compose DSP Lab runtime filter

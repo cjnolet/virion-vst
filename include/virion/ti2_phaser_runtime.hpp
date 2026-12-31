@@ -43,7 +43,8 @@ public:
     // high source coordinates and fail to reach both matrix endpoints. Keep
     // the six normalized offsets explicit and round their raw axes once.
     // Fractional original receiver/automation laws remain unqualified.
-    void setMatrix(const std::array<double,128>& offsets,bool active) noexcept {
+    void setMatrix(const std::array<double,128>& offsets,bool active,
+                   std::optional<std::int32_t> arpFrequencyDeltaQ16={}) noexcept {
         effective_=raw_;
         const auto axis=[&](unsigned raw,unsigned destination,double scale=127.) {
             return unsigned(std::clamp(std::llround(raw+scale*bounded(offsets[destination],-1.,1.,0.)),0LL,127LL));
@@ -52,6 +53,13 @@ public:
             effective_.mix=axis(raw_.mix,102);effective_.rate=axis(raw_.rate,103);
             effective_.depth=axis(raw_.depth,104);effective_.frequency=axis(raw_.frequency,105);
             effective_.feedback=axis(raw_.feedback,106,128.);effective_.spread=axis(raw_.spread,107);
+        }
+        // Add to CURRENT UI base without a normalized floating round trip.
+        // Preserve the established seven-bit coefficient-axis policy.
+        if(active && arpFrequencyDeltaQ16 && base_.ti2PhaserRawValid && eligible()) {
+            const auto q=std::clamp(std::int64_t(raw_.frequency)*65536+*arpFrequencyDeltaQ16,
+                                    std::int64_t(0),std::int64_t(0x7fffff));
+            effective_.frequency=unsigned(std::min<std::int64_t>(127,(q+32768)>>16));
         }
         positiveMix_=effective_.mix>0;
     }

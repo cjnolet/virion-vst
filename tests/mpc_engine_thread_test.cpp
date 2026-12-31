@@ -4,6 +4,7 @@
 #define VIRION_PRESET_FEATURE_AUDIT
 #include "../mpc/Virion/src/Virion.cpp"
 #include "allocation_probe.hpp"
+#include "ti2_phaser_fixture.hpp"
 
 #include <algorithm>
 #include <array>
@@ -2616,9 +2617,65 @@ void testUnpacedHost() {
           "the unpaced host receives the rendered note in its first block");
 }
 
+
+void testSharedArpPhaserQ16() {
+    using namespace virion;
+    const auto tables=virion::test::phaserFixture();check(bool(tables),"authored Phaser table validates");
+    Patch patch;patch.oscillator1=patch.oscillator2=Waveform::saw;
+    patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;patch.amplitude={0,0,1,.02};patch.gain=.1;
+    patch.effects.expanded=true;patch.effects.ti2PhaserRawValid=true;
+    patch.effects.ti2PhaserFrequencyRaw=14;patch.effects.ti2PhaserDepthRaw=32;
+    patch.effects.ti2PhaserMixRaw=64;patch.effects.ti2PhaserFeedbackRaw=64;
+    patch.effects.ti2PhaserSpreadRaw=64;patch.effects.ti2PhaserRateRaw=37;
+    patch.tiModulation.enabled=true;auto& route=patch.tiModulation.slots[0];
+    route.source=28;route.destinations[0]=105;route.amounts[0]=-24;
+    auto direct=std::make_unique<Engine>(),primary=std::make_unique<Engine>();
+    for(auto* e:{direct.get(),primary.get()}) {
+        check(e->setTI2PhaserTables(&*tables)&&e->setPatch(patch),"native Arp105 worker patch binds");
+        e->prepare(48000);
+    }
+    VirionVoiceWorkers workers(*primary);
+    for(std::size_t i=1;i<workers.maxBanks;++i) {
+        auto helper=primary->prepareVoiceBank(48000,false,false,false);
+        check(helper&&helper->syncIdleVoiceBankFrom(*primary),"Arp105 worker helper copies its immutable resource");
+        workers.addBank(std::move(helper));
+    }
+    workers.setCount(workers.maxBanks);direct->noteOn(60,100);workers.bank(1).noteOnInVoiceBank(60,100,1);
+    Block expected,actual;bool heard=false;
+    for(unsigned span=0;span<24;++span) {
+        if(span==4||span==8||span==12||span==16||span==20) {
+            if(span==4)patch.effects.ti2PhaserFrequencyRaw=35;
+            if(span==8)patch.effects.ti2PhaserFrequencyRaw=71;
+            if(span==12)patch.tiModulation.slots[0].destinations[0]=0;
+            if(span==16)patch.tiModulation.slots[0].destinations[0]=105;
+            if(span==20)patch.tiModulation.slots[0].source=24;
+            check(direct->setPatch(patch),"held direct Arp105 base/route edit");
+            for(std::size_t bank=0;bank<workers.count();++bank)
+                check(workers.bank(bank).setPatch(patch),"held helper Arp105 base/route edit");
+        }
+        const std::size_t count=span%3==0?32:span%3==1?128:512;
+        const double step=std::array<double,4>{{100.,31.5,0.,127.}}[span%4];
+        for(std::size_t i=0;i<count;++i) {
+            Stereo dry;direct->renderVoiceBank(&dry,1,nullptr,true,false,false,nullptr,step/127.);
+            direct->renderEffectsBus(&dry,expected.left.data()+i,expected.right.data()+i,1);
+        }
+        workers.render(actual.left.data(),actual.right.data(),count,true,false,step/127.);
+        check(std::equal(expected.left.begin(),expected.left.begin()+count,actual.left.begin())&&
+              std::equal(expected.right.begin(),expected.right.begin()+count,actual.right.begin()),
+              "actual VoiceWorkers preserve Arp105 Q16 words, clears and held UI base edits");
+        heard|=!actual.silent();
+    }
+    check(heard,"Arp105 worker test contains nonzero native audio");
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
+    if(argc==2 && std::strcmp(argv[1],"--arp-phaser-q16")==0) {
+        testSharedArpPhaserQ16();
+        std::cout<<"PASS: actual VoiceWorkers Arp105 Q16 shared frame, held edits and bypass\n";
+        return 0;
+    }
     if(argc==2 && std::strcmp(argv[1],"--phaser-resource")==0) {
         testAlignedPlayback(48000,false,false,true);
         testAlignedPlayback(44100,true,true,true);
@@ -2789,6 +2846,7 @@ int main(int argc, char** argv) {
     testSparseTwoBankSpans();
     testShortFourBankSpans();
     testSharedDistortionPatchVolume();
+    testSharedArpPhaserQ16();
     std::cout << "PASS: Virion single-instance worker capacity, note routing and project settings\n";
     std::cout << "PASS: Settings health detects delivery misses and voice steals, then clears on the visual worker\n";
     std::cout << "PASS: MPC Engine Thread latency, exact stereo PCM, lifecycle and bounded overflow recovery\n";
