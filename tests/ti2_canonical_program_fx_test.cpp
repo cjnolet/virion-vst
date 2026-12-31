@@ -58,5 +58,16 @@ int main(){
   assert(engine->processTI2CanonicalProgramFX(entry,empty,0,r,read,code,authentic,*writes,&stack,0,1)&&!writes->latest(0x73002));
   memory[root]=savedRoot;memory[root+1]=6;
  }
- std::cout<<"PASS native E04/E65 supervisor prefix/geometry/compiled FX/return, forwarded actual input, late and epoch rollback, mode/stack/capacity admission and zero allocations\n";
+ // E65's actual selected special owner bypasses its threaded audio graph.
+ memory[0x53c5d]=0x72040;memory[0x1f50]=0x71000;memory[0x1f51]=0x71010;
+ memory[0x1f3c]=3;memory[0x1f49]=9;memory[0x1f48]=13;memory[0x1f3e]=0;
+ memory[0x55247]=0x74000;memory[0x54139]=0;memory[0x1000028]=4;
+ memory[0x4f002]=4;memory[0x4f006]=1;
+ for(unsigned i=0;i<32;++i)memory[0x71000+i]=int(i+1);
+ auto special=input;writes->clear();allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+ const auto selected=engine->processTI2CanonicalProgramFX(f::Entry::audioE65,*plan,0,special,read,code,authentic,*writes,&stack,0x13579,1);
+ allocation_probe::trackAllocations=false;
+ assert(selected&&!allocation_probe::allocations&&writes->latest(0x1f57)==0x18000&&writes->latest(0x1f49)==5&&!writes->latest(0x73002));
+ assert(writes->latest(0x74004)==1&&writes->latest(0x74024)==2&&writes->latest(0x71000)==0);
+ std::cout<<"PASS native E04/E65 supervisor prefix/geometry/compiled FX/return and special audio dispatch, forwarded actual input, late and epoch rollback, mode/stack/capacity admission and zero allocations\n";
 }

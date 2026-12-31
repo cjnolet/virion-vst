@@ -132,20 +132,9 @@ outputs are excluded. Callback semantics, dynamic Soft Knob destinations and
 unlisted interactive SDK component types remain unqualified. The command's
 strict mode intentionally fails while this coverage is incomplete.
 
-The current inventory contains 540 reachable MPC parameter identities, including
-editor commands, navigation and dispatchers; it is not a count of sound knobs.
-Twenty-eight have reviewed native coordinates and processor resource guards
-(AMP and filter ADSR, their two slopes, amplitude velocity, seven Phaser controls
-and seven EQ controls, plus Character Type/Amount/Tune), eight additional inputs have exact-coordinate bindings
-without qualified backend integration, 18 have identified legacy or Virion
-behavior, and 486 remain unverified. Of 84 desktop descriptors, eight ADSR
-controls, Phaser Mix and three EQ gains have reviewed native coordinates and
-processor guards, eight have identified legacy or Virion behavior, and 64 remain
-unverified.
-The eight are Patch Volume, shared filter envelope amount and the six
-software effect bypasses. Unverified does not mean nonnative.
-There are no unknown compact aliases. Seven unresolved local handles are keyboard symbol toggles and local EQ-band
-selection buttons rather than sound parameters.
+The current integrated inventory contains 536 reachable MPC parameter identities, including editor commands, navigation and dispatchers; this is not a count of sound knobs. 28 have reviewed native coordinates and processor guards, 10 have exact-coordinate bindings without qualified backend integration, 18 have identified legacy or Virion behavior, and 480 remain unverified. Of 84 desktop descriptors, 12 have reviewed native coordinates and guards, 8 have identified legacy or Virion behavior, and 64 remain unverified. Unverified does not mean nonnative.
+
+The refreshed strict audit has 0 unknown compact aliases and 7 unresolved local handles. Callback semantics, dynamic Soft Knob destinations and unlisted interactive SDK types remain unqualified. The audit still fails. Its integrated source snapshot and counts are recorded in [the main integration report](../validation/ti2-native-cache-main-latest-integration.json).
 
 ## Phaser controls and admission
 
@@ -235,6 +224,22 @@ and earlier [Analog Boost evidence](ti2-analog-boost-integration.md).
 Overall native mapping is still incomplete.
 
 ## Remaining implementation blockers
+
+The canonical supervisor's special audio owner, work-mode transition,
+alternate voice scheduler, pending activation and source-buffer ownership now
+have native implementations. Its recovered work load/save/retirement and
+frame notification calls dispatch directly. See the
+[activation dependency contract](ti2-native-supervisor-activation.md).
+This does not change the frontend coverage counts: full ordinary streaming
+activation and the remaining control consumers still require integration.
+
+The [cache CPU/resource frontiers](ti2-native-cache-frontiers.md) now include
+joined pending preparation, workspace restoration, original budget/aging
+decisions and a composed resource release with full register and DMA ownership
+checks. The staged5FBAB CPU/resource/FFT composition now passes its complete
+declared original-execution cohort. The executing supervisor tail and ordinary
+streaming remain unconnected, so these components do
+not change the frontend inventory or make the strict completion gate pass.
 
 - Complete the frontend audit's unresolved callback and dynamic-control
   semantics. `skin-layout.json` alone does not enumerate every control;
