@@ -236,6 +236,22 @@ Overall native mapping is still incomplete.
 
 ## Remaining implementation blockers
 
+The canonical supervisor's special audio owner, work-mode transition,
+alternate voice scheduler, pending activation and source-buffer ownership now
+have native implementations. Its recovered work load/save/retirement and
+frame notification calls dispatch directly. See the
+[activation dependency contract](ti2-native-supervisor-activation.md).
+This does not change the frontend coverage counts: full ordinary streaming
+activation and the remaining control consumers still require integration.
+
+The [cache CPU/resource frontiers](ti2-native-cache-frontiers.md) now include
+joined pending preparation, workspace restoration, original budget/aging
+decisions and a composed resource release with full register and DMA ownership
+checks. The staged5FBAB CPU/resource/FFT composition now passes its complete
+declared original-execution cohort. The executing supervisor tail and ordinary
+streaming remain unconnected, so these components do
+not change the frontend inventory or make the strict completion gate pass.
+
 - Complete the frontend audit's unresolved callback and dynamic-control
   semantics. `skin-layout.json` alone does not enumerate every control;
   counting all TUI handle strings also includes inactive definitions and
