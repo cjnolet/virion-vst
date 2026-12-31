@@ -467,6 +467,8 @@ def extended_effect_descriptor(field):
     if not match:return None
     native_type,_,low,high=match.groups();low=float(low);high=float(high)
     d=dict(id=field['field'],name=human(field['field']),field=field['field'],expression=field['field'],kind=field['kind'],default=field['default'],min=low,max=high,scale=1,unit='')
+    if name=='expanded':
+        d['default']=1
     if name.endswith('Hz'):d.update(kind='log',unit='Hz') if low>0 else d.update(unit='Hz')
     elif name.endswith('Ms'):d['unit']='ms'
     elif name.endswith('Db'):d['unit']='dB'

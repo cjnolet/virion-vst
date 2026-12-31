@@ -281,7 +281,10 @@ def main():
     run([compiler,*flags,ROOT/'tests/native_output_rate_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/native-output-rate-test'])
     run([ROOT/'build/native-output-rate-test'])
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_native_resources_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-native-resources-test'])
-    run([ROOT/'build/mpc-native-resources-test','--missing'],environment=testenv)
+    run([ROOT/'build/mpc-native-resources-test','--eq-only'],environment=testenv)
+    with tempfile.TemporaryDirectory(dir=ROOT/'build',prefix='mpc-legacy-rate-fixture-') as path:
+        shutil.copytree(fixture/'Content',Path(path)/'Content',ignore=shutil.ignore_patterns('ti2-equalizer.bin'))
+        run([ROOT/'build/mpc-native-resources-test','--missing'],environment=dict(testenv,MPC_PLUGIN_FOLDER=path))
     if args.scope_paths:
         run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_scope_paths_test.cpp',
              '-o',ROOT/'build/mpc-scope-paths-test'])

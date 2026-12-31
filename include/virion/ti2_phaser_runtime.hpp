@@ -29,7 +29,9 @@ public:
     }
     bool configured()const noexcept {return bool(tables_);}
     const words::Tables* tables()const noexcept {return tables_?&*tables_:nullptr;}
-    bool eligible()const noexcept {return tables_ && rate_==48000. && !expanded_ && !research_;}
+    bool eligible()const noexcept {
+        return tables_ && rate_==48000. && (!expanded_ || base_.ti2PhaserRawValid) && !research_;
+    }
     bool allocated()const noexcept {return allocated_;}
     bool requiresOriginalProcessing()const noexcept {return allocated_ || effective_.mix>0;}
     bool wetWork()const noexcept {return lastWet_;}

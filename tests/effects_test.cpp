@@ -554,8 +554,7 @@ void verifyLegacyTIDistortion() {
         check(difference(wet,render(dryReference,1024))>.01,
               "the imported selector has a distinct response from native distortion");
     }
-    // Unsupported selectors and native-authored/expanded settings retain
-    // their existing transfer; selector admission must not broaden the chain.
+    // Unsupported imported selectors retain the ordinary fallback.
     for(unsigned type : {0u,6u,14u,18u}) {
         settings.distortionType=static_cast<std::uint8_t>(type);
         fx.setSettings(settings,120,true,true);fx.reset();
@@ -563,11 +562,18 @@ void verifyLegacyTIDistortion() {
         check(difference(render(fx),render(dryReference))==0,
               "unsupported imported selectors preserve the native fallback exactly");
     }
-    settings.expanded=true;settings.distortionType=11;
-    fx.setSettings(settings,120,true,true);fx.reset();
-    dryReference.setSettings(settings,120,true,false);dryReference.reset();
-    check(difference(render(fx),render(dryReference))==0,
-          "expanded effects retain the same imported/native processing");
+    for(unsigned type:{5u,7u,11u,15u,20u}) {
+        settings.distortionType=static_cast<std::uint8_t>(type);
+        settings.expanded=false;
+        fx.setSettings(settings,120,true,true);fx.reset();
+        const auto original=render(fx);
+        settings.expanded=true;
+        fx.setSettings(settings,120,true,true);fx.reset();
+        // The expanded bus zeros values below its existing denormal guard.
+        const auto delta=difference(original,render(fx));
+        if(delta>=1e-12)std::cerr<<"Expanded TI distortion "<<type<<" total absolute difference "<<delta<<'\n';
+        check(delta<1e-12,"expanded FX retains the original TI Distortion transfer");
+    }
 }
 void verifyTriangleFold() {
     ti2::LegacyDistortion fold;

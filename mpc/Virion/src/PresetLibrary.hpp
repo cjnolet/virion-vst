@@ -191,7 +191,8 @@ private:
             if(entries.size()>=maxPresets)return false;
             char prefix[16];std::snprintf(prefix,sizeof(prefix),"%d:%03u ",bank,unsigned(i+1));
             const auto name=user?"USER "+path.stem().string().substr(0,12)+": "+source.name():std::string(prefix)+source.name();
-            const auto imported=virion::importVirusSingle(source);
+            auto imported=virion::importVirusSingle(source);
+            imported.patch.effects.expanded=true;
             // Use the original slot before any filtering or sorting changes the catalogue index.
             auto favoriteKey=user?userFavoriteKey(path,i):"factory:edm:"+std::to_string(bank)+':'+std::to_string(i);
             addEntry({name,{{source.parameters[251],source.parameters[252]}},user,imported.performance,std::move(favoriteKey)},imported.patch,visit);

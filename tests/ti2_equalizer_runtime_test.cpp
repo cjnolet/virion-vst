@@ -76,7 +76,7 @@ static void parameterState(){
 }
 static void runtime(const e::Tables& tables){
     auto fx=settings();e::Runtime streaming;streaming.prepare(48000);assert(streaming.setTables(&tables));
-    streaming.setBase(fx,false,false);
+    streaming.setBase(fx,false);
     c::State state;state.X(0x37)=state.Y(0x37)=state.Y(0x3d)=0x400000;
     c::Context ctx;ctx.enabled48085=1;ctx.rate484B7=tables.rateOffset;
     c::WriteJournal writes;std::array<double,128> offsets{};
@@ -84,7 +84,7 @@ static void runtime(const e::Tables& tables){
     for(unsigned vector=0;vector<1024;++vector){
         auto raw=std::array<unsigned,7>{{80,64,80,64,64,80,64}};
         raw[vector/128%7]=vector%128;assert(e::setParameters(fx,raw));
-        streaming.setBase(fx,false,false);
+        streaming.setBase(fx,false);
         if(vector>=896)for(unsigned i=0;i<3;++i)offsets[117+i]=(int(vector%17)-8)/37.;
         streaming.setMatrix(offsets,vector>=896);
         for(unsigned i=0;i<7;++i)assert(c::receive(state,tables.original,e::parameterOrdinals[i],streaming.controls()[i],writes)==c::Status::applied);
@@ -114,6 +114,8 @@ static void displayResponse(const e::Tables& tables){
         virion::Patch patch;assert(e::setParameters(patch.effects,raw));
         const auto curve=virion_visual::equalizerResponse(patch,48000,&tables);
         patch.effects.eqEnabled=false;
+        assert(curve==virion_visual::equalizerResponse(patch,48000,&tables));
+        patch.effects.expanded=true;
         assert(curve==virion_visual::equalizerResponse(patch,48000,&tables));
         c::State state;state.X(0x37)=state.Y(0x37)=state.Y(0x3d)=0x400000;
         c::Context context;context.enabled48085=1;context.rate484B7=tables.rateOffset;
@@ -177,14 +179,13 @@ static void aggregate(const e::Tables& tables){
     assert(a->setPatch(patch)&&b->setPatch(patch));
     auto worker=a->prepareVoiceBank(48000,false,false,false);assert(worker&&worker->setPatch(patch));
     assert(!a->setTI2EqualizerTables(nullptr));
-    auto bad=patch;bad.effects.expanded=true;assert(!a->setPatch(bad)&&virion::samePatch(a->patch(),patch));
     assert(!a->setTI2EffectResearchModels(true));
     try{a->prepare(44100);assert(false);}catch(const std::invalid_argument&){}
     assert(a->sampleRate()==48000&&virion::samePatch(a->patch(),patch));
     std::array<virion::Stereo,4096> signal{};
     std::array<float,4096> al{},ar{},bl{},br{};
     for(unsigned i=0;i<signal.size();++i)signal[i]=input(i);
-    e::Runtime reference;reference.prepare(48000);assert(reference.setTables(&tables));reference.setBase(patch.effects,false,false);
+    e::Runtime reference;reference.prepare(48000);assert(reference.setTables(&tables));reference.setBase(patch.effects,false);
     a->renderEffectsBus(signal.data(),al.data(),ar.data(),signal.size());
     for(unsigned at=0;at<signal.size();){const unsigned count=std::min(37u,unsigned(signal.size())-at);b->renderEffectsBus(signal.data()+at,bl.data()+at,br.data()+at,count);at+=count;}
     assert(al==bl&&ar==br);
@@ -193,17 +194,24 @@ static void aggregate(const e::Tables& tables){
     assert(e::setParameters(retainedNeutral.effects,{64,64,64,64,64,64,64}));
     assert(a->setPatch(retainedNeutral));
     auto retainedExpanded=retainedNeutral;retainedExpanded.effects.expanded=true;
-    assert(!a->setPatch(retainedExpanded)&&virion::samePatch(a->patch(),retainedNeutral));
     assert(!a->setTI2EffectResearchModels(true));
+    assert(a->setPatch(retainedExpanded)&&virion::samePatch(a->patch(),retainedExpanded));
     // A neutral native EQ is resource-free until an assignment can raise gain.
     virion::Engine dry;auto neutral=patch;assert(e::setParameters(neutral.effects,{64,64,64,64,64,64,64}));
     assert(dry.setPatch(neutral));
     neutral.tiModulation.enabled=true;neutral.tiModulation.softDestinations[0]=112;
     assert(!dry.setPatch(neutral));neutral.tiModulation.softDestinations[0]=113;assert(dry.setPatch(neutral));
     virion::Effects direct;direct.prepare(48000);assert(direct.setTI2EqualizerTables(&tables));
-    auto unsupported=patch.effects;unsupported.expanded=true;direct.setSettings(unsupported,120,true);
-    const auto rejected=direct.process({.125,-.0625});
+    auto expanded=patch.effects;expanded.expanded=true;direct.setSettings(expanded,120,true);
+    virion::Effects unavailable;unavailable.prepare(48000);unavailable.setSettings(expanded,120,true);
+    const auto rejected=unavailable.process({.125,-.0625});
     assert(rejected.left==0&&rejected.right==0);
+    reference.reset();
+    for(unsigned i=0;i<193;++i) {
+        const auto actual=direct.process(input(i));
+        const auto expected=reference.process(input(i));
+        assert(expected&&actual.left==expected->left&&actual.right==expected->right);
+    }
     // An initially neutral gain can become wet through the direct Effects
     // modulation endpoint; the expanded branch must not select generic EQ.
     for(auto modules:{0u,virion::Effects::tiLegacyModuleForMatrixDestination(117)}) {
@@ -214,8 +222,10 @@ static void aggregate(const e::Tables& tables){
         modulated.setSettings(neutralExpanded,120,true);
         std::array<double,128> offsets{};offsets[117]=.125;
         modulated.setTIMatrixModulation(offsets);
-        const auto rejectedModulation=modulated.process({.125,-.0625});
-        assert(rejectedModulation.left==0&&rejectedModulation.right==0);
+        reference.reset();reference.setBase(neutralExpanded,false);reference.setMatrix(offsets,true);
+        const auto actual=modulated.process({.125,-.0625});
+        const auto expected=reference.process({.125,-.0625});
+        assert(expected&&actual.left==expected->left&&actual.right==expected->right);
     }
 }
 int main(int argc,char** argv){

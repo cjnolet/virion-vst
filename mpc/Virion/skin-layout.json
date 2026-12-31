@@ -7564,7 +7564,6 @@
     "section": "FX",
     "title": "REVERB / DELAY",
     "params": [
-      4226,
       4278,
       5668,
       4277,
@@ -7601,14 +7600,6 @@
     ],
     "native_extra": false,
     "slots": [
-      {
-        "index": 4226,
-        "x": 906,
-        "y": 4,
-        "w": 148,
-        "h": 64,
-        "style": "fxenable"
-      },
       {
         "index": 5668,
         "x": 161,
@@ -9283,7 +9274,6 @@
     "section": "FX",
     "title": "CHORUS / PHASER",
     "params": [
-      4226,
       4227,
       5665,
       175,
@@ -9312,14 +9302,6 @@
     ],
     "native_extra": false,
     "slots": [
-      {
-        "index": 4226,
-        "x": 906,
-        "y": 4,
-        "w": 148,
-        "h": 64,
-        "style": "fxenable"
-      },
       {
         "index": 5665,
         "x": 164,
@@ -9895,7 +9877,6 @@
     "section": "FX",
     "title": "DISTORTION / COLORIZER",
     "params": [
-      4226,
       4262,
       5661,
       173,
@@ -9917,14 +9898,6 @@
     ],
     "native_extra": false,
     "slots": [
-      {
-        "index": 4226,
-        "x": 906,
-        "y": 4,
-        "w": 148,
-        "h": 64,
-        "style": "fxenable"
-      },
       {
         "index": 5661,
         "x": 209,
@@ -13226,7 +13199,6 @@
     "section": "FX",
     "title": "ATOMIZER / FILTER BANK",
     "params": [
-      4226,
       4284,
       5669,
       4285,
@@ -13256,14 +13228,6 @@
     ],
     "native_extra": true,
     "slots": [
-      {
-        "index": 4226,
-        "x": 906,
-        "y": 4,
-        "w": 148,
-        "h": 64,
-        "style": "fxenable"
-      },
       {
         "index": 5669,
         "x": 185,

@@ -317,7 +317,7 @@ The type and mode menus choose the algorithm independently of the switch. A pres
 
 The **FILTER** tab's filters shape individual voices. The **FX Filter Bank** processes the combined patch signal. Delay feeds Reverb, so you can add a reverb tail to echoes by raising both sends.
 
-Keep the patch’s saved **Expanded FX** setting to hear it as saved. Switching **Expanded FX** changes the effect models used by the patch and can change its sound. Selector and sync choices show the relevant controls for each mode. Where an effect has a **Mix** or **Send** control, raise it to hear the wet effect and lower it to hear more of the dry patch. The desktop editor exposes a subset of these controls under **FX** names. Imported effect settings can still contribute to the desktop sound.
+On MPC, factory presets and newly imported Virus presets use the expanded effects chain by default. Saved Virion presets keep their effect settings. Selector and sync choices show the relevant controls for each mode. Where an effect has a **Mix** or **Send** control, raise it to hear the wet effect and lower it to hear more of the dry patch. The desktop editor exposes a subset of these controls under **FX** names. Imported effect settings can still contribute to the desktop sound.
 
 ### Reverb, delay, chorus and phaser
 

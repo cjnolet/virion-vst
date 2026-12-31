@@ -48,7 +48,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=140;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=142;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -2472,6 +2472,9 @@ private:
             syncSharedKnobs(!nativeTabs_);
         }
     }
+    bool usesCompactBuiltInPrograms() const noexcept {
+        return nativeTabs_ && !projectedHostParameters_.empty() && !factoryPresetFiles_;
+    }
     bool applyFactoryProgram(int program,bool fromAudio) {
         if(program<0 || program>=int(compactPrograms_.size()))return false;
         if(fromAudio) {
@@ -2490,8 +2493,8 @@ private:
             visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
         } else beginChoiceRestore();
         const bool loading=loadingBrowser_.exchange(true,std::memory_order_acq_rel);
-        // Publish the skin's preset and visible controls immediately. The
-        // native host's own preset header is notified separately after browsing.
+        // The skin receives the new preset and visible controls individually.
+        // Host program queries read the committed program below.
         const bool localRefresh=nativeTabs_ || (fromAudio && uiPage()==0);
         const bool programChanged=currentProgram()!=program;
         const auto& values=compactPrograms_[size_t(program)];
@@ -2524,7 +2527,12 @@ private:
         tiMatrixReadbacksDirty_.store(false,std::memory_order_release);
         refreshTIMatrix();
         presetVisualRevision_.fetch_add(1,std::memory_order_acq_rel);
-        if(fromAudio && nativeTabs_ && programChanged)pendingPresetHeader_.store(program,std::memory_order_release);
+        // The generic display callback can rebuild the MPC's Screen Q-Links
+        // after the skin selected its bank. Built-in programs on the compact
+        // skin use the local readouts. Keep the legacy full-host and file
+        // catalogue notifications.
+        if(fromAudio && nativeTabs_ && programChanged && !usesCompactBuiltInPrograms())
+            pendingPresetHeader_.store(program,std::memory_order_release);
         loadingBrowser_.store(loading,std::memory_order_release);
         endChoiceRestore();return true;
     }
@@ -5092,6 +5100,7 @@ private:
         unsigned displayedHealth=0,displayedAudioIssue=0;
         uint32_t displayedCallbackCount=0;
         unsigned displayedCallbackReason=0;
+        uint16_t callbackStatusRevision=0;
         using Steal=virion::Engine::VoiceSteal;
         Steal displayedAllocation=Steal::none;
         bool displayedVoiceSteal=false;
@@ -5236,13 +5245,17 @@ private:
                         displayedCallbackCount=callbackCount;
                         displayedCallbackReason=audioIssue;
                         publishedMissedCallbacks_.store(callbackCount,std::memory_order_release);
-                        const float normal=param(kSettingsMissedCallbacksIndex).toNormalised(
-                            float(std::min(callbackCount,uint32_t(16777215))));
+                        // The compact skin prints the exact stored count and
+                        // reason. Give its cached label a new value on every
+                        // publication so a reason change can refresh locally.
+                        const bool localReadout=usesCompactBuiltInPrograms();
+                        const float normal=localReadout ? float(++callbackStatusRevision)/65535.f :
+                            param(kSettingsMissedCallbacksIndex).toNormalised(float(std::min(callbackCount,uint32_t(16777215))));
                         const bool sameNormal=visualObserved_[kSettingsMissedCallbacksIndex].load(std::memory_order_acquire)==normal;
                         publishStatus(kSettingsMissedCallbacksIndex,normal);
                         // Preserve exact decimal text beyond float's integer
                         // precision, even when the numeric handle is unchanged.
-                        if(sameNormal)requestDisplayUpdate();
+                        if(!localReadout && sameNormal)requestDisplayUpdate();
                         nextCallbackCount=now+std::chrono::milliseconds(200);
                     }
                     const auto active=renderVoiceOccupancy_.load(std::memory_order_acquire);

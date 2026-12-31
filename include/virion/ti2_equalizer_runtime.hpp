@@ -20,8 +20,8 @@ public:
         state_={};state_.X(0x37)=state_.Y(0x37)=state_.Y(0x3d)=0x400000;
         scratch_={};plan_={};index_=0;started_=wetWork_=false;
     }
-    void setBase(const EffectsSettings& settings,bool expanded,bool research)noexcept {
-        native_=settings.ti2EqualizerRawValid;expanded_=expanded;research_=research;
+    void setBase(const EffectsSettings& settings,bool research)noexcept {
+        native_=settings.ti2EqualizerRawValid;research_=research;
         for(unsigned i=0;i<7;++i)raw_[i]=Word(parameter(settings,i)*65536u);
         effective_=raw_;
     }
@@ -34,7 +34,7 @@ public:
     }
     bool configured()const noexcept{return bool(tables_);}
     const Tables* tables()const noexcept{return tables_?&*tables_:nullptr;}
-    bool eligible()const noexcept{return rate_==48000.&&!expanded_&&!research_;}
+    bool eligible()const noexcept{return rate_==48000.&&!research_;}
     bool started()const noexcept{return started_;}
     bool hasWetControls()const noexcept {
         return effective_[0]!=0x400000 || effective_[2]!=0x400000 || effective_[5]!=0x400000;
@@ -92,6 +92,6 @@ private:
     State state_{};Scratch scratch_{};Plan plan_{};
     std::array<Word,7> raw_{{0x400000,0,0x400000,0,0,0x400000,0}},effective_=raw_;
     double rate_=48000.;unsigned index_=0;
-    bool native_=false,expanded_=false,research_=false,started_=false,wetWork_=false;
+    bool native_=false,research_=false,started_=false,wetWork_=false;
 };
 } // namespace virion::ti2::equalizer

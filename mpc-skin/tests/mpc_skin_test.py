@@ -304,11 +304,11 @@ class MpcSkinTests(unittest.TestCase):
                          [['REVERB','DELAY','CHORUS'],['DISTORTION & ANALOG COLORATION','ATOMIZER','EQ']])
         for page,groups in zip(pages,FX_STAGES):
             ids={self.params[s['index']]['id'] for s in page['slots']}
-            self.assertEqual(ids,{'effects.expanded'}|{'effects.'+key for _,keys in groups for key in keys})
-            self.assertEqual(sum(s['style']=='fxenable' for s in page['slots']),1)
+            self.assertEqual(ids,{'effects.'+key for _,keys in groups for key in keys})
             self.assertEqual(len([s for s in page['slots'] if s['style']=='fxheader']),3 if page['fx_stage']==0 else 2)
         fx_ids={self.params[s['index']]['id'] for p in self.layout if p['section']=='FX' for s in p['slots']}
-        self.assertEqual(fx_ids,{p['id'] for p in self.params if p['id'].startswith('effects.')})
+        self.assertEqual(fx_ids,{p['id'] for p in self.params
+                                 if p['id'].startswith('effects.') and p['id']!='effects.expanded'})
         detail=next(p for p in self.layout if p['title']=='FX FILTER BANK')
         self.assertTrue(detail['is_more'])
         native=[t for t in self.logical_pages if t['fnKeyIndex']==pages[0]['logical_function_key']]
@@ -327,17 +327,19 @@ class MpcSkinTests(unittest.TestCase):
                   ('ATOMIZER / FILTER BANK',('ATOMIZER','FILTER BANK'),('atomizerEnabled','filterBankEnabled'))]
         self.assertEqual([page['logical_subtab'] for page in pages],list(range(4)))
         byid={parameter['id']:index for index,parameter in enumerate(self.params)}
+        expanded=byid['effects.expanded']
+        self.assertEqual(self.params[expanded]['default'],1)
         for page,(title,groups,switches) in zip(pages,expected,strict=True):
             self.assertEqual(page['title'],title)
             self.assertEqual(page['fx_groups'],list(groups))
             self.assertEqual({self.params[slot['index']]['id'] for slot in page['slots']},
                              set(native_fx_keys(groups)))
-            self.assertEqual(sum(slot['style']=='fxenable' for slot in page['slots']),1)
             self.assertEqual([slot['index'] for slot in page['slots'] if slot['style']=='fxswitch'],
                              [byid['effects.'+switch] for switch in switches])
             tab=self._page_tab(page)
+            self.assertNotIn(expanded,self._native_screen_qlinks(tab).values())
             nodes=tab['componentDefinition']['componentsData']
-            self.assertFalse(any(node['componentData']['name'] in ('MORE  >','<  BACK') for node in nodes))
+            self.assertFalse(any(node['componentData']['name'] in ('MORE  >','<  BACK','Expanded FX') for node in nodes))
             for group,(effect,switch) in enumerate(zip(groups,switches,strict=True)):
                 node,=[node for node in nodes if node['componentData']['name']==effect+' On']
                 index=byid['effects.'+switch]
@@ -360,7 +362,8 @@ class MpcSkinTests(unittest.TestCase):
         effect_pages=pages+[page for page in self.layout if page['kind']=='eq']
         fx_ids={self.params[s['index']]['id'] for page in effect_pages for s in page['slots']}
         self.assertEqual(fx_ids,{p['id'] for p in self.params
-                                if p['id'].startswith('effects.') and not p.get('readonly')})
+                                if p['id'].startswith('effects.') and p['id']!='effects.expanded'
+                                and not p.get('readonly')})
 
         tab=self._page_tab(pages[3])
         nodes=tab['componentDefinition']['componentsData']
