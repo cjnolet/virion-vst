@@ -145,3 +145,13 @@ components for this work. They do not establish that normal playback has
 stopped selecting fallbacks. Deleting those branches, making an unqualified
 research profile the default, or returning silence would not complete the
 requested replacement.
+
+## Subsequent native MIDI-router work
+
+The [canonical queued MIDI router](ti2-canonical-midi-router.md) now has a
+native implementation of52CAD,5231D,54FA5,54F3C and5605B, with original
+program/part iteration and protocol output. Its original comparisons stop only
+at explicitly observed terminal indirect handlers. It remains a callable
+canonical component; the normal Engine does not yet produce every required
+original entry/return context or automatically select this composition.
+No engine-wide fallback completion or ordinary audio parity is claimed.

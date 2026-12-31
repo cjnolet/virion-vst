@@ -1,0 +1,334 @@
+{
+  "goal_complete": false,
+  "normal_renderer_switched": false,
+  "normal_runtime_fallbacks_removed_by_this_component": 0,
+  "native_router_implementation_available": true,
+  "scope": "Native queued MIDI routing prerequisite; terminal indirect handler arithmetic and ordinary MIDI/audio scheduling are not qualified by observer cuts",
+  "base_commit": "9cde1dca89cecf1e7393688c6cd0c35ecd84c8da",
+  "dependency_commit": "22502a639b0f92634b7be846572f1e33f7096d29",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "qualified": [
+    {
+      "receipt_sha256": "790aa6fdeb7065edeb6ea4be5ecc3bbb217ce6f06f289e29660b00d3627ac0ef",
+      "ubsan": false,
+      "scope": "Actual P52CAD, P5231D, P54FA5, P54F3C and P5605B routing; only terminal indirect message and part handlers observed; not ordinary playback",
+      "source_sha256": {
+        "Makefile": "2a10ff41a3f42d5438e5ad0a023dd63401b81f4cd076de5042ee1a740cbd1432",
+        "include/virion/ti2_canonical_midi_router.hpp": "41574cfd99cd15a185f0679feda5cd3d812af0b6381adff582ad7f09f516ce5c",
+        "include/virion/ti2_program_context.hpp": "73b0d1186849ebc5467cdc08a3f1686fd0c16534c4d7a81780342f61adaa1019",
+        "include/virion/ti2_canonical_held_note.hpp": "2ba9455fbcbf5134231b946d4b2bb1fdc93d5bb612ab015fe87d5b74c6c884f0",
+        "include/virion/ti2_canonical_midi_output.hpp": "e507eb46fe8951a2d4d78923a0910fcbdd7c9df3506e504d7e3e038f7a9cd684",
+        "include/virion/ti2_note_owner.hpp": "8e6f58120be13b947a2a8a42e836886fb21a4ec8acbe245599e00f37439e96f8",
+        "include/virion/ti2_arpeggiator.hpp": "6a7334cb28d598b1a7ef2833d11fc35fe49410444f5f51fe583711b40be5c880",
+        "include/virion/ti2_canonical_registers.hpp": "d10b262d644c2e08b1c03760e2103421086204732302127758b646bbe7ab17fb",
+        "comparison/reference/canonical_midi_router_check.cpp": "5601fc784409a10da777c07aaca1f69014281edd00349cb82610144c87c06db9",
+        "tests/ti2_canonical_midi_router_test.cpp": "dd64f610b016b527a17fbbe284328dee2e10b43161f7cb70882fe6ecc59f8753",
+        "research/check_canonical_midi_router.py": "f529bcec564d558a0183d02644900c1d519159af17ca0cce566589331e4f6c85"
+      },
+      "dependency_install": {
+        "url": "https://github.com/freqheads/dsp-lab.git",
+        "vcs_info": {
+          "commit_id": "22502a639b0f92634b7be846572f1e33f7096d29",
+          "requested_revision": "22502a639b0f92634b7be846572f1e33f7096d29",
+          "vcs": "git"
+        }
+      },
+      "libraries_sha256": {
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+      },
+      "source_stable": true,
+      "scratch_removed": true,
+      "results": [
+        "PASS actual52CAD router with actual indirect-handler observation cuts scenarios=4096 checks=379299 sends=12119 callbacks=9892 max_error=0",
+        "PASS canonical52CAD actual channel/status, protocol wrap, retained dispatch, provisional callback words, redirect, rollback, budget/context guards, copies and zero allocations; downstream callbacks are explicit probes"
+      ]
+    },
+    {
+      "receipt_sha256": "fb3b23ca8d9e6775addf87b4441b16ee655f633f53970f0d47cbdbfea03020ef",
+      "ubsan": true,
+      "scope": "Actual P52CAD, P5231D, P54FA5, P54F3C and P5605B routing; only terminal indirect message and part handlers observed; not ordinary playback",
+      "source_sha256": {
+        "Makefile": "2a10ff41a3f42d5438e5ad0a023dd63401b81f4cd076de5042ee1a740cbd1432",
+        "include/virion/ti2_canonical_midi_router.hpp": "41574cfd99cd15a185f0679feda5cd3d812af0b6381adff582ad7f09f516ce5c",
+        "include/virion/ti2_program_context.hpp": "73b0d1186849ebc5467cdc08a3f1686fd0c16534c4d7a81780342f61adaa1019",
+        "include/virion/ti2_canonical_held_note.hpp": "2ba9455fbcbf5134231b946d4b2bb1fdc93d5bb612ab015fe87d5b74c6c884f0",
+        "include/virion/ti2_canonical_midi_output.hpp": "e507eb46fe8951a2d4d78923a0910fcbdd7c9df3506e504d7e3e038f7a9cd684",
+        "include/virion/ti2_note_owner.hpp": "8e6f58120be13b947a2a8a42e836886fb21a4ec8acbe245599e00f37439e96f8",
+        "include/virion/ti2_arpeggiator.hpp": "6a7334cb28d598b1a7ef2833d11fc35fe49410444f5f51fe583711b40be5c880",
+        "include/virion/ti2_canonical_registers.hpp": "d10b262d644c2e08b1c03760e2103421086204732302127758b646bbe7ab17fb",
+        "comparison/reference/canonical_midi_router_check.cpp": "5601fc784409a10da777c07aaca1f69014281edd00349cb82610144c87c06db9",
+        "tests/ti2_canonical_midi_router_test.cpp": "dd64f610b016b527a17fbbe284328dee2e10b43161f7cb70882fe6ecc59f8753",
+        "research/check_canonical_midi_router.py": "f529bcec564d558a0183d02644900c1d519159af17ca0cce566589331e4f6c85"
+      },
+      "dependency_install": {
+        "url": "https://github.com/freqheads/dsp-lab.git",
+        "vcs_info": {
+          "commit_id": "22502a639b0f92634b7be846572f1e33f7096d29",
+          "requested_revision": "22502a639b0f92634b7be846572f1e33f7096d29",
+          "vcs": "git"
+        }
+      },
+      "libraries_sha256": {
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+      },
+      "source_stable": true,
+      "scratch_removed": true,
+      "results": [
+        "PASS actual52CAD router with actual indirect-handler observation cuts scenarios=4096 checks=379299 sends=12119 callbacks=9892 max_error=0",
+        "PASS canonical52CAD actual channel/status, protocol wrap, retained dispatch, provisional callback words, redirect, rollback, budget/context guards, copies and zero allocations; downstream callbacks are explicit probes"
+      ]
+    }
+  ],
+  "native_regression": {
+    "command": [
+      "make",
+      "-j4",
+      "test",
+      "PYTHON=/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-completion-100/private/ti2-completion-100/environment-22502a6/bin/python"
+    ],
+    "exit": 0,
+    "source_stable": true,
+    "scratch_removed": true,
+    "source_manifest_sha256": "f96c6cc06320478b9ed573a6993816f6989faeec90e4e14ba60add95d792ff19",
+    "log_sha256": "c793400789ad3720533ec93df208602f8327e7a13c7e63d42423ccf0ce47b4e2"
+  },
+  "earlier_attempts": [
+    {
+      "name": "router-fanout-first.json",
+      "receipt_sha256": "29f5ab37331987cc7962b7d5022cc1ac704c935714ea80e0d9e0ee386bb451b1",
+      "recorded_scope": "Actual P52CC9 queued MIDI router leaf with incoming CMP flag; no full MIDI router claim",
+      "scope_label_correction": "Earlier driver inherited an incorrect P52CC9 leaf label; final receipts name the actual tested router entries. Earlier source versions and observation cuts remain distinct.",
+      "source_sha256": {
+        "include/virion/ti2_canonical_midi_router.hpp": "afbd748b553e97ab201b84a53218b76206403e74dc4809a5e7ebfbe788b16532",
+        "include/virion/ti2_program_context.hpp": "73b0d1186849ebc5467cdc08a3f1686fd0c16534c4d7a81780342f61adaa1019",
+        "include/virion/ti2_canonical_registers.hpp": "d10b262d644c2e08b1c03760e2103421086204732302127758b646bbe7ab17fb",
+        "comparison/reference/canonical_midi_router_check.cpp": "683b9ee132291bd779497cd5cc3f4e5787acb60589f0ea92a490a1016c9b5075",
+        "tests/ti2_canonical_midi_router_test.cpp": "cdd95ea3035915bbb71688fcb82c480fa2cf6a8b7f7b8a00a3fa4c24f67cea22",
+        "research/check_canonical_midi_router.py": "852b56f28f740039c2fb5cebff6d0d5bb4fdbe2c0c03c47fb597795fe76fb8ea"
+      },
+      "accepted_as_final": false,
+      "failures": [
+        {
+          "name": "original-build",
+          "exit": 1,
+          "stderr": "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-runtime-completion/comparison/reference/canonical_midi_router_check.cpp:37:51: error: invalid suffix '+i' on integer constant\n   37 |   for(unsigned i=0;i<7;++i)put(r::Space::x,0x54f9e+i,0x1ed0+int(i));\n      |                                                   ^\n1 error generated.\n"
+        }
+      ],
+      "scratch_removed": true
+    },
+    {
+      "name": "router-fanout-second.json",
+      "receipt_sha256": "60e14e86b4c9421fa898b2fc3a1172adcb82e767ee469ba583302f7e1a026012",
+      "recorded_scope": "Actual P52CC9 queued MIDI router leaf with incoming CMP flag; no full MIDI router claim",
+      "scope_label_correction": "Earlier driver inherited an incorrect P52CC9 leaf label; final receipts name the actual tested router entries. Earlier source versions and observation cuts remain distinct.",
+      "source_sha256": {
+        "include/virion/ti2_canonical_midi_router.hpp": "afbd748b553e97ab201b84a53218b76206403e74dc4809a5e7ebfbe788b16532",
+        "include/virion/ti2_program_context.hpp": "73b0d1186849ebc5467cdc08a3f1686fd0c16534c4d7a81780342f61adaa1019",
+        "include/virion/ti2_canonical_registers.hpp": "d10b262d644c2e08b1c03760e2103421086204732302127758b646bbe7ab17fb",
+        "comparison/reference/canonical_midi_router_check.cpp": "341d9b3c57dd0cae326e1a730d1d408d824dfba360a3d84e4916608167505a72",
+        "tests/ti2_canonical_midi_router_test.cpp": "cdd95ea3035915bbb71688fcb82c480fa2cf6a8b7f7b8a00a3fa4c24f67cea22",
+        "research/check_canonical_midi_router.py": "852b56f28f740039c2fb5cebff6d0d5bb4fdbe2c0c03c47fb597795fe76fb8ea"
+      },
+      "accepted_as_final": false,
+      "failures": [],
+      "scratch_removed": true
+    },
+    {
+      "name": "router-final-o2.json",
+      "receipt_sha256": "6be9f992efa6188172c82f17c7de42ea05411f8dea91d2819a3e4b959be049cc",
+      "recorded_scope": "Actual P52CC9 queued MIDI router leaf with incoming CMP flag; no full MIDI router claim",
+      "scope_label_correction": "Earlier driver inherited an incorrect P52CC9 leaf label; final receipts name the actual tested router entries. Earlier source versions and observation cuts remain distinct.",
+      "source_sha256": {
+        "include/virion/ti2_canonical_midi_router.hpp": "41574cfd99cd15a185f0679feda5cd3d812af0b6381adff582ad7f09f516ce5c",
+        "include/virion/ti2_program_context.hpp": "73b0d1186849ebc5467cdc08a3f1686fd0c16534c4d7a81780342f61adaa1019",
+        "include/virion/ti2_canonical_held_note.hpp": "2ba9455fbcbf5134231b946d4b2bb1fdc93d5bb612ab015fe87d5b74c6c884f0",
+        "include/virion/ti2_canonical_midi_output.hpp": "e507eb46fe8951a2d4d78923a0910fcbdd7c9df3506e504d7e3e038f7a9cd684",
+        "include/virion/ti2_note_owner.hpp": "8e6f58120be13b947a2a8a42e836886fb21a4ec8acbe245599e00f37439e96f8",
+        "include/virion/ti2_arpeggiator.hpp": "6a7334cb28d598b1a7ef2833d11fc35fe49410444f5f51fe583711b40be5c880",
+        "include/virion/ti2_canonical_registers.hpp": "d10b262d644c2e08b1c03760e2103421086204732302127758b646bbe7ab17fb",
+        "comparison/reference/canonical_midi_router_check.cpp": "5601fc784409a10da777c07aaca1f69014281edd00349cb82610144c87c06db9",
+        "tests/ti2_canonical_midi_router_test.cpp": "dd64f610b016b527a17fbbe284328dee2e10b43161f7cb70882fe6ecc59f8753",
+        "research/check_canonical_midi_router.py": "f0624cbbc86bb871e2b01d8cbafbf8f7907de97f5cc1cd23d3a58ec2c6e0dc73"
+      },
+      "accepted_as_final": false,
+      "failures": [],
+      "scratch_removed": true
+    },
+    {
+      "name": "router-final-ubsan.json",
+      "receipt_sha256": "9a02c62b41952a867676cc64fa1fec77aced242b5774ddb9f0d590ab90440eec",
+      "recorded_scope": "Actual P52CC9 queued MIDI router leaf with incoming CMP flag; no full MIDI router claim",
+      "scope_label_correction": "Earlier driver inherited an incorrect P52CC9 leaf label; final receipts name the actual tested router entries. Earlier source versions and observation cuts remain distinct.",
+      "source_sha256": {
+        "Makefile": "2a10ff41a3f42d5438e5ad0a023dd63401b81f4cd076de5042ee1a740cbd1432",
+        "include/virion/ti2_canonical_midi_router.hpp": "41574cfd99cd15a185f0679feda5cd3d812af0b6381adff582ad7f09f516ce5c",
+        "include/virion/ti2_program_context.hpp": "73b0d1186849ebc5467cdc08a3f1686fd0c16534c4d7a81780342f61adaa1019",
+        "include/virion/ti2_canonical_held_note.hpp": "2ba9455fbcbf5134231b946d4b2bb1fdc93d5bb612ab015fe87d5b74c6c884f0",
+        "include/virion/ti2_canonical_midi_output.hpp": "e507eb46fe8951a2d4d78923a0910fcbdd7c9df3506e504d7e3e038f7a9cd684",
+        "include/virion/ti2_note_owner.hpp": "8e6f58120be13b947a2a8a42e836886fb21a4ec8acbe245599e00f37439e96f8",
+        "include/virion/ti2_arpeggiator.hpp": "6a7334cb28d598b1a7ef2833d11fc35fe49410444f5f51fe583711b40be5c880",
+        "include/virion/ti2_canonical_registers.hpp": "d10b262d644c2e08b1c03760e2103421086204732302127758b646bbe7ab17fb",
+        "comparison/reference/canonical_midi_router_check.cpp": "5601fc784409a10da777c07aaca1f69014281edd00349cb82610144c87c06db9",
+        "tests/ti2_canonical_midi_router_test.cpp": "dd64f610b016b527a17fbbe284328dee2e10b43161f7cb70882fe6ecc59f8753",
+        "research/check_canonical_midi_router.py": "9abd9375bf48bc6526922340f03508fe6890de746cfb2cb4851a8c2407fb13a2"
+      },
+      "accepted_as_final": false,
+      "failures": [],
+      "scratch_removed": true
+    },
+    {
+      "name": "router-first.json",
+      "receipt_sha256": "4efa344dab38f4455e6561f732a800446a0f83268a8b27b51631833b92de4133",
+      "recorded_scope": "Actual P52CC9 queued MIDI router leaf with incoming CMP flag; no full MIDI router claim",
+      "scope_label_correction": "Earlier driver inherited an incorrect P52CC9 leaf label; final receipts name the actual tested router entries. Earlier source versions and observation cuts remain distinct.",
+      "source_sha256": {
+        "include/virion/ti2_canonical_midi_router.hpp": "c5632c59150232d53f910864dc4ac79bff9e17901215f6d1b6fbbb00b4625c48",
+        "include/virion/ti2_program_context.hpp": "73b0d1186849ebc5467cdc08a3f1686fd0c16534c4d7a81780342f61adaa1019",
+        "include/virion/ti2_canonical_registers.hpp": "d10b262d644c2e08b1c03760e2103421086204732302127758b646bbe7ab17fb",
+        "comparison/reference/canonical_midi_router_check.cpp": "847962996c1e23b86d52def24477a2b0d89d41bcc0301746e2100efee7fc4c02",
+        "tests/ti2_canonical_midi_router_test.cpp": "e8d8db8c0dbde0f95811841033201e6f2098f4dd1e00920021eb59b5c9d6cfdf",
+        "research/check_canonical_midi_router.py": "852b56f28f740039c2fb5cebff6d0d5bb4fdbe2c0c03c47fb597795fe76fb8ea"
+      },
+      "accepted_as_final": false,
+      "failures": [
+        {
+          "name": "native",
+          "exit": -6,
+          "stderr": "Assertion failed: (r::process(state,read,journal,probe,0)==r::Status::downstreamRejected&&!probe.calls&&!journal.size()&&state.transmitControl==0x40&&state.registers.b==initial.registers.b), function main, file ti2_canonical_midi_router_test.cpp, line 32.\n"
+        }
+      ],
+      "scratch_removed": true
+    },
+    {
+      "name": "router-mirror-first.json",
+      "receipt_sha256": "0e0e8133d2fe700a59433008c615131d1902c4e4582a6555e9f6e18b1b5318e7",
+      "recorded_scope": "Actual P52CC9 queued MIDI router leaf with incoming CMP flag; no full MIDI router claim",
+      "scope_label_correction": "Earlier driver inherited an incorrect P52CC9 leaf label; final receipts name the actual tested router entries. Earlier source versions and observation cuts remain distinct.",
+      "source_sha256": {
+        "include/virion/ti2_canonical_midi_router.hpp": "aeff098f67f3b05b0f68f25613b3a197f99e05a51950850ea8a0881a6a2f7461",
+        "include/virion/ti2_program_context.hpp": "73b0d1186849ebc5467cdc08a3f1686fd0c16534c4d7a81780342f61adaa1019",
+        "include/virion/ti2_canonical_registers.hpp": "d10b262d644c2e08b1c03760e2103421086204732302127758b646bbe7ab17fb",
+        "comparison/reference/canonical_midi_router_check.cpp": "257eb74a69b9e610d3e1b79263ea65657465f1cf184c5a7d150128fd30ee056c",
+        "tests/ti2_canonical_midi_router_test.cpp": "c14a0af1c5d305150db06408f7924172139dfbfedfae3c5953b897f53ba0c02c",
+        "research/check_canonical_midi_router.py": "852b56f28f740039c2fb5cebff6d0d5bb4fdbe2c0c03c47fb597795fe76fb8ea"
+      },
+      "accepted_as_final": false,
+      "failures": [],
+      "scratch_removed": true
+    },
+    {
+      "name": "router-o2.json",
+      "receipt_sha256": "5a28b16329a7d0a21867146617e507c26822682bd5a75c7205a9dc65ba388ab4",
+      "recorded_scope": "Actual P52CC9 queued MIDI router leaf with incoming CMP flag; no full MIDI router claim",
+      "scope_label_correction": "Earlier driver inherited an incorrect P52CC9 leaf label; final receipts name the actual tested router entries. Earlier source versions and observation cuts remain distinct.",
+      "source_sha256": {
+        "include/virion/ti2_canonical_midi_router.hpp": "c5632c59150232d53f910864dc4ac79bff9e17901215f6d1b6fbbb00b4625c48",
+        "include/virion/ti2_program_context.hpp": "73b0d1186849ebc5467cdc08a3f1686fd0c16534c4d7a81780342f61adaa1019",
+        "include/virion/ti2_canonical_registers.hpp": "d10b262d644c2e08b1c03760e2103421086204732302127758b646bbe7ab17fb",
+        "comparison/reference/canonical_midi_router_check.cpp": "847962996c1e23b86d52def24477a2b0d89d41bcc0301746e2100efee7fc4c02",
+        "tests/ti2_canonical_midi_router_test.cpp": "09fd7b9660d7d20ef49f0a237d038f7d1cda424ff48a3031d187b3250a10d31b",
+        "research/check_canonical_midi_router.py": "852b56f28f740039c2fb5cebff6d0d5bb4fdbe2c0c03c47fb597795fe76fb8ea"
+      },
+      "accepted_as_final": false,
+      "failures": [],
+      "scratch_removed": true
+    },
+    {
+      "name": "router-published-o2.json",
+      "receipt_sha256": "33b999a5b9b2fb8faee5901123ebfe8cae2dc3e0e86c3067aa5a487a97b209b9",
+      "recorded_scope": "Actual P52CC9 queued MIDI router leaf with incoming CMP flag; no full MIDI router claim",
+      "scope_label_correction": "Earlier driver inherited an incorrect P52CC9 leaf label; final receipts name the actual tested router entries. Earlier source versions and observation cuts remain distinct.",
+      "source_sha256": {
+        "Makefile": "2a10ff41a3f42d5438e5ad0a023dd63401b81f4cd076de5042ee1a740cbd1432",
+        "include/virion/ti2_canonical_midi_router.hpp": "41574cfd99cd15a185f0679feda5cd3d812af0b6381adff582ad7f09f516ce5c",
+        "include/virion/ti2_program_context.hpp": "73b0d1186849ebc5467cdc08a3f1686fd0c16534c4d7a81780342f61adaa1019",
+        "include/virion/ti2_canonical_held_note.hpp": "2ba9455fbcbf5134231b946d4b2bb1fdc93d5bb612ab015fe87d5b74c6c884f0",
+        "include/virion/ti2_canonical_midi_output.hpp": "e507eb46fe8951a2d4d78923a0910fcbdd7c9df3506e504d7e3e038f7a9cd684",
+        "include/virion/ti2_note_owner.hpp": "8e6f58120be13b947a2a8a42e836886fb21a4ec8acbe245599e00f37439e96f8",
+        "include/virion/ti2_arpeggiator.hpp": "6a7334cb28d598b1a7ef2833d11fc35fe49410444f5f51fe583711b40be5c880",
+        "include/virion/ti2_canonical_registers.hpp": "d10b262d644c2e08b1c03760e2103421086204732302127758b646bbe7ab17fb",
+        "comparison/reference/canonical_midi_router_check.cpp": "5601fc784409a10da777c07aaca1f69014281edd00349cb82610144c87c06db9",
+        "tests/ti2_canonical_midi_router_test.cpp": "dd64f610b016b527a17fbbe284328dee2e10b43161f7cb70882fe6ecc59f8753",
+        "research/check_canonical_midi_router.py": "9abd9375bf48bc6526922340f03508fe6890de746cfb2cb4851a8c2407fb13a2"
+      },
+      "accepted_as_final": false,
+      "failures": [],
+      "scratch_removed": true
+    }
+  ],
+  "remaining_runtime_audit": {
+    "goal_complete": false,
+    "normal_renderer_switched": false,
+    "scope": "Current native runtime fallback families, not a proof that every approximation is discoverable by text search",
+    "entries": [
+      {
+        "area": "Oscillators, pitch, phase and Unison",
+        "runtime": [
+          "include/virion/engine.hpp",
+          "include/virion/dsp.hpp"
+        ],
+        "replacement": "Canonical startup, note allocation, descriptor compilation, wave cache and source visits must supply continuous original state; remove portable oscillator/sample/rate and empirical phase substitutions only after that join."
+      },
+      {
+        "area": "LFO, matrix, envelopes and control timing",
+        "runtime": [
+          "include/virion/engine.hpp",
+          "include/virion/dsp.hpp",
+          "include/virion/ti_modulation.hpp"
+        ],
+        "replacement": "Continuous canonical scheduling and complete receiver/handler return contexts; bind the new queued router without fabricating registers or host-derived control cadence."
+      },
+      {
+        "area": "Filters, saturation, voice gain and output highpass",
+        "runtime": [
+          "include/virion/engine.hpp",
+          "include/virion/dsp.hpp"
+        ],
+        "replacement": "Canonical voice/filter/output bus ownership must replace mixed float/word routing and resource-dependent generic filters or omitted highpass."
+      },
+      {
+        "area": "Distortion, Character, Filter Bank, Chorus, Phaser, Delay and Reverb",
+        "runtime": [
+          "include/virion/effects.hpp",
+          "include/virion/extended_effects.hpp",
+          "include/virion/ti2_distortion.hpp",
+          "include/virion/ti2_vari_slope.hpp"
+        ],
+        "replacement": "Actual constructors, resource/table epochs, allocation, bus order, shared histories and retirement must feed the recovered word graphs; generic tanh and analytic approximations still execute in normal playback."
+      },
+      {
+        "area": "Arpeggiator, transport, governor and retirement",
+        "runtime": [
+          "include/virion/arpeggiator.hpp",
+          "include/virion/polyphony_budget.hpp",
+          "include/virion/engine.hpp"
+        ],
+        "replacement": "Connect actual musical/service clocks, queue events, resource/DMA completions and original source/quality lifecycle to streaming."
+      },
+      {
+        "area": "Resource loading and wrappers",
+        "runtime": [
+          "desktop/DesktopContent.hpp",
+          "mpc/Virion/src/Virion.cpp"
+        ],
+        "replacement": "Supply authenticated complete native resource/setup cohorts and state restoration; test real desktop/MPC rate and latency adapters. Missing resources cannot qualify an approximate path as TI2 processing."
+      }
+    ],
+    "preserve": "Firmware-owned quality/voice-allocation decisions, legitimate mono held-key selection, memory-safety guards and separately authored native modes are not removed merely because a symbol says fallback. No firmware emulation in production."
+  },
+  "static_inspection": {
+    "decoded_text_removed": true,
+    "recipe_sha256": "63a43ceab72ef263157b293f7f93ebc877803575dc625c8002e767cdcb1f34eb"
+  },
+  "limits": [
+    "No ordinary Engine activation or fallback-free renderer claim",
+    "Terminal indirect handler semantics require actual native implementations and returned-context closure",
+    "No wrapper, resource-complete EDM or physical-device qualification by these tests",
+    "No production firmware emulation, private resources or reference audio added"
+  ],
+  "python_cache_removed": true
+}
