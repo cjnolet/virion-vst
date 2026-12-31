@@ -51,6 +51,7 @@ TI2_COMPLETION_SOURCES += tests/ti2_canonical_shared_lfo_frame_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_eq_phaser_frame_test.cpp tests/ti2_canonical_reverb_frame_test.cpp tests/ti2_canonical_threaded_fx_graph_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_graph_construction_test.cpp tests/ti2_constructor_catalog_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_fx_code_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_compiled_fx_test.cpp
 TI2_COMPLETION_BINS := $(patsubst tests/%_test.cpp,build/%-test,$(TI2_COMPLETION_SOURCES))
 .PHONY: ti2-completion-test
 all: $(TI2_COMPLETION_BINS)

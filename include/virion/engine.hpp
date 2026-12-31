@@ -43,6 +43,7 @@
 #include "ti2_engine_word_output_pending.hpp"
 #include "ti2_canonical_threaded_fx_graph.hpp"
 #include "ti2_canonical_graph_construction.hpp"
+#include "ti2_canonical_compiled_fx.hpp"
 #include <cstring>
 #include <memory>
 #include <new>
@@ -1331,6 +1332,15 @@ public:
             Writes& writes)const noexcept {
         return ti2::canonical_graph_construction::process(phase,sources,plan,context,programs,
             read,writable,programWritable,writes);
+    }
+    // Admit this retained compiler manifest against its actual records and
+    // code copies. The immutable original reader belongs to its resource epoch.
+    template<class Read,class ReadCode,class ReadOriginal,class Writes>
+    ti2::canonical_compiled_fx::Result prepareTI2CanonicalFXBindings(
+            const ti2::canonical_graph_construction::Plan& plan,unsigned graph,unsigned continuation,
+            const Read& read,const ReadCode& code,const ReadOriginal& authentic,
+            const Writes& writes,ti2::canonical_fx_code::Bindings& bindings,unsigned& entry)const noexcept {
+        return ti2::canonical_compiled_fx::prepare(plan,graph,continuation,read,code,authentic,writes,bindings,entry);
     }
     // Explicit native FX graph call on the caller's retained canonical bank.
     // Actual entry stack, loop address and arithmetic mode come from its frame

@@ -1,0 +1,107 @@
+{
+  "status": "Native compiler-manifest admission and declared construction-to-FX join qualified; ALL production fallback removal incomplete",
+  "dependency_commit": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "cohorts": [
+    {
+      "receipt": "compiled-fx-prefetch-correct-o2.json",
+      "receipt_sha256": "1e4975bf66b9cdad218016855f8af2d4a8610a79ccfdccf69481d3dbb8e4b981",
+      "scope": "Uncut P5513D/P55177 allocation/emission/relocation/shrink then native compiled-manifest gain processing, all three graph roles, actual aliases/code-cache placement/misses; not full MAIN/preset/stream playback",
+      "ubsan": false,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS real5513D/55177 construction/native manifest admission/real native gain fullP/X/Y/allregisters construction_calls=256 fx_visits=384 checks=671107840 code_stores=5136 no_cache_cases=85 prepared_graphs=128,128,128 max_error=0\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS real construction-to-native gain binding, pending P/X publication, authenticated-body equality, owner/manifest/code rejection, atomic metadata and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "compiled-fx-prefetch-correct-ubsan.json",
+      "receipt_sha256": "d2cf479777eef8d7c84edeb70ccf2c79e4412421c60fb1bde52eceb789375c65",
+      "scope": "Uncut P5513D/P55177 allocation/emission/relocation/shrink then native compiled-manifest gain processing, all three graph roles, actual aliases/code-cache placement/misses; not full MAIN/preset/stream playback",
+      "ubsan": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS real5513D/55177 construction/native manifest admission/real native gain fullP/X/Y/allregisters construction_calls=256 fx_visits=384 checks=671107840 code_stores=5136 no_cache_cases=85 prepared_graphs=128,128,128 max_error=0\n"
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS real construction-to-native gain binding, pending P/X publication, authenticated-body equality, owner/manifest/code rejection, atomic metadata and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "compiled-fx-native-final.json",
+      "receipt_sha256": "d9e82476339fee302b76ad2c8973d2b0cd20bab7e3f6fdacf2ff257c92954733",
+      "scope": null,
+      "ubsan": null,
+      "source_stable": true,
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "ti2_canonical_compiled_fx-native",
+          "exit": 0,
+          "stdout": "PASS real construction-to-native gain binding, pending P/X publication, authenticated-body equality, owner/manifest/code rejection, atomic metadata and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_fx_code-native",
+          "exit": 0,
+          "stdout": "PASS copied-code native scalar graph, real signal forwarding/null endpoint, noalloc, mapped return PCs, binding admission and late epoch/capacity/budget rollback\n"
+        }
+      ]
+    }
+  ],
+  "full_native_gate": {
+    "exit": 0,
+    "compiler_invocations": 230,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true,
+    "receipt_sha256": "2afb5d7c928474da77ae3752694674babcc6fd1ad20017f8c75bb2162ae21877"
+  },
+  "default_render_compatibility": {
+    "reference": "741a9bc2692408a12258344760989a00a1c6fdc6",
+    "bytes": 15360480,
+    "equal": true,
+    "receipt_sha256": "63227cbc6405aeefb472a0ba34004774aebfa586e4cb18d971c6dfca6b0a4f9d",
+    "scope": "Same-platform compatibility only; not TI2 sonic parity"
+  },
+  "retained_attempts": [
+    {
+      "receipt": "compiled-fx-construction-join-o2.json",
+      "receipt_sha256": "b55e0cdbc5366a3db9627ad8d9b501f65c557ef4ee2dc4c2c617c30877cff313",
+      "finding": "First admission rejected overwritten prefetch slot; executable body comparison boundary corrected"
+    },
+    {
+      "receipt": "compiled-fx-admission-diagnostic.json",
+      "receipt_sha256": "0ee36f0e17968c26755ff7c155f90af1f04f165beda11a448ec3ef5a04cba11e",
+      "finding": "Actual test3 graph0 prefetch78017 contains next allocation debug header200; original construction state already matched"
+    }
+  ],
+  "limitations": [
+    "Only nine concrete qualified native threaded FX bodies are admitted",
+    "Original construction-to-FX join exercises gain graphs in three roles; wider classic FX dispatch has separate copied-code evidence",
+    "Caller owns authenticated immutable original image, retained program bank and code epoch; invalidation/repreparation after code mutation remains a caller responsibility",
+    "Selected modern MAIN bodies, complete program/event ownership and normal streaming activation remain unfinished",
+    "Ordinary Engine::render still uses approximations; no ALL-fallback removal, full-preset parity, host or hardware claim"
+  ],
+  "optional_decoder_evidence": {
+    "prior_receipt_sha256": "5af674fdf3a875614f569d879d28da17f08085e359504a7a7a349960a3c20b9b",
+    "prior_receipt_available": false,
+    "finding": "Optional local decode receipt overwritten during later-body inspection; loss recorded separately; numerical qualification receipts unaffected",
+    "diagnostic_receipt_sha256": "b99330ea247ee18bea6cd9b7a81bca88fdf84a8f6be54186579c5fe3cd2d21dd",
+    "decoded_scratch_removed": true
+  }
+}

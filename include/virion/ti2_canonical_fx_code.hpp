@@ -6,6 +6,8 @@ namespace virion::ti2::canonical_fx_code {
 // Native identities for the concrete threaded FX bodies. These are descriptor
 // ABIs, not an instruction decoder. A caller authenticates the actual copied
 // code/resource epoch before supplying a retained code-cache binding.
+// words is the original copied count: executable words plus one prefetch.
+// The next allocation header may legally replace that final prefetch word.
 struct Spec {unsigned source=0,constructor=0,words=0;};
 inline constexpr std::array<Spec,9> specs{{
  {0x5634a,0x56343,34},{0x56373,0x5636c,20},{0x5638e,0x56387,26},
@@ -24,7 +26,7 @@ public:
  const Binding* source(unsigned at)const noexcept{for(unsigned i=0;i<count_;++i)if(items_[i].source==at)return &items_[i];return nullptr;}
  const Binding* actual(unsigned at)const noexcept{for(unsigned i=0;i<count_;++i)if(items_[i].actual==at)return &items_[i];return nullptr;}
  std::optional<unsigned> returnPC(unsigned sourceEntry,unsigned originalReturnPC)const noexcept{
-  const auto* binding=source(sourceEntry);if(!binding||originalReturnPC<sourceEntry||originalReturnPC-sourceEntry>=binding->words)return {};return binding->actual+(originalReturnPC-sourceEntry);
+  const auto* binding=source(sourceEntry);if(!binding||originalReturnPC<sourceEntry||originalReturnPC-sourceEntry>=binding->words-1)return {};return binding->actual+(originalReturnPC-sourceEntry);
  }
  unsigned size()const noexcept{return count_;}
 private:
