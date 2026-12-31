@@ -9,7 +9,11 @@ import unittest
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
 from mpc_graphics import native_mpc_parameter_aliases
-from mpc_parameter_catalog import CATEGORY_PICKER_SLOTS, GROUPS, group, host_name
+from mpc_parameter_catalog import (
+    BROWSER_CURRENT_CATEGORIES, CATEGORY_PICKER_SLOTS, GROUPS, SETTINGS_CATEGORY_LIST_SLOTS,
+    SOFT_DESTINATION_NAVIGATION_SLOTS,
+    group, host_name,
+)
 
 
 class ParameterCatalogTests(unittest.TestCase):
@@ -72,6 +76,17 @@ class ParameterCatalogTests(unittest.TestCase):
             parameter=self.by_id[f'ui.qlink.{8+knob}']
             self.assertEqual(host_name(parameter),f'Soft Knob {knob+1}')
             self.assertEqual(group(parameter),'Main')
+
+    def test_soft_destination_navigation_is_editor_state(self):
+        for field,kind,maximum in (('cursor','int',127),('confirm','bool',1),('count','int',128)):
+            identity=f'ui.softDestinationPicker.{field}'
+            with self.subTest(identity=identity):
+                parameter=self.by_id[identity]
+                self.assertEqual((parameter['kind'],parameter['min'],parameter['max'],parameter['default']),
+                                 (kind,0,maximum,0))
+                self.assertTrue(parameter['readonly'])
+                self.assertNotIn('expression',parameter)
+                self.assertEqual(group(parameter),'Editor')
 
     def test_every_section_has_its_intended_prefix(self):
         examples={'classic0.shape':'Osc 1','wavetable1.position':'Osc 2',
@@ -136,6 +151,7 @@ class ParameterCatalogTests(unittest.TestCase):
                           for page,(direction,links) in screens.items()}
         soft_knobs=[by_id[f'ui.qlink.{8+knob}'] for knob in range(3)]
         row_categories=[by_id[f'visual.browserRowCategory.{row}'] for row in range(7)]
+        current_categories=by_id[BROWSER_CURRENT_CATEGORIES]
         favorite_controls=[by_id['browser.favoritesFilter'],by_id['visual.browserFavorite']]
         category_selection=[by_id[identity] for identity in CATEGORY_PICKER_SLOTS]
         category_selection.extend(by_id[f'visual.browserCategorySelected.{bit}']
@@ -145,10 +161,14 @@ class ParameterCatalogTests(unittest.TestCase):
         browser_navigation.update(by_id[f'browser.select.{row}'] for row in range(7))
 
         rename_keyboard={by_id['ui.softKnob.nameCommand'],by_id['ui.softKnob.nameDraft']}
-        category_editor={index for identity,index in by_id.items() if identity.startswith('ui.presetCategories.')}
+        category_editor={index for identity,index in by_id.items() if identity.startswith('ui.presetCategories.')
+                         and identity not in SETTINGS_CATEGORY_LIST_SLOTS}
         self.assertEqual(len(category_editor),13)
-        destination_picker={index for identity,index in by_id.items() if identity.startswith('ui.softDestinationPicker.')}
+        destination_picker={index for identity,index in by_id.items() if identity.startswith('ui.softDestinationPicker.')
+                            and identity not in SOFT_DESTINATION_NAVIGATION_SLOTS}
         self.assertEqual(len(destination_picker),11)
+        destination_navigation={by_id[identity] for identity in SOFT_DESTINATION_NAVIGATION_SLOTS}
+        self.assertEqual(len(destination_navigation),3)
         eq_response={index for identity,index in by_id.items() if identity.startswith('visual.eq.')}
         preset_steppers=[by_id['browser.next'],by_id['browser.previous']]
         for grouped in (True,False):
@@ -163,7 +183,13 @@ class ParameterCatalogTests(unittest.TestCase):
                     self.assertEqual(len(bound),len(mapping))
                     appended=row_categories+favorite_controls+category_selection
                     latest_additions=preset_steppers+[by_id[identity] for identity in
-                        ('visual.settings.view','visual.filter0.response','visual.filter1.response')]
+                        ('visual.settings.view','visual.filter0.response','visual.filter1.response',
+                         'effects.eqHighEnabled','effects.eqLowEnabled','effects.eqMidEnabled')]
+                    latest_additions.extend(sorted((by_id[identity] for identity in SETTINGS_CATEGORY_LIST_SLOTS),
+                                                   key=lambda i:host_name(self.parameters[i]).casefold()))
+                    latest_additions.extend(sorted(destination_navigation,
+                                                   key=lambda i:host_name(self.parameters[i]).casefold()))
+                    latest_additions.append(current_categories)
                     self.assertEqual(mapping[-len(latest_additions):],latest_additions)
                     before_steppers=mapping[:-len(latest_additions)]
                     self.assertEqual(set(before_steppers[-len(eq_response):]),eq_response)
@@ -191,13 +217,18 @@ class ParameterCatalogTests(unittest.TestCase):
                 self.assertTrue(rename_keyboard<=set(bound))
                 self.assertTrue(category_editor<=set(bound))
                 self.assertTrue(destination_picker<=set(bound))
-                cursor=by_id['browser.cursor']
-                cursor_handle=f'Parameter {mapping.index(cursor)}'
+                self.assertTrue(destination_navigation<=set(bound))
+                self.assertIn(current_categories,bound)
+                self.assertTrue(self.parameters[current_categories]['readonly'])
                 replacements=dict(dict(projected)['pageData'])['replacementStrings']
-                steps=int(self.parameters[cursor]['max'])+1
-                self.assertEqual([dict(entry)['value'] for entry in replacements
-                                  if dict(entry)['key']==cursor_handle],
-                                 [[str(rank) for rank in range(1,steps+1)]])
+                for identity in ('browser.cursor','ui.presetCategories.cursor',
+                                 'ui.choice.shared.cursor','ui.softDestinationPicker.cursor'):
+                    cursor=by_id[identity]
+                    cursor_handle=f'Parameter {mapping.index(cursor)}'
+                    steps=int(self.parameters[cursor]['max'])+1
+                    self.assertEqual([dict(entry)['value'] for entry in replacements
+                                      if dict(entry)['key']==cursor_handle],
+                                     [[str(rank) for rank in range(1,steps+1)]],identity)
                 for osc in (0,1):
                     self.assertIn(by_id[f'wavetable{osc}.sharpness'],bound)
                 handles=host.bindings(projected)
@@ -230,6 +261,8 @@ class ParameterCatalogTests(unittest.TestCase):
                 self.assertEqual(picker_strings.get(count),[str(i) for i in range(11)])
                 self.assertEqual(gates(picker),{f'RangedEnabling/2/3/4/{mode}'})
                 self.assertEqual(remaps(picker),{'Data':cursor_handle})
+                self.assertEqual(dict(picker['bounds'])['acceptsHWFocus'],'Children')
+                self.assertEqual(definitions['MatrixChoicePicker']['actions'],[])
                 picker_children={dict(dict(node)['componentData'])['name']:dict(node)
                                  for node in definitions['MatrixChoicePicker']['componentsData']}
                 for name,expected in (
@@ -238,6 +271,8 @@ class ParameterCatalogTests(unittest.TestCase):
                         ('Matrix keyboard',{keyboard_gate})):
                     self.assertEqual(gates(picker_children[name]),expected)
                 self.assertEqual(remaps(picker_children['Matrix keyboard']),{'Data':keyboard_gate})
+                self.assertEqual(dict(picker_children['Matrix keyboard']['bounds'])['acceptsHWFocus'],'Children')
+                self.assertEqual(dict(picker_children['Matrix choice scrollbar']['bounds'])['acceptsHWFocus'],'No')
                 # Native rows have their own real handles and list gate, so a
                 # separate unbound container cannot hide every valid row.
                 for name,definition in definitions.items():
@@ -248,6 +283,7 @@ class ParameterCatalogTests(unittest.TestCase):
                     row_target=handle(f'ui.choice.shared.row{row}')
                     node=picker_children[f'Matrix choice row {row+1}']
                     self.assertEqual(dict(node['componentData'])['type'],f'MatrixChoiceRow{row}')
+                    self.assertEqual(dict(node['bounds'])['acceptsHWFocus'],'Yes')
                     self.assertEqual(remaps(node),{'Data':cursor_handle})
                     self.assertEqual(gates(node),{list_gate,f'NonZero/{row_target}'})
                     definition=definitions[f'MatrixChoiceRow{row}']
@@ -261,7 +297,14 @@ class ParameterCatalogTests(unittest.TestCase):
                     value=dict(value_node['componentData'])
                     text_style=dict(dict(value['data'])['textStyle'])
                     self.assertGreaterEqual(dict(text_style['font'])['height'],28)
-                self.assertEqual({dict(action)['handleName'] for action in definitions['MatrixChoiceSelect']['actions']},{confirm})
+                select=picker_children['Select matrix choice']
+                self.assertEqual(remaps(select),{'Data':cursor_handle})
+                self.assertEqual(dict(select['bounds'])['acceptsHWFocus'],'Yes')
+                self.assertEqual(gates(select),{list_gate,f'NonZero/{count}'})
+                select_actions=[(dict(a)['onAction'],dict(a)['handler'],dict(a)['handleName'])
+                                for a in definitions['MatrixChoiceSelect']['actions']]
+                self.assertEqual(select_actions,
+                                 [(event,'Toggle Switch',confirm) for event in ('Mouse Down','Enter Pressed')])
                 for slot in range(6):
                     for field in ('source','dest0','dest1','dest2'):
                         identity=f'ui.tiMatrix.{slot}.{field}'
@@ -289,7 +332,8 @@ class ParameterCatalogTests(unittest.TestCase):
                         self.assertTrue(index==-1 or 0<=index<len(mapping))
                         if index>=0:
                             self.assertFalse(self.parameters[mapping[index]]['id'].startswith('visual.'))
-                            self.assertNotIn(mapping[index],browser_navigation | rename_keyboard | category_editor | destination_picker)
+                            self.assertNotIn(mapping[index],browser_navigation | rename_keyboard | category_editor |
+                                             destination_picker | destination_navigation)
                 actual_program=canonical_links(program,mapping.__getitem__)
                 actual_screens={page:(direction,canonical_links(slots,mapping.__getitem__))
                                 for page,(direction,slots) in screens.items()}

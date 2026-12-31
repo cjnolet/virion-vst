@@ -1,19 +1,22 @@
 """Native category assignment and management for Settings."""
 
 from mpc_choice_panels import button_art
-from mpc_extra_panels import keyboard_button, keyboard_keys, when
+from mpc_extra_panels import (
+    PRESET_LIST_ROWS, PRESET_ROW_HEIGHT, PRESET_ROW_TOUCH_FACE, PRESET_ROW_WIDTH,
+    PRESET_SCROLL_HEIGHT, PRESET_SCROLL_WIDTH, PRESET_SCROLL_X, PRESET_SELECTION_BACKGROUND,
+    keyboard_button, keyboard_keys, when,
+)
 import mpc_settings_view
 
 
 PREFIX = 'ui.presetCategories.'
 PANEL = 'PresetCategoryDialog'
-ROWS = 7
 STRIP_X = (24, 524, 1024)
 STRIP_Y = 314
 STRIP_SIZE = (480, 44)
 MANAGE_SIZE = (232, 44)
-ROW_SIZE = (1200, 44)
 FOOTER_SIZE = (194, 48)
+LIST_Y = 92
 
 
 def _face(size, *, warning=False):
@@ -22,7 +25,7 @@ def _face(size, *, warning=False):
 
 
 def assets(out):
-    for size in (STRIP_SIZE, MANAGE_SIZE, ROW_SIZE, FOOTER_SIZE):
+    for size in (STRIP_SIZE, MANAGE_SIZE, FOOTER_SIZE):
         button_art(size, False).save(out / _face(size))
     button_art(FOOTER_SIZE, True).save(out / _face(FOOTER_SIZE, warning=True))
 
@@ -68,24 +71,62 @@ def _panel(c, name, kind, bounds, first, last=None):
 
 def _define_dialog(c):
     ui = c.ui
+    cursor = _handle(c, 'cursor')
+    selection = _handle(c, 'selectionRow')
+    confirm = _handle(c, 'confirm')
+    count = _handle(c, 'count')
+    count_steps = int(c.params[c.byid[PREFIX + 'count']]['max']) + 1
+    highlight = 'PresetSettingsCategoryHighlight'
+    data = ui.obj(('version', 1), ('handleName', 'Data'))
+    c.define(highlight, [], [], background='ff' + PRESET_SELECTION_BACKGROUND[1:], ignore_mouse=True)
     rows = []
-    for row in range(ROWS):
+    for row in range(PRESET_LIST_ROWS):
         handle = _handle(c, f'row{row}')
-        gate = f'NonZero/{handle}'
-        y = 92 + 50 * row
-        label = _value(c, f'Preset category option {row + 1} name', handle, f'34 {y} 1164 44')
-        when(label, gate, ui)
-        rows.extend([label, _touch(c, f'Choose preset category option {row + 1}',
-                                   16 + row, 16, y, ROW_SIZE, gate=gate)])
-    rows.extend(_button(c, 'Previous category page', 'PREVIOUS', 4, 16, 468))
-    rows.extend(_button(c, 'Next category page', 'NEXT', 5, 222, 468))
+        name = f'Preset category option {row + 1}'
+        kind = f'PresetSettingsCategoryRow{row}'
+        row_bounds = f'0 0 {PRESET_ROW_WIDTH} {PRESET_ROW_HEIGHT}'
+        c.define(kind, [
+            ui.entry(f'{name} highlight', highlight, data, row_bounds, 'No', 'Show', 'Always',
+                     invalidating=[f'IndexedEnabling/{row + 1}/{PRESET_LIST_ROWS + 1}/{selection}']),
+            _value(c, f'{name} name', handle, f'16 0 {PRESET_ROW_WIDTH - 32} {PRESET_ROW_HEIGHT}'),
+            ui.entry(f'{name} divider', 'Separator',
+                     ui.obj(('version', 1), ('colour', 'ff303236'), ('separatorType', 1)),
+                     f'16 {PRESET_ROW_HEIGHT - 2} {PRESET_ROW_WIDTH - 32} 1', 'No', 'Show', 'Always'),
+            keyboard_button(c, f'Choose preset category option {row + 1}', 16 + row, row_bounds,
+                            _handle(c, 'command'), PRESET_ROW_TOUCH_FACE),
+        ], [ui.action('Enter Pressed', 'Toggle Switch', confirm)])
+        rows.append(ui.entry(name, kind, data,
+                             f'0 {LIST_Y + row * PRESET_ROW_HEIGHT} {PRESET_ROW_WIDTH} {PRESET_ROW_HEIGHT}',
+                             'Yes', 'Hide', 'Always', remap=[('Data', cursor)],
+                             invalidating=[f'NonZero/{handle}']))
+    slider = ui.obj(('version', 3), ('sliderType', 'TrackAndThumb'), ('direction', 'Vertical'),
+                    ('thumbImage', 'preset-scroll-thumb.png'), ('thumbTrackVisible', True),
+                    ('revealedImage', ''), ('handleName', _handle(c, 'scroll')))
+    rows.append(ui.entry('Settings category scrollbar', 'Slider', slider,
+                         f'{PRESET_SCROLL_X} {LIST_Y} {PRESET_SCROLL_WIDTH} {PRESET_SCROLL_HEIGHT}',
+                         'No', 'Hide', 'Always',
+                         invalidating=[f'RangedEnabling/{PRESET_LIST_ROWS + 1}/{count_steps - 1}/{count_steps}/{count}']))
+    rows.append(c.label('Settings category navigation', 'SCROLLBAR OR WHEEL  ·  DOUBLE-TAP OR PRESS TO SELECT',
+                        '16 424 900 32', 15, 'ffb8bac0'))
+    select = 'PresetCategorySelectionConfirm'
+    c.define(select, [c.label('Select caption', 'SELECT', _bounds(0, 0, FOOTER_SIZE), 22, 'fff4f3ef',
+                              align='horizontallyCentred verticallyCentred')],
+             [ui.action(event, 'Toggle Switch', confirm) for event in ('Mouse Down', 'Enter Pressed')],
+             background='ff303239')
+    rows.append(ui.entry('Select preset category', select, data, _bounds(1022, 468, FOOTER_SIZE),
+                         'Yes', 'Hide', 'Always', remap=[('Data', cursor)],
+                         invalidating=[f'NonZero/{selection}']))
     c.define('PresetCategoryRows', rows, [])
 
     c.define('PresetCategoryNameKeyboard', keyboard_keys(
         c, _handle(c, 'command'), 'PresetCategoryKeyCaptions', 'Category name',
         'Local/2/presetCategoryNameSymbols', save_code=13), [])
+    c.define('PresetCategoryNameField', [
+        c.label('Category name caption', 'NAME', '16 0 88 48', 19, 'ffb8bac0'),
+        _value(c, 'New category draft', _handle(c, 'draft'), '112 0 1072 48', size=28),
+    ], [], background='ff212225', ignore_mouse=True)
     c.define('PresetCategoryNameEntry', [
-        _value(c, 'New category draft', _handle(c, 'draft'), '16 67 1200 48', size=28),
+        ui.entry('Category name field', 'PresetCategoryNameField', data, '16 67 1200 48', 'No', 'Show', 'Always'),
         _panel(c, 'Category name keyboard', 'PresetCategoryNameKeyboard', '0 122 1232 390', 4),
     ], [])
 
@@ -96,7 +137,7 @@ def _define_dialog(c):
     for mode, title, subtitle in (
             (1, 'CATEGORY 1', 'Choose a category for this preset.'),
             (2, 'CATEGORY 2', 'Choose a category for this preset.'),
-            (3, 'MANAGE CATEGORIES', 'Tap a category to check whether it can be deleted.'),
+            (3, 'MANAGE CATEGORIES', 'Select a category to check whether it can be deleted.'),
             (4, 'NEW CATEGORY', None),
             (5, 'DELETE CATEGORY?', None)):
         caption = c.label(f'Category dialog title {mode}', title, '16 10 928 56', 28, 'fff4f3ef')
@@ -109,14 +150,14 @@ def _define_dialog(c):
 
     dialog.extend(_button(c, 'Close preset category list', 'DONE', 27, 1022, 14, gate=_mode(c, 1, 3)))
     dialog.extend(_button(c, 'Cancel new preset category', 'CANCEL', 27, 1022, 14, gate=_mode(c, 4)))
-    dialog.extend(_button(c, 'Add preset category', 'ADD CATEGORY', 6, 1022, 468, gate=_mode(c, 3)))
+    dialog.extend(_button(c, 'Add preset category', 'ADD CATEGORY', 6, 16, 468, gate=_mode(c, 1, 3)))
     dialog.extend(_button(c, 'Cancel category deletion', 'CANCEL', 27, 804, 468, gate=_mode(c, 5)))
     status = _handle(c, 'status')
     for node in _button(c, 'Confirm category deletion', 'DELETE', 24, 1022, 468,
                         gate=_mode(c, 5), warning=True):
         when(node, f'NonZero/{status}', ui)
         dialog.append(node)
-    for first, last, bounds in ((1, 3, '436 464 568 52'), (4, 4, '16 516 1200 23'),
+    for first, last, bounds in ((1, 3, '228 464 776 52'), (4, 4, '16 516 1200 23'),
                                  (5, 5, '16 115 1200 60')):
         message = _value(c, f'Preset category message {first}', status, bounds,
                          size=30 if first == 5 else 20, colour='ffff96a6' if first != 5 else 'fff4f3ef')

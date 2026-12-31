@@ -83,7 +83,7 @@ private:
         std::optional<ti2::analog_boost_word::Resources> analogBoostWord;
         std::optional<ti2_phaser::words::Tables> phaser;
         std::optional<ti2::equalizer::Tables> equalizer;
-        std::optional<ti2::character::Tables> character;
+        std::optional<ti2::character::LoadedResources> character;
 
         bool any() const noexcept {
             return effects || filters || wavetables || classic || arpeggiator ||
@@ -102,7 +102,7 @@ private:
             if (effects) engine.setTI2EffectPresets(*effects);
             return (!analogBoost || engine.setTI2AnalogBoostResource(analogBoost)) &&
                    (!analogBoostWord || engine.setTI2AnalogBoostWordResource(&*analogBoostWord)) &&
-                   (!character || engine.setTI2CharacterTables(&*character)) &&
+                   (!character || character->bind(engine)) &&
                    (!phaser || engine.setTI2PhaserTables(&*phaser)) &&
                    (!equalizer || engine.setTI2EqualizerTables(&*equalizer)) &&
                    (!filters || engine.setTI2FilterTables(*filters)) &&
@@ -147,7 +147,7 @@ private:
         if (std::ifstream input(contentFolder / "ti2-analog-boost-word.bin", std::ios::binary); input)
             result.analogBoostWord = ti2::analog_boost_word::loadResources(input);
         if (std::ifstream input(contentFolder / "ti2-character.bin", std::ios::binary); input)
-            result.character = ti2::character::loadTables(input);
+            result.character = ti2::character::loadResources(input);
         if (std::ifstream input(contentFolder / "ti2-phaser.bin", std::ios::binary); input)
             result.phaser = ti2_phaser::loadTables(input);
         if (std::ifstream input(contentFolder / "ti2-equalizer.bin", std::ios::binary); input)

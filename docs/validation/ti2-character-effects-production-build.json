@@ -1,0 +1,50 @@
+{
+  "scope": "Production MPC translation unit without adapter-test macros and render CLI syntax with production flags; no bundle, installation or device claim",
+  "runs": [
+    {
+      "source": "scripts/render_sequence.cpp",
+      "source_sha256": "e973c4ba9c74fb569cb98a71f93d0980f37f68687f7784e6c8328d8ba9f5c38b",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-fsyntax-only",
+        "-Iinclude",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "scripts/render_sequence.cpp"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "mpc/Virion/src/Virion.cpp",
+      "source_sha256": "473e38013923e05eeea47f3c90ac25ce6041e1690ba64cdb46b0625894401481",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-fsyntax-only",
+        "-Iinclude",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+        "mpc/Virion/src/Virion.cpp"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

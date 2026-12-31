@@ -88,7 +88,8 @@ Character Type edits original raw282 (0–8); Amount/Tune edit raw225/226
 bundle. Both wrappers load it and select their 48 kHz core. The CLI accepts
 the same flag at44100 or48000 Hz. The standalone `--ti2-analog-boost-word`
 resource remains sufficient for selector0 only; the old grid cannot substitute.
-Selectors1–8 require the complete bundle even at Amount0. Fixed profiles ignore
+The earlier 21,634-byte profile bundle supports selectors1,2,4,5,6,7,8; native
+Vintage3 requires the complete 22,773-byte bundle even at Amount0. Fixed profiles ignore
 Amount/Tune, as the original graphs do. Native Character ignores the legacy
 software bypass, and ordinary/expanded FX use the same recovered kernels.
 Missing resources, unsupported rates and the research profile reject playback.

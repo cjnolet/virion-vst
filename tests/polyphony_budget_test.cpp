@@ -278,28 +278,19 @@ int main() {
     virion::ti2::EnvelopeTables releaseTables;
     // A 48 kHz falling coefficient of −571 matches the qualified note's release time.
     releaseTables.decay.fill(584);
-    const auto recovered=virion_patch_complexity::estimate(releasePatch,true,false,&releaseTables,48000);
+    const auto recovered=virion_patch_complexity::estimate(releasePatch,true,&releaseTables,48000);
     check(std::abs(recovered.relativeCost-13.72)<.02 && recovered.noteLimit==16,
           "the score uses the recovered envelope time when tables are installed");
-    auto equalized=simplePatch();
-    const auto dryEffects=virion_patch_complexity::globalEffectCount(equalized);
-    equalized.effects.eqLowGainDb=6;
-    check(virion_patch_complexity::globalEffectCount(equalized)==dryEffects+1,
-          "static nonflat EQ counts without an expanded or modulation assignment gate");
-    equalized.effects.eqEnabled=false;
-    check(virion_patch_complexity::globalEffectCount(equalized)==dryEffects,
-          "disabled static EQ does not count as global wet processing");
-    auto bandpass=simplePatch();
-    bandpass.tiModulation.enabled=true;
-    bandpass.effects.filterBankType=ti2::bpVariSlopeType;
-    bandpass.effects.filterBankMix=0;
-    check(virion_patch_complexity::globalEffectCount(bandpass)==dryEffects+1,
-          "TI BP VariSlope counts as an insert even when stored Mix is zero");
-    check(virion_patch_complexity::globalEffectCount(bandpass,true)==dryEffects,
-          "research profile keeps its own FilterBank Mix behavior");
-    bandpass.effects.filterBankEnabled=false;
-    check(virion_patch_complexity::globalEffectCount(bandpass)==dryEffects,
-          "bypassed TI BP VariSlope does not count as global wet processing");
+    auto switches=simplePatch();
+    check(virion_patch_complexity::estimate(switches,true).globalEffects==9,
+          "all nine enabled switches count with neutral effect controls");
+    check(ti2_phaser::setParameter(switches,4,64),"fixture authors original Phaser Mix");
+    check(ti2::equalizer::setParameter(switches,0,88),
+          "fixture authors original EQ gain");
+    switches.effects.phaserEnabled=false;
+    switches.effects.eqEnabled=false;
+    check(virion_patch_complexity::estimate(switches,true).globalEffects==7,
+          "disabled Phaser and EQ do not count with nonzero original controls");
 
     auto engine=std::make_unique<Engine>();
     patch=simplePatch();patch.unison=UnisonCount::four;

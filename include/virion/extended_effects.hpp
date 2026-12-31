@@ -15,6 +15,7 @@ namespace virion {
 // Native processors. Firmware selector/profile data is separate from proof of
 // complete TI2 topology, gain, interpolation and MIDI-performance equivalence.
 class ExtendedEffects : public EffectWork {
+    static constexpr unsigned eqLowBand=1u<<0,eqMidBand=1u<<1,eqHighBand=1u<<2;
     struct Biquad {
         double b0=1,b1=0,b2=0,a1=0,a2=0,z1=0,z2=0;
         void reset(){z1=z2=0;}
@@ -56,20 +57,38 @@ class ExtendedEffects : public EffectWork {
         }
         bands[1].set(settings.eqMidFrequencyHz,settings.eqMidQ,settings.eqMidGainDb,rate,0,tiEqualizer?.4999:.45);
     }
+    static unsigned enabledEqualizerBands(const EffectsSettings& settings) noexcept {
+        return (settings.eqLowEnabled?eqLowBand:0u) | (settings.eqMidEnabled?eqMidBand:0u) |
+            (settings.eqHighEnabled?eqHighBand:0u);
+    }
+    void updateEqualizerActivity(const EffectsSettings& next) {
+        // An explicit bypass discards only that band's old filter history.
+        const unsigned disabled=enabledEqualizerBands(settings_) & ~enabledEqualizerBands(next);
+        if(disabled)for(auto& channel:eq_)for(std::size_t band=0;band<channel.size();++band)
+            if(disabled & (1u<<band))channel[band].reset();
+        activeEqualizerBands_=activeEqualizerBands(next);
+    }
 public:
     struct EqualizerSection {
         double b0=1,b1=0,b2=0,a1=0,a2=0;
     };
+    static unsigned activeEqualizerBands(const EffectsSettings& settings) noexcept {
+        if(!settings.eqEnabled)return 0;
+        const unsigned nonflat=(std::abs(settings.eqLowGainDb)>1e-10?eqLowBand:0u) |
+            (std::abs(settings.eqMidGainDb)>1e-10?eqMidBand:0u) |
+            (std::abs(settings.eqHighGainDb)>1e-10?eqHighBand:0u);
+        return enabledEqualizerBands(settings) & nonflat;
+    }
     static std::array<EqualizerSection,3> equalizerCoefficients(const EffectsSettings& value,
                                                                double rate,bool tiEqualizer) {
         const auto settings=sanitizeSettingsForRate(value,rate,tiEqualizer);
         std::array<EqualizerSection,3> coefficients{};
-        if(!settings.eqEnabled)return coefficients;
+        const unsigned activeBands=activeEqualizerBands(settings);
+        if(!activeBands)return coefficients;
         std::array<Biquad,3> bands{};
         configureEqualizer(bands,settings,rate,tiEqualizer);
-        const std::array<double,3> gains{settings.eqLowGainDb,settings.eqMidGainDb,settings.eqHighGainDb};
         for(std::size_t i=0;i<bands.size();++i) {
-            if(std::abs(gains[i])<=1e-10)continue;
+            if(!(activeBands & (1u<<i)))continue;
             const auto& band=bands[i];
             coefficients[i]={band.b0,band.b1,band.b2,band.a1,band.a2};
         }
@@ -154,6 +173,7 @@ public:
             resetModule(EffectModule::filterBank);
         else if(usesTIVariSlope() && !next.filterBankEnabled)
             resetVariSlope();
+        updateEqualizerActivity(next);
         settings_=next;tempo_=nextTempo;
         for(auto& eq:eq_)configureEqualizer(eq,settings_,rate_,tiEqualizerProfile_);
         configureDelayTimes();
@@ -177,8 +197,9 @@ public:
                 next.frequencyShiftHz!=settings_.frequencyShiftHz || next.filterBankShapeL!=settings_.filterBankShapeL ||
                 next.filterBankShapeR!=settings_.filterBankShapeR));
         const bool driveChanged = next.drive != settings_.drive;
+        updateEqualizerActivity(next);
         settings_ = next;
-        if (midEqChanged)
+        if (midEqChanged && next.eqMidEnabled)
             for (auto& eq : eq_) eq[1].set(next.eqMidFrequencyHz,next.eqMidQ,next.eqMidGainDb,rate_,0,tiEqualizerProfile_?.4999:.45);
         if (delayTimeChanged) configureDelayTimes();
         if (sendChanged) configureSendWeights();
@@ -191,8 +212,7 @@ public:
         return {equalize(input.left,0),equalize(input.right,1)};
     }
     bool hasActiveEqualizer() const {
-        return settings_.eqEnabled && (std::abs(settings_.eqLowGainDb)>1e-10 ||
-            std::abs(settings_.eqMidGainDb)>1e-10 || std::abs(settings_.eqHighGainDb)>1e-10);
+        return activeEqualizerBands_!=0;
     }
     Stereo processTICharacter(Stereo input) {
         if(!admit(EffectModule::character,characterActive()))return input;
@@ -518,12 +538,11 @@ private:
     static double softLimit(double x){return std::clamp(x,-32.,32.);}
     static double finite(double x){return std::isfinite(x)&&std::abs(x)>=1e-20?softLimit(x):0;}
     double equalize(double sample,unsigned channel) {
-        const auto& s=settings_;
         if(!admit(EffectModule::equalizer,hasActiveEqualizer()))return sample;
         recordWetWork(EffectModule::equalizer);
-        if(std::abs(s.eqLowGainDb)>1e-10)sample=eq_[channel][0].process(sample);
-        if(std::abs(s.eqMidGainDb)>1e-10)sample=eq_[channel][1].process(sample);
-        if(std::abs(s.eqHighGainDb)>1e-10)sample=eq_[channel][2].process(sample);
+        if(activeEqualizerBands_ & eqLowBand)sample=eq_[channel][0].process(sample);
+        if(activeEqualizerBands_ & eqMidBand)sample=eq_[channel][1].process(sample);
+        if(activeEqualizerBands_ & eqHighBand)sample=eq_[channel][2].process(sample);
         return sample;
     }
     std::array<double,2> phaser(std::array<double,2> x) {
@@ -807,6 +826,7 @@ private:
     std::array<std::array<Biquad,2>,2> cabinet_{};
     double legacyClockedReverbSamples_=0.;
     unsigned activeModules_=0;
+    unsigned activeEqualizerBands_=0;
     EffectsSettings settings_{};ti2::EffectPresets presets_{};bool hasPresets_=false,atomizerAnchored_=false;
     double rate_=48000,tempo_=120,phase_=0,delayPhase_=0,ringPhase_=0,phaserPhase_=0,delayTime_=.375,delayL_=.375,delayR_=.375,reverbGain_=.8,predelaySeconds_=.02;
     double characterPole_=0,chorusPole_=0,bankPoleCoefficient_=0,combAge_=0,combFeedback_=0,bankFeedback_=0;

@@ -1,0 +1,309 @@
+{
+  "format": 1,
+  "feature_commit": "9957deff70de3443d34131b87b60588c0759cc66",
+  "integrated_main": "3e5ec1444242e833d514573832ffe0887c2f81a8",
+  "overall_ti2_native_mapping_complete": false,
+  "changes": [
+    "Keep the 0.1.44 editor,6516 canonical records,1062 native fields,2084 compact slots and published aliases unchanged.",
+    "Native raw Character uses one guarded word bus for all9 selectors in ordinary and expanded FX; portable state retains its component adapter.",
+    "Preserve main filter-slope overrides, per-band EQ and enabled-switch Settings count.",
+    "Recognize both explicit private Character formats with bounded parsing and shared rate/denominator checks; never synthesize missing resource contents.",
+    "Native Vintage3 requires the authenticated complete bundle; the earlier profile bundle remains supported for1,2,4,5,6,7,8.",
+    "Preserve original282 during bulk recall and synchronize actual selector edits and queued saves."
+  ],
+  "resource_formats": {
+    "complete_bytes": 22773,
+    "profile_bytes": 21634,
+    "shared_fixed_widener_cabinet_payload_identical": true,
+    "complete_sha256": "4ee48217c3731a43ba843e864ac1c36bfa05e28e1610afd86e71c49145b151be",
+    "profile_sha256": "31858566f0355ab5331f6ca42f29ad6ae9d16ca1cf73007854adde6c31e42b6e"
+  },
+  "verification": {
+    "native_initial": {
+      "receipt_sha256": "0899ca8eb50821bf7a200f47a5df6d3a981a97fb3025503d528530fe5a791dd5",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        }
+      ]
+    },
+    "native_final": {
+      "receipt_sha256": "16b581f78b4a59f012c391be7d395cb2c169d6b99d7321f993d32bd85a1d67ff",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        }
+      ]
+    },
+    "resource_compatibility": {
+      "receipt_sha256": "a5a4268ec01f52c7d8e2f0fa0b1068343fb21dc44df3150c2af3debd0d99eae8",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        }
+      ]
+    },
+    "mpc_full_compact": {
+      "receipt_sha256": "e02fb04731cabc63e2d2e1597995b3b2329545e3d9a712f2b6f37708f82a7c22",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "adapter-build",
+          "exit": 0
+        },
+        {
+          "name": "adapter-features",
+          "exit": 0
+        },
+        {
+          "name": "adapter-native-eq-response",
+          "exit": 0
+        },
+        {
+          "name": "adapter-cold-oscillator-plots",
+          "exit": 0
+        },
+        {
+          "name": "adapter-full",
+          "exit": 0
+        },
+        {
+          "name": "compact-profile",
+          "exit": 0
+        },
+        {
+          "name": "adapter-compact",
+          "exit": 0
+        }
+      ]
+    },
+    "mpc_character_aliases": {
+      "receipt_sha256": "3dc4728f7670e53f876758c0a143cfe64285b585f87038c6984eab93638885dd",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "mpc_character_skin-build",
+          "exit": 0
+        },
+        {
+          "name": "mpc_character_skin-test",
+          "exit": 0
+        }
+      ]
+    },
+    "focused_skin": {
+      "receipt_sha256": "f65d1a53108aa3887fb024c3876e07e0dca13cf42f10765c32e84dc7dabe1272",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "skin-visibility",
+          "exit": 0
+        }
+      ]
+    },
+    "cli": {
+      "receipt_sha256": "c1bc73b49b7425a10bf90c39370a5d607dc9aeec991baa5f25a0a86cb58ab645",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 0
+        },
+        {
+          "exit": 1
+        }
+      ]
+    },
+    "desktop": {
+      "receipt_sha256": "c24182933cabab4cb95c0a642924cc6df82c20638e290a8e015efcb9db2a75ea",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "configure",
+          "exit": 0
+        },
+        {
+          "name": "build",
+          "exit": 0
+        },
+        {
+          "name": "validator",
+          "exit": 0
+        },
+        {
+          "name": "host",
+          "exit": 0
+        }
+      ]
+    }
+  },
+  "original_component_evidence": {
+    "unchanged_kernel_arithmetic": true,
+    "prior_report_sha256": "8d14d233f7905aef1835b2592ee6acb6a84abd7382970071f95828b525e5ab8d",
+    "scope": "Existing original-instruction fixed/Widener/Cabinet/Analog Boost comparisons remain component evidence; the fresh merged cohorts qualify integration separately."
+  },
+  "frontend_audit": {
+    "mpc_parameter_count": 540,
+    "mpc_status_counts": {
+      "legacy_or_virion_control": 18,
+      "native_coordinate_and_processor_guard": 28,
+      "unverified": 486,
+      "exact_coordinate_only_backend_not_qualified": 8
+    },
+    "desktop_count": 84,
+    "desktop_status_counts": {
+      "legacy_or_virion_control": 8,
+      "unverified": 64,
+      "native_coordinate_and_processor_guard": 12
+    }
+  },
+  "strict_audit_expected_exit": 1,
+  "limits": [
+    "Full TI2 control mapping, original source/matrix/voice scheduling, Envelope3/4 and post-FX Patch Volume remain incomplete.",
+    "Original Character table epochs, selector/program ownership, fades and retirement remain unqualified native adapter policies.",
+    "Ordinary/expanded full-chain waveform equality remains unqualified; the earlier dry-profile difference is retained.",
+    "Desktop build is universal arm64/x86_64; hosted execution covers core/EQ at44100/48000/96000, not full EDM or every DAW.",
+    "No installed plugins, MPC device, hardware performance or resource distribution is qualified by this merge."
+  ],
+  "source_sha256": {
+    "Makefile": "00596abb1db12d422d4cacb8ae51b287c6367a24157b966dfaac08e4ea096c0d",
+    "comparison/reference/character_graph_check.cpp": "c30b1ac593bb3e4dce24600b5ea78f649742de671fb37ffb65032c94dea3b120",
+    "desktop/DesktopContent.hpp": "59490e64e58a8e69db0ed020c71b883974f52ced4258295d0d14a6f5254d06d0",
+    "desktop/README.md": "b49ef64c134156ead62589271448b1543f067ebb2fb23a7195ddf31a21afbfaa",
+    "docs/build.md": "f158f7a4a01563a832e50b246e125ec56107d41d670d1b7f7bbffce848f9606d",
+    "docs/research/ti2-character-integration.md": "2731e2d69df36db27452592be2ea5d5de4a4e11e8c2bee432f7caea91ddb5b06",
+    "docs/research/ti2-character-playback.md": "782a46fd83c3445b2418ed802da715b5cfb01ced76f37c0f4424e53b19a72dbf",
+    "docs/research/ti2-native-control-mapping.md": "5590d486a1ac54dbb78a4c89a5d5a33e0c297017d458c0fd1692887a014fb62b",
+    "include/virion/effects.hpp": "c931d1f82c75b19aa4779360d814bb8a6ef24b08f1e9d32dfc34d95176a717ed",
+    "include/virion/engine.hpp": "0529d2941ab5b8edad8e9e78ab1cbf19676e881bb15860ed28b563d3eb2d9dd1",
+    "include/virion/extended_effects.hpp": "27cf19902a2d864cbd0012dbe979f7a002ee0a8f224f8614b7baaea65b1dc8b2",
+    "include/virion/ti2_character_bus.hpp": "8a7537e8f57728857605a8e2e32007a70ac76d40c9a8d0aef5f6721c623a6dd9",
+    "include/virion/ti2_character_effect.hpp": "430a6547e5d5a8c9ffcb37eb6557249fb696f4c7122f91f0797d2a69d1e81751",
+    "include/virion/ti2_character_parameters.hpp": "4fb86f9255296396c3959be417f3a7baf2141d680e86bc9831e5344de75d227c",
+    "include/virion/ti2_character_resource.hpp": "0b2cb0a9762e78b67d1625f1e624262aaa53c01d228fe1a1278bc262f9b32be4",
+    "mpc/Virion/README.md": "68aed72ea99dc6fe069d91bae41e5c477a50098c9da9126444f243994e31ee67",
+    "mpc/Virion/src/Parameters.hpp": "59501474d8e39839d12a06100b5d84306ec938961c6a4a2d79cf1b9c90a6605a",
+    "mpc/Virion/src/Virion.cpp": "e242085848d0e70e267d36e16d8d6c42cdad34ebfdcb0a2ea0bfbd225da25572",
+    "research/check_character_cabinet.py": "bb7e7d18a19ede3249a8d49c00ef0a9bc5d451e241a0e144383ee36e384f864a",
+    "research/check_character_effect.py": "7aa19c2ab93ac4dcca3a12205b60f789c18ed09f71a7f30f1042982e3d5762dc",
+    "research/check_character_fixed.py": "086bb14f623fbb0287878dc83303fcae29cab900e744b2dae243352d7bf4aa23",
+    "research/check_character_widener.py": "dfa654e856fbd211948d92022cfe81d34c2da8e3be984b70d464906e42a5b34a",
+    "research/extract_character_runtime.py": "4521481488f8a6d5c9545e23c44a2062c1e44543b3a908d91d2295f8585f3002",
+    "scripts/audit_ti2_control_coverage.py": "16ac875cf867ef01560e7b47e868067162897ae6b07f6c2a2564035e7c1fbeec",
+    "scripts/build_mpc.py": "0f97f93e5e2e19be1087ceddae647f3ba1a2c158dfb689b01ebc4afa41e08270",
+    "scripts/configure_mpc.py": "677a56678ca5772d297f3921dc1891d9317d427c48f2f5754edaf4a5c13f53a7",
+    "scripts/render_sequence.cpp": "173b3d8854a2f25eb7f07e9282c83e3b4f9d4b0150b67d1df42ade803b53227b",
+    "tests/cli_test.py": "5dbbb3ea9d1655a5e66feb99f0b86016093ede24f24a5f09b34ecc93049a65a7",
+    "tests/mpc_adapter_test.cpp": "1018fd085b5231d091648422ee4217c6a5c9a86162aa2dce4013849181c1e42a",
+    "tests/mpc_character_skin_test.cpp": "462250c2b05bf652b8df71ae087fc815b1d032636e137094dbea5580df489b69",
+    "tests/ti2_character_bus_test.cpp": "7e57c88f578d3cb996b948769a51fb52ba1455ba29ce9f03498b42fab360da52",
+    "tests/ti2_character_fixture.hpp": "bdfb6f24590d7bdc14155366833c28fd1e8bac41557e79bf03ceae4fe7555399",
+    "tests/virus_import_test.cpp": "ba673fa87755a39eee3b959ad7bf9ca818e6a434a69ba1e44217942ac9418bb8"
+  },
+  "private_resources_distributed": false,
+  "unsigned_commits_required": true
+}

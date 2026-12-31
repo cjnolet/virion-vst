@@ -2,6 +2,7 @@
 from copy import deepcopy
 
 import mpc_extra_panels
+import mpc_browser_preview
 import mpc_filter_panels
 import mpc_graphics as graphics
 import mpc_native_curves
@@ -10,13 +11,29 @@ import mpc_osc_overview
 
 FILTER_POINTS = range(0, graphics.FILTER_POINTS + 1, 12)
 PLOT_WIDTH = 241
-PLOT_HEIGHT = 55
+PLOT_HEIGHT = 56
 FILTER_LINE_WIDTH = 2
-PLOT_Y = 493
+PLOT_Y = 466
 FILTER_X = (356, 626)
+FILTER_TYPE_RIGHT = 252
+FILTER_TYPE_WIDTH = 127
+FILTER_TYPE_SIZE = 16
+FILTER_CONTROL_Y = PLOT_Y + PLOT_HEIGHT + 2
+FILTER_CONTROL_WIDTH = 130
+FILTER_CONTROL_HEIGHT = 96
 ENV_X = 896
 ENV_WIDTH = 360
-PANEL_Y = 457
+PANEL_Y = 433
+PANEL_BOTTOM = 619
+ENV_PANEL_STEP = 96
+ENV_PLOT_INSET = 36
+ENV_PLOT_HEIGHT = 50
+SOFT_NAME_Y = 466
+SOFT_DIAL_Y = 501
+SOFT_VALUE_Y = 578
+SOFT_LABEL_WIDTH = 102
+SOFT_NAME_SIZE = 18
+SOFT_VALUE_SIZE = 21
 
 
 def envelope_data(ui, byid, prefix, title, *, read_only=False, handles=None):
@@ -66,8 +83,8 @@ def build(c, *, native_tabs):
     mpc_osc_overview.build(c, native_tables=True)
 
     def panel(x, width, title):
-        d.rounded_rectangle((x, PANEL_Y, x + width, 618), radius=6, fill='#212225')
-        d.text((x + 12, PANEL_Y + 5), title, font=c.font(15, True), fill='#f4f3ef')
+        d.rounded_rectangle((x, PANEL_Y, x + width, PANEL_BOTTOM), radius=6, fill='#212225')
+        d.text((x + 12, PANEL_Y + 16), title, font=c.font(22, True), fill='#f4f3ef', anchor='lm')
 
     panel(24, 322, 'SOFT KNOBS')
     first_soft_qlink = 1 if native_tabs else 9
@@ -77,29 +94,35 @@ def build(c, *, native_tabs):
         caption = b[f'ui.qlink.{slot}']
         key = f'TISoftKnob{slot}'
         # Reuse the old page-proxy handles for the dial, caption and readout.
-        x = 32 + 102 * slot
-        d.rounded_rectangle((x + 1, 481, x + 100, 506), radius=3, fill='#2b2d32')
+        x = 32 + SOFT_LABEL_WIDTH * slot
+        d.rounded_rectangle((x + 1, SOFT_NAME_Y, x + SOFT_LABEL_WIDTH - 2, SOFT_NAME_Y + 31),
+                            radius=3, fill='#2b2d32')
         caption_style=dict(kind='Value',align='horizontallyCentred verticallyCentred')
-        name = c.label('Soft knob assignment', None, '0 0 102 26', 13, 'fff4f3ef', **caption_style)
+        name = c.label('Soft knob assignment', None, f'0 0 {SOFT_LABEL_WIDTH} 32',
+                       SOFT_NAME_SIZE, 'fff4f3ef', **caption_style)
         data = next(value for field, value in next(v for k, v in name if k == 'componentData') if field == 'data')
         data[:] = ui.Obj([(field, f'Parameter {caption}' if field == 'handleName' else value)
                           for field, value in data])
         c.children.append(ui.entry(f'Soft Knob {slot + 1} label','Label',deepcopy(data),
-                                   f'{x} 481 102 26','No','Show','Always'))
+                                   f'{x} {SOFT_NAME_Y} {SOFT_LABEL_WIDTH} 32','No','Show','Always'))
         rotary = ui.entry('Soft knob', 'Knob', ui.knob_filmstrip_data('knob-64-uni.png', 127),
                           '19 3 64 64', 'No', 'Show', 'Always')
-        readout = c.label('Soft knob value', None, f'{x} 581 102 24', 14,
+        readout = c.label('Soft knob value', None, f'{x} {SOFT_VALUE_Y} {SOFT_LABEL_WIDTH} 34', SOFT_VALUE_SIZE,
                           'fff4f3ef', **caption_style, value_parameter=b[f'ui.qlink.{4 + slot}'])
         c.define(key, [rotary], ui.control_actions('knob overlay'))
         c.children.append(readout)
         dial_entry = ui.entry(f'Soft Knob {slot + 1}', key, ui.obj(('version', 1), ('handleName', 'Data')),
-            f'{x} 507 102 73', 'Yes', 'Hide', 'Always', remap=[('Data', f'Parameter {dial}')])
+            f'{x} {SOFT_DIAL_Y} {SOFT_LABEL_WIDTH} 73', 'Yes', 'Hide', 'Always', remap=[('Data', f'Parameter {dial}')])
         c.children.append(dial_entry)
         soft_dials.append(dial_entry)
         c.mapping[f'Q-Link {first_soft_qlink + slot}'] = dial
 
     for f, x in enumerate(FILTER_X):
         panel(x, 260, f'FILTER {f + 1}')
+        mode = b[f'filter{f + 1}Mode']
+        c.children.append(c.label(f'Filter {f + 1} type', None,
+            f'{x + FILTER_TYPE_RIGHT - FILTER_TYPE_WIDTH} {PANEL_Y} {FILTER_TYPE_WIDTH} 32',
+            FILTER_TYPE_SIZE, 'ffaeb0b7', kind='Value', align='right verticallyCentred', value_parameter=mode))
         graph_x = x + 10
         d.rounded_rectangle((graph_x, PLOT_Y, graph_x + PLOT_WIDTH, PLOT_Y + PLOT_HEIGHT),
                             radius=3, fill='#18191d')
@@ -129,25 +152,29 @@ def build(c, *, native_tabs):
             ('resonance2Q' if f else 'resonanceQ', 'RESONANCE'),
         )):
             index = b[identity]
-            xx = x + 8 + 122 * col
+            xx = x + FILTER_CONTROL_WIDTH * col
+            bounds = (xx, FILTER_CONTROL_Y, FILTER_CONTROL_WIDTH, FILTER_CONTROL_HEIGHT)
             if f and col == 0:
                 proxy = b['ui.filter2.cutoffOrOffset']
                 caption = b['ui.filter2.cutoffOrOffset.caption']
-                c.children.append(c.control(proxy, xx, 554, 120, 62, 'mainCompactShared', caption))
+                c.children.append(c.control(proxy, *bounds, 'mainCompactShared', caption))
                 for target, title, linked in ((index, 'CUTOFF', 0), (b['filter1.graph.offset'], 'OFFSET', 1)):
-                    c.slots.append(dict(index=target, x=xx, y=554, w=120, h=62, style='mainCompact',
+                    c.slots.append(dict(index=target, x=xx, y=FILTER_CONTROL_Y,
+                                        w=FILTER_CONTROL_WIDTH, h=FILTER_CONTROL_HEIGHT, style='mainCompact',
                                         caption=title, link_state=linked, component_index=proxy))
                 index = proxy
             else:
-                c.children.append(c.control(index, xx, 554, 120, 62, 'mainCompact', title))
-                c.slots.append(dict(index=index, x=xx, y=554, w=120, h=62, style='mainCompact', caption=title))
+                c.children.append(c.control(index, *bounds, 'mainCompact', title))
+                c.slots.append(dict(index=index, x=xx, y=FILTER_CONTROL_Y,
+                                    w=FILTER_CONTROL_WIDTH, h=FILTER_CONTROL_HEIGHT, style='mainCompact', caption=title))
             c.mapping[f'Q-Link {13 + 2 * f + col}'] = index
 
     for row, (prefix, title) in enumerate((('amplitude', 'AMP ENVELOPE'), ('filterEnvelope', 'FILTER ENVELOPE'))):
-        top = PANEL_Y + 82 * row
-        d.rounded_rectangle((ENV_X, top, ENV_X + ENV_WIDTH, top + 79), radius=6, fill='#212225')
-        d.text((ENV_X + 12, top + 6), title, font=c.font(13, True), fill='#f4f3ef')
-        bounds = f'{ENV_X + 10} {top + 25} {ENV_WIDTH - 20} 46'
+        top = PANEL_Y + ENV_PANEL_STEP * row
+        d.rounded_rectangle((ENV_X, top, ENV_X + ENV_WIDTH, top + ENV_PANEL_STEP - 6),
+                            radius=6, fill='#212225')
+        d.text((ENV_X + 12, top + 16), title, font=c.font(21, True), fill='#f4f3ef', anchor='lm')
+        bounds = f'{ENV_X + 10} {top + ENV_PLOT_INSET} {ENV_WIDTH - 20} {ENV_PLOT_HEIGHT}'
         c.children.append(envelope_component(ui,c.definitions,b,prefix,title,bounds,read_only=True))
         c.children.append(c.graph_shield(title + ' read only', bounds))
 
@@ -162,12 +189,16 @@ def build(c, *, native_tabs):
 
 
 def render(c):
+    mpc_browser_preview.render_category_trigger(c)
     for _,command,x,_ in mpc_extra_panels.PRESET_STEPPERS:
         c.paste(c.image,f'preset-step-{command}.png',x,88)
     favorite=c.params[c.byid['visual.browserFavorite']]['default']>=.5
     c.paste(c.image,mpc_extra_panels.preset_favorite_face(favorite),mpc_extra_panels.PRESET_FAVORITE_X,88)
     mpc_osc_overview.render(c)
     for f, x in enumerate(FILTER_X):
+        mode = c.params[c.byid[f'filter{f + 1}Mode']]
+        c.draw.text((x + FILTER_TYPE_RIGHT, PANEL_Y + 16), c.value(mode),
+                    font=c.font(FILTER_TYPE_SIZE), fill='#aeb0b7', anchor='rm')
         if not c.params[c.byid[f'visual.filter{f}.available']]['default']:
             continue
         samples = []
@@ -179,8 +210,8 @@ def render(c):
         mpc_filter_panels.render_response(c.image, x + 10, PLOT_Y, PLOT_WIDTH, PLOT_HEIGHT,
             samples, mpc_filter_panels.RESPONSE_COLOURS[f], FILTER_LINE_WIDTH)
     for row, prefix in enumerate(('amplitude', 'filterEnvelope')):
-        top = PANEL_Y + 82 * row + 25
-        left, width, height = ENV_X + 10, ENV_WIDTH - 20, 46
+        top = PANEL_Y + ENV_PANEL_STEP * row + ENV_PLOT_INSET
+        left, width, height = ENV_X + 10, ENV_WIDTH - 20, ENV_PLOT_HEIGHT
         c.draw.rectangle((left, top, left + width, top + height), fill='#111213')
         attack, decay, sustain, release = [c.norm(c.params[c.byid[f'{prefix}.{stage}']])
                                           for stage in ('attack', 'decay', 'sustain', 'release')]
@@ -196,8 +227,13 @@ def render(c):
     for slot in range(3):
         assignment = c.actual.get('soft_knobs', [])
         current = assignment[slot] if slot < len(assignment) else {}
-        x = 83 + 102 * slot
-        c.draw.text((x, 494), current.get('label', 'Off'), font=c.font(14), fill='#f4f3ef', anchor='mm')
-        c.paste(c.image, 'knob-64-uni.png', x - 32, 510,
+        x = 32 + SOFT_LABEL_WIDTH * slot + SOFT_LABEL_WIDTH // 2
+        name_font = c.font(SOFT_NAME_SIZE)
+        name = current.get('label', 'Off')
+        while c.draw.textlength(name, font=name_font) > SOFT_LABEL_WIDTH - 4:
+            name = name[:-2] + '…'
+        c.draw.text((x, SOFT_NAME_Y + 16), name, font=name_font, fill='#f4f3ef', anchor='mm')
+        c.paste(c.image, 'knob-64-uni.png', x - 32, SOFT_DIAL_Y + 3,
                 current.get('normal', 0) if current.get('available') else 0)
-        c.draw.text((x, 593), current.get('value', ''), font=c.font(13), fill='#aeb0b7', anchor='mm')
+        c.draw.text((x, SOFT_VALUE_Y + 17), current.get('value', ''), font=c.font(SOFT_VALUE_SIZE),
+                    fill='#f4f3ef', anchor='mm')

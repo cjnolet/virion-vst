@@ -1,5 +1,6 @@
 #pragma once
 #include "ti2_analog_boost_runtime.hpp"
+#include "ti2_character_effect.hpp"
 #include "ti2_character_coefficients.hpp"
 #include "ti2_character_widener.hpp"
 #include "ti2_character_cabinet.hpp"
@@ -63,5 +64,31 @@ inline std::optional<Tables> loadTables(std::istream& input) {
     if(!input.read(reinterpret_cast<char*>(bytes.data()),bytes.size())||
        input.peek()!=std::char_traits<char>::eof()||input.bad())return {};
     return Tables::parse(bytes.data(),bytes.size());
+}
+// Two explicit private formats: the complete native bundle, or the earlier
+// fixed/Widener/Cabinet bundle. No missing algorithm data is synthesized.
+struct LoadedResources {
+    std::optional<Tables> complete;
+    Effect::Resource profiles;
+    template<class Engine> bool bind(Engine& engine)const {
+        return complete?engine.setTI2CharacterTables(&*complete):
+                        profiles&&engine.setTI2CharacterResource(profiles);
+    }
+};
+inline std::optional<LoadedResources> loadResources(std::istream& input) {
+    std::array<std::uint8_t,Tables::byteSize> bytes{};
+    input.read(reinterpret_cast<char*>(bytes.data()),bytes.size());
+    const auto count=input.gcount();
+    if(input.bad())return {};
+    if(count==std::streamsize(bytes.size())) {
+        if(input.peek()!=std::char_traits<char>::eof()||input.bad())return {};
+        const auto tables=Tables::parse(bytes.data(),bytes.size());
+        if(!tables)return {};
+        return LoadedResources{tables,{}};
+    }
+    if(count!=std::streamsize(EffectResources::byteSize)||!input.eof())return {};
+    const auto profiles=EffectResources::parse(bytes.data(),EffectResources::byteSize);
+    if(!profiles)return {};
+    return LoadedResources{{},profiles};
 }
 } // namespace virion::ti2::character

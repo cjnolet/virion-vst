@@ -14,9 +14,16 @@ public:
     bool setTables(const Tables* tables)noexcept {
         if(tables&&!tables->valid())return false;
         if(tables)tables_=*tables;else tables_.reset();
+        profiles_.reset();
         fixed_.clearResources();
         if(tables_)for(const auto& bank:tables_->fixed)if(!fixed_.setResource(bank))return false;
         if(!analog_.setResource(tables_?&tables_->analogBoost:nullptr))return false;
+        reset();return true;
+    }
+    bool setProfileResource(Effect::Resource profiles)noexcept {
+        if(profiles&&!profiles->valid())return false;
+        profiles_=std::move(profiles);tables_.reset();fixed_.clearResources();
+        if(profiles_)for(const auto& bank:profiles_->fixed)if(!fixed_.setResource(bank))return false;
         reset();return true;
     }
     bool setAnalogResource(const analog_boost_word::Resources* resource)noexcept {
@@ -52,7 +59,8 @@ public:
         if(!coordinatesSupported(fx))return false;
         const bool needed=fx.characterType!=0||fx.ti2CharacterAmountRaw!=0||started_;
         if(!needed)return true;
-        return eligible()&&(fx.characterType==0?analog_.resource()!=nullptr:tables_.has_value());
+        return eligible()&&(fx.characterType==0?analog_.resource()!=nullptr:
+            fx.characterType==3?tables_.has_value():tables_.has_value()||bool(profiles_));
     }
     std::optional<Stereo> process(Stereo input)noexcept {
         wetWork_=false;
@@ -64,14 +72,14 @@ public:
             if(current_==0)analog_.setBase(desired_,research_);
             else if(current_==7) {
                 if(!cached_||lastAmount_!=amount||lastTune_!=tune) {
-                    const auto controls=character_widener::controls(tables_->widener,{amount,tune},rateWord());
+                    const auto controls=character_widener::controls(widenerResources(),{amount,tune},rateWord());
                     if(!controls)return {};
                     wideControls_=*controls;cached_=true;
                 }
                 if(!widener_.begin(wideControls_,64,6))return {};
             } else if(current_==8) {
                 if(!cached_||lastAmount_!=amount||lastTune_!=tune) {
-                    const auto controls=cabinet::controls(tables_->speaker,amount,tune,rateWord());
+                    const auto controls=cabinet::controls(speakerResources(),amount,tune,rateWord());
                     if(!controls)return {};
                     speakerControls_=*controls;cached_=true;
                 }
@@ -100,10 +108,13 @@ public:
     const character_widener::Graph& widenerGraph()const noexcept{return widener_;}
     const cabinet::Graph& speakerGraph()const noexcept{return speaker_;}
 private:
-    std::int32_t rateWord()const noexcept{return tables_->fixed[rate_==48000.].rateWord;}
+    std::int32_t rateWord()const noexcept{return (tables_?tables_->fixed:profiles_->fixed)[rate_==48000.].rateWord;}
+    const character_widener::Resources& widenerResources()const noexcept{return tables_?tables_->widener:profiles_->widener;}
+    const cabinet::Resources& speakerResources()const noexcept{return tables_?tables_->speaker:profiles_->speaker;}
     bool construct(unsigned selector)noexcept {
         if(selector>8)return false;
-        if(selector!=0&&!tables_)return false;
+        if(selector==3&&!tables_)return false;
+        if(selector!=0&&!tables_&&!profiles_)return false;
         analog_.reset();fixed_.reset();widener_={};speaker_={};cached_=false;
         if(selector==7) {if(!widener_.construct())return false;}
         else if(selector==8) {if(!speaker_.construct())return false;}
@@ -111,6 +122,7 @@ private:
         current_=selector;return true;
     }
     std::optional<Tables> tables_{};
+    Effect::Resource profiles_{};
     analog_boost_word::Runtime analog_{};
     FixedRuntime fixed_{};
     character_widener::Graph widener_{};

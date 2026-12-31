@@ -115,6 +115,8 @@ struct Patch {
     std::uint8_t ti2AmplitudeVelocityDepth=64;
     FilterMode filter1Mode = FilterMode::lowpass12;
     FilterMode filter2Mode = FilterMode::bypass;
+    // Bits 0/1 select the stored LP/HP slope instead of the TI routing default.
+    std::uint8_t filterSlopeOverrides=0;
     double cutoff2Hz = 1200.0, resonance2Q = 0.707;
     FilterRouting filterRouting = FilterRouting::serial;
     double filterBalance = 0.5;
@@ -345,6 +347,7 @@ inline bool usesTIFreePhaseSineUnison(const Patch& patch) {
 
 inline Patch sanitized(Patch patch, double sampleRate) {
     if (int(patch.keyMode) < 0 || int(patch.keyMode) > 5) patch.keyMode = KeyMode::poly;
+    patch.filterSlopeOverrides &= 3;
     if (patch.matrixMode<MatrixMode::automatic || patch.matrixMode>MatrixMode::native)
         patch.matrixMode = MatrixMode::automatic;
     if (int(patch.oscillator3Routing) < 0 || patch.oscillator3Routing > Oscillator3Routing::classic)

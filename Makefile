@@ -457,3 +457,5 @@ build/assignable-lfo-endpoint-test: tests/assignable_lfo_endpoint_test.cpp tests
 
 build/ti2-room-reverb-test: tests/ti2_room_reverb_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2_character_effect-test build/effects-test: tests/ti2_character_effect_fixture.hpp

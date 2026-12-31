@@ -29,14 +29,14 @@ public:
             // rounding and saturation remain audio-only operations. Missing
             // native resources never select the legacy coefficient designer.
             std::array<ExtendedEffects::EqualizerSection,3> bands{};
-            if(!tables || !tables->valid() || rate!=48000.)return bands;
+            if(!ti2::equalizer::enabledBands(settings) || !tables || !tables->valid() || rate!=48000.)return bands;
             ti2::equalizer::State state{};
             state.X(0x37)=state.Y(0x37)=state.Y(0x3d)=0x400000;
             ti2::classic_eq_phaser::WriteJournal writes;
             for(unsigned axis=0;axis<7;++axis)
                 if(ti2::classic_eq_phaser::receive(state,tables->original,
                     ti2::equalizer::parameterOrdinals[axis],
-                    std::int32_t(ti2::equalizer::parameter(settings,axis)*65536u),writes)!=
+                    std::int32_t(ti2::equalizer::processingParameter(settings,axis)*65536u),writes)!=
                     ti2::classic_eq_phaser::Status::applied)return bands;
             const auto plan=ti2::equalizer::prepare(state,tables->original,tables->rateOffset,true);
             if(!plan)return bands;
@@ -88,8 +88,31 @@ public:
         return nativeCharacter_.analogResource();
     }
     bool ti2AnalogBoostStarted()const noexcept{return nativeCharacter_.analogStarted();}
-    bool setTI2CharacterTables(const ti2::character::Tables* tables)noexcept {
-        return nativeCharacter_.setTables(tables);
+    bool setTI2CharacterTables(const ti2::character::Tables* tables) {
+        if(tables&&!tables->valid())return false;
+        ti2::character::Effect::Resource profiles;
+        if(tables) {
+            auto value=std::make_shared<ti2::character::EffectResources>();
+            value->fixed=tables->fixed;value->widener=tables->widener;value->speaker=tables->speaker;
+            profiles=std::move(value);
+        }
+        if(!nativeCharacter_.setTables(tables))return false;
+        return character_.setResource(std::move(profiles));
+    }
+    bool setTI2CharacterResource(ti2::character::Effect::Resource resource)noexcept {
+        if(resource&&!resource->valid())return false;
+        if(!nativeCharacter_.setProfileResource(resource))return false;
+        return character_.setResource(std::move(resource));
+    }
+    const ti2::character::Effect::Resource& ti2CharacterResource()const noexcept{return character_.resource();}
+    using TI2CharacterStatus=ti2::character::Effect::Status;
+    TI2CharacterStatus ti2CharacterStatus()const noexcept {
+        if(!baseSettings_.ti2CharacterRawValid)return character_.status();
+        if(!baseSettings_.characterType)return TI2CharacterStatus::notSelected;
+        if(!ti2::character::coordinatesSupported(baseSettings_))return TI2CharacterStatus::failed;
+        if(rate_!=44100.&&rate_!=48000.)return TI2CharacterStatus::unsupportedRate;
+        if(researchModels_)return TI2CharacterStatus::unsupportedProfile;
+        return nativeCharacter_.supports(baseSettings_)?TI2CharacterStatus::ready:TI2CharacterStatus::missingResource;
     }
     const ti2::character::Tables* ti2CharacterTables()const noexcept{return nativeCharacter_.tables();}
     bool ti2CharacterStarted()const noexcept{return nativeCharacter_.started();}
@@ -98,22 +121,11 @@ public:
     // Character tables above; ready reports bus readiness, not original
     // allocation, scheduler or selector/program lifecycle parity.
     bool setTI2FixedCharacterResource(const ti2::character::FixedCoefficientBank& bank) noexcept {
-        return fixedCharacter_.setResource(bank);
+        return character_.setFixedResource(bank);
     }
-    enum class TI2FixedCharacterStatus { notSelected, unsupportedRate, missingResource, unqualifiedBoundary, ready, unsupportedProfile };
+    using TI2FixedCharacterStatus=TI2CharacterStatus;
     TI2FixedCharacterStatus ti2FixedCharacterStatus()const noexcept {
-        if(baseSettings_.ti2CharacterRawValid) {
-            if(!ti2::character::fixedTopology(baseSettings_.characterType))return TI2FixedCharacterStatus::notSelected;
-            if(rate_!=44100. && rate_!=48000.)return TI2FixedCharacterStatus::unsupportedRate;
-            if(researchModels_)return TI2FixedCharacterStatus::unsupportedProfile;
-            if(!nativeCharacter_.tables())return TI2FixedCharacterStatus::missingResource;
-            return TI2FixedCharacterStatus::ready;
-        }
-        if(expanded_ || researchModels_ || !baseSettings_.characterEnabled ||
-           !ti2::character::fixedTopology(baseSettings_.characterType))return TI2FixedCharacterStatus::notSelected;
-        if(rate_!=44100. && rate_!=48000.)return TI2FixedCharacterStatus::unsupportedRate;
-        if(!fixedCharacter_.resource(unsigned(rate_)))return TI2FixedCharacterStatus::missingResource;
-        return TI2FixedCharacterStatus::unqualifiedBoundary;
+        return ti2::character::fixedTopology(baseSettings_.characterType)?ti2CharacterStatus():TI2CharacterStatus::notSelected;
     }
     // Instance-only research profile. New whole-chain models remain opt-in
     // while their full-preset fidelity and stage placement are investigated.
@@ -141,6 +153,7 @@ public:
         }
         for (auto& value : controls_) value.prepare(rate_);
         extended_.prepare(rate_);
+        character_.prepare(rate_);
         tiDistortion_.prepare(rate_);
         phaser_.prepare(rate_);
         equalizer_.prepare(rate_);
@@ -169,10 +182,8 @@ public:
             extended_.resetModule(EffectModule::phaser);
         // Static EQ is audible without a matrix/Soft Knob assignment. Those
         // assignments select modulation consumers, not the preset's FX gates.
-        staticEqualizer_=baseSettings_.ti2EqualizerRawValid?ti2::equalizer::wet(baseSettings_):baseSettings_.eqEnabled &&
-            (std::abs(baseSettings_.eqLowGainDb)>1e-10 ||
-             std::abs(baseSettings_.eqMidGainDb)>1e-10 ||
-             std::abs(baseSettings_.eqHighGainDb)>1e-10);
+        staticEqualizer_=baseSettings_.ti2EqualizerRawValid?ti2::equalizer::wet(baseSettings_):
+            ExtendedEffects::activeEqualizerBands(baseSettings_)!=0;
         if(equalizerWasAdmitted && !equalizerAdmitted())extended_.resetModule(EffectModule::equalizer);
         tempo_ = tempo;
         // The alternate processor topology owns different rings. Explicitly
@@ -209,12 +220,16 @@ public:
         extended_.setTICharacterProfile(importedTI_&&(!expanded_||!researchModels_));
         // Original-output controls verify the independent post-Distortion
         // Cabinet for every selector, separately from each shaper's fidelity.
-        extended_.setTICabinetProfile(importedTI_ && !researchModels_ &&
+        extended_.setTICabinetProfile(importedTI_ && expanded_ && !researchModels_ &&
                                      baseSettings_.characterType==8&&!baseSettings_.ti2CharacterRawValid);
         extended_.setTIVariSlopeProfile(importedTI_&&!expanded_&&!researchModels_);
         extended_.setTICarrierFilterBankProfile(importedTI_&&!expanded_&&!researchModels_);
         extended_.setSettings(equalizerSettings(effective,rate_,importedTI_&&!expanded_), tempo);
         configureAnalogBoost();
+        character_.configure(!baseSettings_.ti2CharacterRawValid && !expanded_ && !researchModels_ && baseSettings_.characterEnabled,
+            baseSettings_.characterType,
+            baseSettings_.ti2CharacterRawValid?baseSettings_.ti2CharacterAmountRaw/127.:baseSettings_.characterAmount,
+            baseSettings_.ti2CharacterRawValid?20.*std::pow(50.,baseSettings_.ti2CharacterTuneRaw/127.):baseSettings_.characterTuneHz);
         setLegacyControls(effective, immediate);
     }
     bool distortionBeforePatchVolume(bool hasMatrixEffectRoutes, bool hasDistortionMixRoute) const noexcept {
@@ -301,7 +316,8 @@ private:
         for (std::size_t slot=0;slot<matrixDestinations_.size();++slot) {
             const auto id=matrixDestinations_[slot];
             const double value = bounded(valueAt(slot), -1.0, 1.0, 0.0);
-            changed |= matrixOffsets_[id] != value && supportsTIMatrixDestination(id, expanded_, legacyModules_);
+            changed |= matrixOffsets_[id] != value && supportsTIMatrixDestination(id, expanded_, legacyModules_) &&
+                (baseSettings_.eqMidEnabled || tiLegacyModuleForMatrixDestination(id)!=eqModule);
             matrixOffsets_[id] = value;
         }
         if (!changed) return;
@@ -336,7 +352,7 @@ public:
         if (hadModulation) applyMatrixModulation(true);
         extended_.reset(clearDelayBuffers);
         analogBoost_.reset();
-        nativeCharacter_.reset();
+        nativeCharacter_.reset();character_.reset();
         tiDistortion_.reset();
         phaser_.reset();
         equalizer_.reset();
@@ -470,7 +486,7 @@ private:
             linear(106, s.phaserFeedback, 1.9, -.95, .95);
             linear(107, s.phaserSpread, 1, 0, 1);
         }
-        if (expanded_ || (legacyModules_ & eqModule)) {
+        if (s.eqMidEnabled && (expanded_ || (legacyModules_ & eqModule))) {
             // The TI receiver spans -16..+16 dB. Reusing the native EQ's
             // -24..+24 dB carrier made an imported modulation depth 50% too
             // large. Keep the native/research range and the other EQ axes.
@@ -488,6 +504,16 @@ public:
     }
     template <typename BusHighpass>
     Stereo process(Stereo input, BusHighpass busHighpass, double postDistortionGain = 1.0) {
+        const auto result=processBeforeCharacter(input,busHighpass,postDistortionGain);
+        // MAIN's Character graph consumes the completed per-part FX output,
+        // before program tail/POSTMIX. Keep it outside every reverb return path.
+        if(character_.status()==TI2CharacterStatus::ready && baseSettings_.characterType!=3)
+            recordWetWork(EffectModule::character);
+        return character_.process(result);
+    }
+private:
+    template <typename BusHighpass>
+    Stereo processBeforeCharacter(Stereo input, BusHighpass busHighpass, double postDistortionGain) {
         if(baseSettings_.ti2PhaserRawValid && phaser_.requiresOriginalProcessing() && !phaser_.eligible())return {};
         if(nativeCharacter_.requiresOriginalProcessing() &&
            !nativeCharacter_.supports(baseSettings_))return {};
@@ -536,7 +562,7 @@ public:
         const bool shifterBeforeOldRate = distortion && tiDistortion_.oldRateReducer() &&
             wetCarrierBank && baseSettings_.filterBankType==2;
         const bool rateBeforeHighpass = distortion&&tiDistortion_.oldRateReducer() && !shifterBeforeOldRate &&
-            !staticEqualizer_ && (!(legacyModules_ & eqModule) ||
+            !staticEqualizer_ && (!equalizerRouted() ||
                                   (importedTI_ && !researchModels_ && !activeEqualizer));
         if(distortion)recordWetWork(EffectModule::distortion);
         if (rateBeforeHighpass) input = processTIDistortion(input, c[drive], c[distortionMix]);
@@ -557,7 +583,6 @@ public:
         if(overdriveBeforeHighpass)result=busHighpass(result);
         if(equalizerAfterNonlinearInsert)result=busHighpass(processEqualizer(result));
         if(equalizerAfterShaper)result=processEqualizer(result);
-        if (extended_.usesTICabinet()) result=extended_.processTICharacter(result);
         if(!baseSettings_.ti2CharacterRawValid)result=analogBoost_.process(result);
         if (postDistortionGain != 1.0) {
             result.left *= postDistortionGain;
@@ -710,6 +735,7 @@ public:
         }
         return processNativeCharacter({blend(result.left,wetReturn.left,c[reverbMix]),blend(result.right,wetReturn.right,c[reverbMix])});
     }
+public:
 #ifdef VIRION_PRESET_FEATURE_AUDIT
     std::uint64_t presetChorusNonzeroInputsForAudit()const {return presetChorusNonzeroInputs_;}
     const EffectsSettings& presetBaseSettingsForAudit()const {return baseSettings_;}
@@ -759,7 +785,7 @@ private:
         const bool distortion=admit(EffectModule::distortion,(originalInserts||hasTITransfer)&&
             fx.distortionEnabled&&fx.distortionType&&fx.distortionMix>0&&!neutralFold);
         const bool recovered=distortion&&hasTITransfer;
-        const bool nativeEq=baseSettings_.ti2EqualizerRawValid;
+        const bool nativeEq=baseSettings_.ti2EqualizerRawValid && ti2::equalizer::enabledBands(baseSettings_);
         const bool nonlinearEqIngress=originalInserts&&recovered&&(fx.distortionType==7||fx.distortionType==16)&&
             nativeEq&&equalizer_.hasWetControls();
         const bool distortionBeforeHighpass=originalInserts&&recovered&&tiDistortion_.precedesOutputHighpass();
@@ -788,7 +814,11 @@ private:
         return importedTI_ && !expanded_ && !researchModels_ && baseSettings_.chorusType==6;
     }
     bool equalizerAdmitted()const {
-        return baseSettings_.ti2EqualizerRawValid || staticEqualizer_ || researchModels_ || (legacyModules_ & eqModule);
+        return ti2::equalizer::enabledBands(baseSettings_) &&
+            (baseSettings_.ti2EqualizerRawValid || staticEqualizer_ || researchModels_ || equalizerRouted());
+    }
+    bool equalizerRouted()const {
+        return baseSettings_.eqMidEnabled && (legacyModules_ & eqModule);
     }
     static constexpr unsigned bit(EffectModule module){return 1u<<static_cast<unsigned>(module);}
     bool admit(EffectModule module,bool enabled){
@@ -853,7 +883,7 @@ private:
     ti2::LegacyDistortion tiDistortion_;
     ti2::AnalogBoost analogBoost_;
     ti2::character::Bus nativeCharacter_;
-    ti2::character::FixedRuntime fixedCharacter_;
+    ti2::character::Effect character_;
     ti2_phaser::Runtime phaser_;
     ti2::equalizer::Runtime equalizer_;
     ti2::room::Runtime room_;

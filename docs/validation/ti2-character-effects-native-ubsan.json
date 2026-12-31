@@ -1,0 +1,272 @@
+{
+  "scope": "Passing native Character/FixedRuntime/Effects/bypass/patch-update/Engine/desktop Content build and execution phases, extracted without rerunning unchanged native sources. Corrected MPC fixture is qualified in a separate receipt.",
+  "resource_sha256": "31858566f0355ab5331f6ca42f29ad6ae9d16ca1cf73007854adde6c31e42b6e",
+  "ubsan": true,
+  "sources_sha256": {
+    "include/virion/ti2_canonical_character_control.hpp": "62843bda881773babb6874bbcdc4caf44fda1ebf06a4e49abee8d5b39333009e",
+    "include/virion/ti2_canonical_fixed_character.hpp": "675276df35068312cf7c9681ada77537467c947b39c00be2de7fb7d4a8247db4",
+    "include/virion/ti2_character_cabinet.hpp": "70d64f5753b05c58ed86d2ae7409b755f8730915097c227c331bf88c995c2bb5",
+    "include/virion/ti2_character_coefficients.hpp": "deeced6763c7f97ee9e9a973872bf9a7b2cf6e2a2661f58d8e46919152da82ac",
+    "include/virion/ti2_character_effect.hpp": "e23939d962c48e0880cbaec3cea839ed9f7444d40d55e0081594175d126334af",
+    "include/virion/ti2_character_graph.hpp": "9f91f64da7c95d88715be532156aaa2dea681a38ecf7250c84c14f0713699662",
+    "include/virion/ti2_character_kernels.hpp": "fbfe21c8ad4b1a573dddfebac406c355483083cfc78fca33d8e980f9def62adb",
+    "include/virion/ti2_character_lifecycle.hpp": "05b351ee8c42f1f56a0a3506dfad274a5d9b61c87623326c54b0a01cc17b1f60",
+    "include/virion/ti2_character_profiles.hpp": "564bc0ee424345610367ccab4da13a2370e93f3917fdd2c81dfbfbdf155a98ac",
+    "include/virion/ti2_character_runtime.hpp": "9d7477f2e61a2a58a75ecee402dbc9fac918cf482f267bf17e57190446c17e7e",
+    "include/virion/ti2_character_vintage3.hpp": "6d2a9bf7460db83db3e8831197f789cba830375543e38b0ef8811e17d3c05fa4",
+    "include/virion/ti2_character_widener.hpp": "a4c355925509508a3550a28f8fb83564f8e71d105012aa9600feffc38f13ceea",
+    "include/virion/effects.hpp": "34e804ce5722ed0552a69841bd2557af57fa93511382cea9dbf10ba55bddd397",
+    "include/virion/engine.hpp": "0d28349f7096b55608a0978224b5612ad6347cf6a0b5479b6ce936620a597e4e",
+    "mpc/Virion/src/Virion.cpp": "473e38013923e05eeea47f3c90ac25ce6041e1690ba64cdb46b0625894401481",
+    "desktop/DesktopContent.hpp": "403545306b076958ea8a0dc73f94eff8d885a596fed5206fe6c55a15115489ea",
+    "tests/ti2_character_effect_test.cpp": "d045f42e73b0ff379aebfc8314d0df0c409d32ac5c0dcd7aa16bcef2e94b7f7f",
+    "tests/ti2_character_effect_fixture.hpp": "e3ca8849ccb8290157b76bce665dd90b854d58d456553c32b7fcf2c1b788b83d",
+    "tests/desktop_character_content_test.cpp": "1b1ac1a4ad43adee9b50a470c214bd3438b8dfaa9bcfde21bbf15bfe87f800f9"
+  },
+  "runs": [
+    {
+      "name": "ti2_character_effect-build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O1",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/ti2_character_effect_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9kidhs22/ti2_character_effect"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_character_effect-test",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9kidhs22/ti2_character_effect",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/private/character-effects/ti2-character.bin"
+      ],
+      "exit": 0,
+      "stdout": "PASS Character native bridge, production routing, automation, tails/reset, resources and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_character_runtime-build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O1",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/ti2_character_runtime_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9kidhs22/ti2_character_runtime"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_character_runtime-test",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9kidhs22/ti2_character_runtime"
+      ],
+      "exit": 0,
+      "stdout": "PASS: fixed Character owned resources, original64 vectors, partition/copy continuation, guarded explicit construction and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "effects-build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O1",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/effects_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9kidhs22/effects"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "effects-test",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9kidhs22/effects"
+      ],
+      "exit": 0,
+      "stdout": "PASS: 173 native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "effect_bypass-build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O1",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/effect_bypass_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9kidhs22/effect_bypass"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "effect_bypass-test",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9kidhs22/effect_bypass"
+      ],
+      "exit": 0,
+      "stdout": "PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, Classic Chorus, research routing and persistence\n",
+      "stderr": ""
+    },
+    {
+      "name": "patch_update-build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O1",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/patch_update_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9kidhs22/patch_update"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "patch_update-test",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9kidhs22/patch_update"
+      ],
+      "exit": 0,
+      "stdout": "PASS: 1047 serialized field comparisons, allocation-free no-op updates and live edit controls\n",
+      "stderr": ""
+    },
+    {
+      "name": "engine-build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O1",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/engine_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9kidhs22/engine"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "engine-test",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9kidhs22/engine"
+      ],
+      "exit": 0,
+      "stdout": "PASS: tuning, envelopes, sustain, voices, blocks, filter, rates, invalid inputs\n",
+      "stderr": ""
+    },
+    {
+      "name": "desktop_character_content-build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/lib/python3.13/site-packages/dsp_lab/include",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O1",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/desktop_character_content_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-character-effects/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9kidhs22/desktop_character_content"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "desktop_character_content-test",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9kidhs22/desktop_character_content",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9kidhs22/Content"
+      ],
+      "exit": 0,
+      "stdout": "PASS desktop Content loads and binds all native Character modes\n",
+      "stderr": ""
+    }
+  ],
+  "scratch_removed": true,
+  "full_run_failure_sha256": "791c650ccde2274d4f5ac2ab71cf97a3eb66564418c344122f2b9241ab577294",
+  "earlier_failure": "The following MPC phase originally lacked its required complete fixture; raw failure receipt is retained privately. Corrected portable-source/native-envelope fixture passes separately.",
+  "continued_in": "ti2-character-effects-mpc-ubsan.json"
+}

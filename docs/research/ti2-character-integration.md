@@ -48,8 +48,14 @@ format validity alone does not authenticate provenance.
 
 MPC, desktop and `render-sequence --ti2-character` load the bundle. MPC and
 desktop select their48kHz core when it is present. The standalone Analog Boost
-word resource remains supported for selector0. Other selectors require the
-complete bundle even at Amount0. Missing/malformed resources, unsupported rates,
+word resource remains supported for selector0. The earlier 21,634-byte
+fixed/Widener/Cabinet bundle is also accepted for selectors1,2,4,5,6,7,8,
+even at Amount0. It supplies actual recovered resources directly to the same
+native kernels; no absent Analog Boost data or empty-graph descriptor is
+synthesized. Native Vintage3 requires the complete bundle's authenticated empty
+graph. Legacy portable Character state retains the earlier component adapter;
+that adapter is disabled for native raw controls, so neither it nor expanded
+generic Character can duplicate the native bus. Missing/malformed resources, unsupported rates,
 research topology and unsupported original selectors reject native patches
 atomically. Direct Effects callers fail closed rather than entering a generic
 processor. Resource removal cannot discard a selected or started native owner.
@@ -60,8 +66,9 @@ resource; Vintage3 requires authentication and then preserves an exact null.
 
 Type retains its published MPC identity and edits0–8 at original282. Amount/Tune
 retain raw0–127 at225/226, existing aliases and Soft Knob assignments. No fields
-or host slots were added by this follow-up:6503 canonical records,1058 native
-fields and2072 compact host slots remain. Live Type edits mirror282 only when
+or host slots were added by the Character follow-up. The merged 0.1.44 editor
+retains all6516 canonical records,1062 native fields and2084 compact host slots
+from current main, including its new filter-slope, EQ-band and editor state. Live Type edits mirror282 only when
 original provenance exists. Queued choices project the same byte into saved
 state before audio processing. Bulk restore never repairs an unknown282 into
 Cabinet; it remains rejected until an actual valid edit.
@@ -92,3 +99,17 @@ checks cover the existing core/EQ descriptors and the packaged resource loader;
 they do not create new Character descriptors or qualify the full EDM catalog.
 Original source/voice scheduling, Envelope3/4, original post-effects Patch Volume
 and the other frontend/processor gaps remain open in the mapping audit.
+
+
+## Main merge validation
+
+The combined source preserves the0.1.44 editor, parameter catalog, compact aliases,
+filter-slope and per-band EQ behavior, and Settings count of enabled switches.
+That Settings readout describes stored On switches; it is not a native DSP
+admission measurement. Both Character resource formats have loader/processing
+coverage, and native software-bypass state remains inert. The focused MPC skin
+check verifies those semantics through the actual physical host aliases.
+The [merged validation record](../validation/ti2-native-character-main-merge.json)
+records the exact combined source and separates retained component-original
+comparisons from fresh native/wrapper/CLI/desktop checks. Full TI2 mapping is
+still incomplete; the strict audit gate remains failing.

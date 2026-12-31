@@ -35,7 +35,9 @@ To use a separate content folder, place the
 that folder. Use version 9 oscillator tables, version 4 envelope tables,
 version 8 filter tables, and version 3 effect tables. Include
 `ti2-equalizer.bin` v1 for authored EQ, `ti2-phaser.bin` v2 for wet Phaser,
-and `ti2-character.bin` for all nine native Character profiles. The standalone
+and the complete 22,773-byte `ti2-character.bin` for all nine native Character
+profiles. The earlier 21,634-byte profile bundle supports selectors1,2,4,5,6,7,8;
+native Vintage3 requires the authenticated empty graph in the complete bundle. The standalone
 `ti2-analog-boost-word.bin` supports Analog Boost only. The old
 `ti2-analog-boost.bin` grid cannot satisfy native Analog Boost admission.
 Place the [two EDM banks](../presets/README.md) in its
@@ -64,3 +66,11 @@ Use the same content folder when reopening a project that uses EDM presets.
 ## Build from source
 
 See [Build Desktop VST3](../docs/build.md#desktop-vst3).
+
+Character effects use the private `Content/ti2-character.bin` resource. Select
+Vintage 1/2/3, Pad Opener, Lead/Bass Enhancer, Stereo Widener or Speaker Cabinet
+in the Character Type menu. Widener and Cabinet expose Amount and Tune. Cabinet
+has one original model; there is no separate cabinet-type or microphone selector.
+Fixed profiles ignore Amount/Tune, and the original Vintage 3 template is empty.
+See [native Character playback](../docs/research/ti2-character-playback.md) for
+resource generation, packaging, verification and fidelity limits.

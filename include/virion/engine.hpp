@@ -247,13 +247,19 @@ public:
         return effects_.ti2AnalogBoostWordResource()&&(sampleRate_==44100.||sampleRate_==48000.)&&
             !effects_.ti2ResearchModels();
     }
-    bool setTI2CharacterTables(const ti2::character::Tables* tables)noexcept {
+    bool setTI2CharacterTables(const ti2::character::Tables* tables) {
         if(activeVoices()||(!tables&&(ti2::character::required(patch_.effects)||effects_.ti2CharacterStarted())))return false;
         return effects_.setTI2CharacterTables(tables);
     }
     bool supportsTI2Character(const Patch& patch)const noexcept {
         return ti2::character::selectorSupported(patch)&&effects_.supportsTI2Character(patch.effects);
     }
+    bool setTI2CharacterResource(ti2::character::Effect::Resource resource) noexcept {
+        if(activeVoices()||(!resource&&(ti2::character::required(patch_.effects)||effects_.ti2CharacterStarted())))return false;
+        if(resource&&patch_.effects.ti2CharacterRawValid&&patch_.effects.characterType==3)return false;
+        return effects_.setTI2CharacterResource(std::move(resource));
+    }
+    Effects::TI2CharacterStatus ti2CharacterStatus()const noexcept {return effects_.ti2CharacterStatus();}
     bool setTI2PhaserTables(const ti2_phaser::words::Tables* tables) noexcept {
         if(activeVoices() || (!tables && (ti2_phaser::required(patch_) ||
             (patch_.effects.ti2PhaserRawValid && effects_.ti2PhaserAllocated()))))return false;
@@ -514,7 +520,7 @@ public:
                     preceding=ti2FilterCutoffCoordinate(int32_t(std::llround(cutoffWord(first))),rate);
             } else coordinate=ti2FilterCoordinates(cutoff,resonance,rate).cutoff;
         }
-        return {mode,cutoff,resonance,rate,recovered,!which && serial6Filter(patch),analog?filterDrive(patch,mode):0u,
+        return {mode,cutoff,resonance,rate,recovered,filterCascade(patch,which),analog?filterDrive(patch,mode):0u,
                 !which && recovered?voiceFilterIngressGain(patch,rate):0x7fffff,damping,
                 currentSecond && analogFilterMode(patch.filter1Mode),coordinate,preceding,
                 classicDamping?patch.resonanceQ:0.};
@@ -651,9 +657,10 @@ public:
              saturationMode!=previousSaturation);
         std::array<bool,2> filterModesChanged{{
             topologyChanged || patch.filter1Mode!=patch_.filter1Mode ||
-                useRecoveredFilter(patch,0)!=useRecoveredFilter(patch_,0) || serial6Filter(patch)!=serial6Filter(patch_),
+                useRecoveredFilter(patch,0)!=useRecoveredFilter(patch_,0) || serial6Filter(patch)!=serial6Filter(patch_) ||
+                filterCascade(patch,0)!=filterCascade(patch_,0),
             topologyChanged || patch.filter2Mode!=patch_.filter2Mode ||
-                useRecoveredFilter(patch,1)!=useRecoveredFilter(patch_,1)}};
+                useRecoveredFilter(patch,1)!=useRecoveredFilter(patch_,1) || filterCascade(patch,1)!=filterCascade(patch_,1)}};
         // A saturation-only edit must not reset an independent F2 history.
         const bool independentSecond=patch.filterRouting==FilterRouting::split ? useSplitFilters(patch) :
             patch.filterRouting==FilterRouting::parallel && (ti2FilterTables_.hasFullVoiceSaturation ||
@@ -661,6 +668,7 @@ public:
         const bool independentSaturationBackendEdit=
             !topologyChanged && independentSecond &&
             patch.filter1Mode==patch_.filter1Mode && patch.filter2Mode==patch_.filter2Mode &&
+            patch.filterSlopeOverrides==patch_.filterSlopeOverrides &&
             patch.ti2Serial6==patch_.ti2Serial6 && patch.filterSaturation!=patch_.filterSaturation &&
             useRecoveredFilter(patch,1)==useRecoveredFilter(patch_,1);
         if((filterModesChanged[0] || filterModesChanged[1]) && !independentSaturationBackendEdit)
@@ -1509,6 +1517,7 @@ public:
            (arpPatterns_ && !bank->setArpPatterns(arpPatterns_)) ||
            (effects_.hasTI2PhaserTables() && !bank->setTI2PhaserTables(effects_.ti2PhaserTables())) ||
            (effects_.hasTI2EqualizerTables() && !bank->setTI2EqualizerTables(effects_.ti2EqualizerTables())) ||
+           (effects_.ti2CharacterResource() && !bank->setTI2CharacterResource(effects_.ti2CharacterResource())) ||
            (effects_.ti2CharacterTables() && !bank->setTI2CharacterTables(effects_.ti2CharacterTables())) ||
            (effects_.ti2AnalogBoostWordResource() && !bank->setTI2AnalogBoostWordResource(effects_.ti2AnalogBoostWordResource())) ||
            (ti2FiltersLoaded_ && !bank->setTI2FilterTables(ti2FilterTables_)) ||
@@ -1779,13 +1788,22 @@ private:
             hasTI2VoiceFilterProvenance(patch) && (classicFirst || analogFilterMode(patch.filter1Mode)) &&
             patch.filter2Mode<=FilterMode::notch;
     }
+    static bool explicitClassicFilterSlope(const Patch& patch,unsigned which,FilterMode mode) noexcept {
+        return (patch.filterSlopeOverrides & (1u<<which)) && mode>=FilterMode::lowpass12 && mode<=FilterMode::highpass24;
+    }
     FilterMode filterModel(const Patch& patch,unsigned which) const noexcept {
         const auto mode=which?patch.filter2Mode:patch.filter1Mode;
-        return useCurrentTI2FilterModel(patch)?ti2ClassicFilterShape(mode):mode;
+        return !explicitClassicFilterSlope(patch,which,mode) && useCurrentTI2FilterModel(patch)?ti2ClassicFilterShape(mode):mode;
     }
     bool serial6Filter(const Patch& patch) const noexcept {
         return patch.filterRouting==FilterRouting::serial6 ||
             (!useCurrentTI2FilterModel(patch) && patch.ti2Serial6);
+    }
+    bool filterCascade(const Patch& patch,unsigned which) const noexcept {
+        const auto mode=which?patch.filter2Mode:patch.filter1Mode;
+        if(explicitClassicFilterSlope(patch,which,mode))
+            return mode==FilterMode::lowpass24 || mode==FilterMode::highpass24;
+        return !which && serial6Filter(patch);
     }
     static bool usesRecoveredSplitPan(const Patch& patch) noexcept {
         return independentSplitFilters(patch) && patch.ti2OscillatorMix && patch.ti2PitchControls;
@@ -4717,7 +4735,7 @@ private:
             return SerialDamping::none;
         if(useCurrentTI2FilterModel(patch)) {
             if(analogFilterMode(patch.filter1Mode))return SerialDamping::analog;
-            return serial6Filter(patch)?SerialDamping::classic6:SerialDamping::classic4;
+            return filterCascade(patch,0)?SerialDamping::classic6:SerialDamping::classic4;
         }
         if(!serial6Filter(patch) && patch.filter1Mode==FilterMode::lowpass12 && patch.filter2Mode==FilterMode::lowpass12 &&
            (voiceSaturationMode(patch)==4 || (ti2FilterTables_.hasFullVoiceSaturation && voiceSaturationMode(patch))))
@@ -4973,10 +4991,10 @@ private:
         const auto filterCount = useSharedUnisonFilter(patch_) ? 2 : count;
         const auto cacheBase=voiceIndex*2;
         const auto filterMode1=filterModel(patch_,0),filterMode2=filterModel(patch_,1);
-        const auto& firstFilter=filterDesign(cacheBase,cutoff1Target.first,q1,filterMode1,serial6Filter(patch_),cutoff1Target.second);
+        const auto& firstFilter=filterDesign(cacheBase,cutoff1Target.first,q1,filterMode1,filterCascade(patch_,0),cutoff1Target.second);
         const auto damping=serialDamping(patch_);
         const std::array<const FilterDesignEntry*,2> filterTemplates{{&firstFilter,
-            &filterDesign(cacheBase+1,cutoff2Target.first,q2,filterMode2,false,cutoff2Target.second,damping,
+            &filterDesign(cacheBase+1,cutoff2Target.first,q2,filterMode2,filterCascade(patch_,1),cutoff2Target.second,damping,
                           damping!=SerialDamping::none?firstFilter.coordinates:TI2FilterCoordinates{})}};
         auto& stamp=filterCopyStamps_[voiceIndex];
         const std::array<std::uint8_t,2> designIndices{{

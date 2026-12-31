@@ -12,6 +12,11 @@
  X(bool, reverbEnabled, true, 0, 1) \
  X(bool, atomizerEnabled, true, 0, 1)
 
+#define VIRION_EQ_BAND_ENABLE_FIELDS(X) \
+ X(bool, eqLowEnabled, true, 0, 1) \
+ X(bool, eqMidEnabled, true, 0, 1) \
+ X(bool, eqHighEnabled, true, 0, 1)
+
 #define VIRION_EXTENDED_EFFECT_FIELDS(X) \
  X(bool, expanded, false, 0, 1) \
  X(std::uint8_t, chorusType, 1, 0, 6) \
@@ -78,7 +83,8 @@
  X(bool, atomizerFreeze, false, 0, 1) \
  X(double, atomizerTranspose, 0, -24, 24) \
  X(double, atomizerGate, 1, 0, 1) \
- VIRION_EFFECT_BYPASS_FIELDS(X)
+ VIRION_EFFECT_BYPASS_FIELDS(X) \
+ VIRION_EQ_BAND_ENABLE_FIELDS(X)
 
 namespace virion {
 inline constexpr unsigned extendedEffectFieldCount=0
@@ -90,5 +96,10 @@ inline constexpr unsigned effectBypassFieldCount=0
 #define VIRION_COUNT_FX_BYPASS(type,name,value,low,high) +1
     VIRION_EFFECT_BYPASS_FIELDS(VIRION_COUNT_FX_BYPASS)
 #undef VIRION_COUNT_FX_BYPASS
+    ;
+inline constexpr unsigned eqBandEnableFieldCount=0
+#define VIRION_COUNT_EQ_BAND(type,name,value,low,high) +1
+    VIRION_EQ_BAND_ENABLE_FIELDS(VIRION_COUNT_EQ_BAND)
+#undef VIRION_COUNT_EQ_BAND
     ;
 }

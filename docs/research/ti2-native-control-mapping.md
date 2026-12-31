@@ -132,13 +132,13 @@ outputs are excluded. Callback semantics, dynamic Soft Knob destinations and
 unlisted interactive SDK component types remain unqualified. The command's
 strict mode intentionally fails while this coverage is incomplete.
 
-The current inventory contains 535 reachable MPC parameter identities, including
+The current inventory contains 540 reachable MPC parameter identities, including
 editor commands, navigation and dispatchers; it is not a count of sound knobs.
 Twenty-eight have reviewed native coordinates and processor resource guards
 (AMP and filter ADSR, their two slopes, amplitude velocity, seven Phaser controls
 and seven EQ controls, plus Character Type/Amount/Tune), eight additional inputs have exact-coordinate bindings
 without qualified backend integration, 18 have identified legacy or Virion
-behavior, and 481 remain unverified. Of 84 desktop descriptors, eight ADSR
+behavior, and 486 remain unverified. Of 84 desktop descriptors, eight ADSR
 controls, Phaser Mix and three EQ gains have reviewed native coordinates and
 processor guards, eight have identified legacy or Virion behavior, and 64 remain
 unverified.

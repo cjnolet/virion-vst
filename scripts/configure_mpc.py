@@ -14,7 +14,7 @@ import mpc_source_grid
 import mpc_source_panels
 import mpc_settings_view
 from mpc_choice_panels import PAGE_SIZE
-from mpc_parameter_catalog import BROWSER_CATEGORY_PICKER
+from mpc_parameter_catalog import BROWSER_CATEGORY_PICKER, BROWSER_CURRENT_CATEGORIES
 import argparse
 import json
 import math
@@ -674,6 +674,7 @@ def generate_header(parameters):
            f'constexpr int kFilterOffsetIndex={byid["filter2OffsetSemitones"]};',
            f'constexpr int kFilterCutoffLinkIndex={byid["filterCutoffLink"]};',
            f'constexpr int kFilterRoutingIndex={byid["filterRouting"]},kLegacyFilterSerial6Index={byid["ti2Serial6"]};',
+           f'constexpr int kFilterSlopeOverridesIndex={byid["filterSlopeOverrides"]};',
            'inline constexpr std::array<int,2> kFilterModeParameters{'+','.join(str(byid[f'filter{n}Mode']) for n in (1,2))+'};',
            'inline constexpr std::array<int,2> kFilterModeCursors{'+','.join(str(byid[f'ui.choice.filter{n}Mode.cursor']) for n in (1,2))+'};',
            f'constexpr int kTIFilter1CarrierIndex={byid["ti2Filter1CarrierHz"]};',
@@ -693,7 +694,7 @@ def generate_header(parameters):
            f'constexpr int kTIOriginalCharacterTypeIndex={byid["ti2OriginalRaw282"]};',
            f'constexpr int kTIOriginalCharacterPresentIndex={byid["ti2OriginalPresent"]};',
            f'constexpr int kTI2CharacterRawValidIndex={byid["effects.ti2CharacterRawValid"]};',
-           'inline constexpr std::array<int,543> kTIPlaybackMetadataParameters{'+','.join(str(byid[key]) for key in (
+           'inline constexpr std::array<int,547> kPatchCompatibilityParameters{'+','.join(str(byid[key]) for key in (
                'effects.ti2CharacterRawValid','effects.ti2CharacterAmountRaw','effects.ti2CharacterTuneRaw',
                'effects.ti2EqualizerRawValid',*(f'effects.ti2Eq{name}Raw' for name in NATIVE_EQUALIZER_NAMES),
                'tiModulation.shapeVelocity0','tiModulation.shapeVelocity1','tiModulation.panoramaVelocity',
@@ -702,7 +703,8 @@ def generate_header(parameters):
                'effects.ti2PhaserRateRaw','effects.ti2PhaserMixRaw','effects.ti2PhaserFeedbackRaw',
                'effects.ti2PhaserStageRaw','effects.ti2PhaserFrequencyEdited',
                'effects.ti2DistortionQualityValid','effects.ti2DistortionQualityRaw','ti2ControlSmoothMode',
-               'ti2PatchVolumeControls','ti2PatchVolumeRaw','ti2OriginalPresent',
+               'ti2PatchVolumeControls','ti2PatchVolumeRaw','ti2OriginalPresent','filterSlopeOverrides',
+               *(f'effects.eq{band}Enabled' for band in ('Low','Mid','High')),
                *(f'ti2OriginalRaw{ordinal}' for ordinal in range(512))))+'};',
            f'constexpr int kPatchGainIndex={byid["gain"]};',
            f'constexpr int kTIPatchVolumeControlsIndex={byid["ti2PatchVolumeControls"]},kTIPatchVolumeRawIndex={byid["ti2PatchVolumeRaw"]};',
@@ -872,6 +874,14 @@ def generate_header(parameters):
     lines.append(f'inline constexpr int kEQResponseParameterCount={len(eq_points)};')
     if eq_points!=list(range(eq_points[0],eq_points[0]+len(eq_points))):
         raise ValueError('EQ response parameters must be consecutive')
+    bands=('Low','Mid','High')
+    lines.append('inline constexpr std::array<int,3> kEQBandEnableParameters{'+
+                 ','.join(str(byid[f'effects.eq{band}Enabled']) for band in bands)+'};')
+    eq_controls=[byid[f'effects.eq{band}{axis}'] for band in bands
+                 for axis in (('GainDb','FrequencyHz','Q') if band=='Mid' else ('GainDb','FrequencyHz'))]
+    if eq_controls!=list(range(eq_controls[0],eq_controls[0]+len(eq_controls))):
+        raise ValueError('EQ band controls must be consecutive in Low, Mid, High order')
+    lines.append(f'inline constexpr int kFirstEQBandControl={eq_controls[0]};')
     lines.append('constexpr int kNativeFilterPreviewIndex='+str(byid['visual.filter.preview'])+';')
     lines.append('constexpr int kNativeFilterFrameIndex='+str(byid['visual.filter.frame'])+';')
     for name,points in (('kNativeFilterPreviewParameters',graphics.NATIVE_FILTER_PREVIEW_POINTS),
@@ -946,7 +956,7 @@ def generate_header(parameters):
     lines.append(f'constexpr int kTISoftClassicFMModeIndex={byid["tiModulation.classicFmSource"]};')
     overview=['gain','browser.current','ui.presets.open','oscillatorMix','oscillator12Level','oscillator3Level',
               'subLevel','subWaveform','noiseLevel','ringModLevel','unison','cutoffHz','resonanceQ',
-              'cutoff2Hz','resonance2Q','filterCutoffLink','filter1.graph.offset']
+              'cutoff2Hz','resonance2Q','filterCutoffLink','filter1.graph.offset','filter1Mode','filter2Mode']
     overview += [f'{prefix}.{stage}' for prefix in ('amplitude','filterEnvelope')
                  for stage in ('attack','decay','sustain','release')]
     overview += [identity for osc in range(3) for identity in (f'source{osc}.algorithm',f'wavetable{osc}.id')]
@@ -1097,11 +1107,15 @@ def generate_header(parameters):
     prefix='ui.presetCategories.'
     for field in ('command','mode','draft','status'):
         lines.append(f'constexpr int kPresetCategoryEditor{field.title()}={byid[prefix+field]};')
+    for field,constant in [('cursor','Cursor'),('scroll','Scroll'),('selectionRow','SelectionRow'),
+                           ('confirm','Confirm'),('count','Count')]:
+        lines.append(f'constexpr int kPresetCategoryEditor{constant}={byid[prefix+field]};')
     for field,count in (('slot',2),('row',7)):
         indices=','.join(str(byid[f'{prefix}{field}{i}']) for i in range(count))
         lines.append(f'inline constexpr std::array<int,{count}> kPresetCategoryEditor{field.title()}s{{{indices}}};')
     prefix='ui.softDestinationPicker.'
-    for field,constant in [('command','Command'),('mode','Mode'),('searchText','SearchText'),('scroll','Scroll')]:
+    for field,constant in [('command','Command'),('mode','Mode'),('searchText','SearchText'),('scroll','Scroll'),
+                           ('cursor','Cursor'),('confirm','Confirm'),('count','Count')]:
         lines.append(f'constexpr int kSoftDestinationPicker{constant}={byid[prefix+field]};')
     rows=','.join(str(byid[f'{prefix}row{row}']) for row in range(7))
     lines.append(f'inline constexpr std::array<int,7> kSoftDestinationPickerRows{{{rows}}};')
@@ -1126,6 +1140,7 @@ def generate_header(parameters):
             lines.append(f'constexpr int kBrowser{cpp}Index={byid["browser."+key]};')
         lines.append('inline constexpr std::array<int,21> kBrowserRows{'+','.join(str(byid[f'browser.row.{i}']) for i in range(21))+'};')
         lines.append('inline constexpr std::array<int,7> kBrowserRowCategories{'+','.join(str(byid[f'visual.browserRowCategory.{i}']) for i in range(7))+'};')
+        lines.append(f'constexpr int kBrowserCurrentCategoriesIndex={byid[BROWSER_CURRENT_CATEGORIES]};')
         lines.append(f'constexpr int kBrowserFavoritesFilterIndex={byid["browser.favoritesFilter"]};')
         lines.append(f'constexpr int kBrowserFavoriteIndex={byid["visual.browserFavorite"]};')
         for field in ('Cursor','Scroll','Confirm','Select'):
@@ -1215,6 +1230,8 @@ def main():
     if {p.get('field') for p in parameters if 'field' in p}!={f['field'] for f in fields}:
         raise ValueError('Native fields were removed: preserve the ABI and migrate explicitly')
     for parameter in parameters:
+        if parameter['id']=='filterSlopeOverrides':
+            parameter.update(readonly=True,hostHidden=True,nativeStorageOnly=True,max=3)
         if parameter['id'].startswith('ti2Original') or parameter['id'] in ('effects.ti2DistortionQualityValid','effects.ti2DistortionQualityRaw',
                                'ti2ControlSmoothMode','ti2PatchVolumeControls','ti2PatchVolumeRaw'):
             # Imported DSP state needs storage, but no MPC control or native skin alias.
@@ -1270,15 +1287,12 @@ def main():
         if key in ('pulseWidth','pulseWidth2'):parameter.update(min=0,max=100)
         if key in ('classic0.keyFollow','classic1.keyFollow'):parameter.update(min=-64,max=64,default=32,scale=1/32,unit='',skew=2.409420839653209)
         if key in ('filter1Mode','filter2Mode'):
-            # Keep the saved native enum. The TI menu treats the 12/24 dB
-            # variants as one shape and gets its slope from Filter Routing.
-            labels=['Low Pass','Low Pass','High Pass','High Pass','Band Pass','Band Stop','Bypass (saved)']
-            values=[0,2,4,5]
+            labels=['LP12','LP24','HP12','HP24','Bandpass','Notch','Bypass']
             if key=='filter1Mode':
                 labels.extend(f'Analog {n} Pole' for n in range(1,5))
-                values.extend(range(7,11))
-            parameter.update(choices=labels,max=len(labels)-1,menuChoices=[labels[v] for v in values],
-                             menuValues=values,menuValueCount=len(labels))
+            parameter.update(choices=labels,max=len(labels)-1)
+            for override in ('menuChoices','menuValues','menuValueCount'):
+                parameter.pop(override,None)
         if key=='filterRouting':
             labels=['Serial 4','Parallel 4','Serial 6','Split Mode']
             order=[0,2,1,3]
@@ -1330,7 +1344,9 @@ def main():
         next(p for p in parameters if p['id']=='oscillator3Mode')['default']=0
     ui_specs=[]
     for parameter in parameters:
-        if parameter['id'] in ('ui.voice.mono','tiModulation.benderScale'):continue  # Direct toggles.
+        if parameter['id'] in ('ui.voice.mono','tiModulation.benderScale',
+                               'effects.eqLowEnabled','effects.eqMidEnabled','effects.eqHighEnabled'):
+            continue  # Direct toggles do not need a choice panel.
         if (parameter.get('readonly') and not parameter.get('ui_control')) or (parameter['id'].startswith('browser.') and parameter['id']!='browser.category'):continue
         options=parameter.get('menuChoices',parameter.get('choices',['Off','On'] if parameter['kind']=='bool' else []))
         if not options:continue
@@ -1722,6 +1738,22 @@ def main():
             parameters.append(dict(id=identity,name=f'Filter {channel+1} Effective Slope',kind='choice',
                                    min=0,max=len(choices)-1,default=default,scale=1,unit='',
                                    readonly=True,choices=choices))
+    for field,name,kind,maximum in [('cursor','Category Edit Cursor','int',46),
+            ('scroll','Category Edit Scroll','float',1),('selectionRow','Category Edit Highlight','int',7),
+            ('confirm','Confirm Preset Category','bool',1),('count','Category Edit Count','int',47)]:
+        identity='ui.presetCategories.'+field
+        if not any(p['id']==identity for p in parameters):
+            parameters.append(dict(id=identity,name=name,kind=kind,min=0,max=maximum,
+                                   default=0,scale=1,unit='',readonly=True))
+    for field,name,kind,maximum in [('cursor','Soft Knob Destination Cursor','int',127),
+            ('confirm','Confirm Soft Knob Destination','bool',1),('count','Soft Knob Destination Count','int',128)]:
+        identity='ui.softDestinationPicker.'+field
+        if not any(p['id']==identity for p in parameters):
+            parameters.append(dict(id=identity,name=name,kind=kind,min=0,max=maximum,
+                                   default=0,scale=1,unit='',readonly=True))
+    if not any(p['id']==BROWSER_CURRENT_CATEGORIES for p in parameters):
+        parameters.append(dict(id=BROWSER_CURRENT_CATEGORIES,name='Current Preset Categories',
+                               kind='float',min=0,max=1,default=0,scale=1,unit='',readonly=True))
     configure_native_mpc_aliases(parameters,previous_aliases)
     schema.write_text(json.dumps(parameters,indent=2)+'\n');generate_header(parameters)
     print(f'{len(fields)} native fields, {len(parameters)} total parameters; every native field bound.')

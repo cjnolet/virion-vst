@@ -182,8 +182,8 @@ int main(int argc, char** argv) {
             if((rate!=44100&&rate!=48000)||!cli::distinct(characterPath,argv[1]))
                 throw std::runtime_error("Native TI2 Character needs 44100/48000 Hz and a distinct output path");
             std::ifstream file(characterPath,std::ios::binary);
-            const auto tables=virion::ti2::character::loadTables(file);
-            if(!tables||!engine.setTI2CharacterTables(&*tables))
+            const auto resource=virion::ti2::character::loadResources(file);
+            if(!resource||!resource->bind(engine))
                 throw std::runtime_error("Invalid native TI2 Character resource");
         }
         if(!phaserPath.empty()) {

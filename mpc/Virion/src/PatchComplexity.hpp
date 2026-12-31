@@ -1,6 +1,6 @@
 #pragma once
 #include "../../../include/virion/engine.hpp"
-#include <array>
+#include <algorithm>
 #include <cmath>
 #include <limits>
 
@@ -33,45 +33,13 @@ inline double ampReleaseSeconds(const virion::Patch& patch,
     return (updates+1)*16/sampleRate;
 }
 
-// Settled, unmodulated module admission only. Shared FX are counted separately
-// from per-note work, never multiplied by active voices or Unison. Live tails,
-// modulated mixes, resources and scheduling require runtime measurements.
-inline unsigned globalEffectCount(const virion::Patch& patch,bool researchModels=false,
-                                  bool analogBoostReady=false) noexcept {
-    using virion::Effects;
-    unsigned mask=0;
-    if(patch.tiModulation.enabled) {
-        for(auto id:patch.tiModulation.softDestinations)mask|=Effects::tiLegacyModuleForSoftDestination(id);
-        for(unsigned i=0;i<2;++i)mask|=Effects::tiLegacyModuleForMatrixDestination(patch.tiModulation.lfos[i].destination);
-    }
-    if(virion::usesTIMatrix(patch))
-        for(const auto& slot:patch.tiModulation.slots)if(slot.source && slot.source<40)
-            for(auto id:slot.destinations)mask|=Effects::tiLegacyModuleForMatrixDestination(id);
-    const auto route=[&](unsigned id){return (mask&Effects::tiLegacyModuleForMatrixDestination(id))!=0;};
-    const auto& fx=patch.effects;
-    const bool extended=fx.expanded||researchModels;
-    const bool original=patch.tiModulation.enabled&&!extended;
-    const bool tiVariSlope=original&&fx.filterBankType==virion::ti2::bpVariSlopeType;
-    const bool tiCarrierBank=original&&(fx.filterBankType==1 || fx.filterBankType==2);
-    const bool tiCabinet=original&&fx.characterType==8&&(fx.distortionType==0 || fx.distortionType==20);
-    const bool tiAnalogBoost=original&&analogBoostReady&&fx.characterType==0&&fx.characterAmount>=.5/127.;
-    const double chorusMix=original&&fx.chorusType==6?fx.chorusSecondaryMix:fx.chorusMix;
-    const std::array<bool,9> admitted{{
-        fx.distortionEnabled&&fx.distortionType&&fx.distortionMix>0,
-        fx.ti2CharacterRawValid?virion::ti2::character::wet(fx):
-            (extended||tiCabinet||tiAnalogBoost)&&fx.characterEnabled&&(fx.characterType!=0||fx.characterAmount>0),
-        fx.ti2EqualizerRawValid?virion::ti2::equalizer::wet(fx):
-            fx.eqEnabled&&(std::abs(fx.eqLowGainDb)>1e-10||std::abs(fx.eqMidGainDb)>1e-10||std::abs(fx.eqHighGainDb)>1e-10),
-        fx.filterBankEnabled&&fx.filterBankType&&(tiVariSlope||((extended||tiCarrierBank||route(78))&&fx.filterBankMix>0)),
-        fx.chorusEnabled&&fx.chorusType&&chorusMix>0,
-        fx.ti2PhaserRawValid?virion::ti2_phaser::parameter(fx,4)>0:
-            (extended||route(102))&&fx.phaserEnabled&&fx.phaserMix>0,
-        fx.delayEnabled&&(fx.delayType||fx.delayMode)&&fx.delayMix>0,
-        fx.reverbEnabled&&fx.reverbMode&&fx.reverbMix>0,
-        extended&&fx.atomizerEnabled&&fx.atomizerMode&&fx.atomizerMix>0
-    }};
+// The Settings readout counts the On switches, including enabled effects
+// with neutral controls. The shared effects bus has its own DSP bypass rules.
+inline unsigned globalEffectCount(const virion::EffectsSettings& effects) noexcept {
     unsigned count=0;
-    for(const bool active:admitted)count+=active?1u:0u;
+#define VIRION_COUNT_ENABLED_EFFECT(type,name,initial,low,high) count+=unsigned(effects.name);
+    VIRION_EFFECT_BYPASS_FIELDS(VIRION_COUNT_ENABLED_EFFECT)
+#undef VIRION_COUNT_ENABLED_EFFECT
     return count;
 }
 
@@ -82,11 +50,10 @@ inline unsigned noteLimit(virion::KeyMode keyMode,const virion::PolyphonyBudget&
             virion::Engine::hardSynthesisNoteLimit(capacity.unisonVoicesPerNote));
 }
 
-// Requires a sanitized patch. Global FX admission remains a separate fact;
-// Access does not publish numeric per-effect capacity penalties to apply here.
+// Requires a sanitized patch. The Global FX count describes the shared bus.
 inline Estimate estimate(const virion::Patch& patch,bool adaptivePolyphony,
-                         bool researchModels=false,const virion::ti2::EnvelopeTables* tables=nullptr,
-                         double sampleRate=48000,bool analogBoostReady=false) noexcept {
+                         const virion::ti2::EnvelopeTables* tables=nullptr,
+                         double sampleRate=48000) noexcept {
     const auto capacity=virion::estimatePolyphonyBudget(patch);
     // One second held is the reference. At that keying rate a polyphonic
     // patch with a one-second release occupies twice as much of the pool.
@@ -94,7 +61,7 @@ inline Estimate estimate(const virion::Patch& patch,bool adaptivePolyphony,
     const double release=virion::monophonic(patch.keyMode)?0.:ampReleaseSeconds(patch,tables,sampleRate);
     const double score=std::min(128.,capacity.relativeComplexity()*(1.+release/referenceNoteSeconds));
     return {score,100/score,noteLimit(patch.keyMode,capacity,adaptivePolyphony),
-            globalEffectCount(patch,researchModels,analogBoostReady&&sampleRate==48000.)};
+            globalEffectCount(patch.effects)};
 }
 
 } // namespace virion_patch_complexity

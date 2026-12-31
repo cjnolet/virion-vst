@@ -110,12 +110,13 @@ static void boundaries(const c::Tables& t) {
 }
 static void routes(const c::Tables& tables) {
     for(const double rate:{44100.,48000.})for(unsigned selector=0;selector<9;++selector)
-        for(bool expanded:{false,true})for(bool imported:{false,true})for(unsigned scene=0;scene<3;++scene) {
+        for(bool expanded:{false,true})for(bool imported:{false,true})for(unsigned scene=0;scene<4;++scene) {
             auto fx=settings(selector);fx.expanded=expanded;fx.characterEnabled=false;
             fx.chorusMix=fx.delayMix=fx.reverbMix=fx.distortionMix=0;
             if(scene==0){fx.chorusMix=.4;fx.chorusDepthMs=1.7;}
             if(scene==1){fx.delayMix=.4;fx.delaySeconds=.002;fx.delayFeedback=.2;}
             if(scene==2){fx.reverbMix=.4;fx.reverbSize=.3;}
+            if(scene==3){fx.distortionType=1;fx.distortionMix=.6;fx.drive=3.;}
             auto dry=fx;dry.ti2CharacterRawValid=false;dry.characterAmount=0;
             virion::Effects actual,preceding;actual.prepare(rate);preceding.prepare(rate);
             assert(actual.setTI2CharacterTables(&tables));
@@ -174,6 +175,38 @@ static void engines(const c::Tables& tables) {
         assert(offset==1024&&left==splitLeft&&right==splitRight);
     }
 }
+static void profileCompatibility(const c::Tables& tables) {
+    auto profiles=std::make_shared<c::EffectResources>();profiles->fixed=tables.fixed;
+    profiles->widener=tables.widener;profiles->speaker=tables.speaker;assert(profiles->valid());
+    for(const double rate:{44100.,48000.})for(unsigned selector:{1u,2u,4u,5u,6u,7u,8u})for(bool expanded:{false,true}) {
+        virion::Effects actual;actual.prepare(rate);assert(actual.setTI2CharacterResource(profiles));
+        auto fx=settings(selector,73,81);fx.expanded=expanded;fx.characterEnabled=false;
+        fx.chorusMix=fx.delayMix=fx.reverbMix=fx.distortionMix=0;
+        actual.setSettings(fx,120,true,true);
+        c::Bus expected;expected.prepare(rate);assert(expected.setTables(&tables));expected.setBase(fx,false);
+        allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+        for(unsigned i=0;i<193;++i) {
+            const auto output=actual.process(signal(i));const auto reference=expected.process(signal(i));
+            assert(reference&&output.left==reference->left&&output.right==reference->right);
+        }
+        allocation_probe::trackAllocations=false;assert(!allocation_probe::allocations);
+    }
+    auto engine=std::make_unique<virion::Engine>();assert(engine->setTI2CharacterResource(profiles));
+    virion::Patch patch;patch.effects=settings(3);
+    assert(!engine->supportsTI2Character(patch)&&!engine->setPatch(patch));
+    assert(engine->setTI2CharacterTables(&tables)&&engine->setPatch(patch));
+    assert(!engine->setTI2CharacterResource(profiles)&&engine->supportsTI2Character(patch));
+}
+static void legacyContent(const char* file,const char* workspace) {
+    namespace fs=std::filesystem;const fs::path folder(workspace);assert(!fs::exists(folder));fs::create_directories(folder);
+    {std::ifstream input(file,std::ios::binary);const auto loaded=c::loadResources(input);assert(loaded&&!loaded->complete&&loaded->profiles);}
+    fs::copy_file(file,folder/"ti2-character.bin");virion::desktop::Content content(folder);assert(content.needs48k());
+    auto engine=std::make_unique<virion::Engine>();content.prepare(*engine,48000);
+    for(unsigned selector=1;selector<9;++selector) {
+        virion::Patch patch;patch.effects.characterType=std::uint8_t(selector);
+        assert(engine->setPatch(patch)&&engine->ti2CharacterStatus()==virion::Effects::TI2CharacterStatus::ready);
+    }
+}
 static void desktop(const char* file,const char* workspace,const c::Tables& tables) {
     namespace fs=std::filesystem;const fs::path folder(workspace);assert(!fs::exists(folder));fs::create_directories(folder);
     fs::copy_file(file,folder/"ti2-character.bin");
@@ -198,7 +231,8 @@ int main(int argc,char** argv) {
         assert(!c::Tables::parse(bytes.data(),bytes.size()-1));bytes.push_back(0);assert(!c::Tables::parse(bytes.data(),bytes.size()));
         bytes.pop_back();bytes[0]^=1;assert(!c::Tables::parse(bytes.data(),bytes.size()));
     }
-    processors(tables);boundaries(tables);routes(tables);engines(tables);
-    if(argc==3)desktop(argv[1],argv[2],tables);
+    processors(tables);boundaries(tables);routes(tables);engines(tables);profileCompatibility(tables);
+    if(argc>=3)desktop(argv[1],argv[2],tables);
+    if(argc==4)legacyContent(argv[3],(std::string(argv[2])+"-legacy").c_str());
     std::cout<<"PASS all9 Character word processors, two rates, raw axes, retained histories, vector-boundary changes, exact empty/dry guards, atomic resource rejection and zero allocations\n";
 }
