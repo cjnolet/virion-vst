@@ -717,7 +717,7 @@
             "bounds": [
               14,
               24,
-              264,
+              246,
               36
             ],
             "size": 29.0,
@@ -727,16 +727,32 @@
             "handle": "Data"
           },
           {
-            "name": "Preset origin",
+            "name": "Preset origin Factory",
+            "kind": "Text",
+            "text": "Factory",
+            "bounds": [
+              266,
+              24,
+              92,
+              36
+            ],
+            "size": 26.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "right verticallyCentred",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          },
+          {
+            "name": "Preset origin User",
             "kind": "Text",
             "text": "User",
             "bounds": [
-              284,
+              266,
               24,
-              52,
+              92,
               36
             ],
-            "size": 22.0,
+            "size": 26.0,
             "bold": false,
             "colour": "ffaeb0b7",
             "align": "right verticallyCentred",
@@ -747,9 +763,9 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              342,
+              364,
               24,
-              344,
+              322,
               36
             ],
             "size": 23.0,

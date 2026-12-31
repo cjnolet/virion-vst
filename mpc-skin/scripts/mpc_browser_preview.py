@@ -1,11 +1,16 @@
 """Render the preset browser and its category list."""
 from PIL import Image,ImageDraw
 
-from mpc_extra_panels import (PRESET_CATEGORY_DONE, PRESET_CATEGORY_HEADER, PRESET_CATEGORY_HINT,
+from mpc_picker_primitives import (
+    PICKER_CLOSE_BOUNDS, PICKER_CLOSE_CAPTION, PICKER_CLOSE_FILL, PICKER_CLOSE_FONT,
+)
+from mpc_extra_panels import (PRESET_CATEGORY_HEADER, PRESET_CATEGORY_HINT,
                               PRESET_CATEGORY_SELECTION_FACE,
                               PRESET_FAVORITE_TINT, PRESET_HEADER_HEIGHT, PRESET_HEADER_TITLE_HEIGHT,
                               PRESET_HEADER_Y, PRESET_LIST_ROWS, PRESET_LIST_TOP,
-                              PRESET_ROW_HEIGHT, PRESET_ROW_WIDTH, PRESET_SCROLL_HEIGHT,
+                              PRESET_ROW_FAVORITE_FACE, PRESET_ROW_HEIGHT, PRESET_ROW_ORIGIN_RIGHT,
+                              PRESET_ROW_STAR_SIZE, PRESET_ROW_STAR_X, PRESET_ROW_TITLE_WIDTH, PRESET_ROW_TITLE_X,
+                              PRESET_ROW_WIDTH, PRESET_SCROLL_HEIGHT,
                               PRESET_SCROLL_HINT, PRESET_SCROLL_WIDTH, PRESET_SCROLL_X,
                               PRESET_SEARCH_FACE, PRESET_SEARCH_TEXT_X, PRESET_SELECT_BOUNDS,
                               PRESET_SELECT_CAPTION, PRESET_SELECTION_BACKGROUND)
@@ -82,7 +87,12 @@ def _category_list(image,draw,skins,out,font,choices,favorites,selected):
         draw.line((40,y+44,24+PRESET_ROW_WIDTH-16,y+44),fill='#303236',width=1)
     _scrollbar(image,draw,skins,0)
     draw.text((40,563),PRESET_CATEGORY_HINT,font=font(15),fill='#aeb0b7',anchor='lm')
-    _footer_button(draw,font,PRESET_CATEGORY_DONE)
+    x,y,width,height=PICKER_CLOSE_BOUNDS
+    x+=24
+    y+=150
+    draw.rectangle((x,y,x+width-1,y+height-1),fill=PICKER_CLOSE_FILL)
+    draw.text((x+width//2,y+height//2),PICKER_CLOSE_CAPTION,
+              font=font(PICKER_CLOSE_FONT),fill='#f4f3ef',anchor='mm')
     return _save_view(image,out,'categories')
 
 
@@ -94,6 +104,10 @@ def render(skins,out,params,actual,font):
     program_names=actual['program_names']
     program_categories=actual.get('program_categories',())
     program_users=actual.get('program_users',())
+    program_favorites=actual.get('program_favorites',())
+    size=PRESET_ROW_STAR_SIZE
+    with Image.open(skins/PRESET_ROW_FAVORITE_FACE) as strip:
+        star=strip.crop((0,size,size,2*size))
     count=round(values[byid['browser.count']])
     scroll=values[byid['browser.scroll']]
     selection=round(values[byid['visual.browserSelectionRow']])
@@ -126,12 +140,14 @@ def render(skins,out,params,actual,font):
                 draw.rectangle((list_x,y,list_x+PRESET_ROW_WIDTH-1,y+PRESET_ROW_HEIGHT-1),
                                fill=PRESET_SELECTION_BACKGROUND)
             title_font=font(23)
-            while title and draw.textlength(title,font=title_font)>690:
+            while title and draw.textlength(title,font=title_font)>PRESET_ROW_TITLE_WIDTH:
                 title=title[:-2]+'…'
                 if title=='…':break
-            draw.text((40,y+22),title,font=title_font,fill='#f4f3ef',anchor='lm')
-            if program<len(program_users) and program_users[program]:
-                draw.text((list_x+796,y+22),'User',font=font(20),fill='#aeb0b7',anchor='rm')
+            if program<len(program_favorites) and program_favorites[program]:
+                image.alpha_composite(star,(list_x+PRESET_ROW_STAR_X,y+11))
+            draw.text((list_x+PRESET_ROW_TITLE_X,y+22),title,font=title_font,fill='#f4f3ef',anchor='lm')
+            origin='User' if program<len(program_users) and program_users[program] else 'Factory'
+            draw.text((list_x+PRESET_ROW_ORIGIN_RIGHT,y+22),origin,font=font(20),fill='#aeb0b7',anchor='rm')
             if category:
                 draw.text((list_x+PRESET_ROW_WIDTH-16,y+22),category,font=font(18),fill='#aeb0b7',anchor='rm')
             draw.line((40,y+44,list_x+PRESET_ROW_WIDTH-16,y+44),fill='#303236',width=1)

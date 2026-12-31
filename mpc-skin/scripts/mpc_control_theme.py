@@ -227,9 +227,9 @@ def render(c):
                          fill='#'+record['body_colour'][-6:])
         p=c.params[record['parameter']]
         for label in record['labels']:
-            if (record['component']=='BrowserCurrent' and label['name']=='Preset origin' and
-                not c.actual.get('program_user',False)):
-                continue
+            if record['component']=='BrowserCurrent' and label['name'].startswith('Preset origin '):
+                origin='User' if c.actual.get('program_user',False) else 'Factory'
+                if label['text']!=origin:continue
             bx,by,bw,bh=label['bounds']
             text=label['text']
             if label['kind']=='Value':

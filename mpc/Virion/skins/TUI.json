@@ -19699,7 +19699,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -19956,7 +19956,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -20059,14 +20059,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "14 24 264 36"
+                  "bounds": "14 24 246 36"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Preset origin",
+                  "name": "Preset origin Factory",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -20076,7 +20076,48 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 22.0
+                        "height": 26.0
+                      },
+                      "colour": "ffaeb0b7",
+                      "justification": "right verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Factory"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "266 24 92 36",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 2648"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Preset origin User",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 26.0
                       },
                       "colour": "ffaeb0b7",
                       "justification": "right verticallyCentred",
@@ -20097,7 +20138,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "284 24 52 36",
+                  "bounds": "266 24 92 36",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/2/Parameter 2648"
                   ]
@@ -20142,7 +20183,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "342 24 344 36"
+                  "bounds": "364 24 322 36"
                 }
               },
               {
@@ -20583,7 +20624,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -20610,6 +20651,39 @@
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/8/Parameter 1223"
                   ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "preset favorite star",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "FilmStrip",
+                    "colour": "0",
+                    "image": "preset-row-favorite.png",
+                    "numFrames": 4,
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1187"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "16 11 22 22"
                 }
               },
               {
@@ -20651,14 +20725,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 0 690 44"
+                  "bounds": "48 0 658 44"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "preset origin",
+                  "name": "Preset origin Factory",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -20668,7 +20742,48 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 22.0
+                        "height": 24.0
+                      },
+                      "colour": "ffaeb0b7",
+                      "justification": "right verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Factory"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "712 0 92 44",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1187"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Preset origin User",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 24.0
                       },
                       "colour": "ffaeb0b7",
                       "justification": "right verticallyCentred",
@@ -20689,7 +20804,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "744 0 52 44",
+                  "bounds": "712 0 92 44",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/2/Parameter 1187"
                   ]
@@ -20820,7 +20935,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -20847,6 +20962,39 @@
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/8/Parameter 1223"
                   ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "preset favorite star",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "FilmStrip",
+                    "colour": "0",
+                    "image": "preset-row-favorite.png",
+                    "numFrames": 4,
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1188"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "16 11 22 22"
                 }
               },
               {
@@ -20888,14 +21036,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 0 690 44"
+                  "bounds": "48 0 658 44"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "preset origin",
+                  "name": "Preset origin Factory",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -20905,7 +21053,48 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 22.0
+                        "height": 24.0
+                      },
+                      "colour": "ffaeb0b7",
+                      "justification": "right verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Factory"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "712 0 92 44",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1188"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Preset origin User",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 24.0
                       },
                       "colour": "ffaeb0b7",
                       "justification": "right verticallyCentred",
@@ -20926,7 +21115,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "744 0 52 44",
+                  "bounds": "712 0 92 44",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/2/Parameter 1188"
                   ]
@@ -21057,7 +21246,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -21084,6 +21273,39 @@
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/3/8/Parameter 1223"
                   ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "preset favorite star",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "FilmStrip",
+                    "colour": "0",
+                    "image": "preset-row-favorite.png",
+                    "numFrames": 4,
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1189"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "16 11 22 22"
                 }
               },
               {
@@ -21125,14 +21347,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 0 690 44"
+                  "bounds": "48 0 658 44"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "preset origin",
+                  "name": "Preset origin Factory",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -21142,7 +21364,48 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 22.0
+                        "height": 24.0
+                      },
+                      "colour": "ffaeb0b7",
+                      "justification": "right verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Factory"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "712 0 92 44",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1189"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Preset origin User",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 24.0
                       },
                       "colour": "ffaeb0b7",
                       "justification": "right verticallyCentred",
@@ -21163,7 +21426,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "744 0 52 44",
+                  "bounds": "712 0 92 44",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/2/Parameter 1189"
                   ]
@@ -21294,7 +21557,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -21321,6 +21584,39 @@
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/4/8/Parameter 1223"
                   ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "preset favorite star",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "FilmStrip",
+                    "colour": "0",
+                    "image": "preset-row-favorite.png",
+                    "numFrames": 4,
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1190"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "16 11 22 22"
                 }
               },
               {
@@ -21362,14 +21658,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 0 690 44"
+                  "bounds": "48 0 658 44"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "preset origin",
+                  "name": "Preset origin Factory",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -21379,7 +21675,48 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 22.0
+                        "height": 24.0
+                      },
+                      "colour": "ffaeb0b7",
+                      "justification": "right verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Factory"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "712 0 92 44",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1190"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Preset origin User",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 24.0
                       },
                       "colour": "ffaeb0b7",
                       "justification": "right verticallyCentred",
@@ -21400,7 +21737,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "744 0 52 44",
+                  "bounds": "712 0 92 44",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/2/Parameter 1190"
                   ]
@@ -21531,7 +21868,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -21558,6 +21895,39 @@
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/5/8/Parameter 1223"
                   ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "preset favorite star",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "FilmStrip",
+                    "colour": "0",
+                    "image": "preset-row-favorite.png",
+                    "numFrames": 4,
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1191"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "16 11 22 22"
                 }
               },
               {
@@ -21599,14 +21969,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 0 690 44"
+                  "bounds": "48 0 658 44"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "preset origin",
+                  "name": "Preset origin Factory",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -21616,7 +21986,48 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 22.0
+                        "height": 24.0
+                      },
+                      "colour": "ffaeb0b7",
+                      "justification": "right verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Factory"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "712 0 92 44",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1191"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Preset origin User",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 24.0
                       },
                       "colour": "ffaeb0b7",
                       "justification": "right verticallyCentred",
@@ -21637,7 +22048,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "744 0 52 44",
+                  "bounds": "712 0 92 44",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/2/Parameter 1191"
                   ]
@@ -21768,7 +22179,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -21795,6 +22206,39 @@
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/6/8/Parameter 1223"
                   ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "preset favorite star",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "FilmStrip",
+                    "colour": "0",
+                    "image": "preset-row-favorite.png",
+                    "numFrames": 4,
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1192"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "16 11 22 22"
                 }
               },
               {
@@ -21836,14 +22280,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 0 690 44"
+                  "bounds": "48 0 658 44"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "preset origin",
+                  "name": "Preset origin Factory",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -21853,7 +22297,48 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 22.0
+                        "height": 24.0
+                      },
+                      "colour": "ffaeb0b7",
+                      "justification": "right verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Factory"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "712 0 92 44",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1192"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Preset origin User",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 24.0
                       },
                       "colour": "ffaeb0b7",
                       "justification": "right verticallyCentred",
@@ -21874,7 +22359,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "744 0 52 44",
+                  "bounds": "712 0 92 44",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/2/Parameter 1192"
                   ]
@@ -22005,7 +22490,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -22032,6 +22517,39 @@
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/7/8/Parameter 1223"
                   ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "preset favorite star",
+                  "type": "Image",
+                  "data": {
+                    "version": 2,
+                    "imageType": "FilmStrip",
+                    "colour": "0",
+                    "image": "preset-row-favorite.png",
+                    "numFrames": 4,
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1193"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "16 11 22 22"
                 }
               },
               {
@@ -22073,14 +22591,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "16 0 690 44"
+                  "bounds": "48 0 658 44"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "preset origin",
+                  "name": "Preset origin Factory",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -22090,7 +22608,48 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 22.0
+                        "height": 24.0
+                      },
+                      "colour": "ffaeb0b7",
+                      "justification": "right verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "Factory"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "712 0 92 44",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 1193"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Preset origin User",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 24.0
                       },
                       "colour": "ffaeb0b7",
                       "justification": "right verticallyCentred",
@@ -22111,7 +22670,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "744 0 52 44",
+                  "bounds": "712 0 92 44",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/2/Parameter 1193"
                   ]
@@ -22235,7 +22794,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -27692,7 +28251,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -27880,7 +28439,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -28068,7 +28627,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -28256,7 +28815,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -28444,7 +29003,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -28632,7 +29191,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -28820,7 +29379,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -28982,20 +29541,13 @@
           }
         },
         {
-          "key": "PresetCategoriesDone",
+          "key": "PresetCategoriesClose",
           "value": {
             "version": 2,
             "actions": [
               {
                 "version": 1,
                 "onAction": "Mouse Down",
-                "handler": "Toggle Switch",
-                "handleName": "Parameter 1172",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
                 "handler": "Toggle Switch",
                 "handleName": "Parameter 1172",
                 "additionalData": ""
@@ -29021,7 +29573,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "caption",
+                  "name": "Close caption",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -29030,8 +29582,8 @@
                       "font": {
                         "version": 1,
                         "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 26.0
+                        "style": "Regular",
+                        "height": 36.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -29039,7 +29591,7 @@
                     },
                     "type": "Text",
                     "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "Done"
+                    "text": "×"
                   }
                 },
                 "handle remapping": {
@@ -29052,7 +29604,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 176 44"
+                  "bounds": "0 0 64 64"
                 }
               }
             ]
@@ -29412,8 +29964,8 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "PresetCategoriesDone",
-                  "type": "PresetCategoriesDone",
+                  "name": "Close preset categories",
+                  "type": "PresetCategoriesClose",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -29424,17 +29976,17 @@
                   "map": [
                     {
                       "key": "Data",
-                      "value": "Parameter 1196"
+                      "value": "Parameter 1172"
                     }
                   ]
                 },
                 "bounds": {
                   "version": 1,
-                  "acceptsHWFocus": "Yes",
+                  "acceptsHWFocus": "No",
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "1056 390 176 44"
+                  "bounds": "1152 0 64 64"
                 }
               }
             ]
@@ -94349,7 +94901,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -94509,7 +95061,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -94669,7 +95221,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -94829,7 +95381,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -94989,7 +95541,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -95149,7 +95701,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -95309,7 +95861,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -95476,7 +96028,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -101384,6 +101936,105 @@
           }
         },
         {
+          "key": "PresetSettingsCategoryClose",
+          "value": {
+            "version": 2,
+            "actions": [],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "ff303239",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "ff303239",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Close caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 36.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "×"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 64 64"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Activate preset category close",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "soft-destination-row.png",
+                    "offImage": "soft-destination-row.png",
+                    "buttonId": 27,
+                    "numButtonsInGroup": 128,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1233"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 64 64",
+                  "additionalInvalidatingHandles": [
+                    "RangedEnabling/4/6/9/Parameter 2634"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
           "key": "PresetCategoryDialog",
           "value": {
             "version": 2,
@@ -101800,57 +102451,11 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Close preset category list caption",
-                  "type": "Label",
+                  "name": "Close preset category list",
+                  "type": "PresetSettingsCategoryClose",
                   "data": {
                     "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 24.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "DONE"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 2,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1022 14 194 48",
-                  "additionalInvalidatingHandles": [
-                    "RangedEnabling/4/6/9/Parameter 2634"
-                  ]
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Close preset category list",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-category-194-48.png",
-                    "offImage": "preset-category-194-48.png",
-                    "buttonId": 27,
-                    "numButtonsInGroup": 128,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
+                    "handleName": "Data"
                   }
                 },
                 "handle remapping": {
@@ -101858,7 +102463,7 @@
                   "map": [
                     {
                       "key": "Data",
-                      "value": "Parameter 1233"
+                      "value": "RangedEnabling/4/6/9/Parameter 2634"
                     }
                   ]
                 },
@@ -101868,7 +102473,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "1022 14 194 48",
+                  "bounds": "1152 0 64 64",
                   "additionalInvalidatingHandles": [
                     "RangedEnabling/4/6/9/Parameter 2634"
                   ]
@@ -102531,7 +103136,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -102671,7 +103276,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -102811,7 +103416,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -102951,7 +103556,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -103091,7 +103696,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -103231,7 +103836,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -103371,7 +103976,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -103504,7 +104109,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -109240,6 +109845,102 @@
           }
         },
         {
+          "key": "SoftDestinationClose",
+          "value": {
+            "version": 2,
+            "actions": [],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "ff303239",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "ff303239",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Close caption",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 36.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "×"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 64 64"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Activate destination close",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "soft-destination-row.png",
+                    "offImage": "soft-destination-row.png",
+                    "buttonId": 5,
+                    "numButtonsInGroup": 128,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 1246"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 64 64"
+                }
+              }
+            ]
+          }
+        },
+        {
           "key": "SoftDestinationPicker",
           "value": {
             "version": 2,
@@ -109302,54 +110003,11 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Close destination picker caption",
-                  "type": "Label",
+                  "name": "Close destination picker",
+                  "type": "SoftDestinationClose",
                   "data": {
                     "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 26.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "CLOSE"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1026 10 194 60"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Close destination picker",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "preset-key-194-60.png",
-                    "offImage": "preset-key-194-60.png",
-                    "buttonId": 5,
-                    "numButtonsInGroup": 128,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
+                    "handleName": "Data"
                   }
                 },
                 "handle remapping": {
@@ -109367,7 +110025,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "1026 10 194 60"
+                  "bounds": "1152 0 64 64"
                 }
               },
               {
@@ -117233,7 +117891,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -117542,7 +118200,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -117948,7 +118606,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -118257,7 +118915,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -118663,7 +119321,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -119045,7 +119703,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -119435,7 +120093,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -119732,7 +120390,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -120122,7 +120780,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -120512,7 +121170,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -120821,7 +121479,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -121118,7 +121776,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -121427,7 +122085,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -121724,7 +122382,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -122002,7 +122660,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -122351,7 +123009,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -122629,7 +123287,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -122978,7 +123636,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -123328,7 +123986,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -123486,7 +124144,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -123836,7 +124494,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -124186,7 +124844,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -124344,7 +125002,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -124694,7 +125352,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -124973,7 +125631,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -125322,7 +125980,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -125601,7 +126259,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -125950,7 +126608,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -126228,7 +126886,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -126577,7 +127235,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -126926,7 +127584,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -127275,7 +127933,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -127624,7 +128282,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -128014,7 +128672,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -128293,7 +128951,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -128571,7 +129229,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -128813,7 +129471,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -140399,7 +141057,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -152481,7 +153139,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -157993,7 +158651,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -166877,7 +167535,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -168631,7 +169289,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -171863,7 +172521,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -173531,7 +174189,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -174771,7 +175429,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -175471,7 +176129,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -175873,7 +176531,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -176399,7 +177057,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -176801,7 +177459,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -177203,7 +177861,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -186347,7 +187005,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -204263,7 +204921,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -206807,7 +207465,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -208053,7 +208711,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -209485,7 +210143,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -211395,7 +212053,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -213993,7 +214651,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -217731,7 +218389,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -218555,7 +219213,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -220557,7 +221215,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -224041,7 +224699,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -225405,7 +226063,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -226633,7 +227291,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -227861,7 +228519,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -228921,7 +229579,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -229689,7 +230347,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -231071,7 +231729,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -233803,7 +234461,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -234913,7 +235571,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -236147,7 +236805,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -244201,7 +244859,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -269126,7 +269784,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -269333,7 +269991,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -269540,7 +270198,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -269747,7 +270405,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -269954,7 +270612,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -270161,7 +270819,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -270368,7 +271026,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -270575,7 +271233,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -270782,7 +271440,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -270989,7 +271647,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -271196,7 +271854,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -271403,7 +272061,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -271610,7 +272268,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -271817,7 +272475,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -272024,7 +272682,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -272231,7 +272889,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -272438,7 +273096,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -272645,7 +273303,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -272852,7 +273510,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -273059,7 +273717,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -273266,7 +273924,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -273473,7 +274131,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -273680,7 +274338,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -277793,7 +278451,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -286933,7 +287591,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -296445,7 +297103,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -297747,7 +298405,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -298683,7 +299341,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,
@@ -306147,7 +306805,7 @@
               }
             },
             "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
+            "disableCoarseDataWheel": true,
             "componentsData": [
               {
                 "version": 2,

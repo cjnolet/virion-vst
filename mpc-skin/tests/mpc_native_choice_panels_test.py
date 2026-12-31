@@ -85,6 +85,12 @@ class NativeChoicePanelTests(unittest.TestCase):
                 self.assertGreater(alpha.getextrema()[0],0)
                 self.assertLessEqual(alpha.crop((4,4,image.width-4,image.height-4)).getextrema()[1],16)
 
+    def test_item_picker_fields_and_panels_use_the_fine_wheel_increment(self):
+        fields=[definition for key,definition in self.definitions.items() if key.startswith('WheelSelector')]
+        self.assertTrue(fields)
+        for definition in [*fields,*self.panels.values()]:
+            self.assertTrue(definition['disableCoarseDataWheel'])
+
     def test_native_captions_follow_button_visibility_and_pass_touches_through(self):
         checked=0
         for index,panel in self.panels.items():

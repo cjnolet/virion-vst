@@ -51,14 +51,14 @@ Turn an onscreen knob to edit its value. An oscillator type or effect selector c
 
 ### Find and organize MPC presets
 
-The **PRESET** field on **MAIN** shows the loaded patch name on the left and its category tags on the right, just like the preset list. In both views, **User** appears before the tags for presets loaded from a drive’s `Virion/Patches/` folder.
+The **PRESET** field on **MAIN** shows the loaded patch name on the left and its category tags on the right, just like the preset list. Both views show **Factory** before the tags for built-in presets and **User** for presets loaded from a drive’s `Virion/Patches/` folder. In the preset list, a filled star marks each favorite.
 
 1. Tap **PRESET** on **MAIN**. The list highlights and scrolls to the current preset when it matches the filters. Scroll with the wheel or scrollbar, or tap the search field and type part of a name. The result count tracks the filtered list.
 2. Tap once to highlight a sound. Tap **Select**, double-tap the row, or press the data wheel or center navigation button to load it. The **‹** and **›** buttons beside the preset field step through the matching sounds.
-3. Open **CATEGORIES** and tap names to toggle their **Selected** state. You can scroll with the wheel or scrollbar and toggle the focused category with a wheel press or center button. Tap **Done** to return to the preset list. Presets match any selected category and must also match the search text. **All / Clear** clears the category and Favorites filters and becomes the sole selected row. Selecting a category deselects **All / Clear**. Use the keyboard’s **Clear** key to clear search text.
+3. Open **CATEGORIES** and tap names to toggle their **Selected** state. You can scroll with the wheel or scrollbar and toggle the focused category with a wheel press or center button. Tap the **×** in the top right to close the category picker. Presets match any selected category and must also match the search text. **All / Clear** clears the category and Favorites filters and becomes the sole selected row. Selecting a category deselects **All / Clear**. Use the keyboard’s **Clear** key to clear search text.
 4. Tap the star beside the current preset to toggle its favorite status. A filled star means it is saved as a favorite. Use the **Favorites** category for those presets. Favorites are stored on the drive where Virion is installed.
 
-Use **SETTINGS → CATEGORY 1** or **CATEGORY 2** to change a preset’s tags. Scroll with the wheel or scrollbar. Tap a row to highlight it, then tap it again, press the wheel or center button, or choose **Select**. To create a tag, choose **Add Category**, type its name, and save. The new tag is highlighted in the list for you to select. To delete an unused tag, select it in **Manage Categories** and confirm **Delete**. [MPC presets guide](../mpc/Virion/README.md#presets-and-user-files)
+Use **SETTINGS → CATEGORY 1** or **CATEGORY 2** to change a preset’s tags. Scroll with the wheel or scrollbar. Tap a row to highlight it, then tap it again, press the wheel or center button, or choose **Select**. To create a tag, choose **Add Category**, type its name, and save. The new tag is highlighted in the list for you to select. Tap **×** to close the category list. To delete an unused tag, select it in **Manage Categories** and confirm **Delete**. [MPC presets guide](../mpc/Virion/README.md#presets-and-user-files)
 
 ## Desktop VST3
 
@@ -366,7 +366,7 @@ Use **Filter Bank On** to bypass or enable the selected algorithm. **Type → Of
 
 ## Soft Knobs and patch settings
 
-On MPC, open **SETTINGS** to assign the three **Soft Knobs**. Tap the destination field under a knob to open the list at its current assignment. Turn the wheel to move the highlight and scroll, or use the scrollbar or **Search**. Tap a row to highlight it, then confirm with a double-tap, **Select**, a wheel press, or the MPC XL center navigation button.
+On MPC, open **SETTINGS** to assign the three **Soft Knobs**. Tap the destination field under a knob to open the list at its current assignment. Turn the wheel to move the highlight and scroll, or use the scrollbar or **Search**. Tap a row to highlight it, then confirm with a double-tap, **Select**, a wheel press, or the MPC XL center navigation button. Tap **×** to close the list without applying the highlighted destination.
 
 Tap the name above the knob to open the keyboard with its current name filled in. Edit it and tap **Save**, or use **Clear** and **Save** to return to the automatic name. Set the destination to **Off** to leave that knob unused. A controller assignment such as **Mod Wheel** needs a corresponding modulation route to change the sound. Some destinations are available only for certain oscillator types or active effects. [Full Soft Knob destination menu](#matrix-and-soft-knob-menu-options)
 

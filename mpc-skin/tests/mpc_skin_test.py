@@ -554,6 +554,11 @@ class MpcSkinTests(unittest.TestCase):
         color_page='DISTORTION / COLORIZER' if NATIVE_TABS else 'STEP 2 / 2'
         bank_page='ATOMIZER / FILTER BANK' if NATIVE_TABS else 'FX FILTER BANK'
         atomizer_page=bank_page if NATIVE_TABS else color_page
+        color_slots=next(page['slots'] for page in pages if page['title']==color_page)
+        for name,native_style in (('characterEnabled','fxswitch'),('characterType','fxheader')):
+            slot,=[slot for slot in color_slots if slot['index']==byid['effects.'+name]]
+            self.assertEqual(slot['style'],native_style if NATIVE_TABS else 'fxmini')
+            self.assertFalse(slot.get('fx_conditions'))
         for kind in range(4):
             for sync in (0,1):
                 ids=active(time_page,delayType=kind,delaySync=sync,reverbMode=2,reverbSync=sync)
@@ -584,8 +589,6 @@ class MpcSkinTests(unittest.TestCase):
                 if NATIVE_TABS:self.assertNotIn('atomizerMix',ids)
             for character in range(9):
                 ids=active(color_page,distortionType=kind,characterType=character)
-                self.assertIn('characterEnabled',ids)
-                self.assertIn('characterType',ids)
                 self.assertEqual('characterTuneHz' in ids,character in (0,7,8))
                 self.assertEqual('characterAmount' in ids,character in (0,7,8))
         atomizer={'atomizerMix','atomizerBeats','atomizerReverse','atomizerFreeze',
@@ -1256,18 +1259,20 @@ class MpcSkinTests(unittest.TestCase):
         def gates(node):
             return node['bounds']['additionalInvalidatingHandles']
 
-        def check_origin(title,origin,category,identity,positions):
-            self.assertEqual(origin['componentData']['type'],'Label')
-            data=origin['componentData']['data']
-            self.assertEqual((data['type'],data['text'],data['handleName']),
-                             ('Text','User',STATIC_TEXT_HANDLE))
-            self.assertEqual(origin['bounds']['acceptsHWFocus'],'No')
-            self.assertEqual(origin['handle remapping']['map'],[])
-            self.assertEqual(gates(origin),[f'IndexedEnabling/1/2/Parameter {byid[identity]}'])
-            bounds=[tuple(map(int,label['bounds']['bounds'].split())) for label in (title,origin,category)]
-            self.assertEqual(bounds,positions)
-            for (left,_,width,_),(right,_,_,_) in zip(bounds,bounds[1:]):
-                self.assertLessEqual(left+width,right)
+        def check_origins(title,children,category,identity,positions):
+            for source,caption in enumerate(('Factory','User')):
+                origin=children[f'Preset origin {caption}']
+                self.assertEqual(origin['componentData']['type'],'Label')
+                data=origin['componentData']['data']
+                self.assertEqual((data['type'],data['text'],data['handleName']),
+                                 ('Text',caption,STATIC_TEXT_HANDLE))
+                self.assertEqual(origin['bounds']['acceptsHWFocus'],'No')
+                self.assertEqual(origin['handle remapping']['map'],[])
+                self.assertEqual(gates(origin),[f'IndexedEnabling/{source}/2/Parameter {byid[identity]}'])
+                bounds=[tuple(map(int,label['bounds']['bounds'].split())) for label in (title,origin,category)]
+                self.assertEqual(bounds,positions)
+                for (left,_,width,_),(right,_,_,_) in zip(bounds,bounds[1:]):
+                    self.assertLessEqual(left+width,right)
 
         search=f'Parameter {byid["ui.presets.searchOpen"]}'
         categories=f'Parameter {byid["ui.presets.categoriesOpen"]}'
@@ -1337,10 +1342,9 @@ class MpcSkinTests(unittest.TestCase):
             self.assertGreaterEqual(scroll_y+scroll_height,y+height)
             self.assertEqual(node['bounds']['acceptsHWFocus'],'Yes')
             children={child['componentData']['name']:child for child in self.defs[key]['componentsData']}
-            self.assertEqual(set(children),{'preset selection highlight','preset name','preset origin',
-                                            'preset category','preset divider'})
-            title,origin,category,divider=(children[name] for name in
-                                           ('preset name','preset origin','preset category','preset divider'))
+            self.assertEqual(set(children),{'preset selection highlight','preset favorite star','preset name',
+                                            'Preset origin Factory','Preset origin User','preset category','preset divider'})
+            title,category,divider=(children[name] for name in ('preset name','preset category','preset divider'))
             highlight=next(child for child in children.values()
                            if child['componentData']['type']=='PresetRowHighlight')
             self.assertEqual(gates(highlight),[f'IndexedEnabling/{row+1}/8/{selection}'])
@@ -1354,8 +1358,16 @@ class MpcSkinTests(unittest.TestCase):
             category_identity=f'visual.browserRowCategory.{row}'
             self.assertEqual(category['handle remapping']['map'],data_binding(category_identity))
             self.assertTrue(self.params[byid[category_identity]]['readonly'])
-            check_origin(title,origin,category,category_identity,
-                         [(16,0,690,44),(744,0,52,44),(812,0,356,44)])
+            star=children['preset favorite star']
+            star_data=star['componentData']['data']
+            self.assertEqual(star['componentData']['type'],'Image')
+            self.assertEqual((star_data['imageType'],star_data['image'],star_data['numFrames'],star_data['handleName']),
+                             ('FilmStrip','preset-row-favorite.png',4,'Data'))
+            self.assertEqual(star['bounds']['acceptsHWFocus'],'No')
+            self.assertEqual(star['bounds']['bounds'],'16 11 22 22')
+            self.assertEqual(star['handle remapping']['map'],data_binding(category_identity))
+            check_origins(title,children,category,category_identity,
+                          [(48,0,658,44),(712,0,92,44),(812,0,356,44)])
             self.assertEqual(divider['componentData']['type'],'Separator')
             self.assertEqual(divider['bounds']['bounds'],f'16 44 {width-32} 1')
             self.assertEqual(self.defs[key]['backgroundData']['unfocussed']['colour'],'00000000')
@@ -1467,6 +1479,13 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(empty.size,(56,56))
             self.assertEqual(filled.size,empty.size)
             self.assertNotEqual(empty.getpixel((28,28)),filled.getpixel((28,28)))
+        with Image.open(PROJECT/'skins/preset-row-favorite.png') as strip:
+            self.assertEqual(strip.size,(22,88))
+            frames=[strip.crop((0,top,22,top+22)) for top in range(0,88,22)]
+            self.assertIsNone(frames[0].getchannel('A').getbbox())
+            self.assertIsNotNone(frames[1].getchannel('A').getbbox())
+            self.assertEqual(frames[0].tobytes(),frames[2].tobytes())
+            self.assertEqual(frames[1].tobytes(),frames[3].tobytes())
         card=self.defs['BrowserCurrent']
         self.assertFalse(any(node['componentData']['name'] in star_names for node in card['componentsData']))
         self.assertEqual(dropdown['handle remapping']['map'],data_binding('browser.cursor'))
@@ -1475,14 +1494,13 @@ class MpcSkinTests(unittest.TestCase):
         from mpc_parameter_catalog import BROWSER_CURRENT_CATEGORIES
         category_label=next(node for node in card['componentsData']
                             if node['componentData']['name']=='Preset categories')
-        current_origin=next(node for node in card['componentsData']
-                            if node['componentData']['name']=='Preset origin')
+        current_children={node['componentData']['name']:node for node in card['componentsData']}
         self.assertEqual(category_label['handle remapping']['map'],data_binding(BROWSER_CURRENT_CATEGORIES))
         self.assertTrue(self.params[byid[BROWSER_CURRENT_CATEGORIES]]['readonly'])
         self.assertEqual(category_label['componentData']['data']['textStyle']['justification'],
                          'right verticallyCentred')
-        check_origin(current_label,current_origin,category_label,BROWSER_CURRENT_CATEGORIES,
-                     [(14,24,264,36),(284,24,52,36),(342,24,344,36)])
+        check_origins(current_label,current_children,category_label,BROWSER_CURRENT_CATEGORIES,
+                      [(14,24,246,36),(266,24,92,36),(364,24,322,36)])
         category_left,_,category_width,_=map(int,category_label['bounds']['bounds'].split())
         arrow=next(node for node in card['componentsData'] if node['componentData']['name']=='arrow')
         self.assertLess(category_left+category_width,int(arrow['bounds']['bounds'].split()[0]))
@@ -1588,8 +1606,13 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(
             {(action['onAction'],action['handleName']) for action in self.defs['BrowserCategory']['actions']},
             {('Mouse Down',categories),('Enter Pressed',category_confirm)})
-        self.assertEqual({action['handleName'] for action in self.defs['PresetCategoriesDone']['actions']},
-                         {categories})
+        close=picker['Close preset categories']
+        self.assertEqual(close['bounds']['acceptsHWFocus'],'No')
+        self.assertEqual(close['bounds']['bounds'],'1152 0 64 64')
+        close_scene=self.defs[close['componentData']['type']]
+        self.assertEqual(close_scene['componentsData'][0]['componentData']['data']['text'],'×')
+        self.assertEqual([(a['onAction'],a['handler'],a['handleName']) for a in close_scene['actions']],
+                         [('Mouse Down','Toggle Switch',categories)])
         self.assertEqual({action['handleName'] for action in self.defs['PresetSearchBox']['actions']},{search})
         self.assertEqual({action['handleName'] for action in self.defs['PresetSearchDone']['actions']},{'Data'})
         self.assertFalse(any(p['id'].startswith('browser.category.') for p in self.params))
@@ -2761,7 +2784,14 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(gates(children['Destination results']),[list_gate])
         self.assertEqual(gates(children['Destination keyboard']),[keyboard_gate])
         self.assertEqual(children['Destination search field']['componentData']['type'],'SoftDestinationSearchField')
-        action(children['Close destination picker'],5)
+        close=children['Close destination picker']
+        self.assertEqual(close['bounds']['acceptsHWFocus'],'No')
+        self.assertEqual(close['bounds']['bounds'],'1152 0 64 64')
+        close_nodes=named(self.defs[close['componentData']['type']])
+        self.assertEqual(close_nodes['Close caption']['componentData']['data']['text'],'×')
+        self.assertGreaterEqual(close_nodes['Close caption']['componentData']['data']['textStyle']['font']['height'],36)
+        action(close_nodes['Activate destination close'],5)
+        self.assertEqual(close_nodes['Activate destination close']['bounds']['acceptsHWFocus'],'No')
         field=named(self.defs['SoftDestinationSearchField'])
         self.assertEqual(field['Destination search text']['handle remapping']['map'],binding(handle('searchText')))
         action(field['Search destinations'],4)
@@ -2846,7 +2876,17 @@ class MpcSkinTests(unittest.TestCase):
 
         dialog=named(self.defs['PresetCategoryDialog'])
         uses_command(dialog['Add preset category'],6)
-        self.assertEqual(gates(dialog['Add preset category']),[f'RangedEnabling/4/6/9/{view}'])
+        list_gate=f'RangedEnabling/4/6/9/{view}'
+        self.assertEqual(gates(dialog['Add preset category']),[list_gate])
+        close=dialog['Close preset category list']
+        self.assertEqual(close['bounds']['acceptsHWFocus'],'No')
+        self.assertEqual(close['bounds']['bounds'],'1152 0 64 64')
+        self.assertEqual(gates(close),[list_gate])
+        close_nodes=named(self.defs[close['componentData']['type']])
+        self.assertEqual(close_nodes['Close caption']['componentData']['data']['text'],'×')
+        uses_command(close_nodes['Activate preset category close'],27)
+        self.assertEqual(close_nodes['Activate preset category close']['bounds']['acceptsHWFocus'],'No')
+        uses_command(dialog['Cancel new preset category'],27)
         uses_command(dialog['Confirm category deletion'],24)
         uses_command(dialog['Cancel category deletion'],27)
         for name in ('Cancel category deletion','Preset category message 5'):

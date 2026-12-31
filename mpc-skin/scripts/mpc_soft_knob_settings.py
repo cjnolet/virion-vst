@@ -1,7 +1,7 @@
 """Settings-only Soft Knob names, live dials and TI destination selectors."""
 
 from mpc_choice_panels import button_art
-from mpc_extra_panels import keyboard_button, keyboard_keys
+from mpc_picker_primitives import keyboard_button, keyboard_keys
 import mpc_soft_destination_picker
 import mpc_settings_view
 

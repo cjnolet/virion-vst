@@ -84,6 +84,12 @@ int main(int argc,const char* argv[]) {
         if(i)std::cout<<',';
         std::cout<<(plugin->isUserPreset(i)?"true":"false");
     }
+    std::cout<<"],\"program_favorites\":[";
+    const auto favorites=plugin->previewPresetFavorites();
+    for(size_t i=0;i<favorites.size();++i) {
+        if(i)std::cout<<',';
+        std::cout<<(favorites[i]?"true":"false");
+    }
     std::cout<<"],\"values\":[";
     const auto eqResponse=virion_visual::equalizerResponse(plugin->audiblePatch(),ctx.sampleRate);
     for(int i=0;i<plugin->numParams();++i) {
