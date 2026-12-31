@@ -44,6 +44,24 @@ void verifyEffectOrder(const virion::ti2::FilterTables& tables) {
     }
     assert(stagesDiffer);
 }
+
+void verifySharedWaveShaper(const virion::ti2::FilterTables& tables) {
+    using namespace virion;
+    for (bool expanded : {false,true}) for (bool imported : {false,true}) {
+        auto effects=std::make_unique<Effects>();
+        effects->prepare(48000.);
+        effects->setTI2WaveShaperTables(tables);
+        EffectsSettings settings;
+        settings.expanded=expanded;
+        settings.chorusMix=settings.delayMix=settings.reverbMix=0.;
+        settings.distortionType=6;
+        settings.distortionMix=1.;
+        settings.distortionHighCutHz=20.;
+        effects->setSettings(settings,120.,true,imported);
+        const auto wet=effects->process({.01,-.01});
+        assert(std::abs(wet.left-.04)<.00001 && std::abs(wet.right+.04)<.00001);
+    }
+}
 } // namespace
 
 int main() {
@@ -93,6 +111,7 @@ int main() {
     assert(insert.process({.01,-.01},1.0)==wet);
 
     verifyEffectOrder(tables);
+    verifySharedWaveShaper(tables);
 
     insert.prepare(44100);
     insert.configure(6,20.0,true);

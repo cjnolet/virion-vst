@@ -539,7 +539,8 @@ void verifyLegacyTIDistortion() {
     check(observed.left==0.0 && observed.right==0.0,
           "effect reset clears the reducer history");
 
-    for (unsigned type : {1u,2u,3u,4u,5u,7u,8u,9u,10u,11u,12u,16u,20u}) {
+    constexpr std::array selectors{1u,2u,3u,4u,5u,7u,8u,9u,10u,11u,12u,13u,16u,18u,19u,20u,21u,22u,23u,24u,25u};
+    for (const auto type : selectors) {
         settings.distortionType = static_cast<std::uint8_t>(type);
         settings.distortionMix = 1.0;
         settings.drive = 20.0;
@@ -551,29 +552,50 @@ void verifyLegacyTIDistortion() {
               "TI distortion selector reset reproduces its response exactly");
         dryReference.setSettings(settings,120,true);
         dryReference.reset();
-        check(difference(wet,render(dryReference,1024))>.01,
-              "the imported selector has a distinct response from native distortion");
+        check(difference(wet,render(dryReference,1024))==0,
+              "an authored patch and an imported patch use the same distortion algorithm");
     }
-    // Unsupported imported selectors retain the ordinary fallback.
-    for(unsigned type : {0u,6u,14u,18u}) {
+    // Isolate the distortion stage. Other effects may still give the two
+    // topologies different inputs or consume the result at different points.
+    for (const auto type : selectors) {
         settings.distortionType=static_cast<std::uint8_t>(type);
-        fx.setSettings(settings,120,true,true);fx.reset();
-        dryReference.setSettings(settings,120,true,false);dryReference.reset();
-        check(difference(render(fx),render(dryReference))==0,
-              "unsupported imported selectors preserve the native fallback exactly");
+        settings.distortionMix=.72;
+        settings.drive=7.;
+        for(bool imported:{false,true}) {
+            settings.expanded=false;
+            fx.setSettings(settings,120,true,imported);fx.reset();
+            settings.expanded=true;
+            dryReference.setSettings(settings,120,true,imported);dryReference.reset();
+            auto expected=render(fx);
+            // Expanded retains its separate final output floor and bounds.
+            const auto expandedOutput=[](double x){return std::abs(x)>=1e-20?std::clamp(x,-32.,32.):0.;};
+            for(auto& frame:expected)frame={expandedOutput(frame.left),expandedOutput(frame.right)};
+            const auto differenceInOutput=difference(expected,render(dryReference));
+            if(differenceInOutput!=0.)std::cerr<<"Selector "<<type<<", imported="<<imported
+                <<", absolute difference="<<differenceInOutput<<'\n';
+            check(differenceInOutput==0,
+                  "Expanded Effects uses the same TI distortion transfer and wet/dry blend");
+        }
     }
-    for(unsigned type:{5u,7u,11u,15u,20u}) {
-        settings.distortionType=static_cast<std::uint8_t>(type);
-        settings.expanded=false;
-        fx.setSettings(settings,120,true,true);fx.reset();
-        const auto original=render(fx);
-        settings.expanded=true;
-        fx.setSettings(settings,120,true,true);fx.reset();
-        // The expanded bus zeros values below its existing denormal guard.
-        const auto delta=difference(original,render(fx));
-        if(delta>=1e-12)std::cerr<<"Expanded TI distortion "<<type<<" total absolute difference "<<delta<<'\n';
-        check(delta<1e-12,"expanded FX retains the original TI Distortion transfer");
-    }
+    settings.distortionType=15;
+    settings.expanded=false;
+    fx.setSettings(settings,120,true,true);fx.reset();
+    const auto existingFold=render(fx);
+    settings.expanded=true;
+    fx.setSettings(settings,120,true,true);fx.reset();
+    check(difference(existingFold,render(fx))<1e-12,
+          "the existing imported Sine Fold fallback is the same in both profiles");
+    settings.expanded=true;settings.distortionType=9;settings.distortionMix=1.;settings.drive=1.;
+    fx.setSettings(settings,120,true,false);fx.reset();
+    (void)fx.process({.25,-.125});
+    settings.distortionEnabled=false;
+    fx.setSettings(settings,120,true,false);
+    const auto bypassed=fx.process({-.125,.25});
+    check(bypassed.left==-.125 && bypassed.right==.25,"Expanded bypass passes the dry sample");
+    settings.distortionEnabled=true;
+    fx.setSettings(settings,120,true,false);
+    const auto resumed=fx.process({.125,.25});
+    check(resumed.left==0. && resumed.right==0.,"Expanded bypass clears the shared reducer history");
 }
 void verifyTriangleFold() {
     ti2::LegacyDistortion fold;
@@ -638,15 +660,14 @@ void verifyZeroDriveReducers() {
             settings.distortionMix=mix;settings.drive=1.;settings.distortionHighCutHz=300.;
             Effects imported,native;imported.prepare(rate);native.prepare(rate);
             imported.setSettings(settings,120.,true,true);native.setSettings(settings,120.,true,false);
-            bool nativeDiffers=false;
             for(unsigned i=0;i<4096;++i) {
                 const Stereo input{1.2*std::sin(2*pi*117*i/rate),-.6*std::sin(2*pi*499*i/rate)};
                 const auto actual=imported.process(input),authored=native.process(input);
                 check(actual.left==input.left && actual.right==input.right,
                       "new TI reducers at raw Drive zero preserve the exact dry input");
-                nativeDiffers|=authored.left!=input.left || authored.right!=input.right;
+                check(authored.left==input.left && authored.right==input.right,
+                      "the neutral new reducers bypass authored patches too");
             }
-            check(nativeDiffers,"native-authored reducer fallback retains its existing transfer");
         }
     }
 }
@@ -686,15 +707,14 @@ void verifyNeutralZeroDriveFolds() {
         settings.distortionTreble=settings.distortionTone=0.;
         Effects imported,native;imported.prepare(rate);native.prepare(rate);
         imported.setSettings(settings,120.,true,true);native.setSettings(settings,120.,true,false);
-        bool nativeDiffers=false;
         for(unsigned i=0;i<4096;++i) {
             const Stereo input{1.2*std::sin(2*pi*117*i/rate),-.6*std::sin(2*pi*499*i/rate)};
             const auto actual=imported.process(input),authored=native.process(input);
             check(actual.left==input.left && actual.right==input.right,
                   "neutral zero-Drive TI folds preserve the dry bus at every Mix");
-            nativeDiffers|=authored.left!=input.left || authored.right!=input.right;
+            check(authored.left==input.left && authored.right==input.right,
+                  "authored patches use the same neutral zero-Drive fold bypass");
         }
-        check(nativeDiffers,"native-authored unsupported folds preserve their fallback");
         for(const bool colored:{false,true}) {
             auto outside=settings;
             outside.drive=colored?1.:5.;

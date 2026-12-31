@@ -167,13 +167,13 @@ public:
             extended_.resetModule(EffectModule::chorus);
             resetChorus();
         }
-        // Supported imported selectors have their own transfers. The broad
-        // research profile is independent of this already implemented slot.
-        // Unsupported selectors still select the existing generic fallback.
-        tiDistortion_.configure(importedTI && (!expanded_ || !researchModels_) ? baseSettings_.distortionType : 0u,
-                                baseSettings_.distortionHighCutHz,importedTI && !researchModels_,
+        // The selector owns the transfer. Patch provenance and FX profile
+        // only determine the surrounding insert order and legacy fallback.
+        tiDistortion_.configure(baseSettings_.distortionType,
+                                baseSettings_.distortionHighCutHz,true,
                                 baseSettings_.distortionTone,baseSettings_.distortionTreble,
-                                baseSettings_.ti2DistortionQualityValid?baseSettings_.ti2DistortionQualityRaw:-1.);
+                                baseSettings_.ti2DistortionQualityValid?baseSettings_.ti2DistortionQualityRaw:
+                                    EffectsSettings{}.ti2DistortionQualityRaw);
         const auto effective = modulatedSettings();
         phaser_.setBase(baseSettings_,expanded_,researchModels_);
         phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0);
@@ -483,7 +483,7 @@ public:
         const auto distortionType = baseSettings_.distortionType;
         // The qualified zero-Drive Fold null shares the dry EQ and output
         // high-pass path. A nonzero Mix alone does not admit this insert.
-        const bool neutralFold = importedTI_ && !researchModels_ && neutralFoldControls(baseSettings_,c[drive]);
+        const bool neutralFold = neutralFoldControls(baseSettings_,c[drive]);
         const bool distortion = admit(EffectModule::distortion, baseSettings_.distortionEnabled &&
             distortionType && c[distortionMix] > 0.0 && !neutralFold);
         const bool equalizer=equalizerAdmitted();
@@ -492,7 +492,7 @@ public:
         const bool carrierBank=extended_.usesTICarrierFilterBank();
         const bool wetCarrierBank=carrierBank && baseSettings_.filterBankEnabled && baseSettings_.filterBankMix>0;
         const bool equalizerAfterCarrier=equalizer && wetCarrierBank;
-        // The imported Wave Shaper generates harmonics before the EQ bands.
+        // Wave Shaper generates harmonics before the EQ bands.
         const bool equalizerAfterShaper=equalizer && distortion && tiDistortion_.waveShaper() && !equalizerAfterCarrier;
         // Original Rectifier and Triangle Fold are processed at EQ ingress; their
         // boosted EQ output then reaches the common signed-word high-pass.
@@ -697,8 +697,11 @@ private:
         return drive==1.&&(fx.distortionType==14||fx.distortionType==15||fx.distortionType==17)&&
             fx.distortionHighCutHz==20.&&fx.distortionTreble==0.&&fx.distortionTone==0.;
     }
+    static bool neutralReducerControls(unsigned type,double drive) noexcept {
+        return drive==1.&&(type==18||type==19);
+    }
     Stereo processFallbackDistortion(Stereo input,double drive,double mix,unsigned type) {
-        if(importedTI_ && drive==1. && (type==18||type==19))return input;
+        if(neutralReducerControls(type,drive))return input;
         if(!normalizationValid_ || normalizationDrive_!=drive ||
            std::signbit(normalizationDrive_)!=std::signbit(drive)) {
             normalizationDrive_=drive;normalization_=std::tanh(drive);normalizationValid_=true;
@@ -711,13 +714,15 @@ private:
     template<class BusHighpass>
     std::optional<Stereo> processExpandedInserts(Stereo input,BusHighpass& busHighpass,bool originalInserts) {
         const auto& fx=extended_.settings();
-        const bool distortion=admit(EffectModule::distortion,originalInserts&&fx.distortionEnabled&&
-            fx.distortionType&&fx.distortionMix>0&&!neutralFoldControls(fx,fx.drive));
-        const bool recovered=distortion&&tiDistortion_.enabled();
+        const bool hasTITransfer=tiDistortion_.enabled();
+        const bool neutralFold=neutralFoldControls(fx,fx.drive);
+        const bool distortion=admit(EffectModule::distortion,(originalInserts||hasTITransfer)&&
+            fx.distortionEnabled&&fx.distortionType&&fx.distortionMix>0&&!neutralFold);
+        const bool recovered=distortion&&hasTITransfer;
         const bool nativeEq=baseSettings_.ti2EqualizerRawValid;
-        const bool nonlinearEqIngress=recovered&&(fx.distortionType==7||fx.distortionType==16)&&
+        const bool nonlinearEqIngress=originalInserts&&recovered&&(fx.distortionType==7||fx.distortionType==16)&&
             nativeEq&&equalizer_.hasWetControls();
-        const bool distortionBeforeHighpass=recovered&&tiDistortion_.precedesOutputHighpass();
+        const bool distortionBeforeHighpass=originalInserts&&recovered&&tiDistortion_.precedesOutputHighpass();
         const bool eqBeforeHighpass=originalInserts&&nativeEq&&(!distortion||nonlinearEqIngress);
         if(distortion)recordWetWork(EffectModule::distortion);
         if(nonlinearEqIngress)input=processTIDistortion(input,fx.drive,fx.distortionMix);
@@ -729,7 +734,8 @@ private:
                 processFallbackDistortion(*signal,fx.drive,fx.distortionMix,fx.distortionType);
         }
         if(eqBeforeHighpass||distortionBeforeHighpass)*signal=busHighpass(*signal);
-        if(!originalInserts)*signal=extended_.processDistortion(*signal);
+        if(!originalInserts)*signal=extended_.processDistortion(*signal,!hasTITransfer&&!neutralFold&&
+            !neutralReducerControls(fx.distortionType,fx.drive));
         return signal;
     }
     void configureAnalogBoost() noexcept {

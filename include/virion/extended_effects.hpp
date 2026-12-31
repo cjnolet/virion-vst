@@ -354,9 +354,9 @@ public:
         for(auto& channel:cabinet_)for(auto& filter:channel)filter.reset();
         low_={};distLow_={};chorusLow_={};delayLow_={};characterLow_={};distPrevious_={};rateHeld_={};rateCounter_={};chorusFeedback_={};phaserState_={};phaserPrevious_={};bankLow_={};bankBand_={};bankPole_={};hilbertHistory_={};reverbDamp_={};reverbLast_={};delayPrevious_={delayL_,delayR_};atomizerWrites_=atomizerStart_=0;atomizerPhase_=0;atomizerAnchored_=false;phase_=delayPhase_=ringPhase_=phaserPhase_=0;sample_=0;noise_=0x68127531;activeModules_=0;
     }
-    Stereo processDistortion(Stereo input) {
+    Stereo processDistortion(Stereo input,bool usePortableTransfer=true) {
         const auto& s=settings_;
-        if(!admit(EffectModule::distortion,s.distortionEnabled&&s.distortionType&&s.distortionMix>0))return input;
+        if(!admit(EffectModule::distortion,usePortableTransfer&&s.distortionEnabled&&s.distortionType&&s.distortionMix>0))return input;
         recordWetWork(EffectModule::distortion);
         std::array<double,2> x{{input.left,input.right}};
         for(unsigned c=0;c<2;++c) {
