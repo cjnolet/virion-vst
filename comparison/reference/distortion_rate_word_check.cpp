@@ -1,4 +1,4 @@
-#include "virion/ti2_distortion_rate_graph.hpp"
+#include "virion/ti2_distortion_rate_stream.hpp"
 #include "dsp56kEmu/dsp.h"
 #include <fstream>
 #include <iostream>
@@ -8,7 +8,9 @@ using namespace dsp56k;
 namespace c=virion::ti2::distortion_classic_word;
 namespace r=virion::ti2::distortion_rate_word;
 int main(int argc,char** argv){try{
- if(argc!=4)return 2;
+ if(argc!=4&&argc!=5)return 2;
+ const bool modernMain=argc==5&&std::string(argv[4])=="--modern-main";
+ if(argc==5&&!modernMain)return 2;
  DefaultMemoryValidator validator;Peripherals56362 px;Peripherals56367 py;Memory memory(validator,0x100000,0x100000,0x20000);DSP dsp(memory,&px,&py);
  std::ifstream f(argv[1]);unsigned area,at,w;while(f>>std::hex>>area>>at>>w)memory.set(EMemArea(area),at,w);if(!f.eof())return 2;
  const auto put=[&](EMemArea a,unsigned p,int x){memory.set(a,p,unsigned(x)&0xffffff);};
@@ -37,6 +39,8 @@ int main(int argc,char** argv){try{
 
  unsigned modernAudio=0,modernState=0;
  const auto node=[&](unsigned entry,const std::vector<int>& args){wr(Reg_SR,0);wr(Reg_SP,0);wr(Reg_SC,0);for(unsigned i=0;i<8;++i)wr(EReg(Reg_M0+i),0xffffff);for(unsigned i=0;i<args.size();++i)put(MemArea_X,0x70000+i,args[i]);put(MemArea_X,0x70000+unsigned(args.size()),0x71000);wr(Reg_R3,0x70000);dsp.setPC(entry);unsigned steps=0;while(dsp.getPC().var!=0x71000&&steps++<20000)dsp.execInterpreter();if(dsp.getPC().var!=0x71000)throw std::runtime_error("node timeout");};
+ const int mainUnity=get(MemArea_X,0x1f04),mainReload=get(MemArea_X,0x1fa7),
+     mainTableOffset=get(MemArea_Y,0x16),mainBitUnity=get(MemArea_Y,0x17),mainHigh=get(MemArea_X,0x1e72);
  for(unsigned test=0;test<4096;++test){
   r::ModernControls controls{int(rng()&0x7fffff),int(rng()&0x7fffff)};
   if(test%7==0)controls.increment=0;if(test%11==0)controls.gain=0x7fffff;
@@ -69,15 +73,43 @@ int main(int argc,char** argv){try{
 
  std::array<r::Graph,6> graphs{};constexpr std::array<unsigned,6> selectors{{8,9,10,11,18,19}};
  for(unsigned i=0;i<6;++i)if(!graphs[i].construct(selectors[i]))return 2;
+ std::array<r::ModernStream,2> streams{};
+ for(unsigned i=0;i<2;++i)if(!streams[i].construct(18+i))return 2;
+ unsigned streamWords=0,streamStates=0;
  std::array<std::array<int,2>,6> dryHistory{},wetHistory{};for(auto& row:dryHistory)row.fill(-8388608);wetHistory=dryHistory;
  std::array<std::array<r::RateState,2>,6> rateHistory{};std::array<int,6> countdown{};c::CommonLegacyState actual;
  c::Resources primary;unsigned graphWords=0,graphStates=0;
- for(unsigned test=0;test<6144;++test){
-  const unsigned which=test%6,sel=selectors[which];auto& graph=graphs[which];
+ unsigned initialGraphWords=0,initialGraphStates=0,initialStreamWords=0,initialStreamStates=0,mainProducerWords=0;
+ for(unsigned test=0;test<(modernMain?8192u:6144u);++test){
+  if(test==6144){initialGraphWords=graphWords;initialGraphStates=graphStates;initialStreamWords=streamWords;initialStreamStates=streamStates;}
+  const unsigned which=test<6144?test%6:4+test%2,sel=selectors[which];auto& graph=graphs[which];
   r::GraphVisit visit;visit.mix=test%13==0?0x7fffff:test%17==0?0:word();visit.unity=0x7fffff;visit.legacySelector=sel<18?(test%7?8+(test/6)%4:0):0;visit.legacy={word(),int(rng()&0x7fffff)};visit.legacyRateScale=0x7fffff;visit.actualLegacyHistory=actual;visit.drive=test%11?0x400000:0;visit.reload=test%19?128:0;visit.bitLimit=0x7fffff;visit.bitUnity=0x7fffff;visit.produced=r::ModernControls{int(rng()&0x7fffff),int(rng()&0x7fffff)};
+  if(test>=6144){
+   const auto expanded=[](unsigned raw){return raw==127?0x7fffff:int(raw*65536);};
+   visit.unity=mainUnity;visit.reload=mainReload;visit.bitUnity=mainBitUnity;visit.tableOffset=mainTableOffset;
+   visit.rate=controlResources->firstOrder.rateWords[1];visit.cutoffHigh=mainHigh;
+   visit.drive=int((test/2)%128)*65536;visit.smoothing=expanded(((test/256)*17+(test/2)*29)%128);visit.mix=expanded((test*13)%128);
+   node(0x5b8ab,{0x56521,0x1fa8});visit.bitLimit=get(MemArea_X,0x1fa8);
+   check("modern MAIN offset",visit.bitLimit,get(MemArea_X,0x56521),test,0);
+   visit.produced=r::modernControls(*resources,*controlResources,sel,visit.drive,visit.smoothing,visit.tableOffset,visit.rate,visit.cutoffHigh,visit.bitUnity);
+   if(!visit.produced)throw std::runtime_error("modern MAIN native controls");
+   put(MemArea_Y,0x16,visit.tableOffset);put(MemArea_Y,0x43,visit.rate);put(MemArea_Y,0x17,visit.bitUnity);put(MemArea_X,0x74000,visit.drive);put(MemArea_X,0x74001,visit.smoothing);
+   if(sel==18){put(MemArea_X,0x74002,controlResources->highcutLow);put(MemArea_X,0x74003,visit.cutoffHigh);node(0x5ba12,{0x74000,0x74002,0x74003,0x74004});node(0x59234,{0x74004,0x74005});}
+   else node(0x5ba4c,{0x74000,0x5c10d,0x74005});
+   node(0x5ba4c,{0x74001,0x590a0,0x74006});
+   check("modern MAIN increment",get(MemArea_X,0x74005),visit.produced->increment,test,0);
+   check("modern MAIN smoothing",get(MemArea_X,0x74006),visit.produced->gain,test,0);mainProducerWords+=2;
+  }
   std::array<std::array<int,64>,2> expected{};
   for(unsigned ch=0;ch<2;++ch)for(unsigned i=0;i<66;++i){const int v=test%23?word():0;put(MemArea_X,0x72000+512*ch+i,v);if(i<64)expected[ch][i]=v;}
+  const auto streamInput=expected;
   if(!graph.process(*resources,*controlResources,primary,nullptr,visit,expected))throw std::runtime_error("native complete graph");
+  if(sel>=18){
+   auto& stream=streams[sel-18];if(!stream.begin(visit))throw std::runtime_error("native stream begin");
+   for(unsigned i=0;i<64;++i){const auto output=stream.step(*controlResources,{streamInput[0][i],streamInput[1][i]});if(!output)throw std::runtime_error("native stream step");for(unsigned ch=0;ch<2;++ch){check("stream graph output",(*output)[ch],expected[ch][i],test,i);++streamWords;}}
+   check("stream countdown",stream.countdown(),graph.countdown(),test,0);++streamStates;
+   for(unsigned ch=0;ch<2;++ch){check("stream dry history",stream.dryHistory()[ch].previousTarget,graph.dryHistory()[ch].previousTarget,test,ch);check("stream wet history",stream.wetHistory()[ch].previousTarget,graph.wetHistory()[ch].previousTarget,test,ch);const auto a=stream.rateHistory()[ch],b=graph.rateHistory()[ch];check("stream rate phase",a.phase,b.phase,test,ch);check("stream rate current",a.current,b.current,test,ch);check("stream rate previous",a.previous,b.previous,test,ch);streamStates+=5;}
+  }
   put(MemArea_Y,0x22,64);put(MemArea_Y,0x26,31);put(MemArea_Y,0x27,0);put(MemArea_Y,0x24,63);put(MemArea_Y,0x20,6);
   const bool mixed=visit.mix<0x7ffff0;
   if(mixed){put(MemArea_X,0x74100,visit.mix);put(MemArea_X,0x74101,visit.unity);node(0x5bbcc,{0x74100,0x74101,0x73000,0x73001});for(unsigned ch=0;ch<2;++ch){node(0x5af5f,{0x73000,int(0x72000+512*ch),int(0x72400+512*ch),dryHistory[which][ch]});dryHistory[which][ch]=get(MemArea_X,0x70003);}}
@@ -98,7 +130,12 @@ int main(int argc,char** argv){try{
   if(mixed)for(unsigned ch=0;ch<2;++ch){node(0x5aff2,{0x73001,int(0x72000+512*ch),int(0x72400+512*ch),int(0x72000+512*ch),wetHistory[which][ch]});wetHistory[which][ch]=get(MemArea_X,0x70004);}
   for(unsigned ch=0;ch<2;++ch){check("graph dry history",dryHistory[which][ch],graph.dryHistory()[ch].previousTarget,test,ch);check("graph wet history",wetHistory[which][ch],graph.wetHistory()[ch].previousTarget,test,ch);graphStates+=2;for(unsigned i=0;i<64;++i){check("graph audio",get(MemArea_X,0x72000+512*ch+i),expected[ch][i],test,i);++graphWords;}}
  }
+ if(modernMain){
+  std::cout<<"PASS modern MAIN appendedVectors=2048 audioWords="<<graphWords-initialGraphWords<<" graphStateWords="<<graphStates-initialGraphStates<<" streamStateWords="<<streamStates-initialStreamStates<<" producerWords="<<mainProducerWords<<" maxError=0\n";
+  graphWords=initialGraphWords;graphStates=initialGraphStates;streamWords=initialStreamWords;streamStates=initialStreamStates;
+ }
  std::cout<<"PASS completeGraphAudioWords="<<graphWords<<" completeGraphStateWords="<<graphStates<<"\n";
+ std::cout<<"PASS modern stream retainedVectors=2048 audioWords="<<streamWords<<" stateWords="<<streamStates<<" maxError=0\n";
  std::cout<<"PASS modernProducerWords="<<producerWords<<"\n";
  std::cout<<"PASS modernAudioWords="<<modernAudio<<" modernStateWords="<<modernState<<"\n";
  std::cout<<"PASS original56C52 contexts=4096 audioWords="<<audio<<" stateWords="<<state<<" controlWords="<<controls<<" maxError=0\n";

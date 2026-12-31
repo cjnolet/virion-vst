@@ -8,6 +8,7 @@
 #include "ti2_classic_chorus.hpp"
 #include "ti2_distortion.hpp"
 #include "ti2_distortion_common_runtime.hpp"
+#include "ti2_distortion_rate_runtime.hpp"
 #include "ti2_equalizer_controls.hpp"
 #include "ti2_phaser_runtime.hpp"
 #include "ti2_equalizer_runtime.hpp"
@@ -70,6 +71,16 @@ public:
     }
     bool ti2CommonDistortionStarted()const noexcept{return nativeCommonDistortion_.started();}
     const ti2::distortion_classic_word::CommonRuntime& ti2CommonDistortionRuntime()const noexcept{return nativeCommonDistortion_;}
+    bool setTI2ModernReducerTables(const ti2::distortion_rate_word::ModernTables* tables) {
+        return nativeModernReducers_.setTables(tables);
+    }
+    const ti2::distortion_rate_word::ModernTables* ti2ModernReducerTables()const noexcept {
+        return nativeModernReducers_.tables();
+    }
+    bool supportsTI2ModernReducers(const EffectsSettings& settings)const noexcept {
+        return nativeModernReducers_.supports(settings,researchModels_);
+    }
+    bool ti2ModernReducersStarted()const noexcept{return nativeModernReducers_.started();}
     void setTI2PhaserTables(const ti2_phaser::words::Tables* tables) noexcept {
         phaser_.setTables(tables);
         phaser_.setBase(baseSettings_,expanded_,researchModels_);
@@ -168,6 +179,7 @@ public:
         character_.prepare(rate_);
         tiDistortion_.prepare(rate_);
         nativeCommonDistortion_.prepare(rate_);
+        nativeModernReducers_.prepare(rate_);
         phaser_.prepare(rate_);
         equalizer_.prepare(rate_);
         nativeCharacter_.prepare(rate_);
@@ -227,6 +239,8 @@ public:
         const auto effective = modulatedSettings();
         nativeCommonDistortion_.setBase(baseSettings_,researchModels_);
         nativeCommonDistortion_.setMatrix(matrixOffsets_);
+        nativeModernReducers_.setBase(baseSettings_,researchModels_);
+        nativeModernReducers_.setMatrix(matrixOffsets_);
         phaser_.setBase(baseSettings_,expanded_,researchModels_);
         phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0);
         equalizer_.setBase(baseSettings_,researchModels_);
@@ -247,14 +261,8 @@ public:
             baseSettings_.ti2CharacterRawValid?20.*std::pow(50.,baseSettings_.ti2CharacterTuneRaw/127.):baseSettings_.characterTuneHz);
         setLegacyControls(effective, immediate);
     }
-    bool distortionBeforePatchVolume(bool hasMatrixEffectRoutes, bool hasDistortionMixRoute) const noexcept {
-        if(nativeCommonDistortion_.selected())return true;
-        // The imported modern Bit Reducer runs before Patch Volume. Only a
-        // Distortion Mix route can wake the insert when its authored Mix is zero.
-        // The existing fallback transfer is independent of this bus ordering.
-        if (importedTI_ && !expanded_ && !researchModels_ && baseSettings_.distortionType == 19)
-            return baseSettings_.distortionEnabled &&
-                (hasDistortionMixRoute || !controls_[distortionMix].settledAt(0.0));
+    bool distortionBeforePatchVolume(bool hasMatrixEffectRoutes, bool /*hasDistortionMixRoute*/) const noexcept {
+        if(nativeDistortionSelected())return true;
         return baseSettings_.distortionEnabled && tiDistortion_.volumeFollowsShaper() &&
             (hasMatrixEffectRoutes || !controls_[distortionMix].settledAt(0.0));
     }
@@ -375,6 +383,7 @@ public:
         nativeCharacter_.reset();character_.reset();
         tiDistortion_.reset();
         nativeCommonDistortion_.reset();
+        nativeModernReducers_.reset();
         phaser_.reset();
         equalizer_.reset();
         room_.reset();
@@ -432,6 +441,7 @@ private:
     void applyMatrixModulation(bool immediate) {
         const auto effective = modulatedSettings();
         nativeCommonDistortion_.setMatrix(matrixOffsets_);
+        nativeModernReducers_.setMatrix(matrixOffsets_);
         phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0);
         equalizer_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & eqModule)!=0);
         extended_.setModulatedSettings(equalizerSettings(effective,rate_,importedTI_&&!expanded_));
@@ -540,9 +550,10 @@ private:
         if(nativeCharacter_.requiresOriginalProcessing() &&
            !nativeCharacter_.supports(baseSettings_))return {};
         if(!nativeCommonDistortion_.supports(baseSettings_,researchModels_))return {};
+        if(!nativeModernReducers_.supports(baseSettings_,researchModels_))return {};
         if(expanded_) {
             const bool originalInserts=importedTI_&&!researchModels_;
-            return extended_.process((originalInserts||nativeCommonDistortion_.selected())?input:busHighpass(input),
+            return extended_.process((originalInserts||nativeDistortionSelected())?input:busHighpass(input),
                 [this,&busHighpass,originalInserts](Stereo signal) {
                     return processExpandedInserts(signal,busHighpass,originalInserts);
                 },
@@ -555,15 +566,15 @@ private:
                     if(!phaser_.requiresOriginalProcessing())return signal;
                     return processRecoveredPhaser(signal);
                 },originalInserts,originalInserts&&legacySendCurve_,
-                [this](Stereo signal){return processNativeCharacter(signal);},nativeCommonDistortion_.selected());
+                [this](Stereo signal){return processNativeCharacter(signal);},nativeDistortionSelected());
         }
 
         std::array<double, controlCount> c{};
         for (std::size_t i = 0; i < c.size(); ++i) c[i] = controls_[i].next();
         const auto distortionType = baseSettings_.distortionType;
-        const bool nativeCommon=nativeCommonDistortion_.selected();
-        // Native common graphs own their original Mix0 and cooldown gates.
-        const bool distortion = admit(EffectModule::distortion,nativeCommon || (baseSettings_.distortionEnabled &&
+        const bool nativeDistortion=nativeDistortionSelected();
+        // Native graphs own their original Mix0 and cooldown gates.
+        const bool distortion = admit(EffectModule::distortion,nativeDistortion || (baseSettings_.distortionEnabled &&
             distortionType && c[distortionMix] > 0.0));
         const bool equalizer=equalizerAdmitted();
         const bool activeEqualizer=baseSettings_.ti2EqualizerRawValid?
@@ -586,18 +597,17 @@ private:
         const bool rateBeforeHighpass = distortion&&tiDistortion_.oldRateReducer() && !shifterBeforeOldRate &&
             !staticEqualizer_ && (!equalizerRouted() ||
                                   (importedTI_ && !researchModels_ && !activeEqualizer));
-        if(distortion&&!nativeCommon)recordWetWork(EffectModule::distortion);
+        if(distortion&&!nativeDistortion)recordWetWork(EffectModule::distortion);
         Stereo result;
-        if(nativeCommon) {
+        if(nativeDistortion) {
             // Standard MAIN prefix: Filter Bank -> Distortion -> EQ -> HP.
             // Source/voice and the other FX algorithms retain their own
             // qualification; no empirical modernBusScale enters this join.
             if(carrierBank || extended_.usesTIVariSlope() || (legacyModules_ & filterBankModule))
                 input=extended_.processTIFilterBank(input);
-            const auto native=nativeCommonDistortion_.process(input);
+            const auto native=processNativeDistortion(input);
             if(!native)return {};
             result=*native;
-            if(nativeCommonDistortion_.wetWork())recordWetWork(EffectModule::distortion);
             if(equalizer)result=processEqualizer(result);
             result=busHighpass(result);
         } else {
@@ -625,10 +635,10 @@ private:
             result.left *= postDistortionGain;
             result.right *= postDistortionGain;
         }
-        if(!nativeCommon && (carrierBank || extended_.usesTIVariSlope() || researchModels_ || (legacyModules_ & filterBankModule)))
+        if(!nativeDistortion && (carrierBank || extended_.usesTIVariSlope() || researchModels_ || (legacyModules_ & filterBankModule)))
             result=extended_.processTIFilterBank(result);
         if (shifterBeforeOldRate) result = processTIDistortion(result, c[drive], c[distortionMix]);
-        if(!nativeCommon && equalizerAfterCarrier)result=processEqualizer(result);
+        if(!nativeDistortion && equalizerAfterCarrier)result=processEqualizer(result);
 #ifdef VIRION_PRESET_FEATURE_AUDIT
         if(result.left!=0.0 || result.right!=0.0)++presetChorusNonzeroInputs_;
 #endif
@@ -809,16 +819,25 @@ private:
         if(output&&nativeCharacter_.wetWork())recordWetWork(EffectModule::character);
         return output?*output:Stereo{};
     }
-    static bool neutralReducerControls(unsigned type,double drive) noexcept {
-        return drive==1.&&(type==18||type==19);
+    bool nativeDistortionSelected()const noexcept {
+        return nativeCommonDistortion_.selected()||nativeModernReducers_.selected();
+    }
+    std::optional<Stereo> processNativeDistortion(Stereo input) {
+        if(nativeModernReducers_.selected()) {
+            const auto result=nativeModernReducers_.process(input);
+            if(result&&nativeModernReducers_.wetWork())recordWetWork(EffectModule::distortion);
+            return result;
+        }
+        const auto result=nativeCommonDistortion_.process(input);
+        if(result&&nativeCommonDistortion_.wetWork())recordWetWork(EffectModule::distortion);
+        return result;
     }
     Stereo processFallbackDistortion(Stereo input,double drive,double mix,unsigned type) {
-        if(neutralReducerControls(type,drive))return input;
         if(!normalizationValid_ || normalizationDrive_!=drive ||
            std::signbit(normalizationDrive_)!=std::signbit(drive)) {
             normalizationDrive_=drive;normalization_=std::tanh(drive);normalizationValid_=true;
         }
-        const auto weight=importedTI_ && !researchModels_ && (type==6||type==18)
+        const auto weight=importedTI_ && !researchModels_ && type==6
             ? ti2::LegacyDistortion::mixWeight(mix) : mix;
         return {blend(input.left,std::tanh(drive*input.left)/normalization_,weight),
                 blend(input.right,std::tanh(drive*input.right)/normalization_,weight)};
@@ -826,12 +845,11 @@ private:
     template<class BusHighpass>
     std::optional<Stereo> processExpandedInserts(Stereo input,BusHighpass& busHighpass,bool originalInserts) {
         const auto& fx=extended_.settings();
-        if(nativeCommonDistortion_.selected()) {
+        if(nativeDistortionSelected()) {
             // Expanded orchestration moved Filter Bank ahead of this callback.
             // The native graph owns Mix0, cooldown and64-word control sampling.
-            const auto native=nativeCommonDistortion_.process(input);
+            const auto native=processNativeDistortion(input);
             if(!native)return {};
-            if(nativeCommonDistortion_.wetWork())recordWetWork(EffectModule::distortion);
             const auto equalized=baseSettings_.ti2EqualizerRawValid?processRecoveredEqualizer(*native):
                 std::optional<Stereo>{extended_.processTIEqualizer(*native)};
             return equalized?std::optional<Stereo>{busHighpass(*equalized)}:std::nullopt;
@@ -855,8 +873,7 @@ private:
                 processFallbackDistortion(*signal,fx.drive,fx.distortionMix,fx.distortionType);
         }
         if(eqBeforeHighpass||distortionBeforeHighpass)*signal=busHighpass(*signal);
-        if(!originalInserts)signal=extended_.processDistortion(*signal,!hasTITransfer&&
-            !neutralReducerControls(fx.distortionType,fx.drive));
+        if(!originalInserts)signal=extended_.processDistortion(*signal,!hasTITransfer);
         return signal;
     }
     void configureAnalogBoost() noexcept {
@@ -937,6 +954,7 @@ private:
     ExtendedEffects extended_;
     ti2::LegacyDistortion tiDistortion_;
     ti2::distortion_classic_word::CommonRuntime nativeCommonDistortion_;
+    ti2::distortion_rate_word::ModernRuntime nativeModernReducers_;
     ti2::AnalogBoost analogBoost_;
     ti2::character::Bus nativeCharacter_;
     ti2::character::Effect character_;

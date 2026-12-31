@@ -56,6 +56,7 @@ Run these commands from the repository root.
   --ti2-phaser /path/to/ti2-phaser.bin \
   --ti2-equalizer /path/to/ti2-equalizer.bin \
   --ti2-distortion-common /path/to/ti2-distortion-common.bin \
+  --ti2-distortion-rate /path/to/ti2-distortion-rate.bin \
   --ti2-character /path/to/ti2-character.bin
 ```
 
@@ -72,6 +73,13 @@ conversion when needed. Missing data rejects these selectors instead of using
 an approximation. Extract it locally with
 `research/extract_distortion_common_resource.py`; see the
 [native playback contract](research/ti2-native-common-distortion-playback.md).
+
+Modern Rate Reducer and Bit Reducer require the private
+`ti2-distortion-rate.bin` resource at a48kHz Engine rate. Extract it using
+`research/extract_distortion_rate_resource.py`; the CLI and MPC builder accept
+`--ti2-distortion-rate FILE`. Both wrappers load the same Content filename and
+use host-rate conversion as needed. Missing data rejects these selectors. See
+the [modern reducer contract](research/ti2-native-modern-reducer-playback.md).
 
 Native Phaser editors use original raw212–218. Wet Phaser playback and possible
 Mix receivers require the private v2 Phaser resource at a 48 kHz engine rate;
@@ -105,6 +113,11 @@ Missing resources, unsupported rates and the research profile reject playback.
 Original selector/program ownership and scheduling remain unqualified. See the
 [Character contract](research/ti2-character-integration.md) and the earlier
 [Analog Boost contract](research/ti2-analog-boost-integration.md).
+`research/extract_character_runtime.py` accepts either its existing authenticated
+decoded command words or `--firmware /private/path/TI.bin`, with the same
+`--fixed-44100` and `--fixed-48000` original coefficient banks. Both input paths
+produce the same complete bundle; the firmware route avoids retaining a decoded
+command dump solely for packaging.
 
 ```sh
 .venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk \

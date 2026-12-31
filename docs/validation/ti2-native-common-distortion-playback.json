@@ -118,7 +118,8 @@
             "sha256": "f06f020e052fdfe6de10fce4c7df29519cbb81e5da9b8ef8a76ec58d07d36e37",
             "emulator_faults": 0,
             "mmu_mappings": 1
-          }
+          },
+          "superseded_by_corrected_reference_qualification": true
         },
         {
           "name": "ti2_distortion_common_runtime-test",
@@ -469,5 +470,254 @@
         "seconds": 622.3670328750159
       }
     ]
-  }
+  },
+  "reference_erratum": {
+    "affected_checkpoint": "527d2791",
+    "incorrect_entry": "5B8A5 is a descriptor, not the executable copy body.",
+    "correct_entry": "5B8AB, authenticated from descriptor5B8A5",
+    "status": "Requalified with actual copy-body entry5B8AB in optimized and UBSan builds, no DEBUG-mode execution and zero faults/word differences. Initial original-test entries remain superseded; native/MPC class-wrapper checks were separate.",
+    "old_original_evidence_retained": true
+  },
+  "corrected_reference_qualification": [
+    {
+      "scope": "Additional common56B80 inner instruction boundaries; explicit resources and controls; no automatic/full-preset claim",
+      "cohort": "scoped-common-playback-12-17-modern-main-v1",
+      "cohort_policy": {
+        "seed": 700070,
+        "frames": 64,
+        "selectors": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "retained_vectors_per_selector": 8192,
+        "exact_words": true,
+        "fitted_gain": false,
+        "fitted_delay": false,
+        "broad_rng_unchanged": false,
+        "mutable_wave_required": false
+      },
+      "reference_backend": "matching_FORCE_INTERPRETER",
+      "reference_cache_sha256": "a279305f387fd7d8d4f9b6a85ddeed7efb646e8206a53427a089cec8b780ca2d",
+      "libraries_sha256": {
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "358ea232990ec902627294a159a2fad151cbc4a4318fa774019b4d0c8bb50877",
+        "dsp/dsp56kBase/libdsp56kBase.a": "090cef1cba13990b7c73b4d723cebebd57afbe8100b6ce1e219afca79018e3a4",
+        "dsp/asmjit/libasmjit.a": "ef0345727ea7fc92297b830f461b4b118ca6a42af5bdcf174bb796a77c330337"
+      },
+      "headers_sha256": {
+        "ti2_distortion_common_word.hpp": "61db6fb5d48928843a3428a2545f4167072fa0478b1cf3261cc687d13c9564f8",
+        "ti2_distortion_classic_word.hpp": "d3a901466f18163242fd55a43488889978733f2a542ca42ea49c9ac2e51cdb85",
+        "ti2_distortion_classic_controls.hpp": "75f91fc51691449fb55696cf739209a16bab887b8fc4422f81c450a715d85d26",
+        "ti2_distortion_classic_graph.hpp": "8382c2aabc08c2a83c729ef418736eab6ab7485a702de504f99c1ee778f9727f",
+        "ti2_distortion_common_stream.hpp": "f3386f0028faa20f3cea4cd3f7bfecd25492b04266ab681edb5234d419d79c6d",
+        "ti2_distortion_common_resource.hpp": "d7b4394c656d88859bd46891c7bd1024fd62613594eeaf1d6eb2e55697f8a335",
+        "ti2_distortion_common_runtime.hpp": "9323c7ff92837f2b26bed2a7ec6bf5f39b25d727a3e72d6dc80d6838537dd493",
+        "effects.hpp": "cd2ed8c91742e1ec15462dae43ee1da09a6858ec1cb725f020210191344c20af",
+        "engine.hpp": "980ac1b08919f059b98a6cb7e761ab64dd1336b53bb921e09ce101435cdb7236",
+        "extended_effects.hpp": "4268cdb4cd10f9dfa656b46df6484e8423280c4844dd806b6aa4c3035f196ddc",
+        "ti2_word_output_resources.hpp": "d3f8d4b4f50e1ba49e51c0aeaffe3b3a761a90d885e4f2c8e67b984689f15903",
+        "ti2_word_output_runtime.hpp": "7b474027cfecabd7d90be28b0dc59f91ff5156e6a073e573cbc49eb22469b791",
+        "ti2_word_output_plan.hpp": "3191b9e06398004f3791e7fa0c97c4196e8f09f70467d2b858e01bf2d782d38f"
+      },
+      "source_sha256": "468bcbf8f24684be8eaffa79077364bf5b353757dcfa355d189923764ad8330d",
+      "native_sources_sha256": {
+        "ti2_distortion_common_runtime": "bf3f6e2bd822552e6fa57f760bf40a3ce2f6ac8d190ce83904d74ad774205e77",
+        "ti2_distortion_common_stream": "e45653fd8dc63d7cecef8b6377c45a12378b2f8b99ddbe86325f65a1f48f68f8"
+      },
+      "binary_sha256": "b95359cfb126c3556dc7f26be1914002891af991342b43944af6a046672cc173",
+      "bus_resource_sha256": "12e57fa5a2eeff5e5b571b99e312c329b2e1fd29e5ddca58c9c669e5ab3fc50f",
+      "bus_recipe": {
+        "scope": "Standard modern MAIN5654E, 48kHz native adapter, selectors12..17; no mutable wave data",
+        "offset_source": 353569,
+        "offset_copy_node": 353587,
+        "offset_copy_descriptor": 374949,
+        "offset_copy_entry": 374955,
+        "offset_target": 8104,
+        "globals_sources": [
+          7940,
+          353569,
+          23,
+          8103
+        ],
+        "common_recipe": {
+          "selectors": [
+            5,
+            6,
+            7,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "common_body": 355200,
+          "wave_aperture": [
+            262210,
+            262467
+          ],
+          "folding_aperture": [
+            376660,
+            377177
+          ],
+          "wave_scope": "Unavailable without actual memory epoch",
+          "static_scope": "Firmware folding and rectifier tables; actual live observations checked separately"
+        }
+      },
+      "controls_sha256": "cb843fcaf8d29c37e50cea936d84ee1b25bd98f1e032460532391514ed24fbc9",
+      "resource_sha256": "22cc8860f3c52190edf260f333c282a4ca39696885e4d147f47b86f115b5b8a2",
+      "scratch_removed": true,
+      "receipt": "common-distortion-copy-body-corrected-01-ubsan.json",
+      "receipt_sha256": "5558404148c282af09ce3dd5b57bd12017e8c65d6d716aa824b7e9a6ecca3110",
+      "runs": [
+        {
+          "name": "original-test",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS modern MAIN56533 offset producer and ordinary playback control context maxError=0\nPASS scoped common stream selectors12..17 vectors=49152 maxError=0; no mutable wave resources consumed\nPASS common continuous graph audioWords=6291456 stateWords=933888 producerWords=196608 maxError=0\nPASS additional common selectors12\u201317 contexts=32768 controlWords=65536 audioWords=2097152 maxError=0\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "9f18e9cadb133f7f01726fd105322de03e091084b1016ade6fab86c071b40c93",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "debug_mode_notices": 0
+        },
+        {
+          "name": "ti2_distortion_common_runtime-test",
+          "exit": 0,
+          "stdout": "PASS common distortion native playback: exact control carriers, matrix endpoints, 1536 retained vectors, ordinary/expanded before-HP composition, Engine guards/bank resources and no processing allocations; explicit original resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_common_stream-test",
+          "exit": 0,
+          "stdout": "PASS common stream selectors12..17: 12288 retained vectors, 1572864 exact output words, exact histories, copy/reset/retry and zero allocations; explicit original resources\n",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "scope": "Additional common56B80 inner instruction boundaries; explicit resources and controls; no automatic/full-preset claim",
+      "cohort": "scoped-common-playback-12-17-modern-main-v1",
+      "cohort_policy": {
+        "seed": 700070,
+        "frames": 64,
+        "selectors": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "retained_vectors_per_selector": 8192,
+        "exact_words": true,
+        "fitted_gain": false,
+        "fitted_delay": false,
+        "broad_rng_unchanged": false,
+        "mutable_wave_required": false
+      },
+      "reference_backend": "matching_FORCE_INTERPRETER",
+      "reference_cache_sha256": "a279305f387fd7d8d4f9b6a85ddeed7efb646e8206a53427a089cec8b780ca2d",
+      "libraries_sha256": {
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "358ea232990ec902627294a159a2fad151cbc4a4318fa774019b4d0c8bb50877",
+        "dsp/dsp56kBase/libdsp56kBase.a": "090cef1cba13990b7c73b4d723cebebd57afbe8100b6ce1e219afca79018e3a4",
+        "dsp/asmjit/libasmjit.a": "ef0345727ea7fc92297b830f461b4b118ca6a42af5bdcf174bb796a77c330337"
+      },
+      "headers_sha256": {
+        "ti2_distortion_common_word.hpp": "61db6fb5d48928843a3428a2545f4167072fa0478b1cf3261cc687d13c9564f8",
+        "ti2_distortion_classic_word.hpp": "d3a901466f18163242fd55a43488889978733f2a542ca42ea49c9ac2e51cdb85",
+        "ti2_distortion_classic_controls.hpp": "75f91fc51691449fb55696cf739209a16bab887b8fc4422f81c450a715d85d26",
+        "ti2_distortion_classic_graph.hpp": "8382c2aabc08c2a83c729ef418736eab6ab7485a702de504f99c1ee778f9727f",
+        "ti2_distortion_common_stream.hpp": "f3386f0028faa20f3cea4cd3f7bfecd25492b04266ab681edb5234d419d79c6d",
+        "ti2_distortion_common_resource.hpp": "d7b4394c656d88859bd46891c7bd1024fd62613594eeaf1d6eb2e55697f8a335",
+        "ti2_distortion_common_runtime.hpp": "9323c7ff92837f2b26bed2a7ec6bf5f39b25d727a3e72d6dc80d6838537dd493",
+        "effects.hpp": "cd2ed8c91742e1ec15462dae43ee1da09a6858ec1cb725f020210191344c20af",
+        "engine.hpp": "980ac1b08919f059b98a6cb7e761ab64dd1336b53bb921e09ce101435cdb7236",
+        "extended_effects.hpp": "4268cdb4cd10f9dfa656b46df6484e8423280c4844dd806b6aa4c3035f196ddc",
+        "ti2_word_output_resources.hpp": "d3f8d4b4f50e1ba49e51c0aeaffe3b3a761a90d885e4f2c8e67b984689f15903",
+        "ti2_word_output_runtime.hpp": "7b474027cfecabd7d90be28b0dc59f91ff5156e6a073e573cbc49eb22469b791",
+        "ti2_word_output_plan.hpp": "3191b9e06398004f3791e7fa0c97c4196e8f09f70467d2b858e01bf2d782d38f"
+      },
+      "source_sha256": "468bcbf8f24684be8eaffa79077364bf5b353757dcfa355d189923764ad8330d",
+      "native_sources_sha256": {
+        "ti2_distortion_common_runtime": "bf3f6e2bd822552e6fa57f760bf40a3ce2f6ac8d190ce83904d74ad774205e77",
+        "ti2_distortion_common_stream": "e45653fd8dc63d7cecef8b6377c45a12378b2f8b99ddbe86325f65a1f48f68f8"
+      },
+      "binary_sha256": "0b3ff0cc6db699826be1668b5157772b9d8b699e1c5294326a02674743e3dff1",
+      "bus_resource_sha256": "12e57fa5a2eeff5e5b571b99e312c329b2e1fd29e5ddca58c9c669e5ab3fc50f",
+      "bus_recipe": {
+        "scope": "Standard modern MAIN5654E, 48kHz native adapter, selectors12..17; no mutable wave data",
+        "offset_source": 353569,
+        "offset_copy_node": 353587,
+        "offset_copy_descriptor": 374949,
+        "offset_copy_entry": 374955,
+        "offset_target": 8104,
+        "globals_sources": [
+          7940,
+          353569,
+          23,
+          8103
+        ],
+        "common_recipe": {
+          "selectors": [
+            5,
+            6,
+            7,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "common_body": 355200,
+          "wave_aperture": [
+            262210,
+            262467
+          ],
+          "folding_aperture": [
+            376660,
+            377177
+          ],
+          "wave_scope": "Unavailable without actual memory epoch",
+          "static_scope": "Firmware folding and rectifier tables; actual live observations checked separately"
+        }
+      },
+      "controls_sha256": "cb843fcaf8d29c37e50cea936d84ee1b25bd98f1e032460532391514ed24fbc9",
+      "resource_sha256": "22cc8860f3c52190edf260f333c282a4ca39696885e4d147f47b86f115b5b8a2",
+      "scratch_removed": true,
+      "receipt": "common-distortion-copy-body-corrected-02-o2.json",
+      "receipt_sha256": "6bcac7adba41acbf22151dc86c06185abedd8295b6efe35944388fef1e429aeb",
+      "runs": [
+        {
+          "name": "original-test",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS modern MAIN56533 offset producer and ordinary playback control context maxError=0\nPASS scoped common stream selectors12..17 vectors=49152 maxError=0; no mutable wave resources consumed\nPASS common continuous graph audioWords=6291456 stateWords=933888 producerWords=196608 maxError=0\nPASS additional common selectors12\u201317 contexts=32768 controlWords=65536 audioWords=2097152 maxError=0\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "9f18e9cadb133f7f01726fd105322de03e091084b1016ade6fab86c071b40c93",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          },
+          "debug_mode_notices": 0
+        },
+        {
+          "name": "ti2_distortion_common_runtime-test",
+          "exit": 0,
+          "stdout": "PASS common distortion native playback: exact control carriers, matrix endpoints, 1536 retained vectors, ordinary/expanded before-HP composition, Engine guards/bank resources and no processing allocations; explicit original resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_common_stream-test",
+          "exit": 0,
+          "stdout": "PASS common stream selectors12..17: 12288 retained vectors, 1572864 exact output words, exact histories, copy/reset/retry and zero allocations; explicit original resources\n",
+          "stderr": ""
+        }
+      ]
+    }
+  ]
 }

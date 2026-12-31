@@ -13,6 +13,12 @@ the private resource; unsupported configurations reject selection. Original
 program-pool lifetime, wider graph activation and complete-engine fidelity
 remain open.
 
+The [native modern reducer playback](ti2-native-modern-reducer-playback.md)
+also replaces selectors18/19 in ordinary and expanded playback, using the
+original coefficient producers, rate/bit arithmetic, Mix ramps, cooldown and
+64-frame control clock. Their legacy and duplicate portable algorithms are
+deleted. Other distortion families and the wider engine still use substitutes.
+
 The [native graph construction](ti2-native-graph-construction.md),
 [copied-code FX dispatch](ti2-native-relocated-fx.md) and
 [retained compiler admission](ti2-native-compiled-fx.md) now connect actual

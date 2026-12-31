@@ -10,8 +10,8 @@
 #include "ti2_analog.hpp"
 
 namespace virion::ti2 {
-// Remaining legacy approximations. Selectors12..17 have no implementation
-// here: Effects routes them exclusively to the recovered native common graph.
+// Remaining legacy approximations. Selectors12..19 have no implementation
+// here: Effects routes them exclusively to recovered native graphs.
 // Coefficients and shaper nodes are generated here from their control laws.
 class LegacyDistortion {
 public:
@@ -44,13 +44,11 @@ public:
         if(type_==6)reset();
     }
 
-    void configure(unsigned type, double highCutHz, bool ordinaryImported = false, double tone = 0.0, double /*treble*/ = 0.0, double rawQuality = -1.0) {
-        const auto nextQuality=std::clamp(rawQuality,0.,127.);
-        if(nextQuality!=bitQualityRaw_){bitQualityRaw_=nextQuality;lastDrive_=-1.;}
+    void configure(unsigned type, double highCutHz, bool ordinaryImported = false, double tone = 0.0, double /*treble*/ = 0.0, double /*rawQuality*/ = -1.0) {
         const bool waveShaper = type == 6 && ordinaryImported && waveShaperLoaded_ &&
             rate_ == 48000.0;
         const auto next = (type >= 1 && type <= 5) || (type >= 7 && type <= 11) ||
-            ((type == 19 || (type == 18 && rate_==48000.0)) && ordinaryImported && rawQuality>=0.) || type == 20 || type == 21 || type == 22 || type == 23 || type == 24 || type == 25 || waveShaper ? type : 0;
+            type == 20 || type == 21 || type == 22 || type == 23 || type == 24 || type == 25 || waveShaper ? type : 0;
         const bool changedType = next != type_;
         if (changedType) reset();
         type_ = next;
@@ -67,7 +65,7 @@ public:
     bool waveShaper() const noexcept { return type_ == 6; }
     // Original compiled lists place these inserts and their dry/wet blend
     // before the part's output high-pass (P:$1421/$1442).
-    bool precedesOutputHighpass() const noexcept { return type_==18 || type_==19 || type_==20 || type_==21 || type_==22 || type_==23 || type_==24 || type_==25; }
+    bool precedesOutputHighpass() const noexcept { return type_==20 || type_==21 || type_==22 || type_==23 || type_==24 || type_==25; }
     // Patch Volume follows the nonlinear insert for Light/Soft/Medium too.
     bool volumeFollowsShaper() const noexcept { return (type_ >= 1 && type_ <= 4) || modern(); }
 
@@ -84,47 +82,18 @@ public:
         cutState_ = {};
         mintState_ = {};
         pepperState_ = {};
-        modernRatePhase_=0;modernRateStarted_=false;
-        modernRateHeld_={};modernRatePrevious_={};
         held_ = {};
         phase_ = 0;
         for (auto& delay : wetDelay_) delay.reset();
         lastDrive_ = -1.0;
     }
 
+    // Precondition: enabled(). A rejected selector has no legacy transfer.
     std::array<double, 2> process(std::array<double, 2> input, double drive) {
         if (drive != lastDrive_) {
             const auto raw = (drive - 1.0) * (127.0 / 19.0);
             update(raw);
             lastDrive_ = drive;
-        }
-        if(type_==18) {
-            for(auto& sample:input)if(!std::isfinite(sample))sample=0.;
-            if(driveRaw_==0.)return input;
-            // Original part processing starts this clock with the first signal.
-            // Advancing it through an arbitrary silent host preroll changes
-            // the sampled carrier, especially at the slowest Rate settings.
-            // Once started, silence and tails continue the same clock.
-            if(!modernRateStarted_) {
-                if(input[0]==0. && input[1]==0.)return input;
-                modernRateStarted_=true;
-            }
-            const auto advanced=modernRatePhase_+modernRateIncrement_;
-            const bool capture=advanced>=0x800000u;modernRatePhase_=advanced&0x7fffffu;
-            std::array<double,2> output{};
-            for(unsigned channel=0;channel<2;++channel) {
-                if(capture) {
-                    if(bitQualityWord_<0x7f0000)modernRatePrevious_[channel]=modernRateHeld_[channel];
-                    modernRateHeld_[channel]=int32_t(std::clamp(std::floor(input[channel]*modernBusScale_*8388608.),-8388608.,8388607.));
-                }
-                auto word=modernRateHeld_[channel];
-                if(bitQualityWord_<0x7f0000) {
-                    const auto weight=std::clamp(filterFloor(bitQualityWord_*modernRatePhase_,32768),int64_t{-8388608},int64_t{8388607});
-                    word=filterWord(int64_t(modernRatePrevious_[channel])*(int64_t{1}<<24)+2*weight*(int64_t(word)-modernRatePrevious_[channel]));
-                }
-                output[channel]=word/(8388608.*modernBusScale_);
-            }
-            return output;
         }
         if (type_ == 9) {
             const auto out = held_;
@@ -180,7 +149,7 @@ public:
     }
 
 private:
-    bool modern() const noexcept { return type_ == 18 || type_ == 19 || type_ == 20 || type_ == 21 || type_ == 22 || type_ == 23 || type_ == 24 || type_ == 25; }
+    bool modern() const noexcept { return type_ == 20 || type_ == 21 || type_ == 22 || type_ == 23 || type_ == 24 || type_ == 25; }
 
     static const std::array<double,65>& mintCurve() {
         static const auto curve = [] {
@@ -357,20 +326,7 @@ private:
     double processModern(double value,unsigned channel) {
         const auto inputWord=std::clamp(value*modernBusScale_,-1.0,1.0);
         double wet;
-        if(type_==19) {
-            if(driveRaw_==0.)return value;
-            // P:$5C128: the quality-controlled fractional correction and
-            // two mantissa/exponent gains form an unamplified quantizer.
-            const auto sample=int64_t(std::floor(inputWord*8388608.));
-            const auto a=filterFloor(2*sample*bitPre_,int64_t{1}<<bitPreShift_);
-            const auto coarse=filterFloor(a,int64_t{1}<<24);
-            const auto remainder=uint64_t(a)&0xffffffu;
-            const auto correction=std::clamp(filterFloor(2*bitQualityWord_*(int64_t(remainder)-8388608)*256,int64_t{1}<<24),int64_t{-8388608},int64_t{8388607});
-            auto result=filterFloor(2*bitPost_*(8388608+correction),int64_t{1}<<24)+2*bitPost_*coarse;
-            if(bitPostShift_>=0)result*=int64_t{1}<<bitPostShift_;
-            else result=filterFloor(result,int64_t{1}<<(-bitPostShift_));
-            wet=double(filterWord(result))/(8388608.*modernBusScale_);
-        } else if (type_==22) {
+        if (type_==22) {
             const auto input=mintFilter(inputWord,channel,0);
             const auto coordinate=std::min(64.,std::abs(input*preGain_));
             const auto bottom=std::min(63u,static_cast<unsigned>(coordinate));
@@ -426,7 +382,6 @@ private:
         highCutHz_ = hz;
         // The original new reducers bypass this control, including at
         // nonzero Drive. Original h0/h64/h127 buffers are identical.
-        if(type_==18 || type_==19){cutActive_=false;cutState_={};return;}
         const auto position = hz >= 20000.0 ? 127.0 :
             std::clamp(12.7 * std::log2(hz / 20.0), 0.0, 127.0);
         if (modern() || type_ == 6) {
@@ -501,7 +456,6 @@ private:
     }
 
     void update(double raw) {
-        driveRaw_=raw;
         const double q = raw / 128.0;
         if (type_ == 6) {
             const double position = 8.0*q;
@@ -512,43 +466,6 @@ private:
             };
             waveShaperPreWord_=int32_t(std::floor(interpolate(waveShaperPreGain_)));
             waveShaperPostWord_=int32_t(std::floor(.5*interpolate(waveShaperPostGain_)));
-            return;
-        }
-        if(type_==18 || type_==19) {
-            const auto qp=(bitQualityRaw_+std::max(0.,bitQualityRaw_-126.))/4.;
-            const auto qi=std::min(31u,unsigned(qp));const auto qf=qp-qi;
-            const auto qnode=[](unsigned n){return n>=30?8388607LL:std::llround(8388608./std::pow(16.-.5*n,2.));};
-            bitQualityWord_=int64_t(std::floor(qnode(qi)+qf*(qnode(qi+1)-qnode(qi))));
-            if(type_==18) {
-                constexpr int64_t unit=int64_t{1}<<24;
-                const auto pitch=int64_t(std::floor(0x6d0f86-raw*65536.));
-                const auto rateOffset=int64_t(std::llround(0x18b4ec+12.*65536.*std::log2(48000./rate_)));
-                auto coordinate=int64_t{0x2aaaab}*unit+2*int64_t{0x555555}*(pitch+rateOffset);
-                if(coordinate>=int64_t{0x800000}*unit || coordinate< -int64_t{0x800000}*unit)coordinate=int64_t{0x7fffff}*unit;
-                coordinate=filterFloor(coordinate,524288);
-                static const auto tables=[] {FilterTables t;for(unsigned i=0;i<65;++i)t.exponential[i]=int32_t(std::min(8388607LL,std::llround(4194304.*std::exp2(i/64.))));return t;}();
-                modernRateIncrement_=uint32_t(filterWord(analogExpLookup(tables,coordinate,15)));
-                return;
-            }
-            constexpr std::array<double,9> nodes{{0,49,53,57,61,63,65,67,69}};
-            const auto x=std::clamp(raw,0.,127.)/16.;const auto i=std::min(7u,unsigned(x));
-            const auto driveWord=int64_t(std::floor((nodes[i]+(x-i)*(nodes[i+1]-nodes[i]))*65536.));
-            const auto negative=std::min(int64_t{0},int64_t{0x164000}-2*driveWord);
-            const auto e=[&](int64_t argument) {
-                constexpr int64_t unit=int64_t{1}<<24;
-                const auto word=std::clamp(argument,int64_t{-8388608},int64_t{8388607});
-                const auto coordinate=filterFloor(int64_t{0x2aaaab}*unit+2*int64_t{0x555555}*word,262144);
-                const auto exponent=filterFloor(coordinate,unit);
-                const auto fraction=uint64_t(coordinate)&0xffffffu,index=fraction>>18;
-                const auto node=[](uint64_t n){return std::min(int64_t{8388607},int64_t(std::llround(4194304.*std::exp2(double(n)/64.))));};
-                const auto value=node(index)*unit+int64_t(fraction&0x3ffffu)*64*(node(index+1)-node(index));
-                const auto shift=31-int(exponent);
-                const auto quantized=filterFloor(value,int64_t{1}<<shift)*(int64_t{1}<<shift);
-                return std::pair<int64_t,int>{filterFloor(quantized,unit),shift};
-            };
-            const auto pre=e(0x7fffff+negative);
-            const auto post=e(0x7fffff-std::clamp(negative,int64_t{-8388608},int64_t{8388607})-0x780000);
-            bitPre_=pre.first;bitPreShift_=pre.second;bitPost_=post.first;bitPostShift_=20-post.second;
             return;
         }
         if (modern()) {
@@ -623,10 +540,7 @@ private:
     std::array<int32_t,9> waveShaperPreGain_{},waveShaperPostGain_{};
     int32_t waveShaperPreWord_=0,waveShaperPostWord_=0;
     bool waveShaperLoaded_=false,onionToneReady_=false;
-    std::uint32_t modernRatePhase_=0,modernRateIncrement_=0;
-    std::array<int32_t,2> modernRateHeld_{},modernRatePrevious_{};
-    double bitQualityRaw_=127.;int64_t bitQualityWord_=8388607;int64_t bitPre_=0,bitPost_=0;int bitPreShift_=0,bitPostShift_=0;
-    double toneRaw_=64.,driveRaw_=0.,pepperB0_=0.,pepperA1_=0.,pepperA2_=0.;
+    double toneRaw_=64.,pepperB0_=0.,pepperA1_=0.,pepperA2_=0.;
     std::array<std::array<double,4>,2> pepperState_{};
     std::array<double, 23> rateNodes_{};
     std::array<double, 2> previousInput_{}, previousOutput_{}, held_{};
@@ -640,7 +554,6 @@ private:
     static constexpr double digitalInputScale_ = .28;
     static constexpr double bitReducerInputScale_ = 2.0 * digitalInputScale_;
     std::uint32_t phase_ = 0, step_ = cycle_;
-    bool modernRateStarted_=false;
     unsigned type_ = 0;
     double rate_ = 48000.0, highCutHz_ = 20.0, shaperDelay_ = 0.0, rectifierLow_ = 1.0, rectifierHigh_ = 1.0;
     double lastDrive_ = -1.0, b0_ = 0.0, b1_ = 0.0, a1_ = 0.0;

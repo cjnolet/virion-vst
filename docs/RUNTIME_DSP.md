@@ -1199,3 +1199,14 @@ Resources are immutable setup-time copies propagated into voice banks; rendering
 allocates no memory. Its48kHz/64-frame control clock and selector/reset policy
 are explicit adapter contracts, separate from full TI2 owner/pool scheduling.
 See the [playback qualification](research/ti2-native-common-distortion-playback.md).
+
+`distortion_rate_word::ModernStream` and `ModernRuntime` similarly bind the
+original56BD5 reducers18/19 to ordinary/expanded Effects. DSP Lab supplies the
+same signed24 interpolation, integer transfer and gain-ramp primitives used by
+the qualified vector graph. Virion owns coefficient tables, topology, original
+Quality/Drive/Mix coordinates, wide phase within each64-frame vector and the
+48kHz adapter lifecycle. No fitted scale, first-signal clock shortcut, sample
+buffering or processing allocation is added. The native resource is copied at
+setup and propagated to voice banks; rejection never chooses the removed
+legacy or portable reducer. See the
+[modern reducer qualification](research/ti2-native-modern-reducer-playback.md).

@@ -4,6 +4,7 @@
 #include "allocation_probe.hpp"
 #include "ti2_character_effect_fixture.hpp"
 #include "ti2_distortion_common_fixture.hpp"
+#include "ti2_distortion_rate_fixture.hpp"
 #include <cstdlib>
 #include <iostream>
 #include <memory>
@@ -47,10 +48,17 @@ void verifyTICabinetOrder() {
         combined.prepare(rate);
         mint.prepare(rate);
         const bool nativeCommon=ti2::distortion_classic_word::CommonStream::supports(distortionType);
+        const bool nativeReducer=ti2::distortion_rate_word::ModernStream::supports(distortionType);
+        const bool nativeWord=nativeCommon||nativeReducer;
         const auto nativeTables=distortion_native_fixture::commonTables();
+        const auto reducerTables=distortion_native_fixture::modernTables();
         if(nativeCommon) {
             check(combined.setTI2CommonDistortionTables(&nativeTables)&&mint.setTI2CommonDistortionTables(&nativeTables),"native distortion tables bind");
             if(rate!=48000.) {check(!combined.supportsTI2CommonDistortion(settings),"native common distortion rejects unsupported rate");continue;}
+        }
+        if(nativeReducer) {
+            check(combined.setTI2ModernReducerTables(&reducerTables)&&mint.setTI2ModernReducerTables(&reducerTables),"native reducer tables bind");
+            if(rate!=48000.) {check(!combined.supportsTI2ModernReducers(settings),"native reducer rejects unsupported rate");continue;}
         }
         cabinet.prepare(rate);
         combined.setSettings(settings,120.,true,true);
@@ -72,6 +80,7 @@ void verifyTICabinetOrder() {
                   "TI Cabinet filters the selected distortion output with independent channels");
             differs|=actual.left!=distorted.left;
         }
+        if(!differs)std::cerr<<"Cabinet null selector="<<distortionType<<" rate="<<rate<<'\n';
         check(differs,"Cabinet is audible with each qualified distortion selector");
 
         auto cabinetOnly=settings;
@@ -84,15 +93,17 @@ void verifyTICabinetOrder() {
         mint.reset();
         differs=false;
         ti2::distortion_classic_word::CommonRuntime nativeDry;
-        if(nativeCommon) {
+        ti2::distortion_rate_word::ModernRuntime reducerDry;
+        if(nativeWord) {
             nativeDry.prepare(rate);check(nativeDry.setTables(&nativeTables),"native dry reference binds");nativeDry.setBase(dryMint,false);cabinet.reset();
+            reducerDry.prepare(rate);check(reducerDry.setTables(&reducerTables),"native reducer dry reference binds");reducerDry.setBase(dryMint,false);
         }
         for (unsigned frame=0; frame<1024; ++frame) {
             const Stereo input{frame==0?.1:0.,frame==40?-.07:0.};
             const auto off=combined.process(input);
             const auto zeroMix=mint.process(input);
-            if(nativeCommon) {
-                const auto wordDry=nativeDry.process(input);check(bool(wordDry),"native Mix0 reference runs");
+            if(nativeWord) {
+                const auto wordDry=nativeCommon?nativeDry.process(input):reducerDry.process(input);check(bool(wordDry),"native Mix0 reference runs");
                 const auto expected=cabinet.process(*wordDry);
                 check(expected.left==zeroMix.left&&expected.right==zeroMix.right,"Cabinet consumes native Mix0 word output");
             } else check(off.left==zeroMix.left && off.right==zeroMix.right,
@@ -521,6 +532,8 @@ void verifyLegacyTIDistortion() {
     dryReference.prepare(48000);
     const auto nativeTables=distortion_native_fixture::commonTables();
     check(fx.setTI2CommonDistortionTables(&nativeTables)&&dryReference.setTI2CommonDistortionTables(&nativeTables),"modern distortion resource binds");
+    const auto reducerTables=distortion_native_fixture::modernTables();
+    check(fx.setTI2ModernReducerTables(&reducerTables)&&dryReference.setTI2ModernReducerTables(&reducerTables),"modern reducer resources bind");
     auto settings = dry();
     settings.expanded = false;
     settings.distortionType = 11;
@@ -656,48 +669,44 @@ void verifyMintOverdrive() {
 }
 
 void verifyZeroDriveReducers() {
-    for(const double rate:{44100.,48000.,96000.})for(const auto type:{18u,19u}) {
-        for(const double mix:{.2,1.}) {
-            auto settings=dry();settings.expanded=false;settings.distortionType=type;
-            settings.distortionMix=mix;settings.drive=1.;settings.distortionHighCutHz=300.;
-            Effects imported,native;imported.prepare(rate);native.prepare(rate);
-            imported.setSettings(settings,120.,true,true);native.setSettings(settings,120.,true,false);
-            for(unsigned i=0;i<4096;++i) {
-                const Stereo input{1.2*std::sin(2*pi*117*i/rate),-.6*std::sin(2*pi*499*i/rate)};
-                const auto actual=imported.process(input),authored=native.process(input);
-                check(actual.left==input.left && actual.right==input.right,
-                      "new TI reducers at raw Drive zero preserve the exact dry input");
-                check(authored.left==input.left && authored.right==input.right,
-                      "the neutral new reducers bypass authored patches too");
-            }
+    const auto tables=distortion_native_fixture::modernTables();
+    for(double rate:{44100.,48000.,96000.})for(unsigned type:{18u,19u})for(double mix:{.2,1.}) {
+        auto settings=dry();settings.expanded=false;settings.distortionType=type;
+        settings.distortionMix=mix;settings.drive=1.;settings.distortionHighCutHz=300.;
+        Effects imported,authored;imported.prepare(rate);authored.prepare(rate);
+        check(imported.setTI2ModernReducerTables(&tables)&&authored.setTI2ModernReducerTables(&tables),"reducer resources bind");
+        if(rate!=48000.) {check(!imported.supportsTI2ModernReducers(settings),"reducer rejects unsupported Engine rate");continue;}
+        imported.setSettings(settings,120.,true,true);authored.setSettings(settings,120.,true,false);
+        ti2::distortion_rate_word::ModernRuntime reference;reference.prepare(rate);
+        check(reference.setTables(&tables),"reducer word reference binds");reference.setBase(settings,false);
+        for(unsigned i=0;i<4096;++i) {
+            const Stereo input{1.2*std::sin(2*pi*117*i/rate),-.6*std::sin(2*pi*499*i/rate)};
+            const auto actual=imported.process(input),native=authored.process(input);const auto expected=reference.process(input);
+            check(expected&&actual.left==expected->left&&actual.right==expected->right&&actual.left==native.left&&actual.right==native.right,
+                  "zero Drive reducers visit the original signed-word Mix graph");
         }
     }
 }
 
 void verifyOriginalBitReducer() {
-    using virion::ti2::LegacyDistortion;
+    const auto tables=distortion_native_fixture::modernTables();
     for(double rate:{44100.,48000.,96000.}) {
-        std::array<LegacyDistortion,3> effects;
+        ti2::LegacyDistortion removed;removed.prepare(rate);removed.configure(19,20.,true,0.,0.,127.);
+        check(!removed.enabled(),"no legacy Bit Reducer substitute remains");
+        std::array<ti2::distortion_rate_word::ModernRuntime,3> effects;
         for(unsigned i=0;i<effects.size();++i) {
-            effects[i].prepare(rate);effects[i].configure(19,i==0?20.:i==1?500.:20000.,true,0.,0.,127.);
-            check(effects[i].enabled() && effects[i].volumeFollowsShaper() && effects[i].precedesOutputHighpass(),
-                  "lossless imported Quality admits the new Bit Reducer in its original order");
+            effects[i].prepare(rate);check(effects[i].setTables(&tables),"Bit Reducer tables bind");
+            auto settings=dry();settings.distortionType=19;settings.distortionMix=1.;settings.drive=20.;
+            settings.distortionHighCutHz=i==0?20.:i==1?500.:20000.;effects[i].setBase(settings,false);
+            check(effects[i].supports(settings,false)==(rate==48000.),"Bit Reducer rate admission");
         }
+        if(rate!=48000.)continue;
         for(unsigned i=0;i<4096;++i) {
-            const std::array<double,2> input{{.12*std::sin(2*pi*173*i/rate),-.07*std::cos(2*pi*349*i/rate)}};
-            const auto output=effects[0].process(input,20.);
-            check(output==effects[1].process(input,20.) && output==effects[2].process(input,20.),
-                  "new Bit Reducer ignores High Cut at nonzero Drive");
-            check(std::abs(output[0])<.2 && std::abs(output[1])<.2,"the reducer does not apply generic tanh amplification");
-            check(effects[0].process(input,1.)==input,"zero Drive is an exact dry null");
+            const Stereo input{.12*std::sin(2*pi*173*i/rate),-.07*std::cos(2*pi*349*i/rate)};
+            const auto a=effects[0].process(input),b=effects[1].process(input),c=effects[2].process(input);
+            check(a&&b&&c&&a->left==b->left&&a->right==b->right&&a->left==c->left&&a->right==c->right,
+                  "native Bit Reducer ignores High Cut");
         }
-        LegacyDistortion fresh;fresh.prepare(rate);fresh.configure(19,20.,true,0.,0.,64.);
-        effects[0].configure(19,20.,true,0.,0.,64.);
-        check(effects[0].process({.03,-.04},10.)==fresh.process({.03,-.04},10.),
-              "Quality edits invalidate the prepared quantizer coefficients");
-        LegacyDistortion native,old;native.prepare(rate);old.prepare(rate);
-        native.configure(19,20.,false,0.,0.,127.);old.configure(19,20.,true);
-        check(!native.enabled() && !old.enabled(),"native and old states retain their existing policy without invented Quality");
     }
 }
 
@@ -735,53 +744,40 @@ void verifyNeutralZeroDriveFolds() {
 }
 
 void verifyOriginalRateReducerClock() {
-    using ti2::LegacyDistortion;
-    for (const auto quality : {0.,64.,127.}) for (const auto rawDrive : {64.,127.}) {
-        std::array<LegacyDistortion,3> effects;
-        for (unsigned i=0;i<effects.size();++i) {
-            effects[i].prepare(48000.);
-            effects[i].configure(18,i==0?20.:i==1?500.:20000.,true,0.,0.,quality);
-            check(effects[i].enabled() && effects[i].volumeFollowsShaper() && effects[i].precedesOutputHighpass(),
-                  "qualified imported Rate Reducer precedes the output filter and Patch Volume");
+    const auto tables=distortion_native_fixture::modernTables();
+    for(unsigned quality:{0u,64u,127u})for(unsigned rawDrive:{64u,127u}) {
+        std::array<ti2::distortion_rate_word::ModernRuntime,3> effects;
+        for(unsigned i=0;i<effects.size();++i) {
+            effects[i].prepare(48000);check(effects[i].setTables(&tables),"Rate Reducer tables bind");
+            auto settings=dry();settings.distortionType=18;settings.drive=1.+19.*rawDrive/127.;settings.distortionMix=1.;
+            settings.ti2DistortionQualityValid=true;settings.ti2DistortionQualityRaw=std::uint8_t(quality);
+            settings.distortionHighCutHz=i==0?20.:i==1?500.:20000.;effects[i].setBase(settings,false);
         }
-        for (unsigned i=0;i<65536;++i)
-            check(effects[1].process({0.,0.},1.+19.*rawDrive/127.)==std::array<double,2>{0.,0.},
-                  "silent preroll does not start the Rate Reducer clock");
+        auto prerollReference=effects[1];
+        for(unsigned i=0;i<65536;++i) {
+            const auto a=effects[1].process({0,0}),b=prerollReference.process({0,0});
+            check(a&&b&&a->left==0&&a->right==0&&a->left==b->left&&a->right==b->right,"silent vectors visit the original reducer state");
+        }
         bool audible=false;
-        for (unsigned i=0;i<8192;++i) {
-            const std::array<double,2> input{{.07+.04*std::sin(2*pi*173*i/48000.),0.}};
-            const auto output=effects[0].process(input,1.+19.*rawDrive/127.);
-            check(output==effects[1].process(input,1.+19.*rawDrive/127.) &&
-                  output==effects[2].process(input,1.+19.*rawDrive/127.),
-                  "Rate Reducer clock is independent of preroll and ignores High Cut");
-            check(output[1]==0. && std::abs(output[0])<=.111,
-                  "Rate Reducer keeps a silent channel and does not amplify held samples");
-            audible|=output[0]!=0.;
+        for(unsigned i=0;i<8192;++i) {
+            const Stereo input{.07+.04*std::sin(2*pi*173*i/48000.),0};
+            const auto a=effects[0].process(input),b=effects[1].process(input),c=effects[2].process(input),d=prerollReference.process(input);
+            check(a&&b&&c&&d&&a->left==c->left&&a->right==c->right&&b->left==d->left&&b->right==d->right,
+                  "Rate Reducer ignores High Cut and preserves its actual preroll history");
+            check(a->right==0&&std::abs(a->left)<=.111,"Rate Reducer preserves a silent channel and bounded held samples");audible|=a->left!=0;
         }
-        check(audible,"slow Rate Reducer eventually captures its input");
-        for (auto& effect:effects)effect.reset();
-        for (unsigned i=0;i<4096;++i)
-            check(effects[0].process({0.,0.},1.+19.*rawDrive/127.)==std::array<double,2>{0.,0.},
-                  "Rate Reducer reset removes held and interpolated history");
-        for (unsigned i=0;i<4096;++i) {
-            const auto output=effects[0].process({std::numeric_limits<double>::quiet_NaN(),
-                                                  std::numeric_limits<double>::infinity()},20.);
-            check(output==std::array<double,2>{0.,0.},"Rate Reducer sanitizes inputs before word conversion");
+        check(audible,"Rate Reducer captures input");
+        effects[0].reset();
+        for(unsigned i=0;i<4096;++i) {
+            const auto output=effects[0].process({std::numeric_limits<double>::quiet_NaN(),std::numeric_limits<double>::infinity()});
+            check(output&&output->left==0&&output->right==0,"reset clears reducer history; bus conversion contains nonfinite inputs");
         }
     }
-    for (double rate:{44100.,96000.}) {
-        LegacyDistortion effect;effect.prepare(rate);effect.configure(18,20.,true,0.,0.,127.);
-        check(!effect.enabled(),"unqualified sample rates retain the previous reducer fallback");
-    }
-    LegacyDistortion native,old;
-    native.prepare(48000.);old.prepare(48000.);
-    native.configure(18,20.,false,0.,0.,127.);old.configure(18,20.,true);
-    check(!native.enabled() && !old.enabled(),"Rate Reducer requires original Quality metadata");
 }
 
 void verifyOverdriveOutputHighpassOrder() {
     for(const double rate:{44100.,48000.,96000.})for(const auto type:{13u,18u,19u,20u,21u,22u,23u,24u,25u}) {
-        if((type==13||type==18) && rate!=48000.)continue;
+        if((type==13||type==18||type==19) && rate!=48000.)continue;
         auto settings=dry();settings.expanded=false;settings.distortionType=type;
         settings.distortionMix=1.;settings.distortionHighCutHz=20.;settings.drive=12.;
         settings.ti2DistortionQualityValid=true;settings.ti2DistortionQualityRaw=127;
@@ -789,18 +785,25 @@ void verifyOverdriveOutputHighpassOrder() {
         const auto tables=distortion_native_fixture::commonTables();
         check(chain.setTI2CommonDistortionTables(&tables),"native common tables bind for order check");chain.setSettings(settings,120.,true,true);
         ti2::distortion_classic_word::CommonRuntime common;common.prepare(rate);check(common.setTables(&tables),"common order reference binds");common.setBase(settings,false);
+        const auto reducerTables=distortion_native_fixture::modernTables();check(chain.setTI2ModernReducerTables(&reducerTables),"reducer order resource binds");
+        ti2::distortion_rate_word::ModernRuntime reducer;reducer.prepare(rate);check(reducer.setTables(&reducerTables),"reducer order reference binds");reducer.setBase(settings,false);
         ti2::LegacyDistortion shaper;shaper.prepare(rate);shaper.configure(type,20.,true,0.,0.,127.);
         const auto bus=[](Stereo v){return Stereo{.5*v.left,.75*v.right};};
         for(unsigned i=0;i<4096;++i) {
             const Stereo input{.3*std::sin(2*pi*173*i/rate),0.};
-            const auto shaped=type==13?*common.process(input):[&] {const auto v=shaper.process({input.left,input.right},settings.drive);return Stereo{v[0],v[1]};}();
+            const auto shaped=type==13?*common.process(input):(type==18||type==19)?*reducer.process(input):[&] {const auto v=shaper.process({input.left,input.right},settings.drive);return Stereo{v[0],v[1]};}();
             const auto expected=bus(shaped);
             const auto actual=chain.process(input,bus);
             check(actual.left==expected.left && actual.right==expected.right,
                   "TI overdrive and Mix precede the part output-highpass callback");
         }
-        shaper.reset();check(type==13 || shaper.process({0.,0.},settings.drive)==std::array<double,2>{0.,0.},
-                             "overdrive reset clears all channel histories");
+        if(type==18||type==19) {
+            reducer.reset();const auto silent=reducer.process({0,0});
+            check(silent&&silent->left==0&&silent->right==0,"native reducer reset clears all channel histories");
+        } else {
+            shaper.reset();check(type==13 || shaper.process({0.,0.},settings.drive)==std::array<double,2>{0.,0.},
+                                 "overdrive reset clears all channel histories");
+        }
     }
 }
 
@@ -810,8 +813,11 @@ void verifyDeferredDistortionPatchVolume() {
     auto bank=std::make_unique<Engine>();
     auto quiet=std::make_unique<Engine>();
     const auto commonTables=distortion_native_fixture::commonTables();
-    for(auto* engine:{direct.get(),bank.get(),quiet.get()})
+    const auto reducerTables=distortion_native_fixture::modernTables();
+    for(auto* engine:{direct.get(),bank.get(),quiet.get()}) {
         check(engine->setTI2CommonDistortionTables(&commonTables),"deferred native distortion resources bind");
+        check(engine->setTI2ModernReducerTables(&reducerTables),"deferred native reducer resources bind");
+    }
     std::array<float,frames> left{},right{},bankLeft{},bankRight{},quietLeft{},quietRight{};
     std::array<Stereo,frames> signal{};
     std::array<double,frames> patchVolumes{};
@@ -855,6 +861,7 @@ void verifyDeferredDistortionPatchVolume() {
 
 void verifyBitReducerMixRouting() {
     auto engine=std::make_unique<Engine>();
+    const auto reducerTables=distortion_native_fixture::modernTables();check(engine->setTI2ModernReducerTables(&reducerTables),"routing reducer resources bind");
     Patch patch;
     patch.effects=dry();
     patch.effects.expanded=false;
@@ -869,9 +876,9 @@ void verifyBitReducerMixRouting() {
         check(engine->setPatch(patch),"prepare Bit Reducer Mix routing");
         engine->prepare(48000);
         check(engine->hasSharedEffectModulation(),"keep imported FX route active");
-        check(engine->effectsUseDeferredPatchVolume()==deferred,"defer volume only for an active Bit Reducer send");
+        check(engine->effectsUseDeferredPatchVolume()==deferred,"native reducer Mix0 still precedes Patch Volume; software bypass does not");
     };
-    checkRouting(false);
+    checkRouting(true);
     slot.destinations[0]=127;
     checkRouting(true);
     patch.effects.distortionEnabled=false;
@@ -1143,7 +1150,7 @@ int main(){
     check(response(30,-12,0)<.3,"low shelf attenuates lows");
     check(std::abs(response(40,0,-12)-1)<.01,"high shelf leaves distant lows at unity");
     check(response(18000,0,-12)<.32,"high shelf attenuates highs");
-    Effects fx;fx.prepare(48000);const auto commonTables=distortion_native_fixture::commonTables();check(fx.setTI2CommonDistortionTables(&commonTables),"ordinary native common resource binds");fx.setSettings(dry());const auto baseline=render(fx);
+    Effects fx;fx.prepare(48000);const auto reducerTables=distortion_native_fixture::modernTables();check(fx.setTI2ModernReducerTables(&reducerTables),"ordinary reducer resource binds");const auto commonTables=distortion_native_fixture::commonTables();check(fx.setTI2CommonDistortionTables(&commonTables),"ordinary native common resource binds");fx.setSettings(dry());const auto baseline=render(fx);
     // Each implemented family has an audible, deterministic path and full reset.
     unsigned variants=0;
     const auto verify=[&](EffectsSettings s){fx.reset();fx.setSettings(s);const auto a=render(fx);check(difference(a,baseline)>.1,"effect variant changes audio");fx.reset();fx.setSettings(s);check(difference(a,render(fx))==0,"effect reset repeats exactly");++variants;};

@@ -376,10 +376,10 @@ public:
     }
     std::optional<Stereo> processDistortion(Stereo input,bool usePortableTransfer=true) {
         const auto& s=settings_;
-        // These selectors belong to CommonRuntime, including its Mix0 visits.
+        // These selectors belong to native graph owners, including Mix0 visits.
         // A standalone portable caller must supply that owner rather than
         // selecting a different transfer or treating the request as bypass.
-        if(usePortableTransfer&&s.distortionEnabled&&s.distortionType>=12&&s.distortionType<=17) {
+        if(usePortableTransfer&&s.distortionEnabled&&s.distortionType>=12&&s.distortionType<=19) {
             admit(EffectModule::distortion,false);
             return std::nullopt;
         }
@@ -567,8 +567,8 @@ private:
         switch(s.distortionType){
         case 1:y=std::tanh(v);break;case 2:y=v/(1+std::abs(v));break;case 3:y=std::atan(v)*2/pi;break;case 4:y=std::clamp(v,-1.,1.);break;
         case 5:y=std::clamp(v,-.7,.7)/.7;break;case 6:y=std::sin(v);break;case 7:y=std::abs(v);break;
-        case 8:case 19:{const double steps=bitSteps_;y=std::round(input*steps)/steps;break;}
-        case 9:case 18:{const auto period=1u+unsigned((s.drive-1)*3);if(rateCounter_[channel]++%period==0)rateHeld_[channel]=input;y=rateHeld_[channel];break;}
+        case 8:{const double steps=bitSteps_;y=std::round(input*steps)/steps;break;}
+        case 9:{const auto period=1u+unsigned((s.drive-1)*3);if(rateCounter_[channel]++%period==0)rateHeld_[channel]=input;y=rateHeld_[channel];break;}
         case 10:distLow_[channel]+=distortionPole_*(input-distLow_[channel]);y=distLow_[channel];break;
         case 11:distLow_[channel]+=distortionPole_*(input-distLow_[channel]);y=input-distLow_[channel];break;
         default:{const double bias=distortionBias_;const double k=distortionK_;y=(std::tanh(v*k+bias)-distortionBiasTanh_)/distortionBiasDenominator_+.03*(s.distortionType-20)*std::sin(v);break;}}

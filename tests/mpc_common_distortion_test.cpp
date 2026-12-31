@@ -6,12 +6,18 @@
 #include <memory>
 
 int main(int argc,char** argv) {
-    const bool missing=argc==2&&std::string(argv[1])=="--missing";assert(argc==1||missing);
+    bool missing=false,modernReducers=false;
+    for(int i=1;i<argc;++i) {
+        const std::string flag=argv[i];
+        if(flag=="--missing")missing=true;
+        else if(flag=="--modern-reducers")modernReducers=true;
+        else assert(false);
+    }
     auto plugin=std::make_unique<Virion>(false,false);
     std::array<float,128> left{},right{};float* outputs[]{left.data(),right.data()};
     mpc::ProcessContext context;context.outputs=outputs;context.numOutputs=2;context.numFrames=128;
     const auto note=mpc::MidiEvent::noteOn(0,60,100);
-    for(double rate:{44100.,48000.,96000.})for(unsigned selector=12;selector<=17;++selector) {
+    for(double rate:{44100.,48000.,96000.})for(unsigned selector=modernReducers?18u:12u;selector<=(modernReducers?19u:17u);++selector) {
         // Isolate a missing distortion file without changing the engine rate
         // or testing an unrelated envelope-rate prerequisite.
         if(missing&&rate!=48000.)continue;
@@ -47,6 +53,7 @@ int main(int argc,char** argv) {
         const auto state=plugin->internalSaveState();assert(plugin->internalLoadState(state.data(),state.size()));plugin->reset();plugin->process(context);
         assert(plugin->ready()&&plugin->audiblePatch().effects.distortionType==selector);
     }
-    std::cout<<(missing?"PASS MPC48k rejects Wide/Bounce/Fold without their resource; PATCH RESOURCE ERROR and no substitute audio\n":
-        "PASS MPC Wide/Bounce/Fold private resource loading, 48k engine at 44.1/48/96k hosts, MIDI audibility, state restoration and no processing allocations\n");
+    std::cout<<"PASS MPC "<<(modernReducers?"modern reducer18/19":"Wide/Bounce/Fold12..17")
+             <<(missing?" missing resource rejects with PATCH RESOURCE ERROR and no substitute audio at48k\n":
+                " private resource loading,48k Engine at44.1/48/96k hosts, MIDI audibility, selector state restoration and no processing allocations\n");
 }

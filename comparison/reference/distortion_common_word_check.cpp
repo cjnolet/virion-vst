@@ -25,7 +25,7 @@ int main(int argc,char** argv){try{
  std::mt19937 rng(700070);const auto word=[&](){return int(rng()&0xffffff)-8388608;};
  const auto check=[&](const char* name,int actual,int expected,unsigned test,unsigned i){if(actual==expected)return;std::cerr<<"FAIL "<<name<<" test="<<test<<" i="<<i<<" actual="<<actual<<" expected="<<expected<<'\n';throw std::runtime_error(name);};
  int mainOffset=0;
- if(playback){node(0x5b8a5,{0x56521,0x1fa8});mainOffset=get(MemArea_X,0x1fa8);check("modern MAIN offset copy",mainOffset,get(MemArea_X,0x56521),0,0);}
+ if(playback){node(0x5b8ab,{0x56521,0x1fa8});mainOffset=get(MemArea_X,0x1fa8);check("modern MAIN offset copy",mainOffset,get(MemArea_X,0x56521),0,0);}
  unsigned controlWords=0,audioWords=0;
  for(unsigned test=0;test<32768;++test){
   const unsigned selector=test%6+12;

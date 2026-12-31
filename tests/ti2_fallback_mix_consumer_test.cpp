@@ -1,6 +1,7 @@
 #include "virion/effects.hpp"
 #include "allocation_probe.hpp"
 #include "ti2_distortion_common_fixture.hpp"
+#include "ti2_distortion_rate_fixture.hpp"
 #include <array>
 #include <cstdlib>
 #include <cstring>
@@ -31,6 +32,7 @@ std::vector<Stereo> render(unsigned kind, unsigned type, unsigned rawMix,
     fx.prepare(rate);
     fx.setTI2ResearchModels(kind == 2);
     const auto common=distortion_native_fixture::commonTables();check(fx.setTI2CommonDistortionTables(&common),"common resource rejected");
+    const auto reducers=distortion_native_fixture::modernTables();check(fx.setTI2ModernReducerTables(&reducers),"reducer resource rejected");
     auto s = settings(kind, type, rawMix);
     fx.setSettings(s, 120., true, kind != 1);
     std::vector<Stereo> result(1024);
@@ -54,45 +56,25 @@ std::vector<Stereo> render(unsigned kind, unsigned type, unsigned rawMix,
 }
 
 void verifyStaticLaw() {
-    // Integer-controller ratios are independent of the retained normalized
-    // carrier. Main now selects the native Rate Reducer at 48 kHz using its
-    // default Quality coordinate. The other declared cases still exercise
-    // the generic fallback. Compare the consumer with the selected wet body.
-    for (double rate : {44100., 48000., 96000.})
-    for (unsigned type : {6u, 18u})
-    for (unsigned raw : {0u, 1u, 64u, 76u, 126u, 127u}) {
-        Effects fx;
-        fx.prepare(rate);
-        auto s = settings(0, type, raw);
-        fx.setSettings(s, 120., true, true);
-        ti2::LegacyDistortion selected;
-        selected.prepare(rate);
-        selected.configure(type, s.distortionHighCutHz, true,
-                           s.distortionTone, s.distortionTreble, s.ti2DistortionQualityRaw);
-        const bool nativeRate = type == 18 && rate == 48000.;
-        check(selected.enabled() == nativeRate, "unexpected distortion reference admission");
-        const double weight = raw == 127 ? 1. : raw / 128.;
-        for (unsigned i = 0; i < 257; ++i) {
-            const double x = .2 * std::sin(2 * pi * 347 * i / rate);
-            const auto out = fx.process({x, -.7 * x});
-            const std::array<double, 2> input{{x, -.7 * x}};
-            auto wet = input;
-            if (nativeRate) {
-                if (raw) wet = selected.process(input, s.drive);
+    const auto tables=distortion_native_fixture::modernTables();
+    for(double rate:{44100.,48000.,96000.})for(unsigned type:{6u,18u})
+    for(unsigned raw:{0u,1u,64u,76u,126u,127u}) {
+        Effects fx;fx.prepare(rate);check(fx.setTI2ModernReducerTables(&tables),"native reducer resource binds");
+        auto s=settings(0,type,raw);fx.setSettings(s,120.,true,true);
+        ti2::distortion_rate_word::ModernRuntime native;native.prepare(rate);
+        check(native.setTables(&tables),"native reducer reference binds");native.setBase(s,false);
+        check(fx.supportsTI2ModernReducers(s)==(type!=18||rate==48000.),"native reducer admission is explicit");
+        const double weight=raw==127?1.:raw/128.;
+        for(unsigned i=0;i<257;++i) {
+            const double x=.2*std::sin(2*pi*347*i/rate);const Stereo input{x,-.7*x};const auto out=fx.process(input);
+            if(type==18) {
+                const auto expected=native.process(input);
+                if(rate!=48000.) {check(!expected&&out.left==0&&out.right==0,"unavailable reducer cannot choose a substitute");continue;}
+                check(expected&&out.left==expected->left&&out.right==expected->right,"ordinary reducer consumes its full native Mix graph");
             } else {
-                for (auto& sample : wet) sample = std::tanh(5. * sample) / std::tanh(5.);
-            }
-            const auto expected = [&](unsigned channel) {
-                return (1. - weight) * input[channel] + weight * wet[channel];
-            };
-            check(std::abs(out.left - expected(0)) < 1e-14 &&
-                  std::abs(out.right - expected(1)) < 1e-14,
-                  "ordinary imported distortion does not consume the selected wet transfer and TI dry/wet ratio");
-            if (nativeRate && raw == 64 && i == 1) {
-                const double fallback = (1. - weight) * x +
-                    weight * std::tanh(5. * x) / std::tanh(5.);
-                check(std::abs(out.left - fallback) > .001,
-                      "native Rate Reducer control unexpectedly matches the generic fallback");
+                const auto expected=[&](double sample){return (1.-weight)*sample+weight*std::tanh(5.*sample)/std::tanh(5.);};
+                check(std::abs(out.left-expected(input.left))<1e-14&&std::abs(out.right-expected(input.right))<1e-14,
+                      "remaining Wave Shaper fallback retains its declared mix law");
             }
         }
     }
