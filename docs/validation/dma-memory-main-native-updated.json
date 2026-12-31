@@ -1,0 +1,543 @@
+{
+  "scope": "Focused memory-span and redundant-reverb-copy integration on main; native only",
+  "dependency": {
+    "package": "freqheads-dsp-lab",
+    "version": "1.2.0.dev9",
+    "source_commit": "22502a639b0f92634b7be846572f1e33f7096d29"
+  },
+  "base": "ca355fac6f22b67df99ec24639ee8ad85cc7a8bc",
+  "source_sha256": {
+    "include/virion/ti2_canonical_memory.hpp": "9a12dfb621f3bcdd12fef27e13f3f1a81314699802d4bbfee32d5accf8d78d0d",
+    "include/virion/ti2_classic_reverb.hpp": "4aa63d371f6b7d842502ec996b20063e7932489779be3f2e151a21c73439d08b",
+    "tests/ti2_canonical_memory_test.cpp": "7a687c0c63e2db918f7c913d1142884ab5911c5b5ab4adefdd2ce2bdfe84a836",
+    "tests/ti2_classic_reverb_test.cpp": "ffb3e1443337d5b0b645fbfe2c03e19747bd308aae95cce46a40ca7fd7de1bb5",
+    "tests/ti2_classic_delay_test.cpp": "c2d72ca3c8494d5926a4d95a191c5dbe30ed05bf95eb7a2b20c15e7ee894583f",
+    "tests/ti2_word_output_test.cpp": "550948d21c87a1c41797e2baa455674e362fa7f6bda6adaaafa1e1c18f9b3c51",
+    "tests/ti2_canonical_startup_test.cpp": "c85434a03101cef87fabc4322cff599fe643801a0d0ca694ac072de6c31f441a",
+    "tests/ti2_wave_cache_service_test.cpp": "7b0735eff4a22164f08aa528782bf2439165d7e68f94e6b351b02d80b7333042",
+    "tests/ti2_resource_completion_test.cpp": "9eb6d53990663143ed84e07a71adfcdb0b69fd637a8b4be09507e6827616aa8d"
+  },
+  "runs": [
+    {
+      "test": "ti2_canonical_memory",
+      "sanitizer": false,
+      "kind": "build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-completion-100/private/ti2-completion-100/environment-22502a6/lib/python3.13/site-packages/dsp_lab/include",
+        "-O2",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/ti2_canonical_memory_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_canonical_memory"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_canonical_memory",
+      "sanitizer": false,
+      "kind": "run",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_canonical_memory"
+      ],
+      "exit": 0,
+      "stdout": "PASS TI2 canonical bank aliases, explicit initialization, independent copies, atomic ordered journal publication and zero processing allocations\n",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_classic_reverb",
+      "sanitizer": false,
+      "kind": "build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-completion-100/private/ti2-completion-100/environment-22502a6/lib/python3.13/site-packages/dsp_lab/include",
+        "-O2",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/ti2_classic_reverb_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_classic_reverb"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_classic_reverb",
+      "sanitizer": false,
+      "kind": "run",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_classic_reverb"
+      ],
+      "exit": 0,
+      "stdout": "Synthetic contract fixture; PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX and full-refresh rollback/retry and1024 allocation-free visits; Graph bytes=72760 Owner bytes=24\n",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_classic_delay",
+      "sanitizer": false,
+      "kind": "build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-completion-100/private/ti2-completion-100/environment-22502a6/lib/python3.13/site-packages/dsp_lab/include",
+        "-O2",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/ti2_classic_delay_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_classic_delay"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_classic_delay",
+      "sanitizer": false,
+      "kind": "run",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_classic_delay"
+      ],
+      "exit": 0,
+      "stdout": "PASS: imported Classic mono send, 2:1 timing, Q7 feedback, shared send curve, profile nulls and allocation-free held edits\n",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_word_output",
+      "sanitizer": false,
+      "kind": "build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-completion-100/private/ti2-completion-100/environment-22502a6/lib/python3.13/site-packages/dsp_lab/include",
+        "-O2",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/ti2_word_output_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_word_output"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_word_output",
+      "sanitizer": false,
+      "kind": "run",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_word_output"
+      ],
+      "exit": 0,
+      "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_canonical_startup",
+      "sanitizer": false,
+      "kind": "build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-completion-100/private/ti2-completion-100/environment-22502a6/lib/python3.13/site-packages/dsp_lab/include",
+        "-O2",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/ti2_canonical_startup_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_canonical_startup"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_canonical_startup",
+      "sanitizer": false,
+      "kind": "run",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_canonical_startup"
+      ],
+      "exit": 0,
+      "stdout": "PASS initialized spans, explicit fresh OsTIrus image, heap alias ownership, rebound copies/moves, preserved cold/warm scratch, atomic publication, zero processing allocations andstaged resource-manager forwarding\n",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_wave_cache_service",
+      "sanitizer": false,
+      "kind": "build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-completion-100/private/ti2-completion-100/environment-22502a6/lib/python3.13/site-packages/dsp_lab/include",
+        "-O2",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/ti2_wave_cache_service_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_wave_cache_service"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_wave_cache_service",
+      "sanitizer": false,
+      "kind": "run",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_wave_cache_service"
+      ],
+      "exit": 0,
+      "stdout": "Synthetic contract fixture; PASS event-interleaved cache service, budget yields=1, frames=5, actual-payload completion guards, stale token/late tail rollback, cursor copies and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_resource_completion",
+      "sanitizer": false,
+      "kind": "build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-completion-100/private/ti2-completion-100/environment-22502a6/lib/python3.13/site-packages/dsp_lab/include",
+        "-O2",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/ti2_resource_completion_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_resource_completion"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_resource_completion",
+      "sanitizer": false,
+      "kind": "run",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_resource_completion"
+      ],
+      "exit": 0,
+      "stdout": "PASS resource free bins, actual payload clear, DMA event chaining, short nodes, CPU completion and outer-retirement atomicity\n",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_canonical_memory",
+      "sanitizer": true,
+      "kind": "build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-completion-100/private/ti2-completion-100/environment-22502a6/lib/python3.13/site-packages/dsp_lab/include",
+        "-O1",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/ti2_canonical_memory_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_canonical_memory-ubsan"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_canonical_memory",
+      "sanitizer": true,
+      "kind": "run",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_canonical_memory-ubsan"
+      ],
+      "exit": 0,
+      "stdout": "PASS TI2 canonical bank aliases, explicit initialization, independent copies, atomic ordered journal publication and zero processing allocations\n",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_classic_reverb",
+      "sanitizer": true,
+      "kind": "build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-completion-100/private/ti2-completion-100/environment-22502a6/lib/python3.13/site-packages/dsp_lab/include",
+        "-O1",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/ti2_classic_reverb_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_classic_reverb-ubsan"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_classic_reverb",
+      "sanitizer": true,
+      "kind": "run",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_classic_reverb-ubsan"
+      ],
+      "exit": 0,
+      "stdout": "Synthetic contract fixture; PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX and full-refresh rollback/retry and1024 allocation-free visits; Graph bytes=72760 Owner bytes=24\n",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_classic_delay",
+      "sanitizer": true,
+      "kind": "build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-completion-100/private/ti2-completion-100/environment-22502a6/lib/python3.13/site-packages/dsp_lab/include",
+        "-O1",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/ti2_classic_delay_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_classic_delay-ubsan"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_classic_delay",
+      "sanitizer": true,
+      "kind": "run",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_classic_delay-ubsan"
+      ],
+      "exit": 0,
+      "stdout": "PASS: imported Classic mono send, 2:1 timing, Q7 feedback, shared send curve, profile nulls and allocation-free held edits\n",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_word_output",
+      "sanitizer": true,
+      "kind": "build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-completion-100/private/ti2-completion-100/environment-22502a6/lib/python3.13/site-packages/dsp_lab/include",
+        "-O1",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/ti2_word_output_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_word_output-ubsan"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_word_output",
+      "sanitizer": true,
+      "kind": "run",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_word_output-ubsan"
+      ],
+      "exit": 0,
+      "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_canonical_startup",
+      "sanitizer": true,
+      "kind": "build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-completion-100/private/ti2-completion-100/environment-22502a6/lib/python3.13/site-packages/dsp_lab/include",
+        "-O1",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/ti2_canonical_startup_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_canonical_startup-ubsan"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_canonical_startup",
+      "sanitizer": true,
+      "kind": "run",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_canonical_startup-ubsan"
+      ],
+      "exit": 0,
+      "stdout": "PASS initialized spans, explicit fresh OsTIrus image, heap alias ownership, rebound copies/moves, preserved cold/warm scratch, atomic publication, zero processing allocations andstaged resource-manager forwarding\n",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_wave_cache_service",
+      "sanitizer": true,
+      "kind": "build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-completion-100/private/ti2-completion-100/environment-22502a6/lib/python3.13/site-packages/dsp_lab/include",
+        "-O1",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/ti2_wave_cache_service_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_wave_cache_service-ubsan"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_wave_cache_service",
+      "sanitizer": true,
+      "kind": "run",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_wave_cache_service-ubsan"
+      ],
+      "exit": 0,
+      "stdout": "Synthetic contract fixture; PASS event-interleaved cache service, budget yields=1, frames=5, actual-payload completion guards, stale token/late tail rollback, cursor copies and zero allocations\n",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_resource_completion",
+      "sanitizer": true,
+      "kind": "build",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-completion-100/private/ti2-completion-100/environment-22502a6/lib/python3.13/site-packages/dsp_lab/include",
+        "-O1",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/ti2_resource_completion_test.cpp",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-dma-memory-optimizations/tests/allocation_probe.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_resource_completion-ubsan"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_resource_completion",
+      "sanitizer": true,
+      "kind": "run",
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-klffkyoc/ti2_resource_completion-ubsan"
+      ],
+      "exit": 0,
+      "stdout": "PASS resource free bins, actual payload clear, DMA event chaining, short nodes, CPU completion and outer-retirement atomicity\n",
+      "stderr": ""
+    }
+  ],
+  "source_stable": true,
+  "status": "passed",
+  "scratch_removed": true
+}

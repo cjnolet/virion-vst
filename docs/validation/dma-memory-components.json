@@ -1,0 +1,698 @@
+{
+  "scope": "Historical isolated native component experiments supporting focused memory-span and reverb-copy integration",
+  "limitations": [
+    "Concurrent main-thread development; no coordinated quiet CPU window",
+    "No full plugin/host/MPC benchmark or DRAM bandwidth/counter measurement",
+    "Synthetic reverb fixture; no new TI2 sonic-parity claim",
+    "Range journal has explicit operation and logical-word budgets; not a general drop-in journal replacement",
+    "Span timings change both the checked-read API and bitmap validation; production integration only changes bitmap validation, without converting additional consumers to spans.",
+    "These measurements used the experimental build dependency below; focused main correctness tests use the unchanged repository pin."
+  ],
+  "platform": "macOS-26.7.5-arm64-arm-64bit-Mach-O",
+  "architecture": "arm64",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+  "dependency": {
+    "package": "freqheads-dsp-lab",
+    "version": "1.2.0.dev10",
+    "source_commit": "db94051a9a6e27f18e1e9dd7af97c67687a638ec"
+  },
+  "geometry": {
+    "reverb_frames": 64,
+    "reference_rate_for_interpretation": 48000,
+    "timed_warmup_operations": 32,
+    "reset": "Fresh process/fixture per trial",
+    "latency_change": 0,
+    "alignment_gain_fitting": false
+  },
+  "baseline_affected_header_sha256": {
+    "include/virion/ti2_canonical_memory.hpp": "59991b289da793463c3f455ea17e29e10d38064485df5ab85faec2f922796068",
+    "include/virion/ti2_classic_reverb.hpp": "30984b0af151cf15d7e3bbb4bee9bafbf107755805b47b3f2da27a3e698e67e8"
+  },
+  "verification_digests": {
+    "probe-baseline": "verify 17022611768287035840",
+    "probe-candidate": "verify 17022611768287035840",
+    "probe-baseline-ubsan": "verify 17022611768287035840",
+    "probe-candidate-ubsan": "verify 17022611768287035840"
+  },
+  "timing": [
+    {
+      "mode": "reverb",
+      "size": 0,
+      "iterations": 1000,
+      "baseline_median_ns": 14001.563,
+      "candidate_median_ns": 13977.083,
+      "median_change_percent": -0.1748376234853133,
+      "trials": [
+        {
+          "pair": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 14200.791,
+            "digest": "14370310456194743962"
+          },
+          "candidate": {
+            "ns_per_operation": 14209.125,
+            "digest": "14370310456194743962"
+          }
+        },
+        {
+          "pair": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 14157.292,
+            "digest": "14370310456194743962"
+          },
+          "baseline": {
+            "ns_per_operation": 13909.209,
+            "digest": "14370310456194743962"
+          }
+        },
+        {
+          "pair": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 13964.084,
+            "digest": "14370310456194743962"
+          },
+          "candidate": {
+            "ns_per_operation": 13931.708,
+            "digest": "14370310456194743962"
+          }
+        },
+        {
+          "pair": 3,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 13978.708,
+            "digest": "14370310456194743962"
+          },
+          "baseline": {
+            "ns_per_operation": 14142.542,
+            "digest": "14370310456194743962"
+          }
+        },
+        {
+          "pair": 4,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 12574.292,
+            "digest": "14370310456194743962"
+          },
+          "candidate": {
+            "ns_per_operation": 14237.625,
+            "digest": "14370310456194743962"
+          }
+        },
+        {
+          "pair": 5,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 13951.5,
+            "digest": "14370310456194743962"
+          },
+          "baseline": {
+            "ns_per_operation": 14247.875,
+            "digest": "14370310456194743962"
+          }
+        },
+        {
+          "pair": 6,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 13682.917,
+            "digest": "14370310456194743962"
+          },
+          "candidate": {
+            "ns_per_operation": 13975.458,
+            "digest": "14370310456194743962"
+          }
+        },
+        {
+          "pair": 7,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 13922.208,
+            "digest": "14370310456194743962"
+          },
+          "baseline": {
+            "ns_per_operation": 14039.042,
+            "digest": "14370310456194743962"
+          }
+        }
+      ]
+    },
+    {
+      "mode": "reverb",
+      "size": 1,
+      "iterations": 1000,
+      "baseline_median_ns": 29986.999499999998,
+      "candidate_median_ns": 29154.417,
+      "median_change_percent": -2.776478186822251,
+      "trials": [
+        {
+          "pair": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 30041.666,
+            "digest": "8758915073322472862"
+          },
+          "candidate": {
+            "ns_per_operation": 29648.291,
+            "digest": "8758915073322472862"
+          }
+        },
+        {
+          "pair": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 29555.083,
+            "digest": "8758915073322472862"
+          },
+          "baseline": {
+            "ns_per_operation": 30301.208,
+            "digest": "8758915073322472862"
+          }
+        },
+        {
+          "pair": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 30366.041,
+            "digest": "8758915073322472862"
+          },
+          "candidate": {
+            "ns_per_operation": 29258.791,
+            "digest": "8758915073322472862"
+          }
+        },
+        {
+          "pair": 3,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 28942.083,
+            "digest": "8758915073322472862"
+          },
+          "baseline": {
+            "ns_per_operation": 29932.333,
+            "digest": "8758915073322472862"
+          }
+        },
+        {
+          "pair": 4,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 29716.042,
+            "digest": "8758915073322472862"
+          },
+          "candidate": {
+            "ns_per_operation": 28939.416,
+            "digest": "8758915073322472862"
+          }
+        },
+        {
+          "pair": 5,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 29232.792,
+            "digest": "8758915073322472862"
+          },
+          "baseline": {
+            "ns_per_operation": 29865.917,
+            "digest": "8758915073322472862"
+          }
+        },
+        {
+          "pair": 6,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 29834.25,
+            "digest": "8758915073322472862"
+          },
+          "candidate": {
+            "ns_per_operation": 28742.792,
+            "digest": "8758915073322472862"
+          }
+        },
+        {
+          "pair": 7,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 29076.042,
+            "digest": "8758915073322472862"
+          },
+          "baseline": {
+            "ns_per_operation": 30390.958,
+            "digest": "8758915073322472862"
+          }
+        }
+      ]
+    },
+    {
+      "mode": "span",
+      "size": 64,
+      "iterations": 2000,
+      "baseline_median_ns": 106.78125,
+      "candidate_median_ns": 6.1875,
+      "median_change_percent": -94.20544337137841,
+      "trials": [
+        {
+          "pair": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 111.979,
+            "digest": "4096512"
+          },
+          "candidate": {
+            "ns_per_operation": 6.146,
+            "digest": "4096512"
+          }
+        },
+        {
+          "pair": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 5.979,
+            "digest": "4096512"
+          },
+          "baseline": {
+            "ns_per_operation": 106.979,
+            "digest": "4096512"
+          }
+        },
+        {
+          "pair": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 109.604,
+            "digest": "4096512"
+          },
+          "candidate": {
+            "ns_per_operation": 6.229,
+            "digest": "4096512"
+          }
+        },
+        {
+          "pair": 3,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 6.292,
+            "digest": "4096512"
+          },
+          "baseline": {
+            "ns_per_operation": 106.729,
+            "digest": "4096512"
+          }
+        },
+        {
+          "pair": 4,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 106.7295,
+            "digest": "4096512"
+          },
+          "candidate": {
+            "ns_per_operation": 6.021,
+            "digest": "4096512"
+          }
+        },
+        {
+          "pair": 5,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 6.3125,
+            "digest": "4096512"
+          },
+          "baseline": {
+            "ns_per_operation": 106.792,
+            "digest": "4096512"
+          }
+        },
+        {
+          "pair": 6,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 106.75,
+            "digest": "4096512"
+          },
+          "candidate": {
+            "ns_per_operation": 5.979,
+            "digest": "4096512"
+          }
+        },
+        {
+          "pair": 7,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 6.3125,
+            "digest": "4096512"
+          },
+          "baseline": {
+            "ns_per_operation": 106.7705,
+            "digest": "4096512"
+          }
+        }
+      ]
+    },
+    {
+      "mode": "span",
+      "size": 512,
+      "iterations": 2000,
+      "baseline_median_ns": 849.21875,
+      "candidate_median_ns": 24.76025,
+      "median_change_percent": -97.08434958601656,
+      "trials": [
+        {
+          "pair": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 849.0415,
+            "digest": "265818112"
+          },
+          "candidate": {
+            "ns_per_operation": 24.75,
+            "digest": "265818112"
+          }
+        },
+        {
+          "pair": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 24.8125,
+            "digest": "265818112"
+          },
+          "baseline": {
+            "ns_per_operation": 844.375,
+            "digest": "265818112"
+          }
+        },
+        {
+          "pair": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 853.25,
+            "digest": "265818112"
+          },
+          "candidate": {
+            "ns_per_operation": 24.75,
+            "digest": "265818112"
+          }
+        },
+        {
+          "pair": 3,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 24.625,
+            "digest": "265818112"
+          },
+          "baseline": {
+            "ns_per_operation": 862.0835,
+            "digest": "265818112"
+          }
+        },
+        {
+          "pair": 4,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 849.104,
+            "digest": "265818112"
+          },
+          "candidate": {
+            "ns_per_operation": 24.7915,
+            "digest": "265818112"
+          }
+        },
+        {
+          "pair": 5,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 24.7915,
+            "digest": "265818112"
+          },
+          "baseline": {
+            "ns_per_operation": 861.875,
+            "digest": "265818112"
+          }
+        },
+        {
+          "pair": 6,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 849.3335,
+            "digest": "265818112"
+          },
+          "candidate": {
+            "ns_per_operation": 24.729,
+            "digest": "265818112"
+          }
+        },
+        {
+          "pair": 7,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 24.7705,
+            "digest": "265818112"
+          },
+          "baseline": {
+            "ns_per_operation": 847.542,
+            "digest": "265818112"
+          }
+        }
+      ]
+    },
+    {
+      "mode": "span",
+      "size": 4096,
+      "iterations": 2000,
+      "baseline_median_ns": 6813.927,
+      "candidate_median_ns": 179.71875,
+      "median_change_percent": -97.36247908144598,
+      "trials": [
+        {
+          "pair": 0,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 6771.708,
+            "digest": "17041489920"
+          },
+          "candidate": {
+            "ns_per_operation": 180.292,
+            "digest": "17041489920"
+          }
+        },
+        {
+          "pair": 1,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 179.1455,
+            "digest": "17041489920"
+          },
+          "baseline": {
+            "ns_per_operation": 6819.4165,
+            "digest": "17041489920"
+          }
+        },
+        {
+          "pair": 2,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 6785.729,
+            "digest": "17041489920"
+          },
+          "candidate": {
+            "ns_per_operation": 183.167,
+            "digest": "17041489920"
+          }
+        },
+        {
+          "pair": 3,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 179.042,
+            "digest": "17041489920"
+          },
+          "baseline": {
+            "ns_per_operation": 6822.3545,
+            "digest": "17041489920"
+          }
+        },
+        {
+          "pair": 4,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 6843.3335,
+            "digest": "17041489920"
+          },
+          "candidate": {
+            "ns_per_operation": 181.8955,
+            "digest": "17041489920"
+          }
+        },
+        {
+          "pair": 5,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 185.6875,
+            "digest": "17041489920"
+          },
+          "baseline": {
+            "ns_per_operation": 6808.4375,
+            "digest": "17041489920"
+          }
+        },
+        {
+          "pair": 6,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "ns_per_operation": 6906.229,
+            "digest": "17041489920"
+          },
+          "candidate": {
+            "ns_per_operation": 179.0,
+            "digest": "17041489920"
+          }
+        },
+        {
+          "pair": 7,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "ns_per_operation": 179.1045,
+            "digest": "17041489920"
+          },
+          "baseline": {
+            "ns_per_operation": 6780.125,
+            "digest": "17041489920"
+          }
+        }
+      ]
+    }
+  ],
+  "retained_local_source_recipe_sha256": {
+    "run.py": "a55acf7a5212fceb248b68aa2d0f5bd457fcbfb176e728a15df608937851ff60",
+    "probe.cpp": "c54428b43a035e0b959188fab98653d7cd937b0b4c25a82d62f2e977f7fc9a17",
+    "lookup_consumer.cpp": "a15d3fd995d3cbe3d694109b90d674a10fa00aeb80065df179697da7d43d693e",
+    "virion/candidate.patch": "2e1c5d041ade2470a389970e772cfb912df101122979a343952aa43ccfe051ed",
+    "virion/make_candidates.py": "be9d6a7fa63eb4cb37504333dfb167aab31f9f7baf242096b1db96c156a288a1",
+    "dsp-lab/include/dsp_lab/runtime_memory_candidates.hpp": "52db5e0740cae7effcbec99b3b9c34d16ba40c99379e30a65c4e25a080102356"
+  },
+  "scratch_removed": true
+}
