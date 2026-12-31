@@ -7,6 +7,7 @@ from calibrate_reference import sine_patch
 from bank import decode_single
 from osc_filter_ablation import encode,ablate
 from compare import read_wav
+from cli_test import write_synthetic_envelope_tables
 
 class SourceCliTest(unittest.TestCase):
     def test_classic_cycle_shapes_validation(self):
@@ -97,9 +98,14 @@ class SourceCliTest(unittest.TestCase):
             base=Path(directory);template=sine_patch();_,raw=decode_single(template);raw=bytearray(raw);raw[21]=64
             source=base/'authored.syx';source.write_bytes(ablate(encode(raw,template)))
             events=base/'events.tsv';events.write_text('0 note_on 84 100\n39000 note_off 84 0\n')
+            envelopes = base / 'envelopes.tables'
+            write_synthetic_envelope_tables(envelopes)
+            geometry = [str(source), str(events), '48000', '40000', '256',
+                        '--ti2-envelopes', str(envelopes)]
             outputs={}
             for mode in [None,0,1]:
-                output=base/f'profile-{mode}.wav';cmd=[str(ROOT/'build/render-sequence'),str(output),str(source),str(events),'48000','40000','256']
+                output = base / f'profile-{mode}.wav'
+                cmd = [str(ROOT / 'build/render-sequence'), str(output), *geometry]
                 if mode is not None:cmd+=['--ti2-classic-keyfollow',str(mode)]
                 subprocess.run(cmd,capture_output=True,check=True);outputs[mode]=output.read_bytes()
                 if mode is not None:
@@ -108,15 +114,18 @@ class SourceCliTest(unittest.TestCase):
                     self.assertLess(abs(1200*math.log2(hz/expected)),.05)
             self.assertEqual(outputs[None],outputs[0]);self.assertNotEqual(outputs[0],outputs[1])
             explicit_off=base/'high-fine-off.wav'
-            subprocess.run([str(ROOT/'build/render-sequence'),str(explicit_off),str(source),str(events),'48000','40000','256','--ti2-high-fine-pitch','0'],capture_output=True,check=True)
+            subprocess.run([str(ROOT/'build/render-sequence'),str(explicit_off),*geometry,'--ti2-high-fine-pitch','0'],capture_output=True,check=True)
             self.assertEqual(explicit_off.read_bytes(),outputs[None])
             missing=base/'high-fine-missing.wav'
-            rejected=subprocess.run([str(ROOT/'build/render-sequence'),str(missing),str(source),str(events),'48000','40000','256','--ti2-classic-keyfollow','1','--ti2-high-fine-pitch','1'],capture_output=True)
+            rejected=subprocess.run([str(ROOT/'build/render-sequence'),str(missing),*geometry,'--ti2-classic-keyfollow','1','--ti2-high-fine-pitch','1'],capture_output=True)
             self.assertNotEqual(rejected.returncode,0);self.assertFalse(missing.exists())
             for invalid in ['-1','2','nan']:
-                output=base/'invalid.wav';result=subprocess.run([str(ROOT/'build/render-sequence'),str(output),str(source),str(events),'48000','40000','--ti2-classic-keyfollow',invalid],capture_output=True)
+                output = base / 'invalid.wav'
+                result = subprocess.run([str(ROOT / 'build/render-sequence'), str(output), *geometry,
+                                         '--ti2-classic-keyfollow', invalid], capture_output=True)
                 self.assertNotEqual(result.returncode,0);self.assertFalse(output.exists())
-                result=subprocess.run([str(ROOT/'build/render-sequence'),str(output),str(source),str(events),'48000','40000','--ti2-high-fine-pitch',invalid],capture_output=True)
+                result = subprocess.run([str(ROOT / 'build/render-sequence'), str(output), *geometry,
+                                         '--ti2-high-fine-pitch', invalid], capture_output=True)
                 self.assertNotEqual(result.returncode,0);self.assertFalse(output.exists())
 
 if __name__=='__main__':unittest.main()

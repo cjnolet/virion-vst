@@ -277,6 +277,7 @@ public:
         if(patch_.ti2AmplitudeVelocity && (!tables.hasVelocityGuard ||
             ti2::amplitudeVelocityWord(tables,64,127)<=0))return false;
         ti2Tables_=tables;ti2TablesLoaded_=true;refreshTI2Envelope();
+        tiLfo2PatchVolumeReference_=ti2::channelVolumeWord(tables,123);
         setChannelVolume(channelVolumeInput_);
         effects_.setTI2ClassicChorusRateCurve(tables.decay);
         refreshTI2EffectSends();
@@ -739,6 +740,8 @@ public:
         for(unsigned row=0;row<patch_.tiModulation.slots.size();++row)
             tiControllerSlots_.bindSource(row,patch_.tiModulation.slots[row].source);
         tiPatchVolumeTarget_.reset();refreshTI2PatchVolumeTarget();
+        tiLfo2PatchVolumeGain_=tiLfo2PatchVolumeTarget_=tiLfo2PatchVolumeGainStep_=0.;
+        tiLfo2PatchVolumeRampRemaining_=0;
         return true;
     }
     const Patch& patch() const { return patch_; }
@@ -1568,9 +1571,12 @@ public:
         bool active=false,update=false;
         Effects::TIMatrixValues values{};
         std::array<double,3> arpeggiator{};
+        double lfo2PatchVolumeSource=0.;
     };
     bool hasSharedEffectModulation() const noexcept {return tiEffectRoutes_;}
-    bool hasSharedModulation() const noexcept {return hasSharedEffectModulation() || tiArpRoutes_;}
+    bool hasSharedModulation() const noexcept {
+        return hasSharedEffectModulation() || tiArpRoutes_ || usesTILfo2PatchVolume();
+    }
     bool effectsUseDeferredPatchVolume() const noexcept {
         return effects_.distortionBeforePatchVolume(tiEffectRoutes_,tiDistortionMixRouted_);
     }
@@ -1592,7 +1598,8 @@ public:
         // Keep the bank's own clocks for the next note. There are no voices
         // or steal fades to mix or to supply shared effects modulation.
         const double insertLevel=deferPatchVolume ? virusPatchVolume(123) : 0.0;
-        const double inputLevel=insertLevel ? insertLevel : settledControls_[gain];
+        const double inputLevel=usesTILfo2PatchVolume() ? virusPatchVolume(123) :
+            insertLevel ? insertLevel : settledControls_[gain];
         const double silence=0.0*inputLevel*settledControls_[channelGain];
         const double postGain=insertLevel ? settledControls_[gain]/insertLevel : 1.0;
         wavePendingCount_=0;
@@ -1627,6 +1634,7 @@ public:
             if(newest && newest->update) {
                 if(tiEffectRoutes_)effects_.setTIMatrixValues(newest->values);
                 if(tiArpRoutes_)lastArpUpdate=newest;
+                if(usesTILfo2PatchVolume()) updateTILfo2PatchVolume(newest->lfo2PatchVolumeSource);
             }
             const double postGain=postDistortionGains ? postDistortionGains[i] : 1.0;
             writeOutput(processEffects(input[i],postGain),left[i],right[i]);
@@ -1701,7 +1709,14 @@ private:
         };
         // Effects owns the selector-specific ordering. In particular, Old
         // Rate Reducer precedes this bus only when the EQ path is inactive.
-        return effects_.process(ingress,highpass,postDistortionGain);
+        if (!usesTILfo2PatchVolume()) return effects_.process(ingress,highpass,postDistortionGain);
+        const auto output=effects_.process(ingress,highpass);
+        const double current=tiLfo2PatchVolumeGain_;
+        if (tiLfo2PatchVolumeRampRemaining_) {
+            tiLfo2PatchVolumeGain_+=tiLfo2PatchVolumeGainStep_;
+            if (!--tiLfo2PatchVolumeRampRemaining_) tiLfo2PatchVolumeGain_=tiLfo2PatchVolumeTarget_;
+        }
+        return {output.left*current,output.right*current};
     }
     unsigned voiceSaturationMode(const Patch& patch) const noexcept {
         return voiceSaturationMode(patch,sampleRate_);
@@ -1731,7 +1746,8 @@ private:
     double serialHardWordScale(const Patch& patch,unsigned saturation) const noexcept {
         // The calibrated mixer uses a 3 dB lower word domain than the TI2
         // Filter 1 input in the qualified Serial 4 Hard path.
-        return sampleRate_==48000 && saturation==4 && patch.filterRouting==FilterRouting::serial &&
+        return sampleRate_==48000 && saturation==4 &&
+            (patch.filterRouting==FilterRouting::serial || patch.filterRouting==FilterRouting::serial6) &&
             ti2FilterTables_.hasParallelMix && useCurrentTI2FilterModel(patch) ? std::sqrt(2.0) : 1.0;
     }
     bool useCurrentTI2FilterModel(const Patch& patch) const noexcept {
@@ -2004,7 +2020,7 @@ private:
                             if (tiAmpTargets_) prepareTIModulatedEnvelope(voice, true);
                             if (tiFilterEnvTargets_) prepareTIModulatedEnvelope(voice, false);
                         }
-                        if ((tiEffectRoutes_ || tiArpRoutes_) && (!newestGlobalVoice || voice.serial > newestGlobalVoice->serial)) {
+                        if (hasSharedModulation() && (!newestGlobalVoice || voice.serial > newestGlobalVoice->serial)) {
                             newestGlobalVoice = runtime?&voice.linked[runtime-1]:static_cast<const VoiceState*>(&voice);
                             globalTick = updateControls;
                         }
@@ -2350,7 +2366,8 @@ private:
                 const auto id=wavePending_[j];waveReadThisFrame_[id]=false;
                 if(waveWarmupFrames_[id]<64)++waveWarmupFrames_[id];
             }
-            const double inputLevel=insertReferenceLevel ? insertReferenceLevel : c[gain];
+            const double inputLevel=usesTILfo2PatchVolume() ? virusPatchVolume(123) :
+                insertReferenceLevel ? insertReferenceLevel : c[gain];
             const Stereo ingress{sum.left*inputLevel*c[channelGain],sum.right*inputLevel*c[channelGain]};
             publishGlobalModulation(newestGlobalVoice,globalTick,sharedEffects?&sharedEffects[i]:nullptr);
             const double postGain=insertReferenceLevel ? c[gain]/insertReferenceLevel : 1.0;
@@ -2546,7 +2563,7 @@ private:
                             if (tiAmpTargets_) prepareTIModulatedEnvelope(voice, true);
                             if (tiFilterEnvTargets_) prepareTIModulatedEnvelope(voice, false);
                         }
-                        if ((tiEffectRoutes_ || tiArpRoutes_) && (!newestGlobalVoice || voice.serial > newestGlobalVoice->serial)) {
+                        if (hasSharedModulation() && (!newestGlobalVoice || voice.serial > newestGlobalVoice->serial)) {
                             newestGlobalVoice = &voice;
                             globalTick = updateControls;
                         }
@@ -2828,7 +2845,8 @@ private:
                 const auto id=wavePending_[j];waveReadThisFrame_[id]=false;
                 if(waveWarmupFrames_[id]<64)++waveWarmupFrames_[id];
             }
-            const double inputLevel=insertReferenceLevel ? insertReferenceLevel : c[gain];
+            const double inputLevel=usesTILfo2PatchVolume() ? virusPatchVolume(123) :
+                insertReferenceLevel ? insertReferenceLevel : c[gain];
             const Stereo ingress{sum.left*inputLevel*c[channelGain],sum.right*inputLevel*c[channelGain]};
             publishGlobalModulation(newestGlobalVoice,globalTick,sharedEffects?&sharedEffects[i]:nullptr);
             const double postGain=insertReferenceLevel ? c[gain]/insertReferenceLevel : 1.0;
@@ -3022,6 +3040,7 @@ private:
                 const auto& offsets=newest->tiOffsets;
                 if(tiEffectRoutes_)Effects::copyTIMatrixValues(offsets,shared->values);
                 if(tiArpRoutes_)shared->arpeggiator={offsets[114],offsets[115],offsets[116]};
+                if(usesTILfo2PatchVolume()) shared->lfo2PatchVolumeSource=newest->lfoOutput[1];
             }
             return;
         }
@@ -3029,6 +3048,47 @@ private:
         const auto& offsets=newest->tiOffsets;
         if(tiEffectRoutes_)effects_.setTIMatrixModulation(offsets);
         if(tiArpRoutes_)arpeggiator_.setTIMatrixModulation(offsets[114],offsets[115],offsets[116]);
+        if(usesTILfo2PatchVolume()) updateTILfo2PatchVolume(newest->lfoOutput[1]);
+    }
+    bool usesTILfo2PatchVolume() const noexcept {
+        return tiLfo2PatchVolumeDepth_!=0 && tiLfo2PatchVolumeReference_>0;
+    }
+    void updateTILfo2PatchVolume(double source) {
+        ti2::MatrixTarget target(std::int32_t(patch_.ti2PatchVolumeRaw)*65536);
+        const auto word=std::int32_t(std::clamp(source*8388608.,-8388608.,8388607.));
+        const auto coordinate=target.replaceSource(0,word,tiLfo2PatchVolumeDepth_);
+        const auto coefficient=ti2::channelVolumeWordAtControl(ti2Tables_,coordinate);
+        if (!coefficient) return;
+        const auto next=double(*coefficient)/tiLfo2PatchVolumeReference_;
+        if (next==tiLfo2PatchVolumeTarget_) return;
+        // Exploratory float bridge. The original postmix has a signed-word
+        // 64-frame ramp; these endpoints use the recovered coefficient law.
+        tiLfo2PatchVolumeTarget_=next;
+        tiLfo2PatchVolumeGainStep_=(next-tiLfo2PatchVolumeGain_)/64.;
+        tiLfo2PatchVolumeRampRemaining_=64;
+    }
+    unsigned lfo2PatchVolumeRoute() const {
+        const auto none=unsigned(patch_.tiModulation.slots.size()*3);
+        if (!patch_.ti2PatchVolumeControls || !patch_.tiModulation.enabled) return none;
+        auto route=none;
+        for(unsigned row=0;row<patch_.tiModulation.slots.size();++row) {
+            const auto& slot=patch_.tiModulation.slots[row];
+            if (!slot.source) continue;
+            for(unsigned leg=0;leg<slot.destinations.size();++leg) {
+                if (slot.destinations[leg]!=1) continue;
+                if (slot.source!=22 || route!=none) return none;
+                route=row*3+leg;
+            }
+        }
+        if (route==none) return none;
+        for (const auto& slot:patch_.tiModulation.slots)
+            if (slot.source) for (const auto destination:slot.destinations)
+                if (tiMatrixDepthLeg(destination)==int(route)) return none;
+        for (unsigned i=0;i<2;++i) {
+            const auto destination=patch_.tiModulation.lfos[i].destination;
+            if (destination==1 || tiMatrixDepthLeg(destination)==int(route)) return none;
+        }
+        return route;
     }
     static BankVoicePriority bankVoicePriority(const Voice& voice) noexcept {
         return {voice.releasing(),voice.peakEnvelope(),voice.bankOrder};
@@ -3799,6 +3859,9 @@ private:
     void refreshTIModulation() {
         const auto& settings = patch_.tiModulation;
         const bool rawMatrix = usesTIMatrix(patch_);
+        const auto volumeRoute=lfo2PatchVolumeRoute();
+        tiLfo2PatchVolumeDepth_=volumeRoute<18 ?
+            ti2::matrixDepthWord(settings.slots[volumeRoute/3].amounts[volumeRoute%3]) : 0;
         const bool resetOffsets = settings.enabled || rawMatrix || tiRoutingActive_;
         if (tiEffectRoutes_) effects_.setTIMatrixModulation({});
         if (tiArpRoutes_) arpeggiator_.setTIMatrixModulation(0.,0.,0.);
@@ -4010,8 +4073,13 @@ private:
                 if (voice.lfoComplete[i] && setup.envelope) value = 0.;
                 else {
                     auto rate = tiLfoRate(i, controls);
-                    // Original classic mono LFO clocks ignore retained Key Follow.
-                    const auto keyFollow=i<2 && setup.mono && !setup.envelope ? 0u : unsigned(setup.keyFollow);
+                    // The original tempo clock supplies its own rate basis.
+                    // Free-running classic mono LFOs also ignore retained Key Follow.
+                    // Original free envelopes use a full-scale rate basis instead
+                    // of the pitch-dependent basis used by the ordinary free clock.
+                    const bool ownsRate = ti.enabled && i < 2 && (patch_.lfos[i].tempoSync || setup.envelope);
+                    const auto keyFollow = ownsRate || (i < 2 && setup.mono && !setup.envelope) ?
+                        0u : unsigned(setup.keyFollow);
                     if(i<2 && rateMod==0. && keyFollow && preparedClassicLfoKeyRatio_[i][unsigned(voice.note)]>=0.) {
                         rate=std::min(rate*preparedClassicLfoKeyRatio_[i][unsigned(voice.note)],sampleRate_/512.);
                     } else if (rateMod != 0. || keyFollow) {
@@ -4449,7 +4517,11 @@ private:
         for(auto& curve:preparedClassicLfoKeyRatio_)curve.fill(-1.);
         if(ti2TablesLoaded_ && ti.enabled && patch_.ti2PitchControls)for(unsigned i=0;i<2;++i) {
             const auto& lfo=patch_.lfos[i];
-            if(lfo.tempoSync || ti.lfos[i].envelope)continue;
+            // Exercise the recovered free-rate lookup on the untriggered saw
+            // that feeds the measured part Patch Volume receiver.
+            const bool patchVolumeSaw=i==1 && ti.lfos[i].envelope && !ti.lfos[i].trigger &&
+                !ti.lfos[i].keyFollow && tiLfoWave(i)==LfoWave::saw && lfo2PatchVolumeRoute()<18;
+            if(lfo.tempoSync || (ti.lfos[i].envelope && !patchVolumeSaw))continue;
             const auto raw=127.*std::log(lfo.rateHz/.01)/std::log(4000.);
             const auto index=unsigned(std::clamp(std::llround(raw),0LL,127LL));
             const auto carrier=.01*std::pow(4000.,index/127.);
@@ -5224,6 +5296,9 @@ private:
     std::array<Lfo, 3> lfos_{};
     ti2::PerformanceMatrixSlots tiControllerSlots_{{}};
     ti2::PatchVolumeMatrixTarget tiPatchVolumeTarget_{};
+    std::int32_t tiLfo2PatchVolumeDepth_=0,tiLfo2PatchVolumeReference_=0;
+    unsigned tiLfo2PatchVolumeRampRemaining_=0;
+    double tiLfo2PatchVolumeGain_=0.,tiLfo2PatchVolumeTarget_=0.,tiLfo2PatchVolumeGainStep_=0.;
     std::array<bool, 3> tiLfoNeeded_{}, tiLfoRateModulated_{};
     std::array<std::uint8_t, 18> tiMatrixRoutes_{};
     unsigned tiMatrixRouteCount_ = 0, tiLegacyEffectModules_ = 0;

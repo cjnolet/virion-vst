@@ -148,6 +148,27 @@ static void displayResponse(const e::Tables& tables){
     std::cout<<"Native EQ display/original impulse maximum error dB="<<maximumError<<'\n';
     assert(maximumError<.5);
 }
+static void nonlinearBypassMetadata(const e::Tables& tables){
+    for(unsigned type:{7u,9u,14u,16u}) {
+        std::array<virion::Effects,2> effects;
+        for(unsigned variant=0;variant<effects.size();++variant) {
+            effects[variant].prepare(48000);
+            assert(effects[variant].setTI2EqualizerTables(&tables));
+            auto fx=settings();fx.eqEnabled=variant==0;
+            fx.distortionEnabled=true;fx.distortionType=std::uint8_t(type);
+            fx.distortionMix=1;fx.drive=type==14?1.:3.;
+            fx.chorusEnabled=fx.phaserEnabled=fx.delayEnabled=fx.reverbEnabled=false;
+            effects[variant].setSettings(fx,120,true,true);
+        }
+        bool active=false;
+        for(unsigned frame=0;frame<2048;++frame) {
+            const auto a=effects[0].process(input(frame)),b=effects[1].process(input(frame));
+            assert(a.left==b.left&&a.right==b.right);
+            active|=a.left!=0||a.right!=0;
+        }
+        assert(active);
+    }
+}
 static void aggregate(const e::Tables& tables){
     auto patch=virion::Patch{};patch.effects=settings();
     auto a=std::make_unique<virion::Engine>(),b=std::make_unique<virion::Engine>();
@@ -208,7 +229,7 @@ int main(int argc,char** argv){
             auto corrupt=bytes;corrupt[at]^=1;assert(!e::Tables::parse(corrupt.data(),corrupt.size()));
         }
     }
-    parameterState();runtime(tables);aggregate(tables);
+    parameterState();runtime(tables);aggregate(tables);nonlinearBypassMetadata(tables);
     if(argc==2)displayResponse(tables);
     std::cout<<"PASS native EQ lossless896 input coordinates/state, original word-DSP runtime, 1024 retained vectors/fractional edits, Engine bus/reference equality, callback splits, worker resources and atomic admission\n";
 }

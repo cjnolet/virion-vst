@@ -213,13 +213,13 @@ model, not recovered firmware arithmetic. Calibration and response checks cover
 44.1/48 kHz; other rates retain a bounded approximation without a new reference
 match claim. Coefficient updates allocate nothing and add no audio delay.
 
-Classic imported LFO1/2 in Mono, non-envelope mode ignore the retained Key
-Follow value when selecting their clock, including the untriggered shared
-clock. Original pan-modulation controls independently qualify both LFOs with
-Key Follow 0/52, Mono off/on and two transposes. Polyphonic Key Follow,
-envelope mode, rate modulation and LFO3 retain their existing consumers.
-This corrects clock ownership; it does not align free-running phase to a
-reference render or compensate an EQ/output level difference.
+Tempo-synced TI LFO1 and LFO2 use the host clock without scaling it by the
+stored Key Follow value. Original preset controls confirm this for both LFOs
+and for clocked envelopes. Free-running TI LFO envelopes use their own rate
+basis and also ignore Key Follow when selecting the clock. The free-running
+Classic Mono clock continues to ignore it. Free-running polyphonic LFOs in
+ordinary cycling mode retain Key Follow, and the rate-modulation and LFO3
+paths keep their existing clock policies.
 
 These are intentional TI sound changes, separate from the byte-preserving
 runtime extraction objective below. Native-authored EQ stays on its original

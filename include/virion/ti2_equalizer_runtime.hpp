@@ -36,8 +36,11 @@ public:
     const Tables* tables()const noexcept{return tables_?&*tables_:nullptr;}
     bool eligible()const noexcept{return rate_==48000.&&!expanded_&&!research_;}
     bool started()const noexcept{return started_;}
+    bool hasWetControls()const noexcept {
+        return effective_[0]!=0x400000 || effective_[2]!=0x400000 || effective_[5]!=0x400000;
+    }
     bool requiresOriginalProcessing()const noexcept {
-        return started_ || effective_[0]!=0x400000 || effective_[2]!=0x400000 || effective_[5]!=0x400000;
+        return started_ || hasWetControls();
     }
     bool wetWork()const noexcept{return wetWork_;}
     unsigned index()const noexcept{return index_;}

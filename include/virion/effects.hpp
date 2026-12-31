@@ -141,7 +141,7 @@ public:
             extended_.resetModule(EffectModule::phaser);
         // Static EQ is audible without a matrix/Soft Knob assignment. Those
         // assignments select modulation consumers, not the preset's FX gates.
-        staticEqualizer_=baseSettings_.eqEnabled &&
+        staticEqualizer_=baseSettings_.ti2EqualizerRawValid?ti2::equalizer::wet(baseSettings_):baseSettings_.eqEnabled &&
             (std::abs(baseSettings_.eqLowGainDb)>1e-10 ||
              std::abs(baseSettings_.eqMidGainDb)>1e-10 ||
              std::abs(baseSettings_.eqHighGainDb)>1e-10);
@@ -450,47 +450,51 @@ public:
         if (expanded_) return extended_.process(busHighpass(input));
         std::array<double, controlCount> c{};
         for (std::size_t i = 0; i < c.size(); ++i) c[i] = controls_[i].next();
-        const bool distortion=admit(EffectModule::distortion,baseSettings_.distortionEnabled&&baseSettings_.distortionType&&c[distortionMix]>0);
+        const auto distortionType = baseSettings_.distortionType;
+        // The qualified zero-Drive Fold null shares the dry EQ and output
+        // high-pass path. A nonzero Mix alone does not admit this insert.
+        const bool neutralFold = importedTI_ && !researchModels_ && c[drive] == 1.0 &&
+            (distortionType == 14 || distortionType == 15 || distortionType == 17) &&
+            baseSettings_.distortionHighCutHz == 20. && baseSettings_.distortionTreble == 0. &&
+            baseSettings_.distortionTone == 0.;
+        const bool distortion = admit(EffectModule::distortion, baseSettings_.distortionEnabled &&
+            distortionType && c[distortionMix] > 0.0 && !neutralFold);
         const bool equalizer=equalizerAdmitted();
+        const bool activeEqualizer=baseSettings_.ti2EqualizerRawValid?
+            equalizer_.hasWetControls():extended_.hasActiveEqualizer();
         const bool carrierBank=extended_.usesTICarrierFilterBank();
         const bool wetCarrierBank=carrierBank && baseSettings_.filterBankEnabled && baseSettings_.filterBankMix>0;
         const bool equalizerAfterCarrier=equalizer && wetCarrierBank;
         // The imported Wave Shaper generates harmonics before the EQ bands.
         const bool equalizerAfterShaper=equalizer && distortion && tiDistortion_.waveShaper() && !equalizerAfterCarrier;
-        // Original Rectifier input is already processed at EQ ingress; its
+        // Original Rectifier and Triangle Fold are processed at EQ ingress; their
         // boosted EQ output then reaches the common signed-word high-pass.
         // Keep the established flat-EQ transfer and deferred carrier path.
-        const bool equalizerAfterRectifier=importedTI_ && !researchModels_ && rate_==48000. && distortion &&
-            baseSettings_.distortionType==7 && extended_.hasActiveEqualizer() && !equalizerAfterCarrier;
+        const bool equalizerAfterNonlinearInsert=importedTI_ && !researchModels_ && rate_==48000. && distortion &&
+            (baseSettings_.distortionType == 7 || baseSettings_.distortionType == 16) &&
+            activeEqualizer && !equalizerAfterCarrier;
         // Original static shifter and reducer work with or without a route
         // assignment. Their combined output reaches EQ after both inserts.
         const bool shifterBeforeOldRate = distortion && tiDistortion_.oldRateReducer() &&
             wetCarrierBank && baseSettings_.filterBankType==2;
         const bool rateBeforeHighpass = distortion&&tiDistortion_.oldRateReducer() && !shifterBeforeOldRate &&
             !staticEqualizer_ && (!(legacyModules_ & eqModule) ||
-                                  (importedTI_ && !researchModels_ && !extended_.hasActiveEqualizer()));
+                                  (importedTI_ && !researchModels_ && !activeEqualizer));
         if(distortion)recordWetWork(EffectModule::distortion);
         if (rateBeforeHighpass) input = processTIDistortion(input, c[drive], c[distortionMix]);
         const bool overdriveBeforeHighpass=distortion && tiDistortion_.precedesOutputHighpass();
-        // Original Hard Bounce/Sine Fold/Sawtooth Fold are a dry null at
-        // zero Drive when their separate color controls are neutral. The
-        // unsupported positive-Drive fallback must not amplify that null.
-        const bool neutralFold=!researchModels_ &&
-            (baseSettings_.distortionType==14 || baseSettings_.distortionType==15 ||
-             baseSettings_.distortionType==17) && baseSettings_.distortionHighCutHz==20. &&
-            baseSettings_.distortionTreble==0. && baseSettings_.distortionTone==0.;
         // Qualified ordinary imported path: original EQ completes before the
         // output high-pass. Keep nonlinear/alternate routing cases separate.
         const bool eqBeforeHighpass=importedTI_ && !researchModels_ && equalizer &&
             !distortion && !equalizerAfterCarrier && !equalizerAfterShaper;
-        if(!overdriveBeforeHighpass && !eqBeforeHighpass && !equalizerAfterRectifier)input = busHighpass(input);
+        if(!overdriveBeforeHighpass && !eqBeforeHighpass && !equalizerAfterNonlinearInsert)input = busHighpass(input);
         Stereo result=researchModels_?extended_.processTICharacter(input):input;
-        if(equalizer && !equalizerAfterCarrier && !equalizerAfterShaper && !equalizerAfterRectifier)result=processEqualizer(result);
+        if(equalizer && !equalizerAfterCarrier && !equalizerAfterShaper && !equalizerAfterNonlinearInsert)result=processEqualizer(result);
         if(eqBeforeHighpass)result=busHighpass(result);
         if (distortion&&tiDistortion_.enabled()) {
             if (!rateBeforeHighpass && !shifterBeforeOldRate) result = processTIDistortion(result, c[drive], c[distortionMix]);
         } else if (distortion && !(importedTI_ && c[drive]==1.0 &&
-                   (baseSettings_.distortionType==18 || baseSettings_.distortionType==19 || neutralFold))) {
+                   (distortionType==18 || distortionType==19))) {
             // New TI reducers branch around their entire wet processor at
             // raw Drive zero. The normalized generic tanh is not a dry null.
             // The observed smoothed drive changes only while this control moves.
@@ -508,7 +512,7 @@ public:
             result.right = blend(result.right, std::tanh(c[drive] * result.right) / normal, weight);
         }
         if(overdriveBeforeHighpass)result=busHighpass(result);
-        if(equalizerAfterRectifier)result=busHighpass(processEqualizer(result));
+        if(equalizerAfterNonlinearInsert)result=busHighpass(processEqualizer(result));
         if(equalizerAfterShaper)result=processEqualizer(result);
         if (extended_.usesTICabinet()) result=extended_.processTICharacter(result);
         result=analogBoost_.process(result);

@@ -265,6 +265,40 @@ void defaultAdmissionContracts(){
     fx.setTI2ResearchModels(true);process(fx,128,{.125,-.0625});
     check(fx.wetWorkCounts()[unsigned(EffectModule::character)]>0,"explicit research selection remains available separately");
 }
+void importedNeutralFoldContracts() {
+    const auto outputBus = [](Stereo x) {
+        return Stereo{std::clamp(x.left, -.2, .2), std::clamp(x.right, -.2, .2)};
+    };
+    for (const auto selector : {14, 15, 17}) {
+        Effects folded, bypassed;
+        folded.prepare(48000);
+        bypassed.prepare(48000);
+        auto settings = dry(false);
+        settings.eqLowGainDb = 12.0;
+        settings.drive = 1.0;
+        settings.distortionHighCutHz = 20.0;
+        settings.distortionTreble = 0.0;
+        settings.distortionTone = 0.0;
+        bypassed.setSettings(settings, 120, true, true);
+        settings.distortionType = selector;
+        settings.distortionMix = .5;
+        folded.setSettings(settings, 120, true, true);
+        for (unsigned i = 0; i < 512; ++i) {
+            const Stereo input{.4 * std::sin(.03 * i), .35 * std::cos(.02 * i)};
+            const auto observed = folded.process(input, outputBus);
+            const auto reference = bypassed.process(input, outputBus);
+            check(observed.left == reference.left && observed.right == reference.right,
+                  "neutral imported Fold keeps the dry EQ/output ordering");
+        }
+        check(folded.wetWorkCounts()[unsigned(EffectModule::distortion)] == 0,
+              "neutral imported Fold performs zero wet work");
+        settings.drive = 2.0;
+        folded.setSettings(settings, 120, true, true);
+        folded.process({.4, -.35}, outputBus);
+        check(folded.wetWorkCounts()[unsigned(EffectModule::distortion)] == 1,
+              "positive imported Fold drive wakes the effect");
+    }
+}
 void importedClassicChorusContracts() {
     const std::array<std::int32_t, 37> fixedPhase{};
     const auto probe = [&](unsigned rawMix, unsigned rawDelay, unsigned rawDepth, unsigned rawFeedback) {
@@ -324,4 +358,4 @@ void importedClassicChorusContracts() {
     check(lateResource.process({}).left == 0.0, "switching Classic waveform models drops stale histories");
 }
 }
-int main(){importedVintage3Contracts();combinationPersistenceContracts();sleepContracts();typeContracts();smoothContracts();topologyContracts();persistenceContracts();characterControlContracts();selectiveResetContracts();algorithmRoutingContracts();defaultAdmissionContracts();importedClassicChorusContracts();std::cout<<"PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, Classic Chorus, research routing and persistence\n";}
+int main(){importedVintage3Contracts();combinationPersistenceContracts();sleepContracts();typeContracts();smoothContracts();topologyContracts();persistenceContracts();characterControlContracts();selectiveResetContracts();algorithmRoutingContracts();defaultAdmissionContracts();importedNeutralFoldContracts();importedClassicChorusContracts();std::cout<<"PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, neutral imported Fold, Classic Chorus, research routing and persistence\n";}
