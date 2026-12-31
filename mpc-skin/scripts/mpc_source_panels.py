@@ -13,9 +13,11 @@ SCOPE_LEFT, SCOPE_TOP, SCOPE_HEIGHT = 44, 154, 416
 CAPTION_TOP = 440
 CONTROL_WIDTH, CONTROL_HEIGHT = mpc_source_grid.WIDTH, mpc_source_grid.HEIGHT
 NATIVE_DETAIL_WIDTH, NATIVE_DETAIL_STEP, NATIVE_CONTROL_WIDTH = 892, 9, 144
-SECTION_PLOT_HEIGHT = mpc_native_table_surface.OSC_EDITOR.height
-OSC3_PLOT = (36, 136, 488, SECTION_PLOT_HEIGHT)
-OSC_TITLES = ('Oscillator 1', 'Oscillator 2', 'Common / FM / Mixer', 'Osc 3 / Unison / Noise / Punch')
+OSC3_PLOT = (36, 136, 776, 248)
+OSC3_WAVE_STEP = 8
+PAIRED_WAVE_STEP = 6
+OSC_TITLES = ('Oscillators 1 + 2', 'Common / FM / Mixer', 'Osc 3 / Unison / Noise / Punch')
+PAIRED_SLOT_ORDER = ((13,15,9,1,2,3,4,7), (14,15,10,6,1,2,3,4))
 COMMON_CONTROLS = (
     ('oscillatorSync','OSC 1 + 2 SYNC',10),
     ('tiModulation.filterOsc2PitchDepth','FILTER ENV',9),
@@ -111,6 +113,32 @@ def common_link_id(slot):
     return f'ui.oscCommon.link{slot}'
 
 
+def paired_panel_left(osc):
+    return 24+628*osc
+
+
+def paired_plot(osc):
+    return paired_panel_left(osc)+12,140,580,mpc_native_table_surface.editor_projection(osc).height
+
+
+def paired_control_position(osc,x,y):
+    y_row={142:416,260:416,378:518,496:416}[y]
+    column={142:0,260:2,378:0,496:4}[y]+int(x==1096)
+    return paired_panel_left(osc)+12+96*column,y_row
+
+
+def osc3_control_position(x):
+    return {532:82,628:278,170:474,286:670}[x],394
+
+
+def set_source_link(c,osc,slot,index,*,paired):
+    if paired:
+        slots=PAIRED_SLOT_ORDER[osc]
+        if slot not in slots:return
+        slot=8*osc+slots.index(slot)+1
+    c.mapping[f'Q-Link {slot}']=index
+
+
 def native_q_link_routes():
     for osc in range(3):
         compact=osc==2
@@ -163,39 +191,42 @@ def assets(out,font):
         icon.save(out/('classic-shape-'+name+'.png'))
 
 
-def selector_bounds(osc,combined,native_tabs=False):
+def selector_bounds(osc,combined,native_tabs=False,*,paired=False):
+    if paired:
+        left=paired_panel_left(osc)+12
+        return (left,95,280,32),(left+288,95,292,32)
     if combined:
-        return (36,91,392,32),(440,91,372,32)
+        return (36,91,776,32),(440,91,372,32)
     if native_tabs and osc==1:
         return (28,92,592,36),(648,92,348,36)
     return (28,92,592,36),(648,92,592,36)
 
 
-def build_selectors(c,osc,combined,native_tabs):
+def build_selectors(c,osc,combined,native_tabs,*,paired=False):
     ui=c.ui;b=c.byid
     osc3=native_tabs and osc==2
     family=b[mpc_source_grid.mode_id(osc) if native_tabs else f'source{osc}.algorithm']
     selector=f'SourceMode{osc}'
     table_selector=f'SourceTableSelector{osc}'
-    mode_bounds,table_bounds=selector_bounds(osc,combined,native_tabs)
+    mode_bounds,table_bounds=selector_bounds(osc,combined,native_tabs,paired=paired)
     table_width=table_bounds[2]
     menu_actions=[ui.action(event,'Show Overlay','Data','menu overlay')
                   for event in ('Mouse Down','Enter Pressed')]
     mode_actions=[ui.action('Mouse Down','Q-Link','Data'),*menu_actions] if native_tabs else menu_actions
     table_link=b[osc_link_id(osc,15)] if native_tabs and not osc3 else None
     table_actions=[ui.action('Mouse Down','Q-Link',f'Parameter {table_link}'),*menu_actions] if table_link is not None else menu_actions
-    if combined:
-        c.define(selector,[c.label('osc',f'OSC {osc+1}','10 0 66 32',19,'fff4f3ef'),
-            c.label('type','TYPE','86 0 48 32',13,'ffaeb0b7'),
-            c.label('value',None,'144 0 218 32',17,'fff4f3ef','Value'),
-            c.label('arrow','v','368 0 20 32',16,'fff4f3ef')],mode_actions)
+    if combined or paired:
+        mode_width=mode_bounds[2]
+        c.define(selector,[c.label('osc',f'OSC {osc+1}','10 0 68 32',19,'fff4f3ef'),
+            c.label('value',None,f'84 0 {mode_width-116} 32',17,'fff4f3ef','Value'),
+            c.label('arrow','v',f'{mode_width-24} 0 20 32',16,'fff4f3ef')],mode_actions)
     else:
         c.define(selector,[c.label('osc',f'OSC {osc+1}','12 0 100 36',20,'fff4f3ef'),
             c.label('type','TYPE','132 0 64 36',14,'ffaeb0b7'),
             c.label('value',None,'220 0 320 36',20,'fff4f3ef','Value'),
             c.label('arrow','v','556 0 24 36',19,'fff4f3ef')],mode_actions)
     x,y,width,height=mode_bounds
-    c.draw.rounded_rectangle((x,y,x+width,y+height),radius=4,fill='#2b3139' if combined else '#18191d')
+    c.draw.rounded_rectangle((x,y,x+width,y+height),radius=4,fill='#2b3139' if combined or paired else '#18191d')
     c.children.append(ui.entry(f'Source {osc+1} type',selector,ui.obj(('version',1),('handleName','Data')),
         ' '.join(map(str,mode_bounds)),'Yes','Show','Always',remap=[('Data',f'Parameter {family}')]))
     slot=dict(index=family,x=x,y=y,w=width,h=height,style='source.mode',source=osc)
@@ -204,7 +235,7 @@ def build_selectors(c,osc,combined,native_tabs):
     c.slots.append(slot)
     if osc3:return
 
-    if combined:
+    if combined or paired:
         c.define(table_selector,[c.label('caption','WAVETABLE','10 0 82 32',13,'ffaeb0b7'),
             c.label('value',None,f'98 0 {table_width-134} 32',16,'fff4f3ef','Value'),
             c.label('arrow','v',f'{table_width-24} 0 20 32',16,'fff4f3ef')],table_actions)
@@ -214,7 +245,7 @@ def build_selectors(c,osc,combined,native_tabs):
             c.label('arrow','v',f'{table_width-36} 0 24 36',19,'fff4f3ef')],table_actions)
     table=b[f'wavetable{osc}.id']
     table_gate=f'RangedEnabling/2/7/8/Parameter {family}'
-    if table_link is not None:c.mapping['Q-Link 15']=table_link
+    if table_link is not None:set_source_link(c,osc,15,table_link,paired=paired)
     node=ui.entry(f'Source {osc+1} wavetable',table_selector,ui.obj(('version',1),('handleName','Data')),
         ' '.join(map(str,table_bounds)),'Yes','Show','Always',remap=[('Data',f'Parameter {table}')])
     mpc_extra_panels.when(node,table_gate,ui)
@@ -226,15 +257,17 @@ def build_selectors(c,osc,combined,native_tabs):
     if native_tabs and osc==1:
         fm=b['source1.wavetable.fmMode']
         fm_link=b[osc_link_id(osc,16)]
-        c.mapping['Q-Link 16']=fm_link
+        set_source_link(c,osc,16,fm_link,paired=paired)
         selector='SourceFMHeader'
-        c.define(selector,[c.label('caption','FM MODE','8 0 82 36',14,'ffaeb0b7'),
-            c.label('value',None,'96 0 104 36',17,'fff4f3ef','Value'),
-            c.label('arrow','v','212 0 20 36',16,'fff4f3ef')],
-            [ui.action('Mouse Down','Q-Link',f'Parameter {fm_link}'),*menu_actions])
         x,y,w,h=table_bounds
-        x+=w+8
-        w=236
+        if paired:
+            x,y,w,h=paired_panel_left(osc)+388,518,192,36
+        else:
+            x,w=x+w+8,236
+        c.define(selector,[c.label('caption','FM MODE','8 0 70 36',13,'ffaeb0b7'),
+            c.label('value',None,f'80 0 {w-112} 36',17,'fff4f3ef','Value'),
+            c.label('arrow','v',f'{w-24} 0 20 36',16,'fff4f3ef')],
+            [ui.action('Mouse Down','Q-Link',f'Parameter {fm_link}'),*menu_actions])
         node=ui.entry('Source 2 FM mode',selector,ui.obj(('version',1),('handleName','Data')),
                       f'{x} {y} {w} {h}','Yes','Show','Always',remap=[('Data',f'Parameter {fm}')])
         mpc_extra_panels.when(node,table_gate,ui)
@@ -251,9 +284,10 @@ def build(c,*,native_tabs=False):
     if c.page['kind']!='sources':return False
     if native_tabs:c.page['native_source_viewport']=True
     combined=native_tabs and c.page['source_ids']==[2]
-    control_width=(mpc_source_grid.SECTION_CONTROL_WIDTH if combined else
+    paired=native_tabs and c.page['source_ids']==[0,1]
+    control_width=(mpc_source_grid.SECTION_CONTROL_WIDTH if combined or paired else
                    NATIVE_CONTROL_WIDTH if native_tabs else CONTROL_WIDTH)
-    control_height=mpc_source_grid.SECTION_CONTROL_HEIGHT if combined else CONTROL_HEIGHT
+    control_height=mpc_source_grid.SECTION_CONTROL_HEIGHT if combined or paired else CONTROL_HEIGHT
     ui=c.ui;b=c.byid;d=c.draw
     def backdrop(width,rows):
         key=f'SourcePlotWidth{width}'
@@ -277,14 +311,21 @@ def build(c,*,native_tabs=False):
             plot_left,plot_top,plot_width,plot_height=OSC3_PLOT
             scope_top,scope_height=plot_top,plot_height
             grid_rows=(4,plot_height//2,plot_height-5)
-            layouts={0:dict(width=plot_width,wave_step=5)}
+            layouts={0:dict(width=plot_width,wave_step=OSC3_WAVE_STEP)}
+        elif paired:
+            panel_left=paired_panel_left(osc)
+            d.rounded_rectangle((panel_left,80,panel_left+604,620),radius=7,fill='#212225',outline='#515966')
+            plot_left,plot_top,plot_width,plot_height=paired_plot(osc)
+            scope_top,scope_height=plot_top,plot_height
+            grid_rows=(4,plot_height//2,plot_height-5)
+            layouts={0:dict(width=plot_width,wave_step=PAIRED_WAVE_STEP)}
         else:
             d.rounded_rectangle((24,88,1256,616),radius=7,fill='#212225')
             plot_left,plot_top,plot_height=PLOT_LEFT,PLOT_TOP,PLOT_HEIGHT
             scope_top,scope_height=SCOPE_TOP,SCOPE_HEIGHT
             grid_rows=(12,220,428)
-        build_selectors(c,osc,combined,native_tabs)
-        if native_tabs and not combined:
+        build_selectors(c,osc,combined,native_tabs,paired=paired)
+        if native_tabs and not (combined or paired):
             geometry=source_plot_geometry(osc,0,fixed=True)
             layouts={geometry['columns']:geometry}
         elif not native_tabs:
@@ -293,7 +334,8 @@ def build(c,*,native_tabs=False):
             width=geometry['width']
             scope_left=plot_left+(width-96*geometry['wave_step'])//2 if native_tabs else plot_left+4
             layout_gate=None if native_tabs else f'IndexedEnabling/{columns-1}/3/Parameter {b[f"source{osc}.ui.layout"]}'
-            node=ui.entry('Source waveform backdrop',backdrop(width,grid_rows),ui.obj(('version',1),('handleName','Data')),f'{plot_left} {plot_top} {width} {plot_height}','No','Show','Always',remap=[('Data','Parameter 0')])
+            backdrop_name=f'Source {osc+1} waveform backdrop' if native_tabs else 'Source waveform backdrop'
+            node=ui.entry(backdrop_name,backdrop(width,grid_rows),ui.obj(('version',1),('handleName','Data')),f'{plot_left} {plot_top} {width} {plot_height}','No','Show','Always',remap=[('Data','Parameter 0')])
             if layout_gate:mpc_extra_panels.when(node,layout_gate,ui)
             c.children.append(node)
             for point in mpc_native_curves.WAVEFORM_CELL_STARTS:
@@ -307,7 +349,7 @@ def build(c,*,native_tabs=False):
             if layout_gate:mpc_extra_panels.when(shield,layout_gate,ui)
             if native_tabs:mpc_extra_panels.when(shield,waveform_gate,ui)
             c.children.append(shield)
-            captions=[] if combined else [('Waveform caption','WAVEFORM PREVIEW',waveform_gate)]
+            captions=[] if combined or paired else [('Waveform caption','WAVEFORM PREVIEW',waveform_gate)]
             if not native_tabs:captions.append(('Reference wave caption','REFERENCE WAVE',table_gate))
             for name,text,gate in captions:
                 caption=c.label(name,text,f'{PLOT_LEFT+12} {PLOT_TOP+CAPTION_TOP} {width-24} 24',14,'ffaeb0b7')
@@ -333,10 +375,15 @@ def build(c,*,native_tabs=False):
             for (param,title,style,xx,yy),modes in placements.items():
                 slot=source_q_link(osc,xx,yy)
                 link=b.get(osc_link_id(osc,slot),b[param])
-                c.mapping[f'Q-Link {slot}']=link
+                set_source_link(c,osc,slot,link,paired=paired)
+                if paired:xx,yy=paired_control_position(osc,xx,yy)
+                if combined:xx,yy=osc3_control_position(xx)
                 for minimum,maximum in mode_ranges(modes):
                     node=c.control(b[param],xx,yy,control_width,control_height,style,title,
                                    qlink=link if link!=b[param] else None)
+                    if osc3:
+                        mpc_osc_overview.mount_osc3_knob(c,node,b[param],title)
+                        continue
                     if (minimum,maximum)!=(0,mode_count-1):
                         gate=(f'IndexedEnabling/{minimum}/{mode_count}/Parameter {family}' if minimum==maximum
                               else f'RangedEnabling/{minimum}/{maximum}/{mode_count}/Parameter {family}')
@@ -367,6 +414,8 @@ def build(c,*,native_tabs=False):
         for selected,controls in control_layouts.items():
             for param,title,style,xx,yy in controls:
                 if param=='wavetable2.sharpness':continue
+                if paired:xx,yy=paired_control_position(osc,xx,yy)
+                if combined:xx,yy=osc3_control_position(xx)
                 slot=dict(index=b[param],x=xx,y=yy,w=control_width,h=control_height,
                           style=style,source=osc,caption=title,family=selected)
                 if not native_tabs:
@@ -383,14 +432,16 @@ def build(c,*,native_tabs=False):
                     if legacy:targets=[b[f'source{osc}.grain.{legacy}']]
                 if targets:c.slots[-1]['targets']=targets
         shape_x,shape_y=control_layouts[classic][0][3:]
-        for name,xx,yy in shape_icons(shape_x,shape_y,control_width,combined=combined):
+        if paired:shape_x,shape_y=paired_control_position(osc,shape_x,shape_y)
+        if combined:shape_x,shape_y=osc3_control_position(shape_x)
+        for name,xx,yy in shape_icons(shape_x,shape_y,control_width,combined=combined or paired):
             node=ui.entry('Classic '+name+' endpoint','Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image',f'classic-shape-{name}.png')),f'{xx} {yy} 24 16','No','Show','Always')
             mpc_extra_panels.when(node,f'IndexedEnabling/{classic}/{mode_count}/Parameter {family}',ui)
             c.children.append(node)
         if not native_tabs:
             c.mapping['Q-Link 13']=coarse
             if osc:c.mapping['Q-Link 14']=b['detuneCents' if osc==1 else 'oscillator3DetuneCents']
-        c.mapping[f'Q-Link {13+osc if native_tabs else 1}']=family
+        set_source_link(c,osc,13+osc if native_tabs else 1,family,paired=paired)
     if combined:
         build_unison(c)
         build_noise_and_punch(c)
@@ -463,6 +514,7 @@ def render(c):
     d=c.draw;im=c.image;b=c.byid;params=c.params
     native=c.page.get('native_source_viewport',False)
     combined=native and c.page['source_ids']==[2]
+    paired=native and c.page['source_ids']==[0,1]
     for osc in c.page['source_ids']:
         osc3=native and osc==2
         mode_param=params[b[mpc_source_grid.mode_id(osc) if native else f'source{osc}.algorithm']]
@@ -470,20 +522,33 @@ def render(c):
         classic=mpc_source_grid.OSC3_CLASSIC if osc3 else 0
         waveform_visible=not osc3 or family!=mpc_source_grid.OSC3_OFF
         is_table=not osc3 and family>=2
-        if combined:
-            left,top,width,height=OSC3_PLOT
+        if combined or paired:
+            left,top,width,height=OSC3_PLOT if combined else paired_plot(osc)
             d.rectangle((left,top,left+width-1,top+height-1),fill='#111317')
             for row in (4,height//2,height-5):
                 d.line((left+4,top+row,left+width-4,top+row),fill='#2f3337')
-            if waveform_visible:
+            if is_table:
+                mpc_native_table_surface.render(c,osc,left,top,width,mpc_native_table_surface.editor_projection(osc))
+            elif waveform_visible:
+                step=OSC3_WAVE_STEP if combined else PAIRED_WAVE_STEP
+                scope_left=left+(width-96*step)//2
                 for point in range(96):
-                    c.line_preview(im,'wave-source-5.png',left+4+point*5,top,height,'wave',osc,point)
-            d.text((46,107),'OSC 3',font=c.font(19,True),fill='#f4f3ef',anchor='lm')
-            d.text((122,107),'TYPE',font=c.font(13),fill='#aeb0b7',anchor='lm')
-            d.text((180,107),c.value(mode_param),font=c.font(17),fill='#f4f3ef',anchor='lm')
-            d.text((404,107),'v',font=c.font(16),fill='#f4f3ef',anchor='lm')
+                    c.line_preview(im,f'wave-source-{step}.png',scope_left+point*step,top,height,'wave',osc,point)
+            for slot in c.page['slots']:
+                style=slot['style']
+                if (slot.get('source')!=osc or style not in ('source.mode','source.tableSelector','source.fmSelector')
+                        or slot.get('family',family)!=family):
+                    continue
+                x,y,w,h=(slot[key] for key in ('x','y','w','h'))
+                if style=='source.mode':
+                    title,offset,size=f'OSC {osc+1}',84,19
+                else:
+                    title,offset,size=slot['caption'],98 if style=='source.tableSelector' else 80,13
+                d.text((x+10,y+h/2),title,font=c.font(size,style=='source.mode'),fill='#f4f3ef',anchor='lm')
+                d.text((x+offset,y+h/2),c.value(params[slot['index']]),font=c.font(16),fill='#f4f3ef',anchor='lm')
+                d.text((x+w-24,y+h/2),'v',font=c.font(16),fill='#f4f3ef',anchor='lm')
             if family==classic:
-                render_shape_icons(c,osc,combined=True)
+                render_shape_icons(c,osc,combined=combined,paired=paired)
             continue
         geometry=source_plot_geometry(osc,0 if osc3 else family,fixed=native);width=geometry['width']
         d.rectangle((PLOT_LEFT,PLOT_TOP,PLOT_LEFT+width-1,PLOT_TOP+PLOT_HEIGHT-1),fill='#111317')
@@ -503,13 +568,15 @@ def render(c):
         mpc_osc_overview.render(c)
 
 
-def render_shape_icons(c,osc,*,combined=False):
+def render_shape_icons(c,osc,*,combined=False,paired=False):
     native=c.page.get('native_source_viewport',False)
     layout=native_source_control_layout(osc,0,compact=combined) if native else source_control_layout(osc,0)
     shape_x,shape_y=layout[0][3:]
-    width=(mpc_source_grid.SECTION_CONTROL_WIDTH if combined else
+    if paired:shape_x,shape_y=paired_control_position(osc,shape_x,shape_y)
+    if combined:shape_x,shape_y=osc3_control_position(shape_x)
+    width=(mpc_source_grid.SECTION_CONTROL_WIDTH if combined or paired else
            NATIVE_CONTROL_WIDTH if native else CONTROL_WIDTH)
-    for name,xx,yy in shape_icons(shape_x,shape_y,width,combined=combined):
+    for name,xx,yy in shape_icons(shape_x,shape_y,width,combined=combined or paired):
         c.paste(c.image,f'classic-shape-{name}.png',xx,yy)
 
 

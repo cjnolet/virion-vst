@@ -65,5 +65,7 @@ def sort_key(index, parameters):
         appended = 6
     if identity.startswith('ui.softDestinationPicker.'):
         appended = 7
+    if identity.startswith('visual.eq.'):
+        appended = 8
     # Keep Patch at its existing host index 0.
     return appended, GROUPS.index(group(parameter)), index != 0, host_name(parameter).casefold(), index

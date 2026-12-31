@@ -10,7 +10,7 @@ PAGE_SIZE=10
 WHEEL_QLINK_TARGETS={
     'ui.lfo0.waveform','ui.lfo1.waveform',
     'effects.reverbType','effects.delayType','effects.chorusType',
-    'effects.distortionType','effects.atomizerMode','effects.filterBankType',
+    'effects.distortionType','effects.characterType','effects.atomizerMode','effects.filterBankType',
 }
 
 
@@ -239,7 +239,8 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
         else:
             children.extend(close)
             children.extend(option_rows(choices,count,value_handle,page_handle,wheel_handle,
-                                        value_count=p.get('menuValueCount'),compact=identity in native_table_ids))
+                                        value_count=p.get('menuValueCount'),menu_values=p.get('menuValues'),
+                                        compact=identity in native_table_ids))
         panel=f'ChoicePanel{index}';define(panel,children,
             [ui.action('Enter Pressed','Toggle Switch',confirm_handle(index))],background='ff141517')
         put(defs[panel],'backgroundData',ui.background_data('ff141517'))

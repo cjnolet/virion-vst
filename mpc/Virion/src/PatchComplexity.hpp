@@ -42,10 +42,11 @@ inline unsigned globalEffectCount(const virion::Patch& patch,bool researchModels
     unsigned mask=0;
     if(patch.tiModulation.enabled) {
         for(auto id:patch.tiModulation.softDestinations)mask|=Effects::tiLegacyModuleForSoftDestination(id);
-        for(const auto& slot:patch.tiModulation.slots)if(slot.source)
-            for(auto id:slot.destinations)mask|=Effects::tiLegacyModuleForMatrixDestination(id);
         for(unsigned i=0;i<2;++i)mask|=Effects::tiLegacyModuleForMatrixDestination(patch.tiModulation.lfos[i].destination);
     }
+    if(virion::usesTIMatrix(patch))
+        for(const auto& slot:patch.tiModulation.slots)if(slot.source && slot.source<40)
+            for(auto id:slot.destinations)mask|=Effects::tiLegacyModuleForMatrixDestination(id);
     const auto route=[&](unsigned id){return (mask&Effects::tiLegacyModuleForMatrixDestination(id))!=0;};
     const auto& fx=patch.effects;
     const bool extended=fx.expanded||researchModels;

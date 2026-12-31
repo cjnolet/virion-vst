@@ -38,7 +38,42 @@ class ExtendedEffects : public EffectWork {
             b0/=n;b1/=n;b2/=n;a1/=n;a2/=n;
         }
     };
+    static EffectsSettings sanitizeSettingsForRate(const EffectsSettings& value,double rate,bool tiEqualizer) {
+        auto settings=sanitized(value);
+        if(tiEqualizer)
+            settings.eqMidFrequencyHz=bounded(value.eqMidFrequencyHz,10.,rate*.4999,1000.);
+        return settings;
+    }
+    static void configureEqualizer(std::array<Biquad,3>& bands,const EffectsSettings& settings,
+                                   double rate,bool tiEqualizer) {
+        if(tiEqualizer) {
+            bands[0].setTIShelf(settings.eqLowFrequencyHz,settings.eqLowGainDb,rate,false);
+            bands[2].setTIShelf(settings.eqHighFrequencyHz,settings.eqHighGainDb,rate,true);
+        } else {
+            bands[0].set(settings.eqLowFrequencyHz,.707,settings.eqLowGainDb,rate,1);
+            bands[2].set(settings.eqHighFrequencyHz,.707,settings.eqHighGainDb,rate,2);
+        }
+        bands[1].set(settings.eqMidFrequencyHz,settings.eqMidQ,settings.eqMidGainDb,rate,0,tiEqualizer?.4999:.45);
+    }
 public:
+    struct EqualizerSection {
+        double b0=1,b1=0,b2=0,a1=0,a2=0;
+    };
+    static std::array<EqualizerSection,3> equalizerCoefficients(const EffectsSettings& value,
+                                                               double rate,bool tiEqualizer) {
+        const auto settings=sanitizeSettingsForRate(value,rate,tiEqualizer);
+        std::array<EqualizerSection,3> coefficients{};
+        if(!settings.eqEnabled)return coefficients;
+        std::array<Biquad,3> bands{};
+        configureEqualizer(bands,settings,rate,tiEqualizer);
+        const std::array<double,3> gains{settings.eqLowGainDb,settings.eqMidGainDb,settings.eqHighGainDb};
+        for(std::size_t i=0;i<bands.size();++i) {
+            if(std::abs(gains[i])<=1e-10)continue;
+            const auto& band=bands[i];
+            coefficients[i]={band.b0,band.b1,band.b2,band.a1,band.a2};
+        }
+        return coefficients;
+    }
     ExtendedEffects(){configureDerived();}
     void prepare(double rate){
         settingsPrepared_=false;rate_=rate;
@@ -106,9 +141,7 @@ public:
     }
     std::array<double,2> preparedDelayTimes() const { return {delayL_,delayR_}; }
     void setSettings(const EffectsSettings& value,double tempo){
-        auto next=sanitized(value);
-        if(tiEqualizerProfile_)
-            next.eqMidFrequencyHz=bounded(value.eqMidFrequencyHz,10.,rate_*.4999,1000.);
+        const auto next=sanitizeSettingsForRate(value,rate_,tiEqualizerProfile_);
         const double nextTempo=bounded(tempo,20.,300.,120.);
         if(settingsPrepared_ && sameSettings(next,settings_) && sameControl(nextTempo,tempo_))return;
         settingsPrepared_=true;
@@ -121,16 +154,7 @@ public:
         else if(usesTIVariSlope() && !next.filterBankEnabled)
             resetVariSlope();
         settings_=next;tempo_=nextTempo;
-        for(auto& eq:eq_){
-            if(tiEqualizerProfile_) {
-                eq[0].setTIShelf(settings_.eqLowFrequencyHz,settings_.eqLowGainDb,rate_,false);
-                eq[2].setTIShelf(settings_.eqHighFrequencyHz,settings_.eqHighGainDb,rate_,true);
-            } else {
-                eq[0].set(settings_.eqLowFrequencyHz,.707,settings_.eqLowGainDb,rate_,1);
-                eq[2].set(settings_.eqHighFrequencyHz,.707,settings_.eqHighGainDb,rate_,2);
-            }
-            eq[1].set(settings_.eqMidFrequencyHz,settings_.eqMidQ,settings_.eqMidGainDb,rate_,0,tiEqualizerProfile_?.4999:.45);
-        }
+        for(auto& eq:eq_)configureEqualizer(eq,settings_,rate_,tiEqualizerProfile_);
         configureDelayTimes();
         for(unsigned c=0;c<2;++c){delayTone_[c].set(settings_.delayBandwidthHz,.707,0,rate_,3);distTone_[c].set(settings_.distortionHighCutHz,.707,0,rate_,3);}
         configureReverb();configureDerived();

@@ -3,14 +3,11 @@ import json
 import copy
 import re
 import mpc_choice_panels
-import mpc_extra_panels
 
 
 FUNCTION_KEYS=('MAIN','OSC','FILTER','MOD','FX','ARP')
-# Stay within the six physical function keys. Rhythmic modulation shares the
-# ENV/LFO/matrix substeps; Settings keeps its own final function key.
-NATIVE_FUNCTION_KEYS=('MAIN','OSC','FILTER','MATRIX','FX','SETTINGS')
-NATIVE_SECTIONS={'ENV':'MATRIX','LFO':'MATRIX','MOD':'MATRIX','ARP':'MATRIX'}
+NATIVE_FUNCTION_KEYS=('MAIN','OSC','FILTER','ENV','LFO','MATRIX','FX','ARP','SETTINGS','EQ')
+NATIVE_SECTIONS={'MOD':'MATRIX'}
 MATRIX_PAGE=11
 RETIRED_MATRIX_PAGES=range(12,19)
 
@@ -39,7 +36,8 @@ def write_header(path,layout,qlinks,params,*,native_tabs=False):
             if index>=0 and params[index]['id'].startswith('visual.'):
                 raise ValueError(f'Plot/display output cannot be a Q-Link target: {label} -> {params[index]["id"]}')
     legacy=[(page,mapping) for page,mapping in zip(layout,qlinks)
-            if page['kind'] not in ('settings','settingsadvanced') and page.get('arp_steps',(0,))[0]==0]
+            if not page.get('native_extra') and page['kind'] not in ('settings','settingsadvanced')
+            and page.get('arp_steps',(0,))[0]==0]
     if len(legacy)!=23:
         raise ValueError('Navigation requires the 23 original Virion pages')
     rows=[[get(get(mapping,'Q-Links'),f'Q-Link {slot}') for slot in range(1,17)]
@@ -64,8 +62,17 @@ def write_header(path,layout,qlinks,params,*,native_tabs=False):
                 'fmAmount','oscillatorSync','unisonDetuneCents','unisonStereoSpread',
                 None,None,None,'fmMode'])
         for slot in (3,4,7,8,11,12):rows[6][slot-1]=-1  # Native FILTER tab assignments.
+        rows[6][14:16]=[by_id['filter1Mode'],by_id['filter2Mode']]
         set_row(7,'FILTER COMMON',[None]*16)
+        set_row(8,'FOUR ENVELOPES',[f'{prefix}.{stage}'
+            for prefix in ('modEnvelope1','modEnvelope0','filterEnvelope','amplitude')
+            for stage in ('attack','decay','sustain','release')])
         set_row(9,'AMPLITUDE DETAIL',[None]*12+['amplitudeVelocityAmount','ti2Amplitude3',None,None])
+        set_row(19,'STEP 1 / 2',[None]*12+['effects.reverbType','effects.delayType',
+                                             'effects.chorusType','effects.expanded'])
+        set_row(20,'STEP 2 / 2',['effects.eqEnabled','effects.eqLowGainDb','effects.eqLowFrequencyHz']+
+                [None]*9+['effects.distortionType','effects.atomizerMode',None,'effects.expanded'])
+        set_row(21,'FX FILTER BANK',[None]*12+['effects.filterBankType',None,None,None])
     # A saved one-root selection of a former route page opens the Matrix.
     for ordinal in RETIRED_MATRIX_PAGES:
         rows[ordinal]=rows[MATRIX_PAGE].copy()
@@ -80,7 +87,7 @@ def write_header(path,layout,qlinks,params,*,native_tabs=False):
     return rows
 
 
-def install_native(ui,definitions,tabs,qlinks,layout,params,label):
+def install_native(ui,definitions,tabs,qlinks,layout,params):
     """Keep each logical page as a separate MPC-managed touch root.
 
     The hardware selects and constructs a tab. Preserve the original direct
@@ -104,36 +111,7 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
             definitions.append(ui.obj(('key',key),('value',ui.component_definition([],artwork,'00000000',ignore_mouse=True))))
             children.insert(0,ui.entry('Tab artwork',key,ui.obj(('version',1),('handleName','Data')),
                 '0 0 1280 628','No','Show','Always'))
-    by_title={page['title']:index for index,page in enumerate(layout)}
     by_id={parameter['id']:index for index,parameter in enumerate(params)}
-    # Common oscillator and filter controls have their own native substeps.
-    details=[('FX FILTER BANK','ui.fx.details',('STEP 2 / 2',))]
-    detail_parents={}
-    for title,parameter,parents in details:
-        detail=by_title[title];parent_ids=[by_title[parent] for parent in parents]
-        detail_parents[detail]=parent_ids[0]
-        handle=f'Parameter {by_id[parameter]}'
-        scene=f'NativeMoreScene{detail}'
-        children=get(get(tabs[detail],'componentDefinition'),'componentsData')
-        definitions.append(ui.obj(('key',scene),('value',ui.component_definition([],children,'ff141517'))))
-        buttons=[]
-        for state,caption in enumerate(('MORE  >','<  BACK')):
-            key=f'NativeMoreButton{detail}_{state}'
-            actions=[ui.action(event,'Toggle Switch',handle) for event in ('Mouse Down','Enter Pressed')]
-            text=label(key+' caption',caption,'0 0 150 48',20,'fff4f3ef',align='horizontallyCentred verticallyCentred')
-            definitions.append(ui.obj(('key',key),('value',ui.component_definition(actions,[text],'ff354054'))))
-            buttons.append(ui.entry(caption,key,ui.obj(('version',1),('handleName',handle)),
-                '744 12 150 48','Yes','Show','Always',invalidating=[f'IndexedEnabling/{state}/2/{handle}']))
-        for parent in parent_ids:
-            layout[parent]['has_more']=True
-            root=get(get(tabs[parent],'componentDefinition'),'componentsData')
-            for node in root:mpc_extra_panels.when(node,'IndexedEnabling/0/2/'+handle,ui)
-            root.append(ui.entry(title,scene,ui.obj(('version',1),('handleName','Data')),
-                '0 0 1280 628','Children','Hide','Always',remap=[('Data','Parameter 0')],
-                invalidating=['IndexedEnabling/1/2/'+handle]))
-            root.extend(buttons)
-            put(tabs[parent],'qlinkBoundsData',[])
-            layout[parent]['qlink_rects']=[]
     native_tabs=[];native_qlinks=[]
     for page_id,(tab,qlink,page) in enumerate(zip(tabs,qlinks,layout)):
         original=page['section']
@@ -141,11 +119,6 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
         function=NATIVE_FUNCTION_KEYS.index(section)
         if page.get('native_hidden'):
             page.update(page_id=page_id,section=section,function_key=function,subtab=-1,is_more=False)
-            continue
-        if page_id in detail_parents:
-            subtab=layout[detail_parents[page_id]]['subtab']
-            page.update(page_id=page_id,section=section,function_key=function,subtab=subtab,
-                        logical_function_key=function,logical_subtab=subtab,is_more=True)
             continue
         subtab=page.get('native_subtab',counts.get(section,0))
         if subtab>=8:raise ValueError('Too many native tabs for '+section)
@@ -159,7 +132,7 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
             # The four dedicated filter banks alternate between the same two regions.
             page['qlink_rects']=get(tab,'qlinkBoundsData')*2
             put(tab,'qlinkBoundsData',page['qlink_rects'])
-        if section=='FX' and subtab==0:
+        if section=='FX':
             # Controls on this page span partial regions, so rely on control focus.
             page['qlink_rects']=[]
             put(tab,'qlinkBoundsData',[])
@@ -169,8 +142,10 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
             put(qlink,'Bank Direction','Row')
             page['bank_direction']='Row'
             put(qlink,'Q-Links',ui.Obj([(f'Q-Link {slot}',index) for slot,index in enumerate(targets,1)]))
-            put(tab,'tabName',f'ARP{start+1}-{stop}')
-        elif original in ('ENV','LFO') or page['kind']=='filterpanels':
+            put(tab,'tabName','ARP' if start==0 else f'ARP{start+1}-{stop}')
+        elif section=='ENV':
+            put(tab,'tabName','ENV' if subtab==0 else 'MOD ENV')
+        elif original=='LFO' or page['kind']=='filterpanels':
             put(tab,'tabName',original)
         elif page['kind']=='tiMatrix':
             put(tab,'tabName','MATRIX')

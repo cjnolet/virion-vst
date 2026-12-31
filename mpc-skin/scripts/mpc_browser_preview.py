@@ -2,6 +2,7 @@
 from PIL import Image,ImageDraw
 
 from mpc_extra_panels import (PRESET_CATEGORY_DONE, PRESET_CATEGORY_HEADER, PRESET_CATEGORY_HINT,
+                              PRESET_CATEGORY_SELECTION_FACE,
                               PRESET_FAVORITE_TINT, PRESET_LIST_ROWS, PRESET_LIST_TOP,
                               PRESET_ROW_HEIGHT, PRESET_ROW_WIDTH, PRESET_SCROLL_HEIGHT,
                               PRESET_SCROLL_HINT, PRESET_SCROLL_WIDTH, PRESET_SCROLL_X,
@@ -51,21 +52,18 @@ def _save_view(image,out,name):
 
 def _category_list(image,draw,skins,out,font,choices,favorites,selected):
     choices=['All / Clear','Favorites',*choices[1:3],*sorted(choices[3:],key=str.casefold)]
-    if not favorites and not selected:
-        # Show both a checked row and the wheel cursor in the stock preview.
-        favorites=True
-        selected=choices[4:5]
     _category_trigger(draw,font,favorites,selected)
     draw.rectangle((24,150,1255,619),fill='#141517')
     draw.text((40,178),PRESET_CATEGORY_HEADER,font=font(27),fill='#f4f3ef',anchor='lm')
+    with Image.open(skins/PRESET_CATEGORY_SELECTION_FACE) as frames:
+        selection=frames.crop((0,PRESET_ROW_HEIGHT,PRESET_ROW_WIDTH,2*PRESET_ROW_HEIGHT))
     for row,name in enumerate(choices[:PRESET_LIST_ROWS]):
         y=150+PRESET_LIST_TOP+PRESET_ROW_HEIGHT*row
-        if row==4:
-            draw.rectangle((24,y,24+PRESET_ROW_WIDTH-1,y+PRESET_ROW_HEIGHT-1),fill=PRESET_SELECTION_BACKGROUND)
+        if name in selected or (name=='Favorites' and favorites) or (row==0 and not selected and not favorites):
+            image.alpha_composite(selection,(24,y))
+        if row==0:
+            draw.rectangle((29,y+9,31,y+34),fill='#9a9ca3')
         draw.text((40,y+22),name,font=font(23),fill='#f4f3ef',anchor='lm')
-        if name in selected or (name=='Favorites' and favorites):
-            draw.text((24+PRESET_ROW_WIDTH-16,y+22),'Selected',font=font(18),
-                      fill=PRESET_FAVORITE_TINT,anchor='rm')
         draw.line((40,y+44,24+PRESET_ROW_WIDTH-16,y+44),fill='#303236',width=1)
     _scrollbar(image,draw,skins,0)
     draw.text((40,563),PRESET_CATEGORY_HINT,font=font(15),fill='#aeb0b7',anchor='lm')

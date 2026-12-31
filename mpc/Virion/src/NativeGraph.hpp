@@ -12,6 +12,7 @@ constexpr int graphCount=7;
 constexpr int levels=512;
 constexpr int pointCount=3*97+2*289+2*97;
 constexpr int scopePeriods=4;
+constexpr int lfoScopePeriods=3;
 constexpr size_t tableActiveStart=kNativeTableLayers*kNativeTablePoints;
 constexpr size_t tableReferenceSize=kNativeTableReferenceLayers*kNativeTableReferencePoints;
 constexpr size_t tableFocusDepth=tableReferenceSize;
@@ -85,17 +86,13 @@ inline constexpr auto kParameters=[] {
 constexpr const std::array<int,pointCount>& parameters(){return kParameters;}
 using Inputs=std::array<double,12>;
 
-inline double lfoFrequency(const virion::LfoSettings& settings,double tempo) {
-    return settings.tempoSync?std::clamp(tempo/(60.0*settings.beatsPerCycle),0.01,40.0):settings.rateHz;
-}
-
 inline virion::LfoWave lfoWave(const virion::Patch& patch,size_t channel) {
     return virion::tiLfoWaveform(patch.lfos[channel].waveform,patch.tiModulation.lfos[channel].extraWave);
 }
 
 // Filter graphs use Engine::StaticFilterDisplay::key() so their cache follows
 // the same model selection as the coefficient response.
-inline Inputs scopeInputs(const virion::Patch& patch,int graph,double tempo) {
+inline Inputs scopeInputs(const virion::Patch& patch,int graph) {
     if(graph<3) {
         const size_t osc=size_t(virion_visual::waveformSource(patch,graph));
         const auto wave=osc==0?patch.oscillator1:osc==1?patch.oscillator2:patch.oscillator3;
@@ -115,8 +112,7 @@ inline Inputs scopeInputs(const virion::Patch& patch,int graph,double tempo) {
         }
         return key;
     }
-    const size_t channel=size_t(graph-5);
-    return {double(lfoWave(patch,channel)),lfoFrequency(patch.lfos[channel],tempo)};
+    return {double(lfoWave(patch,size_t(graph-5)))};
 }
 
 // Use the same immutable source tables as the oscillator. The display is a
@@ -184,15 +180,15 @@ template<class Sample> inline void curve(float* output,int count,Sample sample,b
     output[count]=float(code%levels)/float(levels-1);
 }
 
-inline void lfoScope(float* output,virion::LfoWave wave,double hz,
+inline void lfoScope(float* output,virion::LfoWave wave,
                      const virion::ti2::OscillatorTables* tables) {
     virion::Lfo generator;
     const bool spectral=unsigned(wave)>unsigned(virion::LfoWave::sampleGlide);
     curve(output,virion_visual::wavePoints,[&](int,int count) {
         if(!spectral || !tables || !tables->hasClassic)
-            return generator.process(spectral?virion::LfoWave::sine:wave,hz,count);
+            return generator.process(spectral?virion::LfoWave::sine:wave,lfoScopePeriods,count);
         const auto phase=virion::ti2::oscillatorPhaseWord(generator.phase());
-        generator.advance(hz,count);
+        generator.advance(lfoScopePeriods,count);
         return virion::ti2::classicSpectralSample(*tables,unsigned(wave)-4,phase)/8388608.0;
     },true);
 }

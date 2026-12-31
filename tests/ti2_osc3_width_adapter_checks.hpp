@@ -24,6 +24,9 @@ inline int run() {
             virion::Patch p;p.oscillator3=virion::Waveform::pulse;
             p.pulseWidth=.35;p.pulseWidth2=.25;
             p.ti2ClassicPulseWidth=(flags&1)!=0;p.ti2OscillatorMix=(flags&2)!=0;
+            // Match the active editor's selectors before testing state recall.
+            p.effects.filterBankType=1;p.effects.filterBankEnabled=false;
+            p.effects.atomizerMode=1;p.effects.atomizerEnabled=false;
             load(*plugin,p);plugin->prepare(48000,128);plugin->process(ctx);
             const int handle=edit?kClassicDualParameters[2]:kClassicUIWidthParameters[2];
             plugin->set(handle,edit?.5f:80.f);
@@ -53,14 +56,14 @@ inline int run() {
             virion::Patch p;p.oscillator3=wave;p.classicShapes[2]=1;
             p.ti2ClassicPulseWidth=(flags&1)!=0;p.ti2OscillatorMix=(flags&2)!=0;
             p.pulseWidth=.35;p.pulseWidth2=.75;
-            const auto a=virion_native_graph::scopeInputs(p,2,120);
+            const auto a=virion_native_graph::scopeInputs(p,2);
             const auto first=virion_visual::wave(p,2,.4,tables,classics);
             auto q=p;q.pulseWidth=.45;
             const bool second=flags==3;
-            check((a==virion_native_graph::scopeInputs(q,2,120))==second,"PW1 cache invalidation follows routing");
+            check((a==virion_native_graph::scopeInputs(q,2))==second,"PW1 cache invalidation follows routing");
             check((first==virion_visual::wave(q,2,.4,tables,classics))==second,"PW1 preview follows routing");
             q=p;q.pulseWidth2=.25;
-            check((a!=virion_native_graph::scopeInputs(q,2,120))==second,"PW2 cache invalidation follows routing");
+            check((a!=virion_native_graph::scopeInputs(q,2))==second,"PW2 cache invalidation follows routing");
             check((first!=virion_visual::wave(q,2,.4,tables,classics))==second,"PW2 preview follows routing");
         }
         std::cout<<"{\"checks\":"<<checks<<",\"errors\":0,\"schema_count\":"<<kParamCount<<"}\n";

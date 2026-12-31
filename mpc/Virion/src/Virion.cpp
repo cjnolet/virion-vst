@@ -10,6 +10,7 @@
 #include "../../../include/virion/virus_import.hpp"
 #include "Parameters.hpp"
 #include "Visuals.hpp"
+#include "EqResponse.hpp"
 #include "ClassicWidth.hpp"
 #include "NativeGraph.hpp"
 #include "ScopePaths.hpp"
@@ -38,6 +39,7 @@
 #include "../../../include/virion/ti2_phaser_resource.hpp"
 #include "TISoftControls.hpp"
 #include "SoftDestinationPicker.hpp"
+#include "MatrixChoiceSearch.hpp"
 #include "VoiceWorkers.hpp"
 
 class Virion final : public mpc::Plugin {
@@ -46,7 +48,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=137;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=139;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -56,6 +58,7 @@ public:
         engine_.setSharedUnisonFilter(sharedUnisonFilterPolicy);
         for(auto& pending:pendingHostUpdates_)pending.store(false);
         for(auto& pending:pendingFavoriteToggles_)pending.store(0,std::memory_order_relaxed);
+        clearSoftControllerGestures();
         for(auto& selected:pendingWavetableSelection_)selected.store(false);
         for(auto& requested:pendingOscillatorType_)requested.store(-1);
         declareParameters(*this);
@@ -65,6 +68,8 @@ public:
         loadResources();
         presetLibrary_.load([this](size_t index,const VirionPresetEntry& entry,const virion::Patch& patch) {
             auto values=valuesForPatch(patch);
+            normalizeLegacyEffectModes([&](int parameter){return values[size_t(parameter)];},
+                                       [&](int parameter,float value){values[size_t(parameter)]=value;});
             values[kBrowserCurrentIndex]=float(index);
             CompactProgram program{};
             program.firstOverride=programOverrides_.size();
@@ -191,11 +196,16 @@ private:
         hostProjectionValid_=true;
     }
 public:
+    static_assert(kEQResponseParameterCount==virion_visual::eqResponsePoints);
+    static constexpr bool isEQResponse(int index) {
+        return index>=kFirstEQResponseParameter && index<kFirstEQResponseParameter+kEQResponseParameterCount;
+    }
     bool handleNativeGraphParameter(int index,float normal) {
         if(softNameWordSlot(index)>=0 || softNameEditorSlot(index)>=0)return true;
         if(index==kSoftKnobNameDraftIndex || categoryEditorReadout(index))return true;
         if(browserCategoryRow(index)>=0 || browserCategoryPickerReadout(index))return true;
         if(runtimeSettingsReadout(index))return true;
+        if(isEQResponse(index))return true;
         if(!nativeTabs_ || index<0 || index>=kParamCount)return false;
         if(index==kPatchComplexityIndex || index==kPatchCapacityIndex || index==kPatchFxIndex || index==kPatchNoteLimitIndex)return true;
         if(index==kNativeFilterFrameIndex)return true;
@@ -248,8 +258,9 @@ public:
         return getBool(kClassicOriginalMixIndex) && getBool(kTIRawMatrixEnabledIndex);
     }
     bool isMirroredTIControl(int index) const {
-        return (isTIOscillatorDriveParameter(index) || isTIFilterCutoffParameter(index) ||
-                isTIFMAmountParameter(index) || isTIFMModeParameter(index)) && usesTIControlAliases();
+        return index==kOscillatorSectionVolumeIndex ||
+               ((index==kFilterAnalogDriveIndex || isTIFilterCutoffParameter(index) ||
+                 isTIFMAmountParameter(index) || isTIFMModeParameter(index)) && usesTIControlAliases());
     }
     bool ignoreTIControlEcho(int index) const {
         // Reject a stale readback before the SDK stores it. A linked
@@ -315,6 +326,19 @@ public:
         return index>=kSoftDestinationPickerCommand && index<=kSoftDestinationPickerMode;
     }
     void parameterChanged(int index,float plain) override {
+        // Q-Links and automation can still reach the old zero detent. Keep
+        // the first audible algorithm selected without using it as bypass.
+        if(plain==0 && !choiceRestoreInProgress() && isSwitchedEffectMode(index)) {
+            plain=1;
+            writeChoiceUI(index,plain);
+            queueHostUpdate(index);
+        }
+        if(editMatrixSearchRow(index,plain)) {
+#ifdef VIRION_ADAPTER_TEST
+            if(parameterObserver_)parameterObserver_(index);
+#endif
+            return;
+        }
         if(softDestinationPickerParameter(index)) {
             editSoftDestinationPicker(index,plain);
 #ifdef VIRION_ADAPTER_TEST
@@ -343,6 +367,8 @@ public:
 #endif
             return;
         }
+        if(index==kUIBrowserOpenIndex && plain>=.5f && matrixSearchActive() && !choiceRestoreInProgress())
+            closeSharedChoice();
         if(editPresetBrowser(index,plain)) {
 #ifdef VIRION_ADAPTER_TEST
             if(parameterObserver_)parameterObserver_(index);
@@ -380,12 +406,7 @@ public:
         }
         if(std::find(kTISoftDestinationParameters.begin(),kTISoftDestinationParameters.end(),index)!=kTISoftDestinationParameters.end() &&
            !loadingBrowser_ && !choiceRestoreInProgress() && index!=publishingParameter_.load()) {
-            if(!getBool(kTIRawMatrixEnabledIndex)) {
-                // Adding a TI Soft Knob assignment must leave the active matrix intact.
-                if(getInt(kMatrixModeIndex)==int(virion::MatrixMode::automatic))
-                    publishParameter(kMatrixModeIndex,float(virion::MatrixMode::native));
-                publishParameter(kTIRawMatrixEnabledIndex,1);
-            }
+            if(!getBool(kTIRawMatrixEnabledIndex))publishParameter(kTIRawMatrixEnabledIndex,1);
             uiBindingGeneration_.fetch_add(1,std::memory_order_acq_rel);
         }
         if(runtimeSettingsReadout(index)) {
@@ -425,9 +446,7 @@ public:
             return;
         }
         if(index==kKeyModeIndex && !loadingBrowser_ && !choiceRestoreInProgress())syncMonoSwitch();
-        if((index==kMatrixModeIndex || index==kTIRawMatrixEnabledIndex) &&
-           !loadingBrowser_ && !choiceRestoreInProgress())syncMatrixView();
-        if(changeSharedChoice(index,plain) || changeMatrixViewOrLink(index,plain)) {
+        if(changeSharedChoice(index,plain) || changeMatrixQLink(index)) {
 #ifdef VIRION_ADAPTER_TEST
             if(parameterObserver_)parameterObserver_(index);
 #endif
@@ -514,8 +533,8 @@ public:
 #endif
             return;
         }
-        const bool graphReadback=nativeTabs_ && (index==kNativeFilterFrameIndex ||
-            (automaticGraphs_ && (kWorkerVisualParameters[size_t(index)] || kNativeTableVisualParameters[size_t(index)])));
+        const bool graphReadback=isEQResponse(index) || (nativeTabs_ && (index==kNativeFilterFrameIndex ||
+            (automaticGraphs_ && (kWorkerVisualParameters[size_t(index)] || kNativeTableVisualParameters[size_t(index)]))));
         if(graphReadback || std::find(kUIGraphRequestParameters.begin(),kUIGraphRequestParameters.end(),index)!=kUIGraphRequestParameters.end()) {
             // A saved chunk can contain older geometry. The display worker
             // keeps its current output until it can publish a coherent frame.
@@ -567,13 +586,15 @@ public:
         const bool pageEdit=index==kUIPageIndex && !loadingBrowser_ && !choiceRestoreInProgress() && index!=publishingParameter_.load();
         const bool navigationEdit=index==kUINavigationOpenIndex && !loadingBrowser_ && !choiceRestoreInProgress() && index!=publishingParameter_.load();
         if(pageEdit){uiBindingGeneration_.fetch_add(1,std::memory_order_acq_rel);writeChoiceUI(kUINavigationOpenIndex,0);}
-        bool displayEdit=false,choicePreviewEdit=false;
+        bool displayEdit=false,choicePreviewEdit=false,oscillatorGraphicEdit=false;
         for(size_t osc=0;osc<3;++osc)if(index==kOscillatorTypeParameters[osc] && !loadingBrowser_ &&
             oscillatorTypePublishingThread_.load(std::memory_order_acquire)!=std::this_thread::get_id()) {
-            // Store the gesture itself. The SDK value can be mirrored while
-            // this request waits for the next callback.
-            pendingOscillatorType_[osc].store(int(std::lround(plain)),std::memory_order_release);
-            displayEdit=true;
+            if(choiceRestoreInProgress())restoredOscillatorType_[osc].store(true,std::memory_order_release);
+            else {
+                // Keep a live edit separate from a stored editor alias.
+                pendingOscillatorType_[osc].store(int(std::lround(plain)),std::memory_order_release);
+                displayEdit=oscillatorGraphicEdit=true;
+            }
         }
         if(!loadingBrowser_ && index!=publishingParameter_.load()) {
             if(panel>=0 && !choiceRestoreInProgress()) {
@@ -637,20 +658,27 @@ public:
             }
             if(index==kFilterGraphOffsetIndex && !tiControl)pendingFilterOffset_.store(true);
             for(size_t osc=0;osc<2;++osc)if(index==kClassicKeyFollowParameters[osc])pendingClassicFollow_[osc].store(true);
-            for(size_t osc=0;osc<3;++osc)if(index==kSourceTypeParameters[osc]){pendingSourceType_[osc].store(true);displayEdit=true;}
+            for(size_t osc=0;osc<3;++osc)if(index==kSourceTypeParameters[osc]) {
+                if(choiceRestoreInProgress())restoredSourceType_[osc].store(true,std::memory_order_release);
+                else pendingSourceType_[osc].store(true,std::memory_order_release);
+                displayEdit=true;
+            }
             for(size_t osc=0;osc<3;++osc)if(index==kWavetableSharpnessParameters[osc])pendingNativeWavetableControl_[osc].store(true);
             for(size_t osc=0;osc<3;++osc)if(index==kWavetableNativeOptInParameters[osc])pendingWavetableOptInState_[osc].store(true);
             if(index==kTI2WaveFMAmountIndex)pendingNativeWavetableControl_[1].store(true);
             if(index==kWavetableFMModeUIIndex){pendingWavetableFMMode_.store(true);pendingNativeWavetableControl_[1].store(true);displayEdit=true;}
-            for(size_t osc=0;osc<3 && !syncingClassic_.load();++osc) {
-                if(index==kClassicUIShapeParameters[osc]){pendingClassicShape_[osc].store(true);displayEdit=true;}
-                if(index==kClassicUIWidthParameters[osc]){pendingClassicWidth_[osc].store(true);displayEdit=true;}
-                if(index==kClassicDualParameters[osc]){pendingClassicDual_[osc].store(true);displayEdit=true;}
+            for(size_t osc=0;osc<3 && !syncingClassic_.load() && !choiceRestoreInProgress();++osc) {
+                if(index==kClassicUIShapeParameters[osc]){pendingClassicShape_[osc].store(true);oscillatorGraphicEdit=true;}
+                if(index==kClassicUIWidthParameters[osc]){pendingClassicWidth_[osc].store(true);oscillatorGraphicEdit=true;}
+                if(index==kClassicDualParameters[osc]){pendingClassicDual_[osc].store(true);oscillatorGraphicEdit=true;}
             }
+            displayEdit=displayEdit || oscillatorGraphicEdit;
             for(size_t osc=0;osc<3;++osc)if(index==kWavetableIdParameters[osc] || index==kWavetablePositionParameters[osc] || index==kWavetableInterpolateParameters[osc] || (index==kWavetableOpenParameters[osc] && getBool(index))) {
-                if(index==kWavetableIdParameters[osc]) {
+                // Restoring an inactive table ID is not a table selection.
+                // The display can run before the first audio reset.
+                if(index==kWavetableIdParameters[osc] && !choiceRestoreInProgress()) {
                     pendingWavetableSelection_[osc].store(true);
-                    if(!choiceRestoreInProgress())pendingWavetableChoice_[osc].store(true);
+                    pendingWavetableChoice_[osc].store(true);
                 }
                 if(index==kWavetableOpenParameters[osc])choicePreviewEdit=true;else displayEdit=true;
             }
@@ -662,7 +690,9 @@ public:
                 queueHostUpdate(index);
                 // A real tap can arrive during another writer's edit lock.
                 // Only the thread replaying saved parameter records is silent.
-                if(stateRestoreThread_.load(std::memory_order_acquire)!=std::this_thread::get_id())
+                if(stateRestoreThread_.load(std::memory_order_acquire)!=std::this_thread::get_id() &&
+                   (projectedHostParameters_.empty() || row>=VirionMatrixChoiceSearch::visibleRows ||
+                    browserNavigationActive()))
                     requestBrowserProgram(row);
             }
             if(index==kBrowserNextIndex && plain>=.5f && !choiceRestoreInProgress())requestLegacyBrowserPage(1);
@@ -686,6 +716,25 @@ public:
                 break;
             }
         }
+        if(index==kFilterRoutingIndex && !loadingBrowser_ && !choiceRestoreInProgress() &&
+           index!=publishingParameter_.load() && (changed ||
+                (applyingChoiceThread_.load(std::memory_order_acquire)==std::this_thread::get_id() &&
+                 applyingChoiceTarget_.load(std::memory_order_relaxed)==index))) {
+            const bool serial6=getInt(index)==int(virion::FilterRouting::serial6);
+            publishParameter(kLegacyFilterSerial6Index,serial6?1.f:0.f);
+            const int mode=kFilterModeParameters[0];
+            const auto shape=virion::ti2ClassicFilterShape(static_cast<virion::FilterMode>(getInt(mode)));
+            if(shape==virion::FilterMode::lowpass12 || shape==virion::FilterMode::highpass12)
+                publishParameter(mode,float(int(shape)+int(serial6)));
+        }
+        if(changed)for(size_t filter=0;filter<kFilterModeParameters.size();++filter)
+            if(index==kFilterModeParameters[filter])queueHostUpdate(kFilterModeCursors[filter]);
+        // A real OSC gesture can arrive after leaving MAIN with its browser
+        // still open. Resume the automatic plots for the active controls.
+        if(nativeTabs_ && changed && oscillatorGraphicEdit) {
+            closeBrowserCategoryPicker();
+            publishParameter(kUIBrowserOpenIndex,0);
+        }
         if(changed && tiControl && !loadingBrowser_ && !choiceRestoreInProgress() && index!=publishingParameter_.load()) {
             if(isTIOscillatorDriveParameter(index))syncTIOscillatorDrive(index);
             else if(isTIFilterCutoffParameter(index))syncTIFilterCutoff(index);
@@ -700,9 +749,12 @@ public:
         const bool browserChanged=nativeTabs_ && index==kUIBrowserOpenIndex && changed;
         const bool browserOpened=browserChanged && getBool(index);
         if(index==kUIBrowserOpenIndex && !choiceRestoreInProgress() && !loadingBrowser_) {
-            if(changed)resetBrowserNavigation(browserNavigationActive());
+            if(changed) {
+                closeBrowserCategoryPicker();
+                resetBrowserNavigation(browserNavigationActive());
+                if(!getBool(index))writeBrowserValue(kBrowserSearchOpenIndex,0);
+            }
             if(getBool(index))requestBrowserView();
-            else closeBrowserSubpanels();
         }
         if(browserOpened)nativeGraphDemand_.store(0,std::memory_order_release);
         const bool graphBindingChanged=(automaticGraphs_?browserChanged:browserOpened) || (!nativeTabs_ &&
@@ -969,7 +1021,8 @@ public:
         if(openPicker>=0 && pendingChoiceCommands_[size_t(openPicker)].load(std::memory_order_acquire))
             pendingChoiceCommandsAny_.store(true,std::memory_order_release);
         for(auto& normal:processedArpNormals_)normal.store(std::numeric_limits<float>::quiet_NaN(),std::memory_order_release);
-        for (auto& pending : softControllerPending_) pending.store(-1,std::memory_order_release);
+        // A Q-Link turn after preset commit belongs to the new patch, even
+        // if the host's deferred engine reset has yet to run.
         for (auto& value : softControllers_) value.store(0,std::memory_order_release);
         softControllers_.back().store(127,std::memory_order_release);
         resetWidth_=get(8)*.01;
@@ -985,10 +1038,13 @@ public:
         for(size_t osc=0;osc<3;++osc) {
             // Older chunks contain source.type but no new algorithm/provenance
             // IDs. Do not inherit a previous explicit native selection.
-            if(pendingSourceType_[osc].load() && pendingOscillatorType_[osc].load()<0) {
+            const bool typeRestored=restoredOscillatorType_[osc].exchange(false,std::memory_order_acq_rel);
+            const bool sourceRestored=restoredSourceType_[osc].exchange(false,std::memory_order_acq_rel);
+            const bool hasSourceType=sourceRestored || pendingSourceType_[osc].load();
+            if(hasSourceType && !typeRestored && pendingOscillatorType_[osc].load()<0) {
                 publishParameter(kOscillatorNativeRequiredParameters[osc],0);
                 publishParameter(kWavetableNativeOptInParameters[osc],0);
-            } else if(pendingSourceType_[osc].load() && !pendingWavetableOptInState_[osc].load()) {
+            } else if(hasSourceType && !pendingWavetableOptInState_[osc].load()) {
                 // The 4363/4366 schemas stored current native routing but no
                 // inactive wavetable history. Recover an explicit WT opt-in;
                 // other old source modes cannot supply that missing history.
@@ -1004,7 +1060,7 @@ public:
             sourceTypes_[osc]=getInt(kSourceTypeParameters[osc]);sourceShapes_[osc]=getInt(kSourceShapeParameters[osc]);sourceModes_[osc]=mode;
             publishSourceCache(osc);
         }
-        for(size_t osc=0;osc<3;++osc){pendingWavetableOptInState_[osc].store(false);pendingNativeWavetableControl_[osc].store(false);pendingOscillatorType_[osc].store(-1);pendingSourceType_[osc].store(false);pendingClassicShape_[osc].store(false);pendingClassicWidth_[osc].store(false);pendingClassicDual_[osc].store(false);}
+        for(size_t osc=0;osc<3;++osc){pendingWavetableOptInState_[osc].store(false);pendingNativeWavetableControl_[osc].store(false);pendingSourceType_[osc].store(false);}
         pendingWavetableFMMode_.store(false);
         for(auto& pending:pendingClassicFollow_)pending.store(false);
         pendingFilterOffset_.store(false);
@@ -1015,7 +1071,6 @@ public:
         syncSourceLayouts(false);
         syncLfoWaveforms();
         last_.fill(std::numeric_limits<float>::quiet_NaN());
-        lastTempo_=-1;
         if(!loadingBrowser_.load(std::memory_order_acquire)) {
             pendingBrowserProgram_.store(-1);
             pendingBrowserSteps_.store(0);
@@ -1186,6 +1241,7 @@ public:
             last_=normalized_;
             for(size_t step=0;step<kArpStepParameters.size();++step)processedArpNormals_[step].store(normalized_[size_t(kArpStepParameters[step])],std::memory_order_release);
         }
+        const auto controllerGeneration=uiBindingGeneration_.load(std::memory_order_acquire);
         for(size_t i=0;i<softControllerPending_.size();++i) {
             audioSettings_.controllers[i]=softControllers_[i].load(std::memory_order_acquire);
             const int pending=softControllerPending_[i].exchange(-1,std::memory_order_acq_rel);
@@ -1200,13 +1256,7 @@ public:
         audioSettings_.workers=uint8_t(engineWorkerCountRequested());
         audioSettings_.width=1.;
         audioSettings_.master=getInt(kMasterVolumeIndex);
-        if(audioSettings_.bpm!=lastTempo_) {
-            lastTempo_=audioSettings_.bpm;
-            visualTempo_.store(lastTempo_);
-            visualRevision_.fetch_add(1,std::memory_order_acq_rel);
-            visualDirty_.store(true,std::memory_order_release);
-        }
-        if(threadedAudio_)processThreadedAudio(ctx,*threadedAudio_);
+        if(threadedAudio_)processThreadedAudio(ctx,*threadedAudio_,controllerGeneration);
         else {
             applyRenderSettings(audioSettings_,audioPatchPending_?&audioPatch_:nullptr,false,0);
             audioPatchPending_=false;
@@ -1274,7 +1324,7 @@ public:
         return index>=first && index<=kMatrixQLinks.back()?index-first:-1;
     }
     int matrixQLinkTarget(size_t slot) const {
-        return kMatrixQLinkTargets[nativeMatrixSelected()?1:0][slot];
+        return kMatrixQLinkTargets[slot];
     }
     bool setMatrixQLink(int index,float normal) {
         const int slot=matrixQLinkSlot(index);
@@ -1287,11 +1337,32 @@ public:
         }
         return true;
     }
+    int filterModeQLinkPanel(int index) const {
+        if(!nativeTabs_ || (index!=kFilterModeCursors[0] && index!=kFilterModeCursors[1]))return -1;
+        const int panel=kChoicePanelForControl[size_t(index)];
+        return !getBool(kChoicePanelBindings[size_t(panel)].open)?panel:-1;
+    }
+    bool setFilterModeQLink(int index,float normal) {
+        const int panel=filterModeQLinkPanel(index);
+        if(panel<0)return false;
+        if(!std::isfinite(normal) || choiceRestoreInProgress() || hostProxyEcho(index))return true;
+        const auto& binding=kChoicePanelBindings[size_t(panel)];
+        const int option=int(param(index).toPlain(std::clamp(normal,0.f,1.f)));
+        if(option!=choiceCursorForTarget(binding)) {
+            setNormalised(binding.target,choiceNormal(binding,option));
+            queueHostUpdate(binding.target);
+        }
+        return true;
+    }
     float hostParameterValue(int index) const {
+        if(const int panel=filterModeQLinkPanel(index);panel>=0)
+            return param(index).toNormalised(float(choiceCursorForTarget(kChoicePanelBindings[size_t(panel)])));
         if(index==kSoftKnobNameDraftIndex)
             return param(index).toNormalised(float(softNameDraftRevision_.load(std::memory_order_acquire)));
         // The native vertical scrollbar draws its maximum at the top.
         if(index==kBrowserScrollIndex || index==kBrowserCategoryScrollIndex)return 1.f-getNormalised(index);
+        if(index==kSoftDestinationPickerScroll && !matrixSearchActive() &&
+           getInt(kSoftDestinationPickerMode)==VirionSoftDestinationPicker::closed)return 1.f;
         if(const int row=browserCategoryRow(index);row>=0) {
             const auto token=categoryBrowserToken_.load(std::memory_order_acquire);
             return token?std::fmod(getNormalised(kBrowserRows[size_t(row)])+token,1.f):
@@ -1372,7 +1443,7 @@ public:
         const int slot=nativeTabs_?forHandle(index):-1;
         if(slot<0)return false;
         if(index!=knob(slot) || !std::isfinite(normal) || choiceRestoreInProgress() ||
-           getBool(kUIBrowserOpenIndex) || stateLoadPending_.load(std::memory_order_acquire) ||
+           browserOverlayOpen() ||
            (publishingProxyThread_.load(std::memory_order_acquire)==std::this_thread::get_id() &&
             publishingProxyIndex_.load(std::memory_order_relaxed)==index) ||
            choiceCommandGate_.test_and_set(std::memory_order_acquire))return true;
@@ -1612,6 +1683,9 @@ public:
             size=preset.size();
         }
         ChoiceRestoreScope scope(*this);
+        std::array<float,kMainOverviewParameters.size()> priorMain{};
+        if(nativeTabs_)for(size_t i=0;i<priorMain.size();++i)
+            priorMain[i]=getNormalised(kMainOverviewParameters[i]);
         tiMatrixEditSequence_.fetch_add(1,std::memory_order_acq_rel);
         std::atomic_thread_fence(std::memory_order_release);
         // The SDK restores only records present in a chunk. Old projects must
@@ -1684,11 +1758,24 @@ public:
             priorRawMatrix[i]=getNormalised(index);
             setNormalised(index,control.toNormalised(control.def));
         }
+        std::array<float,kSwitchedEffectModes.size()> priorEffectSwitches{};
+        for(size_t i=0;i<kSwitchedEffectModes.size();++i) {
+            const int enabled=kSwitchedEffectModes[i].enabled;
+            priorEffectSwitches[i]=getNormalised(enabled);
+            // Chunks written before the independent switches treated any
+            // nonzero selector as enabled. Explicit saved switches win.
+            if(settings->effectModes[i])setNormalised(enabled,1);
+        }
         savedSharedChoiceOpen_=false;
         savedSharedChoiceOwner_=-1;
         savedSharedChoiceCursor_=0;
         stateRestoreThread_.store(std::this_thread::get_id(),std::memory_order_release);
         const bool restored=mpc::Plugin::internalLoadState(data,size);
+        if(restored)
+            normalizeLegacyEffectModes([this](int index){return get(index);},
+                                       [this](int index,float value){publishParameter(index,value);});
+        else for(size_t i=0;i<kSwitchedEffectModes.size();++i)
+            setNormalised(kSwitchedEffectModes[i].enabled,priorEffectSwitches[i]);
         if(!restored)for(size_t i=0;i<priorTIPlayback.size();++i)
             setNormalised(kTIPlaybackMetadataParameters[i],priorTIPlayback[i]);
         if(!restored)for(size_t slot=0;slot<3;++slot)for(size_t byte=0;byte<11;++byte)
@@ -1706,6 +1793,7 @@ public:
                 publishParameter(index,initial);
             }
             closeBrowserSubpanels();
+            categoryFilterEditedWhileClosed_.store(false,std::memory_order_release);
             presetCategoryEditor_.clearFilter();
             storeBrowserValue(kBrowserCategoriesIndex,get(kBrowserCategoriesIndex));
             storeBrowserValue(kBrowserFavoritesFilterIndex,get(kBrowserFavoritesFilterIndex));
@@ -1723,6 +1811,7 @@ public:
         }
         stateRestoreThread_.store(std::thread::id{},std::memory_order_release);
         if(restored) {
+            committedProgram_.store(std::clamp(getInt(kBrowserCurrentIndex),0,presetCount()-1),std::memory_order_release);
             resetBrowserNavigation();
             if(getBool(kUIBrowserOpenIndex))requestBrowserView();
         }
@@ -1733,7 +1822,6 @@ public:
             for(size_t i=0;i<priorRawMatrix.size();++i)
                 setNormalised(virion_ti_matrix::rawParameters[i],priorRawMatrix[i]);
         }
-        syncMatrixView();
         tiMatrixReadbacksDirty_.store(false,std::memory_order_release);
         refreshTIMatrix();
         for(size_t osc=0;osc<3;++osc)
@@ -1764,9 +1852,18 @@ public:
             setNormalised(kOscillatorDepthParameters[i],priorOscillatorDepths[i]);
         syncMonoSwitch();
         syncLfoWaveforms();
+        if(restored && nativeTabs_)for(size_t i=0;i<priorMain.size();++i) {
+            const int index=kMainOverviewParameters[i];
+            if(!sameNormal(priorMain[i],getNormalised(index)))queueHostUpdate(index);
+        }
         if(restored && savedSharedChoiceOpen_ && savedSharedChoiceOwner_>=0 &&
-           savedSharedChoiceOwner_<int(kChoicePanelBindings.size()))
-            openSharedChoice(savedSharedChoiceOwner_,savedSharedChoiceCursor_);
+           savedSharedChoiceOwner_<int(kChoicePanelBindings.size())) {
+            const auto& binding=kChoicePanelBindings[size_t(savedSharedChoiceOwner_)];
+            // Matrix saves the chosen original ordinal in the field cursor.
+            // Search text and the rank in its result list are temporary.
+            const int cursor=matrixSearchPanel(savedSharedChoiceOwner_)?getInt(binding.cursor):savedSharedChoiceCursor_;
+            openSharedChoice(savedSharedChoiceOwner_,cursor);
+        }
         if(restored)singleProgramLoadEvents_.fetch_add(1,std::memory_order_release);
         tiMatrixEditSequence_.fetch_add(1,std::memory_order_release);
         return restored;
@@ -1816,6 +1913,8 @@ public:
             uint32_t bits;if(!read32(bits))return;float normal;std::memcpy(&normal,&bits,sizeof(normal));
             if(!std::isfinite(normal) || normal<0 || normal>1)return;
             if((index>=0 && isRetiredLegacyModulationParameter(index)) || retiredMatrixExtraId(id))continue;
+            if(index>=0 && isHostHiddenParameter(index) &&
+               (id.rfind("matrix",0)==0 || id.rfind("ui.choice.matrix",0)==0))continue;
             if(index<0 || !canonicalExtraTarget(index) || seen[size_t(index)])return;
             seen[size_t(index)]=true;changes.emplace_back(index,normal);
         }
@@ -1849,10 +1948,15 @@ public:
     bool choiceCommandsPending()const {return pendingChoiceCommandsAny_.load(std::memory_order_acquire);}
 #endif
     bool formatValue(int index,float plain,std::string& out) override {
+        if(const int panel=filterModeQLinkPanel(index);panel>=0) {
+            const int target=kChoicePanelBindings[size_t(panel)].target;
+            out=param(target).display(get(target));
+            return true;
+        }
         if(index==kSoftDestinationPickerSearchText) {
             const std::lock_guard<std::mutex> lock(softDestinationTextMutex_);
             out=softDestinationText_.data();
-            if(out.empty())out="Search destinations...";
+            if(out.empty())out=searchingMatrixSources_?"Search sources...":"Search destinations...";
             return true;
         }
         if(softDestinationPickerRow(index)>=0) {
@@ -1988,8 +2092,8 @@ public:
         if(nativeTabs_ && softKnobDisplay(index,out))return true;
         if (isTIMatrixOptionRow(index)) {
             out.clear();
-            const auto& sources=param(kMatrixChoiceControls[kTIFirstMatrixChoiceGroup].cursor).choices;
-            const auto& destinations=param(kMatrixChoiceControls[kTIFirstMatrixChoiceGroup+1].cursor).choices;
+            const auto& sources=param(kMatrixChoiceControls[kTIMatrixSourceChoiceGroup].cursor).choices;
+            const auto& destinations=param(kMatrixChoiceControls[kTIMatrixDestinationChoiceGroup].cursor).choices;
             if (!(plain>=1 && plain<=2*(sources.size()+destinations.size()))) return true;
             const int token=int(plain)-1;
             const size_t ordinal=size_t(token/2);
@@ -2099,6 +2203,13 @@ public:
     static virion::Patch makePatch(const std::array<float,kParamCount>& values) {
         const auto read=[&](int i){return double(values[size_t(i)]);};
         virion::Patch patch;applyNative(patch,read);
+        // Keep the old fields readable in chunks. The MPC editor and
+        // renderer use the six TI slots exclusively.
+        patch.matrixMode=mpcMatrixModeForPatch(patch);
+        patch.modulationMatrix={};
+        // Keep the chosen chorus type in the editor and chunk. A bypassed
+        // chorus must not prepare a different algorithm for later playback.
+        if(!patch.effects.chorusEnabled)patch.effects.chorusType=0;
         virion::restrictClassicOscillator3(patch);
         // The legacy 18 kHz host knob caps the displayed carrier at its
         // historical range. A41 still retains all 128 original steps.
@@ -2141,13 +2252,32 @@ public:
         return true;
     }
     uint64_t visualWorkerTick()const{return visualWorkerTicks_.load(std::memory_order_acquire);}
-    void deferHostUpdatesForTest(bool defer){deferHostUpdatesForTest_.store(defer,std::memory_order_release);}
+    void deferHostUpdatesForTest(bool defer,int nextIndex=-1) {
+        nextHostUpdateIndexForTest_.store(nextIndex,std::memory_order_release);
+        deferHostUpdatesForTest_.store(defer,std::memory_order_release);
+    }
     uint64_t visualComputeCount()const{return visualComputeCount_.load(std::memory_order_acquire);}
     uint64_t visualFilterEvaluations(size_t filter)const{return visualFilterEvaluations_.at(filter).load(std::memory_order_acquire);}
     uint64_t visualFilterConfigurations(size_t filter)const{return visualFilterConfigurations_.at(filter).load(std::memory_order_acquire);}
     bool visualFramePending()const{return visualTransferState_.load(std::memory_order_acquire)==1;}
 #endif
 private:
+    static constexpr bool isSwitchedEffectMode(int index) {
+        for(const auto& effect:kSwitchedEffectModes)if(effect.mode==index)return true;
+        return false;
+    }
+    template<class Read,class Write>
+    static void normalizeLegacyEffectModes(Read read,Write write) {
+        for(const auto& effect:kSwitchedEffectModes) {
+            if(read(effect.mode)!=0)continue;
+            // Tape algorithms use their own type and can have a latent
+            // Classic mode of zero while the delay is already active.
+            if(effect.mode!=kTIDelayModeIndex || read(kTISoftDelayTypeIndex)==0)
+                write(effect.enabled,0);
+            write(effect.mode,1);
+        }
+    }
+
     static_assert([] {
         std::array<bool,kNativeMpcParameterLimit> assigned{};
         for(const int alias:kNativeMpcParameterAliases) {
@@ -2174,6 +2304,7 @@ private:
         kBrowserScrollIndex,kBrowserCategoriesIndex,kBrowserFavoritesFilterIndex};
     struct ProjectStateRecords {
         std::array<StateRecord,kProjectSettings.size()> settings{};
+        std::array<bool,kSwitchedEffectModes.size()> effectModes{};
         std::vector<StateRecord> plots;
     };
     static uint32_t stateWord(const uint8_t* bytes) {
@@ -2212,6 +2343,9 @@ private:
             if(length+valueBytes>size-offset)return std::nullopt;
             const std::string_view id(reinterpret_cast<const char*>(data+offset),length);
             offset+=length+valueBytes;
+            if(id.rfind("effects.",0)==0)
+                for(size_t i=0;i<kSwitchedEffectModes.size();++i)
+                    if(id==param(kSwitchedEffectModes[i].mode).id)settings.effectModes[i]=true;
             // The complete derived display namespace includes obsolete table
             // banks no longer bound by today's skin. Drop those records too,
             // without matching musical wavetable*/shape/width controls.
@@ -2255,12 +2389,26 @@ private:
         // Preserve the stored float exactly, including the sign of zero.
         return std::memcmp(&left,&right,sizeof(left))==0;
     }
+    void discardPendingOscillatorEdits() {
+        for(size_t osc=0;osc<3;++osc) {
+            restoredOscillatorType_[osc].store(false,std::memory_order_release);
+            restoredSourceType_[osc].store(false,std::memory_order_release);
+            pendingSourceType_[osc].store(false,std::memory_order_release);
+            pendingWavetableOptInState_[osc].store(false,std::memory_order_release);
+            pendingOscillatorType_[osc].store(-1,std::memory_order_release);
+            pendingClassicShape_[osc].store(false,std::memory_order_release);
+            pendingClassicWidth_[osc].store(false,std::memory_order_release);
+            pendingClassicDual_[osc].store(false,std::memory_order_release);
+        }
+    }
     void beginChoiceRestore() {
         uiBindingGeneration_.fetch_add(1,std::memory_order_acq_rel);
         choiceRestoreDepth_.fetch_add(1,std::memory_order_acq_rel);
         // Only the SDK's UI-thread bulk entry waits. The audio path below
         // attempts this gate once and keeps rendering if restoration owns it.
         while(choiceCommandGate_.test_and_set(std::memory_order_acquire))std::this_thread::yield();
+        discardPendingOscillatorEdits();
+        clearSoftControllerGestures();
         closeSoftKnobNameDraft();
         closeSoftDestinationPicker();
         presetCategoryEditor_.close();
@@ -2285,7 +2433,6 @@ private:
                 restoreTIFilterCutoff();
                 restoreTIFM();
             }
-            syncMatrixView();
             refreshTIMatrixOptionRows();
             syncSharedKnobs(!nativeTabs_);
         }
@@ -2296,6 +2443,7 @@ private:
             if(choiceRestoreInProgress() || choiceCommandGate_.test_and_set(std::memory_order_acquire))return false;
             if(choiceRestoreInProgress()){choiceCommandGate_.clear(std::memory_order_release);return false;}
             choiceRestoreDepth_.fetch_add(1,std::memory_order_acq_rel);
+            discardPendingOscillatorEdits();
             uiBindingGeneration_.fetch_add(1,std::memory_order_acq_rel);
             closeSoftKnobNameDraft();
             closeSharedChoice();
@@ -2306,7 +2454,7 @@ private:
         const bool loading=loadingBrowser_.exchange(true,std::memory_order_acq_rel);
         // Publish the skin's preset and visible controls immediately. The
         // native host's own preset header is notified separately after browsing.
-        const bool localRefresh=fromAudio && (nativeTabs_ || uiPage()==0);
+        const bool localRefresh=nativeTabs_ || (fromAudio && uiPage()==0);
         const bool programChanged=currentProgram()!=program;
         const auto& values=compactPrograms_[size_t(program)];
         size_t overrideIndex=values.firstOverride;
@@ -2322,6 +2470,7 @@ private:
             }
         }
         if(fromAudio) {
+            clearSoftControllerGestures();
             stateLoadPending_.store(false,std::memory_order_release);
             reset();
             // Preserve the display update for programmatic browser requests
@@ -2334,7 +2483,6 @@ private:
         }
         singleProgramLoadEvents_.fetch_add(1,std::memory_order_release);
         committedProgram_.store(program,std::memory_order_release);
-        syncMatrixView();
         tiMatrixReadbacksDirty_.store(false,std::memory_order_release);
         refreshTIMatrix();
         presetVisualRevision_.fetch_add(1,std::memory_order_acq_rel);
@@ -2345,8 +2493,8 @@ private:
     inline static constexpr auto kMatrixQLinkForTarget=[] {
         std::array<int,kParamCount> result{};
         for(auto& link:result)link=-1;
-        for(const auto& targets:kMatrixQLinkTargets)
-            for(size_t slot=0;slot<targets.size();++slot)result[size_t(targets[slot])]=int(slot);
+        for(size_t slot=0;slot<kMatrixQLinkTargets.size();++slot)
+            result[size_t(kMatrixQLinkTargets[slot])]=int(slot);
         return result;
     }();
     void queueHostUpdate(int index) {
@@ -2407,7 +2555,6 @@ private:
     // controller has several distinct active destinations.
     int softKnobMatrixDestination(unsigned destination)const {
         using namespace virion_ti_soft;
-        if(nativeMatrixSelected())return 0;
         const int amountLeg=matrixAmountLeg(destination);
         if(amountLeg>=0) {
             const auto& row=kTIRawMatrixSlots[size_t(amountLeg/3)];
@@ -2504,18 +2651,18 @@ private:
         writeChoiceUI(kSoftDestinationPickerMode,VirionSoftDestinationPicker::closed);
         for(auto& delivered:softDestinationRowsDelivered_)delivered.store(0,std::memory_order_release);
     }
+    void publishDestinationSearchText(std::string_view query,bool matrixSources=false) {
+        const std::lock_guard<std::mutex> lock(softDestinationTextMutex_);
+        if(query==std::string_view(softDestinationText_.data()) && matrixSources==searchingMatrixSources_)return;
+        searchingMatrixSources_=matrixSources;
+        std::copy(query.begin(),query.end(),softDestinationText_.begin());
+        softDestinationText_[query.size()]='\0';
+        softDestinationTextRevision_=(softDestinationTextRevision_+648055u)%1048576u;
+        writeChoiceUI(kSoftDestinationPickerSearchText,float(softDestinationTextRevision_));
+    }
     void publishSoftDestinationPicker() {
         const auto rows=softDestinationPicker_.rows();
-        const auto query=softDestinationPicker_.query();
-        {
-            const std::lock_guard<std::mutex> lock(softDestinationTextMutex_);
-            if(query!=std::string_view(softDestinationText_.data())) {
-                std::copy(query.begin(),query.end(),softDestinationText_.begin());
-                softDestinationText_[query.size()]='\0';
-                softDestinationTextRevision_=(softDestinationTextRevision_+648055u)%1048576u;
-                writeChoiceUI(kSoftDestinationPickerSearchText,float(softDestinationTextRevision_));
-            }
-        }
+        publishDestinationSearchText(softDestinationPicker_.query());
         for(size_t row=0;row<rows.size();++row)
             writeChoiceUI(kSoftDestinationPickerRows[row],float(rows[row]));
         writeChoiceUI(kSoftDestinationPickerScroll,softDestinationPicker_.normalScroll());
@@ -2559,6 +2706,27 @@ private:
                     }
                 }
                 publishSoftDestinationPicker();
+            } else if(matrixSearchActive()) {
+                const int panel=sharedChoiceOwner_.load(std::memory_order_acquire);
+                if(matrixSearchValid(panel)) {
+                    if(command) {
+                        if(key==5) {
+                            pendingChoiceCommands_[size_t(panel)].store(0,std::memory_order_release);
+                            closeSharedChoice();
+                        }
+                        else if(key==4 && sharedChoiceMode()==matrixList)writeChoiceUI(kSharedChoiceOpen,matrixKeyboard);
+                        else if(key==13 && sharedChoiceMode()==matrixKeyboard)writeChoiceUI(kSharedChoiceOpen,matrixList);
+                        else if(sharedChoiceMode()==matrixKeyboard) {
+                            matrixChoiceSearch_.type(key,param(kChoicePanelBindings[size_t(panel)].cursor).choices);
+                            publishDestinationSearchText(matrixChoiceSearch_.query(),
+                                kMatrixChoiceGroup[size_t(panel)]==kTIMatrixSourceChoiceGroup);
+                            publishMatrixSearch(panel);
+                        }
+                    } else if(sharedChoiceMode()==matrixList && plain!=previous) {
+                        matrixChoiceSearch_.scroll(plain);
+                        publishMatrixSearch(panel);
+                    }
+                }
             }
         }
         choiceCommandGate_.clear(std::memory_order_release);
@@ -2686,7 +2854,7 @@ private:
         }
         const int route=matrixAmountLeg(code);
         if(route>=0)
-            return nativeMatrixSelected()?unavailable:kTIRawMatrixSlots[size_t(route/3)].amounts[size_t(route%3)];
+            return kTIRawMatrixSlots[size_t(route/3)].amounts[size_t(route%3)];
         if(code>=121 && code<=126) {
             const size_t oscillator=(code-121)%2;
             const int algorithm=nativeOscillatorType(oscillator);
@@ -2715,6 +2883,9 @@ private:
         queueHostUpdate(kTISoftTransposeIndex);
         tiMatrixEditSequence_.fetch_add(1,std::memory_order_release);
     }
+    void clearSoftControllerGestures() {
+        for(auto& pending:softControllerPending_)pending.store(-1,std::memory_order_release);
+    }
     void applySoftController(size_t index, int value,bool notifyMatrix=true) {
         forEachRenderBank([&](virion::Engine& bank) {
             if(index==13)bank.aftertouch(value/127.0);
@@ -2726,8 +2897,14 @@ private:
         });
     }
     float softKnobNormal(int target)const {
-        if (target <= virion_ti_soft::modWheel)
-            return softControllers_[size_t(virion_ti_soft::modWheel-target)].load(std::memory_order_acquire)/127.f;
+        if(target<=virion_ti_soft::modWheel) {
+            const auto controller=size_t(virion_ti_soft::modWheel-target);
+            const int pending=softControllerPending_[controller].load(std::memory_order_acquire);
+            if(pending>=0)return pending/127.f;
+            if(stateLoadPending_.load(std::memory_order_acquire))
+                return controller==softControllers_.size()-1?1.f:0.f;
+            return softControllers_[controller].load(std::memory_order_acquire)/127.f;
+        }
         return target>=0?getNormalised(target):0.f;
     }
     int softKnobDialSlot(int index)const {
@@ -2769,7 +2946,7 @@ private:
             return true;
         }
         const int target=softSoundTarget(slot);
-        if(target<=modWheel)out=std::to_string(softControllers_[size_t(modWheel-target)].load(std::memory_order_acquire));
+        if(target<=modWheel)out=std::to_string(std::lround(127.f*softKnobNormal(target)));
         else if(target==kTISoftTransposeIndex)out=std::to_string(getInt(target)-64)+" st";
         else if(target<0)out=assignment.destination?"Unavailable":"";
         else {
@@ -2811,6 +2988,19 @@ private:
                 queueHostUpdate(readout(slot));
             }
         }
+    }
+    bool mainSoftKnobsDelivered() const {
+        using namespace virion_ti_soft;
+        const auto queued=[this](int index) {
+            return pendingHostUpdates_[size_t(index)].load(std::memory_order_acquire);
+        };
+        const auto generation=uiBindingGeneration_.load(std::memory_order_acquire);
+        for(int slot=0;slot<count;++slot) {
+            if(hostParameter(knob(slot))<0)continue;
+            if(!softDialPublication_[size_t(slot)].matches(generation,softSoundTarget(slot)) ||
+               queued(knob(slot)) || queued(caption(slot)) || queued(readout(slot)) || queued(enabled(slot)))return false;
+        }
+        return generation==uiBindingGeneration_.load(std::memory_order_acquire) && !choiceRestoreInProgress();
     }
     static int sharedKnobSlot(int index) {
         return index>=0 && index<kParamCount?kSharedKnobSlots[size_t(index)]:-1;
@@ -2916,25 +3106,6 @@ private:
         }
         return false;
     }
-    bool nativeMatrixSelected() const {
-        const auto mode=virion::MatrixMode(getInt(kMatrixModeIndex));
-        return mode==virion::MatrixMode::native ||
-            (mode==virion::MatrixMode::automatic && !getBool(kTIRawMatrixEnabledIndex));
-    }
-    void syncMatrixView() {
-        const bool native=nativeMatrixSelected();
-        const bool changed=visualObserved_[size_t(kMatrixNativeView)].load(std::memory_order_acquire)!=float(native);
-        writeChoiceUI(kMatrixNativeView,native?1.f:0.f);
-        if(!changed)return;
-        uiBindingGeneration_.fetch_add(1,std::memory_order_acq_rel);
-        // A saved selector can arrive after the saved menu-open flags.
-        if(!choiceRestoreInProgress()) {
-            closeSharedChoice();
-            closeMatrixChoice();
-            syncQLinkProxies();
-        }
-        for(const int link:kMatrixQLinks)queueHostUpdate(link);
-    }
     void refreshTIMatrix() {
         using namespace virion_ti_matrix;
         for(size_t row=0;row<kTIMatrixSlots.size();++row) {
@@ -2986,7 +3157,7 @@ private:
         const bool fromChoice=applyingChoiceThread_.load(std::memory_order_acquire)==thread &&
             applyingChoiceTarget_.load(std::memory_order_relaxed)==index;
         const bool available=getBool(control.available);
-        if(!fromChoice && (nativeMatrixSelected() || !available || choiceCommandGate_.test_and_set(std::memory_order_acquire))) {
+        if(!fromChoice && (!available || choiceCommandGate_.test_and_set(std::memory_order_acquire))) {
             restoreMirror();
             return;
         }
@@ -3039,6 +3210,77 @@ private:
         }
     }
     static_assert(kChoicePanelBindings.size()<256,"shared picker row tokens must fit in sixteen bits");
+    static_assert([] {
+        for(size_t panel=0;panel<kChoicePanelBindings.size();++panel)
+            if(kMatrixChoiceGroup[panel]>=0 && kChoicePanelBindings[panel].count>int(VirionMatrixChoiceSearch::maxOptions))
+                return false;
+        return true;
+    }(),"matrix menus must fit the fixed-size search");
+    enum SharedChoiceMode { sharedClosed=0, sharedList, matrixList, matrixKeyboard };
+    int sharedChoiceMode()const {
+        return int(param(kSharedChoiceOpen).toPlain(visualObserved_[size_t(kSharedChoiceOpen)].load(std::memory_order_acquire)));
+    }
+    bool matrixSearchActive()const {return sharedChoiceMode()>=matrixList;}
+    bool matrixSearchPanel(int panel)const {
+        return panel>=0 && hostParameter(kSoftDestinationPickerCommand)>=0 &&
+            kMatrixChoiceGroup[size_t(panel)]>=0;
+    }
+    bool matrixSearchValid(int panel)const {
+        if(!matrixSearchPanel(panel) || !matrixSearchActive() || getBool(kUIBrowserOpenIndex))return false;
+        const auto& binding=kChoicePanelBindings[size_t(panel)];
+        const auto address=virion_ti_matrix::addresses[size_t(binding.target)];
+        const auto& slot=kTIMatrixSlots[address.slot];
+        const auto& control=address.field==virion_ti_matrix::Field::source?slot.source:slot.destinations[address.leg];
+        return getBool(control.available);
+    }
+    static unsigned matrixSearchToken(int panel,int option) {
+        return option<0?0u:unsigned(1+256*panel+2*option);
+    }
+    void publishMatrixSearch(int panel) {
+        const auto& binding=kChoicePanelBindings[size_t(panel)];
+        const int selected=matrixChoiceSearch_.selected();
+        if(selected>=0)writeChoiceUI(binding.cursor,float(selected));
+        writeChoiceUI(kSharedChoiceCursor,float(matrixChoiceSearch_.cursor()));
+        writeChoiceUI(kSharedChoicePage,float(matrixChoiceSearch_.rowForCursor()));
+        writeChoiceUI(kSharedChoiceCount,float(std::min(matrixChoiceSearch_.count(),VirionMatrixChoiceSearch::visibleRows+1)));
+        // The search shares the standard picker's rows. Clear the unused
+        // tail so a compact host cannot save options from the previous menu.
+        for(size_t row=0;row<kSharedChoiceRows.size();++row)
+            writeChoiceUI(kSharedChoiceRows[row],float(matrixSearchToken(panel,matrixChoiceSearch_.option(int(row)))));
+        writeChoiceUI(kSoftDestinationPickerScroll,matrixChoiceSearch_.scrollValue());
+    }
+    bool matrixSearchRowIsDisplayed(int panel,int row)const {
+        const unsigned token=matrixSearchToken(panel,matrixChoiceSearch_.option(row));
+        return token && (!host_ || !effect_ ||
+            matrixSearchRowsDelivered_[size_t(row)].load(std::memory_order_acquire)==token);
+    }
+    void confirmMatrixSearch(int panel) {
+        const int selected=matrixChoiceSearch_.rowForCursor()-1;
+        if(selected>=0 && matrixSearchRowIsDisplayed(panel,selected))
+            applySharedChoice(panel,matrixChoiceSearch_.selected());
+    }
+    bool editMatrixSearchRow(int index,float plain) {
+        if(!matrixSearchActive())return false;
+        for(int row=0;row<VirionMatrixChoiceSearch::visibleRows;++row) {
+            const bool confirm=index==kBrowserLoads[size_t(row)];
+            if(!confirm && index!=kBrowserSelectRows[size_t(row)])continue;
+            // The browser is closed while the matrix borrows its seven native
+            // touch and double-tap handles. They never load a preset here.
+            values_[size_t(index)]->store(0.f,std::memory_order_relaxed);
+            if(!(plain>=.5f) || hostProxyEcho(index) || choiceRestoreInProgress() ||
+               loadingBrowser_ || choiceCommandGate_.test_and_set(std::memory_order_acquire))return true;
+            const int panel=sharedChoiceOwner_.load(std::memory_order_acquire);
+            if(matrixSearchValid(panel) && sharedChoiceMode()==matrixList && matrixSearchRowIsDisplayed(panel,row)) {
+                matrixChoiceSearch_.selectRow(row);
+                publishMatrixSearch(panel);
+                if(confirm)confirmMatrixSearch(panel);
+            }
+            choiceCommandGate_.clear(std::memory_order_release);
+            queueHostUpdate(index);
+            return true;
+        }
+        return false;
+    }
     static bool isSharedChoiceRow(int index) {
         return index>=kSharedChoiceRows.front() && index<=kSharedChoiceRows.back();
     }
@@ -3055,14 +3297,7 @@ private:
         return publishingProxyThread_.load(std::memory_order_acquire)==std::this_thread::get_id() &&
                publishingProxyIndex_.load(std::memory_order_relaxed)==index;
     }
-    bool changeMatrixViewOrLink(int index,float plain) {
-        if(index==kMatrixNativeView) {
-            if(!hostProxyEcho(index) && !choiceRestoreInProgress() && std::isfinite(plain) &&
-               (plain>=.5f)!=nativeMatrixSelected())
-                publishParameter(kMatrixModeIndex,float(plain>=.5f?virion::MatrixMode::native:virion::MatrixMode::ti));
-            writeChoiceUI(index,nativeMatrixSelected()?1.f:0.f);
-            return true;
-        }
+    bool changeMatrixQLink(int index) {
         if(matrixQLinkSlot(index)<0)return false;
         values_[size_t(index)]->store(0.f,std::memory_order_relaxed);
         return true;
@@ -3093,10 +3328,11 @@ private:
             const int token=option<binding.count?1+256*panel+2*option+(option==cursor):0;
             writeChoiceUI(kSharedChoiceRows[size_t(row)],float(token));
         }
-        writeChoiceUI(kSharedChoiceOpen,1);
+        writeChoiceUI(kSharedChoiceOpen,sharedList);
     }
     void openSharedChoice(int panel,int restoredCursor=-1) {
         const auto& binding=kChoicePanelBindings[size_t(panel)];
+        const bool searchable=matrixSearchPanel(panel);
         const auto address=virion_ti_matrix::addresses[size_t(binding.target)];
         if(address.field==virion_ti_matrix::Field::source ||
            address.field==virion_ti_matrix::Field::destination) {
@@ -3110,12 +3346,34 @@ private:
         const int previous=sharedChoiceOwner_.exchange(panel,std::memory_order_acq_rel);
         if(previous>=0 && previous!=panel)writeChoiceUI(kChoicePanelBindings[size_t(previous)].open,0);
         writeChoiceUI(binding.open,1);
-        showSharedChoice(panel,restoredCursor>=0?restoredCursor:choiceCursorForTarget(binding));
+        const bool oscillatorType=std::find(kOscillatorTypeParameters.begin(),kOscillatorTypeParameters.end(),
+                                             binding.target)!=kOscillatorTypeParameters.end() ||
+            binding.target==kOscillator3ModeIndex;
+        if(searchable || oscillatorType) {
+            closeBrowserCategoryPicker();
+            publishParameter(kUIBrowserOpenIndex,0);
+        }
+        if(searchable) {
+            closeSoftDestinationPicker();
+            matrixChoiceSearch_.open(param(binding.cursor).choices,
+                                     restoredCursor>=0?restoredCursor:choiceCursorForTarget(binding));
+            for(auto& delivered:matrixSearchRowsDelivered_)delivered.store(0,std::memory_order_release);
+            writeChoiceUI(kSharedChoiceTitle,float(kChoicePanelStableTitles[size_t(panel)]));
+            publishDestinationSearchText({},address.field==virion_ti_matrix::Field::source);
+            publishMatrixSearch(panel);
+            for(int row=0;row<VirionMatrixChoiceSearch::visibleRows;++row)
+                queueHostUpdate(kSharedChoiceRows[size_t(row)]);
+            writeChoiceUI(kSharedChoiceOpen,matrixList);
+        } else showSharedChoice(panel,restoredCursor>=0?restoredCursor:choiceCursorForTarget(binding));
     }
     void applySharedChoice(int panel,int option) {
         if(option<0 || option>=kChoicePanelBindings[size_t(panel)].count)return;
         pendingChoiceCommands_[size_t(panel)].store(uint32_t(option+2),std::memory_order_release);
         pendingChoiceCommandsAny_.store(true,std::memory_order_release);
+        if(kGraphInputParameters[size_t(kChoicePanelBindings[size_t(panel)].target)]) {
+            visualRevision_.fetch_add(1,std::memory_order_acq_rel);
+            visualDirty_.store(true,std::memory_order_release);
+        }
     }
     bool changeSharedChoice(int index,float plain) {
         // A full-host build retains its original per-control popups.
@@ -3132,6 +3390,25 @@ private:
             if(hostProxyEcho(index) || choiceRestoreInProgress() || owner<0 || !std::isfinite(plain)) {
                 values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),
                                               std::memory_order_relaxed);
+                return true;
+            }
+            if(matrixSearchActive()) {
+                const bool confirm=index==kSharedChoiceConfirm;
+                values_[size_t(index)]->store(confirm?0.f:visualObserved_[size_t(index)].load(std::memory_order_acquire),
+                                              std::memory_order_relaxed);
+                if(confirm && plain>=.5f)queueHostUpdate(index);
+                if((index==kSharedChoiceCursor || (confirm && plain>=.5f)) &&
+                   !choiceCommandGate_.test_and_set(std::memory_order_acquire)) {
+                    if(owner==sharedChoiceOwner_.load(std::memory_order_acquire) &&
+                       matrixSearchValid(owner) && sharedChoiceMode()==matrixList) {
+                        if(confirm)confirmMatrixSearch(owner);
+                        else {
+                            matrixChoiceSearch_.move(int(plain));
+                            publishMatrixSearch(owner);
+                        }
+                    }
+                    choiceCommandGate_.clear(std::memory_order_release);
+                }
                 return true;
             }
             const int cursor=getInt(kChoicePanelBindings[size_t(owner)].cursor);
@@ -3165,6 +3442,17 @@ private:
                     // Restore the toggle position without replaying its gesture.
                     visualObserved_[size_t(index)].store(getNormalised(index),std::memory_order_release);
                 } else if(choiceRestoreInProgress() || loadingBrowser_)writeChoiceUI(index,0);
+                else if(matrixSearchPanel(panel) && (index==binding.confirm || getBool(index))) {
+                    if(!choiceCommandGate_.test_and_set(std::memory_order_acquire)) {
+                        if(!choiceRestoreInProgress()) {
+                            if(index==binding.confirm && panel==owner && matrixSearchActive()) {
+                                if(matrixSearchValid(panel) && sharedChoiceMode()==matrixList)
+                                    confirmMatrixSearch(panel);
+                            } else openSharedChoice(panel);
+                        }
+                        choiceCommandGate_.clear(std::memory_order_release);
+                    } else if(panel!=owner)writeChoiceUI(binding.open,0);
+                }
                 else if(index==binding.confirm && panel==owner)applySharedChoice(panel,getInt(binding.cursor));
                 else if(index==binding.confirm || getBool(index))openSharedChoice(panel);
                 else if(panel==owner)closeSharedChoice();
@@ -3172,7 +3460,9 @@ private:
                 return true;
             }
             if(index==binding.cursor && panel==owner && !hostProxyEcho(index) && !choiceRestoreInProgress()) {
-                showSharedChoice(panel,int(plain));
+                if(matrixSearchActive())values_[size_t(index)]->store(
+                    visualObserved_[size_t(index)].load(std::memory_order_acquire),std::memory_order_relaxed);
+                else showSharedChoice(panel,int(plain));
                 return true;
             }
         }
@@ -3204,7 +3494,7 @@ private:
         if (hostParameter(kTIMatrixOptionPick)<0) return;
         const int panel=matrixChoiceOwner_.load(std::memory_order_acquire);
         const int group=matrixChoiceGroup(panel);
-        if (group<kTIFirstMatrixChoiceGroup || !getBool(kChoicePanelBindings[size_t(panel)].open)) {
+        if (group<0 || !getBool(kChoicePanelBindings[size_t(panel)].open)) {
             for (const int index:kTIMatrixOptionRows) writeChoiceUI(index,0);
             return;
         }
@@ -3212,7 +3502,7 @@ private:
         const auto& controls=kMatrixChoiceControls[size_t(group)];
         const int start=getInt(controls.page)*kChoicePanelPageSize;
         const int cursor=getInt(controls.cursor);
-        const int offset=group==kTIFirstMatrixChoiceGroup?0:int(kTIMatrixSourceCodes.size());
+        const int offset=group==kTIMatrixSourceChoiceGroup?0:int(kTIMatrixSourceCodes.size());
         for (int row=0; row<kChoicePanelPageSize; ++row) {
             const int option=start+row;
             const int token=option<binding.count?1+2*(offset+option)+(option==cursor):0;
@@ -3222,7 +3512,7 @@ private:
     void pickTIMatrixOption(int row) {
         const int panel=matrixChoiceOwner_.load(std::memory_order_acquire);
         const int group=matrixChoiceGroup(panel);
-        if (group<kTIFirstMatrixChoiceGroup) return;
+        if (group<0) return;
         const auto& binding=kChoicePanelBindings[size_t(panel)];
         if (!getBool(binding.open)) return;
         const int option=getInt(kMatrixChoiceControls[size_t(group)].page)*kChoicePanelPageSize+row;
@@ -3231,17 +3521,29 @@ private:
         pendingChoiceCommandsAny_.store(true,std::memory_order_release);
     }
     int choiceCursorForTarget(const ChoicePanelBinding& binding) const {
-        const int saved=int(std::lround(getNormalised(binding.target)*(binding.valueCount-1)));
+        int saved=int(std::lround(getNormalised(binding.target)*(binding.valueCount-1)));
         if(binding.menuValues) {
+            if(binding.target==kFilterModeParameters[0] || binding.target==kFilterModeParameters[1]) {
+                // Both stored pole variants select the same TI shape. Older
+                // saved Bypass patches keep their sound until a shape is chosen.
+                const auto mode=static_cast<virion::FilterMode>(saved);
+                if(mode==virion::FilterMode::bypass)return 0;
+                saved=int(virion::ti2ClassicFilterShape(mode));
+            }
             const auto end=binding.menuValues+binding.count;
             const auto option=std::find(binding.menuValues,end,saved);
-            return option==end?binding.count-1:int(option-binding.menuValues); // Off is the last native choice.
+            return option==end?(binding.missingCursor<0?binding.count-1:binding.missingCursor):
+                int(option-binding.menuValues);
         }
         // Reserved TI label ordinals display as Auto and browse from Auto.
         return saved>=0 && saved<binding.count?saved:0;
     }
-    static float choiceNormal(const ChoicePanelBinding& binding,int option) {
-        const int value=binding.menuValues?binding.menuValues[option]:option;
+    float choiceNormal(const ChoicePanelBinding& binding,int option) const {
+        int value=binding.menuValues?binding.menuValues[option]:option;
+        if(binding.target==kFilterModeParameters[0] &&
+           getInt(kFilterRoutingIndex)==int(virion::FilterRouting::serial6) &&
+           (value==int(virion::FilterMode::lowpass12) || value==int(virion::FilterMode::highpass12)))
+            ++value;
         return float(value)/float(binding.valueCount-1);
     }
     void seedChoiceCursor(const ChoicePanelBinding& binding,ChoiceControls controls) {
@@ -3269,11 +3571,11 @@ private:
             writeChoiceUI(kChoicePanelBindings[size_t(panel)].open,0);
             refreshTIMatrixOptionRows();
         }
-        if(sharedMatrixChoices_[kTIFirstMatrixChoiceGroup] && sharedMatrixChoices_[kTIFirstMatrixChoiceGroup+1])return;
+        if(sharedMatrixChoices_[kTIMatrixSourceChoiceGroup] && sharedMatrixChoices_[kTIMatrixDestinationChoiceGroup])return;
         for(size_t i=0;i<kChoicePanelBindings.size();++i) {
             const int group=kMatrixChoiceGroup[i];
             const int open=kChoicePanelBindings[i].open;
-            if(group>=kTIFirstMatrixChoiceGroup && !sharedMatrixChoices_[size_t(group)] && getBool(open))writeChoiceUI(open,0);
+            if(group>=0 && !sharedMatrixChoices_[size_t(group)] && getBool(open))writeChoiceUI(open,0);
         }
     }
     void updateMatrixChoice(int group,int index,float plain) {
@@ -3535,12 +3837,17 @@ private:
             const int mode=getInt(kOscillatorModeParameters[osc]);
             const double raw=mode==0 || mode==3?0:mode==1?64:mode==2?127:get(kClassicShapeParameters[osc])*127/100;
             const double position=mode==0?0:mode==3?1:get(kClassicWaveParameters[osc])+get(kClassicBlendParameters[osc])*.01;
-            publishParameter(kClassicUIShapeParameters[osc],float(raw<=64?raw*50/64:50+(raw-64)*50/63));
+            // A preset loads before the SDK's first reset. Do not replace
+            // the new control value while its live gesture is still queued.
+            if(!pendingClassicShape_[osc].load(std::memory_order_acquire))
+                publishParameter(kClassicUIShapeParameters[osc],float(raw<=64?raw*50/64:50+(raw-64)*50/63));
             publishParameter(kClassicPulseRegionParameters[osc],raw>=64-1e-5?1.f:0.f);
             const double duty=get(classicWidthParameter(osc,[this](int id){return get(id);}));
             const double width=100-std::min(duty,100-duty);
-            publishParameter(kClassicUIWidthParameters[osc],float(width));
-            publishParameter(kClassicDualParameters[osc],raw<64-1e-5?float(position/63):float((width-50)/50));
+            if(!pendingClassicWidth_[osc].load(std::memory_order_acquire))
+                publishParameter(kClassicUIWidthParameters[osc],float(width));
+            if(!pendingClassicDual_[osc].load(std::memory_order_acquire))
+                publishParameter(kClassicDualParameters[osc],raw<64-1e-5?float(position/63):float((width-50)/50));
         }
         syncingClassic_.store(false);
     }
@@ -3560,12 +3867,19 @@ private:
            (arpStepEditSequence_.load(std::memory_order_acquire)&1u))return 0;
         if(!pendingHostUpdatesAny_.exchange(false,std::memory_order_acq_rel))return 0;
 #ifdef VIRION_ADAPTER_TEST
+        if(const int next=nextHostUpdateIndexForTest_.exchange(-1);next>=0)hostUpdateCursor_=next;
         hostUpdateScanCount_.fetch_add(1,std::memory_order_release);
 #endif
         size_t sent=0;int scanned=0;
         for(;scanned<kParamCount && sent<budget;++scanned) {
             const int index=hostUpdateCursor_;hostUpdateCursor_=(hostUpdateCursor_+1)%kParamCount;
             if(!kWorkerVisualParameters[size_t(index)] && pendingHostUpdates_[size_t(index)].exchange(false,std::memory_order_acq_rel)) {
+                // Closing the list returns native focus to MAIN. Deliver the
+                // new physical dials first, even when the scan encounters the close early.
+                if(index==kUIBrowserOpenIndex && nativeTabs_ && !getBool(index) && !mainSoftKnobsDelivered()) {
+                    queueHostUpdate(index);
+                    continue;
+                }
                 const int row=index-kBrowserRows.front();
                 int categoryHost=-1;
                 if(row>=0 && size_t(row)<pendingBrowserRows_.size()) {
@@ -3610,7 +3924,7 @@ private:
                 const int shared=sharedKnobSlot(index);
                 const bool picker=sharedChoiceHandle(index) ||
                     (kChoicePanelForControl[size_t(index)]>=0 && hostParameter(kSharedChoiceOpen)>=0);
-                const bool proxy=picker || matrixQLinkSlot(index)>=0 || index==kMatrixNativeView ||
+                const bool proxy=picker || matrixQLinkSlot(index)>=0 ||
                     shared>=0 || arpVelocityKnobStep(index)>=0 || matrixChoiceHostMirror(index) || isLfoWaveParameter(index) ||
                     index==kBrowserCursorIndex || index==kBrowserScrollIndex || index==kSoftDestinationPickerScroll ||
                     index==kBrowserCategoryCursorIndex || index==kBrowserCategoryScrollIndex ||
@@ -3626,6 +3940,9 @@ private:
                 const float delivered=softSlot>=0?softKnobNormal(softTarget):hostParameterValue(index);
                 if(const int pickerRow=softDestinationPickerRow(index);pickerRow>=0)
                     softDestinationRowsDelivered_[size_t(pickerRow)].store(
+                        unsigned(param(index).toPlain(delivered)),std::memory_order_release);
+                if(index>=kSharedChoiceRows.front() && index<kSharedChoiceRows.front()+VirionMatrixChoiceSearch::visibleRows)
+                    matrixSearchRowsDelivered_[size_t(index-kSharedChoiceRows.front())].store(
                         unsigned(param(index).toPlain(delivered)),std::memory_order_release);
                 host_(effect_,audioMasterAutomate,hostParameter(index),0,nullptr,delivered);++sent;
                 if(softSlot>=0) {
@@ -3676,6 +3993,9 @@ private:
         browserSelectionReset_.store(true,std::memory_order_release);
         revealActivePresetOnOpen_.store(revealActive,std::memory_order_release);
         browserSelectedProgram_.store(-1,std::memory_order_release);
+    }
+    bool browserOverlayOpen() const {
+        return getBool(kUIBrowserOpenIndex) || getBool(kBrowserCategoriesOpenIndex);
     }
     bool browserNavigationActive() const {
         return getBool(kUIBrowserOpenIndex) && !getBool(kBrowserSearchOpenIndex) &&
@@ -3735,8 +4055,8 @@ private:
             (index>=kLegacyBrowserCategorySelected.front() && index<=kLegacyBrowserCategorySelected.back());
     }
     bool browserCategoryPickerActive()const {
-        return getBool(kUIBrowserOpenIndex) && getBool(kBrowserCategoriesOpenIndex) &&
-            !getBool(kBrowserSearchOpenIndex) && presetCategoryEditor_.mode()==VirionPresetCategoryEditor::closed;
+        return getBool(kBrowserCategoriesOpenIndex) && !getBool(kBrowserSearchOpenIndex) &&
+            presetCategoryEditor_.mode()==VirionPresetCategoryEditor::closed;
     }
     void closeBrowserCategoryPicker() {
         if(getBool(kBrowserCategoriesOpenIndex)) {
@@ -3769,6 +4089,9 @@ private:
         return item && (mask&browserCategoryBit(item));
     }
     void toggleBrowserCategory(unsigned item) {
+        if(!item)return;
+        if(!getBool(kUIBrowserOpenIndex))
+            categoryFilterEditedWhileClosed_.store(true,std::memory_order_release);
         const auto mask=uint32_t(getInt(kBrowserCategoriesIndex));
         const bool favorites=getBool(kBrowserFavoritesFilterIndex);
         if(item==categoryClear) {
@@ -3778,7 +4101,7 @@ private:
             setBrowserCategories(mask,!favorites);
         } else if(item>=VirionPresetCategories::firstCustom+categoryUncategorized) {
             presetCategoryEditor_.toggleFilter(item-categoryUncategorized);
-        } else if(item && (categoryBuiltinMask_.load(std::memory_order_acquire)&browserCategoryBit(item))) {
+        } else if(categoryBuiltinMask_.load(std::memory_order_acquire)&browserCategoryBit(item)) {
             setBrowserCategories(mask^browserCategoryBit(item),favorites);
         }
     }
@@ -4005,7 +4328,7 @@ private:
             if(!live || !(plain>=.5f))return true;
             queueHostUpdate(index);
             if(index==kBrowserConfirmIndex && !getBool(kUIBrowserOpenIndex)) {
-                publishParameter(kUIBrowserOpenIndex,1);
+                if(!getBool(kBrowserCategoriesOpenIndex))publishParameter(kUIBrowserOpenIndex,1);
                 return true;
             }
             if(!browserNavigationActive() || pendingBrowserConfirmation_.load(std::memory_order_acquire))return true;
@@ -4084,25 +4407,30 @@ private:
             queueHostUpdate(index);
             return true;
         }
-        if(index==kBrowserSearchOpenIndex || index==kBrowserCategoriesOpenIndex) {
-            if(index==kBrowserCategoriesOpenIndex) {
-                const auto previous=visualObserved_[size_t(index)].load(std::memory_order_acquire);
-                if(!live || !std::isfinite(plain) || hostProxyEcho(index)) {
-                    values_[size_t(index)]->store(previous,std::memory_order_relaxed);
-                    return true;
-                }
-                const float open=plain>=.5f?1.f:0.f;
-                if(open!=previous) {
-                    browserCategoryPickerEpoch_.fetch_add(1,std::memory_order_acq_rel);
-                    storeBrowserValue(index,open);
-                    if(!open)requestBrowserView();
-                }
+        if(index==kBrowserCategoriesOpenIndex) {
+            const auto previous=visualObserved_[size_t(index)].load(std::memory_order_acquire);
+            if(!live || !std::isfinite(plain) || hostProxyEcho(index)) {
+                values_[size_t(index)]->store(previous,std::memory_order_relaxed);
+                return true;
             }
+            const float open=plain>=.5f?1.f:0.f;
+            if(open==previous)return true;
+            if(open!=0) {
+                pendingBrowserNavigation_.store(0,std::memory_order_release);
+                pendingBrowserConfirmation_.store(false,std::memory_order_release);
+                writeBrowserValue(kBrowserSearchOpenIndex,0);
+                if(matrixSearchActive())closeSharedChoice();
+            }
+            browserCategoryPickerEpoch_.fetch_add(1,std::memory_order_acq_rel);
+            storeBrowserValue(index,open);
+            requestBrowserView();
+            return true;
+        }
+        if(index==kBrowserSearchOpenIndex) {
             if(live && plain>=.5f) {
                 pendingBrowserNavigation_.store(0,std::memory_order_release);
                 pendingBrowserConfirmation_.store(false,std::memory_order_release);
-                if(index==kBrowserSearchOpenIndex)closeBrowserCategoryPicker();
-                else writeBrowserValue(kBrowserSearchOpenIndex,0);
+                closeBrowserCategoryPicker();
                 publishParameter(kUIBrowserOpenIndex,1);
                 requestBrowserView();
             }
@@ -4217,7 +4545,8 @@ private:
         const bool reveal=viewChanged && revealActivePresetOnOpen_.exchange(false,std::memory_order_acq_rel) &&
             browserNavigationActive();
         const int active=reveal?currentProgram():-1;
-        if(reveal && presetSearch_.positionOf(active)<0) {
+        const bool preserveFilter=reveal && categoryFilterEditedWhileClosed_.exchange(false,std::memory_order_acq_rel);
+        if(reveal && !preserveFilter && presetSearch_.positionOf(active)<0) {
             // Keep any constraints that already include the active preset.
             const bool clearQuery=!presetSearch_.includesTitle(active);
             if(!presetSearch_.includesCategory(active)) {
@@ -4253,7 +4582,8 @@ private:
             int position=presetSearch_.positionOf(program);
             if(reveal) {
                 position=presetSearch_.positionOf(active);
-                showPosition(position);
+                if(position>=0)showPosition(position);
+                else position=view->top; // An explicit category edit can exclude the active preset.
             } else if(reseed || position<0) {
                 position=presetSearch_.positionOf(currentProgram());
                 if(position<view->top || position>=view->top+int(VirionPresetSearch::visibleRows))
@@ -4320,6 +4650,7 @@ private:
     };
     PendingUIEdits displaySourceEdits()const {
         PendingUIEdits result;
+        const bool loaded=stateLoadPending_.load(std::memory_order_acquire);
         for(size_t osc=0;osc<3;++osc) {
             auto& edit=result.sources[osc];
             edit.algorithm=pendingOscillatorType_[osc].load(std::memory_order_acquire);
@@ -4331,10 +4662,13 @@ private:
             edit.tablePending=pendingWavetableSelection_[osc].load(std::memory_order_acquire);
             edit.wavetableChoice=pendingWavetableChoice_[osc].load(std::memory_order_acquire);
             edit.nativePending=pendingNativeWavetableControl_[osc].load(std::memory_order_acquire);
-            edit.cache=sourceCache_[osc].load(std::memory_order_acquire);
-            edit.legacyChanged=uint32_t(getInt(kSourceTypeParameters[osc]))!=(edit.cache&255) ||
-                uint32_t(getInt(kSourceShapeParameters[osc]))!=((edit.cache>>8)&255) ||
-                uint32_t(getInt(kOscillatorModeParameters[osc]))!=((edit.cache>>16)&255);
+            const auto source=uint32_t(getInt(kSourceTypeParameters[osc])) |
+                (uint32_t(getInt(kSourceShapeParameters[osc]))<<8) |
+                (uint32_t(getInt(kOscillatorModeParameters[osc]))<<16);
+            // A restored source can reach the graph before audio refreshes
+            // its cache. It carries a complete waveform, not an editor move.
+            edit.cache=loaded && !edit.legacyPending ? source : sourceCache_[osc].load(std::memory_order_acquire);
+            edit.legacyChanged=source!=edit.cache;
             edit.shape=get(kClassicUIShapeParameters[osc]);edit.dual=get(kClassicDualParameters[osc]);edit.width=get(kClassicUIWidthParameters[osc]);
         }
         for(size_t osc=0;osc<2;++osc)result.follow[osc]=pendingClassicFollow_[osc].load(std::memory_order_acquire);
@@ -4524,7 +4858,7 @@ private:
         const auto* sampled=(!nativeOnly && waves_.tables[id].ready())?&waves_.tables[id]:nullptr;
         return {hasDecoded && (!nativeOnly || oscillatorsReady_)?decoded:nullptr,sampled,id};
     }
-    void computeVisualFrame(const virion::Patch& patch,unsigned graphs,double rate,double tempo,unsigned nativeRequired,bool previewFilter) {
+    void computeVisualFrame(const virion::Patch& patch,unsigned graphs,double rate,unsigned nativeRequired,bool previewFilter) {
 #ifdef VIRION_ADAPTER_TEST
         visualComputeCount_.fetch_add(1,std::memory_order_release);
 #endif
@@ -4636,7 +4970,7 @@ private:
         for(int lfo=0;lfo<2;++lfo)if(graphs&(1u<<(lfo+5)))
             virion_native_graph::lfoScope(visualBuffer_.data()+virion_native_graph::offset(lfo+5),
                 virion_native_graph::lfoWave(patch,size_t(lfo)),
-                virion_native_graph::lfoFrequency(patch.lfos[size_t(lfo)],tempo),oscillatorVisualTables_.get());
+                oscillatorVisualTables_.get());
     }
     void visualWorker() {
         using Clock=std::chrono::steady_clock;
@@ -4654,6 +4988,7 @@ private:
         std::array<float,valueCount> notified{};notified.fill(std::numeric_limits<float>::quiet_NaN());
         std::array<int,valueCount> queue{};
         std::array<virion_native_graph::Inputs,virion_native_graph::graphCount> cachedInputs{};
+        std::array<double,11> cachedEQInputs{};
         unsigned cachedGraphs=0,cachedNativeRequired=0,workGraphs=0,nextSourceGraph=0;
         size_t cursor=0,count=0;
         uint64_t observedEpoch=visualEpoch_.load(std::memory_order_acquire),frameEpoch=observedEpoch,frameRevision=0;
@@ -4731,7 +5066,7 @@ private:
             }
             const unsigned manualDemand=nativeTabs_?nativeGraphDemand_.load(std::memory_order_acquire):0;
             const unsigned nativeDemand=automaticGraphs_?
-                (getBool(kUIBrowserOpenIndex) || now<automaticPlotsDue?0:virion_native_graph::nativeAutomaticMask|manualDemand):manualDemand;
+                (browserOverlayOpen() || now<automaticPlotsDue?0:virion_native_graph::nativeAutomaticMask|manualDemand):manualDemand;
             if(automaticGraphs_ && nativeDemand!=observedNativeDemand) {
                 observedNativeDemand=nativeDemand;
                 if(pending)cachedGraphs&=~workGraphs;
@@ -4834,7 +5169,11 @@ private:
                 observedPresetHeader=presetHeader;
                 presetHeaderDue=now+std::chrono::milliseconds(120);
             }
-            if(presetHeader>=0 && now>=presetHeaderDue && hostReady_.load(std::memory_order_acquire) && !choiceRestoreInProgress()) {
+            // Rescanning the host preset header can also rebuild its Q-Link
+            // view. Finish the browser close and MAIN control publications first.
+            if(presetHeader>=0 && now>=presetHeaderDue && hostReady_.load(std::memory_order_acquire) &&
+               !getBool(kUIBrowserOpenIndex) && !pendingHostUpdates_[kUIBrowserOpenIndex].load(std::memory_order_acquire) &&
+               mainSoftKnobsDelivered()) {
                 int expected=presetHeader;
                 if(pendingPresetHeader_.compare_exchange_strong(expected,-1,std::memory_order_acq_rel) &&
                     currentProgram()==presetHeader && !choiceRestoreInProgress())requestDisplayUpdate();
@@ -4873,7 +5212,7 @@ private:
                     for(const int index:kPatchParameters)values[size_t(index)]=get(index);
                     for(const int index:kOscillatorNativeRequiredParameters)values[size_t(index)]=get(index);
                 }
-                const double rate=visualRate_.load(),tempo=visualTempo_.load();
+                const double rate=visualRate_.load();
                 const auto patch=engine_.settledFilterDisplay(makePatch(values),rate);
                 const auto renderBudget=renderNoteBudget_.load(std::memory_order_acquire);
                 const bool voiceBudget=renderBudget.adaptive;
@@ -4888,7 +5227,7 @@ private:
                         for(int graph=0;graph<virion_native_graph::graphCount;++graph)if(graphs&(1u<<graph)) {
                             frameInputs[size_t(graph)]=(virion_native_graph::nativeFilterMask&(1u<<graph))?
                                 engine_.staticFilterDisplay(patch,unsigned(graph-3),rate).key():
-                                virion_native_graph::scopeInputs(patch,graph,tempo);
+                                virion_native_graph::scopeInputs(patch,graph);
                             if((cachedGraphs&(1u<<graph)) && ((nativeRequired^cachedNativeRequired)&(1u<<graph))==0 &&
                                 frameInputs[size_t(graph)]==cachedInputs[size_t(graph)])recalculate&=~(1u<<graph);
                         }
@@ -4917,7 +5256,7 @@ private:
                         (!showDetail || frameRevision!=observedFilterRevision);
                     // Solve the motion view first and refine when movement stops.
                     if(nativeTabs_ && graphs==virion_native_graph::nativeFilterMask && !preview)recalculate=graphs;
-                    if(recalculate)computeVisualFrame(patch,recalculate,rate,tempo,nativeRequired,preview);
+                    if(recalculate)computeVisualFrame(patch,recalculate,rate,nativeRequired,preview);
                     // A restore may interrupt the frame after it wrote to
                     // visualBuffer_. Discard affected cache keys on that path.
                     if(frameEpoch!=visualEpoch_.load(std::memory_order_acquire) || choiceRestoreInProgress())cachedGraphs&=~recalculate;
@@ -4933,6 +5272,22 @@ private:
                 filterLayer=previewFrame?(visibleFilterLayer()==1?2:1):0;
                 workGraphs=graphs;
                 if(frameEpoch==visualEpoch_.load(std::memory_order_acquire) && !choiceRestoreInProgress()) {
+                    if(nativeTabs_ && hostParameter(kFirstEQResponseParameter)>=0) {
+                        const auto& eq=patch.effects;
+                        const std::array eqInputs{rate,double(eq.eqEnabled),double(eq.expanded),
+                            double(patch.tiModulation.enabled),eq.eqLowGainDb,eq.eqLowFrequencyHz,
+                            eq.eqMidGainDb,eq.eqMidFrequencyHz,eq.eqMidQ,eq.eqHighGainDb,eq.eqHighFrequencyHz};
+                        if(eqInputs!=cachedEQInputs) {
+                            const auto response=virion_visual::equalizerResponse(patch,rate);
+                            for(size_t point=0;point<response.size();++point) {
+                                const int index=kFirstEQResponseParameter+int(point);
+                                if(response[point]==getNormalised(index))continue;
+                                writeVisual(index,response[point]);
+                                queueHostUpdate(index);
+                            }
+                            cachedEQInputs=eqInputs;
+                        }
+                    }
                     const auto stage=[&](size_t value,float plain,bool refreshText=false) {
                         const int index=parameterFor(value);
                         const float normal=param(index).toNormalised(plain);
@@ -5787,7 +6142,7 @@ private:
                                         std::memory_order_release);
         accountThreadedOutput(audio,unsigned(needed),unsigned(position-prefill),stale);
     }
-    void processThreadedAudio(mpc::ProcessContext& ctx,ThreadedAudio& audio) {
+    void processThreadedAudio(mpc::ProcessContext& ctx,ThreadedAudio& audio,uint64_t controllerGeneration) {
         const auto deadline=audio.adaptiveDelay?AudioClock::now()+std::chrono::microseconds(
             int64_t(2.0e6*std::min(ctx.numFrames,maxAdaptiveHostBlock)/hostRate_)):AudioClock::time_point{};
         if(!audio.adaptiveDelay)readThreadedAudio(ctx,audio);
@@ -5813,15 +6168,18 @@ private:
                     resetWidth_=audioSettings_.width;
                     for(;event<eventCount;++event)
                         observeSoftMidi(ctx.midi[event],softMidiIndex(ctx.midi[event]));
-                } else if(begin==0) {
+                } else if(begin==0 && !choiceCommandGate_.test_and_set(std::memory_order_acquire)) {
                     // Audio-only overflow leaves voices intact. Retry controller
-                    // edits consumed for this callback unless a newer edit won.
-                    for(size_t i=0;i<softControllerPending_.size();++i) {
-                        const int value=audioSettings_.pendingControllers[i];
-                        int empty=-1;
-                        if(value>=0)
-                            softControllerPending_[i].compare_exchange_strong(empty,value,std::memory_order_relaxed);
+                    // edits unless a newer edit or preset replacement won.
+                    if(!choiceRestoreInProgress() && controllerGeneration==uiBindingGeneration_.load(std::memory_order_acquire)) {
+                        for(size_t i=0;i<softControllerPending_.size();++i) {
+                            const int value=audioSettings_.pendingControllers[i];
+                            int empty=-1;
+                            if(value>=0)
+                                softControllerPending_[i].compare_exchange_strong(empty,value,std::memory_order_relaxed);
+                        }
                     }
+                    choiceCommandGate_.clear(std::memory_order_release);
                 }
                 break;
             }
@@ -5934,6 +6292,7 @@ private:
     std::array<std::atomic<uint32_t>,3> sourceCache_{};
     std::array<std::atomic<bool>,3> pendingWavetableSelection_{},pendingWavetableChoice_{},pendingNativeWavetableControl_{},pendingSourceType_{},pendingClassicShape_{},pendingClassicWidth_{},pendingClassicDual_{};
     std::array<std::atomic<int>,3> pendingOscillatorType_{};
+    std::array<std::atomic<bool>,3> restoredOscillatorType_{},restoredSourceType_{};
     std::array<std::atomic<bool>,3> pendingWavetableOptInState_{};
     std::atomic<bool> pendingWavetableFMMode_{false};
     std::array<std::atomic<bool>,2> pendingClassicFollow_{};
@@ -5993,6 +6352,7 @@ private:
     // result position minus one. Zero means no pending navigation.
     std::atomic<int> pendingBrowserNavigation_{0},browserSelectedProgram_{-1};
     std::atomic<bool> pendingBrowserConfirmation_{false},browserSelectionReset_{true},revealActivePresetOnOpen_{false};
+    std::atomic<bool> categoryFilterEditedWhileClosed_{false};
     static constexpr bool categoryEditorParameter(int index) {
         return index>=kPresetCategoryEditorCommand && index<=kPresetCategoryEditorRows.back();
     }
@@ -6039,9 +6399,12 @@ private:
     unsigned softNameDraftSerial_=0;
     std::atomic<unsigned> softNameDraftRevision_{0};
     VirionSoftDestinationPicker softDestinationPicker_;
+    VirionMatrixChoiceSearch matrixChoiceSearch_;
+    std::array<std::atomic<unsigned>,VirionMatrixChoiceSearch::visibleRows> matrixSearchRowsDelivered_{};
     std::array<std::atomic<unsigned>,VirionSoftDestinationPicker::rowCount> softDestinationRowsDelivered_{};
     std::mutex softDestinationTextMutex_;
     std::array<char,VirionSoftDestinationPicker::maxQuery+1> softDestinationText_{};
+    bool searchingMatrixSources_=false;
     unsigned softDestinationTextRevision_=0;
     static constexpr int softDestinationPickerRow(int index) {
         return index>=kSoftDestinationPickerRows.front() && index<=kSoftDestinationPickerRows.back()?
@@ -6076,7 +6439,7 @@ private:
     bool audioPatchPending_=false,audioPatchKnown_=false,audioResetPending_=false,adaptivePolyphony_=false;
     bool hostAudioResumed_=false,resumedEngineThread_=false,preparingHostAudio_=false;
     int resumedBlockSize_=0;
-    double resetWidth_=1,renderTempo_=-1,lastTempo_=-1,width_=1,widthDecay_=0,hostRate_=48000;
+    double resetWidth_=1,renderTempo_=-1,width_=1,widthDecay_=0,hostRate_=48000;
     double masterGain_=1,masterTarget_=1;
     int masterSetting_=kMasterVolumeUnity;
     std::atomic<bool> ready_{false};
@@ -6120,6 +6483,8 @@ private:
         for(const int index:kVisualBank1)result[size_t(index)]=true;
         for(const int index:kScopeWindowParameters)result[size_t(index)]=true;
         for(const int index:kNativeCurveEndParameters)result[size_t(index)]=true;
+        for(int point=0;point<kEQResponseParameterCount;++point)
+            result[size_t(kFirstEQResponseParameter+point)]=true;
         result[kVisualFrameIndex]=true;result[kNativeCurveTimeIndex]=true;
         result[kSettingsHealthIndex]=true;
         result[kSettingsAudioIssueIndex]=true;
@@ -6180,7 +6545,7 @@ private:
             if(isRetiredLegacyModulationParameter(index) ||
                virion_ti_matrix::addresses[size_t(index)].field!=virion_ti_matrix::Field::none)
                 result[size_t(index)]=true;
-        for(size_t panel=0;panel<kChoicePanelBindings.size();++panel)if(kMatrixChoiceGroup[panel]>=kTIFirstMatrixChoiceGroup) {
+        for(size_t panel=0;panel<kChoicePanelBindings.size();++panel)if(kMatrixChoiceGroup[panel]>=0) {
             const auto& choice=kChoicePanelBindings[panel];
             for(int index:{choice.open,choice.page,choice.cursor,choice.confirm})result[size_t(index)]=true;
         }
@@ -6225,8 +6590,7 @@ private:
         result[kOscillator3ModeIndex]=true;
         for(const int index:kOscillatorCommonEditorParameters)result[size_t(index)]=true;
         for(const auto& binding:kLfoWaveBindings)result[size_t(binding.editor)]=true;
-        for(const auto& targets:kMatrixQLinkTargets)
-            for(const int index:targets)result[size_t(index)]=true;
+        for(const int index:kMatrixQLinkTargets)result[size_t(index)]=true;
         return result;
     }();
     std::array<std::atomic<bool>,kParamCount> pendingHostUpdates_{};
@@ -6299,7 +6663,6 @@ private:
     }();
     int hostUpdateCursor_=0;
     std::atomic<bool> hostReady_{false};
-    std::atomic<double> visualTempo_{120};
     std::atomic<int> resourceStatus_{0};
     std::array<float,virion_native_graph::pointCount> visualBuffer_{};
     std::array<std::array<float,virion_native_graph::nativeFilterPreviewPoints.size()>,2> filterPreviewValues_{};
@@ -6329,6 +6692,7 @@ private:
 #ifdef VIRION_ADAPTER_TEST
     std::atomic<uint64_t> hostUpdateScanCount_{0},browserRefreshCount_{0},visualWorkerTicks_{0};
     std::atomic<bool> deferHostUpdatesForTest_{false};
+    std::atomic<int> nextHostUpdateIndexForTest_{-1};
     std::atomic<uint64_t> visualComputeCount_{0};
     std::array<std::atomic<uint64_t>,2> visualFilterEvaluations_{};
     std::array<std::atomic<uint64_t>,2> visualFilterConfigurations_{};
@@ -6521,7 +6885,9 @@ static void virionSetParameter(AEffect* effect,VstInt32 index,float value) {
     index=plugin->canonicalHostParameter(index);
     if(index<0 || plugin->ignoreTIControlEcho(index))return;
     if(index==kBrowserScrollIndex || index==kBrowserCategoryScrollIndex)value=1.f-value;
-    if(!plugin->handleNativeGraphParameter(index,value) && !plugin->setArpVelocityKnob(index,value) && !plugin->setMatrixQLink(index,value) && !plugin->setSoftKnob(index,value) && !plugin->setSharedKnob(index,value))
+    if(!plugin->handleNativeGraphParameter(index,value) && !plugin->setArpVelocityKnob(index,value) &&
+       !plugin->setMatrixQLink(index,value) && !plugin->setFilterModeQLink(index,value) &&
+       !plugin->setSoftKnob(index,value) && !plugin->setSharedKnob(index,value))
         mpc::detail::setParameter(effect,index,value);
 }
 static float virionGetParameter(AEffect* effect,VstInt32 index) {

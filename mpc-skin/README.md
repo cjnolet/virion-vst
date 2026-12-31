@@ -66,8 +66,8 @@ Text labels use a native Fixed binding so the renderer can resolve their caption
 
 The MPC builds each native tab on demand and owns its parameter cache.
 Oscillator, filter and LFO updates run independently of tab changes because
-the host supplies no tab-open notification. The two LFO plots show one second
-of the selected waveform, including Sample & Glide and the spectral waves.
+the host supplies no tab-open notification. The two LFO plots show three cycles
+of the selected waveform at any rate, including Sample & Glide and the spectral waves.
 The native skin maps canonical parameters 4096 and above through retired
 low-numbered graph slots. The mapping applies to skin and Q-Link handles.
 Saved projects and presets retain canonical parameter IDs.
@@ -145,14 +145,13 @@ The graph's dB grid follows the native scalar curve's pixel centres.
 The graphs are read-only, with tuning on the knobs and switches. The separate
 Offset alias respects the DSP range without renumbering or narrowing the
 legacy saved parameter. Curves and readouts include settled macro/link clamps.
-The two filters each expose type, cutoff, resonance, envelope amount/polarity,
-keyfollow and both velocity depths. **FILTER** and **FILTER COMMON** follow
-the oscillator pages. Filter Common holds
-the shared routing and legacy controls. It initially opens **Routing / Voice**,
-with Routing, Filter Balance, Cutoff Link, bipolar Filter 2 Offset (-64 to +63),
-Keyfollow Base, Saturation Curve, Analog Drive and **Filter Envelope > FM**.
-The last control changes filter-envelope modulation of oscillator FM, not
-audio-rate modulation of filter cutoff. The saturation menu retains the TI2
+Each filter has Mode, Cutoff, Resonance, Envelope Amount and Polarity,
+Keyfollow and two velocity depths. Filter 1 also has four Analog modes.
+When Cutoff Link is on, Filter 2 displays its signed Offset.
+**FILTER COMMON** contains Routing, Filter Balance, Cutoff Link, Keyfollow
+Base, Saturation Curve, Filter Envelope > FM, Sustain Slope and Panorama.
+Filter Envelope > FM changes the filter envelope's depth into oscillator FM.
+The saturation menu uses the TI2
 names (including **Middle**) and all 15 choices. Saturation uses the TI2 filter
 tables, with Oscillator Volume controlling drive. The motion
 preview publishes 31 samples per filter. The settled response uses 157.

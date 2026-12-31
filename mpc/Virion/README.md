@@ -3,6 +3,8 @@
 Play and edit Virion on your MPC with its touchscreen controls and Q-Links.
 For DAWs, see the [desktop VST3 guide](../../desktop/README.md).
 
+[See the full MPC user guide](../../docs/user-guide.md#mpc-standalone) for control descriptions and Virus patch workflows.
+
 ## Install
 
 Requires MPC OS 3.10.1 or later. On OS 3.11, turn on **Enable Enhancements**
@@ -26,16 +28,27 @@ preferences above. If you need an installation package, see
 | Tab | Controls |
 | --- | --- |
 | **MAIN** | Browse presets, play the three Soft Knobs, and adjust filter cutoff and resonance. See oscillator, filter, and envelope previews. |
-| **OSC** | Edit **Oscillator 1** and **Oscillator 2** on their own pages. Open **Common / FM / Mixer** for sync, portamento, FM, and mix levels including the sub oscillator and ring modulator. Open **Osc 3 / Unison / Noise / Punch** for those four sections. OSC 3 offers **Off**, **Slave**, and **Classic**. |
-| **FILTER** | Edit both filters on the first page. Use **FILTER COMMON → ROUTING / VOICE** for routing, balance, cutoff link, and saturation. |
-| **MATRIX** | Open **ENV** for the four envelopes, **LFO** for LFO controls, and **MATRIX** for modulation routing. The two **ARP** pages cover steps 1–16 and 17–32. |
-| **FX** | Edit the effects across two pages. On the second page, tap **MORE** for Filter Bank controls. |
+| **OSC** | Edit both primary oscillators side by side on **Oscillators 1 + 2**. Open **Common / FM / Mixer** for sync, portamento, FM, and mix levels including the sub oscillator and ring modulator. Open **Osc 3 / Unison / Noise / Punch** for those four sections. OSC 3 offers **Off**, **Slave**, and **Classic**. |
+| **FILTER** | Edit both filters on the first page. Open **FILTER COMMON** for routing, balance, cutoff link, saturation, and the other shared controls. |
+| **ENV** | Edit Amp and Filter on the first page. Choose **MOD ENV** to edit Mod 1 and Mod 2. |
+| **LFO** | Edit LFO 1 and LFO 2 and see their waveforms. |
+| **MATRIX** | Edit the six modulation routing slots. |
+| **FX** | Reverb and Delay, Chorus and Phaser, Distortion and Analog Colorizer, and Atomizer and Filter Bank. Each effect has a bypass switch beside its name. |
+| **ARP** | Open **ARP** for steps 1–16 and **ARP17–32** for the second step bank. |
 | **SETTINGS** | Set key mode, glide, patch gain, master volume, pitch bend, and Soft Knob assignments. **SETTINGS 2** shows engine controls and voice statistics. |
+| **EQ** | Choose Low, Mid, or High and drag on the response graph to edit frequency and gain. Use the Mid Q knob to set the bell width. |
 
-The modulation matrix has six slots. Choose one source and up to three
-destinations per slot, then set an amount for each destination. On the ARP
-pages, tap a numbered step to toggle it and adjust its velocity and length.
-The arpeggiator follows the MPC tempo.
+**FX**, **ARP**, **SETTINGS**, and **EQ** use function positions 7–10. Access to those
+positions depends on the MPC model and firmware.
+
+The Virus TI modulation matrix has six slots. Choose one source and up to three
+destinations per slot, then set an amount for each destination. Tap a **Source**
+or **Destination** field to open its searchable list. Use the search box,
+scrollbar, or data wheel to find an option. Tap a row to highlight it, then tap
+**Select**, double-tap the row, or press Enter or the data wheel to apply it.
+
+On the ARP pages, tap a numbered step to toggle it and adjust its velocity
+and length. The arpeggiator follows the MPC tempo.
 
 ### Soft Knobs and Q-Links
 

@@ -43,7 +43,7 @@ def _value(c,name,handle,bounds,size):
 def opener(c,slot,left,destination):
     name=f'Soft Knob {slot+1} destination'
     return [
-        _value(c,name,f'Parameter {destination}',f'{left+28} 558 320 48',21),
+        _value(c,name,f'Parameter {destination}',f'{left+28} 558 320 48',25),
         c.label(f'{name} arrow','v',f'{left+352} 558 24 48',17,'ffaeb0b7',
                 align='horizontallyCentred verticallyCentred'),
         keyboard_button(c,f'Choose {name}',slot+1,f'{left+16} 558 368 48',
@@ -121,5 +121,7 @@ def build(c):
         component('Destination results','SoftDestinationRows',f'0 {LIST_Y} 1232 {PRESET_SCROLL_HEIGHT}',gate=list_gate),
         component('Destination keyboard','SoftDestinationKeyboard','0 126 1232 390',gate=keyboard_gate),
     ],[],background='ff141517')
+    # Use the same discrete mode scale as the closed gate on SETTINGS.
+    # A nonzero value that still rounds to Closed must never cover the page.
     c.children.append(component('Soft Knob destination picker','SoftDestinationPicker','24 88 1232 540',
-                                gate=f'NonZero/{_handle(c,"mode")}'))
+                                gate=f'RangedEnabling/1/2/{MODE_STEPS}/{_handle(c,"mode")}'))

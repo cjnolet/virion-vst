@@ -34,8 +34,8 @@ static void testPublicEnvelopeEdits(Virion& plugin){
     constexpr std::array<unsigned,4> ampStages{{24,57,83,110}},filterStages{{31,62,89,106}};
     const int ampSlope=presetParameter(plugin,"ti2Amplitude3");
     const int filterSlope=presetParameter(plugin,"filterEnvelopeSlope");
-    // Imported presets retain the raw bytes. Older presets retain their
-    // portable ADSR values and use the recovered model when tables are loaded.
+    // Imported presets retain their bytes. Portable ADSR migrates to the
+    // same native editor at load, before any physical control is touched.
     for(const bool storedRecovered:{false,true}) {
         virion::Patch tone;
         tone.oscillator1=tone.oscillator2=virion::Waveform::sine;
@@ -51,12 +51,15 @@ static void testPublicEnvelopeEdits(Virion& plugin){
             for(int index=0;index<kParamCount;++index)plugin.set(index,values[size_t(index)]);
         }
         plugin.reset();process();
-        const auto display=[](unsigned raw,size_t stage){
-            return float(stage==2?raw/1.27:std::exp2(14.0*raw/127)-1);
-        };
+        check(plugin.getBool(kTI2AmplitudeIndex) && plugin.getBool(kTI2FilterEnvelopeIndex),
+              "both preset representations use native envelope modes after load");
         for(size_t stage=0;stage<offsets.size();++stage) {
-            edit(kAmpParameters[stage],display(ampStages[stage],stage));
-            edit(kFilterEnvParameters[stage],display(filterStages[stage],stage));
+            const auto raw=offsets[stage];
+            check(plugin.getInt(kAmpParameters[stage])==(storedRecovered?tone.ti2AmplitudeControls[raw]:0) &&
+                  plugin.getInt(kFilterEnvParameters[stage])==(storedRecovered?tone.ti2FilterEnvelopeControls[raw]:0),
+                  "the public editors recall imported bytes or migrated portable stages");
+            edit(kAmpParameters[stage],float(ampStages[stage]));
+            edit(kFilterEnvParameters[stage],float(filterStages[stage]));
         }
         edit(ampSlope,43);edit(filterSlope,91);process();
         const auto& audible=plugin.audiblePatch();
@@ -67,14 +70,12 @@ static void testPublicEnvelopeEdits(Virion& plugin){
             check(audible.ti2AmplitudeControls[raw]==ampStages[stage] &&
                   audible.ti2FilterEnvelopeControls[raw]==filterStages[stage],
                   "the physical ADSR knobs reach the respective recovered stages");
-            check(plugin.getInt(kRawAmpParameters[stage])==int(storedRecovered?ampStages[stage]:tone.ti2AmplitudeControls[raw]) &&
-                  plugin.getInt(kRawFilterEnvParameters[stage])==int(storedRecovered?filterStages[stage]:tone.ti2FilterEnvelopeControls[raw]),
-                  "editing public ADSR preserves each preset's stored representation");
+            check(plugin.getInt(kRawAmpParameters[stage])==int(ampStages[stage]) &&
+                  plugin.getInt(kRawFilterEnvParameters[stage])==int(filterStages[stage]),
+                  "editing public ADSR synchronizes the retained raw stage bindings");
         }
         check(audible.ti2AmplitudeControls[3]==43 && audible.filterEnvelopeSlope==91,
               "the public slope knobs edit the canonical inputs to both recovered sustain stages");
-        check(plugin.getBool(kTI2AmplitudeIndex)==storedRecovered && plugin.getBool(kTI2FilterEnvelopeIndex)==storedRecovered,
-              "effective playback policy preserves legacy saved mode flags");
     }
 }
 
@@ -144,7 +145,7 @@ int main(int argc,char**){
     for(int i=0;i<plugin->numPrograms();++i){
         plugin->setProgram(i);render(*plugin,l.data(),r.data(),256);
         std::array<float,kParamCount> values{};for(const int k:kPatchParameters)values[size_t(k)]=plugin->get(k);
-        const auto expected=virion::sanitized(Virion::makePatch(values,true),48000);
+        const auto expected=virion::sanitized(Virion::makePatch(values),48000);
         const auto& audible=plugin->audiblePatch();
         check(virion::samePatch(audible,expected),"every EDM program's complete metadata must reach the audible engine");
         check(audible.ti2Amplitude&&audible.ti2FilterEnvelope,"every factory program uses both recovered envelopes");

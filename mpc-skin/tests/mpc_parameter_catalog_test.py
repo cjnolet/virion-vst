@@ -149,6 +149,7 @@ class ParameterCatalogTests(unittest.TestCase):
         self.assertEqual(len(category_editor),13)
         destination_picker={index for identity,index in by_id.items() if identity.startswith('ui.softDestinationPicker.')}
         self.assertEqual(len(destination_picker),11)
+        eq_response={index for identity,index in by_id.items() if identity.startswith('visual.eq.')}
         for grouped in (True,False):
             with self.subTest(grouped=grouped):
                 links=read(skins/'Q-Links.json')
@@ -160,8 +161,10 @@ class ParameterCatalogTests(unittest.TestCase):
                 if grouped:
                     self.assertEqual(len(bound),len(mapping))
                     appended=row_categories+favorite_controls+category_selection
-                    self.assertEqual(set(mapping[-len(destination_picker):]),destination_picker)
-                    before_destinations=mapping[:-len(destination_picker)]
+                    self.assertEqual(set(mapping[-len(eq_response):]),eq_response)
+                    before_eq=mapping[:-len(eq_response)]
+                    self.assertEqual(set(before_eq[-len(destination_picker):]),destination_picker)
+                    before_destinations=before_eq[:-len(destination_picker)]
                     self.assertEqual(set(before_destinations[-len(category_editor):]),category_editor)
                     before_categories=before_destinations[:-len(category_editor)]
                     self.assertEqual(set(before_categories[-len(rename_keyboard):]),rename_keyboard)
@@ -195,6 +198,49 @@ class ParameterCatalogTests(unittest.TestCase):
                 handles=host.bindings(projected)
                 self.assertNotIn(mapping.index(by_id['browser.drag']),handles)
                 for handle in handles:self.assertLess(handle,len(mapping))
+
+                page=dict(dict(projected)['pageData'])
+                definitions={d['key']:dict(d['value']) for d in map(dict,dict(page['componentDefinitions'])['localComponentDefinitions'])}
+                matrix,=(dict(tab) for tab in page['tabs'] if dict(tab)['tabName']=='MATRIX')
+                matrix_nodes=[dict(node) for node in dict(matrix['componentDefinition'])['componentsData']]
+                picker,=(node for node in matrix_nodes if dict(node['componentData'])['type']=='MatrixChoicePicker')
+                def handle(identity):
+                    return f'Parameter {mapping.index(by_id[identity])}'
+                confirm=handle('ui.choice.shared.confirm')
+                cursor_handle=handle('ui.choice.shared.cursor')
+                self.assertEqual(dict(picker['bounds'])['additionalInvalidatingHandles'],
+                                 [f'RangedEnabling/2/3/4/{handle("ui.choice.shared.open")}'])
+                for row in range(7):
+                    definition=definitions[f'MatrixChoiceRow{row}']
+                    actions={dict(action)['onAction']:dict(action)['handleName'] for action in definition['actions']}
+                    self.assertEqual(actions,{'Mouse Down':handle(f'browser.select.{row}'),
+                                              'Double Click':handle(f'browser.load.{row}'),
+                                              'Enter Pressed':confirm})
+                    value,=(dict(dict(node)['componentData']) for node in definition['componentsData']
+                            if dict(dict(node)['componentData'])['name']=='Matrix choice name')
+                    text_style=dict(dict(value['data'])['textStyle'])
+                    self.assertGreaterEqual(dict(text_style['font'])['height'],28)
+                self.assertEqual({dict(action)['handleName'] for action in definitions['MatrixChoiceSelect']['actions']},{confirm})
+                for slot in range(6):
+                    for field in ('source','dest0','dest1','dest2'):
+                        identity=f'ui.tiMatrix.{slot}.{field}'
+                        with self.subTest(identity=identity):
+                            selector=f'MatrixSelector{by_id[identity]}'
+                            node,=(node for node in matrix_nodes if dict(node['componentData'])['type']==selector)
+                            remaps={pair['key']:pair['value'] for pair in map(dict,dict(node['handle remapping'])['map'])}
+                            self.assertEqual(remaps,{'Data':cursor_handle,'MatrixChoiceValue':handle(identity)})
+                            self.assertEqual(dict(node['bounds'])['acceptsHWFocus'],'Yes')
+                            components=[dict(dict(component)['componentData'])
+                                        for component in definitions[selector]['componentsData']]
+                            readout,=(component for component in components if component['name']=='Selected option')
+                            self.assertEqual(dict(readout['data'])['handleName'],'MatrixChoiceValue')
+                            qlink_actions=[(action['onAction'],action['handleName'])
+                                           for action in map(dict,definitions[selector]['actions'])
+                                           if action['handler']=='Q-Link']
+                            expected_qlinks=[]
+                            if field=='source' and slot<4:
+                                expected_qlinks.append(('Mouse Down',handle(f'ui.matrix.qlink{(3-slot)*4}')))
+                            self.assertEqual(qlink_actions,expected_qlinks)
 
                 program,screens=maps(links)
                 for row in [program,*(slots for _,slots in screens.values())]:

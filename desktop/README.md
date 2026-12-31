@@ -3,6 +3,8 @@
 Virion is a stereo software instrument for VST3-compatible DAWs. Each instance
 plays one patch. For Akai hardware, see [Virion for MPC Standalone](../mpc/Virion/README.md).
 
+[See the desktop parameter reference and patch workflows](../docs/user-guide.md#desktop-vst3-parameter-reference).
+
 ## Install and play
 
 Start with a `Virion.vst3` bundle. For compilation instructions, see

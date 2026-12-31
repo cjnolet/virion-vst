@@ -9,6 +9,9 @@ software. Virion is designed to spread synthesis work efficiently across
 threads and cores, with the goal of leaving more headroom for the rest of your
 session.
 
+[Read the Virion user guide](docs/user-guide.md) for setup, patch workflows,
+and the MPC and VST3 control reference.
+
 ## Plugin platforms
 
 - **Desktop VST3** runs in a macOS DAW on Apple Silicon or Intel. Use the

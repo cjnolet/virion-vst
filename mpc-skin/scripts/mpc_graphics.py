@@ -115,6 +115,10 @@ def native_mpc_parameter_alias_slots(parameters):
     # Keep the graph alias order and use only obsolete picker fields as overflow.
     slots.extend(index for index,parameter in enumerate(parameters[:NATIVE_MPC_PARAMETER_LIMIT])
                  if parameter.get('retired') and not parameter.get('reserveHostSlot'))
+    # The native wavetable surface skips the space between the reference
+    # lines and the active waveform. Append its retired slots for new plots.
+    slots.extend(index for index,parameter in enumerate(parameters[:NATIVE_MPC_PARAMETER_LIMIT])
+                 if parameter['id'] in EQ_REPLACED_TABLE_HANDLES and parameter.get('hostHidden'))
     return slots
 
 
@@ -146,6 +150,13 @@ def native_mpc_parameter_aliases(parameters):
     for index in high:
         if index not in aliases:aliases[index]=next(free)
     return dict(sorted(aliases.items()))
+
+
+EQ_RESPONSE_POINTS = 49
+EQ_REPLACED_TABLE_HANDLES = {
+    native_table_key(0, point // NATIVE_TABLE_POINTS, point % NATIVE_TABLE_POINTS)
+    for point in range(120,120+EQ_RESPONSE_POINTS)
+}
 
 
 def make_atlas(path,step,height,colour,bands=1):

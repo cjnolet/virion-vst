@@ -153,7 +153,7 @@ class NativeVisibilityTests(unittest.TestCase):
         details=byid['ui.osc.details']
         for osc in range(3):
             osc3=native_tabs and osc==2
-            page=next(page for page in self.layout if page.get('source_ids')==[osc])
+            page=next(page for page in self.layout if osc in page.get('source_ids',[]))
             if native_tabs:
                 components=self._native_components(page)
                 prefix=f'Source {osc+1} wavetable '
@@ -173,14 +173,11 @@ class NativeVisibilityTests(unittest.TestCase):
                     self.assertEqual(shield['bounds']['acceptsHWFocus'],'No')
                     available=byid[mpc_graphics.native_table_available_key(osc)]
                 backdrop,=[node for node in components
-                           if node['componentData']['name']=='Source waveform backdrop']
-                backdrop_left,_,plot_width,_=map(int,backdrop['bounds']['bounds'].split())
-                expected_width=(mpc_source_panels.NATIVE_DETAIL_WIDTH if osc<2 else
-                                mpc_source_panels.OSC3_PLOT[2])
-                self.assertEqual(plot_width,expected_width)
-                plot_top=mpc_source_panels.SCOPE_TOP if osc<2 else mpc_source_panels.OSC3_PLOT[1]
-                plot_height=projection.height
-                wave_step=mpc_source_panels.NATIVE_DETAIL_STEP if osc<2 else 5
+                           if node['componentData']['name']==f'Source {osc+1} waveform backdrop']
+                backdrop_left,plot_top,plot_width,plot_height=map(int,backdrop['bounds']['bounds'].split())
+                self.assertEqual((backdrop_left,plot_top,plot_width,plot_height),
+                                 mpc_source_panels.paired_plot(osc) if osc<2 else mpc_source_panels.OSC3_PLOT)
+                wave_step=mpc_source_panels.OSC3_WAVE_STEP if osc3 else mpc_source_panels.PAIRED_WAVE_STEP
                 plot_left=backdrop_left+(plot_width-96*wave_step)//2-1
                 table_left=backdrop_left+(plot_width-projection.span)//2
                 leaves=list(flatten(components))
@@ -258,7 +255,7 @@ class NativeVisibilityTests(unittest.TestCase):
         main=next(page for page in self.layout if page.get('main_overview'))
         main_nodes=self._native_components(main)
         for osc in range(2):
-            page=next(page for page in self.layout if page.get('source_ids')==[osc])
+            page=next(page for page in self.layout if osc in page.get('source_ids',[]))
             nodes=self._native_components(page)
             prefix=f'Source {osc+1} wavetable '
             x,top,width,height=named(nodes,prefix+'surface')

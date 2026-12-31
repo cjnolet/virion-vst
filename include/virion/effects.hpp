@@ -19,6 +19,11 @@ class Effects : public EffectWork {
     }};
 public:
     using TIMatrixValues = std::array<double, matrixDestinations_.size()>;
+    static std::array<ExtendedEffects::EqualizerSection,3> baseEqualizerCoefficients(const Patch& patch,double rate) {
+        const auto settings=sanitized(patch.effects);
+        const bool tiEqualizer=patch.tiModulation.enabled && !settings.expanded;
+        return ExtendedEffects::equalizerCoefficients(equalizerSettings(settings,rate,tiEqualizer),rate,tiEqualizer);
+    }
     void setTI2PhaserTables(const ti2_phaser::words::Tables* tables) noexcept {
         phaser_.setTables(tables);
         phaser_.setBase(baseSettings_,expanded_,researchModels_);
@@ -124,7 +129,7 @@ public:
                                      baseSettings_.characterType==8);
         extended_.setTIVariSlopeProfile(importedTI_&&!expanded_&&!researchModels_);
         extended_.setTICarrierFilterBankProfile(importedTI_&&!expanded_&&!researchModels_);
-        extended_.setSettings(equalizerSettings(effective), tempo);
+        extended_.setSettings(equalizerSettings(effective,rate_,importedTI_&&!expanded_), tempo);
         configureAnalogBoost();
         setLegacyControls(effective, immediate);
     }
@@ -289,13 +294,13 @@ private:
     void applyMatrixModulation(bool immediate) {
         const auto effective = modulatedSettings();
         phaser_.setMatrix(matrixOffsets_,(legacyModules_ & phaserModule)!=0);
-        extended_.setModulatedSettings(equalizerSettings(effective));
+        extended_.setModulatedSettings(equalizerSettings(effective,rate_,importedTI_&&!expanded_));
         if (!expanded_) setLegacyControls(effective, immediate);
     }
-    EffectsSettings equalizerSettings(EffectsSettings settings) const {
-        if(importedTI_&&!expanded_) {
+    static EffectsSettings equalizerSettings(EffectsSettings settings,double rate,bool tiEqualizer) {
+        if(tiEqualizer) {
             const auto controls=ti2::midEqualizerControls(settings.eqMidFrequencyHz,settings.eqMidQ,
-                                                        settings.eqMidGainDb,rate_);
+                                                        settings.eqMidGainDb,rate);
             settings.eqMidFrequencyHz=controls.frequencyHz;
             settings.eqMidQ=controls.q;
         }

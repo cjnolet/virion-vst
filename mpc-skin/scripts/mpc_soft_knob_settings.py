@@ -28,7 +28,7 @@ def build(c,*,body_start):
         c.draw.rounded_rectangle((left+16,398,left+384,440),radius=5,fill='#141517',outline='#62666e')
         name_bounds=f'{left+16} 398 368 42'
         c.children.append(ui.entry(f'Soft Knob {slot+1} name','Label',
-            ui.label_data('Value','fff4f3ef',22,'horizontallyCentred verticallyCentred'),
+            ui.label_data('Value','fff4f3ef',26,'horizontallyCentred verticallyCentred'),
             name_bounds,'No','Show','Always',
             remap=[('Data',f'Parameter {c.byid[f"ui.softKnob.name{slot}"]}')]))
         c.children.append(keyboard_button(c,f'Rename Soft Knob {slot+1}',slot+1,name_bounds,
@@ -46,10 +46,9 @@ def build(c,*,body_start):
             remap=[('Data','Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString \'0\' name \'Off\' value 0')],
             invalidating=[f'IndexedEnabling/0/2/Parameter {available}'])
         c.children.append(inactive)
-        value=c.label(f'Settings Soft Knob {slot+1} value',None,f'{left+16} 518 368 26',18,
-                      'ffaeb0b7',kind='Value',align='horizontallyCentred verticallyCentred')
-        remap=next(v for k,v in value if k=='handle remapping')
-        remap[:]=ui.obj(('version',1),('map',[ui.obj(('key','Data'),('value',f'Parameter {readout}'))]))
+        value=c.label(f'Settings Soft Knob {slot+1} value',None,f'{left+16} 518 368 28',22,
+                      'fff4f3ef',kind='Value',align='horizontallyCentred verticallyCentred',
+                      value_parameter=readout)
         c.children.append(value)
         destination=c.byid[f'tiModulation.softDestination{slot}']
         c.draw.rounded_rectangle((left+16,558,left+384,606),radius=5,fill='#141517',outline='#62666e')
@@ -85,11 +84,11 @@ def render(c):
         snapshots=c.actual.get('soft_knobs',[])
         current=snapshots[slot] if slot<len(snapshots) else {}
         c.draw.text((center,419),current.get('label',f'Soft Knob {slot+1}'),
-                    font=c.font(20),fill='#f4f3ef',anchor='mm')
+                    font=c.font(26),fill='#f4f3ef',anchor='mm')
         c.paste(c.image,'knob-64-uni.png',center-32,450,
                 current.get('normal',0) if current.get('available') else 0)
-        c.draw.text((center,531),current.get('value',''),font=c.font(18),fill='#aeb0b7',anchor='mm')
+        c.draw.text((center,532),current.get('value',''),font=c.font(22),fill='#aeb0b7',anchor='mm')
         parameter=c.params[c.byid[f'tiModulation.softDestination{slot}']]
         code=round(parameter['default'])
         text=parameter['menuChoices'][code]
-        c.draw.text((left+28,582),text,font=c.font(19),fill='#f4f3ef',anchor='lm')
+        c.draw.text((left+28,582),text,font=c.font(25),fill='#f4f3ef',anchor='lm')

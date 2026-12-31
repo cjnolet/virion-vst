@@ -2,6 +2,7 @@
 from copy import deepcopy
 
 import mpc_extra_panels
+import mpc_filter_panels
 import mpc_graphics as graphics
 import mpc_native_curves
 import mpc_osc_overview
@@ -10,6 +11,7 @@ import mpc_osc_overview
 FILTER_POINTS = range(0, graphics.FILTER_POINTS + 1, 12)
 PLOT_WIDTH = 241
 PLOT_HEIGHT = 55
+FILTER_LINE_WIDTH = 2
 PLOT_Y = 493
 FILTER_X = (356, 626)
 ENV_X = 896
@@ -51,7 +53,7 @@ def envelope_component(ui,definitions,byid,prefix,title,bounds,*,read_only=False
         area[:]=ui.Obj([(field,'Relative' if field=='boundsType' else value)
                        for field,value in area if field!='bounds']+
                       [('relativeBounds','0, 0, parent.width, parent.height')])
-        definitions.append(ui.obj(('key',key),('value',ui.component_definition([], [node], '00000000',ignore_mouse=True))))
+        definitions.append(ui.obj(('key',key),('value',ui.component_definition([], [node], '00000000',ignore_mouse=read_only))))
     remap=[('Data',mpc_native_curves.FIXED_TIME)]+[(handles[stage],f'Parameter {byid[prefix+"."+stage]}') for stage in stages]
     return ui.entry(title,key,ui.obj(('version',1),('handleName','Data')),bounds,'No','Show','Always',remap=remap)
 
@@ -65,15 +67,14 @@ def build(c, *, native_tabs):
 
     def panel(x, width, title):
         d.rounded_rectangle((x, PANEL_Y, x + width, 618), radius=6, fill='#212225')
-        d.text((x + 12, PANEL_Y + 10), title, font=c.font(15, True), fill='#f4f3ef')
+        d.text((x + 12, PANEL_Y + 5), title, font=c.font(15, True), fill='#f4f3ef')
 
     panel(24, 322, 'SOFT KNOBS')
-    d.text((176, PANEL_Y + 12), 'Tap name to edit', font=c.font(13), fill='#aeb0b7')
     first_soft_qlink = 1 if native_tabs else 9
+    soft_dials = []
     for slot in range(3):
         dial = b[f'ui.qlink.{8 + slot}']
         caption = b[f'ui.qlink.{slot}']
-        available = b[f'ui.qlink.{12 + slot}']
         key = f'TISoftKnob{slot}'
         # Reuse the old page-proxy handles for the dial, caption and readout.
         x = 32 + 102 * slot
@@ -88,19 +89,13 @@ def build(c, *, native_tabs):
         rotary = ui.entry('Soft knob', 'Knob', ui.knob_filmstrip_data('knob-64-uni.png', 127),
                           '19 3 64 64', 'No', 'Show', 'Always')
         readout = c.label('Soft knob value', None, f'{x} 581 102 24', 14,
-                          'ffaeb0b7', **caption_style)
+                          'fff4f3ef', **caption_style, value_parameter=b[f'ui.qlink.{4 + slot}'])
         c.define(key, [rotary], ui.control_actions('knob overlay'))
-        remap = next(v for k, v in readout if k == 'handle remapping')
-        remap[:] = ui.obj(('version', 1), ('map', [ui.obj(('key', 'Data'),
-            ('value', f'Parameter {b[f"ui.qlink.{4 + slot}"]}'))]))
         c.children.append(readout)
-        c.children.append(ui.entry(f'Soft Knob {slot + 1}', key, ui.obj(('version', 1), ('handleName', 'Data')),
-            f'{x} 507 102 73', 'Yes', 'Hide', 'Always', remap=[('Data', f'Parameter {dial}')],
-            invalidating=[f'IndexedEnabling/1/2/Parameter {available}']))
-        c.children.append(ui.entry(f'Inactive Soft Knob {slot + 1}', 'Knob',
-            ui.knob_filmstrip_data('knob-64-uni.png', 127), f'{x + 19} 510 64 64', 'No', 'Hide', 'Always',
-            remap=[('Data', mpc_native_curves.fixed(0))],
-            invalidating=[f'IndexedEnabling/0/2/Parameter {available}']))
+        dial_entry = ui.entry(f'Soft Knob {slot + 1}', key, ui.obj(('version', 1), ('handleName', 'Data')),
+            f'{x} 507 102 73', 'Yes', 'Hide', 'Always', remap=[('Data', f'Parameter {dial}')])
+        c.children.append(dial_entry)
+        soft_dials.append(dial_entry)
         c.mapping[f'Q-Link {first_soft_qlink + slot}'] = dial
 
     for f, x in enumerate(FILTER_X):
@@ -108,12 +103,8 @@ def build(c, *, native_tabs):
         graph_x = x + 10
         d.rounded_rectangle((graph_x, PLOT_Y, graph_x + PLOT_WIDTH, PLOT_Y + PLOT_HEIGHT),
                             radius=3, fill='#18191d')
-        for fraction in (.25, .5, .75):
-            gx = graph_x + round(fraction * PLOT_WIDTH)
-            d.line((gx, PLOT_Y + 1, gx, PLOT_Y + PLOT_HEIGHT - 1), fill='#393b40')
-        zero_db = -graphics.FILTER_DB_MIN / (graphics.FILTER_DB_MAX - graphics.FILTER_DB_MIN)
-        yy = PLOT_Y + round(mpc_native_curves.native_y(zero_db, PLOT_HEIGHT))
-        d.line((graph_x, yy, graph_x + PLOT_WIDTH, yy), fill='#62666e')
+        mpc_filter_panels.draw_response_grid(d, graph_x, PLOT_Y, PLOT_WIDTH, PLOT_HEIGHT, FILTER_LINE_WIDTH)
+        visible_height = mpc_filter_panels.response_viewport_height(PLOT_HEIGHT, FILTER_LINE_WIDTH)
         for layer, bank in enumerate((None, 0, 1)):
             curves = []
             for point in FILTER_POINTS[::3][:-1]:
@@ -122,15 +113,16 @@ def build(c, *, native_tabs):
                           b[graphics.key(0, 'filter', f, p) if p < graphics.FILTER_POINTS else
                             graphics.end_key('filter', f)]
                           for p in range(point, point + 37, 12)]
-                colour = 'ffff304a' if f == 0 else 'ffd5d8dc'
+                colour = 'ff' + mpc_filter_panels.RESPONSE_COLOURS[f][1:]
                 curves.append(mpc_native_curves.cell(ui, c.definitions, f'Main Filter {f + 1} curve {point}',
-                    point * 5 // 6, 0, 10, PLOT_HEIGHT, levels, b[graphics.TIME_KEY], colour, line_width=2))
+                    point * 5 // 6, 0, 10, PLOT_HEIGHT, levels, b[graphics.TIME_KEY], colour,
+                    line_width=FILTER_LINE_WIDTH))
             key = f'MainFilterResponse{f}_{layer}'
             available = b[f'visual.filter{f}.available']
             c.definitions.append(ui.obj(('key', key), ('value',
                 ui.component_definition([], curves, '00000000', ignore_mouse=True))))
             c.children.append(ui.entry(f'Main Filter {f + 1} response', key, ui.obj(('version', 1), ('handleName', 'Data')),
-                f'{graph_x} {PLOT_Y} {PLOT_WIDTH} {PLOT_HEIGHT}', 'No', 'Show', 'Always',
+                f'{graph_x} {PLOT_Y} {PLOT_WIDTH} {visible_height}', 'No', 'Show', 'Always',
                 invalidating=[f'IndexedEnabling/1/2/Parameter {available}',
                               f'IndexedEnabling/{layer}/3/Parameter {b["visual.filter.frame"]}']))
         for col, (identity, title) in enumerate((
@@ -142,14 +134,14 @@ def build(c, *, native_tabs):
             if f and col == 0:
                 proxy = b['ui.filter2.cutoffOrOffset']
                 caption = b['ui.filter2.cutoffOrOffset.caption']
-                c.children.append(c.control(proxy, xx, 554, 120, 59, 'mainCompactShared', caption))
+                c.children.append(c.control(proxy, xx, 554, 120, 62, 'mainCompactShared', caption))
                 for target, title, linked in ((index, 'CUTOFF', 0), (b['filter1.graph.offset'], 'OFFSET', 1)):
-                    c.slots.append(dict(index=target, x=xx, y=554, w=120, h=59, style='mainCompact',
+                    c.slots.append(dict(index=target, x=xx, y=554, w=120, h=62, style='mainCompact',
                                         caption=title, link_state=linked, component_index=proxy))
                 index = proxy
             else:
-                c.children.append(c.control(index, xx, 554, 120, 59, 'mainCompact', title))
-                c.slots.append(dict(index=index, x=xx, y=554, w=120, h=59, style='mainCompact', caption=title))
+                c.children.append(c.control(index, xx, 554, 120, 62, 'mainCompact', title))
+                c.slots.append(dict(index=index, x=xx, y=554, w=120, h=62, style='mainCompact', caption=title))
             c.mapping[f'Q-Link {13 + 2 * f + col}'] = index
 
     for row, (prefix, title) in enumerate((('amplitude', 'AMP ENVELOPE'), ('filterEnvelope', 'FILTER ENVELOPE'))):
@@ -160,10 +152,13 @@ def build(c, *, native_tabs):
         c.children.append(envelope_component(ui,c.definitions,b,prefix,title,bounds,read_only=True))
         c.children.append(c.graph_shield(title + ' read only', bounds))
 
-    # The preset list overlays all Main controls below the browser header.
-    reopen = f'IndexedEnabling/0/2/Parameter {b["ui.presets.open"]}'
+    # The opaque list covers the dials, but its bank action still needs their
+    # real bindings. An unassigned Soft Knob remains a no-op in the adapter.
+    overlays=('ui.presets.open','ui.presets.categoriesOpen')
     for node in c.children[start:]:
-        mpc_extra_panels.when(node, reopen, ui)
+        if node not in soft_dials:
+            for overlay in overlays:
+                mpc_extra_panels.when(node,f'IndexedEnabling/0/2/Parameter {b[overlay]}',ui)
     mpc_extra_panels.browser(c)
 
 
@@ -176,13 +171,14 @@ def render(c):
     for f, x in enumerate(FILTER_X):
         if not c.params[c.byid[f'visual.filter{f}.available']]['default']:
             continue
-        points = []
+        samples = []
         for point in FILTER_POINTS:
             identity = (graphics.key(0, 'filter', f, point) if point < graphics.FILTER_POINTS
                         else graphics.end_key('filter', f))
             level = c.norm(c.params[c.byid[identity]])
-            points.append((x + 10 + point * 5 // 6, PLOT_Y + mpc_native_curves.native_y(level, PLOT_HEIGHT)))
-        c.draw.line(points, fill='#ff304a' if f == 0 else '#d5d8dc', width=2)
+            samples.append((point * 5 // 6, level))
+        mpc_filter_panels.render_response(c.image, x + 10, PLOT_Y, PLOT_WIDTH, PLOT_HEIGHT,
+            samples, mpc_filter_panels.RESPONSE_COLOURS[f], FILTER_LINE_WIDTH)
     for row, prefix in enumerate(('amplitude', 'filterEnvelope')):
         top = PANEL_Y + 82 * row + 25
         left, width, height = ENV_X + 10, ENV_WIDTH - 20, 46

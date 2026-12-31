@@ -25,6 +25,25 @@ CHOICES={
 'atomizerMode':['Off','On']+[str(n) for n in range(2,17)],
 }
 
+# These native selector values use zero as a legacy bypass. The editor shows
+# the remaining choices at their original ordinals and uses the heading switch.
+SWITCHED_MODES={
+    'chorusType':'chorusEnabled',
+    'distortionType':'distortionEnabled',
+    'filterBankType':'filterBankEnabled',
+    'delayMode':'delayEnabled',
+    'reverbMode':'reverbEnabled',
+    'atomizerMode':'atomizerEnabled',
+}
+
+FILTER_BANK_CONTROLS=(
+    'filterBankMix','filterBankFrequencyHz','filterBankResonanceQ',
+    'filterBankShapeL','filterBankShapeR','filterBankSlope',
+    'frequencyShiftHz','filterBankStereoPhase','vowelMorph',
+    'combNote',
+)
+
+
 def specifications():
     text=(Path(__file__).resolve().parents[2]/'include/virion/extended_effect_fields.hpp').read_text()
     return {name:dict(kind=kind,default=default,low=float(low),high=float(high))
@@ -32,7 +51,7 @@ def specifications():
 
 # Each case is a visible panel, selected by the existing native type parameter.
 # A tuple occupies one position: tempo sync swaps its two controls in place.
-def panel_cases(title):
+def panel_cases(title, *, separate=False):
     phaser=['phaserEnabled','phaserStages','phaserMix','phaserRateHz','phaserDepth','phaserFrequencyHz','phaserFeedback','phaserSpread']
     if title=='REVERB':
         keys=['reverbEnabled','reverbMode','reverbMix','reverbSize','reverbDamping','reverbSync',('reverbPredelayMs','reverbBeats'),'reverbColor','reverbFeedback']
@@ -43,18 +62,27 @@ def panel_cases(title):
         return 'delayType',{0:['delayEnabled','delayMode']+timing+common,1:['delayEnabled','tapeLeftClock','tapeRightClock']+common,2:['delayEnabled','tapeRatio']+timing+common,3:['delayEnabled','tapeRatio']+timing+common}
     if title=='CHORUS':
         common=['chorusRateHz','chorusDepthMs','chorusMix','chorusWaveform','chorusDelayMs','chorusFeedback','chorusSecondaryMix']
-        return 'chorusType',{n:['chorusEnabled']+([] if n==0 else common+(['chorusBalance','chorusCrossoverHz'] if n==4 else []))+phaser for n in range(7)}
-    if title=='DISTORTION & ANALOG COLORATION':
-        color=['characterEnabled','characterType','characterAmount','characterTuneHz']
-        drive=['drive','distortionMix','distortionHighCutHz','distortionTreble','distortionTone','distortionQuality']
-        return 'distortionType',{n:['distortionEnabled']+(drive if n else [])+color for n in range(26)}
+        return 'chorusType',{n:['chorusEnabled']+([] if n==0 else common+(['chorusBalance','chorusCrossoverHz'] if n==4 else []))+([] if separate else phaser) for n in range(7)}
+    if title=='PHASER':
+        return None,{0:phaser}
+    color=['characterEnabled','characterType','characterAmount','characterTuneHz']
+    if title=='ANALOG COLORIZER':
+        return 'characterType',{n:['characterEnabled','characterAmount','characterTuneHz'] for n in range(9)}
+    if title in ('DISTORTION','DISTORTION & ANALOG COLORATION'):
+        keys=['distortionEnabled','drive','distortionMix','distortionHighCutHz',
+              'distortionTreble','distortionTone','distortionQuality']
+        if not separate:keys+=color
+        return 'distortionType',{n:keys for n in range(len(CHOICES['distortionType']))}
     if title=='ATOMIZER':
-        return 'atomizerMode',{n:['atomizerEnabled']+([] if n==0 else ['atomizerMix','atomizerBeats','atomizerReverse','atomizerFreeze','atomizerTranspose','atomizerGate']) for n in range(17)}
+        keys=['atomizerEnabled','atomizerMix','atomizerBeats','atomizerReverse',
+              'atomizerFreeze','atomizerTranspose','atomizerGate']
+        return 'atomizerMode',{n:keys for n in range(len(CHOICES['atomizerMode']))}
     if title=='FILTER BANK':
-        cases={0:[],1:['filterBankMix','filterBankFrequencyHz','filterBankStereoPhase'],2:['filterBankMix','frequencyShiftHz','filterBankStereoPhase'],3:['filterBankMix','vowelMorph','filterBankStereoPhase','filterBankResonanceQ'],4:['filterBankMix','combNote','filterBankResonanceQ']}
-        for n in range(5,12):cases[n]=['filterBankMix','filterBankFrequencyHz','filterBankResonanceQ']+(['filterBankShapeL','filterBankShapeR'] if n<=8 else ['filterBankSlope'])
-        return 'filterBankType',{n:['filterBankEnabled']+keys for n,keys in cases.items()}
-    return None,{0:['eqEnabled','eqLowGainDb','eqLowFrequencyHz','eqMidGainDb','eqMidFrequencyHz','eqMidQ','eqHighGainDb','eqHighFrequencyHz']}
+        keys=['filterBankEnabled',*FILTER_BANK_CONTROLS]
+        return 'filterBankType',{n:keys for n in range(len(CHOICES['filterBankType']))}
+    if title=='EQ':
+        return None,{0:['eqEnabled','eqLowGainDb','eqLowFrequencyHz','eqMidGainDb','eqMidFrequencyHz','eqMidQ','eqHighGainDb','eqHighFrequencyHz']}
+    raise ValueError('Unknown effect panel: '+title)
 
 
 def field_gates(key):

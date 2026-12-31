@@ -411,10 +411,16 @@ template<bool Diagnostics> inline VirusImport projectVirusSingle(const VirusSing
             auto& slot=patch.modulationMatrix[i];
             const auto from=source.parameters[offsets.source];
             slot.source=virusMatrixSource(from);
+            // Keep the older bank's original assignments available to the
+            // TI editor while portable playback retains its legacy mapping.
+            auto& tiSlot=ti.slots[i];
+            tiSlot.source=from;
             for (std::size_t leg=0;leg<tiMatrixOriginalTargetCounts[i];++leg) {
                 const auto offset=offsets.destinations[leg];
                 const auto to=source.parameters[offset];
                 if (!to) continue;
+                tiSlot.destinations[leg]=to;
+                tiSlot.amounts[leg]=static_cast<std::int8_t>(int(source.parameters[offset+1])-64);
                 const auto amount=bipolar(source.parameters[offset+1]);
                 const auto destination=virusMatrixDestination(to);
                 if (destination) slot.targets[leg]={destination->destination,amount*destination->scale};

@@ -11,7 +11,8 @@ import sys
 from build_mpc_skin import dump_tui, readable_size
 from mpc_choice_panels import PAGE_SIZE
 from mpc_graphics import NATIVE_MPC_PARAMETER_LIMIT, native_mpc_parameter_aliases
-from mpc_navigation import get
+import mpc_matrix_choice_picker
+from mpc_navigation import NATIVE_FUNCTION_KEYS, get
 from mpc_parameter_catalog import sort_key
 
 
@@ -120,7 +121,7 @@ def install_shared_picker(ui, definitions, tabs, physical):
     for root in roots_with_pickers:
         get(root,'componentsData').append(entry(
             'Shared selection options',key,ui.obj(('version',1),('handleName','Data')),
-            '0 0 1280 628',handle('cursor'),focus='Yes',gates=[f"IndexedEnabling/1/2/{handle('open')}"]))
+            '0 0 1280 628',handle('cursor'),focus='Yes',gates=[f"IndexedEnabling/1/4/{handle('open')}"]))
 
 
 def project(ui, tui, qlinks, parameters, *, grouped=False):
@@ -132,6 +133,9 @@ def project(ui, tui, qlinks, parameters, *, grouped=False):
     aliases = native_mpc_parameter_aliases(parameters)
     physical = {p['id']: aliases.get(i, i) for i, p in enumerate(parameters)}
     install_shared_picker(ui,definitions,tabs,physical)
+    for tab in tabs:
+        if get(tab,'tabName')=='MATRIX':
+            mpc_matrix_choice_picker.install(ui,definitions,tab,physical,parameters)
     definitions[:] = reachable_definitions(page)
 
     def rewrite(value, handles):
@@ -167,6 +171,11 @@ def project(ui, tui, qlinks, parameters, *, grouped=False):
     # later browser bindings in an existing MPC project.
     if 'browser.drag' in physical:
         used.add(physical['browser.drag'])
+    # Keep the former filter and FX view selectors and Filter Common Q-Link
+    # carriers at their existing host indices.
+    used.update(index for identity,index in physical.items()
+                if identity in ('ui.filter.settings','ui.fx.details')
+                or identity.startswith('ui.filterCommon.link'))
     # Keep the category mask and legacy action and grid slots in their original
     # positions. The virtual list fills the rest of the old grid's slots.
     used.update(index for identity,index in physical.items()
@@ -218,9 +227,10 @@ def project(ui, tui, qlinks, parameters, *, grouped=False):
 def four_knob_links(links):
     variant=copy.deepcopy(links)
     # Swap the bank slots after remapping so every parameter keeps its host ID.
-    swaps={(1,1):[(13,5),(14,6),(15,7),(16,8)],
-           (5,2):[(1,9),(2,10),(3,11)],
-           (6,2):[(12,16)]}
+    swaps={(NATIVE_FUNCTION_KEYS.index(name)+1,subtab):moves for name,subtab,moves in (
+        ('MAIN',1,[(13,5),(14,6),(15,7),(16,8)]),
+        ('SETTINGS',2,[(12,16)]),
+    )}
     for row in get(get(variant,'Screen Mode Q-Links'),'map'):
         moves=swaps.get((get(row,'Tab'),get(row,'SubTab')),())
         slots=get(row,'Q-Links')
@@ -241,7 +251,9 @@ def install(ui, plugin_folder, parameters_path, *, grouped=False):
     parameters = json.loads(parameters_path.read_text())
     projected, mapping = project(ui, tui, links, parameters, grouped=grouped)
     tui_path.write_text(dump_tui(ui, projected) + '\n')
-    links_path.write_text(ui.dump_json(links) + '\n')
+    standard_links = ui.dump_json(links) + '\n'
+    links_path.write_text(standard_links)
+    (skins/'Q-Links - 4by4.json').write_text(standard_links)
     (skins/'Q-Links - 1by4.json').write_text(ui.dump_json(four_knob_links(links)) + '\n')
     profile = plugin_folder / 'Content' / PROFILE_NAME
     version = GROUPED_PROFILE_VERSION if grouped else PROFILE_VERSION

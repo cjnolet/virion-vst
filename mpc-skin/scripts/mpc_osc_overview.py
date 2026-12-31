@@ -78,6 +78,17 @@ def mixer_bounds(col,compact,section_gain=False):
     return (732,500,168,110) if col==4 else (28+176*col,490,168,124)
 
 
+def mount_osc3_knob(c,node,index,caption):
+    mode=f'Parameter {c.byid[mpc_source_grid.OSC3_MODE_ID]}'
+    classic=mpc_source_grid.OSC3_CLASSIC
+    mpc_extra_panels.when(node,f'IndexedEnabling/{classic}/3/{mode}',c.ui)
+    c.children.append(node)
+    inactive=c.inactive_knob(node,index,caption)
+    off,slave=mpc_source_grid.OSC3_OFF,mpc_source_grid.OSC3_SLAVE
+    mpc_extra_panels.when(inactive,f'RangedEnabling/{off}/{slave}/3/{mode}',c.ui)
+    c.children.append(inactive)
+
+
 def build_mixer(c,*,compact=False,section_gain=False,mode_links=None):
     ui=c.ui;b=c.byid;d=c.draw
     mode_links=mode_links or {}
@@ -105,8 +116,9 @@ def build_mixer(c,*,compact=False,section_gain=False,mode_links=None):
         if section_gain and key=='oscillator3Level':
             source=2
             family=mpc_source_grid.OSC3_CLASSIC
-            mpc_extra_panels.when(node,f'IndexedEnabling/{family}/3/Parameter {b[mpc_source_grid.OSC3_MODE_ID]}',ui)
-        c.children.append(node)
+            mount_osc3_knob(c,node,b[key],title)
+        else:
+            c.children.append(node)
         c.slots.append(dict(index=b[key],x=x,y=y,w=w,h=h,style='sourceRow',caption=title,source=source,family=family))
         c.mapping[f'Q-Link {link}']=mode_links.get(link,b[key])
     x,y,w,h=mixer_bounds(4,compact,section_gain)

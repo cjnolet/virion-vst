@@ -1,6 +1,28 @@
-"""The six matrix slots, with mutually exclusive TI and native views."""
+"""The six TI modulation matrix slots."""
 
 from mpc_extra_panels import EDGE, MUTED, PANEL, WHITE
+
+ROW_TOP = 116
+ROW_SPACING = 85
+ROW_HEIGHT = 80
+CELL_INSET = 4
+CELL_HEIGHT = ROW_HEIGHT - 2 * CELL_INSET
+SELECTOR_PADDING = 4
+SOURCE_FONT = 23
+DESTINATION_FONT = 22
+AMOUNT_WIDTH = 54
+AMOUNT_FONT = 28
+AMOUNT_VALUE = (3, 7, AMOUNT_WIDTH - 6, 34)
+AMOUNT_SLIDER = (3, 47, AMOUNT_WIDTH - 6, 18)
+CENTER = 'horizontallyCentred verticallyCentred'
+
+
+def rect_text(rect):
+    return ' '.join(map(str, rect))
+
+
+def selector_font(identity):
+    return SOURCE_FONT if identity.endswith('.source') else DESTINATION_FONT
 
 
 def build(c):
@@ -8,8 +30,6 @@ def build(c):
         return False
 
     ui = c.ui
-    view = f'Parameter {c.byid["ui.matrix.native"]}'
-
     def gate(index, enabled):
         return f'IndexedEnabling/{int(enabled)}/2/Parameter {index}'
 
@@ -17,33 +37,26 @@ def build(c):
         indices='ui.matrix.qlink' if c.native_tabs else 'ui.qlink.'
         return c.byid[f'{indices}{(3-row)*4+field}'] if row<4 else None
 
-    def selector(identity, rect, native, link=None):
+    def selector(identity, rect, link=None):
         index = c.byid[identity]
-        _, _, width, height = rect
+        x, y, width, height = rect
         key = f'MatrixSelector{index}'
         actions = [ui.action('Mouse Down', 'Show Overlay', 'Data', 'menu overlay'),
                    ui.action('Enter Pressed', 'Show Overlay', 'Data', 'menu overlay')]
         if link is not None:
             actions.insert(0,ui.action('Mouse Down','Q-Link',f'Parameter {link}'))
-        # Long TI destination names share the field with a dropdown arrow.
-        size = 16 if not native and width > 180 else 17
-        c.define(key, [c.label('Selected option', None, f'8 0 {width-16} {height}',
-                              size, 'fff4f3ef', 'Value')], actions)
-        visible = f'IndexedEnabling/{int(native)}/2/{view}'
-        conditions = [visible]
-        available = None if native else c.byid[identity+'.available']
-        if available is not None:
-            conditions.append(gate(available, True))
-        place(identity, key, rect, index, conditions)
-        if available is not None:
-            x, y, w, h = rect
-            place(identity+' stored value', 'Label', (x+8,y,w-16,h),
-                  c.byid[identity+'.label'], [visible, gate(available, False)], focus='No',
-                  data=ui.label_data('Value', 'ffaeb0b7', 17, 'left verticallyCentred'))
-        record(index, rect, 'modSelect', native)
-
-    def rect_text(rect):
-        return ' '.join(map(str, rect))
+        size = selector_font(identity)
+        text_width = width - 2 * SELECTOR_PADDING
+        text_bounds = (SELECTOR_PADDING, 0, text_width, height)
+        c.define(key, [ui.entry('Selected option', 'Label',
+                                ui.label_data('Value', 'fff4f3ef', size, 'left verticallyCentred'),
+                                rect_text(text_bounds), 'No', 'Show', 'Always')], actions)
+        available = c.byid[identity+'.available']
+        place(identity, key, rect, index, [gate(available, True)])
+        place(identity+' stored value', 'Label', (x+SELECTOR_PADDING,y,text_width,height),
+              c.byid[identity+'.label'], [gate(available, False)], focus='No',
+              data=ui.label_data('Value', 'ffaeb0b7', size, 'left verticallyCentred'))
+        record(index, rect, 'modSelect')
 
     def place(name, kind, rect, index, conditions, *, focus='Yes', data=None, link=None):
         remap=[('Data',f'Parameter {index}')]
@@ -53,86 +66,72 @@ def build(c):
                                    rect_text(rect), focus, 'Hide', 'Always',
                                    remap=remap, invalidating=conditions))
 
-    def record(index, rect, style, native):
+    def record(index, rect, style):
         x,y,w,h = rect
-        c.slots.append(dict(index=index,x=x,y=y,w=w,h=h,style=style,matrix_native=native))
+        c.slots.append(dict(index=index,x=x,y=y,w=w,h=h,style=style))
 
     c.define('MatrixDepth', [
         ui.entry('Depth slider','Slider',
                  ui.obj(('version',2),('sliderType','ColourBar'),('direction','Horizontal'),
                         ('backgroundColour','ff18191d'),('outlineColour','ff62666e'),
                         ('valueColour','ffed2443'),('isBipolar',True),('handleName','Data')),
-                 '3 29 94 14','No','Show','Always'),
-        c.label('Depth value',None,'3 4 94 23',17,'fff4f3ef','Value',
-                align='horizontallyCentred verticallyCentred')
+                 rect_text(AMOUNT_SLIDER),'No','Show','Always'),
+        ui.entry('Depth value','Label',ui.label_data('Value','fff4f3ef',AMOUNT_FONT,CENTER),
+                 rect_text(AMOUNT_VALUE),'No','Show','Always')
     ], [ui.action('Mouse Down','Q-Link','DepthQLink'),*ui.control_actions('knob bipolar')[1:]])
 
-    for bank,text in enumerate(('TI', 'NATIVE')):
-        x=780+112*bank
-        c.children.append(c.label(text,text,f'{x} 24 104 39',16,'fff4f3ef',
-                                  align='horizontallyCentred verticallyCentred'))
-        c.children.append(ui.entry(text,'Button',
-            ui.button_data('choice-page-on.png','choice-page-off.png',bank,2),
-            f'{x} 24 104 39','No','Show','Always',remap=[('Data',view)]))
     for link in range(16):
         c.mapping[f'Q-Link {link+1}']=c.byid[f'ui.matrix.qlink{link}']
-    c.draw.text((76,93),'SOURCE',font=c.font(17,True),fill=MUTED)
+    source_x, source_width = 52, 212
+    destination_x, destination_width, destination_spacing = 268, 268, 330
+    amount_offset = destination_width + 4
+    heading_font = c.font(20,True)
+    c.draw.text((source_x+SELECTOR_PADDING,97),'SOURCE',font=heading_font,fill=MUTED,anchor='lm')
     for leg in range(3):
-        x=266+330*leg
-        c.draw.text((x,93),f'DESTINATION {leg+1}',font=c.font(17,True),fill=MUTED)
-        c.draw.text((x+217,93),'AMOUNT',font=c.font(17,True),fill=MUTED)
+        x=destination_x+destination_spacing*leg
+        c.draw.text((x+SELECTOR_PADDING,97),f'DESTINATION {leg+1}',font=heading_font,fill=MUTED,anchor='lm')
+        c.draw.text((x+amount_offset+AMOUNT_WIDTH-2,97),'AMOUNT',font=heading_font,fill=MUTED,anchor='rm')
     for row in range(6):
-        y=125+76*row
-        c.draw.rectangle((24,y-5,1256,y+57),fill=PANEL)
-        c.draw.text((35,y+16),str(row+1),font=c.font(23,True),fill=WHITE)
-        source_rect=(68,y,180,52)
-        for native in (False,True):
-            prefix=f'matrix{row}' if native else f'ui.tiMatrix.{row}'
-            selector(prefix+'.source', source_rect, native, matrix_link(row,0))
+        top=ROW_TOP+ROW_SPACING*row
+        y=top+CELL_INSET
+        c.draw.rectangle((24,top,1256,top+ROW_HEIGHT-1),fill=PANEL)
+        c.draw.text((38,top+ROW_HEIGHT/2),str(row+1),font=c.font(30,True),fill=WHITE,anchor='mm')
+        prefix=f'ui.tiMatrix.{row}.'
+        selector(prefix+'source', (source_x,y,source_width,CELL_HEIGHT), matrix_link(row,0))
         for leg in range(3):
-            x=266+330*leg
-            destination_rect=(x,y,208,52)
-            amount_rect=(x+218,y,100,52)
-            for native in (False,True):
-                prefix=f'matrix{row}.target{leg}.' if native else f'ui.tiMatrix.{row}.'
-                destination=prefix+('destination' if native else f'dest{leg}')
-                amount=prefix+('amount' if native else f'amount{leg}')
-                selector(destination,destination_rect,native)
-                index=c.byid[amount]
-                visible=f'IndexedEnabling/{int(native)}/2/{view}'
-                conditions=[visible]
-                if not native:
-                    conditions.append(gate(c.byid[destination+'.available'],True))
-                link=matrix_link(row,leg+1)
-                place(amount,'MatrixDepth',amount_rect,index,conditions,link=index if link is None else link)
-                if not native:
-                    place(amount+' stored value','Label',amount_rect,index,
-                          [visible,gate(c.byid[destination+'.available'],False)],focus='No',
-                          data=ui.label_data('Value','ffaeb0b7',17,'horizontallyCentred verticallyCentred'))
-                record(index,amount_rect,'modDepth',native)
+            x=destination_x+destination_spacing*leg
+            destination_rect=(x,y,destination_width,CELL_HEIGHT)
+            amount_rect=(x+amount_offset,y,AMOUNT_WIDTH,CELL_HEIGHT)
+            destination=prefix+f'dest{leg}'
+            amount=prefix+f'amount{leg}'
+            selector(destination,destination_rect)
+            index=c.byid[amount]
+            available=c.byid[destination+'.available']
+            link=matrix_link(row,leg+1)
+            place(amount,'MatrixDepth',amount_rect,index,[gate(available,True)],link=index if link is None else link)
+            place(amount+' stored value','Label',amount_rect,index,[gate(available,False)],focus='No',
+                  data=ui.label_data('Value','ffaeb0b7',AMOUNT_FONT,CENTER))
+            record(index,amount_rect,'modDepth')
     return True
 
 
 def render(c):
-    native=c.params[c.byid['ui.matrix.native']]['default']>=.5
-    for bank,text in enumerate(('TI','NATIVE')):
-        x=780+112*bank
-        c.draw.rounded_rectangle((x,24,x+104,63),radius=5,fill=PANEL,
-                                 outline='#ed2443' if bank==native else EDGE)
-        c.draw.text((x+52,43),text,font=c.font(16),fill=WHITE,anchor='mm')
     for slot in c.page['slots']:
-        if slot['matrix_native']!=native:
-            continue
         x,y,w,h=(slot[field] for field in ('x','y','w','h'))
-        value=c.value(c.params[slot['index']])
+        parameter=c.params[slot['index']]
+        value=c.value(parameter)
         if slot['style']=='modSelect':
-            c.draw.text((x+8,y+h/2),value,font=c.font(17),fill=WHITE,anchor='lm')
+            c.draw.text((x+SELECTOR_PADDING,y+h/2),value,
+                        font=c.font_exact(selector_font(parameter['id'])),fill=WHITE,anchor='lm')
         else:
-            parameter=c.params[slot['index']]
-            c.draw.text((x+w/2,y+13),value,font=c.font(17),fill=WHITE,anchor='mm')
-            left,right=x+3,x+w-3
-            middle=(left+right)//2
+            _,label_y,_,label_height=AMOUNT_VALUE
+            c.draw.text((x+w/2,y+label_y+label_height/2),value,
+                        font=c.font_exact(AMOUNT_FONT),fill=WHITE,anchor='mm')
+            inset,bar_y,bar_width,bar_height=AMOUNT_SLIDER
+            left,right=x+inset,x+inset+bar_width-1
+            top,bottom=y+bar_y,y+bar_y+bar_height-1
+            middle=left+round((right-left)/2)
             position=left+round((right-left)*max(0,min(1,c.norm(parameter))))
-            c.draw.rectangle((left,y+29,right,y+43),outline=EDGE)
+            c.draw.rectangle((left,top,right,bottom),outline=EDGE)
             if position!=middle:
-                c.draw.rectangle((min(position,middle),y+31,max(position,middle),y+41),fill='#ed2443')
+                c.draw.rectangle((min(position,middle),top+2,max(position,middle),bottom-2),fill='#ed2443')

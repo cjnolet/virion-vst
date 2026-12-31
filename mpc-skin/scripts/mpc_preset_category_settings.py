@@ -140,9 +140,9 @@ def build(c,*,destination_closed):
     for slot, x in enumerate(STRIP_X[:2]):
         number = slot + 1
         strip.append(c.label(f'Preset category {number} caption', f'CATEGORY {number}',
-                             f'{x+12} {STRIP_Y+1} 456 16', 15, 'ffb8bac0'))
+                             f'{x+12} {STRIP_Y+1} 456 19', 18, 'ffb8bac0'))
         strip.append(_value(c, f'Preset category {number}', _handle(c, f'slot{slot}'),
-                            f'{x+12} {STRIP_Y+16} 456 27', size=22))
+                            f'{x+12} {STRIP_Y+19} 456 25', size=24))
         strip.append(_touch(c, f'Change preset category {number}', number, x, STRIP_Y, STRIP_SIZE))
     strip.extend(_button(c, 'Manage preset categories', 'MANAGE CATEGORIES', 3, STRIP_X[2], STRIP_Y, MANAGE_SIZE))
     soft_name = f'Parameter {c.byid["ui.softKnob.nameDraft"]}'
@@ -154,3 +154,15 @@ def build(c,*,destination_closed):
 
     _define_dialog(c)
     c.children.append(_component(c, 'Settings preset category dialog', PANEL, '24 88 1232 540', gate=_mode(c, 1, 5)))
+
+
+def render(c):
+    for slot, x in enumerate(STRIP_X[:2]):
+        c.paste(c.image, _face(STRIP_SIZE), x, STRIP_Y)
+        c.draw.text((x+12, STRIP_Y+10), f'CATEGORY {slot+1}', font=c.font_exact(19),
+                    fill='#b8bac0', anchor='lm')
+        c.draw.text((x+12, STRIP_Y+32), 'Uncategorized', font=c.font_exact(24),
+                    fill='#f4f3ef', anchor='lm')
+    c.paste(c.image, _face(MANAGE_SIZE), STRIP_X[2], STRIP_Y)
+    c.draw.text((STRIP_X[2]+MANAGE_SIZE[0]//2, STRIP_Y+MANAGE_SIZE[1]//2), 'MANAGE CATEGORIES',
+                font=c.font_exact(21), fill='#f4f3ef', anchor='mm')

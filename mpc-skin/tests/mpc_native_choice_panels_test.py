@@ -165,12 +165,9 @@ class NativeChoicePanelTests(unittest.TestCase):
             return f'Parameter {self.aliases.get(index,index)}'
 
         groups=[[f'ui.tiMatrix.{slot}.source' for slot in range(6)],
-                [f'ui.tiMatrix.{slot}.dest{leg}' for slot in range(6) for leg in range(3)],
-                [f'matrix{slot}.source' for slot in range(6)],
-                [f'matrix{slot}.target{leg}.destination' for slot in range(6) for leg in range(3)]]
-        amounts_expected=[handle(identity) for slot in range(6) for leg in range(3)
-                          for identity in (f'ui.tiMatrix.{slot}.amount{leg}',
-                                           f'matrix{slot}.target{leg}.amount')]
+                [f'ui.tiMatrix.{slot}.dest{leg}' for slot in range(6) for leg in range(3)]]
+        amounts_expected=[handle(f'ui.tiMatrix.{slot}.amount{leg}')
+                          for slot in range(6) for leg in range(3)]
         used_bodies=set()
         for group in groups:
             used=set()

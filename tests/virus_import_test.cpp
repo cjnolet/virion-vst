@@ -417,8 +417,19 @@ int main() {
             const auto& slot=classic.patch.modulationMatrix[row];
             check(slot.source==virusMatrixSource(sourceCodes[row]) && slot.targets[0].amount==(row<3 ? 2. : 12.),
                   "short Classic imports preserve the original source in each of the six portable slots");
-            for (std::size_t leg=tiMatrixOriginalTargetCounts[row];leg<slot.targets.size();++leg)
-                check(slot.targets[leg].destination==ModDestination::none,"short imports leave TI-only extensions empty");
+            const auto& tiSlot=fixed.slots[row];
+            check(tiSlot.source==sourceCodes[row],"short imports also retain the original source for the TI editor");
+            for(std::size_t leg=0;leg<slot.targets.size();++leg) {
+                if(leg<tiMatrixOriginalTargetCounts[row]) {
+                    const auto offset=destinations[row][leg];
+                    check(tiSlot.destinations[leg]==original.parameters[offset] &&
+                          tiSlot.amounts[leg]==int(original.parameters[offset+1])-64,
+                          "short imports retain original destination and amount bytes");
+                } else {
+                    check(slot.targets[leg].destination==ModDestination::none && tiSlot.destinations[leg]==0,
+                          "short imports leave TI-only extensions empty");
+                }
+            }
         }
     };
     checkPerformance();

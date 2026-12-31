@@ -463,7 +463,15 @@ def extended_effect_descriptor(field):
     elif name=='atomizerTranspose':d['unit']='st'
     elif native_type=='double' and low>=-1 and high<=1:
         d.update(min=low*100,max=high*100,default=field['default']*100,scale=.01,unit='%')
-    if native_type=='std::uint8_t':d['menuChoices']=mpc_effects.CHOICES.get(name,[str(i) for i in range(int(low),int(high)+1)])
+    if native_type=='std::uint8_t':
+        choices=mpc_effects.CHOICES.get(name,[str(i) for i in range(int(low),int(high)+1)])
+        d['menuChoices']=choices
+        if name in mpc_effects.SWITCHED_MODES:
+            d.update(default=max(1,d['default']),menuChoices=choices[1:],
+                     menuValues=list(range(1,len(choices))),menuValueCount=len(choices),
+                     choices=[choices[1],*choices[1:]])
+    if name in ('filterBankEnabled','atomizerEnabled'):
+        d['default']=0  # Their native default selector is Off.
     return d
 
 
@@ -641,6 +649,9 @@ def generate_header(parameters):
            f'constexpr int kFilterGraphOffsetIndex={byid["filter1.graph.offset"]};',
            f'constexpr int kFilterOffsetIndex={byid["filter2OffsetSemitones"]};',
            f'constexpr int kFilterCutoffLinkIndex={byid["filterCutoffLink"]};',
+           f'constexpr int kFilterRoutingIndex={byid["filterRouting"]},kLegacyFilterSerial6Index={byid["ti2Serial6"]};',
+           'inline constexpr std::array<int,2> kFilterModeParameters{'+','.join(str(byid[f'filter{n}Mode']) for n in (1,2))+'};',
+           'inline constexpr std::array<int,2> kFilterModeCursors{'+','.join(str(byid[f'ui.choice.filter{n}Mode.cursor']) for n in (1,2))+'};',
            f'constexpr int kTIFilter1CarrierIndex={byid["ti2Filter1CarrierHz"]};',
            'inline constexpr std::array<int,7> kPhaserParameters{'+','.join(str(byid[key]) for key in NATIVE_PHASER_COORDINATES)+'};',
            'inline constexpr std::array<int,7> kRawPhaserParameters{'+','.join(str(byid['effects.ti2Phaser'+name+'Raw']) for name in ('Frequency','Depth','Spread','Rate','Mix','Feedback','Stage'))+'};',
@@ -758,9 +769,17 @@ def generate_header(parameters):
     lines.append('    virion::ti2::setEnvelopeParameter(patch,true,3,patch.ti2AmplitudeControls[3]);')
     lines.append('    virion::ti2::setEnvelopeParameter(patch,false,3,patch.filterEnvelopeSlope);')
     lines.append(f'    virion::ti2::setAmplitudeVelocityParameter(patch,unsigned(read({byid["amplitudeVelocityAmount"]})));')
-    lines+=['}','inline int oscillator3ModeForPatch(const virion::Patch& patch) {',
-            '    if(patch.oscillator3Routing==virion::Oscillator3Routing::legacy)',
-            '        return virion::oscillator3LevelInUse(patch)?2:0;',
+    lines+=['}','inline virion::MatrixMode mpcMatrixModeForPatch(const virion::Patch& patch) {',
+            '    if(!patch.tiModulation.enabled)',
+            '        for(const auto& slot:patch.tiModulation.slots)if(slot.source>0 && slot.source<40)',
+            '            for(const unsigned destination:slot.destinations)',
+            '                if(destination && virion::hasTIMatrixDestination(destination))return virion::MatrixMode::ti;',
+            '    return virion::MatrixMode::automatic;',
+            '}','inline int oscillator3ModeForPatch(const virion::Patch& patch) {',
+            '    if(patch.oscillator3Routing==virion::Oscillator3Routing::legacy) {',
+            '        auto editorPatch=patch;editorPatch.matrixMode=mpcMatrixModeForPatch(patch);',
+            '        return virion::oscillator3LevelInUse(editorPatch)?2:0;',
+            '    }',
             '    return int(patch.oscillator3Routing)-1;','}',
             'inline std::vector<float> valuesForPatch(const virion::Patch& patch) {','    std::vector<float> values(kParamCount);']
     for i,p in enumerate(parameters):
@@ -803,6 +822,11 @@ def generate_header(parameters):
     endpoints=[byid[f'visual.curve.{kind}.{channel}.end'] for kind,count in [('wave',3),('filter',2),('lfo',2)] for channel in range(count)]
     lines.append('inline constexpr std::array<int,7> kNativeCurveEndParameters{'+','.join(map(str,endpoints))+'};')
     lines.append('constexpr int kNativeCurveTimeIndex='+str(byid['visual.curve.time'])+';')
+    eq_points=[byid[f'visual.eq.{point}'] for point in range(graphics.EQ_RESPONSE_POINTS)]
+    lines.append(f'inline constexpr int kFirstEQResponseParameter={eq_points[0]};')
+    lines.append(f'inline constexpr int kEQResponseParameterCount={len(eq_points)};')
+    if eq_points!=list(range(eq_points[0],eq_points[0]+len(eq_points))):
+        raise ValueError('EQ response parameters must be consecutive')
     lines.append('constexpr int kNativeFilterPreviewIndex='+str(byid['visual.filter.preview'])+';')
     lines.append('constexpr int kNativeFilterFrameIndex='+str(byid['visual.filter.frame'])+';')
     for name,points in (('kNativeFilterPreviewParameters',graphics.NATIVE_FILTER_PREVIEW_POINTS),
@@ -888,6 +912,11 @@ def generate_header(parameters):
                          ('DelaySync','effects.delaySync'),('ReverbMode','effects.reverbMode'),
                          ('MainFilter2QLink','ui.filter2.cutoffOrOffset')]:
         lines.append(f'inline constexpr int kTI{key}Index={byid[identity]};')
+    switched_modes=','.join('{'+f'{byid["effects."+mode]},{byid["effects."+enabled]}'+'}'
+                            for mode,enabled in mpc_effects.SWITCHED_MODES.items())
+    lines.append('struct SwitchedEffectMode { int mode, enabled; };')
+    lines.append(f'inline constexpr std::array<SwitchedEffectMode,{len(mpc_effects.SWITCHED_MODES)}> '
+                 'kSwitchedEffectModes{{'+switched_modes+'}};')
     for selector in ('chorusType','delayMode','delayType','reverbType','filterBankType','distortionType'):
         label=selector[0].upper()+selector[1:]
         choices=mpc_effects.CHOICES[selector]
@@ -934,13 +963,13 @@ def generate_header(parameters):
     choice_opens=[-1 if p.get('hostHidden') else byid.get('ui.choice.'+p['id']+'.open',-1) for p in parameters]
     lines.append('inline constexpr std::array<int,kParamCount> kChoiceOpenForParameter{'+','.join(map(str,choice_opens))+'};')
     choice_panels=[]
+    choice_value_arrays={}
     stable_titles=[]
     # Saved popup titles use their original one-based numbering. Live picker
     # rows can still use a dense index because they are rebuilt on open.
     panels_for_title=[-1]
     choice_controls=[-1]*len(parameters)
     modulation_groups=[]
-    first_ti_group=len(MATRIX_CHOICE_GROUPS)
     for index,parameter in enumerate(parameters):
         prefix='ui.choice.'+parameter['id']
         if parameter.get('retiredChoiceTarget') or (parameter.get('hostHidden') and prefix+'.cursor' in byid):
@@ -952,12 +981,16 @@ def generate_header(parameters):
         stable_titles.append(len(panels_for_title))
         panels_for_title.append(len(choice_panels))
         for control in binding[1:5]:choice_controls[control]=len(choice_panels)
-        group=matrix_choice_group(parameter['id'])
-        values=',kNativeMatrixDestinationValues.data()' if parameter.get('menuValues') else ''
+        values=''
+        if menu_values:=parameter.get('menuValues'):
+            key=tuple(menu_values)
+            array=choice_value_arrays.setdefault(key,f'kChoiceMenuValues{len(choice_value_arrays)}')
+            values=f',{array}.data()'
+            if parameter['id'].removeprefix('effects.') in mpc_effects.SWITCHED_MODES:
+                values+=',0'
         choice_panels.append('{'+','.join(map(str,binding))+values+'}')
         ti_route=re.fullmatch(r'ui\.tiMatrix\.\d+\.(source|dest[0-2])',parameter['id'])
-        modulation_groups.append((first_ti_group if ti_route[1]=='source' else first_ti_group+1) if ti_route else
-                                 MATRIX_CHOICE_GROUPS.index(group) if group else -1)
+        modulation_groups.append((0 if ti_route[1]=='source' else 1) if ti_route else -1)
     if len(panels_for_title)>256:
         raise ValueError('Saved picker titles exceed the shared title parameter range')
     lines.append(f'constexpr int kChoicePanelPageSize={PAGE_SIZE};')
@@ -968,33 +1001,26 @@ def generate_header(parameters):
     lines.append(f'constexpr int kPortableFixedLfoIndex={byid["tiModulation.portableFixedLfo"]};')
     lines.append('inline constexpr std::array<int,16> kMatrixQLinks{'+
                  ','.join(str(byid[f'ui.matrix.qlink{link}']) for link in range(16))+'};')
-    lines.append('inline constexpr std::array<std::array<int,16>,2> kMatrixQLinkTargets{{')
-    for native in (False,True):
-        keys=[]
-        for slot in reversed(range(4)):
-            if native:
-                keys.extend([f'matrix{slot}.source',*(f'matrix{slot}.target{leg}.amount' for leg in range(3))])
-            else:
-                keys.extend([f'ui.tiMatrix.{slot}.source',*(f'ui.tiMatrix.{slot}.amount{leg}' for leg in range(3))])
-        lines.append('    {{'+','.join(str(byid[key]) for key in keys)+'}},')
-    lines.append('}};')
+    keys=[f'ui.tiMatrix.{slot}.{field}' for slot in reversed(range(4))
+          for field in ('source','amount0','amount1','amount2')]
+    lines.append('inline constexpr std::array<int,16> kMatrixQLinkTargets{'+
+                 ','.join(str(byid[key]) for key in keys)+'};')
 
     lines.append('inline constexpr std::array<int,kChoicePanelPageSize> kSharedChoiceRows{'+
                  ','.join(str(byid[f'ui.choice.shared.row{row}']) for row in range(PAGE_SIZE))+'};')
-    native_destination_values=parameters[byid['matrix0.target0.destination']]['menuValues']
-    lines.append(f'inline constexpr std::array<int,{len(native_destination_values)}> kNativeMatrixDestinationValues{{'+
-                 ','.join(map(str,native_destination_values))+'};')
-    lines.append('struct ChoicePanelBinding { int target,open,page,cursor,confirm,count,valueCount; const int* menuValues=nullptr; };')
+    for values,name in choice_value_arrays.items():
+        lines.append(f'inline constexpr std::array<int,{len(values)}> {name}{{'+','.join(map(str,values))+'};')
+    lines.append('struct ChoicePanelBinding { int target,open,page,cursor,confirm,count,valueCount; '
+                 'const int* menuValues=nullptr; int missingCursor=-1; };')
     lines.append(f'inline constexpr std::array<ChoicePanelBinding,{len(choice_panels)}> kChoicePanelBindings{{{{'+','.join(choice_panels)+'}};')
     lines.append('inline constexpr std::array<int,kChoicePanelBindings.size()> kChoicePanelStableTitles{'+','.join(map(str,stable_titles))+'};')
     lines.append(f'inline constexpr std::array<int,{len(panels_for_title)}> kChoicePanelsForStableTitle{{'+','.join(map(str,panels_for_title))+'};')
     lines.append('inline constexpr std::array<int,kParamCount> kChoicePanelForControl{'+','.join(map(str,choice_controls))+'};')
     lines.append('struct ChoiceControls { int cursor,page; };')
-    shared_keys=('ui.modulation.source','ui.modulation.matrixDestination',
-                 'ui.tiMatrix.shared.source','ui.tiMatrix.shared.destination')
+    shared_keys=('ui.tiMatrix.shared.source','ui.tiMatrix.shared.destination')
     shared=','.join('{'+','.join(str(byid[f'{key}.{part}']) for part in ('cursor','page'))+'}' for key in shared_keys)
     lines.append(f'inline constexpr std::array<ChoiceControls,{len(shared_keys)}> kMatrixChoiceControls{{{{'+shared+'}};')
-    lines.append(f'constexpr int kTIFirstMatrixChoiceGroup={len(MATRIX_CHOICE_GROUPS)};')
+    lines.append('constexpr int kTIMatrixSourceChoiceGroup=0, kTIMatrixDestinationChoiceGroup=1;')
     lines.append(f'constexpr int kTIMatrixOptionPick={byid["ui.tiMatrix.shared.pick"]};')
     lines.append('inline constexpr std::array<int,kChoicePanelPageSize> kTIMatrixOptionRows{'+
                  ','.join(str(byid[f'ui.tiMatrix.shared.row{row}']) for row in range(PAGE_SIZE))+'};')
@@ -1157,6 +1183,9 @@ def main():
             extended=extended_effect_descriptor(next(f for f in fields if f['field']==parameter['field']))
             if extended:parameter.update(extended)
         key=parameter['id']
+        if (key in mpc_filter_panels.LEGACY_FIELDS or
+            (key.startswith('ui.choice.') and key.removeprefix('ui.choice.').rsplit('.',1)[0] in mpc_filter_panels.LEGACY_FIELDS)):
+            parameter.update(readonly=True,hostHidden=True,reserveHostSlot=True)
         if key.startswith('macro.'):
             parameter.update(readonly=True,hostHidden=True,reserveHostSlot=True)
         if re.fullmatch(r'wavetable[0-2]\.interpolate',key):
@@ -1194,8 +1223,21 @@ def main():
         if key=='gain':parameter['name']='Patch'
         if key in ('pulseWidth','pulseWidth2'):parameter.update(min=0,max=100)
         if key in ('classic0.keyFollow','classic1.keyFollow'):parameter.update(min=-64,max=64,default=32,scale=1/32,unit='',skew=2.409420839653209)
-        if key=='filter1Mode':parameter.update(choices=['LP12','LP24','HP12','HP24','Bandpass','Notch','Bypass','Analog 1 Pole','Analog 2 Pole','Analog 3 Pole','Analog 4 Pole'],max=10)
-        if key=='filterRouting':parameter.update(choices=['Serial 4','Parallel 4','Serial 6','Split (approx)'],max=3)
+        if key in ('filter1Mode','filter2Mode'):
+            # Keep the saved native enum. The TI menu treats the 12/24 dB
+            # variants as one shape and gets its slope from Filter Routing.
+            labels=['Low Pass','Low Pass','High Pass','High Pass','Band Pass','Band Stop','Bypass (saved)']
+            values=[0,2,4,5]
+            if key=='filter1Mode':
+                labels.extend(f'Analog {n} Pole' for n in range(1,5))
+                values.extend(range(7,11))
+            parameter.update(choices=labels,max=len(labels)-1,menuChoices=[labels[v] for v in values],
+                             menuValues=values,menuValueCount=len(labels))
+        if key=='filterRouting':
+            labels=['Serial 4','Parallel 4','Serial 6','Split Mode']
+            order=[0,2,1,3]
+            parameter.update(choices=labels,max=3,menuChoices=[labels[v] for v in order],
+                             menuValues=order,menuValueCount=len(labels))
         if key in ('filter1EnvelopePositive','filter2EnvelopePositive'):parameter['menuChoices']=['Negative','Positive']
         if key=='filterSaturation':parameter['menuChoices']=['Off','Light','Soft','Middle','Hard','Digital','Wave Shaper','Rectifier','Bit Reducer','Rate Reducer','Rate+Follow','Low Pass','Low+Follow','High Pass','High+Follow']
         if key=='filterEnvelopeSlope':parameter['menuChoices']=['Fall '+str(64-n) for n in range(64)]+['Hold']+['Rise '+str(n-64) for n in range(65,128)]
@@ -1265,7 +1307,7 @@ def main():
             parameter['name']='Retired Osc '+str(int(parameter['id'][6])+1)+' Trim';parameter['readonly']=True
     for parameter in parameters:
         if parameter['id']=='ui.filter.settings':
-            parameter.update(default=1,menuChoices=['Per-filter','Routing / Voice','Envelope / Legacy'])
+            parameter.update(default=1,menuChoices=list(mpc_filter_panels.SETTINGS_LABELS))
     existing={p['id'] for p in parameters}
     for f in range(2):
         for key,kind,lo,hi,default,unit in [('available','bool',0,1,1,''),('cutoff','log',20,86400,1000,'Hz'),('q','float',.5,10,.707,'Q')]:
@@ -1332,9 +1374,13 @@ def main():
         for suffix,kind,maximum in [('cursor','choice',len(options)-1),('confirm','bool',1)]:
             identity=prefix+'.'+suffix
             if identity in existing:
-                if suffix=='cursor' and matrix_choice_group(parameter['id']):
+                if suffix=='cursor' and (matrix_choice_group(parameter['id']) or
+                                        parameter['id'] in ('filter1Mode','filter2Mode','filterRouting') or
+                                        parameter['id'].removeprefix('effects.') in mpc_effects.SWITCHED_MODES):
                     cursor=next(p for p in parameters if p['id']==identity)
                     cursor.update(choices=options.copy(),max=len(options)-1)
+                    if parameter['id'] in ('filter1Mode','filter2Mode'):
+                        cursor['name']=parameter['name']
                 continue
             spec=dict(id=identity,name='UI '+identity[3:],kind=kind,min=0,max=maximum,default=0,
                       scale=1,unit='',readonly=True)
@@ -1447,7 +1493,9 @@ def main():
                                    min=-1,max=127,default=0,scale=1,unit='',readonly=True))
     add_ti_matrix_parameters(parameters)
     existing={p['id'] for p in parameters}
-    picker=[('open','bool',1),('cursor','int',127),('confirm','bool',1),
+    # The shared popup's existing transient handle also selects the matrix
+    # list or its keyboard. No new automation, aliases or project records.
+    picker=[('open','int',3),('cursor','int',127),('confirm','bool',1),
             ('command','int',13),('page','int',13),('title','int',255),('count','int',PAGE_SIZE)]
     picker.extend((f'row{row}','int',65535) for row in range(PAGE_SIZE))
     for suffix,kind,maximum in picker:
@@ -1455,6 +1503,8 @@ def main():
         if identity not in existing:
             parameters.append(dict(id=identity,name=f'Choice Picker {suffix}',kind=kind,
                                    min=0,max=maximum,default=0,scale=1,unit='',readonly=True))
+        elif suffix=='open':
+            next(p for p in parameters if p['id']==identity).update(kind=kind,max=maximum)
     for link in range(16):
         identity=f'ui.matrix.qlink{link}'
         if identity not in existing:
@@ -1590,6 +1640,23 @@ def main():
         if not any(p['id']==prefix+field for p in parameters):
             parameters.append(dict(id=prefix+field,name=name,kind=kind,min=0,max=maximum,
                                    default=default,scale=1,unit='',readonly=True))
+    for parameter in parameters:
+        identity=parameter['id']
+        if (identity in ('matrixMode','ui.matrix.native') or NATIVE_MATRIX_FIELD.fullmatch(identity)
+            or identity.startswith(('ui.modulation.source.','ui.modulation.matrixDestination.'))
+            or (identity.startswith('ui.choice.') and
+                NATIVE_MATRIX_FIELD.fullmatch(identity.removeprefix('ui.choice.').rsplit('.',1)[0]))):
+            # Preserve existing IDs and state encoding for older chunks.
+            parameter.update(readonly=True,hostHidden=True,reserveHostSlot=True)
+    for parameter in parameters:
+        if parameter['id'] in graphics.EQ_REPLACED_TABLE_HANDLES:
+            parameter.update(hostHidden=True)
+    existing={p['id'] for p in parameters}
+    for point in range(graphics.EQ_RESPONSE_POINTS):
+        identity=f'visual.eq.{point}'
+        if identity not in existing:
+            parameters.append(dict(id=identity,name=f'EQ Response {point+1}',kind='float',min=0,max=1,
+                                   default=.5,scale=1,unit='',readonly=True))
     configure_native_mpc_aliases(parameters,previous_aliases)
     schema.write_text(json.dumps(parameters,indent=2)+'\n');generate_header(parameters)
     print(f'{len(fields)} native fields, {len(parameters)} total parameters; every native field bound.')
