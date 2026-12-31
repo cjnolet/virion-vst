@@ -201,6 +201,10 @@ def main():
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_adapter_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-adapter-test'])
     fixture=ROOT/'build/mpc-test-fixture';(fixture/'Content/Presets').mkdir(parents=True,exist_ok=True)
     for bank in (PROJECT/'Content/Presets').glob('*.mid'):shutil.copy2(bank,fixture/'Content/Presets'/bank.name)
+    envelope_resource=PROJECT/'Content/ti2-envelope.tables'
+    if not envelope_resource.is_file():
+        raise RuntimeError('Native envelope adapter validation requires --ti2-envelopes /path/to/ti2-envelope.tables')
+    shutil.copy2(envelope_resource,fixture/'Content/ti2-envelope.tables')
     testenv=env.copy();testenv['MPC_PLUGIN_FOLDER']=str(fixture)
     run([ROOT/'build/mpc-adapter-test'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test','--preset-feature-state-test'],environment=testenv)

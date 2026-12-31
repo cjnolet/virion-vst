@@ -515,6 +515,9 @@ public:
     }
     bool setPatch(Patch patch) {
         if(patch.ti2ControlSmoothMode>20)return false;
+        // An authored TI2 envelope must not silently become a portable ADSR
+        // when its original coefficient resource is unavailable.
+        if((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !ti2TablesLoaded_)return false;
         if((analogFilterMode(patch.filter1Mode)||analogFilterMode(patch.filter2Mode)) &&
             (!ti2FiltersLoaded_||!ti2FilterTables_.hasAnalog))return false;
         for (auto identity : patch.wavetableIds) if (identity > 99) return false;

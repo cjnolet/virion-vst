@@ -1049,36 +1049,45 @@ public:
             for(const int i:kArpStepParameters)if(std::isfinite(last_[size_t(i)]) && normalized_[size_t(i)]!=last_[size_t(i)]) {
                 publishParameter(kArpPatternIndex,0);snapshot_[kArpPatternIndex]=0;normalized_[kArpPatternIndex]=getNormalised(kArpPatternIndex);break;
             }
-            // Keep the ordinary AMP editor linked to imported TI2 raw controls.
-            // Display times use the importer's approximate scale; audible TI2
-            // stages continue to use their retained raw control bytes.
-            if(snapshot_[kTI2AmplitudeIndex]>=.5f)for(size_t stage=0;stage<4;++stage) {
+            // The editor and retained controls now share original TI2 bytes.
+            for(size_t stage=0;stage<4;++stage) {
                 const int normal=kAmpParameters[stage],raw=kRawAmpParameters[stage];
                 const bool n=std::isfinite(last_[size_t(normal)]) && normalized_[size_t(normal)]!=last_[size_t(normal)];
                 const bool r=std::isfinite(last_[size_t(raw)]) && normalized_[size_t(raw)]!=last_[size_t(raw)];
-                // The active DSP already uses raw bytes when both views change.
-                if(n||r) {
-                    const double byte=(n&&!r)?envelopeByte(snapshot_[size_t(normal)],stage):
-                        std::clamp(std::round(double(snapshot_[size_t(raw)])),0.0,127.0);
-                    const double displayed=stage==2?byte/1.27:std::exp2(14*byte/127)-1;
-                    publishParameter(raw,float(byte));publishParameter(normal,float(displayed));
+                // An active native program gives explicit raw edits priority.
+                // On migration, the native editor owns its initial values.
+                if(n||r||snapshot_[size_t(normal)]!=snapshot_[size_t(raw)]) {
+                    const bool useRaw=r && snapshot_[kTI2AmplitudeIndex]>=.5f;
+                    const double byte=std::clamp(std::round(double(snapshot_[size_t(useRaw?raw:normal)])),0.0,127.0);
+                    publishParameter(raw,float(byte));publishParameter(normal,float(byte));
                     normalized_[size_t(raw)]=getNormalised(raw);normalized_[size_t(normal)]=getNormalised(normal);
                     snapshot_[size_t(raw)]=get(raw);snapshot_[size_t(normal)]=get(normal);
                 }
             }
-            if(snapshot_[kTI2FilterEnvelopeIndex]>=.5f)for(size_t stage=0;stage<4;++stage) {
+            for(size_t stage=0;stage<4;++stage) {
                 const int normal=kFilterEnvParameters[stage],raw=kRawFilterEnvParameters[stage];
                 const bool n=std::isfinite(last_[size_t(normal)])&&normalized_[size_t(normal)]!=last_[size_t(normal)];
                 const bool r=std::isfinite(last_[size_t(raw)])&&normalized_[size_t(raw)]!=last_[size_t(raw)];
-                if(n||r) {
-                    const double byte=(n&&!r)?envelopeByte(snapshot_[size_t(normal)],stage):
-                        std::clamp(std::round(double(snapshot_[size_t(raw)])),0.,127.);
-                    const double displayed=stage==2?byte/1.27:std::exp2(14*byte/127)-1;
-                    publishParameter(raw,float(byte));publishParameter(normal,float(displayed));
+                if(n||r||snapshot_[size_t(normal)]!=snapshot_[size_t(raw)]) {
+                    const bool useRaw=r && snapshot_[kTI2FilterEnvelopeIndex]>=.5f;
+                    const double byte=std::clamp(std::round(double(snapshot_[size_t(useRaw?raw:normal)])),0.,127.);
+                    publishParameter(raw,float(byte));publishParameter(normal,float(byte));
                     for(const int parameter:{normal,raw}) {normalized_[size_t(parameter)]=getNormalised(parameter);snapshot_[size_t(parameter)]=get(parameter);}
                 }
             }
-            const auto patch=makePatch(snapshot_,envelopeReady_);
+            const auto patch=makePatch(snapshot_);
+            for(const int index:{kTI2AmplitudeIndex,kTI2FilterEnvelopeIndex})if(snapshot_[size_t(index)]<.5f) {
+                publishParameter(index,1.f);
+                snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
+            }
+            if(patch.ti2OriginalParameters.present)for(size_t i=0;i<kTIOriginalEnvelopeParameters.size();++i) {
+                const int index=kTIOriginalEnvelopeParameters[i];
+                const float byte=patch.ti2OriginalParameters.values[54+i];
+                if(snapshot_[size_t(index)]!=byte) {
+                    publishParameter(index,byte);
+                    snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
+                }
+            }
             const auto displayPatch=engine_.settledFilterDisplay(patch,visualRate_.load());
             for(size_t f=0;f<2;++f) {
                 publishParameter(kFilterAvailableParameters[f],(virion::analogFilterMode(f?displayPatch.filter2Mode:displayPatch.filter1Mode)&&!filtersReady_)?0.f:1.f);
@@ -1131,7 +1140,7 @@ public:
         audioSettings_.bpm=ctx.transport.tempoValid?ctx.transport.bpm:120;
         audioSettings_.playing=ctx.transport.playing;
         audioSettings_.workers=uint8_t(engineWorkerCountRequested());
-        audioSettings_.width=snapshot_[8]*.01;
+        audioSettings_.width=1.;
         audioSettings_.master=getInt(kMasterVolumeIndex);
         if(audioSettings_.bpm!=lastTempo_) {
             lastTempo_=audioSettings_.bpm;
@@ -2029,27 +2038,10 @@ public:
         }
         return false;
     }
-    static uint8_t envelopeByte(double displayValue,size_t stage) {
-        const double value=std::max(0.,displayValue);
-        const double raw=stage==2?value*1.27:std::log2(value+1)*127/14;
-        return uint8_t(std::clamp(std::round(raw),0.,127.));
-    }
-    static virion::Patch makePatch(const std::array<float,kParamCount>& values,bool envelopeTablesReady=false) {
+    static virion::Patch makePatch(const std::array<float,kParamCount>& values) {
         const auto read=[&](int i){return double(values[size_t(i)]);};
         virion::Patch patch;applyNative(patch,read);
         virion::restrictClassicOscillator3(patch);
-        if(envelopeTablesReady) {
-            // Patches that stored the recovered mode already carry the active
-            // bytes. Convert the regular ADSR values for older portable patches
-            // without changing their stored fields or public parameter IDs.
-            constexpr std::array<size_t,4> offsets{{0,1,2,4}};
-            for(size_t stage=0;stage<offsets.size();++stage) {
-                const size_t raw=offsets[stage];
-                if(!patch.ti2Amplitude)patch.ti2AmplitudeControls[raw]=envelopeByte(read(kAmpParameters[stage]),stage);
-                if(!patch.ti2FilterEnvelope)patch.ti2FilterEnvelopeControls[raw]=envelopeByte(read(kFilterEnvParameters[stage]),stage);
-            }
-            patch.ti2Amplitude=patch.ti2FilterEnvelope=true;
-        }
         // The legacy 18 kHz host knob caps the displayed carrier at its
         // historical range. A41 still retains all 128 original steps.
         if(virion::hasTI2VoiceFilterProvenance(patch)) {
@@ -2059,22 +2051,8 @@ public:
             const auto offset=virion::bounded(patch.filter2OffsetSemitones,-64.,63.,0.);
             patch.cutoff2Hz=virion::virusFilterCutoff(unsigned(std::lround(offset)+64));
         }
-        patch.cutoffHz*=std::exp2((read(1)-50)*.08);
-        patch.cutoff2Hz*=std::exp2((read(1)-50)*.08);
-        patch.resonanceQ+=(read(2)-50)*.10;
-        patch.resonance2Q+=(read(2)-50)*.10;
-        const double movement=std::exp2((read(3)-50)*.04);
-        for(auto& lfo:patch.lfos){lfo.rateHz*=movement;lfo.beatsPerCycle/=movement;}
-        patch.effects.drive+=read(4)*.12;
-        patch.effects.distortionMix=std::max(patch.effects.distortionMix,read(4)*.007);
-        patch.amplitude.attack*=std::exp2((read(5)-50)*.10);
-        patch.amplitude.release*=std::exp2((read(6)-50)*.10);
-        if(patch.ti2Amplitude) {
-            patch.ti2AmplitudeControls[0]=uint8_t(std::clamp(std::round(patch.ti2AmplitudeControls[0]+(read(5)-50)*1.27),0.0,127.0));
-            patch.ti2AmplitudeControls[4]=uint8_t(std::clamp(std::round(patch.ti2AmplitudeControls[4]+(read(6)-50)*1.27),0.0,127.0));
-        }
-        patch.effects.delayMix=std::max(patch.effects.delayMix,read(7)*.0035);
-        patch.effects.reverbMix=std::max(patch.effects.reverbMix,read(7)*.005);
+        // Legacy macro records remain readable as state, but cannot override
+        // original TI2 coordinates or add Virion-specific sound processing.
         return patch;
     }
     bool ready()const{return ready_.load(std::memory_order_acquire);}
@@ -4826,7 +4804,7 @@ private:
                     for(const int index:kOscillatorNativeRequiredParameters)values[size_t(index)]=get(index);
                 }
                 const double rate=visualRate_.load(),tempo=visualTempo_.load();
-                const auto patch=engine_.settledFilterDisplay(makePatch(values,envelopeReady_),rate);
+                const auto patch=engine_.settledFilterDisplay(makePatch(values),rate);
                 const auto renderBudget=renderNoteBudget_.load(std::memory_order_acquire);
                 const bool voiceBudget=renderBudget.adaptive;
                 const auto complexity=virion_patch_complexity::estimate(patch,voiceBudget,false,

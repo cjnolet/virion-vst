@@ -232,6 +232,9 @@ int main() {
                   linked.patch.filter2OffsetSemitones==int(raw)-64,
                   "A41 absolute cutoff and signed offset are preserved with Link on");
             auto toggled=linked.patch;toggled.filterCutoffLink=false;
+            check(toggled.ti2OriginalParameters.read(160)==1 && unlinked.patch.ti2OriginalParameters.read(160)==0,
+                  "original Cutoff Link coordinates remain distinct in retained state");
+            check(toggled.ti2OriginalParameters.write(160,0),"Cutoff Link comparison updates both original and projected coordinates");
             check(samePatch(unlinked.patch,toggled) && linked.source.parameters==original.parameters,
                   "toggling imported Cutoff Link off matches the same raw A41 imported as absolute cutoff");
         }
@@ -320,7 +323,11 @@ int main() {
                 for (unsigned raw = 15; raw <= 127; ++raw) {
                     original.parameters[49] = std::uint8_t(raw);
                     const auto imported = importVirusSingle(original);
-                    check(samePatch(imported.patch, off.patch),
+                    check(imported.patch.ti2OriginalParameters.read(49)==raw,
+                          "reserved saturation retains its distinct original parameter");
+                    auto projected=imported.patch;
+                    check(projected.ti2OriginalParameters.write(49,0),"backend-only comparison normalizes the retained selector separately");
+                    check(samePatch(projected, off.patch),
                           "reserved TI voice saturation shares the full Off filter backend");
                     check(imported.source.parameters == original.parameters,
                           "reserved saturation leaves the original TI SysEx bytes intact");
@@ -689,16 +696,21 @@ int main() {
         probe.parameters[188]=64;probe.parameters[91]=static_cast<std::uint8_t>(anchor.first);
         const auto converted=importVirusSingle(probe);
         check(converted.patch.amplitudeVelocityAmount==0,"center amp-velocity depth disables velocity loudness response");
+        // This table calibrates the legacy volume carrier, not the recovered
+        // envelope. Choose that isolated fixture explicitly instead of relying
+        // on a missing-resource fallback from authored native mode.
+        auto calibrationPatch=converted.patch;
+        calibrationPatch.ti2Amplitude=calibrationPatch.ti2FilterEnvelope=false;
         double first=0;
         for(int velocity:{64,100,127}) {
-            Engine synth;check(synth.setPatch(converted.patch),"calibration probe loads");synth.prepare(48000);synth.noteOn(69,velocity);
+            Engine synth;check(synth.setPatch(calibrationPatch),"legacy volume calibration probe loads");synth.prepare(48000);synth.noteOn(69,velocity);
             std::vector<float> left(48000),right(48000);synth.render(left.data(),right.data(),left.size());
             double real=0,imaginary=0;
             for(unsigned i=24000;i<48000;++i) {
                 real+=left[i]*std::cos(2*pi*440*i/48000);imaginary+=left[i]*std::sin(2*pi*440*i/48000);
             }
             const double peak=2*std::hypot(real,imaginary)/24000;
-            check(std::abs(peak/anchor.second-1)<.005,"native neutral-sine output agrees with independent TI2 volume probes within 0.5 percent");
+            check(std::abs(peak/anchor.second-1)<.005,"legacy calibrated neutral-sine carrier retains its measured volume anchors within 0.5 percent");
             if(velocity==64)first=peak;else check(peak==first,"disabled amp-velocity gives identical levels across velocities");
         }
     }
@@ -787,6 +799,10 @@ int main() {
     for(unsigned i=1;i<64;++i) patterns.patterns[i].push_back({32768,65536,100});
     ti2::FilterTables filterTables;filterTables.hasAnalog=true;filterTables.exponential.fill(0x7fffff);
     Engine engine;check(engine.setTI2FilterTables(filterTables),"synthetic analog resources install for bank integration");engine.setWavetables(&waves);engine.setClassicWaveforms(&classic);engine.setArpPatterns(&patterns);
+    ti2::EnvelopeTables envelopeTables;envelopeTables.hasSustainSlope=true;
+    envelopeTables.attack.fill(16384);envelopeTables.decay.fill(8192);
+    for(unsigned i=0;i<33;++i)envelopeTables.sustain[i]=std::int32_t(i*200000);
+    check(engine.setTI2EnvelopeTables(envelopeTables),"synthetic native envelope resources install for bank integration");
     constexpr std::array<unsigned,6> matrixSources{{192,195,200,231,234,237}};
     constexpr std::array<std::array<unsigned,3>,6> matrixTargets{{
         {{193,346,348}},{{196,198,350}},{{201,203,205}},

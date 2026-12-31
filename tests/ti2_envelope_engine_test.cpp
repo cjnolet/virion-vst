@@ -186,7 +186,7 @@ void testStaticImportedPunchAttackGate(){
             patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
             patch.amplitude={.002,0,1,.1};
             patch.gain=.1;
-            patch.ti2Amplitude=true;
+            patch.ti2Amplitude=recovered;
             patch.ti2AmplitudeControls={attack,0,127,64,0};
             patch.tiModulation.enabled=true;
             patch.tiModulation.punch=punch;
@@ -416,6 +416,16 @@ void testLiveFilterEnvelopeCadence(){
 }
 }
 int main(int argc,char** argv){
+    {
+        auto engine=std::make_unique<virion::Engine>();
+        const auto before=engine->patch();
+        for(bool amplitude:{false,true}) {
+            auto native=before;
+            (amplitude?native.ti2Amplitude:native.ti2FilterEnvelope)=true;
+            check(!engine->setPatch(native),"native envelope rejects a missing original resource");
+            check(virion::samePatch(engine->patch(),before),"missing envelope resource leaves the current patch unchanged");
+        }
+    }
     using namespace virion;
     testFilterCutoffControlEndpoint();
     testStaticImportedPunchAttackGate();

@@ -6,6 +6,7 @@
 #include "extended_effect_fields.hpp"
 #include "ti2_phaser_settings.hpp"
 #include "ti2_distortion_settings.hpp"
+#include "ti2_original_parameters.hpp"
 
 namespace virion {
 enum class FmMode { off, linear, exponential };
@@ -52,6 +53,7 @@ inline LfoWave tiLfoWaveform(LfoWave basic, unsigned extra) {
 }
 
 struct Patch {
+    ti2::OriginalParameters ti2OriginalParameters;
     KeyMode keyMode = KeyMode::poly;
     // Authored A153 target. Runtime queue/current history is not patch state.
     std::uint8_t ti2ControlSmoothMode=0;
