@@ -118,3 +118,7 @@ The [main integration summary](../validation/ti2-character-main-summary.json)
 indexes the passing combined checks. An unrelated general phaserStages range
 test failure was reproduced on unchanged main and is retained in its baseline
 receipt; Character selector ranges, native controls and visibility pass.
+
+The [editor integration summary](../validation/ti2-character-main-editor-summary.json)
+records the final complete optimized gate after the concurrent0.1.44 editor
+update. All17 build/execution phases pass on the combined tree.

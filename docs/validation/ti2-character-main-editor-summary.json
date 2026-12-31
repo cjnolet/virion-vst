@@ -1,0 +1,9 @@
+{
+  "upstream_editor_commit": "bf5a67c",
+  "merged_tree_commit": "86bf20b07d31521c89eaf57231caeda72555ae2d",
+  "scope": "Final complete optimized Character/native/desktop/MPC/skin gate after merging the 0.1.44 editor update. Prior UBSan results are recorded separately at the preceding main revision.",
+  "receipt": "ti2-character-main-latest-o2.json",
+  "receipt_sha256": "de7c357d2663b2f6b97b1213b04ac5bf45f50980811e26d70e69f727b18ef303",
+  "passing_runs": 17,
+  "scratch_removed": true
+}
