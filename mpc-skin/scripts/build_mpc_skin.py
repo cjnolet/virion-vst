@@ -149,7 +149,10 @@ def bind_native_mpc_parameters(tui,qlinks,parameters):
     def host_index(index):
         if index in reserved:
             raise ValueError(f'Native skin already uses retired alias slot {index}')
-        return aliases.get(index,index)
+        physical=aliases.get(index,index)
+        if physical>=graphics.NATIVE_MPC_PARAMETER_LIMIT:
+            raise ValueError(f'Native skin references a parameter without an MPC alias: {parameters[index]["id"]}')
+        return physical
 
     def replace(match):
         return f'Parameter {host_index(int(match[1]))}'
@@ -924,6 +927,7 @@ def build(sdk, *, native_tabs=False):
                p.get('menuChoices',p.get('choices',['Off','On']))))
         for i,p in enumerate(params)
         if not (p.get('retired') or p.get('hostHidden'))
+        and (not native_tabs or p.get('nativeMpcAliasRequired',True))
         and p['id'] not in ('visual.frame','visual.filter.preview','visual.filter.frame','visual.settings.voiceSteal')
         and (p['kind'] in ('choice','bool') or p.get('menuChoices'))]
     if native_tabs:

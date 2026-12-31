@@ -78,6 +78,13 @@ void testTransientPlotState() {
     plugin->set(kWavetableIdParameters[0],17);
     plugin->set(kWavetablePositionParameters[0],37);
     plugin->set(kMasterVolumeIndex,73);
+    // The legacy UI worker mirrors these sound edits asynchronously. Its
+    // counter advances at loop entry, so cross two boundaries to finish the
+    // initial mirroring before taking a display-only state baseline.
+    const auto setupTick=plugin->visualWorkerTick();
+    for(unsigned attempt=0;attempt<1000 && plugin->visualWorkerTick()<setupTick+2;++attempt)
+        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    check(plugin->visualWorkerTick()>=setupTick+2,"legacy display state fixture finishes its initial UI mirroring");
     const auto project=save(0),preset=save(1);
     const auto projectIds=ids(project),presetIds=ids(preset);
     for(int index=0;index<kParamCount;++index) {
@@ -3774,6 +3781,11 @@ void testNativeParameterAliases() {
     check(kNativeMpcParameterLimit==4096 && kNativeMpcParameterAliases.size()==size_t(kParamCount-4096),
           "native host alias table covers the complete canonical high-index suffix");
     for(int canonical=kNativeMpcParameterLimit;canonical<kParamCount;++canonical) {
+        if(kNativeMpcParameterAliases[size_t(canonical-kNativeMpcParameterLimit)]<0) {
+            check(plugin->hostParameter(canonical)==-1,
+                  "saved-state and unused legacy UI carriers have no physical native MPC handle");
+            continue;
+        }
         if(isRetiredLegacyModulationParameter(canonical) || isHostHiddenParameter(canonical)) {
             check(plugin->hostParameter(canonical)==-1,"hidden high-index controls have no native alias");
             const int oldAlias=kNativeMpcParameterAliases[size_t(canonical-kNativeMpcParameterLimit)];

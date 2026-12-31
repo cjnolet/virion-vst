@@ -1,0 +1,66 @@
+{
+  "base_commit": "ca355fac6f22b67df99ec24639ee8ad85cc7a8bc",
+  "dsp_lab_headers_pin": "22502a639b0f92634b7be846572f1e33f7096d29",
+  "canonical_parameter_count": 5927,
+  "canonical_ids_indices_and_attributes_preserved": true,
+  "surviving_aliases_preserved": true,
+  "free_alias_slots": 186,
+  "q_links_byte_identical": true,
+  "published_host_projections": {
+    "legacy": {
+      "count": 4009,
+      "unchanged": true
+    },
+    "grouped": {
+      "count": 2124,
+      "unchanged": true
+    }
+  },
+  "schema_regeneration_idempotent": true,
+  "validation": {
+    "allocator_tests": 5,
+    "native_skin_tests": 33,
+    "parameter_catalog_tests": 9,
+    "native_mpc_adapter": "passed: 534 native fields, 202 editable parameters",
+    "legacy_parameter_order": "passed",
+    "ti2_performance_matrix_adapter": "passed",
+    "ti2_controller_lifecycle_adapter": "passed",
+    "fresh_fixture_soft_knob_recall_trials": 3
+  },
+  "integration_notes": [
+    "Preserves the three native TI2 playback metadata fields added on main.",
+    "Preserves the later pitch-modulation and time-effects changes on main.",
+    "The display-state test now waits for two legacy UI worker loop boundaries before saving its baseline. Its byte-equality assertion is unchanged."
+  ],
+  "retained_failed_attempts": [
+    "An initial combined wrapper run failed the display-only state byte comparison. Isolated baseline and candidate probes passed; after synchronizing initial fixture mirroring, the exact full suite passed on both subsequent main revisions.",
+    "A private adapter recipe initially used the same path for a fixture directory and its executable, causing a linker error. Distinct paths corrected the recipe; all four final builds and adapter suites passed."
+  ],
+  "source_stable_during_final_checks": true,
+  "source_manifest_sha256": "2775244c12a431d23262ba06d25a29f0e6b321dd154f3e0b3fd9ebb32036c0f6",
+  "changed_source_sha256": {
+    "docs/validation/mpc-parameter-headroom.json": "c1c0bde8a8748b9a8982277e7a02e89c9f85a0a48cc196290700dc67375fc9a9",
+    "mpc-skin/README.md": "d88235c06292cd508c241c91cbd33b93e3b33a999a52d96ac57e0c726e5aea37",
+    "mpc-skin/scripts/build_mpc_skin.py": "cd02d26ef804326d09e61acddf04521603f811b015b164ff562e9f8ba1412024",
+    "mpc-skin/scripts/mpc_graphics.py": "992ae4d2addf84ef9050138e1250afdedfd92f3bf5462970b3bab06b20c64858",
+    "mpc-skin/tests/mpc_alias_allocation_test.py": "2feae9ae2be10d170641a5fe38cd0f3ec6337f9104323437924f876775b81f03",
+    "mpc-skin/tests/mpc_skin_test.py": "6c124f39f5895aa318d451ed69097fd070065e6febf4663978b4640d87861e32",
+    "mpc/Virion/parameters.json": "4ee93a7e2645cd07345a899d0262bae61c92d2d3b1b92278ec3f29f59f0b6c37",
+    "mpc/Virion/skins/TUI.json": "f6f6d4689f02a2c8c831b6e4385cf8dd8dd1f0181e6a0c807bd952d7ff60fcf9",
+    "mpc/Virion/src/Parameters.hpp": "1dec1c215234f85180232f46ef8151c534d3d6c97e68d318236ae9e595b781c6",
+    "mpc/Virion/src/Virion.cpp": "4a97c118ab5a8cbc314a8aba648f6a8e8e54db26f25fd6d62bd525b873bf04d1",
+    "scripts/build_mpc.py": "98e0e9409d8030e1817ed5177469563bff0f861407ed53131f54757a579b3734",
+    "scripts/configure_mpc.py": "72bd2cdb6f667fc4409c263c269853f76d51707e6bc9ea0ebca42e12a31d03a9",
+    "tests/mpc_adapter_test.cpp": "396dab21ae338ac63241555a795d397fbdf1042d1fc49adc80fa6af77e619c49"
+  },
+  "retained_receipt_sha256": {
+    "baseline-transient-repeat.json": "23120ff58bb20947c561b6f39d3e3695c6d4301ccbef6254f7f240bf06213394",
+    "exact-final.json": "21147ac44f6f24ccc212ec46ab839b427ff04963f43393c8bec8d80b501fad23",
+    "publish-final.json": "d0b423ffb2701b0572b1fab899d5d9e9d816b903dba52fe1dde971caa0735e1e",
+    "receipt.json": "46e8252ec7ec67c51d9497a13b1eab5406929430e94e993c1dedcdbf54ec811c",
+    "transient-probe.json": "a63f532f293eb69b6efe3ea5243798e88771a8f6d71c77813dcce5e07791acf0",
+    "wrappers-final.json": "b92f80795e01f8a900f01b832c042cfbf0ea28222288534292048df4729be43c"
+  },
+  "owned_temporary_builds_and_fixtures_removed": true,
+  "scope": "Native host validation; no physical MPC qualification or installation."
+}

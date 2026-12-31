@@ -1,0 +1,85 @@
+{
+  "base_commit": "066075e5dec2c947ec7a27d917232324fa1206c7",
+  "scope": "Native MPC alias capacity and compatibility; no hardware qualification",
+  "canonical_parameter_count": 5924,
+  "canonical_ids_indices_and_values_preserved": true,
+  "surviving_aliases_preserved": true,
+  "alias_slots": {
+    "capacity": 1826,
+    "allocated_before": 1826,
+    "allocated_after": 1640,
+    "free_after": 186,
+    "released": {
+      "legacy_oscillator_carriers": 81,
+      "unused_filter_preview_samples": 72,
+      "packed_soft_knob_name_storage": 33
+    }
+  },
+  "published_host_projections": {
+    "legacy": {
+      "published_slots": 4009,
+      "canonical_mapping_unchanged": true
+    },
+    "grouped": {
+      "published_slots": 2124,
+      "canonical_mapping_unchanged": true
+    }
+  },
+  "q_links_byte_identical": true,
+  "skin_layout_and_control_bindings_unchanged": true,
+  "unused_caption_replacement_tables_removed": 27,
+  "schema_regeneration_idempotent": true,
+  "dsp_lab_headers_pin": "7fdcc3e4ae6e773a8223a68c13a86b2e2f5671ad",
+  "validation": {
+    "allocator_tests": 5,
+    "native_skin_tests": 33,
+    "parameter_catalog_tests": 9,
+    "full_native_mpc_adapter_suite": "passed; 531 native fields, 202 editable parameters",
+    "fresh_fixture_soft_knob_browser_recall_trials": 3,
+    "legacy_parameter_order": "passed"
+  },
+  "retained_failed_attempts": [
+    "Initial wrapper check rejected missing native aliases; native mapping now returns no host handle for released carriers, and the full suite passed afterward.",
+    "An extra standalone browser-recall run failed after reusing the fixture modified by the full wrapper suite. Clean unchanged main passed; the final candidate passed all three fresh-fixture trials. Browser code and acceptance criteria were unchanged."
+  ],
+  "owned_temporary_builds_and_fixtures_removed": true,
+  "source_sha256": {
+    "mpc-skin/README.md": "d88235c06292cd508c241c91cbd33b93e3b33a999a52d96ac57e0c726e5aea37",
+    "mpc-skin/scripts/build_mpc_skin.py": "cd02d26ef804326d09e61acddf04521603f811b015b164ff562e9f8ba1412024",
+    "mpc-skin/scripts/mpc_graphics.py": "992ae4d2addf84ef9050138e1250afdedfd92f3bf5462970b3bab06b20c64858",
+    "mpc-skin/tests/mpc_skin_test.py": "8654932d6f44610e7ba3de99ac65a956d9eb4d28c68e5857d3b6862b589cb09a",
+    "mpc/Virion/parameters.json": "f6c95c33c76d7f7b02ee32d05833bcafd06680d0a24707fe053dfefce67fbfdd",
+    "mpc/Virion/skins/TUI.json": "f6f6d4689f02a2c8c831b6e4385cf8dd8dd1f0181e6a0c807bd952d7ff60fcf9",
+    "mpc/Virion/src/Parameters.hpp": "9c59d6dfc90dd2ded97b26000612897f1caf0a2b928e34b0ab8ca143e6d539e4",
+    "mpc/Virion/src/Virion.cpp": "305f6df3bbe73932a21f15ac51d621056c2257b06092063773fb345447c32532",
+    "scripts/build_mpc.py": "cb0f723c2c65021ea0b63d54c622d6c551349118359e508368f63f5c993979b2",
+    "scripts/configure_mpc.py": "f58bf769752645928a29d678c9c4ff93652ef5a7466b901ef68a556e73f240a5",
+    "tests/mpc_adapter_test.cpp": "2134edc56d7f187cee5d4e11cec6f8f7c8b00b53bcb72cc4c9475ea2eb95f1e3",
+    "mpc-skin/tests/mpc_alias_allocation_test.py": "2feae9ae2be10d170641a5fe38cd0f3ec6337f9104323437924f876775b81f03"
+  },
+  "retained_log_sha256": {
+    "adapter-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "adapter.log": "041b7a0d60cbdcf031f4ca5b538f685471e639e5fd653cde5171c2e2e241b6e3",
+    "alias-tests.log": "f8ddc3f944eb1f66d649ee1a85cc521a1f16f7c215eecfeda4255b14a99e32fc",
+    "baseline-adapter-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "baseline-standalone-browser.log": "2f05ef94e7330b23fb4ca8c3388ba6c1d14f8f96f3b4b83f0b1fa3d807b822ed",
+    "fields-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-adapter-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-adapter.log": "749a6460ec1e35c6be1a710c75b6513b18e0dc44577ad0cfd9775facabc59310",
+    "final-allocator.log": "c42173978d233f42665d18739e05c8c03de9cc58ca87d0c78caad22a6de83dd5",
+    "final-catalog.log": "54316708f8278b226fb6b145f30727a01d49e98357573d779a828e008df22be2",
+    "final-skin.log": "03638dc18cc1c8846d7fca6ba9d7df275899796a89bd1dc0c49b417c2f46bd9b",
+    "final-soft-knob-state.log": "3f0f9abb17bc64f435d1e8acf5d8f49712c8758df450dc8f3bb34be68d3654ef",
+    "fresh-adapter-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fresh-order-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fresh-parameter-order.log": "1e6eb5f9db6ae326be98bb04de61c3313db9845ae43497672b92b20be5b300d6",
+    "fresh-soft-knob-state-0.log": "2f05ef94e7330b23fb4ca8c3388ba6c1d14f8f96f3b4b83f0b1fa3d807b822ed",
+    "fresh-soft-knob-state-1.log": "2f05ef94e7330b23fb4ca8c3388ba6c1d14f8f96f3b4b83f0b1fa3d807b822ed",
+    "fresh-soft-knob-state-2.log": "2f05ef94e7330b23fb4ca8c3388ba6c1d14f8f96f3b4b83f0b1fa3d807b822ed",
+    "parameter-catalog-tests.log": "31a273fec0c2d130a1f9e634de82ac3b1996839babeb9593a9413e94d131609e",
+    "schema-repeat.log": "c17b83a10d088820bdd62b8550483ea96641cb6a8d8ac24490de8788801ea0bd",
+    "schema.log": "c17b83a10d088820bdd62b8550483ea96641cb6a8d8ac24490de8788801ea0bd",
+    "skin-generate.log": "e42caa2e7e4918fbb42c23d844f224d427197137383917881488e04f7b3d98af",
+    "skin-tests.log": "580106f6e74aba0e08cc517ac71528202dc2ac88b804de25c0463b5d4d093ab0"
+  }
+}

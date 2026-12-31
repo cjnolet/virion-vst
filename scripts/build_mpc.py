@@ -277,6 +277,7 @@ def main():
     run([sys.executable,ROOT/'mpc-skin/tests/mpc_skin_test.py','--sdk',sdk,'--native-tabs'])
     run([sys.executable,ROOT/'mpc-skin/tests/mpc_static_panels_test.py'])
     run([sys.executable,ROOT/'mpc-skin/tests/mpc_parameter_catalog_test.py'])
+    run([sys.executable,ROOT/'mpc-skin/tests/mpc_alias_allocation_test.py'])
     if args.scope_paths:
         run([sys.executable,ROOT/'mpc-skin/tests/scope_path_skin_test.py','--sdk',sdk])
     native=PROJECT/'build/native'/('virion.dylib' if platform.system()=='Darwin' else 'virion.dll' if platform.system()=='Windows' else 'virion.so')

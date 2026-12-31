@@ -107,21 +107,45 @@ def bank_keys(bank):
     return keys
 
 
-def native_mpc_parameter_aliases(parameters):
-    """Map high native handles to retired slots the MPC can address."""
+def native_mpc_parameter_alias_slots(parameters):
+    """Retired native handles, in the original allocation order."""
     retired=set(bank_keys(1))
     slots=[index for index,parameter in enumerate(parameters[:NATIVE_MPC_PARAMETER_LIMIT])
            if parameter['id'] in retired]
     # Keep the graph alias order and use only obsolete picker fields as overflow.
     slots.extend(index for index,parameter in enumerate(parameters[:NATIVE_MPC_PARAMETER_LIMIT])
                  if parameter.get('retired') and not parameter.get('reserveHostSlot'))
+    return slots
+
+
+def native_mpc_parameter_aliases(parameters):
+    """Keep published aliases fixed; allocate new controls into vacant slots.
+
+    Unreferenced native UI carriers and saved-state-only fields need no alias.
+    Canonical IDs remain in snapshots; legacy UI carriers keep direct handles.
+    """
+    slots=native_mpc_parameter_alias_slots(parameters)
     high=[index for index in range(NATIVE_MPC_PARAMETER_LIMIT,len(parameters))
-          if not parameters[index].get('nativeStorageOnly')]
+          if not parameters[index].get('nativeStorageOnly') and
+          parameters[index].get('nativeMpcAliasRequired',True)]
     if len(high)>len(slots):
         raise ValueError('The native MPC parameter aliases exceed the retired handle slots')
-    # Canonical IDs only append. Taking slots in schema order keeps existing
-    # aliases stable while preserving every original parameter in chunks.
-    return dict(zip(high,slots))
+    aliases={}
+    occupied=set()
+    available=set(slots)
+    for index in high:
+        slot=parameters[index].get('nativeMpcAlias')
+        if slot is None:continue
+        if type(slot) is not int or slot not in available:
+            raise ValueError(f'Invalid pinned native MPC alias for {parameters[index]["id"]}')
+        if slot in occupied:
+            raise ValueError(f'Duplicate pinned native MPC alias {slot}')
+        aliases[index]=slot
+        occupied.add(slot)
+    free=iter(slot for slot in slots if slot not in occupied)
+    for index in high:
+        if index not in aliases:aliases[index]=next(free)
+    return dict(sorted(aliases.items()))
 
 
 def make_atlas(path,step,height,colour,bands=1):
