@@ -42,6 +42,7 @@
 #include "ti2_word_output_runtime.hpp"
 #include "ti2_engine_word_output_pending.hpp"
 #include "ti2_canonical_threaded_fx_graph.hpp"
+#include "ti2_canonical_graph_construction.hpp"
 #include <cstring>
 #include <memory>
 #include <new>
@@ -1316,6 +1317,20 @@ public:
             ti2::canonical_primary::WordContext{input.m,input.n[6]},canonical,pending,next.source);
         if(source!=Source::applied)return source==Source::missingWord?Status::missingWord:source==Source::capacity?Status::capacity:source==Source::invalidAddress?Status::invalidAddress:source==Source::invalidInput?Status::invalidInput:Status::vectorUnavailable;
         writes=pending;result=next;return Status::applied;
+    }
+    // Actual control/audio graph construction on the caller's retained bank.
+    // Resources, program identity and writable policies belong to that bank;
+    // the complete plan, code stores, registers and journal publish together.
+    template<class Read,class Writable,class PWritable,class Writes>
+    ti2::canonical_graph_construction::Result constructTI2CanonicalGraph(
+            ti2::canonical_graph_construction::Phase phase,
+            const ti2::source_bindings::Resources& sources,
+            ti2::canonical_graph_construction::Plan& plan,
+            ti2::canonical_registers::State& context,ti2::program_code::Programs& programs,
+            const Read& read,const Writable& writable,const PWritable& programWritable,
+            Writes& writes)const noexcept {
+        return ti2::canonical_graph_construction::process(phase,sources,plan,context,programs,
+            read,writable,programWritable,writes);
     }
     // Explicit native FX graph call on the caller's retained canonical bank.
     // Actual entry stack, loop address and arithmetic mode come from its frame

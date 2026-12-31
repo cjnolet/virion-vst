@@ -48,9 +48,20 @@ c::Addressing addressing;addressing.actual=true;addressing.m.fill(0xffffff); if(
  std::vector<unsigned> constructors;for(auto descriptor:descriptors){const auto entry=memory.get(MemArea_X,descriptor+1);if(c::constructor(entry)&&std::find(constructors.begin(),constructors.end(),entry)==constructors.end())constructors.push_back(entry);}
  for(auto entry:constructors)for(unsigned n=0;n<64;++n){
   for(unsigned at=0x70000;at<0x70400;++at)put(at,rng());const unsigned args=0x70100,output=n%4==0?args:n%4==1?args+1:n%4==2?args-1:0x70200;
-  for(unsigned at=0x70000;at<0x70400;++at)native[at]=get(at);journal.clear();b::Registers actual{0,0,output,args};
-  if(c::construct(entry,read,writable,journal,actual,addressing)!=c::Status::applied)return 1;
-  wr(Reg_R3,output);c::Registers expected{args,0};run(entry,expected,6);check("constructor-r3",n,actual.r3,reg(Reg_R3));check("constructor-r4",n,actual.r4,expected.r4);for(unsigned at=0x70000;at<0x70400;++at)check("constructor-alias",n,view(at),get(at));++constructorCases;
+  for(unsigned at=0x70000;at<0x70400;++at)native[at]=get(at);
+  // The expanded catalog now reaches54DFE, previously skipped as unknown.
+  // Supply its actual fixup-table context on both sides; keep alias inputs
+  // and RNG order unchanged. An absent table is a valid native rejection.
+  if(c::constructor(entry)->fixup){
+   for(unsigned at=0x70400;at<0x70500;++at){put(at,0);native[at]=get(at);}
+   put(0x54dba,0x70400);put(0x54dbb,0x70400);put(0x54dbc,0x70500);
+   for(unsigned at=0x54dba;at<=0x54dbc;++at)native[at]=get(at);
+  }
+  journal.clear();b::Registers actual{0,0,output,args};
+  const auto constructorStatus=c::construct(entry,read,writable,journal,actual,addressing);if(constructorStatus!=c::Status::applied){std::cerr<<"constructor rejected entry="<<std::hex<<entry<<" case="<<std::dec<<n<<" status="<<unsigned(constructorStatus)<<"\n";return 1;}
+  wr(Reg_R3,output);c::Registers expected{args,0};run(entry,expected,6);check("constructor-r3",n,actual.r3,reg(Reg_R3));check("constructor-r4",n,actual.r4,expected.r4);for(unsigned at=0x70000;at<0x70400;++at)check("constructor-alias",n,view(at),get(at));
+  if(c::constructor(entry)->fixup){for(unsigned at=0x70400;at<0x70500;++at)check("constructor-fixup",n,view(at),get(at));for(unsigned at=0x54dba;at<=0x54dbc;++at)check("constructor-fixup-context",n,view(at),get(at));}
+  ++constructorCases;
  }
  for(unsigned model=0;model<8;++model)for(unsigned n=0;n<128;++n){
   for(unsigned at=0x70000;at<0x77800;++at)put(at,rng());

@@ -8,8 +8,13 @@ inline constexpr unsigned freeTotal53B06=0x53b06,table57D05=0x57d05,end57D06=0x5
 enum class Status {applied,invalidInput,missingMemory,capacity};
 // The caller affirms its actual shared P/X split and linear M0/M5/M6.
 // This producer does not infer or emulate other address-modifier modes.
-struct Layout {unsigned externalBase=0;bool actual=false;bool valid()const noexcept{return actual&&externalBase<=0x1000000u;}};
-// Only on-chip P stores are held here. Actual external P/X aliases are staged
+struct Layout {
+ unsigned externalBase=0;bool actual=false;bool combinedJournal=false;
+ bool valid()const noexcept{return actual&&externalBase<=0x1000000u&&(!combinedJournal||externalBase==0x20000u);}
+};
+// Legacy publication holds on-chip P stores here. combinedJournal stages them
+// at their actual write point with canonical P keys in the caller journal.
+// Actual external P/X aliases are staged
 // in the caller's canonical X journal, so later X stores retain their order.
 struct Programs {Journal writes{};std::uint64_t stores=0;};
 struct Registers {unsigned r0=0,r4=0,r5=0,r6=0;Word x0=0,y0=0,y1=0,a=0;I b=0;};
@@ -36,7 +41,7 @@ template<class Read,class Writable> Status allocate(const Read& read,const Writa
  return Status::invalidInput;
 }
 template<class Read,class Writable,class PWritable> Status relocate(unsigned descriptor,const Read& read,const Writable& writable,const PWritable& programWritable,Layout layout,Journal& writes,Programs& programs,Registers& actual,bool* allocationSucceeded=nullptr)noexcept {
- if(!layout.valid()||descriptor>0xfffffcu)return Status::invalidInput;
+ if(!layout.valid()||descriptor>0xfffffcu||(layout.combinedJournal&&programs.writes.size()))return Status::invalidInput;
  auto next=writes;auto p=programs;auto r=actual;b::Access<Read,Writable> a(read,writable,next);
  const auto length=a.read(descriptor+3);if(!length)return Status::missingMemory;
  const Word count=transfer(I(*length)+1);if(count<1)return Status::invalidInput;
@@ -47,6 +52,7 @@ template<class Read,class Writable,class PWritable> Status relocate(unsigned des
  const auto writeProgram=[&](unsigned at,Word value)->Status {
   if(at>0xffffffu||!b::word(value)||!programWritable(at))return Status::missingMemory;
   if(at>=layout.externalBase){if(!a.write(at,value))return status(a.status);}
+  else if(layout.combinedJournal){if(!next.stage((2u<<24)|at,value))return Status::capacity;}
   else if(!p.writes.stage(at,value))return Status::capacity;
   ++p.stores;return Status::applied;
  };
@@ -62,7 +68,7 @@ template<class Read,class Writable,class PWritable> Status relocate(unsigned des
 // P57D5E/P57D72. The Y57D08 flag and X data catalog occupy the supplied actual
 // external shared aperture. Its nonzero fast path keeps all retained code.
 template<class Read,class Writable,class PWritable> Status bootstrap(const Read& read,const Writable& writable,const PWritable& programWritable,Layout layout,Journal& writes,Programs& programs,Registers& actual,unsigned* attempts=nullptr)noexcept {
- if(!layout.valid()||layout.externalBase>bootFlag57D08)return Status::invalidInput;
+ if(!layout.valid()||layout.externalBase>bootFlag57D08||(layout.combinedJournal&&programs.writes.size()))return Status::invalidInput;
  auto next=writes;auto p=programs;auto r=actual;b::Access<Read,Writable> a(read,writable,next);const auto flag=a.read(bootFlag57D08);if(!flag)return Status::missingMemory;r.a=*flag;r.x0=0x10000;
  if(*flag!=0){writes=next;programs=p;actual=r;if(attempts)*attempts=0;return Status::applied;}
  if(!a.write(bootFlag57D08,r.x0))return status(a.status);
