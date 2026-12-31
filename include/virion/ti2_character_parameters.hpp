@@ -31,4 +31,24 @@ inline bool setParameter(Patch& patch,unsigned axis,unsigned raw)noexcept {
 inline bool analogBoostRequired(const EffectsSettings& fx)noexcept {
     return fx.ti2CharacterRawValid&&fx.characterType==0&&fx.ti2CharacterAmountRaw!=0;
 }
+inline bool setSelector(Patch& patch,unsigned raw)noexcept {
+    if(raw>8)return false;
+    patch.effects.characterType=std::uint8_t(raw);
+    patch.ti2OriginalParameters.write(282,raw);return true;
+}
+inline bool coordinatesSupported(const EffectsSettings& fx)noexcept {
+    return !fx.ti2CharacterRawValid || (fx.characterType<=8&&
+        fx.ti2CharacterAmountRaw<=127&&fx.ti2CharacterTuneRaw<=127);
+}
+inline bool selectorSupported(const Patch& patch)noexcept {
+    return !patch.effects.ti2CharacterRawValid || (coordinatesSupported(patch.effects)&&
+        (!patch.ti2OriginalParameters.present||patch.ti2OriginalParameters.values[282]<=8));
+}
+inline bool required(const EffectsSettings& fx)noexcept {
+    return fx.ti2CharacterRawValid&&(fx.characterType!=0||fx.ti2CharacterAmountRaw!=0);
+}
+inline bool wet(const EffectsSettings& fx)noexcept {
+    return fx.ti2CharacterRawValid&&fx.characterType!=3&&
+           (fx.characterType!=0||fx.ti2CharacterAmountRaw!=0);
+}
 } // namespace virion::ti2::character

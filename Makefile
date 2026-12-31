@@ -52,6 +52,7 @@ ti2-completion-test: $(TI2_COMPLETION_BINS)
 $(TI2_COMPLETION_BINS): build/%-test: tests/%_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 build/ti2_analog_boost_runtime-test: desktop/DesktopContent.hpp
+build/ti2_character_bus-test: desktop/DesktopContent.hpp tests/ti2_character_fixture.hpp
 build/ti2_control_classic_eq_phaser-test build/ti2_control_classic_chorus-test build/ti2_distortion_classic_word-test build/ti2_distortion_classic_graph-test: tests/ti2_distortion_native_fixture.hpp
 build/ti2_control_varislope-test build/ti2_control_tape_delay-test build/ti2_control_modern_chorus-test: tests/ti2_distortion_native_fixture.hpp
 build/ti2_filterbank_comb_memory-test build/ti2_control_filterbank_comb_memory-test: tests/ti2_filterbank_comb_memory_fixture.hpp
@@ -331,7 +332,7 @@ source-packet-test:
 phase-consistency-test:
 	"$(PYTHON)" tests/ti2_phase_consistency_test.py
 
-build/virus-import-test: tests/virus_import_test.cpp tests/ti2_phaser_fixture.hpp $(HEADERS) | build
+build/virus-import-test: tests/virus_import_test.cpp tests/ti2_phaser_fixture.hpp tests/ti2_character_fixture.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
 build/ti2-kernel-test: tests/ti2_kernel_test.cpp $(HEADERS) | build

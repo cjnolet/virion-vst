@@ -45,8 +45,9 @@ int main() {
                std::abs(fx.characterTuneHz-20.*std::pow(50.,81./127.))<.01);
         assert(plugin->audibleCharacterStatus()==virion::Effects::TI2CharacterStatus::ready);
         edit("effects.characterEnabled",0);plugin->process(context);
-        assert(plugin->audibleCharacterStatus()==virion::Effects::TI2CharacterStatus::notSelected);
+        assert(!plugin->audiblePatch().effects.characterEnabled);
+        assert(plugin->audibleCharacterStatus()==virion::Effects::TI2CharacterStatus::ready);
     }
     }
-    std::cout<<"PASS 44.1/48 kHz skin host aliases, Character selectors/enable/Amount/Tune and private-resource admission\n";
+    std::cout<<"PASS 44.1/48 kHz skin host aliases, Character selectors/retained software bypass/Amount/Tune and private-resource admission\n";
 }

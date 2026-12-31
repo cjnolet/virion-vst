@@ -11,7 +11,7 @@ using namespace dsp56k;
 namespace native=virion::ti2::character;
 
 int main(int argc,char** argv) {
-    if(argc!=3&&argc!=4){std::cerr<<"usage: character-graph-check internal.words program.words [private-coefficient-fixture.txt]\n";return 2;}
+    if(argc!=3&&argc!=4){std::cerr<<"usage: character-graph-check internal.words program.words [private-coefficient-fixture.txt] | --seed memory.txt [private-coefficient-fixture.txt]\n";return 2;}
     std::array<native::CoefficientRows,5> bankRows{};std::array<std::int32_t,5> bankGains{};
     if(argc==4) {
         std::ifstream fixture(argv[3]);unsigned index=0;
@@ -26,12 +26,19 @@ int main(int argc,char** argv) {
     DefaultMemoryValidator validator;Peripherals56362 px;Peripherals56367 py;
     Memory memory(validator,0x100000,0x100000,0x20000);DSP dsp(memory,&px,&py);
     const auto load=[&](const char* path,unsigned address){std::ifstream f(path);unsigned w=0;while(f>>std::hex>>w)memory.set(MemArea_P,address++,w);return f.eof();};
-    if(!load(argv[1],0)||!load(argv[2],0x4f000))return 2;
+    if(std::string(argv[1])=="--seed") {
+        std::ifstream input(argv[2]);unsigned area=0,address=0,value=0;
+        while(input>>std::hex>>area>>address>>value) {
+            if(area>2||address>=0x100000||value>0xffffff)return 2;
+            memory.set(EMemArea(area),address,value);
+        }
+        if(!input.eof())return 2;
+    } else if(!load(argv[1],0)||!load(argv[2],0x4f000))return 2;
     const auto put=[&](EMemArea area,unsigned at,std::int32_t w){memory.set(area,at,unsigned(w)&0xffffff);};
     const auto get=[&](EMemArea area,unsigned at){const auto w=memory.get(area,at);return w&0x800000?std::int32_t(w)-0x1000000:std::int32_t(w);};
     const auto wr=[&](EReg reg,unsigned word){dsp.writeReg(reg,TReg24(word));};
     const auto reset=[&](){wr(Reg_SR,0);wr(Reg_SP,0);wr(Reg_SC,0);for(unsigned i=0;i<8;++i)wr(EReg(Reg_M0+i),0xffffff);};
-    const auto run=[&](unsigned start,unsigned stop){dsp.setPC(start);unsigned steps=0;while(dsp.getPC().var!=stop&&steps++<100000)dsp.execInterpreter();return dsp.getPC().var==stop;};
+    const auto run=[&](unsigned start,unsigned stop){dsp.setPC(start);unsigned steps=0;while(unsigned(dsp.getPC().var)!=stop&&steps++<100000)dsp.execInterpreter();return unsigned(dsp.getPC().var)==stop;};
     std::mt19937 rng(59712009u);
     const auto word=[&](){return std::int32_t(rng()&0xffffff)-8388608;};
     unsigned constructors=0,constructorWords=0,gainBlocks=0,gainOutputs=0,graphOutputs=0,graphStates=0,graphVectors=0;
@@ -49,7 +56,7 @@ int main(int argc,char** argv) {
         const std::array<unsigned,4> stop{{0x5951e,0x5969a,0x5971e,0x5af58}};
         if(!run(start[kind],stop[kind]))return 2;
         const auto regs=dsp.readRegs();
-        if(regs.r[3].var!=0x70000+args+histories || regs.r[4].var!=0x73000+args)return 1;
+        if(unsigned(regs.r[3].var)!=0x70000+args+histories || unsigned(regs.r[4].var)!=0x73000+args)return 1;
         for(unsigned i=0;i<args+histories;++i) {
             const auto expected=i<args?pointers[i]:kind==3?-8388608:0;
             if(get(MemArea_X,0x70000+i)!=expected){std::cerr<<"initializer mismatch\n";return 1;}
@@ -169,7 +176,8 @@ int main(int argc,char** argv) {
                 if(get(MemArea_X,0x72000+channel*256+offset+i)!=expected[i][channel]) {
                     std::cerr<<"graph output mismatch selector="<<selector<<" test="<<test<<" vector="<<vector<<" frame="<<i<<'\n';return 1;
                 }++graphOutputs;
-            }++graphVectors;
+            }
+            ++graphVectors;
         }
     }
     std::cout<<"PASS: original constructors="<<constructors<<" constructor_words="<<constructorWords

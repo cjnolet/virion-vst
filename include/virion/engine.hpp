@@ -212,9 +212,9 @@ public:
             throw std::invalid_argument("Native TI2 Phaser requires 48000 Hz");
         if(ti2::equalizer::required(patch_) && requested!=48000.)
             throw std::invalid_argument("Native TI2 EQ requires 48000 Hz");
-        if((ti2::character::analogBoostRequired(patch_.effects)||effects_.ti2AnalogBoostStarted())&&
+        if((ti2::character::required(patch_.effects)||effects_.ti2CharacterStarted())&&
            requested!=44100.&&requested!=48000.)
-            throw std::invalid_argument("Native TI2 Analog Boost requires 44100 or 48000 Hz");
+            throw std::invalid_argument("Native TI2 Character requires 44100 or 48000 Hz");
         invalidateFilterDesignCache();
         controlsSettled_=false;
         sampleRate_ = requested;
@@ -247,8 +247,17 @@ public:
         return effects_.ti2AnalogBoostWordResource()&&(sampleRate_==44100.||sampleRate_==48000.)&&
             !effects_.ti2ResearchModels();
     }
+    bool setTI2CharacterTables(const ti2::character::Tables* tables) {
+        if(activeVoices()||(!tables&&(ti2::character::required(patch_.effects)||effects_.ti2CharacterStarted())))return false;
+        return effects_.setTI2CharacterTables(tables);
+    }
+    bool supportsTI2Character(const Patch& patch)const noexcept {
+        return ti2::character::selectorSupported(patch)&&effects_.supportsTI2Character(patch.effects);
+    }
     bool setTI2CharacterResource(ti2::character::Effect::Resource resource) noexcept {
-        return !activeVoices() && effects_.setTI2CharacterResource(std::move(resource));
+        if(activeVoices()||(!resource&&(ti2::character::required(patch_.effects)||effects_.ti2CharacterStarted())))return false;
+        if(resource&&patch_.effects.ti2CharacterRawValid&&patch_.effects.characterType==3)return false;
+        return effects_.setTI2CharacterResource(std::move(resource));
     }
     Effects::TI2CharacterStatus ti2CharacterStatus()const noexcept {return effects_.ti2CharacterStatus();}
     bool setTI2PhaserTables(const ti2_phaser::words::Tables* tables) noexcept {
@@ -317,8 +326,8 @@ public:
     // control-lifetime fixes are automatic and do not need this profile.
     bool setTI2EffectResearchModels(bool enabled){
         const bool retainedNative=(patch_.effects.ti2PhaserRawValid && effects_.ti2PhaserAllocated()) ||
-            (patch_.effects.ti2EqualizerRawValid && effects_.ti2EqualizerStarted()) || effects_.ti2AnalogBoostStarted();
-        if(activeVoices() || (enabled && (ti2_phaser::required(patch_)||ti2::equalizer::required(patch_)||ti2::character::analogBoostRequired(patch_.effects)||retainedNative)))return false;
+            (patch_.effects.ti2EqualizerRawValid && effects_.ti2EqualizerStarted()) || effects_.ti2CharacterStarted();
+        if(activeVoices() || (enabled && (ti2_phaser::required(patch_)||ti2::equalizer::required(patch_)||ti2::character::required(patch_.effects)||retainedNative)))return false;
         effects_.setTI2ResearchModels(enabled);return true;
     }
     bool ti2EffectResearchModels()const{return effects_.ti2ResearchModels();}
@@ -564,7 +573,7 @@ public:
         arpPatterns_ = patterns; return true;
     }
     bool setPatch(Patch patch) {
-        if(patch.ti2ControlSmoothMode>20 || !supportsTI2Phaser(patch) || !supportsTI2Equalizer(patch) || !supportsTI2AnalogBoost(patch))return false;
+        if(patch.ti2ControlSmoothMode>20 || !supportsTI2Phaser(patch) || !supportsTI2Equalizer(patch) || !supportsTI2AnalogBoost(patch) || !supportsTI2Character(patch))return false;
         // An authored TI2 envelope must not silently become a portable ADSR
         // when its original coefficient resource is unavailable.
         if((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !ti2TablesLoaded_)return false;
@@ -1508,6 +1517,8 @@ public:
            (arpPatterns_ && !bank->setArpPatterns(arpPatterns_)) ||
            (effects_.hasTI2PhaserTables() && !bank->setTI2PhaserTables(effects_.ti2PhaserTables())) ||
            (effects_.hasTI2EqualizerTables() && !bank->setTI2EqualizerTables(effects_.ti2EqualizerTables())) ||
+           (effects_.ti2CharacterResource() && !bank->setTI2CharacterResource(effects_.ti2CharacterResource())) ||
+           (effects_.ti2CharacterTables() && !bank->setTI2CharacterTables(effects_.ti2CharacterTables())) ||
            (effects_.ti2AnalogBoostWordResource() && !bank->setTI2AnalogBoostWordResource(effects_.ti2AnalogBoostWordResource())) ||
            (ti2FiltersLoaded_ && !bank->setTI2FilterTables(ti2FilterTables_)) ||
            (ti2TablesLoaded_ && !bank->setTI2EnvelopeTables(ti2Tables_)) ||

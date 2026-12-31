@@ -1,5 +1,19 @@
 # Native TI2 Character playback
 
+The current native raw-control path uses the unified guarded Character bus
+specified in [the integration contract](ti2-character-integration.md).
+The earlier component adapter below remains available for explicit portable
+state. Its missing-resource dry behavior and software-enable reset rules do
+not apply to native raw controls. Native controls reject unavailable resources,
+ignore the retained Virion bypass, and latch selector changes at64-frame
+boundaries. Both private formats are recognized; native Vintage3 requires the
+complete 22,773-byte bundle with the authenticated empty graph. The earlier
+21,634-byte bundle remains usable for its fixed/Widener/Cabinet profiles.
+
+The validation receipts below describe the original component and editor
+integration cohorts; [the new merge record](../validation/ti2-native-character-main-merge.json)
+qualifies the combined native and compatibility paths.
+
 Normal playback consumes the recovered signed24 processors for Vintage1/2,
 Pad Opener, Lead Enhancer, Bass Enhancer, Stereo Widener and Speaker Cabinet.
 Vintage3 preserves the OS5.1.7 empty template: it does not color the signal.

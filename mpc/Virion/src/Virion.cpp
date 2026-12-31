@@ -730,6 +730,8 @@ public:
         // Live editors mirror raw aliases immediately. Bulk replay owns its
         // saved metadata; queued choices have a separate save-time projection.
         if(numParams()==kParamCount && !loadingBrowser_ && !choiceRestoreInProgress()) {
+            if(index==kCharacterTypeIndex && getBool(kTIOriginalCharacterPresentIndex))
+                publishParameter(kTIOriginalCharacterTypeIndex,float(std::round(plain)));
             for(size_t axis=0;axis<kCharacterParameters.size();++axis)if(index==kCharacterParameters[axis]) {
                 if(!getBool(kTI2CharacterRawValidIndex)) {
                     for(size_t other=0;other<kCharacterParameters.size();++other)
@@ -1020,7 +1022,7 @@ public:
         // A host can start the synchronous renderer without an explicit resume.
         // Honor its initial project value before applying the normal resume policy.
         if(!hostReady_.load(std::memory_order_acquire))adaptivePolyphony_=getBool(kAdaptivePolyphonyIndex);
-        const bool nativeRate=oscillatorsReady_ || ti2EqualizerTables_.has_value() || analogBoostWordReady_;
+        const bool nativeRate=oscillatorsReady_ || ti2EqualizerTables_.has_value() || analogBoostWordReady_ || characterReady_;
         const double engineRate=nativeRate?48000:rate;
         engine_.prepare(engineRate);
         engine_.setAdaptivePolyphony(adaptivePolyphony_);
@@ -1311,7 +1313,7 @@ public:
             const auto uses=[&](virion::Waveform wave){return patch.oscillator1==wave || patch.oscillator2==wave || (independentThird && patch.oscillator3==wave);};
             if(((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !envelopeReady_) ||
                 (patch.ti2AmplitudeVelocity && !engine_.hasTI2AmplitudeVelocityResource()))status=1;
-            else if(!engine_.supportsTI2Phaser(patch) || !engine_.supportsTI2Equalizer(patch) || !engine_.supportsTI2AnalogBoost(patch))status=5;
+            else if(!engine_.supportsTI2Phaser(patch) || !engine_.supportsTI2Equalizer(patch) || !engine_.supportsTI2AnalogBoost(patch) || !engine_.supportsTI2Character(patch))status=5;
             else if(uses(virion::Waveform::wavetable) && !wavesReady_ && !oscillatorsReady_)status=2;
             else if(!classicReady_ && !oscillatorsReady_ &&
                 ((patch.oscillator1==virion::Waveform::classic&&patch.classicWaveIds[0]>=2)||
@@ -3792,6 +3794,9 @@ private:
         if(index==kTI2PhaserRawValidIndex || index==kPhaserFrequencyEditedIndex)return true;
         for(const auto* group:{&kRawPhaserParameters,&kTIOriginalPhaserParameters})
             if(std::find(group->begin(),group->end(),index)!=group->end())return true;
+        if(index==kTI2CharacterRawValidIndex || index==kTIOriginalCharacterTypeIndex)return true;
+        for(const auto* group:{&kRawCharacterParameters,&kTIOriginalCharacterParameters})
+            if(std::find(group->begin(),group->end(),index)!=group->end())return true;
         if(index==kTI2EqualizerRawValidIndex)return true;
         for(const auto* group:{&kRawEqualizerParameters,&kTIOriginalEqualizerParameters})
             if(std::find(group->begin(),group->end(),index)!=group->end())return true;
@@ -4905,6 +4910,8 @@ private:
             values[size_t(target)]=param(target).toPlain(normal);
             if(touched)(*touched)[size_t(target)]=true;if(normals)(*normals)[size_t(target)]=normal;
             assign(binding.open,0);
+            if(target==kCharacterTypeIndex && values[size_t(kTIOriginalCharacterPresentIndex)]>=.5f)
+                assign(kTIOriginalCharacterTypeIndex,float(integer(target)));
             if(target==kOscillator3ModeIndex)assign(kOscillator3RoutingIndex,float(integer(target)+1));
             if(std::find(kCharacterParameters.begin(),kCharacterParameters.end(),target)!=kCharacterParameters.end()) {
                 const auto projected=makePatch(values);
@@ -5717,8 +5724,9 @@ private:
         {
             std::ifstream input(mpc::contentPath("ti2-character.bin"),std::ios::binary);
             if(input) {
-                const auto resource=virion::ti2::character::EffectResources::load(input);
-                characterReady_=resource && engine_.setTI2CharacterResource(resource);
+                const auto resource=virion::ti2::character::loadResources(input);
+                characterReady_=resource && resource->bind(engine_);
+                analogBoostReady_|=characterReady_ && bool(resource->complete);
             }
         }
         {
@@ -6772,7 +6780,8 @@ private:
     std::atomic<bool> voiceBankBlockSupported_{false};
     bool wasPlaying_=false;
     bool analogBoostWordReady_=false;
-    bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false,analogBoostReady_=false,characterReady_=false;
+    bool characterReady_=false;
+    bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false,analogBoostReady_=false;
     inline static constexpr auto kFactoryTransientParameters=[] {
         std::array<bool,kParamCount> result{};
         for(const int index:kVisualBank0)result[size_t(index)]=true;
