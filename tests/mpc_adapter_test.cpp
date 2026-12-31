@@ -2328,6 +2328,9 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
     patch.amplitude.release=0.;
     patch.effects.chorusType=0;patch.effects.chorusMix=0;
     patch.effects.eqLowGainDb=patch.effects.eqMidGainDb=patch.effects.eqHighGainDb=0;
+#define VIRION_TEST_DISABLE_EFFECT(type,name,initial,low,high) patch.effects.name=false;
+    VIRION_EFFECT_BYPASS_FIELDS(VIRION_TEST_DISABLE_EFFECT)
+#undef VIRION_TEST_DISABLE_EFFECT
     auto values=valuesForPatch(patch);
     values[kEngineThreadIndex]=0;
     loadPatchFixture(*plugin,values);
@@ -2348,32 +2351,25 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
     }
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
     check(virion::samePatch(audible,plugin->audiblePatch()),"reading or editing the meter cannot alter the sound patch");
-    const auto baseFx=virion_patch_complexity::globalEffectCount(audible);
-    auto nativePhaser=audible;
-    check(virion::ti2_phaser::setParameter(nativePhaser,4,0),"complexity fixture authors original Phaser Mix");
-    const auto nativeDryFx=virion_patch_complexity::globalEffectCount(nativePhaser);
-    check(virion::ti2_phaser::setParameter(nativePhaser,4,64),"complexity fixture raises original Phaser Mix");
-    nativePhaser.effects.phaserEnabled=false;
-    check(virion_patch_complexity::globalEffectCount(nativePhaser)==nativeDryFx+1,
-          "native Phaser occupancy follows original Mix independently of Virion bypass metadata or route assignments");
-    const auto effectEdit=[&](const char* id,float plain,unsigned extra) {
+    check(plugin->getInt(kPatchFxIndex)==0,"all FX switches off reports zero enabled");
+    const auto effectEdit=[&](const char* id,float plain,int expected) {
         plugin->set(indexOf(*plugin,id),plain);
         mpc::detail::processReplacing(&effect,nullptr,outputs,32);
-        check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchFxIndex)==int(baseFx+extra);}),
+        check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchFxIndex)==expected;}),
               "global FX readback follows live canonical edits even with no graph demand");
     };
-    effectEdit("effects.chorusEnabled",1,0);
-    effectEdit("effects.chorusType",1,0);
-    effectEdit("effects.chorusMix",50,1);
-    effectEdit("effects.chorusMix",0,0);
-    effectEdit("effects.chorusMix",50,1);
-    effectEdit("effects.chorusEnabled",0,0);
-    effectEdit("effects.chorusEnabled",1,1);
-    effectEdit("effects.chorusType",0,1);
-    effectEdit("effects.chorusEnabled",0,0);
-    effectEdit("effects.eqLowGainDb",88,1);
-    effectEdit("effects.eqEnabled",0,1);
-    effectEdit("effects.eqEnabled",1,1);
+    int enabled=0;
+    for(const auto* id:{"distortionEnabled","filterBankEnabled","characterEnabled",
+                        "eqEnabled","chorusEnabled","phaserEnabled",
+                        "delayEnabled","reverbEnabled","atomizerEnabled"}) {
+        const auto parameter=std::string("effects.")+id;
+        effectEdit(parameter.c_str(),1,++enabled);
+    }
+    effectEdit("effects.chorusMix",50,9);
+    effectEdit("effects.chorusMix",0,9);
+    effectEdit("effects.eqLowGainDb",88,9);
+    effectEdit("effects.eqEnabled",0,8);
+    effectEdit("effects.eqEnabled",1,9);
     plugin->set(kAmpParameters[3],100.f);
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
     check(wait([&]{return plugin->visualsReady() && plugin->get(kPatchComplexityIndex)>shortScore &&
@@ -2398,7 +2394,17 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
     check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchNoteLimitIndex)==4;}) &&
           plugin->get(kPatchComplexityIndex)==longScore,"Adaptive Off keeps the hard synthesis limit and occupancy estimate");
-    std::cout<<"PASS: readonly Settings release-aware complexity, actual adaptive policy and idle notification gating\n";
+    for(const std::string_view name:{"FullonTB","DystanceBE"}) {
+        int program=0;
+        while(program<256 && plugin->presetName(program).find(name)==std::string::npos)++program;
+        check(program<256,"factory FX count fixture exists");
+        plugin->setProgram(program);
+        mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+        check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchFxIndex)==7;}) &&
+              plugin->displayText(kPatchFxIndex)=="Global FX: 7 enabled",
+              "factory presets count all seven FX switches, including neutral effects");
+    }
+    std::cout<<"PASS: Settings complexity, all nine FX switches and seven-effect factory presets\n";
 }
 void testPatchComplexityReadbacks() {
     for(const bool automatic:{false,true})testPatchComplexityReadbacksProfile(automatic);

@@ -400,7 +400,7 @@ Open **SETTINGS 2** to see the active engine configuration and voice use. A sett
 | **Usable notes** | The number of notes the current patch can admit across its active banks, followed by the available synthesis voices. An arrow can show a pending change. |
 | **Voice limit** | The active synthesis voice ceiling. A parenthetical **selected** value shows the higher ceiling you requested if fewer banks are active. |
 | **Active notes / voices** | The notes and synthesis voices sounding or fading at the moment. With Unison, the voice count can exceed the note count. |
-| **Global FX** | Counts the effects enabled for the patch's current settings. Those effects run once on the summed patch, outside the per-note voice count. |
+| **Global FX** | Counts every effect with its On switch enabled, including effects with zero Mix or flat EQ. Global effects share the summed patch signal. |
 | **Audio Engine** | **Underrun** means worker audio was missing, **Late** means a callback exceeded its deadline, and **Both** means the engine flagged both. The missed count persists after the light clears and resets when a new instance opens. |
 | **Voice Steal** | **Note stolen** means a held or sustained note was replaced. **Release tail reused** means a fading note was shortened to make room. |
 

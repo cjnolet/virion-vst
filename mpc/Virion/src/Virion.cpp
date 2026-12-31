@@ -5357,8 +5357,8 @@ private:
                 const auto patch=engine_.settledFilterDisplay(makePatch(values),rate);
                 const auto renderBudget=renderNoteBudget_.load(std::memory_order_acquire);
                 const bool voiceBudget=renderBudget.adaptive;
-                const auto complexity=virion_patch_complexity::estimate(patch,voiceBudget,false,
-                    envelopeReady_?&envelopeVisualTables_:nullptr,rate,analogBoostReady_);
+                const auto complexity=virion_patch_complexity::estimate(patch,voiceBudget,
+                    envelopeReady_?&envelopeVisualTables_:nullptr,rate);
                 if(graphs) {
                     unsigned recalculate=graphs;
                     unsigned nativeRequired=0;
