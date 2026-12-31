@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
-// Lossless original controls. These are playback metadata behind the existing
-// public Phaser controls, not a second editor or an automation-range change.
+// Lossless original controls behind the existing public Phaser parameter IDs.
+// Native editors use these coordinates directly; physical fields migrate old data.
 // Keep separate from the historical all-or-none extended FX field group so
 // pre-existing dense and sparse native presets remain readable.
 #define VIRION_TI_PHASER_FIELDS(X) \

@@ -2,6 +2,7 @@
 
 #include "virion/patch.hpp"
 #include "virion/ti2_envelope_parameters.hpp"
+#include "virion/ti2_phaser_parameters.hpp"
 
 #include <algorithm>
 #include <array>
@@ -218,12 +219,11 @@ constexpr Parameter chorusMix() {
 }
 
 constexpr Parameter phaserMix() {
-    return {75, "FX Phaser Mix", "%", 0, 0., 100., Mapping::linear, nullptr,
-            [](const Patch& patch) noexcept { return patch.effects.phaserMix * 100.; },
+    return {75, "FX Phaser Mix", "", 127, 0., 127., Mapping::linear, nullptr,
+            [](const Patch& patch) noexcept { return double(ti2_phaser::parameter(patch.effects,4)); },
             [](Patch& patch, double plain) noexcept {
-                patch.effects.phaserMix = plain * .01;
-                if (patch.effects.ti2PhaserRawValid) patch.effects.ti2PhaserMixRaw = raw7(plain * .01);
-            }};
+                ti2_phaser::setParameter(patch,4,unsigned(plain));
+            }, 213};
 }
 } // namespace detail
 

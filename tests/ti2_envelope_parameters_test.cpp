@@ -58,4 +58,13 @@ int main() {
             assert(std::abs(desktop::getParameter(patch,id)-byte/127.)<1e-14);
         }
     }
+    const auto* phaser=desktop::findParameter(75);
+    assert(phaser && phaser->ti2OriginalOrdinal==213 && phaser->steps==127 && phaser->maximum==127);
+    for(unsigned raw=0;raw<128;++raw) {
+        assert(desktop::setParameter(patch,75,raw/127.));
+        assert(patch.effects.ti2PhaserRawValid && patch.effects.ti2PhaserMixRaw==raw);
+        assert(patch.ti2OriginalParameters.values[213]==raw && phaser->read(patch)==raw);
+        assert(std::abs(desktop::getParameter(patch,75)-raw/127.)<1e-14);
+    }
+
 }

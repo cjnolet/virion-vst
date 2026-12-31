@@ -24,6 +24,9 @@ public:
         phaser_.setBase(baseSettings_,expanded_,researchModels_);
         phaser_.setMatrix(matrixOffsets_,(legacyModules_ & phaserModule)!=0);
     }
+    bool hasTI2PhaserTables()const noexcept {return phaser_.configured();}
+    const ti2_phaser::words::Tables* ti2PhaserTables()const noexcept {return phaser_.tables();}
+    bool ti2PhaserAllocated()const noexcept {return phaser_.allocated();}
     bool setTI2AnalogBoostResource(ti2::AnalogBoost::Resource resource) noexcept {
         if(!analogBoost_.setResource(std::move(resource)))return false;
         configureAnalogBoost();
@@ -483,9 +486,9 @@ public:
         if(const auto native=phaser_.process(result)) {
             result=*native;
             if(phaser_.wetWork())recordWetWork(EffectModule::phaser);
-        } else if(importedTI_ || researchModels_ || (legacyModules_ & phaserModule)) {
-            // Keep main's resource-backed processor first; this admits the
-            // authored static phaser only on the existing fallback path.
+        } else if(!baseSettings_.ti2PhaserRawValid && (importedTI_ || researchModels_ || (legacyModules_ & phaserModule))) {
+            // Explicit legacy data only. An authored native Phaser never
+            // selects the alternate processor when its resource is absent.
             result=extended_.processTIPhaser(result);
         }
 

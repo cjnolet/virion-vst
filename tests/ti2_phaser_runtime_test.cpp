@@ -5,6 +5,7 @@
 #include "virion/virus_import.hpp"
 #include "virion/ti2_classic_phaser.hpp"
 #include "allocation_probe.hpp"
+#include "ti2_phaser_fixture.hpp"
 #include <fstream>
 #include <cstdlib>
 #include <iostream>
@@ -18,26 +19,6 @@ namespace p=virion::ti2_phaser;
 namespace {
 void check(bool value,const char* message) {
     if(!value){std::cerr<<"FAIL: "<<message<<'\n';std::exit(1);}
-}
-p::words::Tables synthetic() {
-    // Synthetic stable coefficient axes, not extracted firmware data.
-    std::vector<uint8_t> data(p::words::Tables::byteSize);
-    const auto store=[&](unsigned at,uint32_t word,unsigned bytes) {
-        for(unsigned i=0;i<bytes;++i)data[at+i]=uint8_t(word>>(8*i));
-    };
-    for(unsigned i=0;i<8;++i)store(i*4,p::words::Tables::header[i],4);
-    const auto word=[&](unsigned at,int32_t value){store(32+at*3,uint32_t(value),3);};
-    for(unsigned i=0;i<224;++i)word(i,0x100000+int32_t(i)*2048);
-    for(unsigned i=0;i<32;++i)word(224+i,-0x200000+int32_t(i)*0x18000);
-    for(unsigned i=0;i<128;++i) {
-        word(257+i,1000+int32_t(i)*1000);
-        const auto mix=virion::ti2::classicPhaserMixWords(i);
-        word(385+i,mix[0]);word(513+i,mix[1]);
-    }
-    word(641,0x300000);word(642,-0x200000);word(643,0x100000);
-    for(unsigned i=0;i<10;++i)word(644+i,128+int32_t(i)*16);
-    const auto result=p::words::Tables::parse(data.data(),data.size());
-    check(bool(result),"synthetic resource validates");return *result;
 }
 virion::EffectsSettings fixture(unsigned frequency=42) {
     virion::VirusSingle source;source.parameters[0]=12;
@@ -70,8 +51,9 @@ Audio render(const p::words::Tables& tables,virion::EffectsSettings settings) {
 void bus(const p::words::Tables& tables) {
     virion::Patch patch;patch.effects=fixture();
     auto a=std::make_unique<virion::Engine>(),b=std::make_unique<virion::Engine>(),plain=std::make_unique<virion::Engine>();
-    for(auto* engine:{a.get(),b.get(),plain.get()}){check(engine->setPatch(patch),"aggregate patch loads");engine->prepare(48000);}
     check(a->setTI2PhaserTables(&tables)&&b->setTI2PhaserTables(&tables),"aggregate owner accepts immutable resource");
+    for(auto* engine:{a.get(),b.get()})check(engine->setPatch(patch),"aggregate native patch loads");
+    auto dry=patch;p::setParameter(dry,4,0);check(plain->setPatch(dry),"fresh native Mix0 needs no resource");
     std::array<virion::Stereo,8192> signal{};for(unsigned i=0;i<signal.size();++i)signal[i]=input(i);
     std::array<float,8192> al{},ar{},bl{},br{},dl{},dr{};
     allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
@@ -90,7 +72,7 @@ void bus(const p::words::Tables& tables) {
 }
 }
 int main(int argc,char** argv) {
-    auto tables=synthetic();
+    const auto synthetic=virion::test::phaserFixture();check(bool(synthetic),"synthetic resource validates");auto tables=*synthetic;
     if(argc==2) {
         std::ifstream file(argv[1],std::ios::binary);std::vector<uint8_t> data((std::istreambuf_iterator<char>(file)),{});
         const auto actual=p::words::Tables::parse(data.data(),data.size());check(bool(actual),"supplied local resource validates");tables=*actual;
@@ -149,27 +131,66 @@ int main(int argc,char** argv) {
     const auto reference=render(tables,fixture());
     for(unsigned axis=0;axis<7;++axis) {
         auto fx=fixture();
-        if(axis==0)fx.phaserFrequencyHz*=2;
-        if(axis==1)fx.phaserDepth=.2;
-        if(axis==2)fx.phaserSpread=0;
-        if(axis==3)fx.phaserRateHz*=2;
-        if(axis==4)fx.phaserMix=.85;
-        if(axis==5)fx.phaserFeedback=-.4;
-        if(axis==6)fx.phaserStages=2;
+        constexpr unsigned edits[]{70,25,0,90,108,37,1};
+        check(p::setParameter(fx,axis,edits[axis]),"native axis edit succeeds");
         check(render(tables,fx)!=reference,"every Phaser control changes processor output");
     }
-    p::Runtime runtime;runtime.setTables(&tables);auto fx=fixture();fx.phaserMix=0;runtime.setBase(fx,false,false);
+    p::Runtime runtime;runtime.setTables(&tables);auto fx=fixture();p::setParameter(fx,4,0);runtime.setBase(fx,false,false);
     for(unsigned i=0;i<128;++i){const auto x=input(i);const auto y=runtime.process(x);check(y&&y->left==x.left&&y->right==x.right,"fresh Mix0 is exact dry");}
     check(!runtime.allocated()&&runtime.phase()==0,"fresh Mix0 does not allocate or clock");
-    fx.phaserMix=.5;runtime.setBase(fx,false,false);check(bool(runtime.process({})),"positive Mix admits a zero-valued bus");
+    p::setParameter(fx,4,64);runtime.setBase(fx,false,false);check(bool(runtime.process({})),"positive Mix admits a zero-valued bus");
     check(runtime.allocated()&&runtime.phase()!=0,"allocation is independent of input amplitude and voices");
-    const auto phase=runtime.phase();fx.phaserMix=0;runtime.setBase(fx,false,false);
+    const auto phase=runtime.phase();p::setParameter(fx,4,0);runtime.setBase(fx,false,false);
     for(unsigned i=0;i<128;++i){const auto x=input(i);const auto y=runtime.process(x);check(y&&y->left==x.left&&y->right==x.right,"allocated Mix0 emits exact dry");}
     check(runtime.phase()!=phase,"allocated Mix0 preserves a running clock");runtime.reset();check(!runtime.allocated()&&runtime.phase()==0,"explicit native reset starts a fresh phase0 instance");
-    for(double rate:{44100.,96000.}) {runtime.prepare(rate);runtime.setBase(fixture(),false,false);check(!runtime.process({.1,-.2}),"other engine rates retain the existing path");}
-    runtime.prepare(48000);for(unsigned profile=0;profile<2;++profile){runtime.setBase(fixture(),profile==0,profile==1);check(!runtime.process({.1,-.2}),"expanded and research profiles retain their existing processors");}
+    for(double rate:{44100.,96000.}) {runtime.prepare(rate);runtime.setBase(fixture(),false,false);check(!runtime.process({.1,-.2}),"native runtime rejects unsupported engine rates");}
+    runtime.prepare(48000);for(unsigned profile=0;profile<2;++profile){runtime.setBase(fixture(),profile==0,profile==1);check(!runtime.process({.1,-.2}),"native runtime rejects incompatible profiles");}
     check(p::Runtime::busWord(-2)==-8388608 && p::Runtime::busWord(2)==8388607,"native float bridge saturates at signed24");
     check(p::Runtime::busWord(std::numeric_limits<double>::quiet_NaN())==0,"nonfinite input has the declared zero fallback");
+    {
+        auto engine=std::make_unique<virion::Engine>();virion::Patch patch;patch.effects=fixture();
+        const auto before=engine->patch();
+        check(!engine->setPatch(patch)&&virion::samePatch(before,engine->patch()),"native wet Phaser rejects absent tables atomically");
+        auto dry=patch;p::setParameter(dry,4,0);
+        check(engine->setPatch(dry),"dry native Phaser admits no-resource playback");
+        dry.tiModulation.enabled=true;dry.tiModulation.slots[0].source=24;dry.tiModulation.slots[0].destinations[0]=102;
+        check(!engine->setPatch(dry),"zero-base matrix Mix receiver requires native tables");
+        dry.tiModulation.enabled=false;dry.matrixMode=virion::MatrixMode::ti;
+        check(!engine->setPatch(dry),"explicit TI matrix owns receivers even when fixed modulation is disabled");
+        dry.tiModulation.enabled=true;dry.matrixMode=virion::MatrixMode::native;
+        dry.tiModulation.slots={};dry.tiModulation.softDestinations[0]=94;
+        check(!engine->setPatch(dry),"zero-base Soft Knob Mix receiver requires native tables even with a separate native matrix");
+        dry.tiModulation.softDestinations={};dry.tiModulation.lfos[0].destination=102;
+        check(!engine->setPatch(dry),"zero-base assignable LFO Mix receiver requires native tables");
+        check(engine->setTI2PhaserTables(&tables)&&engine->setPatch(patch),"native Phaser admits a supported resource-backed patch");
+        const auto bank=engine->prepareVoiceBank(48000.,false,true,false);
+        check(bank && bank->supportsTI2Phaser(patch) && bank->syncIdleVoiceBankFrom(*engine),
+              "voice-bank provisioning copies immutable Phaser tables and admits the shared native patch");
+        check(!engine->setTI2PhaserTables(nullptr),"required Phaser resource cannot be removed while idle");
+        check(!engine->setTI2EffectResearchModels(true),"research profile cannot substitute for authored native Phaser");
+        auto expanded=patch;expanded.effects.expanded=true;
+        check(!engine->setPatch(expanded),"expanded topology cannot substitute for authored native Phaser");
+        bool rejected=false;try{engine->prepare(44100);}catch(const std::invalid_argument&){rejected=true;}
+        check(rejected&&engine->sampleRate()==48000.,"unsupported Phaser rate rejects before changing the engine");
+    }
+    for(unsigned axis=0;axis<7;++axis)for(unsigned raw=0;raw<=(axis==6?5u:127u);++raw) {
+        virion::Patch patch;patch.effects=fixture();patch.ti2OriginalParameters.present=true;patch.ti2OriginalParameters.values.fill(17);
+        const auto before=patch;
+        check(p::setParameter(patch,axis,raw)&&p::parameter(patch.effects,axis)==raw,"native editor preserves every source coordinate");
+        check(patch.ti2OriginalParameters.values[p::parameterOrdinals[axis]]==raw,"native editor updates its original byte");
+        for(unsigned i=0;i<512;++i)if(i!=p::parameterOrdinals[axis])
+            check(patch.ti2OriginalParameters.values[i]==before.ti2OriginalParameters.values[i],"native edit preserves unrelated original bytes");
+        const auto valid=patch;
+        check(!p::setParameter(patch,axis,axis==6?6:128)&&virion::samePatch(valid,patch),"invalid native axis edit rejects atomically");
+    }
+    {
+        virion::Patch old;old.effects=fixture(127);old.effects.ti2PhaserFrequencyEdited=true;
+        old.effects.phaserFrequencyHz=9000.;old.ti2OriginalParameters.present=true;
+        const auto migrated=p::parameter(old.effects,0);
+        check(p::setParameter(old,4,64)&&!old.effects.ti2PhaserFrequencyEdited &&
+              p::parameter(old.effects,0)==migrated && old.ti2OriginalParameters.values[216]==migrated,
+              "editing a different axis migrates a historical frequency gesture into native state without resurrecting old bytes");
+    }
     bus(tables);
     std::cout<<"PASS: original control metadata, all Phaser axes, aggregate bus, cadence, Mix0 lifecycle, profiles and zero allocations\n";
 }

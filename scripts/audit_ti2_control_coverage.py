@@ -72,7 +72,7 @@ routes={}
 for route in [*mpc_source_panels.native_q_link_routes(),*mpc_filter_panels.native_q_link_routes()]:
     routes[route[0]]=dict(selector=route[1],targets=sorted({t[0] for t in route[3] if t}))
 
-native_ids={p['id'] for p in params if 'nativeEnvelopeStage' in p or p.get('nativeAmplitudeVelocity')}
+native_ids={p['id'] for p in params if 'nativeEnvelopeStage' in p or p.get('nativeAmplitudeVelocity') or 'nativePhaserAxis' in p}
 native_ids.update(['ti2Amplitude3','filterEnvelopeSlope'])
 non_ti={'gain':'legacy calibrated volume, original post-effects raw91 consumer not wired',
         'unisonPhaseSpread':'Virion oscillator decorrelation',
@@ -84,8 +84,7 @@ non_ti.update({'effects.'+name+'Enabled':'Virion software bypass, not an origina
                for name in ('distortion','filterBank','character','eq','chorus','phaser','delay','reverb','atomizer')})
 non_ti.update({'effects.atomizer'+name:'Virion synth-bus Atomizer extension, not the TI2 external-input processor'
                for name in ('Mode','Mix','Beats','Reverse','Freeze','Transpose','Gate')})
-non_ti.update({'effects.phaser'+name:'Legacy units; original raw212-218 controls and optional native resource path remain separate'
-               for name in ('Stages','Mix','RateHz','Depth','FrequencyHz','Feedback','Spread')})
+
 
 def status(identity):
     if identity in native_ids:return 'native_coordinate_and_processor_guard'
@@ -108,8 +107,7 @@ for index,locations in sorted(uses.items()):
         row['target_statuses']={t:status(t) for t in routes[identity]['targets']}
     rows.append(row)
 
-desktop_legacy={1:non_ti['gain'],48:non_ti['filterEnvelopeOctaves'],
-                75:non_ti['effects.phaserMix']}
+desktop_legacy={1:non_ti['gain'],48:non_ti['filterEnvelopeOctaves']}
 desktop_legacy.update({identity:'Virion software bypass, not an original TI2 parameter'
                        for identity in range(90,96)})
 for p in desktop:

@@ -2,6 +2,7 @@
 #pragma once
 #include <array>
 #include "virion/ti2_envelope_parameters.hpp"
+#include "virion/ti2_phaser_parameters.hpp"
 constexpr int kParamCount=6440;
 constexpr int kOscillator3ModeIndex=5781,kOscillator3RoutingIndex=5780;
 inline constexpr std::array<int,2> kOscillatorDepthParameters{5779,5786};
@@ -57,6 +58,10 @@ constexpr int kFilterGraphOffsetIndex=4369;
 constexpr int kFilterOffsetIndex=4140;
 constexpr int kFilterCutoffLinkIndex=4139;
 constexpr int kTIFilter1CarrierIndex=5829;
+inline constexpr std::array<int,7> kPhaserParameters{4238,4237,4240,4236,4235,4239,4234};
+inline constexpr std::array<int,7> kRawPhaserParameters{5844,5845,5846,5847,5848,5849,5850};
+inline constexpr std::array<int,7> kTIOriginalPhaserParameters{6144,6143,6146,6142,6141,6145,6140};
+constexpr int kTI2PhaserRawValidIndex=5843;
 constexpr int kPhaserFrequencyIndex=4238,kPhaserFrequencyEditedIndex=5851;
 inline constexpr std::array<int,532> kTIPlaybackMetadataParameters{5826,5827,5828,5829,5838,5843,5844,5845,5846,5847,5848,5849,5850,5851,5922,5923,5924,5925,5926,5927,5928,5929,5930,5931,5932,5933,5934,5935,5936,5937,5938,5939,5940,5941,5942,5943,5944,5945,5946,5947,5948,5949,5950,5951,5952,5953,5954,5955,5956,5957,5958,5959,5960,5961,5962,5963,5964,5965,5966,5967,5968,5969,5970,5971,5972,5973,5974,5975,5976,5977,5978,5979,5980,5981,5982,5983,5984,5985,5986,5987,5988,5989,5990,5991,5992,5993,5994,5995,5996,5997,5998,5999,6000,6001,6002,6003,6004,6005,6006,6007,6008,6009,6010,6011,6012,6013,6014,6015,6016,6017,6018,6019,6020,6021,6022,6023,6024,6025,6026,6027,6028,6029,6030,6031,6032,6033,6034,6035,6036,6037,6038,6039,6040,6041,6042,6043,6044,6045,6046,6047,6048,6049,6050,6051,6052,6053,6054,6055,6056,6057,6058,6059,6060,6061,6062,6063,6064,6065,6066,6067,6068,6069,6070,6071,6072,6073,6074,6075,6076,6077,6078,6079,6080,6081,6082,6083,6084,6085,6086,6087,6088,6089,6090,6091,6092,6093,6094,6095,6096,6097,6098,6099,6100,6101,6102,6103,6104,6105,6106,6107,6108,6109,6110,6111,6112,6113,6114,6115,6116,6117,6118,6119,6120,6121,6122,6123,6124,6125,6126,6127,6128,6129,6130,6131,6132,6133,6134,6135,6136,6137,6138,6139,6140,6141,6142,6143,6144,6145,6146,6147,6148,6149,6150,6151,6152,6153,6154,6155,6156,6157,6158,6159,6160,6161,6162,6163,6164,6165,6166,6167,6168,6169,6170,6171,6172,6173,6174,6175,6176,6177,6178,6179,6180,6181,6182,6183,6184,6185,6186,6187,6188,6189,6190,6191,6192,6193,6194,6195,6196,6197,6198,6199,6200,6201,6202,6203,6204,6205,6206,6207,6208,6209,6210,6211,6212,6213,6214,6215,6216,6217,6218,6219,6220,6221,6222,6223,6224,6225,6226,6227,6228,6229,6230,6231,6232,6233,6234,6235,6236,6237,6238,6239,6240,6241,6242,6243,6244,6245,6246,6247,6248,6249,6250,6251,6252,6253,6254,6255,6256,6257,6258,6259,6260,6261,6262,6263,6264,6265,6266,6267,6268,6269,6270,6271,6272,6273,6274,6275,6276,6277,6278,6279,6280,6281,6282,6283,6284,6285,6286,6287,6288,6289,6290,6291,6292,6293,6294,6295,6296,6297,6298,6299,6300,6301,6302,6303,6304,6305,6306,6307,6308,6309,6310,6311,6312,6313,6314,6315,6316,6317,6318,6319,6320,6321,6322,6323,6324,6325,6326,6327,6328,6329,6330,6331,6332,6333,6334,6335,6336,6337,6338,6339,6340,6341,6342,6343,6344,6345,6346,6347,6348,6349,6350,6351,6352,6353,6354,6355,6356,6357,6358,6359,6360,6361,6362,6363,6364,6365,6366,6367,6368,6369,6370,6371,6372,6373,6374,6375,6376,6377,6378,6379,6380,6381,6382,6383,6384,6385,6386,6387,6388,6389,6390,6391,6392,6393,6394,6395,6396,6397,6398,6399,6400,6401,6402,6403,6404,6405,6406,6407,6408,6409,6410,6411,6412,6413,6414,6415,6416,6417,6418,6419,6420,6421,6422,6423,6424,6425,6426,6427,6428,6429,6430,6431,6432,6433,6434,6435,6436,6437,6438,6439};
 constexpr int kPatchGainIndex=0;
@@ -4775,13 +4780,13 @@ inline void declareParameters(mpc::Plugin& plugin) {
     plugin.addParam(mpc::floatParam("effects.chorusSecondaryMix","Chorus Secondary Mix",0.0,100.0,0,"%",0,1));
     plugin.addParam(mpc::floatParam("effects.chorusBalance","Chorus Balance",-100.0,100.0,0,"%",0,1));
     plugin.addParam(mpc::logParam("effects.chorusCrossoverHz","Chorus Crossover Hz",20.0,20000.0,1000,"Hz",0));
-    plugin.addParam(mpc::intParam("effects.phaserStages","Phaser Stages",1.0,6.0,4,""));
-    plugin.addParam(mpc::floatParam("effects.phaserMix","Phaser Mix",0.0,100.0,0,"%",0,1));
-    plugin.addParam(mpc::logParam("effects.phaserRateHz","Phaser Rate Hz",0.01,20.0,0.3,"Hz",2));
-    plugin.addParam(mpc::floatParam("effects.phaserDepth","Phaser Depth",0.0,100.0,80.0,"%",0,1));
-    plugin.addParam(mpc::logParam("effects.phaserFrequencyHz","Phaser Frequency Hz",20.0,18000.0,1000,"Hz",0));
-    plugin.addParam(mpc::floatParam("effects.phaserFeedback","Phaser Feedback",-95.0,95.0,0,"%",0,1));
-    plugin.addParam(mpc::floatParam("effects.phaserSpread","Phaser Spread",0.0,100.0,100,"%",0,1));
+    plugin.addParam(mpc::intParam("effects.phaserStages","Phaser Stages",0,5,3,""));
+    plugin.addParam(mpc::intParam("effects.phaserMix","Phaser Mix",0,127,0,""));
+    plugin.addParam(mpc::intParam("effects.phaserRateHz","Phaser Rate Hz",0,127,57,""));
+    plugin.addParam(mpc::intParam("effects.phaserDepth","Phaser Depth",0,127,102,""));
+    plugin.addParam(mpc::intParam("effects.phaserFrequencyHz","Phaser Frequency Hz",0,127,72,""));
+    plugin.addParam(mpc::intParam("effects.phaserFeedback","Phaser Feedback",0,127,64,""));
+    plugin.addParam(mpc::intParam("effects.phaserSpread","Phaser Spread",0,127,127,""));
     plugin.addParam(mpc::intParam("effects.characterType","Character Type",0.0,8.0,0,""));
     plugin.addParam(mpc::floatParam("effects.characterAmount","Character Amount",0.0,100.0,0,"%",0,1));
     plugin.addParam(mpc::logParam("effects.characterTuneHz","Character Tune Hz",20.0,1000.0,100,"Hz",0));
@@ -7269,13 +7274,6 @@ template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.effects.chorusSecondaryMix=static_cast<std::decay_t<decltype(patch.effects.chorusSecondaryMix)>>(read(4231)*0.01);
     patch.effects.chorusBalance=static_cast<std::decay_t<decltype(patch.effects.chorusBalance)>>(read(4232)*0.01);
     patch.effects.chorusCrossoverHz=static_cast<std::decay_t<decltype(patch.effects.chorusCrossoverHz)>>(read(4233)*1);
-    patch.effects.phaserStages=static_cast<std::decay_t<decltype(patch.effects.phaserStages)>>(read(4234)*1);
-    patch.effects.phaserMix=static_cast<std::decay_t<decltype(patch.effects.phaserMix)>>(read(4235)*0.01);
-    patch.effects.phaserRateHz=static_cast<std::decay_t<decltype(patch.effects.phaserRateHz)>>(read(4236)*1);
-    patch.effects.phaserDepth=static_cast<std::decay_t<decltype(patch.effects.phaserDepth)>>(read(4237)*0.01);
-    patch.effects.phaserFrequencyHz=static_cast<std::decay_t<decltype(patch.effects.phaserFrequencyHz)>>(read(4238)*1);
-    patch.effects.phaserFeedback=static_cast<std::decay_t<decltype(patch.effects.phaserFeedback)>>(read(4239)*0.01);
-    patch.effects.phaserSpread=static_cast<std::decay_t<decltype(patch.effects.phaserSpread)>>(read(4240)*0.01);
     patch.effects.characterType=static_cast<std::decay_t<decltype(patch.effects.characterType)>>(read(4241)*1);
     patch.effects.characterAmount=static_cast<std::decay_t<decltype(patch.effects.characterAmount)>>(read(4242)*0.01);
     patch.effects.characterTuneHz=static_cast<std::decay_t<decltype(patch.effects.characterTuneHz)>>(read(4243)*1);
@@ -8029,6 +8027,13 @@ template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     virion::ti2::setEnvelopeParameter(patch,false,1,unsigned(read(191)));
     virion::ti2::setEnvelopeParameter(patch,false,2,unsigned(read(192)));
     virion::ti2::setEnvelopeParameter(patch,false,4,unsigned(read(193)));
+    virion::ti2_phaser::setParameter(patch,6,unsigned(read(4234)));
+    virion::ti2_phaser::setParameter(patch,4,unsigned(read(4235)));
+    virion::ti2_phaser::setParameter(patch,3,unsigned(read(4236)));
+    virion::ti2_phaser::setParameter(patch,1,unsigned(read(4237)));
+    virion::ti2_phaser::setParameter(patch,0,unsigned(read(4238)));
+    virion::ti2_phaser::setParameter(patch,5,unsigned(read(4239)));
+    virion::ti2_phaser::setParameter(patch,2,unsigned(read(4240)));
     virion::ti2::setEnvelopeParameter(patch,true,3,patch.ti2AmplitudeControls[3]);
     virion::ti2::setEnvelopeParameter(patch,false,3,patch.filterEnvelopeSlope);
     virion::ti2::setAmplitudeVelocityParameter(patch,unsigned(read(16)));
@@ -12274,13 +12279,13 @@ inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     values[4231]=float(double(patch.effects.chorusSecondaryMix)/0.01);
     values[4232]=float(double(patch.effects.chorusBalance)/0.01);
     values[4233]=float(double(patch.effects.chorusCrossoverHz)/1);
-    values[4234]=float(double(patch.effects.phaserStages)/1);
-    values[4235]=float(double(patch.effects.phaserMix)/0.01);
-    values[4236]=float(double(patch.effects.phaserRateHz)/1);
-    values[4237]=float(double(patch.effects.phaserDepth)/0.01);
-    values[4238]=float(double(patch.effects.phaserFrequencyHz)/1);
-    values[4239]=float(double(patch.effects.phaserFeedback)/0.01);
-    values[4240]=float(double(patch.effects.phaserSpread)/0.01);
+    values[4234]=float(virion::ti2_phaser::parameter(patch.effects,6));
+    values[4235]=float(virion::ti2_phaser::parameter(patch.effects,4));
+    values[4236]=float(virion::ti2_phaser::parameter(patch.effects,3));
+    values[4237]=float(virion::ti2_phaser::parameter(patch.effects,1));
+    values[4238]=float(virion::ti2_phaser::parameter(patch.effects,0));
+    values[4239]=float(virion::ti2_phaser::parameter(patch.effects,5));
+    values[4240]=float(virion::ti2_phaser::parameter(patch.effects,2));
     values[4241]=float(double(patch.effects.characterType)/1);
     values[4242]=float(double(patch.effects.characterAmount)/0.01);
     values[4243]=float(double(patch.effects.characterTuneHz)/1);

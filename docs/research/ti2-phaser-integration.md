@@ -1,5 +1,26 @@
 # TI2 Phaser integration
 
+## Native-control follow-up
+
+The current control/admission behavior supersedes the resource-absent
+compatibility policy recorded below. Existing MPC Phaser editors use original
+raw212–218, including the full 0–127 frequency axis and stages0–5; Desktop Mix
+uses raw213. Legacy physical carriers no longer determine authored native
+coordinates. Old normalized Phaser automation needs remapping.
+
+A selected native wet processor or possible Mix receiver now requires its
+private v2 resource, 48 kHz engine rate and supported topology. Engine admission
+rejects missing resources or incompatible profiles atomically. Fresh dry native
+Phaser without a Mix route remains usable without this resource. The ordinary
+effects path cannot substitute the legacy processor for native Phaser metadata.
+Helper voice-bank provisioning copies the immutable tables to satisfy the same
+admission contract without copying the main effect history.
+
+Original allocation/reset scheduling and fractional matrix automation remain
+unqualified. This follow-up does not establish complete TI2 sonic equivalence.
+
+## Earlier integration evidence
+
 Virion connects the recovered Phaser word processor, coefficient/control
 tables and stereo scheduling to its normal shared effects bus. Hardware
 qualification remains open. The prerequisite DSP Lab revision
