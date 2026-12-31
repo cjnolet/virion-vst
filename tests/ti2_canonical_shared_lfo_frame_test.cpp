@@ -1,0 +1,20 @@
+#include "virion/ti2_canonical_shared_lfo_frame.hpp"
+#include "virion/ti2_canonical_cb4.hpp"
+#include "virion/ti2_canonical_ordinary_controls.hpp"
+#include "allocation_probe.hpp"
+#include <cassert>
+#include <iostream>
+#include <map>
+namespace o=virion::ti2::canonical_shared_lfo_frame;
+struct Fixture{std::map<unsigned,o::Word> words;mutable unsigned reads=0;unsigned failRead=0;void put(o::Space s,unsigned at,o::Word value){words[*virion::ti2::canonical_bus::key(s,at)]=value;}std::optional<o::Word>operator()(o::Space s,unsigned at)const noexcept{++reads;if(failRead&&reads==failRead)return {};const auto key=virion::ti2::canonical_bus::key(s,at);if(!key)return {};const auto it=words.find(*key);return it==words.end()?std::optional<o::Word>(0):std::optional<o::Word>(it->second);}};
+struct Calls{template<class Read,class Writes>bool operator()(unsigned entry,o::Registers&r,const Read&read,Writes&w,const o::ReturnStack*stack)const noexcept{return entry==0xcb4&&virion::ti2::canonical_cb4::process(r,read,w,virion::ti2::canonical_ordinary_controls::ReceiverCalls{},stack)==virion::ti2::canonical_cb4::Status::applied;}};
+static o::Registers state(){o::Registers r;r.m.fill(0xffffff);r.r[3]=0x76000;r.y1=0x123456;return r;}
+static bool same(const o::Registers&a,const o::Registers&b){return a.r==b.r&&a.m==b.m&&a.n==b.n&&a.x0==b.x0&&a.x1==b.x1&&a.y0==b.y0&&a.y1==b.y1&&a.a==b.a&&a.b==b.b;}
+static void setup(Fixture&f,unsigned wave){const auto x=o::Space::x,y=o::Space::y;f.put(x,0x1f76,0x70000);f.put(x,0x76000,0x1ef2);f.put(y,0x48468,0x70000);f.put(y,0x16,1);f.put(y,0x28,6);f.put(y,0x29,6);f.put(x,0x1f74,0x100000);f.put(x,0x1f3b,0x30000);f.put(x,0x4c000,0x400000);f.put(x,0xb54,1);f.put(x,0x700b1,0x50000);f.put(y,0x7021a,1);f.put(x,0x49951,1);f.put(x,0x49953,0x70000);f.put(x,0x49954,0x47b54);f.put(x,0x49956,0x123456);f.put(x,0x47b54,0x519b5);
+ for(unsigned lane=0;lane<3;++lane){const unsigned slot=0x70000-0x27+8*lane,slotY=0x70169-0x27+8*lane;f.put(x,slot,0x100000);f.put(x,slot+1,int(wave));f.put(x,slot+5,0x10000);f.put(x,slot+6,0x7f0000);f.put(x,slot+7,0x100000);f.put(y,slotY,0x400000);f.put(y,slotY+6,0x10000);f.put(y,slotY+7,0x200000);}}
+int main(){using Journal=virion::ti2::program_context::Journal;const auto initial=state();o::ReturnStack stack;stack.size=1;stack.top[0]=0x1ef2;Fixture f;Journal w;
+ for(unsigned wave:{0x334u,0x4f4ebu,0x4f51au,0x4f525u,0x4f549u,0x4f55cu,0x4f579u}){f.words.clear();setup(f,wave);auto r=initial;w.clear();allocation_probe::allocations=0;allocation_probe::trackAllocations=true;const auto result=o::process(0,r,f,w,Calls{},&stack,0x13579);allocation_probe::trackAllocations=false;if(!result){std::cerr<<"native wave="<<std::hex<<wave<<" status="<<unsigned(result.status)<<" endpoint="<<result.endpoint<<'\n';return 1;}assert(!allocation_probe::allocations&&result.nextEntry==0x1ef2&&r.r[3]==0x76001&&r.y1==0x40000&&w.latest(0x47b53)==0x123456);}
+ f.words.clear();setup(f,0x4f549);auto r=initial;w.clear();f.reads=0;assert(o::process(0,r,f,w,Calls{},&stack,0x13579));const auto count=f.reads;for(unsigned fail:{1u,count}){r=initial;w.clear();f.reads=0;f.failRead=fail;assert(!o::process(0,r,f,w,Calls{},&stack,0x13579)&&same(r,initial)&&!w.size());}f.failRead=0;
+ r=initial;w.clear();assert(!o::process(0,r,f,w)&&same(r,initial)&&!w.size());dsp_lab::runtime::FixedWriteJournal<o::Word,unsigned,1>full;assert(full.stage(7,9));r=initial;const auto capacity=o::process(0,r,f,full,Calls{},&stack,0x13579);assert(capacity.status==o::Status::capacity&&same(r,initial)&&full.size()==1);
+ f.put(o::Space::x,0x70111,0x10000);f.put(o::Space::y,0x7027f,1);r=initial;w.clear();const auto external=o::process(0,r,f,w,Calls{},&stack,0x13579);assert(!external&&external.excludedExternalInput&&same(r,initial)&&!w.size());for(unsigned mode:{0x400u,0x800u,0x2000u,0x4000u,0x20000u,0x100000u,0x200000u,0x1000000u}){r=initial;assert(o::process(mode,r,f,w,Calls{},&stack,0x13579).status==o::Status::invalidInput&&same(r,initial)&&!w.size());}std::cout<<"PASS fused sharedLFO all7waves/noalloc, real CB4, exact known Y1/R5, missing/late/capacity/actual-mode rollback and explicit external-input exclusion\n";
+}

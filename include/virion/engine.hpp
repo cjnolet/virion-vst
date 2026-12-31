@@ -41,6 +41,7 @@
 #include "ti2_compiled_source.hpp"
 #include "ti2_word_output_runtime.hpp"
 #include "ti2_engine_word_output_pending.hpp"
+#include "ti2_canonical_threaded_fx_graph.hpp"
 #include <cstring>
 #include <memory>
 #include <new>
@@ -1315,6 +1316,28 @@ public:
             ti2::canonical_primary::WordContext{input.m,input.n[6]},canonical,pending,next.source);
         if(source!=Source::applied)return source==Source::missingWord?Status::missingWord:source==Source::capacity?Status::capacity:source==Source::invalidAddress?Status::invalidAddress:source==Source::invalidInput?Status::invalidInput:Status::vectorUnavailable;
         writes=pending;result=next;return Status::applied;
+    }
+    // Explicit native FX graph call on the caller's retained canonical bank.
+    // Actual entry stack, loop address and arithmetic mode come from its frame
+    // owner. No host geometry, control defaults or resource state is inferred.
+    template<class Read,class Writes,class Calls>
+    ti2::canonical_threaded_fx_graph::Result processTI2CanonicalFXGraph(
+            unsigned entry,unsigned continuation,unsigned actualArithmeticModeWord,
+            ti2::canonical_registers::State& context,const Read& read,Writes& writes,Calls& calls,
+            const ti2::canonical_registers::ReturnStack* actualEntryStack,
+            std::optional<unsigned> actualEntryLoopAddress,unsigned maximumNodes=1024)const noexcept {
+        return ti2::canonical_threaded_fx_graph::processGraph(entry,continuation,actualArithmeticModeWord,
+            context,read,writes,calls,actualEntryStack,actualEntryLoopAddress,maximumNodes);
+    }
+    template<class Read,class Writes>
+    ti2::canonical_threaded_fx_graph::Result processTI2CanonicalFXGraph(
+            unsigned entry,unsigned continuation,unsigned actualArithmeticModeWord,
+            ti2::canonical_registers::State& context,const Read& read,Writes& writes,
+            const ti2::canonical_registers::ReturnStack* actualEntryStack,
+            std::optional<unsigned> actualEntryLoopAddress,unsigned maximumNodes=1024)const noexcept {
+        ti2::canonical_threaded_fx_graph::NativeReceiverCalls calls;
+        return processTI2CanonicalFXGraph(entry,continuation,actualArithmeticModeWord,
+            context,read,writes,calls,actualEntryStack,actualEntryLoopAddress,maximumNodes);
     }
     // Native supervisor work call, voice graph and ring-meter return. Each
     // successful stage is published to the same caller-owned canonical bank.

@@ -30,10 +30,14 @@ signed24 interpolation, retained-state non-restoring raw56 division and checked
 bit-reversed address stepping used by the TI2 word processors and waveform FFT.
 It also includes full DSP56300 R/N/M address composition, including actual
 reverse-carry, single-correction and multiple-mask policies, at immutable commit
-`2e35916d3851c3bec6376e650f4eb9b99b56c6a6`. The pin also provides
+`6250403bde67f4715bdb65bd2812be23cd615b2d`. The pin also provides
 plain-RAM `LatestWriteJournal` transactions for the canonical voice graph
 audio stage and `IndexedWriteJournal` lookup for the complete ordered
-receiver/queue event stream. These are build-time
+receiver/queue event stream. This revision retains the preceding journal
+implementation byte-for-byte while adding the maintained pure raw56
+accumulator classification, explicit-status arithmetic and variable-shift
+conditions required by the native shared-LFO frame. Complete copied status
+words remain distinct from those pure conditions. These are build-time
 header dependencies. The consumer still owns coefficient tables, topology,
 control mappings and original state/cadence qualification. Installing an older
 DSP Lab revision cannot build those processors; use the full pinned revision.

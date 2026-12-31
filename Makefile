@@ -34,7 +34,7 @@ all test: build/ti2-oscillator-volume-modulation-test build/ti2-room-reverb-test
 dsp_lab_empty :=
 dsp_lab_space := $(dsp_lab_empty) $(dsp_lab_empty)
 dsp_lab_dependency_dir := $(subst $(dsp_lab_space),\$(dsp_lab_space),$(DSP_LAB_INCLUDE))/dsp_lab
-DSP_LAB_RUNTIME_HEADERS := words.hpp runtime_integer.hpp runtime_clock.hpp runtime_addressing.hpp runtime_memory.hpp runtime_division.hpp runtime.hpp runtime_delay.hpp runtime_dynamics.hpp runtime_fft.hpp runtime_filters.hpp runtime_fixed_filters.hpp runtime_fixed_interpolation.hpp runtime_limiter.hpp runtime_smoothing.hpp
+DSP_LAB_RUNTIME_HEADERS := words.hpp runtime_integer.hpp runtime_clock.hpp runtime_addressing.hpp runtime_memory.hpp runtime_accumulator_flags.hpp runtime_division.hpp runtime.hpp runtime_delay.hpp runtime_dynamics.hpp runtime_fft.hpp runtime_filters.hpp runtime_fixed_filters.hpp runtime_fixed_interpolation.hpp runtime_limiter.hpp runtime_smoothing.hpp
 HEADERS := $(wildcard include/virion/*.hpp) $(addprefix $(dsp_lab_dependency_dir)/,$(DSP_LAB_RUNTIME_HEADERS))
 # Original-behavior components stay in the ordinary native regression gate.
 # Firmware/interpreter qualification is a separate, private-resource cohort.
@@ -47,6 +47,8 @@ TI2_COMPLETION_SOURCES += tests/ti2_canonical_program_supervisor_test.cpp tests/
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_fixed_filter_nodes_test.cpp tests/ti2_canonical_filter_coefficient_nodes_test.cpp tests/ti2_canonical_fixed_character_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_graph_nodes_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_postmix_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_shared_lfo_frame_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_eq_phaser_frame_test.cpp tests/ti2_canonical_reverb_frame_test.cpp tests/ti2_canonical_threaded_fx_graph_test.cpp
 TI2_COMPLETION_BINS := $(patsubst tests/%_test.cpp,build/%-test,$(TI2_COMPLETION_SOURCES))
 .PHONY: ti2-completion-test
 all: $(TI2_COMPLETION_BINS)
