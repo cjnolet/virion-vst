@@ -63,14 +63,34 @@ int main(int argc,char**argv){auto engine=std::make_unique<virion::Engine>();try
   const auto codeNative=[&](unsigned address)->std::optional<int>{if(address>=0xc0000)return {};return address>=0x20000?expectedX[address]:expectedP[address];};
   const auto authentic=[&](unsigned address)->std::optional<int>{if(address>=initialX.size())return {};return initialX[address];};
   for(unsigned graph=controlPhase?0:2;graph<(controlPhase?2u:3u);++graph){
+#ifdef VIRION_COMPILED_FX_PROGRAM_FRAME
+   if(graph==1)continue;
+   // Author the actual supervisor inputs on both independent banks. Native
+   // results never repair the original retained constructor/graph state.
+   const auto author=[&](g::Space area,unsigned at,int value){if(area==g::Space::x||at>=0x20000)expectedX.at(at)=value;else expectedY.at(at)=value;put(area==g::Space::x?MemArea_X:MemArea_Y,at,value);};
+   const auto x=[&](unsigned at,int value){author(g::Space::x,at,value);};
+   const auto y=[&](unsigned at,int value){author(g::Space::y,at,value);};
+   x(0x54147,test&8?1:0);x(0x1f3b,std::array<int,4>{{0x10000,0x40000,0x50000,-1}}[test%4]);y(0x53eba,test&2?1:0);
+   for(unsigned at=0x1f72;at<=0x1f75;++at)x(at,word());for(unsigned at:std::array<unsigned,4>{{0x53eb7,0x53eb8,0x53ec0,0x53ec4}})y(at,word());
+   x(0x1f6e,word());x(0x1f6d,test&4?1:0);x(0x5412d,int(test*77));y(0x16,1);y(0x29,int(test%64));y(0x48,6);
+   x(0x1f4f,word());x(0x55c5e,word());x(0x53c5d,0);x(0x1f55,word());x(0x1f57,word());x(0x548de,int(test*43));
+   for(unsigned retainedFrame=0;retainedFrame<4;++retainedFrame){
+#endif
    constexpr std::array<unsigned,3> continuations{{0xe1e,0xf60,0xe85}};const unsigned continuation=continuations[graph];
    virion::ti2::canonical_fx_code::Bindings bindings;unsigned fxEntry=0;virion::ti2::program_context::Journal frame;
    const auto admitted=engine->prepareTI2CanonicalFXBindings(*plan,graph,continuation,readNative,codeNative,authentic,frame,bindings,fxEntry);
    if(!admitted||bindings.size()!=1){std::cerr<<"admission test="<<test<<" graph="<<graph<<" status="<<unsigned(admitted.status)<<" endpoint="<<std::hex<<admitted.endpoint<<" entry="<<fxEntry<<" owner="<<expectedX[0x54132]<<" identity="<<expectedX[0x1f3a]<<" nodes="<<std::dec<<plan->graphs[graph].nodeCount<<"\n";for(unsigned j=0;j<plan->graphs[graph].nodeCount;++j){const auto& n=plan->graphs[graph].nodes[j];std::cerr<<std::hex<<"node desc="<<n.descriptor<<" ctor="<<n.constructor<<" record="<<n.record<<" args="<<n.arguments<<" count="<<n.count<<" runtime="<<n.runtime<<" stop="<<n.stop<<"\n";}if(admitted.endpoint<0xc0000)std::cerr<<"actual code="<<codeNative(admitted.endpoint).value_or(0)<<" source first="<<authentic(gainSpec->source).value_or(0)<<"\n";throw std::runtime_error("compiled FX admission");}
    auto fx=native;fx.r[3]=plan->graphs[graph].nodes[0].arguments;fx.r[5]=fxEntry;
    virion::ti2::canonical_registers::ReturnStack stack;stack.size=1;stack.top[0]=0x1ef2;
+#ifdef VIRION_COMPILED_FX_PROGRAM_FRAME
+   fx.r[7]=0x4a800+test;
+   const auto frameEntry=graph==0?virion::ti2::canonical_program_fx::Entry::controlE04:virion::ti2::canonical_program_fx::Entry::audioE65;
+   const auto processed=engine->processTI2CanonicalProgramFX(frameEntry,*plan,0,fx,readNative,codeNative,authentic,frame,&stack,0x13579,1);
+   if(!processed){std::cerr<<"frame native test="<<test<<" graph="<<graph<<" frame="<<retainedFrame<<" status="<<unsigned(processed.status)<<" endpoint="<<std::hex<<processed.endpoint<<'\n';throw std::runtime_error("compiled FX program frame");}
+#else
    const auto processed=engine->processTI2CanonicalFXGraph(fxEntry,continuation,0,fx,readNative,frame,&stack,0x13579,1,&bindings);
    if(!processed||processed.nodes!=1)throw std::runtime_error("compiled FX processing");
+#endif
    for(std::size_t i=0;i<frame.size();++i){const auto& e=*frame.at(i);const unsigned area=e.address>>24,address=e.address&0xffffffu;if(area==2)expectedP.at(address)=e.value;else if(area==1)expectedY.at(address)=e.value;else expectedX.at(address)=e.value;}
    // Independent reference RAM retains the actual constructor output. Only
    // authored entry registers/trampoline are set; no native result is copied.
@@ -78,17 +98,31 @@ int main(int argc,char**argv){auto engine=std::make_unique<virion::Engine>();try
    wr(Reg_SR,0);wr(Reg_SP,0);if(!dsp.writeReg(Reg_SC,TReg5(0)))throw std::runtime_error("SC width");wr(Reg_LA,0x13579);wr(Reg_LC,0x17);
    for(unsigned i=0;i<8;++i){wr(EReg(Reg_R0+i),actualEntry.r[i]);wr(EReg(Reg_N0+i),actualEntry.n[i]);wr(EReg(Reg_M0+i),actualEntry.m[i]);}
    wr(Reg_X0,unsigned(actualEntry.x0));wr(Reg_X1,unsigned(actualEntry.x1));wr(Reg_Y0,unsigned(actualEntry.y0));wr(Reg_Y1,unsigned(actualEntry.y1));dsp.writeReg(Reg_A,TReg56(std::uint64_t(actualEntry.a)&0xffffffffffffffULL));dsp.writeReg(Reg_B,TReg56(std::uint64_t(actualEntry.b)&0xffffffffffffffULL));
-   dsp.memWriteP(0x1ef0,0xbf080);dsp.memWriteP(0x1ef1,fxEntry);expectedP[0x1ef0]=0xbf080;expectedP[0x1ef1]=int(fxEntry);
-   dsp.setPC(0x1ef0);unsigned fxSteps=0;while(unsigned(dsp.getPC().var)!=continuation&&fxSteps++<1000)dsp.execInterpreter();
-   TReg5 sc;if(unsigned(dsp.getPC().var)!=continuation||!dsp.readReg(Reg_SC,sc)||sc.var!=1||reg(Reg_LA)!=0x13579||reg(Reg_LC)!=0x17||dsp.hasPendingInterrupts())throw std::runtime_error("compiled FX reference boundary");
+#ifdef VIRION_COMPILED_FX_PROGRAM_FRAME
+   actualEntry.r[7]=0x4a800+test;wr(Reg_R7,actualEntry.r[7]);
+   const unsigned originalEntry=unsigned(frameEntry),originalStop=0x1ef2,originalDepth=0;
+#else
+   const unsigned originalEntry=fxEntry,originalStop=continuation,originalDepth=1;
+#endif
+   dsp.memWriteP(0x1ef0,0xbf080);dsp.memWriteP(0x1ef1,originalEntry);expectedP[0x1ef0]=0xbf080;expectedP[0x1ef1]=int(originalEntry);
+   dsp.setPC(0x1ef0);unsigned fxSteps=0;while(unsigned(dsp.getPC().var)!=originalStop&&fxSteps++<10000)dsp.execInterpreter();
+   TReg5 sc;if(unsigned(dsp.getPC().var)!=originalStop||!dsp.readReg(Reg_SC,sc)||sc.var!=originalDepth||reg(Reg_LA)!=0x13579||reg(Reg_LC)!=0x17||dsp.hasPendingInterrupts())throw std::runtime_error("compiled FX reference boundary");
    for(unsigned address=0;address<expectedX.size();++address)check(MemArea_X,address,expectedX[address]);for(unsigned address=0;address<expectedY.size();++address){check(MemArea_Y,address,expectedY[address]);check(MemArea_P,address,expectedP[address]);}
    for(unsigned i=0;i<8;++i){const std::array<unsigned,3> predicted{{fx.r[i],fx.n[i],fx.m[i]}},actual{{reg(EReg(Reg_R0+i)),reg(EReg(Reg_N0+i)),reg(EReg(Reg_M0+i))}};for(unsigned j=0;j<3;++j){++checks;if(predicted[j]!=actual[j])throw std::runtime_error("compiled FX address register");}}
    const std::array<int,4> data{{fx.x0,fx.x1,fx.y0,fx.y1}};for(unsigned i=0;i<4;++i){++checks;if(data[i]!=b::stored(reg(EReg(Reg_X0+i))))throw std::runtime_error("compiled FX data register");}
    for(unsigned i=0;i<2;++i){++checks;dsp.readReg(i?Reg_B:Reg_A,wide);if(dsp_lab::sign_extend(wide.var,56)!=(i?fx.b:fx.a))throw std::runtime_error("compiled FX accumulator");}
    ++preparedGraphs[graph];++fxVisits;
+#ifdef VIRION_COMPILED_FX_PROGRAM_FRAME
+   }
+#endif
   }
   ++scenarios;
  }
- if(!hotStores||!cacheMissCases||!fxVisits||!preparedGraphs[0]||!preparedGraphs[1]||!preparedGraphs[2])throw std::runtime_error("missing construction/FX controls");
+ if(!hotStores||!cacheMissCases||!fxVisits||!preparedGraphs[0]||!preparedGraphs[2])throw std::runtime_error("missing construction/FX controls");
+#ifdef VIRION_COMPILED_FX_PROGRAM_FRAME
+ std::cout<<"PROGRAM_FRAME E04/E65 prefix/geometry/compiled FX/cost/RTS, four retained frames per constructed graph; ";
+#else
+ if(!preparedGraphs[1])throw std::runtime_error("missing work graph role");
+#endif
  std::cout<<"PASS real5513D/55177 construction/native manifest admission/real native gain fullP/X/Y/allregisters construction_calls="<<scenarios<<" fx_visits="<<fxVisits<<" checks="<<checks<<" code_stores="<<hotStores<<" no_cache_cases="<<cacheMissCases<<" prepared_graphs="<<preparedGraphs[0]<<","<<preparedGraphs[1]<<","<<preparedGraphs[2]<<" max_error=0\n";
 }catch(const std::exception&error){std::cerr<<error.what()<<'\n';return 1;}}

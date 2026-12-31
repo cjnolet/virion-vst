@@ -44,6 +44,7 @@
 #include "ti2_canonical_threaded_fx_graph.hpp"
 #include "ti2_canonical_graph_construction.hpp"
 #include "ti2_canonical_compiled_fx.hpp"
+#include "ti2_canonical_program_fx.hpp"
 #include <cstring>
 #include <memory>
 #include <new>
@@ -1341,6 +1342,18 @@ public:
             const Read& read,const ReadCode& code,const ReadOriginal& authentic,
             const Writes& writes,ti2::canonical_fx_code::Bindings& bindings,unsigned& entry)const noexcept {
         return ti2::canonical_compiled_fx::prepare(plan,graph,continuation,read,code,authentic,writes,bindings,entry);
+    }
+    // Native control/audio supervisor body with per-visit manifest/code
+    // admission, actual prefix/geometry, threaded FX and cost/return stores.
+    template<class Read,class ReadCode,class ReadOriginal,class Writes>
+    ti2::canonical_program_fx::Result processTI2CanonicalProgramFX(
+            ti2::canonical_program_fx::Entry entry,const ti2::canonical_graph_construction::Plan& plan,
+            unsigned actualArithmeticModeWord,ti2::canonical_registers::State& context,
+            const Read& read,const ReadCode& code,const ReadOriginal& authentic,Writes& writes,
+            const ti2::canonical_registers::ReturnStack* actualEntryStack,
+            std::optional<unsigned> actualEntryLoopAddress,unsigned maximumNodes=1024)const noexcept {
+        return ti2::canonical_program_fx::process(entry,plan,actualArithmeticModeWord,context,
+            read,code,authentic,writes,actualEntryStack,actualEntryLoopAddress,maximumNodes);
     }
     // Explicit native FX graph call on the caller's retained canonical bank.
     // Actual entry stack, loop address and arithmetic mode come from its frame

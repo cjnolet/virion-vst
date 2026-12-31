@@ -44,8 +44,11 @@ firmware comparisons establish DSP arithmetic and real copied-code behavior.
 The private original probe executes complete5513D/55177 construction calls
 with actual allocation, emission, relocation and shrink. It then admits and
 processes each constructed gain graph through the public Engine methods.
-Native RAM remains independent throughout; original results are never copied
-to repair it. Entry registers and trampoline are explicitly authored on both
+Each scenario starts from its declared original entry fixture. Native RAM then
+evolves independently through construction and its subsequent graph visits;
+original results are never copied to repair it within that scenario. This does
+not assert retention across separately initialized construction scenarios.
+Entry registers and trampoline are explicitly authored on both
 sides after the complete constructor register comparison.
 
 The cohort varies control/audio graph roles, original code-cache placement and

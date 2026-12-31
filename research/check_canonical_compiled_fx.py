@@ -16,6 +16,7 @@ def main():
     for name in ('firmware', 'original-source', 'original-build', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--ubsan', action='store_true')
+    parser.add_argument('--program-frame', action='store_true', help='Join original E04/E65 supervisor prefix and return around the compiled native FX graph')
     parser.add_argument('--force-interpreter', action='store_true', help='Use the qualified matching FORCE_INTERPRETER archives')
     args = parser.parse_args()
     if args.output.exists():
@@ -36,9 +37,13 @@ def main():
         'tests/ti2_canonical_compiled_fx_test.cpp',
         'research/check_canonical_compiled_fx.py')]
     frozen += [p for p in sorted((root / 'include/virion').glob('*.hpp')) if p not in frozen]
+    frozen += [root / 'tests/ti2_canonical_program_fx_test.cpp']
     before = {str(p.relative_to(root)): sha256(p) for p in frozen}
     report = dict(scope='Uncut P5513D/P55177 allocation/emission/relocation/shrink then native compiled-manifest gain processing, all three graph roles, actual aliases/code-cache placement/misses; not full MAIN/preset/stream playback',
                   source_sha256=before, runs=[], ubsan=args.ubsan)
+    report['program_frame'] = args.program_frame
+    if args.program_frame:
+        report['scope'] = 'Uncut5513D/55177 construction then original E04/E65 supervisor prefix/geometry, compiled native gain and cost/RTS; four retained frames per constructed control/audio graph, independent full P/X/Y; not complete MAIN/preset/stream playback'
     try:
         with audio_workspace() as scratch:
             from extract_effect_presets import extract
@@ -79,6 +84,8 @@ def main():
                      '-isystem', '/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1']
             if args.force_interpreter: flags += ['-DDSP56K_FORCE_INTERPRETER']
             flags += ['-O1', '-fsanitize=undefined', '-fno-sanitize-recover=all'] if args.ubsan else ['-O2']
+            if args.program_frame: flags += ['-DVIRION_COMPILED_FX_PROGRAM_FRAME']
+            native_test = 'ti2_canonical_program_fx' if args.program_frame else 'ti2_canonical_compiled_fx'
             original, native = scratch / 'original', scratch / 'native'
             commands = [
                 ('original-build', ['c++', *flags, '-DDSP56300_DEBUGGER=0', '-DASMJIT_STATIC',
@@ -86,7 +93,7 @@ def main():
                                     root / 'comparison/reference/canonical_compiled_fx_check.cpp',
                                     *libraries, '-lpthread', '-o', original]),
                 ('original', [original, seed, bindings]),
-                ('native-build', ['c++', *flags, root / 'tests/ti2_canonical_compiled_fx_test.cpp',
+                ('native-build', ['c++', *flags, root / ('tests/' + native_test + '_test.cpp'),
                                   root / 'tests/allocation_probe.cpp', '-o', native]),
                 ('native', [native, bindings])]
             for name, command in commands:

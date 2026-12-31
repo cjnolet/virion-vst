@@ -16,6 +16,12 @@ the wider classic FX graph has its separate copied-code comparison cohort.
 These callable components still need ordinary playback activation, complete
 program/event/code-epoch ownership and the selected modern MAIN bodies.
 
+The [native program FX call](ti2-native-program-fx.md) additionally joins the
+actual E04/E65 supervisor prefix, geometry and cost/return around an admitted
+graph, with executable and manifest checks on every visit. This closes those
+specific control/audio call boundaries; it does not supply the full DE0
+supervisor, selected modern MAIN processing or ordinary MIDI-to-output activation.
+
 The [native voice graph caller](ti2-native-voice-graph.md) now joins primary
 source, OSC3, control/filter/output passes and actual graph return. Its initial
 4,096-visit independent-memory cohort passes 47,777,376 exact tracked-word
