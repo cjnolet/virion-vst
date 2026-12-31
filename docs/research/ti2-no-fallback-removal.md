@@ -155,3 +155,19 @@ at explicitly observed terminal indirect handlers. It remains a callable
 canonical component; the normal Engine does not yet produce every required
 original entry/return context or automatically select this composition.
 No engine-wide fallback completion or ordinary audio parity is claimed.
+
+
+## Joined per-voice control producer
+
+The [native envelope/LFO/matrix producer](ti2-native-voice-controls.md) now
+executes the complete control source-word sequence and is bound through
+`Engine::serviceTI2CanonicalVoiceControls` to the existing canonical source
+resources. Independent retained native memory matched the uncut firmware in
+3,456 visits and 22,407,044 exact tracked-memory/source checks, including
+coherent geometry and fourteen live destinations, under optimized and UBSan
+builds. Existing LFO compatibility and the full native suite also passed.
+
+This adds an executing canonical Engine endpoint; it does not switch ordinary
+streaming to the canonical renderer. Startup/note/oscillator/cache/quality
+scheduling, retained graphs, audio-chain sequencing and MAIN effects remain
+necessary. Complete removal of production fallbacks is still unfulfilled.

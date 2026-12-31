@@ -77,13 +77,13 @@ receipt confirms that its temporary build workspace was removed.
 
 ## Remaining production integration
 
-The following LFO and modulation-matrix continuation has not executed when this
-prefix returns. Their numerical kernels and source initialization exist
-separately, but the complete executing per-voice control pass still needs
-integration, including the original live register/state contract. Oscillator
-production, per-pass scheduling, retained graph lifecycle and MAIN effects also
-remain necessary for activating the canonical renderer.
+This prefix still returns before the LFO continuation. The complete native
+[envelope/LFO/matrix source-word producer](ti2-native-voice-controls.md) now
+executes that continuation and is bound to Engine's canonical control setup.
+Its word-level interface does not return the firmware's volatile registers.
 
-Normal Engine playback still uses its existing paths. This change adds verified
-native control execution; it does not remove all production fallbacks or claim
-full TI2 sound parity, host validation or hardware performance.
+Ordinary streaming still requires canonical note/oscillator/cache production,
+quality/Unison scheduling, retained graph lifecycle, audio-chain sequencing and
+MAIN effects. Normal Engine playback still uses its existing paths. No complete
+all-fallback-removal, full-preset sound parity, host or hardware claim follows
+from these component and control-producer results.
