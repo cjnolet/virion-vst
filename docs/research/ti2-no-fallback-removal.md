@@ -5,6 +5,11 @@ corresponding TI2 processing. **That target is not complete.** The normal plugin
 still runs approximate paths; this checkpoint must not be packaged or described
 as a fallback-free engine.
 
+The latest [primary-source preparation checkpoint](ti2-native-primary-frontend.md)
+connects the native envelope/LFO/matrix producer to P72F control preparation in
+one canonical Engine transaction, including shared-noise FM. Its reference
+checks pass at that boundary; ordinary streaming activation remains incomplete.
+
 This checkout preserves a maintained-source snapshot of the existing
 `virion-ti2-completion-100` recovery candidate (base
 `86c8168175c1c34a732f7e26135c4bc843c6597f`, with its existing uncommitted work).
@@ -155,3 +160,19 @@ at explicitly observed terminal indirect handlers. It remains a callable
 canonical component; the normal Engine does not yet produce every required
 original entry/return context or automatically select this composition.
 No engine-wide fallback completion or ordinary audio parity is claimed.
+
+
+## Joined per-voice control producer
+
+The [native envelope/LFO/matrix producer](ti2-native-voice-controls.md) now
+executes the complete control source-word sequence and is bound through
+`Engine::serviceTI2CanonicalVoiceControls` to the existing canonical source
+resources. Independent retained native memory matched the uncut firmware in
+3,456 visits and 22,407,044 exact tracked-memory/source checks, including
+coherent geometry and fourteen live destinations, under optimized and UBSan
+builds. Existing LFO compatibility and the full native suite also passed.
+
+This adds an executing canonical Engine endpoint; it does not switch ordinary
+streaming to the canonical renderer. Startup/note/oscillator/cache/quality
+scheduling, retained graphs, audio-chain sequencing and MAIN effects remain
+necessary. Complete removal of production fallbacks is still unfulfilled.

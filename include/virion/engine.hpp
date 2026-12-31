@@ -7,6 +7,8 @@
 #include "ti2_control_runtime.hpp"
 #include "ti2_canonical_live_controls.hpp"
 #include "ti2_canonical_source_voice_init.hpp"
+#include "ti2_canonical_voice_controls.hpp"
+#include "ti2_canonical_primary_frontend.hpp"
 #include "ti2_matrix_target.hpp"
 #include "polyphony_budget.hpp"
 #include "arpeggiator.hpp"
@@ -1223,6 +1225,49 @@ public:
             const Read& read,TI2CanonicalControlJournal& writes)noexcept {
         return ti2CanonicalSourceInitializationConfigured()&&
             (*ti2CanonicalControls_.source)(invocation,read,writes);
+    }
+    // Complete per-voice canonical envelope/LFO/matrix producer. Uses the same
+    // authenticated source binding as ingress, with current caller-owned RAM
+    // and timing. This does not infer a firmware schedule from native samples.
+    template<class Read,class Advance>
+    ti2::canonical_voice_controls::Status serviceTI2CanonicalVoiceControls(
+            const ti2::canonical_voice_controls::Registers& input,const Read& read,
+            TI2CanonicalControlJournal& writes,ti2::canonical_voice_controls::Result& result,
+            const Advance& advance)const noexcept {
+        using Controls=ti2::canonical_voice_controls::Owner;
+        using Status=ti2::canonical_voice_controls::Status;
+        if(!ti2CanonicalSourceInitializationConfigured())return Status::unprepared;
+        const auto& matrix=ti2CanonicalControls_.source->matrix;
+        const auto* receiver=matrix.receiver();const auto* resources=matrix.resources();
+        if(!receiver||!resources)return Status::unprepared;
+        return Controls::processWith(*receiver,*resources,input,read,writes,result,advance);
+    }
+    template<class Read>
+    ti2::canonical_primary_frontend::Status serviceTI2CanonicalPrimaryFrontend(
+            ti2::quality_owner::OscillatorCode code,const Read& read,
+            TI2CanonicalControlJournal& writes,ti2::primary_control::Result& result)const noexcept {
+        if(!ti2CanonicalSourceInitializationConfigured())return ti2::canonical_primary_frontend::Status::unprepared;
+        return ti2::canonical_primary_frontend::process(code,read,writes,result);
+    }
+    struct TI2CanonicalPrimaryPreparation {
+        ti2::canonical_voice_controls::Result controls;
+        ti2::primary_control::Result primary;
+    };
+    // One pending transaction from actual envelope/LFO/matrix production to
+    // the source's live pitch/shape/mix/noise frontend. The caller executes the
+    // returned source visit; no normalized native controls fill absent RAM.
+    template<class Read,class Advance>
+    ti2::canonical_primary_frontend::Status prepareTI2CanonicalPrimarySource(
+            const ti2::canonical_voice_controls::Registers& input,ti2::quality_owner::OscillatorCode code,
+            const Read& read,TI2CanonicalControlJournal& writes,TI2CanonicalPrimaryPreparation& result,
+            const Advance& advance)const noexcept {
+        using Status=ti2::canonical_primary_frontend::Status;using Control=ti2::canonical_voice_controls::Status;
+        auto pending=writes;TI2CanonicalPrimaryPreparation next;
+        const auto control=serviceTI2CanonicalVoiceControls(input,read,pending,next.controls,advance);
+        if(control!=Control::applied)return control==Control::unprepared?Status::unprepared:control==Control::missingWord?Status::missingWord:control==Control::capacity?Status::capacity:control==Control::invalidAddress?Status::invalidAddress:control==Control::invalidInput?Status::invalidInput:Status::controlUnavailable;
+        const auto source=serviceTI2CanonicalPrimaryFrontend(code,read,pending,next.primary);
+        if(source!=Status::applied)return source;
+        writes=pending;result=next;return Status::applied;
     }
     const ti2::live_controls::CanonicalOwner* ti2CanonicalControls()const noexcept {
         return ti2CanonicalControls_?&*ti2CanonicalControls_:nullptr;

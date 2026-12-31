@@ -234,8 +234,8 @@ inline std::optional<Result> dispatch(State& s,const Descriptor& d,std::int32_t 
     return dispatchWith(s,d,phase,statusY1,historyX1,resources,context);
 }
 // P35C -> P305, common to LFO1/2. Caller supplies original owner cadence.
-inline std::optional<Result> service(State& state,const Descriptor& d,unsigned shift,
-    const Resources* resources=nullptr,const SourceContext* context=nullptr) noexcept {
+template<class ResourceView>inline std::optional<Result> serviceWith(State& state,const Descriptor& d,unsigned shift,
+    const ResourceView* resources,const SourceContext* context=nullptr) noexcept {
     if(shift>7||d.clock!=0||d.contour<0||d.contour>0x7fffff||d.flags>0xffffffu)return {};
     for(auto word:{state.rateBasis,state.unusedY0,state.phase,state.phaseHistory,
                    state.waveHistory,state.randomHistory,d.rate,d.offset})
@@ -252,7 +252,7 @@ inline std::optional<Result> service(State& state,const Descriptor& d,unsigned s
     s.phase=envelope?transfer(accumulator):wrap(shared::detail::floorShiftI64<24>(accumulator));
     const auto phase=wrap(std::int64_t(s.phase)+d.offset);
     const bool extension=!envelope&&(accumulator< -0x800000*unit||accumulator>=0x800000*unit);
-    auto result=dispatch(s,d,phase,extension?0x20u:0u,0,resources,context);
+    auto result=dispatchWith(s,d,phase,extension?0x20u:0u,0,resources,context);
     if(!result)return {};
     if(envelope){
         result->bipolar=result->unipolar;
@@ -262,6 +262,11 @@ inline std::optional<Result> service(State& state,const Descriptor& d,unsigned s
         }
     }
     state=s;return result;
+}
+// Preserve the decoded-resource entry and its arithmetic/call boundary.
+inline std::optional<Result> service(State& state,const Descriptor& d,unsigned shift,
+    const Resources* resources=nullptr,const SourceContext* context=nullptr) noexcept {
+    return serviceWith(state,d,shift,resources,context);
 }
 // Raw part and voice sources read by P4F5A0..617. The source owner supplies
 // X3 note/pitch, Xpart[-8] keyfollow input, Xpart[118] mode, X4923A jitter,

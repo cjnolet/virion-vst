@@ -38,27 +38,32 @@ struct ServiceInput {
 };
 // P305 clock branch plus P4F64F retrigger. Random callbacks require the actual
 // shared noise publication in ServiceInput. State is transactional.
-inline std::optional<lw::Result> service(lw::State& state,const lw::Descriptor& d,
+template<class ResourceView>inline std::optional<lw::Result> serviceWith(lw::State& state,const lw::Descriptor& d,
  const DescriptorState& descriptor,const ServiceInput& c,unsigned shift,
- const lw::Resources& resources) noexcept {
+ const ResourceView& resources) noexcept {
  if(!word(c.tempo1F74)||!word(descriptor.countdown)||!word(descriptor.coefficient)||
     c.executingR6>0xffffffu)return {};
  const auto* context=c.source?&*c.source:nullptr;
- if(!d.clock)return lw::service(state,d,shift,&resources,context);
+ if(!d.clock)return lw::serviceWith(state,d,shift,&resources,context);
  if(!word(d.clock))return {};
  auto candidate=state;
  if(descriptor.countdown==0&&c.executingR6==0xc00&&!(d.flags&0x10000u)){
   candidate.phase=-0x800000;
   auto initial=d;initial.contour=Word(c.executingR6);
-  if(!lw::dispatch(candidate,initial,candidate.phase,0x20u,lw::wrap(d.flags),&resources,context))return {};
+  if(!lw::dispatchWith(candidate,initial,candidate.phase,0x20u,lw::wrap(d.flags),&resources,context))return {};
  }
  // P30B clears B; P30F clears Ylane1 BEFORE increment accumulation.
  candidate.phaseHistory=0;
  auto effective=d;effective.clock=0;
  effective.rate=lw::transfer(4*std::int64_t(c.tempo1F74)*descriptor.coefficient);
- auto result=lw::service(candidate,effective,shift,&resources,context);
+ auto result=lw::serviceWith(candidate,effective,shift,&resources,context);
  if(!result)return {};
  state=candidate;return result;
+}
+inline std::optional<lw::Result> service(lw::State& state,const lw::Descriptor& d,
+ const DescriptorState& descriptor,const ServiceInput& c,unsigned shift,
+ const lw::Resources& resources) noexcept {
+ return serviceWith(state,d,descriptor,c,shift,resources);
 }
 // P2FC shared-descriptor entry advances its own actual countdown before P305.
 inline std::optional<lw::Result> serviceSharedDescriptor(

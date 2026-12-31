@@ -542,6 +542,10 @@ public:
  bool initialize(const Receiver& receiver,const mw::Resources& matrix)noexcept {
   if(!receiver.initialized()||!matrix.valid())return false;receiver_=receiver;matrix_=matrix;ready_=true;return true;
  }
+ // Immutable resources borrowed only for one executing control visit. The
+ // canonical voice producer shares this binding with source initialization.
+ const Receiver* receiver()const noexcept{return ready_?&receiver_:nullptr;}
+ const mw::Resources* resources()const noexcept{return ready_?&matrix_:nullptr;}
  template<class Read,class Journal,class Context>
  bool operator()(unsigned part,unsigned actualPartY,unsigned physical,unsigned expanded,
                  const Read& read,Journal& writes,Context&)const noexcept {
