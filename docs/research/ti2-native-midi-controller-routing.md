@@ -7,6 +7,11 @@ downstream policy cannot replace these native targets, including after an error.
 Ordinary continuous playback and complete synthesis/effect fallback removal
 remain unfinished.
 
+The [source-clock/MIDI frame](ti2-native-source-midi-frame.md) builds on this
+owner to carry actual queued work into pre-serial global preparation. That
+integration has its own qualification and does not change this checkpoint's
+earlier validation scope.
+
 ## Owned entries
 
 | Entries | Native processing |

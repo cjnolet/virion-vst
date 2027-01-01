@@ -40,6 +40,9 @@ def main():
                           help='Check genuine cache return through the retained-program tail')
     boundary.add_argument('--wait-esai', action='store_true',
                           help='Check original P5525D wait, actual ESAI clocks and physical TX words')
+    boundary.add_argument('--source-midi-frame', action='store_true', help='Native source-clock prefix with retained queued notes')
+    boundary.add_argument('--source-midi-controls', action='store_true', help='Native source-clock prefix with retained queued controllers')
+    boundary.add_argument('--joined-midi-clock', action='store_true', help='Native MIDI-aware source prefix and global frame')
     parser.add_argument('--host-packet-bank', type=Path, help='Local MIDI/SysEx bank for an authored Single replay')
     parser.add_argument('--host-packet-program', action='append', type=int, default=[],
                         help='Zero-based bank entry for the authored replay, may be supplied more than once')
@@ -65,7 +68,10 @@ def main():
     spec = importlib.util.spec_from_file_location('virion_reference_diagnostics', root / 'comparison/reference_diagnostics.py')
     diagnostics = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(diagnostics)
-    comparison = ('wait_esai' if args.wait_esai else
+    comparison = ('source_midi_frame' if args.source_midi_frame else
+                  'source_midi_controls' if args.source_midi_controls else
+                  'source_midi_global_frame' if args.joined_midi_clock else
+                  'wait_esai' if args.wait_esai else
                   'board_prelude' if args.board_prelude else
                   'hdi08' if args.hdi08 else
                   'hdi_interrupt' if args.hdi_interrupt else
@@ -77,8 +83,15 @@ def main():
     reference_comparison = 'global_frame' if args.joined_clock else comparison
     reference_source = Path(f'comparison/reference/canonical_{reference_comparison}_check.cpp')
     native_source = None if args.wait_esai or args.host_packet or args.hdi08 or args.board_prelude else Path(f'tests/ti2_canonical_{comparison}_test.cpp')
+    if args.source_midi_controls:
+        native_source = Path('tests/ti2_canonical_source_midi_frame_test.cpp')
+    elif args.joined_midi_clock:
+        native_source = Path('tests/ti2_canonical_source_midi_pre_serial_test.cpp')
     global_dependencies = Path('comparison/reference/canonical_global_reset_dependencies.hpp')
     scope = {
+        'source_midi_frame': 'Native P53840..P5384B with active retained notes,67 stride31 scenes x3retained visits; no IRQ timing or ordinary playback claim',
+        'source_midi_controls': 'Native P53840..P5384B with active retained controllers,115 queued stride7 scenes x3visits; no IRQ timing or ordinary playback claim',
+        'source_midi_global_frame': 'Native MIDI-aware P53840..P5633F join,132 original joined-clock scenes x3visits; active queued notes/controllers are separate cohorts; no serial completion or ordinary playback claim',
         'source_clock_frame': 'Native source clock frame through pre-global P5384B, no host playback',
         'host_packet': 'Actual P52275 packed host Single activation, migration, reply and receiver replay',
         'hdi08': 'Original 56362 HDI08 registers, bounded FIFO, and paced vector 60/62 publication',
@@ -103,7 +116,7 @@ def main():
                        Path('tests/allocation_probe.hpp')]
             if native_source:
                 sources.append(native_source)
-            if reference_comparison == 'global_frame':
+            if reference_comparison in ('global_frame','source_midi_global_frame'):
                 sources.append(global_dependencies)
             for file in sources:
                 target=source_root/file
@@ -198,7 +211,7 @@ def main():
                                     *libraries, '-lpthread', '-o', original]),
             ]
             if not authored or args.host_packet_controls:
-                arguments = [] if args.hdi08 else [seed, *(['--joined-clock'] if args.joined_clock else [])]
+                arguments = [] if args.hdi08 else [seed, *(['--joined-clock'] if args.joined_clock or args.joined_midi_clock else [])]
                 commands.append(('original', [original, *arguments]))
             forced_mode = ['--forced-edit-buffer'] if args.host_packet_forced else []
             commands += [('authored-original', [original, seed, program, *forced_mode]) for program in authored]

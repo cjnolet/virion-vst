@@ -12,6 +12,12 @@ the expected pre-call stack check for that reason. A subsequent sandboxed run
 could not open shared memory for MMU mapping. The successful runs used genuine
 MMU mapping.
 
+The [MIDI-aware source-frame integration](ti2-native-source-midi-frame.md)
+adds explicit native retained-queue ownership to this prefix and an Engine
+endpoint through the pre-serial global frame. Its queue State carries actual
+C2 alongside the registers; active note and controller cohorts remain separate
+from the idle-queue global-frame cohort below.
+
 `canonical_post_serial_frame::prepare` accepts a completed original P5206D
 native serial session. It consumes that session's registers and ordered CPU
 journal, then runs P5CE77, the actual return at P54BA5, smoothing P55A4D, the

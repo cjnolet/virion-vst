@@ -5,6 +5,13 @@ corresponding TI2 processing. **That target is not complete.** The normal plugin
 still runs approximate paths; this checkpoint must not be packaged or described
 as a fallback-free engine.
 
+The [native source-clock/MIDI frame](ti2-native-source-midi-frame.md) joins
+retained queue and controller processing to the pre-serial global-frame
+boundary through a caller-owned canonical State. Its maintained original/native
+comparisons and native MPC wrapper regression pass.
+This does not activate ordinary continuous playback or replace the remaining
+audible approximations.
+
 The [native common-distortion playback](ti2-native-common-distortion-playback.md)
 now replaces ordinary Wide/Bounce/Fold processing, selectors12..17, with the
 qualified stream and modern MAIN globals. Their legacy approximations are
