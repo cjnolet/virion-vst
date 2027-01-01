@@ -970,6 +970,11 @@ def generate_header(parameters):
     lines.append(f'inline constexpr int kEQResponseParameterCount={len(eq_points)};')
     if eq_points!=list(range(eq_points[0],eq_points[0]+len(eq_points))):
         raise ValueError('EQ response parameters must be consecutive')
+    eq_paths=[byid[graphics.eq_path_key(segment)] for segment in range(graphics.EQ_PATH_COUNT)]
+    lines.append(f'inline constexpr int kFirstEQPathParameter={eq_paths[0]};')
+    lines.append(f'inline constexpr int kEQPathParameterCount={len(eq_paths)};')
+    if eq_paths!=list(range(eq_paths[0],eq_paths[0]+len(eq_paths))):
+        raise ValueError('EQ Path parameters must be consecutive')
     bands=('Low','Mid','High')
     lines.append('inline constexpr std::array<int,4> kRetainedEQBypassParameters{'+
                  ','.join(str(byid[identity]) for identity in mpc_effects.LEGACY_EQ_BYPASS_KEYS)+'};')
@@ -1882,6 +1887,11 @@ def main():
         identity=f'visual.envelope.{prefix}.fade'
         if not any(p['id']==identity for p in parameters):
             parameters.append(dict(id=identity,name=f'{ENVELOPE_PREFIXES[prefix]} Fade Point',
+                                   kind='float',min=0,max=1,default=0,scale=1,unit='',readonly=True))
+    for segment in range(graphics.EQ_PATH_COUNT):
+        identity=graphics.eq_path_key(segment)
+        if identity not in existing:
+            parameters.append(dict(id=identity,name=f'EQ Curve Segment {segment+1:02d}',
                                    kind='float',min=0,max=1,default=0,scale=1,unit='',readonly=True))
     configure_native_mpc_aliases(parameters,previous_aliases)
     schema.write_text(json.dumps(parameters,indent=2)+'\n');generate_header(parameters)

@@ -122986,7 +122986,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 30.0
+                        "height": 24.0
                       },
                       "colour": "ffff647a",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -123103,7 +123103,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 168 228"
+                  "bounds": "0 0 168 166"
                 }
               },
               {
@@ -123120,7 +123120,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Bold",
-                        "height": 30.0
+                        "height": 27.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -123141,7 +123141,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 168 36"
+                  "bounds": "0 0 168 28"
                 }
               },
               {
@@ -123168,7 +123168,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "6 36 156 156"
+                  "bounds": "30 28 108 108"
                 }
               },
               {
@@ -123185,7 +123185,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 30.0
+                        "height": 24.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -123205,7 +123205,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 194 168 34"
+                  "bounds": "0 138 168 28"
                 }
               }
             ]
@@ -123278,7 +123278,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 168 228"
+                  "bounds": "0 0 168 166"
                 }
               },
               {
@@ -123295,7 +123295,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Bold",
-                        "height": 30.0
+                        "height": 27.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -123316,7 +123316,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 168 36"
+                  "bounds": "0 0 168 28"
                 }
               },
               {
@@ -123343,7 +123343,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "6 36 156 156"
+                  "bounds": "30 28 108 108"
                 }
               },
               {
@@ -123360,7 +123360,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 30.0
+                        "height": 24.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -123380,7 +123380,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 194 168 34"
+                  "bounds": "0 138 168 28"
                 }
               }
             ]
@@ -123421,7 +123421,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 30.0
+                        "height": 24.0
                       },
                       "colour": "ffffca68",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -123538,7 +123538,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 168 228"
+                  "bounds": "0 0 168 166"
                 }
               },
               {
@@ -123555,7 +123555,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Bold",
-                        "height": 30.0
+                        "height": 27.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -123576,7 +123576,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 168 36"
+                  "bounds": "0 0 168 28"
                 }
               },
               {
@@ -123603,7 +123603,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "6 36 156 156"
+                  "bounds": "30 28 108 108"
                 }
               },
               {
@@ -123620,7 +123620,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 30.0
+                        "height": 24.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -123640,7 +123640,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 194 168 34"
+                  "bounds": "0 138 168 28"
                 }
               }
             ]
@@ -123713,7 +123713,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 168 228"
+                  "bounds": "0 0 168 166"
                 }
               },
               {
@@ -123730,7 +123730,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Bold",
-                        "height": 30.0
+                        "height": 27.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -123751,7 +123751,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 168 36"
+                  "bounds": "0 0 168 28"
                 }
               },
               {
@@ -123778,7 +123778,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "6 36 156 156"
+                  "bounds": "30 28 108 108"
                 }
               },
               {
@@ -123795,7 +123795,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 30.0
+                        "height": 24.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -123815,7 +123815,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 194 168 34"
+                  "bounds": "0 138 168 28"
                 }
               }
             ]
@@ -123888,7 +123888,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 168 228"
+                  "bounds": "0 0 168 166"
                 }
               },
               {
@@ -123905,7 +123905,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Bold",
-                        "height": 30.0
+                        "height": 27.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -123926,7 +123926,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 168 36"
+                  "bounds": "0 0 168 28"
                 }
               },
               {
@@ -123953,7 +123953,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "6 36 156 156"
+                  "bounds": "30 28 108 108"
                 }
               },
               {
@@ -123970,7 +123970,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 30.0
+                        "height": 24.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -123990,7 +123990,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 194 168 34"
+                  "bounds": "0 138 168 28"
                 }
               }
             ]
@@ -124031,7 +124031,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 30.0
+                        "height": 24.0
                       },
                       "colour": "ff8ed6e8",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -124148,7 +124148,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 168 228"
+                  "bounds": "0 0 168 166"
                 }
               },
               {
@@ -124165,7 +124165,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Bold",
-                        "height": 30.0
+                        "height": 27.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -124186,7 +124186,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 168 36"
+                  "bounds": "0 0 168 28"
                 }
               },
               {
@@ -124213,7 +124213,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "6 36 156 156"
+                  "bounds": "30 28 108 108"
                 }
               },
               {
@@ -124230,7 +124230,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 30.0
+                        "height": 24.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -124250,7 +124250,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 194 168 34"
+                  "bounds": "0 138 168 28"
                 }
               }
             ]
@@ -124323,7 +124323,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 168 228"
+                  "bounds": "0 0 168 166"
                 }
               },
               {
@@ -124340,7 +124340,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Bold",
-                        "height": 30.0
+                        "height": 27.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -124361,7 +124361,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 168 36"
+                  "bounds": "0 0 168 28"
                 }
               },
               {
@@ -124388,7 +124388,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "6 36 156 156"
+                  "bounds": "30 28 108 108"
                 }
               },
               {
@@ -124405,7 +124405,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 30.0
+                        "height": 24.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -124425,7 +124425,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 194 168 34"
+                  "bounds": "0 138 168 28"
                 }
               }
             ]
@@ -318146,7 +318146,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "24 88 1233 259"
+                  "bounds": "24 88 1233 327"
                 }
               },
               {
@@ -318196,7 +318196,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "24 346 1233 1"
+                  "bounds": "24 414 1233 1"
                 }
               },
               {
@@ -318221,7 +318221,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "24 88 1 259"
+                  "bounds": "24 88 1 327"
                 }
               },
               {
@@ -318246,7 +318246,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "1256 88 1 259"
+                  "bounds": "1256 88 1 327"
                 }
               },
               {
@@ -318275,7 +318275,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "88 176 1153 136"
+                  "bounds": "88 170 1153 218"
                 }
               },
               {
@@ -318300,7 +318300,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "88 176 1153 1"
+                  "bounds": "88 170 1153 1"
                 }
               },
               {
@@ -318325,7 +318325,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "88 311 1153 1"
+                  "bounds": "88 387 1153 1"
                 }
               },
               {
@@ -318350,7 +318350,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "88 176 1 136"
+                  "bounds": "88 170 1 218"
                 }
               },
               {
@@ -318375,7 +318375,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "1240 176 1 136"
+                  "bounds": "1240 170 1 218"
                 }
               },
               {
@@ -318400,7 +318400,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "88 176 1 136"
+                  "bounds": "88 170 1 218"
                 }
               },
               {
@@ -318425,7 +318425,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "241 176 1 136"
+                  "bounds": "241 170 1 218"
                 }
               },
               {
@@ -318450,7 +318450,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "356 176 1 136"
+                  "bounds": "356 170 1 218"
                 }
               },
               {
@@ -318475,7 +318475,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "472 176 1 136"
+                  "bounds": "472 170 1 218"
                 }
               },
               {
@@ -318500,7 +318500,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "625 176 1 136"
+                  "bounds": "625 170 1 218"
                 }
               },
               {
@@ -318525,7 +318525,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "740 176 1 136"
+                  "bounds": "740 170 1 218"
                 }
               },
               {
@@ -318550,7 +318550,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "856 176 1 136"
+                  "bounds": "856 170 1 218"
                 }
               },
               {
@@ -318575,7 +318575,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "1009 176 1 136"
+                  "bounds": "1009 170 1 218"
                 }
               },
               {
@@ -318600,7 +318600,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "1124 176 1 136"
+                  "bounds": "1124 170 1 218"
                 }
               },
               {
@@ -318625,7 +318625,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "1240 176 1 136"
+                  "bounds": "1240 170 1 218"
                 }
               },
               {
@@ -318650,7 +318650,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "88 176 1153 1"
+                  "bounds": "88 170 1153 1"
                 }
               },
               {
@@ -318675,7 +318675,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "88 198 1153 1"
+                  "bounds": "88 206 1153 1"
                 }
               },
               {
@@ -318700,7 +318700,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "88 221 1153 1"
+                  "bounds": "88 242 1153 1"
                 }
               },
               {
@@ -318725,7 +318725,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "88 243 1153 1"
+                  "bounds": "88 278 1153 1"
                 }
               },
               {
@@ -318750,7 +318750,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "88 266 1153 1"
+                  "bounds": "88 314 1153 1"
                 }
               },
               {
@@ -318775,7 +318775,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "88 288 1153 1"
+                  "bounds": "88 350 1153 1"
                 }
               },
               {
@@ -318800,7 +318800,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "88 311 1153 1"
+                  "bounds": "88 387 1153 1"
                 }
               },
               {
@@ -318829,7 +318829,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "24 352 345 273"
+                  "bounds": "24 420 345 205"
                 }
               },
               {
@@ -318854,7 +318854,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "24 352 345 1"
+                  "bounds": "24 420 345 1"
                 }
               },
               {
@@ -318904,7 +318904,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "24 352 1 273"
+                  "bounds": "24 420 1 205"
                 }
               },
               {
@@ -318929,7 +318929,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "368 352 1 273"
+                  "bounds": "368 420 1 205"
                 }
               },
               {
@@ -318958,7 +318958,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "380 352 521 273"
+                  "bounds": "380 420 521 205"
                 }
               },
               {
@@ -318983,7 +318983,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "380 352 521 1"
+                  "bounds": "380 420 521 1"
                 }
               },
               {
@@ -319033,7 +319033,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "380 352 1 273"
+                  "bounds": "380 420 1 205"
                 }
               },
               {
@@ -319058,7 +319058,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "900 352 1 273"
+                  "bounds": "900 420 1 205"
                 }
               },
               {
@@ -319087,7 +319087,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "912 352 345 273"
+                  "bounds": "912 420 345 205"
                 }
               },
               {
@@ -319112,7 +319112,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "912 352 345 1"
+                  "bounds": "912 420 345 1"
                 }
               },
               {
@@ -319162,7 +319162,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "912 352 1 273"
+                  "bounds": "912 420 1 205"
                 }
               },
               {
@@ -319187,7 +319187,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "1256 352 1 273"
+                  "bounds": "1256 420 1 205"
                 }
               },
               {
@@ -319263,7 +319263,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "88 308.5 36 36"
+                  "bounds": "88 384.5 36 36"
                 }
               },
               {
@@ -319301,7 +319301,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "223 308.5 36 36"
+                  "bounds": "223 384.5 36 36"
                 }
               },
               {
@@ -319339,7 +319339,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "330 308.5 51 36"
+                  "bounds": "330 384.5 51 36"
                 }
               },
               {
@@ -319377,7 +319377,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "446 308.5 51 36"
+                  "bounds": "446 384.5 51 36"
                 }
               },
               {
@@ -319415,7 +319415,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "599 308.5 51 36"
+                  "bounds": "599 384.5 51 36"
                 }
               },
               {
@@ -319453,7 +319453,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "722.5 308.5 34 36"
+                  "bounds": "722.5 384.5 34 36"
                 }
               },
               {
@@ -319491,7 +319491,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "838.5 308.5 34 36"
+                  "bounds": "838.5 384.5 34 36"
                 }
               },
               {
@@ -319529,7 +319529,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "991.5 308.5 34 36"
+                  "bounds": "991.5 384.5 34 36"
                 }
               },
               {
@@ -319567,7 +319567,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "1099 308.5 50 36"
+                  "bounds": "1099 384.5 50 36"
                 }
               },
               {
@@ -319605,7 +319605,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "1190 308.5 50 36"
+                  "bounds": "1190 384.5 50 36"
                 }
               },
               {
@@ -319643,7 +319643,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "-10 159.5 88 33"
+                  "bounds": "-10 153.5 88 33"
                 }
               },
               {
@@ -319681,7 +319681,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "-10 181.5 88 33"
+                  "bounds": "-10 189.5 88 33"
                 }
               },
               {
@@ -319719,7 +319719,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "-10 204.5 88 33"
+                  "bounds": "-10 225.5 88 33"
                 }
               },
               {
@@ -319757,7 +319757,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "20 226.5 58 33"
+                  "bounds": "20 261.5 58 33"
                 }
               },
               {
@@ -319795,7 +319795,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "-3 249.5 81 33"
+                  "bounds": "-3 297.5 81 33"
                 }
               },
               {
@@ -319833,7 +319833,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "-3 271.5 81 33"
+                  "bounds": "-3 333.5 81 33"
                 }
               },
               {
@@ -319871,7 +319871,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "-3 294.5 81 33"
+                  "bounds": "-3 370.5 81 33"
                 }
               },
               {
@@ -319888,7 +319888,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 28.0
+                        "height": 24.0
                       },
                       "colour": "ffaeb0b7",
                       "justification": "left verticallyCentred",
@@ -319909,7 +319909,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "816 111.5 379 42"
+                  "bounds": "816 113.5 315 36"
                 }
               },
               {
@@ -319926,7 +319926,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Bold",
-                        "height": 30.0
+                        "height": 24.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -319947,7 +319947,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "88.5 349.5 214 45"
+                  "bounds": "107.5 417.5 176 36"
                 }
               },
               {
@@ -319964,7 +319964,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Bold",
-                        "height": 30.0
+                        "height": 24.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -319985,7 +319985,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "552.5 349.5 174 45"
+                  "bounds": "569.5 417.5 141 36"
                 }
               },
               {
@@ -320002,7 +320002,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Bold",
-                        "height": 30.0
+                        "height": 24.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -320023,7 +320023,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "972.5 349.5 222 45"
+                  "bounds": "994 417.5 180 36"
                 }
               },
               {
@@ -383205,37 +383205,20 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "EQ response 1",
-                "type": "NativeCurveCell_4_ffff304a",
+                "name": "EQ response segment 1",
+                "type": "Path",
                 "data": {
                   "version": 1,
-                  "handleName": "Data"
+                  "handleName": "Parameter 2659",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1"
-                  },
-                  {
-                    "key": "CurveLevel0",
-                    "value": "Parameter 2585"
-                  },
-                  {
-                    "key": "CurveLevel1",
-                    "value": "Parameter 2586"
-                  },
-                  {
-                    "key": "CurveLevel2",
-                    "value": "Parameter 2587"
-                  },
-                  {
-                    "key": "CurveLevel3",
-                    "value": "Parameter 2588"
-                  }
-                ]
+                "map": []
               },
               "bounds": {
                 "version": 1,
@@ -383243,44 +383226,27 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "88 176 73 136"
+                "bounds": "88 170 129 218"
               }
             },
             {
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "EQ response 2",
-                "type": "NativeCurveCell_4_ffff304a",
+                "name": "EQ response segment 2",
+                "type": "Path",
                 "data": {
                   "version": 1,
-                  "handleName": "Data"
+                  "handleName": "Parameter 2660",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1"
-                  },
-                  {
-                    "key": "CurveLevel0",
-                    "value": "Parameter 2588"
-                  },
-                  {
-                    "key": "CurveLevel1",
-                    "value": "Parameter 2589"
-                  },
-                  {
-                    "key": "CurveLevel2",
-                    "value": "Parameter 2590"
-                  },
-                  {
-                    "key": "CurveLevel3",
-                    "value": "Parameter 2591"
-                  }
-                ]
+                "map": []
               },
               "bounds": {
                 "version": 1,
@@ -383288,44 +383254,27 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "160 176 73 136"
+                "bounds": "88 170 129 218"
               }
             },
             {
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "EQ response 3",
-                "type": "NativeCurveCell_4_ffff304a",
+                "name": "EQ response segment 3",
+                "type": "Path",
                 "data": {
                   "version": 1,
-                  "handleName": "Data"
+                  "handleName": "Parameter 2661",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1"
-                  },
-                  {
-                    "key": "CurveLevel0",
-                    "value": "Parameter 2591"
-                  },
-                  {
-                    "key": "CurveLevel1",
-                    "value": "Parameter 2592"
-                  },
-                  {
-                    "key": "CurveLevel2",
-                    "value": "Parameter 2593"
-                  },
-                  {
-                    "key": "CurveLevel3",
-                    "value": "Parameter 2594"
-                  }
-                ]
+                "map": []
               },
               "bounds": {
                 "version": 1,
@@ -383333,44 +383282,27 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "232 176 73 136"
+                "bounds": "88 170 129 218"
               }
             },
             {
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "EQ response 4",
-                "type": "NativeCurveCell_4_ffff304a",
+                "name": "EQ response segment 4",
+                "type": "Path",
                 "data": {
                   "version": 1,
-                  "handleName": "Data"
+                  "handleName": "Parameter 2662",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1"
-                  },
-                  {
-                    "key": "CurveLevel0",
-                    "value": "Parameter 2594"
-                  },
-                  {
-                    "key": "CurveLevel1",
-                    "value": "Parameter 2595"
-                  },
-                  {
-                    "key": "CurveLevel2",
-                    "value": "Parameter 2596"
-                  },
-                  {
-                    "key": "CurveLevel3",
-                    "value": "Parameter 2597"
-                  }
-                ]
+                "map": []
               },
               "bounds": {
                 "version": 1,
@@ -383378,44 +383310,27 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "304 176 73 136"
+                "bounds": "88 170 129 218"
               }
             },
             {
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "EQ response 5",
-                "type": "NativeCurveCell_4_ffff304a",
+                "name": "EQ response segment 5",
+                "type": "Path",
                 "data": {
                   "version": 1,
-                  "handleName": "Data"
+                  "handleName": "Parameter 2663",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1"
-                  },
-                  {
-                    "key": "CurveLevel0",
-                    "value": "Parameter 2597"
-                  },
-                  {
-                    "key": "CurveLevel1",
-                    "value": "Parameter 2598"
-                  },
-                  {
-                    "key": "CurveLevel2",
-                    "value": "Parameter 2599"
-                  },
-                  {
-                    "key": "CurveLevel3",
-                    "value": "Parameter 2600"
-                  }
-                ]
+                "map": []
               },
               "bounds": {
                 "version": 1,
@@ -383423,44 +383338,27 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "376 176 73 136"
+                "bounds": "88 170 129 218"
               }
             },
             {
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "EQ response 6",
-                "type": "NativeCurveCell_4_ffff304a",
+                "name": "EQ response segment 6",
+                "type": "Path",
                 "data": {
                   "version": 1,
-                  "handleName": "Data"
+                  "handleName": "Parameter 2664",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1"
-                  },
-                  {
-                    "key": "CurveLevel0",
-                    "value": "Parameter 2600"
-                  },
-                  {
-                    "key": "CurveLevel1",
-                    "value": "Parameter 2601"
-                  },
-                  {
-                    "key": "CurveLevel2",
-                    "value": "Parameter 2602"
-                  },
-                  {
-                    "key": "CurveLevel3",
-                    "value": "Parameter 2603"
-                  }
-                ]
+                "map": []
               },
               "bounds": {
                 "version": 1,
@@ -383468,44 +383366,27 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "448 176 73 136"
+                "bounds": "88 170 129 218"
               }
             },
             {
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "EQ response 7",
-                "type": "NativeCurveCell_4_ffff304a",
+                "name": "EQ response segment 7",
+                "type": "Path",
                 "data": {
                   "version": 1,
-                  "handleName": "Data"
+                  "handleName": "Parameter 2665",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1"
-                  },
-                  {
-                    "key": "CurveLevel0",
-                    "value": "Parameter 2603"
-                  },
-                  {
-                    "key": "CurveLevel1",
-                    "value": "Parameter 2604"
-                  },
-                  {
-                    "key": "CurveLevel2",
-                    "value": "Parameter 2605"
-                  },
-                  {
-                    "key": "CurveLevel3",
-                    "value": "Parameter 2606"
-                  }
-                ]
+                "map": []
               },
               "bounds": {
                 "version": 1,
@@ -383513,44 +383394,27 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "520 176 73 136"
+                "bounds": "88 170 129 218"
               }
             },
             {
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "EQ response 8",
-                "type": "NativeCurveCell_4_ffff304a",
+                "name": "EQ response segment 8",
+                "type": "Path",
                 "data": {
                   "version": 1,
-                  "handleName": "Data"
+                  "handleName": "Parameter 2679",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1"
-                  },
-                  {
-                    "key": "CurveLevel0",
-                    "value": "Parameter 2606"
-                  },
-                  {
-                    "key": "CurveLevel1",
-                    "value": "Parameter 2607"
-                  },
-                  {
-                    "key": "CurveLevel2",
-                    "value": "Parameter 2608"
-                  },
-                  {
-                    "key": "CurveLevel3",
-                    "value": "Parameter 2609"
-                  }
-                ]
+                "map": []
               },
               "bounds": {
                 "version": 1,
@@ -383558,44 +383422,27 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "592 176 73 136"
+                "bounds": "88 170 129 218"
               }
             },
             {
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "EQ response 9",
-                "type": "NativeCurveCell_4_ffff304a",
+                "name": "EQ response segment 9",
+                "type": "Path",
                 "data": {
                   "version": 1,
-                  "handleName": "Data"
+                  "handleName": "Parameter 2680",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1"
-                  },
-                  {
-                    "key": "CurveLevel0",
-                    "value": "Parameter 2609"
-                  },
-                  {
-                    "key": "CurveLevel1",
-                    "value": "Parameter 2610"
-                  },
-                  {
-                    "key": "CurveLevel2",
-                    "value": "Parameter 2611"
-                  },
-                  {
-                    "key": "CurveLevel3",
-                    "value": "Parameter 2612"
-                  }
-                ]
+                "map": []
               },
               "bounds": {
                 "version": 1,
@@ -383603,44 +383450,27 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "664 176 73 136"
+                "bounds": "88 170 129 218"
               }
             },
             {
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "EQ response 10",
-                "type": "NativeCurveCell_4_ffff304a",
+                "name": "EQ response segment 10",
+                "type": "Path",
                 "data": {
                   "version": 1,
-                  "handleName": "Data"
+                  "handleName": "Parameter 2683",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1"
-                  },
-                  {
-                    "key": "CurveLevel0",
-                    "value": "Parameter 2612"
-                  },
-                  {
-                    "key": "CurveLevel1",
-                    "value": "Parameter 2613"
-                  },
-                  {
-                    "key": "CurveLevel2",
-                    "value": "Parameter 2614"
-                  },
-                  {
-                    "key": "CurveLevel3",
-                    "value": "Parameter 2615"
-                  }
-                ]
+                "map": []
               },
               "bounds": {
                 "version": 1,
@@ -383648,44 +383478,27 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "736 176 73 136"
+                "bounds": "88 170 129 218"
               }
             },
             {
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "EQ response 11",
-                "type": "NativeCurveCell_4_ffff304a",
+                "name": "EQ response segment 11",
+                "type": "Path",
                 "data": {
                   "version": 1,
-                  "handleName": "Data"
+                  "handleName": "Parameter 2684",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1"
-                  },
-                  {
-                    "key": "CurveLevel0",
-                    "value": "Parameter 2615"
-                  },
-                  {
-                    "key": "CurveLevel1",
-                    "value": "Parameter 2616"
-                  },
-                  {
-                    "key": "CurveLevel2",
-                    "value": "Parameter 2617"
-                  },
-                  {
-                    "key": "CurveLevel3",
-                    "value": "Parameter 2618"
-                  }
-                ]
+                "map": []
               },
               "bounds": {
                 "version": 1,
@@ -383693,44 +383506,27 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "808 176 73 136"
+                "bounds": "216 170 129 218"
               }
             },
             {
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "EQ response 12",
-                "type": "NativeCurveCell_4_ffff304a",
+                "name": "EQ response segment 12",
+                "type": "Path",
                 "data": {
                   "version": 1,
-                  "handleName": "Data"
+                  "handleName": "Parameter 2687",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1"
-                  },
-                  {
-                    "key": "CurveLevel0",
-                    "value": "Parameter 2618"
-                  },
-                  {
-                    "key": "CurveLevel1",
-                    "value": "Parameter 2619"
-                  },
-                  {
-                    "key": "CurveLevel2",
-                    "value": "Parameter 2620"
-                  },
-                  {
-                    "key": "CurveLevel3",
-                    "value": "Parameter 2621"
-                  }
-                ]
+                "map": []
               },
               "bounds": {
                 "version": 1,
@@ -383738,44 +383534,27 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "880 176 73 136"
+                "bounds": "216 170 129 218"
               }
             },
             {
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "EQ response 13",
-                "type": "NativeCurveCell_4_ffff304a",
+                "name": "EQ response segment 13",
+                "type": "Path",
                 "data": {
                   "version": 1,
-                  "handleName": "Data"
+                  "handleName": "Parameter 2688",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1"
-                  },
-                  {
-                    "key": "CurveLevel0",
-                    "value": "Parameter 2621"
-                  },
-                  {
-                    "key": "CurveLevel1",
-                    "value": "Parameter 2622"
-                  },
-                  {
-                    "key": "CurveLevel2",
-                    "value": "Parameter 2623"
-                  },
-                  {
-                    "key": "CurveLevel3",
-                    "value": "Parameter 2624"
-                  }
-                ]
+                "map": []
               },
               "bounds": {
                 "version": 1,
@@ -383783,44 +383562,27 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "952 176 73 136"
+                "bounds": "216 170 129 218"
               }
             },
             {
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "EQ response 14",
-                "type": "NativeCurveCell_4_ffff304a",
+                "name": "EQ response segment 14",
+                "type": "Path",
                 "data": {
                   "version": 1,
-                  "handleName": "Data"
+                  "handleName": "Parameter 2691",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1"
-                  },
-                  {
-                    "key": "CurveLevel0",
-                    "value": "Parameter 2624"
-                  },
-                  {
-                    "key": "CurveLevel1",
-                    "value": "Parameter 2625"
-                  },
-                  {
-                    "key": "CurveLevel2",
-                    "value": "Parameter 2626"
-                  },
-                  {
-                    "key": "CurveLevel3",
-                    "value": "Parameter 2627"
-                  }
-                ]
+                "map": []
               },
               "bounds": {
                 "version": 1,
@@ -383828,44 +383590,27 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1024 176 73 136"
+                "bounds": "216 170 129 218"
               }
             },
             {
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "EQ response 15",
-                "type": "NativeCurveCell_4_ffff304a",
+                "name": "EQ response segment 15",
+                "type": "Path",
                 "data": {
                   "version": 1,
-                  "handleName": "Data"
+                  "handleName": "Parameter 2692",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1"
-                  },
-                  {
-                    "key": "CurveLevel0",
-                    "value": "Parameter 2627"
-                  },
-                  {
-                    "key": "CurveLevel1",
-                    "value": "Parameter 2628"
-                  },
-                  {
-                    "key": "CurveLevel2",
-                    "value": "Parameter 2629"
-                  },
-                  {
-                    "key": "CurveLevel3",
-                    "value": "Parameter 2630"
-                  }
-                ]
+                "map": []
               },
               "bounds": {
                 "version": 1,
@@ -383873,44 +383618,27 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1096 176 73 136"
+                "bounds": "216 170 129 218"
               }
             },
             {
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "EQ response 16",
-                "type": "NativeCurveCell_4_ffff304a",
+                "name": "EQ response segment 16",
+                "type": "Path",
                 "data": {
                   "version": 1,
-                  "handleName": "Data"
+                  "handleName": "Parameter 2695",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1"
-                  },
-                  {
-                    "key": "CurveLevel0",
-                    "value": "Parameter 2630"
-                  },
-                  {
-                    "key": "CurveLevel1",
-                    "value": "Parameter 2631"
-                  },
-                  {
-                    "key": "CurveLevel2",
-                    "value": "Parameter 2632"
-                  },
-                  {
-                    "key": "CurveLevel3",
-                    "value": "Parameter 2633"
-                  }
-                ]
+                "map": []
               },
               "bounds": {
                 "version": 1,
@@ -383918,7 +383646,2079 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1168 176 73 136"
+                "bounds": "216 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 17",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2696",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "216 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 18",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2699",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "216 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 19",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2700",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "216 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 20",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2703",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "216 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 21",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2704",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "344 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 22",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2707",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "344 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 23",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2708",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "344 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 24",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2711",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "344 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 25",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2712",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "344 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 26",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2715",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "344 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 27",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2716",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "344 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 28",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2719",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "344 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 29",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2720",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "344 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 30",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2723",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "344 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 31",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2724",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "472 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 32",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2727",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "472 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 33",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2728",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "472 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 34",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2731",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "472 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 35",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2732",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "472 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 36",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2735",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "472 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 37",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2736",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "472 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 38",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2739",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "472 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 39",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2740",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "472 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 40",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2743",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "472 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 41",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2744",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "600 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 42",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2747",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "600 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 43",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2748",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "600 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 44",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2777",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "600 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 45",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2778",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "600 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 46",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2781",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "600 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 47",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2782",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "600 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 48",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2785",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "600 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 49",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2786",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "600 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 50",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2789",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "600 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 51",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2790",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "728 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 52",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2793",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "728 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 53",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2794",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "728 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 54",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2797",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "728 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 55",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2798",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "728 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 56",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2801",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "728 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 57",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2802",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "728 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 58",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2805",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "728 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 59",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2806",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "728 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 60",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2809",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "728 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 61",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2810",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "856 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 62",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2813",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "856 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 63",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2814",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "856 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 64",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2817",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "856 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 65",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2818",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "856 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 66",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2821",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "856 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 67",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2822",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "856 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 68",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2825",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "856 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 69",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2826",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "856 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 70",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2829",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "856 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 71",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2830",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "984 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 72",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2833",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "984 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 73",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2834",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "984 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 74",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2837",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "984 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 75",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2838",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "984 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 76",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2841",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "984 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 77",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2842",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "984 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 78",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2845",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "984 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 79",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 2846",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "984 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 80",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 4038",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "984 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 81",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 4039",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1112 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 82",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 4040",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1112 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 83",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 4041",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1112 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 84",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 4042",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1112 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 85",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 4043",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1112 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 86",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 4044",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1112 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 87",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 4045",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1112 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 88",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 4046",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1112 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 89",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 4047",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1112 170 129 218"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "EQ response segment 90",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Parameter 4048",
+                  "path": "",
+                  "drawPath": false,
+                  "colour": "ffff304a",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1112 170 129 218"
               }
             },
             {
@@ -384032,7 +385832,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "28 392 168 228"
+                "bounds": "28 451 168 166"
               }
             },
             {
@@ -384061,7 +385861,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "196 392 168 228"
+                "bounds": "196 451 168 166"
               }
             },
             {
@@ -384175,7 +385975,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "388 392 168 228"
+                "bounds": "388 451 168 166"
               }
             },
             {
@@ -384204,7 +386004,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "556 392 168 228"
+                "bounds": "556 451 168 166"
               }
             },
             {
@@ -384233,7 +386033,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "724 392 168 228"
+                "bounds": "724 451 168 166"
               }
             },
             {
@@ -384347,7 +386147,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "916 392 168 228"
+                "bounds": "916 451 168 166"
               }
             },
             {
@@ -384376,7 +386176,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1084 392 168 228"
+                "bounds": "1084 451 168 166"
               }
             },
             {
@@ -384402,7 +386202,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "166 213 445 61"
+                "bounds": "166 230 445 97"
               }
             },
             {
@@ -384428,7 +386228,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "88 213 1153 61"
+                "bounds": "88 230 1153 97"
               }
             },
             {
@@ -384454,7 +386254,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "740 213 501 61"
+                "bounds": "740 230 501 97"
               }
             },
             {
@@ -384483,7 +386283,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "88 176 1153 136"
+                "bounds": "88 170 1153 218"
               }
             },
             {
@@ -384509,7 +386309,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "166 213 445 61",
+                "bounds": "166 230 445 97",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/0/3/Local/3/eqBand"
                 ]
@@ -384538,7 +386338,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "88 213 1153 61",
+                "bounds": "88 230 1153 97",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/1/3/Local/3/eqBand"
                 ]
@@ -384567,7 +386367,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "740 213 501 61",
+                "bounds": "740 230 501 97",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/2/3/Local/3/eqBand"
                 ]
@@ -384576,9 +386376,9 @@
           ]
         },
         "qlinkBoundsData": [
-          "26 388 340 236",
-          "382 388 516 236",
-          "914 388 340 236"
+          "26 447 340 174",
+          "382 447 516 174",
+          "914 447 340 174"
         ]
       },
       {

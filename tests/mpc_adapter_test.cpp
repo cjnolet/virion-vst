@@ -4941,7 +4941,8 @@ void testNativeParameterAliases() {
     }
     const auto state=plugin->internalSaveState();size_t position=12;
     for(int canonical=0;canonical<kParamCount;++canonical) {
-        if(!durableStateParameter(*plugin,canonical))continue;
+        // A native project chunk omits whether the preset popup was open.
+        if(canonical==kUIBrowserOpenIndex || !durableStateParameter(*plugin,canonical))continue;
         check(position<state.size(),"native alias state retains every durable record");
         const size_t length=state[position++];const std::string id(state.begin()+std::ptrdiff_t(position),state.begin()+std::ptrdiff_t(position+length));
         check(id==plugin->param(canonical).id,"native aliasing preserves durable canonical IDs and relative state ordering");
@@ -8547,11 +8548,22 @@ void testCompactHostParameters() {
     auto& plugin=*static_cast<Virion*>(effect->object);
     const bool grouped=plugin.groupedHostParameters();
     const bool reordered=grouped || plugin.sortedHostParameters();
+    std::ifstream profile(mpc::contentPath("virion-mpc-parameters.profile"));
+    std::string version;
+    int internal=0,advertised=0;
+    check(bool(profile>>version>>internal>>advertised) && internal==kParamCount && advertised==effect->numParams,
+          "the declared compact profile matches the effect");
     int holes=0,canonicalAliases=0,automation=0;
     for(int physical=0;physical<effect->numParams;++physical) {
+        int listed=-1;
+        check(bool(profile>>listed),"the profile identifies every host slot");
         const int canonical=plugin.canonicalHostParameter(physical);
         const auto canAutomate=effect->dispatcher(effect,effCanBeAutomated,physical,0,nullptr,0);
         if(canonical<0) {
+            if(reordered)
+                check(std::find(kRetainedInsertBypassParameters.begin(),kRetainedInsertBypassParameters.end(),listed)
+                          !=kRetainedInsertBypassParameters.end(),
+                      "only retired insert bypass slots are holes in a reordered profile");
             ++holes;
             effect->setParameter(effect,physical,.43f);
             char name[64]={'?'};
@@ -8573,7 +8585,7 @@ void testCompactHostParameters() {
               "published parameters have a reversible, readable canonical binding");
     }
     check(canonicalAliases && automation,"compact build exercises canonical editor aliases and sound automation");
-    check(reordered?holes==0:holes>0,"reordered host slots are dense and legacy slots preserve their holes");
+    if(!reordered)check(holes>0,"legacy slots preserve their holes");
     if(grouped) {
         int previous=-1;
         for(const char* id:{"gain","oscillatorMix","amplitude.attack","cutoffHz","lfo0.rateHz",
@@ -8867,6 +8879,19 @@ void testNativeEQResponse() {
             if(host.values[size_t(kFirstEQResponseParameter)+point].load()!=expected[point])return false;
         return response()==expected;
     };
+    const auto displayPaths=[&] {
+        std::array<std::string,kEQPathParameterCount> paths{};
+        for(size_t segment=0;segment<paths.size();++segment) {
+            const auto physical=plugin.hostParameter(kFirstEQPathParameter+int(segment));
+            check(physical>=0 && !effect->dispatcher(effect,effCanBeAutomated,physical,0,nullptr,0),
+                  "EQ Paths are published display bindings");
+            char text[32]{};
+            effect->dispatcher(effect,effGetParamDisplay,physical,0,text,0);
+            paths[segment]=text;
+            check(paths[segment].empty() || paths[segment].back()=='z',"each active EQ Path is closed");
+        }
+        return paths;
+    };
     set("effects.eqLowGainDb",112);
     // The former18dB fixture exceeds the original TI2 gain range. Exercise
     // its actual +16dB endpoint, keeping the positive shelf/bell assertions.
@@ -8887,10 +8912,14 @@ void testNativeEQResponse() {
         std::cerr<<" ready="<<plugin.ready()<<'\n';
     }
     check(editedReady,"edited shelves and bell update the complete curve delivered to the host");
+    const auto editedPaths=displayPaths();
+    const auto segments=std::count_if(editedPaths.begin(),editedPaths.end(),[](const auto& path){return !path.empty();});
+    check(size_t(segments)>virion_visual::eqTileCount,"the edited bands refine the response beyond a flat trace");
     set("effects.eqMidFrequencyHz",84);
     set("effects.eqMidQ",90);
     check(wait([&]{const auto moved=response();return moved!=edited && displayed(moved);}),
           "the frequency and Q controls update the displayed response");
+    check(displayPaths()!=editedPaths,"the frequency and Q controls invalidate the actual Path display");
     const auto allBands=response();
     constexpr std::array switches{"effects.eqEnabled","effects.eqLowEnabled","effects.eqMidEnabled","effects.eqHighEnabled"};
     constexpr std::array gains{"effects.eqLowGainDb","effects.eqMidGainDb","effects.eqHighGainDb"};
@@ -8926,7 +8955,8 @@ void testNativeEQResponse() {
     check(response().front()>.6f,"host echo cannot overwrite the EQ response");
     const auto saved=plugin.internalSaveState();
     const std::string_view chunk(reinterpret_cast<const char*>(saved.data()),saved.size());
-    check(chunk.find("visual.eq.")==std::string_view::npos,"EQ points stay out of the project chunk");
+    check(chunk.find("visual.eq.")==std::string_view::npos &&
+          chunk.find("visual.eqPath.")==std::string_view::npos,"EQ points and Paths stay out of the project chunk");
     const auto eqValues=[&](const auto& indices) {
         std::array<float,kEqualizerParameters.size()> values{};
         for(size_t axis=0;axis<indices.size();++axis)values[axis]=plugin.get(indices[axis]);

@@ -100,5 +100,7 @@ def sort_key(index, parameters):
         appended = 18
     if identity in ENVELOPE_FADE_LEVELS:
         appended = 19
+    if identity.startswith('visual.eqPath.'):
+        appended = 20
     # Keep Patch at its existing host index 0.
     return appended, GROUPS.index(group(parameter)), index != 0, host_name(parameter).casefold(), index

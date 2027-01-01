@@ -8,7 +8,7 @@
 #include "ti2_distortion_legacy_rate_fixture.hpp"
 #include "ti2_distortion_legacy_common_fixture.hpp"
 #include "../desktop/DesktopParameters.hpp"
-#include "../mpc/Virion/src/EqResponse.hpp"
+#include "../mpc/Virion/src/EqPlot.hpp"
 #include <cassert>
 #include <complex>
 #include <fstream>
@@ -150,6 +150,42 @@ static void displayResponse(const e::Tables& tables){
     }
     std::cout<<"Native EQ display/original impulse maximum error dB="<<maximumError<<'\n';
     assert(maximumError<.5);
+}
+static void displaySharpResponse(const e::Tables& tables){
+    using namespace virion_visual;
+    using namespace virion_editor_plot;
+    constexpr int tileSteps=eqTileWidth*coordinateScale;
+    constexpr int totalSteps=tileSteps*int(eqTileCount);
+    EqualizerPlot plot;
+    double maximumError=0.;
+    for(const auto gain:{0u,127u})for(unsigned center=0;center<128;++center) {
+        virion::Patch patch;
+        assert(e::setParameters(patch.effects,{112,90,gain,center,127,16,48}));
+        const auto bands=virion::Effects::baseEqualizerCoefficients(patch,48000.,&tables);
+        const auto paths=plot.response(bands,48000.);
+        int previousX=0,previousY=0;
+        for(std::size_t i=0;i<paths.size();++i) {
+            if(!paths[i])continue;
+            std::string text;
+            assert(formatEqualizerPath(paths[i],text) && !text.empty() && text.size()<=31);
+            const auto start=readPoint(paths[i],0);
+            const auto end=readPoint(paths[i],1);
+            const int origin=int(i/eqSegmentsPerTile)*tileSteps;
+            assert(origin+start.x==previousX && (!previousX || previousY==start.y));
+            assert(start.x<end.x && end.x<=tileSteps);
+            for(int x=start.x;x<end.x;++x) {
+                const auto position=(origin+x+.5)/totalSteps;
+                const auto exact=equalizerLevel(bands,equalizerDelay(equalizerFrequencyAt(position),48000.));
+                const auto y=start.y+(end.y-start.y)*(x+.5-start.x)/(end.x-start.x);
+                const auto plotted=1.-y/((eqPlotHeight-1)*coordinateScale);
+                maximumError=std::max(maximumError,2*eqResponseRangeDb*std::abs(plotted-exact));
+            }
+            previousX=origin+end.x;previousY=end.y;
+        }
+        assert(previousX==totalSteps);
+    }
+    std::cout<<"Adaptive EQ plot, high-Q cuts and boosts across all 128 centers, max error dB="<<maximumError<<'\n';
+    assert(maximumError<1.1);
 }
 static void legacyMasterBypass(const e::Tables& tables){
     constexpr auto eqWork=unsigned(virion::EffectModule::equalizer);
@@ -355,6 +391,6 @@ int main(int argc,char** argv){
         }
     }
     parameterState();runtime(tables);aggregate(tables);legacyMasterBypass(tables);nativeCoordinatesOwnProcessing(tables);
-    if(argc==2)displayResponse(tables);
+    if(argc==2){displayResponse(tables);displaySharpResponse(tables);}
     std::cout<<"PASS native EQ lossless coordinates/state, original word-DSP runtime, Engine bus/reference equality, legacy bypass migration, native retained-flag invariance, callback splits, worker resources and atomic admission\n";
 }

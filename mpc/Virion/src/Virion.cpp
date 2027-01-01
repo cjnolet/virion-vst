@@ -10,7 +10,7 @@
 #include "../../../include/virion/virus_import.hpp"
 #include "Parameters.hpp"
 #include "Visuals.hpp"
-#include "EqResponse.hpp"
+#include "EqPlot.hpp"
 #include "ClassicWidth.hpp"
 #include "NativeGraph.hpp"
 #include "ScopePaths.hpp"
@@ -58,6 +58,7 @@ public:
         engine_.setNeonVoiceBatching(virion::Engine::supportsNeonVoiceBatching());
         engine_.setSharedUnisonFilter(sharedUnisonFilterPolicy);
         for(auto& source:editorPathData_)for(auto& chunk:source)chunk.store(0,std::memory_order_relaxed);
+        for(auto& segment:eqPaths_)segment.store(0,std::memory_order_relaxed);
         for(auto& pending:pendingHostUpdates_)pending.store(false);
         for(auto& pending:pendingFavoriteToggles_)pending.store(0,std::memory_order_relaxed);
         for(auto& delivered:categoryEditorDeliveredRows_)delivered.store(0,std::memory_order_relaxed);
@@ -209,8 +210,12 @@ private:
     }
 public:
     static_assert(kEQResponseParameterCount==virion_visual::eqResponsePoints);
+    static_assert(kEQPathParameterCount==virion_visual::eqPathCount);
     static constexpr bool isEQResponse(int index) {
         return index>=kFirstEQResponseParameter && index<kFirstEQResponseParameter+kEQResponseParameterCount;
+    }
+    static constexpr bool isEQPath(int index) {
+        return index>=kFirstEQPathParameter && index<kFirstEQPathParameter+kEQPathParameterCount;
     }
     static constexpr int envelopeFadeSlot(int index) {
         const int slot=index-kEnvelopeFadeBindings.front().level;
@@ -223,7 +228,7 @@ public:
         if(index==kSoftKnobNameDraftIndex || categoryEditorReadout(index))return true;
         if(index==kBrowserCurrentCategoriesIndex || browserCategoryRow(index)>=0 || browserCategoryPickerReadout(index))return true;
         if(runtimeSettingsReadout(index))return true;
-        if(isEQResponse(index) || envelopeFadeSlot(index)>=0)return true;
+        if(isEQResponse(index) || isEQPath(index) || envelopeFadeSlot(index)>=0)return true;
         if(std::find(kFilterResponseParameters.begin(),kFilterResponseParameters.end(),index)!=
            kFilterResponseParameters.end())return true;
         if(!nativeTabs_ || index<0 || index>=kParamCount)return false;
@@ -575,7 +580,7 @@ public:
 #endif
             return;
         }
-        const bool graphReadback=isEQResponse(index) || envelopeFadeSlot(index)>=0 ||
+        const bool graphReadback=isEQResponse(index) || isEQPath(index) || envelopeFadeSlot(index)>=0 ||
             (nativeTabs_ && (index==kNativeFilterFrameIndex ||
             (automaticGraphs_ && (kWorkerVisualParameters[size_t(index)] || kNativeTableVisualParameters[size_t(index)]))));
         if(graphReadback || std::find(kUIGraphRequestParameters.begin(),kUIGraphRequestParameters.end(),index)!=kUIGraphRequestParameters.end()) {
@@ -2271,6 +2276,10 @@ public:
 #ifdef VIRION_ADAPTER_TEST
     const virion::Patch& audiblePatch() const {return engine_.patch();}
     double audibleSampleRate() const {return engine_.sampleRate();}
+    auto audibleEqualizerBands() const {
+        return virion::Effects::baseEqualizerCoefficients(engine_.patch(),engine_.sampleRate(),
+            ti2EqualizerTables_?&*ti2EqualizerTables_:nullptr);
+    }
     auto audibleCharacterStatus()const {return engine_.ti2CharacterStatus();}
     auto audibleMatrixControllerSlot(unsigned slot) const {return engine_.tiMatrixControllerSlot(slot);}
     unsigned audiblePatchComplexity() const {return engine_.patchComplexity();}
@@ -2323,6 +2332,8 @@ public:
             if(length)out.assign(reinterpret_cast<const char*>(bytes.data()),length);
             return true;
         }
+        if(isEQPath(index))return virion_visual::formatEqualizerPath(
+            eqPaths_[size_t(index-kFirstEQPathParameter)].load(std::memory_order_acquire),out);
         if(scopePaths_ && scopePathParameter(index))return virion_scope_paths::format(plain,out);
         if(editorPaths_) {
             const auto address=editorPathAddress(index);
@@ -5731,6 +5742,7 @@ private:
         std::array<int,valueCount> queue{};
         std::array<virion_native_graph::Inputs,virion_native_graph::graphCount> cachedInputs{};
         std::array<double,22> cachedEQInputs{};
+        virion_visual::EqualizerPlot equalizerPlot;
         unsigned cachedGraphs=0,cachedNativeRequired=0,workGraphs=0,nextSourceGraph=0;
         size_t cursor=0,count=0;
         uint64_t observedEpoch=visualEpoch_.load(std::memory_order_acquire),frameEpoch=observedEpoch,frameRevision=0;
@@ -6020,14 +6032,27 @@ private:
                             double(eq.ti2EqMidGainRaw),double(eq.ti2EqMidFrequencyRaw),double(eq.ti2EqMidQRaw),
                             double(eq.ti2EqHighGainRaw),double(eq.ti2EqHighFrequencyRaw)};
                         if(eqInputs!=cachedEQInputs) {
-                            const auto response=virion_visual::equalizerResponse(patch,
-                                eq.ti2EqualizerRawValid && ti2EqualizerTables_?48000.:rate,
+                            const auto bands=virion::Effects::baseEqualizerCoefficients(patch,rate,
                                 ti2EqualizerTables_?&*ti2EqualizerTables_:nullptr);
+                            const auto response=virion_visual::equalizerResponse(bands,rate);
                             for(size_t point=0;point<response.size();++point) {
                                 const int index=kFirstEQResponseParameter+int(point);
                                 if(response[point]==getNormalised(index))continue;
                                 writeVisual(index,response[point]);
                                 queueHostUpdate(index);
+                            }
+                            if(hostParameter(kFirstEQPathParameter)>=0) {
+                                const auto paths=equalizerPlot.response(bands,rate);
+                                for(size_t segment=0;segment<paths.size();++segment) {
+                                    if(eqPaths_[segment].exchange(paths[segment],std::memory_order_acq_rel)==paths[segment])
+                                        continue;
+                                    const int index=kFirstEQPathParameter+int(segment);
+                                    const float previous=getNormalised(index);
+                                    // Changing the value makes MPC request the new display string.
+                                    constexpr float increment=1.f/32768.f;
+                                    writeVisual(index,previous>=1.f?0.f:previous+increment);
+                                    queueHostUpdate(index);
+                                }
                             }
                             cachedEQInputs=eqInputs;
                         }
@@ -7376,6 +7401,8 @@ private:
         for(const int index:kNativeCurveEndParameters)result[size_t(index)]=true;
         for(int point=0;point<kEQResponseParameterCount;++point)
             result[size_t(kFirstEQResponseParameter+point)]=true;
+        for(int segment=0;segment<kEQPathParameterCount;++segment)
+            result[size_t(kFirstEQPathParameter+segment)]=true;
         for(const auto& binding:kEnvelopeFadeBindings)result[size_t(binding.level)]=true;
         result[kVisualFrameIndex]=true;result[kNativeCurveTimeIndex]=true;
         result[kSettingsHealthIndex]=true;
@@ -7603,6 +7630,7 @@ private:
 #endif
     std::atomic<bool> stopVisuals_{false},visualDirty_{true};
     std::atomic<double> visualRate_{48000};
+    std::array<std::atomic<uint64_t>,virion_visual::eqPathCount> eqPaths_{};
     std::vector<int> canonicalHostParameters_,projectedHostParameters_;
     std::vector<std::string> hostParameterNames_;
     std::atomic<int> matrixChoiceOwner_{-1},sharedChoiceOwner_{-1};

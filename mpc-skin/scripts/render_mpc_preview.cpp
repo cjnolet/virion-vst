@@ -91,11 +91,28 @@ int main(int argc,const char* argv[]) {
         std::cout<<(favorites[i]?"true":"false");
     }
     std::cout<<"],\"values\":[";
-    const auto eqResponse=virion_visual::equalizerResponse(plugin->audiblePatch(),ctx.sampleRate);
+    const auto eqBands=plugin->audibleEqualizerBands();
+    const auto eqRate=plugin->audibleSampleRate();
+    const auto eqResponse=virion_visual::equalizerResponse(eqBands,eqRate);
     for(int i=0;i<plugin->numParams();++i) {
         if(i)std::cout<<',';
         const float value=Virion::isEQResponse(i)?eqResponse[size_t(i-kFirstEQResponseParameter)]:plugin->get(i);
         std::cout<<std::setprecision(10)<<value;
+    }
+    std::cout<<"],\"eq_curve\":[";
+    virion_visual::EqualizerPlot eqPlot;
+    const auto paths=eqPlot.response(eqBands,eqRate);
+    bool first=true;
+    constexpr double pathScale=virion_editor_plot::coordinateScale;
+    for(size_t i=0;i<paths.size();++i) {
+        if(!paths[i])continue;
+        const auto start=virion_editor_plot::readPoint(paths[i],0);
+        const auto end=virion_editor_plot::readPoint(paths[i],1);
+        const auto origin=i/virion_visual::eqSegmentsPerTile*virion_visual::eqTileWidth;
+        if(!first)std::cout<<',';
+        first=false;
+        std::cout<<'['<<origin+start.x/pathScale<<','<<start.y/pathScale<<','
+                 <<origin+end.x/pathScale<<','<<end.y/pathScale<<']';
     }
     std::cout<<"],\"soft_knobs\":[";
     plugin=std::make_unique<Virion>(true);plugin->prepare(48000,128);
