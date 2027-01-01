@@ -144,7 +144,7 @@ public:
  void beginWork()noexcept {r.r[5]=bits(get(r.r[3]));step(3,1);r.x0=get(0x1f8a);put(0x1f02,r.x0);}
  void finishWork()noexcept {r.x0=get(0x1f02);put(0x1f8a,r.x0);leaf(0x55267);}
  void workBody()noexcept {beginWork();if(!good()||!graph(0xf60))return;finishWork();}
- void workTransition()noexcept {
+ bool beginWorkTransition()noexcept {
   // Actual P543D0. A and B are the current/previous mode words. In
   // particular the mode-one geometry uses MIN(6,Y2B), not a host rate.
   r.x0=0x10000;const bool first=r.a==I(r.x0)*q;r.x0=0x40000;
@@ -152,26 +152,38 @@ public:
    r.y0=y(0x2b);put(0x543cf,r.y0);r.a=I(6)*q;if(r.a>I(r.y0)*q)r.a=I(r.y0)*q;
    r.b=I(0x20000)*q;r.y0=wave_cache::transfer(r.a);r.b=canonical_clock::detail::shift(r.b,bits(r.y0)&63u);
    r.a=I(get(0x1f86))*q;const bool less=r.a<r.b;r.a=wrap(r.a-r.b);if(less)r.a=0;put(0x1f86,wave_cache::transfer(r.a));
-   if(!geometry())return;r.x0=y(0x22);sy(0x2a,r.x0);workBody();if(!good())return;
-   r.y0=get(0x543cf);sy(0x2b,r.y0);if(!geometry())return;r.x0=y(0x22);sy(0x2a,r.x0);return;
+   if(!geometry())return false;r.x0=y(0x22);sy(0x2a,r.x0);return true;
   }
   if(r.b<=I(r.x0)*q){
    r.x0=0x20000;const bool second=r.a==I(r.x0)*q;put(0x1f7f,wave_cache::transfer(r.a));
    if(second){r.b=I(get(0x1f84))*q;r.b=wrap(r.b+q);put(0x1f84,wave_cache::transfer(r.b));}
-   workBody();return;
+   return false;
   }
   put(0x1f7f,r.x0);r.y0=get(0x1f68);r.r[6]=0x1f8a;
-  if(!good())return;const auto read=reader();
+  if(!good())return false;const auto read=reader();
   const auto status=canonical_allocation::process(canonical_allocation::Entry::linked53B71,r,read,this->writes);
   using S=canonical_allocation::Status;
-  if(status!=S::applied){issue={status==S::missingWord?Status::missingWord:status==S::capacity?Status::capacity:status==S::invalidAddress?Status::invalidAddress:status==S::unsupportedAddressing?Status::unsupportedAddressing:Status::invalidInput,0x53b71};return;}
+  if(status!=S::applied){issue={status==S::missingWord?Status::missingWord:status==S::capacity?Status::capacity:status==S::invalidAddress?Status::invalidAddress:status==S::unsupportedAddressing?Status::unsupportedAddressing:Status::invalidInput,0x53b71};return false;}
   put(0x1f88,r.y1);r.r[2]=bits(r.y1);r.r[1]=bits(get(0x1f67));r.y0=get(0x1f68);
   const auto count=bits(r.y0);
   for(unsigned i=0;i<count&&good();++i){r.x0=get(r.r[1]);step(1,1);put(r.r[2],r.x0);step(2,1);}
-  r.r[3]=bits(r.y1);if(good())workBody();
+  r.r[3]=bits(r.y1);return false;
+ }
+ void finishWorkTransition()noexcept {
+  r.y0=get(0x543cf);sy(0x2b,r.y0);if(!geometry())return;r.x0=y(0x22);sy(0x2a,r.x0);
+ }
+ void workTransition()noexcept {
+  const bool restoreGeometry=beginWorkTransition();
+  if(good())workBody();
+  if(restoreGeometry&&good())finishWorkTransition();
+ }
+ bool beginWorkGraph()noexcept {
+  r.a=I(get(0x1f7e))*q;r.b=I(get(0x1f7f))*q;const bool same=r.a==r.b;r.r[3]=bits(get(0x1f88));
+  return !same&&good()&&beginWorkTransition();
  }
  void workGraph()noexcept {
-  r.a=I(get(0x1f7e))*q;r.b=I(get(0x1f7f))*q;const bool same=r.a==r.b;r.r[3]=bits(get(0x1f88));if(!same){workTransition();return;}workBody();
+  const bool restoreGeometry=beginWorkGraph();if(good())workBody();
+  if(restoreGeometry&&good())finishWorkTransition();
  }
  void voiceTail()noexcept {
   r.y0=get(0x1f52);r.a=I(y(0x28))*q;r.a=wrap(r.a+I(r.y0)*q);r.x1=0x600;if(r.a>=I(r.x1)*q)r.a=wrap(r.a-I(r.x1)*q);put(0x54139,r.y0);put(0x1f52,wave_cache::transfer(r.a));r.a=I(get(0x54b6f))*q;r.x0=get(0x54140);r.a=wrap(r.a+I(r.x0)*q);put(0x54b6f,wave_cache::transfer(r.a));

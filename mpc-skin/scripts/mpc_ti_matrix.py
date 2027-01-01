@@ -42,7 +42,7 @@ def build(c):
     pending = f"Parameter {c.byid['ui.tiMatrix.clearPending']}"
     command = f"Parameter {c.byid['ui.tiMatrix.clearCommand']}"
     idle = f'IndexedEnabling/0/{PENDING_STEPS}/{pending}'
-    confirming = f'NonZero/{pending}'
+    confirming = f'RangedEnabling/1/{PENDING_STEPS-1}/{PENDING_STEPS}/{pending}'
 
     def caption(name, title, rect, size, colour='fff4f3ef', gates=None):
         data = ui.label_data('Text',colour,size,CENTER,text=title)
@@ -148,7 +148,7 @@ def build(c):
         card.append(caption(f'Clear matrix row {row} title',f'Clear row {row}?',
                             (24,26,552,52),36,gates=[row_gate]))
     card.append(caption('Clear matrix row description','Reset the source, destinations and amounts.',
-                        (24,88,552,42),24,'ffb8bac0'))
+                        (24,88,552,42),24,'ffb8bac0',gates=[confirming]))
     for text, token, left, warning in (('Cancel',7,92,False),('Clear row',8,314,True)):
         rect=(left,156,194,48)
         name=f'{text} matrix confirmation'
@@ -162,7 +162,7 @@ def build(c):
     c.define('MatrixClearCard',card,[],background='ff212225')
     c.define('MatrixClearDialog',[
         picker.component(ui,'Matrix clear card','MatrixClearCard','316 150 600 238',focus='Children',
-                         target=pending),
+                         target=confirming,invalid='Hide',gates=[confirming]),
     ],[],background='ff141517')
     c.children.append(picker.component(ui,'Confirm clearing a matrix row','MatrixClearDialog',
                                        '24 88 1232 540',target=confirming,focus='Children',

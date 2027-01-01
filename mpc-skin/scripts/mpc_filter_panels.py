@@ -130,7 +130,7 @@ GROUPS=[
     [('filterRouting','ROUTING'),('filterBalance','FILTER BALANCE'),('filterCutoffLink','CUTOFF LINK'),None,
      ('filterKeytrackBase','KEYFOLLOW BASE'),('filterSaturation','SATURATION CURVE'),None,('tiModulation.filterFmDepth','FILTER ENVELOPE > FM')],
     [('filterEnvelope.attack','ENV ATTACK'),('filterEnvelope.decay','ENV DECAY'),('filterEnvelope.sustain','ENV SUSTAIN'),('filterEnvelope.release','ENV RELEASE'),
-     ('filterEnvelopeSlope','SUSTAIN SLOPE'),None,None,None,None,None,('pan','PANORAMA')]
+     ('filterEnvelopeSlope','SLOPE'),None,None,None,None,None,('pan','PANORAMA')]
 ]
 
 COMMON_CONTROLS=(

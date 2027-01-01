@@ -19,6 +19,9 @@ SETTINGS_CATEGORY_LIST_SLOTS = {'ui.presetCategories.'+field for field in
 SOFT_DESTINATION_NAVIGATION_SLOTS = {'ui.softDestinationPicker.'+field for field in ('cursor','confirm','count')}
 FILTER_ENVELOPE_AMOUNT_CONTROLS = tuple(f'ui.filter{number}.envelopeAmount' for number in (1,2))
 MOD_ENVELOPE_SLOPES = ('modEnvelope0.slope','modEnvelope1.slope')
+ENVELOPE_SLOPES = {'amplitude': 'ti2Amplitude3', 'filterEnvelope': 'filterEnvelopeSlope',
+                   **{key.split('.')[0]: key for key in MOD_ENVELOPE_SLOPES}}
+ENVELOPE_FADE_LEVELS = tuple(f'visual.envelope.{prefix}.fade' for prefix in ENVELOPE_SLOPES)
 MATRIX_CLEAR_CONTROLS = ('ui.tiMatrix.clearCommand', 'ui.tiMatrix.clearPending')
 
 
@@ -95,5 +98,7 @@ def sort_key(index, parameters):
         appended = 17
     if identity in MATRIX_CLEAR_CONTROLS:
         appended = 18
+    if identity in ENVELOPE_FADE_LEVELS:
+        appended = 19
     # Keep Patch at its existing host index 0.
     return appended, GROUPS.index(group(parameter)), index != 0, host_name(parameter).casefold(), index

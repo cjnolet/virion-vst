@@ -1439,7 +1439,6 @@ class MpcSkinTests(unittest.TestCase):
                           if row['key']==f'Parameter {cursor}'],
                          [[str(rank) for rank in range(1,cursor_steps+1)]])
         confirm=f'Parameter {byid["browser.confirm"]}'
-        soft_bank='PageIndex 1, 1'
         selection=f'Parameter {byid["visual.browserSelectionRow"]}'
         list_gates=[f'IndexedEnabling/0/2/{search}']
         self.assertEqual(self.params[byid['browser.count']]['max'],32767)
@@ -1462,8 +1461,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(select_definition['componentsData'][0]['componentData']['data']['text'],'Select')
         self.assertEqual(
             [(action['onAction'],action['handler'],action['handleName']) for action in select_definition['actions']],
-            [('Mouse Down','Q-Link',soft_bank),('Mouse Down','Toggle Switch',confirm),
-             ('Enter Pressed','Q-Link',soft_bank),('Enter Pressed','Toggle Switch',confirm)])
+            [('Mouse Down','Toggle Switch',confirm),('Enter Pressed','Toggle Switch',confirm)])
         self.assertEqual(gates(select_button),list_gates+[f'NonZero/{count}'])
         self.assertEqual(gates(nodes['Preset scroll instructions']),gates(select_button))
         self.assertEqual(nodes['Preset scroll instructions']['componentData']['data']['text'],
@@ -1530,9 +1528,8 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(
                 [(action['onAction'],action['handler'],action['handleName']) for action in actions],
                 [('Mouse Down','Toggle Switch',f'Parameter {byid[f"browser.select.{row}"]}'),
-                 ('Double Click','Q-Link',soft_bank),
                  ('Double Click','Toggle Switch',f'Parameter {byid[f"browser.load.{row}"]}'),
-                 ('Enter Pressed','Q-Link',soft_bank),('Enter Pressed','Toggle Switch',confirm)])
+                 ('Enter Pressed','Toggle Switch',confirm)])
 
         keyboard=self.defs['PresetSearchKeyboard']['componentsData']
         keys=[node for node in keyboard if node['componentData']['name'].startswith('Search key ')]
@@ -1661,8 +1658,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertLess(category_left+category_width,int(arrow['bounds']['bounds'].split()[0]))
         self.assertEqual(
             [(action['onAction'],action['handler'],action['handleName']) for action in card['actions']],
-            [('Mouse Down','Q-Link',soft_bank),('Mouse Down','Toggle Switch',opened),
-             ('Enter Pressed','Q-Link',soft_bank),('Enter Pressed','Toggle Switch',confirm)])
+            [('Mouse Down','Toggle Switch',opened),('Enter Pressed','Toggle Switch',confirm)])
 
         for name,command in (('Previous preset',1),('Next preset',2)):
             button=main[name]
@@ -1670,13 +1666,12 @@ class MpcSkinTests(unittest.TestCase):
             identity='browser.previous' if command==1 else 'browser.next'
             step=f'Parameter {byid[identity]}'
             self.assertTrue(self.params[byid[identity]]['readonly'])
-            self.assertEqual(button['handle remapping']['map'],data_binding('ui.qlink.8'))
+            self.assertEqual(button['handle remapping']['map'],data_binding(identity))
             self.assertEqual([child['componentData']['type'] for child in definition['componentsData']],['Focus'])
             self.assertEqual([definition['backgroundData'][state]['image'] for state in ('focussed','unfocussed')],
                              [f'preset-step-{command}.png']*2)
             self.assertEqual([(action['onAction'],action['handler'],action['handleName']) for action in definition['actions']],
-                             [('Mouse Down','Q-Link',soft_bank),('Mouse Down','Toggle Switch',step),
-                              ('Enter Pressed','Q-Link',soft_bank),('Enter Pressed','Toggle Switch',step)])
+                             [('Mouse Down','Toggle Switch',step),('Enter Pressed','Toggle Switch',step)])
             self.assertNotIn(command,key_codes.values())
             bx,by,bw,bh=map(int,button['bounds']['bounds'].split())
             self.assertEqual(by+bh/2,y+height/2)
@@ -2442,15 +2437,14 @@ class MpcSkinTests(unittest.TestCase):
             tab=self._page_tab(page)
             widgets=[n for n in self._native_leaves(tab['componentDefinition']['componentsData'])
                      if n['componentData']['type']=='Envelope'
-                     and n['componentData']['data']['envelopeType']=='ADSFR']
+                     and n['componentData']['data']['envelopeType']=='Pitch']
             self.assertEqual(len(widgets),len(prefixes))
             for row,(node,prefix) in enumerate(zip(widgets,prefixes)):
                 data=node['componentData']['data']
-                self.assertEqual(data['envelopeType'],'ADSFR')
                 self.assertEqual(data['lineWidth'],5)
-                self.assertEqual(data['fadeHandle'],f'Parameter {byid[slopes[prefix]]}')
-                for stage in stages:
-                    self.assertEqual(data[stage+'Handle'],f'Parameter {byid[f"{prefix}.{stage}"]}')
+                self.assertEqual(data['pitchEnvelopeSustainHandle'],f'Parameter {byid[f"visual.envelope.{prefix}.fade"]}')
+                for stage,handle in zip(stages,('Delay','Attack','Level3','Release')):
+                    self.assertEqual(data[f'pitchEnvelope{handle}Handle'],f'Parameter {byid[f"{prefix}.{stage}"]}')
                 bounds=tuple(map(int,node['bounds']['bounds'].split()))
                 if NATIVE_TABS:
                     self.assertEqual(bounds,(38,128+260*row,1204,112))
@@ -2476,6 +2470,19 @@ class MpcSkinTests(unittest.TestCase):
                     if amp_filter:
                         expected.append('tiModulation.filterFmDepth' if row else 'amplitudeVelocityAmount')
                     self.assertEqual(identities,expected)
+                    slope_slot=controls[3]
+                    parameter=self.params[slope_slot['index']]
+                    self.assertEqual((parameter['min'],parameter['default'],parameter['max']),(0,64,127))
+                    labels=parameter['menuChoices']
+                    self.assertEqual((labels[0],labels[64],labels[-1]),('Fall 64','Hold','Rise 63'))
+                    self.assertEqual(slope_slot['caption'],'SLOPE')
+                    definition=self._control_definition(page,slope_slot)
+                    dial,=[node['componentData']['data'] for node in definition['componentsData']
+                           if node['componentData']['type']=='Knob']
+                    self.assertEqual(dial['polarity'],'BiPolar')
+                    actions={action['additionalData'] for action in definition['actions']}
+                    self.assertIn('knob bipolar',actions)
+                    self.assertNotIn('menu overlay',actions)
                     for slot in controls:
                         children={node['componentData']['name']:node
                                   for node in self._control_definition(page,slot)['componentsData']}
@@ -2488,7 +2495,7 @@ class MpcSkinTests(unittest.TestCase):
                     '38 242 960 102','38 502 960 102','998 242 240 102','998 502 240 102']
                 self.assertEqual(tab['qlinkBoundsData'],bounds)
                 if amp_filter:
-                    for index,caption,x in ((slope,'SUSTAIN SLOPE',638),(fm,'ENV > FM',1038)):
+                    for index,caption,x in ((slope,'SLOPE',638),(fm,'ENV > FM',1038)):
                         slot,=[slot for slot in page['slots'] if slot['index']==index]
                         self.assertEqual((slot['caption'],slot['x'],slot['y']),(caption,x,502))
                         self.assertFalse(self.params[index].get('readonly',False))
@@ -2503,7 +2510,7 @@ class MpcSkinTests(unittest.TestCase):
                 else:
                     for row,index in enumerate((mod1,mod2)):
                         slot,=[slot for slot in page['slots'] if slot['index']==index]
-                        self.assertEqual((slot['caption'],slot['x'],slot['y']),('SUSTAIN SLOPE',758,242+260*row))
+                        self.assertEqual((slot['caption'],slot['x'],slot['y']),('SLOPE',758,242+260*row))
                         parameter=self.params[index]
                         self.assertEqual((parameter['min'],parameter['default'],parameter['max']),(0,64,127))
                         self.assertNotIn(f'ChoicePanel{index}',self.defs)
@@ -2614,24 +2621,28 @@ class MpcSkinTests(unittest.TestCase):
         byid={p['id']:i for i,p in enumerate(self.params)}
         placements=[value for _,value in self.sdk_validation.walk(self.tui)
                     if isinstance(value,dict) and value.get('componentData',{}).get('type','').startswith('SharedADSREnvelope')]
-        slopes={byid[identity]:0 for identity in mpc_main_panel.ENVELOPE_SLOPES.values()}
+        levels={byid[f'visual.envelope.{prefix}.fade']:0 for prefix in mpc_main_panel.ENVELOPE_SLOPES}
         for placement in placements:
             children=visual_instance_children(placement,self.defs)
             self.assertEqual(len(children),1)
             bindings={row['key']:row['value'] for row in placement['handle remapping']['map']}
-            slope=bindings['EnvelopeFade']
-            slopes[int(slope.split()[-1])]+=1
+            fade=bindings['EnvelopeFade']
+            index=int(fade.split()[-1])
+            levels[index]+=1
+            self.assertTrue(self.params[index]['readonly'])
             envelope,=children
             self.assertEqual(envelope['bounds']['whenVisible'],'Always')
             self.assertFalse(envelope['bounds'].get('additionalInvalidatingHandles'))
             data=envelope['componentData']['data']
-            self.assertEqual(data['envelopeType'],'ADSFR')
-            self.assertEqual(data['fadeHandle'],slope)
-            self.assertEqual(data['attackShapeHandle'],mpc_native_curves.fixed(0))
-            self.assertEqual((data['decayShapeHandle'],data['releaseShapeHandle']),('Invalid','Invalid'))
+            self.assertEqual(data['envelopeType'],'Pitch')
+            self.assertEqual(data['pitchEnvelopeLevel3Handle'],bindings['EnvelopeSustain'])
+            self.assertEqual(data['pitchEnvelopeSustainHandle'],fade)
+            self.assertEqual(data['pitchEnvelopeDecayHandle'],mpc_native_curves.fixed(.5))
+            for key in ('pitchEnvelopeLevel1Handle','pitchEnvelopeLevel5Handle'):
+                self.assertEqual(data[key],mpc_native_curves.fixed(0))
             self.assertTrue(data['forceHideShapeHandles'])
-            self.assertEqual((data['curveType'],data['forceCurveShape']),('Exponential',0))
-        self.assertEqual(list(slopes.values()),[2,2,1,1])
+            self.assertEqual((data['curveType'],data['forceCurveShape']),('Quadratic',.5))
+        self.assertEqual(list(levels.values()),[2,2,1,1])
 
     def test_native_tab_envelope_preview_sustain_direction_and_depth(self):
         bounds=(0,0,360,1024)
@@ -3300,7 +3311,7 @@ class MpcSkinTests(unittest.TestCase):
             rotary,=[child for child in self.defs[node['componentData']['type']]['componentsData']
                      if child['componentData']['type']=='Knob']
             dx,dy,dw,dh=map(int,rotary['bounds']['bounds'].split())
-            self.assertEqual(dw,96)
+            self.assertEqual(dw,90)
             self.assertEqual((dw,dx*2+dw,dy+dh),(dh,width,height))
         self.assertEqual([qlinks[f'Q-Link {n}'] for n in range(13,17)],
                          [byid[key] for key in ('cutoffHz','resonanceQ','ui.filter2.cutoffOrOffset','resonance2Q')])
@@ -3329,7 +3340,7 @@ class MpcSkinTests(unittest.TestCase):
             _,caption_y,_,caption_h=map(int,children_by_name['name']['bounds']['bounds'].split())
             dx,dy,dw,dh=map(int,children_by_name['dial']['bounds']['bounds'].split())
             _,value_y,_,value_h=map(int,children_by_name['value']['bounds']['bounds'].split())
-            self.assertEqual(dw,96)
+            self.assertEqual(dw,80)
             self.assertEqual((dw,2*dx+dw),(dh,slot['w']))
             self.assertLessEqual(caption_y+caption_h,dy)
             self.assertLessEqual(dy+dh,value_y)
@@ -3338,6 +3349,7 @@ class MpcSkinTests(unittest.TestCase):
                 style=children_by_name[label]['componentData']['data']['textStyle']
                 self.assertEqual(style['font']['height'],26)
                 self.assertEqual(style['justification'],'horizontallyCentred verticallyCentred')
+            self.assertEqual(children_by_name['name']['componentData']['data']['textStyle']['font']['style'],'Bold')
         self.assertEqual(filters['cutoff2Hz']['link_state'],0)
         self.assertEqual(filters['filter1.graph.offset']['link_state'],1)
         for key in ('cutoff2Hz','filter1.graph.offset'):
@@ -3346,20 +3358,19 @@ class MpcSkinTests(unittest.TestCase):
             param=self.params[byid[key]]
             self.assertEqual((param['min'],param['max'],param['unit']),(.5,10,'Q'))
             self.assertEqual(filters[key]['caption'],'RES')
-        for title,prefix,slope in [('AMP ENVELOPE','amplitude','ti2Amplitude3'),
-                                   ('FILTER ENVELOPE','filterEnvelope','filterEnvelopeSlope')]:
+        for title,prefix in [('AMP ENVELOPE','amplitude'),('FILTER ENVELOPE','filterEnvelope')]:
             node=next(n for n in children if n['componentData']['name']==title)
             self.assertTrue(node['componentData']['type'].startswith('SharedADSREnvelope'))
             data=visual_instance_children(node,self.defs)[0]['componentData']['data']
-            self.assertEqual(data['envelopeType'],'ADSFR')
+            self.assertEqual(data['envelopeType'],'Pitch')
             bindings={row['key']:row['value'] for row in node['handle remapping']['map']}
-            self.assertEqual(bindings['EnvelopeFade'],f'Parameter {byid[slope]}')
+            self.assertEqual(bindings['EnvelopeFade'],f'Parameter {byid[f"visual.envelope.{prefix}.fade"]}')
             self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
             self.assertIn(browser,node['bounds']['additionalInvalidatingHandles'])
             _,top,_,height=map(int,node['bounds']['bounds'].split())
             self.assertLess(top+height,main.PANEL_BOTTOM)
-            for stage in ('attack','decay','sustain','release'):
-                self.assertEqual(data[stage+'Handle'],f'Parameter {byid[prefix+"."+stage]}')
+            for stage,handle in (('attack','Delay'),('decay','Attack'),('sustain','Level3'),('release','Release')):
+                self.assertEqual(data[f'pitchEnvelope{handle}Handle'],f'Parameter {byid[prefix+"."+stage]}')
             shield=next(n for n in children if n['componentData']['name']==title+' read only')
             self.assertEqual(shield['componentData']['type'],'NativeGraphReadOnlyShield')
             self.assertEqual(shield['bounds']['bounds'],node['bounds']['bounds'])
@@ -3669,7 +3680,7 @@ class MpcSkinTests(unittest.TestCase):
         command=f'Parameter {byid["ui.tiMatrix.clearCommand"]}'
         pending=f'Parameter {byid["ui.tiMatrix.clearPending"]}'
         idle=f'IndexedEnabling/0/7/{pending}'
-        confirming=f'NonZero/{pending}'
+        confirming=f'RangedEnabling/1/6/7/{pending}'
 
         def command_button(node, token, gate):
             self.assertEqual(node['componentData']['type'],'Button')
@@ -3701,6 +3712,9 @@ class MpcSkinTests(unittest.TestCase):
         self.assertFalse(modal['ignoreMousePresses'])
         self.assertFalse(modal['actions'])
         content,=modal['componentsData']
+        self.assertEqual(content['bounds']['showWhenDataModelInvalid'],'Hide')
+        self.assertEqual(content['bounds']['additionalInvalidatingHandles'],[confirming])
+        self.assertEqual(content['handle remapping']['map'],[{'key':'Data','value':confirming}])
         card={node['componentData']['name']:node for node in self.defs[content['componentData']['type']]['componentsData']}
         command_button(card['Cancel matrix confirmation'],7,confirming)
         command_button(card['Clear row matrix confirmation'],8,confirming)
@@ -4294,7 +4308,8 @@ class MpcSkinTests(unittest.TestCase):
                 if title=='PERFORMANCE':
                     import mpc_main_panel as main
                     height=mpc_native_table_surface.MAIN_OVERVIEW.height
-                    self.assertEqual(height,140)
+                    self.assertEqual(height,152)
+                    self.assertEqual(main.PLOT_HEIGHT,58)
                     self.assertLess(215+height,main.PANEL_Y)
                     preview_open=f'IndexedEnabling/0/2/Parameter {byid["ui.presets.open"]}'
                     for node in curves:
@@ -4572,6 +4587,23 @@ class MpcSkinTests(unittest.TestCase):
                              [f'ui.arp.velocity.{step}' for step in range(16*bank,16*(bank+1))])
         fx4,=[row for row in screen if (row['Tab'],row['SubTab'])==(6,4)]
         self.assertEqual(self.params[mapping[fx4['Q-Links']['Q-Link 14']]]['id'],'effects.filterBankType')
+        by_id={parameter['id']:index for index,parameter in enumerate(self.params)}
+        pending=mapping.index(by_id['ui.tiMatrix.clearPending'])
+        command=mapping.index(by_id['ui.tiMatrix.clearCommand'])
+        confirming=f'RangedEnabling/1/6/7/Parameter {pending}'
+        matrix=next(tab['componentDefinition'] for tab in page['tabs'] if tab['tabName']=='MATRIX')
+        dialog,=[node for node in matrix['componentsData']
+                 if node['componentData']['name']=='Confirm clearing a matrix row']
+        card,=definitions[dialog['componentData']['type']]['componentsData']
+        for node in (dialog,card):
+            self.assertEqual(node['bounds']['additionalInvalidatingHandles'],[confirming])
+            self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':confirming}])
+            self.assertEqual(node['bounds']['showWhenDataModelInvalid'],'Hide')
+        buttons=[node for node in definitions[card['componentData']['type']]['componentsData']
+                 if node['componentData']['type']=='Button']
+        self.assertEqual([node['componentData']['data']['buttonId'] for node in buttons],[7,8])
+        for node in buttons:
+            self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':f'Parameter {command}'}])
         for _,value in self.sdk_validation.walk(page):
             if isinstance(value,dict) and value.get('handler')=='Show Overlay':
                 self.assertIn(value['additionalData'],definitions)
@@ -4798,7 +4830,7 @@ class MpcSkinTests(unittest.TestCase):
             for component,event,command in confirmations:
                 actions=[(action['handler'],action['handleName'])
                          for action in projected_defs[component]['actions'] if action['onAction']==event]
-                self.assertEqual(actions,[('Q-Link','PageIndex 1, 1'),('Toggle Switch',physical[command])],
+                self.assertEqual(actions,[('Toggle Switch',physical[command])],
                                  (component,event))
             for slot in range(1,4):
                 screen=main['Q-Links'][f'Q-Link {slot}']
@@ -4834,14 +4866,15 @@ class MpcSkinTests(unittest.TestCase):
                     self.assertNotIn(self.params[index]['id'],browser_ids)
 
         from mpc_eq_panel import LEGACY_BYPASS_KEYS
-        from mpc_parameter_catalog import (FILTER_ENVELOPE_AMOUNT_CONTROLS, MATRIX_CLEAR_CONTROLS,
+        from mpc_parameter_catalog import (ENVELOPE_FADE_LEVELS, FILTER_ENVELOPE_AMOUNT_CONTROLS, MATRIX_CLEAR_CONTROLS,
                                            MOD_ENVELOPE_SLOPES, SETTINGS_CATEGORY_LIST_SLOTS, SOFT_DESTINATION_NAVIGATION_SLOTS)
         appended={'browser.favoritesFilter','visual.browserFavorite','browser.cursor','browser.confirm',
                   'browser.previous','browser.next',
                   'browser.drag','visual.browserSelectionRow',*(f'browser.select.{row}' for row in range(7)),
                   'ui.softKnob.nameCommand','ui.softKnob.nameDraft','visual.settings.view',
                   'visual.filter0.response','visual.filter1.response',BROWSER_CURRENT_CATEGORIES,*LEGACY_BYPASS_KEYS[1:],
-                  *FILTER_ENVELOPE_AMOUNT_CONTROLS,*MOD_ENVELOPE_SLOPES,*MATRIX_CLEAR_CONTROLS}
+                  *FILTER_ENVELOPE_AMOUNT_CONTROLS,*MOD_ENVELOPE_SLOPES,*MATRIX_CLEAR_CONTROLS,
+                  *ENVELOPE_FADE_LEVELS}
         order=[(GROUPS.index(group(self.params[i])),i!=0,host_name(self.params[i]).casefold(),i)
                for i in new_mapping if self.params[i]['id'] not in appended and self.params[i]['id'] not in CATEGORY_PICKER_SLOTS
                and not self.params[i]['id'].startswith(('visual.browserRowCategory.','visual.browserCategorySelected.',
@@ -4854,7 +4887,8 @@ class MpcSkinTests(unittest.TestCase):
                    'visual.filter0.response','visual.filter1.response',
                    'effects.eqHighEnabled','effects.eqLowEnabled','effects.eqMidEnabled',
                    *picker_order(SETTINGS_CATEGORY_LIST_SLOTS),*picker_order(SOFT_DESTINATION_NAVIGATION_SLOTS),
-                   BROWSER_CURRENT_CATEGORIES,*FILTER_ENVELOPE_AMOUNT_CONTROLS,*MOD_ENVELOPE_SLOPES,*MATRIX_CLEAR_CONTROLS]
+                   BROWSER_CURRENT_CATEGORIES,*FILTER_ENVELOPE_AMOUNT_CONTROLS,*MOD_ENVELOPE_SLOPES,
+                   *MATRIX_CLEAR_CONTROLS,*picker_order(ENVELOPE_FADE_LEVELS)]
         self.assertEqual([self.params[i]['id'] for i in new_mapping[-len(additions):]],additions)
         actual={self.params[i]['id']:group(self.params[i]) for i in new_mapping}
         for identity,expected in {

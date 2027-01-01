@@ -13,6 +13,7 @@ from mpc_picker_primitives import (
     keyboard_keys, when,
 )
 from mpc_parameter_catalog import BROWSER_CURRENT_CATEGORIES
+from mpc_navigation import get, put
 from itertools import product
 from math import cos, pi, sin
 
@@ -375,10 +376,6 @@ def browser(c):
     list_gate='IndexedEnabling/0/2/'+search_open
     keyboard_gate='IndexedEnabling/1/2/'+search_open
 
-    def bank_and_toggle(event,handle):
-        actions=[ui.action(event,'Q-Link','PageIndex 1, 1')] if c.page.get('main_overview') else []
-        return [*actions,ui.action(event,'Toggle Switch',handle)]
-
     def entry(index,key,kids,bounds,actions,*,background='00000000',background_image=''):
         c.define(key,kids,actions,background=background,background_image=background_image,
                  fine_wheel=index in (cursor,category_cursor))
@@ -429,18 +426,22 @@ def browser(c):
                            colour='ffaeb0b7',align='right verticallyCentred'),
         count,
         c.label('arrow','v','698 24 24 36',20,'fff4f3ef',align='horizontallyCentred verticallyCentred')],
-        f'456 {PRESET_HEADER_Y} 736 {PRESET_HEADER_HEIGHT}',[*bank_and_toggle('Mouse Down',open_handle),
-                         *bank_and_toggle('Enter Pressed',confirm)]))
+        f'456 {PRESET_HEADER_Y} 736 {PRESET_HEADER_HEIGHT}',[ui.action('Mouse Down','Toggle Switch',open_handle),
+                         ui.action('Enter Pressed','Toggle Switch',confirm)]))
     for name,command,x,_ in PRESET_STEPPERS:
         face=f'preset-step-{command}.png'
         bounds=f'{x} 88 56 56'
         if c.page.get('main_overview'):
             step=b['browser.previous' if command==1 else 'browser.next']
             handle=f'Parameter {step}'
-            # A Button child consumes the tap. Put the art on the component
-            # so the same touch selects MAIN's bank before loading a preset.
-            c.children.append(entry(b['ui.qlink.8'],name,[],bounds,
-                [*bank_and_toggle('Mouse Down',handle),*bank_and_toggle('Enter Pressed',handle)],
+            # Let the MPC keep its Screen Q-Link bank while a preset changes.
+            # The arrow's hardware focus belongs to the step command itself.
+            focus_data=ui.focus_data('fff4f3ef')
+            put(focus_data,'backgroundColour','00000000')
+            put(focus_data,'outlineThickness',2.0)
+            focus=ui.entry('focus','Focus',focus_data,'0 0 1 1','No','Show','WhenFocussed')
+            put(get(focus,'bounds'),'boundsType','Proportional')
+            c.children.append(entry(step,name,[focus],bounds,picker.toggle_actions(ui,handle),
                 background_image=face))
         else:
             c.children.append(picker.command_button(ui,name,command,bounds,search_command,face))
@@ -479,8 +480,8 @@ def browser(c):
                                  colour='ffaeb0b7',align='right verticallyCentred'),
               picker.divider(ui,'preset divider',f'16 44 {PRESET_ROW_WIDTH-32} 1')]
         c.define(key,kids,[ui.action('Mouse Down','Toggle Switch',f'Parameter {select}'),
-                           *bank_and_toggle('Double Click',f'Parameter {load}'),
-                           *bank_and_toggle('Enter Pressed',confirm)],fine_wheel=True)
+                           ui.action('Double Click','Toggle Switch',f'Parameter {load}'),
+                           ui.action('Enter Pressed','Toggle Switch',confirm)],fine_wheel=True)
         nodes.append(picker.list_row(ui,key,key,f'0 {y} {PRESET_ROW_WIDTH} {PRESET_ROW_HEIGHT}',
                                      cursor_handle,gates=[f'NonZero/{row_handle}',list_gate]))
         c.slots.append(dict(index=select,x=24,y=150+y,w=PRESET_ROW_WIDTH,h=PRESET_ROW_HEIGHT,style='browser'))
@@ -498,7 +499,7 @@ def browser(c):
     x,y,w,h=PRESET_SELECT_BOUNDS
     select_button=entry(cursor,'PresetSelect',[
         c.label('caption',PRESET_SELECT_CAPTION,f'0 0 {w} {h}',22,'fff4f3ef',align='horizontallyCentred verticallyCentred')],
-        f'{x} {y} {w} {h}',[*bank_and_toggle('Mouse Down',confirm),*bank_and_toggle('Enter Pressed',confirm)],background='ff303239')
+        f'{x} {y} {w} {h}',picker.toggle_actions(ui,confirm),background='ff303239')
     for gate in result_gates:when(select_button,gate,ui)
     nodes.append(select_button)
     empty=c.label('No search matches','No matching presets','0 110 1232 120',23,'ffb8bac0',

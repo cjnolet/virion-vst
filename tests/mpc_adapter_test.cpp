@@ -564,8 +564,12 @@ void testMatrixMenuRestore() {
     std::cout<<"PASS: TI-only matrix playback, hidden old controls, shared owner and staged cursor/page round trips\n";
 }
 void testMatrixRowClear() {
+    CachedHost host;
     auto* effect=createVirionEffect(nullptr);check(effect,"matrix row clear uses the real host facade");
     auto& plugin=*static_cast<Virion*>(effect->object);
+    effect->user=&host;
+    plugin.host_=&CachedHost::callback;
+    plugin.prepare(48000,128);
     const int command=indexOf(plugin,"ui.tiMatrix.clearCommand");
     const int pending=indexOf(plugin,"ui.tiMatrix.clearPending");
     const int commandHost=plugin.hostParameter(command);
@@ -579,6 +583,14 @@ void testMatrixRowClear() {
     };
     const auto pendingRow=[&] {
         return int(plugin.param(pending).toPlain(effect->getParameter(effect,pendingHost)));
+    };
+    const auto waitForDisplayedRow=[&](int row) {
+        const float expected=plugin.param(pending).toNormalised(float(row));
+        for(int attempt=0;attempt<1000;++attempt) {
+            if(host.values[size_t(pending)].load()==expected)return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return false;
     };
     using Row=std::array<int,7>;
     using Matrix=std::array<Row,kTIRawMatrixSlots.size()>;
@@ -613,8 +625,15 @@ void testMatrixRowClear() {
     check(pendingRow()==0 && matrix()==populated,"confirmation without a selected row does nothing");
     send(3);
     check(pendingRow()==3 && matrix()==populated,"selecting a row stages the confirmation without editing it");
+    check(waitForDisplayedRow(3),"the host receives the selected confirmation row");
     send(7);send(8);
     check(pendingRow()==0 && matrix()==populated,"cancel closes the confirmation and a late confirm does nothing");
+    check(waitForDisplayedRow(0),"the host hides a cancelled confirmation");
+    const float stale=plugin.param(pending).toNormalised(3.f);
+    host.values[size_t(pending)].store(stale);
+    effect->setParameter(effect,pendingHost,stale);
+    check(pendingRow()==0,"a stale host write cannot re-arm the dialog");
+    check(waitForDisplayedRow(0),"Virion repairs the host display after a rejected pending-row write");
 
     for(size_t row=0;row<populated.size();++row) {
         seed();
@@ -4414,12 +4433,36 @@ void testModEnvelopeSlopeState() {
             check(position>previous && (raw<64?position<.5f:raw==64?position==.5f:position>.5f),
                   "every slope step stays ordered and only Hold draws at the exact native midpoint");
             if(raw==0 || raw==127)
-                check(position==float(raw)/127.f,"both endpoints still reach the full native fade span");
+                check(position==float(raw)/127.f,"the slope knob retains both endpoints");
             plugin.set(parameter,raw==0?127.f:0.f);
             effect->setParameter(effect,physical,position);
             check(plugin.getNormalised(parameter)==plugin.param(parameter).toNormalised(float(raw)),
-                  "editing the native fade preserves the original raw slope and chunk encoding");
+                  "editing the slope knob preserves the original raw slope and chunk encoding");
             previous=position;
+        }
+    }
+    for(const auto& binding:kEnvelopeFadeBindings) {
+        const int sustain=plugin.hostParameter(binding.sustain);
+        const int fade=plugin.hostParameter(binding.level);
+        check(sustain>=0 && fade>=0,"each native envelope has separate Sustain and Fade handles");
+        const auto end=[&] {return effect->getParameter(effect,fade);};
+        for(const float position:{0.f,.24f,.77f,1.f}) {
+            effect->setParameter(effect,sustain,position);
+            const float level=effect->getParameter(effect,sustain);
+            float previous=0;
+            for(int raw=0;raw<=127;++raw) {
+                set(binding.slope,raw);
+                const float endpoint=end();
+                check(endpoint>=previous && endpoint<=1.f,"Fade rises monotonically from zero to one");
+                if(raw==64)check(endpoint==level,"Hold makes Fade exactly equal Sustain");
+                if(raw<64)check(level==0.f?endpoint==0.f:endpoint<level,"negative Slope places Fade below Sustain");
+                if(raw>64)check(level==1.f?endpoint==1.f:endpoint>level,"positive Slope places Fade above Sustain");
+                if(raw==0 || raw==127)check(endpoint==float(raw==127),"full Slope reaches the matching graph boundary");
+                previous=endpoint;
+            }
+            set(binding.slope,64);
+            effect->setParameter(effect,fade,1.f-level);
+            check(end()==level && plugin.getInt(binding.slope)==64,"the Fade readback cannot edit the envelope");
         }
     }
     const auto expect=[&](int mod1,int mod2) {
@@ -4462,9 +4505,21 @@ void testModEnvelopeSlopeState() {
         return true;
     };
     for(int tick=0;tick<1000 && !delivered();++tick)std::this_thread::sleep_for(std::chrono::milliseconds(2));
-    check(delivered(),"a legacy Hold write refreshes all four native fade handles at exactly 0.5");
+    check(delivered(),"a legacy Hold write refreshes all four bipolar slope knobs at exactly 0.5");
+    for(const auto& binding:kEnvelopeFadeBindings) {
+        const int sustain=plugin.hostParameter(binding.sustain);
+        host.values[size_t(binding.level)].store(-1.f);
+        effect->setParameter(effect,sustain,.37f);
+    }
+    const auto levelsDelivered=[&] {
+        for(const auto& binding:kEnvelopeFadeBindings)
+            if(host.values[size_t(binding.level)].load()!=plugin.getNormalised(binding.sustain))return false;
+        return true;
+    };
+    for(int tick=0;tick<1000 && !levelsDelivered();++tick)std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    check(levelsDelivered(),"the visual worker republishes all four Fade endpoints when Sustain changes at Hold");
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
-    std::cout<<"PASS: flat Hold in all four native envelopes, all slope detents, and Mod 1/2 recall\n";
+    std::cout<<"PASS: Fade follows Sustain at Hold, signed slopes, readback delivery and Mod 1/2 recall\n";
 }
 
 void testNativeParameterAliases() {
@@ -6998,10 +7053,18 @@ void testColdSoftKnobPresetSteppers() {
     const std::array slopes{indexOf(plugin,"ti2Amplitude3"),indexOf(plugin,"filterEnvelopeSlope")};
     for(const int slope:slopes)
         host.values[size_t(slope)].store(effect->getParameter(effect,plugin.hostParameter(slope)));
+    const std::array fades{kEnvelopeFadeBindings[0].level,kEnvelopeFadeBindings[1].level};
+    for(const int fade:fades)
+        host.values[size_t(fade)].store(effect->getParameter(effect,plugin.hostParameter(fade)));
     const std::array initialSlopes{plugin.getInt(slopes[0]),plugin.getInt(slopes[1])};
     const auto cachedSlopesMatch=[&] {
         return std::all_of(slopes.begin(),slopes.end(),[&](int slope){
             return host.values[size_t(slope)].load()==effect->getParameter(effect,plugin.hostParameter(slope));
+        });
+    };
+    const auto cachedFadesMatch=[&] {
+        return std::all_of(fades.begin(),fades.end(),[&](int fade){
+            return host.values[size_t(fade)].load()==effect->getParameter(effect,plugin.hostParameter(fade));
         });
     };
     const auto filterModes=[&] {
@@ -7070,7 +7133,8 @@ void testColdSoftKnobPresetSteppers() {
         check(separator!=std::string::npos && std::string_view(title)==displayName.substr(separator+3,31),
               "Virion's MAIN title agrees with the committed preset");
         check(wait(cachedFilterModesMatch),"the two MAIN filter type labels receive the loaded preset's modes");
-        check(wait(cachedSlopesMatch),"the MAIN envelope plots receive both sustain slopes after the preset change");
+        check(wait(cachedSlopesMatch),"the MAIN slope knobs receive the preset's slopes");
+        check(wait(cachedFadesMatch),"the MAIN envelope plots receive both fade levels after the preset change");
         checkMain();
     };
     const auto otherPageLinkCallbacks=[&] {
@@ -7199,6 +7263,13 @@ void testSoftKnobBrowserRecall() {
         const int physical=plugin.hostParameter(index);
         check(physical>=0,"the browser recall control has a published MPC handle");
         effect->setParameter(effect,physical,plugin.param(index).toNormalised(plain));
+    };
+    const auto saveProject=[&] {
+        void* chunk=nullptr;
+        const auto size=effect->dispatcher(effect,effGetChunk,0,0,&chunk,0);
+        check(size>0 && chunk,"the host can snapshot a preset and its current edits");
+        const auto* bytes=static_cast<const uint8_t*>(chunk);
+        return std::vector<uint8_t>(bytes,bytes+size);
     };
     const auto findProgram=[&](const char* name) {
         for(int program=0;program<plugin.presetCount();++program)
@@ -7448,11 +7519,49 @@ void testSoftKnobBrowserRecall() {
           "an unassigned first Soft Knob still delivers the complete bank before the browser closes");
     checkQLinkNames();
     checkRecallPublication(airwave,refreshesBeforeAirwave);
+
+    // The snapshot test checks the patch applied to the Engine after replay.
+    write(kEngineThreadIndex,0);
+    process();
+    const auto factoryAirwave=plugin.audiblePatch();
+    const int cutoffHost=plugin.hostParameter(mainCutoff);
+    const float previousCutoff=effect->getParameter(effect,cutoffHost);
+    effect->setParameter(effect,cutoffHost,previousCutoff<.5f?.8125f:.1875f);
+    process();
+    const auto beforePicker=plugin.audiblePatch();
+    check(!virion::samePatch(factoryAirwave,beforePicker),"the prior preset has an unsaved cutoff edit");
+    auto beforeChunk=saveProject();
     stage(bassdrum,"BASSDRUMBB");
     const int rebuildsBeforeDoubleTap=host.rebuilds.load();
     write(kBrowserLoads[0],1);
     checkRecallPublication(bassdrum,rebuildsBeforeDoubleTap);
     turnBassdrumQLinks();
+    process();
+    const auto afterPicker=plugin.audiblePatch();
+    check(!virion::samePatch(beforePicker,afterPicker),"the two browser selections have different sound settings");
+    auto afterChunk=saveProject();
+    write(kBrowserLoads[0],0);
+    process();
+    check(plugin.currentProgram()==bassdrum && virion::samePatch(afterPicker,plugin.audiblePatch()),
+          "replaying the browser button's resting value has no preset state to restore");
+    const auto restoreProject=[&](auto& state,int program,const virion::Patch& expected) {
+        check(effect->dispatcher(effect,effSetChunk,0,VstIntPtr(state.size()),state.data(),0)==1,
+              "the host can replay a complete project snapshot");
+        check(wait([&]{return plugin.currentProgram()==program &&
+                              virion::samePatch(expected,plugin.audiblePatch()) &&
+                              host.values[kBrowserCurrentIndex].load()==plugin.getNormalised(kBrowserCurrentIndex) &&
+                              host.cachedSoftKnobsMatch(effect,plugin);}),
+              "the replay restores the edited patch, its skin title, and current Soft Knob values");
+        host.queryHeader(effect);
+        const auto title=host.headerUsesIndexedName?plugin.filePresetTitle(program):plugin.presetName(program);
+        check(host.header()==std::make_pair(host.headerUsesIndexedName?0:plugin.presetHostSlot(program),
+                                           title.substr(0,kVstMaxProgNameLen)),
+              "the native title query follows the replayed patch");
+        checkQLinkNames();
+    };
+    restoreProject(beforeChunk,airwave,beforePicker);
+    restoreProject(afterChunk,bassdrum,afterPicker);
+    std::cout<<"PASS: host project snapshots replay the original edited preset and the new selection\n";
     check(host.closeWithStaleMainBindings.load()==0 && host.headerWithStaleMainBindings.load()==0,
           "both picker confirm gestures deliver the MAIN Soft Knobs before closing");
     std::cout<<"PASS: browser, native menu and chunk Soft Knob recall, first Q-Link move, stale echoes, and equal-value route change ("

@@ -212,12 +212,18 @@ public:
     static constexpr bool isEQResponse(int index) {
         return index>=kFirstEQResponseParameter && index<kFirstEQResponseParameter+kEQResponseParameterCount;
     }
+    static constexpr int envelopeFadeSlot(int index) {
+        const int slot=index-kEnvelopeFadeBindings.front().level;
+        return slot>=0 && size_t(slot)<kEnvelopeFadeBindings.size()?slot:-1;
+    }
+    static_assert(kEnvelopeFadeBindings.back().level-kEnvelopeFadeBindings.front().level+1==
+                  int(kEnvelopeFadeBindings.size()));
     bool handleNativeGraphParameter(int index,float normal) {
         if(softNameWordSlot(index)>=0 || softNameEditorSlot(index)>=0)return true;
         if(index==kSoftKnobNameDraftIndex || categoryEditorReadout(index))return true;
         if(index==kBrowserCurrentCategoriesIndex || browserCategoryRow(index)>=0 || browserCategoryPickerReadout(index))return true;
         if(runtimeSettingsReadout(index))return true;
-        if(isEQResponse(index))return true;
+        if(isEQResponse(index) || envelopeFadeSlot(index)>=0)return true;
         if(std::find(kFilterResponseParameters.begin(),kFilterResponseParameters.end(),index)!=
            kFilterResponseParameters.end())return true;
         if(!nativeTabs_ || index<0 || index>=kParamCount)return false;
@@ -569,7 +575,8 @@ public:
 #endif
             return;
         }
-        const bool graphReadback=isEQResponse(index) || (nativeTabs_ && (index==kNativeFilterFrameIndex ||
+        const bool graphReadback=isEQResponse(index) || envelopeFadeSlot(index)>=0 ||
+            (nativeTabs_ && (index==kNativeFilterFrameIndex ||
             (automaticGraphs_ && (kWorkerVisualParameters[size_t(index)] || kNativeTableVisualParameters[size_t(index)]))));
         if(graphReadback || std::find(kUIGraphRequestParameters.begin(),kUIGraphRequestParameters.end(),index)!=kUIGraphRequestParameters.end()) {
             // A saved chunk can contain older geometry. The display worker
@@ -838,6 +845,11 @@ public:
            !(tiMatrixEditSequence_.load(std::memory_order_relaxed)&1u))tiMatrixReadbacksDirty_.store(true,std::memory_order_release);
         if(changed && kArpKnobForParameter[size_t(index)]>=0 && !loadingBrowser_ && !choiceRestoreInProgress())
             queueHostUpdate(kArpKnobForParameter[size_t(index)]);
+        if(changed)for(const auto& binding:kEnvelopeFadeBindings)
+            if(index==binding.sustain || index==binding.slope) {
+                queueHostUpdate(binding.level);
+                break;
+            }
         if(changed && !loadingBrowser_ && !choiceRestoreInProgress() &&
            !(pairedControlEditSequence_.load(std::memory_order_acquire)&1u))
             if(const int filter=filterEnvelopeAmountSource(index);filter>=0)
@@ -1539,8 +1551,8 @@ public:
                               kEnvelopeSlopeParameters.end();
     }
     static constexpr float envelopeSlopeHostValue(int raw) {
-        // TI stores Hold at 64/127. Native ADSFR draws it flat at exactly 0.5.
-        // Map each half separately so the original detents and endpoints survive.
+        // TI stores Hold at 64/127. Center the bipolar knob exactly on Hold
+        // while keeping every detent and both endpoints.
         return raw<=64?float(raw)/128.f:.5f+float(raw-64)/126.f;
     }
     bool setEnvelopeSlopeFromHost(int index,float normal) {
@@ -1554,6 +1566,13 @@ public:
         return true;
     }
     float hostParameterValue(int index) const {
+        if(const int fade=envelopeFadeSlot(index);fade>=0) {
+            const auto& binding=kEnvelopeFadeBindings[size_t(fade)];
+            const float sustain=getNormalised(binding.sustain);
+            const int slope=getInt(binding.slope);
+            return slope<64?sustain*(float(slope)/64.f):
+                sustain+(1.f-sustain)*(float(slope-64)/63.f);
+        }
         if(const int filter=filterEnvelopeKnobSlot(index);filter>=0)
             return filterEnvelopeAmountNormal(size_t(filter));
         if(isNativeEnvelopeSlope(index))return envelopeSlopeHostValue(getInt(index));
@@ -3534,8 +3553,10 @@ private:
     }
     bool changeTIMatrixClear(int index,float plain) {
         if(index==kTIMatrixClearPending) {
-            values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),
-                                          std::memory_order_relaxed);
+            const auto pending=visualObserved_[size_t(index)].load(std::memory_order_acquire);
+            // The host may cache its attempted write to this readback.
+            if(values_[size_t(index)]->exchange(pending,std::memory_order_relaxed)!=pending)
+                queueHostUpdate(index);
             return true;
         }
         if(index!=kTIMatrixClearCommand)return false;
@@ -7250,6 +7271,7 @@ private:
         for(const int index:kNativeCurveEndParameters)result[size_t(index)]=true;
         for(int point=0;point<kEQResponseParameterCount;++point)
             result[size_t(kFirstEQResponseParameter+point)]=true;
+        for(const auto& binding:kEnvelopeFadeBindings)result[size_t(binding.level)]=true;
         result[kVisualFrameIndex]=true;result[kNativeCurveTimeIndex]=true;
         result[kSettingsHealthIndex]=true;
         result[kSettingsAudioIssueIndex]=true;

@@ -1517,7 +1517,8 @@ public:
     ti2::canonical_primary_frontend::Status renderTI2CanonicalPrimarySource(
             const ti2::canonical_voice_controls::Registers& input,ti2::quality_owner::OscillatorCode code,
             const Read& read,const ReadCode& readCode,TI2CanonicalControlJournal& writes,
-            TI2CanonicalPrimaryVector& result,const Advance& advance)const noexcept {
+            TI2CanonicalPrimaryVector& result,const Advance& advance,
+            bool compiledPair=false)const noexcept {
         using Status=ti2::canonical_primary_frontend::Status;using Source=ti2::canonical_primary::Status;
         auto pending=writes;TI2CanonicalPrimaryVector next;
         const auto prepared=prepareTI2CanonicalPrimarySource(input,code,read,pending,next.preparation,advance);
@@ -1527,10 +1528,13 @@ public:
         // execute P430 for the ordinary contribution before the compiled
         // graph nodes. The mixed alternate/Split code epochs have not been
         // qualified by the source-vector comparison.
-        if(!primary.ordinarySources ||
-           (primary.ordinarySources==1 &&
-            (primary.visit.splitSources||primary.visit.qualityCode!=ti2::quality_owner::OscillatorCode::ordinary)))
+        if(primary.ordinarySources<2 &&
+           (primary.visit.splitSources||primary.visit.qualityCode!=ti2::quality_owner::OscillatorCode::ordinary))
             return Status::vectorUnavailable;
+        if(!primary.ordinarySources){
+            if(!compiledPair)return Status::vectorUnavailable;
+            writes=pending;result=next;return Status::applied;
+        }
         const auto canonical=[&](ti2::canonical_memory::Area area,unsigned at)->std::optional<std::int32_t>{
             if(area==ti2::canonical_memory::Area::p)return readCode(at);
             return read(area==ti2::canonical_memory::Area::x?ti2::wave_cache::Space::x:ti2::wave_cache::Space::y,at);
@@ -1705,12 +1709,57 @@ public:
     ti2::canonical_work_voice_graph::Status stepTI2CanonicalWorkVoiceGraph(
             ti2::canonical_work_voice_graph::Cursor& cursor,ti2::quality_owner::OscillatorCode sourceEpoch,
             ti2::canonical_work_voice_graph::Registers& context,const Read& read,const ReadCode& readCode,
-            TI2CanonicalControlJournal& writes,ti2::canonical_work_voice_graph::Result& result,const Advance& advance)const noexcept {
-        const auto voice=[&](unsigned entry,auto& q,const auto& memory,auto& pending,auto& output){
-            return stepTI2CanonicalVoiceGraph(ti2::canonical_voice_graph::Entry(entry),sourceEpoch,q,memory,readCode,pending,output,advance);
-        };
-        return ti2::canonical_work_voice_graph::step(cursor,context,read,writes,result,voice);
+            TI2CanonicalControlJournal& writes,ti2::canonical_work_voice_graph::Result& result,const Advance& advance,
+            const ti2::canonical_graph_construction::Plan* retainedPlan=nullptr)const noexcept {
+        namespace Work=ti2::canonical_work_voice_graph;
+        const auto voice=ti2CanonicalVoiceDispatch(sourceEpoch,readCode,advance,retainedPlan);
+        if(retainedPlan){
+            if(!ti2CanonicalSourceInitializationConfigured())return Work::Status::graphRejected;
+            return Work::stepRetained(*retainedPlan,cursor,context,read,writes,result,voice);
+        }
+        if(cursor.retained.program)return Work::Status::invalidInput;
+        return Work::step(cursor,context,read,writes,result,voice);
     }
+    // One supervisor-owned retained work call. This includes P543D0 allocation
+    // and copy when reached, and the original P0F59/P0F60 prefix and return.
+    template<class Read,class ReadCode,class Advance>
+    ti2::canonical_program_supervisor::Result processTI2CanonicalRetainedWork(
+            unsigned entry,const ti2::canonical_graph_construction::Plan& plan,
+            ti2::quality_owner::OscillatorCode sourceEpoch,
+            ti2::canonical_program_supervisor::Registers& context,const Read& read,const ReadCode& readCode,
+            TI2CanonicalControlJournal& writes,const Advance& advance)const noexcept {
+        namespace Supervisor=ti2::canonical_program_supervisor;
+        if(entry!=0xf51&&entry!=0xf59&&entry!=0x543d0)return {Supervisor::Status::unsupportedEntry,entry};
+        if(!ti2CanonicalSourceInitializationConfigured())return {Supervisor::Status::unsupportedGraph,entry};
+        const auto voice=ti2CanonicalVoiceDispatch(sourceEpoch,readCode,advance,&plan);
+        ti2::canonical_work_voice_graph::SupervisorWork<decltype(voice)> work{&plan,&voice};
+        return Supervisor::process(entry,context,read,writes,work);
+    }
+private:
+    template<class ReadCode,class Advance>
+    auto ti2CanonicalVoiceDispatch(ti2::quality_owner::OscillatorCode sourceEpoch,
+            const ReadCode& readCode,const Advance& advance,
+            const ti2::canonical_graph_construction::Plan* retainedPlan)const noexcept {
+        return [this,sourceEpoch,&readCode,&advance,retainedPlan]
+                (unsigned entry,auto& q,const auto& memory,auto& pending,auto& output){
+            namespace Graph=ti2::canonical_voice_graph;
+            const auto body=Graph::Entry(entry);
+            bool compiledPair=false;
+            if(retainedPlan&&body==Graph::Entry::source){
+                const auto& manifest=retainedPlan->graphs[1];
+                if(manifest.sourceCount>manifest.sources.size())return Graph::Status::invalidContext;
+                unsigned sources=0;
+                for(unsigned i=0;i<manifest.sourceCount;++i){
+                    const auto& source=manifest.sources[i];
+                    if(source.parent==ti2::descriptor_compiler::noSource&&source.completed&&
+                       source.model>0&&source.model<=7&&source.nodeCount)++sources;
+                }
+                compiledPair=sources==2;
+            }
+            return this->stepTI2CanonicalVoiceGraph(body,sourceEpoch,q,memory,readCode,pending,output,advance,compiledPair);
+        };
+    }
+public:
     // One actual voice-graph stage. The caller publishes its journal and
     // dispatches the returned native graph continuation before the next stage.
     // No firmware instruction decoder or ordinary-renderer substitute runs.
@@ -1719,7 +1768,8 @@ public:
             ti2::canonical_voice_graph::Entry entry,ti2::quality_owner::OscillatorCode sourceEpoch,
             ti2::canonical_voice_graph::Registers& context,
             const Read& read,const ReadCode& readCode,TI2CanonicalControlJournal& writes,
-            ti2::canonical_voice_graph::Result& result,const Advance& advance)const noexcept {
+            ti2::canonical_voice_graph::Result& result,const Advance& advance,
+            bool compiledPair=false)const noexcept {
         namespace Graph=ti2::canonical_voice_graph;using Status=Graph::Status;
         if(!ti2CanonicalSourceInitializationConfigured())return Status::unprepared;
         const auto* receiver=ti2CanonicalControls_.source->matrix.receiver();if(!receiver)return Status::unprepared;
@@ -1727,7 +1777,7 @@ public:
         case Graph::Entry::source:{
             const auto primary=[&](const auto& q,const auto& memory,auto& pending){
                 TI2CanonicalPrimaryVector output;
-                return renderTI2CanonicalPrimarySource(q,sourceEpoch,memory,readCode,pending,output,advance)==ti2::canonical_primary_frontend::Status::applied;
+                return renderTI2CanonicalPrimarySource(q,sourceEpoch,memory,readCode,pending,output,advance,compiledPair)==ti2::canonical_primary_frontend::Status::applied;
             };
             return Graph::begin(context,read,writes,result,advance,primary);
         }

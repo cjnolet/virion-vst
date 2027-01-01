@@ -14,7 +14,7 @@ import mpc_source_grid
 import mpc_source_panels
 import mpc_settings_view
 from mpc_choice_panels import PAGE_SIZE
-from mpc_parameter_catalog import BROWSER_CATEGORY_PICKER, BROWSER_CURRENT_CATEGORIES, FILTER_ENVELOPE_AMOUNT_CONTROLS, MOD_ENVELOPE_SLOPES
+from mpc_parameter_catalog import BROWSER_CATEGORY_PICKER, BROWSER_CURRENT_CATEGORIES, ENVELOPE_SLOPES, FILTER_ENVELOPE_AMOUNT_CONTROLS, MOD_ENVELOPE_SLOPES
 import argparse
 import json
 import math
@@ -674,7 +674,11 @@ def generate_header(parameters):
            'inline constexpr std::array<int,4> kAmpParameters{'+','.join(str(byid['amplitude.'+s]) for s in ['attack','decay','sustain','release'])+'};',
            'inline constexpr std::array<int,4> kFilterEnvParameters{'+','.join(str(byid['filterEnvelope.'+s]) for s in ['attack','decay','sustain','release'])+'};',
            'inline constexpr std::array<int,4> kEnvelopeSlopeParameters{'+
-               ','.join(str(byid[key]) for key in ('ti2Amplitude3','filterEnvelopeSlope',*MOD_ENVELOPE_SLOPES))+'};',
+               ','.join(str(byid[key]) for key in ENVELOPE_SLOPES.values())+'};',
+           'struct EnvelopeFadeBinding {int sustain,slope,level;};',
+           'inline constexpr std::array<EnvelopeFadeBinding,4> kEnvelopeFadeBindings{{'+
+               ','.join(f'{{{byid[prefix+".sustain"]},{byid[slope]},{byid[f"visual.envelope.{prefix}.fade"]}}}'
+                        for prefix,slope in ENVELOPE_SLOPES.items())+'}};',
            'struct FilterEnvelopeAmountBinding {int knob,depth,positive;};',
            'inline constexpr std::array<FilterEnvelopeAmountBinding,2> kFilterEnvelopeAmountBindings{{'+
                ','.join('{'+','.join(str(byid[key]) for key in (knob,f'filter{number}EnvelopeOctaves',
@@ -1394,7 +1398,8 @@ def main():
             parameter['unit']=''
         if key in ('filter1EnvelopePositive','filter2EnvelopePositive'):parameter['menuChoices']=['Negative','Positive']
         if key=='filterSaturation':parameter['menuChoices']=['Off','Light','Soft','Middle','Hard','Digital','Wave Shaper','Rectifier','Bit Reducer','Rate Reducer','Rate+Follow','Low Pass','Low+Follow','High Pass','High+Follow']
-        if key in ('filterEnvelopeSlope',*MOD_ENVELOPE_SLOPES):parameter['menuChoices']=['Fall '+str(64-n) for n in range(64)]+['Hold']+['Rise '+str(n-64) for n in range(65,128)]
+        if key in ENVELOPE_SLOPES.values():
+            parameter['menuChoices']=[f'Fall {64-n}' for n in range(64)]+['Hold']+[f'Rise {n-64}' for n in range(65,128)]
         if key=='unison':parameter['menuChoices']=[str(n) for n in range(1,9)]
         elif key=='oscillatorMix':parameter['menuChoices']=[str(n-64) for n in range(128)]
         elif key in ('oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel'):parameter['menuChoices']=[str(n) for n in range(128)]
@@ -1440,7 +1445,7 @@ def main():
     for parameter in parameters:
         if parameter['id'] in ('ui.voice.mono','tiModulation.benderScale',
                                'effects.eqLowEnabled','effects.eqMidEnabled','effects.eqHighEnabled',
-                               *MOD_ENVELOPE_SLOPES):
+                               *ENVELOPE_SLOPES.values()):
             continue  # Direct controls do not need a choice panel.
         if (parameter.get('readonly') and not parameter.get('ui_control')) or (parameter['id'].startswith('browser.') and parameter['id']!='browser.category'):continue
         options=parameter.get('menuChoices',parameter.get('choices',['Off','On'] if parameter['kind']=='bool' else []))
@@ -1857,6 +1862,11 @@ def main():
         if not any(p['id']==identity for p in parameters):
             parameters.append(dict(id=identity,name=name,kind='int',min=0,max=maximum,
                                    default=0,scale=1,unit='',readonly=True))
+    for prefix in ENVELOPE_SLOPES:
+        identity=f'visual.envelope.{prefix}.fade'
+        if not any(p['id']==identity for p in parameters):
+            parameters.append(dict(id=identity,name=f'{ENVELOPE_PREFIXES[prefix]} Fade Point',
+                                   kind='float',min=0,max=1,default=0,scale=1,unit='',readonly=True))
     configure_native_mpc_aliases(parameters,previous_aliases)
     schema.write_text(json.dumps(parameters,indent=2)+'\n');generate_header(parameters)
     print(f'{len(fields)} native fields, {len(parameters)} total parameters; every native field bound.')

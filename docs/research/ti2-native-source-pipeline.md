@@ -186,14 +186,20 @@ two ordinary sources.
 | Wavetable and Wave PWM | TI2 modes use the selected decoded identity and native word samplers. `originalWaveSample` still models startup with a 64-frame warm-up. | Use the current TI2 cache descriptors and actual loader, cache service, partial-table and retirement events. Connect compiled source controls and history. |
 | Grain and Formant | `grainSample` uses the decoded table and the native grain window, with work-pitch and frame adaptation in the ordinary Engine. | Execute the selected model in `compiled_source` with the live compiler records, native clocks, buffers and histories. |
 
-P565BA is the per-voice work graph. The P543D0 transition copies its master
-records from X1F67 to the live X1F88 work block. The current work dispatcher
-recognizes fixed voice-stage entries and has no path into `compiled_source`.
-Binding the master record addresses directly would update the wrong phase and
-history words. The compiled-source comparison now also checks the original
-return R3 and R5 across all eight models. It uses a sentinel successor, so the
-next graph comparison still needs the live work block and the real subsequent
-node and its inputs.
+P565BA is the per-voice work graph. Its census and physical-binding stages
+must run before the P543D0 transition copies the master records from X1F67 to
+the live X1F88 work block. The retained work dispatcher now identifies source
+invocations by their actual R3 cursor and relocated runtime PC. The compiler
+manifest uses master coordinates, while gains, phase and history words are
+read and written in the live copy. Pointer words already bound by the
+compiler retain their values. The dispatcher follows the original gates and
+mixers and binds the copied P563D6/P5641A nodes to their native voice stages.
+
+The [retained-work comparison](ti2-native-compiled-work.md) exercises a
+continuous Classic/Wavetable segment with original-generated controls and
+the real next node. The separate 256-shape compiler inventory covers all 64
+source pairs under four compiler-flag combinations. It identifies every
+non-source work constructor but does not run audio for all those pairs.
 
 Normal MIDI-to-output playback still needs a shared retained owner for startup,
 program construction, note allocation, graph and code lifetime, quality and

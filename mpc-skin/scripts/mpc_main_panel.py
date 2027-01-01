@@ -7,43 +7,43 @@ import mpc_filter_panels
 import mpc_graphics as graphics
 import mpc_native_curves
 import mpc_osc_overview
-from mpc_parameter_catalog import MOD_ENVELOPE_SLOPES
+from mpc_parameter_catalog import ENVELOPE_SLOPES
 
 
 FILTER_POINTS = range(0, graphics.FILTER_POINTS + 1, 12)
-PANEL_Y = 370
+PANEL_Y = 382
 PANEL_BOTTOM = 623
 PLOT_WIDTH = 241
-PLOT_HEIGHT = 50
+PLOT_HEIGHT = 58
 FILTER_LINE_WIDTH = 2
-PLOT_Y = PANEL_Y + 34
+PLOT_Y = PANEL_Y + 32
 FILTER_X = (416, 686)
 FILTER_TYPE_RIGHT = 252
 FILTER_TYPE_WIDTH = 127
 FILTER_TYPE_SIZE = 16
 KNOB_LABEL_HEIGHT = 32
 KNOB_LABEL_SIZE = 26
-KNOB_DIAMETER = 96
-KNOB_VALUE_Y = KNOB_LABEL_HEIGHT + KNOB_DIAMETER + 4
+KNOB_VALUE_GAP = 2
 KNOB_VALUE_HEIGHT = 30
 KNOB_VALUE_SIZE = 26
+FILTER_KNOB_DIAMETER = 80
+FILTER_KNOB_VALUE_Y = KNOB_LABEL_HEIGHT + FILTER_KNOB_DIAMETER + KNOB_VALUE_GAP
 FILTER_CONTROL_Y = PLOT_Y + PLOT_HEIGHT + 2
 FILTER_CONTROL_WIDTH = 130
-FILTER_CONTROL_HEIGHT = KNOB_VALUE_Y + KNOB_VALUE_HEIGHT
+FILTER_CONTROL_HEIGHT = FILTER_KNOB_VALUE_Y + KNOB_VALUE_HEIGHT
 ENV_X = 956
 ENV_WIDTH = 300
-ENV_PANEL_STEP = 128
+ENV_PANEL_STEP = 122
 ENV_PLOT_INSET = 38
-ENV_PLOT_HEIGHT = 76
+ENV_PLOT_HEIGHT = 70
 SOFT_X = 24
 SOFT_WIDTH = 382
 SOFT_LABEL_WIDTH = 120
-SOFT_NAME_Y = FILTER_CONTROL_Y - 6
-SOFT_DIAL_Y = FILTER_CONTROL_Y + KNOB_LABEL_HEIGHT
-SOFT_VALUE_Y = FILTER_CONTROL_Y + KNOB_VALUE_Y
+SOFT_KNOB_DIAMETER = 90
+SOFT_VALUE_Y = FILTER_CONTROL_Y + FILTER_KNOB_VALUE_Y
+SOFT_DIAL_Y = SOFT_VALUE_Y - SOFT_KNOB_DIAMETER - KNOB_VALUE_GAP
+SOFT_NAME_Y = SOFT_DIAL_Y - KNOB_LABEL_HEIGHT - 6
 SOFT_NAME_SIZE = 20
-ENVELOPE_SLOPES = {'amplitude': 'ti2Amplitude3', 'filterEnvelope': 'filterEnvelopeSlope',
-                   **{key.split('.')[0]:key for key in MOD_ENVELOPE_SLOPES}}
 SUSTAIN_PREVIEW_COLOUR = '#ff9aab'
 
 
@@ -52,14 +52,11 @@ def soft_knob_x(slot):
 
 
 def envelope_preview_points(bounds, stages, slope=64):
-    """Sketch the native ADSFR fade over an illustrative time scale."""
+    """Draw the sustain and fade levels over an illustrative time scale."""
     left,top,width,height=bounds
     attack,decay,sustain,release=stages
-    # The native envelope uses its fade to set vertical travel from Sustain
-    # toward the floor or peak. Hold has zero travel.
-    signed_slope=slope-64
-    travel=sustain/64 if signed_slope<0 else (1-sustain)/63
-    endpoint=sustain+signed_slope*travel
+    endpoint=(sustain * (slope / 64) if slope < 64 else
+              sustain + (1 - sustain) * ((slope - 64) / 63))
     durations=(max(.04,attack),max(.04,decay),.5,max(.04,release))
     levels=(0,1,sustain,endpoint,0)
     positions=[0]
@@ -69,8 +66,11 @@ def envelope_preview_points(bounds, stages, slope=64):
 
 
 def envelope_data(ui, handles, *, read_only=False):
-    env = ui.obj(
-        ('version', 1), ('envelopeType', 'ADSFR' if 'fade' in handles else 'ADSR'),
+    # Pitch accepts an explicit level for each point, including the two
+    # separate levels on either side of the sustain segment.
+    zero=mpc_native_curves.fixed(0)
+    return ui.obj(
+        ('version', 1), ('envelopeType', 'Pitch'),
         ('envelopeStyle', 'WithoutHeader'), ('envelopeName', ''),
         ('backgroundColour', 'ff111213'), ('scaleColour', '00000000'),
         ('lineColour', 'ffed2443'), ('fillColour', '35ed2443'), ('highlightColour', 'ffffffff'),
@@ -81,24 +81,20 @@ def envelope_data(ui, handles, *, read_only=False):
         ('handleTextColour', '00000000' if read_only else 'ffffffff'),
         ('handleLineWidthOnPressed', 2), ('handleLineColourOnPressed', 'ffffffff'),
         ('handleFillColourOnPressed', 'ffed2443'), ('handleTextColourOnPressed', 'ffffffff'),
-        ('handleArrowLineColourOnPressed', 'ffffffff'), ('handleArrowFillColourOnPressed', 'ffed2443'))
-    for stage, handle in handles.items():
-        env.append((stage + 'Handle', handle))
-    # The native exponential renderer uses exponent 1 + 10 * shape.
-    # Shape zero draws a straight ramp through the stage endpoints.
-    env.append(('attackShapeHandle', mpc_native_curves.fixed(0)))
-    for stage in ('decay', 'release'):
-        env.append((stage + 'ShapeHandle', 'Invalid'))
-    env.extend([('forceHideShapeHandles', True), ('forceCurveShape', 0), ('curveType', 'Exponential')])
-    return env
+        ('handleArrowLineColourOnPressed', 'ffffffff'), ('handleArrowFillColourOnPressed', 'ffed2443'),
+        ('pitchEnvelopeLevel1Handle',zero), ('pitchEnvelopeDelayHandle',handles['attack']),
+        ('pitchEnvelopeLevel2Handle',mpc_native_curves.FIXED_TIME),
+        ('pitchEnvelopeAttackHandle',handles['decay']), ('pitchEnvelopeLevel3Handle',handles['sustain']),
+        ('pitchEnvelopeDecayHandle',mpc_native_curves.fixed(.5)), ('pitchEnvelopeSustainHandle',handles['fade']),
+        ('pitchEnvelopeReleaseHandle',handles['release']), ('pitchEnvelopeLevel5Handle',zero),
+        ('forceHideShapeHandles',True), ('forceCurveShape',.5), ('curveType','Quadratic'))
 
 
 def envelope_component(ui,definitions,byid,prefix,title,bounds,*,read_only=False):
-    """Mount one native envelope with a live fade binding for TI sustain slope."""
+    """Mount one native drawing with separate sustain and fade levels."""
     _,_,width,height=map(int,bounds.split())
-    slope=ENVELOPE_SLOPES.get(prefix)
-    stages=('attack','decay','sustain','fade','release') if slope else ('attack','decay','sustain','release')
-    key=f'SharedADSREnvelope_{int(read_only)}'+('_Fade' if slope else '')
+    stages=('attack','decay','sustain','fade','release')
+    key=f'SharedADSREnvelope_{int(read_only)}_Fade'
     handles={stage:'Envelope'+stage.title() for stage in stages}
     if not any(next(value for field,value in item if field=='key')==key for item in definitions):
         data=envelope_data(ui,handles,read_only=read_only)
@@ -111,7 +107,7 @@ def envelope_component(ui,definitions,byid,prefix,title,bounds,*,read_only=False
         definitions.append(ui.obj(('key',key),('value',ui.component_definition([], [node], '00000000',ignore_mouse=read_only))))
     remap=[('Data',mpc_native_curves.FIXED_TIME)]
     for stage in stages:
-        identity=slope if stage=='fade' else f'{prefix}.{stage}'
+        identity=f'visual.envelope.{prefix}.fade' if stage=='fade' else f'{prefix}.{stage}'
         remap.append((handles[stage],f'Parameter {byid[identity]}'))
     return ui.entry(title,key,ui.obj(('version',1),('handleName','Data')),bounds,'No','Show','Always',remap=remap)
 
@@ -147,13 +143,15 @@ def build(c, *, native_tabs):
         c.children.append(ui.entry(f'Soft Knob {slot + 1} label','Label',deepcopy(data),
                                    f'{x} {SOFT_NAME_Y} {SOFT_LABEL_WIDTH} {KNOB_LABEL_HEIGHT}','No','Show','Always'))
         rotary = ui.entry('Soft knob', 'Knob', ui.knob_filmstrip_data('knob-112-uni.png', 127),
-                          f'{(SOFT_LABEL_WIDTH-KNOB_DIAMETER)//2} 0 {KNOB_DIAMETER} {KNOB_DIAMETER}', 'No', 'Show', 'Always')
+                          f'{(SOFT_LABEL_WIDTH-SOFT_KNOB_DIAMETER)//2} 0 {SOFT_KNOB_DIAMETER} {SOFT_KNOB_DIAMETER}',
+                          'No', 'Show', 'Always')
         readout = c.label('Soft knob value', None, f'{x} {SOFT_VALUE_Y} {SOFT_LABEL_WIDTH} {KNOB_VALUE_HEIGHT}', KNOB_VALUE_SIZE,
                           'fff4f3ef', **caption_style, value_parameter=b[f'ui.qlink.{4 + slot}'])
         c.define(key, [rotary], ui.control_actions('knob overlay'))
         c.children.append(readout)
         dial_entry = ui.entry(f'Soft Knob {slot + 1}', key, ui.obj(('version', 1), ('handleName', 'Data')),
-            f'{x} {SOFT_DIAL_Y} {SOFT_LABEL_WIDTH} {KNOB_DIAMETER}', 'Yes', 'Hide', 'Always', remap=[('Data', f'Parameter {dial}')])
+            f'{x} {SOFT_DIAL_Y} {SOFT_LABEL_WIDTH} {SOFT_KNOB_DIAMETER}',
+            'Yes', 'Hide', 'Always', remap=[('Data', f'Parameter {dial}')])
         c.children.append(dial_entry)
         soft_dials.append(dial_entry)
         c.mapping[f'Q-Link {first_soft_qlink + slot}'] = dial
@@ -277,7 +275,7 @@ def render(c):
         while c.draw.textlength(name, font=name_font) > SOFT_LABEL_WIDTH - 4:
             name = name[:-2] + '…'
         c.draw.text((x, SOFT_NAME_Y + KNOB_LABEL_HEIGHT/2), name, font=name_font, fill='#f4f3ef', anchor='mm')
-        c.paste(c.image, f'knob-{KNOB_DIAMETER}-uni.png', x - KNOB_DIAMETER//2, SOFT_DIAL_Y,
+        c.paste(c.image, f'knob-{SOFT_KNOB_DIAMETER}-uni.png', x - SOFT_KNOB_DIAMETER//2, SOFT_DIAL_Y,
                 current.get('normal', 0) if current.get('available') else 0)
         c.draw.text((x, SOFT_VALUE_Y + KNOB_VALUE_HEIGHT/2), current.get('value', ''), font=c.font(KNOB_VALUE_SIZE),
                     fill='#f4f3ef', anchor='mm')

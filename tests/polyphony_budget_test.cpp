@@ -295,8 +295,15 @@ int main() {
           "fixture authors original EQ gain");
     switches.effects.phaserEnabled=false;
     switches.effects.eqEnabled=false;
+    check(virion_patch_complexity::estimate(switches,true).globalEffects==8,
+          "native EQ gain counts independently of its retired switch while legacy flags retain their count");
+    check(ti2::equalizer::setParameter(switches,0,64) &&
+          virion_patch_complexity::estimate(switches,true).globalEffects==7,
+          "native neutral gain removes the EQ from the base-effect count");
+    check(ti2::equalizer::setParameter(switches,0,88),"restore the native EQ gain");
+    switches.effects.ti2EqualizerRawValid=false;
     check(virion_patch_complexity::estimate(switches,true).globalEffects==7,
-          "disabled Phaser and EQ do not count with nonzero original controls");
+          "explicit legacy EQ still counts its own bypass flag");
 
     auto engine=std::make_unique<Engine>();
     patch=simplePatch();patch.unison=UnisonCount::four;
