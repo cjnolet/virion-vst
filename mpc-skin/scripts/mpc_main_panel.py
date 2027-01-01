@@ -7,7 +7,7 @@ import mpc_filter_panels
 import mpc_graphics as graphics
 import mpc_native_curves
 import mpc_osc_overview
-from mpc_parameter_catalog import MOD_ENVELOPE_SLOPES
+from mpc_parameter_catalog import ENVELOPE_SLOPES
 
 
 FILTER_POINTS = range(0, graphics.FILTER_POINTS + 1, 12)
@@ -44,8 +44,6 @@ SOFT_VALUE_Y = FILTER_CONTROL_Y + FILTER_KNOB_VALUE_Y
 SOFT_DIAL_Y = SOFT_VALUE_Y - SOFT_KNOB_DIAMETER - KNOB_VALUE_GAP
 SOFT_NAME_Y = SOFT_DIAL_Y - KNOB_LABEL_HEIGHT - 6
 SOFT_NAME_SIZE = 20
-ENVELOPE_SLOPES = {'amplitude': 'ti2Amplitude3', 'filterEnvelope': 'filterEnvelopeSlope',
-                   **{key.split('.')[0]:key for key in MOD_ENVELOPE_SLOPES}}
 SUSTAIN_PREVIEW_COLOUR = '#ff9aab'
 
 
@@ -54,14 +52,11 @@ def soft_knob_x(slot):
 
 
 def envelope_preview_points(bounds, stages, slope=64):
-    """Sketch the native ADSFR fade over an illustrative time scale."""
+    """Draw the sustain and fade levels over an illustrative time scale."""
     left,top,width,height=bounds
     attack,decay,sustain,release=stages
-    # The native envelope uses its fade to set vertical travel from Sustain
-    # toward the floor or peak. Hold has zero travel.
-    signed_slope=slope-64
-    travel=sustain/64 if signed_slope<0 else (1-sustain)/63
-    endpoint=sustain+signed_slope*travel
+    endpoint=(sustain * (slope / 64) if slope < 64 else
+              sustain + (1 - sustain) * ((slope - 64) / 63))
     durations=(max(.04,attack),max(.04,decay),.5,max(.04,release))
     levels=(0,1,sustain,endpoint,0)
     positions=[0]
@@ -71,8 +66,11 @@ def envelope_preview_points(bounds, stages, slope=64):
 
 
 def envelope_data(ui, handles, *, read_only=False):
-    env = ui.obj(
-        ('version', 1), ('envelopeType', 'ADSFR' if 'fade' in handles else 'ADSR'),
+    # Pitch accepts an explicit level for each point, including the two
+    # separate levels on either side of the sustain segment.
+    zero=mpc_native_curves.fixed(0)
+    return ui.obj(
+        ('version', 1), ('envelopeType', 'Pitch'),
         ('envelopeStyle', 'WithoutHeader'), ('envelopeName', ''),
         ('backgroundColour', 'ff111213'), ('scaleColour', '00000000'),
         ('lineColour', 'ffed2443'), ('fillColour', '35ed2443'), ('highlightColour', 'ffffffff'),
@@ -83,24 +81,20 @@ def envelope_data(ui, handles, *, read_only=False):
         ('handleTextColour', '00000000' if read_only else 'ffffffff'),
         ('handleLineWidthOnPressed', 2), ('handleLineColourOnPressed', 'ffffffff'),
         ('handleFillColourOnPressed', 'ffed2443'), ('handleTextColourOnPressed', 'ffffffff'),
-        ('handleArrowLineColourOnPressed', 'ffffffff'), ('handleArrowFillColourOnPressed', 'ffed2443'))
-    for stage, handle in handles.items():
-        env.append((stage + 'Handle', handle))
-    # The native exponential renderer uses exponent 1 + 10 * shape.
-    # Shape zero draws a straight ramp through the stage endpoints.
-    env.append(('attackShapeHandle', mpc_native_curves.fixed(0)))
-    for stage in ('decay', 'release'):
-        env.append((stage + 'ShapeHandle', 'Invalid'))
-    env.extend([('forceHideShapeHandles', True), ('forceCurveShape', 0), ('curveType', 'Exponential')])
-    return env
+        ('handleArrowLineColourOnPressed', 'ffffffff'), ('handleArrowFillColourOnPressed', 'ffed2443'),
+        ('pitchEnvelopeLevel1Handle',zero), ('pitchEnvelopeDelayHandle',handles['attack']),
+        ('pitchEnvelopeLevel2Handle',mpc_native_curves.FIXED_TIME),
+        ('pitchEnvelopeAttackHandle',handles['decay']), ('pitchEnvelopeLevel3Handle',handles['sustain']),
+        ('pitchEnvelopeDecayHandle',mpc_native_curves.fixed(.5)), ('pitchEnvelopeSustainHandle',handles['fade']),
+        ('pitchEnvelopeReleaseHandle',handles['release']), ('pitchEnvelopeLevel5Handle',zero),
+        ('forceHideShapeHandles',True), ('forceCurveShape',.5), ('curveType','Quadratic'))
 
 
 def envelope_component(ui,definitions,byid,prefix,title,bounds,*,read_only=False):
-    """Mount one native envelope with a live fade binding for TI sustain slope."""
+    """Mount one native drawing with separate sustain and fade levels."""
     _,_,width,height=map(int,bounds.split())
-    slope=ENVELOPE_SLOPES.get(prefix)
-    stages=('attack','decay','sustain','fade','release') if slope else ('attack','decay','sustain','release')
-    key=f'SharedADSREnvelope_{int(read_only)}'+('_Fade' if slope else '')
+    stages=('attack','decay','sustain','fade','release')
+    key=f'SharedADSREnvelope_{int(read_only)}_Fade'
     handles={stage:'Envelope'+stage.title() for stage in stages}
     if not any(next(value for field,value in item if field=='key')==key for item in definitions):
         data=envelope_data(ui,handles,read_only=read_only)
@@ -113,7 +107,7 @@ def envelope_component(ui,definitions,byid,prefix,title,bounds,*,read_only=False
         definitions.append(ui.obj(('key',key),('value',ui.component_definition([], [node], '00000000',ignore_mouse=read_only))))
     remap=[('Data',mpc_native_curves.FIXED_TIME)]
     for stage in stages:
-        identity=slope if stage=='fade' else f'{prefix}.{stage}'
+        identity=f'visual.envelope.{prefix}.fade' if stage=='fade' else f'{prefix}.{stage}'
         remap.append((handles[stage],f'Parameter {byid[identity]}'))
     return ui.entry(title,key,ui.obj(('version',1),('handleName','Data')),bounds,'No','Show','Always',remap=remap)
 

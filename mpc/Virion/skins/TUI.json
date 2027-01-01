@@ -19783,7 +19783,7 @@
                   "type": "Envelope",
                   "data": {
                     "version": 1,
-                    "envelopeType": "ADSFR",
+                    "envelopeType": "Pitch",
                     "envelopeStyle": "WithoutHeader",
                     "envelopeName": "",
                     "backgroundColour": "ff111213",
@@ -19805,17 +19805,18 @@
                     "handleTextColourOnPressed": "ffffffff",
                     "handleArrowLineColourOnPressed": "ffffffff",
                     "handleArrowFillColourOnPressed": "ffed2443",
-                    "attackHandle": "EnvelopeAttack",
-                    "decayHandle": "EnvelopeDecay",
-                    "sustainHandle": "EnvelopeSustain",
-                    "fadeHandle": "EnvelopeFade",
-                    "releaseHandle": "EnvelopeRelease",
-                    "attackShapeHandle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
-                    "decayShapeHandle": "Invalid",
-                    "releaseShapeHandle": "Invalid",
+                    "pitchEnvelopeLevel1Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
+                    "pitchEnvelopeDelayHandle": "EnvelopeAttack",
+                    "pitchEnvelopeLevel2Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1",
+                    "pitchEnvelopeAttackHandle": "EnvelopeDecay",
+                    "pitchEnvelopeLevel3Handle": "EnvelopeSustain",
+                    "pitchEnvelopeDecayHandle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0.5 displayString '0.5' name 'Const' value 0.5",
+                    "pitchEnvelopeSustainHandle": "EnvelopeFade",
+                    "pitchEnvelopeReleaseHandle": "EnvelopeRelease",
+                    "pitchEnvelopeLevel5Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
                     "forceHideShapeHandles": true,
-                    "forceCurveShape": 0,
-                    "curveType": "Exponential"
+                    "forceCurveShape": 0.5,
+                    "curveType": "Quadratic"
                   }
                 },
                 "handle remapping": {
@@ -71664,7 +71665,7 @@
                   "type": "Envelope",
                   "data": {
                     "version": 1,
-                    "envelopeType": "ADSFR",
+                    "envelopeType": "Pitch",
                     "envelopeStyle": "WithoutHeader",
                     "envelopeName": "",
                     "backgroundColour": "ff111213",
@@ -71686,17 +71687,18 @@
                     "handleTextColourOnPressed": "ffffffff",
                     "handleArrowLineColourOnPressed": "ffffffff",
                     "handleArrowFillColourOnPressed": "ffed2443",
-                    "attackHandle": "EnvelopeAttack",
-                    "decayHandle": "EnvelopeDecay",
-                    "sustainHandle": "EnvelopeSustain",
-                    "fadeHandle": "EnvelopeFade",
-                    "releaseHandle": "EnvelopeRelease",
-                    "attackShapeHandle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
-                    "decayShapeHandle": "Invalid",
-                    "releaseShapeHandle": "Invalid",
+                    "pitchEnvelopeLevel1Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
+                    "pitchEnvelopeDelayHandle": "EnvelopeAttack",
+                    "pitchEnvelopeLevel2Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1",
+                    "pitchEnvelopeAttackHandle": "EnvelopeDecay",
+                    "pitchEnvelopeLevel3Handle": "EnvelopeSustain",
+                    "pitchEnvelopeDecayHandle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0.5 displayString '0.5' name 'Const' value 0.5",
+                    "pitchEnvelopeSustainHandle": "EnvelopeFade",
+                    "pitchEnvelopeReleaseHandle": "EnvelopeRelease",
+                    "pitchEnvelopeLevel5Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
                     "forceHideShapeHandles": true,
-                    "forceCurveShape": 0,
-                    "curveType": "Exponential"
+                    "forceCurveShape": 0.5,
+                    "curveType": "Quadratic"
                   }
                 },
                 "handle remapping": {
@@ -72257,14 +72259,14 @@
                 "onAction": "Double Click",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob overlay"
+                "additionalData": "knob bipolar"
               },
               {
                 "version": 1,
                 "onAction": "Enter Pressed",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob overlay"
+                "additionalData": "knob bipolar"
               }
             ],
             "backgroundData": {
@@ -72332,7 +72334,7 @@
                     },
                     "type": "Text",
                     "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "SUSTAIN SLOPE"
+                    "text": "SLOPE"
                   }
                 },
                 "handle remapping": {
@@ -72357,7 +72359,7 @@
                   "data": {
                     "version": 5,
                     "knobType": "GenericNoLabel",
-                    "polarity": "UniPolar",
+                    "polarity": "BiPolar",
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
                   }
@@ -73382,7 +73384,7 @@
                     },
                     "type": "Text",
                     "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "SUSTAIN SLOPE"
+                    "text": "SLOPE"
                   }
                 },
                 "handle remapping": {
@@ -118358,7 +118360,7 @@
                     },
                     "type": "Text",
                     "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "SUSTAIN SLOPE"
+                    "text": "SLOPE"
                   }
                 },
                 "handle remapping": {
@@ -119233,7 +119235,7 @@
                     },
                     "type": "Text",
                     "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "SUSTAIN SLOPE"
+                    "text": "SLOPE"
                   }
                 },
                 "handle remapping": {
@@ -321833,6 +321835,139 @@
     },
     "replacementStrings": [
       {
+        "key": "Parameter 13",
+        "value": [
+          "Fall 64",
+          "Fall 63",
+          "Fall 62",
+          "Fall 61",
+          "Fall 60",
+          "Fall 59",
+          "Fall 58",
+          "Fall 57",
+          "Fall 56",
+          "Fall 55",
+          "Fall 54",
+          "Fall 53",
+          "Fall 52",
+          "Fall 51",
+          "Fall 50",
+          "Fall 49",
+          "Fall 48",
+          "Fall 47",
+          "Fall 46",
+          "Fall 45",
+          "Fall 44",
+          "Fall 43",
+          "Fall 42",
+          "Fall 41",
+          "Fall 40",
+          "Fall 39",
+          "Fall 38",
+          "Fall 37",
+          "Fall 36",
+          "Fall 35",
+          "Fall 34",
+          "Fall 33",
+          "Fall 32",
+          "Fall 31",
+          "Fall 30",
+          "Fall 29",
+          "Fall 28",
+          "Fall 27",
+          "Fall 26",
+          "Fall 25",
+          "Fall 24",
+          "Fall 23",
+          "Fall 22",
+          "Fall 21",
+          "Fall 20",
+          "Fall 19",
+          "Fall 18",
+          "Fall 17",
+          "Fall 16",
+          "Fall 15",
+          "Fall 14",
+          "Fall 13",
+          "Fall 12",
+          "Fall 11",
+          "Fall 10",
+          "Fall 9",
+          "Fall 8",
+          "Fall 7",
+          "Fall 6",
+          "Fall 5",
+          "Fall 4",
+          "Fall 3",
+          "Fall 2",
+          "Fall 1",
+          "Hold",
+          "Rise 1",
+          "Rise 2",
+          "Rise 3",
+          "Rise 4",
+          "Rise 5",
+          "Rise 6",
+          "Rise 7",
+          "Rise 8",
+          "Rise 9",
+          "Rise 10",
+          "Rise 11",
+          "Rise 12",
+          "Rise 13",
+          "Rise 14",
+          "Rise 15",
+          "Rise 16",
+          "Rise 17",
+          "Rise 18",
+          "Rise 19",
+          "Rise 20",
+          "Rise 21",
+          "Rise 22",
+          "Rise 23",
+          "Rise 24",
+          "Rise 25",
+          "Rise 26",
+          "Rise 27",
+          "Rise 28",
+          "Rise 29",
+          "Rise 30",
+          "Rise 31",
+          "Rise 32",
+          "Rise 33",
+          "Rise 34",
+          "Rise 35",
+          "Rise 36",
+          "Rise 37",
+          "Rise 38",
+          "Rise 39",
+          "Rise 40",
+          "Rise 41",
+          "Rise 42",
+          "Rise 43",
+          "Rise 44",
+          "Rise 45",
+          "Rise 46",
+          "Rise 47",
+          "Rise 48",
+          "Rise 49",
+          "Rise 50",
+          "Rise 51",
+          "Rise 52",
+          "Rise 53",
+          "Rise 54",
+          "Rise 55",
+          "Rise 56",
+          "Rise 57",
+          "Rise 58",
+          "Rise 59",
+          "Rise 60",
+          "Rise 61",
+          "Rise 62",
+          "Rise 63"
+        ]
+      },
+      {
         "key": "Parameter 15",
         "value": [
           "Sine",
@@ -360922,7 +361057,7 @@
                   },
                   {
                     "key": "EnvelopeFade",
-                    "value": "Parameter 13"
+                    "value": "Parameter 2655"
                   },
                   {
                     "key": "EnvelopeRelease",
@@ -361008,7 +361143,7 @@
                   },
                   {
                     "key": "EnvelopeFade",
-                    "value": "Parameter 1987"
+                    "value": "Parameter 2656"
                   },
                   {
                     "key": "EnvelopeRelease",
@@ -374490,7 +374625,7 @@
                   },
                   {
                     "key": "EnvelopeFade",
-                    "value": "Parameter 13"
+                    "value": "Parameter 2655"
                   },
                   {
                     "key": "EnvelopeRelease",
@@ -374713,7 +374848,7 @@
                   },
                   {
                     "key": "EnvelopeFade",
-                    "value": "Parameter 1987"
+                    "value": "Parameter 2656"
                   },
                   {
                     "key": "EnvelopeRelease",
@@ -375022,7 +375157,7 @@
                   },
                   {
                     "key": "EnvelopeFade",
-                    "value": "Parameter 2651"
+                    "value": "Parameter 2657"
                   },
                   {
                     "key": "EnvelopeRelease",
@@ -375216,7 +375351,7 @@
                   },
                   {
                     "key": "EnvelopeFade",
-                    "value": "Parameter 2652"
+                    "value": "Parameter 2658"
                   },
                   {
                     "key": "EnvelopeRelease",

@@ -251,13 +251,13 @@ On MPC, open **ENV** for Amp and Filter or choose **MOD ENV** within that tab fo
 
 | Envelope | Use |
 | --- | --- |
-| **Amp** | Shapes the note's volume from onset through release. Its release time determines how long a released note can keep sounding and using a voice. **Amp Velocity** sets how playing strength changes level. **Sustain Slope** makes the held level fall, hold, or rise. Its center value, 64, is Hold. |
-| **Filter** | Shapes the motion sent to the filters through their individual **Env Amount** knobs. Turn **Sustain Slope** left from **Hold** to make the envelope fall while a note is held, or right to make it rise. **Env > FM** sets how much this envelope modulates oscillator FM. It shares its value with **FM Filt Env** on the oscillator page. |
-| **Mod 1**, **Mod 2** | TI2 Envelopes 3 and 4. Select one as a matrix source and set a destination amount. Its **Sustain Slope** knob makes the held level fall to the left, hold at center, or rise to the right. |
+| **Amp** | Shapes the note's volume from onset through release. Its release time determines how long a released note can keep sounding and using a voice. **Amp Velocity** sets how playing strength changes level. |
+| **Filter** | Shapes the motion sent to the filters through their individual **Env Amount** knobs. **Env > FM** sets how much this envelope modulates oscillator FM. It shares its value with **FM Filt Env** on the oscillator page. |
+| **Mod 1**, **Mod 2** | TI2 Envelopes 3 and 4. Select one as a matrix source and set a destination amount. |
 
-Each envelope has **Attack**, **Decay**, **Sustain**, **Sustain Slope**, and **Release**, in that order. Attack is the rise after a note starts. Decay moves from the peak toward Sustain. A negative **Sustain Slope** then falls toward zero while the note is held. A positive slope rises toward maximum. Center (raw 64, **Hold**) stays at Sustain. The MPC's native envelope diagrams use a schematic time scale and bind the fade stage to Sustain Slope. Release starts at the current level on note-off. On MPC, use the knobs or drag the editable envelope handles.
+Each envelope has **Attack**, **Decay**, **Sustain**, **Slope**, and **Release**, in that order. Attack is the rise after a note starts. Decay moves from the peak toward Sustain. Turn the bipolar **Slope** knob left to fall toward zero while a note is held, or right to rise toward maximum. At the center **Hold** position, the fade point stays level with Sustain. The graph uses a schematic time scale. Release starts at the current level on note-off.
 
-In Screen Q-Link mode, the upper envelope uses Q-Links 13–16 for Attack through Sustain Slope. The lower envelope uses Q-Links 9–12. Q-Links 5 and 1 adjust Release for the upper and lower envelopes respectively. On the Amp / Filter page, Q-Link 6 adjusts **Amp Velocity** and Q-Link 2 adjusts **Env > FM**.
+In Screen Q-Link mode, the upper envelope uses Q-Links 13–16 for Attack through Slope. The lower envelope uses Q-Links 9–12. Q-Links 5 and 1 adjust Release for the upper and lower envelopes respectively. On the Amp / Filter page, Q-Link 6 adjusts **Amp Velocity** and Q-Link 2 adjusts **Env > FM**.
 
 ### Low Frequency Oscillators
 

@@ -54,9 +54,10 @@ Explicit size-one transparent handles avoid zero-means-AUTO layout. All time
 stages use native Fixed constants; the retained VST timing carrier is legacy
 state only. Waveform cells redraw one full shared interval across clipped stroke
 ends; filter and LFO cells share an endpoint handle and one pixel column. The four
-editable envelope plots and the two read-only MAIN summaries use one native ADSFR
-drawing per envelope. The fade stage reads the existing Sustain Slope parameter
-across its full range. Plot widths use the MPC's schematic scale.
+editable envelope plots and the two read-only MAIN summaries use one native
+Pitch drawing per envelope. The display receives an explicit fade point from
+Sustain and Slope. At Hold, both points have the same level. Plot widths use the
+MPC's schematic scale.
 
 The display worker publishes changed source, filter and LFO scalar points
 automatically through bounded host callbacks, including while audio is idle.
@@ -157,7 +158,7 @@ The **COMMON** panel between the filters contains Balance, Saturation, Routing,
 and Keyfollow Base. **Patch Settings** places **Pan** beside Patch Gain.
 The shared header holds **Master** with a dB readout on every native page.
 The Filter Envelope on **ENV** has bipolar
-knobs for Sustain Slope and **Env > FM**. **Env > FM** sets the filter
+knobs for **Slope** and **Env > FM**. **Env > FM** sets the filter
 envelope’s modulation depth into oscillator FM.
 The saturation menu uses the TI2
 names (including **Middle**) and all 15 choices. Saturation uses the TI2 filter

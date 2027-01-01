@@ -4403,12 +4403,36 @@ void testModEnvelopeSlopeState() {
             check(position>previous && (raw<64?position<.5f:raw==64?position==.5f:position>.5f),
                   "every slope step stays ordered and only Hold draws at the exact native midpoint");
             if(raw==0 || raw==127)
-                check(position==float(raw)/127.f,"both endpoints still reach the full native fade span");
+                check(position==float(raw)/127.f,"the slope knob retains both endpoints");
             plugin.set(parameter,raw==0?127.f:0.f);
             effect->setParameter(effect,physical,position);
             check(plugin.getNormalised(parameter)==plugin.param(parameter).toNormalised(float(raw)),
-                  "editing the native fade preserves the original raw slope and chunk encoding");
+                  "editing the slope knob preserves the original raw slope and chunk encoding");
             previous=position;
+        }
+    }
+    for(const auto& binding:kEnvelopeFadeBindings) {
+        const int sustain=plugin.hostParameter(binding.sustain);
+        const int fade=plugin.hostParameter(binding.level);
+        check(sustain>=0 && fade>=0,"each native envelope has separate Sustain and Fade handles");
+        const auto end=[&] {return effect->getParameter(effect,fade);};
+        for(const float position:{0.f,.24f,.77f,1.f}) {
+            effect->setParameter(effect,sustain,position);
+            const float level=effect->getParameter(effect,sustain);
+            float previous=0;
+            for(int raw=0;raw<=127;++raw) {
+                set(binding.slope,raw);
+                const float endpoint=end();
+                check(endpoint>=previous && endpoint<=1.f,"Fade rises monotonically from zero to one");
+                if(raw==64)check(endpoint==level,"Hold makes Fade exactly equal Sustain");
+                if(raw<64)check(level==0.f?endpoint==0.f:endpoint<level,"negative Slope places Fade below Sustain");
+                if(raw>64)check(level==1.f?endpoint==1.f:endpoint>level,"positive Slope places Fade above Sustain");
+                if(raw==0 || raw==127)check(endpoint==float(raw==127),"full Slope reaches the matching graph boundary");
+                previous=endpoint;
+            }
+            set(binding.slope,64);
+            effect->setParameter(effect,fade,1.f-level);
+            check(end()==level && plugin.getInt(binding.slope)==64,"the Fade readback cannot edit the envelope");
         }
     }
     const auto expect=[&](int mod1,int mod2) {
@@ -4451,9 +4475,21 @@ void testModEnvelopeSlopeState() {
         return true;
     };
     for(int tick=0;tick<1000 && !delivered();++tick)std::this_thread::sleep_for(std::chrono::milliseconds(2));
-    check(delivered(),"a legacy Hold write refreshes all four native fade handles at exactly 0.5");
+    check(delivered(),"a legacy Hold write refreshes all four bipolar slope knobs at exactly 0.5");
+    for(const auto& binding:kEnvelopeFadeBindings) {
+        const int sustain=plugin.hostParameter(binding.sustain);
+        host.values[size_t(binding.level)].store(-1.f);
+        effect->setParameter(effect,sustain,.37f);
+    }
+    const auto levelsDelivered=[&] {
+        for(const auto& binding:kEnvelopeFadeBindings)
+            if(host.values[size_t(binding.level)].load()!=plugin.getNormalised(binding.sustain))return false;
+        return true;
+    };
+    for(int tick=0;tick<1000 && !levelsDelivered();++tick)std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    check(levelsDelivered(),"the visual worker republishes all four Fade endpoints when Sustain changes at Hold");
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
-    std::cout<<"PASS: flat Hold in all four native envelopes, all slope detents, and Mod 1/2 recall\n";
+    std::cout<<"PASS: Fade follows Sustain at Hold, signed slopes, readback delivery and Mod 1/2 recall\n";
 }
 
 void testNativeParameterAliases() {
@@ -6987,10 +7023,18 @@ void testColdSoftKnobPresetSteppers() {
     const std::array slopes{indexOf(plugin,"ti2Amplitude3"),indexOf(plugin,"filterEnvelopeSlope")};
     for(const int slope:slopes)
         host.values[size_t(slope)].store(effect->getParameter(effect,plugin.hostParameter(slope)));
+    const std::array fades{kEnvelopeFadeBindings[0].level,kEnvelopeFadeBindings[1].level};
+    for(const int fade:fades)
+        host.values[size_t(fade)].store(effect->getParameter(effect,plugin.hostParameter(fade)));
     const std::array initialSlopes{plugin.getInt(slopes[0]),plugin.getInt(slopes[1])};
     const auto cachedSlopesMatch=[&] {
         return std::all_of(slopes.begin(),slopes.end(),[&](int slope){
             return host.values[size_t(slope)].load()==effect->getParameter(effect,plugin.hostParameter(slope));
+        });
+    };
+    const auto cachedFadesMatch=[&] {
+        return std::all_of(fades.begin(),fades.end(),[&](int fade){
+            return host.values[size_t(fade)].load()==effect->getParameter(effect,plugin.hostParameter(fade));
         });
     };
     const auto filterModes=[&] {
@@ -7059,7 +7103,8 @@ void testColdSoftKnobPresetSteppers() {
         check(separator!=std::string::npos && std::string_view(title)==displayName.substr(separator+3,31),
               "Virion's MAIN title agrees with the committed preset");
         check(wait(cachedFilterModesMatch),"the two MAIN filter type labels receive the loaded preset's modes");
-        check(wait(cachedSlopesMatch),"the MAIN envelope plots receive both sustain slopes after the preset change");
+        check(wait(cachedSlopesMatch),"the MAIN slope knobs receive the preset's slopes");
+        check(wait(cachedFadesMatch),"the MAIN envelope plots receive both fade levels after the preset change");
         checkMain();
     };
     const auto otherPageLinkCallbacks=[&] {

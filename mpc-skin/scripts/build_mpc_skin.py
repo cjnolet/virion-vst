@@ -97,6 +97,9 @@ def label_size(size,width,height,text=None,bold=False):
 
 
 def norm(p):
+    if p['id'] in BIPOLAR_ENVELOPE_SLOPES:
+        raw=p['default']
+        return raw/128 if raw<=64 else .5+(raw-64)/126
     if p['kind']=='log':return math.log(p['default']/p['min'])/math.log(p['max']/p['min'])
     return ((p['default']-p['min'])/(p['max']-p['min']))**p.get('skew',1)
 
@@ -111,7 +114,7 @@ VOICE_SETTINGS=('keyMode','tiModulation.portamento')
 AMP_SETTINGS=('amplitudeVelocityAmount','ti2Amplitude3')
 ENVELOPE_AUXILIARIES={0:AMP_SETTINGS,1:('filterEnvelopeSlope','tiModulation.filterFmDepth'),
                      2:MOD_ENVELOPE_SLOPES[:1],3:MOD_ENVELOPE_SLOPES[1:]}
-BIPOLAR_ENVELOPE_SLOPES=('filterEnvelopeSlope',*MOD_ENVELOPE_SLOPES)
+BIPOLAR_ENVELOPE_SLOPES=tuple(mpc_main_panel.ENVELOPE_SLOPES.values())
 ENVELOPES=(('AMP','amplitude'),('FILTER','filterEnvelope'),
            ('MOD 1','modEnvelope0'),('MOD 2','modEnvelope1'))
 ENVELOPE_STAGES=('attack','decay','sustain','release')
@@ -992,7 +995,7 @@ def build(sdk, *, native_tabs=False):
                 indices=[byid[key] for key in keys]
                 pitch=plot_width//len(indices) if native_tabs else 144
                 width=pitch if native_tabs else 136
-                captions={**dict.fromkeys(mpc_main_panel.ENVELOPE_SLOPES.values(),'SUSTAIN SLOPE'),
+                captions={**dict.fromkeys(mpc_main_panel.ENVELOPE_SLOPES.values(),'SLOPE'),
                           'amplitudeVelocityAmount':'AMP VELOCITY','tiModulation.filterFmDepth':'ENV > FM'}
                 for col,index in enumerate(indices):
                     x=panel_x+14+pitch*col

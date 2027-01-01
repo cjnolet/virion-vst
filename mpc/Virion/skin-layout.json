@@ -4467,7 +4467,7 @@
         "w": 200,
         "h": 98,
         "style": "envmini",
-        "caption": "SUSTAIN SLOPE"
+        "caption": "SLOPE"
       },
       {
         "index": 189,
@@ -4521,7 +4521,7 @@
         "w": 200,
         "h": 98,
         "style": "envmini",
-        "caption": "SUSTAIN SLOPE"
+        "caption": "SLOPE"
       },
       {
         "index": 193,
@@ -14449,7 +14449,7 @@
         "w": 240,
         "h": 98,
         "style": "envmini",
-        "caption": "SUSTAIN SLOPE"
+        "caption": "SLOPE"
       },
       {
         "index": 197,
@@ -14494,7 +14494,7 @@
         "w": 240,
         "h": 98,
         "style": "envmini",
-        "caption": "SUSTAIN SLOPE"
+        "caption": "SLOPE"
       },
       {
         "index": 205,
