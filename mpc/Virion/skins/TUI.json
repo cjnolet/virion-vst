@@ -20453,7 +20453,7 @@
               "focussed": {
                 "version": 1,
                 "colour": "00000000",
-                "image": "preset-step-1.png"
+                "image": "preset-step-1-focus.png"
               },
               "unfocussed": {
                 "version": 1,
@@ -20463,35 +20463,7 @@
             },
             "ignoreMousePresses": false,
             "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Proportional",
-                  "bounds": "0 0 1 1"
-                }
-              }
-            ]
+            "componentsData": []
           }
         },
         {
@@ -20519,7 +20491,7 @@
               "focussed": {
                 "version": 1,
                 "colour": "00000000",
-                "image": "preset-step-2.png"
+                "image": "preset-step-2-focus.png"
               },
               "unfocussed": {
                 "version": 1,
@@ -20529,35 +20501,7 @@
             },
             "ignoreMousePresses": false,
             "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Proportional",
-                  "bounds": "0 0 1 1"
-                }
-              }
-            ]
+            "componentsData": []
           }
         },
         {

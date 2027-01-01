@@ -401,6 +401,7 @@ def main():
         if compact_runtime:
             compact_env=dict(env,MPC_PLUGIN_FOLDER=str(folder))
             run([ROOT/'build/mpc-adapter-test','--compact-host-parameter-test'],environment=compact_env)
+            run([ROOT/'build/mpc-adapter-test','--picker-undo-test'],environment=compact_env)
             run([ROOT/'build/mpc-adapter-test','--cold-oscillator-plots-test'],environment=compact_env)
             compact_params=ROOT/'build/mpc-compact-params.json'
             with compact_params.open('w') as file:

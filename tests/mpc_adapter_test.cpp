@@ -3377,8 +3377,10 @@ void testNativePresetHeaderRefresh() {
     check(found==rows.size(),"native header burst uses three distinct actual browser presets");
     const auto select=[&](int row) {
         const int load=kBrowserLoads[size_t(row)];
+        const int program=plugin->getInt(kBrowserRows[size_t(row)])-1;
         effect.setParameter(&effect,plugin->hostParameter(load),plugin->getBool(load)?0.f:1.f);
-        process();
+        check(wait([&]{process();return plugin->currentProgram()==program;}),
+              "the hosted selection commits through its display-thread edit");
     };
     const auto selectFromHost=[&](int program) {
         if(fileCatalogue) {
@@ -3443,6 +3445,201 @@ void testNativePresetHeaderRefresh() {
     check(host.highParameterCallbacks.load()==0,"native preset operations deliver no parameter callback above the MPC limit");
     std::cout<<"PASS: native preset header "<<(fileCatalogue?"indexed XPL":"program")<<
         " metadata on the next host query, without a forced display refresh\n";
+}
+
+void testHostedPickerUndo() {
+    struct UndoHost {
+        struct Edit {
+            int index=-1;
+            int writes=0;
+            float beforeValue=0,afterValue=0;
+            std::vector<uint8_t> before,after;
+        };
+        static std::vector<uint8_t> snapshot(AEffect* effect) {
+            void* bytes=nullptr;
+            const auto size=effect->dispatcher(effect,effGetChunk,0,0,&bytes,0);
+            check(bytes && size>16,"the MPC host receives a complete project snapshot");
+            const auto* first=static_cast<const uint8_t*>(bytes);
+            return {first,first+size};
+        }
+        static VstIntPtr callback(AEffect* effect,VstInt32 opcode,VstInt32 index,VstIntPtr,void*,float value) {
+            if(opcode==audioMasterGetTime)return 0;
+            auto& host=*static_cast<UndoHost*>(effect->user);
+            if(opcode==audioMasterBeginEdit) {
+                check(index>=0 && index<effect->numParams && host.current.index<0,"an edit has one valid host handle");
+                check(host.audioThread!=std::this_thread::get_id(),"picker edit callbacks stay off audio");
+                host.current.index=index;
+                host.current.beforeValue=effect->getParameter(effect,index);
+                host.current.before=snapshot(effect);
+            } else if(opcode==audioMasterAutomate && index==host.current.index) {
+                ++host.current.writes;
+                host.current.afterValue=value;
+                effect->setParameter(effect,index,value);
+            } else if(opcode==audioMasterAutomate && index==host.watchedParameter.load()) {
+                host.duplicateWrites.fetch_add(1);
+            } else if(opcode==audioMasterEndEdit) {
+                check(index==host.current.index,"the host closes the same edit it began");
+                host.current.after=snapshot(effect);
+                const std::lock_guard<std::mutex> lock(host.mutex);
+                host.edits.push_back(std::move(host.current));
+                host.current={};
+            } else if(opcode==audioMasterUpdateDisplay)host.rebuilds.fetch_add(1);
+            return 1;
+        }
+        Edit current;
+        std::mutex mutex;
+        std::vector<Edit> edits;
+        std::atomic<int> watchedParameter{-1},duplicateWrites{0};
+        std::atomic<int> rebuilds{0};
+        const std::thread::id audioThread=std::this_thread::get_id();
+    } host;
+    auto* effect=createVirionEffect(nullptr);
+    check(effect && effect->numParams<kParamCount,"picker history test uses the compact MPC profile");
+    auto& plugin=*static_cast<Virion*>(effect->object);
+    effect->user=&host;
+    plugin.host_=&UndoHost::callback;
+    plugin.setHostCallbackDurationForTest(std::chrono::nanoseconds(0));
+    plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
+    std::array<float,32> left{},right{};
+    float* outputs[]{left.data(),right.data()};
+    const auto wait=[&](auto predicate) {
+        for(int tick=0;tick<1500;++tick) {
+            effect->processReplacing(effect,nullptr,outputs,32);
+            if(predicate())return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return false;
+    };
+    const auto write=[&](int canonical,float plain) {
+        const int physical=plugin.hostParameter(canonical);
+        check(physical>=0,"the picker control is exposed on MPC");
+        effect->setParameter(effect,physical,plugin.param(canonical).toNormalised(plain));
+    };
+    const auto restore=[&](const auto& state) {
+        check(effect->dispatcher(effect,effSetChunk,0,VstIntPtr(state.size()),
+                                 const_cast<uint8_t*>(state.data()),0)==1,"a recorded history snapshot restores through the VST facade");
+    };
+    size_t observed=0;
+    const auto nextEdit=[&](int canonical) {
+        check(wait([&]{const std::lock_guard<std::mutex> lock(host.mutex);return host.edits.size()>observed;}),
+              "the picker publishes a complete host edit");
+        const std::lock_guard<std::mutex> lock(host.mutex);
+        auto edit=host.edits[observed++];
+        check(edit.index==plugin.hostParameter(canonical) && edit.writes==1 && edit.beforeValue!=edit.afterValue,
+              "exactly one changed sound value is sent between BeginEdit and EndEdit");
+        check(!effect->dispatcher(effect,effCanBeAutomated,edit.index,0,nullptr,0),
+              "tracking a picker edit does not add an MPC automation target");
+        return edit;
+    };
+    const auto watch=[&](int canonical) {
+        const auto tick=plugin.visualWorkerTick();
+        check(wait([&]{return plugin.visualWorkerTick()>=tick+12;}),"preceding readbacks settle before watching the next edit");
+        host.duplicateWrites.store(0);
+        host.watchedParameter.store(plugin.hostParameter(canonical));
+    };
+    const auto checkOnePublication=[&] {
+        const auto tick=plugin.visualWorkerTick();
+        check(wait([&]{return plugin.visualWorkerTick()>=tick+12;}),"the worker drains picker readbacks");
+        check(host.duplicateWrites.load()==0,"the committed picker handle is not sent again outside its edit");
+        host.watchedParameter.store(-1);
+    };
+    check(wait([&]{return plugin.visualsReady();}),"the host initializes the Virion editor");
+    const int initial=plugin.currentProgram();
+    const int cutoff=kFilterBaseCutoffParameters[0];
+    write(cutoff,1750);
+    const float edited=plugin.getNormalised(cutoff);
+    watch(kBrowserCurrentIndex);
+    write(kBrowserNextIndex,1);
+    const auto next=nextEdit(kBrowserCurrentIndex);
+    checkOnePublication();
+    const int stepped=plugin.currentProgram();
+    check(stepped!=initial,"Next selects a different preset");
+    restore(next.before);
+    check(wait([&]{return plugin.currentProgram()==initial && plugin.getNormalised(cutoff)==edited;}),
+          "preset Undo restores the prior preset and its unsaved cutoff edit");
+    restore(next.after);
+    check(wait([&]{return plugin.currentProgram()==stepped;}),"preset Redo restores the selected preset");
+    effect->setParameter(effect,next.index,next.beforeValue);
+    check(wait([&]{return plugin.currentProgram()==initial;}),"a host that replays just the program handle can step back");
+    effect->setParameter(effect,next.index,next.afterValue);
+    check(wait([&]{return plugin.currentProgram()==stepped;}),"program handle replay can also step forward");
+    write(kBrowserPreviousIndex,1);
+    nextEdit(kBrowserCurrentIndex);
+    check(plugin.currentProgram()==initial,"Previous uses the same single-edit path as Next");
+
+    write(kUIBrowserOpenIndex,1);
+    check(wait([&]{return plugin.getBool(kUIBrowserOpenIndex) &&
+                          plugin.getInt(kBrowserSelectionRowIndex)==1 && plugin.getInt(kBrowserRows[1])>0;}),
+          "the browser opens on its active first row");
+    const int selected=plugin.getInt(kBrowserRows[1])-1;
+    write(kBrowserSelectRows[1],1);
+    check(wait([&]{return plugin.getInt(kBrowserSelectionRowIndex)==2;}),"the second row is highlighted");
+    watch(kBrowserCurrentIndex);
+    write(kBrowserConfirmIndex,1);
+    const auto list=nextEdit(kBrowserCurrentIndex);
+    checkOnePublication();
+    restore(list.before);
+    check(wait([&]{return plugin.currentProgram()==initial && !plugin.getBool(kUIBrowserOpenIndex);}),
+          "list selection Undo restores the previous preset with the picker closed");
+    restore(list.after);
+    check(wait([&]{return plugin.currentProgram()==selected;}),"list selection Redo restores the confirmed preset");
+    effect->setParameter(effect,list.index,list.beforeValue);
+    check(wait([&]{return plugin.currentProgram()==initial && !plugin.getBool(kUIBrowserOpenIndex);}),
+          "list selection also handles scalar Undo");
+    effect->setParameter(effect,list.index,list.afterValue);
+    check(wait([&]{return plugin.currentProgram()==selected;}),"list selection also handles scalar Redo");
+
+    write(kUIBrowserOpenIndex,1);
+    check(wait([&]{return plugin.getBool(kUIBrowserOpenIndex) &&
+                          plugin.getInt(kBrowserSelectionRowIndex)==2 &&
+                          plugin.getInt(kBrowserRows[0])-1==initial;}),
+          "the preset list opens on the newly loaded patch");
+    watch(kBrowserCurrentIndex);
+    write(kBrowserLoads[0],1);
+    const auto doubleTap=nextEdit(kBrowserCurrentIndex);
+    checkOnePublication();
+    check(plugin.currentProgram()==initial,"double tap selects the visible first preset");
+    restore(doubleTap.before);
+    check(wait([&]{return plugin.currentProgram()==selected && !plugin.getBool(kUIBrowserOpenIndex);}),
+          "double-tap Undo restores the prior preset with the picker closed");
+    restore(doubleTap.after);
+    check(wait([&]{return plugin.currentProgram()==initial;}),"double-tap Redo restores the tapped preset");
+
+    const auto& controls=kTIMatrixSlots[0];
+    const auto& raw=kTIRawMatrixSlots[0];
+    const std::array<std::pair<int,int>,2> routes{{{controls.source.input,raw.source},
+                                                   {controls.destinations[0].input,raw.destinations[0]}}};
+    for(const auto& route:routes) {
+        const int target=route.first,canonical=route.second;
+        plugin.set(canonical,0);
+        check(wait([&]{return plugin.getInt(target)==0;}),"the Matrix selector starts at Off");
+        const int open=kChoiceOpenForParameter[size_t(target)];
+        write(open,1);
+        check(wait([&]{return plugin.getBool(open) && plugin.getInt(kSharedChoiceRows[1])>0;}),
+              "the Matrix list opens with another available option");
+        write(kSharedChoiceCursor,1);
+        watch(target);
+        write(kSharedChoiceConfirm,1);
+        const auto choice=nextEdit(target);
+        checkOnePublication();
+        const int after=plugin.getInt(canonical);
+        check(after!=0,"the picker writes the actual TI route");
+        restore(choice.before);
+        check(wait([&]{return plugin.getInt(canonical)==0;}),"Matrix Undo restores the raw route from before confirmation");
+        restore(choice.after);
+        check(wait([&]{return plugin.getInt(canonical)==after;}),"Matrix Redo restores the raw selected route");
+        effect->setParameter(effect,choice.index,choice.beforeValue);
+        check(wait([&]{return plugin.getInt(canonical)==0;}),"Matrix scalar Undo reaches the raw route too");
+        effect->setParameter(effect,choice.index,choice.afterValue);
+        check(wait([&]{return plugin.getInt(canonical)==after;}),"Matrix scalar Redo reaches the raw route too");
+    }
+    const auto settled=plugin.visualWorkerTick()+4;
+    check(wait([&]{return plugin.visualWorkerTick()>=settled;}),"host replay notifications settle");
+    {const std::lock_guard<std::mutex> lock(host.mutex);
+        check(host.edits.size()==observed && observed==6 && host.rebuilds.load()==0,
+              "replay and picker browsing create neither new undo entries nor global Q-Link refreshes");}
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+    std::cout<<"PASS: MPC preset and Matrix pickers send one edit each; simulated Undo and Redo restore presets and TI routes\n";
 }
 
 void testPresetCategoryEditor() {
@@ -6817,11 +7014,11 @@ void testMatrixDestinationSearchDelivery() {
         check(plugin->getInt(kSharedChoiceOpen)==2 && plugin->getInt(kSharedChoiceCursor)==rank+1 &&
               plugin->getInt(route)==original && plugin->currentProgram()==program,
               "stale touch gestures cannot replace or apply the staged wheel choice");
+        const auto rowNotifications=host.parameterNotifications[size_t(firstRow)].load();
         write(confirm,plugin->getBool(confirm)?0.f:1.f);
-        check(plugin->getInt(route)==original,"confirmation applies through the normal process callback");
-        plugin->process(ctx);
-        check(plugin->getInt(kSharedChoiceOpen)==0 && plugin->getInt(route)==expected &&
-              plugin->currentProgram()==program,
+        check(wait([&]{return plugin->getInt(kSharedChoiceOpen)==0 && plugin->getInt(route)==expected;}) &&
+              plugin->currentProgram()==program &&
+              host.parameterNotifications[size_t(firstRow)].load()==rowNotifications,
               "one confirmation applies the staged TI option before the scrolled rows reach the host");
         plugin->deferHostUpdatesForTest(false);
     };
@@ -9001,6 +9198,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--native-eq-response-test"){testNativeEQResponse();return 0;}
     if(argc==2 && std::string(argv[1])=="--preset-menu-order-test"){testPresetMenuOrder();return 0;}
     if(argc==2 && std::string(argv[1])=="--matrix-destination-search-test"){testMatrixDestinationSearchDelivery();return 0;}
+    if(argc==2 && std::string(argv[1])=="--picker-undo-test"){testHostedPickerUndo();return 0;}
     if(argc==2 && std::string(argv[1])=="--matrix-row-clear-test"){testMatrixRowClear();return 0;}
     if(argc==2 && std::string(argv[1])=="--cold-oscillator-plots-test"){testColdOscillatorPlotEdits();return 0;}
     if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testColdSoftKnobPresetSteppers();testCompactHostParameters();testCompactPresetCategories();testSoftKnobBrowserRecall();testArpVelocityKnobEcho();testFilterEnvelopeAmountKnobs();testModEnvelopeSlopeState();testMatrixMenuRestore();testEngineProjectSettings();testMatrixDestinationSearchDelivery();testSoftKnobControllerProjectRecall();testSettingsView();testFilterResponseSlope();return 0;}
