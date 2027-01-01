@@ -360,8 +360,8 @@ class MpcSkinTests(unittest.TestCase):
         from mpc_extra_panels import native_fx_keys
         pages=[page for page in self.layout if page['section']=='FX' and not page.get('native_hidden')]
         expected=[('REVERB / DELAY',('REVERB','DELAY'),('reverbEnabled','delayEnabled')),
-                  ('CHORUS / PHASER',('CHORUS','PHASER'),('chorusEnabled','phaserEnabled')),
-                  ('DISTORTION / COLORIZER',('DISTORTION','ANALOG COLORIZER'),('distortionEnabled','characterEnabled')),
+                  ('CHORUS / PHASER',('CHORUS','PHASER'),('chorusEnabled',None)),
+                  ('DISTORTION / COLORIZER',('DISTORTION','ANALOG COLORIZER'),('distortionEnabled',None)),
                   ('ATOMIZER / FILTER BANK',('ATOMIZER','FILTER BANK'),('atomizerEnabled','filterBankEnabled'))]
         self.assertEqual([page['logical_subtab'] for page in pages],list(range(4)))
         byid={parameter['id']:index for index,parameter in enumerate(self.params)}
@@ -373,12 +373,16 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual({self.params[slot['index']]['id'] for slot in page['slots']},
                              set(native_fx_keys(groups)))
             self.assertEqual([slot['index'] for slot in page['slots'] if slot['style']=='fxswitch'],
-                             [byid['effects.'+switch] for switch in switches])
+                             [byid['effects.'+switch] for switch in switches if switch])
             tab=self._page_tab(page)
             self.assertNotIn(expanded,self._native_screen_qlinks(tab).values())
             nodes=tab['componentDefinition']['componentsData']
             self.assertFalse(any(node['componentData']['name'] in ('MORE  >','<  BACK','Expanded FX') for node in nodes))
             for group,(effect,switch) in enumerate(zip(groups,switches,strict=True)):
+                if switch is None:
+                    self.assertFalse(any(node['componentData']['name']==effect+' On' for node in nodes))
+                    self.assertEqual(self._native_screen_qlinks(tab)[f'Q-Link {9+group}'],-1)
+                    continue
                 node,=[node for node in nodes if node['componentData']['name']==effect+' On']
                 index=byid['effects.'+switch]
                 self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':f'Parameter {index}'}])
@@ -414,6 +418,12 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual({slot['caption'] for slot in pages[3]['slots']
                           if slot['index']==byid['effects.filterBankResonanceQ']},{'RES'})
         self._assert_fx_type_headers_and_adaptive_visibility()
+
+        from mpc_effects import LEGACY_INSERT_BYPASS_KEYS
+        retired={byid[key] for key in LEGACY_INSERT_BYPASS_KEYS}
+        self.assertFalse(retired & {slot['index'] for page in self.layout for slot in page['slots']})
+        for row in self.qlinks['Screen Mode Q-Links']['map']:
+            self.assertFalse(retired & set(row['Q-Links'].values()))
 
     def test_native_tab_phaser_stages_uses_a_knob_and_live_value(self):
         self._require_native_tabs()
@@ -631,7 +641,8 @@ class MpcSkinTests(unittest.TestCase):
         bank_page='ATOMIZER / FILTER BANK' if NATIVE_TABS else 'FX FILTER BANK'
         atomizer_page=bank_page if NATIVE_TABS else color_page
         color_slots=next(page['slots'] for page in pages if page['title']==color_page)
-        for name,native_style in (('characterEnabled','fxswitch'),('characterType','fxheader')):
+        self.assertFalse(any(slot['index']==byid['effects.characterEnabled'] for slot in color_slots))
+        for name,native_style in (('characterType','fxheader'),):
             slot,=[slot for slot in color_slots if slot['index']==byid['effects.'+name]]
             self.assertEqual(slot['style'],native_style if NATIVE_TABS else 'fxmini')
             self.assertFalse(slot.get('fx_conditions'))
@@ -771,6 +782,10 @@ class MpcSkinTests(unittest.TestCase):
         for key in ('characterEnabled','characterType','characterAmount','characterTuneHz'):
             handle=f'Parameter {physical(key)}'
             bound=[n for n in controls if any(m.get('value')==handle for m in n.get('handle remapping',{}).get('map',[]))]
+            if key=='characterEnabled':
+                self.assertFalse(bound,'retained Character bypass has no live skin control')
+                self.assertTrue(self.params[byid['effects.'+key]]['hostHidden'])
+                continue
             self.assertTrue(bound,key+' reaches a native skin control')
             if key not in ('characterAmount','characterTuneHz'):continue
             for selector in range(9):

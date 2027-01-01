@@ -160,13 +160,13 @@ private:
             int index=0;
             if(!(profile>>index) || index < -1 || index>=kParamCount)return;
             if(index<0 || isUnpublishedHostParameter(index)) {
-                // Old EQ switch slots stay reserved in the published
+                // Old native insert switch slots stay reserved in the published
                 // permutation. They are holes in the live host surface,
                 // while canonical preset/state decoding retains their bits.
-                bool retainedEQ=false;
-                for(const auto legacy:kRetainedEQBypassParameters)if(index==legacy)retainedEQ=true;
-                if(reordered && !retainedEQ)return;
-                if(retainedEQ) {
+                bool retainedInsert=false;
+                for(const auto legacy:kRetainedInsertBypassParameters)if(index==legacy)retainedInsert=true;
+                if(reordered && !retainedInsert)return;
+                if(retainedInsert) {
                     if(projected[size_t(index)]>=0)return;
                     projected[size_t(index)]=hostIndex;
                 }

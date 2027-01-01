@@ -132,7 +132,7 @@ outputs are excluded. Callback semantics, dynamic Soft Knob destinations and
 unlisted interactive SDK component types remain unqualified. The command's
 strict mode intentionally fails while this coverage is incomplete.
 
-Following the native EQ bypass cleanup, the inventory contains531 reachable MPC parameter identities, including editor commands, navigation and dispatchers; this is not a count of sound knobs. 28 have reviewed native coordinates and processor guards,24 have exact-coordinate bindings without qualified backend integration,17 have identified legacy or Virion behavior, and462 remain unverified. Of83 visible desktop descriptors,12 have reviewed native coordinates and guards,8 have exact-coordinate bindings without qualified complete backends,7 have identified legacy or Virion behavior, and56 remain unverified. Desktop ID95 remains separate hidden legacy storage. Unverified does not mean nonnative.
+Following the native EQ, Phaser and Character bypass cleanup, the inventory contains529 reachable MPC parameter identities, including editor commands, navigation and dispatchers; this is not a count of sound knobs. 28 have reviewed native coordinates and processor guards,24 have exact-coordinate bindings without qualified backend integration,15 have identified legacy or Virion behavior, and462 remain unverified. Of82 visible desktop descriptors,12 have reviewed native coordinates and guards,8 have exact-coordinate bindings without qualified complete backends,6 have identified legacy or Virion behavior, and56 remain unverified. Desktop IDs92/95 remain separate hidden legacy storage. Unverified does not mean nonnative.
 
 The refreshed strict audit has0 unknown compact aliases and7 unresolved local handles. Callback semantics, dynamic Soft Knob destinations and unlisted interactive SDK types remain unqualified. The audit still fails. The preceding runtime integration is recorded in [the integration report](../validation/ti2-native-pitch-distortion-runtime-main-integration.json); the EQ follow-up records the refreshed surface separately.
 
@@ -173,7 +173,10 @@ mask. An invalid original Phaser vector propagates failure instead of dry audio.
 Engine admission also rejects incompatible profile edits while an original EQ
 or Phaser owner remains running after its gain/Mix returns to neutral. The
 active patch survives rejection; neutral controls do not imply retired owners.
-The visible bypass editors remain a frontend cleanup requirement.
+The retained Phaser bypass record now has no touch, Q-Link or visible desktop
+editor. Its existing canonical ID, compact alias and published MPC host slot
+remain reserved, and desktop ID92 stays hidden and nonautomatable. All seven
+original Phaser controls remain editable while the retained bit is false.
 
 ## EQ controls and admission
 
@@ -194,7 +197,8 @@ including the host ingress that previously blocked gain/frequency gestures.
 The four existing MPC slots are reserved holes in full/compact host layouts,
 and desktop ID95 is hidden. Their saved bits remain readable for explicit
 legacy state; older native bypass automation needs remapping to original gains.
-The other effect modules' software bypass controls remain unfinished.
+The remaining distortion, chorus, delay, reverb, filter-bank and Atomizer
+software bypass controls remain unfinished.
 
 Final optimized/UBSan checks pass, as do actual original-instruction comparisons,
 MPC adapter/skin checks and the hosted universal desktop core/EQ cohort. The
@@ -232,6 +236,21 @@ original owner allocation, service epochs, fades and retirement remain
 unqualified. See the [Character integration contract](ti2-character-integration.md)
 and earlier [Analog Boost evidence](ti2-analog-boost-integration.md).
 Overall native mapping is still incomplete.
+
+The retained Character bypass record now has no touch or Q-Link editor. Its
+canonical state, compact alias and MPC host slot are preserved alongside the
+four retired EQ records and Phaser's record. Profile loading admits only these
+six explicit hidden reservations and rejects duplicates or unrelated hidden
+metadata. Selectors and Amount/Tune remain editable with the bit false and
+retain their native values through project recall.
+
+The Global FX meter now follows native Phaser Mix and Character's native wet
+selection, alongside the existing native EQ gain test. Neutral Analog Boost
+Amount0 and native wire-through selector3 do not count; the other nonneutral
+native selectors do. Explicit legacy data without native coordinates retains
+its old switch-based count. This is a base-control indicator, not a measure of
+running tails, modulation activity, original program ownership or CPU cost.
+See [the insert-control receipt](../validation/ti2-native-insert-bypass-retirement.json).
 
 ## Distortion coordinates and original Off selection
 

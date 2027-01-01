@@ -308,9 +308,9 @@ The **TI** matrix can modulate **Arp Note Length**, **Arp Swing Factor**, and **
 
 ## Effects
 
-The MPC **FX** tab has four pages. Each effect has a switch beside its name. The red, right-hand position means the effect is enabled. Tap the switch to bypass or re-enable the effect while keeping its settings.
+The MPC **FX** tab has four pages. Reverb, Delay, Chorus, Distortion, Atomizer and Filter Bank have a switch beside their names. The red, right-hand position means the effect is enabled. Phaser and Analog Colorizer use their original TI2 controls directly.
 
-The type and mode menus choose the algorithm independently of the switch. A preset saved with an older **Off** menu choice opens with the first available algorithm selected and the effect switched off.
+The type and mode menus choose the algorithm independently of the remaining switches. Older switched-effect **Off** settings open with the first available algorithm selected and the effect switched off. Native Distortion retains its original **Off** selector.
 
 | Page | Effects |
 | --- | --- |
@@ -321,7 +321,7 @@ The type and mode menus choose the algorithm independently of the switch. A pres
 
 The **FILTER** tab's filters shape individual voices. The **FX Filter Bank** processes the combined patch signal. Delay feeds Reverb, so you can add a reverb tail to echoes by raising both sends.
 
-On MPC, factory presets and newly imported Virus presets use the expanded effects chain by default. Saved Virion presets keep their effect settings. The FX panels show the controls for the selected algorithm and sync mode. Use the switch beside the effect name to bypass it while keeping those controls available. Where an effect has a **Mix** or **Send** control, raise it to hear the wet effect and lower it to hear more of the dry patch. The desktop editor exposes a subset of these controls under **FX** names. Imported effect settings can still contribute to the desktop sound.
+On MPC, factory presets and newly imported Virus presets use the expanded effects chain by default. Saved Virion presets keep their effect settings. The FX panels show the controls for the selected algorithm and sync mode. Use a heading switch where available to bypass an effect while keeping its controls available. Where an effect has a **Mix** or **Send** control, raise it to hear the wet effect and lower it to hear more of the dry patch. The desktop editor exposes a subset of these controls under **FX** names. Imported effect settings can still contribute to the desktop sound.
 
 ### Reverb, delay, chorus and phaser
 
@@ -331,7 +331,7 @@ On MPC, factory presets and newly imported Virus presets use the expanded effect
 | **Classic Delay** | **Pattern** selects **Simple Delay**, **Ping Pong 2:1**, **4:3**, **4:1**, **8:7**, or one of the rhythm patterns. **Sync** switches from **Time** in milliseconds to **Beats**. **Mix** sets the echo level and **Feedback** controls how many repeats ring out. **Mod Rate**, **Mod Depth**, and **Waveform** shape echo pitch motion in Simple Delay and Ping Pong modes. **Bandwidth** and **Color** shape the repeats where the selected algorithm uses them. |
 | **Tape Delay** | **Tape Clocked** provides independent **Left Clock** and **Right Clock** divisions. **Tape Free** and **Tape Doppler** have a **Tape Ratio** plus **Sync** and **Time** or **Beats**. Doppler emphasizes pitch motion as delay time changes. The ratio choices are **1/4**, **2/4**, **3/4**, **4/4**, **4/3**, **4/2**, and **4/1**. Clocked left and right choices are **1/32**, **1/16**, and **2/16–8/16**. Tape modes share the delay's **Mix**, **Feedback**, modulation, **Bandwidth** and **Color** controls. |
 | **Chorus** | **Algorithm** selects **Classic**, **Vintage**, **Hyper Chorus**, **Air Chorus**, **Vibrato**, or **Rotary Speaker**. Set **Mix**, **Rate**, and **Depth** for the strength, speed, and width of the motion. **Delay** sets the base time for the moving copy, and **Feedback** sends some of that copy back into the effect. **Waveform** sets the modulation shape. **Secondary Mix** applies to a mode's secondary contribution. **Air Chorus** also provides **Balance** and **Crossover**. |
-| **Phaser** | Has its own **Mix** even when Chorus is off. Native TI2 Mix uses 0–127; set it to 0 for dry output. The retained bypass switch affects legacy Phaser settings only. Choose **Stages** from 1–6. **Rate** and **Depth** set the sweep, **Frequency** places it, **Feedback** emphasizes the notches, and **Spread** adds stereo variation. |
+| **Phaser** | Has its own **Mix** even when Chorus is off. Native TI2 Mix uses 0–127; set it to 0 for dry output. Choose **Stages** from 1–6. **Rate** and **Depth** set the sweep, **Frequency** places it, **Feedback** emphasizes the notches, and **Spread** adds stereo variation. The former Virion bypass editor is removed. |
 
 **Delay rhythm patterns** include 1+1, 2+1, 3+1, 4+1, 5+1, 2+3, 2+5, 3+2, 3+3, 3+4, 3+5, 4+3, 4+5, 5+2, 5+3, 5+4, and 5+5. **Chorus and delay modulation waveforms** are Sine, Triangle, Saw, Square, Sample Hold, and Random Glide.
 
@@ -339,8 +339,8 @@ On MPC, factory presets and newly imported Virus presets use the expanded effect
 
 | Effect | Choices and controls |
 | --- | --- |
-| **Distortion** | **Algorithm** selects the type of clipping, shaping, reduction, or overdrive. **Drive** pushes the input harder, while **Mix** blends the result with the unprocessed signal. Depending on the algorithm, **High Cut**, **Treble**, and **Tone** shape its color, and **Quality** sets the processing steps from **1×–4×**. This effect acts on the complete patch. Use **FILTER → Saturation** to color each voice within its filter routing. |
-| **Analog Colorizer** | Choose **Analog Boost**, **Vintage 1–3**, **Pad Opener**, **Lead Enhancer**, **Bass Enhancer**, **Stereo Widener**, or **Speaker Cabinet**. **Amount** and **Tune** appear for **Analog Boost**, **Stereo Widener**, and **Speaker Cabinet**. Amount controls how strongly the coloration is applied, and Tune sets its frequency focus where the model uses it. |
+| **Distortion** | **Algorithm** selects the type of clipping, shaping, reduction, or overdrive. **Drive** pushes the input harder, while **Mix** blends the result with the unprocessed signal. Depending on the algorithm, **High Cut**, **Treble**, **Tone** and **Quality** edit its original controls. These editors use TI2 coordinates 0–127. This effect acts on the complete patch. Use **FILTER → Saturation** to color each voice within its filter routing. |
+| **Analog Colorizer** | Choose **Analog Boost**, **Vintage 1–3**, **Pad Opener**, **Lead Enhancer**, **Bass Enhancer**, **Stereo Widener**, or **Speaker Cabinet**. **Amount** and **Tune** appear for **Analog Boost**, **Stereo Widener**, and **Speaker Cabinet** and use TI2 coordinates 0–127. Their meaning depends on the selected original processor. Select **Analog Boost** with **Amount 0** for neutral processing. The former Virion bypass editor is removed. |
 | **Atomizer** | The expanded internal effect slices and repeats Virion's own audio. Select **On** or **2–16** for different subdivision sizes. **Beats** sets the loop interval, **Mix** sets the effect level, **Reverse** plays it backward, and **Freeze** keeps the existing slice. **Transpose** shifts it in semitones and **Gate** controls how much of each slice is audible. Let it capture sound before freezing. The Virus TI2's external-input Atomizer workflow requires a separate audio input and is unavailable in Virion. |
 
 **Distortion algorithms** are Light, Soft, Medium, Hard, Digital, Wave Shaper, Rectifier, Bit Reducer Old, Rate Reducer Old, Low Pass, High Pass, Wide, Soft Bounce, Hard Bounce, Sine Fold, Triangle Fold, Sawtooth Fold, Rate Reducer, Bit Reducer, Mint Overdrive, Curry Overdrive, Saffron Overdrive, Onion Overdrive, Pepper Overdrive, and Chili Overdrive.
@@ -408,7 +408,7 @@ Open **Global Settings**, the second page under **SETTINGS**, to see the active 
 | **Usable notes** | The number of notes the current patch can admit across its active banks, followed by the available synthesis voices. An arrow can show a pending change. |
 | **Voice limit** | The active synthesis voice ceiling. A parenthetical **selected** value shows the higher ceiling you requested if fewer banks are active. |
 | **Active notes / voices** | The notes and synthesis voices sounding or fading at the moment. With Unison, the voice count can exceed the note count. |
-| **Global FX** | Counts the legacy effect On flags and native EQ with nonneutral base gains. Global effects share the summed patch signal. |
+| **Global FX** | Counts the remaining legacy effect On flags, native EQ with nonneutral base gains, native Phaser with nonzero Mix and native Character with a nonneutral selection/Amount. It describes base controls, excluding modulation and running tails. Global effects share the summed patch signal. |
 | **Audio Engine** | **Underrun** means worker audio was missing, **Late** means a callback exceeded its deadline, and **Both** means the engine flagged both. The missed count persists after the light clears and resets when a new instance opens. |
 | **Voice Steal** | **Note stolen** means a held or sustained note was replaced. **Release tail reused** means a fading note was shortened to make room. |
 
@@ -474,7 +474,7 @@ These are the sound parameters in the DAW’s generic editor. Values below are i
 | **Arp Octaves** | 1–4 | Pitch range through which the pattern repeats. |
 | **Arp Hold** | Off, On | Continues the pattern after you release the keys. |
 | **Arp Pattern** | 0–63 | User pattern at 0 or a factory pattern. |
-| **FX Distortion Mix**, **FX Distortion Drive** | 0–100%, 1–20 | Amount of processed signal and drive of the selected distortion type. |
+| **FX Distortion Mix**, **FX Distortion Drive** | 0–127 | Original TI2 Mix and Drive coordinates. |
 | **FX Chorus or Rotary Mix** | 0–100% | Wet level for the patch’s Chorus or Rotary algorithm. |
 | **FX Chorus Rate**, **FX Chorus Depth** | 0.01–10 Hz, 0–8 ms | Speed and depth of chorus movement. |
 | **FX Phaser Mix** | 0–127 | Wet phaser level. |
@@ -482,7 +482,7 @@ These are the sound parameters in the DAW’s generic editor. Values below are i
 | **FX Delay Sync**, **FX Delay Clock Period** | Off or On, 1/32–16 beats | Locks the delay to host tempo and sets its synced period. |
 | **FX Reverb Send**, **FX Reverb Size**, **FX Reverb Damping** | 0–100%, 0–100%, 0–95% | Reverb level, room scale, and how quickly highs fade. |
 | **FX EQ Low Gain**, **FX EQ Mid Gain**, **FX EQ High Gain** | 0–127 | Original TI2 gain controls; 64 is neutral. |
-| **FX Distortion Enabled**, **FX Chorus Enabled**, **FX Phaser Enabled** | Off, On | Bypasses or activates the legacy effect settings. Native Phaser uses Mix0 for dry output. |
+| **FX Distortion Enabled**, **FX Chorus Enabled** | Off, On | Bypasses or activates the legacy effect settings. |
 | **FX Delay Enabled**, **FX Reverb Enabled** | Off, On | Bypasses or activates the legacy effect settings. |
 
 ## Matrix and Soft Knob menu options

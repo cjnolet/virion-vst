@@ -2483,8 +2483,13 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
     patch.filter1Mode=patch.filter2Mode=virion::FilterMode::bypass;
     patch.unison=virion::UnisonCount::four;patch.oscillator3Level=0;
     patch.amplitude.release=0.;
-    patch.effects.chorusType=0;patch.effects.chorusMix=0;
+    // Use active legacy selectors with neutral controls, so state migration
+    // does not interpret their original Off ordinals as disabled modules.
+    patch.effects.chorusType=patch.effects.filterBankType=patch.effects.atomizerMode=1;
+    patch.effects.chorusMix=0;
     patch.effects.eqLowGainDb=patch.effects.eqMidGainDb=patch.effects.eqHighGainDb=0;
+    check(virion::ti2_phaser::setParameter(patch,4,0) &&
+          virion::ti2::character::setParameter(patch,0,0),"meter fixture has neutral native insert controls");
 #define VIRION_TEST_DISABLE_EFFECT(type,name,initial,low,high) patch.effects.name=false;
     VIRION_EFFECT_BYPASS_FIELDS(VIRION_TEST_DISABLE_EFFECT)
 #undef VIRION_TEST_DISABLE_EFFECT
@@ -2521,14 +2526,34 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
                         "eqEnabled","chorusEnabled","phaserEnabled",
                         "delayEnabled","reverbEnabled","atomizerEnabled"}) {
         const auto parameter=std::string("effects.")+id;
-        if(std::string_view(id)!="eqEnabled")++enabled;
+        if(std::string_view(id)!="eqEnabled" && std::string_view(id)!="phaserEnabled" &&
+           std::string_view(id)!="characterEnabled")++enabled;
         effectEdit(parameter.c_str(),1,enabled);
     }
-    effectEdit("effects.chorusMix",50,8);
-    effectEdit("effects.chorusMix",0,8);
+    effectEdit("effects.chorusMix",50,6);
+    effectEdit("effects.chorusMix",0,6);
+    effectEdit("effects.phaserMix",64,7);
+    effectEdit("effects.characterAmount",64,8);
     effectEdit("effects.eqLowGainDb",88,9);
     effectEdit("effects.eqEnabled",0,9);
     effectEdit("effects.eqEnabled",1,9);
+    for(unsigned mask=0;mask<8;++mask) {
+        size_t bit=0;
+        for(const auto* id:{"effects.phaserEnabled","effects.characterEnabled","effects.eqEnabled"}) {
+            const auto canonical=indexOf(*plugin,id);
+            check(plugin->hostParameter(canonical)<0 && !plugin->param(canonical).automatable,
+                  "retired insert bypasses remain hidden nonautomatable state");
+            effectEdit(id,float((mask>>bit++)&1u),9);
+        }
+    }
+    const auto activeInserts=plugin->internalSaveState();
+    effectEdit("effects.phaserMix",0,8);
+    effectEdit("effects.characterAmount",0,7);
+    effectEdit("effects.eqLowGainDb",64,6);
+    check(plugin->internalLoadState(activeInserts.data(),activeInserts.size()),"recall native insert coordinates");
+    mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+    check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchFxIndex)==9;}),
+          "recall restores native insert activity independently of retained flags");
     plugin->set(kAmpParameters[3],100.f);
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
     check(wait([&]{return plugin->visualsReady() && plugin->get(kPatchComplexityIndex)>shortScore &&
@@ -2565,12 +2590,16 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
         for(size_t i=0;i<gains.size();++i)
             check(plugin->getInt(kRawEqualizerParameters[std::array<size_t,3>{0,2,5}[i]])==gains[i],
                   "the factory count fixture retains its original three EQ gains");
-        const int expected=name=="FullonTB"?7:6;
+        check(plugin->getInt(indexOf(*plugin,"effects.phaserMix"))==(name=="FullonTB"?0:48) &&
+              plugin->getInt(indexOf(*plugin,"effects.characterAmount"))==(name=="FullonTB"?40:63) &&
+              plugin->getInt(indexOf(*plugin,"effects.characterType"))==0,
+              "factory count fixtures retain original Phaser Mix and Analog Boost coordinates");
+        const int expected=6;
         check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchFxIndex)==expected;}) &&
               plugin->displayText(kPatchFxIndex)=="Global FX: "+std::to_string(expected)+" enabled",
-              "factory effect counts follow native EQ gains alongside legacy module flags");
+              "factory effect counts follow native EQ, Phaser and Character controls alongside legacy module flags");
     }
-    std::cout<<"PASS: Settings complexity, legacy FX flags, native EQ base gains and original factory gain fixtures\n";
+    std::cout<<"PASS: Settings complexity, native EQ/Phaser/Character base controls and original factory fixtures\n";
 }
 void testPatchComplexityReadbacks() {
     for(const bool automatic:{false,true})testPatchComplexityReadbacksProfile(automatic);
@@ -4298,7 +4327,7 @@ void testGroupedHostParameterNames(AEffect& effect,Virion& plugin) {
         {"effects.frequencyShiftHz","FX Filter Bank Frequency Shift"},
         {"effects.combNote","FX Filter Bank Comb Note"},{"effects.vowelMorph","FX Filter Bank Vowel Morph"},
         {"effects.eqMidFrequencyHz","FX EQ Mid Frequency"},{"effects.chorusMix","FX Chorus Mix"},
-        {"effects.phaserEnabled","FX Phaser Enabled"},{"effects.tapeRatio","FX Delay Tape Ratio"},
+        {"effects.phaserMix","FX Phaser Mix"},{"effects.tapeRatio","FX Delay Tape Ratio"},
         {"effects.tapeLeftClock","FX Delay Tape Left Clock"},{"effects.tapeRightClock","FX Delay Tape Right Clock"},
         {"effects.reverbMix","FX Reverb Mix"},{"effects.atomizerEnabled","FX Atomizer Enabled"},
         {"arpeggiator.mode","Arp mode"},{"arpeggiator.pattern","Arp pattern"},

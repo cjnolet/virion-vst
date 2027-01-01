@@ -79852,6 +79852,9 @@
     "scale": 1,
     "unit": "",
     "hostName": "FX Character Enabled",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true,
     "nativeMpcAlias": 3965
   },
   {
@@ -79897,6 +79900,9 @@
     "scale": 1,
     "unit": "",
     "hostName": "FX Phaser Enabled",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true,
     "nativeMpcAlias": 3968
   },
   {

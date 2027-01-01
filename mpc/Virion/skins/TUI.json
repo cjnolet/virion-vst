@@ -89201,101 +89201,6 @@
           }
         },
         {
-          "key": "Extra-PHASER On-5666",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Data",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Toggle Switch",
-                "handleName": "Data",
-                "additionalData": ""
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Proportional",
-                  "bounds": "0 0 1 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "toggle",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "fx-switch-on.png",
-                    "offImage": "fx-switch-off.png",
-                    "buttonId": 1,
-                    "numButtonsInGroup": 1,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 100 48"
-                }
-              }
-            ]
-          }
-        },
-        {
           "key": "EffectControl-4234-139x194",
           "value": {
             "version": 2,
@@ -92655,101 +92560,6 @@
           }
         },
         {
-          "key": "Extra-ANALOG COLORIZER On-5663",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Data",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Toggle Switch",
-                "handleName": "Data",
-                "additionalData": ""
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Proportional",
-                  "bounds": "0 0 1 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "toggle",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "fx-switch-on.png",
-                    "offImage": "fx-switch-off.png",
-                    "buttonId": 1,
-                    "numButtonsInGroup": 1,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 100 48"
-                }
-              }
-            ]
-          }
-        },
-        {
           "key": "Extra-ANALOG COLORIZER type-4241",
           "value": {
             "version": 2,
@@ -92799,7 +92609,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 20.0
+                        "height": 28.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -92819,7 +92629,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "6 0 123 48"
+                  "bounds": "6 0 228 48"
                 }
               },
               {
@@ -92857,7 +92667,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "137 0 24 48"
+                  "bounds": "242 0 24 48"
                 }
               }
             ]
@@ -132243,7 +132053,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 20.0
+                        "height": 28.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -132263,7 +132073,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "6 0 123 48"
+                  "bounds": "6 0 228 48"
                 }
               },
               {
@@ -132301,7 +132111,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "137 0 24 48"
+                  "bounds": "242 0 24 48"
                 }
               }
             ]
@@ -132362,7 +132172,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 165 48"
+                  "bounds": "0 0 270 48"
                 }
               },
               {
@@ -132386,7 +132196,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 165 2"
+                  "bounds": "0 0 270 2"
                 }
               },
               {
@@ -132410,7 +132220,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 46 165 2"
+                  "bounds": "0 46 270 2"
                 }
               },
               {
@@ -132458,7 +132268,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "163 2 2 44"
+                  "bounds": "268 2 2 44"
                 }
               }
             ]
@@ -336141,21 +335951,7 @@
         ]
       },
       {
-        "key": "Parameter 3965",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
         "key": "Parameter 3967",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
-        "key": "Parameter 3968",
         "value": [
           "Off",
           "On"
@@ -380180,36 +379976,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "PHASER On",
-                "type": "Extra-PHASER On-5666",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 3968"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "794 92 100 48"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Effect control 26",
+                "name": "Effect control 25",
                 "type": "EffectControl-4234-139x194",
                 "data": {
                   "version": 1,
@@ -380238,7 +380005,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 27",
+                "name": "Effect control 26",
                 "type": "EffectControl-4235-139x194",
                 "data": {
                   "version": 1,
@@ -380267,7 +380034,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 28",
+                "name": "Effect control 27",
                 "type": "EffectControl-4236-139x194",
                 "data": {
                   "version": 1,
@@ -380296,7 +380063,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 29",
+                "name": "Effect control 28",
                 "type": "EffectControl-4237-139x194",
                 "data": {
                   "version": 1,
@@ -380325,7 +380092,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 30",
+                "name": "Effect control 29",
                 "type": "EffectControl-4238-188x194",
                 "data": {
                   "version": 1,
@@ -380354,7 +380121,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 31",
+                "name": "Effect control 30",
                 "type": "EffectControl-4239-188x194",
                 "data": {
                   "version": 1,
@@ -380383,7 +380150,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 32",
+                "name": "Effect control 31",
                 "type": "EffectControl-4240-188x194",
                 "data": {
                   "version": 1,
@@ -381831,35 +381598,6 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "ANALOG COLORIZER On",
-                "type": "Extra-ANALOG COLORIZER On-5663",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 3965"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "969 92 100 48"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
                 "name": "Wheel selector: ANALOG COLORIZER type",
                 "type": "WheelSelector57",
                 "data": {
@@ -381882,14 +381620,14 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1079 92 165 48"
+                "bounds": "974 92 270 48"
               }
             },
             {
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 42",
+                "name": "Effect control 41",
                 "type": "EffectControl-4242-242x194",
                 "data": {
                   "version": 1,
@@ -381921,7 +381659,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 43",
+                "name": "Effect control 42",
                 "type": "EffectControl-4242-242x194",
                 "data": {
                   "version": 1,
@@ -381953,7 +381691,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 44",
+                "name": "Effect control 43",
                 "type": "EffectControl-4243-242x194",
                 "data": {
                   "version": 1,
@@ -381985,7 +381723,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 45",
+                "name": "Effect control 44",
                 "type": "EffectControl-4243-242x194",
                 "data": {
                   "version": 1,

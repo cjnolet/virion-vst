@@ -291,19 +291,29 @@ int main() {
     check(virion_patch_complexity::estimate(switches,true).globalEffects==9,
           "all nine enabled switches count with neutral effect controls");
     check(ti2_phaser::setParameter(switches,4,64),"fixture authors original Phaser Mix");
-    check(ti2::equalizer::setParameter(switches,0,88),
-          "fixture authors original EQ gain");
-    switches.effects.phaserEnabled=false;
-    switches.effects.eqEnabled=false;
-    check(virion_patch_complexity::estimate(switches,true).globalEffects==8,
-          "native EQ gain counts independently of its retired switch while legacy flags retain their count");
-    check(ti2::equalizer::setParameter(switches,0,64) &&
-          virion_patch_complexity::estimate(switches,true).globalEffects==7,
-          "native neutral gain removes the EQ from the base-effect count");
-    check(ti2::equalizer::setParameter(switches,0,88),"restore the native EQ gain");
-    switches.effects.ti2EqualizerRawValid=false;
-    check(virion_patch_complexity::estimate(switches,true).globalEffects==7,
-          "explicit legacy EQ still counts its own bypass flag");
+    check(ti2::equalizer::setParameter(switches,0,88) &&
+          ti2::character::setParameter(switches,0,64),"fixture authors original EQ and Character controls");
+    for(unsigned mask=0;mask<8;++mask) {
+        auto& fx=switches.effects;
+        fx.phaserEnabled=(mask&1)!=0;fx.eqEnabled=(mask&2)!=0;fx.characterEnabled=(mask&4)!=0;
+        check(virion_patch_complexity::estimate(switches,true).globalEffects==9,
+              "native EQ, Phaser and Character count independently of every retained bypass mask");
+        auto neutral=switches;
+        check(ti2::equalizer::setParameter(neutral,0,64) && ti2_phaser::setParameter(neutral,4,0) &&
+              ti2::character::setParameter(neutral,0,0),"author the three native neutral controls");
+        check(virion_patch_complexity::estimate(neutral,true).globalEffects==6,
+              "native neutral insert controls leave only the six legacy modules");
+        fx.ti2EqualizerRawValid=fx.ti2PhaserRawValid=fx.ti2CharacterRawValid=false;
+        const unsigned selected=unsigned(bool(mask&1))+unsigned(bool(mask&2))+unsigned(bool(mask&4));
+        check(virion_patch_complexity::estimate(switches,true).globalEffects==6+selected,
+              "explicit legacy inserts still count their own bypass flags");
+        fx.ti2EqualizerRawValid=fx.ti2PhaserRawValid=fx.ti2CharacterRawValid=true;
+    }
+    for(unsigned selector=0;selector<9;++selector) {
+        check(ti2::character::setSelector(switches,selector),"select each original Character mode");
+        check(virion_patch_complexity::estimate(switches,true).globalEffects==(selector==3?8u:9u),
+              "Character's native wire-through selector is neutral in the base-effect meter");
+    }
 
     auto engine=std::make_unique<Engine>();
     patch=simplePatch();patch.unison=UnisonCount::four;

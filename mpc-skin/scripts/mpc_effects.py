@@ -10,6 +10,10 @@ from pathlib import Path
 # reading older Virion state. They must neither gate nor edit native EQ.
 LEGACY_EQ_BYPASS_KEYS = ('effects.eqEnabled', 'effects.eqLowEnabled',
                          'effects.eqMidEnabled', 'effects.eqHighEnabled')
+# These native insert processors also ignore their old software switches.
+# Keep only their serialized bits and published host reservations.
+LEGACY_INSERT_BYPASS_KEYS = (*LEGACY_EQ_BYPASS_KEYS,
+                             'effects.phaserEnabled', 'effects.characterEnabled')
 
 CHOICES={
 'chorusType':['Off','Classic','Vintage','Hyper Chorus','Air Chorus','Vibrato','Rotary Speaker'],
@@ -89,7 +93,7 @@ def specifications():
 # Each case is a visible panel, selected by the existing native type parameter.
 # A tuple occupies one position: tempo sync swaps its two controls in place.
 def panel_cases(title, *, separate=False):
-    phaser=['phaserEnabled','phaserStages','phaserMix','phaserRateHz','phaserDepth','phaserFrequencyHz','phaserFeedback','phaserSpread']
+    phaser=['phaserStages','phaserMix','phaserRateHz','phaserDepth','phaserFrequencyHz','phaserFeedback','phaserSpread']
     if title=='REVERB':
         keys=['reverbEnabled','reverbMode','reverbMix','reverbSize','reverbDamping','reverbSync',('reverbPredelayMs','reverbBeats'),'reverbColor','reverbFeedback']
         return 'reverbType',{n:keys for n in range(4)}
@@ -104,9 +108,9 @@ def panel_cases(title, *, separate=False):
                             ([] if separate else phaser) for n in range(7)}
     if title=='PHASER':
         return None,{0:phaser}
-    color=['characterEnabled','characterType','characterAmount','characterTuneHz']
+    color=['characterType','characterAmount','characterTuneHz']
     if title=='ANALOG COLORIZER':
-        return 'characterType',{n:['characterEnabled','characterAmount','characterTuneHz'] for n in range(9)}
+        return 'characterType',{n:['characterAmount','characterTuneHz'] for n in range(9)}
     if title in ('DISTORTION','DISTORTION & ANALOG COLORATION'):
         if separate:
             return 'distortionType',{n:distortion_mode_controls(max(1,n))
