@@ -278,3 +278,11 @@ supply native controller/alternate/pressure/bend entry laws and actual51A10/CB4
 continuations. Both have independent original-memory and sanitizer qualification.
 Global reset/iteration, retained streaming ownership and the remaining normal
 synthesis/effect approximations still prevent complete fallback removal.
+
+The [global reset/state service](ti2-native-global-reset.md) now supplies the
+actual counter, sixteen-channel replay, physical/key/program cleanup, protocol
+output and front-panel reset entries. The MIDI router exposes its real5231D
+entry with initialized visit budgets. Native dependencies and stock receiver PC
+positives pass independent original comparisons. Ordinary streaming, matching
+program message handlers, full heap lifetimes and the remaining source/effect
+approximations still require completion.

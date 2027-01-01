@@ -8,6 +8,7 @@ using Word=wave_cache::Word;using I=wave_cache::I;using Space=wave_cache::Space;
 using Registers=canonical_registers::State;using Journal=program_context::Journal;
 constexpr I unit=I{1}<<24;
 enum class Status {applied,invalidInput,missingWord,invalidAddress,capacity,unsupportedAddressing,downstreamRejected,budgetExceeded};
+enum class Entry:unsigned {queued52CAD=0x52cad,mirror5231D=0x5231d};
 struct State {Registers registers{};std::optional<Word> transmitControl{};};
 namespace detail {
 inline bool valid(const Registers& r)noexcept {
@@ -51,6 +52,7 @@ public:
   q.r[0]=out.r0;q.m[0]=arpeggiator::bits(*out.context.m0);q.a=I(out.a1)*unit;q.b=I(out.b1)*unit;q.x1=out.b1;
   q.y1=out.y1;q.y0=out.y0;state_.transmitControl=out.context.transmitControl;return true;
  }
+ bool runMirror(unsigned budget)noexcept {remaining_=budget;return mirror(budget);}
  bool run(unsigned budget)noexcept {
   remaining_=budget;
   q.r[1]=arpeggiator::bits(y(0x48468));const auto forced=y(0x48467);q.a=I(y(0x48466))*unit;
@@ -205,12 +207,16 @@ private:
 // same journal. Missing downstream processing rejects; it is never a no-op.
 // Entry B is the actual signed24 protocol status with zero fractional word.
 // Flags/stack and unqualified downstream register effects remain caller-owned.
-template<class Read,class Calls>Status process(State& state,const Read& read,Journal& writes,
+template<class Read,class Calls>Status process(Entry entry,State& state,const Read& read,Journal& writes,
                                                Calls& calls,unsigned retainedVisitBudget)noexcept {
+ if(entry!=Entry::queued52CAD&&entry!=Entry::mirror5231D)return Status::invalidInput;
  if(!detail::valid(state.registers)||state.registers.b%unit||(state.transmitControl&&!wave_cache::word(*state.transmitControl)))return Status::invalidInput;
  for(unsigned r:{0u,1u,4u})if((state.registers.m[r]&0xffffu)!=0xffffu)return Status::unsupportedAddressing;
  auto next=state;auto pending=writes;auto downstream=calls;detail::Router<Read,Calls> router(read,downstream,pending,next);
- if(!router.run(retainedVisitBudget))return router.status;
+ if(!(entry==Entry::queued52CAD?router.run(retainedVisitBudget):router.runMirror(retainedVisitBudget)))return router.status;
  state=next;writes=pending;calls=std::move(downstream);return Status::applied;
+}
+template<class Read,class Calls>Status process(State& state,const Read& read,Journal& writes,Calls& calls,unsigned retainedVisitBudget)noexcept {
+ return process(Entry::queued52CAD,state,read,writes,calls,retainedVisitBudget);
 }
 } // namespace virion::ti2::midi_router

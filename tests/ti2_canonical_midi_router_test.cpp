@@ -50,6 +50,12 @@ int main(){
  probe.redirect=true;assert(r::process(state,read,failed,probe,1)==r::Status::applied&&probe.calls==1&&failed.latest(0x482c5)==0x48479);
  state=initial;probe={};probe.invalid=true;failed.clear();assert(r::process(state,read,failed,probe,16)==r::Status::invalidInput&&!failed.size()&&!probe.calls);
  state=initial;probe={};failed.clear();while(failed.size()<failed.capacity()-4)assert(failed.stage(0x70000,7));const auto count=failed.size();assert(r::process(state,read,failed,probe,16)==r::Status::capacity&&failed.size()==count&&!probe.calls);
+ set(r::Space::x,0x54f9f,0x55000);
+ // The actual5231D entry initializes its own complete scan budget and is atomic.
+ state=initial;probe={};failed.clear();
+ assert(r::process(r::Entry::mirror5231D,state,read,failed,probe,0)==r::Status::budgetExceeded&&state.registers.b==initial.registers.b&&!failed.size()&&!probe.calls);
+ state=initial;probe={};failed.clear();
+ assert(r::process(r::Entry(0),state,read,failed,probe,16)==r::Status::invalidInput&&!failed.size()&&!probe.calls);
  auto copy=journal;assert(copy.stage(0x482bb,17)&&journal.latest(0x482bb)==0x3c0000);
  std::cout<<"PASS canonical52CAD actual channel/status, protocol wrap, retained dispatch, provisional callback words, redirect, rollback, budget/context guards, copies and zero allocations; downstream callbacks are explicit probes\n";
 }
