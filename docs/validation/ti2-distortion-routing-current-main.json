@@ -1,0 +1,119 @@
+{
+  "scope": "Current-main integration of unreachable generic normalized-tanh distortion route removal. Exact compatibility and native/SDK lifecycle qualification, not complete TI2 fidelity or all-fallback completion.",
+  "base_commit": "51106617503463a961f82c30d361c149422cd84d",
+  "original_change": "8f4ee198",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "dependency_install": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+      "requested_revision": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+      "vcs": "git"
+    }
+  },
+  "source_sha256": {
+    "include/virion/effects.hpp": "536e371e1bdeeed8da2b4ac32bc61b853f81dfed9acd03c80534c819e1cde401",
+    "research/distortion_routing_probe.cpp": "675a20b7f6080232f3c229e64ae445fa47c93d39e6fee737d6aafbef04241b27",
+    "mpc/Virion/src/Virion.cpp": "853831c7a6c19bf26b2efdc13c43d7b526f3f1191a4b681d8a9fa671ed386c89",
+    "mpc/Virion/src/Parameters.hpp": "4f1811c8f9021b4cccb53362729a9ce85d7fa148c605ef4327e105710213d9a9"
+  },
+  "preservation": {
+    "cases_per_variant": 4160,
+    "optimizations": [
+      "O2",
+      "O3"
+    ],
+    "output_bytes_per_variant": 17405444,
+    "byte_identical": true,
+    "wet_work_counters_identical": true,
+    "resources": "Synthetic routing fixtures; no new firmware audio-fidelity claim.",
+    "private_receipt_sha256": "c12fa5b1fe420e3b00e058513a3ad101070d5bd47019ea0d695d9a6344d1d10c"
+  },
+  "full_native": {
+    "compiler_invocations": 292,
+    "exit": 0,
+    "all_tests_passed": true,
+    "source_stable": true,
+    "private_receipt_sha256": "f3c7c4a4c10a779ff6c79c48a8c3011f756935d7982be992d15750078e9f9f6c"
+  },
+  "actual_sdk": {
+    "passed": 19,
+    "warnings": 0,
+    "failures": 0,
+    "profile_header": "VIRION_MPC_PARAMETERS_3 6522 2090",
+    "restored_parameters": 2090,
+    "saved_state_byte_identical": true,
+    "native_skin_pages": 18,
+    "binary_sha256": "596ca3332495141afb00a3a4aab742a56daf3a08d6d935e08f0e7d1dd269a146",
+    "resource_manifest_unchanged_after_host": true,
+    "resources": "Same retained private DSP cohort as previous qualified SDK run; freshly generated current-main skin and compact profile.",
+    "private_receipt_sha256": "0c3c7d629a3580f7a2ed97a8da690087ae39c391accbbf46e680c268c640019d",
+    "hardware_qualified": false,
+    "cpu_claim": false
+  },
+  "retained_failed_fixture_attempts": [
+    {
+      "receipt": "sdk-host-01.json",
+      "sha256": "b0df43fd988b8d5c80c012d19be3ad3dd2c95cc4c1eea217f16a0efacdfe744f",
+      "runs": [
+        {
+          "name": "sdk-build",
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "receipt": "sdk-host-02.json",
+      "sha256": "0632a61a1ce4af4218cc237f443a81c0153c1cbb45055ca35d87ee801a3ecff2",
+      "runs": [
+        {
+          "name": "sdk-build",
+          "exit": 0
+        },
+        {
+          "name": "host-dump",
+          "exit": 0
+        },
+        {
+          "name": "host-test",
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "receipt": "sdk-host-03-packaged.json",
+      "sha256": "76a3f82032cdeb26c7294f4c42693b781877795c5ec0e14e756490939f00955c",
+      "runs": [
+        {
+          "name": "compact-profile",
+          "exit": 1
+        }
+      ]
+    }
+  ],
+  "failure_explanation": [
+    "First snapshot lacked required repository-relative include layout.",
+    "Unpackaged no-resource/all-parameter probe was silent and compared UI-only fields; retained as invalid packaged-product evidence.",
+    "Compact-profile staging requires generated native skins in Plugin Skins, not merely the source skins directory."
+  ],
+  "independent_cache_checkpoint": {
+    "commit": "f3ed45c",
+    "preserved_branch": "codex/ti2-voice-graph-runtime",
+    "merged_into_current_main": false,
+    "reason": "Current main already supplies a newer overlapping native cache/resource/quality/program/audio composition. It was preserved without replacing it with the independent checkpoint."
+  },
+  "cleanup": {
+    "disposable_binaries_audio_objects_and_sdk_snapshots_removed": true,
+    "full_native_build_link_removed": true,
+    "immutable_dependency_environment": "Removed after recording receipts; recreate from requirements-dsp-lab.txt.",
+    "private_resources_preserved": true
+  },
+  "complete_fallback_removal": false,
+  "ordinary_canonical_streaming_active": false,
+  "known_remaining": [
+    "Hard4 live physical-template processing",
+    "Tape Delay shared heap/RNG/clock ownership",
+    "Complete ordinary canonical startup/MIDI/source/voice/FX scheduling and frontend coverage",
+    "End-to-end original-preset and hardware qualification"
+  ]
+}
