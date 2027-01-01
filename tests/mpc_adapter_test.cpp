@@ -4658,7 +4658,7 @@ void testNativePageQLinks() {
     verify("ui.osc1.link15",nullptr,"Unassigned");
     change("source0.algorithm",2);
     verify("ui.osc1.link15","wavetable0.id","WAVETABLE");
-    verify("ui.osc1.link2","wavetable0.sharpness","INTERPOLATION");
+    verify("ui.osc1.link2","wavetable0.sharpness","INTERP");
     change("source1.algorithm",3);
     verify("ui.osc2.link16","source1.wavetable.fmMode","FM MODE");
     verify("ui.oscCommon.link16","ti2WaveFmAmount","FM");
@@ -4753,14 +4753,15 @@ void testSharedKnobs() {
         } else if(mode==1) {
             add("hyper"+number+".density","DENSITY");add("hyper"+number+".spread","SPREAD");add("hyper"+number+".sync","SYNC");
         } else {
-            add("wavetable"+number+".position","POSITION");add("wavetable"+number+".sharpness","INTERPOLATION");
-            if(mode==3){add("wavePWM"+number+".width","PULSE WIDTH");add("wavePWM"+number+".detune","TABLE DETUNE");}
+            add("wavetable"+number+".position","POSITION");add("wavetable"+number+".sharpness","INTERP");
+            if(mode==3){add("wavePWM"+number+".width","PULSE WIDTH");add("wavePWM"+number+".detune","DETUNE");}
             if(mode>=4)add("grain"+number+".shift","FORMANT");
-            if(mode==5 || mode==7){add("grain"+number+".spread","SPREAD");add("grain"+number+".detune","TABLE DETUNE");}
+            if(mode==5 || mode==7){add("grain"+number+".spread","SPREAD");add("grain"+number+".detune","DETUNE");}
             if(osc==1)add("ti2WaveFmAmount","FM AMOUNT");
         }
         add("oscillator"+std::to_string(osc+1)+"Semitones","SEMITONE");
-        if(osc)add(osc==1?"detuneCents":"oscillator3DetuneCents","DETUNE");
+        if(osc)add(osc==1?"detuneCents":"oscillator3DetuneCents",
+                   mode==3 || mode==5 || mode==7?"FINE TUNE":"DETUNE");
         return expected;
     };
     for(size_t osc=0;osc<3;++osc)for(int mode=0;mode<8;++mode) {
