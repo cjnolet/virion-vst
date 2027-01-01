@@ -7253,6 +7253,13 @@ void testSoftKnobBrowserRecall() {
         check(physical>=0,"the browser recall control has a published MPC handle");
         effect->setParameter(effect,physical,plugin.param(index).toNormalised(plain));
     };
+    const auto saveProject=[&] {
+        void* chunk=nullptr;
+        const auto size=effect->dispatcher(effect,effGetChunk,0,0,&chunk,0);
+        check(size>0 && chunk,"the host can snapshot a preset and its current edits");
+        const auto* bytes=static_cast<const uint8_t*>(chunk);
+        return std::vector<uint8_t>(bytes,bytes+size);
+    };
     const auto findProgram=[&](const char* name) {
         for(int program=0;program<plugin.presetCount();++program)
             if(plugin.presetName(program).find(name)!=std::string::npos)return program;
@@ -7501,11 +7508,49 @@ void testSoftKnobBrowserRecall() {
           "an unassigned first Soft Knob still delivers the complete bank before the browser closes");
     checkQLinkNames();
     checkRecallPublication(airwave,refreshesBeforeAirwave);
+
+    // The snapshot test checks the patch applied to the Engine after replay.
+    write(kEngineThreadIndex,0);
+    process();
+    const auto factoryAirwave=plugin.audiblePatch();
+    const int cutoffHost=plugin.hostParameter(mainCutoff);
+    const float previousCutoff=effect->getParameter(effect,cutoffHost);
+    effect->setParameter(effect,cutoffHost,previousCutoff<.5f?.8125f:.1875f);
+    process();
+    const auto beforePicker=plugin.audiblePatch();
+    check(!virion::samePatch(factoryAirwave,beforePicker),"the prior preset has an unsaved cutoff edit");
+    auto beforeChunk=saveProject();
     stage(bassdrum,"BASSDRUMBB");
     const int rebuildsBeforeDoubleTap=host.rebuilds.load();
     write(kBrowserLoads[0],1);
     checkRecallPublication(bassdrum,rebuildsBeforeDoubleTap);
     turnBassdrumQLinks();
+    process();
+    const auto afterPicker=plugin.audiblePatch();
+    check(!virion::samePatch(beforePicker,afterPicker),"the two browser selections have different sound settings");
+    auto afterChunk=saveProject();
+    write(kBrowserLoads[0],0);
+    process();
+    check(plugin.currentProgram()==bassdrum && virion::samePatch(afterPicker,plugin.audiblePatch()),
+          "replaying the browser button's resting value has no preset state to restore");
+    const auto restoreProject=[&](auto& state,int program,const virion::Patch& expected) {
+        check(effect->dispatcher(effect,effSetChunk,0,VstIntPtr(state.size()),state.data(),0)==1,
+              "the host can replay a complete project snapshot");
+        check(wait([&]{return plugin.currentProgram()==program &&
+                              virion::samePatch(expected,plugin.audiblePatch()) &&
+                              host.values[kBrowserCurrentIndex].load()==plugin.getNormalised(kBrowserCurrentIndex) &&
+                              host.cachedSoftKnobsMatch(effect,plugin);}),
+              "the replay restores the edited patch, its skin title, and current Soft Knob values");
+        host.queryHeader(effect);
+        const auto title=host.headerUsesIndexedName?plugin.filePresetTitle(program):plugin.presetName(program);
+        check(host.header()==std::make_pair(host.headerUsesIndexedName?0:plugin.presetHostSlot(program),
+                                           title.substr(0,kVstMaxProgNameLen)),
+              "the native title query follows the replayed patch");
+        checkQLinkNames();
+    };
+    restoreProject(beforeChunk,airwave,beforePicker);
+    restoreProject(afterChunk,bassdrum,afterPicker);
+    std::cout<<"PASS: host project snapshots replay the original edited preset and the new selection\n";
     check(host.closeWithStaleMainBindings.load()==0 && host.headerWithStaleMainBindings.load()==0,
           "both picker confirm gestures deliver the MAIN Soft Knobs before closing");
     std::cout<<"PASS: browser, native menu and chunk Soft Knob recall, first Q-Link move, stale echoes, and equal-value route change ("
