@@ -3269,7 +3269,7 @@ class MpcSkinTests(unittest.TestCase):
             rotary,=[child for child in self.defs[node['componentData']['type']]['componentsData']
                      if child['componentData']['type']=='Knob']
             dx,dy,dw,dh=map(int,rotary['bounds']['bounds'].split())
-            self.assertEqual(dw,96)
+            self.assertEqual(dw,90)
             self.assertEqual((dw,dx*2+dw,dy+dh),(dh,width,height))
         self.assertEqual([qlinks[f'Q-Link {n}'] for n in range(13,17)],
                          [byid[key] for key in ('cutoffHz','resonanceQ','ui.filter2.cutoffOrOffset','resonance2Q')])
@@ -3298,7 +3298,7 @@ class MpcSkinTests(unittest.TestCase):
             _,caption_y,_,caption_h=map(int,children_by_name['name']['bounds']['bounds'].split())
             dx,dy,dw,dh=map(int,children_by_name['dial']['bounds']['bounds'].split())
             _,value_y,_,value_h=map(int,children_by_name['value']['bounds']['bounds'].split())
-            self.assertEqual(dw,96)
+            self.assertEqual(dw,80)
             self.assertEqual((dw,2*dx+dw),(dh,slot['w']))
             self.assertLessEqual(caption_y+caption_h,dy)
             self.assertLessEqual(dy+dh,value_y)
@@ -3307,6 +3307,7 @@ class MpcSkinTests(unittest.TestCase):
                 style=children_by_name[label]['componentData']['data']['textStyle']
                 self.assertEqual(style['font']['height'],26)
                 self.assertEqual(style['justification'],'horizontallyCentred verticallyCentred')
+            self.assertEqual(children_by_name['name']['componentData']['data']['textStyle']['font']['style'],'Bold')
         self.assertEqual(filters['cutoff2Hz']['link_state'],0)
         self.assertEqual(filters['filter1.graph.offset']['link_state'],1)
         for key in ('cutoff2Hz','filter1.graph.offset'):
@@ -4263,7 +4264,8 @@ class MpcSkinTests(unittest.TestCase):
                 if title=='PERFORMANCE':
                     import mpc_main_panel as main
                     height=mpc_native_table_surface.MAIN_OVERVIEW.height
-                    self.assertEqual(height,140)
+                    self.assertEqual(height,152)
+                    self.assertEqual(main.PLOT_HEIGHT,58)
                     self.assertLess(215+height,main.PANEL_Y)
                     preview_open=f'IndexedEnabling/0/2/Parameter {byid["ui.presets.open"]}'
                     for node in curves:

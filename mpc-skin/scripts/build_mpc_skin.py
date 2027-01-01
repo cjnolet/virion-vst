@@ -444,8 +444,8 @@ def build(sdk, *, native_tabs=False):
     graphics.make_assets(out)
     if native_tabs:mpc_eq_panel.assets(out)
     definitions=[];tabs=[];qlinks=[];layout=[]
-    def label(name,text,bounds,size=20,colour='ffb8bac0',kind='Text',align='left',unit='',*,value_parameter=None):
-        bold=kind=='Text' and name in ('name','caption','osc','filter') and size>=19
+    def label(name,text,bounds,size=20,colour='ffb8bac0',kind='Text',align='left',unit='',*,value_parameter=None,bold=False):
+        bold=bold or (kind=='Text' and name in ('name','caption','osc','filter') and size>=19)
         _,_,width,height=(int(float(part)) for part in bounds.split())
         size=label_size(size,width,height,text if kind=='Text' else None,bold)
         if value_parameter is not None:
@@ -664,10 +664,11 @@ def build(sdk, *, native_tabs=False):
                 main=mpc_main_panel
                 align='horizontallyCentred verticallyCentred'
                 label_bounds=f'0 0 {w} {main.KNOB_LABEL_HEIGHT}'
-                value_bounds=f'0 {main.KNOB_VALUE_Y} {w} {main.KNOB_VALUE_HEIGHT}'
-                diameter=main.KNOB_DIAMETER
+                value_bounds=f'0 {main.FILTER_KNOB_VALUE_Y} {w} {main.KNOB_VALUE_HEIGHT}'
+                diameter=main.FILTER_KNOB_DIAMETER
                 if style=='mainCompactShared':
-                    name=label('name',None,label_bounds,main.KNOB_LABEL_SIZE,'fff4f3ef','Value',align,value_parameter=caption)
+                    name=label('name',None,label_bounds,main.KNOB_LABEL_SIZE,'fff4f3ef','Value',align,
+                               value_parameter=caption,bold=True)
                     value_label=label('value',None,value_bounds,main.KNOB_VALUE_SIZE,'fff4f3ef','Value',align,
                                       value_parameter=byid[p['id']+'.readout'])
                 else:
@@ -1472,15 +1473,15 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
                 d.text((x+76,y+48),value(p),font=font(20),fill=WHITE,anchor='lm')
             elif style=='mainCompact':
                 main=mpc_main_panel
-                diameter=main.KNOB_DIAMETER
+                diameter=main.FILTER_KNOB_DIAMETER
                 caption=slot['caption']
-                bold='component_index' not in slot
-                size=label_size(main.KNOB_LABEL_SIZE,w,main.KNOB_LABEL_HEIGHT,caption,bold)
-                d.text((x+w/2,y+main.KNOB_LABEL_HEIGHT/2),caption,font=font_at_size(size,bold),
+                bipolar=p['min']<0 and 'component_index' not in slot
+                size=label_size(main.KNOB_LABEL_SIZE,w,main.KNOB_LABEL_HEIGHT,caption,True)
+                d.text((x+w/2,y+main.KNOB_LABEL_HEIGHT/2),caption,font=font_at_size(size,True),
                        fill=WHITE,anchor='mm')
-                paste(im,f'knob-{diameter}-{"bi" if p["min"]<0 and bold else "uni"}.png',
+                paste(im,f'knob-{diameter}-{"bi" if bipolar else "uni"}.png',
                       x+(w-diameter)//2,y+main.KNOB_LABEL_HEIGHT,norm(p))
-                d.text((x+w/2,y+main.KNOB_VALUE_Y+main.KNOB_VALUE_HEIGHT/2),value(p),
+                d.text((x+w/2,y+main.FILTER_KNOB_VALUE_Y+main.KNOB_VALUE_HEIGHT/2),value(p),
                        font=font(main.KNOB_VALUE_SIZE),fill=WHITE,anchor='mm')
             elif style=='filterDetail':
                 top,dial_y,diameter,value_y=mpc_filter_panels.dial_geometry(w,slot['h'])
