@@ -1092,12 +1092,14 @@
     "name": "Osc 3 Semitones",
     "field": "oscillator3Semitones",
     "expression": "oscillator3Semitones",
-    "kind": "float",
-    "default": 0,
-    "min": -96,
-    "max": 96,
+    "kind": "int",
+    "default": 64,
+    "min": 0,
+    "max": 127,
     "scale": 1,
-    "unit": "st"
+    "unit": "",
+    "nativePitchAxis": 7,
+    "ti2CoordinateOrdinal": 171
   },
   {
     "id": "oscillator3DetuneCents",
@@ -2997,24 +2999,28 @@
     "name": "Osc Unison Detune",
     "field": "unisonDetuneCents",
     "expression": "unisonDetuneCents",
-    "kind": "float",
-    "default": 12,
+    "kind": "int",
+    "default": 15,
     "min": 0,
-    "max": 100,
+    "max": 127,
     "scale": 1,
-    "unit": "ct"
+    "unit": "",
+    "nativePitchAxis": 4,
+    "ti2CoordinateOrdinal": 505
   },
   {
     "id": "unisonStereoSpread",
     "name": "Osc Unison Pan Spread",
     "field": "unisonStereoSpread",
     "expression": "unisonStereoSpread",
-    "kind": "float",
-    "default": 70.0,
+    "kind": "int",
+    "default": 89,
     "min": 0,
-    "max": 100,
-    "scale": 0.01,
-    "unit": "%"
+    "max": 127,
+    "scale": 1,
+    "unit": "",
+    "nativePitchAxis": 6,
+    "ti2CoordinateOrdinal": 506
   },
   {
     "id": "unisonPhaseSpread",
@@ -3215,12 +3221,14 @@
     "name": "Osc 2 Detune",
     "field": "detuneCents",
     "expression": "detuneCents",
-    "kind": "float",
-    "default": 7,
-    "min": -100,
-    "max": 100,
+    "kind": "int",
+    "default": 9,
+    "min": 0,
+    "max": 127,
     "scale": 1,
-    "unit": "ct"
+    "unit": "",
+    "nativePitchAxis": 2,
+    "ti2CoordinateOrdinal": 26
   },
   {
     "id": "pulseWidth",
@@ -3523,24 +3531,28 @@
     "name": "Osc 1 Semitones",
     "field": "oscillator1Semitones",
     "expression": "oscillator1Semitones",
-    "kind": "float",
-    "default": 0,
-    "min": -96,
-    "max": 96,
+    "kind": "int",
+    "default": 64,
+    "min": 0,
+    "max": 127,
     "scale": 1,
-    "unit": "st"
+    "unit": "",
+    "nativePitchAxis": 0,
+    "ti2CoordinateOrdinal": 20
   },
   {
     "id": "oscillator2Semitones",
     "name": "Osc 2 Semitones",
     "field": "oscillator2Semitones",
     "expression": "oscillator2Semitones",
-    "kind": "float",
-    "default": 0,
-    "min": -96,
-    "max": 96,
+    "kind": "int",
+    "default": 64,
+    "min": 0,
+    "max": 127,
     "scale": 1,
-    "unit": "st"
+    "unit": "",
+    "nativePitchAxis": 1,
+    "ti2CoordinateOrdinal": 25
   },
   {
     "id": "pulseWidth2",
@@ -3741,13 +3753,15 @@
     "name": "Pan",
     "field": "pan",
     "expression": "pan",
-    "kind": "float",
-    "default": 0,
-    "min": -100,
-    "max": 100,
-    "scale": 0.01,
-    "unit": "%",
-    "hostName": "Patch Pan"
+    "kind": "int",
+    "default": 64,
+    "min": 0,
+    "max": 127,
+    "scale": 1,
+    "unit": "",
+    "hostName": "Patch Pan",
+    "nativePitchAxis": 5,
+    "ti2CoordinateOrdinal": 10
   },
   {
     "id": "effects.drive",
@@ -49327,6 +49341,8 @@
     "scale": 1,
     "unit": "",
     "readonly": true,
+    "nativePitchAxis": 3,
+    "ti2CoordinateOrdinal": 93,
     "nativeMpcAlias": 2013
   },
   {

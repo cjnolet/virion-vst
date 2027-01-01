@@ -132,7 +132,7 @@ outputs are excluded. Callback semantics, dynamic Soft Knob destinations and
 unlisted interactive SDK component types remain unqualified. The command's
 strict mode intentionally fails while this coverage is incomplete.
 
-The current integrated inventory contains 536 reachable MPC parameter identities, including editor commands, navigation and dispatchers; this is not a count of sound knobs. 28 have reviewed native coordinates and processor guards, 10 have exact-coordinate bindings without qualified backend integration, 18 have identified legacy or Virion behavior, and 480 remain unverified. Of 84 desktop descriptors, 12 have reviewed native coordinates and guards, 8 have identified legacy or Virion behavior, and 64 remain unverified. Unverified does not mean nonnative.
+The current integrated inventory contains 536 reachable MPC parameter identities, including editor commands, navigation and dispatchers; this is not a count of sound knobs. 28 have reviewed native coordinates and processor guards, 17 have exact-coordinate bindings without qualified backend integration, 18 have identified legacy or Virion behavior, and 473 remain unverified. Of 84 desktop descriptors, 12 have reviewed native coordinates and guards, 6 have exact-coordinate bindings without qualified complete backends, 8 have identified legacy or Virion behavior, and 58 remain unverified. Unverified does not mean nonnative.
 
 The refreshed strict audit has 0 unknown compact aliases and 7 unresolved local handles. Callback semantics, dynamic Soft Knob destinations and unlisted interactive SDK types remain unqualified. The audit still fails. Its integrated source snapshot and counts are recorded in [the main integration report](../validation/ti2-native-cache-main-latest-integration.json).
 
@@ -224,6 +224,31 @@ and earlier [Analog Boost evidence](ti2-analog-boost-integration.md).
 Overall native mapping is still incomplete.
 
 ## Remaining implementation blockers
+
+### Independent native pitch editors
+
+OSC1/2/3 Coarse, OSC2 Fine, Transpose, Unison Detune, Panorama and Unison
+Spread now edit integer0–127 TI2 coordinates. The shared editor retains
+ordinals20/25/171/26/93/505/10/506, synchronizes original bytes when present,
+and supplies compatibility carriers to the existing renderer. Desktop exposes
+the same coordinates for its six corresponding controls. Published IDs,
+parameter order and MPC compact aliases are unchanged; old automation needs
+remapping where its former physical range differed.
+
+Assigned Transpose no longer changes each oscillator's coarse editor or stops
+at the former summed-semitone limits. Native coarse-plus-transpose carriers
+retain their full -128 through126 range through sanitization. Explicit legacy
+Patches retain their earlier carrier bounds until entering native coordinate
+mode. Older portable carrier migration cannot establish original provenance.
+
+The focused optimized and UBSan coordinate checks, all128-value MPC edits,
+immediate raw/original mirroring, endpoint recall, assigned Soft Knob endpoint
+travel, 256-program recall cohort, dependent regressions and regenerated skin
+checks pass. See [the scoped receipt](../validation/ti2-native-pitch-coordinates.json).
+These are coordinate and wrapper results: native Classic pitch/fine profiles,
+original event/lifecycle timing and whole-patch sonic parity are not newly
+qualified. The strict frontend gate still fails; these controls remain marked
+as exact coordinates without a qualified complete backend.
 
 The canonical supervisor's special audio owner, work-mode transition,
 alternate voice scheduler, pending activation and source-buffer ownership now

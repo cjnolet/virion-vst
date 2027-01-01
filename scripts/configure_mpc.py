@@ -394,6 +394,19 @@ NATIVE_ENVELOPE_COORDINATES={
     for name,stage in (('attack',0),('decay',1),('sustain',2),('release',4))
 }
 
+# Existing host IDs now expose the independently authored TI bytes. The raw
+# alias/original identities stay fixed; no extra compact control slots are used.
+NATIVE_PITCH_COORDINATES={
+    'oscillator1Semitones':(0,'ti2CoarseRaw0',20),
+    'oscillator2Semitones':(1,'ti2CoarseRaw1',25),
+    'detuneCents':(2,'ti2FineRaw',26),
+    'ti2TransposeRaw':(3,'ti2TransposeRaw',93),
+    'unisonDetuneCents':(4,'ti2UnisonDetuneRaw',505),
+    'pan':(5,'ti2PanRaw',10),
+    'unisonStereoSpread':(6,'ti2UnisonSpreadRaw',506),
+    'oscillator3Semitones':(7,'oscillator3Semitones',171),
+}
+
 
 NATIVE_PHASER_COORDINATES={
     'effects.phaser'+name:axis for axis,name in enumerate(
@@ -409,6 +422,14 @@ NATIVE_EQUALIZER_COORDINATES={
 
 def envelope_host_metadata(parameter,defaults):
     identity=parameter['id']
+    if identity in NATIVE_PITCH_COORDINATES:
+        axis,_,ordinal=NATIVE_PITCH_COORDINATES[identity]
+        value=defaults[identity]
+        raw=(value+64 if axis in (0,1,7) else value*1.27 if axis in (2,4)
+             else 64+64*value if axis==5 else value*127 if axis==6 else value)
+        parameter.update(kind='int',min=0,max=127,default=max(0,min(127,int(raw+.5))),
+                         scale=1,unit='',nativePitchAxis=axis,ti2CoordinateOrdinal=ordinal)
+        parameter.pop('skew',None)
     if identity in NATIVE_CHARACTER_COORDINATES:
         axis=NATIVE_CHARACTER_COORDINATES[identity];v=defaults[identity]
         raw=127*math.log(v/20)/math.log(50) if axis else 127*v
@@ -614,7 +635,7 @@ def generate_header(parameters):
     patch_parameters=[i for i,p in enumerate(parameters)
                       if i in editable or 'expression' in p]
     byid={p['id']:i for i,p in enumerate(parameters)}
-    lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>','#include "virion/ti2_envelope_parameters.hpp"','#include "virion/ti2_phaser_parameters.hpp"','#include "virion/ti2_equalizer_parameters.hpp"','#include "virion/ti2_character_parameters.hpp"',f'constexpr int kParamCount={len(parameters)};',
+    lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>','#include "virion/ti2_envelope_parameters.hpp"','#include "virion/ti2_phaser_parameters.hpp"','#include "virion/ti2_equalizer_parameters.hpp"','#include "virion/ti2_character_parameters.hpp"','#include "virion/ti2_pitch_parameters.hpp"',f'constexpr int kParamCount={len(parameters)};',
            f'constexpr int kOscillator3ModeIndex={byid["oscillator3Mode"]},kOscillator3RoutingIndex={byid["oscillator3Routing"]};',
            'inline constexpr std::array<int,2> kOscillatorDepthParameters{'+
                ','.join(str(byid[key]) for key in ('tiModulation.filterOsc2PitchDepth',
@@ -706,6 +727,11 @@ def generate_header(parameters):
            f'constexpr int kTIOriginalCharacterTypeIndex={byid["ti2OriginalRaw282"]};',
            f'constexpr int kTIOriginalCharacterPresentIndex={byid["ti2OriginalPresent"]};',
            f'constexpr int kTI2CharacterRawValidIndex={byid["effects.ti2CharacterRawValid"]};',
+           'struct TIPitchBinding {int editor,raw,original;unsigned axis;};',
+           'inline constexpr std::array<TIPitchBinding,8> kTIPitchBindings{{'+','.join(
+               '{'+','.join(map(str,(byid[key],byid[raw],byid[f'ti2OriginalRaw{ordinal}'],axis)))+'}'
+               for key,(axis,raw,ordinal) in NATIVE_PITCH_COORDINATES.items())+'}};',
+           f'constexpr int kTI2PitchControlsIndex={byid["ti2PitchControls"]},kTI2UnisonMixIndex={byid["ti2UnisonMix"]};',
            'inline constexpr std::array<int,549> kPatchCompatibilityParameters{'+','.join(str(byid[key]) for key in (
                *MOD_ENVELOPE_SLOPES,
                'effects.ti2CharacterRawValid','effects.ti2CharacterAmountRaw','effects.ti2CharacterTuneRaw',
@@ -808,7 +834,7 @@ def generate_header(parameters):
     lines += ['}','template<class Read> inline void applyNative(virion::Patch& patch,Read read) {']
     for i,p in enumerate(parameters):
         if 'expression' not in p:continue
-        if 'nativeEnvelopeStage' in p or p.get('nativeAmplitudeVelocity') or 'nativePhaserAxis' in p or 'nativeEqualizerAxis' in p or 'nativeCharacterAxis' in p:continue
+        if 'nativeEnvelopeStage' in p or p.get('nativeAmplitudeVelocity') or 'nativePhaserAxis' in p or 'nativeEqualizerAxis' in p or 'nativeCharacterAxis' in p or 'nativePitchAxis' in p:continue
         field='patch.'+p['expression']
         lines.append(f'    {field}=static_cast<std::decay_t<decltype({field})>>(read({i})*{p["scale"]});')
     for i,p in enumerate(parameters):
@@ -816,6 +842,8 @@ def generate_header(parameters):
             amplitude=str(p['nativeEnvelopeAmplitude']).lower()
             lines.append(f'    virion::ti2::setEnvelopeParameter(patch,{amplitude},{p["nativeEnvelopeStage"]},unsigned(read({i})));')
     for i,p in enumerate(parameters):
+        if 'nativePitchAxis' in p:
+            lines.append(f'    virion::ti2::pitch_parameters::setParameter(patch,virion::ti2::pitch_parameters::Axis({p["nativePitchAxis"]}),unsigned(read({i})));')
         if 'nativePhaserAxis' in p:
             lines.append(f'    virion::ti2_phaser::setParameter(patch,{p["nativePhaserAxis"]},unsigned(read({i})));')
         if 'nativeEqualizerAxis' in p:
@@ -845,6 +873,8 @@ def generate_header(parameters):
         if 'nativeEnvelopeStage' in p:
             amplitude=str(p['nativeEnvelopeAmplitude']).lower()
             value=f'float(virion::ti2::envelopeParameter(patch,{amplitude},{p["nativeEnvelopeStage"]}))'
+        if 'nativePitchAxis' in p:
+            value=f'float(virion::ti2::pitch_parameters::parameter(patch,virion::ti2::pitch_parameters::Axis({p["nativePitchAxis"]})))'
         if 'nativePhaserAxis' in p:
             value=f'float(virion::ti2_phaser::parameter(patch.effects,{p["nativePhaserAxis"]}))'
         if 'nativeEqualizerAxis' in p:

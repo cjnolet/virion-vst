@@ -382,12 +382,15 @@ inline Patch sanitized(Patch patch, double sampleRate) {
     patch.detuneCents = bounded(patch.detuneCents, -100.0, 100.0, 0.0);
     patch.pulseWidth = bounded(patch.pulseWidth, patch.ti2ClassicPulseWidth?0.0:0.05, patch.ti2ClassicPulseWidth?1.0:0.95, 0.5);
     patch.pulseWidth2 = bounded(patch.pulseWidth2, patch.ti2ClassicPulseWidth?0.0:0.05, patch.ti2ClassicPulseWidth?1.0:0.95, 0.5);
-    patch.oscillator1Semitones = bounded(patch.oscillator1Semitones, -96.0, 96.0, 0.0);
-    patch.oscillator2Semitones = bounded(patch.oscillator2Semitones, -96.0, 96.0, 0.0);
+    const double minimumCoarse=patch.ti2PitchControls ? -128. : -96.;
+    const double maximumCoarse=patch.ti2PitchControls ? 126. : 96.;
+    patch.oscillator1Semitones = bounded(patch.oscillator1Semitones, minimumCoarse, maximumCoarse, 0.0);
+    patch.oscillator2Semitones = bounded(patch.oscillator2Semitones, minimumCoarse, maximumCoarse, 0.0);
     patch.subLevel = bounded(patch.subLevel, 0.0, 1.0, 0.0);
     patch.noiseLevel = bounded(patch.noiseLevel, 0.0, 1.0, 0.0);
     patch.oscillator3Level = bounded(patch.oscillator3Level, 0.0, 1.0, 0.0);
-    patch.oscillator3Semitones = bounded(patch.oscillator3Semitones, -48.0, 48.0, 0.0);
+    patch.oscillator3Semitones = bounded(patch.oscillator3Semitones,
+        patch.ti2PitchControls ? -128. : -48.,patch.ti2PitchControls ? 126. : 48.,0.0);
     patch.oscillator3DetuneCents = bounded(patch.oscillator3DetuneCents, -100.0, 100.0, 0.0);
     patch.ringModLevel = bounded(patch.ringModLevel, 0.0, 1.0, 0.0);
     patch.fmAmount = bounded(patch.fmAmount, 0.0, 48.0, 0.0);

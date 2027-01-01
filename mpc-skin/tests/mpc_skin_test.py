@@ -30,6 +30,23 @@ import mpc_native_table_surface
 
 
 class MpcSkinTests(unittest.TestCase):
+    def test_native_tab_pitch_coordinates_and_readout_units(self):
+        expected={'oscillator1Semitones':(0,20),'oscillator2Semitones':(1,25),
+                  'detuneCents':(2,26),'ti2TransposeRaw':(3,93),
+                  'unisonDetuneCents':(4,505),'pan':(5,10),
+                  'unisonStereoSpread':(6,506),'oscillator3Semitones':(7,171)}
+        components=self._components()
+        for index,parameter in enumerate(self.params):
+            if parameter['id'] not in expected:continue
+            axis,ordinal=expected[parameter['id']]
+            self.assertEqual((parameter['kind'],parameter['min'],parameter['max'],parameter['unit']),('int',0,127,''))
+            self.assertEqual((parameter['nativePitchAxis'],parameter['ti2CoordinateOrdinal']),(axis,ordinal))
+            for node in components:
+                data=node['componentData'].get('data',{})
+                handle=data.get('handleName','')
+                if re.search(r'\bParameter '+str(index)+r'\b',handle):
+                    self.assertNotIn('WithSuffix[',handle,'Native byte readouts cannot retain physical-unit suffixes')
+
     def test_native_tab_equalizer_original_coordinates(self):
         params={p['id']:p for p in self.params}
         names=('LowGainDb','LowFrequencyHz','MidGainDb','MidFrequencyHz','MidQ','HighGainDb','HighFrequencyHz')

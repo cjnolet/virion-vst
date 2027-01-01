@@ -5,6 +5,7 @@
 #include "virion/ti2_phaser_parameters.hpp"
 #include "virion/ti2_equalizer_parameters.hpp"
 #include "virion/ti2_character_parameters.hpp"
+#include "virion/ti2_pitch_parameters.hpp"
 constexpr int kParamCount=6522;
 constexpr int kOscillator3ModeIndex=5781,kOscillator3RoutingIndex=5780;
 inline constexpr std::array<int,2> kOscillatorDepthParameters{5779,5786};
@@ -85,6 +86,9 @@ constexpr int kCharacterTypeIndex=4241;
 constexpr int kTIOriginalCharacterTypeIndex=6210;
 constexpr int kTIOriginalCharacterPresentIndex=5927;
 constexpr int kTI2CharacterRawValidIndex=6500;
+struct TIPitchBinding {int editor,raw,original;unsigned axis;};
+inline constexpr std::array<TIPitchBinding,8> kTIPitchBindings{{{158,4174,5948,0},{159,4176,5953,1},{154,4172,5954,2},{4171,4171,6021,3},{148,4173,6433,4},{172,4167,5938,5},{149,4168,6434,6},{34,34,6099,7}}};
+constexpr int kTI2PitchControlsIndex=4170,kTI2UnisonMixIndex=4166;
 inline constexpr std::array<int,549> kPatchCompatibilityParameters{6518,6519,6500,6501,6502,6492,6493,6494,6495,6496,6497,6498,6499,5826,5827,5828,5829,5838,5843,5844,5845,5846,5847,5848,5849,5850,5851,5922,5923,5924,5925,5926,5927,6503,6504,6505,6506,5928,5929,5930,5931,5932,5933,5934,5935,5936,5937,5938,5939,5940,5941,5942,5943,5944,5945,5946,5947,5948,5949,5950,5951,5952,5953,5954,5955,5956,5957,5958,5959,5960,5961,5962,5963,5964,5965,5966,5967,5968,5969,5970,5971,5972,5973,5974,5975,5976,5977,5978,5979,5980,5981,5982,5983,5984,5985,5986,5987,5988,5989,5990,5991,5992,5993,5994,5995,5996,5997,5998,5999,6000,6001,6002,6003,6004,6005,6006,6007,6008,6009,6010,6011,6012,6013,6014,6015,6016,6017,6018,6019,6020,6021,6022,6023,6024,6025,6026,6027,6028,6029,6030,6031,6032,6033,6034,6035,6036,6037,6038,6039,6040,6041,6042,6043,6044,6045,6046,6047,6048,6049,6050,6051,6052,6053,6054,6055,6056,6057,6058,6059,6060,6061,6062,6063,6064,6065,6066,6067,6068,6069,6070,6071,6072,6073,6074,6075,6076,6077,6078,6079,6080,6081,6082,6083,6084,6085,6086,6087,6088,6089,6090,6091,6092,6093,6094,6095,6096,6097,6098,6099,6100,6101,6102,6103,6104,6105,6106,6107,6108,6109,6110,6111,6112,6113,6114,6115,6116,6117,6118,6119,6120,6121,6122,6123,6124,6125,6126,6127,6128,6129,6130,6131,6132,6133,6134,6135,6136,6137,6138,6139,6140,6141,6142,6143,6144,6145,6146,6147,6148,6149,6150,6151,6152,6153,6154,6155,6156,6157,6158,6159,6160,6161,6162,6163,6164,6165,6166,6167,6168,6169,6170,6171,6172,6173,6174,6175,6176,6177,6178,6179,6180,6181,6182,6183,6184,6185,6186,6187,6188,6189,6190,6191,6192,6193,6194,6195,6196,6197,6198,6199,6200,6201,6202,6203,6204,6205,6206,6207,6208,6209,6210,6211,6212,6213,6214,6215,6216,6217,6218,6219,6220,6221,6222,6223,6224,6225,6226,6227,6228,6229,6230,6231,6232,6233,6234,6235,6236,6237,6238,6239,6240,6241,6242,6243,6244,6245,6246,6247,6248,6249,6250,6251,6252,6253,6254,6255,6256,6257,6258,6259,6260,6261,6262,6263,6264,6265,6266,6267,6268,6269,6270,6271,6272,6273,6274,6275,6276,6277,6278,6279,6280,6281,6282,6283,6284,6285,6286,6287,6288,6289,6290,6291,6292,6293,6294,6295,6296,6297,6298,6299,6300,6301,6302,6303,6304,6305,6306,6307,6308,6309,6310,6311,6312,6313,6314,6315,6316,6317,6318,6319,6320,6321,6322,6323,6324,6325,6326,6327,6328,6329,6330,6331,6332,6333,6334,6335,6336,6337,6338,6339,6340,6341,6342,6343,6344,6345,6346,6347,6348,6349,6350,6351,6352,6353,6354,6355,6356,6357,6358,6359,6360,6361,6362,6363,6364,6365,6366,6367,6368,6369,6370,6371,6372,6373,6374,6375,6376,6377,6378,6379,6380,6381,6382,6383,6384,6385,6386,6387,6388,6389,6390,6391,6392,6393,6394,6395,6396,6397,6398,6399,6400,6401,6402,6403,6404,6405,6406,6407,6408,6409,6410,6411,6412,6413,6414,6415,6416,6417,6418,6419,6420,6421,6422,6423,6424,6425,6426,6427,6428,6429,6430,6431,6432,6433,6434,6435,6436,6437,6438,6439};
 constexpr int kPatchGainIndex=0;
 constexpr int kTIPatchVolumeControlsIndex=5925,kTIPatchVolumeRawIndex=5926;
@@ -616,7 +620,7 @@ inline void declareParameters(mpc::Plugin& plugin) {
     plugin.addParam(mpc::floatParam("classic2.shape","Osc 3 Classic Shape",0,100,0,"%",0,1));
     plugin.addParam(mpc::choiceParam("oscillator3","Osc 3 Wave",{"Sine","Saw","Pulse","Triangle","Wavetable","Classic"},1));
     plugin.addParam(mpc::floatParam("oscillator3Level","Osc Mixer 3 Volume",0,100,0,"%",0,1));
-    plugin.addParam(mpc::floatParam("oscillator3Semitones","Osc 3 Semitones",-96,96,0,"st",0,1));
+    plugin.addParam(mpc::intParam("oscillator3Semitones","Osc 3 Semitones",0,127,64,""));
     plugin.addParam(mpc::floatParam("oscillator3DetuneCents","Osc 3 Detune",-100,100,0,"ct",0,1));
     plugin.addParam(mpc::floatParam("ringModLevel","Osc Mixer Ring Mod Level",0,100,0,"%",0,1));
     plugin.addParam(mpc::floatParam("oscillator12Level","Osc Mixer 1+2 Volume",0,100,100,"%",0,1));
@@ -730,18 +734,18 @@ inline void declareParameters(mpc::Plugin& plugin) {
     {auto p=mpc::intParam("arpStep31.velocity","Step 32 velocity",0,127,100,"");p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::boolParam("arpStep31.enabled","Step 32 enabled",true);p.automatable=false;plugin.addParam(p);}
     plugin.addParam(mpc::intParam("unison","Osc Unison Mode",1,8,1,""));
-    plugin.addParam(mpc::floatParam("unisonDetuneCents","Osc Unison Detune",0,100,12,"ct",0,1));
-    plugin.addParam(mpc::floatParam("unisonStereoSpread","Osc Unison Pan Spread",0,100,70.0,"%",0,1));
+    plugin.addParam(mpc::intParam("unisonDetuneCents","Osc Unison Detune",0,127,15,""));
+    plugin.addParam(mpc::intParam("unisonStereoSpread","Osc Unison Pan Spread",0,127,89,""));
     plugin.addParam(mpc::floatParam("unisonPhaseSpread","Osc Unison Phase Spread",0,100,75.0,"%",0,1));
     plugin.addParam(mpc::choiceParam("oscillator1","Osc 1 Wave",{"Sine","Saw","Pulse","Triangle","Wavetable","Classic"},1));
     plugin.addParam(mpc::choiceParam("oscillator2","Osc 2 Wave",{"Sine","Saw","Pulse","Triangle","Wavetable","Classic"},1));
     plugin.addParam(mpc::floatParam("oscillatorMix","Osc Mixer 1/2 Balance",0,100,50.0,"%",0,1));
-    plugin.addParam(mpc::floatParam("detuneCents","Osc 2 Detune",-100,100,7,"ct",0,1));
+    plugin.addParam(mpc::intParam("detuneCents","Osc 2 Detune",0,127,9,""));
     plugin.addParam(mpc::floatParam("pulseWidth","Osc 1 Pulse Width",0,100,50.0,"%",0,1));
     plugin.addParam(mpc::floatParam("subLevel","Osc Mixer Sub Level",0,100,0,"%",0,1));
     plugin.addParam(mpc::floatParam("noiseLevel","Osc Noise Level",0,100,0,"%",0,1));
-    plugin.addParam(mpc::floatParam("oscillator1Semitones","Osc 1 Semitones",-96,96,0,"st",0,1));
-    plugin.addParam(mpc::floatParam("oscillator2Semitones","Osc 2 Semitones",-96,96,0,"st",0,1));
+    plugin.addParam(mpc::intParam("oscillator1Semitones","Osc 1 Semitones",0,127,64,""));
+    plugin.addParam(mpc::intParam("oscillator2Semitones","Osc 2 Semitones",0,127,64,""));
     plugin.addParam(mpc::floatParam("pulseWidth2","Osc 2 Pulse Width",0,100,50.0,"%",0,1));
     plugin.addParam(mpc::logParam("cutoffHz","Filter 1 Cutoff",20,18000,5000,"Hz",0));
     plugin.addParam(mpc::floatParam("resonanceQ","Filter 1 Res",0.5,10,0.707,"Q",2,1));
@@ -754,7 +758,7 @@ inline void declareParameters(mpc::Plugin& plugin) {
     {auto p=mpc::floatParam("filterEnvelopeOctaves","Filter Envelope Amount",-8,8,0,"oct",2,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("keyTracking","Filter Key Tracking",-200,200,0,"%",0,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("velocityToCutoff","Filter Velocity to Cutoff",-8,8,0,"oct",2,1);p.automatable=false;plugin.addParam(p);}
-    plugin.addParam(mpc::floatParam("pan","Pan",-100,100,0,"%",0,1));
+    plugin.addParam(mpc::intParam("pan","Pan",0,127,64,""));
     plugin.addParam(mpc::floatParam("effects.drive","Drive",1,20,1,"x",2,1));
     plugin.addParam(mpc::floatParam("effects.distortionMix","Distortion Mix",0,100,0,"%",0,1));
     plugin.addParam(mpc::logParam("effects.chorusRateHz","Chorus Rate Hz",0.01,10,0.3,"Hz",2));
@@ -7131,7 +7135,6 @@ template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.classicShapes[2]=static_cast<std::decay_t<decltype(patch.classicShapes[2])>>(read(31)*0.01);
     patch.oscillator3=static_cast<std::decay_t<decltype(patch.oscillator3)>>(read(32)*1);
     patch.oscillator3Level=static_cast<std::decay_t<decltype(patch.oscillator3Level)>>(read(33)*0.01);
-    patch.oscillator3Semitones=static_cast<std::decay_t<decltype(patch.oscillator3Semitones)>>(read(34)*1);
     patch.oscillator3DetuneCents=static_cast<std::decay_t<decltype(patch.oscillator3DetuneCents)>>(read(35)*1);
     patch.ringModLevel=static_cast<std::decay_t<decltype(patch.ringModLevel)>>(read(36)*0.01);
     patch.oscillator12Level=static_cast<std::decay_t<decltype(patch.oscillator12Level)>>(read(37)*0.01);
@@ -7245,18 +7248,13 @@ template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.arpeggiator.steps[31].velocity=static_cast<std::decay_t<decltype(patch.arpeggiator.steps[31].velocity)>>(read(145)*1);
     patch.arpeggiator.steps[31].enabled=static_cast<std::decay_t<decltype(patch.arpeggiator.steps[31].enabled)>>(read(146)*1);
     patch.unison=static_cast<std::decay_t<decltype(patch.unison)>>(read(147)*1);
-    patch.unisonDetuneCents=static_cast<std::decay_t<decltype(patch.unisonDetuneCents)>>(read(148)*1);
-    patch.unisonStereoSpread=static_cast<std::decay_t<decltype(patch.unisonStereoSpread)>>(read(149)*0.01);
     patch.unisonPhaseSpread=static_cast<std::decay_t<decltype(patch.unisonPhaseSpread)>>(read(150)*0.01);
     patch.oscillator1=static_cast<std::decay_t<decltype(patch.oscillator1)>>(read(151)*1);
     patch.oscillator2=static_cast<std::decay_t<decltype(patch.oscillator2)>>(read(152)*1);
     patch.oscillatorMix=static_cast<std::decay_t<decltype(patch.oscillatorMix)>>(read(153)*0.01);
-    patch.detuneCents=static_cast<std::decay_t<decltype(patch.detuneCents)>>(read(154)*1);
     patch.pulseWidth=static_cast<std::decay_t<decltype(patch.pulseWidth)>>(read(155)*0.01);
     patch.subLevel=static_cast<std::decay_t<decltype(patch.subLevel)>>(read(156)*0.01);
     patch.noiseLevel=static_cast<std::decay_t<decltype(patch.noiseLevel)>>(read(157)*0.01);
-    patch.oscillator1Semitones=static_cast<std::decay_t<decltype(patch.oscillator1Semitones)>>(read(158)*1);
-    patch.oscillator2Semitones=static_cast<std::decay_t<decltype(patch.oscillator2Semitones)>>(read(159)*1);
     patch.pulseWidth2=static_cast<std::decay_t<decltype(patch.pulseWidth2)>>(read(160)*0.01);
     patch.cutoffHz=static_cast<std::decay_t<decltype(patch.cutoffHz)>>(read(161)*1);
     patch.resonanceQ=static_cast<std::decay_t<decltype(patch.resonanceQ)>>(read(162)*1);
@@ -7269,7 +7267,6 @@ template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.filterEnvelopeOctaves=static_cast<std::decay_t<decltype(patch.filterEnvelopeOctaves)>>(read(169)*1);
     patch.keyTracking=static_cast<std::decay_t<decltype(patch.keyTracking)>>(read(170)*0.01);
     patch.velocityToCutoff=static_cast<std::decay_t<decltype(patch.velocityToCutoff)>>(read(171)*1);
-    patch.pan=static_cast<std::decay_t<decltype(patch.pan)>>(read(172)*0.01);
     patch.effects.drive=static_cast<std::decay_t<decltype(patch.effects.drive)>>(read(173)*1);
     patch.effects.distortionMix=static_cast<std::decay_t<decltype(patch.effects.distortionMix)>>(read(174)*0.01);
     patch.effects.chorusRateHz=static_cast<std::decay_t<decltype(patch.effects.chorusRateHz)>>(read(175)*1);
@@ -7329,7 +7326,6 @@ template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.ti2UnisonSpreadRaw=static_cast<std::decay_t<decltype(patch.ti2UnisonSpreadRaw)>>(read(4168)*1);
     patch.ti2ClassicCoupled=static_cast<std::decay_t<decltype(patch.ti2ClassicCoupled)>>(read(4169)*1);
     patch.ti2PitchControls=static_cast<std::decay_t<decltype(patch.ti2PitchControls)>>(read(4170)*1);
-    patch.ti2TransposeRaw=static_cast<std::decay_t<decltype(patch.ti2TransposeRaw)>>(read(4171)*1);
     patch.ti2FineRaw=static_cast<std::decay_t<decltype(patch.ti2FineRaw)>>(read(4172)*1);
     patch.ti2UnisonDetuneRaw=static_cast<std::decay_t<decltype(patch.ti2UnisonDetuneRaw)>>(read(4173)*1);
     patch.ti2CoarseRaw[0]=static_cast<std::decay_t<decltype(patch.ti2CoarseRaw[0])>>(read(4174)*1);
@@ -8153,6 +8149,14 @@ template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     virion::ti2::setEnvelopeParameter(patch,false,1,unsigned(read(191)));
     virion::ti2::setEnvelopeParameter(patch,false,2,unsigned(read(192)));
     virion::ti2::setEnvelopeParameter(patch,false,4,unsigned(read(193)));
+    virion::ti2::pitch_parameters::setParameter(patch,virion::ti2::pitch_parameters::Axis(7),unsigned(read(34)));
+    virion::ti2::pitch_parameters::setParameter(patch,virion::ti2::pitch_parameters::Axis(4),unsigned(read(148)));
+    virion::ti2::pitch_parameters::setParameter(patch,virion::ti2::pitch_parameters::Axis(6),unsigned(read(149)));
+    virion::ti2::pitch_parameters::setParameter(patch,virion::ti2::pitch_parameters::Axis(2),unsigned(read(154)));
+    virion::ti2::pitch_parameters::setParameter(patch,virion::ti2::pitch_parameters::Axis(0),unsigned(read(158)));
+    virion::ti2::pitch_parameters::setParameter(patch,virion::ti2::pitch_parameters::Axis(1),unsigned(read(159)));
+    virion::ti2::pitch_parameters::setParameter(patch,virion::ti2::pitch_parameters::Axis(5),unsigned(read(172)));
+    virion::ti2::pitch_parameters::setParameter(patch,virion::ti2::pitch_parameters::Axis(3),unsigned(read(4171)));
     virion::ti2_phaser::setParameter(patch,6,unsigned(read(4234)));
     virion::ti2_phaser::setParameter(patch,4,unsigned(read(4235)));
     virion::ti2_phaser::setParameter(patch,3,unsigned(read(4236)));
@@ -8225,7 +8229,7 @@ inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     values[31]=float(double(patch.classicShapes[2])/0.01);
     values[32]=float(double(patch.oscillator3)/1);
     values[33]=float(double(patch.oscillator3Level)/0.01);
-    values[34]=float(double(patch.oscillator3Semitones)/1);
+    values[34]=float(virion::ti2::pitch_parameters::parameter(patch,virion::ti2::pitch_parameters::Axis(7)));
     values[35]=float(double(patch.oscillator3DetuneCents)/1);
     values[36]=float(double(patch.ringModLevel)/0.01);
     values[37]=float(double(patch.oscillator12Level)/0.01);
@@ -8339,18 +8343,18 @@ inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     values[145]=float(double(patch.arpeggiator.steps[31].velocity)/1);
     values[146]=float(double(patch.arpeggiator.steps[31].enabled)/1);
     values[147]=float(double(patch.unison)/1);
-    values[148]=float(double(patch.unisonDetuneCents)/1);
-    values[149]=float(double(patch.unisonStereoSpread)/0.01);
+    values[148]=float(virion::ti2::pitch_parameters::parameter(patch,virion::ti2::pitch_parameters::Axis(4)));
+    values[149]=float(virion::ti2::pitch_parameters::parameter(patch,virion::ti2::pitch_parameters::Axis(6)));
     values[150]=float(double(patch.unisonPhaseSpread)/0.01);
     values[151]=float(double(patch.oscillator1)/1);
     values[152]=float(double(patch.oscillator2)/1);
     values[153]=float(double(patch.oscillatorMix)/0.01);
-    values[154]=float(double(patch.detuneCents)/1);
+    values[154]=float(virion::ti2::pitch_parameters::parameter(patch,virion::ti2::pitch_parameters::Axis(2)));
     values[155]=float(double(patch.pulseWidth)/0.01);
     values[156]=float(double(patch.subLevel)/0.01);
     values[157]=float(double(patch.noiseLevel)/0.01);
-    values[158]=float(double(patch.oscillator1Semitones)/1);
-    values[159]=float(double(patch.oscillator2Semitones)/1);
+    values[158]=float(virion::ti2::pitch_parameters::parameter(patch,virion::ti2::pitch_parameters::Axis(0)));
+    values[159]=float(virion::ti2::pitch_parameters::parameter(patch,virion::ti2::pitch_parameters::Axis(1)));
     values[160]=float(double(patch.pulseWidth2)/0.01);
     values[161]=float(double(patch.cutoffHz)/1);
     values[162]=float(double(patch.resonanceQ)/1);
@@ -8363,7 +8367,7 @@ inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     values[169]=float(double(patch.filterEnvelopeOctaves)/1);
     values[170]=float(double(patch.keyTracking)/0.01);
     values[171]=float(double(patch.velocityToCutoff)/1);
-    values[172]=float(double(patch.pan)/0.01);
+    values[172]=float(virion::ti2::pitch_parameters::parameter(patch,virion::ti2::pitch_parameters::Axis(5)));
     values[173]=float(double(patch.effects.drive)/1);
     values[174]=float(double(patch.effects.distortionMix)/0.01);
     values[175]=float(double(patch.effects.chorusRateHz)/1);
@@ -12362,7 +12366,7 @@ inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     values[4168]=float(double(patch.ti2UnisonSpreadRaw)/1);
     values[4169]=float(double(patch.ti2ClassicCoupled)/1);
     values[4170]=float(double(patch.ti2PitchControls)/1);
-    values[4171]=float(double(patch.ti2TransposeRaw)/1);
+    values[4171]=float(virion::ti2::pitch_parameters::parameter(patch,virion::ti2::pitch_parameters::Axis(3)));
     values[4172]=float(double(patch.ti2FineRaw)/1);
     values[4173]=float(double(patch.ti2UnisonDetuneRaw)/1);
     values[4174]=float(double(patch.ti2CoarseRaw[0])/1);

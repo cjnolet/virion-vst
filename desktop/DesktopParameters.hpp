@@ -4,6 +4,7 @@
 #include "virion/ti2_envelope_parameters.hpp"
 #include "virion/ti2_phaser_parameters.hpp"
 #include "virion/ti2_equalizer_parameters.hpp"
+#include "virion/ti2_pitch_parameters.hpp"
 
 #include <algorithm>
 #include <array>
@@ -32,6 +33,9 @@ struct Parameter {
     // Set only for original-coordinate editors backed by native DSP admission.
     // A retained original byte or an approximate Hz carrier is insufficient.
     std::int16_t ti2OriginalOrdinal = -1;
+    // A reviewed byte identity can exist before the complete processor path
+    // has an admission guard. Keep that weaker claim distinct in the audit.
+    std::int16_t ti2CoordinateOrdinal = -1;
 
     double toPlain(double normalized) const noexcept {
         if (!std::isfinite(normalized) || normalized <= 0.) return minimum;
@@ -193,22 +197,12 @@ constexpr Parameter filterRouting() {
             }};
 }
 
-constexpr Parameter unisonDetune() {
-    return {61, "Unison Detune", "ct", 0, 0., 100., Mapping::linear, nullptr,
-            [](const Patch& patch) noexcept { return patch.unisonDetuneCents; },
-            [](Patch& patch, double plain) noexcept {
-                patch.unisonDetuneCents = plain;
-                patch.ti2UnisonDetuneRaw = raw7(plain * .01);
-            }};
-}
-
-constexpr Parameter unisonSpread() {
-    return {62, "Unison Stereo Spread", "%", 0, 0., 100., Mapping::linear, nullptr,
-            [](const Patch& patch) noexcept { return patch.unisonStereoSpread * 100.; },
-            [](Patch& patch, double plain) noexcept {
-                patch.unisonStereoSpread = plain * .01;
-                patch.ti2UnisonSpreadRaw = raw7(plain * .01);
-            }};
+template<ti2::pitch_parameters::Axis Axis>
+constexpr Parameter pitch(std::uint32_t id,const char* title) {
+    return {id,title,"",127,0.,127.,Mapping::linear,nullptr,
+            [](const Patch& patch) noexcept {return double(ti2::pitch_parameters::parameter(patch,Axis));},
+            [](Patch& patch,double plain) noexcept {ti2::pitch_parameters::setParameter(patch,Axis,unsigned(plain));},
+            -1,std::int16_t(ti2::pitch_parameters::ordinals[unsigned(Axis)])};
 }
 
 constexpr Parameter chorusMix() {
@@ -238,15 +232,15 @@ inline constexpr auto parameters = [] {
     using namespace detail;
     return std::array{
         field<&Patch::gain, 100>(1, "Patch Volume", "%", 0., 100.),
-        field<&Patch::pan, 100>(2, "Panorama", "%", -100., 100.),
+        pitch<ti2::pitch_parameters::Axis::panorama>(2,"Panorama"),
         oscillatorWave<0>(10, "Osc 1 Waveform"),
         oscillatorWave<1>(11, "Osc 2 Waveform"),
         field<&Patch::oscillatorMix, 100>(12, "Osc 1/2 Balance", "%", 0., 100.),
         indexed<&Patch::classicShapes, 0, 100>(13, "Osc 1 Classic Shape", "%", 0., 100.),
         indexed<&Patch::classicShapes, 1, 100>(14, "Osc 2 Classic Shape", "%", 0., 100.),
-        field<&Patch::oscillator1Semitones>(15, "Osc 1 Tuning", "st", -96., 96., Mapping::linear, 192),
-        field<&Patch::oscillator2Semitones>(16, "Osc 2 Tuning", "st", -96., 96., Mapping::linear, 192),
-        field<&Patch::detuneCents>(17, "Osc 2 Fine", "ct", -100., 100.),
+        pitch<ti2::pitch_parameters::Axis::coarse1>(15,"Osc 1 Tuning"),
+        pitch<ti2::pitch_parameters::Axis::coarse2>(16,"Osc 2 Tuning"),
+        pitch<ti2::pitch_parameters::Axis::fine>(17,"Osc 2 Fine"),
         field<&Patch::subLevel, 100>(18, "Osc Sub Level", "%", 0., 100.),
         field<&Patch::noiseLevel, 100>(19, "Osc Noise Level", "%", 0., 100.),
         field<&Patch::pulseWidth, 100>(20, "Osc 1 Pulse Width", "%", 0., 100.),
@@ -290,8 +284,8 @@ inline constexpr auto parameters = [] {
         lfo<1, &LfoSettings::beatsPerCycle>(58, "LFO 2 Clock Period", "beats", .0625, 64., Mapping::logarithmic),
         field<&Patch::keyMode>(59, "Key Mode", "", 0., 5., Mapping::linear, 5, keyModes),
         field<&Patch::unison>(60, "Unison Voices", "", 1., 8., Mapping::linear, 7),
-        unisonDetune(),
-        unisonSpread(),
+        pitch<ti2::pitch_parameters::Axis::unisonDetune>(61,"Unison Detune"),
+        pitch<ti2::pitch_parameters::Axis::unisonSpread>(62,"Unison Stereo Spread"),
         grouped<&Patch::tiModulation, &TIModulationSettings::portamento>(63, "Portamento", "", 0., 127.,
                                                                       Mapping::linear, 127),
         grouped<&Patch::arpeggiator, &ArpSettings::mode>(64, "Arp Mode", "", 0., 7., Mapping::linear, 7, arpModes),

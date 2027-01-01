@@ -738,6 +738,17 @@ public:
         // Live editors mirror raw aliases immediately. Bulk replay owns its
         // saved metadata; queued choices have a separate save-time projection.
         if(numParams()==kParamCount && !loadingBrowser_ && !choiceRestoreInProgress()) {
+            for(const auto& binding:kTIPitchBindings)if(index==binding.editor) {
+                if(!getBool(kTI2PitchControlsIndex))
+                    for(const auto& other:kTIPitchBindings)
+                        if(other.editor!=other.raw)publishParameter(other.raw,get(other.editor));
+                if(binding.editor!=binding.raw)publishParameter(binding.raw,float(std::round(plain)));
+                if(getBool(kTIOriginalCharacterPresentIndex))
+                    publishParameter(binding.original,float(std::round(plain)));
+                publishParameter(kTI2PitchControlsIndex,1);
+                if(binding.axis==5 || binding.axis==6)publishParameter(kTI2UnisonMixIndex,1);
+                break;
+            }
             if(index==kCharacterTypeIndex && getBool(kTIOriginalCharacterPresentIndex))
                 publishParameter(kTIOriginalCharacterTypeIndex,float(std::round(plain)));
             for(size_t axis=0;axis<kCharacterParameters.size();++axis)if(index==kCharacterParameters[axis]) {
@@ -1247,8 +1258,21 @@ public:
                     publishParameter(index,byte);snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
                 }
             }
+            for(const auto& binding:kTIPitchBindings) {
+                const int normal=binding.editor,raw=binding.raw;
+                const bool restored=!std::isfinite(last_[size_t(raw)]);
+                const bool rawChanged=std::isfinite(last_[size_t(raw)]) && normalized_[size_t(raw)]!=last_[size_t(raw)];
+                const int flag=binding.axis==5 || binding.axis==6 ? kTI2UnisonMixIndex : kTI2PitchControlsIndex;
+                const bool useRaw=(restored || rawChanged) && snapshot_[size_t(flag)]>=.5f;
+                const bool originalThird=restored && binding.axis==7 && snapshot_[size_t(kTIOriginalCharacterPresentIndex)]>=.5f;
+                const int selected=originalThird ? binding.original : useRaw ? raw : normal;
+                const float byte=float(std::clamp(std::round(double(snapshot_[size_t(selected)])),0.,127.));
+                for(const int index:{normal,raw})if(snapshot_[size_t(index)]!=byte) {
+                    publishParameter(index,byte);snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
+                }
+            }
             const auto patch=makePatch(snapshot_);
-            for(const int index:{kTI2AmplitudeIndex,kTI2FilterEnvelopeIndex,kTI2AmplitudeVelocityIndex})if(snapshot_[size_t(index)]<.5f) {
+            for(const int index:{kTI2AmplitudeIndex,kTI2FilterEnvelopeIndex,kTI2AmplitudeVelocityIndex,kTI2PitchControlsIndex,kTI2UnisonMixIndex})if(snapshot_[size_t(index)]<.5f) {
                 publishParameter(index,1.f);
                 snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
             }
@@ -1265,6 +1289,13 @@ public:
                     publishParameter(binding.original,snapshot_[size_t(binding.slope)]);
                     snapshot_[size_t(binding.original)]=get(binding.original);
                     normalized_[size_t(binding.original)]=getNormalised(binding.original);
+                }
+            }
+            if(patch.ti2OriginalParameters.present)for(const auto& binding:kTIPitchBindings) {
+                const int index=binding.original;
+                const float byte=patch.ti2OriginalParameters.values[virion::ti2::pitch_parameters::ordinals[binding.axis]];
+                if(snapshot_[size_t(index)]!=byte) {
+                    publishParameter(index,byte);snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
                 }
             }
             if(patch.ti2OriginalParameters.present) {
@@ -3160,23 +3191,12 @@ private:
         return kTISoftSoundTargets[code];
     }
     void setSoftTranspose(float raw) {
-        const float current = get(kTISoftTransposeIndex);
-        float minimum = -current, maximum = 127 - current;
-        for (const auto index : kTISoftTransposeParameters) {
-            const auto& parameter = param(index);
-            minimum = std::max(minimum,std::ceil(parameter.toPlain(0)-get(index)));
-            maximum = std::min(maximum,std::floor(parameter.toPlain(1)-get(index)));
-        }
-        const float delta = std::clamp(raw-current,minimum,maximum);
-        if (delta == 0) return;
-        tiMatrixEditSequence_.fetch_add(1,std::memory_order_acq_rel);
-        for (const auto index : kTISoftTransposeParameters) {
-            set(index,get(index)+delta);
-            queueHostUpdate(index);
-        }
-        set(kTISoftTransposeIndex,current+delta);
+        const float byte=std::clamp(std::round(raw),0.f,127.f);
+        if(byte==get(kTISoftTransposeIndex))return;
+        // Coarse1/2/3 now retain their own original coordinates. Transpose
+        // cannot stop early at one of the former summed-semitone host ranges.
+        set(kTISoftTransposeIndex,byte);
         queueHostUpdate(kTISoftTransposeIndex);
-        tiMatrixEditSequence_.fetch_add(1,std::memory_order_release);
     }
     void clearSoftControllerGestures() {
         for(auto& pending:softControllerPending_)pending.store(-1,std::memory_order_release);

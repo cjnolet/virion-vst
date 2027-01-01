@@ -39276,7 +39276,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ st]/Parameter 158"
+                    "handleName": "Parameter 158"
                   }
                 },
                 "handle remapping": {
@@ -40326,7 +40326,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ st]/Parameter 158"
+                    "handleName": "Parameter 158"
                   }
                 },
                 "handle remapping": {
@@ -41201,7 +41201,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ st]/Parameter 158"
+                    "handleName": "Parameter 158"
                   }
                 },
                 "handle remapping": {
@@ -42426,7 +42426,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ st]/Parameter 158"
+                    "handleName": "Parameter 158"
                   }
                 },
                 "handle remapping": {
@@ -50698,7 +50698,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ st]/Parameter 159"
+                    "handleName": "Parameter 159"
                   }
                 },
                 "handle remapping": {
@@ -50734,14 +50734,14 @@
                 "onAction": "Double Click",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               },
               {
                 "version": 1,
                 "onAction": "Enter Pressed",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               }
             ],
             "backgroundData": {
@@ -50834,7 +50834,7 @@
                   "data": {
                     "version": 5,
                     "knobType": "GenericNoLabel",
-                    "polarity": "BiPolar",
+                    "polarity": "UniPolar",
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
                   }
@@ -50873,7 +50873,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ ct]/Parameter 154"
+                    "handleName": "Parameter 154"
                   }
                 },
                 "handle remapping": {
@@ -51923,7 +51923,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ st]/Parameter 159"
+                    "handleName": "Parameter 159"
                   }
                 },
                 "handle remapping": {
@@ -51959,14 +51959,14 @@
                 "onAction": "Double Click",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               },
               {
                 "version": 1,
                 "onAction": "Enter Pressed",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               }
             ],
             "backgroundData": {
@@ -52059,7 +52059,7 @@
                   "data": {
                     "version": 5,
                     "knobType": "GenericNoLabel",
-                    "polarity": "BiPolar",
+                    "polarity": "UniPolar",
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
                   }
@@ -52098,7 +52098,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ ct]/Parameter 154"
+                    "handleName": "Parameter 154"
                   }
                 },
                 "handle remapping": {
@@ -52973,7 +52973,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ st]/Parameter 159"
+                    "handleName": "Parameter 159"
                   }
                 },
                 "handle remapping": {
@@ -53009,14 +53009,14 @@
                 "onAction": "Double Click",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               },
               {
                 "version": 1,
                 "onAction": "Enter Pressed",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               }
             ],
             "backgroundData": {
@@ -53109,7 +53109,7 @@
                   "data": {
                     "version": 5,
                     "knobType": "GenericNoLabel",
-                    "polarity": "BiPolar",
+                    "polarity": "UniPolar",
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
                   }
@@ -53148,7 +53148,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ ct]/Parameter 154"
+                    "handleName": "Parameter 154"
                   }
                 },
                 "handle remapping": {
@@ -55335,7 +55335,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ st]/Parameter 34"
+                    "handleName": "Parameter 34"
                   }
                 },
                 "handle remapping": {
@@ -55462,7 +55462,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ st]/Parameter 34"
+                    "handleName": "Parameter 34"
                   }
                 },
                 "handle remapping": {
@@ -56162,7 +56162,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ ct]/Parameter 148"
+                    "handleName": "Parameter 148"
                   }
                 },
                 "handle remapping": {
@@ -56337,7 +56337,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ %]/Parameter 149"
+                    "handleName": "Parameter 149"
                   }
                 },
                 "handle remapping": {

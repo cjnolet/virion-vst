@@ -8719,7 +8719,61 @@ void testFilterResponseSlope() {
     std::cout<<"PASS: compact MPC plots follow explicit LP/HP slopes, imported routing, and both cutoff extremes\n";
 }
 
+void testNativePitchCoordinates() {
+    namespace pp=virion::ti2::pitch_parameters;
+    auto plugin=std::make_unique<Virion>(true,false);
+    resetEditableParameterFixture(*plugin);
+    plugin->prepare(48000,64);
+    std::array<float,64> left{},right{};float* outputs[]{left.data(),right.data()};
+    mpc::ProcessContext context;context.outputs=outputs;context.numOutputs=2;
+    context.numFrames=64;context.sampleRate=48000;
+    plugin->set(kTIOriginalCharacterPresentIndex,1);
+    plugin->set(indexOf(*plugin,"ti2OriginalRaw0"),12);
+    const auto process=[&]{plugin->process(context);check(plugin->ready(),"native pitch fixture admitted");};
+    process();
+    unsigned checks=0;
+    for(unsigned transpose:{0u,64u,127u}) {
+        plugin->set(kTISoftTransposeIndex,float(transpose));process();
+        for(const auto& binding:kTIPitchBindings)for(unsigned raw=0;raw<128;++raw) {
+            const auto axis=pp::Axis(binding.axis);
+            check(plugin->param(binding.editor).min==0 && plugin->param(binding.editor).max==127,
+                  "native pitch editors declare the full seven-bit domain");
+            plugin->setNormalised(binding.editor,float(raw)/127.f);
+            check(plugin->getInt(binding.editor)==int(raw) && plugin->getInt(binding.raw)==int(raw) &&
+                  plugin->getInt(binding.original)==int(raw),"live pitch gesture synchronizes editor, alias and original before audio");
+            process();
+            check(pp::parameter(plugin->audiblePatch(),axis)==raw,"every pitch coordinate reaches the admitted renderer input");
+            if(raw==0 || raw==127) {
+                const auto state=plugin->internalSaveState();
+                plugin->set(binding.editor,float(127-raw));
+                check(plugin->internalLoadState(state.data(),state.size()),"native pitch endpoint state restores");
+                process();
+                check(plugin->getInt(binding.editor)==int(raw) && plugin->getInt(binding.raw)==int(raw) &&
+                      plugin->getInt(binding.original)==int(raw) && pp::parameter(plugin->audiblePatch(),axis)==raw,
+                      "endpoint recall retains the exact native byte without snapping back");
+            }
+            ++checks;
+        }
+    }
+    // Actual MPC/VST Soft Knob ingress, at former limiting coarse endpoints.
+    AEffect effect{};effect.object=plugin.get();effect.setParameter=&virionSetParameter;
+    plugin->set(kTISoftDestinationParameters[0],17);
+    for(unsigned coarse:{0u,127u}) {
+        for(const auto& binding:kTIPitchBindings)if(binding.axis==0 || binding.axis==1 || binding.axis==7)
+            plugin->set(binding.editor,float(coarse));
+        for(unsigned raw=0;raw<128;++raw) {
+            effect.setParameter(&effect,plugin->hostParameter(virion_ti_soft::knob(0)),float(raw)/127.f);
+            process();
+            check(plugin->getInt(kTISoftTransposeIndex)==int(raw),"assigned Transpose reaches all128 positions at coarse extremes");
+            for(const auto& binding:kTIPitchBindings)if(binding.axis==0 || binding.axis==1 || binding.axis==7)
+                check(plugin->getInt(binding.editor)==int(coarse),"Transpose never rewrites an oscillator's coarse coordinate");
+        }
+    }
+    std::cout<<"PASS: "<<checks<<" MPC pitch edits, immediate aliases/original bytes, endpoint recall and all128 assigned Transpose positions at both coarse extremes\n";
+}
+
 int main(int argc,char** argv) {
+    if(argc==2 && std::string(argv[1])=="--native-pitch-coordinate-test"){testNativePitchCoordinates();return 0;}
     if(argc==2 && std::string(argv[1])=="--wavetable-control-state-test"){testWavetableControls();return 0;}
     if(argc==2 && std::string(argv[1])=="--patch-volume-state-test"){testPatchVolumeProvenance();return 0;}
     if(argc==2 && std::string(argv[1])=="--oscillator-type-state-test"){testOscillatorTypes();return 0;}
@@ -8836,6 +8890,9 @@ int main(int argc,char** argv) {
         virion::ti2::equalizer::setParameter(native,axis,virion::ti2::equalizer::parameter(native,axis));
     for(unsigned axis=0;axis<2;++axis)
         virion::ti2::character::setParameter(native,axis,virion::ti2::character::parameter(native.effects,axis));
+    for(unsigned axis=0;axis<virion::ti2::pitch_parameters::ordinals.size();++axis)
+        virion::ti2::pitch_parameters::setParameter(native,virion::ti2::pitch_parameters::Axis(axis),
+            virion::ti2::pitch_parameters::parameter(native,virion::ti2::pitch_parameters::Axis(axis)));
     const auto values=valuesForPatch(native);
     virion::Patch copy;applyNative(copy,[&](int index){return double(values[size_t(index)]);});
     std::vector<double> original;

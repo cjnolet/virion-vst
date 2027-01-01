@@ -113,6 +113,8 @@ desktop_legacy.update({identity:'Virion software bypass, not an original TI2 par
 for p in desktop:
     if p['native_enforced_ordinal']>=0:
         p['status']='native_coordinate_and_processor_guard'
+    elif p.get('original_coordinate_ordinal',-1)>=0:
+        p['status']='exact_coordinate_only_backend_not_qualified'
     elif p['id'] in desktop_legacy:
         p['status']='legacy_or_virion_control'
         p['reason']=desktop_legacy[p['id']]
