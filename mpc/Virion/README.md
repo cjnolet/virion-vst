@@ -136,8 +136,9 @@ project to another MPC.
 
 | File | Used for |
 | --- | --- |
-| `ti2-oscillators.tables` and `ti2-waves.t2w` | TI2 oscillator and wave data. Install these two together. |
-| `ti-wavetables.vwt` | Sampled wavetables |
+| `ti2-oscillators.tables` | Recovered TI2 oscillator tables, including HyperSaw and native wavetable controls |
+| `ti2-waves.t2w` | Decoded identities for TI2 presets and explicit Wavetable, Wave PWM, Grain and Formant selections. These sources also need the TI2 oscillator tables. |
+| `ti-wavetables.vwt` | Sampled wavetable data for saved portable Virion patches |
 | `classic-waveforms.vcw` | Classic spectral waves |
 | `ti2-envelope.tables` | TI2 amp and filter envelopes |
 | `ti2-filter.tables` | TI2 filters and saturation |

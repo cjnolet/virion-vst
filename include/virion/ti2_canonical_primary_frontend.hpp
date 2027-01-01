@@ -6,9 +6,10 @@ namespace virion::ti2::canonical_primary_frontend {
 using Word=program_context::Word;using Space=program_context::Space;using Journal=program_context::Journal;
 namespace pc=primary_control;namespace pw=primary_word;
 enum class Status {applied,missingWord,invalidAddress,capacity,invalidInput,frontendUnavailable,unprepared,controlUnavailable,vectorUnavailable};
-// Data/control boundary P72F..P430. The returned visit carries the actual source
-// profile for the next native vector. Source samples and firmware code patches
-// are not outputs of this frontend interface.
+// The P72F data boundary supplies primary controls and the descriptors read
+// by compiled source nodes. P430 produces the ordinary part of a mixed pair.
+// A fully compiled pair returns before P430. The caller owns live code patches
+// and compiled graph scheduling.
 template<class Read>Status process(quality_owner::OscillatorCode code,const Read& read,Journal& writes,pc::Result& result)noexcept {
  auto pending=writes;canonical_source_init::detail::IO<Read> io{read,pending};
  const auto issue=[&](){using S=canonical_source_init::Status;return io.status==S::missingWord?Status::missingWord:io.status==S::capacity?Status::capacity:io.status==S::invalidAddress?Status::invalidAddress:Status::invalidInput;};
@@ -45,7 +46,7 @@ template<class Read>Status process(quality_owner::OscillatorCode code,const Read
   if(!shared.initialize(cells,output))return Status::invalidInput;preparation={&shared,&resources,&expanded,&noiseScratch};
  }
  if(io.status!=canonical_source_init::Status::applied)return issue();
- pc::Result next;const auto applied=pc::prepare(controls,sources,state,cache,globals,scratch,input,next,noise?&preparation:nullptr,code);
+ pc::Result next;const auto applied=pc::prepare(controls,sources,state,cache,globals,scratch,input,next,noise?&preparation:nullptr,code,pc::SourceFamily::includeCompiled);
  if(applied!=pc::Status::applied)return Status::frontendUnavailable;
  for(unsigned i=0;i<50;++i)if(!io.put(Space::x,physical+i,state.x[i])||!io.put(Space::y,physical+i,state.y[i]))return issue();
  for(unsigned i=0;i<12;++i)if(!io.put(Space::x,0xb1c+i,cache.x[i])||!io.put(Space::y,0xb1c+i,cache.y[i]))return issue();

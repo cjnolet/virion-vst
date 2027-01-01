@@ -398,6 +398,8 @@ struct HyperSawVoice {
     std::array<HyperEventState,9> events{};
     int32_t densityState=-8388608;
     unsigned cursor=64;
+    // The caller must provide the original sub/paired-gain curves and, for
+    // nonzero Cross-Sync, the pitch-warp curve.
     double process(const OscillatorTables& t,double increment,unsigned rawDensity,unsigned rawSpread,
                    unsigned rawSub,unsigned rawSync,OscillatorRandom& random,int32_t preparedPitch=unpreparedOscillatorPitch,
                    Coefficients* cache=nullptr) {
@@ -431,7 +433,7 @@ private:
         const auto subMix=std::min(rawSub,127u);
         const bool samePitch=sameTables&&coefficients.pitch==pitch&&coefficients.syncWord==syncWord;
         const auto syncPitch=samePitch?coefficients.syncPitch:
-            t.hasPitchWarp?oscillatorPitchControl(t,pitch,syncWord):pitch;
+            syncWord?oscillatorPitchControl(t,pitch,syncWord):pitch;
         const auto requested=hyperDensityLimit(syncPitch,int32_t(std::min(rawDensity,127u)*66052u));
         densityState=hyperDensitySlew(oscillatorCurveWord(t.density,requested),densityState);
         if(!samePitch||coefficients.density!=densityState||coefficients.spread!=spread||coefficients.subMix!=subMix) {
@@ -459,8 +461,8 @@ private:
     static void prepareCoefficients(const OscillatorTables& t,int32_t pitch,int32_t syncPitch,int32_t syncWord,
                                     int32_t density,unsigned spread,unsigned subMix,Coefficients& coefficients) {
         const auto phaseIncrement=oscillatorPitch(t,syncPitch,t.rateOffset);
-        const auto sub=t.hasSubMix?oscillatorCurveWord(t.subMix,int32_t(subMix*65536u)):0;
-        const auto weighted=t.hasSubMix?hyperPairedAmplitude(t,sub,phaseIncrement)[0]:phaseIncrement;
+        const auto sub=oscillatorCurveWord(t.subMix,int32_t(subMix*65536u));
+        const auto weighted=hyperPairedAmplitude(t,sub,phaseIncrement)[0];
         const auto controls=hyperDistribution(t,density,oscillatorCurve(t.spread,spread),pitch,0x7fffff,weighted);
         coefficients.phaseIncrement=phaseIncrement;
         coefficients.dc=controls.dc;
@@ -469,10 +471,9 @@ private:
             node.period=0;
             if(!controls.gains[i])continue;
             const auto resetPeriod=oscillatorPitch(t,controls.pitches[i],t.rateOffset,true);
-            const auto localPitch=t.hasPitchWarp?oscillatorPitchControl(t,controls.pitches[i],syncWord):controls.pitches[i];
+            const auto localPitch=syncWord?oscillatorPitchControl(t,controls.pitches[i],syncWord):controls.pitches[i];
             const auto period=oscillatorPitch(t,localPitch,t.rateOffset,true);
-            const auto gains=t.hasSubMix?hyperPairedAmplitude(t,sub,controls.gains[i]):
-                std::array<int32_t,2>{controls.gains[i],0};
+            const auto gains=hyperPairedAmplitude(t,sub,controls.gains[i]);
             node={period,resetPeriod,gains[0],gains[1]};
         }
     }

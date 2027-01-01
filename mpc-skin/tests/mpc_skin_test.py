@@ -2792,9 +2792,12 @@ class MpcSkinTests(unittest.TestCase):
             alpha=asset.getchannel('A')
         # The empty center leaves room for page titles and header controls.
         # Each end of the strip must contain artwork.
+        freqheads_width=188
         self.assertIsNotNone(alpha.crop((0,0,196,size[1])).getbbox())
-        self.assertIsNone(alpha.crop((196,0,size[0]-172,size[1])).getbbox())
-        self.assertIsNotNone(alpha.crop((size[0]-172,0,*size)).getbbox())
+        self.assertIsNone(alpha.crop((196,0,size[0]-freqheads_width,size[1])).getbbox())
+        bounds=alpha.crop((size[0]-freqheads_width,0,*size)).getbbox()
+        self.assertIsNotNone(bounds)
+        self.assertGreaterEqual(bounds[2]-bounds[0],freqheads_width-2)
         scenes=[(tab['tabName'],tab['componentDefinition']) for tab in self.logical_pages]
         scenes.extend((name,scene) for name,scene in self.defs.items() if name.startswith('NativeMoreScene'))
         for name,scene in scenes:
@@ -2815,11 +2818,15 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertEqual((w,h),size)
                 self.assertLessEqual(y+h,72)
                 self.assertGreaterEqual(y,0)
+                for control in scene['componentsData']:
+                    if control['componentData']['name']=='Master':
+                        left,_,width,_=map(int,control['bounds']['bounds'].split())
+                        self.assertLessEqual(left+width,x+w-freqheads_width)
                 if name=='SETTINGS':
                     for status in scene['componentsData']:
                         if status['componentData']['name'].endswith(' status'):
                             sx,_,sw,_=map(int,status['bounds']['bounds'].split())
-                            self.assertLessEqual(sx+sw,x+w-172)
+                            self.assertLessEqual(sx+sw,x+w-freqheads_width)
 
     def test_native_tab_settings_health_lights_are_independent_and_readonly(self):
         self._require_native_tabs()
@@ -4257,7 +4264,7 @@ class MpcSkinTests(unittest.TestCase):
                 if title=='PERFORMANCE':
                     import mpc_main_panel as main
                     height=mpc_native_table_surface.MAIN_OVERVIEW.height
-                    self.assertEqual(height,128)
+                    self.assertEqual(height,140)
                     self.assertLess(215+height,main.PANEL_Y)
                     preview_open=f'IndexedEnabling/0/2/Parameter {byid["ui.presets.open"]}'
                     for node in curves:
@@ -4281,7 +4288,8 @@ class MpcSkinTests(unittest.TestCase):
                         for layer,bank in enumerate((None,0,1)):
                             kind=f'MainFilterResponse{channel}_{layer}'
                             plot=next(node for node in children if node['componentData']['type']==kind)
-                            self.assertEqual(plot['bounds']['bounds'],f'{x} {main.PLOT_Y} 241 53')
+                            visible=mpc_filter_panels.response_viewport_height(main.PLOT_HEIGHT,main.FILTER_LINE_WIDTH)
+                            self.assertEqual(plot['bounds']['bounds'],f'{x} {main.PLOT_Y} 241 {visible}')
                             self.assertIn(f'IndexedEnabling/{layer}/3/Parameter {frame}',
                                           plot['bounds']['additionalInvalidatingHandles'])
                             cells=self._native_leaves([plot])
@@ -4295,7 +4303,7 @@ class MpcSkinTests(unittest.TestCase):
                                               for point in range(first,first+37,12)]
                                 self._assert_native_curve(node,expected,line_width=2)
                                 self.assertEqual(node['_native_curve_cell']['bounds']['bounds'],
-                                                 f'{x+30*index} {main.PLOT_Y} 31 56')
+                                                 f'{x+30*index} {main.PLOT_Y} 31 {main.PLOT_HEIGHT}')
                     continue
                 if title=='LOW FREQUENCY OSCILLATORS':
                     self.assertFalse(any(node['componentData']['type']=='XYPad' for node in children))

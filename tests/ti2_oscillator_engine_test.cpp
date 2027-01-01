@@ -29,6 +29,109 @@ virion::ti2::OscillatorTables oscillators(){
  for(unsigned i=0;i<128;++i)t.impulse[i]=0x7fffff;
  return t;
 }
+void wavetableAdmission() {
+ using namespace virion;
+ using ti2::WaveResourceStatus;
+ WavetableLibrary sampled;
+ std::vector<std::vector<float>> frames(1,std::vector<float>(64));
+ for(size_t i=0;i<64;++i)frames[0][i]=std::sin(2*pi*i/64);
+ check(sampled.tables[1].prepare(frames)&&sampled.tables[2].prepare(frames),"portable wavetable fixtures bind");
+ auto a=std::make_unique<Engine>(),b=std::make_unique<Engine>();
+ check(a->setWavetables(&sampled)&&b->setWavetables(&sampled),"portable resource setup");
+ Patch portable;
+ portable.oscillator2=Waveform::wavetable;portable.oscillatorMix=1;
+ portable.wavetableIds[1]=1;portable.gain=.01;
+ portable.amplitude={0,0,1,0};portable.filter1Mode=portable.filter2Mode=FilterMode::bypass;
+ check(a->setPatch(portable)&&b->setPatch(portable),"ordinary sampled patch remains playable");
+ const auto render=[](Engine& engine) {
+  engine.prepare(48000);engine.noteOn(69,100);
+  std::array<std::array<float,256>,2> audio{};
+  engine.render(audio[0].data(),audio[1].data(),audio[0].size());
+  engine.panic();return audio;
+ };
+ const auto portableAudio=render(*b);
+ check(std::any_of(portableAudio[0].begin(),portableAudio[0].end(),[](float x){return x!=0;}),
+       "portable control emits nonzero audio");
+ for(unsigned mode=2;mode<=7;++mode) {
+  auto native=portable;
+  native.ti2WavePhase=mode==2;
+  native.ti2WavePWM[1]=mode==3;
+  if(mode>=4)native.ti2GrainMode[1]=uint8_t(mode);
+  check(a->ti2WaveResourceStatus(native)==WaveResourceStatus::oscillatorTables &&
+        !a->setPatch(native)&&samePatch(a->patch(),portable),
+        "TI phase, PWM and Grain/Formant reject a sampled substitute and preserve the old patch");
+ }
+ auto fm=portable;fm.ti2WaveFmAmount=64;
+ check(!a->setPatch(fm)&&!a->setSourcePhaseRoutingMask(2)&&!a->loadSingleProgram(portable,2)&&
+       a->sourcePhaseRoutingMask()==0&&render(*a)==portableAudio,
+       "TI FM and masked native selection reject sampled substitutes without changing ordinary audio");
+ auto routedFm=portable;routedFm.matrixMode=MatrixMode::ti;
+ routedFm.tiModulation.slots[0].source=3;
+ routedFm.tiModulation.slots[0].destinations[0]=16;
+ check(!a->setPatch(routedFm),
+       "a TI FM receiver can become active with zero saved amount and requires the native path");
+ routedFm.fmMode=FmMode::linear;
+ check(a->setPatch(routedFm)&&a->setPatch(portable),
+       "explicit portable FM and its matrix control remain available");
+
+ auto library=waves();const auto kernels=oscillators();
+ auto commonSync=fm;
+ commonSync.oscillator1=Waveform::saw;
+ commonSync.ti2HyperSaw[0]=true;
+ commonSync.oscillatorSync=true;
+ check(b->setTI2OscillatorTables(kernels)&&b->setPatch(commonSync),
+       "common HyperSaw Cross-Sync can use the shared amount beside a portable OSC2");
+ check(!b->setPatch(commonSync,2)&&samePatch(b->patch(),commonSync)&&b->setPatch(portable),
+       "an explicit OSC2 native selection still requires the decoded identity");
+ check(a->setTI2Waves(library),"decoded wavetable library may install before oscillator kernels");
+ check(render(*a)==portableAudio,"incomplete TI2 resource pair preserves a legacy sampled-table selection");
+ check(a->ti2WaveResourceStatus(fm)==WaveResourceStatus::oscillatorTables && !a->setPatch(fm),
+       "decoded samples alone do not authorize the native pitch and phase path");
+ check(a->setTI2OscillatorTables(kernels)&&b->setTI2Waves(library)&&b->setTI2OscillatorTables(kernels),
+       "both native resources bind in ordinary setup order");
+ const auto bothLibraries=render(*a);
+ check(b->setWavetables(nullptr)&&render(*b)==bothLibraries&&bothLibraries!=portableAudio,
+       "ordinary legacy identity retains decoded-table precedence when both libraries supply it");
+ auto missingPattern=portable;missingPattern.arpeggiator.mode=ArpMode::up;missingPattern.arpeggiator.pattern=1;
+ check(!a->loadSingleProgram(missingPattern,2)&&a->sourcePhaseRoutingMask()==0&&render(*a)==bothLibraries,
+       "failure after native resource admission rolls back the joint patch and routing mask");
+ auto wrongIdentity=fm;wrongIdentity.wavetableIds[1]=2;
+ check(a->ti2WaveResourceStatus(wrongIdentity)==WaveResourceStatus::waveIdentity && !a->setPatch(wrongIdentity,2),
+       "a sampled identity cannot replace the selected decoded identity");
+ check(a->sourcePhaseRoutingMask()==0&&a->setPatch(fm,2)&&b->setPatch(fm),
+       "host mask and retained FM metadata reach the same native route");
+ check(render(*a)==render(*b),"legacy raw FM matches explicit native routing");
+ auto replacement=library;replacement.waves[2]=replacement.waves[1];replacement.waves[1]={};
+ check(!a->setTI2Waves(replacement)&&a->ti2WaveLibrary()->has(1)&&!a->ti2WaveLibrary()->has(2),
+       "an in-use native identity cannot be replaced with a missing identity");
+ check(a->setWavetables(nullptr),"native playback does not depend on the sampled library");
+
+ auto legacy=portable;
+ legacy.ti2OriginalParameters.present=true;
+ check(a->setPatch(legacy,0),"older imported state without a phase flag binds decoded playback");
+ legacy.ti2WavePhase=true;
+ check(b->setPatch(legacy,0)&&render(*a)==render(*b),"retained original metadata selects the native phase path");
+ auto grain=portable;grain.ti2GrainMode[1]=7;
+ grain.ti2GrainShift[1]=64;grain.ti2GrainSpread[1]=64;
+ auto noGrain=kernels;noGrain.hasGrain=false;
+ check(b->setTI2OscillatorTables(noGrain)&&b->ti2WaveResourceStatus(grain)==WaveResourceStatus::grainKernel&&
+       !b->setPatch(grain),"active Grain/Formant requires the recovered window");
+ check(a->setPatch(grain,0)&&!a->setTI2OscillatorTables(noGrain),"active Grain/Formant prevents a resource downgrade");
+ auto stale=grain;stale.oscillator2=Waveform::saw;stale.oscillator3=Waveform::wavetable;stale.wavetableIds[2]=2;
+ stale.ti2GrainMode[2]=4;
+ for(const auto route:{Oscillator3Routing::off,Oscillator3Routing::slave,Oscillator3Routing::classic}) {
+  stale.oscillator3Routing=route;
+  check(b->ti2WaveResourceStatus(stale,4)==WaveResourceStatus::ready&&b->setPatch(stale,4),
+        "inactive or Classic-only OSC3 ignores retained wavetable metadata");
+ }
+ stale.oscillator3Routing=Oscillator3Routing::legacy;stale.oscillator3Level=1;
+ check(b->ti2WaveResourceStatus(stale,4)==WaveResourceStatus::waveIdentity&&!b->setPatch(stale,4),
+       "independent wavetable OSC3 requires its selected decoded identity");
+ stale.wavetableIds[2]=1;
+ check(b->ti2WaveResourceStatus(stale,4)==WaveResourceStatus::grainKernel && !b->setPatch(stale,4),
+       "the Grain/Formant resource requirement covers independent OSC3");
+ check(a->setPatch(stale,4),"independent OSC3 binds when both native resources are ready");
+}
 void hyperSyncControls(const virion::ti2::OscillatorTables& tables) {
  using namespace virion::ti2;
  constexpr int32_t rawUnit=65536, full=0x7fffff;
@@ -114,9 +217,10 @@ void hyperSyncEnvelopeRouting(const virion::ti2::OscillatorTables& tables) {
  patch.filterEnvelope={.012,.02,.8,.03};
  patch.gain=.1;
  const auto render=[&](double mix,int8_t depth,unsigned block,bool liveEdit,
-                       int8_t velocityDepth=0,uint8_t matrixDestination=0) {
+                       int8_t velocityDepth=0,uint8_t matrixDestination=0,
+                       const ti2::OscillatorTables* selectedTables=nullptr) {
   auto engine=std::make_unique<Engine>();
-  check(engine->setTI2OscillatorTables(tables),"HyperSaw filter-envelope resource binds");
+  check(engine->setTI2OscillatorTables(selectedTables?*selectedTables:tables),"HyperSaw filter-envelope resource binds");
   auto selected=patch;
   selected.oscillatorMix=mix;
   // The analytic endpoint isolates OSC 1 independently of TI mixer quantization.
@@ -170,6 +274,8 @@ void hyperSyncEnvelopeRouting(const virion::ti2::OscillatorTables& tables) {
  }
  auto older=tables;
  older.hasGrain=older.hasPitchWarp=false;
+ check(dry==render(1.,0,37,false,0,0,&older),
+       "Zero Cross-Sync renders identically without a pitch-warp curve");
  auto engine=std::make_unique<Engine>();
  check(engine->setTI2OscillatorTables(older) && engine->setPatch(patch),
        "Older resources still render a HyperSaw with zero Cross-Sync and depth");
@@ -245,17 +351,86 @@ void hyperSaw1CommonSync(const virion::ti2::OscillatorTables& tables) {
        "Oscillator 1 HyperSaw with Sync on diverts the common FM controls away from Classic Oscillator 2");
 }
 
+void hyperSawResourceAdmission(const virion::ti2::OscillatorTables& tables) {
+ using namespace virion;
+ auto engine=std::make_unique<Engine>();
+ const auto initial=engine->patch();
+ auto legacy=tables;
+ legacy.hasSubMix=legacy.hasClassic=legacy.hasPitchWarp=legacy.hasGrain=legacy.hasMix=false;
+ legacy.subMix={};legacy.pairedGain={};
+ auto hyper=initial;
+ hyper.oscillator2=Waveform::saw;
+ hyper.ti2HyperSaw[1]=true;
+ check(!engine->setPatch(hyper) && samePatch(engine->patch(),initial),
+       "HyperSaw without original tables is rejected before changing the current patch");
+ check(engine->setTI2OscillatorTables(legacy) && !engine->setPatch(hyper) && samePatch(engine->patch(),initial),
+       "A legacy resource without paired gain and Sub Mix cannot select HyperSaw");
+ auto inactive=hyper;
+ inactive.oscillator2=Waveform::sine;
+ inactive.oscillator3=Waveform::saw;
+ inactive.ti2HyperSaw[2]=true;
+ inactive.oscillator3Routing=Oscillator3Routing::off;
+ check(engine->setPatch(inactive),"Inactive HyperSaw flags do not require its resource");
+ inactive.oscillator3Routing=Oscillator3Routing::legacy;
+ check(!engine->setPatch(inactive) && engine->patch().oscillator3Routing==Oscillator3Routing::off,
+       "Activating an independent third HyperSaw requires paired gain and Sub Mix");
+ check(engine->setTI2OscillatorTables(tables) && engine->setPatch(hyper),
+       "Complete original resources admit HyperSaw");
+ check(!engine->setTI2OscillatorTables(legacy) && samePatch(engine->patch(),hyper),
+       "An idle engine preserves the admitted HyperSaw on resource replacement failure");
+ hyper.hyperSync[1]=64;
+ check(engine->setPatch(hyper),"The original pitch-warp curve remains available after rejection");
+}
+
+void classicAtlasAdmission(const virion::ti2::OscillatorTables& tables) {
+ using namespace virion;
+ auto engine=std::make_unique<Engine>();
+ Patch portable;
+ portable.oscillator1=Waveform::sine;
+ portable.oscillator2=Waveform::classic;
+ portable.oscillator3Routing=Oscillator3Routing::off;
+ check(engine->setPatch(portable),"Portable sine and Classic work without the TI atlas");
+
+ auto imported=portable;
+ imported.ti2OriginalParameters.present=true;
+ imported.ti2ClassicSourceGain=true;
+ check(!engine->setPatch(imported) && samePatch(engine->patch(),portable),
+       "An imported spectral source requires its original atlas before changing the current patch");
+ imported.oscillator1=Waveform::saw;imported.oscillator2=Waveform::pulse;
+ check(engine->setPatch(imported),"Imported Saw and Pulse endpoints do not require a spectral atlas");
+ imported.oscillator3=Waveform::sine;
+ check(engine->setPatch(imported),"An inactive third oscillator does not require a spectral atlas");
+ imported.oscillator3Routing=Oscillator3Routing::classic;
+ check(!engine->setPatch(imported) && engine->patch().oscillator3Routing==Oscillator3Routing::off,
+       "Activating the imported spectral third oscillator requires its atlas");
+
+ auto noAtlas=tables;
+ noAtlas.hasClassic=false;
+ check(engine->setTI2OscillatorTables(noAtlas) && !engine->setPatch(imported),
+       "A valid older oscillator resource cannot substitute for the missing spectral atlas");
+ check(engine->setTI2OscillatorTables(tables) && engine->setPatch(imported),
+       "The original spectral atlas admits the imported third oscillator");
+ check(!engine->setTI2OscillatorTables(noAtlas) && samePatch(engine->patch(),imported),
+       "An idle engine preserves the admitted Classic patch if the atlas replacement fails");
+
+ imported.oscillator3Routing=Oscillator3Routing::off;
+ imported.oscillator2=Waveform::classic;imported.classicWaveIds[1]=2;
+ check(engine->setPatch(imported),"The original atlas admits a distinct Classic wave identity");
+ auto noOriginal=std::make_unique<Engine>();
+ ClassicWaveLibrary portableAtlas;
+ check(portableAtlas.tables[2].prepare({std::vector<float>(64,.5f)}) && noOriginal->setClassicWaveforms(&portableAtlas) &&
+       !noOriginal->setPatch(imported),"Sampled Classic data cannot stand in for an imported TI spectral atlas");
+}
+
 void ti2SubRouting(const virion::ti2::OscillatorTables& tables) {
  using namespace virion;
  enum class Source { classic, hyperSaw, wavetable };
  constexpr auto classic=Source::classic, hyperSaw=Source::hyperSaw, wavetable=Source::wavetable;
  const auto render=[&](Source source1,Source source2,double mix,double sub,SubWaveform shape,
-                       unsigned block=128,bool embedded=true,
+                       unsigned block=128,
                        FilterRouting route=FilterRouting::serial,double filterBalance=0.,int8_t depth=0) {
   auto engine=std::make_unique<Engine>();
-  auto resource=tables;
-  resource.hasSubMix=embedded;
-  check(engine->setTI2OscillatorTables(resource),"Sub routing oscillator resource binds");
+  check(engine->setTI2OscillatorTables(tables),"Sub routing oscillator resource binds");
   Patch patch;
   const auto wave=[&](Source source) {
    if(source==hyperSaw)return Waveform::saw;
@@ -332,8 +507,6 @@ void ti2SubRouting(const virion::ti2::OscillatorTables& tables) {
        "The mixed Classic sub follows OSC 1 balance alongside OSC 2 HyperSaw");
  check(render(classic,classic,1.,level,square)!=render(classic,classic,1.,level,triangle),
        "The ordinary Classic sub remains available at both Classic balances");
- check(render(classic,hyperSaw,1.,level,square,128,false)!=render(classic,hyperSaw,1.,level,triangle,128,false),
-       "Older oscillator tables keep the portable separate sub waveform");
  for(double mix:{0.,1.}) {
   check(render(wavetable,classic,mix,level,square)==render(wavetable,classic,mix,0.,square),
         "OSC 1 wavetable has no separate Sub signal at either balance endpoint");
@@ -348,14 +521,14 @@ void ti2SubRouting(const virion::ti2::OscillatorTables& tables) {
  check(std::abs(spread(tableCenterTriangle,tableCenter)/spread(tableLeftTriangle,tableLeft)-weight)<1e-5,
        "The Classic sub follows OSC 1 balance alongside OSC 2 wavetable");
  constexpr auto split=FilterRouting::split;
- check(render(classic,hyperSaw,1.,level,square,128,true,split,0.)==
-       render(classic,hyperSaw,1.,0.,square,128,true,split,0.) &&
-       render(classic,hyperSaw,1.,level,square,128,true,split,1.)!=
-       render(classic,hyperSaw,1.,0.,square,128,true,split,1.),
+ check(render(classic,hyperSaw,1.,level,square,128,split,0.)==
+       render(classic,hyperSaw,1.,0.,square,128,split,0.) &&
+       render(classic,hyperSaw,1.,level,square,128,split,1.)!=
+       render(classic,hyperSaw,1.,0.,square,128,split,1.),
        "Split sends OSC 2's embedded sub to Filter 2");
  constexpr auto serial=FilterRouting::serial;
  for(const int8_t depth:{-12,12}) {
-  const auto modulated=render(classic,hyperSaw,1.,level,square,37,true,serial,0.,depth);
+  const auto modulated=render(classic,hyperSaw,1.,level,square,37,serial,0.,depth);
   const auto manual=render(classic,hyperSaw,1.,double(64-depth)/127.,square);
   check(modulated==manual,"Sub matrix amount uses original raw level steps on OSC 2 HyperSaw");
  }
@@ -472,6 +645,9 @@ int main(int argc,char** argv){
  try{shortPhase.process(phaseOutput,phaseInput,0x258c0,0,1,1,shortNoise,64);}catch(const std::invalid_argument&){badFrames=true;}
  check(badFrames&&shortPhase.phase==savedPhase,"oversized phase vectors fail before modifying state");
  auto library=waves();check(library.valid(),"synthetic two-frame original wave is valid");
+ wavetableAdmission();
+ hyperSawResourceAdmission(oscillators());
+ classicAtlasAdmission(oscillators());
  classicAuxiliaryMixer(oscillators());
  ti2SubRouting(oscillators());
  hyperSyncControls(oscillators());
@@ -600,12 +776,13 @@ int main(int argc,char** argv){
  bp.wavetableIds={1,1,0};check(boot.setPatch(bp),"previous held identity returns");boot.render(al.data(),ar.data(),64);warmEnergy=0;for(unsigned j=0;j<64;++j)warmEnergy+=al[j]*al[j];check(warmEnergy>0,"returning warm identity is immediate");
  auto h1Owner=std::make_unique<Engine>();auto& h1=*h1Owner;auto h2Owner=std::make_unique<Engine>();auto& h2=*h2Owner;auto plainOwner=std::make_unique<Engine>();auto& plain=*plainOwner;check(h1.setTI2OscillatorTables(resource)&&h2.setTI2OscillatorTables(resource),"HyperSaw tables copied on setup");resource.impulse.fill(0);
  Patch h;h.ti2HyperSaw={true,true,false};h.hyperDensity={127,127,0};h.hyperSpread={64,64,0};h.amplitude={0,0,1,.02};h.gain=.1;
- check(h1.setPatch(h)&&h2.setPatch(h)&&plain.setPatch(h),"HyperSaw flags configure");h1.prepare(48000);h2.prepare(48000);plain.prepare(48000);h1.noteOn(69,100);h2.noteOn(69,100);plain.noteOn(69,100);
+ auto saw=h;saw.ti2HyperSaw={};
+ check(h1.setPatch(h)&&h2.setPatch(h)&&plain.setPatch(saw),"HyperSaw and plain Saw fixtures configure");h1.prepare(48000);h2.prepare(48000);plain.prepare(48000);h1.noteOn(69,100);h2.noteOn(69,100);plain.noteOn(69,100);
  check(!h1.setTI2OscillatorTables(resource),"oscillator resources cannot change while voices sound");
  allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
  h1.render(al.data(),ar.data(),al.size());for(unsigned j=0;j<bl.size();){auto n=std::min<std::size_t>(37,bl.size()-j);h2.render(bl.data()+j,br.data()+j,n);j+=unsigned(n);}
  allocation_probe::trackAllocations=false;check(!allocation_probe::allocations,"native HyperSaw audio allocates nothing");check(al==bl&&ar==br,"HyperSaw resource ownership and block independence");
- plain.render(bl.data(),br.data(),bl.size());check(al!=bl,"native HyperSaw reaches audio instead of the earlier saw fallback");
+ plain.render(bl.data(),br.data(),bl.size());check(al!=bl,"Original HyperSaw and plain Saw produce different audio");
  energy=0;for(auto v:al){check(std::isfinite(v),"finite HyperSaw audio");energy+=v*v;}check(energy>.01,"native impulses/integrator drive audible engine");
  h.hyperSync={0,64,0};h2.panic();check(h2.setPatch(h),"native CrossSync control binds");h2.prepare(48000);h2.noteOn(69,100);h2.render(bl.data(),br.data(),bl.size());
  check(al!=bl,"cross-sync changes audible native HyperSaw output");

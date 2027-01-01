@@ -160,17 +160,46 @@ inline bool usesTIMatrix(const Patch& patch) noexcept {
         (patch.matrixMode==MatrixMode::automatic && patch.tiModulation.enabled);
 }
 
-inline bool ti2WavetableOscillator(const Patch& patch,unsigned source) noexcept {
-    return (source==0?patch.oscillator1:patch.oscillator2)==Waveform::wavetable &&
-        (patch.ti2PitchControls || patch.ti2WavePhase || patch.ti2WavePWM[source] || patch.ti2GrainMode[source]);
+inline bool independentOscillator3(const Patch& patch) noexcept {
+    return patch.oscillator3Routing==Oscillator3Routing::classic || patch.oscillator3Routing==Oscillator3Routing::legacy;
+}
+
+inline bool hyperSaw1ReceivesCommonSync(const Patch& patch) noexcept {
+    return patch.oscillatorSync && patch.ti2HyperSaw[0] && patch.oscillator1==Waveform::saw;
+}
+
+inline constexpr bool ti2WaveFmDestination(unsigned id) noexcept {return id==16 || id==18 || id==53;}
+inline constexpr bool ti2WaveFmSoftDestination(unsigned id) noexcept {return id==39 || id==65;}
+
+inline bool usesTI2WaveFm(const Patch& patch) noexcept {
+    if(patch.fmMode!=FmMode::off || hyperSaw1ReceivesCommonSync(patch))return false;
+    const auto& ti=patch.tiModulation;
+    if(patch.ti2WaveFmAmount || ti.filterFmDepth || ti.velocityFmDepth)return true;
+    if(ti.enabled && (ti.lfo2Depths[1] ||
+       std::any_of(ti.softDestinations.begin(),ti.softDestinations.end(),ti2WaveFmSoftDestination) ||
+       ti2WaveFmDestination(ti.lfos[0].destination) || ti2WaveFmDestination(ti.lfos[1].destination)))
+        return true;
+    return usesTIMatrix(patch) && std::any_of(ti.slots.begin(),ti.slots.end(),[](const TIMatrixSlot& slot) {
+        return slot.source &&
+            std::any_of(slot.destinations.begin(),slot.destinations.end(),ti2WaveFmDestination);
+    });
+}
+
+inline bool ti2WavetableOscillator(const Patch& patch,unsigned source,unsigned sourceMask=0) noexcept {
+    const std::array<Waveform,3> waves{{patch.oscillator1,patch.oscillator2,patch.oscillator3}};
+    if(source>=waves.size() || (source==2 && patch.oscillator3Routing!=Oscillator3Routing::legacy) ||
+       waves[source]!=Waveform::wavetable)
+        return false;
+    // Older imported programs can retain these controls without the newer
+    // global phase flag. The host mask covers explicitly selected native modes.
+    return (sourceMask&(1u<<source)) || patch.ti2OriginalParameters.present ||
+        patch.ti2PitchControls || patch.ti2WavePhase || patch.ti2WaveBootstrap ||
+        patch.ti2WavePWM[source] || patch.ti2GrainMode[source]>=4 ||
+        (source==1 && usesTI2WaveFm(patch));
 }
 
 inline bool oscillator2AcceptsHardSync(const Patch& patch) noexcept {
     return !(patch.oscillator2==Waveform::saw && patch.ti2HyperSaw[1]) && !ti2WavetableOscillator(patch,1);
-}
-
-inline bool independentOscillator3(const Patch& patch) noexcept {
-    return patch.oscillator3Routing==Oscillator3Routing::classic || patch.oscillator3Routing==Oscillator3Routing::legacy;
 }
 
 inline bool oscillator3LevelInUse(const Patch& patch) noexcept {
@@ -238,10 +267,6 @@ inline EffectsSettings sanitized(EffectsSettings fx) {
 #undef VIRION_SANITIZE_FX
     return fx;
 }
-inline bool hyperSaw1ReceivesCommonSync(const Patch& patch) noexcept {
-    return patch.oscillatorSync && patch.ti2HyperSaw[0] && patch.oscillator1==Waveform::saw;
-}
-
 inline unsigned commonOscillatorFmAmount(const Patch& patch) noexcept {
     if(patch.oscillator2==Waveform::wavetable)return patch.ti2WaveFmAmount;
     if(patch.oscillator2==Waveform::saw && patch.ti2HyperSaw[1])return patch.hyperSync[1];

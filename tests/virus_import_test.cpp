@@ -726,12 +726,12 @@ int main() {
         probe.parameters[188]=64;probe.parameters[91]=static_cast<std::uint8_t>(anchor.first);
         const auto converted=importVirusSingle(probe);
         check(converted.patch.amplitudeVelocityAmount==0,"center amp-velocity depth disables velocity loudness response");
-        // This table calibrates the legacy volume carrier, not the recovered
-        // envelope. Choose that isolated fixture explicitly instead of relying
-        // on a missing-resource fallback from authored native mode.
+        // These measured volume anchors use the portable sine and envelope
+        // carriers. Select that calibration domain explicitly.
         auto calibrationPatch=converted.patch;
         calibrationPatch.ti2Amplitude=calibrationPatch.ti2FilterEnvelope=false;
         calibrationPatch.ti2AmplitudeVelocity=false;
+        calibrationPatch.ti2ClassicSourceGain=false;
         double first=0;
         for(int velocity:{64,100,127}) {
             Engine synth;check(synth.setPatch(calibrationPatch),"legacy volume calibration probe loads");synth.prepare(48000);synth.noteOn(69,velocity);
@@ -847,6 +847,36 @@ int main() {
     envelopeTables.attack.fill(16384);envelopeTables.decay.fill(8192);
     for(unsigned i=0;i<33;++i)envelopeTables.sustain[i]=std::int32_t(i*200000);
     check(engine.setTI2EnvelopeTables(envelopeTables),"synthetic native envelope resources install for bank integration");
+
+    auto nativeWave=source();nativeWave.parameterCount=512;nativeWave.parameters[0]=12;nativeWave.parameters[286]=2;
+    const auto wavePatch=importVirusSingle(nativeWave).patch;
+    check(engine.ti2WaveResourceStatus(wavePatch)==ti2::WaveResourceStatus::oscillatorTables && !engine.setPatch(wavePatch),
+          "The sampled table library cannot satisfy the imported TI2 waveform");
+
+    ti2::WaveLibrary decoded;
+    decoded.indexSharpness.fill(32768);
+    ti2::WaveTable cycle;cycle.frames=1;cycle.bands.push_back({0x7fffff,32,32,false});
+    for(unsigned i=0;i<=sine.size();++i)cycle.samples.push_back(int32_t(std::lround(sine[i%sine.size()]*0x400000)));
+    decoded.waves.fill(cycle);
+    ti2::OscillatorTables oscillators;oscillators.rateOffset=0x18b4ec;
+    oscillators.hasSubMix=oscillators.hasClassic=oscillators.hasPitchWarp=oscillators.hasGrain=oscillators.hasMix=true;
+    oscillators.mixProfile={0x600000,0x600000,-0x200000,0x600000,-0x600000,0x200000};
+    oscillators.grainProfile={-0x220000,-0x40000,0x80000,0x300000};
+    for(unsigned i=0;i<129;++i)oscillators.grainWindow[i]=int32_t(std::min(8388607u,std::min(i,128-i)*131072u));
+    for(unsigned i=0;i<65;++i)
+        oscillators.exponential[i]=int32_t(std::min(8388607.0,std::round(std::exp2(double(i)/64-1)*8388608.0)));
+    oscillators.distribution.fill(0x400000);
+    for(unsigned i=19;i<28;++i)oscillators.distribution[i]=0x7fffff;
+    for(unsigned i=0;i<13;++i)oscillators.pitchWarp[i]=int32_t(i*65536u);
+    for(unsigned i=0;i<5;++i)oscillators.density[i]=int32_t(std::min(8388607u,i*2097152u));
+    for(unsigned i=0;i<33;++i)
+        oscillators.spread[i]=oscillators.subMix[i]=oscillators.pairedGain[i]=int32_t(std::min(8388607u,i*262144u));
+    std::fill_n(oscillators.impulse.begin(),128,0x7fffff);
+    oscillators.classicSamples={-4194304,0,4194304,0,-4194304,0};
+    oscillators.classic.fill({32,32});
+    check(engine.setTI2Waves(decoded)&&engine.setTI2OscillatorTables(oscillators),
+          "Synthetic decoded waves and oscillator kernels install for bank integration");
+
     constexpr std::array<unsigned,6> matrixSources{{192,195,200,231,234,237}};
     constexpr std::array<std::array<unsigned,3>,6> matrixTargets{{
         {{193,346,348}},{{196,198,350}},{{201,203,205}},

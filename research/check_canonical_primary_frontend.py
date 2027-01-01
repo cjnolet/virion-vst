@@ -16,6 +16,7 @@ def main():
     for name in ('firmware', 'original-source', 'original-build', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--ubsan', action='store_true')
+    parser.add_argument('--advanced', action='store_true', help='Compare advanced descriptors and the ordinary P430 output of mixed pairs')
     args = parser.parse_args()
     if args.output.exists():
         raise RuntimeError('Use a fresh receipt')
@@ -25,8 +26,9 @@ def main():
               root / 'tests/ti2_canonical_primary_frontend_test.cpp', Path(__file__).resolve(),
               root / 'research/extract_effect_presets.py']
     before = {str(p.relative_to(root)): sha256(p) for p in frozen}
-    report = dict(scope='P72F canonical-memory frontend joined with the canonical P430 word vector; original P72F/P430 comparison, normal renderer activation remains separate',
-                  source_sha256=before, runs=[], ubsan=args.ubsan)
+    scope = ('P72F live descriptor publication for mixed and dual advanced sources plus mixed P430 vectors' if args.advanced
+             else 'P72F canonical-memory frontend and continued P430 word vector')
+    report = dict(scope=scope, source_sha256=before, runs=[], ubsan=args.ubsan)
     try:
         with audio_workspace() as scratch:
             from extract_effect_presets import extract
@@ -57,7 +59,7 @@ def main():
                                     '-isystem', cpu, '-isystem', cpu / 'asmjit/src',
                                     root / 'comparison/reference/canonical_primary_frontend_check.cpp',
                                     *libraries, '-lpthread', '-o', original]),
-                ('original', [original, seed]),
+                ('original', [original, seed, *(['advanced'] if args.advanced else [])]),
                 ('native-build', ['c++', *flags, root / 'tests/ti2_canonical_primary_frontend_test.cpp',
                                   root / 'tests/allocation_probe.cpp', '-o', native]),
                 ('native', [native])]

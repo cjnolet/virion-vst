@@ -1,5 +1,5 @@
 #pragma once
-#include "ti2_primary_control_frontend.hpp"
+#include "ti2_primary_control_state.hpp"
 #include <dsp_lab/runtime_fixed_interpolation.hpp>
 
 namespace virion::ti2::advanced_control {
