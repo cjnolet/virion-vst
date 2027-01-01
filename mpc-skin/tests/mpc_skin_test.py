@@ -1408,7 +1408,6 @@ class MpcSkinTests(unittest.TestCase):
                           if row['key']==f'Parameter {cursor}'],
                          [[str(rank) for rank in range(1,cursor_steps+1)]])
         confirm=f'Parameter {byid["browser.confirm"]}'
-        soft_bank='PageIndex 1, 1'
         selection=f'Parameter {byid["visual.browserSelectionRow"]}'
         list_gates=[f'IndexedEnabling/0/2/{search}']
         self.assertEqual(self.params[byid['browser.count']]['max'],32767)
@@ -1431,8 +1430,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(select_definition['componentsData'][0]['componentData']['data']['text'],'Select')
         self.assertEqual(
             [(action['onAction'],action['handler'],action['handleName']) for action in select_definition['actions']],
-            [('Mouse Down','Q-Link',soft_bank),('Mouse Down','Toggle Switch',confirm),
-             ('Enter Pressed','Q-Link',soft_bank),('Enter Pressed','Toggle Switch',confirm)])
+            [('Mouse Down','Toggle Switch',confirm),('Enter Pressed','Toggle Switch',confirm)])
         self.assertEqual(gates(select_button),list_gates+[f'NonZero/{count}'])
         self.assertEqual(gates(nodes['Preset scroll instructions']),gates(select_button))
         self.assertEqual(nodes['Preset scroll instructions']['componentData']['data']['text'],
@@ -1499,9 +1497,8 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(
                 [(action['onAction'],action['handler'],action['handleName']) for action in actions],
                 [('Mouse Down','Toggle Switch',f'Parameter {byid[f"browser.select.{row}"]}'),
-                 ('Double Click','Q-Link',soft_bank),
                  ('Double Click','Toggle Switch',f'Parameter {byid[f"browser.load.{row}"]}'),
-                 ('Enter Pressed','Q-Link',soft_bank),('Enter Pressed','Toggle Switch',confirm)])
+                 ('Enter Pressed','Toggle Switch',confirm)])
 
         keyboard=self.defs['PresetSearchKeyboard']['componentsData']
         keys=[node for node in keyboard if node['componentData']['name'].startswith('Search key ')]
@@ -1630,8 +1627,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertLess(category_left+category_width,int(arrow['bounds']['bounds'].split()[0]))
         self.assertEqual(
             [(action['onAction'],action['handler'],action['handleName']) for action in card['actions']],
-            [('Mouse Down','Q-Link',soft_bank),('Mouse Down','Toggle Switch',opened),
-             ('Enter Pressed','Q-Link',soft_bank),('Enter Pressed','Toggle Switch',confirm)])
+            [('Mouse Down','Toggle Switch',opened),('Enter Pressed','Toggle Switch',confirm)])
 
         for name,command in (('Previous preset',1),('Next preset',2)):
             button=main[name]
@@ -1639,13 +1635,12 @@ class MpcSkinTests(unittest.TestCase):
             identity='browser.previous' if command==1 else 'browser.next'
             step=f'Parameter {byid[identity]}'
             self.assertTrue(self.params[byid[identity]]['readonly'])
-            self.assertEqual(button['handle remapping']['map'],data_binding('ui.qlink.8'))
+            self.assertEqual(button['handle remapping']['map'],data_binding(identity))
             self.assertEqual([child['componentData']['type'] for child in definition['componentsData']],['Focus'])
             self.assertEqual([definition['backgroundData'][state]['image'] for state in ('focussed','unfocussed')],
                              [f'preset-step-{command}.png']*2)
             self.assertEqual([(action['onAction'],action['handler'],action['handleName']) for action in definition['actions']],
-                             [('Mouse Down','Q-Link',soft_bank),('Mouse Down','Toggle Switch',step),
-                              ('Enter Pressed','Q-Link',soft_bank),('Enter Pressed','Toggle Switch',step)])
+                             [('Mouse Down','Toggle Switch',step),('Enter Pressed','Toggle Switch',step)])
             self.assertNotIn(command,key_codes.values())
             bx,by,bw,bh=map(int,button['bounds']['bounds'].split())
             self.assertEqual(by+bh/2,y+height/2)
@@ -4804,7 +4799,7 @@ class MpcSkinTests(unittest.TestCase):
             for component,event,command in confirmations:
                 actions=[(action['handler'],action['handleName'])
                          for action in projected_defs[component]['actions'] if action['onAction']==event]
-                self.assertEqual(actions,[('Q-Link','PageIndex 1, 1'),('Toggle Switch',physical[command])],
+                self.assertEqual(actions,[('Toggle Switch',physical[command])],
                                  (component,event))
             for slot in range(1,4):
                 screen=main['Q-Links'][f'Q-Link {slot}']

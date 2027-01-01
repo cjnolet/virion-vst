@@ -20086,22 +20086,8 @@
               {
                 "version": 1,
                 "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
                 "handler": "Toggle Switch",
                 "handleName": "Parameter 1263",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
                 "additionalData": ""
               },
               {
@@ -20450,22 +20436,8 @@
               {
                 "version": 1,
                 "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
                 "handler": "Toggle Switch",
                 "handleName": "Parameter 981",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
                 "additionalData": ""
               },
               {
@@ -20530,22 +20502,8 @@
               {
                 "version": 1,
                 "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
                 "handler": "Toggle Switch",
                 "handleName": "Parameter 982",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
                 "additionalData": ""
               },
               {
@@ -20754,22 +20712,8 @@
               {
                 "version": 1,
                 "onAction": "Double Click",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
                 "handler": "Toggle Switch",
                 "handleName": "Parameter 983",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
                 "additionalData": ""
               },
               {
@@ -21065,22 +21009,8 @@
               {
                 "version": 1,
                 "onAction": "Double Click",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
                 "handler": "Toggle Switch",
                 "handleName": "Parameter 984",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
                 "additionalData": ""
               },
               {
@@ -21376,22 +21306,8 @@
               {
                 "version": 1,
                 "onAction": "Double Click",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
                 "handler": "Toggle Switch",
                 "handleName": "Parameter 985",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
                 "additionalData": ""
               },
               {
@@ -21687,22 +21603,8 @@
               {
                 "version": 1,
                 "onAction": "Double Click",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
                 "handler": "Toggle Switch",
                 "handleName": "Parameter 986",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
                 "additionalData": ""
               },
               {
@@ -21998,22 +21900,8 @@
               {
                 "version": 1,
                 "onAction": "Double Click",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
                 "handler": "Toggle Switch",
                 "handleName": "Parameter 987",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
                 "additionalData": ""
               },
               {
@@ -22309,22 +22197,8 @@
               {
                 "version": 1,
                 "onAction": "Double Click",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
                 "handler": "Toggle Switch",
                 "handleName": "Parameter 988",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
                 "additionalData": ""
               },
               {
@@ -22620,22 +22494,8 @@
               {
                 "version": 1,
                 "onAction": "Double Click",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
                 "handler": "Toggle Switch",
                 "handleName": "Parameter 989",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
                 "additionalData": ""
               },
               {
@@ -22924,22 +22784,8 @@
               {
                 "version": 1,
                 "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
                 "handler": "Toggle Switch",
                 "handleName": "Parameter 1221",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Q-Link",
-                "handleName": "PageIndex 1, 1",
                 "additionalData": ""
               },
               {
@@ -361351,7 +361197,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 2576"
+                    "value": "Parameter 981"
                   }
                 ]
               },
@@ -361380,7 +361226,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 2576"
+                    "value": "Parameter 982"
                   }
                 ]
               },
