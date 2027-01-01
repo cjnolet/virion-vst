@@ -236,6 +236,15 @@ records exact original comparisons, sanitizer contracts and native/SDK checks.
 These owners do not activate ordinary canonical streaming; the remaining
 global-producer calls, Hard4, Tape Delay and end-to-end qualification stay open.
 
+The [selected-program global control call](ti2-native-global-programs.md) and
+[physical pending-release service](ti2-native-pending-release.md) now also have
+complete native CPU owners with actual context/queue/work state. Their exact
+comparisons include real program swaps and a full55-slot pending-release pool.
+The [current-main integration receipt](../validation/ti2-native-runtime-owner-current-main.json)
+records the combined oscillator-admission/native-owner build and SDK checks.
+Program iteration/arpeggiation, reset/state service, descriptor input mixing
+and the complete ordinary runtime still require integration.
+
 ## Subsequent native MIDI-router work
 
 The [canonical queued MIDI router](ti2-canonical-midi-router.md) now has a

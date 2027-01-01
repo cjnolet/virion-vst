@@ -1,0 +1,119 @@
+{
+  "scope": "Current-main integration of native governor/control/input, selected-program control and physical pending-release owners. Canonical interfaces and wrapper compatibility; engine-wide fallback removal remains incomplete.",
+  "base_commit": "ad829f9b",
+  "merged_public_main": "19b88c89",
+  "native_suite": {
+    "compiler_invocations": 295,
+    "all_tests_passed": true,
+    "private_receipt_sha256": "01490f802169cefa4d8ee7fc69c60b36e0595ad78dde3a2f1d1f6c42abd973e2",
+    "existing_compiled_headers_and_tests_byte_unchanged": true,
+    "additive_standalone_tests": [
+      "tests/ti2_canonical_global_programs_test.cpp",
+      "tests/ti2_canonical_pending_release_test.cpp"
+    ],
+    "additive_headers": [
+      "include/virion/ti2_canonical_global_programs.hpp",
+      "include/virion/ti2_canonical_pending_release.hpp"
+    ],
+    "additive_test_qualification": "Both new target sources compiled/run under O2 and ASan/UBSan with exact original comparisons after the full295-target gate; Makefile only appends those two sources.",
+    "current_makefile_sha256": "c20f0825f207efed770d31d5639b70719eddeb42a9c909feabb58daed3528e9c"
+  },
+  "current_main_original_requalification": [
+    {
+      "private_receipt": "governor-17-current-main-o2.json",
+      "private_receipt_sha256": "dabdbf1822814625b38ba7091d8a0d0d541c80c3be953dc7f9365671c2ccb7a7",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 1184,
+        "busyPrefixEdges": 8,
+        "visits": 1480,
+        "checks": 1551932440,
+        "delayed": 287,
+        "stealCalls": 482,
+        "selectedSteals": 96,
+        "retired": 48,
+        "loads": 479,
+        "qualityRequests": 474,
+        "utilityCalls": 296,
+        "maximumWrites": 70,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_source_and_archives_verified_before_and_after": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "control-service-09-current-main-o2.json",
+      "private_receipt_sha256": "50c9cbe890f936bff85e3026cf742cd31e62ad59ca07207c210bf7e646161ae3",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 736,
+        "realReceiverScenes": 224,
+        "snapshotReplayScenes": 96,
+        "retainedVisits": 2944,
+        "callbacks": 15180,
+        "completed": 3971,
+        "checks": 3087087232,
+        "maximumWrites": 546,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_source_and_archives_verified_before_and_after": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "global-input-07-current-main-o2.json",
+      "private_receipt_sha256": "98f86c7cb7aefa5640984348d4fd85b98ade2cf26fd15301ada0678c04c29c5f",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 256,
+        "retainedVisits": 1024,
+        "filtered": 240,
+        "attenuated": 316,
+        "scratch": 256,
+        "checks": 1073769472,
+        "maximumWrites": 516,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_source_and_archives_verified_before_and_after": true,
+      "scratch_removed": true
+    }
+  ],
+  "actual_sdk": {
+    "private_receipt_sha256": "b3646be3985a8ad595b99c824abe137c8a96f968d19d22af4cf457bba48c8a29",
+    "passed": 19,
+    "warnings": 0,
+    "failures": 0,
+    "profile_header": "VIRION_MPC_PARAMETERS_3 6522 2090",
+    "restored_parameters": 2090,
+    "saved_state_byte_identical": true,
+    "binary_sha256": "26f61aa8208f5194173f1267c7da3b56d4ac39a4be39288732a6120c6a55f169",
+    "source_stable": true,
+    "resource_manifest_unchanged": true,
+    "pillow_version": "13.0.0",
+    "hardware_qualified": false,
+    "cpu_claim": false
+  },
+  "cleanup": {
+    "disposable_workspaces_binaries_audio_objects_snapshots_removed": true,
+    "build_link_removed": true,
+    "superseded_prototype_sources_removed_cumulative": 20,
+    "private_originals_preserved": true,
+    "active_dependency_environment_retained": true
+  },
+  "complete_fallback_removal": false,
+  "ordinary_canonical_streaming_active": false,
+  "known_remaining": [
+    "Hard4 physical-template runtime ownership",
+    "Tape Delay shared heap/RNG/clock ownership",
+    "Complete global producer, arpeggiator and ordinary canonical startup/MIDI/source/voice/FX scheduling",
+    "Remaining normal-source/filter/FX approximations and end-to-end preset/wrapper/rate/hardware qualification"
+  ]
+}

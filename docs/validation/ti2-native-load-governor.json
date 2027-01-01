@@ -80,5 +80,34 @@
     "superseded_prototypes_removed": true,
     "private_originals_preserved": true,
     "dependency_environment": "Retained while main-loop recovery continues"
+  },
+  "current_main_integration": {
+    "base_commit": "ad829f9b",
+    "optimized_reference": {
+      "private_receipt": "governor-17-current-main-o2.json",
+      "private_receipt_sha256": "dabdbf1822814625b38ba7091d8a0d0d541c80c3be953dc7f9365671c2ccb7a7",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 1184,
+        "busyPrefixEdges": 8,
+        "visits": 1480,
+        "checks": 1551932440,
+        "delayed": 287,
+        "stealCalls": 482,
+        "selectedSteals": 96,
+        "retired": 48,
+        "loads": 479,
+        "qualityRequests": 474,
+        "utilityCalls": 296,
+        "maximumWrites": 70,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_source_and_archives_verified_before_and_after": true,
+      "scratch_removed": true
+    },
+    "engine_sha256": "b858ae862dcfba5fa13331285da69a0afa59d8657c781fe7433fb2413fae1368"
   }
 }

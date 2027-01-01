@@ -61,3 +61,8 @@ these failures and promotion deltas; completed disposable workspaces are removed
 Hard4, Tape Delay and complete ordinary canonical startup/scheduling remain
 open. This governor supplies one required shared runtime owner; it does not
 complete the engine-wide fallback-removal request.
+
+The subsequent [current-main integration](../validation/ti2-native-runtime-owner-current-main.json)
+preserves the newer native oscillator admission and UI changes. The governor's
+optimized original comparison and full native/actual SDK checks pass on those
+merged sources too. Historical sanitizer/source receipts remain separate.

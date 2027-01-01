@@ -69,5 +69,29 @@
     "superseded_prototypes_removed": true,
     "private_originals_preserved": true,
     "dependency_environment": "Retained while main-loop recovery continues"
+  },
+  "current_main_integration": {
+    "base_commit": "ad829f9b",
+    "optimized_reference": {
+      "private_receipt": "control-service-09-current-main-o2.json",
+      "private_receipt_sha256": "50c9cbe890f936bff85e3026cf742cd31e62ad59ca07207c210bf7e646161ae3",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 736,
+        "realReceiverScenes": 224,
+        "snapshotReplayScenes": 96,
+        "retainedVisits": 2944,
+        "callbacks": 15180,
+        "completed": 3971,
+        "checks": 3087087232,
+        "maximumWrites": 546,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_source_and_archives_verified_before_and_after": true,
+      "scratch_removed": true
+    }
   }
 }

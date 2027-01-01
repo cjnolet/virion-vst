@@ -71,5 +71,28 @@
     "receipt_sha256": "ab6e11a04707a994eb24e0dc517e63885b9f7c87e37911fc95f8da3ee70754d4",
     "correction_sha256": "3856775dead970af0c458e9eeb120eb6a6f8af91432cb4483ac9f89a5c2ee8ee",
     "native_arithmetic_changed": false
+  },
+  "current_main_integration": {
+    "base_commit": "ad829f9b",
+    "optimized_reference": {
+      "private_receipt": "global-input-07-current-main-o2.json",
+      "private_receipt_sha256": "98f86c7cb7aefa5640984348d4fd85b98ade2cf26fd15301ada0678c04c29c5f",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 256,
+        "retainedVisits": 1024,
+        "filtered": 240,
+        "attenuated": 316,
+        "scratch": 256,
+        "checks": 1073769472,
+        "maximumWrites": 516,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_source_and_archives_verified_before_and_after": true,
+      "scratch_removed": true
+    }
   }
 }
