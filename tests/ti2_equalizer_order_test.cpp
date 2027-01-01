@@ -13,6 +13,7 @@ int main() {
   ExtendedEffects eq;eq.prepare(rate);eq.setTIEqualizerProfile(imported);
   std::array<ti2::OutputHighpass,2> actualHP{},expectedHP{};
   EffectsSettings s;s.expanded=false;s.distortionMix=s.chorusMix=s.delayMix=s.reverbMix=0;
+  s.distortionEnabled=false; // Isolated EQ/HP order; exclude native Light's real dry gain.
   s.eqEnabled=true;s.eqLowGainDb=3.;s.eqHighGainDb=-4.;s.eqMidGainDb=12.;
   s.eqMidFrequencyHz=900.;s.eqMidQ=1.5;
   auto configure=[&] {

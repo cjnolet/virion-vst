@@ -106,15 +106,21 @@ Engine rate. Extract it with
 `research/extract_distortion_legacy_common_resource.py`, supplying the same
 qualified original48kHz context. The CLI and MPC builder accept
 `--ti2-distortion-legacy-common FILE`; both wrappers load that Content filename.
-This bundle does not enable the still-mutable Wave Shaper or primary curves.
+This bundle does not provide the Wave Shaper sine owner or primary curves.
 See the [Digital/Rectifier contract](research/ti2-native-digital-rectifier-playback.md).
 
-Soft and Medium require `ti2-distortion-primary.bin` at a48kHz Engine rate.
-Extract the complete immutable neighborhoods with
+Light, Soft and Medium use `ti2-distortion-primary.bin` at a48kHz Engine rate.
+Extract the complete Soft/Medium neighborhoods with
 `research/extract_distortion_primary_resource.py`. The CLI and MPC builder
 accept `--ti2-distortion-primary FILE`; both wrappers load that Content filename.
-Light and Hard remain separate recovery work. See the
-[Soft/Medium contract](research/ti2-native-soft-medium-playback.md).
+Light requires version2, built with `--include-light --context FILE` using the
+qualified read-only observation protocol and the actual native startup owner.
+Version1 remains compatible with Soft/Medium and Wave Shaper graph controls.
+Fresh resource-free Light/Soft/Medium at Mix0 can execute the exact native dry
+gain endpoint, provided no possible Mix receiver is present. A wet request
+requires the actual resources; no alternate transfer is selected. Hard remains
+separate recovery work. See the [Light contract](research/ti2-native-light-playback.md)
+and [Soft/Medium contract](research/ti2-native-soft-medium-playback.md).
 
 Wave Shaper requires the existing `ti2-filter.tables` shaper/Drive/gain owner
 (version5 or later) and `ti2-distortion-primary.bin` graph controls at a48kHz

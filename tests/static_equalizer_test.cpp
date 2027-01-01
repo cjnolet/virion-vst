@@ -15,6 +15,8 @@ void check(bool value,const char* message) {
 }
 EffectsSettings dry() {
     EffectsSettings s;
+    // Isolate EQ bypass/identity; Light Mix0 now runs a native dry gain stage.
+    s.distortionEnabled=false;
     s.chorusMix=s.delayMix=s.reverbMix=s.distortionMix=0;
     return s;
 }
@@ -198,7 +200,7 @@ void lifecycle() {
 void reducerOrder() {
     const auto tables=distortion_native_fixture::legacyRateTables();
     Effects subject;subject.prepare(48000);check(subject.setTI2LegacyReducerTables(&tables),"native reducer resource binds");
-    auto s=dry();s.distortionType=9;s.distortionMix=.5;s.eqLowGainDb=12;
+    auto s=dry();s.distortionEnabled=true;s.distortionType=9;s.distortionMix=.5;s.eqLowGainDb=12;
     subject.setSettings(s,120,true,true);
     ti2::distortion_rate_word::LegacyRuntime reducer;reducer.prepare(48000);
     check(reducer.setTables(&tables),"independent native reducer binds");reducer.setBase(s,false);
@@ -219,7 +221,7 @@ void neutralReducerAssignment() {
     Effects routed,plain,eqOnly;
     routed.prepare(48000);plain.prepare(48000);eqOnly.prepare(48000);
     check(routed.setTI2LegacyReducerTables(&tables)&&plain.setTI2LegacyReducerTables(&tables),"native reducer order resources bind");
-    auto s=dry();s.distortionType=9;s.distortionMix=1.;s.drive=1.+19.*96./127.;
+    auto s=dry();s.distortionEnabled=true;s.distortionType=9;s.distortionMix=1.;s.drive=1.+19.*96./127.;
     const auto module=Effects::tiLegacyModuleForMatrixDestination(117);
     routed.setTILegacyModules(module);routed.setSettings(s,120,true,true);plain.setSettings(s,120,true,true);
     auto eqSettings=s;eqSettings.distortionEnabled=false;eqSettings.distortionType=0;eqSettings.distortionMix=0.;

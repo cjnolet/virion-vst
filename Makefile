@@ -88,6 +88,7 @@ build/ti2_distortion_wave_stream-test build/ti2_distortion_wave_runtime-test: te
 build/ti2_distortion_wave_runtime-test: desktop/DesktopContent.hpp
 build/effects-test build/virus-import-test build/ti2-fallback-mix-consumer-test build/ti2-effect-wave-shaper-test: tests/ti2_distortion_wave_fixture.hpp
 build/effects-test build/virus-import-test build/ti2-fallback-mix-consumer-test: tests/ti2_distortion_primary_fixture.hpp
+build/features-test: tests/ti2_distortion_primary_fixture.hpp tests/ti2_distortion_native_fixture.hpp
 build/ti2_equalizer_runtime-test: tests/ti2_equalizer_fixture.hpp tests/ti2_distortion_common_fixture.hpp tests/ti2_distortion_legacy_rate_fixture.hpp tests/ti2_distortion_legacy_common_fixture.hpp
 build/ti2_distortion_spice_stream-test: tests/ti2_distortion_native_fixture.hpp
 build/ti2_distortion_spice_runtime-test: desktop/DesktopContent.hpp tests/ti2_distortion_native_fixture.hpp tests/ti2_distortion_spice_fixture.hpp

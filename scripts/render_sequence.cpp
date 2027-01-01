@@ -218,11 +218,11 @@ int main(int argc, char** argv) {
         }
         if(!primaryDistortionPath.empty()) {
             if(rate!=48000||!cli::distinct(primaryDistortionPath,argv[1]))
-                throw std::runtime_error("Native TI2 Soft/Mediums need 48 kHz and a distinct output path");
+                throw std::runtime_error("Native TI2 Light/Soft/Medium need 48 kHz and a distinct output path");
             std::ifstream file(primaryDistortionPath,std::ios::binary);
             const auto resource=virion::ti2::distortion_classic_word::loadPrimaryTables(file);
             if(!resource||!engine.setTI2PrimaryDistortionTables(&*resource))
-                throw std::runtime_error("Invalid native TI2 Soft/Medium resource");
+                throw std::runtime_error("Invalid native TI2 primary distortion resource (Light needs version2)");
         }
         if(!commonDistortionPath.empty()) {
             if(rate!=48000||!cli::distinct(commonDistortionPath,argv[1]))

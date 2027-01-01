@@ -13,6 +13,9 @@ using namespace virion;
 void check(bool ok,const char* message){if(!ok){std::cerr<<"FAIL: "<<message<<'\n';std::exit(1);}}
 EffectsSettings dry(bool expanded){
     EffectsSettings s;s.expanded=expanded;
+    // These generic legacy bypass/sleep controls use the remaining Hard4
+    // approximation. Native Light's Mix0 graph/ramping is qualified separately.
+    s.distortionType=4;
     s.chorusMix=s.delayMix=s.reverbMix=s.distortionMix=s.phaserMix=0;
     s.characterAmount=0;s.filterBankType=0;s.atomizerMode=0;
     return s;

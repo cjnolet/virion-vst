@@ -11,7 +11,8 @@ int main(){
       for(bool imported:{false,true})for(unsigned raw:{32u,64u,96u,112u,127u}) {
         Effects fx;fx.prepare(rate);
         if(selective)fx.setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(70));
-        EffectsSettings s;s.expanded=false;s.delayType=1;s.delayMode=18;
+        EffectsSettings s;s.distortionEnabled=false; // Isolate send/return algebra from native Light dry gain.
+        s.expanded=false;s.delayType=1;s.delayMode=18;
         s.delayMix=raw/127.;s.delayFeedback=0;s.chorusMix=s.reverbMix=s.distortionMix=0.;
         s.tapeLeftClock=4;s.tapeRightClock=3;
         fx.setSettings(s,120,true,imported);
@@ -45,7 +46,8 @@ int main(){
         Effects candidate,pureWet;
         candidate.prepare(48000);pureWet.prepare(48000);
         candidate.setTI2SendCurve(&t.sustain);
-        EffectsSettings s;s.expanded=false;s.chorusMix=s.distortionMix=s.reverbMix=0;
+        EffectsSettings s;s.distortionEnabled=false; // Isolate send/return algebra from native Light dry gain.
+        s.expanded=false;s.chorusMix=s.distortionMix=s.reverbMix=0;
         s.delayMode=1;s.delaySeconds=.001;s.delayFeedback=.45;
         s.delayMix=raw/127.;candidate.setSettings(s,120,true);
         s.delayMix=1;pureWet.setSettings(s,120,true);
@@ -67,7 +69,8 @@ int main(){
     }
     for(const auto family:{0,1,2}){
         Effects a,b;a.prepare(48000);b.prepare(48000);b.setTI2SendCurve(&t.sustain);
-        EffectsSettings s;s.expanded=false;s.delayType=family==1?3:0;
+        EffectsSettings s;s.distortionEnabled=false; // Isolate send/return algebra from native Light dry gain.
+        s.expanded=false;s.delayType=family==1?3:0;
         s.delayMode=family==0?2:1;s.delayMix=.7;s.delaySeconds=.001;
         if (family==2) {
             const auto delayModule=Effects::tiLegacyModuleForMatrixDestination(70);
@@ -90,7 +93,8 @@ int main(){
         candidate.setTI2SendCurve(&t.sustain);
         const auto module=selective?Effects::tiLegacyModuleForMatrixDestination(110):0u;
         candidate.setTILegacyModules(module);pureWet.setTILegacyModules(module);
-        EffectsSettings s;
+        EffectsSettings s;s.distortionEnabled=false; // Isolate send/return algebra from native Light dry gain.
+
         s.chorusMix=s.distortionMix=s.delayMix=0.;
         s.reverbMode=std::uint8_t(mode);
         s.reverbType=3;
@@ -152,7 +156,7 @@ int main(){
         Effects reference, candidate;
         reference.prepare(rate);
         candidate.prepare(rate);
-        EffectsSettings room;
+        EffectsSettings room;room.distortionEnabled=false; // Isolated predelay/send oracle.
         room.chorusMix=room.distortionMix=room.delayMix=0.;
         room.reverbMode=1;
         room.reverbMix=.625;
@@ -189,7 +193,8 @@ int main(){
     // histories through changes to the legacy send-curve resource.
     for(unsigned family=0;family<3;++family){
         Effects a,b;a.prepare(48000);b.prepare(48000);b.setTI2SendCurve(&t.sustain);
-        EffectsSettings s;s.expanded=true;s.chorusMix=0;s.distortionMix=0;
+        EffectsSettings s;s.distortionEnabled=false; // Isolate send/return algebra from native Light dry gain.
+        s.expanded=true;s.chorusMix=0;s.distortionMix=0;
         if(family==0){s.delayType=3;s.delayMix=.7;s.reverbMode=0;}
         else {s.delayMode=0;s.delayType=0;s.reverbMode=std::uint8_t(family+1);s.reverbMix=.6;}
         a.setSettings(s);b.setSettings(s);

@@ -123,6 +123,9 @@ public:
         return nativePrimaryDistortion_.supports(settings,researchModels_);
     }
     bool ti2PrimaryDistortionStarted()const noexcept{return nativePrimaryDistortion_.started();}
+    bool ti2PrimaryDryWithoutCurves(const EffectsSettings& settings)const noexcept{return nativePrimaryDistortion_.canRunDryWithoutCurves(settings);}
+    bool ti2PrimaryUsableTables(const EffectsSettings& settings)const noexcept{return nativePrimaryDistortion_.usableTables(settings,researchModels_);}
+    bool ti2PrimaryWetState()const noexcept{return nativePrimaryDistortion_.started()&&!nativePrimaryDistortion_.eliminatedWetBranch();}
     bool supportsTI2WaveShaperDistortion(const EffectsSettings& settings)const noexcept {
         return nativeWaveShaper_.supports(settings,researchModels_);
     }

@@ -295,9 +295,13 @@ void verifyTIEqualizerAfterCarrier() {
         stages.setTICarrierFilterBankProfile(true);
         stages.setTIEqualizerProfile(true);
         stages.setSettings(settings,120.);
+        ti2::distortion_classic_word::PrimaryRuntime nativeDry;
+        nativeDry.prepare(48000.);nativeDry.setBase(settings,false);
         for(unsigned i=0;i<2048;++i) {
             const Stereo input{.1*std::sin(2*pi*440*i/48000.),.05*std::cos(2*pi*550*i/48000.)};
-            const auto expected=stages.processTIEqualizer(stages.processTIFilterBank(input));
+            const auto distorted=nativeDry.process(stages.processTIFilterBank(input));
+            check(bool(distorted),"native dry distortion endpoint after carrier is available");
+            const auto expected=stages.processTIEqualizer(*distorted);
             const auto actual=full.process(input);
             check(actual.left==expected.left && actual.right==expected.right,
                   "original EQ receives the output of the Ring and Frequency Shifter inserts");

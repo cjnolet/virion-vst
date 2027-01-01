@@ -45,6 +45,7 @@ static void testSharedEffectModulation() {
     using Output=std::array<std::array<float,frames>,2>;
     Output reference{},candidate{},noWheel{};
     std::array<Stereo,frames> dry{},silent{};
+    std::array<double,frames> postGains{};
     std::array<Engine::BankEffectFrame,frames> inactive{},trace{};
     const Engine::BankEffectFrame* traces[]{inactive.data(),trace.data()};
     bool changed=false;
@@ -53,9 +54,12 @@ static void testSharedEffectModulation() {
         for (int span=0;span<8;++span) {
             direct->render(reference[0].data(),reference[1].data(),frames);
             unmodulated->render(noWheel[0].data(),noWheel[1].data(),frames);
-            secondary->renderVoiceBank(dry.data(),frames,trace.data());
-            bus->renderVoiceBank(silent.data(),frames,inactive.data());
-            bus->renderEffectsBus(dry.data(),candidate[0].data(),candidate[1].data(),frames,traces,2);
+            // Match the actual worker coordinator: native Light Mix0 owns a
+            // real insert before Patch Volume, including resource-free dry.
+            const bool defer=bus->effectsUseDeferredPatchVolume();
+            secondary->renderVoiceBank(dry.data(),frames,trace.data(),false,false,defer);
+            bus->renderVoiceBank(silent.data(),frames,inactive.data(),false,false,defer,postGains.data());
+            bus->renderEffectsBus(dry.data(),candidate[0].data(),candidate[1].data(),frames,traces,2,defer?postGains.data():nullptr);
             check(candidate==reference,"a note in the secondary bank drives the shared phaser at the original sample offsets");
             changed|=reference!=noWheel;
         }
@@ -119,14 +123,16 @@ static void testExternalArpeggiatorPCM() {
             for(auto* stream:{&reference,&candidate,&negative})
                 for(auto& channel:*stream)channel.resize(totalFrames);
             std::array<Stereo,maxSpan> dry{};
+            std::array<double,maxSpan> postGains{};
             std::uint64_t order=0,negativeOrder=0;
             const auto renderExternal=[&](Engine& engine,float* left,float* right,std::size_t frames,
                                           std::uint64_t& nextOrder,bool primePhase) {
                 std::size_t begin=0;bool phaseAdvanced=false;
                 const auto span=[&](std::size_t first,std::size_t count) {
                     if(!count)return;
-                    engine.renderVoiceBank(dry.data(),count,nullptr,true,phaseAdvanced);
-                    engine.renderEffectsBus(dry.data(),left+first,right+first,count);
+                    const bool defer=engine.effectsUseDeferredPatchVolume();
+                    engine.renderVoiceBank(dry.data(),count,nullptr,true,phaseAdvanced,defer,postGains.data());
+                    engine.renderEffectsBus(dry.data(),left+first,right+first,count,nullptr,0,defer?postGains.data():nullptr);
                 };
                 for(std::size_t frame=0;frame<frames;++frame)
                     engine.tickBankArpeggiator([&](bool on,int note,int velocity) {
