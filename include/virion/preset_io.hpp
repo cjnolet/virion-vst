@@ -1,6 +1,7 @@
 #pragma once
 #include "patch.hpp"
 #include "preset_defaults_v3.hpp"
+#include "ti2_envelope_parameters.hpp"
 #include <iomanip>
 #include <istream>
 #include <locale>
@@ -17,6 +18,7 @@
 namespace virion {
 namespace detail {
 inline constexpr std::size_t modMatrixFieldCount=ModMatrix{}.size()*(1+2*ModMatrixSlot{}.targets.size());
+inline constexpr std::array<const char*,2> modEnvelopeSlopeFields{{"modEnvelope0.slope","modEnvelope1.slope"}};
 template<class Visitor> void visitModulationMatrix(ModMatrix& matrix, const Visitor& visit) {
     for (std::size_t i = 0; i < matrix.size(); ++i) {
         const auto key = "matrix" + std::to_string(i);
@@ -137,6 +139,7 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
     for (std::size_t i = 0; i < 2; ++i) {
         const auto suffix = std::to_string(i);
         envelope("modEnvelope" + suffix, patch.modulationEnvelopes[i]);
+        visit(modEnvelopeSlopeFields[i],patch.modulationEnvelopeSlopes[i]);
         const auto prefix = "lfo" + suffix;
         auto& lfo = patch.lfos[i];
         visit(prefix + ".waveform", lfo.waveform); visit(prefix + ".rateHz", lfo.rateHz);
@@ -196,6 +199,8 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
     }
 }
 inline bool validDiscreteField(const std::string& name, double value) {
+    if(name==modEnvelopeSlopeFields[0] || name==modEnvelopeSlopeFields[1])
+        return value>=0 && value<=127 && value==std::floor(value);
     if(name=="ti2OriginalPresent")return value==0 || value==1;
     if(name.rfind("ti2OriginalRaw",0)==0)return value>=0 && value<=127 && value==std::floor(value);
     if(name=="ti2ControlSmoothMode")return value>=0 && value<=20 && value==std::floor(value);
@@ -324,6 +329,7 @@ inline const std::map<std::string,double>& sparsePresetDefaults() {
         values.emplace("tiModulation.shapeVelocity1",64);
         values.emplace("tiModulation.panoramaVelocity",64);
         values.emplace("tiModulation.unisonLfoPhase",64);
+        for(const char* key:modEnvelopeSlopeFields)values.emplace(key,64);
 #define VIRION_DEFAULT_EQ_BAND(type,name,value,low,high) values.emplace("effects." #name,value);
         VIRION_EQ_BAND_ENABLE_FIELDS(VIRION_DEFAULT_EQ_BAND)
 #undef VIRION_DEFAULT_EQ_BAND
@@ -350,6 +356,14 @@ inline const std::map<std::string,double>& sparsePresetDefaults() {
 }
 
 namespace detail {
+template<class Present> void reconcileModEnvelopeSlopes(Patch& patch,Present present) {
+    for(unsigned i=0;i<modEnvelopeSlopeFields.size();++i) {
+        const unsigned slope=patch.modulationEnvelopeSlopes[i];
+        ti2::setModulationEnvelopeSlope(patch,i,present(modEnvelopeSlopeFields[i]) ? slope :
+            patch.ti2OriginalParameters.read(ti2::modulationEnvelopeSlopeOrdinals[i]).value_or(slope));
+    }
+}
+
 inline bool writePreset(std::ostream& output, Patch patch, bool sparse) {
     if (static_cast<int>(patch.unison) < 1 || static_cast<int>(patch.unison) > 8) return false;
     bool discreteValid = true;
@@ -358,6 +372,7 @@ inline bool writePreset(std::ostream& output, Patch patch, bool sparse) {
     });
     if (!discreteValid) return false;
     patch = sanitized(patch, 192000.0);
+    reconcileModEnvelopeSlopes(patch,[](const char*){return true;});
     bool valid = true;
     detail::visitPatch(patch, [&valid](const auto&, auto& field) {
         auto copy = field; if (!detail::assign(copy, static_cast<double>(field))) valid = false;
@@ -417,6 +432,7 @@ inline bool readSparsePreset(std::istream& input, Patch& destination, std::strin
     });
     if(!valid || resolved!=overrides.size()-retired)return fail("Unknown field or invalid value");
     candidate.ti2FilterEnvelopeControls[3]=candidate.filterEnvelopeSlope;
+    reconcileModEnvelopeSlopes(candidate,[&](const char* key){return overrides.count(key)!=0;});
     destination=sanitized(candidate,192000.0);
     if(error)error->clear();
     return true;
@@ -594,7 +610,9 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
         if(!fields)expected-=4;
         else if(fields!=4)return fail("Incomplete classic key follow controls");
     }
+    for(const char* key:detail::modEnvelopeSlopeFields)if(!seen.count(key))--expected;
     if (seen.size()-retired != expected) return fail("Incomplete preset");
+    detail::reconcileModEnvelopeSlopes(candidate,[&](const char* key){return seen.count(key)!=0;});
     destination = sanitized(candidate, 192000.0);
     if (error) error->clear();
     return true;

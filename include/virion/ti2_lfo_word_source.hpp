@@ -97,6 +97,34 @@ inline std::int32_t wrap(std::int64_t word) noexcept {
 inline std::int64_t shiftedAccumulator(std::int64_t value,unsigned shift)noexcept {
     return dsp_lab::sign_extend((std::uint64_t(value)<<shift)&0xffffffffffffffu,56);
 }
+// Exact P334..354 value law, independent of phase/clock/history owners.
+// Caller supplies signed24 phase, contour in0..0x7fffff and authenticated
+// signed24 exponential110 words. Returns canonical A/B and full A accumulator.
+// No allocation, mutation, phase advance, fade or envelope selection occurs.
+template<class Exponential> inline Result triangleAtGivenPhase(std::int32_t phase,std::int32_t contour,
+    const Exponential& exponential) noexcept {
+    constexpr std::int64_t unit=std::int64_t{1}<<24;
+    Result result;std::optional<std::int64_t> accumulator;
+        // P334..354: original contour-dependent triangle, including the
+        // distinct equality path. Do not replace with a geometric triangle.
+        const auto u=shared::detail::floorShiftI64<1>(std::int64_t(phase)*unit)+0x400000*unit;
+        if(u==std::int64_t(contour)*unit) {
+            const auto a=0x400000*unit-u;
+            result={transfer(a),transfer(0x400000*unit+a)};accumulator=a;
+        } else {
+            const auto c=u<std::int64_t(contour)*unit?0x7fffff-contour:contour;
+            const auto level=u<std::int64_t(contour)*unit?transfer(u):transfer(0x800000*unit-u);
+            const auto coordinate=std::int64_t(c)*32;
+            const auto ci=std::size_t(coordinate>>24);
+            const auto cf=std::int32_t((std::uint64_t(coordinate)&0xffffffu)>>1);
+            const auto coefficient=transfer(shared::interpolateSigned24Accumulator(
+                exponential[0x4c+ci],exponential[0x4c+ci+1],cf));
+            const auto levelWord=transfer(shiftedAccumulator(2*std::int64_t(coefficient)*level,16));
+            result={transfer((std::int64_t(levelWord)-0x400000)*unit),levelWord};
+            accumulator=(std::int64_t(levelWord)-0x400000)*unit;
+        }
+    result.bipolarAccumulator=accumulator;return result;
+}
 // Execute the original callback after its common phase owner. statusY1 is the
 // captured pre-offset ADD status (bit5 extension), or the actual initializer
 // Y1. historyX1 is zero for service, full descriptor flags on initialization.
@@ -182,24 +210,8 @@ template<class Resource> inline std::optional<Result> dispatchWith(State& s,cons
         }
         s.phaseHistory=historyX1;
     } else if(d.waveform==0x334) {
-        // P334..354: original contour-dependent triangle, including the
-        // distinct equality path. Do not replace with a geometric triangle.
-        const auto u=shared::detail::floorShiftI64<1>(std::int64_t(phase)*unit)+0x400000*unit;
-        if(u==std::int64_t(d.contour)*unit) {
-            const auto a=0x400000*unit-u;
-            result={transfer(a),transfer(0x400000*unit+a)};accumulator=a;
-        } else {
-            const auto c=u<std::int64_t(d.contour)*unit?0x7fffff-d.contour:d.contour;
-            const auto level=u<std::int64_t(d.contour)*unit?transfer(u):transfer(0x800000*unit-u);
-            const auto coordinate=std::int64_t(c)*32;
-            const auto ci=std::size_t(coordinate>>24);
-            const auto cf=std::int32_t((std::uint64_t(coordinate)&0xffffffu)>>1);
-            const auto coefficient=transfer(shared::interpolateSigned24Accumulator(
-                resources->exponential[0x4c+ci],resources->exponential[0x4c+ci+1],cf));
-            const auto levelWord=transfer(shiftedAccumulator(2*std::int64_t(coefficient)*level,16));
-            result={transfer((std::int64_t(levelWord)-0x400000)*unit),levelWord};
-            accumulator=(std::int64_t(levelWord)-0x400000)*unit;
-        }
+        result=triangleAtGivenPhase(phase,d.contour,resources->exponential);
+        accumulator=result.bipolarAccumulator;
     } else {
         // P525..52D then P1A8. P1AA LSL changes A1 only; P1AB ASR
         // halves A0, yielding the nonnegative Q23 interpolation fraction.

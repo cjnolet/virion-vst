@@ -14,11 +14,14 @@ struct EnvelopeTables {
     bool hasLfoKeyfollow=false;
     bool hasSustainSlope=false,hasVelocityGuard=false;
     std::int32_t velocityGuard=0;
+    // Optional version5 exact original LFO curve, never oscillator65.
+    std::array<std::int32_t,110> lfoExponential{};
+    bool hasLfoExponential=false;
 };
 inline bool loadEnvelopeTables(std::istream& input,EnvelopeTables& destination,std::string* error=nullptr) {
     const auto fail=[&](const char* message){if(error)*error=message;return false;};
     std::string magic;unsigned version=0,count=0;
-    if(!(input>>magic>>version>>count)||magic!="VirionEnvelopeTables"||!((version==1&&count==33)||((version==2||version==3||version==4)&&count==37)))
+    if(!(input>>magic>>version>>count)||magic!="VirionEnvelopeTables"||!((version==1&&count==33)||((version==2||version==3||version==4||version==5)&&count==37)))
         return fail("Invalid TI2 envelope table header");
     EnvelopeTables candidate;
     const auto section=[&](const char* label,auto& table,unsigned size,bool ascending) {
@@ -45,6 +48,15 @@ inline bool loadEnvelopeTables(std::istream& input,EnvelopeTables& destination,s
         if(!section("lfoKeyfollow",candidate.lfoKeyfollow,25,true) || candidate.lfoKeyfollow[16]!=0x80000)
             return fail("Invalid LFO key-follow curve");
         candidate.hasLfoKeyfollow=true;
+    }
+    if(version>=5) {
+        std::string label;if(!(input>>label)||label!="lfoExponential")return fail("Invalid LFO exponential section");
+        for(auto& word:candidate.lfoExponential) {
+            std::int64_t value=0;
+            if(!(input>>value)||value< -8388608||value>8388607)return fail("Invalid LFO exponential word");
+            word=static_cast<std::int32_t>(value);
+        }
+        candidate.hasLfoExponential=true;
     }
     std::string extra;if(input>>extra||input.bad())return fail("Trailing or unreadable envelope data");
     destination=candidate;if(error)error->clear();return true;

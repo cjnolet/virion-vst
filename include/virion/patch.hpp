@@ -146,6 +146,7 @@ struct Patch {
     std::array<std::uint8_t,5> ti2FilterEnvelopeControls{{0,0,0,64,0}};
     EnvelopeSettings filterEnvelope{0.005, 0.25, 0.0, 0.2};
     std::array<EnvelopeSettings, 2> modulationEnvelopes{};
+    std::array<std::uint8_t, 2> modulationEnvelopeSlopes{{64,64}};
     std::array<LfoSettings, 2> lfos{};
     TIModulationSettings tiModulation;
     EffectsSettings effects;
@@ -420,6 +421,7 @@ inline Patch sanitized(Patch patch, double sampleRate) {
     for(auto& raw:patch.ti2FilterEnvelopeControls)raw=std::min(raw,std::uint8_t{127});
     sanitize(patch.amplitude); sanitize(patch.filterEnvelope);
     for (auto& env : patch.modulationEnvelopes) sanitize(env);
+    for (auto& slope : patch.modulationEnvelopeSlopes) slope=std::min(slope,std::uint8_t{127});
     for (auto& lfo : patch.lfos) {
         lfo.rateHz = bounded(lfo.rateHz, 0.01, 40.0, 1.0);
         lfo.beatsPerCycle = bounded(lfo.beatsPerCycle, 0.0625, 64.0, 1.0);

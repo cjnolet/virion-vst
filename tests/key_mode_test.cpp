@@ -74,6 +74,45 @@ void legatoEnvelopes() {
         check(error<1e-4,"detached phrase restarts envelopes and oscillators");
     }
 }
+void modulationEnvelopeSlopes() {
+    using namespace virion;
+    const auto energy=[](const std::vector<float>& samples) {
+        double sum=0.;
+        for(float sample:samples)sum+=double(sample)*sample;
+        return sum;
+    };
+    for(unsigned target=0;target<2;++target)for(bool recoveredCurve:{false,true}) {
+        auto patch=tone(KeyMode::poly);
+        patch.modulationEnvelopes[target]={.01,.01,.5,.05};
+        patch.modulationMatrix[0]={target==0?ModSource::envelope1:ModSource::envelope2,
+                                   {{{ModDestination::amplitude,-.7}}}};
+        const auto capture=[&](unsigned slope,unsigned other,bool split) {
+            Engine engine;
+            if(recoveredCurve) {
+                ti2::EnvelopeTables tables;tables.hasSustainSlope=true;
+                tables.attack.fill(16384);tables.decay.fill(65536);
+                check(engine.setTI2EnvelopeTables(tables),"modulation slope coefficient source installs");
+            }
+            patch.modulationEnvelopeSlopes[target]=std::uint8_t(slope);
+            patch.modulationEnvelopeSlopes[1-target]=std::uint8_t(other);
+            check(engine.setPatch(patch),"modulation slope patch applies");
+            engine.noteOn(69,100);
+            const auto onset=render(engine,900);
+            auto held=render(engine,split?529:8192);
+            if(split) {
+                const auto tail=render(engine,8192-529);
+                held.insert(held.end(),tail.begin(),tail.end());
+            }
+            return std::pair{onset,held};
+        };
+        const auto hold=capture(64,64,false),fall=capture(0,64,false),rise=capture(127,64,false);
+        check(hold.first==fall.first && hold.first==rise.first,"slope starts after attack and decay");
+        check(energy(fall.second)>energy(hold.second) && energy(hold.second)>energy(rise.second),
+              "independent Mod envelopes fall, hold or rise in audible matrix routing");
+        check(capture(64,127,false)==hold,"editing the unused Mod envelope does not affect the selected source");
+        check(capture(0,64,true)==fall,"the active slope is independent of render block partitioning");
+    }
+}
 void glide() {
     using namespace virion;
     for(auto mode:{KeyMode::poly,KeyMode::mono1,KeyMode::mono2,KeyMode::mono3,KeyMode::mono4})
@@ -330,4 +369,4 @@ void blocksAndAllocation() {
     check(a.activeVoices()==1,"new Hold phrase releases old chord");a.allNotesOff();render(a,128);check(a.activeVoices()==0,"Hold obeys all notes off");
 }
 }
-int main(){modes();legatoEnvelopes();glide();pitchBendSettings();bankGlideHistory();recoveredVelocity();persistence();bendPersistence();effectTails();blocksAndAllocation();std::cout<<"PASS: key modes, legato, glide, pitch bend, shared bank history, stack, sustain, presets, import, allocation\n";}
+int main(){modes();legatoEnvelopes();modulationEnvelopeSlopes();glide();pitchBendSettings();bankGlideHistory();recoveredVelocity();persistence();bendPersistence();effectTails();blocksAndAllocation();std::cout<<"PASS: key modes, legato, modulation slopes, glide, pitch bend, shared bank history, stack, sustain, presets, import, allocation\n";}

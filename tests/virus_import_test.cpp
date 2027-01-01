@@ -2,6 +2,7 @@
 #include "ti2_phaser_fixture.hpp"
 #include "ti2_equalizer_fixture.hpp"
 #include "ti2_character_fixture.hpp"
+#include "ti2_distortion_common_fixture.hpp"
 #include "virion/preset_io.hpp"
 #include "virion/virus_import.hpp"
 #include <cstdlib>
@@ -152,6 +153,16 @@ void freeClassicLfo3Rate() {
 }
 int main() {
     using namespace virion;
+    for(unsigned version:{9u,10u,11u,12u}) {
+        auto original=source();original.parameterCount=512;
+        original.parameters[0]=std::uint8_t(version);
+        original.parameters[339]=17;original.parameters[344]=114;
+        const auto imported=importVirusSingle(original);
+        const auto expected=version==12?std::array<std::uint8_t,2>{{17,114}}:
+                                        std::array<std::uint8_t,2>{{64,64}};
+        check(imported.patch.modulationEnvelopeSlopes==expected && imported.source.parameters==original.parameters,
+              "TI2 envelope slopes import independently after the original version upgrade");
+    }
     originalReducerQualityState();
     freeClassicLfo12Rate();
     freeClassicLfo3Rate();
@@ -815,6 +826,7 @@ int main() {
     ti2::FilterTables filterTables;filterTables.hasAnalog=true;filterTables.exponential.fill(0x7fffff);
     const auto phaser=virion::test::phaserFixture();check(bool(phaser),"synthetic Phaser resource validates for bank plumbing");
     Engine engine;check(engine.setTI2PhaserTables(&*phaser),"synthetic Phaser resource installs for bank plumbing");check(engine.setTI2FilterTables(filterTables),"synthetic analog resources install for bank integration");engine.setWavetables(&waves);engine.setClassicWaveforms(&classic);engine.setArpPatterns(&patterns);
+    const auto common=distortion_native_fixture::commonTables();check(engine.setTI2CommonDistortionTables(&common),"synthetic native common distortion installs for bank plumbing");
     const auto eq=virion::test::equalizerFixture();check(engine.setTI2EqualizerTables(&eq),"synthetic original-EQ resource installs for bank plumbing");
     ti2::analog_boost_word::Resources boost;boost.filter.curve.fill(0x100000);
     boost.filter.rateWords={1,2};boost.tuneLow=0x10000;boost.tuneHigh=0x20000;

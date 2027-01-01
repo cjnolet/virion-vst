@@ -32,46 +32,55 @@ class ScopePathTests(unittest.TestCase):
         self.assertEqual(get(before, 'replacementStrings'), get(after, 'replacementStrings'))
         by_id = {p['id']:i for i,p in enumerate(parameters)}
         aliases = graphics.native_mpc_parameter_aliases(parameters)
-        sources = {0:0, 1:1, 3:2}
+        scope_name = re.compile(r'Source ([1-3]) scope [0-9]+')
+        path_name = re.compile(r'Source ([1-3]) Path interval [0-9]+')
         checked = set()
         for old, new in zip(get(before, 'tabs'), get(after, 'tabs'), strict=True):
-            subtab = get(old, 'fnKeySubIndex')
-            if get(old, 'fnKeyIndex') != 1 or subtab not in sources:
+            if get(old, 'fnKeyIndex') != 1:
                 self.assertEqual(old, new)
                 continue
-            osc = sources[subtab]
             self.assertEqual(get(old, 'tabName'), get(new, 'tabName'))
             old_nodes = get(get(old, 'componentDefinition'), 'componentsData')
             nodes = get(get(new, 'componentDefinition'), 'componentsData')
-            old_paths = [n for n in old_nodes if re.fullmatch(
-                rf'Source {osc+1} scope [0-9]+', get(get(n, 'componentData'), 'name', ''))]
-            self.assertTrue(old_paths)
-            paths = [n for n in nodes if ' Path interval ' in get(get(n, 'componentData'), 'name', '')]
-            self.assertEqual(len(paths), scope.INTERVALS)
-            old_bounds = get(old_paths[0], 'bounds')
-            left, top, cell_width, plot_height = map(int, get(old_bounds, 'bounds').split())
-            step = (cell_width-1)//3
-            centered_left = left+(step-scope.STEP)*scope.INTERVALS//2
-            centered_top = top+(plot_height-scope.HEIGHT)//2
-            for point, node in enumerate(paths):
-                with self.subTest(source=osc+1, interval=point):
-                    component = get(node, 'componentData')
-                    self.assertEqual(get(component, 'name'), f'Source {osc+1} Path interval {point}')
-                    self.assertEqual(get(component, 'type'), 'Path')
-                    data = get(component, 'data')
-                    layer, sample = divmod(point, graphics.NATIVE_TABLE_POINTS)
-                    index = by_id[graphics.native_table_key(osc, layer, sample)]
-                    self.assertEqual(get(data, 'handleName'), f'Parameter {aliases.get(index,index)}')
-                    self.assertFalse(get(data, 'drawPath'))
-                    bounds = get(node, 'bounds')
-                    self.assertEqual(tuple(map(int, get(bounds, 'bounds').split())),
-                                     (centered_left+scope.STEP*point-scope.PADDING, centered_top,
-                                      scope.STEP+2*scope.PADDING, scope.HEIGHT))
-                    self.assertEqual(get(bounds, 'additionalInvalidatingHandles'),
-                                     get(old_bounds, 'additionalInvalidatingHandles'))
-            self.assertEqual([n for n in old_nodes if n not in old_paths],
-                             [n for n in nodes if n not in paths])
-            checked.add(osc)
+
+            def matching(node, pattern):
+                return pattern.fullmatch(get(get(node, 'componentData'), 'name', ''))
+
+            sources = {int(match[1])-1 for node in old_nodes
+                       if (match := matching(node, scope_name))}
+            self.assertTrue(checked.isdisjoint(sources))
+            self.assertEqual([n for n in old_nodes if not matching(n, scope_name)],
+                             [n for n in nodes if not matching(n, path_name)])
+            self.assertEqual(sum(bool(matching(node, path_name)) for node in nodes),
+                             len(sources)*scope.INTERVALS)
+            for osc in sorted(sources):
+                old_paths = [n for n in old_nodes
+                             if (match := matching(n, scope_name)) and int(match[1])-1 == osc]
+                paths = [n for n in nodes
+                         if (match := matching(n, path_name)) and int(match[1])-1 == osc]
+                self.assertEqual(len(paths), scope.INTERVALS)
+                old_bounds = get(old_paths[0], 'bounds')
+                left, top, cell_width, plot_height = map(int, get(old_bounds, 'bounds').split())
+                step = (cell_width-1)//3
+                centered_left = left+(step-scope.STEP)*scope.INTERVALS//2
+                centered_top = top+(plot_height-scope.HEIGHT)//2
+                for point, node in enumerate(paths):
+                    with self.subTest(source=osc+1, interval=point):
+                        component = get(node, 'componentData')
+                        self.assertEqual(get(component, 'name'), f'Source {osc+1} Path interval {point}')
+                        self.assertEqual(get(component, 'type'), 'Path')
+                        data = get(component, 'data')
+                        layer, sample = divmod(point, graphics.NATIVE_TABLE_POINTS)
+                        index = by_id[graphics.native_table_key(osc, layer, sample)]
+                        self.assertEqual(get(data, 'handleName'), f'Parameter {aliases.get(index,index)}')
+                        self.assertFalse(get(data, 'drawPath'))
+                        bounds = get(node, 'bounds')
+                        self.assertEqual(tuple(map(int, get(bounds, 'bounds').split())),
+                                         (centered_left+scope.STEP*point-scope.PADDING, centered_top,
+                                          scope.STEP+2*scope.PADDING, scope.HEIGHT))
+                        self.assertEqual(get(bounds, 'additionalInvalidatingHandles'),
+                                         get(old_bounds, 'additionalInvalidatingHandles'))
+            checked.update(sources)
         self.assertEqual(checked, {0, 1, 2})
 
     def test_ordinary_table_skin_is_rejected(self):

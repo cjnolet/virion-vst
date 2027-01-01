@@ -1,0 +1,5050 @@
+{
+  "source_revision": "30094faf519bb71837c113f5f3482a16269300eb",
+  "dsp_lab_runtime_pin": "22502a639b0f92634b7be846572f1e33f7096d29",
+  "baseline_receipt_sha256": "b0fc8e0cef29b5c1efceea58b8a08623d5ea5b7d374fab4b8b354f98425246ba",
+  "baseline": {
+    "scheduled": 512,
+    "completed": 512,
+    "qualified": {
+      "EDM": 256,
+      "User": 256
+    },
+    "median_held_spectral_error_db": 7.472748513574849,
+    "median_absolute_held_level_error_db": 2.1482522083168805,
+    "native_clipped_samples": 216259,
+    "reference_clipped_samples": 43845,
+    "native_silent": []
+  },
+  "baseline_recipe": {
+    "rate_hz": 48000,
+    "block_frames": 256,
+    "midi_notes": [
+      48,
+      55,
+      60
+    ],
+    "velocity": 100,
+    "offset_samples": 0,
+    "seed": 2026123107
+  },
+  "variants": {
+    "send": {
+      "patch_sha256": "5a784ec399c8092812cb0d9467a36ff048f84a6fa40df2860d4358b541d3546d",
+      "renderer_sha256": "3d76c7914a197764f907351e9dfe55c2fca7a964565db56e010b2f954c7a048c",
+      "receipt_sha256": "0e236307c97c8c92a598f6ace3db56d6c2f644baee3cd5ee70cc8d49ba194204",
+      "native_replay_count": 0,
+      "matched_original_count": 22,
+      "changed_count": 21,
+      "metrics": {
+        "held_spectral_magnitude_rmse_db": {
+          "improved": 17,
+          "worsened": 4
+        },
+        "held_level_delta_db": {
+          "worsened": 3,
+          "improved": 18
+        },
+        "release_level_delta_db": {
+          "worsened": 10,
+          "improved": 11
+        }
+      },
+      "changed_rows": [
+        {
+          "number": 20,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": 3.9412496043585037,
+              "spectral_magnitude_rmse_db": 19.69001642023636
+            },
+            "attack": {
+              "level_delta_db": 0.9053482655349612,
+              "spectral_magnitude_rmse_db": 20.687006600217174
+            },
+            "held": {
+              "level_delta_db": 4.279217946977258,
+              "spectral_magnitude_rmse_db": 20.093367741377975
+            },
+            "release": {
+              "level_delta_db": 4.381928681960197,
+              "spectral_magnitude_rmse_db": 20.488289007493318
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 6.1203232475610925,
+              "spectral_magnitude_rmse_db": 17.783346338997337
+            },
+            "attack": {
+              "level_delta_db": 5.495495328074721,
+              "spectral_magnitude_rmse_db": 17.34160428263355
+            },
+            "held": {
+              "level_delta_db": 6.506002277569987,
+              "spectral_magnitude_rmse_db": 18.582127541016877
+            },
+            "release": {
+              "level_delta_db": 5.8138990432493145,
+              "spectral_magnitude_rmse_db": 19.744049565604634
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 37,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.8260373514393393,
+              "spectral_magnitude_rmse_db": 2.542857617775675
+            },
+            "attack": {
+              "level_delta_db": -3.40465963375358,
+              "spectral_magnitude_rmse_db": 3.831624133408456
+            },
+            "held": {
+              "level_delta_db": -1.0082366778390863,
+              "spectral_magnitude_rmse_db": 2.7224616788052134
+            },
+            "release": {
+              "level_delta_db": -1.9676031346694174,
+              "spectral_magnitude_rmse_db": 4.339798960876467
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.3271188774362841,
+              "spectral_magnitude_rmse_db": 2.0021280805923047
+            },
+            "attack": {
+              "level_delta_db": -1.8125222681504383,
+              "spectral_magnitude_rmse_db": 3.2519169634155896
+            },
+            "held": {
+              "level_delta_db": 0.50381856217804,
+              "spectral_magnitude_rmse_db": 2.315515657523844
+            },
+            "release": {
+              "level_delta_db": -0.7074260321370076,
+              "spectral_magnitude_rmse_db": 4.167985639285785
+            }
+          },
+          "baseline_native_rails": 6,
+          "candidate_native_rails": 145,
+          "native_rail_delta": 139
+        },
+        {
+          "number": 43,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -4.95240376510667,
+              "spectral_magnitude_rmse_db": 19.160056761786706
+            },
+            "attack": {
+              "level_delta_db": -5.891409402696425,
+              "spectral_magnitude_rmse_db": 19.17362159468382
+            },
+            "held": {
+              "level_delta_db": -5.566829503070899,
+              "spectral_magnitude_rmse_db": 18.931144827076924
+            },
+            "release": {
+              "level_delta_db": -0.15327173716973874,
+              "spectral_magnitude_rmse_db": 15.808728752520018
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -1.8703838179073706,
+              "spectral_magnitude_rmse_db": 16.434651794946298
+            },
+            "attack": {
+              "level_delta_db": -2.2683767183510177,
+              "spectral_magnitude_rmse_db": 16.648758091487824
+            },
+            "held": {
+              "level_delta_db": -2.3725956731850992,
+              "spectral_magnitude_rmse_db": 16.232641622163072
+            },
+            "release": {
+              "level_delta_db": 2.0634789118126875,
+              "spectral_magnitude_rmse_db": 16.54861017430281
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 53,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": 0.3124603691490453,
+              "spectral_magnitude_rmse_db": 7.067738257745158
+            },
+            "attack": {
+              "level_delta_db": 0.42698970193509744,
+              "spectral_magnitude_rmse_db": 7.803651378608651
+            },
+            "held": {
+              "level_delta_db": -0.058152379910318075,
+              "spectral_magnitude_rmse_db": 7.20531756607364
+            },
+            "release": {
+              "level_delta_db": 3.7897504620936218,
+              "spectral_magnitude_rmse_db": 7.213881055284082
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 3.1378645239541427,
+              "spectral_magnitude_rmse_db": 5.38702267084747
+            },
+            "attack": {
+              "level_delta_db": 4.190564273400428,
+              "spectral_magnitude_rmse_db": 6.186535810924386
+            },
+            "held": {
+              "level_delta_db": 2.664937343043615,
+              "spectral_magnitude_rmse_db": 5.47497804464872
+            },
+            "release": {
+              "level_delta_db": 6.000906538838191,
+              "spectral_magnitude_rmse_db": 8.27224189607876
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 287,
+          "native_rail_delta": 287
+        },
+        {
+          "number": 72,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -9.175425255901558,
+              "spectral_magnitude_rmse_db": 32.95249544921254
+            },
+            "attack": {
+              "level_delta_db": -9.308198853038721,
+              "spectral_magnitude_rmse_db": 22.843615768709522
+            },
+            "held": {
+              "level_delta_db": -8.642415914212481,
+              "spectral_magnitude_rmse_db": 35.03824953202134
+            },
+            "release": {
+              "level_delta_db": -13.194847132674631,
+              "spectral_magnitude_rmse_db": 30.06731761275177
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -4.438292618095431,
+              "spectral_magnitude_rmse_db": 25.666799197376484
+            },
+            "attack": {
+              "level_delta_db": -3.6601489670547274,
+              "spectral_magnitude_rmse_db": 17.710466482986845
+            },
+            "held": {
+              "level_delta_db": -4.181616532454299,
+              "spectral_magnitude_rmse_db": 26.659279658908314
+            },
+            "release": {
+              "level_delta_db": -8.118598193991119,
+              "spectral_magnitude_rmse_db": 22.235064512339925
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 82,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -2.637657170900436,
+              "spectral_magnitude_rmse_db": 3.371559876223453
+            },
+            "attack": {
+              "level_delta_db": -3.5071928374168344,
+              "spectral_magnitude_rmse_db": 7.864874774745115
+            },
+            "held": {
+              "level_delta_db": -2.3111214622155316,
+              "spectral_magnitude_rmse_db": 3.5091793146930153
+            },
+            "release": {
+              "level_delta_db": 1.6496758304842984,
+              "spectral_magnitude_rmse_db": 9.549597218494046
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -1.0459895690524021,
+              "spectral_magnitude_rmse_db": 2.524567162625837
+            },
+            "attack": {
+              "level_delta_db": -1.8069456725134962,
+              "spectral_magnitude_rmse_db": 7.31185981915175
+            },
+            "held": {
+              "level_delta_db": -0.7199965780517417,
+              "spectral_magnitude_rmse_db": 2.7474456766615583
+            },
+            "release": {
+              "level_delta_db": -0.4683341067765525,
+              "spectral_magnitude_rmse_db": 6.440739005148883
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 86,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.042147610144383,
+              "spectral_magnitude_rmse_db": 5.563762217114148
+            },
+            "attack": {
+              "level_delta_db": -5.906979634443715,
+              "spectral_magnitude_rmse_db": 7.949206972684599
+            },
+            "held": {
+              "level_delta_db": -0.41998752676403583,
+              "spectral_magnitude_rmse_db": 5.350817060368318
+            },
+            "release": {
+              "level_delta_db": 4.335929914582955,
+              "spectral_magnitude_rmse_db": 9.319545617710478
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 1.4295152864234204,
+              "spectral_magnitude_rmse_db": 2.542926754548201
+            },
+            "attack": {
+              "level_delta_db": -1.783446898855921,
+              "spectral_magnitude_rmse_db": 5.208834290205592
+            },
+            "held": {
+              "level_delta_db": 2.025273127212081,
+              "spectral_magnitude_rmse_db": 2.4838518759665993
+            },
+            "release": {
+              "level_delta_db": 3.7712390639549014,
+              "spectral_magnitude_rmse_db": 7.768480381760095
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 95,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -8.97353850991285,
+              "spectral_magnitude_rmse_db": 6.943624543706704
+            },
+            "attack": {
+              "level_delta_db": -3.5427655853281195,
+              "spectral_magnitude_rmse_db": 15.059681690580717
+            },
+            "held": {
+              "level_delta_db": -9.458577558767232,
+              "spectral_magnitude_rmse_db": 6.966089509538687
+            },
+            "release": {
+              "level_delta_db": 8.758720400032331,
+              "spectral_magnitude_rmse_db": 5.811570287136995
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -4.299022562571906,
+              "spectral_magnitude_rmse_db": 7.449616481986595
+            },
+            "attack": {
+              "level_delta_db": 3.3460758057464375,
+              "spectral_magnitude_rmse_db": 6.882022093615626
+            },
+            "held": {
+              "level_delta_db": -4.813130872333517,
+              "spectral_magnitude_rmse_db": 7.477083819556999
+            },
+            "release": {
+              "level_delta_db": 11.155692354051084,
+              "spectral_magnitude_rmse_db": 5.009169277696937
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 108,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.3562801341159627,
+              "spectral_magnitude_rmse_db": 15.708952380053734
+            },
+            "attack": {
+              "level_delta_db": -5.8724731699715775,
+              "spectral_magnitude_rmse_db": 15.302819237596957
+            },
+            "held": {
+              "level_delta_db": -3.2150269820146065,
+              "spectral_magnitude_rmse_db": 19.351960005702516
+            },
+            "release": {
+              "level_delta_db": 2.4184436799445237,
+              "spectral_magnitude_rmse_db": 11.46792060406474
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.5426785526739195,
+              "spectral_magnitude_rmse_db": 12.623725332024025
+            },
+            "attack": {
+              "level_delta_db": 0.38150839414764093,
+              "spectral_magnitude_rmse_db": 13.56080101609245
+            },
+            "held": {
+              "level_delta_db": 0.5179679204499053,
+              "spectral_magnitude_rmse_db": 16.63938669425393
+            },
+            "release": {
+              "level_delta_db": 2.4141149469851015,
+              "spectral_magnitude_rmse_db": 11.47491447473675
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 116,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.0589266234031918,
+              "spectral_magnitude_rmse_db": 10.254411999226088
+            },
+            "attack": {
+              "level_delta_db": -6.296759617134125,
+              "spectral_magnitude_rmse_db": 10.377163127679097
+            },
+            "held": {
+              "level_delta_db": -2.9819313722180603,
+              "spectral_magnitude_rmse_db": 4.461565583370957
+            },
+            "release": {
+              "level_delta_db": 1.3388816426923356,
+              "spectral_magnitude_rmse_db": 3.1218987707856813
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 1.4836970934627445,
+              "spectral_magnitude_rmse_db": 4.922490417187708
+            },
+            "attack": {
+              "level_delta_db": 0.3979166577481372,
+              "spectral_magnitude_rmse_db": 5.648033729221796
+            },
+            "held": {
+              "level_delta_db": 1.556543608414728,
+              "spectral_magnitude_rmse_db": 3.2444455289751217
+            },
+            "release": {
+              "level_delta_db": 3.4014841788425443,
+              "spectral_magnitude_rmse_db": 3.8356746379615476
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 151,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -7.240511721028902,
+              "spectral_magnitude_rmse_db": 35.08859290019996
+            },
+            "attack": {
+              "level_delta_db": -9.987613324280192,
+              "spectral_magnitude_rmse_db": 32.30761031970684
+            },
+            "held": {
+              "level_delta_db": -7.739125791437164,
+              "spectral_magnitude_rmse_db": 34.73397275187391
+            },
+            "release": {
+              "level_delta_db": 5.550328507570825,
+              "spectral_magnitude_rmse_db": 25.928703468354794
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -3.920214519951198,
+              "spectral_magnitude_rmse_db": 31.82242568328457
+            },
+            "attack": {
+              "level_delta_db": -4.3024192322826575,
+              "spectral_magnitude_rmse_db": 26.933195583592457
+            },
+            "held": {
+              "level_delta_db": -4.088111285024166,
+              "spectral_magnitude_rmse_db": 30.845458414534463
+            },
+            "release": {
+              "level_delta_db": 3.613848383680235,
+              "spectral_magnitude_rmse_db": 27.813565592352656
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 176,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.128901605612917,
+              "spectral_magnitude_rmse_db": 4.051515555426911
+            },
+            "attack": {
+              "level_delta_db": -1.1865686814556788,
+              "spectral_magnitude_rmse_db": 4.245407522817547
+            },
+            "held": {
+              "level_delta_db": 4.930794898577062,
+              "spectral_magnitude_rmse_db": 6.497767887549058
+            },
+            "release": {
+              "level_delta_db": 5.130513801364458,
+              "spectral_magnitude_rmse_db": 4.250269543132005
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.6215082959096208,
+              "spectral_magnitude_rmse_db": 4.094114746980478
+            },
+            "attack": {
+              "level_delta_db": 0.6249341692365071,
+              "spectral_magnitude_rmse_db": 4.1932898365024664
+            },
+            "held": {
+              "level_delta_db": -0.24907740427844516,
+              "spectral_magnitude_rmse_db": 4.263096399578098
+            },
+            "release": {
+              "level_delta_db": 5.331362695007243,
+              "spectral_magnitude_rmse_db": 4.572788985415108
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 33,
+          "native_rail_delta": 33
+        },
+        {
+          "number": 179,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.7971340690821584,
+              "spectral_magnitude_rmse_db": 3.7864746704097985
+            },
+            "attack": {
+              "level_delta_db": -11.053436219910392,
+              "spectral_magnitude_rmse_db": 11.901931588162785
+            },
+            "held": {
+              "level_delta_db": -3.6822554798777283,
+              "spectral_magnitude_rmse_db": 3.755220590005483
+            },
+            "release": {
+              "level_delta_db": -1.0059198447494566,
+              "spectral_magnitude_rmse_db": 6.961143166796494
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.13929141090270392,
+              "spectral_magnitude_rmse_db": 8.011353078405154
+            },
+            "attack": {
+              "level_delta_db": -0.5954653484283803,
+              "spectral_magnitude_rmse_db": 8.786487656935487
+            },
+            "held": {
+              "level_delta_db": 0.16150627698360864,
+              "spectral_magnitude_rmse_db": 8.027249777941048
+            },
+            "release": {
+              "level_delta_db": 1.3535355737947867,
+              "spectral_magnitude_rmse_db": 8.665467101437374
+            }
+          },
+          "baseline_native_rails": 374,
+          "candidate_native_rails": 13639,
+          "native_rail_delta": 13265
+        },
+        {
+          "number": 182,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.897425732701116,
+              "spectral_magnitude_rmse_db": 14.084562020922386
+            },
+            "attack": {
+              "level_delta_db": 0.48463981734784056,
+              "spectral_magnitude_rmse_db": 13.999927187131236
+            },
+            "held": {
+              "level_delta_db": -2.9314315100156527,
+              "spectral_magnitude_rmse_db": 14.526333038317604
+            },
+            "release": {
+              "level_delta_db": -11.752877445384488,
+              "spectral_magnitude_rmse_db": 24.828427803027598
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -1.9225657760782937,
+              "spectral_magnitude_rmse_db": 16.476817665360603
+            },
+            "attack": {
+              "level_delta_db": 2.5906897754171254,
+              "spectral_magnitude_rmse_db": 16.461449123691427
+            },
+            "held": {
+              "level_delta_db": -0.9733168840519326,
+              "spectral_magnitude_rmse_db": 16.7883567178401
+            },
+            "release": {
+              "level_delta_db": -9.722949377496139,
+              "spectral_magnitude_rmse_db": 25.863116467683042
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 268,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.777723131781741,
+              "spectral_magnitude_rmse_db": 8.46219247957844
+            },
+            "attack": {
+              "level_delta_db": -3.275251372947043,
+              "spectral_magnitude_rmse_db": 8.446748659886202
+            },
+            "held": {
+              "level_delta_db": -0.9594755756309361,
+              "spectral_magnitude_rmse_db": 20.532146046819364
+            },
+            "release": {
+              "level_delta_db": -14.344017350983208,
+              "spectral_magnitude_rmse_db": 14.949542467687285
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.13308613753013887,
+              "spectral_magnitude_rmse_db": 8.178576486221607
+            },
+            "attack": {
+              "level_delta_db": -0.3669039630605795,
+              "spectral_magnitude_rmse_db": 8.313157794188317
+            },
+            "held": {
+              "level_delta_db": 0.47160018454363595,
+              "spectral_magnitude_rmse_db": 22.988139547217767
+            },
+            "release": {
+              "level_delta_db": -14.720555059457368,
+              "spectral_magnitude_rmse_db": 15.559485740798989
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 304,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.6194756394375034,
+              "spectral_magnitude_rmse_db": 29.91689555118604
+            },
+            "attack": {
+              "level_delta_db": 0.5923279501338996,
+              "spectral_magnitude_rmse_db": 42.46949034721775
+            },
+            "held": {
+              "level_delta_db": -4.762596034963501,
+              "spectral_magnitude_rmse_db": 29.836584179060715
+            },
+            "release": {
+              "level_delta_db": 2.3948467828077042,
+              "spectral_magnitude_rmse_db": 37.26288348582264
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 1.0664662792426043,
+              "spectral_magnitude_rmse_db": 26.08217729546016
+            },
+            "attack": {
+              "level_delta_db": 6.268461991216835,
+              "spectral_magnitude_rmse_db": 39.44307977391044
+            },
+            "held": {
+              "level_delta_db": -0.19567922131282955,
+              "spectral_magnitude_rmse_db": 26.34754936305001
+            },
+            "release": {
+              "level_delta_db": 5.2264146957340145,
+              "spectral_magnitude_rmse_db": 34.99369118697028
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 316,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.721262856966966,
+              "spectral_magnitude_rmse_db": 14.805693358839829
+            },
+            "attack": {
+              "level_delta_db": -8.11241982455552,
+              "spectral_magnitude_rmse_db": 26.875456976952595
+            },
+            "held": {
+              "level_delta_db": -2.2545371138738517,
+              "spectral_magnitude_rmse_db": 11.970990947792405
+            },
+            "release": {
+              "level_delta_db": 3.2445302285716338,
+              "spectral_magnitude_rmse_db": 14.638358374753722
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.33371455936606154,
+              "spectral_magnitude_rmse_db": 12.23690666821291
+            },
+            "attack": {
+              "level_delta_db": -0.521862108464493,
+              "spectral_magnitude_rmse_db": 20.383338837202096
+            },
+            "held": {
+              "level_delta_db": -0.2503469492794146,
+              "spectral_magnitude_rmse_db": 11.586243258384677
+            },
+            "release": {
+              "level_delta_db": 3.027452382802906,
+              "spectral_magnitude_rmse_db": 14.869871550353148
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 370,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -7.01008619798931,
+              "spectral_magnitude_rmse_db": 7.2632283803440005
+            },
+            "attack": {
+              "level_delta_db": -15.04054183194015,
+              "spectral_magnitude_rmse_db": 13.83562061468528
+            },
+            "held": {
+              "level_delta_db": -5.326371358493226,
+              "spectral_magnitude_rmse_db": 6.0622840920880074
+            },
+            "release": {
+              "level_delta_db": -15.668658321298636,
+              "spectral_magnitude_rmse_db": 8.077519379043316
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -5.430781392001478,
+              "spectral_magnitude_rmse_db": 5.601497295312998
+            },
+            "attack": {
+              "level_delta_db": -7.70368158051205,
+              "spectral_magnitude_rmse_db": 13.342020076511035
+            },
+            "held": {
+              "level_delta_db": -3.928742934112364,
+              "spectral_magnitude_rmse_db": 5.740979793658204
+            },
+            "release": {
+              "level_delta_db": -15.467665986158494,
+              "spectral_magnitude_rmse_db": 8.211409143772231
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 451,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -4.018986001073683,
+              "spectral_magnitude_rmse_db": 5.248715235234544
+            },
+            "attack": {
+              "level_delta_db": -8.160638909440232,
+              "spectral_magnitude_rmse_db": 6.147537830042382
+            },
+            "held": {
+              "level_delta_db": -4.529553468937539,
+              "spectral_magnitude_rmse_db": 5.118363480113568
+            },
+            "release": {
+              "level_delta_db": 0.4445686434441498,
+              "spectral_magnitude_rmse_db": 6.78128618453244
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.5452568101610762,
+              "spectral_magnitude_rmse_db": 2.6372081193511128
+            },
+            "attack": {
+              "level_delta_db": -3.0657134857608828,
+              "spectral_magnitude_rmse_db": 4.451738754187373
+            },
+            "held": {
+              "level_delta_db": -0.8268088341311692,
+              "spectral_magnitude_rmse_db": 2.7765192631138103
+            },
+            "release": {
+              "level_delta_db": 2.790403536623124,
+              "spectral_magnitude_rmse_db": 3.918101755017496
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 496,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -7.610963091104921,
+              "spectral_magnitude_rmse_db": 7.678881263338632
+            },
+            "attack": {
+              "level_delta_db": -4.318122973701435,
+              "spectral_magnitude_rmse_db": 9.687268605091537
+            },
+            "held": {
+              "level_delta_db": -7.116071393796087,
+              "spectral_magnitude_rmse_db": 7.352822978911207
+            },
+            "release": {
+              "level_delta_db": -10.269122677389035,
+              "spectral_magnitude_rmse_db": 11.512230788679588
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -3.4332640656750115,
+              "spectral_magnitude_rmse_db": 5.809474304441361
+            },
+            "attack": {
+              "level_delta_db": -0.5467627692403454,
+              "spectral_magnitude_rmse_db": 7.592851168406495
+            },
+            "held": {
+              "level_delta_db": -2.9213753500981703,
+              "spectral_magnitude_rmse_db": 5.842825276973771
+            },
+            "release": {
+              "level_delta_db": -6.213581082061822,
+              "spectral_magnitude_rmse_db": 9.018454071569922
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 512,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -2.2495605657846696,
+              "spectral_magnitude_rmse_db": 4.654349321574428
+            },
+            "attack": {
+              "level_delta_db": -2.75403617864729,
+              "spectral_magnitude_rmse_db": 4.855726885963652
+            },
+            "held": {
+              "level_delta_db": -2.2261896925220057,
+              "spectral_magnitude_rmse_db": 4.9005627860438254
+            },
+            "release": {
+              "level_delta_db": 3.9242066980054915,
+              "spectral_magnitude_rmse_db": 20.768661091356332
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.2796876352883366,
+              "spectral_magnitude_rmse_db": 2.2200382372203125
+            },
+            "attack": {
+              "level_delta_db": 0.3228388154945989,
+              "spectral_magnitude_rmse_db": 3.5125526008501007
+            },
+            "held": {
+              "level_delta_db": 0.26801652668817155,
+              "spectral_magnitude_rmse_db": 2.5732731536621807
+            },
+            "release": {
+              "level_delta_db": 0.8701565948777557,
+              "spectral_magnitude_rmse_db": 17.198098490071416
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        }
+      ],
+      "tests": {
+        "ti2-routed-delay-test": 0,
+        "rhythm-delay-stability-test": 0
+      }
+    },
+    "static": {
+      "patch_sha256": "af946158446a3e8001eed8b81351949a908cff5d2b8a9b302e4255b159f6885b",
+      "renderer_sha256": "3d8644b4af9884b982a9f0268ad9758198e94202e1e649096f97465c5f48f52b",
+      "receipt_sha256": "028e7c539f1d8022b4624f126294f7d7379fb530b4d45dd0c185d8757616aaf7",
+      "native_replay_count": 0,
+      "matched_original_count": 22,
+      "changed_count": 21,
+      "metrics": {
+        "held_spectral_magnitude_rmse_db": {
+          "improved": 18,
+          "worsened": 3
+        },
+        "held_level_delta_db": {
+          "worsened": 3,
+          "improved": 18
+        },
+        "release_level_delta_db": {
+          "worsened": 7,
+          "improved": 14
+        }
+      },
+      "changed_rows": [
+        {
+          "number": 20,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": 3.9412496043585037,
+              "spectral_magnitude_rmse_db": 19.69001642023636
+            },
+            "attack": {
+              "level_delta_db": 0.9053482655349612,
+              "spectral_magnitude_rmse_db": 20.687006600217174
+            },
+            "held": {
+              "level_delta_db": 4.279217946977258,
+              "spectral_magnitude_rmse_db": 20.093367741377975
+            },
+            "release": {
+              "level_delta_db": 4.381928681960197,
+              "spectral_magnitude_rmse_db": 20.488289007493318
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 6.1203232475610925,
+              "spectral_magnitude_rmse_db": 17.783346338997337
+            },
+            "attack": {
+              "level_delta_db": 5.495495328074721,
+              "spectral_magnitude_rmse_db": 17.34160428263355
+            },
+            "held": {
+              "level_delta_db": 6.506002277569987,
+              "spectral_magnitude_rmse_db": 18.582127541016877
+            },
+            "release": {
+              "level_delta_db": 5.8138990432493145,
+              "spectral_magnitude_rmse_db": 19.744049565604634
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 37,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.8260373514393393,
+              "spectral_magnitude_rmse_db": 2.542857617775675
+            },
+            "attack": {
+              "level_delta_db": -3.40465963375358,
+              "spectral_magnitude_rmse_db": 3.831624133408456
+            },
+            "held": {
+              "level_delta_db": -1.0082366778390863,
+              "spectral_magnitude_rmse_db": 2.7224616788052134
+            },
+            "release": {
+              "level_delta_db": -1.9676031346694174,
+              "spectral_magnitude_rmse_db": 4.339798960876467
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.33146152328440337,
+              "spectral_magnitude_rmse_db": 1.9976404580835143
+            },
+            "attack": {
+              "level_delta_db": -1.8084367685814353,
+              "spectral_magnitude_rmse_db": 3.2577061096607083
+            },
+            "held": {
+              "level_delta_db": 0.5145479005521416,
+              "spectral_magnitude_rmse_db": 2.310657379142588
+            },
+            "release": {
+              "level_delta_db": -0.8056779641253193,
+              "spectral_magnitude_rmse_db": 4.2293055251053255
+            }
+          },
+          "baseline_native_rails": 6,
+          "candidate_native_rails": 149,
+          "native_rail_delta": 143
+        },
+        {
+          "number": 43,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -4.95240376510667,
+              "spectral_magnitude_rmse_db": 19.160056761786706
+            },
+            "attack": {
+              "level_delta_db": -5.891409402696425,
+              "spectral_magnitude_rmse_db": 19.17362159468382
+            },
+            "held": {
+              "level_delta_db": -5.566829503070899,
+              "spectral_magnitude_rmse_db": 18.931144827076924
+            },
+            "release": {
+              "level_delta_db": -0.15327173716973874,
+              "spectral_magnitude_rmse_db": 15.808728752520018
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -1.8703838179073706,
+              "spectral_magnitude_rmse_db": 16.434651794946298
+            },
+            "attack": {
+              "level_delta_db": -2.2683767183510177,
+              "spectral_magnitude_rmse_db": 16.648758091487824
+            },
+            "held": {
+              "level_delta_db": -2.3725956731850992,
+              "spectral_magnitude_rmse_db": 16.232641622163072
+            },
+            "release": {
+              "level_delta_db": 2.0634789118126875,
+              "spectral_magnitude_rmse_db": 16.54861017430281
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 53,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": 0.3124603691490453,
+              "spectral_magnitude_rmse_db": 7.067738257745158
+            },
+            "attack": {
+              "level_delta_db": 0.42698970193509744,
+              "spectral_magnitude_rmse_db": 7.803651378608651
+            },
+            "held": {
+              "level_delta_db": -0.058152379910318075,
+              "spectral_magnitude_rmse_db": 7.20531756607364
+            },
+            "release": {
+              "level_delta_db": 3.7897504620936218,
+              "spectral_magnitude_rmse_db": 7.213881055284082
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 2.2275501178355395,
+              "spectral_magnitude_rmse_db": 5.527878391401106
+            },
+            "attack": {
+              "level_delta_db": 3.926299715404806,
+              "spectral_magnitude_rmse_db": 6.096903849917775
+            },
+            "held": {
+              "level_delta_db": 1.639895279784664,
+              "spectral_magnitude_rmse_db": 5.637850395864278
+            },
+            "release": {
+              "level_delta_db": 4.735641691732912,
+              "spectral_magnitude_rmse_db": 12.426484426041961
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 72,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -9.175425255901558,
+              "spectral_magnitude_rmse_db": 32.95249544921254
+            },
+            "attack": {
+              "level_delta_db": -9.308198853038721,
+              "spectral_magnitude_rmse_db": 22.843615768709522
+            },
+            "held": {
+              "level_delta_db": -8.642415914212481,
+              "spectral_magnitude_rmse_db": 35.03824953202134
+            },
+            "release": {
+              "level_delta_db": -13.194847132674631,
+              "spectral_magnitude_rmse_db": 30.06731761275177
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -4.438292618095431,
+              "spectral_magnitude_rmse_db": 25.666799197376484
+            },
+            "attack": {
+              "level_delta_db": -3.6601489670547274,
+              "spectral_magnitude_rmse_db": 17.710466482986845
+            },
+            "held": {
+              "level_delta_db": -4.181616532454299,
+              "spectral_magnitude_rmse_db": 26.659279658908314
+            },
+            "release": {
+              "level_delta_db": -8.118598193991119,
+              "spectral_magnitude_rmse_db": 22.235064512339925
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 82,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -2.637657170900436,
+              "spectral_magnitude_rmse_db": 3.371559876223453
+            },
+            "attack": {
+              "level_delta_db": -3.5071928374168344,
+              "spectral_magnitude_rmse_db": 7.864874774745115
+            },
+            "held": {
+              "level_delta_db": -2.3111214622155316,
+              "spectral_magnitude_rmse_db": 3.5091793146930153
+            },
+            "release": {
+              "level_delta_db": 1.6496758304842984,
+              "spectral_magnitude_rmse_db": 9.549597218494046
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -1.039077646306854,
+              "spectral_magnitude_rmse_db": 2.5253292224764246
+            },
+            "attack": {
+              "level_delta_db": -1.804561253826904,
+              "spectral_magnitude_rmse_db": 7.310425207452716
+            },
+            "held": {
+              "level_delta_db": -0.7073262117624566,
+              "spectral_magnitude_rmse_db": 2.750649317857117
+            },
+            "release": {
+              "level_delta_db": -1.089327957114385,
+              "spectral_magnitude_rmse_db": 7.842320886941777
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 86,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.042147610144383,
+              "spectral_magnitude_rmse_db": 5.563762217114148
+            },
+            "attack": {
+              "level_delta_db": -5.906979634443715,
+              "spectral_magnitude_rmse_db": 7.949206972684599
+            },
+            "held": {
+              "level_delta_db": -0.41998752676403583,
+              "spectral_magnitude_rmse_db": 5.350817060368318
+            },
+            "release": {
+              "level_delta_db": 4.335929914582955,
+              "spectral_magnitude_rmse_db": 9.319545617710478
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 1.2976306787000524,
+              "spectral_magnitude_rmse_db": 2.624191223166339
+            },
+            "attack": {
+              "level_delta_db": -1.330239976160943,
+              "spectral_magnitude_rmse_db": 5.206672364421375
+            },
+            "held": {
+              "level_delta_db": 1.8484906911031942,
+              "spectral_magnitude_rmse_db": 2.5864748570046205
+            },
+            "release": {
+              "level_delta_db": 2.419434596308662,
+              "spectral_magnitude_rmse_db": 8.39959453101956
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 95,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -8.97353850991285,
+              "spectral_magnitude_rmse_db": 6.943624543706704
+            },
+            "attack": {
+              "level_delta_db": -3.5427655853281195,
+              "spectral_magnitude_rmse_db": 15.059681690580717
+            },
+            "held": {
+              "level_delta_db": -9.458577558767232,
+              "spectral_magnitude_rmse_db": 6.966089509538687
+            },
+            "release": {
+              "level_delta_db": 8.758720400032331,
+              "spectral_magnitude_rmse_db": 5.811570287136995
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -4.754823523108325,
+              "spectral_magnitude_rmse_db": 7.79427216803092
+            },
+            "attack": {
+              "level_delta_db": 4.689881973211563,
+              "spectral_magnitude_rmse_db": 6.890057380706727
+            },
+            "held": {
+              "level_delta_db": -5.376759480067026,
+              "spectral_magnitude_rmse_db": 7.831791397816082
+            },
+            "release": {
+              "level_delta_db": 7.281110909460438,
+              "spectral_magnitude_rmse_db": 8.614153473086189
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 108,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.3562801341159627,
+              "spectral_magnitude_rmse_db": 15.708952380053734
+            },
+            "attack": {
+              "level_delta_db": -5.8724731699715775,
+              "spectral_magnitude_rmse_db": 15.302819237596957
+            },
+            "held": {
+              "level_delta_db": -3.2150269820146065,
+              "spectral_magnitude_rmse_db": 19.351960005702516
+            },
+            "release": {
+              "level_delta_db": 2.4184436799445237,
+              "spectral_magnitude_rmse_db": 11.46792060406474
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.3481051393657708,
+              "spectral_magnitude_rmse_db": 12.626594381249522
+            },
+            "attack": {
+              "level_delta_db": 0.1824460735902811,
+              "spectral_magnitude_rmse_db": 15.43305510775342
+            },
+            "held": {
+              "level_delta_db": 0.36460593631155547,
+              "spectral_magnitude_rmse_db": 16.481652518895274
+            },
+            "release": {
+              "level_delta_db": 1.1405732894284526,
+              "spectral_magnitude_rmse_db": 13.211981262292417
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 116,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.0589266234031918,
+              "spectral_magnitude_rmse_db": 10.254411999226088
+            },
+            "attack": {
+              "level_delta_db": -6.296759617134125,
+              "spectral_magnitude_rmse_db": 10.377163127679097
+            },
+            "held": {
+              "level_delta_db": -2.9819313722180603,
+              "spectral_magnitude_rmse_db": 4.461565583370957
+            },
+            "release": {
+              "level_delta_db": 1.3388816426923356,
+              "spectral_magnitude_rmse_db": 3.1218987707856813
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.7428045362463926,
+              "spectral_magnitude_rmse_db": 4.611710281111717
+            },
+            "attack": {
+              "level_delta_db": 0.527802443514851,
+              "spectral_magnitude_rmse_db": 5.35233257506067
+            },
+            "held": {
+              "level_delta_db": 0.7971648583196824,
+              "spectral_magnitude_rmse_db": 3.196451511603984
+            },
+            "release": {
+              "level_delta_db": 0.5108270297587083,
+              "spectral_magnitude_rmse_db": 3.46663500969125
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 151,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -7.240511721028902,
+              "spectral_magnitude_rmse_db": 35.08859290019996
+            },
+            "attack": {
+              "level_delta_db": -9.987613324280192,
+              "spectral_magnitude_rmse_db": 32.30761031970684
+            },
+            "held": {
+              "level_delta_db": -7.739125791437164,
+              "spectral_magnitude_rmse_db": 34.73397275187391
+            },
+            "release": {
+              "level_delta_db": 5.550328507570825,
+              "spectral_magnitude_rmse_db": 25.928703468354794
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -4.664803942657969,
+              "spectral_magnitude_rmse_db": 31.864338097025467
+            },
+            "attack": {
+              "level_delta_db": -4.3024192322826575,
+              "spectral_magnitude_rmse_db": 26.933195583592457
+            },
+            "held": {
+              "level_delta_db": -4.751877579193486,
+              "spectral_magnitude_rmse_db": 30.765601972412718
+            },
+            "release": {
+              "level_delta_db": -5.863418049289876,
+              "spectral_magnitude_rmse_db": 29.750185357826588
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 176,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.128901605612917,
+              "spectral_magnitude_rmse_db": 4.051515555426911
+            },
+            "attack": {
+              "level_delta_db": -1.1865686814556788,
+              "spectral_magnitude_rmse_db": 4.245407522817547
+            },
+            "held": {
+              "level_delta_db": 4.930794898577062,
+              "spectral_magnitude_rmse_db": 6.497767887549058
+            },
+            "release": {
+              "level_delta_db": 5.130513801364458,
+              "spectral_magnitude_rmse_db": 4.250269543132005
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.6215082959096208,
+              "spectral_magnitude_rmse_db": 4.094114746980478
+            },
+            "attack": {
+              "level_delta_db": 0.6249341692365071,
+              "spectral_magnitude_rmse_db": 4.1932898365024664
+            },
+            "held": {
+              "level_delta_db": -0.24907740427844516,
+              "spectral_magnitude_rmse_db": 4.263096399578098
+            },
+            "release": {
+              "level_delta_db": 5.331362695007243,
+              "spectral_magnitude_rmse_db": 4.572788985415108
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 33,
+          "native_rail_delta": 33
+        },
+        {
+          "number": 179,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.7971340690821584,
+              "spectral_magnitude_rmse_db": 3.7864746704097985
+            },
+            "attack": {
+              "level_delta_db": -11.053436219910392,
+              "spectral_magnitude_rmse_db": 11.901931588162785
+            },
+            "held": {
+              "level_delta_db": -3.6822554798777283,
+              "spectral_magnitude_rmse_db": 3.755220590005483
+            },
+            "release": {
+              "level_delta_db": -1.0059198447494566,
+              "spectral_magnitude_rmse_db": 6.961143166796494
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.42383412448017665,
+              "spectral_magnitude_rmse_db": 7.925628291414812
+            },
+            "attack": {
+              "level_delta_db": -0.31442131928244166,
+              "spectral_magnitude_rmse_db": 8.779249335972088
+            },
+            "held": {
+              "level_delta_db": -0.4274663112696473,
+              "spectral_magnitude_rmse_db": 7.900157827114091
+            },
+            "release": {
+              "level_delta_db": -0.9788015331885589,
+              "spectral_magnitude_rmse_db": 5.255172805126357
+            }
+          },
+          "baseline_native_rails": 374,
+          "candidate_native_rails": 12220,
+          "native_rail_delta": 11846
+        },
+        {
+          "number": 182,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.897425732701116,
+              "spectral_magnitude_rmse_db": 14.084562020922386
+            },
+            "attack": {
+              "level_delta_db": 0.48463981734784056,
+              "spectral_magnitude_rmse_db": 13.999927187131236
+            },
+            "held": {
+              "level_delta_db": -2.9314315100156527,
+              "spectral_magnitude_rmse_db": 14.526333038317604
+            },
+            "release": {
+              "level_delta_db": -11.752877445384488,
+              "spectral_magnitude_rmse_db": 24.828427803027598
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 1.7476816033256135,
+              "spectral_magnitude_rmse_db": 12.964671582720275
+            },
+            "attack": {
+              "level_delta_db": 0.7714050084028052,
+              "spectral_magnitude_rmse_db": 12.369246511877341
+            },
+            "held": {
+              "level_delta_db": 1.7052154516544427,
+              "spectral_magnitude_rmse_db": 13.455298357242722
+            },
+            "release": {
+              "level_delta_db": 1.9535849983182025,
+              "spectral_magnitude_rmse_db": 18.25556458569195
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 268,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.777723131781741,
+              "spectral_magnitude_rmse_db": 8.46219247957844
+            },
+            "attack": {
+              "level_delta_db": -3.275251372947043,
+              "spectral_magnitude_rmse_db": 8.446748659886202
+            },
+            "held": {
+              "level_delta_db": -0.9594755756309361,
+              "spectral_magnitude_rmse_db": 20.532146046819364
+            },
+            "release": {
+              "level_delta_db": -14.344017350983208,
+              "spectral_magnitude_rmse_db": 14.949542467687285
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.876603854818228,
+              "spectral_magnitude_rmse_db": 8.19166258867842
+            },
+            "attack": {
+              "level_delta_db": -0.8276218076142676,
+              "spectral_magnitude_rmse_db": 8.372261340087247
+            },
+            "held": {
+              "level_delta_db": -0.8853917348703781,
+              "spectral_magnitude_rmse_db": 7.594334246900797
+            },
+            "release": {
+              "level_delta_db": -14.052929996492978,
+              "spectral_magnitude_rmse_db": 16.089752265822575
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 304,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.6194756394375034,
+              "spectral_magnitude_rmse_db": 29.91689555118604
+            },
+            "attack": {
+              "level_delta_db": 0.5923279501338996,
+              "spectral_magnitude_rmse_db": 42.46949034721775
+            },
+            "held": {
+              "level_delta_db": -4.762596034963501,
+              "spectral_magnitude_rmse_db": 29.836584179060715
+            },
+            "release": {
+              "level_delta_db": 2.3948467828077042,
+              "spectral_magnitude_rmse_db": 37.26288348582264
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 1.0664662792426043,
+              "spectral_magnitude_rmse_db": 26.08217729546016
+            },
+            "attack": {
+              "level_delta_db": 6.268461991216835,
+              "spectral_magnitude_rmse_db": 39.44307977391044
+            },
+            "held": {
+              "level_delta_db": -0.19567922131282955,
+              "spectral_magnitude_rmse_db": 26.34754936305001
+            },
+            "release": {
+              "level_delta_db": 5.2264146957340145,
+              "spectral_magnitude_rmse_db": 34.99369118697028
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 316,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.721262856966966,
+              "spectral_magnitude_rmse_db": 14.805693358839829
+            },
+            "attack": {
+              "level_delta_db": -8.11241982455552,
+              "spectral_magnitude_rmse_db": 26.875456976952595
+            },
+            "held": {
+              "level_delta_db": -2.2545371138738517,
+              "spectral_magnitude_rmse_db": 11.970990947792405
+            },
+            "release": {
+              "level_delta_db": 3.2445302285716338,
+              "spectral_magnitude_rmse_db": 14.638358374753722
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.33371455936606154,
+              "spectral_magnitude_rmse_db": 12.23690666821291
+            },
+            "attack": {
+              "level_delta_db": -0.521862108464493,
+              "spectral_magnitude_rmse_db": 20.383338837202096
+            },
+            "held": {
+              "level_delta_db": -0.2503469492794146,
+              "spectral_magnitude_rmse_db": 11.586243258384677
+            },
+            "release": {
+              "level_delta_db": 3.027452382802906,
+              "spectral_magnitude_rmse_db": 14.869871550353148
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 370,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -7.01008619798931,
+              "spectral_magnitude_rmse_db": 7.2632283803440005
+            },
+            "attack": {
+              "level_delta_db": -15.04054183194015,
+              "spectral_magnitude_rmse_db": 13.83562061468528
+            },
+            "held": {
+              "level_delta_db": -5.326371358493226,
+              "spectral_magnitude_rmse_db": 6.0622840920880074
+            },
+            "release": {
+              "level_delta_db": -15.668658321298636,
+              "spectral_magnitude_rmse_db": 8.077519379043316
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -3.7648822252761676,
+              "spectral_magnitude_rmse_db": 7.176074668137665
+            },
+            "attack": {
+              "level_delta_db": -1.438495822859558,
+              "spectral_magnitude_rmse_db": 10.304806818467654
+            },
+            "held": {
+              "level_delta_db": -3.020843200746093,
+              "spectral_magnitude_rmse_db": 8.973819257796157
+            },
+            "release": {
+              "level_delta_db": -10.939199226507249,
+              "spectral_magnitude_rmse_db": 10.79200154551927
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 451,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -4.018986001073683,
+              "spectral_magnitude_rmse_db": 5.248715235234544
+            },
+            "attack": {
+              "level_delta_db": -8.160638909440232,
+              "spectral_magnitude_rmse_db": 6.147537830042382
+            },
+            "held": {
+              "level_delta_db": -4.529553468937539,
+              "spectral_magnitude_rmse_db": 5.118363480113568
+            },
+            "release": {
+              "level_delta_db": 0.4445686434441498,
+              "spectral_magnitude_rmse_db": 6.78128618453244
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.6798460817104672,
+              "spectral_magnitude_rmse_db": 2.5243708022460645
+            },
+            "attack": {
+              "level_delta_db": -3.3649776325646457,
+              "spectral_magnitude_rmse_db": 4.451097355401605
+            },
+            "held": {
+              "level_delta_db": -0.7587465879124444,
+              "spectral_magnitude_rmse_db": 2.6226473579179905
+            },
+            "release": {
+              "level_delta_db": 1.9633340962995014,
+              "spectral_magnitude_rmse_db": 3.896345105356482
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 1,
+          "native_rail_delta": 1
+        },
+        {
+          "number": 496,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -7.610963091104921,
+              "spectral_magnitude_rmse_db": 7.678881263338632
+            },
+            "attack": {
+              "level_delta_db": -4.318122973701435,
+              "spectral_magnitude_rmse_db": 9.687268605091537
+            },
+            "held": {
+              "level_delta_db": -7.116071393796087,
+              "spectral_magnitude_rmse_db": 7.352822978911207
+            },
+            "release": {
+              "level_delta_db": -10.269122677389035,
+              "spectral_magnitude_rmse_db": 11.512230788679588
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -3.4840334550021304,
+              "spectral_magnitude_rmse_db": 4.153002930568136
+            },
+            "attack": {
+              "level_delta_db": -4.056491174145613,
+              "spectral_magnitude_rmse_db": 7.029073896761149
+            },
+            "held": {
+              "level_delta_db": -3.3782060977875368,
+              "spectral_magnitude_rmse_db": 4.4719061801109685
+            },
+            "release": {
+              "level_delta_db": -3.898674386626851,
+              "spectral_magnitude_rmse_db": 4.90370242970742
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 512,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -2.2495605657846696,
+              "spectral_magnitude_rmse_db": 4.654349321574428
+            },
+            "attack": {
+              "level_delta_db": -2.75403617864729,
+              "spectral_magnitude_rmse_db": 4.855726885963652
+            },
+            "held": {
+              "level_delta_db": -2.2261896925220057,
+              "spectral_magnitude_rmse_db": 4.9005627860438254
+            },
+            "release": {
+              "level_delta_db": 3.9242066980054915,
+              "spectral_magnitude_rmse_db": 20.768661091356332
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.25186994326523404,
+              "spectral_magnitude_rmse_db": 2.2976481053684705
+            },
+            "attack": {
+              "level_delta_db": 0.39760070769693456,
+              "spectral_magnitude_rmse_db": 3.516876994466813
+            },
+            "held": {
+              "level_delta_db": 0.23405099697223974,
+              "spectral_magnitude_rmse_db": 2.6804275893822416
+            },
+            "release": {
+              "level_delta_db": -2.7791667385156273,
+              "spectral_magnitude_rmse_db": 6.109950004347217
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        }
+      ],
+      "tests": {
+        "ti2-routed-delay-test": 0,
+        "rhythm-delay-stability-test": 0
+      }
+    },
+    "motion": {
+      "patch_sha256": "c92f355c608697235b1b15007b8a3b9a76c58a1ddca823c5041035961dbb47d9",
+      "renderer_sha256": "41d3f503623934d3ec8958793bb91f0ffbb64d60429f953b2c3fdf8d2c7c0b97",
+      "receipt_sha256": "afa167ae9644629b00c29437b850a1402d5c60f46dc3669e1d19f1f3a9547a93",
+      "native_replay_count": 512,
+      "matched_original_count": 53,
+      "changed_count": 53,
+      "metrics": {
+        "held_spectral_magnitude_rmse_db": {
+          "improved": 43,
+          "worsened": 10
+        },
+        "held_level_delta_db": {
+          "worsened": 14,
+          "improved": 39
+        },
+        "release_level_delta_db": {
+          "worsened": 23,
+          "improved": 30
+        }
+      },
+      "changed_rows": [
+        {
+          "number": 20,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": 3.9412496043585037,
+              "spectral_magnitude_rmse_db": 19.69001642023636
+            },
+            "attack": {
+              "level_delta_db": 0.9053482655349612,
+              "spectral_magnitude_rmse_db": 20.687006600217174
+            },
+            "held": {
+              "level_delta_db": 4.279217946977258,
+              "spectral_magnitude_rmse_db": 20.093367741377975
+            },
+            "release": {
+              "level_delta_db": 4.381928681960197,
+              "spectral_magnitude_rmse_db": 20.488289007493318
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 6.1203232475610925,
+              "spectral_magnitude_rmse_db": 17.783346338997337
+            },
+            "attack": {
+              "level_delta_db": 5.495495328074721,
+              "spectral_magnitude_rmse_db": 17.34160428263355
+            },
+            "held": {
+              "level_delta_db": 6.506002277569987,
+              "spectral_magnitude_rmse_db": 18.582127541016877
+            },
+            "release": {
+              "level_delta_db": 5.8138990432493145,
+              "spectral_magnitude_rmse_db": 19.744049565604634
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 23,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -2.0010473605608574,
+              "spectral_magnitude_rmse_db": 4.8995761212532996
+            },
+            "attack": {
+              "level_delta_db": -2.918884562926003,
+              "spectral_magnitude_rmse_db": 5.161716371776298
+            },
+            "held": {
+              "level_delta_db": 2.5551351628867636,
+              "spectral_magnitude_rmse_db": 6.426158118959707
+            },
+            "release": {
+              "level_delta_db": -2.2447199293534794,
+              "spectral_magnitude_rmse_db": 4.197849798700833
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.8850530233107854,
+              "spectral_magnitude_rmse_db": 4.0385707456014535
+            },
+            "attack": {
+              "level_delta_db": 0.8711364143221338,
+              "spectral_magnitude_rmse_db": 4.18094942910591
+            },
+            "held": {
+              "level_delta_db": 1.0200136932639126,
+              "spectral_magnitude_rmse_db": 5.484943232640112
+            },
+            "release": {
+              "level_delta_db": -3.790628959692725,
+              "spectral_magnitude_rmse_db": 4.538147452792054
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 33,
+          "native_rail_delta": 33
+        },
+        {
+          "number": 37,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.8260373514393393,
+              "spectral_magnitude_rmse_db": 2.542857617775675
+            },
+            "attack": {
+              "level_delta_db": -3.40465963375358,
+              "spectral_magnitude_rmse_db": 3.831624133408456
+            },
+            "held": {
+              "level_delta_db": -1.0082366778390863,
+              "spectral_magnitude_rmse_db": 2.7224616788052134
+            },
+            "release": {
+              "level_delta_db": -1.9676031346694174,
+              "spectral_magnitude_rmse_db": 4.339798960876467
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.34703143988412677,
+              "spectral_magnitude_rmse_db": 1.9997085285340468
+            },
+            "attack": {
+              "level_delta_db": -1.8236952527264307,
+              "spectral_magnitude_rmse_db": 3.257434344485736
+            },
+            "held": {
+              "level_delta_db": 0.4970231160769174,
+              "spectral_magnitude_rmse_db": 2.314604167402522
+            },
+            "release": {
+              "level_delta_db": -0.8117181943326912,
+              "spectral_magnitude_rmse_db": 4.231739807681688
+            }
+          },
+          "baseline_native_rails": 6,
+          "candidate_native_rails": 145,
+          "native_rail_delta": 139
+        },
+        {
+          "number": 43,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -4.95240376510667,
+              "spectral_magnitude_rmse_db": 19.160056761786706
+            },
+            "attack": {
+              "level_delta_db": -5.891409402696425,
+              "spectral_magnitude_rmse_db": 19.17362159468382
+            },
+            "held": {
+              "level_delta_db": -5.566829503070899,
+              "spectral_magnitude_rmse_db": 18.931144827076924
+            },
+            "release": {
+              "level_delta_db": -0.15327173716973874,
+              "spectral_magnitude_rmse_db": 15.808728752520018
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -1.8703838179073706,
+              "spectral_magnitude_rmse_db": 16.434651794946298
+            },
+            "attack": {
+              "level_delta_db": -2.2683767183510177,
+              "spectral_magnitude_rmse_db": 16.648758091487824
+            },
+            "held": {
+              "level_delta_db": -2.3725956731850992,
+              "spectral_magnitude_rmse_db": 16.232641622163072
+            },
+            "release": {
+              "level_delta_db": 2.0634789118126875,
+              "spectral_magnitude_rmse_db": 16.54861017430281
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 53,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": 0.3124603691490453,
+              "spectral_magnitude_rmse_db": 7.067738257745158
+            },
+            "attack": {
+              "level_delta_db": 0.42698970193509744,
+              "spectral_magnitude_rmse_db": 7.803651378608651
+            },
+            "held": {
+              "level_delta_db": -0.058152379910318075,
+              "spectral_magnitude_rmse_db": 7.20531756607364
+            },
+            "release": {
+              "level_delta_db": 3.7897504620936218,
+              "spectral_magnitude_rmse_db": 7.213881055284082
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 2.4318254182117887,
+              "spectral_magnitude_rmse_db": 5.58576600453942
+            },
+            "attack": {
+              "level_delta_db": 3.9775271558108862,
+              "spectral_magnitude_rmse_db": 6.123108081284059
+            },
+            "held": {
+              "level_delta_db": 1.8802819872829417,
+              "spectral_magnitude_rmse_db": 5.718077872035976
+            },
+            "release": {
+              "level_delta_db": 4.976997936160348,
+              "spectral_magnitude_rmse_db": 11.99216771757034
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 72,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -9.175425255901558,
+              "spectral_magnitude_rmse_db": 32.95249544921254
+            },
+            "attack": {
+              "level_delta_db": -9.308198853038721,
+              "spectral_magnitude_rmse_db": 22.843615768709522
+            },
+            "held": {
+              "level_delta_db": -8.642415914212481,
+              "spectral_magnitude_rmse_db": 35.03824953202134
+            },
+            "release": {
+              "level_delta_db": -13.194847132674631,
+              "spectral_magnitude_rmse_db": 30.06731761275177
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -4.438292618095431,
+              "spectral_magnitude_rmse_db": 25.666799197376484
+            },
+            "attack": {
+              "level_delta_db": -3.6601489670547274,
+              "spectral_magnitude_rmse_db": 17.710466482986845
+            },
+            "held": {
+              "level_delta_db": -4.181616532454299,
+              "spectral_magnitude_rmse_db": 26.659279658908314
+            },
+            "release": {
+              "level_delta_db": -8.118598193991119,
+              "spectral_magnitude_rmse_db": 22.235064512339925
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 82,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -2.637657170900436,
+              "spectral_magnitude_rmse_db": 3.371559876223453
+            },
+            "attack": {
+              "level_delta_db": -3.5071928374168344,
+              "spectral_magnitude_rmse_db": 7.864874774745115
+            },
+            "held": {
+              "level_delta_db": -2.3111214622155316,
+              "spectral_magnitude_rmse_db": 3.5091793146930153
+            },
+            "release": {
+              "level_delta_db": 1.6496758304842984,
+              "spectral_magnitude_rmse_db": 9.549597218494046
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -1.0334397654998213,
+              "spectral_magnitude_rmse_db": 2.5294319662504874
+            },
+            "attack": {
+              "level_delta_db": -1.7956806758840074,
+              "spectral_magnitude_rmse_db": 7.312641444802809
+            },
+            "held": {
+              "level_delta_db": -0.7015742738492534,
+              "spectral_magnitude_rmse_db": 2.754997244068143
+            },
+            "release": {
+              "level_delta_db": -1.3163432842918752,
+              "spectral_magnitude_rmse_db": 7.377974791046811
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 86,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.042147610144383,
+              "spectral_magnitude_rmse_db": 5.563762217114148
+            },
+            "attack": {
+              "level_delta_db": -5.906979634443715,
+              "spectral_magnitude_rmse_db": 7.949206972684599
+            },
+            "held": {
+              "level_delta_db": -0.41998752676403583,
+              "spectral_magnitude_rmse_db": 5.350817060368318
+            },
+            "release": {
+              "level_delta_db": 4.335929914582955,
+              "spectral_magnitude_rmse_db": 9.319545617710478
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 1.3012424014087216,
+              "spectral_magnitude_rmse_db": 2.625296528497819
+            },
+            "attack": {
+              "level_delta_db": -1.3460889693170586,
+              "spectral_magnitude_rmse_db": 5.207353308109804
+            },
+            "held": {
+              "level_delta_db": 1.8529430873575166,
+              "spectral_magnitude_rmse_db": 2.5863299595629052
+            },
+            "release": {
+              "level_delta_db": 2.5010346883912007,
+              "spectral_magnitude_rmse_db": 8.474561598700877
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 95,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -8.97353850991285,
+              "spectral_magnitude_rmse_db": 6.943624543706704
+            },
+            "attack": {
+              "level_delta_db": -3.5427655853281195,
+              "spectral_magnitude_rmse_db": 15.059681690580717
+            },
+            "held": {
+              "level_delta_db": -9.458577558767232,
+              "spectral_magnitude_rmse_db": 6.966089509538687
+            },
+            "release": {
+              "level_delta_db": 8.758720400032331,
+              "spectral_magnitude_rmse_db": 5.811570287136995
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -4.64084386070256,
+              "spectral_magnitude_rmse_db": 7.818374082043046
+            },
+            "attack": {
+              "level_delta_db": 4.6455505477529115,
+              "spectral_magnitude_rmse_db": 6.811266211665317
+            },
+            "held": {
+              "level_delta_db": -5.273482817272377,
+              "spectral_magnitude_rmse_db": 7.846402257370892
+            },
+            "release": {
+              "level_delta_db": 8.736300446488578,
+              "spectral_magnitude_rmse_db": 8.807486995872294
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 108,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.3562801341159627,
+              "spectral_magnitude_rmse_db": 15.708952380053734
+            },
+            "attack": {
+              "level_delta_db": -5.8724731699715775,
+              "spectral_magnitude_rmse_db": 15.302819237596957
+            },
+            "held": {
+              "level_delta_db": -3.2150269820146065,
+              "spectral_magnitude_rmse_db": 19.351960005702516
+            },
+            "release": {
+              "level_delta_db": 2.4184436799445237,
+              "spectral_magnitude_rmse_db": 11.46792060406474
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.3481051393657708,
+              "spectral_magnitude_rmse_db": 12.626594381249522
+            },
+            "attack": {
+              "level_delta_db": 0.1824460735902811,
+              "spectral_magnitude_rmse_db": 15.43305510775342
+            },
+            "held": {
+              "level_delta_db": 0.36460593631155547,
+              "spectral_magnitude_rmse_db": 16.481652518895274
+            },
+            "release": {
+              "level_delta_db": 1.1405732894284526,
+              "spectral_magnitude_rmse_db": 13.211981262292417
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 116,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.0589266234031918,
+              "spectral_magnitude_rmse_db": 10.254411999226088
+            },
+            "attack": {
+              "level_delta_db": -6.296759617134125,
+              "spectral_magnitude_rmse_db": 10.377163127679097
+            },
+            "held": {
+              "level_delta_db": -2.9819313722180603,
+              "spectral_magnitude_rmse_db": 4.461565583370957
+            },
+            "release": {
+              "level_delta_db": 1.3388816426923356,
+              "spectral_magnitude_rmse_db": 3.1218987707856813
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.7428045362463926,
+              "spectral_magnitude_rmse_db": 4.611710281111717
+            },
+            "attack": {
+              "level_delta_db": 0.527802443514851,
+              "spectral_magnitude_rmse_db": 5.35233257506067
+            },
+            "held": {
+              "level_delta_db": 0.7971648583196824,
+              "spectral_magnitude_rmse_db": 3.196451511603984
+            },
+            "release": {
+              "level_delta_db": 0.5108270297587083,
+              "spectral_magnitude_rmse_db": 3.46663500969125
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 122,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.772099238544449,
+              "spectral_magnitude_rmse_db": 6.101716805127216
+            },
+            "attack": {
+              "level_delta_db": -4.329740443923313,
+              "spectral_magnitude_rmse_db": 6.584543609229244
+            },
+            "held": {
+              "level_delta_db": 5.677986178679603,
+              "spectral_magnitude_rmse_db": 8.002077274494873
+            },
+            "release": {
+              "level_delta_db": 6.156026452797988,
+              "spectral_magnitude_rmse_db": 5.660745666716636
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.8091782477114506,
+              "spectral_magnitude_rmse_db": 6.197288145803486
+            },
+            "attack": {
+              "level_delta_db": -0.8368881294647181,
+              "spectral_magnitude_rmse_db": 5.652005216814789
+            },
+            "held": {
+              "level_delta_db": 0.6920767932340439,
+              "spectral_magnitude_rmse_db": 6.5436911009395295
+            },
+            "release": {
+              "level_delta_db": -1.2721410960253365,
+              "spectral_magnitude_rmse_db": 4.904325035646433
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 10,
+          "native_rail_delta": 10
+        },
+        {
+          "number": 130,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -8.180706366088174,
+              "spectral_magnitude_rmse_db": 10.482035201694446
+            },
+            "attack": {
+              "level_delta_db": -8.172188472346892,
+              "spectral_magnitude_rmse_db": 7.992159346432047
+            },
+            "held": {
+              "level_delta_db": -9.194286007818455,
+              "spectral_magnitude_rmse_db": 8.840006497758388
+            },
+            "release": {
+              "level_delta_db": 0.5338001427194996,
+              "spectral_magnitude_rmse_db": 12.03148132830504
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -4.59171803870381,
+              "spectral_magnitude_rmse_db": 8.781707164820228
+            },
+            "attack": {
+              "level_delta_db": -4.574883920441778,
+              "spectral_magnitude_rmse_db": 7.574863935231542
+            },
+            "held": {
+              "level_delta_db": -6.895003095715147,
+              "spectral_magnitude_rmse_db": 8.511320285978686
+            },
+            "release": {
+              "level_delta_db": 2.345769530102558,
+              "spectral_magnitude_rmse_db": 12.126052406296091
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 144,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -5.008168535615489,
+              "spectral_magnitude_rmse_db": 9.476961171712345
+            },
+            "attack": {
+              "level_delta_db": -13.83464366014562,
+              "spectral_magnitude_rmse_db": 21.154964825189417
+            },
+            "held": {
+              "level_delta_db": -3.7202046683102665,
+              "spectral_magnitude_rmse_db": 10.107979310752503
+            },
+            "release": {
+              "level_delta_db": 5.012759617775544,
+              "spectral_magnitude_rmse_db": 6.738624115897003
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -3.3757456263686585,
+              "spectral_magnitude_rmse_db": 7.3316929054822655
+            },
+            "attack": {
+              "level_delta_db": -4.657601757396101,
+              "spectral_magnitude_rmse_db": 12.227722983569839
+            },
+            "held": {
+              "level_delta_db": -2.701179506247307,
+              "spectral_magnitude_rmse_db": 8.065087136501953
+            },
+            "release": {
+              "level_delta_db": -0.09272756177826125,
+              "spectral_magnitude_rmse_db": 13.53828429205443
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 146,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -9.979882370024232,
+              "spectral_magnitude_rmse_db": 7.146844537260504
+            },
+            "attack": {
+              "level_delta_db": -10.457715292194578,
+              "spectral_magnitude_rmse_db": 7.4692575284352465
+            },
+            "held": {
+              "level_delta_db": -9.664024013198407,
+              "spectral_magnitude_rmse_db": 8.780211831712489
+            },
+            "release": {
+              "level_delta_db": -3.60949319391095,
+              "spectral_magnitude_rmse_db": 14.735224772919434
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -7.484248623940299,
+              "spectral_magnitude_rmse_db": 5.536809531000687
+            },
+            "attack": {
+              "level_delta_db": -7.496124595493729,
+              "spectral_magnitude_rmse_db": 5.841181178288922
+            },
+            "held": {
+              "level_delta_db": -7.479782317234559,
+              "spectral_magnitude_rmse_db": 7.9230768415298956
+            },
+            "release": {
+              "level_delta_db": -5.98391092347687,
+              "spectral_magnitude_rmse_db": 7.479863798932508
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 151,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -7.240511721028902,
+              "spectral_magnitude_rmse_db": 35.08859290019996
+            },
+            "attack": {
+              "level_delta_db": -9.987613324280192,
+              "spectral_magnitude_rmse_db": 32.30761031970684
+            },
+            "held": {
+              "level_delta_db": -7.739125791437164,
+              "spectral_magnitude_rmse_db": 34.73397275187391
+            },
+            "release": {
+              "level_delta_db": 5.550328507570825,
+              "spectral_magnitude_rmse_db": 25.928703468354794
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -4.664803942657969,
+              "spectral_magnitude_rmse_db": 31.864338097025467
+            },
+            "attack": {
+              "level_delta_db": -4.3024192322826575,
+              "spectral_magnitude_rmse_db": 26.933195583592457
+            },
+            "held": {
+              "level_delta_db": -4.751877579193486,
+              "spectral_magnitude_rmse_db": 30.765601972412718
+            },
+            "release": {
+              "level_delta_db": -5.863418049289876,
+              "spectral_magnitude_rmse_db": 29.750185357826588
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 168,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -0.8087409609102707,
+              "spectral_magnitude_rmse_db": 7.972115591158152
+            },
+            "attack": {
+              "level_delta_db": -1.1634941238086398,
+              "spectral_magnitude_rmse_db": 9.146950243661529
+            },
+            "held": {
+              "level_delta_db": 0.48767887229249496,
+              "spectral_magnitude_rmse_db": 5.356721016338328
+            },
+            "release": {
+              "level_delta_db": 2.7577288043982833,
+              "spectral_magnitude_rmse_db": 7.104180748170309
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 2.6925913050538917,
+              "spectral_magnitude_rmse_db": 6.231962097858241
+            },
+            "attack": {
+              "level_delta_db": 3.141396545069295,
+              "spectral_magnitude_rmse_db": 7.088376013819611
+            },
+            "held": {
+              "level_delta_db": -0.17573275468788552,
+              "spectral_magnitude_rmse_db": 4.754992166200391
+            },
+            "release": {
+              "level_delta_db": -1.9512526479406063,
+              "spectral_magnitude_rmse_db": 4.164887776578231
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 189,
+          "native_rail_delta": 189
+        },
+        {
+          "number": 170,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.955298391206515,
+              "spectral_magnitude_rmse_db": 3.8581515228893895
+            },
+            "attack": {
+              "level_delta_db": -6.158740636558722,
+              "spectral_magnitude_rmse_db": 8.047471238842057
+            },
+            "held": {
+              "level_delta_db": -5.569162554637153,
+              "spectral_magnitude_rmse_db": 4.732296988352578
+            },
+            "release": {
+              "level_delta_db": 5.131549209304978,
+              "spectral_magnitude_rmse_db": 20.09644716360114
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.26446692098017976,
+              "spectral_magnitude_rmse_db": 4.629251913166836
+            },
+            "attack": {
+              "level_delta_db": 2.2837954196733676,
+              "spectral_magnitude_rmse_db": 5.7067096913974105
+            },
+            "held": {
+              "level_delta_db": -0.26513074538659254,
+              "spectral_magnitude_rmse_db": 4.3951596857123905
+            },
+            "release": {
+              "level_delta_db": 0.974159594623945,
+              "spectral_magnitude_rmse_db": 5.63310880854573
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 176,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.128901605612917,
+              "spectral_magnitude_rmse_db": 4.051515555426911
+            },
+            "attack": {
+              "level_delta_db": -1.1865686814556788,
+              "spectral_magnitude_rmse_db": 4.245407522817547
+            },
+            "held": {
+              "level_delta_db": 4.930794898577062,
+              "spectral_magnitude_rmse_db": 6.497767887549058
+            },
+            "release": {
+              "level_delta_db": 5.130513801364458,
+              "spectral_magnitude_rmse_db": 4.250269543132005
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.6215082959096208,
+              "spectral_magnitude_rmse_db": 4.094114746980478
+            },
+            "attack": {
+              "level_delta_db": 0.6249341692365071,
+              "spectral_magnitude_rmse_db": 4.1932898365024664
+            },
+            "held": {
+              "level_delta_db": -0.24907740427844516,
+              "spectral_magnitude_rmse_db": 4.263096399578098
+            },
+            "release": {
+              "level_delta_db": 5.331362695007243,
+              "spectral_magnitude_rmse_db": 4.572788985415108
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 33,
+          "native_rail_delta": 33
+        },
+        {
+          "number": 179,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.7971340690821584,
+              "spectral_magnitude_rmse_db": 3.7864746704097985
+            },
+            "attack": {
+              "level_delta_db": -11.053436219910392,
+              "spectral_magnitude_rmse_db": 11.901931588162785
+            },
+            "held": {
+              "level_delta_db": -3.6822554798777283,
+              "spectral_magnitude_rmse_db": 3.755220590005483
+            },
+            "release": {
+              "level_delta_db": -1.0059198447494566,
+              "spectral_magnitude_rmse_db": 6.961143166796494
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.42983364696206117,
+              "spectral_magnitude_rmse_db": 7.873404500867021
+            },
+            "attack": {
+              "level_delta_db": -0.30972241246962895,
+              "spectral_magnitude_rmse_db": 8.796218288740901
+            },
+            "held": {
+              "level_delta_db": -0.43375042867284463,
+              "spectral_magnitude_rmse_db": 7.879476914434041
+            },
+            "release": {
+              "level_delta_db": -2.5369595741314015,
+              "spectral_magnitude_rmse_db": 5.341397123203887
+            }
+          },
+          "baseline_native_rails": 374,
+          "candidate_native_rails": 12482,
+          "native_rail_delta": 12108
+        },
+        {
+          "number": 182,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.897425732701116,
+              "spectral_magnitude_rmse_db": 14.084562020922386
+            },
+            "attack": {
+              "level_delta_db": 0.48463981734784056,
+              "spectral_magnitude_rmse_db": 13.999927187131236
+            },
+            "held": {
+              "level_delta_db": -2.9314315100156527,
+              "spectral_magnitude_rmse_db": 14.526333038317604
+            },
+            "release": {
+              "level_delta_db": -11.752877445384488,
+              "spectral_magnitude_rmse_db": 24.828427803027598
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 1.2781829901485864,
+              "spectral_magnitude_rmse_db": 11.655763848754601
+            },
+            "attack": {
+              "level_delta_db": 0.23282333911627262,
+              "spectral_magnitude_rmse_db": 12.185140096892408
+            },
+            "held": {
+              "level_delta_db": 0.936631472661329,
+              "spectral_magnitude_rmse_db": 12.253211786572932
+            },
+            "release": {
+              "level_delta_db": 2.1284748070631565,
+              "spectral_magnitude_rmse_db": 13.561139520191263
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 212,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": 0.5211256944036649,
+              "spectral_magnitude_rmse_db": 11.517454510515277
+            },
+            "attack": {
+              "level_delta_db": -35.11589323347566,
+              "spectral_magnitude_rmse_db": 59.25280963767053
+            },
+            "held": {
+              "level_delta_db": 0.8945519621038152,
+              "spectral_magnitude_rmse_db": 11.6796353240501
+            },
+            "release": {
+              "level_delta_db": 1.520059407974955,
+              "spectral_magnitude_rmse_db": 8.007158796559764
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 3.794510581654535,
+              "spectral_magnitude_rmse_db": 9.194762811498363
+            },
+            "attack": {
+              "level_delta_db": -29.98696957832092,
+              "spectral_magnitude_rmse_db": 54.67228367648437
+            },
+            "held": {
+              "level_delta_db": 4.371103466661751,
+              "spectral_magnitude_rmse_db": 9.477684068972232
+            },
+            "release": {
+              "level_delta_db": 1.87405277766657,
+              "spectral_magnitude_rmse_db": 8.938839912625562
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 234,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.1511760170622338,
+              "spectral_magnitude_rmse_db": 8.392641308542272
+            },
+            "attack": {
+              "level_delta_db": -3.8628987579948664,
+              "spectral_magnitude_rmse_db": 9.14409461226649
+            },
+            "held": {
+              "level_delta_db": -0.6558924755586979,
+              "spectral_magnitude_rmse_db": 9.441642428940412
+            },
+            "release": {
+              "level_delta_db": -0.7866619691824326,
+              "spectral_magnitude_rmse_db": 11.738709521609668
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 1.3877555068225291,
+              "spectral_magnitude_rmse_db": 9.739296142999116
+            },
+            "attack": {
+              "level_delta_db": -0.10546951606865917,
+              "spectral_magnitude_rmse_db": 9.499854940459228
+            },
+            "held": {
+              "level_delta_db": 1.851608615512017,
+              "spectral_magnitude_rmse_db": 10.738368775749016
+            },
+            "release": {
+              "level_delta_db": -3.713739852885972,
+              "spectral_magnitude_rmse_db": 10.837294775789102
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 254,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -2.3804610965023514,
+              "spectral_magnitude_rmse_db": 8.225214295092025
+            },
+            "attack": {
+              "level_delta_db": 6.4494207166178015,
+              "spectral_magnitude_rmse_db": 6.824698406264201
+            },
+            "held": {
+              "level_delta_db": -3.190449384367673,
+              "spectral_magnitude_rmse_db": 8.194209281429133
+            },
+            "release": {
+              "level_delta_db": -6.415446848142615,
+              "spectral_magnitude_rmse_db": 57.286491004179155
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.15082258992215714,
+              "spectral_magnitude_rmse_db": 8.796482788697134
+            },
+            "attack": {
+              "level_delta_db": 7.327668958771593,
+              "spectral_magnitude_rmse_db": 5.322221303081919
+            },
+            "held": {
+              "level_delta_db": -0.8423286981060176,
+              "spectral_magnitude_rmse_db": 8.761672614709601
+            },
+            "release": {
+              "level_delta_db": 10.239232344444599,
+              "spectral_magnitude_rmse_db": 14.707080235989597
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 260,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -2.9783395520777525,
+              "spectral_magnitude_rmse_db": 5.632581580440171
+            },
+            "attack": {
+              "level_delta_db": -6.930316106369538,
+              "spectral_magnitude_rmse_db": 10.26114222460755
+            },
+            "held": {
+              "level_delta_db": -2.404477533259488,
+              "spectral_magnitude_rmse_db": 4.875304096007563
+            },
+            "release": {
+              "level_delta_db": -2.7524191716606836,
+              "spectral_magnitude_rmse_db": 5.492819559163845
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -1.4744108478088656,
+              "spectral_magnitude_rmse_db": 3.6636211402435674
+            },
+            "attack": {
+              "level_delta_db": -3.667244487136063,
+              "spectral_magnitude_rmse_db": 8.479704554744547
+            },
+            "held": {
+              "level_delta_db": -0.9825374699996559,
+              "spectral_magnitude_rmse_db": 3.348599375437448
+            },
+            "release": {
+              "level_delta_db": -3.446946562271634,
+              "spectral_magnitude_rmse_db": 6.223895937431483
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 262,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -5.492583459804095,
+              "spectral_magnitude_rmse_db": 11.61812033071192
+            },
+            "attack": {
+              "level_delta_db": -3.3846555466157326,
+              "spectral_magnitude_rmse_db": 8.933564636600009
+            },
+            "held": {
+              "level_delta_db": -5.488649046292949,
+              "spectral_magnitude_rmse_db": 15.42381026062338
+            },
+            "release": {
+              "level_delta_db": -6.926029665752395,
+              "spectral_magnitude_rmse_db": 21.624166014628184
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -5.791701198431273,
+              "spectral_magnitude_rmse_db": 8.832427478388322
+            },
+            "attack": {
+              "level_delta_db": -5.351562292083898,
+              "spectral_magnitude_rmse_db": 7.131509239676011
+            },
+            "held": {
+              "level_delta_db": -5.656053130072262,
+              "spectral_magnitude_rmse_db": 11.320128163353566
+            },
+            "release": {
+              "level_delta_db": -6.435996923316175,
+              "spectral_magnitude_rmse_db": 17.556018140077626
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 268,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.777723131781741,
+              "spectral_magnitude_rmse_db": 8.46219247957844
+            },
+            "attack": {
+              "level_delta_db": -3.275251372947043,
+              "spectral_magnitude_rmse_db": 8.446748659886202
+            },
+            "held": {
+              "level_delta_db": -0.9594755756309361,
+              "spectral_magnitude_rmse_db": 20.532146046819364
+            },
+            "release": {
+              "level_delta_db": -14.344017350983208,
+              "spectral_magnitude_rmse_db": 14.949542467687285
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -1.1085214645701313,
+              "spectral_magnitude_rmse_db": 8.180932181875662
+            },
+            "attack": {
+              "level_delta_db": -0.7620387448943546,
+              "spectral_magnitude_rmse_db": 8.306980495772695
+            },
+            "held": {
+              "level_delta_db": -1.3384244241481547,
+              "spectral_magnitude_rmse_db": 7.714982215187657
+            },
+            "release": {
+              "level_delta_db": -14.53235198805956,
+              "spectral_magnitude_rmse_db": 15.597046384470461
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 270,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": 0.30315391982642126,
+              "spectral_magnitude_rmse_db": 3.6758682568129912
+            },
+            "attack": {
+              "level_delta_db": 0.17137299345525747,
+              "spectral_magnitude_rmse_db": 5.723021628168595
+            },
+            "held": {
+              "level_delta_db": 0.286971284899721,
+              "spectral_magnitude_rmse_db": 3.636746097920661
+            },
+            "release": {
+              "level_delta_db": 1.894172491425465,
+              "spectral_magnitude_rmse_db": 8.312601916079831
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 3.214570878965631,
+              "spectral_magnitude_rmse_db": 2.6893953355298312
+            },
+            "attack": {
+              "level_delta_db": 3.498044775855437,
+              "spectral_magnitude_rmse_db": 4.327892561515947
+            },
+            "held": {
+              "level_delta_db": 3.215577551128181,
+              "spectral_magnitude_rmse_db": 2.787738038224843
+            },
+            "release": {
+              "level_delta_db": -1.104851061405057,
+              "spectral_magnitude_rmse_db": 5.871471142211905
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 283,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -0.3400939186717089,
+              "spectral_magnitude_rmse_db": 8.613630617543565
+            },
+            "attack": {
+              "level_delta_db": -1.9018094777993628,
+              "spectral_magnitude_rmse_db": 9.080274638297368
+            },
+            "held": {
+              "level_delta_db": -0.6055742428394719,
+              "spectral_magnitude_rmse_db": 7.751294957877057
+            },
+            "release": {
+              "level_delta_db": 4.751163256662586,
+              "spectral_magnitude_rmse_db": 12.165269953611848
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 2.349386815759484,
+              "spectral_magnitude_rmse_db": 6.783076740082958
+            },
+            "attack": {
+              "level_delta_db": 3.76324258662909,
+              "spectral_magnitude_rmse_db": 4.9016858321191625
+            },
+            "held": {
+              "level_delta_db": 2.0675304250342705,
+              "spectral_magnitude_rmse_db": 6.5194427220503695
+            },
+            "release": {
+              "level_delta_db": 1.834797212764304,
+              "spectral_magnitude_rmse_db": 4.901448003046483
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 315,
+          "native_rail_delta": 315
+        },
+        {
+          "number": 290,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.095008340545167,
+              "spectral_magnitude_rmse_db": 10.736237705271906
+            },
+            "attack": {
+              "level_delta_db": -4.249945529515472,
+              "spectral_magnitude_rmse_db": 18.218789775026604
+            },
+            "held": {
+              "level_delta_db": -3.4288959108875154,
+              "spectral_magnitude_rmse_db": 8.853162988765373
+            },
+            "release": {
+              "level_delta_db": 3.292198569114518,
+              "spectral_magnitude_rmse_db": 12.365187389170682
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.17519202914744625,
+              "spectral_magnitude_rmse_db": 9.857221324145218
+            },
+            "attack": {
+              "level_delta_db": 2.2631034777337327,
+              "spectral_magnitude_rmse_db": 14.338674860531425
+            },
+            "held": {
+              "level_delta_db": -0.19798324851814542,
+              "spectral_magnitude_rmse_db": 8.914784727835498
+            },
+            "release": {
+              "level_delta_db": -2.0948930871352687,
+              "spectral_magnitude_rmse_db": 8.238514190301027
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 300,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -4.312767172179964,
+              "spectral_magnitude_rmse_db": 9.514982281582613
+            },
+            "attack": {
+              "level_delta_db": -3.018369192588043,
+              "spectral_magnitude_rmse_db": 14.182485552387014
+            },
+            "held": {
+              "level_delta_db": -4.576740119705196,
+              "spectral_magnitude_rmse_db": 9.681645033127777
+            },
+            "release": {
+              "level_delta_db": -2.803690218704716,
+              "spectral_magnitude_rmse_db": 11.710358393571703
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -1.5420279357000197,
+              "spectral_magnitude_rmse_db": 10.483615447508125
+            },
+            "attack": {
+              "level_delta_db": 1.8364006224994576,
+              "spectral_magnitude_rmse_db": 15.0826533358776
+            },
+            "held": {
+              "level_delta_db": -2.2468731876080383,
+              "spectral_magnitude_rmse_db": 10.159464181936416
+            },
+            "release": {
+              "level_delta_db": -3.035035828961689,
+              "spectral_magnitude_rmse_db": 11.88423531300853
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 304,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.6194756394375034,
+              "spectral_magnitude_rmse_db": 29.91689555118604
+            },
+            "attack": {
+              "level_delta_db": 0.5923279501338996,
+              "spectral_magnitude_rmse_db": 42.46949034721775
+            },
+            "held": {
+              "level_delta_db": -4.762596034963501,
+              "spectral_magnitude_rmse_db": 29.836584179060715
+            },
+            "release": {
+              "level_delta_db": 2.3948467828077042,
+              "spectral_magnitude_rmse_db": 37.26288348582264
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 1.0664662792426043,
+              "spectral_magnitude_rmse_db": 26.08217729546016
+            },
+            "attack": {
+              "level_delta_db": 6.268461991216835,
+              "spectral_magnitude_rmse_db": 39.44307977391044
+            },
+            "held": {
+              "level_delta_db": -0.19567922131282955,
+              "spectral_magnitude_rmse_db": 26.34754936305001
+            },
+            "release": {
+              "level_delta_db": 5.2264146957340145,
+              "spectral_magnitude_rmse_db": 34.99369118697028
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 309,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": 2.0081669746437782,
+              "spectral_magnitude_rmse_db": 10.087700855430548
+            },
+            "attack": {
+              "level_delta_db": -3.6106434259122793,
+              "spectral_magnitude_rmse_db": 11.800433616535413
+            },
+            "held": {
+              "level_delta_db": 2.0033306589398876,
+              "spectral_magnitude_rmse_db": 11.116666833660103
+            },
+            "release": {
+              "level_delta_db": 3.3837938312100917,
+              "spectral_magnitude_rmse_db": 9.925503998502975
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.4678615871626306,
+              "spectral_magnitude_rmse_db": 6.698359904988505
+            },
+            "attack": {
+              "level_delta_db": -0.6214016951296699,
+              "spectral_magnitude_rmse_db": 10.45386201530895
+            },
+            "held": {
+              "level_delta_db": 0.8224526928875235,
+              "spectral_magnitude_rmse_db": 7.123963852565786
+            },
+            "release": {
+              "level_delta_db": -0.5118540482338148,
+              "spectral_magnitude_rmse_db": 7.571467948547328
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 313,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.5963696243641543,
+              "spectral_magnitude_rmse_db": 9.627136962703213
+            },
+            "attack": {
+              "level_delta_db": -1.1270876494699955,
+              "spectral_magnitude_rmse_db": 6.333703107053443
+            },
+            "held": {
+              "level_delta_db": -5.324931012223956,
+              "spectral_magnitude_rmse_db": 10.275544290263053
+            },
+            "release": {
+              "level_delta_db": -1.6431804541748818,
+              "spectral_magnitude_rmse_db": 6.987171761404412
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 1.924943551308008,
+              "spectral_magnitude_rmse_db": 8.048927996328093
+            },
+            "attack": {
+              "level_delta_db": 2.191080919986579,
+              "spectral_magnitude_rmse_db": 7.612489778679145
+            },
+            "held": {
+              "level_delta_db": 0.23831722850678716,
+              "spectral_magnitude_rmse_db": 6.881284767734918
+            },
+            "release": {
+              "level_delta_db": 2.5880320727070796,
+              "spectral_magnitude_rmse_db": 5.140677853573959
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 316,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.721262856966966,
+              "spectral_magnitude_rmse_db": 14.805693358839829
+            },
+            "attack": {
+              "level_delta_db": -8.11241982455552,
+              "spectral_magnitude_rmse_db": 26.875456976952595
+            },
+            "held": {
+              "level_delta_db": -2.2545371138738517,
+              "spectral_magnitude_rmse_db": 11.970990947792405
+            },
+            "release": {
+              "level_delta_db": 3.2445302285716338,
+              "spectral_magnitude_rmse_db": 14.638358374753722
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.33371455936606154,
+              "spectral_magnitude_rmse_db": 12.23690666821291
+            },
+            "attack": {
+              "level_delta_db": -0.521862108464493,
+              "spectral_magnitude_rmse_db": 20.383338837202096
+            },
+            "held": {
+              "level_delta_db": -0.2503469492794146,
+              "spectral_magnitude_rmse_db": 11.586243258384677
+            },
+            "release": {
+              "level_delta_db": 3.027452382802906,
+              "spectral_magnitude_rmse_db": 14.869871550353148
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 327,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": 1.4373561267827384,
+              "spectral_magnitude_rmse_db": 8.559836504371324
+            },
+            "attack": {
+              "level_delta_db": 1.3811152031016292,
+              "spectral_magnitude_rmse_db": 8.045588773694929
+            },
+            "held": {
+              "level_delta_db": 1.5407553689403315,
+              "spectral_magnitude_rmse_db": 7.975129274978264
+            },
+            "release": {
+              "level_delta_db": 0.6327426227800999,
+              "spectral_magnitude_rmse_db": 7.348841521358953
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 6.618735419668447,
+              "spectral_magnitude_rmse_db": 7.7388751228066655
+            },
+            "attack": {
+              "level_delta_db": 6.556219544747513,
+              "spectral_magnitude_rmse_db": 7.473865083191673
+            },
+            "held": {
+              "level_delta_db": 6.735004889669753,
+              "spectral_magnitude_rmse_db": 7.197033597377128
+            },
+            "release": {
+              "level_delta_db": 5.639854261541053,
+              "spectral_magnitude_rmse_db": 6.147806115325795
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 369,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -5.853722209383726,
+              "spectral_magnitude_rmse_db": 10.181270878488403
+            },
+            "attack": {
+              "level_delta_db": -7.955343488644765,
+              "spectral_magnitude_rmse_db": 6.016209773921097
+            },
+            "held": {
+              "level_delta_db": -6.478384108255462,
+              "spectral_magnitude_rmse_db": 11.096804470234936
+            },
+            "release": {
+              "level_delta_db": -0.9503062777479379,
+              "spectral_magnitude_rmse_db": 5.402245064679752
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -2.204240171263841,
+              "spectral_magnitude_rmse_db": 14.594866577574805
+            },
+            "attack": {
+              "level_delta_db": -2.0353576098191972,
+              "spectral_magnitude_rmse_db": 9.213548367306123
+            },
+            "held": {
+              "level_delta_db": -2.6071777895753954,
+              "spectral_magnitude_rmse_db": 15.24676085738934
+            },
+            "release": {
+              "level_delta_db": 0.5166838330202239,
+              "spectral_magnitude_rmse_db": 5.881340839768617
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 370,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -7.01008619798931,
+              "spectral_magnitude_rmse_db": 7.2632283803440005
+            },
+            "attack": {
+              "level_delta_db": -15.04054183194015,
+              "spectral_magnitude_rmse_db": 13.83562061468528
+            },
+            "held": {
+              "level_delta_db": -5.326371358493226,
+              "spectral_magnitude_rmse_db": 6.0622840920880074
+            },
+            "release": {
+              "level_delta_db": -15.668658321298636,
+              "spectral_magnitude_rmse_db": 8.077519379043316
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -3.6812843343353236,
+              "spectral_magnitude_rmse_db": 7.46296771822229
+            },
+            "attack": {
+              "level_delta_db": -1.430762721593016,
+              "spectral_magnitude_rmse_db": 10.080934466822479
+            },
+            "held": {
+              "level_delta_db": -2.9186277790347006,
+              "spectral_magnitude_rmse_db": 9.920353712145799
+            },
+            "release": {
+              "level_delta_db": -10.85761663557966,
+              "spectral_magnitude_rmse_db": 10.421581176136463
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 384,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -2.90186418964732,
+              "spectral_magnitude_rmse_db": 10.726240230620585
+            },
+            "attack": {
+              "level_delta_db": -3.1650438379777377,
+              "spectral_magnitude_rmse_db": 9.577205505096146
+            },
+            "held": {
+              "level_delta_db": -1.6951871265661964,
+              "spectral_magnitude_rmse_db": 10.116075810894447
+            },
+            "release": {
+              "level_delta_db": 7.079913450187846,
+              "spectral_magnitude_rmse_db": 4.843711611315561
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.5744622413861649,
+              "spectral_magnitude_rmse_db": 10.012121714006616
+            },
+            "attack": {
+              "level_delta_db": -0.6056532007044773,
+              "spectral_magnitude_rmse_db": 10.306383571794225
+            },
+            "held": {
+              "level_delta_db": -0.4083886290513803,
+              "spectral_magnitude_rmse_db": 9.645675737768263
+            },
+            "release": {
+              "level_delta_db": 4.598152578591254,
+              "spectral_magnitude_rmse_db": 4.6198813211904515
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 392,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -2.987474219864154,
+              "spectral_magnitude_rmse_db": 5.427166507092295
+            },
+            "attack": {
+              "level_delta_db": -4.608850788558506,
+              "spectral_magnitude_rmse_db": 8.201525790607322
+            },
+            "held": {
+              "level_delta_db": -2.6790292049024416,
+              "spectral_magnitude_rmse_db": 5.6075619913857615
+            },
+            "release": {
+              "level_delta_db": -3.920178122486856,
+              "spectral_magnitude_rmse_db": 7.339818040655073
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.26541073163686235,
+              "spectral_magnitude_rmse_db": 4.3669146656793565
+            },
+            "attack": {
+              "level_delta_db": -1.3187886806232285,
+              "spectral_magnitude_rmse_db": 5.864505623164182
+            },
+            "held": {
+              "level_delta_db": 0.38388230962679515,
+              "spectral_magnitude_rmse_db": 4.405136808826109
+            },
+            "release": {
+              "level_delta_db": 1.1014392150271952,
+              "spectral_magnitude_rmse_db": 9.73743294112587
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 404,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -2.493243374436325,
+              "spectral_magnitude_rmse_db": 8.383980344493192
+            },
+            "attack": {
+              "level_delta_db": -3.1805335783021533,
+              "spectral_magnitude_rmse_db": 8.911202110093104
+            },
+            "held": {
+              "level_delta_db": -2.5704684920490397,
+              "spectral_magnitude_rmse_db": 9.763634521550456
+            },
+            "release": {
+              "level_delta_db": 3.26816641048741,
+              "spectral_magnitude_rmse_db": 12.713487380913516
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 2.4748425359509554,
+              "spectral_magnitude_rmse_db": 8.43976986195083
+            },
+            "attack": {
+              "level_delta_db": 2.151116505644584,
+              "spectral_magnitude_rmse_db": 8.496601724137088
+            },
+            "held": {
+              "level_delta_db": 2.5854938827584935,
+              "spectral_magnitude_rmse_db": 10.246750313717639
+            },
+            "release": {
+              "level_delta_db": 1.9267031093919584,
+              "spectral_magnitude_rmse_db": 11.57018363103277
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 114,
+          "native_rail_delta": 114
+        },
+        {
+          "number": 413,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -5.912399162832262,
+              "spectral_magnitude_rmse_db": 7.386266333779311
+            },
+            "attack": {
+              "level_delta_db": -6.260943880644705,
+              "spectral_magnitude_rmse_db": 8.731311764566536
+            },
+            "held": {
+              "level_delta_db": -5.113781356595915,
+              "spectral_magnitude_rmse_db": 23.65296915240604
+            },
+            "release": {
+              "level_delta_db": -1.607863426675486,
+              "spectral_magnitude_rmse_db": 26.563454343882682
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -3.962805391674788,
+              "spectral_magnitude_rmse_db": 6.932776642760174
+            },
+            "attack": {
+              "level_delta_db": -3.8836946269969257,
+              "spectral_magnitude_rmse_db": 7.570451897728174
+            },
+            "held": {
+              "level_delta_db": -4.257672411380092,
+              "spectral_magnitude_rmse_db": 5.941942577653411
+            },
+            "release": {
+              "level_delta_db": -3.3513092143103975,
+              "spectral_magnitude_rmse_db": 4.703985096735052
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 418,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.006470155379173,
+              "spectral_magnitude_rmse_db": 12.75625138014692
+            },
+            "attack": {
+              "level_delta_db": -6.399887752481391,
+              "spectral_magnitude_rmse_db": 12.538430801527053
+            },
+            "held": {
+              "level_delta_db": -2.4681359483006773,
+              "spectral_magnitude_rmse_db": 16.50050096691598
+            },
+            "release": {
+              "level_delta_db": -2.435519925385581,
+              "spectral_magnitude_rmse_db": 12.843914621005784
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.2841541362990938,
+              "spectral_magnitude_rmse_db": 10.574286972268858
+            },
+            "attack": {
+              "level_delta_db": -0.39968579890231126,
+              "spectral_magnitude_rmse_db": 10.003720875243141
+            },
+            "held": {
+              "level_delta_db": -0.23659207368149282,
+              "spectral_magnitude_rmse_db": 11.75002596755908
+            },
+            "release": {
+              "level_delta_db": -0.35466176101218494,
+              "spectral_magnitude_rmse_db": 11.274970122907627
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 436,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -0.4765395703040767,
+              "spectral_magnitude_rmse_db": 5.739638493554414
+            },
+            "attack": {
+              "level_delta_db": -2.3913531197035596,
+              "spectral_magnitude_rmse_db": 8.183063189701542
+            },
+            "held": {
+              "level_delta_db": -0.24564235412497482,
+              "spectral_magnitude_rmse_db": 5.548504751136251
+            },
+            "release": {
+              "level_delta_db": 0.0854757026952484,
+              "spectral_magnitude_rmse_db": 6.853359385238884
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 1.2003557517719514,
+              "spectral_magnitude_rmse_db": 3.8847302416092084
+            },
+            "attack": {
+              "level_delta_db": 1.5392201496272158,
+              "spectral_magnitude_rmse_db": 4.665796495290394
+            },
+            "held": {
+              "level_delta_db": 1.214319692458325,
+              "spectral_magnitude_rmse_db": 3.9268704174363416
+            },
+            "release": {
+              "level_delta_db": -0.16924125427145498,
+              "spectral_magnitude_rmse_db": 6.653446110332379
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 448,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -0.935486690192171,
+              "spectral_magnitude_rmse_db": 5.086539704828523
+            },
+            "attack": {
+              "level_delta_db": -0.7514317049462313,
+              "spectral_magnitude_rmse_db": 5.582235882142288
+            },
+            "held": {
+              "level_delta_db": -3.8184634699725137,
+              "spectral_magnitude_rmse_db": 21.63058004156827
+            },
+            "release": {
+              "level_delta_db": -5.876485750956945,
+              "spectral_magnitude_rmse_db": 15.039691587862936
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 2.046353717439686,
+              "spectral_magnitude_rmse_db": 6.4663015883923665
+            },
+            "attack": {
+              "level_delta_db": 2.0828597972801326,
+              "spectral_magnitude_rmse_db": 6.2325209288166254
+            },
+            "held": {
+              "level_delta_db": 1.634302766435944,
+              "spectral_magnitude_rmse_db": 5.942507967910935
+            },
+            "release": {
+              "level_delta_db": -2.224806730684392,
+              "spectral_magnitude_rmse_db": 8.635284934905856
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 450,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -0.896616527021159,
+              "spectral_magnitude_rmse_db": 5.504360372935279
+            },
+            "attack": {
+              "level_delta_db": -3.2106830041858387,
+              "spectral_magnitude_rmse_db": 16.020474796838275
+            },
+            "held": {
+              "level_delta_db": -1.4822490976940337,
+              "spectral_magnitude_rmse_db": 5.52734318994304
+            },
+            "release": {
+              "level_delta_db": 3.4913782217946903,
+              "spectral_magnitude_rmse_db": 5.872647167031263
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 2.1924156087839144,
+              "spectral_magnitude_rmse_db": 3.9275236941923732
+            },
+            "attack": {
+              "level_delta_db": 1.4442864308910401,
+              "spectral_magnitude_rmse_db": 19.140698864679422
+            },
+            "held": {
+              "level_delta_db": 2.2209631717592373,
+              "spectral_magnitude_rmse_db": 3.849928748409285
+            },
+            "release": {
+              "level_delta_db": 1.8306147446219327,
+              "spectral_magnitude_rmse_db": 7.0235175549716375
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 451,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -4.018986001073683,
+              "spectral_magnitude_rmse_db": 5.248715235234544
+            },
+            "attack": {
+              "level_delta_db": -8.160638909440232,
+              "spectral_magnitude_rmse_db": 6.147537830042382
+            },
+            "held": {
+              "level_delta_db": -4.529553468937539,
+              "spectral_magnitude_rmse_db": 5.118363480113568
+            },
+            "release": {
+              "level_delta_db": 0.4445686434441498,
+              "spectral_magnitude_rmse_db": 6.78128618453244
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.6551918883791839,
+              "spectral_magnitude_rmse_db": 2.484232329008305
+            },
+            "attack": {
+              "level_delta_db": -3.363735860719933,
+              "spectral_magnitude_rmse_db": 4.450950924122939
+            },
+            "held": {
+              "level_delta_db": -0.9142173893324319,
+              "spectral_magnitude_rmse_db": 2.5722839340629737
+            },
+            "release": {
+              "level_delta_db": 2.676161296087752,
+              "spectral_magnitude_rmse_db": 3.8359582481217203
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 458,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.1802914568882414,
+              "spectral_magnitude_rmse_db": 7.405268577341782
+            },
+            "attack": {
+              "level_delta_db": -3.5053076379818506,
+              "spectral_magnitude_rmse_db": 7.172457867503807
+            },
+            "held": {
+              "level_delta_db": 1.2158578612649364,
+              "spectral_magnitude_rmse_db": 5.907724649350883
+            },
+            "release": {
+              "level_delta_db": -2.7403767224313214,
+              "spectral_magnitude_rmse_db": 20.99463016474109
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.7198292146784269,
+              "spectral_magnitude_rmse_db": 5.831681324348532
+            },
+            "attack": {
+              "level_delta_db": -0.7358592417528378,
+              "spectral_magnitude_rmse_db": 6.6131410696172575
+            },
+            "held": {
+              "level_delta_db": -0.347509545493601,
+              "spectral_magnitude_rmse_db": 5.445265842762521
+            },
+            "release": {
+              "level_delta_db": -3.0150702952758763,
+              "spectral_magnitude_rmse_db": 21.86634582255292
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 462,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -4.078129309044979,
+              "spectral_magnitude_rmse_db": 8.370148473883548
+            },
+            "attack": {
+              "level_delta_db": -5.361955707472145,
+              "spectral_magnitude_rmse_db": 9.598770596190114
+            },
+            "held": {
+              "level_delta_db": -2.5746523901077545,
+              "spectral_magnitude_rmse_db": 11.8458799776162
+            },
+            "release": {
+              "level_delta_db": 6.661132731275529,
+              "spectral_magnitude_rmse_db": 8.141980443992281
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.20049047228236105,
+              "spectral_magnitude_rmse_db": 7.59118361326991
+            },
+            "attack": {
+              "level_delta_db": 0.48699171235179506,
+              "spectral_magnitude_rmse_db": 9.602201940176062
+            },
+            "held": {
+              "level_delta_db": -0.30672205798679286,
+              "spectral_magnitude_rmse_db": 8.518798231513541
+            },
+            "release": {
+              "level_delta_db": 1.4822935258405607,
+              "spectral_magnitude_rmse_db": 7.681843618303574
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 478,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -0.6922404596813259,
+              "spectral_magnitude_rmse_db": 8.777779741550049
+            },
+            "attack": {
+              "level_delta_db": -0.6839805955656839,
+              "spectral_magnitude_rmse_db": 4.949403576761829
+            },
+            "held": {
+              "level_delta_db": -0.7046685430878732,
+              "spectral_magnitude_rmse_db": 10.16113307535912
+            },
+            "release": {
+              "level_delta_db": -5.584416863981538,
+              "spectral_magnitude_rmse_db": 14.396414786109007
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.11594195123652185,
+              "spectral_magnitude_rmse_db": 9.017974774336826
+            },
+            "attack": {
+              "level_delta_db": -0.1710789031228117,
+              "spectral_magnitude_rmse_db": 4.941638947405255
+            },
+            "held": {
+              "level_delta_db": 0.0023294464270904314,
+              "spectral_magnitude_rmse_db": 10.417942373754187
+            },
+            "release": {
+              "level_delta_db": -7.915442367521699,
+              "spectral_magnitude_rmse_db": 6.7112658407590535
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 496,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -7.610963091104921,
+              "spectral_magnitude_rmse_db": 7.678881263338632
+            },
+            "attack": {
+              "level_delta_db": -4.318122973701435,
+              "spectral_magnitude_rmse_db": 9.687268605091537
+            },
+            "held": {
+              "level_delta_db": -7.116071393796087,
+              "spectral_magnitude_rmse_db": 7.352822978911207
+            },
+            "release": {
+              "level_delta_db": -10.269122677389035,
+              "spectral_magnitude_rmse_db": 11.512230788679588
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -3.4840334550021304,
+              "spectral_magnitude_rmse_db": 4.153002930568136
+            },
+            "attack": {
+              "level_delta_db": -4.056491174145613,
+              "spectral_magnitude_rmse_db": 7.029073896761149
+            },
+            "held": {
+              "level_delta_db": -3.3782060977875368,
+              "spectral_magnitude_rmse_db": 4.4719061801109685
+            },
+            "release": {
+              "level_delta_db": -3.898674386626851,
+              "spectral_magnitude_rmse_db": 4.90370242970742
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 506,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": 1.640762854997039,
+              "spectral_magnitude_rmse_db": 19.25990969512889
+            },
+            "attack": {
+              "level_delta_db": 2.9374169566836983,
+              "spectral_magnitude_rmse_db": 14.498216482971515
+            },
+            "held": {
+              "level_delta_db": 1.1213661243816055,
+              "spectral_magnitude_rmse_db": 19.333226200006443
+            },
+            "release": {
+              "level_delta_db": 11.255742248850211,
+              "spectral_magnitude_rmse_db": 19.71325660902805
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 4.132833021107796,
+              "spectral_magnitude_rmse_db": 17.13393362774725
+            },
+            "attack": {
+              "level_delta_db": 6.22310562770663,
+              "spectral_magnitude_rmse_db": 16.252995313632812
+            },
+            "held": {
+              "level_delta_db": 3.259135021863269,
+              "spectral_magnitude_rmse_db": 16.928309444405503
+            },
+            "release": {
+              "level_delta_db": 7.412363436694292,
+              "spectral_magnitude_rmse_db": 17.896552246470726
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 512,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -2.2495605657846696,
+              "spectral_magnitude_rmse_db": 4.654349321574428
+            },
+            "attack": {
+              "level_delta_db": -2.75403617864729,
+              "spectral_magnitude_rmse_db": 4.855726885963652
+            },
+            "held": {
+              "level_delta_db": -2.2261896925220057,
+              "spectral_magnitude_rmse_db": 4.9005627860438254
+            },
+            "release": {
+              "level_delta_db": 3.9242066980054915,
+              "spectral_magnitude_rmse_db": 20.768661091356332
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.2754467180218967,
+              "spectral_magnitude_rmse_db": 2.296451912390626
+            },
+            "attack": {
+              "level_delta_db": 0.3986073853050556,
+              "spectral_magnitude_rmse_db": 3.5099401492399758
+            },
+            "held": {
+              "level_delta_db": 0.2619328735486377,
+              "spectral_magnitude_rmse_db": 2.6797394118800604
+            },
+            "release": {
+              "level_delta_db": -2.6602404732379696,
+              "spectral_magnitude_rmse_db": 6.464984582614603
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        }
+      ],
+      "tests": {
+        "ti2-routed-delay-test": 0,
+        "rhythm-delay-stability-test": 0
+      }
+    },
+    "routed": {
+      "patch_sha256": "8bd61959bba3ae839e389e871c16a54776954a6837395558818a0f1aa7ac210f",
+      "renderer_sha256": "a3bdec24fe7a1caadfac1f04a2072d9b4f6dcf91b182ec41164212cd1aa82971",
+      "receipt_sha256": "7d3f04c8a9120faccadee241d62a1e762658b404979d2ecb72916fca4e1fa7c4",
+      "native_replay_count": 0,
+      "matched_original_count": 10,
+      "changed_count": 10,
+      "metrics": {
+        "held_spectral_magnitude_rmse_db": {
+          "improved": 7,
+          "worsened": 3
+        },
+        "held_level_delta_db": {
+          "improved": 8,
+          "worsened": 2
+        },
+        "release_level_delta_db": {
+          "improved": 5,
+          "worsened": 5
+        }
+      },
+      "changed_rows": [
+        {
+          "number": 37,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.8260373514393393,
+              "spectral_magnitude_rmse_db": 2.542857617775675
+            },
+            "attack": {
+              "level_delta_db": -3.40465963375358,
+              "spectral_magnitude_rmse_db": 3.831624133408456
+            },
+            "held": {
+              "level_delta_db": -1.0082366778390863,
+              "spectral_magnitude_rmse_db": 2.7224616788052134
+            },
+            "release": {
+              "level_delta_db": -1.9676031346694174,
+              "spectral_magnitude_rmse_db": 4.339798960876467
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.34703143988412677,
+              "spectral_magnitude_rmse_db": 1.9997085285340468
+            },
+            "attack": {
+              "level_delta_db": -1.8236952527264307,
+              "spectral_magnitude_rmse_db": 3.257434344485736
+            },
+            "held": {
+              "level_delta_db": 0.4970231160769174,
+              "spectral_magnitude_rmse_db": 2.314604167402522
+            },
+            "release": {
+              "level_delta_db": -0.8117181943326912,
+              "spectral_magnitude_rmse_db": 4.231739807681688
+            }
+          },
+          "baseline_native_rails": 6,
+          "candidate_native_rails": 145,
+          "native_rail_delta": 139
+        },
+        {
+          "number": 53,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": 0.3124603691490453,
+              "spectral_magnitude_rmse_db": 7.067738257745158
+            },
+            "attack": {
+              "level_delta_db": 0.42698970193509744,
+              "spectral_magnitude_rmse_db": 7.803651378608651
+            },
+            "held": {
+              "level_delta_db": -0.058152379910318075,
+              "spectral_magnitude_rmse_db": 7.20531756607364
+            },
+            "release": {
+              "level_delta_db": 3.7897504620936218,
+              "spectral_magnitude_rmse_db": 7.213881055284082
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 2.4318254182117887,
+              "spectral_magnitude_rmse_db": 5.58576600453942
+            },
+            "attack": {
+              "level_delta_db": 3.9775271558108862,
+              "spectral_magnitude_rmse_db": 6.123108081284059
+            },
+            "held": {
+              "level_delta_db": 1.8802819872829417,
+              "spectral_magnitude_rmse_db": 5.718077872035976
+            },
+            "release": {
+              "level_delta_db": 4.976997936160348,
+              "spectral_magnitude_rmse_db": 11.99216771757034
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 72,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -9.175425255901558,
+              "spectral_magnitude_rmse_db": 32.95249544921254
+            },
+            "attack": {
+              "level_delta_db": -9.308198853038721,
+              "spectral_magnitude_rmse_db": 22.843615768709522
+            },
+            "held": {
+              "level_delta_db": -8.642415914212481,
+              "spectral_magnitude_rmse_db": 35.03824953202134
+            },
+            "release": {
+              "level_delta_db": -13.194847132674631,
+              "spectral_magnitude_rmse_db": 30.06731761275177
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -3.6540118798404926,
+              "spectral_magnitude_rmse_db": 17.46559297013502
+            },
+            "attack": {
+              "level_delta_db": -3.4542792693019315,
+              "spectral_magnitude_rmse_db": 17.83138061793601
+            },
+            "held": {
+              "level_delta_db": -3.393497250707579,
+              "spectral_magnitude_rmse_db": 18.32084055569664
+            },
+            "release": {
+              "level_delta_db": -5.663207892787529,
+              "spectral_magnitude_rmse_db": 9.166959021706496
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 82,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -2.637657170900436,
+              "spectral_magnitude_rmse_db": 3.371559876223453
+            },
+            "attack": {
+              "level_delta_db": -3.5071928374168344,
+              "spectral_magnitude_rmse_db": 7.864874774745115
+            },
+            "held": {
+              "level_delta_db": -2.3111214622155316,
+              "spectral_magnitude_rmse_db": 3.5091793146930153
+            },
+            "release": {
+              "level_delta_db": 1.6496758304842984,
+              "spectral_magnitude_rmse_db": 9.549597218494046
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -1.0334397654998213,
+              "spectral_magnitude_rmse_db": 2.5294319662504874
+            },
+            "attack": {
+              "level_delta_db": -1.7956806758840074,
+              "spectral_magnitude_rmse_db": 7.312641444802809
+            },
+            "held": {
+              "level_delta_db": -0.7015742738492534,
+              "spectral_magnitude_rmse_db": 2.754997244068143
+            },
+            "release": {
+              "level_delta_db": -1.3163432842918752,
+              "spectral_magnitude_rmse_db": 7.377974791046811
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 95,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -8.97353850991285,
+              "spectral_magnitude_rmse_db": 6.943624543706704
+            },
+            "attack": {
+              "level_delta_db": -3.5427655853281195,
+              "spectral_magnitude_rmse_db": 15.059681690580717
+            },
+            "held": {
+              "level_delta_db": -9.458577558767232,
+              "spectral_magnitude_rmse_db": 6.966089509538687
+            },
+            "release": {
+              "level_delta_db": 8.758720400032331,
+              "spectral_magnitude_rmse_db": 5.811570287136995
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -4.64084386070256,
+              "spectral_magnitude_rmse_db": 7.818374082043046
+            },
+            "attack": {
+              "level_delta_db": 4.6455505477529115,
+              "spectral_magnitude_rmse_db": 6.811266211665317
+            },
+            "held": {
+              "level_delta_db": -5.273482817272377,
+              "spectral_magnitude_rmse_db": 7.846402257370892
+            },
+            "release": {
+              "level_delta_db": 8.736300446488578,
+              "spectral_magnitude_rmse_db": 8.807486995872294
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 176,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.128901605612917,
+              "spectral_magnitude_rmse_db": 4.051515555426911
+            },
+            "attack": {
+              "level_delta_db": -1.1865686814556788,
+              "spectral_magnitude_rmse_db": 4.245407522817547
+            },
+            "held": {
+              "level_delta_db": 4.930794898577062,
+              "spectral_magnitude_rmse_db": 6.497767887549058
+            },
+            "release": {
+              "level_delta_db": 5.130513801364458,
+              "spectral_magnitude_rmse_db": 4.250269543132005
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.6215082959096208,
+              "spectral_magnitude_rmse_db": 4.094114746980478
+            },
+            "attack": {
+              "level_delta_db": 0.6249341692365071,
+              "spectral_magnitude_rmse_db": 4.1932898365024664
+            },
+            "held": {
+              "level_delta_db": -0.24907740427844516,
+              "spectral_magnitude_rmse_db": 4.263096399578098
+            },
+            "release": {
+              "level_delta_db": 5.331362695007243,
+              "spectral_magnitude_rmse_db": 4.572788985415108
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 33,
+          "native_rail_delta": 33
+        },
+        {
+          "number": 179,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.7971340690821584,
+              "spectral_magnitude_rmse_db": 3.7864746704097985
+            },
+            "attack": {
+              "level_delta_db": -11.053436219910392,
+              "spectral_magnitude_rmse_db": 11.901931588162785
+            },
+            "held": {
+              "level_delta_db": -3.6822554798777283,
+              "spectral_magnitude_rmse_db": 3.755220590005483
+            },
+            "release": {
+              "level_delta_db": -1.0059198447494566,
+              "spectral_magnitude_rmse_db": 6.961143166796494
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.42983364696206117,
+              "spectral_magnitude_rmse_db": 7.873404500867021
+            },
+            "attack": {
+              "level_delta_db": -0.30972241246962895,
+              "spectral_magnitude_rmse_db": 8.796218288740901
+            },
+            "held": {
+              "level_delta_db": -0.43375042867284463,
+              "spectral_magnitude_rmse_db": 7.879476914434041
+            },
+            "release": {
+              "level_delta_db": -2.5369595741314015,
+              "spectral_magnitude_rmse_db": 5.341397123203887
+            }
+          },
+          "baseline_native_rails": 374,
+          "candidate_native_rails": 12482,
+          "native_rail_delta": 12108
+        },
+        {
+          "number": 268,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.777723131781741,
+              "spectral_magnitude_rmse_db": 8.46219247957844
+            },
+            "attack": {
+              "level_delta_db": -3.275251372947043,
+              "spectral_magnitude_rmse_db": 8.446748659886202
+            },
+            "held": {
+              "level_delta_db": -0.9594755756309361,
+              "spectral_magnitude_rmse_db": 20.532146046819364
+            },
+            "release": {
+              "level_delta_db": -14.344017350983208,
+              "spectral_magnitude_rmse_db": 14.949542467687285
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -1.1085214645701313,
+              "spectral_magnitude_rmse_db": 8.180932181875662
+            },
+            "attack": {
+              "level_delta_db": -0.7620387448943546,
+              "spectral_magnitude_rmse_db": 8.306980495772695
+            },
+            "held": {
+              "level_delta_db": -1.3384244241481547,
+              "spectral_magnitude_rmse_db": 7.714982215187657
+            },
+            "release": {
+              "level_delta_db": -14.53235198805956,
+              "spectral_magnitude_rmse_db": 15.597046384470461
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 370,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -7.01008619798931,
+              "spectral_magnitude_rmse_db": 7.2632283803440005
+            },
+            "attack": {
+              "level_delta_db": -15.04054183194015,
+              "spectral_magnitude_rmse_db": 13.83562061468528
+            },
+            "held": {
+              "level_delta_db": -5.326371358493226,
+              "spectral_magnitude_rmse_db": 6.0622840920880074
+            },
+            "release": {
+              "level_delta_db": -15.668658321298636,
+              "spectral_magnitude_rmse_db": 8.077519379043316
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -3.6812843343353236,
+              "spectral_magnitude_rmse_db": 7.46296771822229
+            },
+            "attack": {
+              "level_delta_db": -1.430762721593016,
+              "spectral_magnitude_rmse_db": 10.080934466822479
+            },
+            "held": {
+              "level_delta_db": -2.9186277790347006,
+              "spectral_magnitude_rmse_db": 9.920353712145799
+            },
+            "release": {
+              "level_delta_db": -10.85761663557966,
+              "spectral_magnitude_rmse_db": 10.421581176136463
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        },
+        {
+          "number": 451,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -4.018986001073683,
+              "spectral_magnitude_rmse_db": 5.248715235234544
+            },
+            "attack": {
+              "level_delta_db": -8.160638909440232,
+              "spectral_magnitude_rmse_db": 6.147537830042382
+            },
+            "held": {
+              "level_delta_db": -4.529553468937539,
+              "spectral_magnitude_rmse_db": 5.118363480113568
+            },
+            "release": {
+              "level_delta_db": 0.4445686434441498,
+              "spectral_magnitude_rmse_db": 6.78128618453244
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.6551918883791839,
+              "spectral_magnitude_rmse_db": 2.484232329008305
+            },
+            "attack": {
+              "level_delta_db": -3.363735860719933,
+              "spectral_magnitude_rmse_db": 4.450950924122939
+            },
+            "held": {
+              "level_delta_db": -0.9142173893324319,
+              "spectral_magnitude_rmse_db": 2.5722839340629737
+            },
+            "release": {
+              "level_delta_db": 2.676161296087752,
+              "spectral_magnitude_rmse_db": 3.8359582481217203
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 0,
+          "native_rail_delta": 0
+        }
+      ],
+      "tests": {
+        "ti2-routed-delay-test": 0,
+        "rhythm-delay-stability-test": 0
+      }
+    },
+    "word-stores": {
+      "patch_sha256": "adf500c18c6de309c254cf0652495c01cacb69a82be4d1c166f812bf76a09967",
+      "renderer_sha256": "71d5c82178464a021da4bc6594b071991894fedda91a4962de67fbae83e6ec2d",
+      "receipt_sha256": "1ff899329beb773e2b53b1b68001aeb854024916e6490fd34de5dd14b35b111b",
+      "native_replay_count": 0,
+      "matched_original_count": 8,
+      "changed_count": 8,
+      "metrics": {
+        "held_spectral_magnitude_rmse_db": {
+          "improved": 6,
+          "worsened": 2
+        },
+        "held_level_delta_db": {
+          "improved": 6,
+          "worsened": 2
+        },
+        "release_level_delta_db": {
+          "worsened": 3,
+          "improved": 5
+        }
+      },
+      "changed_rows": [
+        {
+          "number": 23,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -2.0010473605608574,
+              "spectral_magnitude_rmse_db": 4.8995761212532996
+            },
+            "attack": {
+              "level_delta_db": -2.918884562926003,
+              "spectral_magnitude_rmse_db": 5.161716371776298
+            },
+            "held": {
+              "level_delta_db": 2.5551351628867636,
+              "spectral_magnitude_rmse_db": 6.426158118959707
+            },
+            "release": {
+              "level_delta_db": -2.2447199293534794,
+              "spectral_magnitude_rmse_db": 4.197849798700833
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.8850530233107854,
+              "spectral_magnitude_rmse_db": 4.0385707456014535
+            },
+            "attack": {
+              "level_delta_db": 0.8711364143221338,
+              "spectral_magnitude_rmse_db": 4.18094942910591
+            },
+            "held": {
+              "level_delta_db": 1.0200136932639126,
+              "spectral_magnitude_rmse_db": 5.484943232640112
+            },
+            "release": {
+              "level_delta_db": -3.790628959692725,
+              "spectral_magnitude_rmse_db": 4.538147452792054
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 33,
+          "native_rail_delta": 33
+        },
+        {
+          "number": 37,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.8260373514393393,
+              "spectral_magnitude_rmse_db": 2.542857617775675
+            },
+            "attack": {
+              "level_delta_db": -3.40465963375358,
+              "spectral_magnitude_rmse_db": 3.831624133408456
+            },
+            "held": {
+              "level_delta_db": -1.0082366778390863,
+              "spectral_magnitude_rmse_db": 2.7224616788052134
+            },
+            "release": {
+              "level_delta_db": -1.9676031346694174,
+              "spectral_magnitude_rmse_db": 4.339798960876467
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.34703143988412677,
+              "spectral_magnitude_rmse_db": 1.9997085285340468
+            },
+            "attack": {
+              "level_delta_db": -1.8236952527264307,
+              "spectral_magnitude_rmse_db": 3.257434344485736
+            },
+            "held": {
+              "level_delta_db": 0.4970231160769174,
+              "spectral_magnitude_rmse_db": 2.314604167402522
+            },
+            "release": {
+              "level_delta_db": -0.8117181943326912,
+              "spectral_magnitude_rmse_db": 4.231739807681688
+            }
+          },
+          "baseline_native_rails": 6,
+          "candidate_native_rails": 145,
+          "native_rail_delta": 139
+        },
+        {
+          "number": 122,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.772099238544449,
+              "spectral_magnitude_rmse_db": 6.101716805127216
+            },
+            "attack": {
+              "level_delta_db": -4.329740443923313,
+              "spectral_magnitude_rmse_db": 6.584543609229244
+            },
+            "held": {
+              "level_delta_db": 5.677986178679603,
+              "spectral_magnitude_rmse_db": 8.002077274494873
+            },
+            "release": {
+              "level_delta_db": 6.156026452797988,
+              "spectral_magnitude_rmse_db": 5.660745666716636
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.8091782477114506,
+              "spectral_magnitude_rmse_db": 6.197288145803486
+            },
+            "attack": {
+              "level_delta_db": -0.8368881294647181,
+              "spectral_magnitude_rmse_db": 5.652005216814789
+            },
+            "held": {
+              "level_delta_db": 0.6920767932340439,
+              "spectral_magnitude_rmse_db": 6.5436911009395295
+            },
+            "release": {
+              "level_delta_db": -1.2721410960253365,
+              "spectral_magnitude_rmse_db": 4.904325035646433
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 10,
+          "native_rail_delta": 10
+        },
+        {
+          "number": 168,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -0.8087409609102707,
+              "spectral_magnitude_rmse_db": 7.972115591158152
+            },
+            "attack": {
+              "level_delta_db": -1.1634941238086398,
+              "spectral_magnitude_rmse_db": 9.146950243661529
+            },
+            "held": {
+              "level_delta_db": 0.48767887229249496,
+              "spectral_magnitude_rmse_db": 5.356721016338328
+            },
+            "release": {
+              "level_delta_db": 2.7577288043982833,
+              "spectral_magnitude_rmse_db": 7.104180748170309
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 2.6925913050538917,
+              "spectral_magnitude_rmse_db": 6.231962097858241
+            },
+            "attack": {
+              "level_delta_db": 3.141396545069295,
+              "spectral_magnitude_rmse_db": 7.088376013819611
+            },
+            "held": {
+              "level_delta_db": -0.17573275468788552,
+              "spectral_magnitude_rmse_db": 4.754992166200391
+            },
+            "release": {
+              "level_delta_db": -1.9512526479406063,
+              "spectral_magnitude_rmse_db": 4.164887776578231
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 189,
+          "native_rail_delta": 189
+        },
+        {
+          "number": 176,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -1.128901605612917,
+              "spectral_magnitude_rmse_db": 4.051515555426911
+            },
+            "attack": {
+              "level_delta_db": -1.1865686814556788,
+              "spectral_magnitude_rmse_db": 4.245407522817547
+            },
+            "held": {
+              "level_delta_db": 4.930794898577062,
+              "spectral_magnitude_rmse_db": 6.497767887549058
+            },
+            "release": {
+              "level_delta_db": 5.130513801364458,
+              "spectral_magnitude_rmse_db": 4.250269543132005
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 0.6215082959096208,
+              "spectral_magnitude_rmse_db": 4.094114746980478
+            },
+            "attack": {
+              "level_delta_db": 0.6249341692365071,
+              "spectral_magnitude_rmse_db": 4.1932898365024664
+            },
+            "held": {
+              "level_delta_db": -0.24907740427844516,
+              "spectral_magnitude_rmse_db": 4.263096399578098
+            },
+            "release": {
+              "level_delta_db": 5.331362695007243,
+              "spectral_magnitude_rmse_db": 4.572788985415108
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 33,
+          "native_rail_delta": 33
+        },
+        {
+          "number": 179,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -3.7971340690821584,
+              "spectral_magnitude_rmse_db": 3.7864746704097985
+            },
+            "attack": {
+              "level_delta_db": -11.053436219910392,
+              "spectral_magnitude_rmse_db": 11.901931588162785
+            },
+            "held": {
+              "level_delta_db": -3.6822554798777283,
+              "spectral_magnitude_rmse_db": 3.755220590005483
+            },
+            "release": {
+              "level_delta_db": -1.0059198447494566,
+              "spectral_magnitude_rmse_db": 6.961143166796494
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": -0.44402544257395427,
+              "spectral_magnitude_rmse_db": 7.859666391430629
+            },
+            "attack": {
+              "level_delta_db": -0.30972241246962895,
+              "spectral_magnitude_rmse_db": 8.796218288740901
+            },
+            "held": {
+              "level_delta_db": -0.4484256289985815,
+              "spectral_magnitude_rmse_db": 7.864465118183077
+            },
+            "release": {
+              "level_delta_db": -2.5662127958667966,
+              "spectral_magnitude_rmse_db": 5.325202502322268
+            }
+          },
+          "baseline_native_rails": 374,
+          "candidate_native_rails": 12217,
+          "native_rail_delta": 11843
+        },
+        {
+          "number": 283,
+          "group": "EDM",
+          "baseline": {
+            "full": {
+              "level_delta_db": -0.3400939186717089,
+              "spectral_magnitude_rmse_db": 8.613630617543565
+            },
+            "attack": {
+              "level_delta_db": -1.9018094777993628,
+              "spectral_magnitude_rmse_db": 9.080274638297368
+            },
+            "held": {
+              "level_delta_db": -0.6055742428394719,
+              "spectral_magnitude_rmse_db": 7.751294957877057
+            },
+            "release": {
+              "level_delta_db": 4.751163256662586,
+              "spectral_magnitude_rmse_db": 12.165269953611848
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 2.349386815759484,
+              "spectral_magnitude_rmse_db": 6.783076740082958
+            },
+            "attack": {
+              "level_delta_db": 3.76324258662909,
+              "spectral_magnitude_rmse_db": 4.9016858321191625
+            },
+            "held": {
+              "level_delta_db": 2.0675304250342705,
+              "spectral_magnitude_rmse_db": 6.5194427220503695
+            },
+            "release": {
+              "level_delta_db": 1.834797212764304,
+              "spectral_magnitude_rmse_db": 4.901448003046483
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 315,
+          "native_rail_delta": 315
+        },
+        {
+          "number": 404,
+          "group": "User",
+          "baseline": {
+            "full": {
+              "level_delta_db": -2.493243374436325,
+              "spectral_magnitude_rmse_db": 8.383980344493192
+            },
+            "attack": {
+              "level_delta_db": -3.1805335783021533,
+              "spectral_magnitude_rmse_db": 8.911202110093104
+            },
+            "held": {
+              "level_delta_db": -2.5704684920490397,
+              "spectral_magnitude_rmse_db": 9.763634521550456
+            },
+            "release": {
+              "level_delta_db": 3.26816641048741,
+              "spectral_magnitude_rmse_db": 12.713487380913516
+            }
+          },
+          "candidate": {
+            "full": {
+              "level_delta_db": 2.4748425359509554,
+              "spectral_magnitude_rmse_db": 8.43976986195083
+            },
+            "attack": {
+              "level_delta_db": 2.151116505644584,
+              "spectral_magnitude_rmse_db": 8.496601724137088
+            },
+            "held": {
+              "level_delta_db": 2.5854938827584935,
+              "spectral_magnitude_rmse_db": 10.246750313717639
+            },
+            "release": {
+              "level_delta_db": 1.9267031093919584,
+              "spectral_magnitude_rmse_db": 11.57018363103277
+            }
+          },
+          "baseline_native_rails": 0,
+          "candidate_native_rails": 114,
+          "native_rail_delta": 114
+        }
+      ],
+      "tests": {
+        "ti2-routed-delay-test": 0,
+        "rhythm-delay-stability-test": 0
+      }
+    }
+  },
+  "current_main": {
+    "revision": "4890a806b7c6aec4fa4fe7234e059446585a6ea9",
+    "runtime_pin": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+    "receipt_sha256": "33813dc9aff2724bfd6746abdc00e3cb51b3224d13af74ea8929b0a6c2808897",
+    "exact_counts": {
+      "baseline": 10,
+      "candidate": 10
+    }
+  },
+  "control_receipts": {
+    "rhythm_tap_tempo": "15bd5e8767a7e134bb5bbe411b89edcc6e5e53d6bf432e6662edeb550603e35d",
+    "rhythm_send_endpoint": "9fa545673fffea657250d36fd898dcd4a64dd0cde72088104ef333d7f49558d2",
+    "routed_delay_reverb": "0210ced62aec292fda526ca7b6e0cd02d2b91421600599e94e36a1ec4969df52",
+    "pacific_clipping": "094d98f0e8a78889a0599acbb3422d7200ec4f86f386256873ff0750d7a674c3",
+    "opener_clipping": "a8c5047864218574aaa5deed007fce6e84a252e58e9825e3335fe4be47ad7b68",
+    "native_clipping_stages": "1172272f44b68e3e6174c9cc41599c1c50aa85abb0f4f1b08a772b281b93fdf1",
+    "isolated_eq_transfer": "72509d62cf3d541d37af3223da182f57b2c4264405410506b3876b6a5542aed3",
+    "pressure_rectifier_eq": "4964d627072ffe60536e73ce68084747a313cfa26c14a770534b1ded203e565d"
+  }
+}

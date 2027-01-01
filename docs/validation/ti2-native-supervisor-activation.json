@@ -1,0 +1,584 @@
+{
+  "status": "Activation dependencies and staged native5FBAB cache CPU/resource/FFT service qualified in declared cohorts; complete TI2-native control mapping and ALL production fallback removal remain incomplete",
+  "base_commit": "4890a806b7c6aec4fa4fe7234e059446585a6ea9",
+  "dsp_lab_header_pin": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "cohorts": [
+    {
+      "receipt": "supervisor-five-paths-final.json",
+      "receipt_sha256": "02c32581b90e8e5ba5bab05bbae59d172e15ead4ff5dc098aa2d2b01412420fa",
+      "scope": "Uncut supervisor helpers plus pending activation and joined pending-to-work E8E calls in declared canonical entry fixtures, including a synthetic signed56 geometry case; DE0 stops before tail; not ordinary Engine activation",
+      "source_stable": true,
+      "scratch_removed": true,
+      "ubsan": true,
+      "binaries_sha256": {
+        "native-build": "76f3d51ce8d9db656e0dc71bde3cc3fccb49f0960073404349069053a525798b",
+        "original-build": "a9a570689022216442c315ef27e4da0f769406d85fd1279fda272a04813cf712"
+      },
+      "runs": [
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS native pending admission, original jitter and timestamp placement, active-list links, budget deferral, atomic rollback and zero allocation\n"
+        },
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS uncut supervisor helpers including work transitions, linked graph copies, alternate voice scheduling and pending activation-to-work visits, actualemptygraphs/cost/phase/voiceidle, real192executed/budgetskipped/retiredvoiceloops+DE0bodywith declaredstopat53859beforefirsttailcall wholeP/X/Y/fullregisters scenarios=4352 checks=4563533312 max_error=0\n"
+        }
+      ]
+    },
+    {
+      "receipt": "audio-five-paths-final.json",
+      "receipt_sha256": "5e2efcc1b0909fd9714561eea50dcf75a013b6db8fc92f72c75db5552a87bf24",
+      "scope": "Uncut original P53E34/P53E14 and E65 dispatch; full24-bit/zero counts, full physical RAM and State in declared entry fixtures; not full frames or ordinary Engine activation",
+      "source_stable": true,
+      "scratch_removed": true,
+      "ubsan": true,
+      "binaries_sha256": {
+        "native-build": "d3f1d826bd28b89eb23b2fe56522185343670b54a582335c99fb90cf8152c87f",
+        "original-build": "077ec4f4994153ca16e608aeac53917034bb9d0c98c9635351eec07de0e88da2"
+      },
+      "runs": [
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS native special audio owner, counter branches, stereo transfer, source clearing, ordinary-mode zero-count behavior, supervisor dispatch, atomic rollback and zero allocation\n"
+        },
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS uncut P53E34/P53E14 and supervisor E65 special audio, circular/linear/aliased RAM, full physical P/X/Y and registers scenarios=256 checks=268443136 max_error=0\n"
+        }
+      ]
+    },
+    {
+      "receipt": "buffer-five-paths-final.json",
+      "receipt_sha256": "440c0b5a1d2ea12298e23946b2b21de8c48ef48d61641ba8db89eb98ae32b9dd",
+      "scope": "Uncut original P5CC42/P5CC9F source-buffer ownership, program scan and aliased/circular swaps in declared canonical entry fixtures; not full frames or ordinary Engine activation",
+      "source_stable": true,
+      "scratch_removed": true,
+      "ubsan": true,
+      "binaries_sha256": {
+        "native-build": "b9a710146abfdaa1b3802929f1b62876218d039c39a76d32eace7c28e2c2d158",
+        "original-build": "3eb9713fc9a4281c5f0d704488b2b3e68c4e4780fb20c8259a1ac6837e3416a6"
+      },
+      "runs": [
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS native buffer owner selection and swap, exact source spans/prefetch, load gate, atomic late missing/capacity rollback and zero allocations\n"
+        },
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS uncut P5CC42/P5CC9F source-buffer ownership, actual program scan and selection, circular/linear/aliased copies, full physical P/X/Y and registers scenarios=256 checks=268443136 max_error=0\n"
+        }
+      ]
+    },
+    {
+      "receipt": "native-five-paths-final.json",
+      "receipt_sha256": "a025cf686483aeb794a00a77a2f397cd8f8292fb8f1c10d904f57117f44dc131",
+      "scope": "Final five native activation dependencies and existing Engine canonical program-FX integration contracts, UBSan; no installed wrappers or hardware",
+      "source_stable": true,
+      "scratch_removed": true,
+      "ubsan": true,
+      "binaries_sha256": {
+        "ti2_canonical_buffer_owner": "7b8b150e4510edc2552445efc703b338e8ed8729ba7713a301c7a1fa04d3a9d5",
+        "ti2_canonical_pending_activation": "4bec9e6f8176d9f77aa6f272c7c5b3bba3c1b90068b0ce6a93314f81088195a0",
+        "ti2_canonical_alternate_voice": "2687b112e2b9313482ad582f990cca476909cc5d4ea29afe49ba58e1cccfef76",
+        "ti2_canonical_special_audio": "9363cf1bda98d4cf3e20b7048a0e444d71cdcceb6f133cfbfeddd868aecd1eec",
+        "ti2_canonical_work_transition": "edb12fbc708f4271729ad2c2257bbde47f7c29a74c12962dc50e20aad3db13a9",
+        "ti2_canonical_program_supervisor": "e809986403cca8fd43c6d2c613ca65722160349f2f19fdff27468696890dd506",
+        "ti2_canonical_work_voice_graph": "b3f0a4cb9fb5f6ab9ffd9f440acf675735e17311933bcc4e60ab84eb7378e893",
+        "ti2_canonical_program_fx": "42b1aa5692081d7efd5ab95cb2fc9cd191b99f0a0a74dbed95aeb42b6ed18ee7",
+        "ti2_canonical_compiled_fx": "d7d43ce8f6bb4066a05d42921d122bcb2fb4cb4e8631d0d5ca9f74789cb8d8be",
+        "ti2_canonical_threaded_fx_graph": "5bb3ab0fc1788f1d6b89b46b464e9cbcf899807b1ca00e3f0165e8fb7ef1bc79",
+        "ti2_canonical_graph_construction": "8c12f1122aa1e4e3cfffe6dd989068813534ac2c3e88e72d5af14973ed4895c7",
+        "ti2_canonical_input_mixer": "9f62c3460e6b3e881e73108b95218685fb9779dfc4f18a18f85b89a786b3f5f8",
+        "ti2_canonical_voice_graph": "8e727dc311514fd5337d15178d12be4db8286e250db99eabc4fb3129dd85a15d"
+      },
+      "runs": [
+        {
+          "name": "ti2_canonical_buffer_owner",
+          "exit": 0,
+          "stdout": "PASS native buffer owner selection and swap, exact source spans/prefetch, load gate, atomic late missing/capacity rollback and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_pending_activation",
+          "exit": 0,
+          "stdout": "PASS native pending admission, original jitter and timestamp placement, active-list links, budget deferral, atomic rollback and zero allocation\n"
+        },
+        {
+          "name": "ti2_canonical_alternate_voice",
+          "exit": 0,
+          "stdout": "PASS native alternate voice work/load/save/tail composition, zero-work path, atomic late failure and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_special_audio",
+          "exit": 0,
+          "stdout": "PASS native special audio owner, counter branches, stereo transfer, source clearing, ordinary-mode zero-count behavior, supervisor dispatch, atomic rollback and zero allocation\n"
+        },
+        {
+          "name": "ti2_canonical_work_transition",
+          "exit": 0,
+          "stdout": "PASS native work transitions, linked graph allocation, real work dispatch, geometry restoration, atomic rollback and zero allocation\n"
+        },
+        {
+          "name": "ti2_canonical_program_supervisor",
+          "exit": 0,
+          "stdout": "PASS supervisor idle and actual graph-end paths, explicit frame/queued/node dependency rejection, private policy rollback, late missing/capacity/register/journal rollback and no allocation\n"
+        },
+        {
+          "name": "ti2_canonical_work_voice_graph",
+          "exit": 0,
+          "stdout": "PASS staged native work prefix/ring-meter return, explicit voice continuation, RAM publication, ordered writes, atomic rejection/capacity/budget rollback and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_program_fx",
+          "exit": 0,
+          "stdout": "PASS native E04/E65 supervisor prefix/geometry/compiled FX/return and special audio dispatch, forwarded actual input, late and epoch rollback, mode/stack/capacity admission and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_compiled_fx",
+          "exit": 0,
+          "stdout": "PASS real construction-to-native gain binding, pending P/X publication, authenticated-body equality, owner/manifest/code rejection, atomic metadata and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_threaded_fx_graph",
+          "exit": 0,
+          "stdout": "PASS native joined graph cells=168 noalloc/five-nodes/missing/mode/context/capacity/budget/unknown-node+descriptor+receiver/late rollback maxWrites=3618\n"
+        },
+        {
+          "name": "ti2_canonical_graph_construction",
+          "exit": 0,
+          "stdout": "PASS actual graph allocation/compiler/relocation/shrink composition, ordered independentP/X stores, owner checks, fulltransaction rollback and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_input_mixer",
+          "exit": 0,
+          "stdout": "PASS native input mixer retained RAM, active gain ramp, atomic missing/capacity/entry rollback and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_voice_graph",
+          "exit": 0,
+          "stdout": "entry=56430 ordered_stores=8282 final_stores=2109\nentry=5643a ordered_stores=8281 final_stores=2108\nentry=56465 ordered_stores=8281 final_stores=2108\nPASS 512-frame graph audio RAM image versus complete ordered stores, prefix/alias forwarding, atomic rollback and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "cache-aging-r2.json",
+      "receipt_sha256": "8f515044a2683ca6b6c418a7c7ade0fb5c3dddac111a952ddaf8299fab2063df",
+      "scope": "Cache save/decode, joined pending preparation, aliased restore-to-release, actual-ring budget and aging frontiers; full RAM/registers; not full5FBAB or ordinary streaming",
+      "source_stable": true,
+      "scratch_removed": true,
+      "ubsan": true,
+      "binaries_sha256": {
+        "native-build": "264335ce64249b38d88f3b51dbaf22af29b6ceac188113217eaff633b415b7ac",
+        "original-build": "af35c274b0664b82c2066131d5fce37dfcc73d65b480bc91f4f4301d10968473"
+      },
+      "runs": [
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS native cache workspace, packed decode, joined preparation, restore, actual-ring budget and aging frontiers, full context, padding/lookahead, allocation failure, atomic rollback and zero allocations\n"
+        },
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS uncut P5FDFB/P5FDB1 and joined P5FC2A save/decode/metadata plus restore-to-resource and original entry/frame budget and aging frontiers, canonical workspace/packed spectrum/checked allocation, actual R/N/M addressing, full physical P/X/Y and registers scenarios=1280 checks=1342215680 max_error=0\n"
+        }
+      ]
+    },
+    {
+      "receipt": "native-cache-integration-final.json",
+      "receipt_sha256": "4465620c652fec3adbd992b26aba9ba0013e452621debb5056c97dbd317ff55e",
+      "scope": "Fourteen UBSan native contracts, including independent cache CPU frontiers and existing Engine program-FX integration; cache-resource composition added later is qualified separately",
+      "source_stable": true,
+      "scratch_removed": true,
+      "ubsan": true,
+      "binaries_sha256": {
+        "ti2_canonical_cache_workspace": "bbc14ca9ee4f5210b35f042968a0a7bfb15e9dabecc6e5a509ef74b51207848b",
+        "ti2_canonical_buffer_owner": "c81a166bf6b173e0cc0bcdcccf17d44b89e98a5ff33b013acc08aba02ee4d2b0",
+        "ti2_canonical_pending_activation": "29050a5b5d3b73227b4f8adf59a6187d446feadeee906c714b19dc5196c71ea6",
+        "ti2_canonical_alternate_voice": "4c4da3f6b6c6deda86cb698ce4b9f7870e272934ce7380c31ac1ec82a714ed2e",
+        "ti2_canonical_special_audio": "bd3e50a0c9d04582936c51bd590b9a4079f8761f2bd64af44aa4ae351ddac3df",
+        "ti2_canonical_work_transition": "4cd402c73fc706e04e178e53f247be0ac5dabe2ced0deb47d2ddd32114d18875",
+        "ti2_canonical_program_supervisor": "364f94b4137181dff244fbbd82218743996474c2bbf60f34d8743793deb189da",
+        "ti2_canonical_work_voice_graph": "7aecae2b8b03095ed2412047d02f3fec129b8c076b911403552fca61da6acff2",
+        "ti2_canonical_program_fx": "c64a13f4c1f259230420eed613cfa6b20da08d0a66661cc4eb8a0e380386b881",
+        "ti2_canonical_compiled_fx": "3695e5d6cf256ee589779330499d9d0cc0e46c3ad954a3c6ca99aeefbc9cb5bf",
+        "ti2_canonical_threaded_fx_graph": "6a1bb405d3c4d9ebfa022bb83993b3b70c198e4cef7ebb00a4cfd5f22b3a4e2b",
+        "ti2_canonical_graph_construction": "0d17029955ba4a36f7f72229378163792c483b3c047aef23aa3b19cb785155c8",
+        "ti2_canonical_input_mixer": "758533941e8703c6e872371b1059166e1ec45b28bfd26583499c001366d9f438",
+        "ti2_canonical_voice_graph": "9dfb3984ce1611d316a6de79acf61386d547d63c75da896f04a4a88217802219"
+      },
+      "runs": [
+        {
+          "name": "ti2_canonical_cache_workspace",
+          "stage": "run",
+          "exit": 0,
+          "stdout": "PASS native cache workspace, packed decode, joined preparation, restore, actual-ring budget and aging frontiers, full context, padding/lookahead, allocation failure, atomic rollback and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_buffer_owner",
+          "stage": "run",
+          "exit": 0,
+          "stdout": "PASS native buffer owner selection and swap, exact source spans/prefetch, load gate, atomic late missing/capacity rollback and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_pending_activation",
+          "stage": "run",
+          "exit": 0,
+          "stdout": "PASS native pending admission, original jitter and timestamp placement, active-list links, budget deferral, atomic rollback and zero allocation\n"
+        },
+        {
+          "name": "ti2_canonical_alternate_voice",
+          "stage": "run",
+          "exit": 0,
+          "stdout": "PASS native alternate voice work/load/save/tail composition, zero-work path, atomic late failure and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_special_audio",
+          "stage": "run",
+          "exit": 0,
+          "stdout": "PASS native special audio owner, counter branches, stereo transfer, source clearing, ordinary-mode zero-count behavior, supervisor dispatch, atomic rollback and zero allocation\n"
+        },
+        {
+          "name": "ti2_canonical_work_transition",
+          "stage": "run",
+          "exit": 0,
+          "stdout": "PASS native work transitions, linked graph allocation, real work dispatch, geometry restoration, atomic rollback and zero allocation\n"
+        },
+        {
+          "name": "ti2_canonical_program_supervisor",
+          "stage": "run",
+          "exit": 0,
+          "stdout": "PASS supervisor idle and actual graph-end paths, explicit frame/queued/node dependency rejection, private policy rollback, late missing/capacity/register/journal rollback and no allocation\n"
+        },
+        {
+          "name": "ti2_canonical_work_voice_graph",
+          "stage": "run",
+          "exit": 0,
+          "stdout": "PASS staged native work prefix/ring-meter return, explicit voice continuation, RAM publication, ordered writes, atomic rejection/capacity/budget rollback and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_program_fx",
+          "stage": "run",
+          "exit": 0,
+          "stdout": "PASS native E04/E65 supervisor prefix/geometry/compiled FX/return and special audio dispatch, forwarded actual input, late and epoch rollback, mode/stack/capacity admission and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_compiled_fx",
+          "stage": "run",
+          "exit": 0,
+          "stdout": "PASS real construction-to-native gain binding, pending P/X publication, authenticated-body equality, owner/manifest/code rejection, atomic metadata and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_threaded_fx_graph",
+          "stage": "run",
+          "exit": 0,
+          "stdout": "PASS native joined graph cells=168 noalloc/five-nodes/missing/mode/context/capacity/budget/unknown-node+descriptor+receiver/late rollback maxWrites=3618\n"
+        },
+        {
+          "name": "ti2_canonical_graph_construction",
+          "stage": "run",
+          "exit": 0,
+          "stdout": "PASS actual graph allocation/compiler/relocation/shrink composition, ordered independentP/X stores, owner checks, fulltransaction rollback and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_input_mixer",
+          "stage": "run",
+          "exit": 0,
+          "stdout": "PASS native input mixer retained RAM, active gain ramp, atomic missing/capacity/entry rollback and zero allocations\n"
+        },
+        {
+          "name": "ti2_canonical_voice_graph",
+          "stage": "run",
+          "exit": 0,
+          "stdout": "entry=56430 ordered_stores=8282 final_stores=2109\nentry=5643a ordered_stores=8281 final_stores=2108\nentry=56465 ordered_stores=8281 final_stores=2108\nPASS 512-frame graph audio RAM image versus complete ordered stores, prefix/alias forwarding, atomic rollback and zero allocations\n"
+        }
+      ]
+    },
+    {
+      "receipt": "cache-release-composed-final.json",
+      "receipt_sha256": "93d4972bd0e989b1a43630d5c684f01f6872d8c5e69d09106e9d85ee63a4de9b",
+      "scope": "Composed canonical CPU/resource release with full register returns, RAM agreement, original DMA state/pending event and native atomic rejection/no-allocation contract;32 startup/allocator entry fixtures, not whole cache service",
+      "source_stable": true,
+      "scratch_removed": true,
+      "ubsan": true,
+      "binaries_sha256": {
+        "native-build": "400b2117dabf9053511a3b8d654d6b05600cc2cdbe0cce3a62e8d41c3ff17780",
+        "original-build": "beaf1a4982a4cd76e57b10932b8141b52fecf271fa21e26d9111a77d4b32e609"
+      },
+      "runs": [
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS native canonical/resource release composition, full CPU command trace, real DMA issue retention, pending allocation forwarding, atomic late/capacity/owner rejection and zero allocations\n"
+        },
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nMemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS raw53BDC release CPU-fill/free/coalescing, full canonical/resource RAM agreement, all returned R/N/M/data/accumulators and genuine DMA registers/event contexts=32 exact_checks=75500142 max_error=0\n"
+        }
+      ]
+    },
+    {
+      "receipt": "cache-frontiers-split-final.json",
+      "receipt_sha256": "3ac0a4452d1e74179924c4da042e599ca51ad14ca5d3501102f79ff82164bda6",
+      "scope": "Final cache CPU frontier cohort after factoring separate pending selection;1280 declared entry cases, full physical RAM/registers, UBSan",
+      "source_stable": true,
+      "scratch_removed": true,
+      "ubsan": true,
+      "binaries_sha256": {
+        "native-build": "5b691cf180a316edd5bb3b1ab6239f4a7e3be567731e94a7a72ef63f717109d1",
+        "original-build": "46ce4dd24ecaee3d67f827945430d6ce7f81296ee3814ea1412da4f3d30e513e"
+      },
+      "runs": [
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS native cache workspace, packed decode, joined preparation, restore, actual-ring budget and aging frontiers, full context, padding/lookahead, allocation failure, atomic rollback and zero allocations\n"
+        },
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS uncut P5FDFB/P5FDB1 and joined P5FC2A save/decode/metadata plus restore-to-resource and original entry/frame budget and aging frontiers, canonical workspace/packed spectrum/checked allocation, actual R/N/M addressing, full physical P/X/Y and registers scenarios=1280 checks=1342215680 max_error=0\n"
+        }
+      ]
+    },
+    {
+      "receipt": "cache-service-context-failure-final.json",
+      "receipt_sha256": "51fc8a00e3e65bf1e5b53285785f995e42a29dd83cb057e779bef25285238abb",
+      "scope": "Staged native5FBAB CPU/resource/FFT composition: full physical RAM, R/N/M/data/accumulators and original SP/SC/LA/LC at published boundaries;1024 budget cases,100 declared sources,1014 frames,373 invocations,273 pauses,727 genuine IRQs and1 full checked-allocation-failure call; no ordinary Engine activation",
+      "source_stable": true,
+      "scratch_removed": true,
+      "ubsan": true,
+      "binaries_sha256": {
+        "native-build": "635add1587e5bb14623ccad51196be50e2b1f40dd275f926c5844c2ec0119ac0",
+        "original-build": "6bd4c1dd635be2185a699a93a03f66f4929f678147af0f5323a555e2a341e0f6"
+      },
+      "runs": [
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS staged native cache service, actual budget/aging context, composed resource issue/commands, late prefix rollback, owner-preserving publication, mode/done rejection and zero allocations\n"
+        },
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical full-register cache service budget_cases=1024 age_rows=13029 genuine_irqs=727 cpu_services=405 sources=100 frames=1014 invocations=373 pauses=273 checked_allocation_failures=1 exact_checks=21398916282 max_error=0\n"
+        }
+      ]
+    },
+    {
+      "receipt": "cache-service-final-noalloc.json",
+      "receipt_sha256": "179e81b4827c69fd665e465dd58367619b48f8a9e043e55cc71720d2e583c547",
+      "scope": "Final staged5FBAB CPU/resource/FFT cohort: full physical RAM, complete register carrier and original SP/SC/LA/LC at published boundaries; genuine IRQs, checked allocation failure and zero allocations across all18237 native prefixes. No ordinary Engine activation, full SR or hardware timing claim.",
+      "source_stable": true,
+      "scratch_removed": true,
+      "ubsan": true,
+      "binaries_sha256": {
+        "native-build": "1e090e93bc4dbbbfef5df7436a6e67065f0f029a5a984a0d356b361063c386d9",
+        "original-build": "758e57cd22a58d68b5729531f0b38d00c09cd636ab53b26e555c880229560bef"
+      },
+      "runs": [
+        {
+          "name": "native",
+          "exit": 0,
+          "stdout": "PASS staged native cache service, actual budget/aging context, composed resource issue/commands, late prefix rollback, owner-preserving publication, mode/done rejection and zero allocations\n"
+        },
+        {
+          "name": "original",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical full-register cache service budget_cases=1024 age_rows=13029 genuine_irqs=727 cpu_services=405 sources=100 frames=1014 invocations=373 pauses=273 checked_allocation_failures=1 native_prefixes=18237 native_allocations=0 exact_checks=21398916282 max_error=0\n"
+        }
+      ]
+    }
+  ],
+  "retained_failures": [
+    {
+      "receipt": "special-audio-first.json",
+      "receipt_sha256": "da7ebb3fcc7d205f6424e8c44f739a0e0cddfdcfade9244fbd7dea3c4c5f8b6c",
+      "finding": "New native test expected a nested missing-word endpoint that the existing supervisor diagnostic contract does not retain. Test corrected; rollback remained required."
+    },
+    {
+      "receipt": "special-audio-r2.json",
+      "receipt_sha256": "15073e239dbdc4c86f81f8e57c62ecf1a308a53e84de6e1b8f9bc121e34d8f0c",
+      "finding": "Invalid reference attempt: sandbox prevented MMU shared-memory mapping, and the probe read SC with the wrong register width. Excluded from fidelity evidence."
+    },
+    {
+      "receipt": "work-transition-first.json",
+      "receipt_sha256": "d859a591adb5400b9e4813309332a1e7b0fb0b13cc4186777d18973c61c54537",
+      "finding": "Original comparison rejected integer1/2/4 decoding of fractional short mode immediates10000/20000/40000."
+    },
+    {
+      "receipt": "pending-activation-first.json",
+      "receipt_sha256": "e80435241901a113d395d9ff79ca69f6e2ec8bad2d5ff889afecff2bf01f7f57",
+      "finding": "New native test initially used supervisor Result access on the standalone typed Status API; compile-only failure."
+    },
+    {
+      "receipt": "pending-activation-r2.json",
+      "receipt_sha256": "120223beaf2775d25fa9b54ceed94e313e554830ec652727588e2dc685808cb4",
+      "finding": "Original comparison rejected routing positive pending timestamps to the separate delayed owner; actual branch rejoins immediate activation at54759."
+    },
+    {
+      "receipt": "pending-activation-r3.json",
+      "receipt_sha256": "6e45c9a4d3584b693756804bb24424842af9a50b8115558a4170b3b3185e02af",
+      "finding": "Original comparison rejected preserving the old active head on nonempty insertion; actual544BD always publishes the new head."
+    },
+    {
+      "receipt": "buffer-owner-first.json",
+      "receipt_sha256": "913b2407513966080ddbbc157ac9f4d9d6ce26a4ad3851af4073c388204ad6e2",
+      "finding": "Declared native program-list fixture omitted the unconditional X1 read. Added an explicit fixture word; no production missing-word filler was added."
+    },
+    {
+      "receipt": "cache-metadata-first.json",
+      "receipt_sha256": "b504edeef7fffefb7a04f1b9daaf306d748a25b76491a423e8c1ec1ced43dd80",
+      "finding": "Compiler-only signed/unsigned PC comparison failure; corrected before reference execution."
+    },
+    {
+      "receipt": "cache-aging-first.json",
+      "receipt_sha256": "ab729c37a37756dcb9c394c7d26f73bb597b39fb283218cebe2c065b142ca891",
+      "finding": "Compiler-only hexadecimal pp-number tokenization error; fixed spacing before the plus sign."
+    },
+    {
+      "receipt": "cache-release-composed-first.json",
+      "receipt_sha256": "178d298fdaf3120a3363af8a84382c0baff092d81c4787ee3404dc5b6ec6dd32",
+      "finding": "Compiler-only incompatible prior/output journal template deduction; the composed API now accepts distinct explicit journal types."
+    },
+    {
+      "receipt": "cache-service-first.json",
+      "receipt_sha256": "4adc1e4eed861a82a5a56c70913eab8347062366f5b878b07f7300188a8d6990",
+      "finding": "Joined preparation exhausted the supervisor control journal at source47. Restored separate selection/save/decode/metadata publication boundaries."
+    },
+    {
+      "receipt": "cache-service-split-stages.json",
+      "receipt_sha256": "3d0ac3ec2d1d23a4c50178e72a19f28a2477c4ec710215b7be468592e04f775d",
+      "finding": "Separate decode at source56 exceeded the supervisor control journal. Decode now uses the existing wave-cache producer spectrum journal with its unchanged bound; the supervisor journal and capacity checks were not enlarged."
+    }
+  ],
+  "loop_semantics_correction": "Initial prototype assumed16-bit zero-to65536 DO semantics. Inspection and expanded original comparisons establish ordinary SR_SC-clear24-bit counts with zero skip, including10000/10001 counts. No earlier short-count cohort qualifies those previously untested cases.",
+  "complete_mapping_gate_passed": false,
+  "ordinary_streaming_activated": false,
+  "frontend_inventory_changed": true,
+  "remaining": [
+    "Connect qualified staged5FBAB to its executing supervisor owner. Complete545FE tail, including retained extra-work allocation/profile handlers and56006 initialization with actual caller SSH/LA; none of these connections may manufacture missing context.",
+    "Connect the already recovered541FE lifecycle owner with its real SSH/LA context; complete542B8 cleanup dependencies.",
+    "Complete original MIDI/event/work ownership and the remaining selected modern MAIN bodies.",
+    "Connect ordinary Engine playback, including Envelope3/4 and original post-effects Patch Volume, to the complete recovered graph.",
+    "Resolve remaining frontend domains, callbacks and dynamic controls; the strict frontend audit still fails."
+  ],
+  "limits": [
+    "Reference comparisons use declared per-call entry fixtures, including a synthetic signed56 geometry case; not full-preset audio or ordinary streaming qualification.",
+    "Original SP/SC, LA/LC and absence of pending interrupts are checked at declared boundaries; native full SR and original hardware timing are not reconstructed.",
+    "UBSan instruments the native code and comparison harness; matching original interpreter archives retain their separately recorded build provenance.",
+    "No installed plugin, MPC hardware, universal desktop rebuild or full frontend acceptance cohort was run for this scope.",
+    "The fourteen-contract integration cohort predates the separate new cache-resource header. That header has its own32-case original and native rollback/allocation cohort; no combined full cache service or ordinary Engine activation is inferred.",
+    "Staged cache-service qualification uses declared ordinary-mode/R7 fixtures and authentic DMA-event admission at controlled publication boundaries. It does not establish asynchronous hardware timing or supervisor/ordinary-streaming activation.",
+    "The staged cache-service component is now qualified separately with full physical RAM, original stack/loop boundaries and zero native allocations across all18237 prefixes; this does not retroactively expand the earlier fourteen-contract cohort or connect ordinary playback."
+  ],
+  "cleanup": {
+    "completed_workspaces_verified_removed": true,
+    "earlier_inspection_listings_consolidated_and_removed": 16,
+    "completed_inspection_listings_consolidated_and_removed": 19,
+    "inspection_findings_sha256": "48b55c6441fc01ef5c66c262cc71abd5f1e44eaa9a93ca900c46ce8c6c23c067",
+    "wave_service_findings_sha256": "9206424b51d179599cb11405fb05a7120df3a16ad9032a718a2baf55cb37467c",
+    "cache_inspection_listings_consolidated_and_removed": 4,
+    "cache_inspection_findings_sha256": "48b0c258da5b815bda7429c262fb11443dd969af6ef94afa40e1d1eaac341df5",
+    "frame_tail_inspection_listings_consolidated_and_removed": 7,
+    "frame_tail_findings_sha256": "686d7956f714cad42b06001204458e2118c8437de0c18c257246a30c506362fd",
+    "completion_cleanup_sha256": "5627a4f89fefe510c0d5d855f2f5fe7880bdee3c249e851c60f85eb766634acd"
+  },
+  "source_sha256": {
+    "Makefile": "633c807a5577759f044fdeb775ac1dded71cba2dae6a673ef7cce80ac929ca93",
+    "comparison/reference/canonical_buffer_owner_check.cpp": "11663e87a44f3baa177b6c75daad04b8654d54f4af5c0856580d8e0d74ba563d",
+    "comparison/reference/canonical_cache_service_check.cpp": "597e9d0d68dfe3aba97010f7748d3c799e624ed846d9e4bfd9bf791a5c4d2277",
+    "comparison/reference/canonical_cache_workspace_check.cpp": "2dc4e3a19c9c6056d50037687e02fb28e530029927141a7b81043d76bcce9b03",
+    "comparison/reference/canonical_program_supervisor_check.cpp": "d90dd5a6044c87c9f7ee5a7db6a1f28afe1b7cbdc431aab378264e410abfaf85",
+    "comparison/reference/canonical_special_audio_check.cpp": "8547f91a64cc2eb067f4cc845c390509970b6aca3c462a383a60d91379829d05",
+    "comparison/reference/raw_release_check.cpp": "cb87fa534676b1569657ce5ae5b5f88b035656072a3f5dda5a3a7cb36de47076",
+    "include/virion/ti2_canonical_buffer_owner.hpp": "b22436dd373cda4ba2156142ce7cf6e39a8b4be3b16a4ebe277eb402cd326a49",
+    "include/virion/ti2_canonical_cache_resources.hpp": "2896adf987668aebc0af8535af350cddab5920045b703d8e29384f94b6c35761",
+    "include/virion/ti2_canonical_cache_service.hpp": "12fb542dc4151f4f18e3c9560bdab5724d58ef7497ef02dbcbcac0ec6c33cab5",
+    "include/virion/ti2_canonical_cache_workspace.hpp": "43034ff92dc2e3fd7f2544c4d0201c7b21f9ba192dc3be7da46b174f9cf817ea",
+    "include/virion/ti2_canonical_pending_activation.hpp": "95dc4105a26a56b43a878ff3b1ef926b1109013251ccc243cc55c0c3cf115fd8",
+    "include/virion/ti2_canonical_program_supervisor.hpp": "b0eeed08cac9150673b89d7fd90191997be8448752e7f9373003b672a7ebb9a2",
+    "include/virion/ti2_canonical_special_audio.hpp": "90308748f9a190fa85b2b9adb8861b038b3ec232cc9392a43f9fd844f7f5d1e4",
+    "research/check_canonical_program_supervisor.py": "d338edeff827c7a843274ec95a793b5e2a8427872732e60034c36dae15cca5be",
+    "research/check_raw_release.py": "49042e97031f3d8e42846cde263c4f7e88e0fd7451a931c97b9c86c2cdb767f4",
+    "tests/allocation_probe.cpp": "0f61749124a8d0d248c6d58191c6230aca36940d7ecb069425db3beda8b7a46e",
+    "tests/allocation_probe.hpp": "a983a1acd08270253471be95ab4b36e8ecedc73bb2efbdf8c92cacfb8e30841e",
+    "tests/ti2_canonical_alternate_voice_test.cpp": "db47032c0627cf9051130a9cb1342e20ce1b1b0359bece20aca8886db9372a3f",
+    "tests/ti2_canonical_buffer_owner_test.cpp": "8c81ca05c355b64bf789dd75a362beece50cdb253149ef69ac92c3878044df6c",
+    "tests/ti2_canonical_cache_resources_test.cpp": "681e25a205ebbd044f001039e9c2e19441b9387feb1986fa5808985698ffecae",
+    "tests/ti2_canonical_cache_service_test.cpp": "ee1992d8b7ca550f70ec6d8dd7180792559f25aceaa1ae2c83937dcee4417a2c",
+    "tests/ti2_canonical_cache_workspace_test.cpp": "23d3e85327ee49e1ec21aeeac75008500878145219e6082b5a45fc7d729b2fbe",
+    "tests/ti2_canonical_pending_activation_test.cpp": "d83ff514b41af588854d15caf35dceccf8adeb9603cdcb8230473c73fd4bf8ec",
+    "tests/ti2_canonical_program_fx_test.cpp": "0691ef231aa13139855a116fd1b40ae8379e10eacf4eaa04bf06c08dd6adb8ee",
+    "tests/ti2_canonical_program_supervisor_test.cpp": "fa52122b51783f4ecf6a8ee1023426f95f1cc67920b4bda0165838f4f0efd9aa",
+    "tests/ti2_canonical_special_audio_test.cpp": "2384f82c637a81ade0adffb8a0fba86b7e01c8c54bf3c3388a6a7c064ed41819",
+    "tests/ti2_canonical_work_transition_test.cpp": "5bb2d48b70fd8b97dbab6af4bedab4e6829789b8f64ba4771d7f9d368e762b22"
+  },
+  "frontend_audit": {
+    "audit_sha256": "817ccd9539805ed06379d1d00b57064b31f02926a45796f237b73da3bfb65934",
+    "summary": {
+      "mpc_parameter_count": 536,
+      "mpc_status_counts": {
+        "legacy_or_virion_control": 18,
+        "native_coordinate_and_processor_guard": 28,
+        "unverified": 480,
+        "exact_coordinate_only_backend_not_qualified": 10
+      },
+      "desktop_count": 84,
+      "desktop_status_counts": {
+        "legacy_or_virion_control": 8,
+        "unverified": 64,
+        "native_coordinate_and_processor_guard": 12
+      }
+    },
+    "strict_gate_exit": 1,
+    "mapping_complete": false,
+    "unresolved_handles": 7,
+    "unknown_aliases": 0,
+    "source_stable": true
+  },
+  "reference_command_words_sha256": "1fd456eb3d3f6f9ec3048a68886a84ac1f98a4ef68a9beabbccb36af06f3ae13",
+  "reference_build_provenance_sha256": "535054987904c8f0d3f8bca107728c869701fc142cf2017e6ac4f02dddbef81f",
+  "compiler_version": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+  "source_sha256_scope": "Current maintained implementation/driver snapshot. Each cohort receipt retains its own exact source hashes; later additions do not retroactively expand earlier cohorts.",
+  "main_integration": {
+    "report": "ti2-native-cache-main-latest-integration.json",
+    "previous_report": "ti2-native-cache-main-integration.json",
+    "main_parent": "3cc45ef68259713b62ad20a2b3d14516b49d5365",
+    "feature": "f128c7226c0569f7a5ab95553d4e48cecf0b9a4a",
+    "native_contracts": 24,
+    "ubsan": true
+  },
+  "frontend_audit_before_main_ui_merge": {
+    "receipt_sha256": "4ae8b799ba1c3f4b0cd19fd3c8cade9d5365a24241248484db6fd55e68b4ddbc",
+    "audit_sha256": "6c3727d9b8b4493c308269358060825e17973c7e5470352b7e123061ee597199",
+    "strict_gate_exit": 1,
+    "mapping_complete": false,
+    "source_stable": true,
+    "scratch_removed": true,
+    "summary": {
+      "mpc_parameter_count": 540,
+      "mpc_status_counts": {
+        "legacy_or_virion_control": 18,
+        "native_coordinate_and_processor_guard": 28,
+        "unverified": 486,
+        "exact_coordinate_only_backend_not_qualified": 8
+      },
+      "desktop_count": 84,
+      "desktop_status_counts": {
+        "legacy_or_virion_control": 8,
+        "unverified": 64,
+        "native_coordinate_and_processor_guard": 12
+      }
+    },
+    "unresolved_handles": 7,
+    "unknown_aliases": 0
+  },
+  "frontend_inventory_change_origin": "3cc45ef68259713b62ad20a2b3d14516b49d5365"
+}

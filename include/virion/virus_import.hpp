@@ -7,6 +7,7 @@
 #include "ti2_filterbank_carrier.hpp"
 #include "ti2_equalizer_parameters.hpp"
 #include "ti2_character_parameters.hpp"
+#include "ti2_envelope_parameters.hpp"
 
 namespace virion {
 // Filter Bank carrier measurements follow a two-step exponential table.
@@ -425,6 +426,8 @@ template<bool Diagnostics> inline VirusImport projectVirusSingle(const VirusSing
     }
     if (ti.enabled) {
         patch.modulationEnvelopes[0] = envelope(336); patch.modulationEnvelopes[1] = envelope(341);
+        for(unsigned i=0;i<ti2::modulationEnvelopeSlopeOrdinals.size();++i)
+            ti2::setModulationEnvelopeSlope(patch,i,get(ti2::modulationEnvelopeSlopeOrdinals[i]));
     }
     if (patch.oscillator3Routing == Oscillator3Routing::classic && !oscillator3LevelInUse(patch))
         patch.oscillator3Routing = Oscillator3Routing::off;
@@ -448,7 +451,9 @@ template<bool Diagnostics> inline VirusImport projectVirusSingle(const VirusSing
     if (fx.delayMix > 0.0) VIRION_TI_IMPORT_WARNING("Ordinary imported Classic Simple/2:1 delay has recovered static mono routing, ratio, feedback and resource-backed send controls; other algorithms, color, modulation and full-chain parity remain approximate.");
     fx.drive = 1.0 + 19.0 * normal(get(229));
     fx.distortionMix = source.parameterCount == 512 ? normal(get(328)) : 1.0;
-    if (get(228)) {
+    if(get(228)>=12 && get(228)<=17) {
+        VIRION_TI_IMPORT_WARNING("This distortion requires the native TI2 common distortion resource and a 48 kHz engine.");
+    } else if (get(228)) {
         VIRION_TI_IMPORT_WARNING("Virus distortion playback uses native approximations.");
     }
     if (source.parameterCount == 512) {

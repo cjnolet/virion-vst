@@ -27,6 +27,7 @@ int main() {
     sparsePatch.effects.expanded=true;
     sparsePatch.filterEnvelopeSlope=48;
     sparsePatch.ti2FilterEnvelopeControls[3]=48;
+    sparsePatch.modulationEnvelopeSlopes={{23,109}};
     sparsePatch.modulationMatrix[5] = {virion::ModSource::aftertouch,
         {{{virion::ModDestination::pan,-.5},{virion::ModDestination::none,2},
           {virion::ModDestination::pitch,7.5}}}};
@@ -51,6 +52,20 @@ int main() {
           "sparse load restores both stored matrix domains, selection, fixed LFO flag and normalized filter slope");
     auto dense=virion::Patch{};std::istringstream matrixDense(saved(sparsePatch));
     check(virion::loadPreset(matrixDense,dense) && virion::samePatch(dense,sparseLoaded),"dense presets restore the same grouped matrix");
+    for(const auto& legacy : {std::string("VirionPatch 3\n"),std::string("VirionPatch 3\nti2OriginalPresent 1\n"
+                             "ti2OriginalRaw339 17\nti2OriginalRaw344 98\n")}) {
+        std::istringstream old(legacy);
+        check(virion::loadPreset(old,dense) && dense.modulationEnvelopeSlopes==
+              (dense.ti2OriginalParameters.present?std::array<std::uint8_t,2>{{17,98}}:
+               std::array<std::uint8_t,2>{{64,64}}),"older presets recover both TI bytes or default both slopes to Hold");
+    }
+    dense.modulationEnvelopeSlopes[0]=64;
+    std::stringstream explicitHold;
+    check(virion::saveSparsePreset(explicitHold,dense) && virion::loadPreset(explicitHold,dense) &&
+          dense.modulationEnvelopeSlopes[0]==64 && dense.ti2OriginalParameters.read(339)==64,
+          "authoring Hold supersedes retained TI bytes on recall");
+    rejected("VirionPatch 3\nmodEnvelope0.slope 128\n");
+    rejected("VirionPatch 3\nmodEnvelope1.slope 63.5\n");
     auto legacyPatch=virion::Patch{};
     legacyPatch.gain=.25;
     const std::string retired="mod31.source 1\nmod31.destination 2\nmod31.amount .25\n";
@@ -112,6 +127,7 @@ int main() {
             "import tuning range and second pulse width preserved");
         std::istringstream rows(document.str());std::ostringstream earlier;std::string line;
         while(std::getline(rows,line)) {
+            if(line.rfind("modEnvelope0.slope ",0)==0 || line.rfind("modEnvelope1.slope ",0)==0)continue;
             if(line.rfind("pulseWidth2 ",0)==0 || line.rfind("tiModulation.filterOsc2PitchDepth ",0)==0 ||
                 line.rfind("tiModulation.pulseWidthVelocity ",0)==0 || line.rfind("matrixMode ",0)==0 ||
                 line.rfind("tiModulation.portableFixedLfo ",0)==0 || (!advanced &&
@@ -121,7 +137,8 @@ int main() {
         std::istringstream previous(earlier.str());
         check(virion::loadPreset(previous,loaded),"earlier schemas remain readable");
         check(loaded.pulseWidth2==.25 && loaded.tiModulation.filterOsc2PitchDepth==0 &&
-              loaded.tiModulation.pulseWidthVelocity==0,"earlier shared width retained and new depths default to neutral");
+              loaded.tiModulation.pulseWidthVelocity==0 && loaded.modulationEnvelopeSlopes==std::array<std::uint8_t,2>{{64,64}},
+              "earlier shared width retained and new depths default to neutral");
         if(!advanced) check(loaded.oscillator1Semitones==0 && loaded.oscillator2Semitones==0,"earlier tuning defaults retained");
     }
     for (const auto name : virion::presets::names) {

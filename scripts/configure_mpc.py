@@ -14,7 +14,7 @@ import mpc_source_grid
 import mpc_source_panels
 import mpc_settings_view
 from mpc_choice_panels import PAGE_SIZE
-from mpc_parameter_catalog import BROWSER_CATEGORY_PICKER, BROWSER_CURRENT_CATEGORIES
+from mpc_parameter_catalog import BROWSER_CATEGORY_PICKER, BROWSER_CURRENT_CATEGORIES, FILTER_ENVELOPE_AMOUNT_CONTROLS, MOD_ENVELOPE_SLOPES
 import argparse
 import json
 import math
@@ -181,6 +181,7 @@ def expression(key):
         (r'classic([01])\.keyFollow',r'classicKeyFollow[\1]'),
         (r'classic([01])\.keyFollowOverride',r'classicKeyFollowOverride[\1]'),
         (r'arpStep(\d+)\.(\w+)',r'arpeggiator.steps[\1].\2'),
+        (r'modEnvelope([01])\.slope',r'modulationEnvelopeSlopes[\1]'),
         (r'modEnvelope(\d+)\.(\w+)',r'modulationEnvelopes[\1].\2'),
         (r'lfo(\d+)\.(\w+)',r'lfos[\1].\2'),
         (r'matrix(\d+)\.source',r'modulationMatrix[\1].source'),
@@ -236,6 +237,7 @@ ENVELOPE_CONTROL_NAMES.update({
     'ti2Amplitude3':f'{ENVELOPE_PREFIXES["amplitude"]} Slope',
     'amplitudeVelocityAmount':f'{ENVELOPE_PREFIXES["amplitude"]} Velocity Amount',
     'filterEnvelopeSlope':f'{ENVELOPE_PREFIXES["filterEnvelope"]} Slope',
+    **{key:f'{ENVELOPE_PREFIXES[key.split(".")[0]]} Slope' for key in MOD_ENVELOPE_SLOPES},
 })
 ENVELOPE_STORED_PREFIXES={
     'ti2Amplitude':ENVELOPE_PREFIXES['amplitude'],
@@ -250,10 +252,10 @@ ENVELOPE_STORED_FIELDS={
 
 SOURCE_FILTER_NAMES={
     'cutoffHz':'Filter 1 Cutoff',
-    'resonanceQ':'Filter 1 Resonance',
+    'resonanceQ':'Filter 1 Res',
     'analogDriveRaw':'Filter 1 Analog Drive',
     'cutoff2Hz':'Filter 2 Cutoff',
-    'resonance2Q':'Filter 2 Resonance',
+    'resonance2Q':'Filter 2 Res',
     'filter2OffsetSemitones':'Filter 2 Offset',
     'ui.filter2.cutoffOrOffset':'Filter 2 Cutoff / Offset',
     'filterRouting':'Filter Routing',
@@ -309,7 +311,7 @@ SOURCE_FILTER_NAMES.update({
     for suffix,name in (
         ('Mode','Mode'),('EnvelopeOctaves','Envelope Amount'),
         ('EnvelopePositive','Envelope Polarity'),('KeyTracking','Key Tracking'),
-        ('VelocityEnvelope','Velocity to Envelope'),('VelocityResonance','Velocity to Resonance'),
+        ('VelocityEnvelope','Velocity to Envelope'),('VelocityResonance','Velocity to Res'),
     )
 })
 SOURCE_FILTER_NAMES.update({
@@ -349,7 +351,7 @@ LFO_CONTROL_NAMES={
 LFO_CONTROL_NAMES.update({
     f'tiModulation.lfo{channel}Depth{index}':f'LFO {channel} {target} Depth'
     for channel,targets in enumerate((
-        ('Osc 1 Pitch','Osc 2 Pitch','Pulse Width','Filter Resonance','Filter Env Gain'),
+        ('Osc 1 Pitch','Osc 2 Pitch','Pulse Width','Filter Res','Filter Env Gain'),
         ('Osc Shape','FM Amount','Filter 1 Cutoff','Filter 2 Cutoff','Pan'),
     ),start=1)
     for index,target in enumerate(targets)
@@ -374,7 +376,7 @@ def fx_parameter_name(key):
     # The separate unit metadata already supplies Hz, ms, and dB.
     field=re.sub(r'(Hz|Ms|Db)$','',field)
     name=re.sub(r'([a-z])([A-Z])',r'\1 \2',field).title()
-    return 'FX '+name.replace('Eq ','EQ ',1)
+    return 'FX '+name.replace('Eq ','EQ ',1).replace('Resonance','Res')
 
 
 def arp_parameter_name(key,name):
@@ -474,6 +476,7 @@ def extended_effect_descriptor(field):
     if not match:return None
     native_type,_,low,high=match.groups();low=float(low);high=float(high)
     d=dict(id=field['field'],name=human(field['field']),field=field['field'],expression=field['field'],kind=field['kind'],default=field['default'],min=low,max=high,scale=1,unit='')
+    if name=='filterBankResonanceQ':d['name']='Filter Bank Res Q'
     if name=='expanded':
         d['default']=1
     if name.endswith('Hz'):d.update(kind='log',unit='Hz') if low>0 else d.update(unit='Hz')
@@ -628,10 +631,19 @@ def generate_header(parameters):
            f'inline constexpr std::array<int,{len(patch_parameters)}> kPatchParameters{{'+','.join(map(str,patch_parameters))+'};',
            'inline constexpr std::array<int,4> kAmpParameters{'+','.join(str(byid['amplitude.'+s]) for s in ['attack','decay','sustain','release'])+'};',
            'inline constexpr std::array<int,4> kFilterEnvParameters{'+','.join(str(byid['filterEnvelope.'+s]) for s in ['attack','decay','sustain','release'])+'};',
+           'struct FilterEnvelopeAmountBinding {int knob,depth,positive;};',
+           'inline constexpr std::array<FilterEnvelopeAmountBinding,2> kFilterEnvelopeAmountBindings{{'+
+               ','.join('{'+','.join(str(byid[key]) for key in (knob,f'filter{number}EnvelopeOctaves',
+                   f'filter{number}EnvelopePositive'))+'}'
+                   for number,knob in enumerate(FILTER_ENVELOPE_AMOUNT_CONTROLS,1))+'}};',
            'inline constexpr std::array<int,4> kRawFilterEnvParameters{'+','.join(str(byid['ti2FilterEnvelope'+str(i)]) for i in [0,1,2,4])+'};',
            f'constexpr int kTI2FilterEnvelopeIndex={byid["ti2FilterEnvelope"]};',
            'inline constexpr std::array<int,4> kRawAmpParameters{'+','.join(str(byid['ti2Amplitude'+str(i)]) for i in [0,1,2,4])+'};',
            'inline constexpr std::array<int,10> kTIOriginalEnvelopeParameters{'+','.join(str(byid[f'ti2OriginalRaw{i}']) for i in range(54,64))+'};',
+           'struct ModEnvelopeSlopeBinding { int slope, original; };',
+           'inline constexpr std::array<ModEnvelopeSlopeBinding,2> kModEnvelopeSlopeBindings{{'+
+               ','.join(f'{{{byid[key]},{byid[f"ti2OriginalRaw{ordinal}"]}}}'
+                        for key,ordinal in zip(MOD_ENVELOPE_SLOPES,(339,344)))+'}};',
            f'constexpr int kAmplitudeVelocityParameter={byid["amplitudeVelocityAmount"]},kRawAmplitudeVelocityParameter={byid["ti2AmplitudeVelocityDepth"]},kTI2AmplitudeVelocityIndex={byid["ti2AmplitudeVelocity"]},kTIOriginalAmplitudeVelocityParameter={byid["ti2OriginalRaw188"]};',
            'inline constexpr std::array<int,3> kWavetableIdParameters{'+','.join(str(byid[f'wavetable{i}.id']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kWavetableChosenParameters{'+','.join(str(byid[f'ui.osc{i+1}.tableChosen']) for i in range(3))+'};',
@@ -694,7 +706,8 @@ def generate_header(parameters):
            f'constexpr int kTIOriginalCharacterTypeIndex={byid["ti2OriginalRaw282"]};',
            f'constexpr int kTIOriginalCharacterPresentIndex={byid["ti2OriginalPresent"]};',
            f'constexpr int kTI2CharacterRawValidIndex={byid["effects.ti2CharacterRawValid"]};',
-           'inline constexpr std::array<int,547> kPatchCompatibilityParameters{'+','.join(str(byid[key]) for key in (
+           'inline constexpr std::array<int,549> kPatchCompatibilityParameters{'+','.join(str(byid[key]) for key in (
+               *MOD_ENVELOPE_SLOPES,
                'effects.ti2CharacterRawValid','effects.ti2CharacterAmountRaw','effects.ti2CharacterTuneRaw',
                'effects.ti2EqualizerRawValid',*(f'effects.ti2Eq{name}Raw' for name in NATIVE_EQUALIZER_NAMES),
                'tiModulation.shapeVelocity0','tiModulation.shapeVelocity1','tiModulation.panoramaVelocity',
@@ -811,6 +824,8 @@ def generate_header(parameters):
             lines.append(f'    virion::ti2::character::setParameter(patch,{p["nativeCharacterAxis"]},unsigned(read({i})));')
     lines.append('    virion::ti2::setEnvelopeParameter(patch,true,3,patch.ti2AmplitudeControls[3]);')
     lines.append('    virion::ti2::setEnvelopeParameter(patch,false,3,patch.filterEnvelopeSlope);')
+    lines.append('    for(unsigned i=0;i<kModEnvelopeSlopeBindings.size();++i)')
+    lines.append('        virion::ti2::setModulationEnvelopeSlope(patch,i,patch.modulationEnvelopeSlopes[i]);')
     lines.append(f'    virion::ti2::setAmplitudeVelocityParameter(patch,unsigned(read({byid["amplitudeVelocityAmount"]})));')
     lines+=['}','inline virion::MatrixMode mpcMatrixModeForPatch(const virion::Patch& patch) {',
             '    if(!patch.tiModulation.enabled)',
@@ -959,6 +974,7 @@ def generate_header(parameters):
               'cutoff2Hz','resonance2Q','filterCutoffLink','filter1.graph.offset','filter1Mode','filter2Mode']
     overview += [f'{prefix}.{stage}' for prefix in ('amplitude','filterEnvelope')
                  for stage in ('attack','decay','sustain','release')]
+    overview += ['ti2Amplitude3','filterEnvelopeSlope']
     overview += [identity for osc in range(3) for identity in (f'source{osc}.algorithm',f'wavetable{osc}.id')]
     overview.append('oscillator3Mode')
     lines.append(f'inline constexpr std::array<int,{len(overview)}> kMainOverviewParameters{{'+
@@ -1167,6 +1183,14 @@ def generate_header(parameters):
     (PROJECT/'src/Parameters.hpp').write_text('\n'.join(lines)+'\n')
 
 
+def add_filter_envelope_amount_controls(parameters):
+    ids={parameter['id'] for parameter in parameters}
+    for number,identity in enumerate(FILTER_ENVELOPE_AMOUNT_CONTROLS,1):
+        if identity not in ids:
+            parameters.append(dict(id=identity,name=f'Filter {number} Env Amount (Bipolar)',kind='float',
+                                   min=-8,max=8,default=0,scale=1,unit='oct',readonly=True,ui_control=True))
+
+
 def configure_native_mpc_aliases(parameters, previous_aliases):
     """Release unused native handles without shifting any surviving alias."""
     unused_preview={graphics.native_filter_preview_key(bank,channel,point)
@@ -1206,6 +1230,7 @@ def main():
     previous_aliases={parameters[index]['id']:slot for index,slot in
                       graphics.native_mpc_parameter_aliases(parameters).items()}
     retire_flat_modulation(parameters)
+    add_filter_envelope_amount_controls(parameters)
     present={p.get('field') for p in parameters}
     for field in fields:
         if field['field'] not in present:parameters.append(descriptor(field))
@@ -1298,9 +1323,11 @@ def main():
             order=[0,2,1,3]
             parameter.update(choices=labels,max=3,menuChoices=[labels[v] for v in order],
                              menuValues=order,menuValueCount=len(labels))
+        if key=='filterBalance':
+            parameter['unit']=''
         if key in ('filter1EnvelopePositive','filter2EnvelopePositive'):parameter['menuChoices']=['Negative','Positive']
         if key=='filterSaturation':parameter['menuChoices']=['Off','Light','Soft','Middle','Hard','Digital','Wave Shaper','Rectifier','Bit Reducer','Rate Reducer','Rate+Follow','Low Pass','Low+Follow','High Pass','High+Follow']
-        if key=='filterEnvelopeSlope':parameter['menuChoices']=['Fall '+str(64-n) for n in range(64)]+['Hold']+['Rise '+str(n-64) for n in range(65,128)]
+        if key in ('filterEnvelopeSlope',*MOD_ENVELOPE_SLOPES):parameter['menuChoices']=['Fall '+str(64-n) for n in range(64)]+['Hold']+['Rise '+str(n-64) for n in range(65,128)]
         if key=='unison':parameter['menuChoices']=[str(n) for n in range(1,9)]
         elif key=='oscillatorMix':parameter['menuChoices']=[str(n-64) for n in range(128)]
         elif key in ('oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel'):parameter['menuChoices']=[str(n) for n in range(128)]
@@ -1345,8 +1372,9 @@ def main():
     ui_specs=[]
     for parameter in parameters:
         if parameter['id'] in ('ui.voice.mono','tiModulation.benderScale',
-                               'effects.eqLowEnabled','effects.eqMidEnabled','effects.eqHighEnabled'):
-            continue  # Direct toggles do not need a choice panel.
+                               'effects.eqLowEnabled','effects.eqMidEnabled','effects.eqHighEnabled',
+                               *MOD_ENVELOPE_SLOPES):
+            continue  # Direct controls do not need a choice panel.
         if (parameter.get('readonly') and not parameter.get('ui_control')) or (parameter['id'].startswith('browser.') and parameter['id']!='browser.category'):continue
         options=parameter.get('menuChoices',parameter.get('choices',['Off','On'] if parameter['kind']=='bool' else []))
         if not options:continue

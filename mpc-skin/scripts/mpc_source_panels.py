@@ -14,6 +14,7 @@ CAPTION_TOP = 440
 CONTROL_WIDTH, CONTROL_HEIGHT = mpc_source_grid.WIDTH, mpc_source_grid.HEIGHT
 NATIVE_DETAIL_WIDTH, NATIVE_DETAIL_STEP, NATIVE_CONTROL_WIDTH = 892, 9, 144
 OSC3_PLOT = (36, 136, 776, 248)
+OSC3_PANEL_BOTTOM = 492
 OSC3_WAVE_STEP = 8
 PAIRED_WAVE_STEP = 6
 OSC_TITLES = ('Oscillators 1 + 2', 'Common / FM / Mixer', 'Osc 3 / Unison / Noise / Punch')
@@ -74,16 +75,17 @@ def osc3_keys():
 def source_controls(osc,algorithm):
     """Return shaping controls followed by the common tuning controls."""
     controls=[(key,title,style) for key,title,style,_,_ in source_control_layout(osc,algorithm)]
-    return ([control for control in controls if control[1] not in ('SEMITONE','DETUNE')],
-            [control for control in controls if control[1] in ('SEMITONE','DETUNE')])
+    tuning=mpc_source_grid.tuning_keys(osc)
+    return ([control for control in controls if control[0] not in tuning],
+            [control for control in controls if control[0] in tuning])
 
 
 def source_control_layout(osc,algorithm,*,combined=False):
     if not combined:
         return mpc_source_grid.layout(osc,algorithm)
     positions=iter((x,y) for y in (150,254) for x in (532,628,724))
-    tuning={'SEMITONE':(170,374),'DETUNE':(286,374)}
-    return [(key,title,style,*(tuning[title] if title in tuning else next(positions)))
+    tuning=dict(zip(mpc_source_grid.tuning_keys(osc),((170,374),(286,374))))
+    return [(key,title,style,*(tuning[key] if key in tuning else next(positions)))
             for key,title,style in mpc_source_grid.controls(osc,algorithm)]
 
 
@@ -91,8 +93,8 @@ def native_source_control_layout(osc,algorithm,*,compact=False):
     if compact:
         return source_control_layout(osc,algorithm,combined=True)
     positions=iter((x,y) for y in (142,260,378) for x in (948,1096))
-    tuning={'SEMITONE':(948,496),'DETUNE':(1096,496)}
-    return [(key,title,style,*(tuning[title] if title in tuning else next(positions)))
+    tuning=dict(zip(mpc_source_grid.tuning_keys(osc),((948,496),(1096,496))))
+    return [(key,title,style,*(tuning[key] if key in tuning else next(positions)))
             for key,title,style in mpc_source_grid.controls(osc,algorithm) if style!='sourceFMMode']
 
 
@@ -121,14 +123,38 @@ def paired_plot(osc):
     return paired_panel_left(osc)+12,140,580,mpc_native_table_surface.editor_projection(osc).height
 
 
-def paired_control_position(osc,x,y):
-    y_row={142:416,260:416,378:518,496:416}[y]
-    column={142:0,260:2,378:0,496:4}[y]+int(x==1096)
-    return paired_panel_left(osc)+12+96*column,y_row
+def row_bounds(left, width, top, height, count):
+    edges = [left + width*i//count for i in range(count+1)]
+    return [(start+4, top, end-start-8, height) for start, end in zip(edges, edges[1:])]
 
 
-def osc3_control_position(x):
-    return {532:82,628:278,170:474,286:670}[x],394
+def paired_fm_bounds():
+    left, _, width, _ = paired_plot(1)
+    return left+width-174, 542, 174, 36
+
+
+def source_control_bounds(osc, algorithm, controls, *, paired, combined, native):
+    if combined:
+        left, _, width, _ = OSC3_PLOT
+        return row_bounds(left,width,386,OSC3_PANEL_BOTTOM-386,len(controls))
+    if paired:
+        left, _, width, _ = paired_plot(osc)
+        if osc==1 and algorithm>=2:
+            first_row=(len(controls)+2)//2
+            fm_left, *_ = paired_fm_bounds()
+            return (row_bounds(left,width,396,110,first_row) +
+                    row_bounds(left,fm_left-left-8,508,110,len(controls)-first_row))
+        return row_bounds(left,width,433,146,len(controls))
+    width=NATIVE_CONTROL_WIDTH if native else CONTROL_WIDTH
+    return [(x,y,width,CONTROL_HEIGHT) for _,_,_,x,y in controls]
+
+
+def oscillator_dial_geometry(width,height):
+    label_height=18
+    value_height=20
+    value_top=height-value_height
+    diameter=min(96,width-4,value_top-label_height-1)
+    return label_height,diameter,value_top,value_height
 
 
 def set_source_link(c,osc,slot,index,*,paired):
@@ -261,7 +287,7 @@ def build_selectors(c,osc,combined,native_tabs,*,paired=False):
         selector='SourceFMHeader'
         x,y,w,h=table_bounds
         if paired:
-            x,y,w,h=paired_panel_left(osc)+388,518,192,36
+            x,y,w,h=paired_fm_bounds()
         else:
             x,w=x+w+8,236
         c.define(selector,[c.label('caption','FM MODE','8 0 70 36',13,'ffaeb0b7'),
@@ -285,9 +311,6 @@ def build(c,*,native_tabs=False):
     if native_tabs:c.page['native_source_viewport']=True
     combined=native_tabs and c.page['source_ids']==[2]
     paired=native_tabs and c.page['source_ids']==[0,1]
-    control_width=(mpc_source_grid.SECTION_CONTROL_WIDTH if combined or paired else
-                   NATIVE_CONTROL_WIDTH if native_tabs else CONTROL_WIDTH)
-    control_height=mpc_source_grid.SECTION_CONTROL_HEIGHT if combined or paired else CONTROL_HEIGHT
     ui=c.ui;b=c.byid;d=c.draw
     def backdrop(width,rows):
         key=f'SourcePlotWidth{width}'
@@ -307,7 +330,7 @@ def build(c,*,native_tabs=False):
         waveform_gate=f'RangedEnabling/{waveform_min}/{waveform_max}/{mode_count}/Parameter {family}'
         table_gate=None if osc3 else f'RangedEnabling/2/7/8/Parameter {family}'
         if combined:
-            d.rounded_rectangle((24,80,824,486),radius=7,fill='#1f2329',outline='#515966')
+            d.rounded_rectangle((24,80,824,OSC3_PANEL_BOTTOM),radius=7,fill='#1f2329',outline='#515966')
             plot_left,plot_top,plot_width,plot_height=OSC3_PLOT
             scope_top,scope_height=plot_top,plot_height
             grid_rows=(4,plot_height//2,plot_height-5)
@@ -365,22 +388,26 @@ def build(c,*,native_tabs=False):
             algorithm=0 if osc3 else selected
             control_layouts[selected]=(native_source_control_layout(osc,algorithm,compact=combined)
                                        if native_tabs else source_control_layout(osc,algorithm))
+        bounds_by_mode={selected:source_control_bounds(osc,selected,controls,
+            paired=paired,combined=combined,native=native_tabs)
+            for selected,controls in control_layouts.items()}
         if native_tabs:
+            # Keep the logical Q-Link slots independent of screen placement.
             # Native tabs can mount directly onto the sound parameters. Reuse
             # each control definition and only vary its placement or mode gate.
             placements={}
             for selected,controls in control_layouts.items():
-                for placement in controls:
-                    placements.setdefault(placement,[]).append(selected)
-            for (param,title,style,xx,yy),modes in placements.items():
-                slot=source_q_link(osc,xx,yy)
+                for control,bounds in zip(controls,bounds_by_mode[selected],strict=True):
+                    param,title,style,x,y=control
+                    slot=source_q_link(osc,x,y)
+                    placements.setdefault((param,title,style,slot,bounds),[]).append(selected)
+            for (param,title,style,slot,bounds),modes in placements.items():
                 link=b.get(osc_link_id(osc,slot),b[param])
                 set_source_link(c,osc,slot,link,paired=paired)
-                if paired:xx,yy=paired_control_position(osc,xx,yy)
-                if combined:xx,yy=osc3_control_position(xx)
                 for minimum,maximum in mode_ranges(modes):
-                    node=c.control(b[param],xx,yy,control_width,control_height,style,title,
-                                   qlink=link if link!=b[param] else None)
+                    node=c.control(b[param],*bounds,style,title,
+                                   qlink=link if link!=b[param] else None,
+                                   oscillator_dial=paired or combined)
                     if osc3:
                         mpc_osc_overview.mount_osc3_knob(c,node,b[param],title)
                         continue
@@ -412,14 +439,15 @@ def build(c,*,native_tabs=False):
                 mpc_extra_panels.when(node,table_gate,ui)
                 c.children.append(node)
         for selected,controls in control_layouts.items():
-            for param,title,style,xx,yy in controls:
+            for control,bounds in zip(controls,bounds_by_mode[selected],strict=True):
+                param,title,style,logical_x,logical_y=control
                 if param=='wavetable2.sharpness':continue
-                if paired:xx,yy=paired_control_position(osc,xx,yy)
-                if combined:xx,yy=osc3_control_position(xx)
-                slot=dict(index=b[param],x=xx,y=yy,w=control_width,h=control_height,
-                          style=style,source=osc,caption=title,family=selected)
+                x,y,w,h=bounds
+                slot=dict(index=b[param],x=x,y=y,w=w,h=h,style=style,source=osc,
+                          caption=title,family=selected)
+                if paired or combined:slot['oscillator_dial']=True
                 if not native_tabs:
-                    slot['component_index']=b[param] if style=='sourceFMMode' else b[mpc_source_grid.shared_id(osc,xx,yy)]
+                    slot['component_index']=b[param] if style=='sourceFMMode' else b[mpc_source_grid.shared_id(osc,logical_x,logical_y)]
                 c.slots.append(slot)
                 targets=[]
                 if param==f'source{osc}.classic.shape':targets=[b[f'classic{osc}.shape']]
@@ -431,10 +459,8 @@ def build(c,*,native_tabs=False):
                     legacy={f'wavetable{osc}.position':'index',f'grain{osc}.shift':'shift',f'grain{osc}.spread':'spread'}.get(param)
                     if legacy:targets=[b[f'source{osc}.grain.{legacy}']]
                 if targets:c.slots[-1]['targets']=targets
-        shape_x,shape_y=control_layouts[classic][0][3:]
-        if paired:shape_x,shape_y=paired_control_position(osc,shape_x,shape_y)
-        if combined:shape_x,shape_y=osc3_control_position(shape_x)
-        for name,xx,yy in shape_icons(shape_x,shape_y,control_width,combined=combined or paired):
+        shape_bounds=bounds_by_mode[classic][0]
+        for name,xx,yy in shape_icons(*shape_bounds,oscillator_dial=paired or combined):
             node=ui.entry('Classic '+name+' endpoint','Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image',f'classic-shape-{name}.png')),f'{xx} {yy} 24 16','No','Show','Always')
             mpc_extra_panels.when(node,f'IndexedEnabling/{classic}/{mode_count}/Parameter {family}',ui)
             c.children.append(node)
@@ -458,7 +484,9 @@ def build(c,*,native_tabs=False):
 def panel_control(c,key,title,link,x,y,w,h,*,style='sourceRow',osc2_modes=None,link_id=None):
     index=c.byid[key]
     qlink=c.byid[link_id] if link_id else None
-    node=c.control(index,x,y,w,h,style,title,flat_readout=c.page['kind']=='oscCommon',qlink=qlink)
+    oscillator_dial=style=='sourceRow'
+    node=c.control(index,x,y,w,h,style,title,flat_readout=c.page['kind']=='oscCommon',qlink=qlink,
+                   oscillator_dial=oscillator_dial)
     if osc2_modes is not None:
         low,high=osc2_modes
         selector=f'Parameter {c.byid["source1.algorithm"]}'
@@ -466,7 +494,8 @@ def panel_control(c,key,title,link,x,y,w,h,*,style='sourceRow',osc2_modes=None,l
               f'RangedEnabling/{low}/{high}/8/{selector}')
         mpc_extra_panels.when(node,gate,c.ui)
     c.children.append(node)
-    c.slots.append(dict(index=index,x=x,y=y,w=w,h=h,style=style,caption=title,osc2_modes=osc2_modes))
+    c.slots.append(dict(index=index,x=x,y=y,w=w,h=h,style=style,caption=title,osc2_modes=osc2_modes,
+                        oscillator_dial=oscillator_dial))
     if link is not None:
         c.mapping[f'Q-Link {link}']=index if qlink is None else qlink
 
@@ -476,15 +505,17 @@ def build_common(c):
     c.draw.rounded_rectangle((720,90,1256,412),radius=7,fill='#212225',outline='#515966')
     for left,title in ((24,'OSCILLATOR COMMON'),(720,'FM')):
         c.draw.text((left+16,105),title,font=c.font(22,True),fill='#f4f3ef')
-    positions=((40,148),(256,148),(472,148),(148,282),(364,282))
-    for (key,caption,link),(x,y) in zip(COMMON_CONTROLS,positions,strict=True):
-        panel_control(c,key,caption,link,x,y,208,116)
+    positions=row_bounds(36,656,144,130,3)+row_bounds(36,656,277,130,2)
+    for (key,caption,link),bounds in zip(COMMON_CONTROLS,positions,strict=True):
+        panel_control(c,key,caption,link,*bounds)
+    fm_upper=row_bounds(732,512,144,130,2)
     for modes,key,caption,col,style in FM_VARIANTS:
         link=(16,7)[col]
-        panel_control(c,key,caption,link,732+256*col,148,244,120,style=style,
+        bounds=row_bounds(732,512,144,130,1)[0] if modes==(1,1) else fm_upper[col]
+        panel_control(c,key,caption,link,*bounds,style=style,
                       osc2_modes=modes,link_id=common_link_id(link))
-    for col,(key,caption,link) in enumerate(FM_DEPTHS):
-        panel_control(c,key,caption,link,732+256*col,282,244,116)
+    for (key,caption,link),bounds in zip(FM_DEPTHS,row_bounds(732,512,277,130,2),strict=True):
+        panel_control(c,key,caption,link,*bounds)
     mpc_osc_overview.build_mixer(c,compact=True,section_gain=True,
                                  mode_links={3:c.byid[common_link_id(3)],5:c.byid[common_link_id(5)]})
 
@@ -492,18 +523,19 @@ def build_common(c):
 def build_unison(c):
     c.draw.rounded_rectangle((840,80,1256,486),radius=7,fill='#212225',outline='#515966')
     c.draw.text((856,93),'UNISON',font=c.font(20,True),fill='#f4f3ef')
-    for slot,(key,title,link) in enumerate(UNISON_CONTROLS):
-        row,col=divmod(slot,2)
-        panel_control(c,key,title,link,852+200*col,130+114*row,192,104)
+    positions=(row_bounds(852,392,124,116,2)+row_bounds(852,392,244,116,2)+
+               row_bounds(852,392,364,116,1))
+    for control,bounds in zip(UNISON_CONTROLS,positions,strict=True):
+        panel_control(c,*control,*bounds)
 
 
 def build_noise_and_punch(c):
     for left,right,title in ((24,824,'NOISE'),(840,1256,'PUNCH')):
         c.draw.rounded_rectangle((left,496,right,624),radius=6,fill='#292e36',outline='#626a77')
         c.draw.text((left+16,502),title,font=c.font(18,True),fill='#f4f3ef')
-    for col,(key,title,link) in enumerate(NOISE_CONTROLS):
-        panel_control(c,key,title,link,220+204*col,532,196,88)
-    panel_control(c,*PUNCH_CONTROL,950,532,196,88)
+    for control,bounds in zip(NOISE_CONTROLS,row_bounds(36,776,522,100,2),strict=True):
+        panel_control(c,*control,*bounds)
+    panel_control(c,*PUNCH_CONTROL,*row_bounds(852,392,522,100,1)[0])
 
 
 def render(c):
@@ -548,7 +580,7 @@ def render(c):
                 d.text((x+offset,y+h/2),c.value(params[slot['index']]),font=c.font(16),fill='#f4f3ef',anchor='lm')
                 d.text((x+w-24,y+h/2),'v',font=c.font(16),fill='#f4f3ef',anchor='lm')
             if family==classic:
-                render_shape_icons(c,osc,combined=combined,paired=paired)
+                render_shape_icons(c,osc,classic)
             continue
         geometry=source_plot_geometry(osc,0 if osc3 else family,fixed=native);width=geometry['width']
         d.rectangle((PLOT_LEFT,PLOT_TOP,PLOT_LEFT+width-1,PLOT_TOP+PLOT_HEIGHT-1),fill='#111317')
@@ -563,26 +595,22 @@ def render(c):
             scope_left=PLOT_LEFT+(width-96*step)//2 if native else SCOPE_LEFT
             for point in range(96):c.line_preview(im,f'wave-source-{step}.png',scope_left+point*step,SCOPE_TOP,SCOPE_HEIGHT,'wave',osc,point)
             d.text((PLOT_LEFT+12,PLOT_TOP+CAPTION_TOP+8),'REFERENCE WAVE' if is_table else 'WAVEFORM PREVIEW',font=c.font(14),fill='#aeb0b7')
-        if family==classic:render_shape_icons(c,osc)
+        if family==classic:render_shape_icons(c,osc,classic)
     if c.page['mixer']:
         mpc_osc_overview.render(c)
 
 
-def render_shape_icons(c,osc,*,combined=False,paired=False):
-    native=c.page.get('native_source_viewport',False)
-    layout=native_source_control_layout(osc,0,compact=combined) if native else source_control_layout(osc,0)
-    shape_x,shape_y=layout[0][3:]
-    if paired:shape_x,shape_y=paired_control_position(osc,shape_x,shape_y)
-    if combined:shape_x,shape_y=osc3_control_position(shape_x)
-    width=(mpc_source_grid.SECTION_CONTROL_WIDTH if combined or paired else
-           NATIVE_CONTROL_WIDTH if native else CONTROL_WIDTH)
-    for name,xx,yy in shape_icons(shape_x,shape_y,width,combined=combined or paired):
-        c.paste(c.image,f'classic-shape-{name}.png',xx,yy)
+def render_shape_icons(c,osc,classic):
+    shape=next(slot for slot in c.page['slots'] if slot.get('source')==osc and
+               slot.get('family')==classic and slot['style']=='classicShape')
+    bounds=(shape[key] for key in ('x','y','w','h'))
+    for name,x,y in shape_icons(*bounds,oscillator_dial=shape.get('oscillator_dial',False)):
+        c.paste(c.image,f'classic-shape-{name}.png',x,y)
 
 
-def shape_icons(x,y,width,*,combined=False):
+def shape_icons(x,y,width,height,*,oscillator_dial=False):
     center=x+width//2
-    edge=min(width//2,56)
-    bottom=y+(66 if combined else 84)
+    edge=width//2 if oscillator_dial else min(width//2,56)
+    bottom=y+(height-18 if oscillator_dial else 84)
     return [('spectral',center-edge,bottom),('sawtooth',center-12,y+2),
             ('pulse',center+edge-24,bottom)]

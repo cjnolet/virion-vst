@@ -28,16 +28,16 @@ Open a function tab in the plugin editor, then pick the page within that group. 
 
 | Tab or group | Pages and controls |
 | --- | --- |
-| **MAIN** | Preset search, categories, favorites, previous and next preset, three Soft Knobs, both filters’ cutoff and resonance, oscillator previews, and amp/filter envelope previews. |
+| **MAIN** | Preset search, categories, favorites, previous and next preset, three Soft Knobs, both filters’ **Cutoff** and **Res**, oscillator previews, and amp/filter envelope previews. |
 | **OSC** | **Oscillators 1 + 2** shows both primary sources side by side, each with its own type, controls, and waveform. **Common / FM / Mixer** holds the shared oscillator, FM, and mixer controls. **Osc 3 / Unison / Noise / Punch** groups the third oscillator, voice stacking, noise, and attack punch. |
-| **FILTER** | Edit both filters on the first page. Open **FILTER COMMON** for routing, filter balance, cutoff link, saturation, and the other shared controls. |
+| **FILTER** | Edit both filters on one page. The center panel holds **Balance**, **Saturation**, **Routing**, and **Keyfollow Base**. **Cutoff Link** is on Filter 2. |
 | **ENV** | **ENV** for Amp and Filter envelopes. **MOD ENV** for the two modulation envelopes. |
 | **LFO** | Edit LFO 1 and LFO 2 and see their waveforms. |
 | **FX** | Four pages. Reverb and Delay, Chorus and Phaser, Distortion and Analog Colorizer, and Atomizer and Filter Bank. |
 | **EQ** | Edit the three EQ bands on a response graph or with the frequency, gain, and Q knobs. |
 | **ARP** | **ARP** edits steps 1–16. **ARP17–32** edits the second half of the same pattern. |
 | **MATRIX** | Edit the six modulation routing slots. |
-| **SETTINGS** | The first page holds Key Mode, Patch Gain, Master Volume, Glide, pitch bend, preset categories, and Soft Knob setup. **SETTINGS 2** holds the engine, voice budget, and diagnostic readouts. |
+| **SETTINGS** | **Patch Settings** holds Key Mode, Patch Gain, Pan, Glide, pitch bend, preset categories, and Soft Knob setup. The second page, **Global Settings**, holds engine controls, voice budget, and diagnostics. |
 
 **EQ**, **ARP**, **MATRIX**, and **SETTINGS** use function positions 7–10. Access to those positions depends on the MPC model and firmware.
 
@@ -143,7 +143,7 @@ flowchart LR
 
 **Notes and voices.** Each sounding note uses one or more synthesis voices. Unison 4 uses four voices per note. Release tails continue to occupy voices after you let go of the keys. On MPC, monitor **Usable notes** for your current patch and **Voice limit** for the synthesis voice ceiling. For example, four active workers can provide 64 voices and up to 16 Unison 4 notes before patch-specific limits apply. Parallel voice rendering leaves the patch on one track and the stereo effects shared.
 
-**Levels.** Oscillator Volume sets the source section level and can drive filter saturation. Patch Gain is saved with the sound. Some patch algorithms apply that gain at different points in the signal path, so changing it can change the response of effects as well as the output level. The MPC’s Master Volume adjusts the stereo output. On desktop, use the DAW’s track fader for session balance. A percentage on the Patch Gain control represents that gain setting. The actual output also depends on the source, how many notes are playing, and the effects.
+**Levels.** Oscillator Volume sets the source section level and can drive filter saturation. Oscillator Volume modulation keeps that destination with Expanded FX enabled. Patch Gain is saved with the sound. Some patch algorithms apply that gain at different points in the signal path, so changing it can change the response of effects as well as the output level. On MPC, **Master** in every page header trims the instance’s stereo output. **0 dB** is unity, the lowest position mutes, and the top of the range is **+12 dB**. On desktop, use the DAW’s track fader for session balance. A percentage on the Patch Gain control represents that gain setting. The actual output also depends on the source, how many notes are playing, and the effects.
 
 **Timing.** The arpeggiator and effects with sync enabled follow the host tempo. Set the tempo in the MPC project or DAW. Virion handles any sample-rate conversion needed by the loaded TI2 resources.
 
@@ -153,16 +153,16 @@ On MPC, **OSC** has three pages. Edit the primary sources side by side on **Osci
 
 ### Oscillators 1 and 2
 
-Tap **Type** to choose a source. **Semitone** transposes either oscillator from −96 to +96 semitones. **Detune** offsets Oscillator 2 by up to ±100 cents. Fine detune between two similar sounds adds beating without a full semitone change.
+Tap **Type** to choose a source. **Semitone** transposes either oscillator from −96 to +96 semitones. The oscillator-wide **Detune** offsets Oscillator 2 by up to ±100 cents. It’s labeled **Fine Tune** when the same panel also has a wavetable **Detune** knob. Fine detune between two similar sounds adds beating without a full semitone change.
 
 | Type | Controls and use |
 | --- | --- |
 | **Classic** | **Shape** blends the selected spectral wave into a saw, then from saw into pulse. Saw sits at the midpoint. Below the midpoint, **Wave Type** selects or blends spectral waves, including sine and triangle. At and above the midpoint the same knob becomes **Pulse Width**, which changes the harmonic balance of the pulse. **Key Follow** sets how pitch follows the keyboard. **Norm** gives standard tracking. |
 | **Hypersaw** | **Density** controls the amount of saw stacking. **Spread** varies the tuning separation inside the stack. **Sync** controls Cross-Sync, which changes the harmonic character of the stack. |
-| **Wavetable** | **Wavetable** chooses WT 00 through WT 99. **Position** sweeps from 0 to 100% through its frames. **Interpolation** changes the transition between neighboring frames. Try assigning an LFO or modulation envelope to Position for continuous movement. |
-| **Wavetable PWM** | Adds **Pulse Width** for the width of the table waveform and **Table Detune** for relative tuning inside the table source. The common **Detune** on Oscillator 2 still sets the pitch of that whole oscillator. |
+| **Wavetable** | **Wavetable** chooses WT 00 through WT 99. **Position** sweeps from 0 to 100% through its frames. **Interp** changes the transition between neighboring frames. Try assigning an LFO or modulation envelope to Position for continuous movement. |
+| **Wavetable PWM** | Adds **Pulse Width** for the width of the table waveform and **Detune** for relative tuning inside the table source. |
 | **Simple Grain Table** and **Simple Formant Table** | Use the same table, position, and interpolation controls. **Formant** shifts the spectral emphasis. The grain and formant types read the selected table differently, so the same table can produce different timbres. |
-| **Complex Grain Table** and **Complex Formant Table** | Add **Spread** and **Table Detune** for the paired parts of the source, alongside **Formant** and the table controls. |
+| **Complex Grain Table** and **Complex Formant Table** | Add **Spread** and **Detune** for the paired parts of the source, alongside **Formant** and the table controls. |
 
 Oscillator 2 also has **FM Amount** and **FM Mode** in the six table-based types. **Frequency** applies frequency modulation and **Phase** applies phase modulation. Both use the Oscillator 1 signal. The same amount and mode appear on **Common / FM / Mixer**.
 
@@ -197,31 +197,30 @@ Oscillator 2 also has **FM Amount** and **FM Mode** in the six table-based types
 
 ## Filters
 
-The **FILTER** tab opens **Dual Filters**. Turn **Cutoff** or **Resonance** to see each filter’s response curve change. Both plots use the same vertical gain scale, with room for resonance peaks. The frequency axis uses logarithmic spacing, with more room near the top of the range so the roll-off stays visible.
+The **FILTER** tab opens **Dual Filters**. Turn **Cutoff** or **Res** to see each filter’s response curve change. The frequency axis uses logarithmic spacing. The two panels center their controls below the response plots and show only the knobs used by the selected mode.
 
-The header shows the effective slope. Choose **LP12**, **LP24**, **HP12**, or **HP24** to set that filter’s slope directly. Imported TI presets retain their routing-derived response until you select a slope. The effective cutoff and Q readouts help when filter cutoff is linked. Open **FILTER COMMON** for routing, drive, and shared settings.
+The header shows the effective slope. Choose **LP12**, **LP24**, **HP12**, or **HP24** to set that filter’s slope directly. Imported TI presets retain their routing-derived response until you select a slope. The effective cutoff and Q readouts help when filter cutoff is linked.
 
 ### Filter 1 and Filter 2
 
 | Control | What it changes |
 | --- | --- |
-| **Mode** | On MPC, choose **Low Pass**, **High Pass**, **Band Pass**, or **Band Stop**. Filter 1 also offers **Analog 1–4 Pole** ladder modes with compatible filter resources. **Routing** sets the slope of the classic filters. |
+| **Mode** | On MPC, choose **LP12**, **LP24**, **HP12**, **HP24**, **Bandpass**, **Notch**, or **Bypass**. Filter 1 also offers **Analog 1–4 Pole** ladder modes with compatible filter resources. In Bypass, Filter 1 still offers **Cutoff** if an active Filter 2 follows it through **Cutoff Link**. |
 | **Cutoff** | Sets the base frequency for the filter response. The MPC control ranges from 20 Hz to 18 kHz. The VST3 control reaches 20.48 kHz. Envelope, key tracking, and modulation can move the effective cutoff. |
-| **Resonance** | Changes emphasis or sharpness around the cutoff. The Q control ranges from 0.5 to 10. Higher resonance can produce a strong peak, so check output level when increasing it. |
-| **Env Amount** and **Env Polarity** | Amount sets filter-envelope depth from 0 to 8 octaves. **Positive** moves the cutoff up as the envelope rises. **Negative** moves it down. |
+| **Res** | Changes emphasis or sharpness around the cutoff. The Q control ranges from 0.5 to 10. Higher resonance can produce a strong peak. |
+| **Env Amount** | On MPC, turn the bipolar knob left for downward cutoff movement or right for upward movement as the envelope rises. The center sets depth to zero and remembers the direction for modulation. TI presets retain their separate amount and polarity values. |
 | **Keyfollow** | Makes the cutoff respond to the note pitch, from −200% to +200%. Positive settings brighten higher notes and negative settings reverse the relationship. **Keyfollow Base** sets the reference note. |
 | **Vel > Env** and **Vel > Res** | Signed velocity sensitivity from −100% to +100%. **Vel > Env** changes envelope depth with playing strength. **Vel > Res** changes resonance. |
-| **Cutoff Link** and **Offset** | Link makes Filter 2 follow Filter 1. Filter 2 then shows **Offset** (−64 to +63 semitones) for relative placement, with its own filter envelope and tracking depth. Turning Link off restores the independent Filter 2 Cutoff control. |
-| **Osc Volume** | Adjusts the oscillator level and ladder drive. The same control is available in the oscillator mixer. |
+| **Cutoff Link** and **Offset** | Turn on **Cutoff Link** on Filter 2 to make it follow Filter 1. Filter 2 then shows **Offset** (−64 to +63 semitones) for relative placement, with its own filter envelope and tracking depth. Turning Link off restores the independent Filter 2 Cutoff control. |
+| **Osc Volume** | In Filter 1’s Analog modes, adjusts the oscillator level and ladder drive. The same control is available in the oscillator mixer. |
 
-### Filter Common
+### Shared filter controls
+
+These controls are in the **COMMON** panel between Filter 1 and Filter 2. Screen Q-Links 11 and 12 adjust **Balance** and **Keyfollow Base**. Tap **Saturation** or **Routing** to open its picker.
 
 | Controls | What they change |
 | --- | --- |
-| **Routing**, **Filter Balance**, **Cutoff Link**, **Keyfollow Base**, **Saturation Curve** | Set how the filters interact and shape the signal. Keyfollow Base sets the reference MIDI note from 0 to 127. With **Cutoff Link** on, adjust the offset on Filter 2. |
-| **Filter Envelope > FM** | Sets the same modulation depth as **FM Filt Env** on the oscillator page. |
-| **Sustain Slope** | Sets the held filter envelope to fall, hold, or rise, from **Fall 64** through **Hold** to **Rise 63**. Edit the filter ADSR on **ENV**. |
-| **Panorama** | Sets the patch’s left-right position. |
+| **Routing**, **Balance**, **Keyfollow Base**, **Saturation** | Set how the filters interact and shape the signal. Keyfollow Base sets the reference MIDI note from 0 to 127. |
 
 | Routing | What it does |
 | --- | --- |
@@ -252,12 +251,12 @@ On MPC, open **ENV** for Amp and Filter or choose **MOD ENV** within that tab fo
 | Envelope | Use |
 | --- | --- |
 | **Amp** | Shapes the note's volume from onset through release. Its release time determines how long a released note can keep sounding and using a voice. **Amp Velocity** sets how playing strength changes level. **Sustain Slope** makes the held level fall, hold, or rise. Its center value, 64, is Hold. |
-| **Filter** | Shapes the motion sent to the filters through their individual **Env Amount** and **Env Polarity** settings. **Filter Common** also exposes its sustain slope. |
-| **Mod 1**, **Mod 2** | Independent envelopes for modulation-matrix destinations, such as wavetable position or pan. Select the envelope as a source and set a destination amount to use it. |
+| **Filter** | Shapes the motion sent to the filters through their individual **Env Amount** knobs. Turn **Sustain Slope** left from **Hold** to make the envelope fall while a note is held, or right to make it rise. **Env > FM** sets how much this envelope modulates oscillator FM. It shares its value with **FM Filt Env** on the oscillator page. |
+| **Mod 1**, **Mod 2** | TI2 Envelopes 3 and 4. Select one as a matrix source and set a destination amount. Its **Sustain Slope** knob makes the held level fall to the left, hold at center, or rise to the right. The graph shows the selected slope. |
 
-Each envelope has **Attack**, **Decay**, **Sustain**, and **Release**. Attack is the rise after a note starts. Decay moves from the peak toward Sustain. Sustain sets the level reached after decay. For Amp and Filter, a negative **Sustain Slope** then falls toward zero while the note is held; a positive slope rises toward maximum. Center (raw 64, **Hold**) stays at Sustain. The Amp and Filter graphs on **MAIN** and **ENV** follow this direction, with stronger slopes drawn over a shorter sustain interval. These graphs are stage schematics, not a calibrated time axis or a live note trace. Release starts at the current level on note-off; the schematic shows release after the illustrated sustain interval. On MPC, use the knobs or drag the editable envelope handles. **MAIN** shows read-only Amp and Filter summaries.
+Each envelope has **Attack**, **Decay**, **Sustain**, **Sustain Slope**, and **Release**, in that order. Attack is the rise after a note starts. Decay moves from the peak toward Sustain. A negative **Sustain Slope** then falls toward zero while the note is held; a positive slope rises toward maximum. Center (raw 64, **Hold**) stays at Sustain. The graphs on **ENV** and the read-only Amp and Filter summaries on **MAIN** follow this direction, with stronger slopes drawn over a shorter sustain interval. These are stage schematics, not a calibrated time axis or a live note trace. Release starts at the current level on note-off; the schematic shows release after the illustrated sustain interval. On MPC, use the knobs or drag the editable envelope handles.
 
-In Screen Q-Link mode, the upper envelope uses Q-Links 13–16 and the lower envelope uses Q-Links 9–12. On the Amp / Filter page, Q-Links 5 and 6 adjust **Amp Velocity** and **Sustain Slope**.
+In Screen Q-Link mode, the upper envelope uses Q-Links 13–16 for Attack through Sustain Slope. The lower envelope uses Q-Links 9–12. Q-Links 5 and 1 adjust Release for the upper and lower envelopes respectively. On the Amp / Filter page, Q-Link 6 adjusts **Amp Velocity** and Q-Link 2 adjusts **Env > FM**.
 
 ### Low Frequency Oscillators
 
@@ -321,16 +320,16 @@ The type and mode menus choose the algorithm independently of the switch. A pres
 
 The **FILTER** tab's filters shape individual voices. The **FX Filter Bank** processes the combined patch signal. Delay feeds Reverb, so you can add a reverb tail to echoes by raising both sends.
 
-On MPC, factory presets and newly imported Virus presets use the expanded effects chain by default. Saved Virion presets keep their effect settings. Selector and sync choices show the relevant controls for each mode. Where an effect has a **Mix** or **Send** control, raise it to hear the wet effect and lower it to hear more of the dry patch. The desktop editor exposes a subset of these controls under **FX** names. Imported effect settings can still contribute to the desktop sound.
+On MPC, factory presets and newly imported Virus presets use the expanded effects chain by default. Saved Virion presets keep their effect settings. The FX panels show the controls for the selected algorithm and sync mode. Use the switch beside the effect name to bypass it while keeping those controls available. Where an effect has a **Mix** or **Send** control, raise it to hear the wet effect and lower it to hear more of the dry patch. The desktop editor exposes a subset of these controls under **FX** names. Imported effect settings can still contribute to the desktop sound.
 
 ### Reverb, delay, chorus and phaser
 
 | Effect | Choices and controls |
 | --- | --- |
-| **Reverb** | **Room Preset** selects **Ambience**, **Small Room**, **Large Room**, or **Hall**. **Mode** selects **Off**, **Reverb**, **Feedback 1**, or **Feedback 2**. The feedback modes recirculate the wet signal in two ways and reveal **Feedback**. Set **Mix** for the reverb level, **Size** for length and space, **Damping** to tame the bright tail, and **Color** to change its character. **PreDelay** spaces the first reflections away from the dry sound. Turn **Sync** on to set that interval in **Beats** in place of milliseconds. |
-| **Classic Delay** | **Mode / Pattern** selects **Off**, **Simple Delay**, **Ping Pong 2:1**, **4:3**, **4:1**, **8:7**, or one of the rhythm patterns. **Sync** switches from **Time** in milliseconds to **Beats**. **Mix** sets the echo level and **Feedback** controls how many repeats ring out. **Mod Rate**, **Mod Depth**, and **Waveform** shape the echo pitch motion. **Bandwidth** and **Color** shape the repeats where the selected algorithm uses them. |
+| **Reverb** | **Room Preset** selects **Ambience**, **Small Room**, **Large Room**, or **Hall**. **Mode** selects **Reverb**, **Feedback 1**, or **Feedback 2**. The feedback modes recirculate the wet signal in two ways and reveal **Feedback**. Set **Mix** for the reverb level, **Size** for length and space, **Damping** to tame the bright tail, and **Color** to change its character. **PreDelay** spaces the first reflections away from the dry sound. Turn **Sync** on to set that interval in **Beats** in place of milliseconds. |
+| **Classic Delay** | **Pattern** selects **Simple Delay**, **Ping Pong 2:1**, **4:3**, **4:1**, **8:7**, or one of the rhythm patterns. **Sync** switches from **Time** in milliseconds to **Beats**. **Mix** sets the echo level and **Feedback** controls how many repeats ring out. **Mod Rate**, **Mod Depth**, and **Waveform** shape echo pitch motion in Simple Delay and Ping Pong modes. **Bandwidth** and **Color** shape the repeats where the selected algorithm uses them. |
 | **Tape Delay** | **Tape Clocked** provides independent **Left Clock** and **Right Clock** divisions. **Tape Free** and **Tape Doppler** have a **Tape Ratio** plus **Sync** and **Time** or **Beats**. Doppler emphasizes pitch motion as delay time changes. The ratio choices are **1/4**, **2/4**, **3/4**, **4/4**, **4/3**, **4/2**, and **4/1**. Clocked left and right choices are **1/32**, **1/16**, and **2/16–8/16**. Tape modes share the delay's **Mix**, **Feedback**, modulation, **Bandwidth** and **Color** controls. |
-| **Chorus** | **Algorithm** selects **Off**, **Classic**, **Vintage**, **Hyper Chorus**, **Air Chorus**, **Vibrato**, or **Rotary Speaker**. Set **Mix**, **Rate**, and **Depth** for the strength, speed, and width of the motion. **Delay** sets the base time for the moving copy, and **Feedback** sends some of that copy back into the effect. **Waveform** sets the modulation shape. **Secondary Mix** applies to a mode's secondary contribution. **Air Chorus** also provides **Balance** and **Crossover**. |
+| **Chorus** | **Algorithm** selects **Classic**, **Vintage**, **Hyper Chorus**, **Air Chorus**, **Vibrato**, or **Rotary Speaker**. Set **Mix**, **Rate**, and **Depth** for the strength, speed, and width of the motion. **Delay** sets the base time for the moving copy, and **Feedback** sends some of that copy back into the effect. **Waveform** sets the modulation shape. **Secondary Mix** applies to a mode's secondary contribution. **Air Chorus** also provides **Balance** and **Crossover**. |
 | **Phaser** | Has its own **Mix** even when Chorus is off. Native TI2 Mix uses 0–127; set it to 0 for dry output. The retained bypass switch affects legacy Phaser settings only. Choose **Stages** from 1–6. **Rate** and **Depth** set the sweep, **Frequency** places it, **Feedback** emphasizes the notches, and **Spread** adds stereo variation. |
 
 **Delay rhythm patterns** include 1+1, 2+1, 3+1, 4+1, 5+1, 2+3, 2+5, 3+2, 3+3, 3+4, 3+5, 4+3, 4+5, 5+2, 5+3, 5+4, and 5+5. **Chorus and delay modulation waveforms** are Sine, Triangle, Saw, Square, Sample Hold, and Random Glide.
@@ -339,41 +338,41 @@ On MPC, factory presets and newly imported Virus presets use the expanded effect
 
 | Effect | Choices and controls |
 | --- | --- |
-| **Distortion** | **Algorithm** selects the type of clipping, shaping, reduction, or overdrive. **Drive** pushes the input harder, while **Mix** blends the result with the unprocessed signal. **High Cut**, **Treble**, and **Tone** shape its color. **Quality** offers **1×–4×** processing steps in the expanded distortion model. This effect acts on the complete patch. Use **FILTER COMMON → Saturation Curve** to color each voice within its filter routing. |
+| **Distortion** | **Algorithm** selects the type of clipping, shaping, reduction, or overdrive. **Drive** pushes the input harder, while **Mix** blends the result with the unprocessed signal. Depending on the algorithm, **High Cut**, **Treble**, and **Tone** shape its color, and **Quality** sets the processing steps from **1×–4×**. This effect acts on the complete patch. Use **FILTER → Saturation** to color each voice within its filter routing. |
 | **Analog Colorizer** | Choose **Analog Boost**, **Vintage 1–3**, **Pad Opener**, **Lead Enhancer**, **Bass Enhancer**, **Stereo Widener**, or **Speaker Cabinet**. **Amount** and **Tune** appear for **Analog Boost**, **Stereo Widener**, and **Speaker Cabinet**. Amount controls how strongly the coloration is applied, and Tune sets its frequency focus where the model uses it. |
 | **Atomizer** | The expanded internal effect slices and repeats Virion's own audio. Select **On** or **2–16** for different subdivision sizes. **Beats** sets the loop interval, **Mix** sets the effect level, **Reverse** plays it backward, and **Freeze** keeps the existing slice. **Transpose** shifts it in semitones and **Gate** controls how much of each slice is audible. Let it capture sound before freezing. The Virus TI2's external-input Atomizer workflow requires a separate audio input and is unavailable in Virion. |
 
-**Distortion algorithms** are Off, Light, Soft, Medium, Hard, Digital, Wave Shaper, Rectifier, Bit Reducer Old, Rate Reducer Old, Low Pass, High Pass, Wide, Soft Bounce, Hard Bounce, Sine Fold, Triangle Fold, Sawtooth Fold, Rate Reducer, Bit Reducer, Mint Overdrive, Curry Overdrive, Saffron Overdrive, Onion Overdrive, Pepper Overdrive, and Chili Overdrive.
+**Distortion algorithms** are Light, Soft, Medium, Hard, Digital, Wave Shaper, Rectifier, Bit Reducer Old, Rate Reducer Old, Low Pass, High Pass, Wide, Soft Bounce, Hard Bounce, Sine Fold, Triangle Fold, Sawtooth Fold, Rate Reducer, Bit Reducer, Mint Overdrive, Curry Overdrive, Saffron Overdrive, Onion Overdrive, Pepper Overdrive, and Chili Overdrive.
 
 ### EQ
 
-Open **EQ** to see the combined response and a dot for each enabled band. Tap **Low**, **Mid**, or **High** to select a dot. Drag it left or right to set frequency and up or down to set gain. Use **Mid Q** to narrow or widen the bell. A band's switch hides its dot, dims its controls, and flattens that band. Turn it back on to restore its saved settings.
+Open **EQ** to see the combined response and a dot for each enabled band. Tap **Low**, **Mid**, or **High** to select a dot. Drag it left or right to set frequency and up or down to set gain. Use **Mid Q** to narrow or widen the bell. A band's switch hides its dot and controls and flattens that band. Turn it back on to restore its saved settings.
 
-Native TI2 controls use 0–127, with neutral gain at 64. To flatten native EQ, turn all three bands off or set all three gains to 64. The master switch bypasses legacy EQ. Native EQ requires the matching Content resource. Remap older automation written in dB, Hz, or Q.
+The switch at the upper right bypasses the entire EQ. The graph goes flat, and your band switches and knob values are kept. Switch it back on to hear the stored curve again. Native TI2 controls use 0–127, with neutral gain at 64. Native EQ requires the matching Content resource. Remap older automation written in dB, Hz, or Q.
 
 ### FX Filter Bank
 
-Use **Filter Bank On** to bypass or enable the selected algorithm. **Type → Off** bypasses the slot. Every active mode offers a **Filter Bank Mix**. The remaining controls follow the type you choose.
+Use **Filter Bank On** to bypass or enable the selected algorithm. Every mode offers **Mix**. The remaining controls follow the type you choose.
 
 | Type | Additional controls |
 | --- | --- |
 | **Ring Modulator** | **Filter Bank Frequency** sets the internal carrier pitch. **Stereo Phase** offsets the carrier between left and right. This mode adds sidebands to the source. |
-| **Frequency Shifter** | **Frequency Shift** offsets partials upward or downward by a fixed number of Hz. **Stereo Phase** changes the stereo relationship. |
-| **Vowel Filter** | **Vowel Morph** moves between vowel-like resonances. **Resonance Q** changes how sharply they stand out. **Stereo Phase** changes the stereo relationship of the morph. |
-| **Comb Filter** | **Comb Note** tunes the spacing of its regularly repeated peaks. **Resonance Q** changes their emphasis. |
-| **1 Pole XFade**, **2 Pole XFade**, **4 Pole XFade**, **6 Pole XFade** | **Frequency** and **Resonance Q** set the filter response. **Shape L** and **Shape R** morph the response separately in each stereo channel. The selected pole count changes the filter slope. |
-| **LP VariSlope**, **HP VariSlope**, **BP VariSlope** | Choose low-pass, high-pass, or band-pass. **Frequency** and **Resonance Q** set the response. **Slope** changes how sharply it falls away. |
+| **Frequency Shifter** | **Shift** offsets partials upward or downward by a fixed number of Hz. **Stereo Phase** changes the stereo relationship. **Shape L/R** blend the sidebands in the TI carrier model. |
+| **Vowel Filter** | **Vowel Morph** moves between vowel-like resonances. **Res** changes how sharply they stand out. **Stereo Phase** changes the stereo relationship of the morph. |
+| **Comb Filter** | **Comb Note** tunes the spacing of its regularly repeated peaks. **Res** changes their emphasis. |
+| **1 Pole XFade**, **2 Pole XFade**, **4 Pole XFade**, **6 Pole XFade** | **Frequency** and **Res** set the filter response. **Shape L** and **Shape R** morph the response separately in each stereo channel. The selected pole count changes the filter slope. |
+| **LP VariSlope**, **HP VariSlope**, **BP VariSlope** | Choose low-pass, high-pass, or band-pass. **Frequency** and **Res** set the response. **Slope** changes how sharply it falls away. **Shape L** adjusts bandwidth for the TI band-pass response. |
 
 ## Soft Knobs and patch settings
 
-On MPC, open **SETTINGS** to assign the three **Soft Knobs**. Tap the destination field under a knob to open the list at its current assignment. Turn the wheel to move the highlight and scroll, or use the scrollbar or **Search**. Tap a row to highlight it, then confirm with a double-tap, **Select**, a wheel press, or the MPC XL center navigation button. Tap **×** to close the list without applying the highlighted destination.
+On MPC, open **SETTINGS → Patch Settings** to assign the three **Soft Knobs**. Tap the destination field under a knob to open the list at its current assignment. Turn the wheel to move the highlight and scroll, or use the scrollbar or **Search**. Tap a row to highlight it, then confirm with a double-tap, **Select**, a wheel press, or the MPC XL center navigation button. Tap **×** to close the list without applying the highlighted destination.
 
 Tap the name above the knob to open the keyboard with its current name filled in. Edit it and tap **Save**, or use **Clear** and **Save** to return to the automatic name. Set the destination to **Off** to leave that knob unused. A controller assignment such as **Mod Wheel** needs a corresponding modulation route to change the sound. Some destinations are available only for certain oscillator types or active effects. [Full Soft Knob destination menu](#matrix-and-soft-knob-menu-options)
 
 | Control | What it does |
 | --- | --- |
 | **Patch Gain** | Sets the saved level of the current patch. Use it to balance one sound against another. |
-| **Master Volume** | Trims the MPC instance output separately from the patch. **0 dB** is unity, the lowest position mutes, and the top of the range is **+12 dB**. |
+| **Pan** | Sets the saved stereo position of the patch. Turn it left or right from the centered value of 0. |
 | **Glide** | Sets the portamento time. **Off** gives immediate pitch changes. Higher settings give a longer transition. The selected **Key Mode / Legato** determines when glide applies. |
 | **Bend Up** and **Bend Down** | Set the signed semitone offset reached at either end of a MIDI pitch wheel's travel, from −64 to +63 semitones. For a two-semitone wheel in both directions, set **+2** and **−2**. |
 | **Bender Scale** | **Linear** distributes the pitch range evenly across the wheel. **Exponential** gives finer control near the middle and more change toward the ends. |
@@ -394,7 +393,7 @@ In a Mono mode, the most recently held note takes priority. Release it to return
 
 ## MPC engine and performance settings
 
-Open **SETTINGS 2** to see the active engine configuration and voice use. A setting of **Unison 1** uses one synthesis voice per note. Higher Unison settings use more voices per note.
+Open **Global Settings**, the second page under **SETTINGS**, to see the active engine configuration and voice use. A setting of **Unison 1** uses one synthesis voice per note. Higher Unison settings use more voices per note.
 
 | Control | What it does |
 | --- | --- |
@@ -449,9 +448,9 @@ These are the sound parameters in the DAW’s generic editor. Values below are i
 | --- | --- | --- |
 | **Filter 1 Mode**, **Filter 2 Mode** | Low Pass 12, Low Pass 24, High Pass 12, High Pass 24, Band Pass, Band Stop, Bypass. Filter 1 also offers Analog 1 Pole through Analog 4 Pole. | Filter shape and slope for native presets. Imported TI presets derive the classic filter slope from Filter Routing. Explicit slopes previously set on MPC are preserved when loading a Virion preset. |
 | **Filter 1 Cutoff**, **Filter 2 Cutoff** | 20–20,480 Hz | Cutoff frequency. With Cutoff Link on, use the linked offset to set Filter 2 relative to Filter 1. |
-| **Filter 1 Resonance**, **Filter 2 Resonance** | 0.5–10 Q | Emphasis around the cutoff. |
+| **Filter 1 Res**, **Filter 2 Res** | 0.5–10 Q | Emphasis around the cutoff. |
 | **Filter Routing** | Serial 4, Parallel, Serial 6, Split | How the two filters are fed and combined. |
-| **Filter Balance** | 0–100% | Relative contribution of the two paths. The result depends on routing. |
+| **Filter Balance** | −64 to +63 on MPC, 0–100% on desktop | Relative contribution of the two paths. The result depends on routing. On MPC, 0 is the center. |
 | **Filter Cutoff Link** | Off, On | Links Filter 2 cutoff to Filter 1. |
 | **Filter 2 Linked Offset** | −64 to +63 semitones | Relative Filter 2 cutoff when linked. |
 | **Filter Shared Envelope Amount** | −8 to +8 octaves | Shared signed cutoff movement from the filter envelope. |
@@ -504,10 +503,10 @@ These are the names you can look up in the MPC menus. Some destinations appear o
 
 `Off`, `Amp Env Attack`, `Amp Env Decay`, `Amp Env Release`, `Amp Env Slope`, `Amp Env Sustain`, `Arp Note Length`, `Arp Pattern`, `Arp Swing Factor`, `Chorus Delay`,
 `Chorus Feedback`, `Chorus Mix`, `Chorus Mod Depth`, `Chorus Mod Rate`, `Delay Coloration`, `Delay Feedback`, `Delay Mod Depth`, `Delay Mod Rate`, `Delay Send`, `Delay Time`,
-`Distortion Intensity`, `Distortion Mix`, `EQ Mid Frequency`, `EQ Mid Gain`, `EQ Mid Q-Factor`, `FiltEnv > Osc 2 Pitch`, `FiltEnv>FM/Sync`, `Filter 1 Cutoff`, `Filter 1 Env Amount`, `Filter 1 Resonance`,
-`Filter 2 Cutoff`, `Filter 2 Env Amount`, `Filter 2 Resonance`, `Filter Balance`, `Filter Env Attack`, `Filter Env Decay`, `Filter Env Release`, `Filter Env Slope`, `Filter Env Sustain`, `Filterbank Freq`,
-`Filterbank Poles`, `Filterbank Reso`, `Filterbank Slope`, `LFO 1 Assign Amt`, `LFO 1 Contour`, `LFO 1 Rate`, `LFO 1>Filter Gain`, `LFO 1>Osc 1 Pitch`, `LFO 1>Osc 2 Pitch`, `LFO 1>Pulse Width`,
-`LFO 1>Resonance`, `LFO 2 Assign Amt`, `LFO 2 Contour`, `LFO 2 Rate`, `LFO 2>Cutoff 1`, `LFO 2>Cutoff 2`, `LFO 2>FM Amount`, `LFO 2>Panorama`, `LFO 2>Shape`, `LFO 3 Assign Amt`,
+`Distortion Intensity`, `Distortion Mix`, `EQ Mid Frequency`, `EQ Mid Gain`, `EQ Mid Q-Factor`, `FiltEnv > Osc 2 Pitch`, `FiltEnv>FM/Sync`, `Filter 1 Cutoff`, `Filter 1 Env Amount`, `Filter 1 Res`,
+`Filter 2 Cutoff`, `Filter 2 Env Amount`, `Filter 2 Res`, `Filter Balance`, `Filter Env Attack`, `Filter Env Decay`, `Filter Env Release`, `Filter Env Slope`, `Filter Env Sustain`, `Filterbank Freq`,
+`Filterbank Poles`, `Filterbank Res`, `Filterbank Slope`, `LFO 1 Assign Amt`, `LFO 1 Contour`, `LFO 1 Rate`, `LFO 1>Filter Gain`, `LFO 1>Osc 1 Pitch`, `LFO 1>Osc 2 Pitch`, `LFO 1>Pulse Width`,
+`LFO 1>Res`, `LFO 2 Assign Amt`, `LFO 2 Contour`, `LFO 2 Rate`, `LFO 2>Cutoff 1`, `LFO 2>Cutoff 2`, `LFO 2>FM Amount`, `LFO 2>Panorama`, `LFO 2>Shape`, `LFO 3 Assign Amt`,
 `LFO 3 Rate`, `Noise Color`, `Noise Volume`, `Osc 1 F-Shift`, `Osc 1 F-Spread`, `Osc 1 Interpolation`, `Osc 1 Pitch`, `Osc 1 Pulse Width`, `Osc 1 Shape/Index`, `Osc 1 Wave Select`,
 `Osc 1 Wavetable Index`, `Osc 2 Detune`, `Osc 2 F-Shift`, `Osc 2 F-Spread`, `Osc 2 FM Amount`, `Osc 2 Interpolation`, `Osc 2 Pitch`, `Osc 2 Pulse Width`, `Osc 2 Shape/Index`, `Osc 2 Wave Select`,
 `Osc 2 Wavetable Index`, `Osc 3 Detune`, `Osc 3 Pitch`, `Osc 3 Volume`, `Osc Balance`, `Osc Initial Phase`, `Osc Volume`, `Pan Spread`, `Panorama`, `Patch Volume`,
@@ -526,14 +525,14 @@ These are the names you can look up in the MPC menus. Some destinations appear o
 `Balance`, `Bend Down`, `Bend Up`, `Breath`, `Channel Volume`, `Chorus Delay`, `Chorus Depth`, `Chorus Feedback`, `Chorus Mix`, `Chorus Rate`,
 `ClockTempo`, `Control 03`, `Control 09`, `Control 12`, `Control 13`, `Control 14`, `Control 15`, `Control 16`, `Data Entry`, `Delay Coloration`,
 `Delay Depth`, `Delay Feedback`, `Delay Rate`, `DelayTime`, `Distortion Intensity`, `Effect Send (Delay)`, `Effect Send (Revb)`, `EQ Mid Frequency`, `EQ Mid Gain`, `EQ Mid Q-Factor`,
-`Expression`, `FiltEnv > FM Amount`, `FiltEnv > Osc 2 Pitch`, `Filter 1 Env Amount`, `Filter 1 Key Follow`, `Filter 1 Resonance`, `Filter 2 Env Amount`, `Filter 2 Key Follow`, `Filter 2 Resonance`, `Filter Bank Mix`,
-`Filterbank Frequency`, `Foot Pedal`, `InputThru`, `LFO 1 > Assign Amt`, `LFO 1 > Filter Gain`, `LFO 1 > Osc 1`, `LFO 1 > Osc 2`, `LFO 1 > Pulse Width`, `LFO 1 > Resonance`, `LFO 1 Contour`,
+`Expression`, `FiltEnv > FM Amount`, `FiltEnv > Osc 2 Pitch`, `Filter 1 Env Amount`, `Filter 1 Key Follow`, `Filter 1 Res`, `Filter 2 Env Amount`, `Filter 2 Key Follow`, `Filter 2 Res`, `Filter Bank Mix`,
+`Filterbank Frequency`, `Foot Pedal`, `InputThru`, `LFO 1 > Assign Amt`, `LFO 1 > Filter Gain`, `LFO 1 > Osc 1`, `LFO 1 > Osc 2`, `LFO 1 > Pulse Width`, `LFO 1 > Res`, `LFO 1 Contour`,
 `LFO 2 > Assign Amt`, `LFO 2 > Cutoff 1`, `LFO 2 > Cutoff 2`, `LFO 2 > Fm Amount`, `LFO 2 > Panorama`, `LFO 2 > Shape`, `LFO 2 Contour`, `LFO 3 > Assign Amt`, `LFO 3 Rate`, `Modulation Wheel`,
 `Noise Color`, `Noise Volume`, `Osc 1 F-Shift`, `Osc 1 F-Spread`, `Osc 1 Interpolation`, `Osc 1 Key Follow`, `Osc 1 Local Detune`, `Osc 1 Pitch`, `Osc 1 Pulse Width`, `Osc 1 Wave Select`,
 `Osc 2 F-Shift`, `Osc 2 F-Spread`, `Osc 2 Interpolation`, `Osc 2 Key Follow`, `Osc 2 Local Detune`, `Osc 2 Pulse Width`, `Osc 2 Wave Select`, `Osc 3 Detune`, `Osc 3 Pitch`, `Osc 3 Volume`,
 `Osc Initial Phase`, `Panorama`, `Patch Volume`, `Phaser Depth`, `Phaser Feedback`, `Phaser Frequency`, `Phaser Mix`, `Phaser Rate`, `Phaser Spread`, `Portamento`,
 `Punch Intensity`, `Reverb Coloration`, `Reverb Damping`, `Reverb Decay`, `Reverb Feedback`, `Ring Modulator`, `Surround Balance`, `Transpose`, `Unison Detune`, `Unison LFO Phase`,
-`Unison Spread`, `Velo > Filt 1 Env Amt`, `Velo > Filt 2 Env Amt`, `Velo > FM Amount`, `Velo > Panorama`, `Velo > Resonance 1`, `Velo > Resonance 2`, `Velo > Volume`
+`Unison Spread`, `Velo > Filt 1 Env Amt`, `Velo > Filt 2 Env Amt`, `Velo > FM Amount`, `Velo > Panorama`, `Velo > Res 1`, `Velo > Res 2`, `Velo > Volume`
 
 </details>
 
@@ -568,5 +567,5 @@ A saved project or preset carries patch settings. Keep the needed Content files 
 | A wavetable plot shows one wave | Some tables have a single frame. A multi-frame table displays several slices, and **Position** moves the highlighted slice. |
 | A MAIN Q-Link has the wrong name | Select Screen Q-Link mode and the correct bank. For a project with saved custom mappings, inspect the track’s MPC Q-Link assignments. |
 | Notes fade abruptly or new notes disappear | Check **Usable notes** and **Voice Steal** on MPC. Reduce Unison or shorten long amp release tails if you need more simultaneous notes. |
-| The MPC audio cuts out | Check the **Audio Engine** light and missed count in **SETTINGS 2**. A larger buffer where available, fewer held notes, or lower Unison can reduce the load. |
+| The MPC audio cuts out | Check the **Audio Engine** light and missed count in **Global Settings**. A larger buffer where available, fewer held notes, or lower Unison can reduce the load. |
 | A control is missing on desktop | Use the [desktop parameter list](#desktop-vst3-parameter-reference) to see the available DAW controls. The full touchscreen editor is on MPC. |

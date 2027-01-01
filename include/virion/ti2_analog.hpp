@@ -27,10 +27,10 @@ inline int64_t analogExpLookup(const FilterTables& t,int64_t value,int bias) {
 inline int64_t analogExp(const FilterTables& t,int64_t value) {
  return analogExpLookup(t,filterFloor((int64_t{0x2aaaab}<<24)+2*int64_t(0x555555)*filterWord(value),262144),31);
 }
-inline AnalogCoefficients analogCoefficients(const FilterTables& t,unsigned cutoff,int32_t resonance,unsigned drive) {
+inline AnalogCoefficients analogCoefficientsAtControl(const FilterTables& t,unsigned cutoff,int32_t resonance,int32_t driveQ16) {
  constexpr int64_t unit=int64_t{1}<<24;constexpr int32_t one=0x7fffff;
- cutoff=std::clamp(cutoff,256u,7935u);resonance=std::clamp(resonance,0,one);drive=std::min(drive,127u);
- const auto level=std::max(int64_t{0},int64_t(drive)*131072-0x800000);
+ cutoff=std::clamp(cutoff,256u,7935u);resonance=std::clamp(resonance,0,one);driveQ16=std::clamp(driveQ16,0,0x7fffff);
+ const auto level=std::max(int64_t{0},2*int64_t(driveQ16)-0x800000);
  const auto amount=filterWord(int64_t{0x120000}*unit+2*level*0x60000);
  const auto shapingDrive=filterWord(analogExp(t,int64_t(one+amount-0x60000-0x3c0000)*unit));
  const auto coupling=filterWord(analogExp(t,int64_t(one-amount)*unit));
@@ -49,6 +49,10 @@ inline AnalogCoefficients analogCoefficients(const FilterTables& t,unsigned cuto
  const auto g=filterWord(analogExpLookup(t,filterFloor(value,524288),15));
  return {g,one-g,filterWord(2*int64_t(g)*input),filterWord(2*int64_t(g)*feedback),
    filterWord(2*int64_t(g)*coupling),shapingDrive,filterWord(2*int64_t(coupling)*0x5a7efa)};
+}
+// Keep the established unsigned API and all integral controls unchanged.
+inline AnalogCoefficients analogCoefficients(const FilterTables& t,unsigned cutoff,int32_t resonance,unsigned drive) {
+ return analogCoefficientsAtControl(t,cutoff,resonance,int32_t(std::min(drive,127u)*65536u));
 }
 // Original native port of the two substeps at P:$50088-$500BF. Controls and
 // ingress scaling are separate from this checked signed-word recurrence.

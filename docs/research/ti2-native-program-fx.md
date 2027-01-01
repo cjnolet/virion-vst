@@ -81,8 +81,12 @@ hashes and retained failure findings are indexed in
 [the validation receipt](../validation/ti2-native-program-fx.json).
 
 This is a concrete control/audio call composition, not a complete DE0 frame.
-The special audio owner path through 53E14, work/voice scheduling, MIDI/event
-ownership, unsupported selected modern MAIN bodies and ordinary streaming
-activation remain unfinished. Ordinary `Engine::render` still contains
+The canonical supervisor now also implements the special audio owner through
+53E14, the 543D0 work-mode transition, alternate voice scheduling, pending
+activation and source-buffer ownership; see the
+[activation dependency contract](ti2-native-supervisor-activation.md).
+Complete work/voice scheduling, MIDI/event ownership, unsupported selected
+modern MAIN bodies and ordinary streaming activation remain unfinished.
+Ordinary `Engine::render` still contains
 approximations. This change does not establish removal of ALL fallbacks,
 full-preset parity, host acceptance or hardware timing.

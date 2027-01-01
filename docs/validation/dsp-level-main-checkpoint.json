@@ -1,0 +1,115 @@
+{
+  "status": "CURRENT_RESEARCH_CHECKPOINT_MERGED_WITH_FOCUSED_NATIVE_VALIDATION",
+  "snapshot_base_revision": "2d37b5705e8335e630a694e38a746ac51b24e56e",
+  "integrated_onto": "9bed368f2bad0955b6dd1b40a146479be2a21280",
+  "native_runtime_pin": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "snapshot_files": {
+    "Makefile": "6b1d1cb74b6e5a122f83622dd312e2c9778f394aa2ca2ff418ea2b11f12299b2",
+    "docs/RUNTIME_DSP.md": "ddf23f3bb74f2d3372273e65e94e429218856cda78a29164b1abf57e7524f179",
+    "docs/research/lfo-envelope-triangle-values.md": "070f293d4269ed87f5b45b0bfa2d2584a3f91013005d07039fa93546c180e518",
+    "docs/research/volume-saturation-cascade.md": "57ad9be50c7b390a24bcc7438071ec1862f82d19958d5f3e2ae761404f9b247f",
+    "docs/user-guide.md": "5e14c205af2210bbac5abdbf1256a462d488ab952117cebf744312d2963568b5",
+    "docs/validation/volume-saturation-cascade.json": "3b2c8af4a78cfac56fb18458f9098c1c2ed0267c5d1d65ed8e54dcaac47714a1",
+    "include/virion/dsp.hpp": "92ca1befb2a2bd1b2ec20a89981a61508925e25ae4ac59a5f003e707a88d3dbc",
+    "include/virion/effects.hpp": "b691a0059e5c7dab14b31a45ee117e28997a7150b6a8ccab210234df282616bc",
+    "include/virion/engine.hpp": "9a7d32c39b0742ca04963689966a095c1ab83831273f15c51e95dab6f93fd0bf",
+    "include/virion/extended_effects.hpp": "86d2a37c9b3859c0088a3fca823052261e3c4d0c52f0342ba4f73d376d5484f7",
+    "include/virion/ti2_analog.hpp": "6d8633b7e550eadf1cedc1964aca66b735dde53d48a381196710ae8daca15ee4",
+    "include/virion/ti2_arp_phaser_frequency.hpp": "81b72773d1b946307f0a86e8080daf5da5b94e00701bd38e5f77151b8bbb5300",
+    "include/virion/ti2_envelope_tables.hpp": "a55bfe223b208312d9971aa506133533de4ed3dd3c619bd76e8c7cfdf295fa32",
+    "include/virion/ti2_lfo1_section_source.hpp": "992df6e64b704a68bd12f4633d3e825d0c600e334de9fdeabf750126863fb6bf",
+    "include/virion/ti2_lfo_word_source.hpp": "a93a4fa5952b9944698182bf8d3680c28de36d518113634393710ccfc17b8049",
+    "include/virion/ti2_phaser_runtime.hpp": "87edb68e35cede1323b86f3ac9ea5f2ec019d03aa54e9561dcccaaa09b5b07be",
+    "include/virion/ti2_saturation_drive.hpp": "aca232e7b4818640c4df5b6ea5235872dddb0cc77022609ae3ba6c8d6bd2a3e2",
+    "research/upgrade_lfo_envelope_tables.py": "e0ff16efe7c9279da82087765798af99731f2ffe7f076ba78aa670c2415cece6",
+    "tests/mpc_engine_thread_test.cpp": "972f0a74a65cc5120e9e1683263e175fa6e5e8ec344abc29965305aa7c1a4d2b",
+    "tests/ti2_analog_drive_test.cpp": "d7ff1223cf082d1deaa9a9a9ddacc8605e016fdcc694a135aa6acdfdbd9f5445",
+    "tests/ti2_arp_phaser_frequency_test.cpp": "b36f7e863e48f8771adcae4c97ddbcf8482768cc0b5f2e8db2ebc161e869ca84",
+    "tests/ti2_classic_multitap_send_test.cpp": "a72496ed0fdcb7af4c2e3da0f14b0ced1333d81050d2a317668fdb9f9ae20d57",
+    "tests/ti2_lfo1_section_consumer_test.cpp": "60eef7d9e6c9e57413b7a830c82182220be9d71b60ed12052f6efc8f0a2a6e1d",
+    "tests/ti2_lfo1_section_source_test.cpp": "797c218884a83a82831b05b8013f647d97abc26654f18e1e94660132302490af",
+    "tests/ti2_lfo1_section_word_test.cpp": "47c602fa567078f0fde65cada848ca700dd7ab40c7392377cd5eccff884e8fb4",
+    "tests/ti2_lfo_triangle_envelope_test.cpp": "feb7c9b41cc2146877fbddabe891b464f1643aff907749d0fafe4814e08f53e8",
+    "tests/ti2_oscillator_volume_modulation_test.cpp": "87e0c38008385dec8db5aea95c8b2664ac5a6ed9235a628039935f0a735f2fb2",
+    "tests/ti2_saturation_drive_test.cpp": "03ecf54f8122cc5db24900e9c1845ec4983024b6a35d93501888d4771cb7d16f"
+  },
+  "optimized_checks": [
+    {
+      "name": "ti2-arp-phaser-frequency",
+      "passed": true
+    },
+    {
+      "name": "ti2-lfo-triangle-envelope",
+      "passed": true
+    },
+    {
+      "name": "ti2-classic-multitap-send",
+      "passed": true
+    },
+    {
+      "name": "ti2-saturation-drive",
+      "passed": true
+    },
+    {
+      "name": "ti2-analog-drive",
+      "passed": true
+    },
+    {
+      "name": "ti2-oscillator-volume-modulation",
+      "passed": true
+    },
+    {
+      "name": "ti2-lfo1-section-consumer",
+      "passed": true
+    },
+    {
+      "name": "engine",
+      "passed": true
+    },
+    {
+      "name": "patch-update",
+      "passed": true
+    },
+    {
+      "name": "effect-bypass",
+      "passed": true
+    },
+    {
+      "name": "effects",
+      "passed": true
+    },
+    {
+      "name": "ti2_equalizer_runtime",
+      "passed": true
+    },
+    {
+      "name": "ti2_character_runtime",
+      "passed": true
+    }
+  ],
+  "sanitizer_checks": [
+    {
+      "name": "ti2_arp_phaser_frequency",
+      "passed": true
+    },
+    {
+      "name": "ti2_lfo_triangle_envelope",
+      "passed": true
+    }
+  ],
+  "worker_frame_check": {
+    "passed": true,
+    "sdk_framework_revision": "c2a720c87dd68cec2d95fe0382099f9b279c3707",
+    "scope": "Actual native VoiceWorkers Q16 shared frame, four-bank routing, held edits and bypass; authored resources."
+  },
+  "conflict_resolution": [
+    "Preserve current-main filterCascade routing while adding modulated saturation/Analog ingress.",
+    "Preserve current-main nativeCommonDistortion matrix updates alongside the Q16 Phaser sidecar."
+  ],
+  "limits": [
+    "Frozen reference reports retain their original source/resource/runtime cohorts; no fresh OsTIrus full-bank comparison of this merged source.",
+    "Clipping and quiet-preset investigations remain in progress. Current-state inclusion is not complete TI2 sonic parity or release acceptance.",
+    "No ARM, hardware, CPU deadline, installation or restart qualification in this integration."
+  ],
+  "assets": "No firmware, extracted resource payloads, preset banks or captured audio included."
+}

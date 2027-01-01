@@ -21,7 +21,9 @@ def assets(out):
 
 def _layout(page):
     if page.get('main_overview'):
-        return 152,154,184,215,427,mpc_native_table_surface.MAIN_OVERVIEW
+        projection=mpc_native_table_surface.MAIN_OVERVIEW
+        plot_top=215
+        return 152,154,184,plot_top,plot_top+projection.height+4,projection
     return 88,98,128,154,476,mpc_native_table_surface.OVERVIEW
 
 
@@ -78,7 +80,7 @@ def build(c,*,native_tables=False):
 
 def mixer_bounds(col,compact,section_gain=False):
     if section_gain:
-        return 36+174*col,478,160,124
+        return 36+174*col,472,164,142
     if compact:
         return 126+160*col,530,152,88
     return (732,500,168,110) if col==4 else (28+176*col,490,168,124)
@@ -117,7 +119,8 @@ def build_mixer(c,*,compact=False,section_gain=False,mode_links=None):
         links=(1,2,3,4,5,8) if compact else (9,10,11,12,14,15)
     for (col,key,title),link in zip(controls,links):
         x,y,w,h=mixer_bounds(col,compact,section_gain)
-        node=c.control(b[key],x,y,w,h,'sourceRow',title,flat_readout=section_gain,qlink=mode_links.get(link))
+        node=c.control(b[key],x,y,w,h,'sourceRow',title,flat_readout=section_gain,qlink=mode_links.get(link),
+                       oscillator_dial=section_gain)
         source=family=None
         if section_gain and key=='oscillator3Level':
             source=2
@@ -125,7 +128,8 @@ def build_mixer(c,*,compact=False,section_gain=False,mode_links=None):
             mount_osc3_knob(c,node,b[key],title)
         else:
             c.children.append(node)
-        c.slots.append(dict(index=b[key],x=x,y=y,w=w,h=h,style='sourceRow',caption=title,source=source,family=family))
+        c.slots.append(dict(index=b[key],x=x,y=y,w=w,h=h,style='sourceRow',caption=title,source=source,
+                            family=family,oscillator_dial=section_gain))
         c.mapping[f'Q-Link {link}']=mode_links.get(link,b[key])
     x,y,w,h=mixer_bounds(4,compact,section_gain)
     d.text((x+w//2,y+(10 if compact else 1)),'SUB Shape',font=c.font(14 if compact else 16),

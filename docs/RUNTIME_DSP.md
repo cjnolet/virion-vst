@@ -291,6 +291,42 @@ Further adoption prioritizes reducing Virion-owned DSP maintenance while preserv
 
 ## TI insert and modulation level corrections
 
+Imported Classic Delay modes 1–22 share the recovered Send-curve admission.
+The modes 1–5 bandwidth bypass remains independent; multi-tap, feedback,
+history and modulation algorithms are unchanged. Tape retains its own Send
+law. No global gain or limiter accompanies this control-admission correction.
+
+Qualified assigned LFO1 Sample-and-Hold notifications feeding Oscillator Volume
+use the recovered half-scale source and clear nine low publication bits. The
+source guard leaves its existing random history and clock untouched. Triangle
+envelope LFO1/2 values can use the separate optional version-5 envelope resource:
+the recovered unipolar curve, notification masking, direct/assigned section
+receiver scale and positive depth endpoint are kept distinct from native LFO
+carrier units. Earlier resource versions retain their previous behavior.
+Dynamic contour offsets retain the existing branch until their notification
+history is qualified. See [the value-law report](research/lfo-envelope-triangle-values.md).
+
+The part-effects profile does not select the voice's Oscillator Volume
+destination. Imported destination 22 continues to use the raw A36 section
+curve with Expanded FX enabled. In the resource-backed 48 kHz digital
+saturation path, an admitted nonzero volume offset also updates each mode's
+drive-dependent controls. Modes 1–6 use matching input-drive and output-gain
+curves, including Digital's internal pair. Rectifier preserves the fractional
+Q16 control and its original bounded transfer. Bit reduction, rate reduction
+and saturation filters consume the same prepared control at their existing
+update sites. The first-filter design key includes the input drive, and cached
+controls belong to each voice, including linked Unison lanes. These updates
+add no Patch fields, source evaluations, allocations or audio histories.
+For resource-backed TI2 Analog Filter 1 at 48 kHz, destination 22 also supplies
+the fractional Q16 drive to the existing Analog coefficient law. The unsigned
+static-control API retains its integer behavior. The filter design key includes
+that fractional carrier; this changes neither dither advancement nor audio
+histories. Native-authored and zero-offset controls retain their existing path.
+The supplied-word law is checked against the canonical Moog control component;
+this does not establish original live-writer or full-chain scheduling parity. See the
+[cascade investigation](research/volume-saturation-cascade.md) for validation
+and the explicit full-preset and Analog limits.
+
 Virion retains the selector-specific recovered overdrive graph, Tone/Treble
 coefficient design, fixed-word reducer gain/control laws and dry/wet ordering.
 Their first- and second-order audio sections compose DSP Lab runtime filter
@@ -1180,3 +1216,22 @@ resource epoch is inferred by this endpoint. The caller must publish successful
 journals to the same bank and supply its actual frame context. Whole-graph
 rejection preserves registers, callback policy and the preceding journal.
 The ordinary renderer does not yet own this complete canonical frame lifecycle.
+
+The [common-distortion stream](research/ti2-native-common-distortion-stream.md)
+uses the same pinned DSP Lab fixed-point kernels as its vector graph:
+`fixedSecondOrder24Q22ShiftedFeedforward<5, nearestEven>` for the projected
+treble section, signed24 interpolation for private folding records and the
+existing exact gain/biquad transfers. Virion owns selector12..17 topology,
+coefficient producers,64-sample cadence and retained histories. The typed
+`beginOriginal`/`begin` and `step` APIs require explicit original resources and
+word controls; they infer no float bus scale. Failure is transactional at begin
+or at one stereo sample, with zero processing allocation and zero buffering
+latency. Whole-vector rollback remains the vector graph's separate contract.
+
+`CommonRuntime` now binds that stream into ordinary/expanded Effects for
+selectors12..17. It uses the existing normalized signed24 Engine/Character bus,
+native control coordinates and modern MAIN globals, with no fitted gain.
+Resources are immutable setup-time copies propagated into voice banks; rendering
+allocates no memory. Its48kHz/64-frame control clock and selector/reset policy
+are explicit adapter contracts, separate from full TI2 owner/pool scheduling.
+See the [playback qualification](research/ti2-native-common-distortion-playback.md).

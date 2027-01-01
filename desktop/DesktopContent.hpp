@@ -55,7 +55,7 @@ public:
         // The native oscillator backend requires 48 kHz. Envelope and
         // filter tables also preclude running directly at arbitrary DAW rates.
         return resources_.oscillators || resources_.envelopes || resources_.filters ||
-               resources_.analogBoost || resources_.analogBoostWord || resources_.character || resources_.phaser || resources_.equalizer ||
+               resources_.analogBoost || resources_.analogBoostWord || resources_.character || resources_.phaser || resources_.equalizer || resources_.commonDistortion ||
                (resources_.effects && resources_.effects->hasRoomRuntime);
     }
 
@@ -84,10 +84,11 @@ private:
         std::optional<ti2_phaser::words::Tables> phaser;
         std::optional<ti2::equalizer::Tables> equalizer;
         std::optional<ti2::character::LoadedResources> character;
+        std::optional<ti2::distortion_classic_word::CommonTables> commonDistortion;
 
         bool any() const noexcept {
             return effects || filters || wavetables || classic || arpeggiator ||
-                   envelopes || oscillators || analogBoost || analogBoostWord || character || phaser || equalizer;
+                   envelopes || oscillators || analogBoost || analogBoostWord || character || phaser || equalizer || commonDistortion;
         }
 
         bool readyForEdm() const noexcept {
@@ -95,7 +96,7 @@ private:
                    filters && filters->hasAnalog && filters->hasFullVoiceSaturation &&
                    envelopes && envelopes->hasSustainSlope && envelopes->hasLfoKeyfollow &&
                    oscillators && oscillators->hasRawPitch && oscillators->hasOutputHighpass &&
-                   effects && effects->hasRoomRuntime && effects->hasRoomClock && character;
+                   effects && effects->hasRoomRuntime && effects->hasRoomClock && character && commonDistortion;
         }
 
         bool bind(Engine& engine) const {
@@ -103,6 +104,7 @@ private:
             return (!analogBoost || engine.setTI2AnalogBoostResource(analogBoost)) &&
                    (!analogBoostWord || engine.setTI2AnalogBoostWordResource(&*analogBoostWord)) &&
                    (!character || character->bind(engine)) &&
+                   (!commonDistortion || engine.setTI2CommonDistortionTables(&*commonDistortion)) &&
                    (!phaser || engine.setTI2PhaserTables(&*phaser)) &&
                    (!equalizer || engine.setTI2EqualizerTables(&*equalizer)) &&
                    (!filters || engine.setTI2FilterTables(*filters)) &&
@@ -146,6 +148,8 @@ private:
         }
         if (std::ifstream input(contentFolder / "ti2-analog-boost-word.bin", std::ios::binary); input)
             result.analogBoostWord = ti2::analog_boost_word::loadResources(input);
+        if (std::ifstream input(contentFolder / "ti2-distortion-common.bin", std::ios::binary); input)
+            result.commonDistortion = ti2::distortion_classic_word::loadCommonTables(input);
         if (std::ifstream input(contentFolder / "ti2-character.bin", std::ios::binary); input)
             result.character = ti2::character::loadResources(input);
         if (std::ifstream input(contentFolder / "ti2-phaser.bin", std::ios::binary); input)

@@ -62,6 +62,7 @@ def write_header(path,layout,qlinks,params,*,native_tabs=False):
                 'fmAmount','oscillatorSync','unisonDetuneCents','unisonStereoSpread',
                 None,None,None,'fmMode'])
         for slot in (3,4,7,8,11,12):rows[6][slot-1]=-1  # Native FILTER tab assignments.
+        rows[6][4:6]=[by_id['filter1EnvelopeOctaves'],by_id['filter2EnvelopeOctaves']]
         rows[6][14:16]=[by_id['filter1Mode'],by_id['filter2Mode']]
         set_row(7,'FILTER COMMON',[None]*16)
         set_row(8,'FOUR ENVELOPES',[f'{prefix}.{stage}'
@@ -129,9 +130,6 @@ def install_native(ui,definitions,tabs,qlinks,layout,params):
             page['state_name']=original
         if page['kind']=='filterpanels':
             put(get(qlink,'Q-Links'),'Q-Link 14',by_id['ui.filter2.cutoffOrOffset'])
-            # The four dedicated filter banks alternate between the same two regions.
-            page['qlink_rects']=get(tab,'qlinkBoundsData')*2
-            put(tab,'qlinkBoundsData',page['qlink_rects'])
         if section=='FX':
             # Controls on this page span partial regions, so rely on control focus.
             page['qlink_rects']=[]
@@ -151,6 +149,8 @@ def install_native(ui,definitions,tabs,qlinks,layout,params):
             put(tab,'tabName','MATRIX')
         elif section=='OSC':
             put(tab,'tabName',page['title'])
+        elif page['kind']=='settingsadvanced':
+            put(tab,'tabName','SETTINGS 2')
         else:
             put(tab,'tabName',section if subtab==0 else page['title'])
         put(tab,'fnKeyIndex',function)

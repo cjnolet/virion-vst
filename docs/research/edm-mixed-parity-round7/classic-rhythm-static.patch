@@ -1,0 +1,196 @@
+diff --git old/include/virion/effects.hpp candidate/include/virion/effects.hpp
+index 9de567c..b21e125 100644
+--- old/include/virion/effects.hpp
++++ candidate/include/virion/effects.hpp
+@@ -367,10 +367,29 @@ public:
+             for(auto& channel:comb_)for(auto& line:channel)line.reset();
+             for(auto& channel:allpass_)for(auto& line:channel)line.reset();
+         }
++        resetClassicRhythm();
+         damping_={};phase_ = 0.0; classicChorusStarted_=false; normalizationValid_=false; activeModules_=0;
+     }
+ private:
+     void setLegacyControls(const EffectsSettings& settings, bool immediate) {
++        classicRhythmTapRatios_ = {};
++        if (importedTI_ && !expanded_ && !researchModels_ && !(legacyModules_ & delayModule) &&
++            settings.delayType == 0 && settings.delayMode >= 6 && settings.delayMode <= 22 &&
++            legacySendCurve_ && extended_.hasClassicDelayColor() &&
++            (settings.delayWaveform == 1 || settings.delayModDepthMs == 0.)) {
++            if (const auto record=extended_.classicRhythmRecord(settings.delayMode)) {
++                const auto fraction=std::abs(double((*record)[1]))/8388608.;
++                classicRhythmTapRatios_={(*record)[1]<0 ? fraction : 1.,
++                                        (*record)[1]<0 ? 1. : fraction};
++                classicRhythmSeconds_=60.*((*record)[0]/48.)/bounded(tempo_,20.,300.,120.);
++                while (classicRhythmSeconds_*rate_>32512.) classicRhythmSeconds_*=.5;
++                const auto raw=unsigned(std::clamp(std::llround(
++                    127.*std::log(settings.delayModRateHz/.01)/std::log(2000.)),0LL,127LL));
++                rhythmPhaseStep_=classicChorusRateCurveLoaded_ && raw<126
++                    ? ti2::classicChorusRateHz(classicChorusRateCurve_,raw,rate_)/rate_ : 0.;
++                rhythmDepth_=0.;
++            }
++        }
+         double delayTime=settings.delaySeconds;
+         if (settings.delaySync) {
+             delayTime=60.0*settings.delayBeats/bounded(tempo_,20.0,300.0,120.0);
+@@ -641,14 +660,19 @@ private:
+             importedTI_ && !expanded_ && !researchModels_ && baseSettings_.delayType == 0 &&
+             baseSettings_.delayMode >= 1 && baseSettings_.delayMode <= 2 &&
+             legacySendCurve_ && extended_.hasClassicDelayColor();
+-        if (delay && (researchModels_ || ((legacyModules_ & (delayModule | delayColorRoute)) && !ordinaryColorRoute))) {
++        const bool classicRhythmSend=importedTI_ && !expanded_ && !researchModels_ &&
++            baseSettings_.delayType==0 && baseSettings_.delayMode>=6 &&
++            baseSettings_.delayMode<=22 && c[delayMix]<=124./127.;
++        if (delay && classicRhythmSend && classicRhythmTapRatios_[0]>0.) {
++            result=processClassicRhythm(result,c[delayFeedback],c[delayMix]);
++        } else if (delay && (researchModels_ || ((legacyModules_ & (delayModule | delayColorRoute)) && !ordinaryColorRoute))) {
+             // A selective modulation route must not replace the measured
+             // Classic Simple/Ping Pong Send law with a linear crossfade.
+             const bool ordinaryClassic=baseSettings_.delayMode>=1 && baseSettings_.delayMode<=5;
+             const bool recoveredLegacy=importedTI_ && !expanded_ && !researchModels_ && ordinaryClassic;
+             const bool establishedResearch=baseSettings_.delayMode==1 && !(legacyModules_ & delayModule);
+             const bool sendCurve=legacySendCurve_ && baseSettings_.delayType==0 &&
+-                (recoveredLegacy || establishedResearch);
++                (recoveredLegacy || establishedResearch || classicRhythmSend);
+             // A selective control assignment does not make Tape Bandwidth
+             // active in a Classic algorithm. Keep the research profile separate.
+             result = extended_.processTIDelay(result,delay_,c[delayTime],c[delayFeedback],c[delayMix],sendCurve,importedTI_ && !researchModels_,importedTI_ && !expanded_ && !researchModels_);
+@@ -676,7 +700,7 @@ private:
+                 delay_[0].write(result.left+right*c[delayFeedback]);
+                 delay_[1].write(result.right+left*c[delayFeedback]);
+             }
+-            if(legacySendCurve_ && baseSettings_.delayType==0 && (baseSettings_.delayMode==1 || classicMono)) {
++            if(legacySendCurve_ && baseSettings_.delayType==0 && (baseSettings_.delayMode==1 || classicMono || classicRhythmSend)) {
+                 if(legacyDelayMix_!=c[delayMix]) {
+                     legacyDelayMix_=c[delayMix];legacyDelaySend_=extended_.classicDelaySendWeights(legacyDelayMix_);
+                 }
+@@ -844,12 +868,45 @@ private:
+             activeModules_&=~bit(module);
+             extended_.resetModule(module);
+             if(module==EffectModule::chorus)resetChorus();
+-            else if(module==EffectModule::delay)for(auto& d:delay_)d.reset();
++            else if(module==EffectModule::delay){resetClassicRhythm();for(auto& d:delay_)d.reset();}
+             else if(module==EffectModule::distortion){tiDistortion_.reset();normalizationValid_=false;}
+             else if(module==EffectModule::reverb){room_.reset();for(auto& c:comb_)for(auto& d:c)d.reset();for(auto& c:allpass_)for(auto& d:c)d.reset();damping_={};}
+         }
+         return enabled;
+     }
++    Stereo processClassicRhythm(Stereo input,double feedback,double mix) {
++        recordWetWork(EffectModule::delay);
++        if (legacyDelayMix_!=mix) {
++            legacyDelayMix_=mix;
++            legacyDelaySend_=extended_.classicDelaySendWeights(mix);
++        }
++        // The original reads two positions from a mono history. Its final
++        // write uses the left read's filtered return, even with the shorter
++        // ratio on the left. Depth uses one complementary span for both taps.
++        const double age=rate_*classicRhythmSeconds_;
++        double leftAge=age*classicRhythmTapRatios_[0];
++        double rightAge=age*classicRhythmTapRatios_[1];
++        rhythmStarted_|=input.left!=0. || input.right!=0.;
++        if (rhythmStarted_ && rhythmDepth_>0.) {
++            const double leftDepth=1.-2.*std::abs(rhythmPhase_-.5);
++            const double span=age*rhythmDepth_;
++            leftAge=std::max(1.,leftAge-span*leftDepth);
++            rightAge=std::max(1.,rightAge-span*(1.-leftDepth));
++            rhythmPhase_+=rhythmPhaseStep_;
++            if (rhythmPhase_>=1.) rhythmPhase_-=1.;
++        }
++        const auto left=extended_.filterClassicDelayColor(delay_[0].read(leftAge),0);
++        const auto right=extended_.filterClassicDelayColor(delay_[0].read(rightAge),1);
++        const auto wetGain=legacyDelaySend_[1];
++        const auto sample=.5*(input.left+input.right)*wetGain-left*feedback*(127./(128.*.95));
++        delay_[0].write(sample);
++        delay_[1].write(sample);
++        return {input.left*legacyDelaySend_[0]+left,input.right*legacyDelaySend_[0]+right};
++    }
++    void resetClassicRhythm() {
++        rhythmPhase_=.5;
++        rhythmStarted_=false;
++    }
+     void resetChorus() {
+         for (auto& line : chorus_) line.reset();
+         phase_ = 0.0;
+@@ -893,6 +950,9 @@ private:
+         return {blend(input.left, wet[0], weight), blend(input.right, wet[1], weight)};
+     }
+ 
++    std::array<double,2> classicRhythmTapRatios_{};
++    double classicRhythmSeconds_=0.,rhythmPhase_=.5,rhythmPhaseStep_=0.,rhythmDepth_=0.;
++    bool rhythmStarted_=false;
+     EffectsSettings baseSettings_{};
+     std::array<double, 128> matrixOffsets_{};
+     double tempo_ = 120.0;
+diff --git old/include/virion/extended_effects.hpp candidate/include/virion/extended_effects.hpp
+index 730db46..13c9889 100644
+--- old/include/virion/extended_effects.hpp
++++ candidate/include/virion/extended_effects.hpp
+@@ -111,6 +111,13 @@ public:
+     }
+     void setPresets(const ti2::EffectPresets& presets){presets_=presets;hasPresets_=true;configureReverb();}
+     bool hasPresets()const{return hasPresets_;}
++    std::optional<std::array<std::int32_t,2>> classicRhythmRecord(unsigned mode)const {
++        if (!hasPresets_ || mode<6 || mode>22) return {};
++        const auto record=presets_.sharedDelayRecords[ti2::classicDelayIndex(mode)];
++        if (record[0]<=0 || record[0]>60 || !record[1] || record[1]<-8388608 || record[1]>8388607)
++            return {};
++        return record;
++    }
+     void setTICharacterProfile(bool enabled) {
+         if(tiCharacterProfile_==enabled)return;
+         tiCharacterProfile_=enabled;
+@@ -259,12 +266,12 @@ public:
+         classicColorRateOffsets_={tables.voiceSaturationRateCompensation[1],
+                                   tables.voiceSaturationRateCompensation[3]};
+         classicColorCached_=-2.;
+-        classicColorInput_=classicColorOutput_=0.;
++        classicColorInput_={};classicColorOutput_={};
+     }
+     bool hasClassicDelayColor()const noexcept {
+         return classicColorTablesLoaded_ && (rate_==48000. || rate_==44100.);
+     }
+-    double filterClassicDelayColor(double input) {
++    double filterClassicDelayColor(double input,unsigned channel=0) {
+         if(settings_.delayColor!=classicColorCached_) {
+             classicColorCached_=settings_.delayColor;
+             const double coordinate=std::clamp(64.*(1.+settings_.delayColor),0.,127.);
+@@ -277,9 +284,9 @@ public:
+         }
+         const auto& c=classicColorCoefficients_;
+         const double output=dsp_lab::runtime::biquadValue<dsp_lab::runtime::BiquadArithmetic::sequential>(
+-            input,c[2],c[1],0.,-c[0],0.,classicColorInput_,0.,classicColorOutput_,0.);
+-        classicColorInput_=input;
+-        classicColorOutput_=std::abs(output)<1e-30 ? 0. : output;
++            input,c[2],c[1],0.,-c[0],0.,classicColorInput_[channel],0.,classicColorOutput_[channel],0.);
++        classicColorInput_[channel]=input;
++        classicColorOutput_[channel]=std::abs(output)<1e-30 ? 0. : output;
+         return output;
+     }
+     // The legacy adapter retains its mix/size/damping smoothers, while all
+@@ -313,7 +320,7 @@ public:
+         case EffectModule::phaser:phaserState_={};phaserPrevious_={};phaserPhase_=0;break;
+         case EffectModule::delay:
+             for(auto& d:delay_)d.reset();for(auto& f:delayTone_)f.reset();
+-            classicColorInput_=classicColorOutput_=0.;
++            classicColorInput_={};classicColorOutput_={};
+             delayLow_={};delayPrevious_={delayL_,delayR_};delayPhase_=0;break;
+         case EffectModule::reverb:
+             for(auto& d:predelay_)d.reset();
+@@ -365,7 +372,7 @@ public:
+             for(auto* group:{&reverb_,&diffuser_})for(auto& c:*group)for(auto& d:c)d.reset();
+         }
+         if(clearDelayBuffers)delayStateDirty_=false;
+-        classicColorInput_=classicColorOutput_=0.;classicColorCached_=-2.;
++        classicColorInput_={};classicColorOutput_={};classicColorCached_=-2.;
+         legacyClockedReverbIngress_=false;
+         resetVariSlope();
+         for(auto& c:eq_)for(auto& b:c)b.reset();
+@@ -837,7 +844,8 @@ private:
+     std::array<FilterStage,2> variSlopePeak_{};
+     unsigned variSlopeStages_=1;
+     double variSlopeFraction_=0,variSlopePeakGain_=0;
+-    double classicColorInput_=0.,classicColorOutput_=0.,classicColorCached_=-2.;
++    std::array<double,2> classicColorInput_{},classicColorOutput_{};
++    double classicColorCached_=-2.;
+     bool classicColorTablesLoaded_=false;
+     std::array<std::int32_t,64> classicColorPairs_{};
+     std::array<std::int32_t,2> classicColorRateOffsets_{};

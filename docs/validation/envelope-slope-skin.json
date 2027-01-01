@@ -1,22 +1,24 @@
 {
-  "baseline": "4890a806",
-  "scope": "Amp and Filter envelope skin schematics on Main and ENV",
+  "baseline": "d5c5a82a56015cc4efa46e5ad396b83569b63316",
+  "scope": "All four ENV envelope schematics and Main Amp/Filter summaries; integrated with current main layout and controls",
   "behavior": {
     "raw_0_to_63": "Falling sustain toward zero",
     "raw_64": "Constant sustain",
     "raw_65_to_127": "Rising sustain toward maximum",
     "magnitude": "Stronger slopes shorten the schematic sustain interval",
-    "mod_envelopes": "Ordinary ADSR retained"
+    "mod_envelopes": "Existing Mod 1/2 slope controls retained and bound to the shared falling/hold/rising views"
   },
   "validation": {
     "native_skin_generation": "passed",
-    "native_skin_suite": {"passed": 44, "failed": 0},
-    "focused_shared_definition_and_slope_checks": {"passed": 3, "failed": 0},
+    "native_skin_suite": {
+      "passed": 48,
+      "failed": 0
+    },
     "commands": [
       "python mpc-skin/scripts/build_mpc_skin.py --sdk <sdk> --native-tabs",
       "python mpc-skin/tests/mpc_skin_test.py --sdk <sdk> --native-tabs"
     ],
-    "legacy_skin_generation": "Blocked by pre-existing 'OSC More must fit one scene' assertion; reproduced using the unchanged baseline build_pages function and schema",
+    "legacy_skin_generation": "Initial baseline 4890a806 and original candidate both blocked by pre-existing OSC More layout assertion; legacy generator not requalified on merged main",
     "git_diff_check": "passed"
   },
   "limits": [

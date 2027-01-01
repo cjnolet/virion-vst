@@ -54,13 +54,13 @@ Explicit size-one transparent handles avoid zero-means-AUTO layout. All time
 stages use native Fixed constants; the retained VST timing carrier is legacy
 state only. Waveform cells redraw one full shared interval across clipped stroke
 ends; filter and LFO cells share an endpoint handle and one pixel column. The existing four ADSR
-editors remain independent native controls. Amp and Filter share slope-aware
-drawings on Main and ENV: raw slope 0–63 falls, 64 holds, and 65–127 rises.
-Hold uses native ADSR; the two moving sustain views use native Pitch's extra
-level before release. Exclusive handle gates select the view directly from the
-existing slope parameter; no audio processing or parameter IDs change. The
-normalized stage widths are schematic, not recovered TI2 timing. Mod 1 and Mod 2
-retain ordinary ADSR, since they have no sustain-slope control.
+editors remain independent native controls. All four envelopes use slope-aware
+drawings on ENV; Amp and Filter also show read-only summaries on Main. Raw slope
+0–63 falls, 64 holds, and 65–127 rises. Hold uses native ADSR; the two moving
+sustain views use native Pitch's extra level before release. Exclusive handle
+gates select the view directly from the existing slope parameter; no audio
+processing or parameter IDs change. Normalized stage widths are schematic,
+not recovered TI2 timing.
 
 The display worker publishes changed source, filter and LFO scalar points
 automatically through bounded host callbacks, including while audio is idle.
@@ -104,12 +104,13 @@ images and enforces a decoded PNG budget below 10,000,000 bytes. Native widget
 drawing buffers are separate from this asset budget. Gallery images
 are layout previews; the MPC supplies the actual native control theme.
 
-The native MPC **OSC** tab has four pages, in this order.
+The native MPC **OSC** tab has three pages, in this order.
 
-- **Oscillator 1** shows its waveform and controls for the selected type.
-- **Oscillator 2** shows its waveform and type controls, including FM Mode
-  alongside Wavetable for table-based types. Both pages offer an Interpolation
-  knob for table-based types and place Pulse Width beside the Classic Shape.
+- **Oscillators 1 + 2** shows the two primary sources side by side. Each
+  panel shows its own waveform and controls for the selected type.
+  Table-based types offer Interp. Wavetable PWM and complex table types also
+  offer Detune, with Oscillator 2’s overall pitch offset labeled Fine Tune.
+  Classic places Pulse Width beside Shape where applicable.
 - **Common / FM / Mixer** groups sync, Filter Env, Phase Init, pulse-width
   velocity and Portamento. Its FM section
   shows the controls for OSC2's current type and includes filter and velocity
@@ -117,11 +118,11 @@ The native MPC **OSC** tab has four pages, in this order.
 - **Osc 3 / Unison / Noise / Punch** groups the OSC3 editor, Unison, Noise
   Volume and Color, and Punch Intensity.
 
-In Screen Q-Link mode, OSC and Filter Common banks follow the visible control
-at each assigned position. Hidden positions read **Unassigned**. The primary
-FILTER screen uses its sixteen slots for controls shown in every filter mode.
-Analog Drive and Cutoff Link have Q-Links in Filter Common’s Routing / Voice
-view.
+In Screen Q-Link mode, OSC banks follow the visible control at each assigned
+position. Hidden positions read **Unassigned**. FILTER assigns Q-Links 11 and
+12 to Balance and Keyfollow Base in the center panel.
+The single-root research skin assigns Analog Drive and Cutoff Link in Filter
+Common’s Routing / Voice view.
 
 The OSC3 Type menu offers Off, Slave and Classic. Slave follows OSC2's
 waveform, pitch, shape and modulation at the OSC2 mix balance. Classic enables
@@ -146,17 +147,22 @@ oscillator pages and varies the plot width with the active controls.
 Analytic oscillator traces fit their sampled minimum and maximum to the plot
 height. Silent or constant traces remain centered.
 
-Each filter panel has a 576 × 192 response graph and two rows of controls.
-The response curves use logarithmic frequency and a linear dB scale.
-The graphs are read-only, with tuning on the knobs and switches. The separate
-Offset alias respects the DSP range without renumbering or narrowing the
+Each filter panel has a short read-only response graph above its mode-dependent
+knob rows. The curves use logarithmic frequency and a linear dB scale.
+Use the knobs and switches to tune the filters. The separate Offset alias
+respects the DSP range without renumbering or narrowing the
 legacy saved parameter. Curves and readouts include settled macro/link clamps.
-Each filter has Mode, Cutoff, Resonance, Envelope Amount and Polarity,
-Keyfollow and two velocity depths. Filter 1 also has four Analog modes.
-When Cutoff Link is on, Filter 2 displays its signed Offset.
-**FILTER COMMON** contains Routing, Filter Balance, Cutoff Link, Keyfollow
-Base, Saturation Curve, Filter Envelope > FM, Sustain Slope and Panorama.
-Filter Envelope > FM changes the filter envelope's depth into oscillator FM.
+Active filters show Cutoff, Res, a bipolar Envelope Amount knob, Keyfollow, and
+two velocity depths. The envelope knob edits the saved amount and polarity
+together and preserves polarity at zero. Filter 1’s Analog modes add Osc Volume.
+Bypass hides that filter’s dials. Filter 1 Cutoff stays visible if Filter 2 is
+active and linked, and Filter 2 then displays its signed Offset.
+The **COMMON** panel between the filters contains Balance, Saturation, Routing,
+and Keyfollow Base. **Patch Settings** places **Pan** beside Patch Gain.
+The shared header holds **Master** with a dB readout on every native page.
+The Filter Envelope on **ENV** has bipolar
+knobs for Sustain Slope and **Env > FM**. **Env > FM** sets the filter
+envelope’s modulation depth into oscillator FM.
 The saturation menu uses the TI2
 names (including **Middle**) and all 15 choices. Saturation uses the TI2 filter
 tables, with Oscillator Volume controlling drive. The motion

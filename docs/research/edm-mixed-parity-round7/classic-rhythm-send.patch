@@ -1,0 +1,32 @@
+diff --git old/include/virion/effects.hpp candidate/include/virion/effects.hpp
+index 9de567c..301230d 100644
+--- old/include/virion/effects.hpp
++++ candidate/include/virion/effects.hpp
+@@ -641,6 +641,9 @@ private:
+             importedTI_ && !expanded_ && !researchModels_ && baseSettings_.delayType == 0 &&
+             baseSettings_.delayMode >= 1 && baseSettings_.delayMode <= 2 &&
+             legacySendCurve_ && extended_.hasClassicDelayColor();
++        const bool classicRhythmSend=importedTI_ && !expanded_ && !researchModels_ &&
++            baseSettings_.delayType==0 && baseSettings_.delayMode>=6 &&
++            baseSettings_.delayMode<=22 && c[delayMix]<=124./127.;
+         if (delay && (researchModels_ || ((legacyModules_ & (delayModule | delayColorRoute)) && !ordinaryColorRoute))) {
+             // A selective modulation route must not replace the measured
+             // Classic Simple/Ping Pong Send law with a linear crossfade.
+@@ -648,7 +651,7 @@ private:
+             const bool recoveredLegacy=importedTI_ && !expanded_ && !researchModels_ && ordinaryClassic;
+             const bool establishedResearch=baseSettings_.delayMode==1 && !(legacyModules_ & delayModule);
+             const bool sendCurve=legacySendCurve_ && baseSettings_.delayType==0 &&
+-                (recoveredLegacy || establishedResearch);
++                (recoveredLegacy || establishedResearch || classicRhythmSend);
+             // A selective control assignment does not make Tape Bandwidth
+             // active in a Classic algorithm. Keep the research profile separate.
+             result = extended_.processTIDelay(result,delay_,c[delayTime],c[delayFeedback],c[delayMix],sendCurve,importedTI_ && !researchModels_,importedTI_ && !expanded_ && !researchModels_);
+@@ -676,7 +679,7 @@ private:
+                 delay_[0].write(result.left+right*c[delayFeedback]);
+                 delay_[1].write(result.right+left*c[delayFeedback]);
+             }
+-            if(legacySendCurve_ && baseSettings_.delayType==0 && (baseSettings_.delayMode==1 || classicMono)) {
++            if(legacySendCurve_ && baseSettings_.delayType==0 && (baseSettings_.delayMode==1 || classicMono || classicRhythmSend)) {
+                 if(legacyDelayMix_!=c[delayMix]) {
+                     legacyDelayMix_=c[delayMix];legacyDelaySend_=extended_.classicDelaySendWeights(legacyDelayMix_);
+                 }
