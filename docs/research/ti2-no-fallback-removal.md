@@ -391,3 +391,13 @@ routing remains internally owned. This closes those accepting-policy paths;
 other indirect handlers, deferred-queue activation, real DMA parent epochs,
 ordinary retained playback and normal source/effect substitutes remain open.
 Complete fallback removal remains unfinished.
+
+
+The [native retained note queue](ti2-native-note-queue.md) now supplies the real
+53C6F parent preparation, 53CDC dispatcher and six program/physical/MIDI packet
+consumers through a caller-owned Engine endpoint. It retains actual descriptor
+selection, source call frames, transmit-control authority and atomic failure.
+Original retained-memory comparisons and maintained Engine contracts qualify
+this callable composition. The older frame-service/global traversal, full serial
+intake, real DMA/IRQ instruction epochs and ordinary source/effect substitutions
+still need their final runtime joins. The engine is not fallback-free.
