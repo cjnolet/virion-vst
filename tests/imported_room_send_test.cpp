@@ -41,6 +41,42 @@ EffectsSettings settings(bool expanded, unsigned chorusType, unsigned room) {
     return s;
 }
 
+// This public authored fixture catches the admission bug without private
+// resources. The mono wet excitation is exactly zero, so the recovered Room's
+// dry carrier is an independent oracle even while Predelay moves.
+void predelayCarrier(unsigned selected, unsigned mode = 1, bool routed = true) {
+    auto resource = presets();
+    resource.hasRoomClock = true;
+    resource.roomTimeRate48k.fill(2097152);
+    ti2::FilterTables tables;
+    tables.hasFullVoiceSaturation = true;
+    tables.voiceSaturationRateCompensation.fill(0x7fffff);
+    std::array<std::int32_t,33> send{};
+    send.fill(0x400000);
+    for (const bool expanded : {false,true}) {
+        Effects effect;
+        effect.prepare(48000.);
+        effect.setPresets(resource);
+        effect.setTI2WaveShaperTables(tables);
+        effect.setTI2SendCurve(&send);
+        effect.setTILegacyModules(routed ? Effects::tiLegacyModuleForMatrixDestination(111) : 0);
+        auto selectedSettings = settings(expanded,0,selected);
+        selectedSettings.reverbMode = mode;
+        effect.setSettings(selectedSettings,120.,true,true);
+        std::array<double,128> offsets{};
+        for (unsigned frame = 0; frame != 4096; ++frame) {
+            if (routed && !(frame % 512)) {
+                offsets[111] = frame % 1024 ? -.25 : .25;
+                effect.setTIMatrixModulation(offsets);
+            }
+            const Stereo input{.125,-.125};
+            const auto output = effect.process(input);
+            check(output.left == input.left && output.right == input.right,
+                  "free Predelay must not replace Room's dry carrier with portable reverb");
+        }
+    }
+}
+
 void run(unsigned chorusType, unsigned selected, bool ordinaryOnly) {
     const auto resource = presets();
     ti2::FilterTables tables;
@@ -133,6 +169,16 @@ void run(unsigned chorusType, unsigned selected, bool ordinaryOnly) {
 }
 
 int main(int argc, char** argv) {
+    const bool staticFeedbackOnly = argc == 2 && std::string(argv[1]) == "--static-feedback-only";
+    for (unsigned room = 0; room != 4; ++room) {
+        if (!staticFeedbackOnly) predelayCarrier(room);
+        predelayCarrier(room,2,false);
+        if (!staticFeedbackOnly) predelayCarrier(room,2,true);
+    }
+    if (staticFeedbackOnly) {
+        std::cout << "PASS static Feedback 1 carrier in ordinary and Expanded paths\n";
+        return 0;
+    }
     const bool ordinaryOnly = argc == 2 && std::string(argv[1]) == "--ordinary-only";
     for (unsigned chorus : {0u, 1u})
         for (unsigned room = 0; room != 4; ++room) run(chorus, room, ordinaryOnly);

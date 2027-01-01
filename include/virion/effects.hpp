@@ -858,13 +858,15 @@ private:
         if(researchModels_)return extended_.processTIAtomizer(extended_.processTIReverb(result,c[reverbSize],c[reverbDamping],c[reverbMix]));
         if(!admit(EffectModule::reverb,baseSettings_.reverbEnabled&&baseSettings_.reverbMode&&(c[reverbMix]>0 || room_.running())))return processNativeCharacter(result);
         recordWetWork(EffectModule::reverb);
-        // Feedback 1 stays on one stream when its free predelay moves.
-        // Keep routes to the other control receivers on their existing path.
+        // Room and Feedback 1 stay on one stream when their free predelay
+        // moves. Keep the other control receivers on their existing path.
         const bool routedReverb = (legacyModules_ & reverbModule) != 0;
-        const bool routedPredelay = baseSettings_.reverbMode == 2 && routedReverb &&
+        const bool routedPredelay = (baseSettings_.reverbMode == 1 || baseSettings_.reverbMode == 2) && routedReverb &&
             !(legacyModules_ & reverbControlRoutes) && !baseSettings_.reverbSync;
         const bool originalRoom=importedTI_ && !researchModels_ && !expanded_ && rate_==48000. &&
-            legacySendCurve_ && room_.available() && (baseSettings_.reverbMode==1 || routedPredelay) &&
+            legacySendCurve_ && room_.available() && (baseSettings_.reverbMode==1 ||
+                ((baseSettings_.reverbMode==2 || (baseSettings_.reverbMode==3 && !(legacyModules_ & reverbModule) && room_.supportsFeedbackInside(baseSettings_.reverbType))) &&
+                 !(legacyModules_ & reverbControlRoutes))) &&
             matrixOffsets_[72]==0. && matrixOffsets_[108]==0. && matrixOffsets_[109]==0. &&
             matrixOffsets_[110]==0. && (routedPredelay || matrixOffsets_[111]==0.) && matrixOffsets_[112]==0.;
         if(originalRoom) {
@@ -874,11 +876,12 @@ private:
             const auto time=room_.target(baseSettings_.reverbType,raw(predelay*(127./500.)),
                 baseSettings_.reverbSync,baseSettings_.reverbBeats,tempo_);
             if(time) {
-            const auto feedback=baseSettings_.reverbMode==2 ? raw(baseSettings_.reverbFeedback*(64./.95)+64.) : 0u;
-            room_.configure(baseSettings_.reverbType,raw(baseSettings_.reverbSize*127.),
-                raw(baseSettings_.reverbDamping*(127./.95)),raw(baseSettings_.reverbColor*64.+64.),*time,feedback);
+            const auto feedback=baseSettings_.reverbMode>=2 ? raw(baseSettings_.reverbFeedback*(64./.95)+64.) : 0u;
+            if(room_.configure(baseSettings_.reverbType,raw(baseSettings_.reverbSize*127.),
+                raw(baseSettings_.reverbDamping*(127./.95)),raw(baseSettings_.reverbColor*64.+64.),*time,feedback,baseSettings_.reverbMode==3)) {
             const auto output=room_.process({result.left,result.right},extended_.tiReverbSendWeights(c[reverbMix]));
             return processNativeCharacter({output[0],output[1]});
+            }
             }
         }
         room_.deactivate();
@@ -1013,11 +1016,18 @@ private:
     std::optional<Stereo> processExpandedRoom(Stereo input,double mix) {
         const auto& s=extended_.settings();
         const bool originalRoom=importedTI_ && !researchModels_ && rate_==48000. &&
-            legacySendCurve_ && room_.available() && s.reverbMode==1 &&
+            legacySendCurve_ && room_.available() && (s.reverbMode==1 ||
+                ((s.reverbMode==2 || (s.reverbMode==3 && !(legacyModules_ & reverbModule) && room_.supportsFeedbackInside(s.reverbType))) &&
+                 !(legacyModules_ & reverbControlRoutes))) &&
             matrixOffsets_[72]==0. && matrixOffsets_[108]==0. && matrixOffsets_[109]==0. &&
-            matrixOffsets_[110]==0. && matrixOffsets_[111]==0. && matrixOffsets_[112]==0.;
+            matrixOffsets_[110]==0. && (matrixOffsets_[111]==0. || !s.reverbSync) &&
+            matrixOffsets_[112]==0.;
         if(!originalRoom) {room_.deactivate();return std::nullopt;}
         const auto raw=[](double v){return unsigned(std::clamp(std::llround(v),0LL,127LL));};
+        // Free Predelay is already projected from the preset plus destination
+        // 111 in modulatedSettings(). Keep the same Room history while its
+        // target moves; a route must not switch to the portable wet algorithm.
+        // Synced receiver modulation and other Room controls remain guarded.
         const auto time=room_.target(s.reverbType,raw(s.reverbPredelayMs*(127./500.)),
             s.reverbSync,s.reverbBeats,tempo_);
         if(!time) {room_.deactivate();return std::nullopt;}
@@ -1025,9 +1035,12 @@ private:
         // retains its original tail while zero Mix stops only the new send.
         if(!admit(EffectModule::reverb,s.reverbEnabled&&s.reverbMode&&(mix>0 || room_.running())))
             return input;
+        if(!room_.configure(s.reverbType,raw(s.reverbSize*127.),raw(s.reverbDamping*(127./.95)),
+            raw(s.reverbColor*64.+64.),*time,
+            s.reverbMode>=2 ? raw(s.reverbFeedback*(64./.95)+64.) : 0u,s.reverbMode==3)) {
+            room_.deactivate();return std::nullopt;
+        }
         recordWetWork(EffectModule::reverb);
-        room_.configure(s.reverbType,raw(s.reverbSize*127.),raw(s.reverbDamping*(127./.95)),
-            raw(s.reverbColor*64.+64.),*time);
         const auto output=room_.process({input.left,input.right},extended_.tiReverbSendWeights(mix));
         return Stereo{output[0],output[1]};
     }

@@ -1,0 +1,36 @@
+{
+  "scope": "Only explicit owned scratch in virion-level-repair-main; no source worktree, original resources/reference/libraries, historical research, release or device deletion",
+  "removed": [
+    "build/render-sequence",
+    "build/render-sequence-baseline",
+    "build/preset-tool",
+    "build/ti2-room-reverb-test",
+    "build/imported-room-send-test",
+    "build/imported-expanded-fx-chain-test",
+    "build/effect-bypass-test",
+    "build/rhythm-delay-stability-test",
+    "build/imported-room-send-sanitizer",
+    "private/reference-verification/reference",
+    "private/room-stage-observer/render",
+    "private/152-inspect.virion",
+    "private/168-inspect.virion",
+    "private/236-inspect.virion",
+    "private/room-stage-observer/render.cpp",
+    "private/room-stage-observer/overlay",
+    "private/repair-env"
+  ],
+  "removed_bytes": 153393286,
+  "audio_and_stage_workspaces_already_removed": true,
+  "preserved": [
+    "unmerged source changes and tests",
+    "durable scalar report and failure records",
+    "private per-study recipes",
+    "verification adapter source/build manifest/readback-only patch",
+    "native observer adapter/source patch and manifest",
+    "all original input resources and shared reference libraries",
+    "old staged volume-admission research tree",
+    "historical releases and rollbacks"
+  ],
+  "remaining_owned_bulk": [],
+  "status": "complete"
+}
