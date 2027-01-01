@@ -19783,7 +19783,7 @@
                   "type": "Envelope",
                   "data": {
                     "version": 1,
-                    "envelopeType": "Pitch",
+                    "envelopeType": "ADSFR",
                     "envelopeStyle": "WithoutHeader",
                     "envelopeName": "",
                     "backgroundColour": "ff111213",
@@ -19805,15 +19805,14 @@
                     "handleTextColourOnPressed": "ffffffff",
                     "handleArrowLineColourOnPressed": "ffffffff",
                     "handleArrowFillColourOnPressed": "ffed2443",
-                    "pitchEnvelopeLevel1Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
-                    "pitchEnvelopeDelayHandle": "EnvelopeAttack",
-                    "pitchEnvelopeLevel2Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1",
-                    "pitchEnvelopeAttackHandle": "EnvelopeDecay",
-                    "pitchEnvelopeLevel3Handle": "EnvelopeSustain",
-                    "pitchEnvelopeDecayHandle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0.5 displayString '0.5' name 'Const' value 0.5",
-                    "pitchEnvelopeSustainHandle": "EnvelopeFade",
-                    "pitchEnvelopeReleaseHandle": "EnvelopeRelease",
-                    "pitchEnvelopeLevel5Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
+                    "attackHandle": "EnvelopeAttack",
+                    "decayHandle": "EnvelopeDecay",
+                    "sustainHandle": "EnvelopeSustain",
+                    "fadeHandle": "EnvelopeFade",
+                    "releaseHandle": "EnvelopeRelease",
+                    "attackShapeHandle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0.5 displayString '0.5' name 'Const' value 0.5",
+                    "decayShapeHandle": "Invalid",
+                    "releaseShapeHandle": "Invalid",
                     "forceHideShapeHandles": true,
                     "forceCurveShape": 0.5,
                     "curveType": "Quadratic"
@@ -71455,7 +71454,7 @@
                   "type": "Envelope",
                   "data": {
                     "version": 1,
-                    "envelopeType": "Pitch",
+                    "envelopeType": "ADSFR",
                     "envelopeStyle": "WithoutHeader",
                     "envelopeName": "",
                     "backgroundColour": "ff111213",
@@ -71477,15 +71476,14 @@
                     "handleTextColourOnPressed": "ffffffff",
                     "handleArrowLineColourOnPressed": "ffffffff",
                     "handleArrowFillColourOnPressed": "ffed2443",
-                    "pitchEnvelopeLevel1Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
-                    "pitchEnvelopeDelayHandle": "EnvelopeAttack",
-                    "pitchEnvelopeLevel2Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1",
-                    "pitchEnvelopeAttackHandle": "EnvelopeDecay",
-                    "pitchEnvelopeLevel3Handle": "EnvelopeSustain",
-                    "pitchEnvelopeDecayHandle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0.5 displayString '0.5' name 'Const' value 0.5",
-                    "pitchEnvelopeSustainHandle": "EnvelopeFade",
-                    "pitchEnvelopeReleaseHandle": "EnvelopeRelease",
-                    "pitchEnvelopeLevel5Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
+                    "attackHandle": "EnvelopeAttack",
+                    "decayHandle": "EnvelopeDecay",
+                    "sustainHandle": "EnvelopeSustain",
+                    "fadeHandle": "EnvelopeFade",
+                    "releaseHandle": "EnvelopeRelease",
+                    "attackShapeHandle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0.5 displayString '0.5' name 'Const' value 0.5",
+                    "decayShapeHandle": "Invalid",
+                    "releaseShapeHandle": "Invalid",
                     "forceHideShapeHandles": true,
                     "forceCurveShape": 0.5,
                     "curveType": "Quadratic"
@@ -359256,7 +359254,7 @@
                   },
                   {
                     "key": "EnvelopeFade",
-                    "value": "Parameter 2655"
+                    "value": "Parameter 13"
                   },
                   {
                     "key": "EnvelopeRelease",
@@ -359342,7 +359340,7 @@
                   },
                   {
                     "key": "EnvelopeFade",
-                    "value": "Parameter 2656"
+                    "value": "Parameter 1987"
                   },
                   {
                     "key": "EnvelopeRelease",
@@ -372824,7 +372822,7 @@
                   },
                   {
                     "key": "EnvelopeFade",
-                    "value": "Parameter 2655"
+                    "value": "Parameter 13"
                   },
                   {
                     "key": "EnvelopeRelease",
@@ -373047,7 +373045,7 @@
                   },
                   {
                     "key": "EnvelopeFade",
-                    "value": "Parameter 2656"
+                    "value": "Parameter 1987"
                   },
                   {
                     "key": "EnvelopeRelease",
@@ -373356,7 +373354,7 @@
                   },
                   {
                     "key": "EnvelopeFade",
-                    "value": "Parameter 2657"
+                    "value": "Parameter 2651"
                   },
                   {
                     "key": "EnvelopeRelease",
@@ -373550,7 +373548,7 @@
                   },
                   {
                     "key": "EnvelopeFade",
-                    "value": "Parameter 2658"
+                    "value": "Parameter 2652"
                   },
                   {
                     "key": "EnvelopeRelease",

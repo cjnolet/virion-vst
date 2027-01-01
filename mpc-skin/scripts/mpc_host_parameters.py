@@ -15,7 +15,7 @@ from mpc_choice_panels import (
 from mpc_graphics import NATIVE_MPC_PARAMETER_LIMIT, native_mpc_parameter_aliases
 import mpc_matrix_choice_picker
 from mpc_navigation import NATIVE_FUNCTION_KEYS, get
-from mpc_parameter_catalog import sort_key
+from mpc_parameter_catalog import ENVELOPE_SLOPES, sort_key
 from mpc_effects import LEGACY_INSERT_BYPASS_KEYS
 
 
@@ -165,6 +165,9 @@ def project(ui, tui, qlinks, parameters, *, grouped=False, prior_mapping=()):
     # Keep the existing diagnostic handle when the visible status line uses
     # the new combined reason/cumulative-count readout.
     used.add(physical['visual.settings.audioIssue'])
+    # The native Fade uses the sustain-slope control directly. Keep the
+    # former level readbacks in their published positions.
+    used.update(physical[f'visual.envelope.{prefix}.fade'] for prefix in ENVELOPE_SLOPES)
     # Removing the Virion-only insert switches must not shift existing MPC
     # automation. Keep the old slots as hidden, nonautomatable state carriers.
     used.update(physical[key] for key in LEGACY_INSERT_BYPASS_KEYS)
