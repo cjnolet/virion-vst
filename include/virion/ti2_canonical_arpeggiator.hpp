@@ -5,15 +5,16 @@
 #include <virion/ti2_canonical_voice_initialization.hpp>
 #include <virion/ti2_canonical_note_release.hpp>
 #include <virion/ti2_canonical_midi_echo.hpp>
+#include <virion/ti2_canonical_note_on.hpp>
 #include <utility>
 namespace virion::ti2::canonical_arpeggiator {
 using Registers=canonical_registers::State;using Word=wave_cache::Word;using I=wave_cache::I;using Space=wave_cache::Space;using Journal=program_context::Journal;
-enum class Status {applied,invalidInput,missingWord,invalidAddress,unsupportedAddressing,capacity,unsupportedCall,budgetExceeded};
+enum class Status {applied,invalidInput,missingWord,invalidAddress,unsupportedAddressing,capacity,unsupportedCall,budgetExceeded,missingContext};
 enum class Entry:unsigned {service5148C=0x5148c,pulse514FD=0x514fd,noteWords51569=0x51569,retrigger51585=0x51585,align51597=0x51597,on5159F=0x5159f,on515A3=0x515a3,off515BF=0x515bf,played515CB=0x515cb,random515E6=0x515e6,chord51600=0x51600,direction51601=0x51601,up51607=0x51607,up51608=0x51608,findUp51610=0x51610,down51622=0x51622,findDown5162A=0x5162a,wrapUp5163B=0x5163b,wrapDown5166F=0x5166f,compact517DD=0x517dd,compile5186A=0x5186a,user5191F=0x5191f,programs560A6=0x560a6};
-struct Result {unsigned pulses=0,noteOns=0,noteOffs=0,callbacks=0,programs=0,echoes=0;canonical_note_release::Result released{};};
+struct Result {unsigned pulses=0,noteOns=0,noteOffs=0,callbacks=0,programs=0,echoes=0;canonical_note_release::Result released{};canonical_note_on::Statistics onset{};};
 namespace detail {
 template<class Read,class Writes,class Calls>struct Machine {
- Registers&r;canonical_clock::detail::IO<Read,Writes>io;Calls&calls;unsigned remaining;Result result{};Status issue=Status::applied;
+ Registers&r;canonical_clock::detail::IO<Read,Writes>io;Calls&calls;unsigned remaining;Result result{};Status issue=Status::applied;canonical_registers::ReturnStack actualStack{};bool stackKnown=false;std::optional<unsigned> actualLoopAddress=std::nullopt;
  static constexpr I q=0x1000000;
  bool good()const noexcept{return io.status==canonical_clock::Status::applied&&issue==Status::applied;}
  Status outcome()const noexcept {using S=canonical_clock::Status;switch(io.status){case S::applied:return issue;case S::missingWord:return Status::missingWord;case S::invalidAddress:return Status::invalidAddress;case S::capacity:return Status::capacity;case S::invalidInput:return Status::invalidInput;default:return Status::unsupportedCall;}}
@@ -38,8 +39,9 @@ template<class Read,class Writes,class Calls>struct Machine {
   for(auto value:{r.x0,r.x1,r.y0,r.y1})if(!wave_cache::word(value)){issue=Status::invalidInput;return false;}
   if(r.a<-(I(1)<<55)||r.a>=(I(1)<<55)||r.b<-(I(1)<<55)||r.b>=(I(1)<<55)){issue=Status::invalidInput;return false;}return good();
  }
- bool external(unsigned entry)noexcept {
-  if(!spend())return false;const auto read=[&](Space s,unsigned at){return io.read(s,at);};const auto status=calls(entry,r,read,io.writes);if(status!=Status::applied)issue=status;else ++result.callbacks;return valid();
+ template<class Function>bool within(unsigned returned,Function&&function)noexcept {
+  if(!good())return false;if(!stackKnown)return function();if(actualStack.size==63){issue=Status::invalidInput;return false;}
+  for(unsigned i=actualStack.size;i>0;--i)actualStack.top[i]=actualStack.top[i-1];actualStack.top[0]=returned;++actualStack.size;const bool applied=function();--actualStack.size;for(unsigned i=0;i<actualStack.size;++i)actualStack.top[i]=actualStack.top[i+1];return applied;
  }
  bool primitive(unsigned entry)noexcept {
   if(!good())return false;
@@ -61,7 +63,11 @@ template<class Read,class Writes,class Calls>struct Machine {
  bool on(bool conditional)noexcept {
   if(conditional){r.x0=px(0x9f);if(bits(r.x0)&4u)return good();}
   r.a=I(r.y0)*q;if(!r.a||!good())return good();r.x0=get(Space::x,0x46eb0);sy(0x9a,r.x0);r.a=I(px(0x95))*q;if(r.a==I(0x51607)*q)return good();r.a=I(get(Space::x,0x48113))*q;if(r.a&&!echo(true))return false;
-  r.a=I(py(0x118))*q;r.x0=0x50000;++result.noteOns;return external(!r.a||r.a==I(r.x0)*q?0x53379:0x5348d);
+  r.a=I(py(0x118))*q;r.x0=0x50000;++result.noteOns;
+  if(!spend())return false;canonical_receiver_services::detail::VoiceCalls<Read> sources{{&io.original,0}};canonical_note_on::Statistics onset;
+  const auto applied=canonical_note_on::process(!r.a||r.a==I(r.x0)*q?canonical_note_on::Entry::on53379:canonical_note_on::Entry::legato5348D,r,io.original,io.writes,sources,onset,stackKnown?&actualStack:nullptr,actualLoopAddress,remaining);using S=canonical_note_on::Status;
+  if(!applied){issue=applied.status==S::missingWord?Status::missingWord:applied.status==S::capacity?Status::capacity:applied.status==S::unsupportedAddressing?Status::unsupportedAddressing:applied.status==S::invalidAddress?Status::invalidAddress:applied.status==S::missingContext?Status::missingContext:applied.status==S::invalidInput?Status::invalidInput:Status::unsupportedCall;return false;}
+  if(!onset.returned||onset.continuation){issue=Status::invalidInput;return false;}result.onset.entryStack=onset.entryStack;result.onset.entryStackKnown=onset.entryStackKnown;result.onset.entryLoopAddress=onset.entryLoopAddress;result.onset.entry=onset.entry;result.onset.allocations+=onset.allocations;result.onset.initialized+=onset.initialized;result.onset.queued+=onset.queued;result.onset.skippedAllocations+=onset.skippedAllocations;return good();
  }
  bool off()noexcept {
   r.a=I(px(0x95))*q;if(r.a==I(0x51607)*q||!good())return good();r.a=I(get(Space::x,0x48113))*q;if(r.a&&!echo(false))return false;++result.noteOffs;
@@ -150,7 +156,7 @@ template<class Read,class Writes,class Calls>struct Machine {
  bool chord(bool onset)noexcept {
   r.x1=get(Space::x,0x46eae);sx(0x97,r.x1);
   for(;;){if(!spend()||!noteWords())return false;r.x0=py(0x97);step(2);r.a=I(word(r.r[2]))*q;if(r.a>I(r.x0)*q)return onset?good():wrapSelection(true)&&compact();sx(0x97,transfer(r.a));
-   if(onset){put(Space::x,1,word(r.r[1]));put(Space::y,1,word(r.r[4]));if(!on(false))return false;r.r[1]=bits(get(Space::x,1));r.r[4]=bits(get(Space::y,1));}
+   if(onset){put(Space::x,1,word(r.r[1]));put(Space::y,1,word(r.r[4]));if(!within(0x51554,[&](){return on(false);}))return false;r.r[1]=bits(get(Space::x,1));r.r[4]=bits(get(Space::y,1));}
    else if(!off())return false;
   }
  }
@@ -186,7 +192,7 @@ template<class Read,class Writes,class Calls>struct Machine {
   for(;;){if(!spend()||!primitive(0x102))return false;if(!r.a)return good();r.a=I(px(3))*q;r.x0=0x50000;put(Space::x,0x54138,word(r.r[1]));if(r.a>I(r.x0)*q)continue;r.a=I(px(2))*q;if(r.a<I(0x100000)*q)continue;
    r.y1=get(Space::y,0x53eb7);r.y0=get(Space::y,0x53eb8);r.x1=get(Space::y,0x53ec0);put(Space::y,0x35,r.y1);put(Space::y,0x36,r.y0);put(Space::y,0x37,r.x1);r.a=I(get(Space::y,0x53eba))*q;
    if(!r.a){r.a=I(px(3))*q;r.x0=0x40000;if(r.a<=I(r.x0)*q){r.b=I(px(0x3c))*q;r.a=I(px(0x3a))*q;r.a=wrap(I((std::uint64_t(r.a)&0xffffffff000000ULL)|bits(px(0x3b))));put(Space::y,0x37,transfer(r.b));r.b=right<24>(r.b);r.a=wrap(r.a+r.b);put(Space::y,0x35,transfer(r.a));put(Space::y,0x36,low(r.a));}}
-   if(!primitive(0x257))return false;r.a=I(px(0x95))*q;r.n[1]=0xa1;put(Space::x,0,word(r.r[1]));put(Space::y,0,word(r.r[4]));if(r.a){++result.programs;if(!service())return false;}r.r[1]=bits(get(Space::x,0x54138));
+   if(!primitive(0x257))return false;r.a=I(px(0x95))*q;r.n[1]=0xa1;put(Space::x,0,word(r.r[1]));put(Space::y,0,word(r.r[4]));if(r.a){++result.programs;if(!within(0x560d5,[&](){return service();}))return false;}r.r[1]=bits(get(Space::x,0x54138));
   }
  }
  bool run(Entry entry)noexcept {
@@ -195,7 +201,8 @@ template<class Read,class Writes,class Calls>struct Machine {
 
 };
 }
-template<class Read,class Writes,class Calls>Status process(Entry entry,Registers&registers,const Read&read,Writes&writes,Calls&calls,Result&result,unsigned maximumVisits=4096)noexcept {
- auto next=registers;auto pending=writes;auto dependency=calls;detail::Machine<Read,Writes,Calls> machine{next,{read,pending},dependency,maximumVisits};if(!machine.valid()||!machine.run(entry))return machine.outcome();registers=next;writes=pending;calls=std::move(dependency);result=machine.result;return Status::applied;
+template<class Read,class Writes,class Calls>Status process(Entry entry,Registers&registers,const Read&read,Writes&writes,Calls&calls,Result&result,unsigned maximumVisits=4096,const canonical_registers::ReturnStack*actualEntryStack=nullptr,std::optional<unsigned>actualLoopAddress=std::nullopt)noexcept {
+ if((actualEntryStack&&!actualEntryStack->valid())||(actualLoopAddress&&*actualLoopAddress>0xffffffu))return Status::invalidInput;
+ auto next=registers;auto pending=writes;auto dependency=calls;detail::Machine<Read,Writes,Calls> machine{next,{read,pending},dependency,maximumVisits};if(actualEntryStack){machine.actualStack=*actualEntryStack;machine.stackKnown=true;}machine.actualLoopAddress=actualLoopAddress;if(!machine.valid()||!machine.run(entry))return machine.outcome();registers=next;writes=pending;calls=std::move(dependency);result=machine.result;return Status::applied;
 }
 }
