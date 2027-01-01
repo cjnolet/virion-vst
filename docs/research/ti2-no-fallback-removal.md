@@ -316,3 +316,12 @@ mode51607 and silent-chord controls qualify that join with real program/physical
 admission/release. Downstream note-voice callbacks, complete MIDI frontends,
 retained continuous runtime and the remaining normal synthesis/FX substitutions
 still require completion; complete fallback removal remains unfulfilled.
+
+The [native global frame preparation](ti2-native-global-frame.md) now composes
+actual P5630A and all eleven native pre-serial callees in one retained-memory
+transaction through PC5633F, also exposed by the shared Engine API. Independent
+original comparisons cover selected control/graph-end calls, reset replay,
+arpeggiation, pending releases, MIDI dump and input/timing processing. This
+closes that explicit global-service join; serial events, complete ordinary
+streaming and the normal source/FX substitutes remain open. The engine must
+still not be described as fallback-free.

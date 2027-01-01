@@ -52,6 +52,7 @@
 #include "ti2_canonical_program_fx.hpp"
 #include "ti2_canonical_program_builder.hpp"
 #include "ti2_canonical_load_governor.hpp"
+#include "ti2_canonical_global_frame.hpp"
 #include "ti2_canonical_wait_epoch.hpp"
 #include "ti2_canonical_esai_irq.hpp"
 #include "ti2_canonical_audio_peripherals.hpp"
@@ -1575,6 +1576,18 @@ public:
             ti2::canonical_registers::State& context,const Read& read,Writes& writes,
             ti2::canonical_load_governor::Frontier& frontier,unsigned maximumSteals=1024)const noexcept {
         return ti2::canonical_load_governor::process(entry,context,read,writes,frontier,maximumSteals);
+    }
+    // Prepare the actual global services through PC5633F. The caller owns
+    // retained memory, downstream policies and the subsequent serial epoch.
+    template<class Read,class Program,class Calls,class Writes>
+    ti2::canonical_global_frame::Result prepareTI2CanonicalGlobalFrame(
+            ti2::canonical_registers::State& context,const Read& read,
+            const Program& program,Writes& writes,Calls& calls,
+            const ti2::canonical_registers::ReturnStack& actualEntryStack,
+            unsigned actualLoopAddress,
+            const ti2::canonical_global_frame::Budgets& budgets={})const noexcept {
+        return ti2::canonical_global_frame::prepare(context,read,program,writes,
+            calls,actualEntryStack,actualLoopAddress,budgets);
     }
     template<class Read,class Writes>
     ti2::canonical_program_supervisor::Result processTI2CanonicalOutputFrame(

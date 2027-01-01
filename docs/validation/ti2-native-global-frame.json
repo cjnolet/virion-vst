@@ -1,0 +1,177 @@
+{
+  "scope": "Native P5630A global-service join through genuine pre-serial PC5633F and shared Engine preparation endpoint; no serial completion or ordinary playback activation",
+  "base_commit": "61c3b461",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "source_sha256": {
+    "include/virion/ti2_canonical_global_frame.hpp": "0857c91e44b0c41690d176b01041ad00e3ca2ba2ffc5908cdbfcd35324990ec8",
+    "include/virion/engine.hpp": "93fd8256fea3e53ccf0186d2cf4073cd61c6a79917415f279b8782a127d6a952",
+    "comparison/reference/canonical_global_frame_check.cpp": "5edc4e99aa998bb2f4ed082d301eb490f37f5db54e6a69579aef048f0c6ae111",
+    "comparison/reference/canonical_global_reset_dependencies.hpp": "3374f1d1005eb4f5877cf9870068cf042ac3e4c17ebe70afe886e22ee6aaa7fb",
+    "tests/ti2_canonical_global_frame_test.cpp": "18661706938b83b588a40208766d538664c6c60a9ea0ff5b99499bbb61784271",
+    "research/check_canonical_global_frame.py": "e219a9bab162f0fb6a67c0f86d0a98afe24e476519ff3a308dd0bd92362ea1ea",
+    "Makefile": "c6f34553dc4d0e81922aca0ffff5b7676013b232a631b901deeae664cf17ae8e"
+  },
+  "reference": [
+    {
+      "private_receipt": "global-frame-12-promoted-o2.json",
+      "sha256": "99392187a956ceb677be000a75c87e1eaac6a1b7c4539b387e564a5a277c3f7b",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 528,
+        "retainedVisits": 1584,
+        "callbacks": 8384,
+        "saturationChanges": 294,
+        "selectedCalls": 396,
+        "arpPrograms": 396,
+        "pendingReleases": 132,
+        "resetMessages": 12672,
+        "inputWrites": 348,
+        "checks": 1660988736,
+        "maximumWrites": 6924,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "outer_observed_pc_counts": {
+        "560d8": 1584,
+        "560a6": 1584,
+        "53632": 1716,
+        "523cd": 1584,
+        "530b6": 1584,
+        "51a80": 1584,
+        "52f9d": 1584,
+        "922": 1584,
+        "50565": 1584,
+        "d84": 1584,
+        "25d": 1584,
+        "5231d": 12672,
+        "5148c": 396,
+        "53045": 132,
+        "524d1": 396
+      },
+      "nested_saturation_witness": "Actual original coefficient-selection memory changes; DO body is internal to interpreter step"
+    },
+    {
+      "private_receipt": "global-frame-13-promoted-ubsan.json",
+      "sha256": "83dd4faab2159ccbc8fdf58b1d55f76ac2018c8b5b53ddc4827ba8f539f44527",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 528,
+        "retainedVisits": 1584,
+        "callbacks": 8384,
+        "saturationChanges": 294,
+        "selectedCalls": 396,
+        "arpPrograms": 396,
+        "pendingReleases": 132,
+        "resetMessages": 12672,
+        "inputWrites": 348,
+        "checks": 1660988736,
+        "maximumWrites": 6924,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "outer_observed_pc_counts": {
+        "560d8": 1584,
+        "560a6": 1584,
+        "53632": 1716,
+        "523cd": 1584,
+        "530b6": 1584,
+        "51a80": 1584,
+        "52f9d": 1584,
+        "922": 1584,
+        "50565": 1584,
+        "d84": 1584,
+        "25d": 1584,
+        "5231d": 12672,
+        "5148c": 396,
+        "53045": 132,
+        "524d1": 396
+      },
+      "nested_saturation_witness": "Actual original coefficient-selection memory changes; DO body is internal to interpreter step"
+    }
+  ],
+  "processing_allocations": 0,
+  "ordinary_canonical_streaming_active": false,
+  "complete_fallback_removal": false,
+  "retained_failures": [
+    {
+      "private_receipt": "global-frame-02-candidate-ubsan.json",
+      "sha256": "b68d47573b1832d92342d2690d243c8a74d1d8db68b4e41484bb41b0fa639f8e",
+      "meaning": "Checker compile failure: inherited undefined entry label"
+    },
+    {
+      "private_receipt": "global-frame-04-selected-controls-ubsan.json",
+      "sha256": "9f26d522ba67ed1cd55d908a3ec3cff6c27b7ecfb69d3ea96e994dea8aee7359",
+      "meaning": "Original state comparisons pass; sparse native fixture omits read at49953"
+    },
+    {
+      "private_receipt": "global-frame-05-reset-arp-release-ubsan.json",
+      "sha256": "3acb0955489d54882a7b49c122e4d11edba11b458bfb061d6bd01f695236bce2",
+      "meaning": "Coverage gate incorrectly expects a nested-DO PC in the outer step observer"
+    },
+    {
+      "private_receipt": "global-frame-06-pc-diagnostic-ubsan.json",
+      "sha256": "5b331bcfc60593abb02a8db771cde7c9e988f24c8827d05add2997e77ed4cf6f",
+      "meaning": "Diagnostic locates missing outer-step5040F count"
+    },
+    {
+      "private_receipt": "global-frame-07-callback-diagnostic-ubsan.json",
+      "sha256": "0e2d98c33e641aebf1ddcefd215165b3041588377d792ff5c3230b36e518570b",
+      "meaning": "Unchanged native processing; selected-scene callback observation still hidden by DO"
+    },
+    {
+      "private_receipt": "global-frame-08-callback-diagnostic-ubsan.json",
+      "sha256": "5bcb756d1dbdc0b8325acce01d7c32fe7bd6badd9dbf3489308447de5f4b77c0",
+      "meaning": "Direct reset callbacks observable; queue DO internals remain hidden"
+    },
+    {
+      "private_receipt": "global-frame-09-queue-diagnostic-ubsan.json",
+      "sha256": "879cc348495ba2c0d8609109fe6dc118b82bfb1a825b059fb7dbb082c09d51c9",
+      "meaning": "Confirms queue populated at actual51A80/C1C entry"
+    },
+    {
+      "private_receipt": "global-frame-10-queue-guard-diagnostic-ubsan.json",
+      "sha256": "f38825776a21dde9c47849385a7f7e1f9cfc1b5d7e50a5b509fb4d5d0525e584",
+      "meaning": "Confirms C1C DO is one outer step; upstream do_start source explains recursive execution"
+    },
+    {
+      "private_receipt": "global-frame-contract-01.json",
+      "sha256": "a9354b20862bbb0fcd92fcd02ef4a39fe19bae191c06d398949f57accc6f586d",
+      "meaning": "Sparse native contract fixture uses queue+1 instead of actual queue+2; corrected fixture only"
+    }
+  ],
+  "limits": [
+    "No serial or timer events are generated, and no successful frame RTS is invented",
+    "Full SR/SSL, downstream note/voice callbacks, reset mode5 heap/recompile and general graph activation remain open",
+    "No full-preset/desktop/ARM/device or CPU-performance qualification"
+  ],
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "earlier_contract_limits": {
+    "global-frame-03-candidate-ubsan.json": "Early prefix/rejection-only contract; not the final substantive native contract",
+    "global-frame-11-loop-observation-ubsan.json": "Complete standalone contract before additive Engine facade; final12/13 qualify the facade"
+  },
+  "native_algorithm_changed_to_bypass_invalid_original": false,
+  "combined_native_gate": {
+    "private_receipt": "private/voice-controls/native-owner-current-main-01/combined-full-native-04-global-frame.json",
+    "sha256": "ec96470110d1a69521ff3356f166fcbe58e25b903c6d0083a678a14f1b708ef3",
+    "command": [
+      "make",
+      "-j4",
+      "all",
+      "test",
+      "PYTHON=/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/full-runtime-owner-recovery-01/environment/bin/python"
+    ],
+    "compiler_invocations": 303,
+    "exit": 0,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true
+  }
+}
