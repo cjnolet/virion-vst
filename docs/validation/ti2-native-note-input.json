@@ -1,0 +1,446 @@
+{
+  "scope": "Native incoming note/special/arpeggiator input and built-in MIDI part-note routing; qualified component composition, not ordinary fallback-free playback",
+  "base_commit": "38ca9244ef453df073b7889cb376f2c9100f340d",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "Makefile": "3c78764f806a3042cabb1c60dcf36207ec0e7b111674097942b6bfb3ecb481c1",
+    "comparison/reference/canonical_arpeggiator_input_check.cpp": "1ab3c1d389f0ba792498951e96e3e8083af7e48290e05252140b87f10e163a9e",
+    "comparison/reference/canonical_midi_note_input_check.cpp": "c3cfdf7f40c5a7a0f56d7966891e2149ad00a2b28faa938a3abc681d7f5d6a39",
+    "comparison/reference/canonical_note_input_check.cpp": "81e2db61f3067343165b814acf5ba57889d20b992c1c11046533b6ec80234814",
+    "comparison/reference/canonical_special_keyboard_check.cpp": "be362eb9a6cffb7d3639e94b1418d9fcfd2d55b0d0f738c9d065f966a5dd14a2",
+    "include/virion/engine.hpp": "1cbf0078e2c1684014abd8bb4a02f8d1891683f97ba33e3307cc645aad9d47f1",
+    "include/virion/ti2_canonical_arpeggiator_input.hpp": "59d09c4fbc738c374f39c02f93ca3e8d38c441723363e429fd2a100a25c49516",
+    "include/virion/ti2_canonical_midi_router.hpp": "80ca83a9f8cf9f06627b8d24ee2fe9befd4dcc0cd393fa4fb7ac1c29e4d6e996",
+    "include/virion/ti2_canonical_note_input.hpp": "4e057200f9c7273cce57a8de4339883b87e1f5dafd9a1a48bb208e9b2ad9cc39",
+    "include/virion/ti2_canonical_special_keyboard.hpp": "b8021ef2c3e32091653e66b6c80619d25934ea6ce79dd69011e362796a7f4b57",
+    "research/check_canonical_arpeggiator_input.py": "565589697e1d5c1a55d02b9947aeaa01c299bb95092f28dd0f14bf46cf8c8bd0",
+    "research/check_canonical_midi_note_input.py": "2c0bde5b06d789a6f38f35b5270f76df934cafd91b8b3897d8aeb5555f4deabc",
+    "research/check_canonical_note_input.py": "081ec3f2429f8fe8c8a8997dbfd8438a4ae2d992179233056d1a161f1334456e",
+    "research/check_canonical_special_keyboard.py": "99631ac356a503f0ce76ef4d744e282577231e416bb4089a499dc733cca4ec59",
+    "tests/ti2_canonical_arpeggiator_input_test.cpp": "ba87d0cc42321524b30d43ca7be79acd51bb6f96d3a9b5fbae459792bc973531",
+    "tests/ti2_canonical_midi_note_input_test.cpp": "a81f3598fade4e4fd916e4594c75198de5670cc2e56b40ea840a2caf160eb060",
+    "tests/ti2_canonical_note_input_test.cpp": "5f622f1c6b84d02f65028adb042b9c38b38154af09e04a3c244450396402a06d",
+    "tests/ti2_canonical_special_keyboard_test.cpp": "e6de6757c2add93a37f914261cc1b8d234cb7508942092593516ad8746497c34"
+  },
+  "reference": [
+    {
+      "private_receipt": "special_keyboard-maintained-input-01-optimized.json",
+      "sha256": "3124577c27e5f6f204193c5124fc7b6a31a2c61881d139e96106d869f1d793a0",
+      "cohort": "special_keyboard",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 1024,
+        "retainedVisits": 3072,
+        "checks": 3221308416,
+        "exponential": 480,
+        "divided": 48,
+        "pitched": 480,
+        "start": 3,
+        "stop": 3,
+        "enable": 3,
+        "disable": 3,
+        "reset": 443,
+        "flags": 396,
+        "maximumWrites": 9,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "scope": "Native special-keyboard CPU bodies; no incoming MIDI or ordinary playback qualification"
+    },
+    {
+      "private_receipt": "special_keyboard-maintained-input-01-sanitized.json",
+      "sha256": "531bc0afd22d43a9bed6fcc0d134be8c4aee72f210a3aac555ec15989565c124",
+      "cohort": "special_keyboard",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 1024,
+        "retainedVisits": 3072,
+        "checks": 3221308416,
+        "exponential": 480,
+        "divided": 48,
+        "pitched": 480,
+        "start": 3,
+        "stop": 3,
+        "enable": 3,
+        "disable": 3,
+        "reset": 443,
+        "flags": 396,
+        "maximumWrites": 9,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "scope": "Native special-keyboard CPU bodies; no incoming MIDI or ordinary playback qualification"
+    },
+    {
+      "private_receipt": "arpeggiator_input-maintained-input-01-optimized.json",
+      "sha256": "52f52d72a49a6cdc667b28c5f2d9a7c3cc2784e09b4f457f12fbd023cb7e0554",
+      "cohort": "arpeggiator_input",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 896,
+        "retainedVisits": 2688,
+        "onsets": 151,
+        "allocations": 182,
+        "initialized": 266,
+        "fullKeys": 76,
+        "firstKeys": 88,
+        "latchMarks": 344,
+        "latchReleases": 530,
+        "heldClears": 65,
+        "compiled": 23,
+        "commandWords": 40,
+        "checks": 2818634152,
+        "maximumWrites": 977,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "scope": "Native arpeggiator key input CPU bodies; PeripheralsNop, no real DMA/timer/IRQ or incoming MIDI qualification"
+    },
+    {
+      "private_receipt": "arpeggiator_input-maintained-input-01-sanitized.json",
+      "sha256": "6a6e9507483dc9b232785ab0ce2bbe226cc0d990c910d7d6fd9427ffab362f20",
+      "cohort": "arpeggiator_input",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 896,
+        "retainedVisits": 2688,
+        "onsets": 151,
+        "allocations": 182,
+        "initialized": 266,
+        "fullKeys": 76,
+        "firstKeys": 88,
+        "latchMarks": 344,
+        "latchReleases": 530,
+        "heldClears": 65,
+        "compiled": 23,
+        "commandWords": 40,
+        "checks": 2818634152,
+        "maximumWrites": 977,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "scope": "Native arpeggiator key input CPU bodies; PeripheralsNop, no real DMA/timer/IRQ or incoming MIDI qualification"
+    },
+    {
+      "private_receipt": "note_input-maintained-input-01-optimized.json",
+      "sha256": "8862d990bfcad8378a25641dc7977576bdc9c80ecc61a6f9d2c28b593ad9a974",
+      "cohort": "note_input",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 1344,
+        "retainedVisits": 4032,
+        "onsets": 353,
+        "allocations": 343,
+        "initialized": 343,
+        "rangeRejected": 137,
+        "specialCalls": 793,
+        "exponential": 102,
+        "retainedTop": 128,
+        "retainedMiddle": 4011,
+        "retainedSingle": 537,
+        "normalAccepted": 174,
+        "normalBlocked": 65,
+        "wrappedAccepted": 76,
+        "wrappedBlocked": 36,
+        "singletonAccepted": 12,
+        "singletonBlocked": 36,
+        "commandWords": 0,
+        "checks": 4227951168,
+        "maximumWrites": 790,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "scope": "Native incoming note/special/arp CPU bodies; PeripheralsNop, no real DMA/timer/IRQ, byte parser or ordinary playback qualification"
+    },
+    {
+      "private_receipt": "note_input-maintained-input-01-sanitized.json",
+      "sha256": "4543565642dd67b673a54c05fed40ef018e97616c1bdab7e25cc9ebd24bd7290",
+      "cohort": "note_input",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 1344,
+        "retainedVisits": 4032,
+        "onsets": 353,
+        "allocations": 343,
+        "initialized": 343,
+        "rangeRejected": 137,
+        "specialCalls": 793,
+        "exponential": 102,
+        "retainedTop": 128,
+        "retainedMiddle": 4011,
+        "retainedSingle": 537,
+        "normalAccepted": 174,
+        "normalBlocked": 65,
+        "wrappedAccepted": 76,
+        "wrappedBlocked": 36,
+        "singletonAccepted": 12,
+        "singletonBlocked": 36,
+        "commandWords": 0,
+        "checks": 4227951168,
+        "maximumWrites": 790,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "scope": "Native incoming note/special/arp CPU bodies; PeripheralsNop, no real DMA/timer/IRQ, byte parser or ordinary playback qualification"
+    },
+    {
+      "private_receipt": "midi_note_input-maintained-input-02-optimized.json",
+      "sha256": "678170607341da6430717b415a9990928a00fed8c4184eb03ed0b52d7fc7120a",
+      "cohort": "midi_note_input",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 512,
+        "retainedVisits": 1536,
+        "noteCalls": 2345,
+        "onsets": 492,
+        "allocations": 492,
+        "initialized": 492,
+        "echoes": 84,
+        "contextKinds": 7,
+        "checks": 1610655468,
+        "maximumWrites": 866,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "scope": "Native MIDI part-note routing with actual caller contexts and C2-state profile; no DMA-active routes, serial/timer/IRQ timing, byte parser or ordinary playback qualification"
+    },
+    {
+      "private_receipt": "midi_note_input-maintained-input-02-sanitized.json",
+      "sha256": "0c3d4838ba9f88ee4ffbcdac6a5e09d43a86e609274a8fa2f1fe900c54c751d1",
+      "cohort": "midi_note_input",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 512,
+        "retainedVisits": 1536,
+        "noteCalls": 2345,
+        "onsets": 492,
+        "allocations": 492,
+        "initialized": 492,
+        "echoes": 84,
+        "contextKinds": 7,
+        "checks": 1610655468,
+        "maximumWrites": 866,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "scope": "Native MIDI part-note routing with actual caller contexts and C2-state profile; no DMA-active routes, serial/timer/IRQ timing, byte parser or ordinary playback qualification"
+    },
+    {
+      "private_receipt": "program_messages-maintained-input-01-optimized.json",
+      "sha256": "cf0cc7148859baf0b33c448db7348b17015b074b32ee8f309f3d5ddfbaf292b5",
+      "cohort": "program_messages",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 832,
+        "retainedVisits": 2496,
+        "routerFrames": 576,
+        "routerMessages": 576,
+        "created": 76,
+        "retargeted": 404,
+        "receivers": 912,
+        "stateMessages": 360,
+        "checks": 2617313088,
+        "maximumWrites": 50,
+        "originalKeyScale": 231,
+        "zeroReceivers": 480,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "scope": "Affected router/controller regression"
+    },
+    {
+      "private_receipt": "program_messages-maintained-input-01-sanitized.json",
+      "sha256": "2a04fab1ea58973b8aaf7077d5fb5f5ce1b693ea38b3589561e8e96e6cb93211",
+      "cohort": "program_messages",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 832,
+        "retainedVisits": 2496,
+        "routerFrames": 576,
+        "routerMessages": 576,
+        "created": 76,
+        "retargeted": 404,
+        "receivers": 912,
+        "stateMessages": 360,
+        "checks": 2617313088,
+        "maximumWrites": 50,
+        "originalKeyScale": 231,
+        "zeroReceivers": 480,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "scope": "Affected router/controller regression"
+    }
+  ],
+  "full_native_gate": {
+    "private_receipt": "combined-full-native-09-note-input.json",
+    "sha256": "d7832dcba427748c4bb9f1679cef52dcc5ea28f6d51a41097756486d7c20c2ad",
+    "fresh_compiler_invocations": 314,
+    "all_tests_passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true
+  },
+  "mpc_native_host": {
+    "private_receipt": "sdk-host-09-note-input.json",
+    "sha256": "7774a9441241e6331fb80b09d63d2b595516f6b491ec306fc1cb9c9d89040279",
+    "result": "19 passed, 0 warnings, 0 failures",
+    "focused_adapter_tests": [
+      "matrix-row-clear-test",
+      "soft-knob-browser-recall-test"
+    ],
+    "all_adapter_checks_passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "resource_hashes_stable": true,
+    "hardware_or_cpu_performance_qualification": false
+  },
+  "legacy_midi_router_abi": {
+    "private_receipt": "midi-router-legacy-input-01-sanitized.json",
+    "sha256": "e7e86426e4af686c45dd1cbe34b9cc0538598e52d63d231a6bb22a4e17d25c1d",
+    "passed": true,
+    "scope": "Original legacy terminal-handler observation-cut fixture, compatibility only; not native terminal-handler qualification",
+    "scratch_removed": true
+  },
+  "processing_allocations": 0,
+  "external_part_note_policy_invocations": 0,
+  "ordinary_canonical_streaming_active": false,
+  "real_onset_dma_irq_lifecycle_qualified": false,
+  "complete_fallback_removal": false,
+  "limits": [
+    "Arpeggiator/input CPU-body fixtures use PeripheralsNop and compare ordered DMA commands; command equality is not real completion or IRQ timing",
+    "MIDI fixture uses real C2 with actual caller-owned control and independently checked SSH/LA; DMA-active routes are rejected by the fixture",
+    "Program-note547DA/5483D and other indirect handlers remain explicit policies",
+    "Full serial byte intake, original parent instruction/peripheral epochs, continuous startup/voice/cache/compiler/output ownership and normal source/effect approximations remain open",
+    "No full-preset sonic, desktop VST3, ARM/device or CPU-performance qualification"
+  ],
+  "retained_attempts": [
+    {
+      "private_receipt": "midi_note_input-maintained-input-01-optimized.json",
+      "sha256": "f4e55536b8409fbc65116097b585fc995225f6269e962aa8242527606ca321f7",
+      "meaning": "Original comparison valid; checker omitted the final Engine contract command, superseded by full02 rerun"
+    },
+    {
+      "private_receipt": "midi_note_input-maintained-input-01-sanitized.json",
+      "sha256": "c44889d9bda20d00bafedd8924ba61dfdaf1a9f5e360b43184eec7a45d903735",
+      "meaning": "Original UBSan comparison valid; native ASan flag present but command omitted, superseded by actual02 native sanitizer execution"
+    },
+    {
+      "private_receipt": "arpeggiator-input-02-contracts-ubsan.json",
+      "sha256": "ec4f4ce079a54507a5ac2d3e987e4d8721b790847a3806fe6bda0e236698099f",
+      "meaning": "Exact original/native state pass, held-clear positive missing"
+    },
+    {
+      "private_receipt": "arpeggiator-input-03-coverage-diagnostic-ubsan.json",
+      "sha256": "5e370d541f6b2a749cefaa6c794aa24ea391ffa0daa592c3b1904311a2219390",
+      "meaning": "Original latch sentinel suppresses held-clear branch; independent all-latched scenes added without dropping original cases"
+    },
+    {
+      "private_receipt": "note-input-01-candidate-ubsan.json",
+      "sha256": "2b89569f9256e70950cbba57721374e603b87c2343006e45d4c948156d896d27",
+      "meaning": "Exact compared state pass, incoming source/range positives missing"
+    },
+    {
+      "private_receipt": "note-input-02-positive-controls-ubsan.json",
+      "sha256": "2305bc9681a6d44e718a52d486f14a5c670287c7e1fc52d19e9b60468044948d",
+      "meaning": "Added independent source/range/retained top cases; later fractional boundary matrix expands maintained cohort"
+    },
+    {
+      "private_receipt": "midi-note-input-01-candidate-ubsan.json",
+      "sha256": "8b1037221fa7af13afc1567b6598d5dfe818732ec77b18bb78a1911bc7839886",
+      "meaning": "Compile-only draft failure, duplicate fixture variable and missing appended optional default corrected"
+    },
+    {
+      "private_receipt": "native-input-contract-y-alias-fix.json",
+      "sha256": "2fecc742d38f52405b09e7ac51f42d9c2818695e9ffa5a8b0e05c2ca9e991d77",
+      "meaning": "Three external-Y words initially addressed in internal-Y vector; fixed X alias and bounds-checked vector access. Original canonical-memory comparisons unaffected"
+    },
+    {
+      "private_receipt": "arpeggiator-input-contracts-01-sanitized.json",
+      "sha256": "569bcb569294f5694ceccd523424e89669ff9985a9825d3a07126a9600da2f46",
+      "meaning": "Superseded invalid-Y vector contract, not passing evidence"
+    },
+    {
+      "private_receipt": "arpeggiator-input-04-held-coverage-ubsan.json",
+      "sha256": "203668d502ec277ad7309526e169a4b7942284fcf684062cc6e2185a770c5ce7",
+      "meaning": "Original comparison valid; native vector contract superseded by alias correction"
+    },
+    {
+      "private_receipt": "note-input-contracts-01-sanitized.json",
+      "sha256": "86156997b502543e68f6ea459316e12c1de4a71227c5371607dd6416b180f9f7",
+      "meaning": "Superseded invalid-Y vector contract, not passing evidence"
+    },
+    {
+      "private_receipt": "note-input-03-range-contracts-ubsan.json",
+      "sha256": "c0b2bbced7749808aed92a1d88c7b37e74190c7bfe20050369265b22e8a0d666",
+      "meaning": "Original comparison valid; native vector contract superseded by alias correction"
+    },
+    {
+      "private_receipt": "midi-note-input-contracts-01-sanitized.json",
+      "sha256": "cb5faf031271cdb33c40a13c39f379f26edadbd4b765e9f7bba40b7e6da04fa3",
+      "meaning": "Retained native ASan BUS from invalid external-Y vector setup"
+    },
+    {
+      "private_receipt": "arpeggiator-input-contracts-02-y-alias-sanitized.json",
+      "sha256": "f0b765e7a5ccfa8a145fe1860262559282998f2916a7659d80c53f869550ad48",
+      "meaning": "Corrected private native literal/sanitizer contracts"
+    },
+    {
+      "private_receipt": "note-input-contracts-02-y-alias-sanitized.json",
+      "sha256": "11169ecc958ec164eebb447f2c151878d5b4a66fb71c9bdef99d37a1d665fff8",
+      "meaning": "Corrected private native literal/sanitizer contracts"
+    },
+    {
+      "private_receipt": "midi-note-input-contracts-02-y-alias-sanitized.json",
+      "sha256": "b1cbe29bb496ed9b1b7dd825311e9b0e592fd34a5a0df7d84328c0b73ee6f7f8",
+      "meaning": "Corrected private native literal/sanitizer contracts"
+    }
+  ],
+  "promotion_cleanup": {
+    "private_receipt": "note-input-promotion-cleanup.json",
+    "sha256": "15c7761de25791a7aa522fd8a981bf37c0e717ae0f57b1278f3cf26fb5288c56",
+    "owned_superseded_sources_removed": 19,
+    "reconstruction_patch_retained_privately": true
+  }
+}

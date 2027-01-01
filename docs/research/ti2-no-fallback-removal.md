@@ -370,3 +370,14 @@ real program/chord return frames and ordered DMA commands. Real DMA/timer/IRQ
 parent timing, incoming MIDI/special-keyboard frontends, ordinary retained
 activation and normal source/effect substitutes remain open. Complete fallback
 removal remains unfulfilled.
+
+
+The [native incoming note and MIDI part routing](ti2-native-note-input.md) now
+composes the actual 53337/53548 frontends, retained top/middle/last release,
+arpeggiator key/hold/latch processing and special-keyboard controls. The MIDI
+router owns the part-note calls internally and carries actual caller frames
+through program fan-out and retained routing. The Engine exposes the same
+caller-owned canonical endpoint. This removes those accepting-policy paths;
+program-note 547DA/5483D and other unbound indirect handlers remain explicit
+policies. Real DMA parent epochs, serial/timer/IRQ scheduling, continuous
+ordinary playback and remaining source/effect substitutes are still open.

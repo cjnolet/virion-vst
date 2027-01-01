@@ -228,5 +228,10 @@
     "The retained prior enabled-matrix case512 is not universally closed by these cohorts.",
     "Complete ordinary MIDI-to-output integration, remaining engine-wide fallbacks, full-preset fidelity, SDK release-host and physical-device qualification remain open.",
     "Changes are isolated; the existing recovery checkout is changing independently and was not overwritten."
-  ]
+  ],
+  "latest_native_note_input_integration": {
+    "validation": "ti2-native-note-input.json",
+    "scope": "Incoming part-note/special/arpeggiator input and built-in MIDI part-note calls",
+    "ordinary_fallback_free_playback": false
+  }
 }
