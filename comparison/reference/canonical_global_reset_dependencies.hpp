@@ -6,16 +6,14 @@
 namespace reset_reference {
 namespace c=virion::ti2::canonical_global_reset;
 namespace v=virion::ti2;
-template<class Read,class Program>struct Terminals {
- const Read*read;const Program*program;unsigned calls=0;
- template<class Forward>bool operator()(unsigned entry,v::midi_router::State&state,const Forward&,c::Journal&writes)noexcept {
-  ++calls;switch(entry){case 0x519ba:case 0x519ce:case 0x519d6:case 0x519d9:return v::canonical_midi_controls::process(v::canonical_midi_controls::Entry(entry),state.registers,*read,*program,writes)==v::canonical_midi_controls::Status::applied;default:return false;}
- }
+struct Terminals {
+ unsigned calls=0;
+ template<class Forward>bool operator()(unsigned,v::midi_router::State&,const Forward&,c::Journal&)noexcept {++calls;return false;}
 };
 template<class Read,class Program>struct Dependencies {
- const Read*read;const Program*program;unsigned callbacks=0,mirrors=0,panics=0,allStops=0;std::optional<c::Word>transmitControl=0x40;
+ const Read*read;const Program*program;unsigned callbacks=0,nativeHandlers=0,mirrors=0,panics=0,allStops=0;std::optional<c::Word>transmitControl=0x40;
  template<class Forward>c::Status operator()(unsigned entry,c::Registers&r,const Forward&,c::Journal&writes)noexcept {
-  if(entry==0x5231d){v::midi_router::State state{r,transmitControl};Terminals<Read,Program> terminals{read,program};const auto status=v::midi_router::process(v::midi_router::Entry::mirror5231D,state,*read,writes,terminals,4096);if(status!=v::midi_router::Status::applied)return status==v::midi_router::Status::capacity?c::Status::capacity:status==v::midi_router::Status::missingWord?c::Status::missingWord:c::Status::unsupportedCall;r=state.registers;transmitControl=state.transmitControl;callbacks+=terminals.calls;++mirrors;return c::Status::applied;}
+  if(entry==0x5231d){v::midi_router::State state{r,transmitControl};Terminals terminals;const auto status=v::midi_router::process(v::midi_router::Entry::mirror5231D,state,*read,*program,writes,terminals,4096);if(status!=v::midi_router::Status::applied)return status==v::midi_router::Status::capacity?c::Status::capacity:status==v::midi_router::Status::missingWord?c::Status::missingWord:c::Status::unsupportedCall;r=state.registers;transmitControl=state.transmitControl;callbacks+=terminals.calls;nativeHandlers+=state.controlCalls+state.programMessageCalls+state.protocolResetCalls;++mirrors;return c::Status::applied;}
   if(entry==0x5362b||entry==0x5360a){
    const auto first=entry==0x5362b?v::canonical_key_reset::Entry::all536E1:v::canonical_key_reset::Entry::allStop5360A;
    if(v::canonical_key_reset::process(first,r,*read,writes)!=v::canonical_key_reset::Status::applied)return c::Status::unsupportedCall;

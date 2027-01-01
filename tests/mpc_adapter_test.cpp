@@ -7812,6 +7812,23 @@ void testSoftKnobBrowserRecall() {
     const float restoredTurn=nativeTurn==.75f?.5f:.75f;
     turn(restoredTurn);
     check(plugin.getNormalised(resonance)==restoredTurn,"the first turn after a full preset uses its restored assignment");
+    // Full preset recall preserves the project's browser filters. Verify that
+    // contract before clearing the prior search for the next recall fixture.
+    write(kUIBrowserOpenIndex,1);
+    check(wait([&]{return plugin.getBool(kUIBrowserOpenIndex) &&
+                         plugin.displayText(kBrowserSearchTextIndex)=="CUT KS" &&
+                         plugin.getInt(kBrowserCountIndex)==1 &&
+                         plugin.getInt(kBrowserRows[0])==cut+1 &&
+                         host.values[size_t(kBrowserRows[0])].load()==plugin.getNormalised(kBrowserRows[0]);}) &&
+          plugin.currentProgram()==bassdrum,
+          "a full preset recall preserves the existing search without changing the active preset");
+    write(kBrowserSearchOpenIndex,1);
+    write(kBrowserSearchCommandIndex,127);
+    write(kBrowserSearchOpenIndex,0);
+    check(wait([&]{return plugin.displayText(kBrowserSearchTextIndex)=="Search presets..." &&
+                         plugin.getInt(kBrowserCountIndex)==plugin.presetCount();}),
+          "the browser keyboard clears the preserved search before the next recall fixture");
+    write(kUIBrowserOpenIndex,0);
     const int airwave=findProgram("Airwave");
     check(airwave>=0,"Airwave is a factory preset with Soft Knob 1 unassigned");
     stage(airwave,"AIRWAVE");

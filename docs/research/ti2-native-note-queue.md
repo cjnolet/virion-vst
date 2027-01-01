@@ -4,7 +4,9 @@
 53CDC dispatch and six packet consumers. Physical notes, program work and
 embedded MIDI compose the maintained native owners. An accepting external
 policy cannot replace those note handlers, including after a native failure.
-Other indirect MIDI handlers remain explicit transactional policies.
+The subsequent [native controller join](ti2-native-midi-controller-routing.md)
+also owns standard controller/program/protocol dispatch. Other indirect MIDI
+handlers retain explicit transactional policies.
 
 ## State and processing
 

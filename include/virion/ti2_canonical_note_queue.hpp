@@ -9,10 +9,11 @@ enum class Entry:unsigned {parent53C6F=0x53c6f,dispatch53CDC=0x53cdc,on53D51=0x5
 struct State {Registers registers{};std::optional<Word>transmitControl{};};
 struct Result {canonical_arpeggiator::Result physical{};canonical_program_note::Result program{};midi_router::State latestMidi{};unsigned packets=0,onPackets=0,offPackets=0,midiPackets=0,clears=0;};
 namespace detail {
-template<class Read,class Calls>struct Machine:canonical_arpeggiator_input::detail::Machine<Read,Journal> {
+struct MissingProgram{};
+template<class Read,class Calls,class ProgramRead=MissingProgram>struct Machine:canonical_arpeggiator_input::detail::Machine<Read,Journal> {
  using Base=canonical_arpeggiator_input::detail::Machine<Read,Journal>;using Base::r;using Base::io;using Base::q;using Base::issue;using Base::good;using Base::get;using Base::put;using Base::at;using Base::step;using Base::px;using Base::word;using Base::bits;using Base::transfer;using Base::wrap;using Base::spend;using Base::within;
- Calls& policies;State&state;Result output{};unsigned descriptorBudget,noteBudget;
- Machine(Registers&r,const Read&read,Journal&w,canonical_arpeggiator_input::detail::Reject&reject,unsigned visits,Calls&calls,State&state,unsigned descriptors,unsigned notes)noexcept:Base{r,read,w,reject,visits},policies(calls),state(state),descriptorBudget(descriptors),noteBudget(notes){}
+ Calls& policies;State&state;Result output{};unsigned descriptorBudget,noteBudget;const ProgramRead*programRead=nullptr;
+ Machine(Registers&r,const Read&read,Journal&w,canonical_arpeggiator_input::detail::Reject&reject,unsigned visits,Calls&calls,State&state,unsigned descriptors,unsigned notes,const ProgramRead*program=nullptr)noexcept:Base{r,read,w,reject,visits},policies(calls),state(state),descriptorBudget(descriptors),noteBudget(notes),programRead(program){}
  Word takeY()noexcept {const auto v=get(Space::y,r.r[0]);step(0,int(word(r.n[0])));return v;}
  template<class S>bool accept(S s)noexcept {if(s==S::applied)return good();issue=s==S::missingWord?Status::missingWord:s==S::capacity?Status::capacity:s==S::invalidAddress?Status::invalidAddress:s==S::unsupportedAddressing?Status::unsupportedAddressing:Status::invalidInput;return false;}
  bool frame(unsigned entry)noexcept {if(!good())return false;const auto s=canonical_frame_service::process(entry,r,io.original,io.writes);using S=canonical_clock::Status;if(s!=S::applied)issue=s==S::missingWord?Status::missingWord:s==S::capacity?Status::capacity:s==S::invalidAddress?Status::invalidAddress:s==S::unsupportedCall?Status::unsupportedCall:Status::invalidInput;return good();}
@@ -36,9 +37,13 @@ template<class Read,class Calls>struct Machine:canonical_arpeggiator_input::deta
   ++output.offPackets;r.r[1]=bits(get(Space::x,0x53c5d));if(!this->select())return false;r.y1=takeY();r.y0=takeY();r.x0=get(Space::x,0x55868);put(Space::x,0x54145,r.x0);put(Space::x,0x53c56,word(r.r[0]));r.a=I(get(Space::x,0x53c5e))*q;
   if(r.a<I(0x100000)*q&&!within(0x53d9a,[&](){return program(canonical_program_note::Entry::body5483F);}))return false;r.a=I(get(Space::x,0x53c5e))*q;if(r.a>=I(0x100000)*q&&!within(0x53da0,[&](){return physical(false);}))return false;r.r[0]=bits(get(Space::x,0x53c56));r.n[0]=0x20;return good();
  }
+ midi_router::Status route(midi_router::State&next)noexcept {
+  if constexpr(std::is_same_v<ProgramRead,MissingProgram>)return midi_router::process(midi_router::Entry::queued52CAD,next,io.original,io.writes,policies,descriptorBudget,this->stackKnown?&this->actualStack:nullptr,this->actualLoopAddress,noteBudget);
+  else {if(!programRead)return midi_router::Status::missingWord;return midi_router::process(midi_router::Entry::queued52CAD,next,io.original,*programRead,io.writes,policies,descriptorBudget,this->stackKnown?&this->actualStack:nullptr,this->actualLoopAddress,noteBudget);}
+ }
  bool midi(bool&stop)noexcept {
   ++output.midiPackets;r.b=I(takeY())*q;const bool message=r.b<0;r.y1=takeY();r.y0=takeY();if(!message){stop=true;return good();}put(Space::x,0x53c56,word(r.r[0]));
-  if(!within(0x53e0f,[&](){midi_router::State next{r,state.transmitControl};const auto s=midi_router::process(midi_router::Entry::queued52CAD,next,io.original,io.writes,policies,descriptorBudget,this->stackKnown?&this->actualStack:nullptr,this->actualLoopAddress,noteBudget);using S=midi_router::Status;if(s!=S::applied){issue=s==S::missingWord?Status::missingWord:s==S::capacity?Status::capacity:s==S::invalidAddress?Status::invalidAddress:s==S::unsupportedAddressing?Status::unsupportedAddressing:s==S::missingContext?Status::missingContext:s==S::budgetExceeded?Status::budgetExceeded:s==S::downstreamRejected?Status::unsupportedCall:Status::invalidInput;return false;}r=next.registers;state.transmitControl=next.transmitControl;output.latestMidi=next;return good();}))return false;
+  if(!within(0x53e0f,[&](){midi_router::State next{r,state.transmitControl};const auto s=route(next);using S=midi_router::Status;if(s!=S::applied){issue=s==S::missingWord?Status::missingWord:s==S::capacity?Status::capacity:s==S::invalidAddress?Status::invalidAddress:s==S::unsupportedAddressing?Status::unsupportedAddressing:s==S::missingContext?Status::missingContext:s==S::budgetExceeded?Status::budgetExceeded:s==S::downstreamRejected?Status::unsupportedCall:Status::invalidInput;return false;}r=next.registers;state.transmitControl=next.transmitControl;output.latestMidi=next;return good();}))return false;
   r.r[0]=bits(get(Space::x,0x53c56));r.n[0]=0x20;return good();
  }
  bool parent(bool&stop)noexcept {
@@ -75,5 +80,10 @@ template<class Read,class Calls>Status process(Entry entry,State&state,const Rea
  if((stack&&!stack->valid())||(la&&*la>0xffffffu)||(state.transmitControl&&!wave_cache::word(*state.transmitControl)))return Status::invalidInput;auto next=state;auto pending=writes;auto policy=calls;
  const auto actualRead=[&](Space s,unsigned at)->std::optional<Word>{if(s==Space::x&&at==0xffffc2)return next.transmitControl;return read(s,at);};
  canonical_arpeggiator_input::detail::Reject reject;detail::Machine<decltype(actualRead),Calls>m{next.registers,actualRead,pending,reject,visits,policy,next,descriptors,notes};if(stack){m.actualStack=*stack;m.stackKnown=true;}m.actualLoopAddress=la;if(!m.valid()||!m.run(entry))return m.outcome();m.output.physical=m.result;state=next;writes=pending;calls=std::move(policy);result=m.output;return Status::applied;
+}
+template<class Read,class ProgramRead,class Calls>Status process(Entry entry,State&state,const Read&read,const ProgramRead&program,Journal&writes,Calls&calls,Result&result,unsigned visits=4096,const ReturnStack*stack=nullptr,std::optional<unsigned>la=std::nullopt,unsigned descriptors=4096,unsigned notes=4096)noexcept {
+ if((stack&&!stack->valid())||(la&&*la>0xffffffu)||(state.transmitControl&&!wave_cache::word(*state.transmitControl)))return Status::invalidInput;auto next=state;auto pending=writes;auto policy=calls;
+ const auto actualRead=[&](Space s,unsigned at)->std::optional<Word>{if(s==Space::x&&at==0xffffc2)return next.transmitControl;return read(s,at);};
+ canonical_arpeggiator_input::detail::Reject reject;detail::Machine<decltype(actualRead),Calls,ProgramRead>m{next.registers,actualRead,pending,reject,visits,policy,next,descriptors,notes,&program};if(stack){m.actualStack=*stack;m.stackKnown=true;}m.actualLoopAddress=la;if(!m.valid()||!m.run(entry))return m.outcome();m.output.physical=m.result;state=next;writes=pending;calls=std::move(policy);result=m.output;return Status::applied;
 }
 }

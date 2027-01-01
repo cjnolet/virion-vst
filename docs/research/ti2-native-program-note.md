@@ -4,8 +4,10 @@
 547E5/5483F work-record bodies. The canonical MIDI router owns both program-note
 targets internally alongside its existing native 53337/53548 part notes. An
 accepting external policy cannot replace these targets, including after failure.
-Other indirect controller/program handlers remain explicit policies. Ordinary
-streaming and complete synthesis/effect fallback removal remain incomplete.
+The subsequent [native controller join](ti2-native-midi-controller-routing.md)
+also owns the standard controller/program/protocol handlers; other indirect
+targets retain explicit policies. Ordinary streaming and complete
+synthesis/effect fallback removal remain incomplete.
 
 ## Processing and ownership
 

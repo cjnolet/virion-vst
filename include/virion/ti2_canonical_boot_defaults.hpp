@@ -4,6 +4,7 @@
 #include "ti2_canonical_control_ingress.hpp"
 #include "ti2_canonical_input_mixer.hpp"
 #include "ti2_canonical_key_scale.hpp"
+#include "ti2_canonical_system_values.hpp"
 #include "ti2_canonical_midi_echo.hpp"
 #include "ti2_canonical_transport.hpp"
 
@@ -221,8 +222,8 @@ template<class Read,class Writes>struct Machine {
   }
   case 0x5359c:
    systemValue(0x5359e);put(Space::x,r.r[1]+0x119,wave_cache::transfer(r.a));r.y0=wave_cache::transfer(r.a);if(!r.a)forwarded(0x535aa,stack);return true;
-  case 0x5197f:case 0x50eec:case 0x50ef0:case 0x52226:case 0x52557:case 0x53210:
-   put(entry==0x52557||entry==0x53210?Space::y:Space::x,entry==0x5197f?0x46ead:entry==0x50eec?0x46d91:entry==0x50ef0?0x46d92:entry==0x52226?0x48298:entry==0x52557?0x482ed:0x53eb2,wave_cache::transfer(r.a));return true;
+  case 0x5197f:case 0x50eec:case 0x50ef0:case 0x52226:case 0x52557:case 0x53210:{
+   const auto applied=canonical_system_values::process(canonical_system_values::Entry(entry),r,read,writes);if(applied!=canonical_clock::Status::applied){issue=convert(applied);return false;}return true;}
   case 0x519b2:put(Space::x,r.r[2],wave_cache::transfer(r.a));return true;
   case 0x50eef:case 0x5f157:return true; // Authenticated literal RTS bodies.
   case 0x52fb3:

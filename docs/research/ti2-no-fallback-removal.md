@@ -401,3 +401,13 @@ Original retained-memory comparisons and maintained Engine contracts qualify
 this callable composition. The older frame-service/global traversal, full serial
 intake, real DMA/IRQ instruction epochs and ordinary source/effect substitutions
 still need their final runtime joins. The engine is not fallback-free.
+
+The [native MIDI controller routing](ti2-native-midi-controller-routing.md)
+additionally binds the actual controller/alternate/pressure/bend frontends,
+matching-program messages and 19B protocol reset inside the canonical router
+and retained queue. These targets no longer dispatch to an external accepting
+policy. Their Engine overloads take the separate original P view explicitly;
+the six literal system-value receivers also share one native owner with cold
+defaults. Unknown indirect targets, complete incoming-byte and peripheral
+epochs, ordinary retained playback and the remaining normal source/effect
+substitutes remain open. This is not complete fallback removal.

@@ -22,14 +22,7 @@ struct Calls {
   if(entry!=0x519b2)return c::Status::unsupportedCall;const auto status=v::canonical_frame_service::process(entry,r,read,writes);return status==v::canonical_frame_service::Status::applied?c::Status::applied:status==v::canonical_frame_service::Status::capacity?c::Status::capacity:status==v::canonical_frame_service::Status::missingWord?c::Status::missingWord:c::Status::invalidInput;
  }
 };
-template<class Read,class Program>struct RouterCalls {
- const Read*read;const Program*program;Calls receiver{};c::Result result{};unsigned messages=0;
- template<class Forward>bool operator()(unsigned entry,v::midi_router::State&state,const Forward&,c::Journal&writes)noexcept {
-  if(entry!=0x54ff0&&entry!=0x55991)return false;c::Result next;
-  if(c::process(c::Entry(entry),state.registers,*read,*program,writes,receiver,next)!=c::Status::applied)return false;
-  result.receivers+=next.receivers;result.created+=next.created;result.retargeted+=next.retargeted;result.controllerState+=next.controllerState;++messages;return true;
- }
-};
+struct RouterProbe {unsigned* observed=nullptr;template<class Forward>bool operator()(unsigned,v::midi_router::State&,const Forward&,c::Journal&)noexcept {++*observed;return true;}};
 static_assert(!g_useJIT,"Matching interpreter reference required");
 int main(int argc,char** argv){try {
     if(argc!=2)return 2;
@@ -92,7 +85,7 @@ int main(int argc,char** argv){try {
         c::Registers initial;initial.m.fill(0xffffff);for(unsigned i=0;i<8;++i){initial.r[i]=random()&0xffffffu;initial.n[i]=random()&0xffffffu;}
         initial.r[1]=loaded?0x1f38:program;initial.x0=word();initial.x1=word();initial.y0=word();initial.y1=int(parameter);initial.a=123;initial.b=-456;Calls calls;
         const auto read=[&](c::Space area,unsigned at){return native.read(area,at);};const auto code=[&](unsigned at){return native.read(cm::Area::p,at);};
-        RouterCalls<decltype(read),decltype(code)> route{&read,&code};
+        unsigned externalInvocations=0;RouterProbe route{&externalInvocations};
         for(unsigned tick=0;tick<3;++tick){
             initial.r[1]=loaded?0x1f38:program;initial.y1=int(parameter);
             if(scene>=384&&scene<576){initial.b=c::I(-0x500000+int(scene%4)*0x10000)*0x1000000;initial.y1=*native.read(cm::Area::x,0x54ec5);initial.y0=int((scene*37)%128)*0x10000;}
@@ -104,7 +97,7 @@ int main(int argc,char** argv){try {
             unsigned steps=0;while(unsigned(dsp.getPC().var)!=0x1ef2&&steps++<100000){for(unsigned i=0;i<entries.size();++i)positives[i]+=unsigned(dsp.getPC().var)==unsigned(entries[i]);originalKeyScale+=unsigned(dsp.getPC().var)==0x53319;dsp.execInterpreter();}if(unsigned(dsp.getPC().var)!=0x1ef2)throw std::runtime_error("original watchdog");
             auto result=initial;writes->clear();c::ReturnStack stack;stack.size=1;stack.top[0]=0x1ef2;c::Result output;
             auto status=c::Status::applied;
-            if(scene>=384&&scene<576){v::midi_router::State state{result,0x40};const auto beforeMessages=route.messages;route.result={};const auto routed=v::midi_router::process(v::midi_router::Entry::mirror5231D,state,read,*writes,route,4096);if(routed!=v::midi_router::Status::applied){std::cerr<<"router scene="<<scene<<" tick="<<tick<<" status="<<unsigned(routed)<<'\n';return 1;}result=state.registers;output=route.result;routerMessages+=route.messages-beforeMessages;++routerFrames;}
+            if(scene>=384&&scene<576){v::midi_router::State state{result,0x40};const auto routed=v::midi_router::process(v::midi_router::Entry::mirror5231D,state,read,code,*writes,route,4096,&stack,0x12345);if(routed!=v::midi_router::Status::applied){std::cerr<<"router scene="<<scene<<" tick="<<tick<<" status="<<unsigned(routed)<<'\n';return 1;}result=state.registers;if(externalInvocations)throw std::runtime_error("native controller escaped to accepting policy");output=state.programMessage;routerMessages+=state.programMessageCalls;++routerFrames;}
             else status=c::process(entry,result,read,code,*writes,calls,output,&stack,0x12345);
             if(status!=c::Status::applied){std::cerr<<"native scene="<<scene<<" tick="<<tick<<" status="<<unsigned(status)<<'\n';return 1;}
             maximumWrites=std::max(maximumWrites,unsigned(writes->size()));created+=output.created;retargeted+=output.retargeted;receivers+=output.receivers;stateMessages+=output.controllerState;if(scene>=576)zeroReceivers+=output.receivers;
