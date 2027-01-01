@@ -5665,6 +5665,9 @@ void testLegacyClassicControls() {
         check(modeOf(plugin->audiblePatch(),osc)==Waveform::classic,"reselecting the current Classic type activates its actual engine");
         check(std::abs(plugin->get(kClassicUIShapeParameters[osc])-shape)<1e-4,"explicit Classic selection preserves the old audible Shape endpoint");
     }
+    auto hyperTables=std::make_unique<ti2::OscillatorTables>();
+    std::ifstream hyperInput(mpc::contentPath("ti2-oscillators.tables"),std::ios::binary);
+    const bool hasHyperTables=hyperInput && ti2::loadOscillatorTables(hyperInput,*hyperTables);
     for(size_t osc=0;osc<3;++osc) {
         load(3);plugin->set(kClassicDualParameters[osc],.5f/63);plugin->process(ctx);
         check(modeOf(plugin->audiblePatch(),osc)==Waveform::classic && plugin->audiblePatch().classicWaveIds[osc]==0 && std::abs(plugin->audiblePatch().classicWaveBlends[osc]-.5)<1e-5,"first Wave Type edit keeps its requested continuous selection when promoting legacy Triangle");
@@ -5672,8 +5675,19 @@ void testLegacyClassicControls() {
         check(modeOf(plugin->audiblePatch(),osc)==Waveform::classic && std::abs((osc==1?plugin->audiblePatch().pulseWidth2:plugin->audiblePatch().pulseWidth)-.25)<1e-6,"first Pulse Width edit promotes the audible legacy pulse");
         load(1);
         const std::array<const char*,3> hyperIds{{"hyper0.enabled","hyper1.enabled","hyper2.enabled"}};
-        plugin->set(indexOf(*plugin,hyperIds[osc]),1);plugin->process(ctx);
-        check(plugin->audiblePatch().ti2HyperSaw[osc],"retained HyperSaw remains enabled before Classic selection");
+        const auto beforeHyper=plugin->audiblePatch();
+        auto requestedHyper=beforeHyper;requestedHyper.ti2HyperSaw[osc]=true;
+        const bool supportsHyper=Engine::supportsTI2HyperSawResources(requestedHyper,
+            hasHyperTables?hyperTables.get():nullptr);
+        const int hyperParameter=indexOf(*plugin,hyperIds[osc]);
+        plugin->set(hyperParameter,1);plugin->process(ctx);
+        check(plugin->getBool(hyperParameter),"HyperSaw authoring survives resource admission");
+        check(plugin->ready()==supportsHyper,"HyperSaw selection follows actual native resource admission");
+        if(supportsHyper)
+            check(plugin->audiblePatch().ti2HyperSaw[osc],"admitted HyperSaw remains enabled before Classic selection");
+        else
+            check(samePatch(beforeHyper,plugin->audiblePatch()),
+                  "unavailable HyperSaw retains the prior audible patch without admitting a substitute");
         plugin->set(kSourceTypeParameters[osc],0);plugin->process(ctx);
         check(modeOf(plugin->audiblePatch(),osc)==Waveform::classic && !plugin->audiblePatch().ti2HyperSaw[osc],"explicit Classic selection disables only the selected HyperSaw source");
     }

@@ -300,3 +300,11 @@ including2,090 restored parameters and byte-identical re-saved state. Existing
 compiled inputs remain unchanged; the subsequently added selected-timing owner
 has separate optimized/sanitizer original and contract checks. No desktop,
 ARM/device, complete TI2 parity or coordinated CPU claim follows from these gates.
+
+The [post-public UI merge validation](../validation/ti2-native-runtime-owner-public-ui-merge.json)
+preserves73cfd8ce and passes the refreshed packaged SDK host, four adapter suites
+and47 native-skin tests. A stale legacy HyperSaw assertion now checks the actual
+strict native-resource admission, retained authored intent and atomic rejection;
+it still requires audible HyperSaw whenever the resources support it and checks
+subsequent Classic recovery. Production admission/DSP was not weakened. Invalid
+fixtures and the genuine pre-correction assertion remain retained separately.
