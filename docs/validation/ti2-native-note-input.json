@@ -323,18 +323,48 @@
     "build_link_removed": true
   },
   "mpc_native_host": {
-    "private_receipt": "sdk-host-09-note-input.json",
-    "sha256": "7774a9441241e6331fb80b09d63d2b595516f6b491ec306fc1cb9c9d89040279",
+    "private_receipt": "sdk-host-14-note-input-init-osc3-replay.json",
+    "sha256": "b78ced1e9d805e9e64a5c8a2ffdbdc4e324c14324104d21e598bf64c3659bbad",
     "result": "19 passed, 0 warnings, 0 failures",
     "focused_adapter_tests": [
-      "matrix-row-clear-test",
-      "soft-knob-browser-recall-test"
+      "adapter-init-osc3",
+      "adapter-matrix",
+      "adapter-factory",
+      "adapter-preset-header",
+      "adapter-factory-xpl",
+      "adapter-browser",
+      "preset_browser-run",
+      "preset_library_order-run",
+      "mpc_user_patches-run"
     ],
     "all_adapter_checks_passed": true,
     "source_stable": true,
     "scratch_removed": true,
     "resource_hashes_stable": true,
-    "hardware_or_cpu_performance_qualification": false
+    "full_fixture_resource_hashes_stable": true,
+    "profile_scope": {
+      "compact": [
+        "adapter-matrix",
+        "adapter-browser",
+        "adapter-factory",
+        "sdk-build",
+        "host-dump",
+        "host-test"
+      ],
+      "full_parameters": [
+        "adapter-preset-header",
+        "preset_browser-run",
+        "preset_library_order-run"
+      ],
+      "file_catalogue": [
+        "adapter-factory-xpl"
+      ],
+      "reason": "Direct legacy row taps outside the browser are valid only without compact shared handles; compact browser-recall uses actual open/stage/confirm flow",
+      "retained_setup_failure": "sdk-host-10-note-input-main3815817c.json",
+      "retained_readonly_diagnostic": "note-input-main381-preset-header-diagnostic.json"
+    },
+    "hardware_or_cpu_performance_qualification": false,
+    "retained_live_display_limitation": "Same source/resources/seed run13 reports two asynchronous visual display mismatches; replay14 passes19. Neither assertions nor thresholds nor seed changed; no deterministic host-state qualification for live displays."
   },
   "legacy_midi_router_abi": {
     "private_receipt": "midi-router-legacy-input-01-sanitized.json",
@@ -435,6 +465,36 @@
       "private_receipt": "midi-note-input-contracts-02-y-alias-sanitized.json",
       "sha256": "b1cbe29bb496ed9b1b7dd825311e9b0e592fd34a5a0df7d84328c0b73ee6f7f8",
       "meaning": "Corrected private native literal/sanitizer contracts"
+    },
+    {
+      "private_receipt": "sdk-host-13-note-input-init-osc3-readout.json",
+      "sha256": "931a76b20bd9530fe0ebca65a6aa47c2e8dddad299c7c8cf8a0fea888febac83",
+      "meaning": "OSC3 regression and all adapter checks pass; re-saved chunk byte-identical. Strict host reports18 passed,0 warnings,3 failures from two asynchronous visual displays (Active Global Effects7->8 and wave2 endpoint0.5->0). Identical-source/resource/seed replay14 passes19; transient display timing remains a limitation, not silently excluded"
+    },
+    {
+      "private_receipt": "sdk-host-12-note-input-main3815817c-profiles.json",
+      "sha256": "9aac8c18158018dfcce9ea5ff1a07e3133266615530a4375f61c00e4d0ca65c2",
+      "meaning": "Correct native/full/XPL profiles pass. Actual SDK host fails Init stale legacy OSC3 readout/shared handles on state recall (17 passed, one warning, six failures). Fixed readout/mirror coherence without changing audible routing; full rerun retained"
+    },
+    {
+      "private_receipt": "init-legacy-osc3-state-01-baseline.json",
+      "sha256": "dca878ed1710b746425501f4c5a6797f2c32e2d8fb25109d9c1e971cd756c58e",
+      "meaning": "Focused baseline independently reproduces route0/mode0/level75 after level activation, zero allocations. Regression added before the readout correction"
+    },
+    {
+      "private_receipt": "sdk-host-10-note-input-main3815817c.json",
+      "sha256": "7d47823fbda3909d52d3119ac14ba4ba66b0367decf470d89dd8a91584a79b11",
+      "meaning": "Incorrect test profile: legacy direct-row fixture invoked compact shared controls outside the browser; tap correctly rejected. Not a metadata or DSP failure"
+    },
+    {
+      "private_receipt": "sdk-host-11-note-input-main3815817c-profiles.json",
+      "sha256": "3203fcc7e8fb895bd0551be50b3e51287c6723552c7cfbca30932b7679600a08",
+      "meaning": "Full-parameter native-header check passes; file-catalogue fixture lacks its required XPL marker. Corrected using the maintained build script recipe, no assertion/product change"
+    },
+    {
+      "private_receipt": "note-input-main381-preset-header-diagnostic.json",
+      "sha256": "709d954a3710f58fdb3bd2f123a624e18c76fe4fe607e65335113ca8fc568cc3",
+      "meaning": "Readonly witness confirms requested132/committed256 Init; compact guard requires an open browser. Production code and assertions unchanged. Correct fixture/profile cohorts rerun"
     }
   ],
   "promotion_cleanup": {
@@ -442,5 +502,63 @@
     "sha256": "15c7761de25791a7aa522fd8a981bf37c0e717ae0f57b1278f3cf26fb5288c56",
     "owned_superseded_sources_removed": 19,
     "reconstruction_patch_retained_privately": true
+  },
+  "preceding_mpc_native_host": {
+    "private_receipt": "sdk-host-09-note-input.json",
+    "sha256": "7774a9441241e6331fb80b09d63d2b595516f6b491ec306fc1cb9c9d89040279",
+    "result": "19 passed, 0 warnings, 0 failures",
+    "focused_adapter_tests": [
+      "matrix-row-clear-test",
+      "soft-knob-browser-recall-test"
+    ],
+    "all_adapter_checks_passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "resource_hashes_stable": true,
+    "hardware_or_cpu_performance_qualification": false
+  },
+  "post_main_integration": {
+    "main_commit": "3815817ce8c6b8227d566cef9629469a804b70f9",
+    "implementation_commit": "69f690c6",
+    "upstream_changed_paths": [
+      "docs/build.md",
+      "docs/user-guide.md",
+      "mpc/Virion/README.md",
+      "mpc/Virion/src/PresetLibrary.hpp",
+      "mpc/Virion/src/PresetSearch.hpp",
+      "mpc/Virion/src/Virion.cpp",
+      "scripts/build_mpc.py",
+      "tests/mpc_adapter_test.cpp",
+      "tests/mpc_user_patches_test.cpp",
+      "tests/preset_browser_test.cpp",
+      "tests/preset_library_order_test.cpp"
+    ],
+    "shared_dsp_headers_changed": false,
+    "full_native_gate_precedes_upstream_ui_merge": true,
+    "affected_wrapper_and_adapter_checks_repeated": true,
+    "source_sha256": {
+      "docs/build.md": "126f7733bd2b2ba2ef52ab0550c840518199cc031e2e58eb919a3b6bbaf3bad3",
+      "docs/user-guide.md": "698b581bf1c2a1483d2a78dbf485f79c7ca275f6be8d52e91264fa2de8f8c740",
+      "mpc/Virion/README.md": "7a73059ab10a682e8df32b5e251b2d67bb615c0bd15fba3d3135ec01266a8473",
+      "mpc/Virion/src/PresetLibrary.hpp": "7e1d44c9260271a3c67679198a0b63ebf23e58baec59dd28c3ebd5b03c39ea7c",
+      "mpc/Virion/src/PresetSearch.hpp": "5d06a974ba2e685a82050451883a07f3bce8c5e4cb5438622665dde0b41a06b7",
+      "mpc/Virion/src/Virion.cpp": "1cf012a0e097c65930c7a5933bce25fe333b82d6b24445ecdcfb8686abc26d92",
+      "scripts/build_mpc.py": "a1af7870744a3155ee0ded37976c18102ef0305e9fd89cb0f278b4029f506010",
+      "tests/mpc_adapter_test.cpp": "377fbe248b95618af07562c4dcc277f40b4b35ccd567fcda07e44fd33a2eaa45",
+      "tests/mpc_user_patches_test.cpp": "4b6088aac59ebbb4c974c17bbd2411aff510ae05f542ecea1da07851383486d6",
+      "tests/preset_browser_test.cpp": "952fe6b30c18802928daf0c0f0492fad5c5ea292e205e1df037bd7a97d1ebd2e",
+      "tests/preset_library_order_test.cpp": "c9721307b852715d41fa7568103732f10e351ec644c5fcff750fb4e2a075a852"
+    },
+    "legacy_osc3_readout_fix": {
+      "baseline_receipt": "init-legacy-osc3-state-01-baseline.json",
+      "baseline_sha256": "dca878ed1710b746425501f4c5a6797f2c32e2d8fb25109d9c1e971cd756c58e",
+      "regression": "--init-legacy-osc3-state-test",
+      "profile": "compact",
+      "passed": true,
+      "processing_allocations": 0,
+      "routing_preserved": true,
+      "native_patch_recall_preserved": true,
+      "scope": "Derived legacy readout/shared handle update, including larger/silent level changes; explicit mode selections remain unchanged"
+    }
   }
 }

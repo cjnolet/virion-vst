@@ -1262,6 +1262,24 @@ public:
                 }
             }
             const auto patch=makePatch(snapshot_);
+            if(patch.oscillator3Routing==virion::Oscillator3Routing::legacy) {
+                const int mode=oscillator3ModeForPatch(patch);
+                if(getInt(kOscillator3ModeIndex)!=mode) {
+                    // A legacy level or modulation edit can activate OSC3.
+                    // Update its readout without making a new routing gesture.
+                    writeChoiceUI(kOscillator3ModeIndex,float(mode));
+                    snapshot_[kOscillator3ModeIndex]=float(mode);
+                    normalized_[kOscillator3ModeIndex]=getNormalised(kOscillator3ModeIndex);
+                    const auto generation=uiBindingGeneration_.load(std::memory_order_acquire);
+                    const auto& visible=kUIPageQLinkTargets[size_t(uiPage())];
+                    for(size_t slot=0;slot<kSharedKnobs.size();++slot) {
+                        const auto& binding=kSharedKnobs[slot];
+                        if(binding.selector!=kOscillator3ModeIndex)continue;
+                        const bool notify=!nativeTabs_ || std::find(visible.begin(),visible.end(),binding.knob)!=visible.end();
+                        syncSharedKnob(slot,generation,notify);
+                    }
+                }
+            }
             for(const int index:{kTI2AmplitudeIndex,kTI2FilterEnvelopeIndex,kTI2AmplitudeVelocityIndex})if(snapshot_[size_t(index)]<.5f) {
                 publishParameter(index,1.f);
                 snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);

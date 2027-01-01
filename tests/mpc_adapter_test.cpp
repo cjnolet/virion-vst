@@ -3263,6 +3263,54 @@ void testPresetNotificationCoalescing() {
           "the picker close and command reset reach the host");
 }
 
+void testInitLegacyOscillator3State() {
+    auto* effect=createVirionEffect(nullptr);
+    check(effect,"Init OSC3 state probe opens the actual adapter");
+    auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
+    check(plugin.presetName(plugin.currentProgram())=="Init" &&
+          plugin.getInt(kOscillator3RoutingIndex)==0 && plugin.getInt(kOscillator3ModeIndex)==0,
+          "Init starts with a silent legacy OSC3 and an Off readout");
+    plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    const auto process=[&] {mpc::detail::processReplacing(effect,nullptr,outputs,32);};
+    const int level=indexOf(plugin,"oscillator3Level"),mode=plugin.hostParameter(kOscillator3ModeIndex);
+    check(plugin.hostParameter(level)>=0 && mode>=0,"OSC3 level and mode have real host handles");
+    effect->setParameter(effect,plugin.hostParameter(level),.75f);
+    allocation_probe::allocations=0;allocation_probe::trackAllocations=true;process();allocation_probe::trackAllocations=false;
+    std::cout<<"Init OSC3 witness: route="<<plugin.getInt(kOscillator3RoutingIndex)<<" mode="<<plugin.getInt(kOscillator3ModeIndex)<<" level="<<plugin.get(level)<<" allocations="<<allocation_probe::allocations<<'\n';
+    check(!allocation_probe::allocations && plugin.getInt(kOscillator3RoutingIndex)==0 &&
+          plugin.getInt(kOscillator3ModeIndex)==2,
+          "a legacy level edit updates Classic readout without changing routing or allocating");
+    const auto audible=plugin.audiblePatch();
+    check(audible.oscillator3Routing==virion::Oscillator3Routing::legacy && audible.oscillator3Level==.75,
+          "the legacy sound keeps its original route and authored level");
+    std::vector<std::pair<int,float>> mirrors;
+    for(const auto& binding:kSharedKnobs)if(binding.selector==kOscillator3ModeIndex)
+        for(const int index:{binding.knob,binding.caption,binding.readout})if(index>=0 && plugin.hostParameter(index)>=0)
+            mirrors.push_back({index,effect->getParameter(effect,plugin.hostParameter(index))});
+    void* bytes=nullptr;const auto size=effect->dispatcher(effect,effGetChunk,0,0,&bytes,0);
+    check(size>0 && bytes,"legacy OSC3 readouts save in a real project chunk");
+    const auto* first=static_cast<const uint8_t*>(bytes);const std::vector<uint8_t> saved(first,first+size);
+    effect->setParameter(effect,mode,.5f);effect->setParameter(effect,plugin.hostParameter(level),0);process();
+    check(effect->dispatcher(effect,effSetChunk,0,VstIntPtr(saved.size()),const_cast<uint8_t*>(saved.data()),0)==1,
+          "the changed oscillator reloads the saved Init project");process();
+    check(plugin.getInt(kOscillator3RoutingIndex)==0 && plugin.getInt(kOscillator3ModeIndex)==2 &&
+          virion::samePatch(plugin.audiblePatch(),audible),"project recall preserves the effective mode and exact native patch");
+    for(const auto& entry:mirrors)check(effect->getParameter(effect,plugin.hostParameter(entry.first))==entry.second,
+          "every OSC3 shared handle retains its saved value");
+    effect->setParameter(effect,plugin.hostParameter(level),0);process();
+    check(plugin.getInt(kOscillator3RoutingIndex)==0 && plugin.getInt(kOscillator3ModeIndex)==0,
+          "returning the legacy level to zero restores the Off readout");
+    for(int selection=0;selection<3;++selection) {
+        effect->setParameter(effect,mode,float((selection+1)%3)/2);effect->setParameter(effect,mode,float(selection)/2);
+        effect->setParameter(effect,plugin.hostParameter(level),selection&1?0.f:1.f);process();
+        check(plugin.getInt(kOscillator3RoutingIndex)==selection+1 && plugin.getInt(kOscillator3ModeIndex)==selection,
+              "level edits preserve each explicit Off, Slave and Classic selection");
+    }
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+    std::cout<<"PASS: Init legacy OSC3 level/readout/shared-handle recall, native route preservation, zero allocation and explicit-mode null controls\n";
+}
+
 void testNativePresetHeaderRefresh() {
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(true);
@@ -9021,6 +9069,7 @@ int main(int argc,char** argv) {
     }
     if(argc==2 && std::string(argv[1])=="--factory-arp-test"){testFactoryArpRestore(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--factory-xpl-test"){testFactoryPresetFiles();testFactoryPresetApply(true);testNativePresetHeaderRefresh();return 0;}
+    if(argc==2 && std::string(argv[1])=="--init-legacy-osc3-state-test"){testInitLegacyOscillator3State();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-preset-header-test"){testNativePresetHeaderRefresh();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-parameter-alias-test"){testNativeParameterAliases();return 0;}
     if(argc==2 && std::string(argv[1])=="--soft-knob-settings-test"){testSoftKnobSettings();return 0;}

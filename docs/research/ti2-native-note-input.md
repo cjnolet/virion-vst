@@ -134,3 +134,22 @@ Engine contracts were rerun successfully; the earlier receipts are retained
 as superseded contract evidence. Nineteen superseded private prototype and
 contract sources are removed after retaining hashes and a reconstruction
 patch; maintained implementations and active follow-on candidates remain.
+
+
+After integrating main's `3815817c` Init-startup/deferred-display change, all
+affected preset-order, browser, user-patch, header and factory adapter checks
+and the actual SDK native host gate were repeated successfully. The 314-target
+full native gate precedes that UI merge; shared DSP headers did not change. A stale legacy OSC3 readout from Init was
+then independently reproduced and corrected by updating derived readouts/shared
+handles when backing level/modulation activates OSC3. The native route remains
+legacy. The focused regression checks native patch recall, zero allocations
+and explicit Off/Slave/Classic null controls; the same-source/resource/seed SDK replay passes 19 checks. The preceding run
+retains two asynchronous visual display mismatches (Active Global Effects and
+the wave2 endpoint), despite a byte-identical re-saved chunk. No comparisons,
+thresholds, exclusions or seeds were changed. Live-display timing remains a
+qualification limit; a passing replay does not erase that failure.
+The compact host and browser-recall tests use actual open/stage/confirm input.
+The legacy direct-row/header fixture runs under its full-parameter profile:
+compact shared row handles correctly reject taps outside the browser. The
+initial wrong-profile failure and its read-only diagnostic are retained; no
+production behavior or assertion was changed to make that fixture pass.
