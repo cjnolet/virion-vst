@@ -108,6 +108,16 @@ inline double response(virion::FilterMode mode,double cutoff,double q,double fre
 inline int waveformSource(const virion::Patch& patch,int oscillator) {
     return oscillator==2 && patch.oscillator3Routing==virion::Oscillator3Routing::slave ? 1 : oscillator;
 }
+inline double classicSpectrum(unsigned identity,double phase,const virion::ClassicWaveLibrary& classics,
+                              const virion::ti2::OscillatorTables* recovered) {
+    using namespace virion;
+    if(recovered && recovered->hasClassic)
+        return ti2::classicSpectralSample(*recovered,identity,ti2::oscillatorPhaseWord(phase))/8388608.0;
+    if(identity==0)return Oscillator::raw(Waveform::sine,phase,.5);
+    if(identity==1)return Oscillator::raw(Waveform::triangle,phase+.75,.5);
+    const auto& table=classics.tables[identity];
+    return table.ready()?table.sample(phase,1e-6,0):0.;
+}
 inline double wave(const virion::Patch& patch,int oscillator,double phase,
                    const virion::WavetableLibrary& tables,const virion::ClassicWaveLibrary& classics,
                    const virion::ti2::OscillatorTables* recovered=nullptr) {
@@ -123,12 +133,7 @@ inline double wave(const virion::Patch& patch,int oscillator,double phase,
     }
     if(kind==Waveform::classic) {
         const auto id=patch.classicWaveIds[size_t(oscillator)];
-        const auto read=[&](unsigned identity) {
-            if(recovered&&recovered->hasClassic)return ti2::classicSpectralSample(*recovered,identity,ti2::oscillatorPhaseWord(phase))/8388608.0;
-            if(identity==0)return Oscillator::raw(Waveform::sine,phase,width);
-            if(identity==1)return Oscillator::raw(Waveform::triangle,phase+.75,width);
-            const auto& table=classics.tables[identity];return table.ready()?table.sample(phase,increment,0):0.0;
-        };
+        const auto read=[&](unsigned identity){return classicSpectrum(identity,phase,classics,recovered);};
         const double a=read(id),blend=patch.classicWaveBlends[size_t(oscillator)];
         const double spectral=blend==0?a:a+blend*(read(std::min(unsigned(id)+1,63u))-a);
         const double shape=patch.classicShapes[size_t(oscillator)];

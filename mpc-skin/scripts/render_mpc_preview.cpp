@@ -33,7 +33,72 @@ static int emitDenseTableSamples(unsigned slices) {
     return 0;
 }
 
+static int emitStoredWavePlots(const char* path) {
+    using namespace virion_native_graph;
+    using virion::Waveform;
+    auto plugin=std::make_unique<Virion>(false);
+    const auto* oscillators=plugin->previewOscillatorTables();
+    const bool hyper=oscillators && oscillators->hasSubMix && oscillators->hasPitchWarp;
+    std::ofstream output(path,std::ios::binary);
+    output.write(StoredWavePlots::magic,sizeof(StoredWavePlots::magic));
+    const auto word=[&](uint16_t value) {
+        const unsigned char little[]{static_cast<unsigned char>(value),static_cast<unsigned char>(value>>8)};
+        output.write(reinterpret_cast<const char*>(little),sizeof(little));
+    };
+    word(oscillators && oscillators->hasClassic);
+    word(hyper);
+    for(unsigned id=0;id<StoredWavePlots::tableCount;++id) {
+        const auto source=plugin->previewTableReference(id);
+        word(uint16_t(source.frames() | (source.decoded?512u:0u)));
+    }
+    for(unsigned id=0;id<StoredWavePlots::classicCount+2;++id) {
+        for(unsigned point=0;point<StoredWavePlots::phases;++point) {
+            const double phase=double(point)/StoredWavePlots::phases;
+            const auto value=id<StoredWavePlots::classicCount?plugin->previewClassicSpectrum(id,phase):
+                virion::Oscillator::raw(id==StoredWavePlots::classicCount?Waveform::sine:Waveform::triangle,phase,.5);
+            word(StoredWavePlots::encode(value));
+        }
+    }
+    if(hyper) {
+        const auto raw=[](unsigned index){return std::min(index*StoredWavePlots::hyperStep,127u);};
+        std::array<float,virion_visual::wavePoints+1> samples{};
+        for(unsigned density=0;density<StoredWavePlots::hyperSize;++density)
+            for(unsigned spread=0;spread<StoredWavePlots::hyperSize;++spread)
+                for(unsigned sync=0;sync<StoredWavePlots::hyperSize;++sync) {
+                    hyperSawScope(samples.data(),*oscillators,raw(density),raw(spread),raw(sync));
+                    for(float sample:samples)word(uint16_t(virion_visual::quantize(sample,levels)));
+                }
+    }
+    for(unsigned id=0;id<StoredWavePlots::tableCount;++id) {
+        const auto source=plugin->previewTableReference(id);
+        const unsigned count=unsigned(source.frames());
+        const unsigned phases=count==1?StoredWavePlots::pwmPhases:StoredWavePlots::phases;
+        for(unsigned frame=0;frame<count;++frame) {
+            for(unsigned point=0;point<phases;++point) {
+                const double phase=double(point)/phases;
+                double value;
+                if(source.decoded) {
+                    const auto& table=source.decoded->waves[id];
+                    auto controls=virion::ti2::waveControls(table,17,0,0);
+                    // Store each frame on its own. Position supplies the blend at display time.
+                    controls.blend=0;
+                    controls.center+=frame*table.stride;
+                    value=virion::ti2::waveSample(table,virion::ti2::oscillatorPhaseWord(phase),controls)/8388608.;
+                } else {
+                    const double position=count==1?0.:double(frame)/(count-1);
+                    value=source.sample(virion::Patch{},0,phase,position,true);
+                }
+                word(StoredWavePlots::encode(value));
+            }
+        }
+    }
+    output.close();
+    if(!output){std::cerr<<"Could not write oscillator plot samples\n";return 7;}
+    return 0;
+}
+
 int main(int argc,const char* argv[]) {
+    if(argc==3 && std::string_view(argv[1])=="--stored-wave-plots")return emitStoredWavePlots(argv[2]);
     if(argc>=2 && std::string_view(argv[1])=="--dense-table-samples") {
         unsigned slices=100;
         if(argc==3) {

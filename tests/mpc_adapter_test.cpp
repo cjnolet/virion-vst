@@ -1852,6 +1852,91 @@ void testSharedVisualCurveCache() {
     std::cout<<"PASS: shared Main/detail curve cache, preview-bin reuse, independent invalidation, unchanged page geometry and rate/reset behavior\n";
 }
 
+void testStoredPlots() {
+    using namespace virion;
+    using namespace virion_native_graph;
+    const auto plugin=std::make_unique<Virion>(false);
+    const auto& samples=plugin->previewStoredWavePlots();
+    const auto* oscillators=plugin->previewOscillatorTables();
+    check(samples.hasClassic(oscillators),"the wrapper built and loaded the Classic plot samples");
+
+    double waveError=0,pwmError=0;
+    unsigned tables=0;
+    for(unsigned id=0;id<StoredWavePlots::tableCount;++id) {
+        const auto source=plugin->previewTableReference(id);
+        if(!source.frames())continue;
+        ++tables;
+        check(samples.hasTable(source),"the stored wave rows cover the loaded table source");
+        Patch patch;
+        for(double position:{0.,.13,.38,.52,.991,1.}) {
+            const auto trace=samples.table(source,patch,0,position,true);
+            for(unsigned i=0;i<=StoredWavePlots::phases;++i) {
+                const double phase=double(i)/StoredWavePlots::phases;
+                waveError=std::max(waveError,std::abs(trace.sample(phase)-source.sample(patch,0,phase,position,true)));
+            }
+        }
+        if(source.frames()==1) {
+            patch.ti2WavePWM[0]=true;
+            for(unsigned width:{0,1,31,63,64,65,96,127}) {
+                patch.ti2WavePWMWidth[0]=uint8_t(width);
+                const auto trace=samples.table(source,patch,0,.5,false);
+                for(unsigned i=0;i<=StoredWavePlots::phases;++i) {
+                    const double phase=double(i)/StoredWavePlots::phases;
+                    pwmError=std::max(pwmError,std::abs(trace.sample(phase)-source.sample(patch,0,phase,.5,false)));
+                }
+            }
+        }
+    }
+    check(tables>0 && waveError<.00013,"all projected reference tables stay within one stored sample step");
+    check(pwmError<.012,"single-frame PWM lookup preserves the original active trace to within one display pixel");
+
+    if(oscillators && oscillators->hasSubMix && oscillators->hasPitchWarp) {
+        check(samples.hasHyperSaw(),"the offline HyperSaw grid is loaded");
+        std::array<float,virion_visual::wavePoints+1> live{},baked{};
+        for(unsigned d:{0,32,64,96,127})for(unsigned s:{0,48,104,127})for(unsigned sync:{0,64,127}) {
+            hyperSawScope(live.data(),*oscillators,d,s,sync);
+            samples.hyperScope(baked.data(),d,s,sync);
+            check(live==baked,"HyperSaw grid nodes reproduce the original quantized trace");
+        }
+    }
+
+    std::ifstream filterFile(mpc::contentPath("ti2-filter.tables"));
+    ti2::FilterTables filters;
+    check(filterFile && ti2::loadFilterTables(filterFile,filters),"stored filter contrast requires the packaged filter tables");
+    constexpr std::array modes{FilterMode::lowpass12,FilterMode::lowpass24,FilterMode::highpass12,
+        FilterMode::highpass24,FilterMode::bandpass,FilterMode::notch,FilterMode::bypass,
+        FilterMode::analog1,FilterMode::analog2,FilterMode::analog3,FilterMode::analog4};
+    using namespace virion_visual;
+    filter_plot::Axis axis;
+    double filterError=0;
+    unsigned responses=0;
+    for(double rate:{44100.,48000.,96000.}) {
+        axis.updateRate(rate);
+        for(auto mode:modes)for(double cutoff:{20.,42.,600.,4700.,21000.})for(double q:{.5,1.5,5.,10.})
+            for(unsigned drive:{0,64,127})for(bool cascade:{false,true}) {
+                if(analogFilterMode(mode) && !filters.hasAnalog)continue;
+                Filter filter;
+                configureTI2FilterModel(filter,filters,cutoff,q,mode,cascade,rate,drive);
+                const ConfiguredFilterResponse original(filter,mode,rate);
+                const filter_plot::Response stored(filter,mode,cutoff,q,rate,cascade,true);
+                const filter_plot::Response fallback(filter,mode,cutoff,q,rate,cascade,false);
+                for(int point=0;point<=filterPoints;++point) {
+                    const double hz=filterResponseFrequency(point,filterPoints,rate);
+                    const auto& basis=axis.atBin(point);
+                    const double exact=filterResponseLevel(original(hz)), actual=filterResponseLevel(stored(basis));
+                    const double generic=filterResponseLevel(response(mode,cutoff,q,hz,rate,cascade));
+                    filterError=std::max({filterError,std::abs(actual-exact),
+                        std::abs(filterResponseLevel(fallback(basis))-generic)});
+                    responses+=2;
+                }
+            }
+    }
+    std::cout<<"Stored plots: "<<tables<<" tables, max reference error "<<waveError
+        <<", max PWM error "<<pwmError<<", "<<responses<<" filter points (analog "<<filters.hasAnalog
+        <<"), max level error "<<filterError<<'\n';
+    check(filterError<1e-5,"stored filter basis retains the original clean, analog and generic curve shapes");
+}
+
 void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths=false) {
     using namespace virion;
     for(int position=0;position<=100;++position) {
@@ -2190,7 +2275,7 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
           host.notificationCallbacks.load()==settledCallbacks,
           "settled automatic plots do not repeat host callbacks");
     // Exercise the plugin boundary used when the native host revisits cached
-    // OSC/Main controls. This models parameter reads and harmless readbacks,
+    // OSC, FILTER and MAIN controls. This models parameter reads and harmless readbacks,
     // not native skin construction or its component/listener lifetime.
     const std::array<int,10> oscillatorReadbacks{{kOscillatorTypeParameters[0],
         kClassicUIShapeParameters[0],kClassicDualParameters[0],kWavetableIdParameters[0],
@@ -2203,13 +2288,18 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
         indexOf(*plugin,"resonance2Q"),kClassicUIShapeParameters[0],
         kClassicDualParameters[0],kNativeTableAvailableParameters[0],
         kNativeTablePathParameters[0][1]}};
+    const std::array<int,10> filterReadbacks{{kFilterBaseCutoffParameters[0],kFilterBaseCutoffParameters[1],
+        indexOf(*plugin,"resonanceQ"),indexOf(*plugin,"resonance2Q"),kFilterResponseParameters[0],
+        kFilterResponseParameters[1],virion_native_graph::parameter(3,0),virion_native_graph::parameter(3,288),
+        virion_native_graph::parameter(4,0),virion_native_graph::parameter(4,288)}};
+    const std::array pageReadbacks{mainReadbacks,oscillatorReadbacks,filterReadbacks};
     const std::array<int,2> ordinaryEchoes{{indexOf(*plugin,"unison"),indexOf(*plugin,"cutoffHz")}};
     const auto revisitComputations=plugin->visualComputeCount();
     const auto revisitGraphCallbacks=host.graphCallbacks.load();
     const auto revisitCallbacks=host.notificationCallbacks.load();
     const auto revisitScans=plugin->hostUpdateScanCount();
     for(int revisit=0;revisit<50;++revisit) {
-        const auto& readbacks=revisit%2?mainReadbacks:oscillatorReadbacks;
+        const auto& readbacks=pageReadbacks[size_t(revisit)%pageReadbacks.size()];
         size_t readCount=0;
         for(const int index:readbacks) {
             const int physical=plugin->hostParameter(index);
@@ -2224,7 +2314,7 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
                   "native value/name/display reads leave their parameter unchanged");
             ++readCount;
         }
-        check(readCount>0,"each simulated OSC/Main revisit reads published native handles");
+        check(readCount>0,"each simulated OSC, FILTER or MAIN revisit reads published native handles");
         for(const int index:ordinaryEchoes) {
             const int physical=plugin->hostParameter(index);
             check(physical>=0,"ordinary host readbacks use published sound controls");
@@ -9557,6 +9647,7 @@ int main(int argc,char** argv) {
     if(argc==2 && (std::string(argv[1])=="--native-tab-graphs-test" || std::string(argv[1])=="--native-graph-demand-test")){testNativeGraphDemand();return 0;}
     if(argc==2 && (std::string(argv[1])=="--native-filter-latest-frame-test" || std::string(argv[1])=="--native-filter-frame-test")){testNativeFilterLatestFrame();return 0;}
     if(argc==2 && std::string(argv[1])=="--shared-visual-cache-test"){testSharedVisualCurveCache();return 0;}
+    if(argc==2 && std::string(argv[1])=="--stored-plots-test"){testStoredPlots();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-wavetable-surface-test"){testAutomaticNativeOscillatorPlots(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--native-wavetable-path-test"){testAutomaticNativeOscillatorPlots(true,true);return 0;}
     if(argc==2 && std::string(argv[1])=="--patch-complexity-test"){testPatchComplexityReadbacks();return 0;}
