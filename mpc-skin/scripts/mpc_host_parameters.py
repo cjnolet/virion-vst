@@ -121,7 +121,7 @@ def install_shared_picker(ui, definitions, tabs, physical):
                                                           [f"IndexedEnabling/1/4/{handle('open')}"]))
 
 
-def project(ui, tui, qlinks, parameters, *, grouped=False):
+def project(ui, tui, qlinks, parameters, *, grouped=False, prior_mapping=()):
     """Project the skin and Q-Links onto one shared host parameter ordering."""
     page = get(tui, 'pageData')
     definitions = get(get(page, 'componentDefinitions'), 'localComponentDefinitions')
@@ -196,11 +196,19 @@ def project(ui, tui, qlinks, parameters, *, grouped=False):
     sound = {aliases.get(index, index) for index, parameter in enumerate(parameters)
              if not parameter.get('readonly') and not parameter['id'].startswith(('browser.', 'ui.', 'visual.'))}
     published = used | sound
+    if prior_mapping and not grouped:
+        raise ValueError('A prior grouped mapping requires grouped host parameters')
+    # A renderer comparison must preserve the exact prior host indices even
+    # when fewer widgets bind the old visual outputs.
+    prior_order = [aliases.get(index,index) for index in prior_mapping]
+    prior_slots = set(prior_order)
+    published.update(prior_slots)
     count = len(published) if grouped else max(max(sound) + 1, len(published))
     if not all(0 <= index < NATIVE_MPC_PARAMETER_LIMIT for index in published) or count >= len(parameters):
         raise ValueError('The full skin cannot be compacted within the MPC parameter range')
     if grouped:
-        ordered = sorted(published, key=lambda old: sort_key(canonical.get(old, old), parameters))
+        ordered = prior_order + sorted(published-prior_slots,
+                                       key=lambda old: sort_key(canonical.get(old, old), parameters))
         remap = {old: new for new, old in enumerate(ordered)}
     else:
         # The legacy profile keeps sound automation and former automation slots pinned.
@@ -248,14 +256,18 @@ def four_knob_links(links):
     return variant
 
 
-def install(ui, plugin_folder, parameters_path, *, grouped=False):
+def install(ui, plugin_folder, parameters_path, *, grouped=False, prior_tui=None):
     skins = plugin_folder / 'Plugin Skins'
     tui_path = skins / 'TUI.json'
     links_path = skins / 'Q-Links.json'
     tui = json.loads(tui_path.read_text(), object_pairs_hook=ui.Obj)
     links = json.loads(links_path.read_text(), object_pairs_hook=ui.Obj)
     parameters = json.loads(parameters_path.read_text())
-    projected, mapping = project(ui, tui, links, parameters, grouped=grouped)
+    prior_mapping=()
+    if prior_tui is not None:
+        baseline=json.loads(prior_tui.read_text(),object_pairs_hook=ui.Obj)
+        _,prior_mapping=project(ui,baseline,copy.deepcopy(links),parameters,grouped=grouped)
+    projected, mapping = project(ui, tui, links, parameters, grouped=grouped,prior_mapping=prior_mapping)
     tui_path.write_text(dump_tui(ui, projected) + '\n')
     standard_links = ui.dump_json(links) + '\n'
     links_path.write_text(standard_links)
@@ -276,10 +288,12 @@ def main():
     parser.add_argument('--parameters', type=Path, required=True)
     parser.add_argument('--group-by-prefix', action='store_true',
                         help='Group the physical host order by parameter prefix')
+    parser.add_argument('--preserve-grouped-slots-from', type=Path,
+                        help='Append new bindings after those of an unprojected comparison skin')
     args = parser.parse_args()
     sys.path.insert(0, str(args.sdk / 'tools'))
     import gen_ui as ui
-    install(ui, args.plugin, args.parameters, grouped=args.group_by_prefix)
+    install(ui, args.plugin, args.parameters, grouped=args.group_by_prefix,prior_tui=args.preserve_grouped_slots_from)
 
 
 if __name__ == '__main__':
