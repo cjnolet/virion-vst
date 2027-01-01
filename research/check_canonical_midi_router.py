@@ -5,6 +5,7 @@ import importlib.metadata
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from dsp_lab.cpp import get_include
@@ -24,6 +25,8 @@ def main():
                         help='Check uncut P53337 through allocation and source initialization')
     cohort.add_argument('--note-release', action='store_true',
                         help='Check uncut P53548 release after the qualified Note On cases')
+    cohort.add_argument('--release-service', action='store_true',
+                        help='Continue the retained physical and work records through P53632')
     cohort.add_argument('--arp-input', action='store_true',
                         help='Check P516A4/P51768 and their original MIDI and voice continuations')
     cohort.add_argument('--arp-scheduled', action='store_true',
@@ -36,7 +39,7 @@ def main():
     if args.output.exists():
         raise RuntimeError('Use a fresh receipt')
     root = Path(__file__).resolve().parents[1]
-    voice_test = args.note_voice or args.note_release or args.arp_input or args.arp_scheduled
+    voice_test = args.note_voice or args.note_release or args.release_service or args.arp_input or args.arp_scheduled
     note_test = args.note_on or voice_test
     stem = ('canonical_midi_note_voice_check' if voice_test else
             'canonical_midi_note_on_check' if args.note_on else 'canonical_midi_router_check')
@@ -61,6 +64,8 @@ def main():
                    root / 'include/virion/ti2_canonical_midi_part_release.hpp',
                    root / 'include/virion/ti2_canonical_arpeggiator_keys.hpp',
                    root / 'include/virion/ti2_canonical_arpeggiator.hpp']
+    if args.release_service:
+        frozen.append(root / 'comparison/reference_diagnostics.py')
     before = {str(p.relative_to(root)): sha256(p) for p in frozen}
     scope = ('Actual P53337 part Note On and P5334E part continuation through authentic onset/ARP/release/effect dispatch or return'
              if args.note_on else 'Actual P52CAD, P5231D, P54FA5, P54F3C and P5605B routing; indirect handlers observed')
@@ -68,6 +73,8 @@ def main():
         scope = 'Actual uncut part MIDI Note On P53337 through original physical/work allocation and P564CB source initialization'
     if args.note_release:
         scope = 'Actual uncut P53548 and zero-velocity P53337 on admitted voices, mirrored routing, physical release and held-key continuation'
+    if args.release_service:
+        scope = 'Actual Note On and Off followed by retained physical and work release consumption P53632'
     if args.arp_input:
         scope = 'Actual uncut P516A4/P51768 ARP input, original part/Matrix note owners and retained ordinary MIDI controls'
     if args.arp_scheduled:
@@ -134,7 +141,8 @@ def main():
                                     source,
                                     *libraries, '-lpthread', '-o', original]),
                 ('original', [original, seed, *resources, *(
-                    ['scheduled'] if args.arp_scheduled else ['arp'] if args.arp_input else ['release'] if args.note_release else
+                    ['scheduled'] if args.arp_scheduled else ['arp'] if args.arp_input else
+                    ['release-service'] if args.release_service else ['release'] if args.note_release else
                     [str(args.trace_return_scene)] if args.trace_return_scene is not None else [])])]
             if not note_test:
                 commands += [
@@ -151,6 +159,12 @@ def main():
                 if name == 'original':
                     if result.stdout.count('MMU based DSP memory setup successful') != 1 or 'fallback' in result.stdout.lower() or 'set_m@' in result.stdout or 'Configured multiple' in result.stdout:
                         raise RuntimeError('Genuine MMU mapping required')
+                    if args.release_service:
+                        sys.path.insert(0, str(root / 'comparison'))
+                        from reference_diagnostics import check_reference_log
+                        original_log = scratch / 'reference.log'
+                        original_log.write_text(result.stdout)
+                        report['diagnostics'] = {**check_reference_log(original_log), 'mmu_mappings': 1}
             report['source_stable'] = before == {str(p.relative_to(root)): sha256(p) for p in frozen}
             if note_test:
                 report['source_stable'] = (report['source_stable'] and sha256(source) == before[reference] and

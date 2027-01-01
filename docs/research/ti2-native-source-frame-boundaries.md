@@ -195,13 +195,44 @@ processing allocations.
 
 ## Next producer timing
 
-The original-only trace continues from the retained P53842 return into
-P53105 and P53ED0 with the same board state. Its live tempo selector
-dispatches to P53F00 and then P53F1A. The first peripheral deadline is
-78 retired instructions after P53842. The repeat at P53F32 has already
-started by then and completes as a single retirement group. The actual
-board service runs at P53F34 after 83 instructions and 154 model cycles.
-It produces no transmit frame or IRQ in this scene. A native continuation
-must preserve that repeat boundary and the pending peripheral deadline.
-The original trace used genuine MMU mapping with zero faults. Its private
-receipt retains the exact entry state, observed PCs and cleanup result.
+The retained P53842 return now enters native tempo processing through the
+original P53105 and P53ED0 calls. The live selector reaches P53F00 and then
+P53F1A. The first peripheral deadline is 78 retired instructions after
+P53842. The P53F32 divide repeat has already started and retires as one group.
+The board service runs at P53F34 after 83 instructions and 154 model cycles.
+That visit emits no serial frame or IRQ in this scene. The native tempo
+caller returns to P53107 after 86 retired instructions and 161 model cycles.
+
+`canonical_tempo_frame::step` admits one ordinary retirement at a time,
+including the full repeat group. It forwards staged Y-memory writes and
+preserves the original return stack and condition codes. The board caller
+retains peripheral deadlines and supplies ordinary admission. A rejected
+admission leaves the clock, registers and write journal at the retry boundary.
+The retained comparison validates every PC, register set, status, stack top,
+retirement time and tempo write, then compares the full P/X/Y image.
+
+P5311C publishes the tracked phase and rates in five ordered writes. Its
+quiet continuation finishes at P53109, after another 21 instructions and
+49 model cycles. The following P5319C pulse producer reaches its live
+board prelude at P531B1, 124 instructions and 241 model cycles from P53842.
+The original serial interrupt is serviced by the same native dispatcher used
+for the output wait. The pulse service returns to P5310B after 25 ordinary
+retirements and one interrupt.
+
+The initial trace under the filesystem sandbox could not establish the
+interpreter's shared-memory mapping. Its result served only as a diagnostic.
+A separate selector comparison exposed a timing error in the untaken reset
+branch. Both outcomes of that branch consume four model cycles. The first
+joined pulse attempt also exposed the live interrupt at the next instruction.
+The narrower quiet-board control does not exercise this interrupt.
+
+The optimized retained run through P5310B compared 150,994,944 memory words,
+65 waits, 195 serial frames and 2,048 cached source reads. The separate
+`--tempo` O2 and UBSan controls each compared 1,260,896 values across 448
+selector and pulse cases, including 224 nonzero pulses, 224 silent pulses,
+and 33 directed limited transfers. The focused
+native test checks missing RAM, a deferred board prelude, full-journal retry,
+actual repeat arithmetic and zero allocations.
+
+This span advances the continuous source replay. Ordinary MPC and VST3 audio
+still use the current oscillator paths listed in the [fallback inventory](ti2-native-source-pipeline.md#remaining-fallback-removal).

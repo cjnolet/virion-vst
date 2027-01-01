@@ -28,8 +28,10 @@ def main():
     build_mode = parser.add_mutually_exclusive_group()
     build_mode.add_argument('--ubsan', action='store_true')
     build_mode.add_argument('--unoptimized', action='store_true', help='Run a bounded diagnostic build at O0')
-    parser.add_argument('--gates', action='store_true', help='Qualify individual P565BA threaded work gates')
-    parser.add_argument('--engine', action='store_true', help='Also compare the joined Engine work call')
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument('--gates', action='store_true', help='Qualify individual P565BA threaded work gates')
+    target.add_argument('--engine', action='store_true', help='Also compare the joined Engine work call')
+    target.add_argument('--tempo', action='store_true', help='Check live tempo selector arithmetic and retirement')
     engine_cohort = parser.add_mutually_exclusive_group()
     engine_cohort.add_argument('--transition', action='store_true',
                                help='Begin the Engine check before original P543D0')
@@ -49,7 +51,6 @@ def main():
     args = parser.parse_args()
     args.original_build = args.original_build.resolve(strict=True)
     args.original_source = args.original_source.resolve(strict=True)
-    require(not (args.gates and args.engine), 'Choose a gate or Engine comparison')
     require(args.engine or not (args.transition or args.dual_wavetable or args.voice_schedule),
             'The transition, dual-Wavetable and voice-schedule cohorts require --engine')
     require(not args.output.exists(), 'Use a fresh private receipt')
@@ -58,7 +59,8 @@ def main():
     from reference_diagnostics import check_reference_log
 
     source = root / 'comparison/reference' / (
-        'canonical_work_gates_check.cpp' if args.gates else 'canonical_compiled_work_check.cpp'
+        'canonical_work_gates_check.cpp' if args.gates else
+        'canonical_tempo_frame_check.cpp' if args.tempo else 'canonical_compiled_work_check.cpp'
     )
     support = [root / 'tests/allocation_probe.cpp'] if args.gates else []
     includes = Path(get_include())
@@ -82,6 +84,9 @@ def main():
         fixture = 'Two Wavetable sources use original resident ROM0; local PART state'
     if args.voice_schedule:
         fixture = f'Two retained voices across two original visits per {args.voice_schedule} scheduler'
+    if args.tempo:
+        scope = 'Actual P53842 call through live tempo selector return at P53107'
+        fixture = 'Authored phase and rate controls, three internal selectors, quiet board'
     report = dict(scope=scope, fixture=fixture, source_sha256=hashes, runs=[], ubsan=args.ubsan,
                   unoptimized=args.unoptimized)
     report['joined_engine'] = args.engine
@@ -133,7 +138,7 @@ def main():
                         stream.write(f'{area:x} {address:x} {value:x}\n')
             report['seed_sha256'] = sha256(seed)
             extra = []
-            if not args.gates:
+            if not (args.gates or args.tempo):
                 bindings = scratch / 'source-bindings'
                 data, meta = recover(memory)
                 bindings.write_bytes(data)

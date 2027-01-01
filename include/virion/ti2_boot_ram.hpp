@@ -9,6 +9,15 @@ inline constexpr std::array<canonical_memory::Seed,4> hostSetupStores{{
     {Area::x,0x29,0x4c800},{Area::x,0x2a,0x4c800},
     {Area::x,0x482c0,0x101},{Area::x,0x482be,0},
 }};
+inline constexpr std::array<canonical_memory::Seed,10> controlDefaultStores{{
+    {Area::x,0xc2e,0x80000},{Area::x,0xc1a,0x334},{Area::x,0xc22,0x334},{Area::x,0xc2a,0x334},
+    {Area::x,0x7c,-65536},{Area::y,0x7c,-262144},{Area::x,0x49237,0x50},{Area::x,0x49236,1},
+    {Area::x,0x80,0},{Area::x,0xd58,0},
+}};
+inline constexpr std::array<canonical_memory::Seed,7> lateControlDefaultStores{{
+    {Area::x,0xc87,0x334},{Area::x,0xcd3,0},{Area::x,0x49940,0},{Area::x,0x49941,0},
+    {Area::x,0x4994b,0},{Area::x,0x4994f,0},{Area::x,0x4994e,0},
+}};
 // RAM stores of51F8F/51F48/51F4D/51FF8 and523C3/19B. Core is the actual
 // OsTIrusHDI08 role written byDspMultiTI, not an inferred processing owner.
 // Peripheral programming, external clock readiness and ADC calibration are

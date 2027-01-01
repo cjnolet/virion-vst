@@ -1,4 +1,5 @@
 #include <virion/ti2_canonical_source_clock_frame.hpp>
+#include <virion/ti2_canonical_tempo_frame.hpp>
 #include "allocation_probe.hpp"
 
 #include <cassert>
@@ -14,7 +15,59 @@ static bool same(const frame::Registers& a,const frame::Registers& b){
            a.y0==b.y0&&a.y1==b.y1&&a.a==b.a&&a.b==b.b;
 }
 
+static void checkTempoRetirement(){
+    namespace tempo=v::canonical_tempo_frame;
+    using Status=tempo::Status;
+    using Writes=dsp_lab::runtime::FixedWriteJournal<int,unsigned,1>;
+    const auto read=[](tempo::Space space,unsigned at)->std::optional<int>{
+        if(space==tempo::Space::y&&at==0x16)return 1;
+        return {};
+    };
+    Writes writes;
+    tempo::Cursor cursor;
+    cursor.counters={100,200,true,false};
+    cursor.status=0x15;
+    cursor.returns.size=1;
+    cursor.returns.top[0]=0x1ef2;
+    assert(tempo::step(cursor,read,writes,true)==Status::applied);
+    assert(cursor.pc==0x53105&&cursor.returns.top[0]==0x53844&&cursor.outerStatus==0x15);
+    assert(tempo::step(cursor,read,writes,true)==Status::applied);
+    assert(cursor.pc==0x53ed0&&cursor.returns.top[0]==0x53107&&cursor.tempoStatus==0x15);
+    assert(tempo::step(cursor,read,writes,true)==Status::missingWord);
+    assert(cursor.pc==0x53ed0&&cursor.counters.instructions==102&&cursor.counters.cycles==208);
+
+    // Captured divide entry. A masked/unserviced board boundary leaves the
+    // complete group unretired, and a deadline within the group is seen at
+    // the following NOP rather than a hypothetical intermediate DIV step.
+    cursor.pc=0x53f32;
+    cursor.registers.a=0x8000000000;
+    cursor.counters={158,325,true,false};
+    cursor.status=0x10;
+    const auto before=cursor;
+    assert(tempo::step(cursor,read,writes,false)==Status::eventBoundary);
+    assert(cursor.pc==before.pc&&cursor.counters.instructions==158&&same(cursor.registers,before.registers));
+    allocation_probe::allocations=0;
+    allocation_probe::trackAllocations=true;
+    const auto repeat=tempo::step(cursor,read,writes,true);
+    allocation_probe::trackAllocations=false;
+    assert(repeat==Status::applied&&!allocation_probe::allocations);
+    assert(cursor.pc==0x53f34&&cursor.counters.instructions==183&&cursor.counters.cycles==354&&
+           cursor.registers.a==0x7fff7f&&cursor.status==0x51);
+    assert(tempo::step(cursor,read,writes,false)==Status::eventBoundary);
+    assert(tempo::step(cursor,read,writes,true)==Status::applied&&cursor.pc==0x53f35);
+    assert(writes.stage(1,7));
+    assert(tempo::step(cursor,read,writes,true)==Status::capacity);
+    assert(cursor.pc==0x53f35&&cursor.counters.instructions==184&&writes.latest(1)==7);
+    writes.clear();
+    assert(tempo::step(cursor,read,writes,true)==Status::applied&&cursor.pc==0x53f37);
+    assert(writes.latest(v::wave_cache::key(tempo::Space::y,0x53ec4))==0x7fff7f);
+    assert(tempo::step(cursor,read,writes,true)==Status::complete);
+    assert(cursor.returns.size==2&&cursor.returns.top[0]==0x53844&&cursor.outerStatus==0x15&&
+           !cursor.tempoStatus&&cursor.counters.instructions==186&&cursor.counters.cycles==361);
+}
+
 int main(){
+    checkTempoRetirement();
     std::map<unsigned,int> memory;
     const auto x=[&](unsigned at,int word){memory[*v::canonical_bus::key(frame::Space::x,at)]=word;};
     const auto y=[&](unsigned at,int word){memory[*v::canonical_bus::key(frame::Space::y,at)]=word;};

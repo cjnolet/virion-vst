@@ -171,8 +171,112 @@ LA, LC, and top hardware return word. The master records 56 such
 preludes and the slave three. O2 and UBSan both passed on two
 genuine-MMU original instances with zero emulator faults. The receipts
 are `cold-control-clear-o2-01.json` and
-`cold-control-clear-ubsan-final.json`. P51DC1 is the next dispatcher
-call.
+`cold-control-clear-ubsan-final.json`.
+
+## Single modulation matrix setup
+
+The next cold dispatcher call at P4F0FD enters P51DC1 and returns to
+P4F0FF. The native `canonical_cold_matrix_setup` step carries the existing
+P51FFE caller and its LA/LC state through six counted loops and the
+P1D6 Single-part address setup. Each store takes effect at its own admitted
+instruction. The live board can service serial events and take interrupts
+inside the counted loops. The bulk matrix-default initializer still
+supplies the isolated startup fixture.
+
+The `research/check_boot_ram.py --cold-matrix-setup` replay carries the
+matched native and original master/slave states through the earlier
+serial, HDI, and control-clear stages first. It then compares the matrix
+call's return stack, register state, instruction and cycle counts, and
+the board's next service time. It checks 215 destination and guard words
+per role on return and at each of 102 observed in-loop board preludes,
+including the partial writes visible before later iterations. The two
+roles take 21 interrupts in the matrix loops. O2 and UBSan each pass
+with genuine MMU mappings and zero reference faults. The first O2
+and UBSan attempts inside the workspace sandbox matched the checked
+state but were rejected because shared-memory creation was denied.
+The private `cold-matrix-setup-o2-final.json` and
+`cold-matrix-setup-ubsan-mmu-final.json` receipts record the successful
+reruns with genuine mappings and verified scratch removal. The next
+live dispatcher call at P4F0FF is P4F6F5.
+
+## Cold control defaults
+
+The next two live calls, P4F6F5 and P536FB, initialize ten control words
+and leave the real dispatcher at P4F103. The staged and bulk paths use the
+same value definitions. The native live caller admits the board before
+each operation and makes each memory write visible at its original epoch.
+
+`research/check_boot_ram.py --cold-control-defaults` checks all ten
+addresses after each observed boundary, totaling 430 exact RAM comparisons
+on the two retained processor roles, in addition to the prior matrix
+checks. The master takes one long ESAI interrupt before the second call
+and two fast ESAI interrupts within it. O2 and UBSan passed on genuine
+MMU mappings with zero reference faults. The private
+`cold-control-defaults-o2.json` and `cold-control-defaults-ubsan.json`
+receipts record the input hashes and verified removal of their
+workspaces.
+
+## Cold Single-part records
+
+P51983 publishes the three Single-part record fields in one counted
+iteration. P1D6 sets the external placeholder pointers, and the following
+zero-count loop leaves those addresses untouched. P50C89 computes
+the signed fixed-point word at YB48 and returns to P4F107. The native
+matrix and Single-part callers share the checked P1D6 address sequence
+while retaining their own return frames.
+
+`research/check_boot_ram.py --cold-part-defaults` extends the existing
+live cold replay across both calls. It matches 480 intermediate RAM
+words, terminal values and guard locations, the live board clocks,
+and the carried address and data registers. Neither declared clock
+phase admits an interrupt inside these two calls. O2 and UBSan both pass
+with genuine MMU mappings and zero reference faults. The private
+`cold-part-defaults-o2.json` and `cold-part-defaults-ubsan.json`
+receipts retain provenance and verified workspace removal.
+
+## Live catalog entry
+
+P50BAC and P5147E publish the last seven cold control defaults before the
+dispatcher reads Y55FD7. A zero pointer makes P4F10E call P52F34 with the
+actual P4F110 return frame. A nonzero retained pointer advances directly
+to P4F110 with the outer frame intact.
+
+`research/check_boot_ram.py --cold-catalog-entry` checks both outcomes
+on each processor role. O2 and UBSan both pass with four genuine MMU
+instances and zero reference faults. The replay matches 448 intermediate
+RAM words and admits eight fast ESAI interrupts in the new segment. The
+private `cold-catalog-entry-o2.json` and `cold-catalog-entry-ubsan.json`
+receipts retain provenance and verified scratch removal.
+
+## Live prototype replication
+
+The first P52F34 call to P52F46 reads the live voice and scalar prototype
+banks and copies them into the other 54 voice contexts. It then links all
+55 voice contexts to their scalar banks. The native step retains both
+levels of the counted copy loops, the hardware return words and the
+board's instruction and model-cycle epochs. A packed X/Y copy publishes
+both words in one admitted operation.
+
+`research/check_boot_ram.py --cold-prototype` reaches the actual P52F36
+return under both board roles. Each role runs with its fresh loader
+state and a separate control that fills only the copy destinations with
+nonzero canaries. The comparison checks 31,027,260 RAM words at 3,544
+live board preludes and the four terminal bank snapshots. It also checks
+the live loop registers and hardware stack and admits 770 interrupts.
+O2 and UBSan both pass with four genuine MMU mappings and zero reference
+faults. The first native attempt exhausted the short fixture's 256-entry
+IRQ journal. The longer replay publishes and retires each completed
+IRQ's writes through the existing canonical bus owner. The private
+`cold-prototype-o2.json` and `cold-prototype-ubsan.json` receipts retain
+source and input hashes and verify scratch cleanup.
+
+The next cold dependency is the P52F36 catalog setup and its P52F75
+receiver loop. The existing bounded receiver owner publishes ordered
+results at callback boundaries. Its isolated reference does not carry
+the live board clock. An original-only follow-up with 1,024 stock silent
+receive frames in each FIFO returns both roles to P4F110. The earlier
+fixture with 32 frames reached the receivers and exhausted its time
+bound. That follow-up does not qualify native receiver timing.
 
 ## Panel entry and SHI
 

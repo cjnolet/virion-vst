@@ -3,6 +3,7 @@
 #include "virion/ti2_canonical_midi_part_release.hpp"
 #include "virion/ti2_canonical_midi_voice_onset.hpp"
 #include "virion/ti2_canonical_memory.hpp"
+#include "virion/ti2_canonical_pending_release.hpp"
 #include "virion/ti2_canonical_receiver_services.hpp"
 #include "virion/ti2_canonical_source_voice_init.hpp"
 #include "dsp56kEmu/dsp.h"
@@ -18,6 +19,7 @@ namespace n=ti2::canonical_midi_note_on;
 namespace nr=ti2::canonical_midi_note_registers;
 namespace cm=ti2::canonical_memory;
 namespace arpService=ti2::canonical_arpeggiator;
+namespace pendingRelease=ti2::canonical_pending_release;
 using namespace dsp56k;
 static_assert(!g_useJIT,"Matching interpreter reference required");
 
@@ -94,7 +96,8 @@ int main(int argc,char** argv) {try{
  if(argc!=8&&argc!=9)return 2;
  const bool testScheduled=argc==9&&std::string_view(argv[8])=="scheduled";
  const bool testArp=testScheduled||(argc==9&&std::string_view(argv[8])=="arp");
- const bool testRelease=testArp||(argc==9&&std::string_view(argv[8])=="release");
+ const bool testReleaseService=argc==9&&std::string_view(argv[8])=="release-service";
+ const bool testRelease=testArp||testReleaseService||(argc==9&&std::string_view(argv[8])=="release");
  const unsigned traceScene=argc==9&&!testRelease?unsigned(std::strtoul(argv[8],nullptr,10)):56u;
  const auto primary=load<ti2::primary_receivers::Resources>(argv[2]);
  const auto metadata=load<virion::ti2_control_receivers::Metadata>(argv[3]);
@@ -152,6 +155,8 @@ int main(int argc,char** argv) {try{
  unsigned visits=0,initialized=0,poly=0,held=0,leaves=0,freshPrefixes=0,exhausted=0,mirrored=0,legato=0;
  unsigned releases=0,zeroVelocity=0,mirroredOff=0,restoredHeld=0,compactedHeld=0,queuedOff=0,physicalOff=0;
  std::uint64_t releaseChecks=0;
+ unsigned serviceVisits=0,servicedReleases=0,workDecrements=0;
+ std::uint64_t serviceChecks=0;
  unsigned arpEvents=0,arpMirrored=0,arpMatrixOn=0,arpMatrixOff=0,arpCompiles=0,arpLatches=0,arpEmit=0;
  std::uint64_t arpChecks=0;
  unsigned scheduledFrames=0,scheduledPulses=0,scheduledNotes=0,scheduledChords=0,scheduledLegato=0,scheduledOffs=0;
@@ -542,6 +547,50 @@ int main(int argc,char** argv) {try{
     }
    ++releases;zeroVelocity+=zero;mirroredOff+=mirror;restoredHeld+=newest;compactedHeld+=compact;
    queuedOff+=observedQueue;physicalOff+=observedPhysical;
+   if(testReleaseService){
+    // Enter the frame's release consumer from the retained Note Off return.
+    // Only the scratch JSR changes. The physical, expanded, work and queue
+    // records and original register state all come from the actual event.
+    original.set(MemArea_P,stub+1,unsigned(pendingRelease::Entry::service53632));
+    for(unsigned pass=0;pass<2;++pass){
+     dsp.setPC(stub);
+     unsigned steps=0,originalReleases=0,originalWorkDecrements=0;
+     while(unsigned(dsp.getPC().var)!=returned&&steps++<65536){
+      const auto pc=unsigned(dsp.getPC().var);
+      originalReleases+=pc==0x53045;
+      originalWorkDecrements+=pc==0x5651d;
+      dsp.execInterpreter();
+     }
+     if(unsigned(dsp.getPC().var)!=returned||reg(Reg_SP)||dsp.hasPendingInterrupts()){
+      std::cerr<<"original release service scene="<<scene<<" pass="<<pass
+               <<" pc="<<std::hex<<unsigned(dsp.getPC().var)<<std::dec<<'\n';return 1;
+     }
+     exactJournal->clear();
+     pendingRelease::Result serviced;
+     const auto status=pendingRelease::process(pendingRelease::Entry::service53632,
+                                               off,releaseRead,*exactJournal,serviced);
+     if(status!=pendingRelease::Status::applied||!sameRegisters(off,captureRegisters())||
+        serviced.releases!=originalReleases||serviced.workDecrements!=originalWorkDecrements){
+      std::cerr<<"release service scene="<<scene<<" pass="<<pass<<" status="<<unsigned(status)
+               <<" releases="<<serviced.releases<<'/'<<originalReleases
+               <<" work="<<serviced.workDecrements<<'/'<<originalWorkDecrements<<'\n';return 1;
+     }
+     require(releasedMemory.publish(*exactJournal)==cm::Status::applied,"pending release publication");
+     for(auto memory:{cm::Area::x,cm::Area::y,cm::Area::p})
+      for(unsigned address=0;address<(memory==cm::Area::x?cm::Owner::end:cm::Owner::externalBegin);++address){
+       if(memory==cm::Area::p&&(address==stub||address==stub+1))continue;
+       const auto expected=word(original.get(bank(memory),address));
+       const auto actual=*releasedMemory.read(memory,address);
+       if(expected!=actual){
+        std::cerr<<"release service RAM scene="<<scene<<" pass="<<pass<<" bank="<<unsigned(memory)
+                 <<" address="<<std::hex<<address<<" native="<<actual<<" original="<<expected<<std::dec<<'\n';
+        return 1;
+       }
+       ++serviceChecks;
+      }
+     ++serviceVisits;servicedReleases+=serviced.releases;workDecrements+=serviced.workDecrements;
+    }
+   }
   }
   if(testArp){
    auto& arpMemory=mirror?exactMemory:native;
@@ -734,6 +783,12 @@ int main(int argc,char** argv) {try{
      <<" restored_held="<<restoredHeld<<" compacted_held="<<compactedHeld<<" queued="<<queuedOff
      <<" physical="<<physicalOff<<" full_register_returns="<<releases<<" exact_compared_words="<<releaseChecks
      <<" max_error=0\n";
+ if(testReleaseService){
+  require(serviceVisits==2*releases&&servicedReleases&&workDecrements,"missing retained physical/work release paths");
+  std::cout<<"PASS retained Note On/Off through later P53632 release consumption"
+           <<" visits="<<serviceVisits<<" physical_releases="<<servicedReleases<<" work_decrements="<<workDecrements
+           <<" exact_compared_words="<<serviceChecks<<" max_error=0\n";
+ }
  if(testArp){
   require(arpMatrixOn&&arpMatrixOff&&arpCompiles&&arpLatches&&arpEmit,"missing original ARP input paths");
   std::cout<<"PASS uncut P516A4/P51768 ARP input and real voice destinations"

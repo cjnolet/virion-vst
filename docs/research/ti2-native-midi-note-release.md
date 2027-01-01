@@ -32,3 +32,26 @@ six compactions, one strided queue enqueue, and 42 physical release scans. The
 active Atomizer case checked rollback and its unmatched-owner counterpart ran
 through the unmodified original release interpreter. Both runs also passed
 all 72 prior Note On cases.
+
+## Release consumption on retained voices
+
+Run the same comparison with `--release-service` to continue each Note Off
+case through two P53632 visits. The reference calls the original release
+service using the same physical, expanded and work records that its MIDI
+handlers published. The native side uses its own published RAM and carries the
+returned register values between both visits. Only the reference caller's
+scratch JSR changes. No work state or pending marker is seeded between Note
+Off and release consumption.
+
+The comparison checks the original P53045 queue and P5651D decrement visits
+against native counts, then compares the returned registers and physical RAM
+after each visit. This joins note lifecycle state through release accounting.
+Audio rendering and host callback scheduling still need a continuous owner.
+
+O2 and UBSan each matched 112 retained returns, including 58 phase-history
+queue visits and 58 work count decrements. Each run compared 117,440,288
+physical RAM words with zero differences and reported zero emulator faults
+with genuine MMU mapping. The first sandboxed diagnostic matched the RAM
+but could not initialize MMU backing, so it was excluded. The private run
+receipts are `note-release-service-o2-01.json` for that first attempt,
+`note-release-service-o2-02.json`, and `note-release-service-ubsan-01.json`.

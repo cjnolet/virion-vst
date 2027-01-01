@@ -2,6 +2,11 @@
 #include "virion/ti2_canonical_audio_peripherals.hpp"
 #include "virion/ti2_canonical_cold_host_setup.hpp"
 #include "virion/ti2_canonical_cold_control_clear.hpp"
+#include "virion/ti2_canonical_cold_matrix_setup.hpp"
+#include "virion/ti2_canonical_cold_control_defaults.hpp"
+#include "virion/ti2_canonical_cold_part_defaults.hpp"
+#include "virion/ti2_canonical_cold_catalog_entry.hpp"
+#include "virion/ti2_canonical_cold_prototype.hpp"
 #include "virion/ti2_canonical_board_prelude.hpp"
 #include "virion/ti2_canonical_hdi_interrupt.hpp"
 #include "dsp56kEmu/dsp.h"
@@ -20,6 +25,11 @@ namespace irq=ti::canonical_irq_arbitration;
 namespace mem=ti::canonical_memory;
 namespace hostSetup=ti::canonical_cold_host_setup;
 namespace controlClear=ti::canonical_cold_control_clear;
+namespace matrix=ti::canonical_cold_matrix_setup;
+namespace defaults=ti::canonical_cold_control_defaults;
+namespace partDefaults=ti::canonical_cold_part_defaults;
+namespace catalog=ti::canonical_cold_catalog_entry;
+namespace prototype=ti::canonical_cold_prototype;
 namespace hdi=ti::canonical_hdi08;
 namespace hostIRQ=ti::canonical_hdi_interrupt;
 namespace boardPrelude=ti::canonical_board_prelude;
@@ -47,7 +57,14 @@ void writeReg(DSP& dsp,EReg reg,unsigned value){
     if(!dsp.writeReg(reg,TReg24(value)))throw std::runtime_error("Original register write");
 }
 
-void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool queueHost=false,bool runClear=false){
+std::uint64_t readAccumulator(DSP& dsp,EReg high,EReg middle,EReg low){
+    TReg8 extension;
+    if(!dsp.readReg(high,extension))throw std::runtime_error("Original accumulator extension");
+    return (std::uint64_t(unsigned(extension.var)&255u)<<48)|(std::uint64_t(readReg(dsp,middle))<<24)|readReg(dsp,low);
+}
+
+void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool queueHost=false,bool runClear=false,bool runMatrix=false,bool runDefaults=false,bool runParts=false,
+           bool runCatalog=false,bool retainCatalog=false,bool runPrototype=false,bool stampDestinations=false){
     DefaultMemoryValidator validator;
     Peripherals56367 y;
     Peripherals56362 x(&y);
@@ -82,6 +99,29 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
         }
         writeReg(dsp,Reg_LA,loopLA);
         writeReg(dsp,Reg_LC,loopLC);
+    }
+    if(runMatrix){
+        publish(mem::Area::y,2,0x51);
+        for(unsigned i=0;i<22;++i)publish(mem::Area::x,0x481aa+i,0x80+Word(i));
+        for(unsigned i=0;i<96;++i)for(auto area:{mem::Area::x,mem::Area::y})
+            publish(area,0xcf2+i,0x300+Word(i));
+    }
+    if(runDefaults)for(const auto& store:ti::boot_ram::controlDefaultStores)
+        publish(store.area,store.address,0x23);
+    const std::array<mem::Seed,8> partWords{{
+        {mem::Area::x,0xcd6,0x712},{mem::Area::x,0xcd7,0xce1},{mem::Area::x,0xcd8,0x718},
+        {mem::Area::y,0xcd7,0xce1},{mem::Area::x,0xcda,0},{mem::Area::y,0xb47,0x31},
+        {mem::Area::y,0xb48,0x400},{mem::Area::y,0xb49,0x39}
+    }};
+    if(runParts)for(std::size_t i=0;i<partWords.size();++i){
+        const auto& word=partWords[i];
+        publish(word.area,word.address,(i==1||i==3||i==4||i==6)?0x23:word.value);
+    }
+    constexpr unsigned installedCatalog=0x55d05;
+    if(runCatalog){
+        for(const auto& store:ti::boot_ram::lateControlDefaultStores)
+            publish(store.area,store.address,0x51);
+        if(retainCatalog)publish(mem::Area::y,catalog::catalogPointer,installedCatalog);
     }
     if(slave)publish(mem::Area::p,0x7e,0x0d0d3f);
     writeReg(dsp,Reg_SR,0);
@@ -200,17 +240,96 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
     const auto pc=[&](){return unsigned(dsp.getPC().var);};
     auto sync=call::Sync<Writes>{};
     Writes writes;
-    bool inSync=false,enteredHost=false,enteredClear=false;
+    ti::canonical_bus::Peripherals prototypeEffects;
+    if(runPrototype&&prototypeEffects.prepareActual(nullptr,0)!=ti::canonical_bus::Status::applied)
+        throw std::runtime_error("Cold prototype IRQ publication owner");
+    const auto retireWrites=[&]{
+        if(ti::canonical_bus::publish(ram,prototypeEffects,writes)!=ti::canonical_bus::Status::applied)
+            throw std::runtime_error("Cold prototype IRQ store publication");
+        writes.clear();
+    };
+    bool inSync=false,enteredHost=false,enteredClear=false,enteredMatrix=false,enteredDefaults=false;
+    std::optional<unsigned> defaultsSavedStatus;
+    unsigned defaultsInterrupts=0,defaultsWords=0;
+    bool enteredParts=false;
+    partDefaults::Context partContext;
+    unsigned partWordsChecked=0,partInterrupts=0;
+    bool enteredCatalog=false;
+    std::optional<unsigned> catalogSavedStatus;
+    unsigned catalogWords=0,catalogInterrupts=0;
+    bool enteredPrototype=false;
+    prototype::Context prototypeContext;
+    unsigned prototypeInterrupts=0;
+    using PrototypePoint=std::array<std::uint64_t,15>;
+    using PrototypeWords=std::array<unsigned,2*prototype::voiceWords*prototype::voices+prototype::scalarWords*prototype::voices>;
+    struct PrototypeObservation {PrototypePoint point;PrototypeWords words;};
+    std::vector<PrototypeObservation> nativePrototype,originalPrototype;
+    const auto forPrototypeWords=[](const auto& visit){
+        for(auto area:{mem::Area::x,mem::Area::y})
+            for(unsigned i=0;i<prototype::voiceWords*prototype::voices;++i)visit(area,prototype::voiceBase+i);
+        for(unsigned i=0;i<prototype::scalarWords*prototype::voices;++i)visit(mem::Area::x,prototype::scalarBase+i);
+    };
+    const auto prototypeWords=[&](const auto& readWord){
+        PrototypeWords values;
+        unsigned index=0;
+        forPrototypeWords([&](mem::Area area,unsigned at){values[index++]=readWord(area,at);});
+        return values;
+    };
+    const auto originalPrototypeWords=[&]{
+        return prototypeWords([&](mem::Area area,unsigned at){return memory.get(area==mem::Area::x?MemArea_X:MemArea_Y,at);});
+    };
+    const auto nativePrototypeWords=[&]{
+        return prototypeWords([&](mem::Area area,unsigned at){
+            // Fresh original physical RAM is zero before any loader or live store.
+            // Runtime native reads still reject absent source words.
+            return unsigned(ram.read(area,at).value_or(0))&0xffffffu;
+        });
+    };
     hostSetup::Context hostContext;
     controlClear::Context clearContext;
+    matrix::Context matrixContext;
     if(runClear)clearContext.loop={loopLA,loopLC,{}};
     using LoopPoint=std::array<std::uint64_t,5>;
     std::vector<LoopPoint> nativeLoop,originalLoop;
-    unsigned loopInterrupts=0;
+    using MatrixPoint=std::array<std::uint64_t,10>;
+    using MatrixWords=std::array<unsigned,215>;
+    struct MatrixObservation {MatrixPoint point;MatrixWords words;};
+    std::vector<MatrixObservation> nativeMatrix,originalMatrix;
+    const auto matrixWords=[](const auto& readWord){
+        MatrixWords values;
+        unsigned index=0;
+        values[index++]=readWord(mem::Area::y,2);
+        for(unsigned i=0;i<22;++i)values[index++]=readWord(mem::Area::x,0x481aa+i);
+        for(unsigned i=0;i<96;++i)for(auto area:{mem::Area::x,mem::Area::y})
+            values[index++]=readWord(area,0xcf2+i);
+        return values;
+    };
+    const auto originalMatrixWords=[&]{
+        return matrixWords([&](mem::Area area,unsigned at){return memory.get(area==mem::Area::x?MemArea_X:MemArea_Y,at);});
+    };
+    const auto nativeMatrixWords=[&]{
+        return matrixWords([&](mem::Area area,unsigned at){return unsigned(ram.read(area,at).value())&0xffffffu;});
+    };
+    unsigned loopInterrupts=0,matrixInterrupts=0;
+    const auto matrixLoopPoint=[](unsigned address,unsigned status){
+        return address>=0x51dc9&&address<0x51e09&&(status&0x8000u);
+    };
+    const auto prototypeLoopPoint=[](unsigned address,unsigned status){
+        return address>=0x52f46&&address<0x52f6e&&(status&0x8000u);
+    };
     if(runClear)x.setExecCallback([&](){
         if(pc()==controlClear::loopBody)
             originalLoop.push_back({dsp.getInstructionCounter(),readReg(dsp,Reg_R5),
                                     readReg(dsp,Reg_LA),readReg(dsp,Reg_LC),readReg(dsp,Reg_SSH)});
+        if(runMatrix&&matrixLoopPoint(pc(),readReg(dsp,Reg_SR)))
+            originalMatrix.push_back({{dsp.getInstructionCounter(),dsp.getCycles(),pc(),readReg(dsp,Reg_R0),
+                readReg(dsp,Reg_R1),readReg(dsp,Reg_R4),readReg(dsp,Reg_SR),readReg(dsp,Reg_LA),
+                readReg(dsp,Reg_LC),readReg(dsp,Reg_SSH)},originalMatrixWords()});
+        if(runPrototype&&prototypeLoopPoint(pc(),readReg(dsp,Reg_SR)))
+            originalPrototype.push_back({{dsp.getInstructionCounter(),dsp.getCycles(),pc(),readReg(dsp,Reg_R0),
+                readReg(dsp,Reg_R1),readReg(dsp,Reg_R2),readReg(dsp,Reg_SR),readReg(dsp,Reg_LA),
+                readReg(dsp,Reg_LC),readReg(dsp,Reg_SP),readReg(dsp,Reg_SSH),readReg(dsp,Reg_SSL),
+                readReg(dsp,Reg_X0),readReg(dsp,Reg_X1),x.getTargetClock()},originalPrototypeWords()});
         return IPeripherals::MaxDelayCycles;
     });
     hostSetup::Effects hostEffects;
@@ -221,7 +340,7 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
     };
     Word queuedWord=0;
     unsigned pointerBefore=0,ringPointer=slave?0x27:0x25;
-    const auto stop=runClear?controlClear::terminal:runHost?hostSetup::terminal:call::terminal;
+    const auto stop=runPrototype?prototype::terminal:runCatalog?(retainCatalog?catalog::afterCatalog:catalog::catalogEntry):runParts?partDefaults::terminal:runDefaults?defaults::terminal:runMatrix?matrix::terminal:runClear?controlClear::terminal:runHost?hostSetup::terminal:call::terminal;
     unsigned longReturns=0,fastReturns=0,ordinary=0,ticks=0;
     std::vector<unsigned> nativeFrames;
     const auto ensure=[&](std::uint64_t native,std::uint64_t expected,const char* message){
@@ -232,8 +351,29 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
     const auto advanceNative=[&](){
         const auto before=cursor.cpu.counters;
         const auto oldPC=cursor.pc;
+        if(runCatalog&&oldPC==catalog::entry)enteredCatalog=true;
+        if(runPrototype&&oldPC==prototype::entry&&!enteredPrototype){
+            prototypeContext.inheritedLA=partContext.loop.address;
+            prototypeContext.inheritedLC=partContext.loop.count;
+            enteredPrototype=true;
+            retireWrites();
+            if(stampDestinations)forPrototypeWords([&](mem::Area area,unsigned at){
+                const auto first=at>=prototype::scalarBase?prototype::scalarBase+prototype::scalarWords:
+                                                          prototype::voiceBase+prototype::voiceWords;
+                if(at>=first)publish(area,at,Word(0x321000+(at&0xfff)+unsigned(area)));
+            });
+        }
+        if(runDefaults&&oldPC==defaults::entry)enteredDefaults=true;
+        if(runParts&&oldPC==partDefaults::entry&&!enteredParts){
+            partContext.loop=matrixContext.loop;
+            enteredParts=true;
+        }
         hostEffects={};
         if(runClear&&oldPC==controlClear::entry)enteredClear=true;
+        if(runMatrix&&oldPC==matrix::entry&&!enteredMatrix){
+            matrixContext.loop=clearContext.loop;
+            enteredMatrix=true;
+        }
         if(runHost&&oldPC==hostSetup::entry&&!enteredHost){
             enteredHost=true;
             nextHostPrelude=x.getTargetClock();
@@ -251,6 +391,11 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
         const auto decision=board.interrupts.before(context);
         bool ordinaryHere=true,fast=false;
         if(decision.status==irq::Status::admit&&clearContext.loop.saved)++loopInterrupts;
+        if(decision.status==irq::Status::admit&&matrixContext.loop.saved)++matrixInterrupts;
+        if(decision.status==irq::Status::admit&&enteredDefaults&&!enteredParts)++defaultsInterrupts;
+        if(decision.status==irq::Status::admit&&enteredParts&&!enteredCatalog)++partInterrupts;
+        if(decision.status==irq::Status::admit&&enteredCatalog&&!enteredPrototype)++catalogInterrupts;
+        if(decision.status==irq::Status::admit&&enteredPrototype)++prototypeInterrupts;
         if(decision.status==irq::Status::admit&&
            (decision.vector==hdi::rxVector||decision.vector==hdi::txVector)){
             if(!enteredHost||inSync)throw std::runtime_error("HDI IRQ outside the declared host setup");
@@ -289,6 +434,7 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
                 cursor.cpu.registers=returned;
                 cursor.cpu.counters=result.counters;
             }
+            if(enteredPrototype)retireWrites();
             mode=result.context.mode;
             fast=result.handler.fast;
             ordinaryHere=fast;
@@ -297,6 +443,13 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
         }else if(decision.executePeripherals&&(enteredHost?nextHostPrelude:x.getTargetClock())<=before.instructions){
             audio::Result result;
             if(enteredHost){
+                if(enteredPrototype&&prototypeLoopPoint(oldPC,cursor.cpu.status)){
+                    const auto& r=cursor.cpu.registers;
+                    nativePrototype.push_back({{before.instructions,before.cycles,oldPC,r.r[0],r.r[1],r.r[2],
+                        cursor.cpu.status,prototypeContext.loopAddress(),prototypeContext.loopCount(),
+                        cursor.stack.size,cursor.stack.top[0],cursor.callSavedStatus.value(),
+                        unsigned(r.x0)&0xffffffu,unsigned(r.x1)&0xffffffu,nextHostPrelude},nativePrototypeWords()});
+                }
                 const auto prelude=boardPrelude::service(device,before,context,input,writes);
                 if(!prelude)throw std::runtime_error("Native cold host prelude");
                 result=prelude.audio;
@@ -304,6 +457,10 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
                 if(clearContext.loop.saved)
                     nativeLoop.push_back({before.instructions,cursor.cpu.registers.r[5],
                                           clearContext.loop.address,clearContext.loop.count,cursor.stack.top[0]});
+                if(enteredMatrix&&matrixLoopPoint(oldPC,cursor.cpu.status))
+                    nativeMatrix.push_back({{before.instructions,before.cycles,oldPC,cursor.cpu.registers.r[0],
+                        cursor.cpu.registers.r[1],cursor.cpu.registers.r[4],cursor.cpu.status,
+                        matrixContext.loop.address,matrixContext.loop.count,cursor.stack.top[0]},nativeMatrixWords()});
             }else{
                 result=audio::service(board,before,context,input);
                 if(!result)throw std::runtime_error("Native cold audio prelude");
@@ -338,7 +495,32 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
                 if(fast&&board.interrupts.completeFastOrdinary({cursor.cpu.counters.instructions,mode,true,true})!=irq::Status::ready)
                     throw std::runtime_error("Native BSR after fast IRQ");
             }else{
-                if(enteredClear){
+                if(enteredPrototype){
+                    ensure(unsigned(prototype::step(cursor,prototypeContext,ram,false)),
+                           unsigned(prototype::Status::unavailable),"Cold prototype prelude rejection");
+                    ensure(unsigned(prototype::step(cursor,prototypeContext,ram,true)),
+                           unsigned(prototype::Status::applied),"Cold prototype continuation");
+                }else if(enteredCatalog){
+                    ensure(unsigned(catalog::step(cursor,catalogSavedStatus,ram,false)),
+                           unsigned(catalog::Status::unavailable),"Cold catalog prelude rejection");
+                    ensure(unsigned(catalog::step(cursor,catalogSavedStatus,ram,true)),
+                           unsigned(catalog::Status::applied),"Cold catalog continuation");
+                }else if(enteredParts){
+                    ensure(unsigned(partDefaults::step(cursor,partContext,ram,false)),
+                           unsigned(partDefaults::Status::unavailable),"Cold part defaults prelude rejection");
+                    ensure(unsigned(partDefaults::step(cursor,partContext,ram,true)),
+                           unsigned(partDefaults::Status::applied),"Cold part defaults continuation");
+                }else if(enteredDefaults){
+                    ensure(unsigned(defaults::step(cursor,defaultsSavedStatus,ram,false)),
+                           unsigned(defaults::Status::unavailable),"Cold defaults prelude rejection");
+                    ensure(unsigned(defaults::step(cursor,defaultsSavedStatus,ram,true)),
+                           unsigned(defaults::Status::applied),"Cold defaults continuation");
+                }else if(enteredMatrix){
+                    ensure(unsigned(matrix::step(cursor,matrixContext,ram,false)),
+                           unsigned(matrix::Status::unavailable),"Cold matrix prelude rejection");
+                    ensure(unsigned(matrix::step(cursor,matrixContext,ram,true)),
+                           unsigned(matrix::Status::applied),"Cold matrix continuation");
+                }else if(enteredClear){
                     ensure(unsigned(controlClear::step(cursor,clearContext,ram,false)),
                            unsigned(controlClear::Status::unavailable),"Cold control clear prelude rejection");
                     ensure(unsigned(controlClear::step(cursor,clearContext,ram,true)),
@@ -359,7 +541,10 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
     };
 
     for(unsigned boundary=0;cursor.pc!=stop&&boundary<1700;++boundary){
-        const bool originalCountedLoop=runClear&&cursor.pc==controlClear::loopEntry;
+        const bool originalCountedLoop=(runClear&&cursor.pc==controlClear::loopEntry)||
+            (enteredMatrix&&matrix::detail::loopStartingAt(cursor.pc))||
+            (enteredParts&&cursor.pc==partDefaults::partLoopStart-2)||
+            (enteredPrototype&&prototype::beginsOuterLoop(cursor.pc));
         const auto before=cursor.cpu.counters;
         advanceNative();
         for(unsigned retired=0;dsp.getInstructionCounter()<cursor.cpu.counters.instructions;++retired){
@@ -372,7 +557,7 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
             // independently recorded; the native cursor still takes each
             // actual admitted ordinary instruction or IRQ separately.
             for(unsigned remaining=0;cursor.cpu.counters.instructions<dsp.getInstructionCounter();++remaining){
-                if(remaining>400)throw std::runtime_error("Native cold DO not retired");
+                if(remaining>(enteredPrototype?5000u:400u))throw std::runtime_error("Native cold DO not retired");
                 advanceNative();
             }
         }
@@ -394,9 +579,47 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
             ensure(unsigned(port.status)&0xffffffu,actual.readStatusRegister(),"Cold serial status");
         }
         if(enteredClear){
-            ensure(clearContext.loop.address,readReg(dsp,Reg_LA),"Cold control clear LA");
-            ensure(clearContext.loop.count,readReg(dsp,Reg_LC),"Cold control clear LC");
+            const auto& loop=enteredParts?partContext.loop:enteredMatrix?matrixContext.loop:clearContext.loop;
+            ensure(enteredPrototype?prototypeContext.loopAddress():loop.address,readReg(dsp,Reg_LA),"Cold live loop LA");
+            ensure(enteredPrototype?prototypeContext.loopCount():loop.count,readReg(dsp,Reg_LC),"Cold live loop LC");
             ensure(cursor.cpu.registers.r[5],readReg(dsp,Reg_R5),"Cold control clear R5");
+        }
+        if(enteredMatrix){
+            const auto& r=cursor.cpu.registers;
+            ensure(r.r[0],readReg(dsp,Reg_R0),"Cold matrix R0");
+            ensure(r.r[1],readReg(dsp,Reg_R1),"Cold matrix R1");
+            ensure(r.r[4],readReg(dsp,Reg_R4),"Cold matrix R4");
+            ensure(r.n[4],readReg(dsp,Reg_N4),"Cold matrix N4");
+            ensure(unsigned(r.x1)&0xffffffu,readReg(dsp,Reg_X1),"Cold matrix X1");
+            const auto bits=[](auto value){return std::uint64_t(value)&0xffffffffffffffull;};
+            ensure(bits(r.a),readAccumulator(dsp,Reg_A2,Reg_A1,Reg_A0),"Cold matrix A");
+            ensure(bits(r.b),readAccumulator(dsp,Reg_B2,Reg_B1,Reg_B0),"Cold matrix B");
+        }
+        if(enteredParts&&!enteredCatalog){
+            for(const auto& word:partWords){
+                const auto area=word.area==mem::Area::x?MemArea_X:MemArea_Y;
+                const auto native=unsigned(ram.read(word.area,word.address).value())&0xffffffu;
+                ensure(native,memory.get(area,word.address),"Cold part store boundary");
+                ++partWordsChecked;
+            }
+            ensure(cursor.cpu.registers.n[1],readReg(dsp,Reg_N1),"Cold part N1");
+            ensure(unsigned(cursor.cpu.registers.y1)&0xffffffu,readReg(dsp,Reg_Y1),"Cold part Y1");
+        }
+        if(enteredDefaults&&!enteredParts)for(const auto& store:ti::boot_ram::controlDefaultStores){
+            const auto area=store.area==mem::Area::x?MemArea_X:MemArea_Y;
+            const auto native=unsigned(ram.read(store.area,store.address).value())&0xffffffu;
+            ensure(native,memory.get(area,store.address),"Cold default store boundary");
+            ++defaultsWords;
+        }
+        if(enteredPrototype){
+            ensure(cursor.cpu.registers.r[2],readReg(dsp,Reg_R2),"Cold prototype R2");
+            for(unsigned reg=0;reg<3;++reg)
+                ensure(cursor.cpu.registers.n[reg],readReg(dsp,EReg(Reg_N0+reg)),"Cold prototype N");
+        }
+        if(enteredCatalog&&!enteredPrototype)for(const auto& store:ti::boot_ram::lateControlDefaultStores){
+            const auto native=unsigned(ram.read(store.area,store.address).value())&0xffffffu;
+            ensure(native,memory.get(MemArea_X,store.address),"Cold late default store boundary");
+            ++catalogWords;
         }
         if(enteredHost){
             ensure(nextHostPrelude,x.getTargetClock(),"Cold host absolute peripheral deadline");
@@ -430,8 +653,9 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
         ensure(hostIRQs,queueHost?1u:0u,"Cold setup RX IRQ count");
         ensure(device.host.rxCount(),0,"Cold native queue consumed");
         if(queueHost){
-            ensure(unsigned(writes.latest(*ti::canonical_bus::key(ti::wave_cache::Space::x,pointerBefore)).value()),
-                   unsigned(queuedWord),"Actual queued word published by native handler");
+            const auto native=runPrototype?ram.read(mem::Area::x,pointerBefore):
+                writes.latest(*ti::canonical_bus::key(ti::wave_cache::Space::x,pointerBefore));
+            ensure(unsigned(native.value()),unsigned(queuedWord),"Actual queued word published by native handler");
             ensure(memory.get(MemArea_X,pointerBefore),unsigned(queuedWord),"Actual original queued word publication");
         }
     }
@@ -444,8 +668,89 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
             ensure(unsigned(ram.read(mem::Area::y,address).value()),expected,"Cold native Y clear footprint");
             ensure(memory.get(MemArea_Y,address),expected,"Cold original Y clear footprint");
         }
-        ensure(cursor.stack.size,1,"Cold clear outer frame retained");
-        ensure(cursor.stack.top[0],0x51ffe,"Cold clear outer return address");
+            const auto outer=runCatalog&&!retainCatalog?1u:0u;
+        ensure(cursor.stack.size,outer+1,"Cold clear outer frame retained");
+        ensure(cursor.stack.top[outer],0x51ffe,"Cold clear outer return address");
+    }
+    if(runMatrix){
+        if(!matrixInterrupts||nativeMatrix.empty())
+            throw std::runtime_error("Vacant cold matrix board coverage");
+        ensure(nativeMatrix.size(),originalMatrix.size(),"Cold matrix live prelude count");
+        for(std::size_t i=0;i<nativeMatrix.size();++i){
+            const auto& native=nativeMatrix[i];
+            const auto& original=originalMatrix[i];
+            for(std::size_t j=0;j<native.point.size();++j)
+                ensure(native.point[j],original.point[j],"Cold matrix live loop context");
+            for(std::size_t j=0;j<native.words.size();++j)
+                ensure(native.words[j],original.words[j],"Cold matrix RAM during live prelude");
+        }
+        const auto word=[&](mem::Area area,unsigned address){
+            const auto original=memory.get(area==mem::Area::x?MemArea_X:MemArea_Y,address);
+            ensure(unsigned(ram.read(area,address).value())&0xffffffu,original,"Cold matrix RAM footprint");
+            return original;
+        };
+        ensure(word(mem::Area::y,2),0xff0000,"Matrix initialized");
+        for(unsigned i=0;i<22;++i){
+            const auto observed=word(mem::Area::x,0x481aa+i);
+            ensure(observed,(i==0||i==21)?0x80+i:0u,"Cold source table clear and guards");
+        }
+        for(unsigned i=0;i<96;++i)for(auto area:{mem::Area::x,mem::Area::y}){
+            const auto observed=word(area,0xcf2+i);
+            if(i==0||i==95)ensure(observed,0x300+i,"Cold matrix adjacent guard");
+        }
+        const auto outer=runCatalog&&!retainCatalog?1u:0u;
+        ensure(cursor.stack.size,outer+1,"Cold matrix outer frame retained");
+        ensure(cursor.stack.top[outer],0x51ffe,"Cold matrix outer return address");
+    }
+    if(runDefaults){
+        ensure(defaultsInterrupts,slave?0u:3u,"Cold defaults IRQ coverage");
+        const auto outer=runCatalog&&!retainCatalog?1u:0u;
+        ensure(cursor.stack.size,outer+1,"Cold defaults outer frame retained");
+        ensure(cursor.stack.top[outer],0x51ffe,"Cold defaults outer return address");
+        for(const auto& store:ti::boot_ram::controlDefaultStores){
+            const auto got=unsigned(ram.read(store.area,store.address).value())&0xffffffu;
+            ensure(got,unsigned(store.value)&0xffffffu,"Cold default final value");
+        }
+    }
+    if(runParts){
+        const auto outer=runCatalog&&!retainCatalog?1u:0u;
+        ensure(cursor.stack.size,outer+1,"Cold part outer frame retained");
+        ensure(cursor.stack.top[outer],0x51ffe,"Cold part outer return address");
+        for(const auto& word:partWords){
+            const auto native=unsigned(ram.read(word.area,word.address).value())&0xffffffu;
+            ensure(native,unsigned(word.value)&0xffffffu,"Cold part default and adjacent guard");
+        }
+    }
+    if(runCatalog){
+        ensure(unsigned(ram.read(mem::Area::y,catalog::catalogPointer).value()),
+               retainCatalog?installedCatalog:0u,"Cold catalog pointer retained");
+        if(!retainCatalog)ensure(cursor.stack.top[0],catalog::afterCatalog,"Cold catalog caller return");
+        for(const auto& store:ti::boot_ram::lateControlDefaultStores){
+            const auto native=unsigned(ram.read(store.area,store.address).value())&0xffffffu;
+            ensure(native,unsigned(store.value)&0xffffffu,"Cold late default final value");
+        }
+    }
+    if(runPrototype){
+        if(!prototypeInterrupts||nativePrototype.empty())throw std::runtime_error("Vacant prototype board coverage");
+        ensure(nativePrototype.size(),originalPrototype.size(),"Cold prototype live prelude count");
+        for(std::size_t row=0;row<nativePrototype.size();++row){
+            const auto& native=nativePrototype[row];
+            const auto& original=originalPrototype[row];
+            for(std::size_t column=0;column<native.point.size();++column){
+                if(native.point[column]!=original.point[column])
+                    std::cerr<<"prototype prelude row="<<row<<" column="<<column<<'\n';
+                ensure(native.point[column],original.point[column],"Cold prototype live loop context");
+            }
+            for(std::size_t column=0;column<native.words.size();++column)
+                ensure(native.words[column],original.words[column],"Cold prototype live RAM");
+        }
+        forPrototypeWords([&](mem::Area area,unsigned at){
+            const auto original=memory.get(area==mem::Area::x?MemArea_X:MemArea_Y,at);
+            ensure(unsigned(ram.read(area,at).value())&0xffffffu,original,"Cold prototype final RAM");
+        });
+        ensure(cursor.stack.size,2,"Cold prototype catalog caller and outer frames");
+        ensure(cursor.stack.top[0],0x4f110,"Cold prototype catalog return address");
+        ensure(cursor.stack.top[1],0x51ffe,"Cold prototype outer return address");
     }
     std::cout<<"PASS cold role "<<(slave?"slave":"master")<<" ordinary="<<ordinary
              <<" long="<<longReturns<<" fast="<<fastReturns<<" ticks="<<ticks
@@ -453,6 +758,15 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
     if(runHost)std::cout<<" wakes="<<hostWakes<<" host_ram="<<hostRAM<<" host_irq="<<hostIRQs;
     if(runClear)std::cout<<" clear_size="<<ti::canonical_startup::controlClearWords
                          <<" loop_preludes="<<nativeLoop.size()<<" loop_irqs="<<loopInterrupts;
+    if(runMatrix)std::cout<<" matrix_preludes="<<nativeMatrix.size()<<" matrix_irqs="<<matrixInterrupts<<" matrix_ram=215"<<" matrix_prelude_words="<<nativeMatrix.size()*215;
+    if(runDefaults)std::cout<<" defaults_words="<<defaultsWords<<" defaults_irqs="<<defaultsInterrupts;
+    if(runParts)std::cout<<" part_words="<<partWordsChecked<<" part_irqs="<<partInterrupts;
+    if(runCatalog)std::cout<<" catalog_words="<<catalogWords<<" catalog_irqs="<<catalogInterrupts
+                           <<" catalog_retained="<<retainCatalog;
+    if(runPrototype)std::cout<<" prototype_preludes="<<nativePrototype.size()
+                            <<" prototype_irqs="<<prototypeInterrupts
+                            <<" prototype_words="<<PrototypeWords{}.size()*(1+nativePrototype.size())
+                            <<" prototype_canary="<<stampDestinations;
     std::cout<<'\n';
 }
 }
@@ -461,7 +775,12 @@ int main(int argc,char** argv) try {
     alarm(25);
     const bool hostSetup=argc==3&&std::string(argv[2])=="--cold-host-setup";
     const bool controlClear=argc==3&&std::string(argv[2])=="--cold-control-clear";
-    if((argc!=2&&!hostSetup&&!controlClear)||g_useJIT)throw std::runtime_error("Use authenticated loader and matching interpreter");
+    const bool matrixSetup=argc==3&&std::string(argv[2])=="--cold-matrix-setup";
+    const bool controlDefaults=argc==3&&std::string(argv[2])=="--cold-control-defaults";
+    const bool partSetup=argc==3&&std::string(argv[2])=="--cold-part-defaults";
+    const bool catalogSetup=argc==3&&std::string(argv[2])=="--cold-catalog-entry";
+    const bool prototypeSetup=argc==3&&std::string(argv[2])=="--cold-prototype";
+    if((argc!=2&&!hostSetup&&!controlClear&&!matrixSetup&&!controlDefaults&&!partSetup&&!catalogSetup&&!prototypeSetup)||g_useJIT)throw std::runtime_error("Use authenticated loader and matching interpreter");
     std::ifstream in(argv[1]);
     std::vector<mem::Seed> seed;
     for(unsigned area,at,value;in>>std::hex>>area>>at>>value;){
@@ -471,7 +790,13 @@ int main(int argc,char** argv) try {
     }
     if(!in.eof()||seed.empty())throw std::runtime_error("Original loader contents");
     for(bool slave:{false,true}){
-        check(seed,slave,hostSetup||controlClear,controlClear&&slave,controlClear);
+        const bool catalogRun=catalogSetup||prototypeSetup;
+        const bool extended=controlClear||matrixSetup||controlDefaults||partSetup||catalogRun;
+        check(seed,slave,hostSetup||extended,extended&&slave,extended,
+              matrixSetup||controlDefaults||partSetup||catalogRun,controlDefaults||partSetup||catalogRun,
+              partSetup||catalogRun,catalogRun,false,prototypeSetup);
+        if(catalogSetup)check(seed,slave,true,slave,true,true,true,true,true,true);
+        if(prototypeSetup)check(seed,slave,true,slave,true,true,true,true,true,false,true,true);
         if(hostSetup)check(seed,slave,true,true);
     }
     return 0;

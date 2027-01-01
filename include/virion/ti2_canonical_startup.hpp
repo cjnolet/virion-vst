@@ -1,4 +1,5 @@
 #pragma once
+#include "ti2_boot_ram.hpp"
 #include "ti2_part_snapshot.hpp"
 #include "ti2_canonical_memory.hpp"
 #include "ti2_canonical_bus.hpp"
@@ -175,7 +176,12 @@ public:
         wave_cache::Writes writes;
         const auto put=[&](Area area,unsigned at,Word v){return writes.stage(*cm::Owner::key(area,at),v);};
         for(unsigned i=0;i<controlClearWords;++i)if(!put(Area::y,controlClearBase+i,0))return Status::capacity; //51B0B
-        for(auto s:std::array<cm::Seed,20>{{{Area::x,0xc2e,0x80000},{Area::x,0xc1a,0x334},{Area::x,0xc22,0x334},{Area::x,0xc2a,0x334},{Area::x,0x7c,-65536},{Area::y,0x7c,-262144},{Area::x,0x49237,0x50},{Area::x,0x49236,1},{Area::x,0x80,0},{Area::x,0xd58,0},{Area::x,0xcd7,0xce1},{Area::y,0xcd7,0xce1},{Area::x,0xcda,0},{Area::x,0xc87,0x334},{Area::x,0xcd3,0},{Area::x,0x49940,0},{Area::x,0x49941,0},{Area::x,0x4994b,0},{Area::x,0x4994f,0},{Area::x,0x4994e,0}}})if(!put(s.area,s.address,s.value))return Status::capacity;
+        for(const auto& store:boot_ram::controlDefaultStores)
+            if(!put(store.area,store.address,store.value))return Status::capacity;
+        for(auto s:std::array<cm::Seed,3>{{{Area::x,0xcd7,0xce1},{Area::y,0xcd7,0xce1},{Area::x,0xcda,0}}})
+            if(!put(s.area,s.address,s.value))return Status::capacity;
+        for(const auto& store:boot_ram::lateControlDefaultStores)
+            if(!put(store.area,store.address,store.value))return Status::capacity;
         //51DC1 exact Single matrix lists. P1D6 gives R4=R1=C40.
         if(!put(Area::y,2,-65536))return Status::capacity;
         for(unsigned i=0;i<20;++i)if(!put(Area::x,0x481ab+i,0))return Status::capacity;

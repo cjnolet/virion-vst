@@ -17,6 +17,8 @@
 #include "virion/ti2_canonical_post_cache_frame.hpp"
 #include "virion/ti2_canonical_pre_output_frame.hpp"
 #include "virion/ti2_canonical_source_clock_frame.hpp"
+#include "virion/ti2_canonical_tempo_frame.hpp"
+#include "virion/ti2_canonical_tempo_publication.hpp"
 #include "virion/ti2_canonical_wait_esai.hpp"
 #endif
 
@@ -1282,6 +1284,157 @@ PrimaryTransmit comparePrimaryTransmit(Reference& ref, NativeMemory& native,
             compareRegisters();
             native.compare(ref);
             ++summary.images;
+            if(unsigned(ref.dsp.getPC().var)==0x53842){
+                namespace tempo=ti2::canonical_tempo_frame;
+                const auto tempoStart=nativeCount;
+                require(nativeDeadline-tempoStart.instructions==78&&
+                        ref.reg(Reg_SP)==1&&!mode.prevented,"unqualified retained tempo caller");
+                tempo::Cursor cursor;
+                cursor.registers=output.registers;
+                cursor.returns.size=1;
+                cursor.returns.top[0]=ref.reg(Reg_SSH);
+                cursor.counters=nativeCount;
+                cursor.status=ref.reg(Reg_SR);
+                unsigned preludes=0,tempoInterrupts=0;
+                const auto runTempoSpan=[&](unsigned terminal){
+                    unsigned retirements=0;
+                    for(unsigned visit=0;cursor.pc!=terminal&&visit<100;++visit){
+                        const auto pc=cursor.pc;
+                        const auto now=cursor.counters;
+                        require(pc==unsigned(ref.dsp.getPC().var),"tempo boundary PC differs from original");
+                        const wait::irq::Context context{now.instructions,mode,true,true};
+                        const auto decision=board.interrupts.before(context);
+                        bool fast=false;
+                        transmitted={};
+                        if(decision.status==wait::irq::Status::admit){
+                            require(ref.dsp.hasPendingInterrupt(decision.vector),"tempo pending vector differs from original");
+                            const wait::dispatch::Caller tempoCaller{pc,cursor.status,true,true,true,true};
+                            const auto irq=wait::audio::interrupt(board,cursor.registers,now,context,tempoCaller,read,code,writes,64);
+                            if(irq.status!=wait::dispatch::Status::applied)
+                                std::cerr<<"tempo IRQ vector="<<std::hex<<decision.vector<<" pc="<<pc<<std::dec
+                                         <<" native-status="<<unsigned(irq.status)
+                                         <<" handler-status="<<unsigned(irq.handler.status)<<'\n';
+                            require(irq.status==wait::dispatch::Status::applied,"tempo IRQ requires a different handler");
+                            cursor.counters=irq.counters;
+                            cursor.status=irq.handler.returnedStatus;
+                            mode=irq.context.mode;
+                            fast=irq.handler.fast;
+                            ++tempoInterrupts;
+                            ref.dsp.execInterpreter();
+                            if(!fast){
+                                for(unsigned i=0;unsigned(ref.dsp.getPC().var)!=pc;++i){
+                                    require(i<64,"tempo IRQ did not return to its interrupted instruction");
+                                    ref.dsp.execInterpreter();
+                                }
+                                const auto after=counters();
+                                require(after.instructions==cursor.counters.instructions&&after.cycles==cursor.counters.cycles&&
+                                        cursor.status==ref.reg(Reg_SR)&&cursor.returns.size==ref.reg(Reg_SP),
+                                        "tempo IRQ return differs from original");
+                                output.registers=cursor.registers;
+                                compareRegisters();
+                                publish();
+                                native.compare(ref);
+                                ++summary.images;
+                                continue;
+                            }
+                            publish();
+                        }else if(decision.executePeripherals&&now.instructions>=nativeDeadline){
+                            const auto beforeWrites=writes.size();
+                            require(tempo::step(cursor,read,writes,false)==tempo::Status::eventBoundary&&
+                                    cursor.pc==pc&&cursor.counters.instructions==now.instructions&&
+                                    writes.size()==beforeWrites,"unadmitted tempo step changed state");
+                            if(!preludes)require(pc==0x53f34&&now.instructions-tempoStart.instructions==83&&
+                                                 now.cycles-tempoStart.cycles==154,"tempo repeat split at the device deadline");
+                            else std::cout<<"retained pulse prelude pc="<<std::hex<<pc<<std::dec
+                                          <<" instructions="<<now.instructions-tempoStart.instructions
+                                          <<" cycles="<<now.cycles-tempoStart.cycles<<'\n';
+                            const auto prelude=wait::audio::service(board,now,context,input);
+                            require(bool(prelude),"tempo audio prelude rejected");
+                            nativeDeadline=now.instructions+prelude.audioDelayInstructions;
+                            ref.dsp.execInterpreter();
+                            compareTransmitted(prelude);
+                            ++preludes;
+                        }else{
+                            require(decision.executePeripherals||decision.status==wait::irq::Status::prevented,
+                                    "tempo board prelude rejected");
+                            ref.dsp.execInterpreter();
+                        }
+                        const auto step=tempo::step(cursor,read,writes,true);
+                        if(step!=tempo::Status::applied&&step!=tempo::Status::complete)
+                            std::cerr<<"tempo step rejected at "<<std::hex<<pc<<std::dec
+                                     <<" status="<<unsigned(step)<<'\n';
+                        require(step==tempo::Status::applied||step==tempo::Status::complete,"native tempo step rejected");
+                        if(fast){
+                            require(board.interrupts.completeFastOrdinary({cursor.counters.instructions,mode,true,true})
+                                    ==wait::irq::Status::ready,"tempo fast IRQ did not complete its ordinary instruction");
+                        }else{
+                            mode.prevented=false;
+                        }
+                        ++retirements;
+                        const auto actual=counters();
+                        if(cursor.pc!=unsigned(ref.dsp.getPC().var)||cursor.status!=ref.reg(Reg_SR)||
+                           cursor.counters.instructions!=actual.instructions||cursor.counters.cycles!=actual.cycles)
+                            std::cerr<<"tempo at "<<std::hex<<pc<<" continuations="<<cursor.pc<<'/'<<ref.dsp.getPC().var
+                                     <<" status="<<cursor.status<<'/'<<ref.reg(Reg_SR)<<std::dec
+                                     <<" cycles="<<cursor.counters.cycles<<'/'<<actual.cycles<<'\n';
+                        require(cursor.pc==unsigned(ref.dsp.getPC().var)&&cursor.status==ref.reg(Reg_SR)&&
+                                cursor.counters.instructions==actual.instructions&&cursor.counters.cycles==actual.cycles&&
+                                boardReference.getTargetClock()==nativeDeadline&&
+                                cursor.returns.size==ref.reg(Reg_SP)&&cursor.returns.top[0]==ref.reg(Reg_SSH)&&
+                                cursor.tempoStatus.value_or(cursor.outerStatus.value_or(0))==ref.reg(Reg_SSL),
+                                "tempo retirement differs from original");
+                        output.registers=cursor.registers;
+                        compareRegisters();
+                        for(unsigned i=0;i<writes.size();++i){
+                            const auto& word=*writes.at(i);
+                            const auto area=word.address==0xb54?MemArea_X:MemArea_Y;
+                            require(ref.get(area,word.address&0xffffffu)==word.value,"tempo RAM store differs");
+                        }
+                        publish();
+                    }
+                    require(cursor.pc==terminal&&
+                            !ref.dsp.hasPendingInterrupts()&&!board.interrupts.pendingCount(),
+                            "tempo return requires a different board or IRQ owner");
+                    nativeCount=cursor.counters;
+                    native.compare(ref);
+                    ++summary.images;
+                    return retirements;
+                };
+                const auto retirements=runTempoSpan(tempo::terminal);
+                require(preludes==1&&retirements==62,"tempo return did not preserve the retained live deadline");
+                std::cout<<"PASS retained tempo service pc=53107 prelude=53f34 due_instruction=78"
+                         <<" service_instruction=83 service_cycle=154 retired="<<retirements
+                         <<" total_instructions="<<nativeCount.instructions-tempoStart.instructions
+                         <<" model_cycles="<<nativeCount.cycles-tempoStart.cycles<<'\n';
+                namespace publication=ti2::canonical_tempo_publication;
+                publication::Cursor publishing{cursor.registers,cursor.returns,cursor.status,cursor.pc,
+                                                ref.reg(Reg_LC)==0};
+                const auto beforePublication=nativeCount;
+                const auto published=publication::stepQuiet(publishing,read,code,writes,knownInterval());
+                require(bool(published),"native retained tempo publication rejected the live history");
+                runOrdinary({{0x53107,4},{0x5311c,3},{0x5311e,3},{0x53120,3},{0x53122,3},{0x53124,3},
+                             {0x53126,1},{0x53127,1},{0x53128,1},{0x53129,1},{0x5312a,3},{0x5312c,3},
+                             {0x5312e,1},{0x5312f,1},{0x53130,1},{0x53131,1},{0x53132,3},{0x53134,3},
+                             {0x53136,3},{0x53138,4},{0x50eeb,3}});
+                compareClockedSpan(published,beforePublication);
+                require(ref.reg(Reg_SR)==publishing.status&&ref.reg(Reg_SP)==publishing.returns.size&&
+                        ref.reg(Reg_SSH)==publishing.returns.top[0]&&ref.reg(Reg_SSL)==cursor.outerStatus,
+                        "retained publication returned different call state");
+                cursor={publishing.registers,publishing.returns,nativeCount,publishing.status,publishing.pc,
+                        cursor.outerStatus,{}};
+                output.registers=cursor.registers;
+                compareRegisters();
+                publish();
+                native.compare(ref);
+                ++summary.images;
+                std::cout<<"PASS retained tempo publication pc=53109 words=5 instructions="
+                         <<published.instructions<<" cycles="<<published.cycles<<'\n';
+                const auto pulseRetired=runTempoSpan(tempo::pulseTerminal);
+                require(preludes==2,"retained pulse did not visit its due board prelude");
+                std::cout<<"PASS retained pulse service pc=5310b retirements="<<pulseRetired
+                         <<" pulse="<<native.read(source::Space::x,0xb54)
+                         <<" admitted_irqs="<<tempoInterrupts<<'\n';
+            }
         }
         break;
     }
