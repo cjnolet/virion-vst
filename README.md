@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="mpc-skin/assets/virion-logo.png" alt="FreqHeads Virion" width="520" />
+  <img src="mpc-skin/assets/virion-ui-logo.png" alt="FreqHeads Virion" width="520" />
 </h1>
 
 Virion brings the character of the Access Virus TI2 to x86 and ARM with a ground-up
