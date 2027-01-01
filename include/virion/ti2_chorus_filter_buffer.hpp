@@ -2,7 +2,7 @@
 #include "ti2_modern_chorus_word.hpp"
 
 namespace virion::ti2::modern_chorus::filter_buffer {
-struct Result {unsigned continuation=0,recordEnd=0;};
+struct Result {unsigned continuation=0,recordEnd=0;std::array<Word,2> firstOrderTerminal{};};
 inline unsigned address(Word value)noexcept{return unsigned(value)&0xffffffu;}
 inline unsigned offset(unsigned base,I amount)noexcept{return unsigned(I(base)+amount)&0xffffffu;}
 // P59525/P59587/P596A1/P59725 paired buffer schedules. The original ordinary
@@ -24,11 +24,12 @@ bool run(unsigned descriptor,unsigned record,unsigned frames,Word prefix,const s
  if(!read(address(*destination))||(!first&&!read(address(*source))))return false;
  auto a=load(0),b=load(1);if(!a||!b)return false;
  const character::BiquadCoefficients biquad{coefficients[0],coefficients[1],coefficients[2],coefficients[3],coefficients[4]};
+ std::array<Word,2> terminal{};
  if(first){character::FirstOrderState state{h[0],h[1]};
   const auto step=[&](Word input){const auto sum=rt::dot5I32x2<rt::IntegerDotBackend::portable>({coefficients[0],coefficients[1],0,coefficients[2],0},{{{input,0},{state.previousInput,0},{0,0},{state.previousOutput,0},{0,0}}});const auto full=rt::roundShiftEvenClampI64x2<22,32,rt::IntegerTransferBackend::portable>(sum)[0];state.previousInput=input;state.previousOutput=transfer(I(full)*unit);return full;};
   for(unsigned i=0;i<frames;i+=2){const auto firstOutput=step(*a),secondOutput=step(*b);const auto dry=add?read(offset(dst,I(i))):std::optional<Word>(0);if(!dry)return false;
    if(i+2<frames){a=load(i+2);if(!a||!put(i,transfer((I(firstOutput)+*dry)*unit)))return false;const auto secondDry=add?read(offset(dst,I(i+1))):std::optional<Word>(0);if(!secondDry)return false;b=load(i+3);if(!b||!put(i+1,transfer((I(secondOutput)+*secondDry)*unit)))return false;}
-   else{if(!store(record+2,state.previousInput)||!put(i,transfer((I(firstOutput)+*dry)*unit)))return false;const auto secondDry=add?read(offset(dst,I(i+1))):std::optional<Word>(0);if(!secondDry||!store(record+3,state.previousOutput)||!put(i+1,transfer((I(secondOutput)+*secondDry)*unit)))return false;}
+   else{terminal={firstOutput,secondOutput};if(!store(record+2,state.previousInput)||!put(i,transfer((I(firstOutput)+*dry)*unit)))return false;const auto secondDry=add?read(offset(dst,I(i+1))):std::optional<Word>(0);if(!secondDry||!store(record+3,state.previousOutput)||!put(i+1,transfer((I(secondOutput)+*secondDry)*unit)))return false;}
   }
  }else{character::BiquadState state{scaled?h[2]:h[1],h[0],scaled?h[5]:h[3],scaled?h[4]:h[2]};character::ScaledBiquadState scale;scale.history=state;if(scaled){scale.previousB2=h[1];scale.previousB1=h[3];}
   const auto step=[&](Word input,unsigned i){return scaled?character::scaledBiquad(input,biquad,scale,i,frames):character::biquad(input,biquad,state);};
@@ -37,6 +38,6 @@ bool run(unsigned descriptor,unsigned record,unsigned frames,Word prefix,const s
    else{const unsigned out=record+(scaled?6:4);if(!store(out+1,secondOutput)||!store(out,firstOutput))return false;if(scaled&&!store(record+5,coefficients[1]))return false;const auto retainedB=load(i+1);if(!retainedB||!put(i+1,secondOutput))return false;if(scaled){if(!store(record+4,*retainedB)||!store(record+3,coefficients[2])||!store(record+2,*retainedA))return false;}else if(!store(record+3,*retainedB)||!store(record+2,*retainedA))return false;}
   }
  }
- const auto continuation=read(record+2+histories);if(!continuation)return false;result={address(*continuation),record+3+histories};return true;
+ const auto continuation=read(record+2+histories);if(!continuation)return false;result={address(*continuation),record+3+histories,terminal};return true;
 }
 } // namespace virion::ti2::modern_chorus::filter_buffer

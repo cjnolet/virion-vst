@@ -6,6 +6,7 @@
 #include "ti2_grain_word_source.hpp"
 #include "ti2_character_graph.hpp"
 #include "ti2_hypersaw_word_source.hpp"
+#include "ti2_canonical_memory.hpp"
 
 namespace virion::ti2::compiled_source {
 namespace h=hypersaw_word;namespace d=descriptor_compiler;namespace s=canonical_wave;namespace w=wavetable_word;namespace rt=dsp_lab::runtime;
@@ -15,10 +16,41 @@ inline Status status(s::Status value)noexcept{return value==s::Status::applied?S
 struct Result {
  unsigned model=0,source=0,output=0,frames=0,offset=0,nodes=0;
  unsigned successorRecord=0,r3=0,r5=0;
+ std::optional<unsigned> n3{},n4{};
 };
 // X1F67 (master address), X1F88 (live address), X1F68 (shared length).
 // The caller supplies the active work graph's actual canonical values.
 struct LiveRecords {unsigned master=0,live=0,words=0;};
+// Signal-only source callers own X/Y buffers. The retained dispatcher also
+// publishes the original HyperSaw event branch's mutable condition bits in P.
+struct SignalWordsOnly {
+ Status operator()(const d::EmittedNode&,bool,Journal&)const noexcept{return Status::applied;}
+};
+template<class ReadCode>struct HyperSawProgramState {
+ const ReadCode* readCode=nullptr;
+ HyperSawProgramState()=default;
+ explicit HyperSawProgramState(const ReadCode& code)noexcept:readCode(&code){}
+ Status operator()(const d::EmittedNode& node,bool synchronized,Journal& writes)const noexcept {
+  constexpr unsigned event58015=0x58015,branch58059=0x58059,conditionMask=0x6000;
+  constexpr unsigned branchIdentity=0x051415;
+  if(!readCode||node.constructor!=0x57ffb||node.descriptor!=event58015-6||
+     node.runtime<=0||unsigned(node.runtime)>=canonical_memory::Owner::end-(branch58059-event58015))
+   return Status::invalidInput;
+  const unsigned address=unsigned(node.runtime)+(branch58059-event58015);
+  const auto key=canonical_memory::Owner::key(canonical_memory::Area::p,address);
+  if(!key)return Status::invalidInput;
+  const auto source=(*readCode)(branch58059);
+  const auto pending=writes.latest(*key);
+  const auto actual=pending?pending:(*readCode)(address);
+  if(!source||!actual)return Status::missingWord;
+  if(!wave_cache::word(*source)||!wave_cache::word(*actual)||
+     (unsigned(*source)&~conditionMask)!=branchIdentity||
+     (unsigned(*actual)&~conditionMask)!=branchIdentity)
+   return Status::invalidInput;
+  const auto updated=(unsigned(*actual)&~conditionMask)|(synchronized?conditionMask:0u);
+  return writes.stage(*key,Word(dsp_lab::sign_extend(updated&0xffffffu,24)))?Status::applied:Status::capacity;
+ }
+};
 namespace detail {
 inline constexpr unsigned addressEnd=0xc0000;
 inline bool validDirectory(const d::Emission& emission)noexcept {
@@ -49,8 +81,10 @@ inline bool validSuccessor(const d::EmittedNode& node,unsigned record,unsigned e
 // Control ports, persistent state, scratch vectors, phase prefetches and shared
 // RNG all remain in the canonical banks. The manifest carries provenance and
 // source ownership; it does not supply captured state or fabricated buffers.
-template<class Read> Status processRecords(const d::Emission& emission,unsigned source,const LiveRecords* live,
- const d::EmittedNode* successor,const Read& read,Journal& writes,Result& result)noexcept {
+template<class Read,class ProgramState=SignalWordsOnly>
+Status processRecords(const d::Emission& emission,unsigned source,const LiveRecords* live,
+ const d::EmittedNode* successor,const Read& read,Journal& writes,Result& result,
+ const ProgramState& program={})noexcept {
  if(!validDirectory(emission)||source>=emission.sourceCount)return Status::invalidInput;
  const auto& invocation=emission.sources[source];
  if(!validInvocation(emission,invocation))return Status::invalidInput;
@@ -161,6 +195,7 @@ template<class Read> Status processRecords(const d::Emission& emission,unsigned 
   case 0x54dfe:{
    if(live&&!a.read(Space::x,arguments+node.count))return status(a.status);
    const auto gain=control(0);if(!gain)return status(a.status);
+   out.n4=pointer(2);
    const auto jump=canonical_work_gates::detail::stageHistory(a,arguments+1,args[1],*gain,false);
    if(!jump)return status(a.status);
    if(*jump){
@@ -174,9 +209,30 @@ template<class Read> Status processRecords(const d::Emission& emission,unsigned 
    }
    break;
   }
-  case 0x57f11:{const auto g=geometry();const auto dc=control(1);if(!g||!dc)return a.status==s::Status::applied?Status::invalidInput:status(a.status);h::PrepareState state;state.initialized=args[0];state.history=args[3];for(unsigned i=0;i<32;++i)state.pending[i]=args[4+i];h::Buffer audio;if(!loadAudio(pointer(2),audio))return status(a.status);const auto before=audio;if(!h::prepare(state,audio,*g,*dc))return Status::invalidInput;for(unsigned i=0;i<audio.size();++i)if(audio[i]!=before[i]&&!a.put(Space::x,pointer(2)+i,audio[i]))return status(a.status);if(!a.put(Space::x,arguments,state.initialized)||!a.put(Space::y,0x57f0f,Word(arguments+3)))return status(a.status);break;}
+  case 0x57f11:{
+   const auto g=geometry();const auto dc=control(1);
+   if(!g||!dc)return a.status==s::Status::applied?Status::invalidInput:status(a.status);
+   h::PrepareState state;
+   state.initialized=args[0];
+   state.history=args[3];
+   for(unsigned i=0;i<32;++i)state.pending[i]=args[4+i];
+   h::Buffer audio;
+   if(!loadAudio(pointer(2),audio))return status(a.status);
+   const auto before=audio;
+   // Cold preparation sets N3 at P57F51. Warm preparation computes it at P57F31.
+   const unsigned n3=state.initialized?0x10u-g->impulsePairs:0x21u;
+   if(!h::prepare(state,audio,*g,*dc))return Status::invalidInput;
+   for(unsigned i=0;i<audio.size();++i){
+    if(audio[i]!=before[i]&&!a.put(Space::x,pointer(2)+i,audio[i]))return status(a.status);
+   }
+   if(!a.put(Space::x,arguments,state.initialized)||!a.put(Space::y,0x57f0f,Word(arguments+3)))
+    return status(a.status);
+   out.n3=n3;
+   break;
+  }
   case 0x57ffb:{const auto g=geometry();const auto period=control(2),sync=control(3),amplitude=control(4),sub=control(5),stamp=a.read(Space::x,0x54146),random0=a.read(Space::y,0x4a),random1=a.read(Space::y,0x4b),y34=a.read(Space::y,0x34),y35=a.read(Space::y,0x35);if(!g||!period||!sync||!amplitude||!sub||!stamp||!random0||!random1||!y34||!y35)return a.status==s::Status::applied?Status::invalidInput:status(a.status);
    h::EventState state{args[0],args[6],args[7],args[8],args[9],args[10]};fx_global::Context shared{*stamp,*random0,*random1};h::EventShared scratch{*y34,*y35};h::Buffer audio;if(!loadAudio(pointer(1),audio))return status(a.status);const auto before=audio;if(!h::event(hyper,state,shared,scratch,audio,*g,*period,*sync,*amplitude,*sub))return Status::invalidInput;
+   const auto branch=program(node,*period!=*sync,pending);if(branch!=Status::applied)return branch;
    for(unsigned i=0;i<audio.size();++i)if(audio[i]!=before[i]&&!a.put(Space::x,pointer(1)+i,audio[i]))return status(a.status);const std::array<unsigned,6> locations{{0,6,7,8,9,10}};const std::array<Word,6> values{{state.stamp,state.signedSub,state.nextSub,state.time,state.syncTime,state.previousPeriod}};for(unsigned i=0;i<6;++i)if(!a.put(Space::x,arguments+locations[i],values[i]))return status(a.status);if(!a.put(Space::y,0x4a,shared.randomY4A)||!a.put(Space::y,0x4b,shared.randomY4B)||!a.put(Space::y,0x34,scratch.y34)||!a.put(Space::y,0x35,scratch.y35))return status(a.status);break;}
   case 0x57f61:{const auto g=geometry();const auto increment=control(0),preparePointer=a.read(Space::y,0x57f0f);if(!g||!increment||!preparePointer)return a.status==s::Status::applied?Status::invalidInput:status(a.status);const unsigned at=unsigned(*preparePointer)&0xffffffu;h::PrepareState state;const auto history=a.read(Space::x,at);if(!history)return status(a.status);state.history=*history;for(unsigned i=0;i<32;++i){const auto value=a.read(Space::x,at+1+i);if(!value)return status(a.status);state.pending[i]=*value;}h::IntegrateState integrate{args[4]};h::Buffer input,output;if(!loadAudio(pointer(1),input)||!loadAudio(pointer(2),output)||!a.read(Space::y,pointer(1)+out.offset+out.frames+1))return status(a.status);
    const bool same=pointer(1)==pointer(2);if(same){if(!h::integrate(state,integrate,input,*g,*increment,args[3]))return Status::invalidInput;output=input;}else if(!h::integrate(state,integrate,input,output,*g,*increment,args[3]))return Status::invalidInput;
@@ -205,8 +261,10 @@ template<class Read> Status process(const d::Emission& emission,unsigned source,
 // incremented R3. Validate that cursor against the compiler's master directory
 // and execute against the live graph. Constructor arguments stay in their own
 // canonical coordinate systems. The caller owns code and graph lifetime.
-template<class Read> Status processLive(const d::Emission& emission,unsigned source,LiveRecords records,
- unsigned pc,unsigned r3,const Read& read,Journal& writes,Result& result)noexcept {
+template<class Read,class ProgramState=SignalWordsOnly>
+Status processLive(const d::Emission& emission,unsigned source,LiveRecords records,
+ unsigned pc,unsigned r3,const Read& read,Journal& writes,Result& result,
+ const ProgramState& program={})noexcept {
  if(!detail::validDirectory(emission)||!detail::validSpan(records)||source>=emission.sourceCount||
     r3<=records.live||r3-records.live>records.words)return Status::invalidInput;
  const auto& invocation=emission.sources[source];
@@ -225,14 +283,16 @@ template<class Read> Status processLive(const d::Emission& emission,unsigned sou
  const auto& successor=emission.nodes[endIndex];
  if(record!=invocation.endRecord||!detail::validSuccessor(successor,record,spanEnd)||
     pc!=unsigned(emission.nodes[invocation.firstNode].runtime))return Status::invalidInput;
- return detail::processRecords(emission,source,&records,&successor,read,writes,result);
+ return detail::processRecords(emission,source,&records,&successor,read,writes,result,program);
 }
 
 // Dispatch by position as well as PC, since multiple active source invocations
 // can share the same relocated executable body. An unrelated cursor is not a
 // source; a cursor inside a claimed invocation cannot fall through instead.
-template<class Read> Status processLive(const d::Emission& emission,LiveRecords records,
- unsigned pc,unsigned r3,const Read& read,Journal& writes,Result& result)noexcept {
+template<class Read,class ProgramState=SignalWordsOnly>
+Status processLive(const d::Emission& emission,LiveRecords records,
+ unsigned pc,unsigned r3,const Read& read,Journal& writes,Result& result,
+ const ProgramState& program={})noexcept {
  if(!detail::validDirectory(emission)||!detail::validSpan(records))return Status::invalidInput;
  if(r3<=records.live||r3-records.live>records.words)return Status::noInvocation;
  const unsigned masterRecord=records.master+(r3-records.live-1);
@@ -246,7 +306,7 @@ template<class Read> Status processLive(const d::Emission& emission,LiveRecords 
   source=index;
  }
  if(source==d::noSource)return Status::noInvocation;
- return processLive(emission,source,records,pc,r3,read,writes,result);
+ return processLive(emission,source,records,pc,r3,read,writes,result,program);
 }
 
 // Value-owned compiler manifest. Copies retain their own provenance; canonical

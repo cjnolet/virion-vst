@@ -72,10 +72,10 @@ template<class Read,class Voice>Status step(Cursor& cursor,Registers& context,co
 // P565BA uses graph 1. P543D0 publishes the master and live ranges before
 // calling P0F59. Keep that same owner for the entire work call. The caller
 // owns a live Plan and its code epoch until this Cursor reaches complete.
-template<class Read,class Voice>
+template<class Read,class Voice,class ProgramState=compiled_source::SignalWordsOnly>
 Status stepRetained(const canonical_graph_construction::Plan& plan,Cursor& cursor,
  Registers& context,const Read& read,Journal& writes,Result& result,const Voice& voice,
- unsigned budget=512,bool prefixAlreadyRun=false)noexcept {
+ const ProgramState& program={},unsigned budget=512,bool prefixAlreadyRun=false)noexcept {
  const auto& manifest=plan.graphs[1];
  if(!plan.prepared||!plan.program||!plan.emitted[1]||
     !manifest.nodeCount||manifest.nodeCount>manifest.nodes.size())return Status::invalidInput;
@@ -198,15 +198,18 @@ Status stepRetained(const canonical_graph_construction::Plan& plan,Cursor& curso
    return status;
   }
   unsigned successorRecord=0,successorR3=0,successorPC=0;
+  std::optional<unsigned> nextN3,nextN4;
   if(node->source!=descriptor_compiler::noSource){
    compiled_source::Result source;
    const auto status=compiled_source::processLive(manifest,
        compiled_source::LiveRecords{binding.master,binding.live,binding.words},
-       entry,state.r[3],memory,pending,source);
+       entry,state.r[3],memory,pending,source,program);
    if(status==SourceStatus::missingWord)return GraphStatus::missingWord;
    if(status==SourceStatus::capacity)return GraphStatus::capacity;
    if(status!=SourceStatus::applied)return GraphStatus::sourceRejected;
    successorRecord=source.successorRecord;successorR3=source.r3;successorPC=source.r5;
+   nextN3=source.n3;
+   nextN4=source.n4;
    compiled=1;
   }else if(canonical_source_mix::supported(node->constructor)){
    canonical_source_mix::Result mix;
@@ -225,6 +228,8 @@ Status stepRetained(const canonical_graph_construction::Plan& plan,Cursor& curso
    if(status==GateStatus::capacity)return GraphStatus::capacity;
    if(status!=GateStatus::applied)return GraphStatus::sourceRejected;
    successorRecord=gate.successorRecord;successorR3=gate.r3;successorPC=gate.r5;
+   nextN3=gate.n3;
+   nextN4=gate.n4;
   }
 
   const auto* successor=findNode(successorRecord);
@@ -232,6 +237,8 @@ Status stepRetained(const canonical_graph_construction::Plan& plan,Cursor& curso
    return GraphStatus::unsupportedEntry;
   state.r[3]=successorR3;
   state.r[5]=successorPC;
+  if(nextN3)state.n[3]=*nextN3;
+  if(nextN4)state.n[4]=*nextN4;
   output={successorPC,0,successor->stop};
   return GraphStatus::applied;
  };
@@ -252,11 +259,12 @@ Status stepRetained(const canonical_graph_construction::Plan& plan,Cursor& curso
 // The supervisor owns P543D0, P0F59 and P0F60. This service handles only
 // the threaded nodes between them, using the same published graph plan and
 // the provisional stores of the enclosing supervisor transaction.
-template<class Voice>
+template<class Voice,class ProgramState=compiled_source::SignalWordsOnly>
 struct SupervisorWork {
  const canonical_graph_construction::Plan* plan=nullptr;
  const Voice* voice=nullptr;
  unsigned budget=512;
+ ProgramState program{};
 
  template<class Read>
  canonical_program_supervisor::Status graph(unsigned entry,unsigned stop,Registers& context,
@@ -266,7 +274,7 @@ struct SupervisorWork {
   Cursor cursor;
   Result result;
   do {
-   const auto status=stepRetained(*plan,cursor,context,read,writes,result,*voice,budget,!cursor.visits);
+   const auto status=stepRetained(*plan,cursor,context,read,writes,result,*voice,program,budget,!cursor.visits);
    if(status==Status::missingWord)return SupervisorStatus::missingWord;
    if(status==Status::invalidAddress)return SupervisorStatus::invalidAddress;
    if(status==Status::capacity)return SupervisorStatus::capacity;

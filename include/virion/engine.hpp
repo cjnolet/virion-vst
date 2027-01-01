@@ -15,6 +15,8 @@
 #include "ti2_canonical_third_source.hpp"
 #include "ti2_canonical_voice_graph.hpp"
 #include "ti2_canonical_work_voice_graph.hpp"
+#include "ti2_canonical_voice_schedule.hpp"
+#include "ti2_canonical_supervisor_schedule.hpp"
 #include "ti2_matrix_target.hpp"
 #include "ti2_arp_phaser_frequency.hpp"
 #include "polyphony_budget.hpp"
@@ -1527,20 +1529,20 @@ public:
         const auto& primary=next.preparation.primary;
         // P72F returns before P430 for a fully compiled pair. Mixed sources
         // execute P430 for the ordinary contribution before the compiled
-        // graph nodes. The mixed alternate/Split code epochs have not been
-        // qualified by the source-vector comparison.
-        if(primary.ordinarySources<2 &&
-           (primary.visit.splitSources||primary.visit.qualityCode!=ti2::quality_owner::OscillatorCode::ordinary))
-            return Status::vectorUnavailable;
+        // nodes. Split routing still uses the mixed graph's ordinary body.
+        if(!primary.ordinarySources&&!compiledPair)return Status::vectorUnavailable;
+        if(primary.splitRouting&&primary.ordinarySources<2){
+            const auto patched=ti2::canonical_primary_frontend::stageCompiledSplitBody(readCode,pending);
+            if(patched!=Status::applied)return patched;
+        }
         if(!primary.ordinarySources){
-            if(!compiledPair)return Status::vectorUnavailable;
             writes=pending;result=next;return Status::applied;
         }
         const auto canonical=[&](ti2::canonical_memory::Area area,unsigned at)->std::optional<std::int32_t>{
             if(area==ti2::canonical_memory::Area::p)return readCode(at);
             return read(area==ti2::canonical_memory::Area::x?ti2::wave_cache::Space::x:ti2::wave_cache::Space::y,at);
         };
-        const auto source=ti2::canonical_primary::processWords(next.preparation.primary.visit,
+        const auto source=ti2::canonical_primary::processWordImage(next.preparation.primary.visit,
             ti2::canonical_primary::WordContext{input.m,input.n[6]},canonical,pending,next.source);
         if(source!=Source::applied)return source==Source::missingWord?Status::missingWord:source==Source::capacity?Status::capacity:source==Source::invalidAddress?Status::invalidAddress:source==Source::invalidInput?Status::invalidInput:Status::vectorUnavailable;
         writes=pending;result=next;return Status::applied;
@@ -1730,10 +1732,61 @@ public:
         const auto voice=ti2CanonicalVoiceDispatch(sourceEpoch,readCode,advance,retainedPlan);
         if(retainedPlan){
             if(!ti2CanonicalSourceInitializationConfigured())return Work::Status::graphRejected;
-            return Work::stepRetained(*retainedPlan,cursor,context,read,writes,result,voice);
+            const ti2::compiled_source::HyperSawProgramState<ReadCode> program{readCode};
+            return Work::stepRetained(*retainedPlan,cursor,context,read,writes,result,voice,program);
         }
         if(cursor.retained.program)return Work::Status::invalidInput;
         return Work::step(cursor,context,read,writes,result,voice);
+    }
+    // Compose the original selected-program voice scheduler and a graph per
+    // allocated work record, publishing each stage to the same canonical RAM.
+    template<class Read,class ReadCode,class Advance>
+    ti2::canonical_voice_schedule::Status stepTI2CanonicalVoiceSchedule(
+            ti2::canonical_voice_schedule::Cursor& cursor,const ti2::canonical_graph_construction::Plan& plan,
+            ti2::quality_owner::OscillatorCode sourceEpoch,ti2::canonical_voice_schedule::Registers& context,
+            const Read& read,const ReadCode& readCode,TI2CanonicalControlJournal& writes,
+            ti2::canonical_voice_schedule::Result& result,const Advance& advance)const noexcept {
+        namespace Schedule=ti2::canonical_voice_schedule;
+        if(!ti2CanonicalSourceInitializationConfigured())return Schedule::Status::graphRejected;
+        const auto voice=ti2CanonicalVoiceDispatch(sourceEpoch,readCode,advance,&plan);
+        const ti2::compiled_source::HyperSawProgramState<ReadCode> program{readCode};
+        return Schedule::step(plan,cursor,context,read,writes,result,voice,program);
+    }
+    // Execute the actual DE0 program visits up to cache, or the selected
+    // post-cache P545FE visit up to the shared input/builder tail.
+    template<class Read,class ReadCode,class Original,class Plans,class Advance>
+    ti2::canonical_supervisor_schedule::Result stepTI2CanonicalSupervisorSchedule(
+            ti2::canonical_supervisor_schedule::Cursor& cursor,
+            ti2::canonical_supervisor_schedule::Registers& context,const Read& read,const ReadCode& readCode,
+            const Original& authentic,TI2CanonicalControlJournal& writes,const Plans& findPlan,const Advance& advance,
+            const ti2::canonical_registers::ReturnStack& stack,unsigned loopAddress,unsigned arithmeticMode)const noexcept {
+        namespace Supervisor=ti2::canonical_supervisor_schedule;
+        namespace Schedule=ti2::canonical_voice_schedule;
+        namespace Quality=ti2::canonical_quality;
+        if(!ti2CanonicalSourceInitializationConfigured())return {{Supervisor::Status::unsupportedGraph}};
+        const auto sourceEpoch=[&](const auto& actualCode,const auto& journal,auto& epoch){
+            const auto live=Quality::readOscillatorCode(actualCode,authentic,journal,epoch);
+            if(live==Quality::Status::missingWord)return Schedule::Status::missingWord;
+            return live==Quality::Status::applied?Schedule::Status::applied:Schedule::Status::graphRejected;
+        };
+        const auto voice=[&](auto& selection,const auto& plan,auto& registers,const auto& memory,
+                              const auto& actualCode,auto& journal,auto& result)->Schedule::Status {
+            ti2::quality_owner::OscillatorCode epoch{};
+            const auto admitted=sourceEpoch(actualCode,journal,epoch);
+            if(admitted!=Schedule::Status::applied)return admitted;
+            return this->stepTI2CanonicalVoiceSchedule(selection,plan,epoch,registers,
+                memory,actualCode,journal,result,advance);
+        };
+        const auto work=[&](auto& selection,const auto& plan,auto& registers,const auto& memory,
+                             const auto& actualCode,auto& journal,auto& result)->Schedule::Status {
+            ti2::quality_owner::OscillatorCode epoch{};
+            const auto admitted=sourceEpoch(actualCode,journal,epoch);
+            if(admitted!=Schedule::Status::applied)return admitted;
+            return this->stepTI2CanonicalWorkVoiceGraph(selection,epoch,registers,
+                memory,actualCode,journal,result,advance,&plan);
+        };
+        return Supervisor::step(cursor,context,read,readCode,authentic,writes,findPlan,voice,work,
+            stack,loopAddress,arithmeticMode);
     }
     // One supervisor-owned retained work call. This includes P543D0 allocation
     // and copy when reached, and the original P0F59/P0F60 prefix and return.
@@ -1747,7 +1800,8 @@ public:
         if(entry!=0xf51&&entry!=0xf59&&entry!=0x543d0)return {Supervisor::Status::unsupportedEntry,entry};
         if(!ti2CanonicalSourceInitializationConfigured())return {Supervisor::Status::unsupportedGraph,entry};
         const auto voice=ti2CanonicalVoiceDispatch(sourceEpoch,readCode,advance,&plan);
-        ti2::canonical_work_voice_graph::SupervisorWork<decltype(voice)> work{&plan,&voice};
+        using ProgramState=ti2::compiled_source::HyperSawProgramState<ReadCode>;
+        ti2::canonical_work_voice_graph::SupervisorWork<decltype(voice),ProgramState> work{&plan,&voice,512,ProgramState{readCode}};
         return Supervisor::process(entry,context,read,writes,work);
     }
 private:

@@ -7,10 +7,12 @@ using Word=wave_cache::Word;using I=std::int64_t;using Space=wave_cache::Space;u
 enum class Entry:unsigned {coordinate=0x5aaad,firstOrder=0x594a8,biquad=0x595bd};
 enum class Status {applied,invalidInput,missingWord,invalidAddress,capacity,unsupportedAddressing,unsupportedCallback};
 struct Context {unsigned r3=0;std::array<unsigned,8> modifiers{};};
-struct Result {unsigned r3=0,nextEntry=0;};
+struct FirstOrderCoordinates {unsigned index=0;Word fraction=0,x0=0,x1=0;};
+struct Result {unsigned r3=0,nextEntry=0;FirstOrderCoordinates firstOrder{};};
 namespace detail {
 template<class Read,class Writes>struct Machine {
  canonical_clock::detail::IO<Read,Writes> io;static constexpr I unit=0x1000000;Status issue=Status::applied;
+ FirstOrderCoordinates firstOrder{};
  static I wrap(I v)noexcept{return canonical_clock::detail::wrap(v);}static I shift(I v,unsigned n)noexcept{return canonical_clock::detail::shift(v,n);}static I half(I v)noexcept{return canonical_clock::detail::half(v);}
  static Word transfer(I v)noexcept{return wave_cache::transfer(v);}static unsigned bits(Word v)noexcept{return unsigned(v)&0xffffffu;}
  Word get(Space s,unsigned at)noexcept{return io.get(s,at);}void put(Space s,unsigned at,Word v)noexcept{io.put(s,at,v);}
@@ -32,6 +34,7 @@ template<class Read,class Writes>struct Machine {
   const auto frequency=get(Space::x,bits(a[0])),gain=get(Space::x,bits(a[1])),rate=get(Space::y,0x43);
   const auto coordinate=std::max<Word>(0,transfer((I(frequency)+rate)*unit));put(Space::y,0x34,gain);
   I aa=interpolate(0x5988e,coordinate),bb=interpolate(0x5988e + 129,coordinate);const auto x1=transfer(aa),x0=transfer(bb);
+  firstOrder={unsigned(coordinate)/65536,Word((unsigned(coordinate)%65536)*128),x0,x1};
   put(Space::y,0x38,x1);put(Space::y,0x39,x0);const auto feedback=transfer(wrap(aa-bb));put(Space::y,0x3a,feedback);
   const unsigned callback=bits(a[2]);if(!(callback&0x400000u)||(callback&~0x400000u)==next)return;
   switch(callback&~0x400000u){
@@ -88,6 +91,6 @@ template<class Read,class Writes=Journal>Status process(Entry entry,const Contex
  for(unsigned i=0;i<=arguments;++i)args[i]=machine.get(Space::x,context.r3+i);
  const unsigned next=detail::Machine<Read,Writes>::bits(args[arguments]);
  if(entry==Entry::coordinate)machine.coordinate(args);else if(entry==Entry::firstOrder)machine.first(args,next);else machine.biquad(args,next);
- if(machine.status()!=Status::applied)return machine.status();writes=pending;result={context.r3+arguments+1,next};return Status::applied;
+ if(machine.status()!=Status::applied)return machine.status();writes=pending;result={context.r3+arguments+1,next,machine.firstOrder};return Status::applied;
 }
 }

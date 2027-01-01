@@ -312,6 +312,21 @@ template<class Read,class Writes>struct Machine {
  }
 };
 } // namespace detail
+// The forced Single loader replays a subset of the same default receivers.
+// The caller has already selected the table value and reached the receiver.
+// No value means this system owner does not implement the selected entry.
+template<class Read,class Writes>
+std::optional<Status> systemReceiver(unsigned entry,Registers& registers,const Read& read,Writes& writes,
+                                    const ReturnStack& actualStack,unsigned actualLoopAddress)noexcept {
+ if(!actualStack.valid()||!actualStack.size||actualLoopAddress>0xffffffu)return Status::invalidInput;
+ auto next=registers;auto pending=writes;
+ Cursor unused;
+ detail::Machine<Read,Writes> machine{read,pending,next,unused,actualStack,actualLoopAddress};
+ if(!machine.system(entry,actualStack))return std::nullopt;
+ const auto status=machine.status();
+ if(status==Status::applied){registers=next;writes=pending;}
+ return status;
+}
 // Native P52F34, split only at actual prototype/setup/callback boundaries.
 // Caller publishes each successful journal before the next step, against the
 // SAME canonical RAM. This keeps every receiver/queue event ordered and each

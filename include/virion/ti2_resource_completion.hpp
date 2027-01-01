@@ -20,28 +20,48 @@ inline Word transfer(std::int64_t value)noexcept {
     return dsp_lab::runtime::floorShiftClampI64x2<24,24>({value*0x1000000,0})[0];
 }
 enum class Status {applied,unconfigured,invalidState,missingIdentity,capacity,exhausted,staleEvent};
-// The original external resource-heap aperture. Header values are mirrored by
-// the directory; callers serialize access and preserve this borrowed lifetime.
+struct Range {Address first=0;Word size=0;};
+inline constexpr unsigned heapFirst=0x6f8bd, heapEnd=0xc0000;
+// P4F129's two cold scratch pools. The reserved gaps between them and the
+// ordinary external heap never become allocatable.
+inline constexpr std::array<Range,2> coldScratchPools{{{0x49241,0x5bf},{0x49b5c,0x4a4}}};
+inline bool allocationRange(Address at,std::size_t size,bool coldScratch)noexcept {
+    if(at>=heapFirst&&at<=heapEnd&&size<=heapEnd-at)return true;
+    if(!coldScratch)return false;
+    for(const auto& pool:coldScratchPools){
+        const auto end=pool.first+unsigned(pool.size);
+        if(at>=pool.first&&at<=end&&size<=end-at)return true;
+    }
+    return false;
+}
+// The original external resource-heap aperture. A live cold-release owner
+// may extend the backing view to both reclaimed scratch pools. Bounds and
+// permission remain disjoint even though external physical RAM is contiguous.
 struct HeapWords {
     Word* data=nullptr;Address base=0;std::size_t count=0;
+    bool coldScratch=false;
+    bool validBacking()const noexcept {
+        if(!data||base>heapEnd||count>heapEnd-base)return false;
+        if(!coldScratch)return base>=heapFirst;
+        return base==coldScratchPools.front().first&&count==heapEnd-base;
+    }
     bool contains(Address at,std::size_t size)const noexcept {
-        return data&&base>=0x6f8bd&&base<=0xc0000&&count<=0xc0000-base&&
-            at>=base&&std::uint64_t(at-base)+size<=count;
+        return validBacking()&&at>=base&&at-base<=count&&size<=count-(at-base)&&
+            allocationRange(at,size,coldScratch);
     }
     Word& at(Address location)const noexcept{return data[location-base];}
 };
-struct Range {Address first=0;Word size=0;};
 struct FreeTable {
     // X53B03/04/05/06 and original sentinel X(base-2), X(base-1).
     Address base=0,end=0,limit=0;Word total=0,sentinelStart=0,sentinelSize=0;
     std::array<Range,192> entries{};
-    bool valid()const noexcept {
+    bool valid(bool coldScratch=false)const noexcept {
         if(base!=0x53983||limit!=0x53b03||end<base||end>limit||(end-base)%2||!word(total)||!word(sentinelStart)||!word(sentinelSize))return false;
         for(const auto& r:entries)if(r.first>0xffffff||!word(r.size))return false;
         const auto n=(end-base)/2;
         for(unsigned i=0;i<n;++i) {
             const auto& r=entries[i];
-            if(r.first<0x6f8bd||r.first>0xc0000||r.size<0||std::uint64_t(r.first)+unsigned(r.size)>0xc0000)return false;
+            if(r.size<0||!allocationRange(r.first,unsigned(r.size),coldScratch))return false;
             if(i&&std::uint64_t(entries[i-1].first)+unsigned(entries[i-1].size)>r.first)return false;
         }
         return true;
@@ -65,7 +85,7 @@ struct State {
     Address originalR3=0,savedR3_53B07=0,savedChain53B0D=0;
     Dma dma;
     bool valid()const noexcept {
-        return configured&&free.valid()&&heap.contains(heap.base,heap.count)&&word(sourceY4D)&&
+        return configured&&free.valid(heap.coldScratch)&&heap.validBacking()&&word(sourceY4D)&&
             originalR3<=0xffffff&&savedR3_53B07<=0xffffff&&savedChain53B0D<=0xffffff&&
             dma.source<=0xffffff&&dma.destination<=0xffffff&&word(dma.counter)&&dma.control<=0xffffff&&dma.pendingBlock<=0xfffff;
     }
@@ -73,7 +93,7 @@ struct State {
 struct Queue {Address head=0,tail=0,busy=0,cursor=0;};
 // P53B8C, including one following-bin merge and exact stale-tail preservation.
 inline Status planFreeRange(State& s,Address first,Word size)noexcept {
-    if(!s.free.valid()||size<=0||first<0x6f8bd||first>0xc0000||std::uint64_t(first)+unsigned(size)>0xc0000)return Status::invalidState;
+    if(!s.free.valid(s.heap.coldScratch)||size<=0||!allocationRange(first,unsigned(size),s.heap.coldScratch))return Status::invalidState;
     auto& f=s.free;const unsigned n=(f.end-f.base)/2;const auto finish=first+unsigned(size);
     for(unsigned i=0;i<n;++i)if(f.entries[i].size&&first<f.entries[i].first+unsigned(f.entries[i].size)&&finish>f.entries[i].first)return Status::invalidState;
     s.savedR3_53B07=s.originalR3;f.total=transfer(std::int64_t(f.total)+size);

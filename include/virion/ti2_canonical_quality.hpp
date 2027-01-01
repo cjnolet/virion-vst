@@ -1,12 +1,42 @@
 #pragma once
 #include "ti2_canonical_activation.hpp"
 #include "ti2_canonical_budget_primitives.hpp"
+#include "ti2_quality_owner.hpp"
 
 namespace virion::ti2::canonical_quality {
 using Registers=canonical_registers::State;using Word=wave_cache::Word;
 using I=wave_cache::I;using Space=wave_cache::Space;
 enum class Status {applied,invalidInput,missingWord,invalidAddress,unsupportedAddressing,capacity,unsupportedEntry,unsupportedHandler};
 struct Result {Status status=Status::applied;unsigned missingEntry=0;explicit operator bool()const noexcept{return status==Status::applied;}};
+inline constexpr std::array<unsigned,3> oscillatorCodeCells{{0x4a3,0x4a9,0x4aa}};
+inline constexpr std::array<std::array<unsigned,3>,2> oscillatorCodeTemplates{{
+ {{0x4f925,0x4f927,0x4f928}},{{0x4f926,0x4f929,0x4f92a}}
+}};
+
+// Identify the actual original ordinary/alternate source path after any
+// queued P stores. Neither the host nor the requested quality sets this
+// answer. A mixed or unrecognized code epoch must be repaired by its owner.
+template<class Code,class Original,class Writes>
+Status readOscillatorCode(const Code& code,const Original& original,const Writes& writes,
+                         quality_owner::OscillatorCode& result)noexcept {
+ std::array<bool,2> match{{true,true}};
+ for(unsigned i=0;i<oscillatorCodeCells.size();++i){
+  const auto at=oscillatorCodeCells[i];
+  const auto pending=writes.latest((2u<<24)|at);
+  const auto actual=pending?pending:code(at);
+  if(!actual)return Status::missingWord;
+  if(!wave_cache::word(*actual))return Status::invalidInput;
+  for(unsigned mode=0;mode<match.size();++mode){
+   const auto expected=original(oscillatorCodeTemplates[mode][i]);
+   if(!expected)return Status::missingWord;
+   if(!wave_cache::word(*expected))return Status::invalidInput;
+   match[mode]=match[mode]&&*actual==*expected;
+  }
+ }
+ if(match[0]==match[1])return Status::unsupportedEntry;
+ result=match[0]?quality_owner::OscillatorCode::ordinary:quality_owner::OscillatorCode::alternate;
+ return Status::applied;
+}
 namespace detail {
 template<class Read,class Writes>struct Machine:canonical_activation::Machine<Read,Writes> {
  using Base=canonical_activation::Machine<Read,Writes>;using Base::r;using Base::q;using Base::get;using Base::put;using Base::y;using Base::sy;using Base::bits;using Base::stored;using Base::step;using Base::at;using Base::wrap;
@@ -38,9 +68,8 @@ template<class Read,class Writes>struct Machine:canonical_activation::Machine<Re
   r.x0=alternate?64:1;sy(0x46a5d,r.x0);r.x0=alternate?2:64;sy(0x46a5c,r.x0);r.x0=alternate?0xc000:0;sy(0x46a5e,r.x0);
   // These external P source words alias canonical X RAM. They are supplied
   // by the actual code/resource epoch, never embedded or executed here.
-  const std::array<unsigned,3> from=alternate?std::array<unsigned,3>{{0x4f926,0x4f929,0x4f92a}}:std::array<unsigned,3>{{0x4f925,0x4f927,0x4f928}};
-  constexpr std::array<unsigned,3> to{{0x4a3,0x4a9,0x4aa}};
-  for(unsigned i=0;i<3&&good();++i){r.x0=get(from[i]);code(to[i],r.x0);}
+  const auto& from=oscillatorCodeTemplates[unsigned(alternate)];
+  for(unsigned i=0;i<from.size()&&good();++i){r.x0=get(from[i]);code(oscillatorCodeCells[i],r.x0);}
  }
  void oscillatorFirst()noexcept {
   const bool alternate=r.a!=0;r.x0=64;

@@ -8,6 +8,15 @@ using Stereo=std::array<std::array<Word,64>,2>;
 namespace rt=dsp_lab::runtime;
 inline bool word(Word w)noexcept{return resource_completion::word(w);}
 inline Word transfer(I a)noexcept{return rt::floorShiftClampI64x2<24,24>({a,0})[0];}
+inline constexpr Word secondaryOrigin=0x3f0000,secondaryThreshold=0x3f8000;
+inline constexpr I unit=0x1000000;
+inline constexpr int mirrorDisplacement=secondaryOrigin>>7;
+inline I activityAccumulator(Word delay)noexcept {
+ return rt::detail::floorShiftI64<7>(I(delay)*unit)+I(0x89d)*unit;
+}
+inline I nearestAccumulator(Word count,Word delay)noexcept {
+ return std::max(I{0},I(count)*unit-2*I(delay)*65536);
+}
 // P565AC: actual executing DSP Y45 and dispatched Y0; not host milliseconds.
 struct Produced {Word capacity=0,delay=0;};
 inline std::optional<Produced> produce(Word rateY45,Word receiverY0)noexcept {
@@ -73,17 +82,17 @@ public:
     if(!move(cursor,64,modulus))return Status::invalidInput;d[0]=Word(cursor);if(!publishDescriptor(0))return Status::missingMemory;
     for(unsigned i=0;i<64;++i){if(!store(cursor,result[ch][i])||!move(cursor,1,modulus))return Status::missingMemory;}
     if(d[4]){
-     if(!move(cursor,32320,modulus,rt::AddressDirection::subtract))return Status::invalidInput;
+     if(!move(cursor,mirrorDisplacement+64,modulus,rt::AddressDirection::subtract))return Status::invalidInput;
      unsigned second=unsigned(d[4])&0xffffffu;
      if(!move(second,64,unsigned(d[5])))return Status::invalidInput;d[4]=Word(second);if(!publishDescriptor(4))return Status::missingMemory;
      for(unsigned i=0;i<64;++i){const auto sample=read(cursor);if(!sample||!store(second,*sample)||!move(cursor,1,modulus)||!move(second,1,unsigned(d[5])))return Status::missingMemory;}
     }
    }
-   context.activity1F48=std::max(context.activity1F48,transfer((I(rt::detail::floorShiftI64<7>(I(delay)*0x1000000))+I(0x89d)*0x1000000)));
+   context.activity1F48=std::max(context.activity1F48,transfer(activityAccumulator(delay)));
    if(!allocation.identity){result[ch].fill(0);continue;}
    if(physicalDescriptor){for(unsigned i=0;i<8;++i){const auto w=read(identity+i);if(!w)return Status::missingMemory;d[i]=*w;}if(!allocation.valid())return Status::invalidInput;}
-   unsigned selected=0;Word target=delay;if(delay>=0x3f8000&&d[4]){selected=4;target-=0x3f0000;}
-   const auto count=d[selected+3];const auto accumulator=std::max(I{0},I(count)*0x1000000-2*I(target)*65536);
+   unsigned selected=0;Word target=delay;if(delay>=secondaryThreshold&&d[4]){selected=4;target-=secondaryOrigin;}
+   const auto accumulator=nearestAccumulator(d[selected+3],target);
    const auto offset=rt::roundShiftEvenClampI64x2<24,24,rt::IntegerTransferBackend::portable>({accumulator,0})[0];
    unsigned cursor=unsigned(d[selected])&0xffffffu;const unsigned modulus=unsigned(d[selected+1]);
    if(!move(cursor,offset,modulus))return Status::invalidInput;

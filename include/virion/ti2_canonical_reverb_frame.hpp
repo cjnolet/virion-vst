@@ -6,7 +6,7 @@
 namespace virion::ti2::canonical_reverb_frame {
 using Registers=canonical_registers::State;using ReturnStack=canonical_registers::ReturnStack;using Word=canonical_clock::Word;using I=canonical_clock::I;using Space=canonical_clock::Space;using Status=canonical_clock::Status;
 struct Result{Status status=Status::applied;unsigned nextEntry=0,endpoint=0;explicit operator bool()const noexcept{return status==Status::applied;}};
-inline constexpr bool supports(unsigned entry)noexcept{return entry==0x563af||entry==0x50c8f||entry==0x50c93;}
+inline constexpr bool supports(unsigned entry)noexcept{return entry==0x563af||entry==0x57330||entry==0x50c8f||entry==0x50c93;}
 namespace detail {
 template<class Read,class Writes>struct Machine:canonical_eq_phaser_frame::detail::Machine<Read,Writes>{
  using Base=canonical_eq_phaser_frame::detail::Machine<Read,Writes>;using Base::r;using Base::io;using Base::q;using Base::good;using Base::fail;using Base::get;using Base::put;using Base::y;using Base::sy;using Base::at;using Base::step;using Base::post;using Base::output;using Base::wrap;using Base::word;using Base::half;using Base::bits;using Base::stored;using Base::high;using Base::low;using Base::replaceHigh;using Base::logicalRight;using Base::leftA;using Base::leftB;using Base::setY1;using Base::y1;using Base::rounded;
@@ -110,10 +110,19 @@ template<class Read,class Writes>struct Machine:canonical_eq_phaser_frame::detai
   r.b=I(get(at(1,0x64)))*q;if(r.b<0)return negative50F14();r.n[1]=0x60;step(1,stored(r.n[1]));if(!Base::frame(0x1d6,[&](){Base::part1D6();return good();}))return false;r.r[0]=at(1,-3);r.r[5]=at(4,-3);if(!Base::frame(0x312,[&](){return Base::phase312();}))return false;sy(0xe,word(r.a));r.a=wrap(-r.a);r.r[1]=bits(get(1));r.r[4]=bits(y(1));r.r[6]=bits(get(0x1f01));r.x0=0x400000;r.a=wrap(r.a+I(r.x0)*q);r.r[2]=0xb49;setY1(word(r.a));r.n[5]=0x40;r.m[5]=0x7ffd;r.b=I(get(at(1,0x64)))*q;r.a=I(y(at(4,0x6a)))*q;if(!r.b)r.a=0;r.y0=y(at(4,0x69));sy(r.r[2],word(r.a));step(2,-1);r.x1=y(at(4,0x66));r.x0=y(at(4,0x6b));r.a=wrap(2*I(r.x1)*r.x0);if(r.a<0)r.a=I(r.x1)*q;r.x1=get(at(1,0x67));r.x0=y(at(4,0x67));r.r[1]=0x10;if(!Base::frame(0x50d9f,[&](){return delay50D9F();}))return false;put(at(1,0x67),high(r.b));sy(at(4,0x67),low(r.b));r.r[6]=bits(get(0x1f00));r.a=I(y(0xe))*q;r.x0=0x400000;r.a=wrap(r.a+I(r.x0)*q);setY1(word(r.a));r.y0=y(at(4,0x69));r.x1=y(at(4,0x66));r.x0=y(at(4,0x6b));r.a=wrap(2*I(r.x1)*r.x0);if(r.a>0)r.a=I(r.x1)*q;if(r.a<0)r.a=wrap(-r.a);r.x1=get(at(1,0x68));r.x0=y(at(4,0x68));r.r[1]=0x12;if(!Base::frame(0x50d9f,[&](){return delay50D9F();}))return false;put(at(1,0x68),high(r.b));sy(at(4,0x68),low(r.b));r.n[5]=0x40;r.b=0;r.r[5]=bits(y(at(4,0x64)));sy(at(4,0x6f),word(r.b));step(5,-stored(r.n[5]));sy(at(4,0x64),stored(r.r[5]));r.m[5]=r.m[1];return restoreHistory50D8F();
  }
  bool common50C8F()noexcept{step(1,0x1b);step(4,0x1b);return common50C93();}
- bool graph563AF()noexcept{
-  r.r[5]=bits(post(Space::x,3,1));sy(0x55fdd,stored(r.r[3]));sy(0x55fdc,stored(r.r[5]));r.r[1]=bits(get(0));r.r[4]=bits(y(0));if(!Base::frame(0x50c8f,[&](){return common50C8F();}))return false;r.r[5]=bits(y(0x55fdc));r.r[3]=bits(y(0x55fdd));r.m[6]=r.m[0];return good();
+ bool graph(bool reverbPart)noexcept {
+  r.r[5]=bits(post(Space::x,3,1));
+  sy(0x55fdd,stored(r.r[3]));
+  sy(0x55fdc,stored(r.r[5]));
+  r.r[1]=bits(get(0));
+  r.r[4]=bits(y(0));
+  if(!Base::frame(reverbPart?0x50c8f:0x50c93,[&](){return reverbPart?common50C8F():common50C93();}))return false;
+  r.r[5]=bits(y(0x55fdc));
+  r.r[3]=bits(y(0x55fdd));
+  if(reverbPart)r.m[6]=r.m[0];
+  return good();
  }
- bool execute(unsigned entry)noexcept{switch(entry){case 0x563af:return graph563AF();case 0x50c8f:return common50C8F();case 0x50c93:return common50C93();default:return fail(entry);}}
+ bool execute(unsigned entry)noexcept{switch(entry){case 0x563af:return graph(true);case 0x57330:return graph(false);case 0x50c8f:return common50C8F();case 0x50c93:return common50C93();default:return fail(entry);}}
 };
 } // namespace detail
 // The mode is an authenticated projection, not a reconstructed SR: width24,
@@ -124,6 +133,6 @@ template<class Read,class Writes>struct Machine:canonical_eq_phaser_frame::detai
 // Unsupported modes, missing words, capacity and invalid context roll back
 // State and the caller-owned journal together. No host allocation/callback.
 template<class Read,class Writes>Result process(unsigned entry,unsigned actualArithmeticModeWord,Registers&registers,const Read&read,Writes&writes,const ReturnStack*actualEntryStack=nullptr,std::optional<unsigned>actualEntryLoopAddress=std::nullopt)noexcept{
- if(!supports(entry))return {Status::unsupportedEntry,0,entry};if(actualArithmeticModeWord>0xffffffu||(actualArithmeticModeWord&0x326c00u)||(actualEntryStack&&!actualEntryStack->valid())||(actualEntryLoopAddress&&*actualEntryLoopAddress>0xffffffu))return {Status::invalidInput};auto next=registers;auto pending=writes;const auto admitted=canonical_clock::process(0x101,next,read,pending);if(admitted!=Status::applied)return {admitted};canonical_clock::detail::IO<Read,Writes>io{read,pending};detail::Machine<Read,Writes>machine{next,io,actualEntryStack};if(!machine.execute(entry))return {io.status,0,machine.endpoint};if(!machine.r.publish(next))return {Status::invalidInput};registers=next;writes=pending;return {Status::applied,entry==0x563af?next.r[5]:0};
+ if(!supports(entry))return {Status::unsupportedEntry,0,entry};if(actualArithmeticModeWord>0xffffffu||(actualArithmeticModeWord&0x326c00u)||(actualEntryStack&&!actualEntryStack->valid())||(actualEntryLoopAddress&&*actualEntryLoopAddress>0xffffffu))return {Status::invalidInput};auto next=registers;auto pending=writes;const auto admitted=canonical_clock::process(0x101,next,read,pending);if(admitted!=Status::applied)return {admitted};canonical_clock::detail::IO<Read,Writes>io{read,pending};detail::Machine<Read,Writes>machine{next,io,actualEntryStack};if(!machine.execute(entry))return {io.status,0,machine.endpoint};if(!machine.r.publish(next))return {Status::invalidInput};registers=next;writes=pending;return {Status::applied,(entry==0x563af||entry==0x57330)?next.r[5]:0};
 }
 } // namespace virion::ti2::canonical_reverb_frame

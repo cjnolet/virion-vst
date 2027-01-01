@@ -5,6 +5,7 @@
 namespace virion::ti2::canonical_compiled_fx {
 using namespace canonical_program_supervisor;
 using Bindings=canonical_fx_code::Bindings;
+enum class DispatchScope {entireGraph, reachedNodes};
 // Setup/frontier admission only. The caller retains this program's Plan and
 // actual canonical bank, and authenticates the immutable original code reader.
 // ReadCode supplies actual P; ReadOriginal supplies the authenticated original
@@ -14,7 +15,7 @@ using Bindings=canonical_fx_code::Bindings;
 template<class Read,class ReadCode,class ReadOriginal,class Writes>
 Result prepare(const canonical_graph_construction::Plan& plan,unsigned graph,unsigned continuation,
  const Read& read,const ReadCode& code,const ReadOriginal& authentic,const Writes& writes,
- Bindings& bindings,unsigned& entry)noexcept {
+ Bindings& bindings,unsigned& entry,DispatchScope scope=DispatchScope::entireGraph)noexcept {
  if(!plan.prepared||graph>=plan.graphs.size()||!plan.emitted[graph]||continuation>=canonical_memory::Owner::end)return {Status::invalidInput};
  const auto& manifest=plan.graphs[graph];if(!manifest.nodeCount||manifest.nodeCount>manifest.nodes.size())return {Status::invalidInput};
  const auto x=[&](unsigned at)->std::optional<Word>{const auto key=canonical_memory::Owner::key(canonical_memory::Area::x,at);if(!key)return {};auto value=writes.latest(*key);if(!value)value=read(Space::x,at);return value&&wave_cache::word(*value)?value:std::nullopt;};
@@ -35,13 +36,30 @@ Result prepare(const canonical_graph_construction::Plan& plan,unsigned graph,uns
    const auto marker=x(node.arguments);if(!marker)return {Status::missingWord,node.arguments};if(*marker!=Word(descriptor_compiler::terminator))return {Status::invalidSequence,node.arguments};
   }else{
    if(node.descriptor>0xffffffu-6)return {Status::invalidAddress,node.descriptor};
-   const auto* spec=canonical_fx_code::spec(node.descriptor+6);if(!spec||spec->constructor!=node.constructor)return {Status::unsupportedGraph,node.descriptor};
+   const unsigned source=node.descriptor+6;
+   const auto* spec=canonical_fx_code::spec(source);
+   if((!spec&&scope==DispatchScope::entireGraph)||(spec&&spec->constructor!=node.constructor))
+    return {Status::unsupportedGraph,node.descriptor};
    const auto recipe=descriptor_compiler::constructor(node.constructor);if(!recipe||recipe->count!=node.count)return {Status::invalidSequence,node.descriptor};
    const auto constructor=original(node.descriptor+1),count=original(node.descriptor+3);if(!constructor||!count)return {Status::missingWord,node.descriptor};
-   if(*constructor!=Word(spec->constructor)||*count!=Word(spec->words-1)||node.runtime<1||!prepared.add(spec->source,unsigned(node.runtime),spec->words))return {Status::invalidSequence,node.descriptor};
+   if(*constructor!=Word(node.constructor)||*count<1||node.runtime<1||
+      source>=canonical_memory::Owner::end||unsigned(*count)>canonical_memory::Owner::end-source||
+      unsigned(node.runtime)>=canonical_memory::Owner::end||
+      unsigned(*count)>=canonical_memory::Owner::end-unsigned(node.runtime))
+    return {Status::invalidSequence,node.descriptor};
+   const auto words=unsigned(*count)+1;
+   if(spec?!prepared.add(source,unsigned(node.runtime),words):
+           !prepared.reserveUnrecovered(source,unsigned(node.runtime),words))
+    return {Status::invalidSequence,node.descriptor};
    //57D81 copies one prefetch word beyond the executable body. Its
    // storage is shared with the next allocation header, not a native opcode.
-   for(unsigned word=0;word+1<spec->words;++word){const auto source=original(spec->source+word),actual=p(unsigned(node.runtime)+word);if(!source||!actual)return {Status::missingWord,spec->source+word};if(*source!=*actual)return {Status::unsupportedGraph,unsigned(node.runtime)+word};}
+   for(unsigned word=0;word<unsigned(*count);++word){
+    const auto expected=original(source+word),actual=p(unsigned(node.runtime)+word);
+    if(!expected||!actual)return {Status::missingWord,source+word};
+    if(*expected!=*actual)return {Status::unsupportedGraph,unsigned(node.runtime)+word};
+   }
+   // Unrecovered ranges are reserved to detect collisions. Only the native
+   // dispatcher decides whether the authenticated body can actually run.
   }
   cursor=node.arguments+node.count;
  }

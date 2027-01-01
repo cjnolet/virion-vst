@@ -3,6 +3,8 @@
 #include "ti2_canonical_eq_phaser_frame.hpp"
 #include "ti2_canonical_reverb_frame.hpp"
 #include "ti2_canonical_postmix.hpp"
+#include "ti2_canonical_main_output_nodes.hpp"
+#include "ti2_canonical_main_raw511.hpp"
 #include "ti2_canonical_default_graphs.hpp"
 #include "ti2_canonical_matrix_frame.hpp"
 #include "ti2_canonical_receiver_services.hpp"
@@ -13,7 +15,10 @@ struct Result:canonical_program_supervisor::Result {
  unsigned nodes=0;bool excludedExternalInput=false;
  Result(Status s=Status::applied,unsigned endpoint=0,unsigned next=0,unsigned count=0,bool excluded=false)noexcept:canonical_program_supervisor::Result{s,endpoint,next},nodes(count),excludedExternalInput(excluded){}
 };
-inline constexpr bool supports(unsigned entry)noexcept{return entry==0x5634a||entry==0x56373||entry==0x5638e||entry==0x563af||entry==0x563c6||entry==0x5ee65||entry==0x5af96||entry==0x5afc4||entry==0x5aff2;}
+inline constexpr bool supports(unsigned entry)noexcept {
+ for(const auto& spec:canonical_fx_code::specs)if(spec.source==entry)return true;
+ return false;
+}
 namespace detail {
 inline Status convert(canonical_clock::Status s)noexcept{using S=canonical_clock::Status;return s==S::applied?Status::applied:s==S::missingWord?Status::missingWord:s==S::capacity?Status::capacity:s==S::invalidAddress?Status::invalidAddress:s==S::unsupportedCall||s==S::unsupportedEntry?Status::unsupportedCall:Status::invalidInput;}
 inline canonical_clock::Status clockStatus(Status s)noexcept{return s==Status::applied?canonical_clock::Status::applied:s==Status::missingWord?canonical_clock::Status::missingWord:s==Status::capacity?canonical_clock::Status::capacity:s==Status::invalidAddress||s==Status::unsupportedAddressing?canonical_clock::Status::invalidAddress:s==Status::unsupportedCall||s==Status::unsupportedEntry||s==Status::unsupportedGraph?canonical_clock::Status::unsupportedCall:canonical_clock::Status::invalidInput;}
@@ -72,13 +77,28 @@ template<class Read,class Writes,class Calls>Result processGraph(unsigned entry,
   //563C6 always nests two JSR frames and a two-word DO frame; its
   // legacy owner has no stack carrier. Reject real stack exhaustion before it.
   if(node==0x563c6&&actualEntryStack->size>59)return {Status::invalidInput,next,0,count};
-  if((node==0x5634a||node==0x56373||node==0x5638e||node==0x563af)&&actualEntryStack->size>=63)return {Status::invalidInput,next,0,count};
+  if((node==0x5cc0e||node==0x5cbd5||node==0x5cb83||node==0x59525||node==0x5af5f||
+      node==0x5c34a||node==0x5c273)&&actualEntryStack->size>61)
+   return {Status::invalidInput,next,0,count};
+  if(node==0x5c3de&&actualEntryStack->size>60)return {Status::invalidInput,next,0,count};
+  if((node==0x5634a||node==0x56373||node==0x5638e||node==0x563af||node==0x57330||
+      node==0x594a8||node==0x57c8d)&&actualEntryStack->size>=63)return {Status::invalidInput,next,0,count};
   Status receiverFailure=Status::applied;
   if(node==0x5634a){const auto flushReturn=actualCode?actualCode->returnPC(node,0x5635e):std::optional<unsigned>{0x5635e};if(!flushReturn)return {Status::invalidInput,next,0,count};const auto result=canonical_shared_lfo_frame::process(actualArithmeticModeWord,returned,read,pending,detail::FlushCalls<Calls>{&actual,&receiverFailure},actualEntryStack,actualEntryLoopAddress,*flushReturn);if(!result)return {receiverFailure!=Status::applied?receiverFailure:detail::convert(result.status),result.endpoint?result.endpoint:next,0,count,result.excludedExternalInput};next=result.nextEntry;}
   else if(node==0x5638e){const auto result=canonical_eq_phaser_frame::process(node,actualArithmeticModeWord,returned,read,pending,actualEntryStack,actualEntryLoopAddress);if(!result)return {detail::convert(result.status),result.endpoint?result.endpoint:next,0,count,result.excludedExternalInput};next=result.nextEntry;}
-  else if(node==0x563af){const auto result=canonical_reverb_frame::process(node,actualArithmeticModeWord,returned,read,pending,actualEntryStack,actualEntryLoopAddress);if(!result)return {detail::convert(result.status),result.endpoint?result.endpoint:next,0,count};next=result.nextEntry;}
+  else if(node==0x563af||node==0x57330){const auto result=canonical_reverb_frame::process(node,actualArithmeticModeWord,returned,read,pending,actualEntryStack,actualEntryLoopAddress);if(!result)return {detail::convert(result.status),result.endpoint?result.endpoint:next,0,count};next=result.nextEntry;}
   else if(node==0x56373){detail::MatrixCalls<Calls> matrix{&actual,&receiverFailure};const auto result=canonical_default_graphs::process(node,returned,read,pending,matrix,actualEntryStack,actualEntryLoopAddress,actualCode);if(!result)return {receiverFailure!=Status::applied?receiverFailure:detail::convert(result.status),result.missingEntry?result.missingEntry:next,0,count};next=result.nextEntry;}
   else if(node==0x563c6){detail::RejectPostmix reject;const auto result=canonical_postmix::process(node,returned,read,pending,reject,true);if(!result)return {result.status,result.endpoint?result.endpoint:next,0,count};next=returned.r[5];}
+  else if(node==0x594a8||node==0x59525||node==0x5af5f||node==0x5ba12||node==0x57c8d){
+   const auto result=canonical_main_output_nodes::process(node,returned,read,pending);
+   if(!result)return {result.status,result.endpoint?result.endpoint:next,0,count};
+   next=result.nextEntry;
+  }
+  else if(node==0x5c3de||node==0x5c34a||node==0x5c273){
+   const auto result=canonical_main_raw511::process(node,actualArithmeticModeWord,returned,read,pending);
+   if(!result)return {result.status,result.endpoint?result.endpoint:next,0,count};
+   next=result.nextEntry;
+  }
   else {canonical_graph_nodes::Machine<Read,Writes>machine{read,pending,returned};if(!machine.node(node)){const auto result=machine.result();return {result.status,result.endpoint?result.endpoint:next,0,count};}next=returned.r[5];}
   ++count;
  }

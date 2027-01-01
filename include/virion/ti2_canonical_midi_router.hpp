@@ -2,6 +2,7 @@
 #include <virion/ti2_canonical_held_note.hpp>
 #include <virion/ti2_canonical_note_input.hpp>
 #include <virion/ti2_canonical_midi_output.hpp>
+#include <type_traits>
 #include <utility>
 
 namespace virion::ti2::midi_router {
@@ -54,7 +55,14 @@ public:
    if(applied!=S::applied){status=applied==S::missingWord?Status::missingWord:applied==S::capacity?Status::capacity:applied==S::invalidAddress?Status::invalidAddress:applied==S::unsupportedAddressing?Status::unsupportedAddressing:applied==S::missingContext?Status::missingContext:applied==S::budgetExceeded?Status::budgetExceeded:applied==S::invalidInput?Status::invalidInput:Status::downstreamRejected;return false;}
    state_.noteEntryStack=reached_;state_.noteEntryStackKnown=stackKnown_;state_.noteEntryLoopAddress=loopAddress_;state_.noteEntry=entry;++state_.noteCalls;auto& total=state_.noteInput;total.rangeRejected+=out.rangeRejected;total.specialCalls+=out.specialCalls;auto& notes=total.notes;const auto& n=out.notes;notes.pulses+=n.pulses;notes.noteOns+=n.noteOns;notes.noteOffs+=n.noteOffs;notes.programs+=n.programs;notes.echoes+=n.echoes;notes.released.releases+=n.released.releases;notes.released.transients+=n.released.transients;notes.released.queued=notes.released.queued||n.released.queued;notes.released.physical=notes.released.physical||n.released.physical;
    if(n.noteOns){notes.onset.entry=n.onset.entry;notes.onset.entryStack=n.onset.entryStack;notes.onset.entryStackKnown=n.onset.entryStackKnown;notes.onset.entryLoopAddress=n.onset.entryLoopAddress;}notes.onset.allocations+=n.onset.allocations;notes.onset.initialized+=n.onset.initialized;notes.onset.queued+=n.onset.queued;notes.onset.skippedAllocations+=n.onset.skippedAllocations;if(const auto control=writes_.latest(0xffffc2))state_.transmitControl=*control;
-  }else  if(!calls_(entry,state_,read,writes_)){if(status==Status::applied)status=Status::downstreamRejected;return false;}
+  }else{
+   bool accepted;
+   if constexpr(std::is_invocable_v<Calls&,unsigned,State&,const decltype(read)&,Journal&,const ReturnStack*,std::optional<unsigned>>){
+    if(!stackKnown_||!loopAddress_){status=Status::missingContext;return false;}
+    accepted=calls_(entry,state_,read,writes_,&reached_,loopAddress_);
+   }else accepted=calls_(entry,state_,read,writes_);
+   if(!accepted){if(status==Status::applied)status=Status::downstreamRejected;return false;}
+  }
   if(!valid(q)||(state_.transmitControl&&!wave_cache::word(*state_.transmitControl))){status=Status::invalidInput;return false;}
   for(unsigned r:{0u,1u,4u})if((q.m[r]&0xffffu)!=0xffffu){status=Status::unsupportedAddressing;return false;}return status==Status::applied;
  }
@@ -220,8 +228,9 @@ private:
 // Native P52CAD,5231D,54FA5,54F3C and5605B routing composition. The actual
 // 53337/53548 part-note targets always use the built-in native owner, including
 // failures; Calls cannot replace them. Other R5/R2 handlers remain explicit
-// allocation-free native value policies in this same journal. Missing work
-// rejects atomically. Entry B is signed24 protocol status with zero fraction.
+// allocation-free native value policies in this same journal. Context-aware
+// policies receive the reached frames and actual LA. Missing work rejects
+// atomically. Entry B is signed24 protocol status with zero fraction.
 // Optional actual SSH/LA propagate through the real fixed call boundaries;
 // copied status and serial/timer/IRQ scheduling remain caller-owned. Descriptor
 // and native-note loop budgets are separate and are not elapsed CPU time.

@@ -1,5 +1,6 @@
 #pragma once
 #include "ti2_primary_control_frontend.hpp"
+#include "ti2_canonical_quality.hpp"
 #include "ti2_canonical_source_voice_init.hpp"
 
 namespace virion::ti2::canonical_primary_frontend {
@@ -8,8 +9,8 @@ namespace pc=primary_control;namespace pw=primary_word;
 enum class Status {applied,missingWord,invalidAddress,capacity,invalidInput,frontendUnavailable,unprepared,controlUnavailable,vectorUnavailable};
 // The P72F data boundary supplies primary controls and the descriptors read
 // by compiled source nodes. P430 produces the ordinary part of a mixed pair.
-// A fully compiled pair returns before P430. The caller owns live code patches
-// and compiled graph scheduling.
+// A fully compiled pair returns before P430. The caller owns compiled graph
+// scheduling and any source code epochs outside the recovered quality switch.
 template<class Read>Status process(quality_owner::OscillatorCode code,const Read& read,Journal& writes,pc::Result& result)noexcept {
  auto pending=writes;canonical_source_init::detail::IO<Read> io{read,pending};
  const auto issue=[&](){using S=canonical_source_init::Status;return io.status==S::missingWord?Status::missingWord:io.status==S::capacity?Status::capacity:io.status==S::invalidAddress?Status::invalidAddress:Status::invalidInput;};
@@ -46,8 +47,22 @@ template<class Read>Status process(quality_owner::OscillatorCode code,const Read
   if(!shared.initialize(cells,output))return Status::invalidInput;preparation={&shared,&resources,&expanded,&noiseScratch};
  }
  if(io.status!=canonical_source_init::Status::applied)return issue();
+ const auto previousOuter=globals.y46A45[0x46a5d - 0x46a45];
  pc::Result next;const auto applied=pc::prepare(controls,sources,state,cache,globals,scratch,input,next,noise?&preparation:nullptr,code,pc::SourceFamily::includeCompiled);
  if(applied!=pc::Status::applied)return Status::frontendUnavailable;
+ // P88B reissues the alternate-quality instruction stores whenever the
+ // received quality is active and the retained outer count differs from 64.
+ // The source loop can change that count while retaining the alternate code.
+ const bool compiledSplit=next.splitRouting&&next.ordinarySources<2;
+ const bool alternate=next.visit.qualityCode==quality_owner::OscillatorCode::alternate;
+ if(compiledSplit||(alternate&&input.qualityX4816D&&previousOuter!=64)){
+  const auto& templates=canonical_quality::oscillatorCodeTemplates[unsigned(alternate)];
+  for(unsigned i=0;i<templates.size();++i){
+   const auto value=io.read(Space::x,templates[i]);
+   if(!value)return issue();
+   if(!pending.stage((2u<<24)|canonical_quality::oscillatorCodeCells[i],*value))return Status::capacity;
+  }
+ }
  for(unsigned i=0;i<50;++i)if(!io.put(Space::x,physical+i,state.x[i])||!io.put(Space::y,physical+i,state.y[i]))return issue();
  for(unsigned i=0;i<12;++i)if(!io.put(Space::x,0xb1c+i,cache.x[i])||!io.put(Space::y,0xb1c+i,cache.y[i]))return issue();
  for(unsigned i=0;i<28;++i)if(!io.put(Space::y,0x46a45+i,globals.y46A45[i]))return issue();
@@ -63,5 +78,23 @@ template<class Read>Status process(quality_owner::OscillatorCode code,const Read
   if(!io.put(Space::y,0x4847a,noiseScratch.interpolationY4847A)||!io.put(Space::y,0x4856e,noiseScratch.halfFrames4856E))return issue();
  }
  writes=pending;result=next;return Status::applied;
+}
+
+// P566C6 retains the descriptor's filter routing while P60A/P70C select
+// ordinary operand and store instructions for the advanced source pair.
+// These low program-memory templates belong to the executing code owner.
+template<class ReadCode>Status stageCompiledSplitBody(const ReadCode& readCode,Journal& writes)noexcept {
+ constexpr std::array<std::array<unsigned,2>,3> stores{{
+  {{0x471,0x62a}},{{0x4a0,0x62c}},{{0x4a1,0x712}}
+ }};
+ auto pending=writes;
+ for(const auto& item:stores){
+  const auto previous=writes.latest((2u<<24)|item[1]);
+  const auto word=previous?previous:readCode(item[1]);
+  if(!word)return Status::missingWord;
+  if(!wave_cache::word(*word))return Status::invalidInput;
+  if(!pending.stage((2u<<24)|item[0],*word))return Status::capacity;
+ }
+ writes=pending;return Status::applied;
 }
 } // namespace virion::ti2::canonical_primary_frontend

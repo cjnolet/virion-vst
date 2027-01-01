@@ -5,6 +5,7 @@
 #include "dsp56kEmu/dsp.h"
 
 #include <fstream>
+#include <initializer_list>
 #include <iostream>
 #include <memory>
 #include <stdexcept>
@@ -13,6 +14,10 @@
 
 #ifdef VIRION_COMPILED_WORK_ENGINE
 #include "virion/engine.hpp"
+#include "virion/ti2_canonical_post_cache_frame.hpp"
+#include "virion/ti2_canonical_pre_output_frame.hpp"
+#include "virion/ti2_canonical_source_clock_frame.hpp"
+#include "virion/ti2_canonical_wait_esai.hpp"
 #endif
 
 namespace {
@@ -45,8 +50,23 @@ void require(bool condition, const char* problem) {
 struct Reference {
     DefaultMemoryValidator validator;
     PeripheralsNop px, py;
+    std::unique_ptr<Peripherals56367> serialY;
+    std::unique_ptr<Peripherals56362> dmaPort;
     Memory memory{validator, 0x100000, 0x100000, 0x20000};
-    DSP dsp{memory, &px, &py};
+    DSP dsp;
+    bool traceN4=false;
+    unsigned lastN4Writer=0;
+    bool traceN3=false;
+    unsigned lastN3Writer=0;
+    unsigned lastN3Predecessor=0;
+
+    explicit Reference(bool activeCache = false,bool primaryTX = false)
+        : serialY(primaryTX ? std::make_unique<Peripherals56367>() : nullptr),
+          dmaPort(activeCache||primaryTX ? std::make_unique<Peripherals56362>(serialY.get()) : nullptr),
+          dsp(memory, dmaPort ? static_cast<IPeripherals*>(dmaPort.get()) : &px,
+                      serialY ? static_cast<IPeripherals*>(serialY.get()) : &py) {
+        if(primaryTX){dmaPort->disableTimers(true);dmaPort->getEsaiClock().setEnabled(false);}
+    }
 
     void seed(const char* path) {
         std::ifstream file(path);
@@ -101,9 +121,13 @@ struct Reference {
         dsp.setPC(callPc);
     }
 
-    unsigned runTo(unsigned stop, PrimarySites* primary = nullptr) {
+    unsigned runTo(unsigned stop, PrimarySites* primary = nullptr, bool allowDma = false) {
         unsigned steps = 0;
+        unsigned predecessor = 0;
         while (unsigned(dsp.getPC().var) != stop && steps < 200000) {
+            const auto currentPC=unsigned(dsp.getPC().var);
+            const auto priorN3=traceN3?reg(Reg_N3):0;
+            const auto priorN4=traceN4?reg(Reg_N4):0;
             if (primary) {
                 const unsigned pc = unsigned(dsp.getPC().var);
                 primary->frontend += pc == 0x72f;
@@ -111,6 +135,12 @@ struct Reference {
                 primary->ordinary += pc == 0x430;
             }
             dsp.execInterpreter();
+            if(traceN3&&priorN3!=reg(Reg_N3)){
+                lastN3Writer=currentPC;
+                lastN3Predecessor=predecessor;
+            }
+            if(traceN4&&priorN4!=reg(Reg_N4))lastN4Writer=currentPC;
+            predecessor=currentPC;
             ++steps;
         }
         if (unsigned(dsp.getPC().var) != stop) {
@@ -119,7 +149,7 @@ struct Reference {
                       << " expected=" << stop << std::dec << '\n';
             throw std::runtime_error("original step bound");
         }
-        require(!dsp.hasPendingInterrupts(), "unexpected pending interrupt");
+        if (!allowDma) require(!dsp.hasPendingInterrupts(), "unexpected pending interrupt");
         return steps;
     }
 
@@ -511,7 +541,7 @@ void qualifyRetainedSources(Reference& ref, const compiler::Emission& manifest,
 
 constexpr unsigned voicePart = 0x70040, voiceExpanded = 0x45c80;
 
-void prepareVoiceVisit(Reference& ref, bool dualWavetable = false) {
+void prepareVoiceVisit(Reference& ref, unsigned firstModel = 0) {
     // A compact ordinary-quality caller derived from
     // canonical_work_voice_graph_check.cpp. Keep the original two 563DD/56421
     // source producers and the actual work-body continuation in this cohort.
@@ -571,7 +601,7 @@ void prepareVoiceVisit(Reference& ref, bool dualWavetable = false) {
     x(part + 4, ref.get(MemArea_Y, 0x40002) + 0x400000);
     x(part + 5, ref.get(MemArea_Y, 0x40003));
     x(part + 9, 0x685);
-    x(part + 0x127, dualWavetable ? 0x20000 : 0);
+    x(part + 0x127, int(firstModel << 16));
     y(partY + 0x127, 0x20000);
     x(part + 0x1f, 0xa58);
     x(part + 0x20, 0xa92);
@@ -742,9 +772,7 @@ construction::Registers readCallerRegisters(Reference& ref) {
     return registers;
 }
 
-void compareEngineWork(Reference& ref, const construction::Plan& plan,
-                       source::LiveRecords records, char** files, unsigned entry,
-                       bool dualWavetable = false) {
+std::unique_ptr<virion::Engine> makeEngine(char** files) {
     const auto primary = loadResource<ti2::primary_receivers::Resources>(files[0]);
     const auto metadata = loadResource<virion::ti2_control_receivers::Metadata>(files[1]);
     const auto lfo = loadResource<ti2::lfo_control::Resources>(files[2]);
@@ -758,6 +786,13 @@ void compareEngineWork(Reference& ref, const construction::Plan& plan,
                                                        metadata, voicePart, voiceExpanded,
                                                        carrier, &matrix),
             "Engine could not initialize actual resource interfaces");
+    return engine;
+}
+
+void compareEngineWork(Reference& ref, const construction::Plan& plan,
+                       source::LiveRecords records, char** files, unsigned entry,
+                       bool dualWavetable = false) {
+    auto engine=makeEngine(files);
     auto native = std::make_unique<NativeMemory>(ref);
     auto journal = std::make_unique<virion::Engine::TI2CanonicalControlJournal>();
     const auto read = [&](source::Space bank, unsigned address) -> std::optional<int> {
@@ -860,6 +895,1078 @@ void compareEngineWork(Reference& ref, const construction::Plan& plan,
               << " steps=" << steps << " stores=" << stores << " work_words=" << records.words
               << " exact_image_words=" << native->p.size() + native->x.size() + native->y.size() << '\n';
 }
+
+struct PrimaryTransmit {
+    unsigned signalWords=0,waits=0,bridges=0,images=0,retirements=0;
+};
+
+PrimaryTransmit comparePrimaryTransmit(Reference& ref, NativeMemory& native,
+                                      ti2::canonical_wait_epoch::Cursor output,unsigned readPosition,
+                                      unsigned requestedWaits,bool finishEpoch,bool inspectNextInput) {
+    namespace wait=ti2::canonical_wait_esai;
+    using Port=wait::audio::port::Status;
+    using Frame=wait::audio::port::TxFrame;
+    using Journal=dsp_lab::runtime::FixedWriteJournal<int,unsigned,512>;
+    auto& boardReference=*ref.dmaPort;
+    auto& originalClock=boardReference.getEsaiClock();
+    auto& originalX=boardReference.getEsai();
+    auto& originalY=ref.serialY->getEsai();
+    wait::audio::State<> board;
+    wait::audio::Input input;
+    input.serialInput.dma.prepared=true;
+    input.serialInput.output={{{true,true},{true,true}}};
+    input.digitalOutput={true,true};
+    require(board.ports[0].prepareActualReset(wait::audio::port::Bank::x,false,true,false)==Port::applied&&
+            board.ports[1].prepareActualReset(wait::audio::port::Bank::y,false,true,false)==Port::applied&&
+            board.dax.prepareActualConstruction()==wait::audio::digital::Status::applied,
+            "could not initialize the original-layout primary port");
+    for(unsigned i=0;i<input.serialInput.dma.control.size();++i){
+        const auto control=boardReference.getDMA().getDCR(i);
+        require(!(control&0x800000u),"a DMA transfer is still active at the primary-port boundary");
+        input.serialInput.dma.control[i]=ti2::source_bindings::stored(control);
+    }
+
+    std::array<std::optional<Frame>,2> transmitted;
+    // This fixture has no ADC or peer source. The reference's default
+    // ring-buffer callback would wait indefinitely for a host input packet.
+    originalX.setReadRxCallback({});
+    originalY.setReadRxCallback({});
+    const auto capture=[&](unsigned port,std::uint64_t& index,const Esai::TxFrame& words){
+        auto& frame=transmitted[port];
+        require(!frame&&words.size()==port+2,"unexpected transmit geometry");
+        frame.emplace();
+        frame->count=port+2;
+        for(unsigned slot=0;slot<frame->count;++slot)for(unsigned lane=0;lane<6;++lane)
+            frame->slots[slot][lane]=ti2::source_bindings::stored(words[slot][lane]);
+        ++index;
+    };
+    originalX.setWriteTxCallback([&](auto& index,const auto& words){capture(0,index,words);});
+    originalY.setWriteTxCallback([&](auto& index,const auto& words){capture(1,index,words);});
+    // Original 48 kHz Ti2 host clock and live ESAI transmitter geometry.
+    // Leave the peer RX unattached in this one-board comparison.
+    constexpr unsigned pctl=0xb40081, externalHz=12288000, sampleRate=144000;
+    originalClock.setClockSource(EsaiClock::ClockSource::Cycles);
+    originalClock.setExternalClockFrequency(externalHz);
+    originalClock.setPCTL(pctl);
+    originalClock.setSamplerate(sampleRate);
+    originalClock.setEsaiDivider(&originalX,2);
+    originalClock.setEsaiDivider(&originalY,0);
+    originalX.writeTransmitClockControlRegister(0x040200);
+    originalY.writeTransmitClockControlRegister(0xa00508);
+    originalX.writeReceiveClockControlRegister(0x040200);
+    originalX.writeReceiveControlRegister(0x007d01);
+    require(board.ports[0].writeTCCR(0x040200)==Port::applied&&
+            board.ports[1].writeTCCR(ti2::source_bindings::stored(0xa00508))==Port::applied&&
+            board.ports[0].writeRCCR(0x040200)==Port::applied&&
+            board.ports[0].writeRCR(0x007d01).status==Port::applied,"invalid primary slot configuration");
+    const auto writeTCR=[&](unsigned bank,unsigned value,bool enabled){
+        (bank?originalY:originalX).writeTransmitControlRegister(value);
+        require(board.ports[bank].writeTCR(ti2::source_bindings::stored(value),enabled,input.serialInput.dma,
+                                          input.serialInput.output[bank]).status==Port::applied,
+                "invalid primary transmit configuration");
+    };
+    originalClock.setEnabled(true);
+    // Start on the real first-slot TFS edge before arming the Y requests.
+    // The single original wait can then traverse falling and rising edges
+    // without an invented return to the next poll or an unowned IRQ there.
+    writeTCR(0,0x007d1c,true);
+    writeTCR(1,0x017903,true);
+    writeTCR(1,0xd17903,true);
+    ref.reg(Reg_SR,0);
+    ref.reg(Reg_M7,0x1fff);
+    ref.reg(Reg_N7,16);
+    ref.reg(Reg_R7,readPosition);
+    ref.put(MemArea_X,0x17,int(readPosition));
+    native.put(source::Space::x,0x17,int(readPosition));
+    output.registers.m[7]=0x1fff;
+    output.registers.r[7]=readPosition;
+    output.registers.n[7]=16;
+
+    const auto counters=[&](){return wait::clock::Counters{ref.dsp.getInstructionCounter(),ref.dsp.getCycles(),true,false};};
+    const auto initial=counters();
+    wait::clock::Snapshot config;
+    config.source=wait::clock::Source::cycles;
+    config.externalHz=externalHz;config.pctl=pctl;config.samplerate=sampleRate;
+    config.speedPercent=100;config.interfaceCount=2;
+    config.interfaces[0].transmit=true;config.interfaces[0].tx.divider=2;
+    config.interfaces[0].receive=true;config.interfaces[0].rx.divider=2;
+    config.interfaces[1].transmit=true;
+    config.enabled=config.prepared=config.phaseKnown=config.ratioKnown=true;
+    config.instructionsPerCycle=32768;
+    wait::serial::Mode mode{0,0,wait::serial::Processing::ordinary,false};
+    require(board.serialClock.prepareActualRestart(config,initial)==wait::clock::Status::ready&&
+            board.interrupts.prepareActual({initial.instructions,mode,true,true},nullptr,0,true)==wait::irq::Status::ready,
+            "could not establish matching primary clocks and empty IRQ history");
+    const auto period=board.serialClock.snapshot().period;
+    require(period==462&&period==originalClock.getCyclesPerSample(),"48 kHz model-cycle period differs");
+    boardReference.setExecCallback([](){return IPeripherals::MaxDelayCycles;});
+    boardReference.resetDelayCycles(initial.instructions,period/2);
+
+    const auto read=[&](source::Space space,unsigned address)->std::optional<int>{
+        if(address>=native.x.size())return {};
+        return native.read(space,address);
+    };
+    const auto code=[&](unsigned at)->std::optional<int>{
+        if(at>=native.x.size())return {};
+        return at<native.p.size()?native.p[at]:native.x[at];
+    };
+    Journal writes;
+    PrimaryTransmit summary;
+    unsigned masterVectors=0,primaryFrames=0,secondaryFrames=0;
+    const auto compareTransmitted=[&](const wait::audio::Result& prelude){
+        for(unsigned port=0;port<transmitted.size();++port){
+            const auto& lane=prelude.serialResult.tx[port];
+            const auto& frame=transmitted[port];
+            require(lane.transmitFramePublished==frame.has_value(),"ESAI transmission event differs");
+            if(!frame)continue;
+            require(lane.frame.count==frame->count,"ESAI slot geometry differs");
+            for(unsigned i=0;i<frame->count;++i){
+                require(lane.frame.slots[i]==frame->slots[i],"ESAI transmit word differs");
+                if(port==0)summary.signalWords+=lane.frame.slots[i][2]!=0;
+            }
+            ++(port==0?primaryFrames:secondaryFrames);
+        }
+    };
+    auto nativeCount=initial;
+    auto nativeDeadline=initial.instructions+period/2;
+    const auto compareRegisters=[&](){
+        const auto actual=readCallerRegisters(ref);
+        const auto& expected=output.registers;
+        require(expected.r==actual.r&&expected.n==actual.n&&expected.m==actual.m&&
+                expected.x0==actual.x0&&expected.x1==actual.x1&&expected.y0==actual.y0&&expected.y1==actual.y1&&
+                expected.a==actual.a&&expected.b==actual.b,"primary wait bridge registers differ");
+    };
+    const auto publish=[&](){
+        for(unsigned i=0;i<writes.size();++i){
+            const auto& entry=*writes.at(i);
+            const unsigned address=entry.address&0xffffffu;
+            if(address<native.x.size())native.put(entry.address>>24?source::Space::y:source::Space::x,address,entry.value);
+        }
+        writes.clear();
+    };
+    struct Ordinary { unsigned pc,cycles,instructions=1; };
+    const auto runOrdinary=[&](std::initializer_list<Ordinary> body){
+        require(!board.interrupts.pendingCount()&&!board.interrupts.activeVector()&&
+                !board.interrupts.samePreludeOrdinaryRequired(),"primary bridge has an unowned IRQ");
+        for(const auto& instruction:body){
+            const auto pc=unsigned(ref.dsp.getPC().var);
+            if(pc!=instruction.pc||nativeCount.instructions>=nativeDeadline)
+                std::cerr<<"bridge boundary pc="<<std::hex<<ref.dsp.getPC().var<<" expected="<<instruction.pc
+                         <<std::dec<<" instructions="<<nativeCount.instructions<<" deadline="<<nativeDeadline<<'\n';
+            require(pc==instruction.pc&&nativeCount.instructions<nativeDeadline&&
+                    boardReference.getTargetClock()==nativeDeadline&&
+                    ref.dsp.hasPendingInterrupts()==mode.prevented&&
+                    ref.dsp.getProcessingMode()==(mode.prevented?DSP::DefaultPreventInterrupt:DSP::Default),
+                    "primary bridge lacks an event-free CPU instruction boundary");
+            ref.dsp.execInterpreter();
+            mode.prevented=false;
+            nativeCount.instructions+=instruction.instructions;
+            nativeCount.cycles+=instruction.cycles;
+            const auto actual=counters();
+            require(actual.instructions==nativeCount.instructions&&actual.cycles==nativeCount.cycles&&
+                    boardReference.getTargetClock()==nativeDeadline,"primary bridge clock differs");
+        }
+    };
+    const auto knownInterval=[&](){
+        require(nativeDeadline>=nativeCount.instructions,"primary sequence entered with a due peripheral");
+        const bool pending=board.interrupts.pendingCount()||board.interrupts.activeVector()||
+                           board.interrupts.samePreludeOrdinaryRequired();
+        return wait::wait::BridgeInterval{nativeDeadline-nativeCount.instructions,true,pending};
+    };
+    const auto compareClockedSpan=[&](const auto& bridge,const auto& before){
+        require(unsigned(ref.dsp.getPC().var)==bridge.continuation&&
+                nativeCount.instructions-before.instructions==bridge.instructions&&
+                nativeCount.cycles-before.cycles==bridge.cycles,
+                "primary sequence selected a different continuation or CPU epoch");
+    };
+    // The first JSR is the fixture boundary. Later calls are reached only by
+    // the original ring-meter branch without reseeding PC, ports or clocks.
+    ref.dsp.setPC(0x5525d);
+    output.phase=wait::wait::Phase::pollBegin5200A;
+    for(unsigned visit=0;visit<requestedWaits;++visit){
+        runOrdinary({{0x5525d,4}});
+        require(ref.dsp.getPC().var==0x5200a,"primary wait did not enter the actual call");
+        ti2::canonical_registers::ReturnStack stack;
+        stack.size=ref.reg(Reg_SP);
+        require(stack.size==2,"unexpected primary wait stack depth");
+        stack.top[0]=ref.reg(Reg_SSH);
+        stack.top[1]=returnPc;
+        wait::Poll<Journal> poll;
+        require(poll.begin(output,writes,stack,nativeCount,mode)==wait::Status::ready,"native primary wait rejected caller state");
+        for(unsigned instruction=0;instruction<4096;++instruction){
+            const auto count=counters();
+            const unsigned previousPC=ref.dsp.getPC().var;
+            require(boardReference.getTargetClock()==nativeDeadline,"primary wait entered a different audio epoch");
+            const wait::Boundary boundary{nativeDeadline<=nativeCount.instructions,true,true,true};
+            transmitted={};
+            const auto result=poll.step(board,read,code,boundary,input,64);
+            if(!result)std::cerr<<"primary wait status="<<unsigned(result.status)
+                <<" audio="<<unsigned(result.prelude.status)
+                <<" interrupt="<<unsigned(result.interrupt.handler.status)
+                <<" pc="<<std::hex<<previousPC<<std::dec<<'\n';
+            require(bool(result),"primary clock rejected the actual wait event");
+            ref.dsp.execInterpreter();
+            if(result.interrupt.handler.returnedRTI){
+                masterVectors+=result.interrupt.handler.kind==wait::dispatch::body::Kind::yFrameMaster;
+                for(unsigned i=0;unsigned(ref.dsp.getPC().var)!=previousPC;++i){
+                    require(i<64,"original primary vector did not return");
+                    ref.dsp.execInterpreter();
+                }
+            }
+            const auto finished=counters();
+            const auto measured=poll.counters();
+            if(!measured||measured->instructions!=finished.instructions||measured->cycles!=finished.cycles)
+                std::cerr<<"primary step clock mismatch pc="<<std::hex<<previousPC
+                    <<" next="<<ref.dsp.getPC().var<<std::dec
+                    <<" relative_instruction="<<count.instructions-initial.instructions
+                    <<" native_deltas="<<(measured?measured->instructions-count.instructions:0)
+                    <<'/'<<(measured?measured->cycles-count.cycles:0)
+                    <<" original_deltas="<<finished.instructions-count.instructions<<'/'<<finished.cycles-count.cycles
+                    <<" irq_kind="<<unsigned(result.interrupt.handler.kind)
+                    <<" irq_rti="<<result.interrupt.handler.returnedRTI
+                    <<" irq_fast="<<result.interrupt.handler.fast<<'\n';
+            require(measured&&measured->instructions==finished.instructions&&measured->cycles==finished.cycles,
+                    "primary wait instruction or model-cycle count differs");
+            if(result.servicedAudio){
+                nativeDeadline=nativeCount.instructions+result.prelude.audioDelayInstructions;
+                if(nativeDeadline!=boardReference.getTargetClock())
+                    std::cerr<<"primary deadline start="<<count.instructions
+                        <<" elapsed_cycles="<<count.cycles-initial.cycles
+                        <<" native_delay="<<result.prelude.audioDelayInstructions
+                        <<" original_due="<<boardReference.getTargetClock()<<'\n';
+            }
+            require(nativeDeadline==boardReference.getTargetClock(),"primary audio deadline differs");
+            nativeCount=*measured;
+            compareTransmitted(result.prelude);
+            if(result.status==wait::Status::returned)break;
+        }
+        require(ref.dsp.getPC().var==0x5525f&&poll.finish(output,writes),"primary wait did not return");
+        mode=poll.session().mode();
+        compareRegisters();
+        publish();
+        native.compare(ref);
+        ++summary.waits;
+        ++summary.images;
+        if(visit+1==requestedWaits&&!finishEpoch)break;
+
+        wait::wait::Cursor next;
+        const bool aboveMargin=output.registers.r[7]>0x4bfe0;
+        const auto before=nativeCount;
+        const auto bridge=wait::wait::stepQuietBridge(output,read,writes,knownInterval(),next);
+        require(bool(bridge),"native post-poll bridge rejected");
+        runOrdinary({{0x5525f,1},{0x55260,3},{0x55262,1},{0x55263,4}});
+        if(aboveMargin)runOrdinary({{0x55264,4},{0x52011,3},{0x55266,4}});
+        runOrdinary({{0x55259,4},{0x55267,3},{0x55269,3},{0x5526b,1},{0x5526c,1},
+                     {0x5526d,3},{0x5526f,3},{0x55271,1},{0x55272,3},{0x55274,1},
+                     {0x55275,1},{0x55276,3},{0x55277,17,13},{0x55279,1},{0x5527a,3},
+                     {0x5527c,1},{0x5527d,1},{0x5527e,1},{0x5527f,1},{0x55280,1},
+                     {0x55281,3},{0x55283,3},{0x5525b,1},{0x5525c,4}});
+        compareClockedSpan(bridge,before);
+        output=next;
+        compareRegisters();
+        publish();
+        native.compare(ref);
+        ++summary.bridges;
+        ++summary.images;
+        if(visit+1<requestedWaits&&output.phase==wait::wait::Phase::pollBegin5200A)continue;
+        require(finishEpoch&&output.phase==wait::wait::Phase::retire55253,
+                "primary ring selected a continuation outside the declared fixture");
+        const auto beforeRetirement=nativeCount;
+        const auto retired=wait::wait::stepQuietRetirement(output,read,writes,knownInterval(),next);
+        if(!retired)std::cerr<<"primary retirement rejected status="<<unsigned(retired.status)
+            <<" prelude_in="<<nativeDeadline-nativeCount.instructions<<'\n';
+        require(bool(retired),"native clocked retirement rejected");
+        const auto descriptors=native.read(source::Space::y,0x55252);
+        require(descriptors==2,"primary retirement fixture lost its two active rows");
+        runOrdinary({{0x55253,4},{0x55293,3},{0x55295,3},{0x55297,1},{0x55298,35,15},{0x552ae,3},
+                     {0x55254,4},{0x55284,3},{0x55286,3},{0x55288,3},{0x5528a,3},{0x5528c,1},
+                     {0x5528d,1},{0x5528e,3},{0x55290,3},{0x55292,3},{0x55255,4}});
+        compareClockedSpan(retired,beforeRetirement);
+        require(next.phase==wait::wait::Phase::complete53840,"primary retirement missed the next producer PC");
+        output=next;
+        compareRegisters();
+        publish();
+        native.compare(ref);
+        ++summary.retirements;
+        ++summary.images;
+        if(inspectNextInput){
+            namespace sourceClock=ti2::canonical_source_clock_frame;
+            TReg5 depth;
+            require(ref.dsp.readReg(Reg_SC,depth)&&depth.var==1,"next producer input caller stack differs");
+            const auto status=ref.reg(Reg_SR);
+            const auto stackTop=ref.reg(Reg_SSH);
+            const auto beforeInput=nativeCount;
+            const auto interval=knownInterval();
+            const sourceClock::InputCaller caller{status,unsigned(depth.var),true};
+            const auto quiet=sourceClock::stepQuietInput(output.registers,read,writes,caller,interval);
+            const auto runInputPrefix=[&](){
+                runOrdinary({{0x53840,4},{0x5f236,3},{0x5f238,3},{0x5f23a,1},{0x5f23b,1},
+                             {0x5f23c,1},{0x5f23d,3},{0x5f23f,4},{0x5f54d,3},{0x5f241,3},
+                             {0x5f243,1},{0x5f244,4}});
+            };
+            if(quiet){
+                runInputPrefix();
+                runOrdinary({{0x101,3}});
+                compareClockedSpan(quiet.timing,beforeInput);
+                require(ref.reg(Reg_SR)==quiet.status&&ref.reg(Reg_SP)==1&&ref.reg(Reg_SSH)==stackTop,
+                        "next producer input returned a different CPU context");
+                publish();
+                std::cout<<"PASS retained next producer quiet input continuation=53842 prelude_in="
+                         <<interval.instructionsBeforePrelude<<'\n';
+            }else if(!interval.interruptPending&&interval.instructionsBeforePrelude==12){
+                require(quiet.timing.status==wait::wait::BridgeStatus::eventBoundary&&!writes.size(),
+                        "atomic input did not preserve the due P101 boundary");
+                ti2::canonical_registers::ReturnStack previousStack;
+                previousStack.size=1;
+                previousStack.top[0]=stackTop;
+                sourceClock::InputTail tail;
+                const auto prefix=sourceClock::stepInputToReturn(output.registers,read,writes,caller,
+                                                               interval,previousStack,tail);
+                require(bool(prefix),"next producer timed prefix could not reach the due RTS");
+                runInputPrefix();
+                compareClockedSpan(prefix.timing,beforeInput);
+                require(ref.reg(Reg_SR)==tail.status&&ref.reg(Reg_SP)==tail.returns.size&&
+                        ref.reg(Reg_SSH)==tail.returns.top[0]&&nativeCount.instructions==nativeDeadline&&
+                        !ref.dsp.hasPendingInterrupts(),"P101 did not retain the due prelude and return frame");
+                compareRegisters();
+                publish();
+                native.compare(ref);
+                ++summary.images;
+
+                const auto beforeReturn=nativeCount;
+                const auto completion=sourceClock::stepInputReturn(tail,board,nativeCount,input,nativeDeadline,true);
+                require(completion&&completion.servicedAudio,"due P101 audio prelude or RTS rejected");
+                transmitted={};
+                ref.dsp.execInterpreter();
+                nativeCount.instructions+=completion.returned.timing.instructions;
+                nativeCount.cycles+=completion.returned.timing.cycles;
+                compareClockedSpan(completion.returned.timing,beforeReturn);
+                const auto after=counters();
+                nativeDeadline=beforeReturn.instructions+completion.prelude.audioDelayInstructions;
+                require(nativeCount.instructions==after.instructions&&nativeCount.cycles==after.cycles&&
+                        nativeDeadline==boardReference.getTargetClock()&&ref.reg(Reg_SR)==completion.returned.status&&
+                        ref.reg(Reg_SP)==tail.returns.size&&ref.reg(Reg_SSH)==tail.returns.top[0],
+                        "prelude or return changed the next producer's clock or stack context");
+                compareTransmitted(completion.prelude);
+
+                const auto pending=board.interrupts.pendingCount();
+                const auto& queued=completion.prelude.serialResult.requests;
+                const auto count=completion.prelude.serialResult.requestCount;
+                require(pending==count+unsigned(completion.prelude.digitalResult.request!=0),
+                        "P101 prelude publication count differs from its pending FIFO");
+                for(unsigned i=0;i<pending;++i){
+                    const auto request=board.interrupts.pendingAt(i);
+                    const auto wanted=i<count?queued[i]:completion.prelude.digitalResult.request;
+                    require(request&&request->vector==wanted&&request->eligibleAt==nativeCount.instructions&&
+                            ref.dsp.hasPendingInterrupt(wanted),"P101 prelude published a different pending vector");
+                }
+                unsigned originalUnique=0;
+                for(unsigned vector=0;vector<0x80;++vector)originalUnique+=ref.dsp.hasPendingInterrupt(vector);
+                if(pending>1)
+                    std::cerr<<"P101 original multiple pending vectors at P53842, oldest native="
+                             <<std::hex<<board.interrupts.pendingAt(0)->vector<<std::dec<<'\n';
+                require(pending==originalUnique&&pending<=1&&ref.dsp.hasPendingInterrupts()==bool(pending),
+                        "P101 original pending order requires a separate original IRQ witness");
+                std::cout<<"PASS retained next producer input continuation=53842 due_prelude=101 pending="
+                         <<pending<<" vector="<<std::hex<<(pending?board.interrupts.pendingAt(0)->vector:0)
+                         <<std::dec<<'\n';
+            }else{
+                require(quiet.timing.status==wait::wait::BridgeStatus::eventBoundary||
+                        quiet.timing.status==wait::wait::BridgeStatus::unknownTiming,"invalid next producer input probe");
+                require(!writes.size(),"next producer input rejection changed the journal");
+                std::cout<<"Next producer requires its live event or input owner pc=53840 status="
+                         <<unsigned(quiet.timing.status)<<" prelude_in="<<interval.instructionsBeforePrelude
+                         <<" pending="<<interval.interruptPending<<" input="<<native.read(source::Space::x,0x5f158)
+                         <<" callback="<<std::hex<<native.read(source::Space::x,0x5f54d)<<std::dec<<'\n';
+            }
+            compareRegisters();
+            native.compare(ref);
+            ++summary.images;
+        }
+        break;
+    }
+    originalX.setWriteTxCallback({});
+    originalY.setWriteTxCallback({});
+    boardReference.setExecCallback({});
+    originalClock.setEnabled(false);
+    require(masterVectors&&summary.signalWords&&primaryFrames&&secondaryFrames,
+            "primary TX did not carry the original Y-frame producer's oscillator words");
+    std::cout<<"PASS retained primary waiting waits="<<summary.waits<<" bridges="<<summary.bridges
+             <<" retirements="<<summary.retirements
+             <<" X_frames="<<primaryFrames<<" Y_frames="<<secondaryFrames<<" master_vectors="<<masterVectors
+             <<" nonzero_TX2="<<summary.signalWords<<" instructions="<<nativeCount.instructions-initial.instructions
+             <<" model_cycles="<<nativeCount.cycles-initial.cycles<<'\n';
+    return summary;
+}
+
+enum class MainBus {none, postmix, insertAndPostmix, full, raw511, primaryTransmit,
+                    primaryWaits, primaryRetire, primaryCycle, primaryCycleInput};
+
+void compareVoiceSchedule(Reference& ref, const construction::Plan& plan,
+                          unsigned master, unsigned words, char** files, unsigned entry,
+                          const NativeMemory* authenticated=nullptr,bool admitExtra=false,
+                          const ti2::source_bindings::Resources* sourceTemplates=nullptr,
+                          bool originalMain=false,unsigned firstModel=0,bool activeCache=false,
+                          bool physicalRing=false,bool alternateSource=false,bool splitSource=false,
+                          MainBus mainBus=MainBus::none) {
+    namespace schedule=ti2::canonical_voice_schedule;
+    namespace supervisor=ti2::canonical_supervisor_schedule;
+    constexpr unsigned work1=0x78000, work2=0x78100;
+    constexpr unsigned physical1=0x50,physical2=0x82,expanded2=voiceExpanded+59;
+    prepareVoiceVisit(ref,firstModel);
+    const auto x=[&](unsigned at,int value){ref.put(MemArea_X,at,value);};
+    const auto y=[&](unsigned at,int value){ref.put(MemArea_Y,at,value);};
+    if(alternateSource){
+        // Start in the genuine ordinary P430 epoch. P72F changes it on
+        // the first voice so subsequent work sees retained Alternate code.
+        x(0x4816d,1);x(0x48167,0x400000);
+    }
+    if(splitSource){
+        x(voicePart+0x20,0x50201);
+        x(0x48167,0x400000);
+    }
+    for(unsigned i=0;i<50;++i){
+        x(physical2+i,ref.get(MemArea_X,physical1+i));
+        y(physical2+i,ref.get(MemArea_Y,physical1+i));
+    }
+    for(unsigned i=0;i<59;++i)x(expanded2+i,0);
+    x(physical2+0x2b,expanded2);
+    x(physical2+0x2e,67*65536);
+    x(physical2+0x26,0x470000);
+    x(physical2+0x27,0x3a000);
+    // Two selected-program work entries before the first P54419 load. The
+    // original and native schedulers own allocation, graph execution and save.
+    for(unsigned row:{work1,work2}){
+        for(unsigned i=0;i<0x15;++i)x(row+i,0);
+        x(row,int(plan.program));
+        x(row+3,row==work1?work2:work1);
+        x(row+4,row==work1?work2:work1);
+        x(row+7,0x30000);
+        x(row+8,0x50000);
+        x(row+0xf,0x7fffff);
+        x(row+0x10,-1);
+        x(row+0x14,row==work1?physical1:physical2);
+    }
+    x(0x1f44,work1);
+    x(0x1f3e,2);
+    x(0x1f47,0);
+    x(0x1f6f,0);
+    x(0x1f70,0);
+    x(0x1f52,0);
+    x(0x5413a,0x100000);
+    x(0x5413b,0x600);
+    x(0x5413c,0x100000);
+    x(0x548d6,0x400000);
+    x(0x5413d,0);
+    x(0x54143,0);
+    x(0x1f3f,0);
+    x(0x1f40,0);
+    x(0x54ab3,0);
+    x(0x543ce,0);
+    y(0x28,512);
+    y(0x29,9);
+    y(0x2b,9);
+    y(0x48,9);
+    constexpr unsigned controlOutput=0x6c002,audioOutput=0x6c003;
+    constexpr unsigned waveId=1, cacheRow=0x5ff2c+2*waveId, pendingDefinition=0x5fb90;
+    constexpr unsigned ringBegin=0x4a000,ringEnd=0x4c000;
+    const bool verifyRing=physicalRing||mainBus!=MainBus::none;
+    const bool nextInput=mainBus==MainBus::primaryCycleInput;
+    const bool cycle=mainBus==MainBus::primaryCycle||nextInput;
+    const bool primary=mainBus==MainBus::primaryTransmit||mainBus==MainBus::primaryWaits||mainBus==MainBus::primaryRetire||cycle;
+    const bool fullMain=mainBus==MainBus::full||mainBus==MainBus::raw511||primary;
+    const bool drainsInsert=mainBus==MainBus::insertAndPostmix||fullMain;
+    const unsigned ringOffset=physicalRing?4:12;
+    const bool retained=entry==0x545fe;
+    if(authenticated){
+        x(0x54131,int(plan.program));x(0x54133,int(plan.program));
+        x(0x1f39,0);x(0x1f3b,0x20000);x(0x1f49,0x10000);
+        x(0x545fb,retained?int(plan.program):-1);x(0x53c5d,0);x(0x1f4f,0);
+        if(retained){
+            x(0x54144,admitExtra?0:1);
+            if(admitExtra){
+                x(0x1f45,0);x(0x5412e,0);x(0x1f5b,0x10000);x(0x548d4,0x100000);
+                // P56006 resolves PART through the saved program record,
+                // independently of the active physical-note X0 pointer.
+                x(0x1f76,voicePart);
+                x(0xb89,0);y(0xb89,-1);
+            }
+        }
+        x(controlOutput,0);x(audioOutput,0);
+        // Original idle-cache branch with a coherent untouched resource
+        // queue. The earlier graph allocator already owns its free table.
+        for(unsigned at:{0x53b07u,0x53b09u,0x53b0au,0x53b0bu,0x53b0cu,0x53b0du,
+                        0x55249u,0x5524au,0x5cc3eu})x(at,0);
+        y(0x4d,0);y(0x5fbd1,8);y(0x5fba8,0);y(0x5fba9,0);
+        x(0x55248,0x400000);
+        // A stopped builder and a real direct-output descriptor over the
+        // oscillator work mix. No synthetic audio enters this output row.
+        x(0x550a3,0);x(0x550a6,0);y(0x48293,1);
+        y(0x55251,0x1800);y(0x55252,1);
+        y(0x1800,0x55435);x(0x1801,0xc00);
+        y(0x1803,1);y(0x1804,0);y(0x6f819,0x6e000);
+        if(originalMain){x(plan.program+0x3e,voicePart);x(0x1f76,voicePart);}
+        if(verifyRing){
+            x(0x55247,ringBegin);
+            y(0x29,6);y(0x1800,0x55440);x(0x1801,int(ringOffset));
+            y(voicePart+0x169+0x111,0x400000);
+            // The original P51422 test route isolates the source from the
+            // filter state while still taking its real VCA and pan path.
+            x(voicePart+0x93,1);x(voicePart+0x23,0);
+            for(unsigned i=0;i<3;++i){
+                x(0xb43+i,i==2?-0x400000:0x400000);
+                y(0xb43+i,i==1?-0x400000:0x400000);
+            }
+            // Held notes have the original working VCA and pan histories.
+            // The source buffers themselves remain empty until the graph runs.
+            for(unsigned base:{voiceExpanded,expanded2}){
+                x(base+0x24,0x400000);x(base+0x25,0x200000);x(base+0x26,0x200000);
+            }
+            for(unsigned at=ringBegin;at<ringEnd;++at)y(at,0);
+        }
+        if(physicalRing)x(0x53c5d,int(plan.program));
+        if(mainBus!=MainBus::none){
+            // Configure the real MAIN postmix descriptors to the two slots
+            // the primary audio bus reads on successive half frames.
+            x(voicePart+0x2e,0x401800);y(voicePart+0x169+0x29,0x400000);
+            x(0x46d2b,0);
+            x(0x1f00,drainsInsert?0x1e80:0x90000);
+            x(0x1f01,drainsInsert?0x1ec0:0x92000);
+            x(0x1800,0x55440);x(0x1802,0x6c004);x(0x1803,1);
+            x(0x1805,0x55440);x(0x1806,28);x(0x1807,0x6c004);x(0x1808,1);
+            y(0x1805,0x55440);y(0x1808,1);y(0x1809,0);y(0x55252,2);
+            x(0x6c004,0x100000);
+        }
+        if(fullMain){
+            // Active voice bus with neutral global FX. All intermediate
+            // nodes, including the separate late delay gate, come from 56525.
+            x(0x1f4c,1);
+            x(0x1f6d,0);
+            x(0x1f6e,0x7fffff);
+            x(0x566b1,mainBus==MainBus::raw511?0x1000:0);
+        }
+        if(activeCache){
+            require(ref.dmaPort&&ref.bits(MemArea_X,cacheRow-1),"selected cache source is absent from ROM");
+            y(voicePart+0x169+0x11,waveId);
+            for(unsigned i=0;i<100;++i)x(0x5ff2c+2*i,0);
+            y(0x4c,-1);
+        }
+    }
+    auto engine=makeEngine(files);
+    auto journal=std::make_unique<schedule::Journal>();
+    auto native=std::make_unique<NativeMemory>(ref);
+    unsigned cachePayloadBegin=0,cachePayloadEnd=0,cacheSampleReads=0;
+    bool countCacheReads=false;
+    const auto read=[&](source::Space bank,unsigned at)->std::optional<int>{
+        if(at>=0xc0000)return {};
+        const auto value=native->read(bank,at);
+        if(countCacheReads&&bank==source::Space::x&&at>=cachePayloadBegin&&at<cachePayloadEnd&&value)
+            ++cacheSampleReads;
+        return value;
+    };
+    const auto code=[&](unsigned at)->std::optional<int>{
+        if(at>=0xc0000)return {};
+        return at<0x20000?native->p[at]:native->x[at];
+    };
+    const auto authentic=[&](unsigned at)->std::optional<int>{
+        if(!authenticated||at>=0xc0000)return {};
+        return at<0x20000?authenticated->p[at]:authenticated->x[at];
+    };
+    const auto findPlan=[&](unsigned program,int identity)->const construction::Plan*{
+        return program==plan.program&&identity==plan.identity?&plan:nullptr;
+    };
+    const auto advance=[](unsigned at,int displacement,unsigned modifier){
+        return dsp_lab::runtime::advanceDsp56300Address24(
+            at,displacement,modifier,dsp_lab::runtime::AddressDirection::add);
+    };
+    std::vector<int> masterBefore;
+    for(unsigned i=0;i<words;++i)masterBefore.push_back(ref.get(MemArea_X,master+i));
+    std::array<unsigned,2> live{};
+    std::array<int,2> phase{};
+    const auto& graph=plan.graphs[1];
+    const auto& phaseNode=graph.nodes[graph.sources[1].firstNode+2];
+    require(phaseNode.constructor==0x58f42,"scheduled Wavetable phase node missing");
+    unsigned stages=0,stores=0,completed=0,compiled=0,cacheReturns=0,outputVisits=0;
+    unsigned cacheFrames=0,dmaReturns=0,qualityStores=0;
+    unsigned nonzeroRingWords=0,insertWords=0,liveDelayOwners=0;
+    PrimaryTransmit primaryOutput;
+    std::array<unsigned,2> delayIdentities{},delayWriteCursors{};
+    int decodedDefinition=0;
+    const auto cacheScratch=std::make_unique<ti2::canonical_cache_service::Scratch>();
+    const auto cacheResult=std::make_unique<ti2::canonical_cache_service::Result>();
+    const auto builderScratch=std::make_unique<ti2::canonical_program_builder::Scratch>();
+    const auto built=std::make_unique<ti2::canonical_program_builder::Output>();
+    for(unsigned frame=0;frame<2;++frame){
+        if(splitSource){
+            // Change the quality receiver while preserving the selected
+            // Split graph and retained physical records.
+            x(0x4816d,int(frame));
+            native->x[0x4816d]=int(frame);
+        }
+        ref.resetRegisters();
+        ref.traceN4=verifyRing;
+        ref.lastN4Writer=0;
+        ref.traceN3=splitSource;
+        ref.lastN3Writer=0;
+        ref.reg(Reg_R7,0x4a800);
+        ref.reg(Reg_LA,0x13579);
+        if(originalMain){
+            // The fixture skips the next global epoch. Re-enter through
+            // the real selected-program PART call before taking DE0 again.
+            namespace part=ti2::canonical_part_context;
+            ref.reg(Reg_R1,plan.program);
+            auto context=readCallerRegisters(ref);
+            journal->clear();
+            require(part::process(part::Entry::part257,context,read,*journal)==part::Status::applied,
+                    "native actual PART select failed");
+            native->publish(*journal);
+            ref.call(0x257);
+            ref.runTo(returnPc);
+            const auto actual=readCallerRegisters(ref);
+            require(actual.r==context.r&&actual.n==context.n&&actual.m==context.m&&actual.b==context.b,
+                    "actual P257 registers differ");
+            require(ref.get(MemArea_X,0)==voicePart&&native->read(source::Space::x,0)==voicePart,
+                    "actual P257 did not bind the live PART");
+            ref.resetRegisters();
+            ref.reg(Reg_R7,0x4a800);
+            ref.reg(Reg_LA,0x13579);
+        }
+        ref.call(entry);
+        native->p[callPc]=ref.get(MemArea_P,callPc);
+        native->p[callPc+1]=ref.get(MemArea_P,callPc+1);
+        auto registers=readCallerRegisters(ref);
+        supervisor::Cursor program;
+        if(retained)program.entry=0x545fe;
+        schedule::Cursor voice;
+        voice.entry=entry;
+        ti2::canonical_registers::ReturnStack stack;
+        stack.size=1;
+        stack.top[0]=returnPc;
+        countCacheReads=activeCache&&frame!=0;
+        bool done=false;
+        for(unsigned attempt=0;attempt<128&&!done;++attempt){
+            journal->clear();
+            const auto epoch=ti2::quality_owner::OscillatorCode::ordinary;
+            if(authenticated){
+                const auto result=engine->stepTI2CanonicalSupervisorSchedule(
+                    program,registers,read,code,authentic,*journal,findPlan,advance,stack,0x13579,0);
+                if(!result)std::cerr<<"supervisor frame="<<frame<<" step="<<attempt<<" stage="<<unsigned(program.stage)
+                   <<" voice_stage="<<unsigned(program.voice.stage)<<" status="<<unsigned(result.status)
+                   <<" endpoint="<<std::hex<<result.endpoint<<" work="<<program.voice.workCall.nextEntry
+                   <<" extra="<<program.extra.nextEntry<<" R3="<<registers.r[3]<<" R5="<<registers.r[5]<<std::dec<<'\n';
+                if(!result&&(alternateSource||splitSource)&&program.voice.stage==schedule::Stage::work){
+                    namespace Voice=ti2::canonical_voice_graph;
+                    namespace Quality=ti2::canonical_quality;
+                    auto checkedEpoch=epoch;
+                    const auto selection=Quality::readOscillatorCode(code,authentic,*journal,checkedEpoch);
+                    auto q=registers;
+                    auto pending=std::make_unique<schedule::Journal>();
+                    Voice::Result graphResult;
+                    const auto primary=[&](const auto& regs,const auto& memory,auto& writes){
+                        virion::Engine::TI2CanonicalPrimaryVector vector;
+                        const auto source=engine->renderTI2CanonicalPrimarySource(
+                            regs,checkedEpoch,memory,code,writes,vector,advance);
+                        if(source!=ti2::canonical_primary_frontend::Status::applied){
+                            virion::Engine::TI2CanonicalPrimaryPreparation preparation;
+                            const auto prep=engine->prepareTI2CanonicalPrimarySource(
+                                regs,checkedEpoch,memory,writes,preparation,advance);
+                            std::cerr<<"Alternate primary status="<<unsigned(source)<<" preparation="<<unsigned(prep)
+                                     <<" M6="<<std::hex<<regs.m[6]<<" N6="<<regs.n[6]<<std::dec<<'\n';
+                        }
+                        return source==ti2::canonical_primary_frontend::Status::applied;
+                    };
+                    const auto graph=Voice::begin(q,read,*pending,graphResult,advance,primary);
+                    std::cerr<<"Alternate diagnosis selection="<<unsigned(selection)<<" epoch="<<unsigned(checkedEpoch)
+                             <<" graph="<<unsigned(graph)<<" Y46A5D="<<native->read(source::Space::y,0x46a5d)<<'\n';
+                }
+                require(bool(result),"native supervisor scheduler rejected");
+                compiled+=result.compiledSources;
+                completed+=result.workReturned;
+                done=result.nextEntry==(retained?0x5385f:0x53859);
+            }else{
+                schedule::Result result;
+                const auto status=engine->stepTI2CanonicalVoiceSchedule(
+                    voice,plan,epoch,registers,read,code,*journal,result,advance);
+                if(status!=schedule::Status::applied)
+                    std::cerr<<"schedule frame="<<frame<<" step="<<attempt<<" phase="
+                             <<unsigned(voice.stage)<<" work="<<std::hex<<voice.workCall.nextEntry
+                             <<" R3="<<registers.r[3]<<" R5="<<registers.r[5]
+                             <<" status="<<std::dec<<unsigned(status)<<'\n';
+                require(status==schedule::Status::applied,"native E8E/5443D scheduler rejected");
+                compiled+=result.compiledSources;
+                completed+=result.workReturned;
+                done=result.complete;
+            }
+            if(alternateSource||splitSource){
+                for(unsigned at:ti2::canonical_quality::oscillatorCodeCells)
+                    qualityStores+=journal->latest((2u<<24)|at).has_value();
+            }
+            native->publish(*journal);
+            stores+=unsigned(journal->size());
+            ++stages;
+        }
+        countCacheReads=false;
+        require(done&&(authenticated?program.voice.visits:voice.visits)==2,
+                "native scheduler did not render two work entries");
+        if(authenticated){
+            if(verifyRing){
+                unsigned beforeMix=0x53e14;
+                if(mainBus!=MainBus::none){
+                    beforeMix=0;
+                    const auto& audio=plan.graphs[2];
+                    const unsigned descriptor=drainsInsert?0x5cc08:0x563c0;
+                    for(unsigned i=0;i<audio.nodeCount;++i){
+                        const auto& node=audio.nodes[i];
+                        if(node.descriptor==descriptor&&node.hasRuntime){beforeMix=unsigned(node.runtime);break;}
+                    }
+                    require(beforeMix,"MAIN did not construct the selected audio node");
+                }
+                ref.runTo(beforeMix);
+                unsigned voiceWords=0;
+                const auto offset=ref.get(MemArea_X,0x54139);
+                for(unsigned sourceAddress:{0x1f50u,0x1f51u}){
+                    const auto mixed=advance(ref.bits(MemArea_X,sourceAddress),offset,ref.reg(Reg_M6));
+                    require(mixed&&*mixed<0xc0000-64,"direct ring source spans left RAM");
+                    for(unsigned i=0;i<64;++i)voiceWords+=ref.get(MemArea_Y,*mixed+i)!=0;
+                }
+                if(!voiceWords)std::cerr<<"ring source offset="<<offset<<" gate="<<ref.get(MemArea_X,0x1f86)
+                    <<" left="<<ref.get(MemArea_X,0x46d01)<<" right="<<ref.get(MemArea_X,0x46d03)<<'\n';
+                require(voiceWords>0,"held source graph did not write the selected audio buffer spans");
+                if(drainsInsert)insertWords+=voiceWords;
+            }
+            ref.runTo(retained?0x5385f:0x53859);
+            if(mainBus==MainBus::raw511){
+                const auto& audio=plan.graphs[2];
+                unsigned channel=0;
+                for(unsigned i=0;i<audio.nodeCount;++i){
+                    const auto& node=audio.nodes[i];
+                    if(node.constructor!=0x5c3d0)continue;
+                    require(channel<delayIdentities.size(),"unexpected MAIN late delay owner");
+                    const auto identity=ref.bits(MemArea_X,node.arguments);
+                    require(identity>=0x6f8bd&&identity<0xc0000-7,"invalid live MAIN late delay descriptor");
+                    const auto cursor=ref.bits(MemArea_X,identity);
+                    const auto base=ref.bits(MemArea_X,identity+2);
+                    const auto count=ref.bits(MemArea_X,identity+3);
+                    require(base>=0x6f8bd&&base<0xc0000&&count&&count<=0xc0000-base&&
+                            cursor>=base&&cursor-base<count,"MAIN late delay writer did not retain a valid cursor");
+                    if(frame)require(identity==delayIdentities[channel]&&cursor!=delayWriteCursors[channel],
+                                    "MAIN late delay did not reuse and advance its retained owner");
+                    delayIdentities[channel]=identity;
+                    delayWriteCursors[channel]=cursor;
+                    ++channel;
+                }
+                require(channel==delayIdentities.size()&&delayIdentities[0]!=delayIdentities[1],
+                        "expected independent MAIN late delay channel owners");
+                liveDelayOwners+=channel;
+            }
+            TReg5 sc;
+            require(ref.dsp.readReg(Reg_SC,sc)&&sc.var==1&&ref.reg(Reg_SP)==1&&
+                    ref.reg(Reg_SSH)==returnPc&&ref.reg(Reg_LA)==0x13579,
+                    "supervisor did not preserve the outer context at its actual continuation");
+            require(ref.get(MemArea_X,controlOutput)!=0,"compiled control gain graph must produce output");
+            if(!originalMain&&!physicalRing)require(ref.get(MemArea_X,audioOutput)!=0,
+                                     "compiled audio gain graph must produce output");
+            if(verifyRing){
+                unsigned nonzero=0;
+                for(unsigned at=ringBegin;at<ringEnd;++at)nonzero+=ref.get(MemArea_Y,at)!=0;
+                require(nonzero>0,"direct output did not place any oscillator words into the Y ring");
+                if(mainBus!=MainBus::none){
+                    for(unsigned lane:{12u,28u}){
+                        unsigned signal=0;
+                        for(unsigned at=ringBegin+lane;at<ringEnd;at+=32)signal+=ref.get(MemArea_Y,at)!=0;
+                        require(signal>0,"MAIN postmix left one of the stereo lanes silent");
+                    }
+                }
+                nonzeroRingWords+=nonzero;
+            }
+        }else checkOriginalReturn(ref);
+        native->compare(ref);
+        if(alternateSource||splitSource){
+            auto epoch=ti2::quality_owner::OscillatorCode::ordinary;
+            const auto expected=alternateSource||frame?ti2::quality_owner::OscillatorCode::alternate:
+                ti2::quality_owner::OscillatorCode::ordinary;
+            require(ti2::canonical_quality::readOscillatorCode(code,authentic,*journal,epoch)==
+                        ti2::canonical_quality::Status::applied&&
+                        epoch==expected,
+                    "Primary source code did not survive across real work visits");
+        }
+        auto actual=readCallerRegisters(ref);
+        require(actual.r[3]==registers.r[3]&&actual.r[5]==registers.r[5],
+                "scheduler work continuation registers differ");
+        if(authenticated&&!retained){
+            namespace cache=ti2::canonical_cache_service;
+            namespace events=ti2::wave_cache::service;
+            ti2::resource_completion::State manager;
+            manager.configured=true;
+            manager.heap={native->x.data()+0x80000,0x80000,0x40000};
+            require(ti2::canonical_resources::gatherManager(read,manager)==cache::Status::applied,
+                    "invalid retained allocator at cache entry");
+            auto cursor=cache::begin(registers,0);
+            require(bool(cursor),"invalid real cache continuation");
+            if(activeCache){
+                const int selected=frame?decodedDefinition:int(pendingDefinition);
+                require(ref.get(MemArea_X,cacheRow)==selected,"oscillator did not select the declared cache row");
+            }
+            unsigned cacheStages=0;
+            std::optional<events::Transfer> transfer;
+            while(cursor->phase!=cache::Phase::done){
+                require(++cacheStages<=(activeCache?256u:8u),"cache continuation exceeded its stage bound");
+                require(cache::step(read,manager,*cursor,registers.r[7],*cacheScratch,*cacheResult)
+                            ==cache::Status::applied,
+                        "native cache service rejected");
+                require(activeCache||(!cacheResult->commands.size()&&!cacheResult->plan.manager.dma.token()),
+                        "unexpected DMA in the declared idle cache fixture");
+                if(const auto issued=events::issued(manager,cacheResult->plan.manager))transfer=issued;
+                if(cacheResult->frame)++cacheFrames;
+                native->publish(cacheResult->plan.writes);
+                manager=cacheResult->plan.manager;
+                cursor=cacheResult->cursor;
+            }
+            require(cursor->completion==cache::Completion::idle,"cache did not finish within its declared budget");
+            ref.runTo(0x5385b,nullptr,activeCache);
+            require(ref.reg(Reg_SP)==1&&ref.reg(Reg_SSH)==returnPc,
+                    "original cache return lost the frame caller");
+            const auto compareRegisters=[&](const auto& predicted){
+                actual=readCallerRegisters(ref);
+                const auto equal=[](const char* name,unsigned index,auto expected,auto observed){
+                    if(expected==observed)return true;
+                    std::cerr<<name<<index<<" native="<<std::hex<<expected<<" original="
+                             <<observed<<std::dec<<'\n';
+                    return false;
+                };
+                bool exact=true;
+                for(unsigned i=0;i<8;++i){
+                    exact&=equal("R",i,predicted.r[i],actual.r[i]);
+                    exact&=equal("N",i,predicted.n[i],actual.n[i]);
+                    exact&=equal("M",i,predicted.m[i],actual.m[i]);
+                }
+                exact&=equal("X",0,predicted.x0,actual.x0);
+                exact&=equal("X",1,predicted.x1,actual.x1);
+                exact&=equal("Y",0,predicted.y0,actual.y0);
+                exact&=equal("Y",1,predicted.y1,actual.y1);
+                exact&=equal("A",0,predicted.a,actual.a);
+                exact&=equal("B",0,predicted.b,actual.b);
+                if(!exact){
+                    std::cerr<<"after scheduler PC="<<std::hex<<ref.dsp.getPC().var;
+                    const auto describeWriter=[&](const char* name,unsigned writer){
+                        const compiler::EmittedNode* nearest=nullptr;
+                        for(const auto& programGraph:plan.graphs){
+                            for(unsigned i=0;i<programGraph.nodeCount;++i){
+                                const auto& node=programGraph.nodes[i];
+                                if(!node.hasRuntime||node.runtime<=0||unsigned(node.runtime)>writer)
+                                    continue;
+                                if(!nearest||node.runtime>nearest->runtime)nearest=&node;
+                            }
+                        }
+                        std::cerr<<" last changed "<<name<<" at P"<<writer;
+                        if(nearest)std::cerr<<" relocated="<<nearest->runtime<<" descriptor="<<nearest->descriptor
+                                            <<" constructor="<<nearest->constructor
+                                            <<" offset="<<writer-unsigned(nearest->runtime);
+                    };
+                    if(ref.traceN3){
+                        describeWriter("N3",ref.lastN3Writer);
+                        std::cerr<<" predecessor="<<ref.lastN3Predecessor;
+                    }
+                    if(ref.traceN4)describeWriter("N4",ref.lastN4Writer);
+                    std::cerr<<std::dec<<'\n';
+                }
+                require(exact,"active scheduler/cache complete register mismatch");
+            };
+            if(activeCache){
+                auto& dma=ref.dmaPort->getDMA();
+                compareRegisters(cursor->registers);
+                constexpr int irqWait=0x1e80;
+                for(unsigned i=0;i<32;++i){
+                    ref.dsp.memWriteP(irqWait+i,0);
+                    native->p[irqWait+i]=0;
+                }
+                // Give the original DMA its actual completion event while
+                // stopped at the same published cache-return boundary.
+                while(manager.dma.token()){
+                    require(transfer&&dmaReturns<8,"cache DMA did not produce a bounded transfer");
+                    ref.dsp.fastForward(0x10000,0x10000);
+                    dma.exec();
+                    require(ref.dsp.hasPendingInterrupt(0x18)&&!(dma.getDCR(0)&0x800000),
+                            "cache DMA lacked its genuine vector18 completion");
+                    const auto& q=cursor->registers;
+                    events::DmaEvent event{transfer->token,0x18,dma.getDSR(0),dma.getDDR(0),
+                        int(dma.getDCO(0)),dma.getDCR(0),{q.r[6],q.m[6],q.a}};
+                    require(events::completeDma(read,manager,*transfer,event,cacheResult->plan)==events::Status::applied,
+                            "native cache rejected the actual DMA completion");
+                    native->publish(cacheResult->plan.writes);
+                    transfer=events::issued(manager,cacheResult->plan.manager);
+                    manager=cacheResult->plan.manager;
+                    const auto sr=ref.reg(Reg_SR);
+                    ref.dsp.setPC(irqWait);
+                    ref.reg(Reg_SR,sr&~0x300u);
+                    for(unsigned step=0;;++step){
+                        const auto pc=ref.dsp.getPC().var;
+                        if(pc==0x0db5||pc==0x0db7)break;
+                        if(pc<irqWait||pc>=irqWait+32||step>=32){
+                            std::cerr<<"DMA entry PC="<<std::hex<<pc<<" SR="<<ref.reg(Reg_SR)
+                                     <<" VBA="<<ref.reg(Reg_VBA)<<std::dec<<'\n';
+                            throw std::runtime_error("DMA did not enter its actual vector18 body");
+                        }
+                        ref.dsp.execInterpreter();
+                    }
+                    ref.runTo(0x0ddd,nullptr,true);
+                    ref.dsp.execInterpreter();
+                    require(ref.dsp.getPC().var>=irqWait&&ref.dsp.getPC().var<irqWait+32,
+                            "DMA did not return to its declared wait site");
+                    ref.dsp.setPC(0x5385b);
+                    ref.reg(Reg_SR,sr);
+                    ++dmaReturns;
+                }
+                const int definition=ref.get(MemArea_X,cacheRow);
+                require(definition>=0x6f8bd&&definition!=pendingDefinition&&cacheFrames,
+                        "the selected wave did not publish decoded data");
+                if(frame)require(definition==decodedDefinition,"retained cache identity changed");
+                decodedDefinition=definition;
+                const auto size=ref.get(MemArea_X,unsigned(definition)+1);
+                require(size>45&&unsigned(definition)+unsigned(size)<0xc0000,"invalid decoded sample span");
+                cachePayloadBegin=unsigned(definition)+45;
+                cachePayloadEnd=unsigned(definition)+unsigned(size);
+            }
+            compareRegisters(cursor->registers);
+            native->compare(ref);
+            journal->clear();
+            const auto postCache=ti2::canonical_post_cache_frame::prepareRetained(
+                *cursor,registers,read,*journal);
+            require(postCache&&postCache.continuation==0x545fe,"native post-cache buffer service rejected");
+            native->publish(*journal);
+            ref.runTo(postCache.continuation);
+            compareRegisters(registers);
+            supervisor::Cursor retainedVisit;
+            retainedVisit.entry=0x545fe;
+            unsigned nextEntry=0;
+            for(unsigned i=0;i<4&&!nextEntry;++i){
+                journal->clear();
+                const auto result=engine->stepTI2CanonicalSupervisorSchedule(
+                    retainedVisit,registers,read,code,authentic,*journal,findPlan,advance,stack,0x13579,0);
+                require(result&&!result.workReturned,"idle retained-graph continuation rejected");
+                native->publish(*journal);
+                nextEntry=result.nextEntry;
+            }
+            require(nextEntry==0x5385f,"idle retained visit did not reach main output tail");
+            ref.runTo(nextEntry);
+            compareRegisters(registers);
+            native->compare(ref);
+            ++cacheReturns;
+
+            namespace preOutput=ti2::canonical_pre_output_frame;
+            namespace builder=ti2::canonical_program_builder;
+            builder::Cursor input;
+            journal->clear();
+            const auto pre=preOutput::begin(registers,read,*journal,input);
+            require(pre&&pre.continuation==0x53861&&sourceTemplates,
+                    "input service did not reach the original builder call");
+            native->publish(*journal);
+            ref.runTo(pre.continuation);
+            compareRegisters(input.registers);
+
+            const auto writable=[](unsigned at){return at<0xc0000;};
+            const auto build=builder::step(input,manager,*sourceTemplates,&plan,{},
+                read,writable,writable,*builderScratch,*built);
+            require(build&&built->cursor.phase==builder::Phase::done&&!built->commands.size()&&!built->graph,
+                    "idle fixture did not return from the original builder call");
+            native->publish(built->plan.writes);
+            ref.runTo(0x53863);
+            compareRegisters(built->cursor.registers);
+
+            ref.dsp.execInterpreter();
+            require(ref.dsp.getPC().var==0x53c24,"original resource call entry");
+            preOutput::resource::Execution resource;
+            require(resource.prepareActualDisabled(ref.dsp.getInstructionCounter(),0,
+                        activeCache?ti2::resource_completion::pointer(manager.dma.control):0,
+                        int(manager.dma.source),int(manager.dma.destination),manager.dma.counter,false,false),
+                    "invalid disabled DMA fixture");
+            registers=built->cursor.registers;
+            journal->clear();
+            const auto reclaimed=preOutput::finishDMAOnly(built->cursor,registers,resource,read,*journal,
+                                                         activeCache?4096:64);
+            if(!reclaimed||reclaimed.continuation!=0x53865){
+                std::cerr<<"reclamation endpoint="<<std::hex<<reclaimed.endpoint<<std::dec
+                         <<" status="<<reclaimed.dependencyStatus<<'\n';
+                throw std::runtime_error("resource reclamation did not return");
+            }
+            native->publish(*journal);
+            ref.runTo(reclaimed.continuation);
+            compareRegisters(registers);
+
+            namespace wait=ti2::canonical_wait_epoch;
+            wait::Cursor output;
+            journal->clear();
+            const auto prepared=wait::prepareFromMainTail(registers,read,*journal,output);
+            require(prepared&&prepared.nextEntry==0x55257,"native output wait preparation rejected");
+            native->publish(*journal);
+            ref.runTo(prepared.nextEntry);
+            compareRegisters(output.registers);
+            const auto offset=native->read(source::Space::y,0x27);
+            const auto stride=native->read(source::Space::y,0x16);
+            require(offset>=0&&offset<64&&stride==1,"invalid output descriptor geometry");
+            const unsigned first=verifyRing?ringBegin+ringOffset+32*unsigned(offset):0xc00+unsigned(offset);
+            const unsigned step=verifyRing?32:1;
+            require(!verifyRing||first+63*step<ringEnd,"output descriptor left the physical ring");
+            std::array<int,64> before{};
+            for(unsigned i=0;i<before.size();++i)before[i]=native->read(source::Space::y,first+i*step);
+
+            wait::Cursor next;
+            journal->clear();
+            require(bool(engine->stepTI2CanonicalWaitEpoch(output,read,*journal,next))&&
+                        next.phase==wait::Phase::budget55259,"native oscillator output descriptor rejected");
+            native->publish(*journal);
+            ref.runTo(0x55259);
+            compareRegisters(next.registers);
+            native->compare(ref);
+            bool changed=false;
+            for(unsigned i=0;i<before.size();++i)
+                changed|=before[i]!=native->read(source::Space::y,first+i*step);
+            require(changed,"oscillator output scaling is silent or vacuous");
+            ++outputVisits;
+            if(primary&&frame==1){
+                // Start the repeated-wait consumer at the last shaped frame.
+                // Its first complete wait can cross the ring-meter margin.
+                const bool repeated=mainBus==MainBus::primaryWaits||cycle;
+                primaryOutput=comparePrimaryTransmit(ref,*native,next,
+                    first-ringOffset+(repeated?63u*step:0),cycle?256u:repeated?4u:1u,
+                    mainBus==MainBus::primaryRetire||cycle,nextInput);
+                require(!cycle||primaryOutput.waits>4,"primary cycle did not exercise a sustained wait span");
+            }
+        }
+        unsigned rowIndex=0;
+        for(unsigned row:{work1,work2}){
+            const auto current=ref.bits(MemArea_X,row+0x11);
+            require(current&&current!=master,"missing scheduled live allocation");
+            if(frame)require(current==live[rowIndex],"scheduled work discarded retained graph");
+            live[rowIndex]=current;
+            const auto observed=ref.get(MemArea_X,current+phaseNode.arguments+7-master);
+            require(observed!=phase[rowIndex],"scheduled phase did not advance");
+            phase[rowIndex++]=observed;
+        }
+        require(live[0]!=live[1],"two work entries share a live graph");
+        for(unsigned i=0;i<words;++i)
+            require(ref.get(MemArea_X,master+i)==masterBefore[i],"scheduler changed master graph");
+    }
+    require(completed==(admitExtra?6u:4u)&&compiled==(admitExtra?12u:8u),
+            "scheduled source work was vacuous");
+    require(!activeCache||(cacheFrames&&dmaReturns&&cacheSampleReads),
+            "active cache handoff did not supply nonzero decoded samples to the next voice visit");
+    require(!(alternateSource||splitSource)||qualityStores>=3,"mixed P72F code-store witness was vacuous");
+    require(mainBus!=MainBus::raw511||liveDelayOwners==4,"MAIN late delay did not keep both channel owners across visits");
+    std::cout<<"PASS complete retained voice schedule entry="<<std::hex<<entry<<std::dec
+             <<" frames=2 work_returns="<<completed<<" compiled_sources="<<compiled
+             <<" stages="<<stages<<" stores="<<stores<<" idle_cache_returns="<<cacheReturns
+             <<" active_output_visits="<<outputVisits
+             <<" decoded_cache_frames="<<cacheFrames<<" cache_dma_returns="<<dmaReturns
+             <<" cached_sample_reads="<<cacheSampleReads
+             <<" nonzero_ring_words="<<nonzeroRingWords
+             <<" nonzero_insert_words="<<insertWords
+             <<" nonzero_primary_words="<<primaryOutput.signalWords
+             <<" live_late_delay_owners="<<liveDelayOwners
+             <<" alternate_source_code_stores="<<qualityStores
+             <<" exact_image_words="
+             <<(2+2*cacheReturns+outputVisits+primaryOutput.images)*(native->p.size()+native->x.size()+native->y.size())<<'\n';
+}
 #endif
 } // namespace
 
@@ -868,19 +1975,82 @@ int main(int argc, char** argv) {
 #ifdef VIRION_COMPILED_WORK_ENGINE
         const bool transition = argc == 10 && std::string_view(argv[9]) == "transition";
         const bool dualWavetable = argc == 10 && std::string_view(argv[9]) == "dual-wavetable";
-        require(argc == 9 || transition || dualWavetable,
-                "usage: check LOADER BINDINGS PRIMARY METADATA LFO ENVELOPE NOISE MATRIX [transition|dual-wavetable]");
+        const bool ordinarySchedule = argc == 10 && std::string_view(argv[9]) == "schedule-ordinary";
+        const bool alternateSchedule = argc == 10 && std::string_view(argv[9]) == "schedule-alternate";
+        const bool mainTail = argc == 10 && std::string_view(argv[9]) == "schedule-main-tail-program";
+        const bool mainInsert = argc == 10 && std::string_view(argv[9]) == "schedule-main-insert-program";
+        const bool primaryWaits = argc == 10 && std::string_view(argv[9]) == "schedule-cache-primary-waits-program";
+        const bool primaryRetire = argc == 10 && std::string_view(argv[9]) == "schedule-cache-primary-retire-program";
+        const bool primaryCycle = argc == 10 && std::string_view(argv[9]) == "schedule-cache-primary-cycle-program";
+        const bool primaryCycleInput = argc == 10 && std::string_view(argv[9]) == "schedule-cache-primary-cycle-input-program";
+        const bool cachePrimary = primaryWaits || primaryRetire || primaryCycle || primaryCycleInput ||
+            (argc == 10 && std::string_view(argv[9]) == "schedule-cache-primary-program");
+        const bool primaryTX = cachePrimary || (argc == 10 && std::string_view(argv[9]) == "schedule-main-primary-program");
+        const bool mainDelay = argc == 10 && std::string_view(argv[9]) == "schedule-main-raw511-program";
+        const bool fullMain = primaryTX || mainDelay || (argc == 10 && std::string_view(argv[9]) == "schedule-main-bus-program");
+        const MainBus mainBus=primaryCycleInput?MainBus::primaryCycleInput:primaryCycle?MainBus::primaryCycle:
+                              primaryRetire?MainBus::primaryRetire:primaryWaits?MainBus::primaryWaits:primaryTX?MainBus::primaryTransmit:
+                              mainDelay?MainBus::raw511:fullMain?MainBus::full:mainInsert?MainBus::insertAndPostmix:
+                              mainTail?MainBus::postmix:MainBus::none;
+        const bool originalMain = mainBus!=MainBus::none || (argc == 10 && std::string_view(argv[9]) == "schedule-main-program");
+        const bool hypersawProgram = argc == 10 && std::string_view(argv[9]) == "schedule-hypersaw-program";
+        const bool activeCache = cachePrimary || (argc == 10 && std::string_view(argv[9]) == "schedule-cache-program");
+        const bool physicalRing = argc == 10 && std::string_view(argv[9]) == "schedule-ring-program";
+        const std::string_view variant=argc==10?argv[9]:"";
+        const bool alternateSource=variant=="schedule-alternate-source-program";
+        const bool splitSource=variant=="schedule-split-source-program";
+        const bool selectedModel=variant.size()==16&&variant.substr(0,15)=="schedule-model-"&&
+            variant.back()>='2'&&variant.back()<='7';
+        const unsigned advancedFirst=hypersawProgram?1u:selectedModel?unsigned(variant.back()-'0'):0u;
+        const bool programSchedule = originalMain || activeCache || physicalRing || alternateSource || splitSource || advancedFirst ||
+            (argc == 10 && std::string_view(argv[9]) == "schedule-program");
+        const bool retainedExtra = argc == 10 && std::string_view(argv[9]) == "schedule-retained-extra";
+        const bool retainedSchedule = retainedExtra || (argc == 10 && std::string_view(argv[9]) == "schedule-retained");
+        require(argc == 9 || transition || dualWavetable || ordinarySchedule || alternateSchedule || programSchedule || retainedSchedule,
+                "usage: check LOADER BINDINGS PRIMARY METADATA LFO ENVELOPE NOISE MATRIX [transition|dual-wavetable|schedule-*]");
 #else
         constexpr bool dualWavetable = false;
+        constexpr bool activeCache = false;
+        constexpr unsigned advancedFirst=0;
         require(argc == 3, "usage: check LOADER_SEED SOURCE_BINDINGS");
 #endif
-        auto ref = std::make_unique<Reference>();
+        auto ref = std::make_unique<Reference>(activeCache,primaryTX);
         ref->seed(argv[1]);
         std::ifstream resource(argv[2], std::ios::binary);
         const std::vector<unsigned char> bytes{std::istreambuf_iterator<char>(resource), {}};
         const auto bindings = ti2::source_bindings::Resources::parse(bytes.data(), bytes.size());
         require(bool(bindings), "invalid firmware bindings resource");
-        prepareConstruction(*ref, dualWavetable ? 2 : 0, 2);
+        const unsigned firstModel=dualWavetable?2u:advancedFirst;
+        prepareConstruction(*ref,firstModel,2);
+#ifdef VIRION_COMPILED_WORK_ENGINE
+        std::unique_ptr<NativeMemory> authenticated;
+        if(programSchedule||retainedSchedule){
+            authenticated=std::make_unique<NativeMemory>(*ref);
+            const auto x=[&](unsigned at,int value){ref->put(MemArea_X,at,value);};
+            // Authored gains from the original descriptor catalog as a
+            // nontrivial, reproducible control and audio fixture.
+            x(0x1f63,0x71000);
+            const unsigned audioTemplate=fullMain?0x56525:mainTail?0x565a5:mainInsert?0x71200:
+                                         originalMain?0x56523:0x71100;
+            x(0x1f69,int(audioTemplate));
+            if(mainInsert){
+                // Compile the two original MAIN ring drains and the original
+                // postmix on a single continuation. The intervening full MAIN
+                // effects graph has a separate strict admission case.
+                unsigned at=audioTemplate;
+                for(unsigned from=0x5652d;from<=0x56532;++from)x(at++,ref->get(MemArea_X,from));
+                for(unsigned from=0x565a5;from<=0x565a6;++from)x(at++,ref->get(MemArea_X,from));
+            }
+            // P5EE65 has a null at control 0x400000. Exercise a nonzero
+            // transfer so skipped control/audio visits cannot pass.
+            x(0x6c000,0x180000);x(0x6c001,0x300000);
+            for(unsigned node:{0x71000u,0x71100u}){
+                x(node,0x5ee5f);x(node+1,0x6c000);x(node+2,0x6c001);
+                x(node+3,node==0x71000?0x6c002:0x6c003);
+                x(node+4,compiler::terminator);
+            }
+        }
+#endif
         ref->resetRegisters();
         construction::Registers registers;
         registers.m.fill(0xffffff);
@@ -908,11 +2078,100 @@ int main(int argc, char** argv) {
             require(journal->latest(master + i) == ref->get(MemArea_X, master + i),
                     "independent P5513D compiled record mismatch");
         auto& manifest = plan->graphs[1];
-        require(manifest.sourceCount == 2 && manifest.sources[0].model ==
-                    (dualWavetable ? 2u : 0u) && manifest.sources[1].model == 2,
+        require(manifest.sourceCount == 2 && manifest.sources[0].model == firstModel &&
+                    manifest.sources[1].model == 2,
                 "missing selected original source pair");
-        qualifyPhysicalBinding(*ref, master, length);
 #ifdef VIRION_COMPILED_WORK_ENGINE
+        if(!mainDelay)
+#endif
+            qualifyPhysicalBinding(*ref, master, length);
+#ifdef VIRION_COMPILED_WORK_ENGINE
+        if(programSchedule||retainedSchedule){
+            ref->resetRegisters();
+            construction::Registers audioRegisters;
+            audioRegisters.m.fill(0xffffff);
+            journal->clear();
+            ti2::program_code::Programs audioPrograms;
+            require(bool(construction::process(construction::Phase::audio55177,*bindings,*plan,
+                        audioRegisters,audioPrograms,read,writable,writable,*journal)),
+                    "native audio graph construction rejected");
+            ref->call(0x55177);
+            ref->runTo(returnPc);
+            const auto root=ref->bits(MemArea_X,0x1f6a),size=ref->bits(MemArea_X,0x1f6b);
+            if(originalMain)require(plan->graphs[2].nodeCount>1,"original MAIN graph did not emit an audio node");
+            if(fullMain){
+                const auto& graph=plan->graphs[2];
+                for(unsigned i=0;i<graph.nodeCount;++i){
+                    const auto& node=graph.nodes[i];
+                    std::cout<<"node MAIN index="<<i<<" descriptor="<<std::hex<<node.descriptor
+                             <<" constructor="<<node.constructor<<" runtime="<<node.runtime
+                             <<" record="<<node.record<<std::dec<<" args="<<node.count<<'\n';
+                }
+            }
+            require(journal->latest(0x1f6a)==int(root)&&journal->latest(0x1f6b)==int(size),
+                    "actual audio graph root differs");
+            for(unsigned i=0;i<size;++i)
+                require(journal->latest(root+i)==ref->get(MemArea_X,root+i),
+                        "actual audio graph record differs");
+            if(mainDelay){
+                namespace storage=ti2::canonical_graph_storage;
+                // MAIN's latent Raw511 branch uses real scalar ports and their
+                // references. Bind the whole retained graph in the builder's
+                // census-before-storage order before enabling that branch.
+                constexpr std::array phases{
+                    std::pair{storage::Entry::controlCensus55196,0x55196u},
+                    std::pair{storage::Entry::audioCensus551A2,0x551a2u},
+                    std::pair{storage::Entry::controlStorage551AA,0x551aau},
+                    std::pair{storage::Entry::audioStorage551C2,0x551c2u},
+                };
+                auto held=std::make_unique<NativeMemory>(*ref);
+                const auto boundRead=[&](storage::Space bank,unsigned address)->std::optional<int>{
+                    if(address>=0xc0000)return {};
+                    return held->read(bank,address);
+                };
+                unsigned storageWrites=0;
+                for(const auto& [phase,entry]:phases){
+                    ref->resetRegisters();
+                    auto candidate=readCallerRegisters(*ref);
+                    journal->clear();
+                    require(storage::process(phase,candidate,boundRead,*journal)==storage::Status::applied,
+                            "native MAIN retained storage phase rejected");
+                    held->publish(*journal);
+                    storageWrites+=unsigned(journal->size());
+                    ref->call(entry);
+                    held->p[callPc]=ref->get(MemArea_P,callPc);
+                    held->p[callPc+1]=ref->get(MemArea_P,callPc+1);
+                    ref->runTo(returnPc);
+                    const auto observed=readCallerRegisters(*ref);
+                    require(observed.r==candidate.r&&observed.n==candidate.n&&observed.m==candidate.m&&
+                            observed.x0==candidate.x0&&observed.x1==candidate.x1&&observed.y0==candidate.y0&&
+                            observed.y1==candidate.y1&&observed.a==candidate.a&&observed.b==candidate.b,
+                            "MAIN retained storage phase registers differ");
+                    held->compare(*ref);
+                }
+                const auto& audio=plan->graphs[2];
+                unsigned ports=0;
+                for(unsigned i=0;i<audio.nodeCount;++i){
+                    const auto& node=audio.nodes[i];
+                    if(node.constructor!=0x5c3d0)continue;
+                    const auto output=ref->bits(MemArea_X,node.arguments+2);
+                    require(output&&output<0xc0000,"MAIN Raw511 output was not physically bound");
+                    ++ports;
+                }
+                require(ports==2,"expected both MAIN Raw511 allocator ports");
+                std::cout<<"PASS MAIN original retained storage cpu/memory phases="<<phases.size()
+                         <<" journal_stores="<<storageWrites<<" raw511_ports="<<ports
+                         <<" exact_image_words="<<phases.size()*(held->p.size()+held->x.size()+held->y.size())<<'\n';
+            }
+            compareVoiceSchedule(*ref,*plan,master,length,argv+3,retainedSchedule?0x545fe:0xde0,
+                                 authenticated.get(),retainedExtra,&*bindings,originalMain,firstModel,activeCache,physicalRing,
+                                 alternateSource,splitSource,mainBus);
+            return 0;
+        }
+        if(ordinarySchedule||alternateSchedule){
+            compareVoiceSchedule(*ref,*plan,master,length,argv+3,ordinarySchedule?0xe8e:0x5443d);
+            return 0;
+        }
         if (transition) {
             prepareVoiceVisit(*ref);
             beginOriginalTransition(*ref);
@@ -933,7 +2192,7 @@ int main(int argc, char** argv) {
                   << " copy_exact=" << length << std::endl;
         qualifyPrefix(*ref, manifest, live);
         if (!dualWavetable) qualifyRetainedSources(*ref, manifest, {master, live, length});
-        prepareVoiceVisit(*ref, dualWavetable);
+        prepareVoiceVisit(*ref,firstModel);
         ref->resetRegisters();
         ref->reg(Reg_R3, live);
         ref->reg(Reg_R7, 0x4a800);

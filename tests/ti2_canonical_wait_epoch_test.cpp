@@ -25,5 +25,24 @@ int main(){
  cursor.phase=s::Phase::pollBegin5200A;assert(s::step(cursor,read,*writes,output)&&output.phase==s::Phase::pollFalling5200C);commit();
  assert(s::step(cursor,read,*writes,output)&&output.phase==s::Phase::pollFalling5200C);commit();memory[0xffffb3]=0;
  assert(s::step(cursor,read,*writes,output)&&output.phase==s::Phase::pollRising5200E);
+ writes->clear();
+ memory[0x55247]=0x4a000;memory[0x55249]=0;memory[0x55252]=0;
+ for(unsigned address:{0x545fcu,0x54b6fu,0x548cfu,0x548d0u,0x5412fu,0x548d8u,0x548d4u,0x5412eu,0x548dcu,0x548d3u,0x548ddu})
+  memory[address]=0;
+ memory[0x6f819]=0x6e000;memory[0x548d3]=0x12345;memory[0x548dd]=0x23456;
+ assert(writes->stage(0x1000,77));
+ const auto waitPhase=output.phase;
+ missing=0x548dd;
+ assert(!s::prepareFromMainTail(cursor.registers,read,*writes,output)
+        &&output.phase==waitPhase&&writes->size()==1&&writes->latest(0x1000)==77);
+ missing=0xffffffff;
+ allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+ const auto mainTail=s::prepareFromMainTail(cursor.registers,read,*writes,output);
+ allocation_probe::trackAllocations=false;
+ assert(mainTail&&mainTail.nextEntry==0x55257&&output.phase==s::Phase::output55257
+        &&allocation_probe::allocations==0);
+ assert(writes->latest(0x55248)==writes->latest(0x55249)
+        &&writes->latest(0x548d0)==0x12345&&writes->latest(0x548dc)==0x23456
+        &&writes->latest(0x548dd)==0&&writes->latest(0x1000)==77);
  std::cout<<"PASS native wait epoch actual low/high edge states without clock/event advancement, output/budget/retire/wrapped reader composition and missing-I/O rollback\n";
 }

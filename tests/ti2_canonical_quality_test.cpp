@@ -33,5 +33,33 @@ int main(){
  writes->clear();r=input;missing=0x68;assert(c::process(0x4f8e2,r,read,*writes).status==c::Status::missingWord&&same(r,input)&&!writes->size());missing=0xffffffffu;
  dsp_lab::runtime::FixedWriteJournal<int,unsigned,1> tiny;r=input;assert(c::process(0x4f8e2,r,read,tiny).status==c::Status::capacity&&same(r,input)&&!tiny.size());
  r=input;r.m[0]=0x1000000;assert(c::process(0x54b1e,r,read,*writes).status==c::Status::invalidInput&&!writes->size());
+
+ using Epoch=virion::ti2::quality_owner::OscillatorCode;
+ std::array<std::optional<int>,3> liveCode;
+ const auto code=[&](unsigned at)->std::optional<int>{
+  for(unsigned i=0;i<liveCode.size();++i)
+   if(c::oscillatorCodeCells[i]==at)return liveCode[i];
+  return {};
+ };
+ const auto original=[&](unsigned at){return read(x,at);};
+ const std::array<int,3> ordinary{{17,19,23}},alternate{{29,19,31}};
+ auto detected=Epoch::alternate;
+ for(unsigned i=0;i<ordinary.size();++i){
+  liveCode[i]=ordinary[i];
+  seed(x,c::oscillatorCodeTemplates[0][i],ordinary[i]);
+  seed(x,c::oscillatorCodeTemplates[1][i],alternate[i]);
+ }
+ assert(c::readOscillatorCode(code,original,*writes,detected)==c::Status::applied&&detected==Epoch::ordinary);
+ assert(writes->stage(0x20004a3,alternate[0]));
+ assert(c::readOscillatorCode(code,original,*writes,detected)==c::Status::unsupportedEntry&&detected==Epoch::ordinary);
+ assert(writes->stage(0x20004aa,alternate[2]));
+ assert(c::readOscillatorCode(code,original,*writes,detected)==c::Status::applied&&detected==Epoch::alternate);
+ writes->clear();
+ liveCode[1].reset();
+ assert(c::readOscillatorCode(code,original,*writes,detected)==c::Status::missingWord&&detected==Epoch::alternate);
+ liveCode[1]=ordinary[1];missing=0x4f929;
+ assert(c::readOscillatorCode(code,original,*writes,detected)==c::Status::missingWord&&detected==Epoch::alternate);
+ missing=0xffffffffu;liveCode[0]=0x12345;
+ assert(c::readOscillatorCode(code,original,*writes,detected)==c::Status::unsupportedEntry&&detected==Epoch::alternate);
  std::cout<<"PASS native canonical quality target/span/oscillator publication, actual code cells, unsupported handler, late/capacity rollback and zero allocation\n";
 }

@@ -160,10 +160,9 @@ ordinary-only frontend keeps its rejection contract.
 
 The ordinary-quality Engine P430 endpoint now also renders the ordinary
 contribution of a mixed pair. P70C copies the operand load at P712 into
-P430's ring slot, disabling ordinary Ring in this case. The copied instruction
-does not call the OSC3 refresh. Mixed alternate quality and Split remain
-outside this comparison. A fully advanced pair returns before P430 and uses
-compiled graph nodes. Continuous scheduling of those nodes remains open.
+P430's ring slot, disabling ordinary Ring in this case. That instruction
+leaves OSC3 refresh to its own caller. A fully advanced pair returns before
+P430 and uses compiled graph nodes.
 
 `research/check_canonical_primary_frontend.py --advanced` exercises seven
 nonzero selector words and both mixed source orders with changing live
@@ -176,11 +175,64 @@ vectors contain 491,520 nonzero source words. The separate ordinary test
 passes 5,476,706 exact comparisons across 4,096 continued P430 vectors with
 two ordinary sources.
 
+## Mixed Alternate quality
+
+When P72F requests the Alternate quality patch, the native frontend now
+publishes the three actual instruction-template words alongside its data
+geometry. The next voice reidentifies the same live program state. The
+frontend retains the original outer-count trigger, including a repeat
+write of the identical template after a larger vector.
+
+The first complete 512-word mixed visit exposed a capacity failure in the
+ordered P430 journal. Its oversampled loop repeatedly writes phase and
+history words. The native voice now observes P430's final memory image
+through DSP Lab's bounded latest-write journal. Source reads include the
+preceding ordered control transaction. The standalone ordered P430 API
+still exposes its exact write sequence.
+
+The direct Alternate comparison reports 798,220 exact checks. It covers
+684 mixed vectors, 340 dual-advanced prefixes, 129 code changes and 387
+matched template stores. The original recorder and native rollback tests
+pass. The separate authenticated DE0 fixture runs two frames with four
+original work returns, eight compiled-source contributions, 12 matched
+template stores and two output visits, with 8,388,608 full-image
+comparisons. This verifies the native work path to the tested output
+boundary. Desktop and MPC still need continuous host integration.
+
+## Mixed Split routing
+
+With Split routing and an advanced source, the original preserves the Split
+descriptor, then selects the regular single-plane P430 body. The native
+frontend follows that distinction and publishes the three final program words
+alongside the selected quality from X4816D. X:C00 stays intact in the tested
+mixed vectors. Two ordinary sources still use the separate Split body.
+
+The first joined comparison matched memory at P53859 but found the original N3
+register held 7 at cache return while native held 0. The original trace
+identified relocated P14B6 as the direct branch from constructor P54DEA. Its
+relative displacement remains in N3. The retained native dispatcher now
+publishes this effect alongside the existing conditional gate N4 contract.
+The standalone gate check passes 311,296 exact comparisons across 8,192
+visits at O2 and under UBSan, including rollback and zero allocations.
+
+The direct Mixed Split check passes 968,847 exact comparisons at O2 and under
+UBSan, covering both mixed source orders and both qualities. The joined
+`--engine --voice-schedule split-source-program` check also passes both
+builds with genuine MMU mapping. It crosses both quality states with the same
+retained Split graph. Each run matches 8,388,608 physical image words, complete
+register checks, four work returns, eight compiled source contributions, 12
+quality-code stores and two output visits. Ordinary host playback remains a
+separate integration gate.
+
+The ordinary retained-work control after the N3 change also passes, with
+2,097,152 exact physical image checks, four work returns, eight compiled source
+contributions and no Alternate code stores.
+
 ## Remaining fallback removal
 
 | Source | Normal playback | Remaining integration |
 | --- | --- | --- |
-| Classic pair, Sync, FM and Sub | `oscillatorSample`, `oscillatorAt` and the normal source mixer still use portable waveform or control processing in some modes. | Publish live Classic pitch, phase, source geometry and code state through the recovered P430 owner. Connect the original mixer and qualify mixed Split and alternate-quality code states. |
+| Classic pair, Sync, FM and Sub | `oscillatorSample`, `oscillatorAt` and the normal source mixer still use portable waveform or control processing in some modes. | Use the recovered P430 owner and qualified mixed Split routing in normal playback. |
 | OSC3 and Slave | `oscillatorSlaveSample` and the ordinary OSC3 renderer still approximate the third-source path, including its shared waveform, pitch and phase history. | Reach P56421/P4F946 from normal note admission and retain the expanded voice owner through release and reuse. |
 | HyperSaw | Active HyperSaw uses the native Curve, Sub Mix and applicable Cross-Sync resources. | Route live descriptor and controller words, random state, pitch and quality changes through the original compiled graph schedule. |
 | Wavetable and Wave PWM | TI2 modes use the selected decoded identity and native word samplers. `originalWaveSample` still models startup with a 64-frame warm-up. | Use the current TI2 cache descriptors and actual loader, cache service, partial-table and retirement events. Connect compiled source controls and history. |
@@ -205,3 +257,12 @@ Normal MIDI-to-output playback still needs a shared retained owner for startup,
 program construction, note allocation, graph and code lifetime, quality and
 Unison scheduling, and source-to-filter/output publication. The existing
 canonical endpoints alone do not establish end-to-end source or patch parity.
+
+The retained source now reaches the physical output after an original cache
+miss and through a complete reader cycle with 65 original wait returns. Both
+DSP roles also reach the first cold patch-setup call with live serial clocks
+and IRQs. Continuous playback requires these lifecycles to share the same
+board state. In particular, the next producer must run with the clock and
+pending interrupts retained at P53840, and cold program setup must service
+its actual HDI register writes. The ordinary MPC and VST3 render entry points
+still call the paths listed above. [Retained output verification](ti2-native-compiled-work.md) · [Cold-start verification](ti2-native-cold-calibration.md).

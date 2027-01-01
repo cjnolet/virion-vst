@@ -5,6 +5,10 @@ namespace virion::ti2::boot_ram {
 using Area=canonical_memory::Area;using Word=wave_cache::Word;using Journal=wave_cache::Writes;
 enum class Core {master,slave};
 enum class Status {applied,invalidInput,missingWord,capacity};
+inline constexpr std::array<canonical_memory::Seed,4> hostSetupStores{{
+    {Area::x,0x29,0x4c800},{Area::x,0x2a,0x4c800},
+    {Area::x,0x482c0,0x101},{Area::x,0x482be,0},
+}};
 // RAM stores of51F8F/51F48/51F4D/51FF8 and523C3/19B. Core is the actual
 // OsTIrusHDI08 role written byDspMultiTI, not an inferred processing owner.
 // Peripheral programming, external clock readiness and ADC calibration are
@@ -19,7 +23,8 @@ template<class Read> Status initialize(Core core,const Read& read,Journal& write
   if(!put(Area::y,0x55251,0x51f06)||!put(Area::p,0x7e,0xd0d3f))return Status::capacity;
   for(unsigned i=0;i<18;++i){const auto key=*canonical_memory::Owner::key(Area::x,0x51f7a+i);const auto value=pending.latest(key)?pending.latest(key):read(Area::x,0x51f7a+i);if(!value)return Status::missingWord;if(!put(Area::x,0x51f68+i,*value))return Status::capacity;}
  }
- for(auto cell:std::array<std::array<unsigned,2>,5>{{{{0x52033,0x52034}},{{0x29,0x4c800}},{{0x2a,0x4c800}},{{0x482c0,0x101}},{{0x482be,0}}}})if(!put(Area::x,cell[0],Word(cell[1])))return Status::capacity;
+ if(!put(Area::x,0x52033,0x52034))return Status::capacity;
+ for(const auto& cell:hostSetupStores)if(!put(cell.area,cell.address,cell.value))return Status::capacity;
  writes=pending;return Status::applied;
 }
 // Actual505D6/5222B buffers, at their real current canonical pointer.

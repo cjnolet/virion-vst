@@ -9,19 +9,26 @@ namespace virion::ti2::canonical_fx_code {
 // words is the original copied count: executable words plus one prefetch.
 // The next allocation header may legally replace that final prefetch word.
 struct Spec {unsigned source=0,constructor=0,words=0;};
-inline constexpr std::array<Spec,9> specs{{
+inline constexpr std::array<Spec,24> specs{{
  {0x5634a,0x56343,34},{0x56373,0x5636c,20},{0x5638e,0x56387,26},
  {0x563af,0x563a8,16},{0x563c6,0x563bf,16},{0x5ee65,0x5ee57,23},
- {0x5af96,0x5af84,28},{0x5afc4,0x5afb2,28},{0x5aff2,0x5afe0,37}
+ {0x5af96,0x5af84,28},{0x5afc4,0x5afb2,28},{0x5aff2,0x5afe0,37},
+ {0x5cfba,0x5cfb3,8},{0x5b8ab,0x5b89f,8},{0x54e0b,0x54dfe,17},{0x5cc0e,0x5cc02,33},
+ {0x5cbd5,0x5cbc9,45},{0x5cb83,0x5cb77,70},
+ {0x594a8,0x5949a,33},{0x59525,0x59516,32},{0x5af5f,0x5af4f,37},
+ {0x57330,0x57329,16},{0x5ba12,0x5ba02,13},{0x57c8d,0x57c81,55},
+ {0x5c3de,0x5c3d0,13},{0x5c34a,0x5c33e,53},{0x5c273,0x5c263,66}
 }};
 inline const Spec* spec(unsigned source)noexcept{for(const auto& item:specs)if(item.source==source)return &item;return nullptr;}
 struct Binding {unsigned source=0,actual=0,words=0;};
 class Bindings final {
 public:
  bool add(unsigned source,unsigned actual,unsigned actualWords)noexcept{
-  const auto* known=spec(source);if(!known||actualWords!=known->words||!actual||actual>=0xc0000||actualWords>0xc0000-actual)return false;
-  for(unsigned i=0;i<count_;++i){const auto& b=items_[i];if(b.source==source)return b.actual==actual&&b.words==actualWords;if(actual<b.actual+b.words&&b.actual<actual+actualWords)return false;}
-  if(count_==items_.size())return false;items_[count_++]={source,actual,actualWords};return true;
+  const auto* known=spec(source);
+  return known&&actualWords==known->words&&reserve(source,actual,actualWords);
+ }
+ bool reserveUnrecovered(unsigned source,unsigned actual,unsigned words)noexcept{
+  return !spec(source)&&reserve(source,actual,words);
  }
  const Binding* source(unsigned at)const noexcept{for(unsigned i=0;i<count_;++i)if(items_[i].source==at)return &items_[i];return nullptr;}
  const Binding* actual(unsigned at)const noexcept{for(unsigned i=0;i<count_;++i)if(items_[i].actual==at)return &items_[i];return nullptr;}
@@ -30,6 +37,18 @@ public:
  }
  unsigned size()const noexcept{return count_;}
 private:
- std::array<Binding,9> items_{};unsigned count_=0;
+ bool reserve(unsigned source,unsigned actual,unsigned words)noexcept {
+  if(!words||!actual||actual>=0xc0000||words>0xc0000-actual)return false;
+  for(unsigned i=0;i<count_;++i){
+   const auto& binding=items_[i];
+   if(binding.source==source)return binding.actual==actual&&binding.words==words;
+   if(actual<binding.actual+binding.words&&binding.actual<actual+words)return false;
+  }
+  if(count_==items_.size())return false;
+  items_[count_++]={source,actual,words};
+  return true;
+ }
+ std::array<Binding,64> items_{};
+ unsigned count_=0;
 };
 } // namespace virion::ti2::canonical_fx_code
