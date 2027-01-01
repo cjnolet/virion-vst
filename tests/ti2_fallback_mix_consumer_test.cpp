@@ -4,6 +4,7 @@
 #include "ti2_distortion_rate_fixture.hpp"
 #include "ti2_distortion_legacy_rate_fixture.hpp"
 #include "ti2_distortion_legacy_common_fixture.hpp"
+#include "ti2_distortion_primary_fixture.hpp"
 #include "ti2_distortion_spice_fixture.hpp"
 #include <array>
 #include <cstdlib>
@@ -39,6 +40,7 @@ std::vector<Stereo> render(unsigned kind, unsigned type, unsigned rawMix,
     const auto spices=distortion_native_fixture::spiceTables();check(fx.setTI2SpiceDistortionTables(&spices),"spice resource rejected");
     const auto old=distortion_native_fixture::legacyRateTables();check(fx.setTI2LegacyReducerTables(&old),"legacy reducer resource rejected");
     const auto legacyCommon=distortion_native_fixture::legacyCommonTables();check(fx.setTI2LegacyCommonDistortionTables(&legacyCommon),"Digital/Rectifier resource rejected");
+    const auto primary=distortion_native_fixture::primaryTables();check(fx.setTI2PrimaryDistortionTables(&primary),"Soft/Medium resource rejected");
     auto s = settings(kind, type, rawMix);
     fx.setSettings(s, 120., true, kind != 1);
     std::vector<Stereo> result(1024);

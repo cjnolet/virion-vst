@@ -59,6 +59,7 @@ Run these commands from the repository root.
   --ti2-distortion-rate /path/to/ti2-distortion-rate.bin \
   --ti2-distortion-legacy-rate /path/to/ti2-distortion-legacy-rate.bin \
   --ti2-distortion-legacy-common /path/to/ti2-distortion-legacy-common.bin \
+  --ti2-distortion-primary /path/to/ti2-distortion-primary.bin \
   --ti2-distortion-spice /path/to/ti2-distortion-spice.bin \
   --ti2-character /path/to/ti2-character.bin
 ```
@@ -106,6 +107,13 @@ qualified original48kHz context. The CLI and MPC builder accept
 `--ti2-distortion-legacy-common FILE`; both wrappers load that Content filename.
 This bundle does not enable the still-mutable Wave Shaper or primary curves.
 See the [Digital/Rectifier contract](research/ti2-native-digital-rectifier-playback.md).
+
+Soft and Medium require `ti2-distortion-primary.bin` at a48kHz Engine rate.
+Extract the complete immutable neighborhoods with
+`research/extract_distortion_primary_resource.py`. The CLI and MPC builder
+accept `--ti2-distortion-primary FILE`; both wrappers load that Content filename.
+Light, Hard and Wave Shaper remain separate recovery work. See the
+[Soft/Medium contract](research/ti2-native-soft-medium-playback.md).
 
 Native Phaser editors use original raw212–218. Wet Phaser playback and possible
 Mix receivers require the private v2 Phaser resource at a 48 kHz engine rate;

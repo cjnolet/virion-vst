@@ -1245,3 +1245,14 @@ coefficient design/tables, PART publication,64-frame controls/cooldown and
 and qualified globals, with no primary curves or mutable Wave Shaper epoch.
 Processing adds no fitted gain, buffering, latency or allocation. See the
 [Digital/Rectifier qualification](research/ti2-native-digital-rectifier-playback.md).
+
+
+`distortion_classic_word::PrimaryStream` and `PrimaryRuntime` bind Soft2 and
+Medium3's56B80 graph and P506DE/P0B62 interpolation to ordinary/expanded Effects.
+They reuse the pinned DSP Lab signed24 interpolation/transfer, shifted
+first-order filters, biquads and gain-ramp primitives. Virion owns the original
+complete immutable curve neighborhoods, coefficient design, PART publication,
+64-frame controls/cooldown and48kHz adapter lifetime. The new private bundle
+requires every Soft/Medium curve mask; it does not certify the outer Light/Hard
+neighbors. No fitted gain, buffering, latency or processing allocation is added.
+See the [Soft/Medium qualification](research/ti2-native-soft-medium-playback.md).

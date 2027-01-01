@@ -120,6 +120,7 @@ if(VIRION_CONTENT_DIR)
         ti2-distortion-rate.bin
         ti2-distortion-legacy-rate.bin
         ti2-distortion-legacy-common.bin
+        ti2-distortion-primary.bin
         ti2-distortion-spice.bin
         ti2-character.bin
         ti2-analog-boost.bin

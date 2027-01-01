@@ -27,7 +27,7 @@ std::size_t integer(const char* text, std::size_t low, std::size_t high) {
 }
 int main(int argc, char** argv) {
     try {
-        std::string effectPath,envelopePath,filterPath,wavePath,oscillatorPath,analogBoostPath,analogBoostWordPath,characterPath,phaserPath,equalizerPath,commonDistortionPath,legacyCommonDistortionPath,legacyReducerPath,modernReducerPath,spiceDistortionPath;
+        std::string effectPath,envelopePath,filterPath,wavePath,oscillatorPath,analogBoostPath,analogBoostWordPath,characterPath,phaserPath,equalizerPath,commonDistortionPath,primaryDistortionPath,legacyCommonDistortionPath,legacyReducerPath,modernReducerPath,spiceDistortionPath;
         bool explicitTempo=false;double requestedTempo=120;
         bool explicitWavetableBackend=false;
         auto wavetableBackend=virion::WavetableBackend::scalar;
@@ -55,6 +55,7 @@ int main(int argc, char** argv) {
             else if(flag=="--ti2-distortion-rate" && modernReducerPath.empty())modernReducerPath=argv[argc-1];
             else if(flag=="--ti2-distortion-legacy-rate" && legacyReducerPath.empty())legacyReducerPath=argv[argc-1];
             else if(flag=="--ti2-distortion-legacy-common" && legacyCommonDistortionPath.empty())legacyCommonDistortionPath=argv[argc-1];
+            else if(flag=="--ti2-distortion-primary" && primaryDistortionPath.empty())primaryDistortionPath=argv[argc-1];
             else if(flag=="--ti2-distortion-common" && commonDistortionPath.empty())commonDistortionPath=argv[argc-1];
             else if(flag=="--ti2-character" && characterPath.empty())characterPath=argv[argc-1];
             else if(flag=="--ti2-phaser" && phaserPath.empty())phaserPath=argv[argc-1];
@@ -80,7 +81,7 @@ int main(int argc, char** argv) {
             argc-=2;
         }
         if (argc < 6 || argc > 11) throw std::runtime_error(
-            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-analog-boost private-resource] [--ti2-analog-boost-word private-resource] [--ti2-distortion-common private-resource] [--ti2-distortion-rate private-resource] [--ti2-distortion-legacy-rate private-resource] [--ti2-distortion-legacy-common private-resource] [--ti2-distortion-spice private-resource] [--ti2-character private-resource] [--ti2-phaser private-resource] [--ti2-equalizer private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--wavetable-backend scalar|vital-float4] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-effect-sends 0|1] [--ti2-effect-research-models 0|1] [--paired-filters 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-classic-cycle-pitch 0|1] [--ti2-classic-cycle-shapes 0|1] [--ti2-fine-base 0|1] [--ti2-fine-drift 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
+            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-analog-boost private-resource] [--ti2-analog-boost-word private-resource] [--ti2-distortion-common private-resource] [--ti2-distortion-rate private-resource] [--ti2-distortion-legacy-rate private-resource] [--ti2-distortion-legacy-common private-resource] [--ti2-distortion-primary private-resource] [--ti2-distortion-spice private-resource] [--ti2-character private-resource] [--ti2-phaser private-resource] [--ti2-equalizer private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--wavetable-backend scalar|vital-float4] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-effect-sends 0|1] [--ti2-effect-research-models 0|1] [--paired-filters 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-classic-cycle-pitch 0|1] [--ti2-classic-cycle-shapes 0|1] [--ti2-fine-base 0|1] [--ti2-fine-drift 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
         const auto rate = integer(argv[4], 8000, 192000);
         const auto frames = integer(argv[5], 1, 192000 * 600);
         const auto blockSize = argc >= 7 ? integer(argv[6], 1, 65536) : 256;
@@ -214,6 +215,14 @@ int main(int argc, char** argv) {
             const auto resource=virion::ti2::distortion_classic_word::loadLegacyCommonTables(file);
             if(!resource||!engine.setTI2LegacyCommonDistortionTables(&*resource))
                 throw std::runtime_error("Invalid native TI2 Digital/Rectifier resource");
+        }
+        if(!primaryDistortionPath.empty()) {
+            if(rate!=48000||!cli::distinct(primaryDistortionPath,argv[1]))
+                throw std::runtime_error("Native TI2 Soft/Mediums need 48 kHz and a distinct output path");
+            std::ifstream file(primaryDistortionPath,std::ios::binary);
+            const auto resource=virion::ti2::distortion_classic_word::loadPrimaryTables(file);
+            if(!resource||!engine.setTI2PrimaryDistortionTables(&*resource))
+                throw std::runtime_error("Invalid native TI2 Soft/Medium resource");
         }
         if(!commonDistortionPath.empty()) {
             if(rate!=48000||!cli::distinct(commonDistortionPath,argv[1]))

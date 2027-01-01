@@ -4,7 +4,9 @@ Digital5 and Rectifier7 now use the recovered56B80 graph through
 `LegacyCommonStream` and `LegacyCommonRuntime` in ordinary and expanded
 Effects, for authored and imported patches. Their fitted input/gain curves,
 approximate Rectifier/DC-blocker and duplicate portable transfers are deleted.
-Only Light/Soft/Medium/Hard1–4 and Wave Shaper6 remain in LegacyDistortion;
+At this checkpoint Light/Soft/Medium/Hard1–4 and Wave Shaper6 remained in
+LegacyDistortion. Subsequent [Soft/Medium playback](ti2-native-soft-medium-playback.md)
+leaves only Light1, Hard4 and Wave Shaper6;
 wider engine substitutes remain. Complete fallback removal is not established.
 
 The stream preserves Digital's separately limited multiply/shift stages,

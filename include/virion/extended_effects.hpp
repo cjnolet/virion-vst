@@ -377,7 +377,7 @@ public:
         // These selectors belong to native graph owners, including Mix0 visits.
         // A standalone portable caller must supply that owner rather than
         // selecting a different transfer or treating the request as bypass.
-        if(usePortableTransfer&&s.distortionEnabled&&s.distortionType>=5&&s.distortionType<=25&&s.distortionType!=6) {
+        if(usePortableTransfer&&s.distortionEnabled&&((s.distortionType==2||s.distortionType==3)||(s.distortionType>=5&&s.distortionType<=25&&s.distortionType!=6))) {
             admit(EffectModule::distortion,false);
             return std::nullopt;
         }
@@ -563,7 +563,7 @@ private:
     double distort(double input){
         const auto& s=settings_;const double v=input*s.drive;double y=v;
         switch(s.distortionType){
-        case 1:y=std::tanh(v);break;case 2:y=v/(1+std::abs(v));break;case 3:y=std::atan(v)*2/pi;break;case 4:y=std::clamp(v,-1.,1.);break;
+        case 1:y=std::tanh(v);break;case 4:y=std::clamp(v,-1.,1.);break;
         case 6:y=std::sin(v);break;
 
         }

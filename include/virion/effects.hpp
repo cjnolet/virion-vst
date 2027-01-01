@@ -11,6 +11,7 @@
 #include "ti2_distortion_rate_runtime.hpp"
 #include "ti2_distortion_legacy_rate_runtime.hpp"
 #include "ti2_distortion_legacy_common_runtime.hpp"
+#include "ti2_distortion_primary_runtime.hpp"
 #include "ti2_distortion_spice_runtime.hpp"
 #include "ti2_equalizer_controls.hpp"
 #include "ti2_phaser_runtime.hpp"
@@ -104,6 +105,16 @@ public:
         return nativeLegacyCommonDistortion_.supports(settings,researchModels_);
     }
     bool ti2LegacyCommonDistortionStarted()const noexcept{return nativeLegacyCommonDistortion_.started();}
+    bool setTI2PrimaryDistortionTables(const ti2::distortion_classic_word::PrimaryTables* tables) {
+        return nativePrimaryDistortion_.setTables(tables);
+    }
+    const ti2::distortion_classic_word::PrimaryTables* ti2PrimaryDistortionTables()const noexcept {
+        return nativePrimaryDistortion_.tables();
+    }
+    bool supportsTI2PrimaryDistortion(const EffectsSettings& settings)const noexcept {
+        return nativePrimaryDistortion_.supports(settings,researchModels_);
+    }
+    bool ti2PrimaryDistortionStarted()const noexcept{return nativePrimaryDistortion_.started();}
     bool setTI2SpiceDistortionTables(const ti2::distortion_spice_word::Tables* tables) {
         return nativeSpiceDistortion_.setTables(tables);
     }
@@ -215,6 +226,7 @@ public:
         nativeModernReducers_.prepare(rate_);
         nativeLegacyReducers_.prepare(rate_);
         nativeLegacyCommonDistortion_.prepare(rate_);
+        nativePrimaryDistortion_.prepare(rate_);
         nativeSpiceDistortion_.prepare(rate_);
         phaser_.prepare(rate_);
         equalizer_.prepare(rate_);
@@ -278,9 +290,11 @@ public:
         nativeModernReducers_.setBase(baseSettings_,researchModels_);
         nativeLegacyReducers_.setBase(baseSettings_,researchModels_);
         nativeLegacyCommonDistortion_.setBase(baseSettings_,researchModels_);
+        nativePrimaryDistortion_.setBase(baseSettings_,researchModels_);
         nativeModernReducers_.setMatrix(matrixOffsets_);
         nativeLegacyReducers_.setMatrix(matrixOffsets_);
         nativeLegacyCommonDistortion_.setMatrix(matrixOffsets_);
+        nativePrimaryDistortion_.setMatrix(matrixOffsets_);
         nativeSpiceDistortion_.setBase(baseSettings_,researchModels_);
         nativeSpiceDistortion_.setMatrix(matrixOffsets_);
         phaser_.setBase(baseSettings_,expanded_,researchModels_);
@@ -428,6 +442,7 @@ public:
         nativeModernReducers_.reset();
         nativeLegacyReducers_.reset();
         nativeLegacyCommonDistortion_.reset();
+        nativePrimaryDistortion_.reset();
         nativeSpiceDistortion_.reset();
         phaser_.reset();
         equalizer_.reset();
@@ -489,6 +504,7 @@ private:
         nativeModernReducers_.setMatrix(matrixOffsets_);
         nativeLegacyReducers_.setMatrix(matrixOffsets_);
         nativeLegacyCommonDistortion_.setMatrix(matrixOffsets_);
+        nativePrimaryDistortion_.setMatrix(matrixOffsets_);
         nativeSpiceDistortion_.setMatrix(matrixOffsets_);
         phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0);
         equalizer_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & eqModule)!=0);
@@ -601,6 +617,7 @@ private:
         if(!nativeModernReducers_.supports(baseSettings_,researchModels_))return {};
         if(!nativeLegacyReducers_.supports(baseSettings_,researchModels_))return {};
         if(!nativeLegacyCommonDistortion_.supports(baseSettings_,researchModels_))return {};
+        if(!nativePrimaryDistortion_.supports(baseSettings_,researchModels_))return {};
         if(!nativeSpiceDistortion_.supports(baseSettings_,researchModels_))return {};
         if(expanded_) {
             const bool originalInserts=importedTI_&&!researchModels_;
@@ -851,12 +868,17 @@ private:
         return output?*output:Stereo{};
     }
     bool nativeDistortionSelected()const noexcept {
-        return nativeLegacyCommonDistortion_.selected()||nativeLegacyReducers_.selected()||nativeCommonDistortion_.selected()||nativeModernReducers_.selected()||nativeSpiceDistortion_.selected();
+        return nativePrimaryDistortion_.selected()||nativeLegacyCommonDistortion_.selected()||nativeLegacyReducers_.selected()||nativeCommonDistortion_.selected()||nativeModernReducers_.selected()||nativeSpiceDistortion_.selected();
     }
     std::optional<Stereo> processNativeDistortion(Stereo input) {
         if(nativeSpiceDistortion_.selected()) {
             const auto result=nativeSpiceDistortion_.process(input);
             if(result&&nativeSpiceDistortion_.wetWork())recordWetWork(EffectModule::distortion);
+            return result;
+        }
+        if(nativePrimaryDistortion_.selected()) {
+            const auto result=nativePrimaryDistortion_.process(input);
+            if(result&&nativePrimaryDistortion_.wetWork())recordWetWork(EffectModule::distortion);
             return result;
         }
         if(nativeLegacyCommonDistortion_.selected()) {
@@ -999,6 +1021,7 @@ private:
     ti2::distortion_rate_word::ModernRuntime nativeModernReducers_;
     ti2::distortion_rate_word::LegacyRuntime nativeLegacyReducers_;
     ti2::distortion_classic_word::LegacyCommonRuntime nativeLegacyCommonDistortion_;
+    ti2::distortion_classic_word::PrimaryRuntime nativePrimaryDistortion_;
     ti2::distortion_spice_word::Runtime nativeSpiceDistortion_;
     ti2::AnalogBoost analogBoost_;
     ti2::character::Bus nativeCharacter_;

@@ -78,6 +78,7 @@ def main():
     parser.add_argument('--ti2-distortion-rate',type=Path,help='private native 48 kHz modern reducer resource')
     parser.add_argument('--ti2-distortion-legacy-rate',type=Path,help='private native 48 kHz old reducer/filter resource')
     parser.add_argument('--ti2-distortion-legacy-common',type=Path,help='private native 48 kHz Digital/Rectifier resource')
+    parser.add_argument('--ti2-distortion-primary',type=Path,help='private native 48 kHz Soft/Medium resource')
     parser.add_argument('--ti2-distortion-common',type=Path,help='private native 48 kHz common distortion resource')
     parser.add_argument('--ti2-character',type=Path,help='private complete native TI2 Character resource')
     parser.add_argument('--ti2-phaser',type=Path,help='private extracted v2/48 kHz Phaser resource')
@@ -106,7 +107,7 @@ def main():
     resources=[(args.ti2_oscillators,'ti2-oscillators.tables'),(args.ti2_waves,'ti2-waves.t2w'),
                (args.ti2_envelopes,'ti2-envelope.tables'),(args.ti2_effects,'ti2-effect-presets.tables'),
                (args.ti2_filters,'ti2-filter.tables'),(args.ti2_arp,'ti2-arpeggiator.patterns'),
-               (args.ti2_distortion_spice,'ti2-distortion-spice.bin'),(args.ti2_distortion_rate,'ti2-distortion-rate.bin'),(args.ti2_distortion_legacy_rate,'ti2-distortion-legacy-rate.bin'),(args.ti2_distortion_legacy_common,'ti2-distortion-legacy-common.bin'),(args.ti2_distortion_common,'ti2-distortion-common.bin'),(args.ti2_character,'ti2-character.bin'),(args.ti2_analog_boost_word,'ti2-analog-boost-word.bin'),(args.ti2_analog_boost,'ti2-analog-boost.bin'),(args.ti2_phaser,'ti2-phaser.bin'),
+               (args.ti2_distortion_spice,'ti2-distortion-spice.bin'),(args.ti2_distortion_rate,'ti2-distortion-rate.bin'),(args.ti2_distortion_legacy_rate,'ti2-distortion-legacy-rate.bin'),(args.ti2_distortion_legacy_common,'ti2-distortion-legacy-common.bin'),(args.ti2_distortion_primary,'ti2-distortion-primary.bin'),(args.ti2_distortion_common,'ti2-distortion-common.bin'),(args.ti2_character,'ti2-character.bin'),(args.ti2_analog_boost_word,'ti2-analog-boost-word.bin'),(args.ti2_analog_boost,'ti2-analog-boost.bin'),(args.ti2_phaser,'ti2-phaser.bin'),
                (args.ti2_equalizer,'ti2-equalizer.bin')]
     for source,_ in resources:
         if source and not source.is_file():parser.error(f'resource not found: {source}')
@@ -243,6 +244,7 @@ def main():
                            ('ti2-distortion-rate.bin','--ti2-distortion-rate'),
                            ('ti2-distortion-legacy-rate.bin','--ti2-distortion-legacy-rate'),
                            ('ti2-distortion-legacy-common.bin','--ti2-distortion-legacy-common'),
+                           ('ti2-distortion-primary.bin','--ti2-distortion-primary'),
                            ('ti2-distortion-spice.bin','--ti2-distortion-spice'),
                            ('ti2-character.bin','--ti2-character'),
                            ('ti2-equalizer.bin','--ti2-equalizer')):

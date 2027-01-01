@@ -10,8 +10,8 @@
 #include "ti2_analog.hpp"
 
 namespace virion::ti2 {
-// Remaining legacy approximations: selectors1..4 and Wave Shaper6.
-// Digital5, Rectifier7 and selectors8..25 have no implementation
+// Remaining legacy approximations: Light1, Hard4 and Wave Shaper6.
+// Soft2, Medium3, Digital5, Rectifier7 and selectors8..25 have no implementation
 // here: Effects routes them exclusively to recovered native graphs.
 // Coefficients and shaper nodes are generated here from their control laws.
 class LegacyDistortion {
@@ -38,7 +38,7 @@ public:
     void configure(unsigned type, double highCutHz, bool ordinaryImported = false, double /*tone*/ = 0.0, double /*treble*/ = 0.0, double /*rawQuality*/ = -1.0) {
         const bool waveShaper = type == 6 && ordinaryImported && waveShaperLoaded_ &&
             rate_ == 48000.0;
-        const auto next = (type >= 1 && type <= 4) ||
+        const auto next = (type == 1 || type == 4) ||
             waveShaper ? type : 0;
         const bool changedType = next != type_;
         if (changedType) reset();
@@ -48,8 +48,8 @@ public:
 
     bool enabled() const { return type_ != 0; }
     bool waveShaper() const noexcept { return type_ == 6; }
-    // Patch Volume follows the nonlinear insert for Light/Soft/Medium too.
-    bool volumeFollowsShaper() const noexcept { return type_ >= 1 && type_ <= 4; }
+    // Patch Volume follows the nonlinear insert for the remaining Light/Hard modes.
+    bool volumeFollowsShaper() const noexcept { return type_ == 1 || type_ == 4; }
 
     static double mixWeight(double mix) {
         // Original raw127 expands to 128. Interpolate the last interval
@@ -83,14 +83,14 @@ public:
                 const auto driven = filterWord(4*int64_t(sample)*waveShaperPreWord_);
                 const auto wet = shaperSaturation(waveShaperCurve_,driven,waveShaperPostWord_);
                 out[channel] = applyHighCut(wet/(8388608.0*waveShaperBusScale_),channel);
-            } else if (type_ <= 4) {
-                const auto& curve = curveBank()[type_ - 1][value < 0.0 ? 0 : 1];
+            } else if (type_ == 1 || type_ == 4) {
+                const auto& curve = curveBank()[type_ == 4 ? 1 : 0][value < 0.0 ? 0 : 1];
                 const double coordinate = std::min(std::abs(value * preGain_), 256.0);
                 const auto bottom = std::min(255u, unsigned(coordinate));
                 const auto magnitude = curve[bottom] + (coordinate - bottom) * (curve[bottom + 1] - curve[bottom]);
                 out[channel] = std::copysign(postGain_ * magnitude, value);
             }
-            if (type_ <= 4) {
+            if (type_ == 1 || type_ == 4) {
                 const auto wet = out[channel];
                 auto& delay = wetDelay_[channel];
                 if (shaperDelay_ >= 1.0) out[channel] = delay.read(shaperDelay_);
@@ -141,12 +141,11 @@ private:
         shaperDelay_ = (delay[i] + fraction * (delay[i + 1] - delay[i])) * rate_ / 48000.0;
     }
 
-    using CurveBank = std::array<std::array<std::array<double, 257>, 2>, 4>;
+    using CurveBank = std::array<std::array<std::array<double, 257>, 2>, 2>;
     static const CurveBank& curveBank() {
         static const auto curves = [] {
-            constexpr double shape[4][2][2]{
-                {{.625,.085},{.3125,.17}}, {{1.05,.05},{.13125,.4}},
-                {{.375,.2},{.09375,.8}}, {{.1625,.8},{.08125,1.6}}
+            constexpr double shape[2][2][2]{
+                {{.625,.085},{.3125,.17}}, {{.1625,.8},{.08125,1.6}}
             };
             CurveBank result{};
             for (unsigned type = 0; type < result.size(); ++type)
@@ -159,20 +158,19 @@ private:
         return curves;
     }
 
-    using GainBank = std::array<std::array<double, 9>, 5>;
+    using GainBank = std::array<std::array<double, 9>, 3>;
     static const GainBank& gainBank() {
         static const auto gains = [] {
             // The four voicing curves express attenuation in dB at the
             // control knots. Digital uses its own gain curve.
-            constexpr double profile[4][3]{
-                {-11.502877,-4.544533,4.520526}, {-11.794839,-3.756171,4.553773},
-                {-10.576509,1.411610,2.136188}, {-5.578676,.370376,1.107828}
+            constexpr double profile[2][3]{
+                {-11.502877,-4.544533,4.520526}, {-5.578676,.370376,1.107828}
             };
             GainBank result{};
             for (unsigned i = 0; i < 9; ++i) {
                 const double t = i / 8.0;
                 result[0][i] = .125 * std::pow(10.0, .9 * t);
-                for (unsigned curve = 0; curve < 4; ++curve) {
+                for (unsigned curve = 0; curve < 2; ++curve) {
                     const auto& c = profile[curve];
                     result[curve + 1][i] = std::pow(10.0, t * (c[0] + t * (c[1] + t * c[2])) / 20.0);
                 }
@@ -196,7 +194,7 @@ private:
             waveShaperPostWord_=int32_t(std::floor(.5*interpolate(waveShaperPostGain_)));
             return;
         }
-        if (type_ <= 4) {
+        if (type_ == 1 || type_ == 4) {
             const double position = 8.0 * q;
             const auto node = std::min(7u, unsigned(position));
             const auto interpolate = [node, position](const auto& knots) {
@@ -204,9 +202,9 @@ private:
             };
             const auto& gains = gainBank();
             const auto input = interpolate(gains[0]);
-            const auto output = interpolate(gains[type_]);
+            const auto output = interpolate(gains[type_ == 4 ? 2 : 1]);
             // Shared physical scale from controlled tone probes of
-            // the four voicings, across Drive and oscillator levels.
+            // the two remaining voicings, across Drive and oscillator levels.
             preGain_ = 153.0 * input;
             postGain_ = 1.61 * output;
             return;

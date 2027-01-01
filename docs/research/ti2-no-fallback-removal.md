@@ -31,8 +31,12 @@ the observed48kHz globals. Its legacy and portable substitutes are deleted.
 The [native Digital/Rectifier playback](ti2-native-digital-rectifier-playback.md)
 also replaces selectors5/7, with original nested arithmetic, Treble/High Cut,
 ramps and actual PART control/history publication. Their legacy and portable
-substitutes are deleted. Remaining distortion substitutes are1–4 and6;
-wider engine gaps remain open.
+substitutes are deleted.
+The [native Soft/Medium playback](ti2-native-soft-medium-playback.md) now
+replaces selectors2/3 with the complete immutable primary neighborhoods,
+original graph arithmetic, PART publication and64-frame controls. The legacy
+and portable2/3 substitutes are deleted. Remaining distortion substitutes are
+Light1, Hard4 and Wave Shaper6; wider engine gaps remain open.
 
 The [native graph construction](ti2-native-graph-construction.md),
 [copied-code FX dispatch](ti2-native-relocated-fx.md) and

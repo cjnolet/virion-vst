@@ -58,6 +58,7 @@ TI2_COMPLETION_SOURCES += tests/ti2_distortion_common_runtime_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_distortion_rate_stream_test.cpp tests/ti2_distortion_rate_runtime_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_distortion_legacy_rate_stream_test.cpp tests/ti2_distortion_legacy_rate_runtime_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_distortion_legacy_common_stream_test.cpp tests/ti2_distortion_legacy_common_runtime_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_distortion_primary_stream_test.cpp tests/ti2_distortion_primary_runtime_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_distortion_spice_stream_test.cpp tests/ti2_distortion_spice_runtime_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_ordinary_envelope_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_analog_boost_runtime_test.cpp tests/ti2_equalizer_stream_test.cpp tests/ti2_equalizer_runtime_test.cpp
@@ -80,6 +81,9 @@ build/ti2_distortion_legacy_rate_stream-test: tests/ti2_distortion_native_fixtur
 build/ti2_distortion_legacy_rate_runtime-test: desktop/DesktopContent.hpp tests/ti2_distortion_legacy_rate_fixture.hpp tests/ti2_distortion_native_fixture.hpp
 build/ti2_distortion_legacy_common_stream-test: tests/ti2_distortion_native_fixture.hpp tests/ti2_distortion_common_fixture.hpp
 build/ti2_distortion_legacy_common_runtime-test: desktop/DesktopContent.hpp tests/ti2_distortion_native_fixture.hpp tests/ti2_distortion_legacy_common_fixture.hpp
+build/ti2_distortion_primary_stream-test: tests/ti2_distortion_native_fixture.hpp
+build/ti2_distortion_primary_runtime-test: desktop/DesktopContent.hpp tests/ti2_distortion_native_fixture.hpp tests/ti2_distortion_primary_fixture.hpp
+build/effects-test build/virus-import-test build/ti2-fallback-mix-consumer-test: tests/ti2_distortion_primary_fixture.hpp
 build/ti2_equalizer_runtime-test: tests/ti2_equalizer_fixture.hpp tests/ti2_distortion_common_fixture.hpp tests/ti2_distortion_legacy_rate_fixture.hpp tests/ti2_distortion_legacy_common_fixture.hpp
 build/ti2_distortion_spice_stream-test: tests/ti2_distortion_native_fixture.hpp
 build/ti2_distortion_spice_runtime-test: desktop/DesktopContent.hpp tests/ti2_distortion_native_fixture.hpp tests/ti2_distortion_spice_fixture.hpp

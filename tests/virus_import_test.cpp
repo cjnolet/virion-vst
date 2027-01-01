@@ -6,6 +6,7 @@
 #include "ti2_distortion_rate_fixture.hpp"
 #include "ti2_distortion_legacy_rate_fixture.hpp"
 #include "ti2_distortion_legacy_common_fixture.hpp"
+#include "ti2_distortion_primary_fixture.hpp"
 #include "ti2_distortion_spice_fixture.hpp"
 #include "virion/preset_io.hpp"
 #include "virion/virus_import.hpp"
@@ -825,6 +826,7 @@ int main() {
     const auto spices=distortion_native_fixture::spiceTables();check(engine.setTI2SpiceDistortionTables(&spices),"synthetic native spice installs for bank plumbing");
     const auto old=distortion_native_fixture::legacyRateTables();check(engine.setTI2LegacyReducerTables(&old),"synthetic legacy reducers install for bank plumbing");
     const auto legacyCommon=distortion_native_fixture::legacyCommonTables();check(engine.setTI2LegacyCommonDistortionTables(&legacyCommon),"synthetic Digital/Rectifier installs for bank plumbing");
+    const auto primary=distortion_native_fixture::primaryTables();check(engine.setTI2PrimaryDistortionTables(&primary),"synthetic Soft/Medium installs for bank plumbing");
     const auto eq=virion::test::equalizerFixture();check(engine.setTI2EqualizerTables(&eq),"synthetic original-EQ resource installs for bank plumbing");
     ti2::analog_boost_word::Resources boost;boost.filter.curve.fill(0x100000);
     boost.filter.rateWords={1,2};boost.tuneLow=0x10000;boost.tuneHigh=0x20000;
