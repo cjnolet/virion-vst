@@ -33,9 +33,11 @@ int main(int argc,char** argv) {
     }
     std::mt19937 random(570057);const auto word=[&](){return int(random()&0xffffff)-8388608;};
     allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
-    for(unsigned selected:{2u,3u}) {
+    unsigned vectors=0,lightSkipped=0;
+    for(unsigned selected:{2u,3u,1u}) {
+        if(selected==1&&std::any_of(primary.initialized[0].begin(),primary.initialized[0].end(),[](auto known){return known!=1;})){++lightSkipped;continue;}
         c::Graph graph;assert(graph.construct(selected));c::PrimaryStream stream;
-        assert(!stream.construct(1)&&!stream.construct(4)&&!stream.construct(6)&&stream.construct(selected));
+        assert(!stream.construct(0)&&!stream.construct(4)&&!stream.construct(6)&&stream.construct(selected));
         c::CommonLegacyState part;for(auto& row:part.history)for(auto& value:row)value=word();
         for(unsigned test=0;test<1024;++test) {
             c::GraphVisit visit;visit.mix=test%7?word():0x7fffff;visit.unity=0x7fffff;
@@ -59,11 +61,11 @@ int main(int argc,char** argv) {
                 if(i==19){auto middle=stream;stream=middle;}
             }
             assert(!stream.active()&&!stream.step(primary,{0,0}));histories(stream,graph);histories(copy,graph);
-            part=graph.legacyHistory();
+            part=graph.legacyHistory();++vectors;
         }
         assert(stream.construct(selected));c::Graph fresh;assert(fresh.construct(selected));histories(stream,fresh);
     }
     allocation_probe::trackAllocations=false;assert(!allocation_probe::allocations);
-    std::cout<<"PASS Soft/Medium sample stream2/3:2048 retained vectors,262144 exact output words and histories, explicit PART controls, copy/reset/retry and zero allocations; "
+    std::cout<<"PASS primary sample stream1..3: vectors="<<vectors<<" exactOutputWords="<<vectors*128<<" Light cohorts unavailable="<<lightSkipped<<"; exact histories, explicit PART controls, copy/reset/retry and zero allocations; "
              <<(argc==1?"synthetic contract resources":"explicit original resources")<<'\n';
 }

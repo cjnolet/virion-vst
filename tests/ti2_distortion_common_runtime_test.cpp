@@ -95,6 +95,8 @@ static void portableAdmission() {
         assert(bypass&&bypass->left==input.left&&bypass->right==input.right);
     }
     auto fx=settings(1);portable.setSettings(fx,120);
+    assert(!portable.processDistortion(input));
+    fx=settings(4);portable.setSettings(fx,120);
     const auto supported=portable.processDistortion(input);
     assert(supported&&supported->left!=input.left&&supported->right!=input.right);
 }

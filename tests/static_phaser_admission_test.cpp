@@ -14,6 +14,7 @@ void check(bool pass,const char* message) {
 }
 EffectsSettings dry() {
     EffectsSettings s;
+    s.distortionEnabled=false; // Isolate Phaser gates and raw bus boundaries.
     s.distortionMix=s.chorusMix=s.delayMix=s.reverbMix=0;
     s.eqLowGainDb=s.eqMidGainDb=s.eqHighGainDb=0;
     s.characterAmount=0;

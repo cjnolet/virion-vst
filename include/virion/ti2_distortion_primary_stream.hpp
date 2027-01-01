@@ -2,13 +2,13 @@
 #include "ti2_distortion_classic_graph.hpp"
 
 namespace virion::ti2::distortion_classic_word {
-// Sample scheduling of56B80's Soft/Medium visits. Actual PART controls
+// Sample scheduling of56B80's Light/Soft/Medium visits. Actual PART controls
 // and histories are supplied at every vector, independently of graph lifetime.
 // No inferred panel law, buffering, fitted gain or allocation belongs here.
 class PrimaryStream final {
 public:
     using Stereo=character::WordStereo;
-    static constexpr bool supports(unsigned selected)noexcept{return selected==2||selected==3;}
+    static constexpr bool supports(unsigned selected)noexcept{return selected>=1&&selected<=3;}
     bool construct(unsigned selected)noexcept {
         if(!supports(selected))return false;
         *this=PrimaryStream{};selected_=selected;return true;

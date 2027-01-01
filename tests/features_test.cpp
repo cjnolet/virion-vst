@@ -1,5 +1,6 @@
 #include "virion/engine.hpp"
 #include "allocation_probe.hpp"
+#include "ti2_distortion_primary_fixture.hpp"
 #include <cstdlib>
 #include <iostream>
 #include <limits>
@@ -67,6 +68,10 @@ virion::Patch fullPatch() {
     patch.effects.chorusMix = 0.2; patch.effects.delayMix = 0.25; patch.effects.reverbMix = 0.2;
     return patch;
 }
+void bindPrimary(virion::Engine& engine) {
+    const auto tables=distortion_native_fixture::primaryTables();
+    check(engine.setTI2PrimaryDistortionTables(&tables),"full-chain synthetic native Light resource binds");
+}
 void panicResetDefaults() {
     using namespace virion;
     auto dirty=std::make_unique<Engine>(),fresh=std::make_unique<Engine>();
@@ -74,6 +79,7 @@ void panicResetDefaults() {
     patch.oscillator3=Waveform::triangle;patch.oscillator3Level=.3;
     patch.amplitude={0.0,0.0,1.0,.005};patch.effects.delaySeconds=.01;
     for(auto* engine:{dirty.get(),fresh.get()}) {
+        bindPrimary(*engine);
         check(engine->setPatch(patch),"panic lifecycle patch configures");
         // Panic preserves patch smoothers; start both with identical targets.
         engine->prepare(48000);
@@ -547,7 +553,8 @@ int main() {
 
     auto eventsStorage = std::make_unique<Engine>(), manualStorage = std::make_unique<Engine>();
     auto& events = *eventsStorage; auto& manual = *manualStorage;
-    events.setPatch(fullPatch()); manual.setPatch(fullPatch());
+    bindPrimary(events);bindPrimary(manual);
+    check(events.setPatch(fullPatch())&&manual.setPatch(fullPatch()),"event full chains include native Light");
     std::array<Event, 7> list{{{0, EventType::modWheel, 0, 0.7}, {0, EventType::aftertouch, 0, 0.6},
         {19, EventType::noteOn, 60, 100}, {511, EventType::pitchBend, 0, 3.0},
         {1000, EventType::sustain, 0, 1}, {2000, EventType::noteOff, 60, 0}, {4096, EventType::sustain, 0, 0}}};
@@ -571,6 +578,8 @@ int main() {
 
     Effects effect; effect.prepare(48000);
     EffectsSettings settings; settings.delaySeconds = 0.01; settings.delayFeedback = 0.5; settings.delayMix = 1.0;
+    // Isolate the declared delay taps; native Light Mix0 has a real dry gain.
+    settings.distortionEnabled=false;
     effect.setSettings(settings, 120, true);
     double early = 0.0;
     for (int i = 0; i <= 960; ++i) {
@@ -585,7 +594,7 @@ int main() {
         const auto value = effect.process({i == 0 ? 1.0 : 0.0, 0.0});
         if (i == 6000) check(std::abs(value.left - 1) < 1e-10, "tempo-synced delay tap");
     }
-    effect.reset(); settings = {}; effect.setSettings(settings, 120, true);
+    effect.reset(); settings = {}; settings.distortionEnabled=false; effect.setSettings(settings, 120, true);
     for (int i = 0; i < 1000; ++i) {
         const Stereo input{std::sin(i * 0.1) * 0.1, std::cos(i * 0.11) * 0.1};
         const auto value = effect.process(input);
@@ -599,7 +608,7 @@ int main() {
         stereoDifference += std::abs(value.left - value.right);
     }
     check(stereoDifference > 100, "chorus generates stereo modulation");
-    effect.reset(); settings = {}; settings.reverbMix = 1; effect.setSettings(settings, 120, true);
+    effect.reset(); settings = {}; settings.distortionEnabled=false; settings.reverbMix = 1; effect.setSettings(settings, 120, true);
     double tailEarly = 0, tailLate = 0;
     for (int i = 0; i < 480000; ++i) {
         const auto value = effect.process({i == 0 ? 1.0 : 0.0, i == 0 ? 1.0 : 0.0});
@@ -608,7 +617,8 @@ int main() {
         if (i >= 432000) tailLate += value.left * value.left;
     }
     check(tailEarly > 1e-5 && tailLate < tailEarly * 1e-8, "reverb tail exists and decays");
-    // Select native Hard explicitly: Light has deliberately milder harmonics.
+    // Select the remaining Hard approximation explicitly for this harmonic
+    // positive control. Native Light fidelity has its independent word checks.
     // Both quadratures retain the shaper's delay without fitting its phase.
     effect.reset(); settings = {}; settings.drive = 10; settings.distortionMix = 1;
     settings.distortionType = 4;
@@ -641,7 +651,7 @@ int main() {
     panicResetDefaults();
 
     auto realtimeStorage = std::make_unique<Engine>(); auto& realtime = *realtimeStorage;
-    realtime.setPatch(fullPatch());
+    bindPrimary(realtime);check(realtime.setPatch(fullPatch()),"realtime full chain includes native Light");
     std::array<float, 512> left{}, right{};
     allocations = 0; trackAllocations = true;
     void* probe = ::operator new(32); ::operator delete(probe);
@@ -681,11 +691,17 @@ int main() {
     realtime.noteOn(60, 100); render(realtime, 20000);
 
     for (double rate : {8000.0, 44100.0, 96000.0, 192000.0}) {
+        // Wet native Light is48kHz-only. Keep every original rate/filter stress
+        // case, with explicit rejection and a separately scoped dry FX chain.
+        realtime.panic();patch.effects.distortionEnabled=false;
+        check(realtime.setPatch(patch),"rate transition explicitly bypasses native distortion");
         realtime.prepare(rate); patch = fullPatch(); patch.resonanceQ = patch.resonance2Q = 10;
+        check(!realtime.setPatch(patch),"wet native Light rejects unsupported Engine rate");
+        patch.effects.distortionEnabled=false;
         patch.effects.delayFeedback = 0.95; patch.effects.reverbSize = 1;
         patch.effects.reverbDamping = 0.95; patch.filterEnvelopeOctaves = 8;
         for (const auto mode : {FilterMode::lowpass24, FilterMode::highpass24, FilterMode::bandpass, FilterMode::notch}) {
-            patch.filter1Mode = mode; realtime.setPatch(patch);
+            patch.filter1Mode = mode; check(realtime.setPatch(patch),"source/filter/other-FX rate stress configures");
             for (int note = 50; note < 66; ++note) realtime.noteOn(note, 127);
             render(realtime, 4096); realtime.allNotesOff(); render(realtime, 4096);
         }

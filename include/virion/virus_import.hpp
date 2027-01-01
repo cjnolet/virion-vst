@@ -453,8 +453,8 @@ template<bool Diagnostics> inline VirusImport projectVirusSingle(const VirusSing
     fx.distortionMix = source.parameterCount == 512 ? normal(get(328)) : 1.0;
     if(get(228)==6) {
         VIRION_TI_IMPORT_WARNING("Wave Shaper requires the native TI2 graph controls, decoded filter/sine resource and a 48 kHz engine.");
-    } else if(get(228)==2||get(228)==3) {
-        VIRION_TI_IMPORT_WARNING("This distortion requires the native TI2 Soft/Medium resource and a 48 kHz engine.");
+    } else if(get(228)>=1&&get(228)<=3) {
+        VIRION_TI_IMPORT_WARNING("Light/Soft/Medium require the native TI2 primary resource and a 48 kHz engine; Light requires resource version2.");
     } else if(get(228)==5||get(228)==7) {
         VIRION_TI_IMPORT_WARNING("This distortion requires the native TI2 Digital/Rectifier resource and a 48 kHz engine.");
     } else if(get(228)>=8 && get(228)<=11) {

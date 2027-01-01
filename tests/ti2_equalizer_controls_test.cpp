@@ -13,6 +13,7 @@ void shelfPoleIsGainIndependent() {
         std::array<std::array<double,32>,2> tails{};
         for(unsigned sign=0;sign<2;++sign) {
             EffectsSettings settings;
+            settings.distortionEnabled=false; // Isolate EQ from native Light's dry gain.
             settings.eqLowFrequencyHz=124;
             settings.eqHighFrequencyHz=1000*std::pow(20.,64./127.);
             if(high)settings.eqHighGainDb=sign?8:4;
@@ -41,6 +42,7 @@ int main() {
     shelfPoleIsGainIndependent();
     for(double rate:{44100.,48000.})for(double gain:{-8.,8.}) {
         EffectsSettings base;base.eqMidFrequencyHz=20.*std::exp2(10.*84/127.);
+        base.distortionEnabled=false;
         base.eqMidQ=.1*std::pow(120.,64./127.);
         auto moved=base;moved.eqMidGainDb=gain;
         Effects matrix,staticValue,native;
@@ -81,6 +83,7 @@ int main() {
     for(double sign:{-1.,1.}) {
         Effects matrix,target;matrix.prepare(48000);target.prepare(48000);
         EffectsSettings base;base.eqMidGainDb=sign*12.;
+        base.distortionEnabled=false;
         matrix.setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(117));
         matrix.setSettings(base,120,true,true);
         std::array<double,128> offsets{};offsets[117]=sign*.5;matrix.setTIMatrixModulation(offsets);

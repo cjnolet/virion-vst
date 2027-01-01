@@ -1,0 +1,521 @@
+{
+  "schema": 1,
+  "base_commit": "0d45546b79809ed62054fd5e37b29eabc6977c38",
+  "dsp_lab_commit": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "ordinary_selectors_replaced": [
+    1
+  ],
+  "remaining_distortion_substitutes": [
+    4
+  ],
+  "engine_fallback_removal_complete": false,
+  "policy": {
+    "native_only": true,
+    "firmware_execution_in_plugin": false,
+    "fitted_gain": false,
+    "fitted_delay": false,
+    "normalization": false,
+    "wet_engine_rate": 48000,
+    "primary_resource_version": 2,
+    "old_primary_version_compatible": true,
+    "original_curve_feedback": false,
+    "dry_endpoint": "Original never-wet Mix0 gain nodes; no initialized lookup cells consumed; any wet request or possible Mix receiver needs actual usable resources; resource rebind resets epoch",
+    "memory_scope": "Actual fresh OsTIrus MMU allocation and ordered native startup ownership; no physical hardware undefined-RAM claim",
+    "native_full_preset_parity_claim": false
+  },
+  "resources": {
+    "primary_v2_sha256": "dd34750db0115d7d228fe50d5632b7c47dd6a27a42971dda5fa93275a10977e7",
+    "primary_v1_sha256": "58817b7e16c696a3adc53dc910d47b48dd0f9c5cd5050850936de225fb65bfbd",
+    "hard_unknown_words": 256
+  },
+  "qualification": {
+    "original_o2": {
+      "receipt": "light-owner-stream-dry-02-o2.json",
+      "sha256": "ef99a763af9f6045de48339f6ff8ccd5a75760b9b1950ff888f23403fa651086",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "owner-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "owner",
+          "exit": 0,
+          "results": [
+            "PASS native startup Light/sine ownership phases=6 liveScenes=19 cores=2 exactChecks=263340; actual fresh-MMU allocation/ordered loader, heap/control/code/compiler/template stores; no filled missing reads or ordinary activation claim"
+          ]
+        },
+        {
+          "name": "original-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "original",
+          "exit": 0,
+          "results": [
+            "PASS startup-owned Light graph/stream1 vectors=8192 graphAudioWords=1048576 graphStateWords=147456 maxError=0; independently initialized original memory, no native curve feedback",
+            "PASS original P506DE primary distortion contexts=16384 audioWords=1338932 controlWords=32768 retainedHistoryWords=65536 nullWords=131072 unavailableAudioVectors=643 graphAudioWords=1048576 graphStateWords=147456 producerWords=2129888 highFractionContexts=262140 maxError=0"
+          ]
+        },
+        {
+          "name": "original-dry",
+          "exit": 0,
+          "results": [
+            "PASS never-wet primary dry endpoint vectors=8192 graphAudioWords=1048576 maxError=0; no initialized lookup cells in eliminated stream, full original wet branch retained in independent oracle; wet histories intentionally not equivalent",
+            "PASS original P506DE primary distortion contexts=16384 audioWords=1338932 controlWords=32768 retainedHistoryWords=65536 nullWords=131072 unavailableAudioVectors=643 graphAudioWords=1048576 graphStateWords=147456 producerWords=2129888 highFractionContexts=262140 maxError=0"
+          ]
+        },
+        {
+          "name": "ti2_distortion_primary_stream-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "ti2_distortion_primary_stream-synthetic",
+          "exit": 0,
+          "results": [
+            "PASS primary sample stream1..3: vectors=3072 exactOutputWords=393216 Light cohorts unavailable=0; exact histories, explicit PART controls, copy/reset/retry and zero allocations; synthetic contract resources"
+          ]
+        },
+        {
+          "name": "ti2_distortion_primary_stream-actual",
+          "exit": 0,
+          "results": [
+            "PASS primary sample stream1..3: vectors=3072 exactOutputWords=393216 Light cohorts unavailable=0; exact histories, explicit PART controls, copy/reset/retry and zero allocations; explicit original resources"
+          ]
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-synthetic",
+          "exit": 0,
+          "results": [
+            "PASS primary runtime firstSelector=1: exact legacy Drive/Mix/PART carriers, matrix endpoints, 768 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop, reset/copy/admission and zero processing allocations; synthetic contract resources"
+          ]
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-actual",
+          "exit": 0,
+          "results": [
+            "PASS primary runtime firstSelector=1: exact legacy Drive/Mix/PART carriers, matrix endpoints, 768 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop, reset/copy/admission and zero processing allocations; explicit original resources"
+          ]
+        }
+      ]
+    },
+    "original_ubsan": {
+      "receipt": "light-owner-stream-dry-03-ubsan.json",
+      "sha256": "9d0846df9b6de35c021a6e00b050b55f86ab55ffcdc617dd4972933b0e5b95d0",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "owner-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "owner",
+          "exit": 0,
+          "results": [
+            "PASS native startup Light/sine ownership phases=6 liveScenes=19 cores=2 exactChecks=263340; actual fresh-MMU allocation/ordered loader, heap/control/code/compiler/template stores; no filled missing reads or ordinary activation claim"
+          ]
+        },
+        {
+          "name": "original-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "original",
+          "exit": 0,
+          "results": [
+            "PASS startup-owned Light graph/stream1 vectors=8192 graphAudioWords=1048576 graphStateWords=147456 maxError=0; independently initialized original memory, no native curve feedback",
+            "PASS original P506DE primary distortion contexts=16384 audioWords=1338932 controlWords=32768 retainedHistoryWords=65536 nullWords=131072 unavailableAudioVectors=643 graphAudioWords=1048576 graphStateWords=147456 producerWords=2129888 highFractionContexts=262140 maxError=0"
+          ]
+        },
+        {
+          "name": "original-dry",
+          "exit": 0,
+          "results": [
+            "PASS never-wet primary dry endpoint vectors=8192 graphAudioWords=1048576 maxError=0; no initialized lookup cells in eliminated stream, full original wet branch retained in independent oracle; wet histories intentionally not equivalent",
+            "PASS original P506DE primary distortion contexts=16384 audioWords=1338932 controlWords=32768 retainedHistoryWords=65536 nullWords=131072 unavailableAudioVectors=643 graphAudioWords=1048576 graphStateWords=147456 producerWords=2129888 highFractionContexts=262140 maxError=0"
+          ]
+        },
+        {
+          "name": "ti2_distortion_primary_stream-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "ti2_distortion_primary_stream-synthetic",
+          "exit": 0,
+          "results": [
+            "PASS primary sample stream1..3: vectors=3072 exactOutputWords=393216 Light cohorts unavailable=0; exact histories, explicit PART controls, copy/reset/retry and zero allocations; synthetic contract resources"
+          ]
+        },
+        {
+          "name": "ti2_distortion_primary_stream-actual",
+          "exit": 0,
+          "results": [
+            "PASS primary sample stream1..3: vectors=3072 exactOutputWords=393216 Light cohorts unavailable=0; exact histories, explicit PART controls, copy/reset/retry and zero allocations; explicit original resources"
+          ]
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-synthetic",
+          "exit": 0,
+          "results": [
+            "PASS primary runtime firstSelector=1: exact legacy Drive/Mix/PART carriers, matrix endpoints, 768 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop, reset/copy/admission and zero processing allocations; synthetic contract resources"
+          ]
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-actual",
+          "exit": 0,
+          "results": [
+            "PASS primary runtime firstSelector=1: exact legacy Drive/Mix/PART carriers, matrix endpoints, 768 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop, reset/copy/admission and zero processing allocations; explicit original resources"
+          ]
+        }
+      ]
+    },
+    "asan_runtime_v1_v2": {
+      "receipt": "light-integrated-02-asan-ubsan.json",
+      "sha256": "2f1efa613f250552a20a19964453eb0175ede75cbdd70a19858f08ba13ed22f0",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "ti2_distortion_primary_runtime-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-synthetic",
+          "exit": 0,
+          "results": [
+            "PASS primary runtime firstSelector=1: exact legacy Drive/Mix/PART carriers, matrix endpoints, 768 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop, reset/copy/admission and zero processing allocations; synthetic contract resources"
+          ]
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-v1",
+          "exit": 0,
+          "results": [
+            "PASS primary runtime firstSelector=2: exact legacy Drive/Mix/PART carriers, matrix endpoints, 512 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop, reset/copy/admission and zero processing allocations; explicit original resources"
+          ]
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-v2",
+          "exit": 0,
+          "results": [
+            "PASS primary runtime firstSelector=1: exact legacy Drive/Mix/PART carriers, matrix endpoints, 768 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop, reset/copy/admission and zero processing allocations; explicit original resources"
+          ]
+        }
+      ]
+    },
+    "asan_effects_imports": {
+      "receipt": "light-integrated-03-asan-ubsan.json",
+      "sha256": "2e533214aeaf3964b09db192136505d073c63f88ccc4176c0b4d78977fa9e522",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "effects-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "effects",
+          "exit": 0,
+          "results": [
+            "PASS: 173 native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations"
+          ]
+        },
+        {
+          "name": "virus_import-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "virus_import",
+          "exit": 0,
+          "results": [
+            "PASS: TI wave/arp/unison/sync/ring/third/sub mappings and all 256 native imports; sound parity not established"
+          ]
+        }
+      ]
+    },
+    "asan_mix": {
+      "receipt": "light-mix-04-asan-ubsan.json",
+      "sha256": "753fed3ead1842a529a75c8e304145589b1483efc5c191de821a8a70e38903d0",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "verify",
+          "exit": 0,
+          "results": [
+            "PASS 2520 fallback/supported/native/research/expanded/rate/reset/tail/allocation streams"
+          ]
+        }
+      ]
+    },
+    "mpc_light": {
+      "receipt": "light-mpc-01-ubsan.json",
+      "sha256": "31ea57cddd981c3e86e2fd01001d016bfbc6ecca2fec2e10028a5d5be638d8dd",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "mpc-common-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "mpc-common-test",
+          "exit": 0,
+          "results": [
+            "PASS MPC Light1 private resource loading,48k Engine at44.1/48/96k hosts, MIDI audibility, selector state restoration and no processing allocations"
+          ]
+        },
+        {
+          "name": "mpc-common-missing-test",
+          "exit": 0,
+          "results": [
+            "PASS MPC Light1 missing resource rejects with PATCH RESOURCE ERROR and no substitute audio at48k"
+          ]
+        },
+        {
+          "name": "mpc-light-old-primary",
+          "exit": 0,
+          "results": [
+            "PASS MPC Light1 missing resource rejects with PATCH RESOURCE ERROR and no substitute audio at48k"
+          ]
+        }
+      ]
+    },
+    "hard_preservation": {
+      "receipt": "light-hard-preservation-02.json",
+      "sha256": "6ed540247d5528e674badcf215db379e28bfa13ffb40fe2806dc9a9a07963cf4",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "-O2-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "-O2",
+          "exit": 0,
+          "results": [
+            "PASS remaining Hard4 baseline preservation: 16384 bit-exact stereo frames, four rates, Drive/HighCut automation, reset, nonfinite containment and signed zero; no TI2 fidelity claim"
+          ]
+        },
+        {
+          "name": "-O3-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "-O3",
+          "exit": 0,
+          "results": [
+            "PASS remaining Hard4 baseline preservation: 16384 bit-exact stereo frames, four rates, Drive/HighCut automation, reset, nonfinite containment and signed zero; no TI2 fidelity claim"
+          ]
+        }
+      ]
+    },
+    "corrected_cascade": {
+      "receipt": "light-integration-cascade-03.json",
+      "sha256": "949a28aa544d155fd745b10f8fdbdc544c64efa8d979a3a7193bebe60f7c370d",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "polyphony_budget-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "polyphony_budget",
+          "exit": 0,
+          "results": [
+            "PASS: six exact one-bank external Chord PCM cases, source offsets, releases and phase-order control",
+            "PASS: inverse-capacity score, note/Unison accounting and voice-steal events"
+          ]
+        },
+        {
+          "name": "static_phaser_admission-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "static_phaser_admission",
+          "exit": 0,
+          "results": [
+            "PASS: static imported phaser admission, callback, masks, zero/disabled work, reset/tail lifecycle, rates and allocation"
+          ]
+        },
+        {
+          "name": "ti2_effect_send-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "ti2_effect_send",
+          "exit": 0,
+          "results": [
+            "PASS: Send signed endpoints, continuous controls, Room and Feedback reverb Send weights, excluded modes and setup guards"
+          ]
+        },
+        {
+          "name": "ti2_envelope_engine-build",
+          "exit": 0,
+          "results": []
+        },
+        {
+          "name": "ti2_envelope_engine",
+          "exit": 0,
+          "results": [
+            "PASS: live AMP and filter stage/ramp/slope updates, terminal states, two-rate audio, matrix cadence and mode resets",
+            "PASS: audible TI2 stages, slopes, retrigger, lifecycle, preset controls, blocks, allocation and rates"
+          ]
+        }
+      ]
+    },
+    "native_full_gate": {
+      "receipt": "light-combined-full-native-03.json",
+      "sha256": "508d50308b0dda04cccbd27932b96e9f35870a7ddde4b52e6169a97092655d31",
+      "passed": true,
+      "compiler_invocations": 251,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    "sdk_actual": {
+      "receipt": "light-sdk-host-sim-01.json",
+      "sha256": "b0a135c41142b7a3405b35a268b16ff46da382b86c8855b6d650e07ce242aa2b",
+      "assessment_sha256": "5b15ab668c8b0f7765650479004d8fed39e36580eca5a392a2eca5b937284197",
+      "passed": 19,
+      "warnings": 0,
+      "failures": 0,
+      "parameters_restored": 2084,
+      "state_byte_identical": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    "v1_extractor": {
+      "receipt": "light-v1-extractor-compat-02.json",
+      "sha256": "a403516a3170870f9d04b72efb3ee7a04d225d0ceafb1d5ac0edb2ac717d91bc",
+      "byte_identical": true,
+      "scratch_removed": true
+    },
+    "hard_domain": {
+      "receipt": "hard-ordinary-aperture-01.json",
+      "sha256": "5369a5ea9f9dff5bd3474e2c6ad331d3a9ba168b3cb52c510e33b5a9ae02c049",
+      "assessment_sha256": "91210b03d36648d718c97a184d532010f826d6d5ca65b2f4ac1ffc03a9dc3732",
+      "drive_coordinates": 8388608,
+      "scale_range": [
+        64,
+        508
+      ],
+      "lookup_range": [
+        285029,
+        286045
+      ],
+      "masked_reachable_cells": 251,
+      "physical_templates": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "actual_per_preset_lookup_trace": false,
+      "scratch_removed": true
+    }
+  },
+  "retained_failures": [
+    {
+      "receipt": "light-integrated-01-asan-ubsan.json",
+      "sha256": "cfd5822289a1e67f22396ee55d5b01c6ae607b0513e5910293eb9a91db10b623",
+      "finding": "Initial resource-free44.1kHz default Light construction rejected; resolved with independently qualified never-wet native dry endpoint.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "light-integrated-02-asan-ubsan.json",
+      "sha256": "2f1efa613f250552a20a19964453eb0175ede75cbdd70a19858f08ba13ed22f0",
+      "finding": "Runtime v1/v2 passed; Effects EQ composition omitted the new native dry stage.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "light-integrated-03-asan-ubsan.json",
+      "sha256": "2e533214aeaf3964b09db192136505d073c63f88ccc4176c0b4d78977fa9e522",
+      "finding": "Effects/imports passed; Mix invocation omitted its required arguments.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "light-hard-preservation-01.json",
+      "sha256": "8ad3626a44c88e3901ed40c34377bcaa96c02716e50a573be78256c88adb25e3",
+      "finding": "Frozen header compilation lacked its relative include directory.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "light-combined-full-native-01.json",
+      "sha256": "6186e611e5cc058e496275e38c99bd45131e3a7fc0c06c5f08db4e9504f41336",
+      "finding": "Portable positive-control fixture still expected the removed Light transfer; Light rejection and remaining Hard positive control now explicit.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "light-combined-full-native-02.json",
+      "sha256": "90ef7249525474241d5f2a78b65196ba2762b867e5356c3c2e55dbe0225aadac",
+      "finding": "All canonical completion checks passed; diagnostic continuation retained worker Patch Volume deferral and isolated Phaser/send/filter-envelope fixture failures. All four focused corrections and final full gate pass.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "light-integration-cascade-01.json",
+      "sha256": "a3a05cfe244b56a2be7148916b494450dba793aeafedb5412575fa5b7b1b39cc",
+      "finding": "Initial isolated EQ, bypass and delay fixtures assumed transparent Light Mix0.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "light-integration-cascade-02.json",
+      "sha256": "c42ff6861c27bce9b5ae62015630a52a799b8c107525f85051ec740ebb34cd97",
+      "finding": "Seven corrected cases passed; remaining EQ controls fixture omitted explicit distortion bypass.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "light-sdk-host-sim-01.json",
+      "sha256": "b0a135c41142b7a3405b35a268b16ff46da382b86c8855b6d650e07ce242aa2b",
+      "finding": "All19 actual host checks passed with zero warnings/failures; a reporting-only assertion expected the word failed instead of failures. Separate assessment retains the actual complete SDK output.",
+      "scratch_removed": true
+    }
+  ],
+  "validated_runtime_snapshot_hashes_match": true,
+  "validated_native_test_snapshot_hashes_match": true,
+  "source_sha256": {
+    "include/virion/engine.hpp": "6b4c6b5e1770db123fed4f4dcff1d3c18eeae6c828a175307fe880c18e1aaa88",
+    "include/virion/ti2_distortion_primary_stream.hpp": "e24c1573d88f59641674c6617677a0549dd06f65ad17714d38e89d312473c073",
+    "include/virion/extended_effects.hpp": "98f9dd2ba475dd3db901734a7dc5ae0c10186d5d38ed86325212e13f9dc81524",
+    "include/virion/ti2_distortion_primary_resource.hpp": "139a4c471c98a72858632a6dc7484f533c947acb7f7296745407144d8ea6c7fd",
+    "include/virion/ti2_distortion.hpp": "b788378db522aefeb4640fa3d1464f7dbebda25a0a3bf5f78bea9d6bd09074d2",
+    "include/virion/ti2_distortion_primary_runtime.hpp": "145006f8f79932fe2968b6a2efc11fb596f468bcd6f620e84f34b00224168abb",
+    "include/virion/effects.hpp": "1c4e05374eb8844d0346d782a6c4003b3dbcd460e16d128943b21c9b1d6dc282",
+    "mpc/Virion/src/VoiceWorkers.hpp": "3a4917fb3befea82080339d8249f8f6fa3b0004f18abe08b2b47cd87b1ca06f6",
+    "mpc/Virion/src/Virion.cpp": "5b779e514a7dcee3d0d449d689df7a9ab68019954a7841778a1e7a6393b0d875",
+    "desktop/DesktopContent.hpp": "32e81da7cbeff7c36c65c493e96f4820db9debbb71729714acfc1d0a0cd1db07"
+  },
+  "limitations": [
+    "Hard4 retains its approximation. The full signed24/valid Drive domain reaches mutable state in the first four physical voice templates; no static table is substituted.",
+    "Complete ordinary canonical startup/program/note/cache/quality/voice/filter/FX scheduling remains open.",
+    "Original full-program-pool graph lifetime, reused-node fades and cross-family timing remain separate from this ordinary adapter.",
+    "No complete-preset/listening, VST3 bundle, ARM, physical MPC or hardware CPU qualification is claimed.",
+    "The earlier Soft/Medium SDK state-byte warning remains retained and unlocalized; this passing SDK run does not erase it.",
+    "Private firmware, resources and required regression observations remain local and ignored; completed owned workspaces are removed."
+  ]
+}

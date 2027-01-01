@@ -101,7 +101,7 @@ private:
                    filters && filters->hasAnalog && filters->hasFullVoiceSaturation &&
                    envelopes && envelopes->hasSustainSlope && envelopes->hasLfoKeyfollow &&
                    oscillators && oscillators->hasRawPitch && oscillators->hasOutputHighpass &&
-                   effects && effects->hasRoomRuntime && effects->hasRoomClock && character && commonDistortion && primaryDistortion && legacyCommonDistortion && legacyReducers && modernReducers && spiceDistortion;
+                   effects && effects->hasRoomRuntime && effects->hasRoomClock && character && commonDistortion && primaryDistortion && primaryDistortion->supports(1) && legacyCommonDistortion && legacyReducers && modernReducers && spiceDistortion;
         }
 
         bool bind(Engine& engine) const {

@@ -297,6 +297,9 @@ void testLiveFilterEngine(){
         patch.ti2FilterEnvelope=true;
         patch.ti2FilterEnvelopeControls={32,52,72,64,70};
         // Observe the filter envelope directly through the output gain.
+        // Native Light's dry quantization cannot commute through this oracle's
+        // linear envelope scaling; isolate the envelope by bypassing the insert.
+        patch.effects.distortionEnabled=false;
         if(matrix){
             patch.tiModulation.enabled=true;
             patch.tiModulation.slots[0]={24,{std::uint8_t(33+control),0,0},{7,0,0}};

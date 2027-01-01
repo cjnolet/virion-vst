@@ -78,7 +78,7 @@ def main():
     parser.add_argument('--ti2-distortion-rate',type=Path,help='private native 48 kHz modern reducer resource')
     parser.add_argument('--ti2-distortion-legacy-rate',type=Path,help='private native 48 kHz old reducer/filter resource')
     parser.add_argument('--ti2-distortion-legacy-common',type=Path,help='private native 48 kHz Digital/Rectifier resource')
-    parser.add_argument('--ti2-distortion-primary',type=Path,help='private native 48 kHz Soft/Medium resource')
+    parser.add_argument('--ti2-distortion-primary',type=Path,help='private native 48 kHz Light/Soft/Medium resource; Light needs v2')
     parser.add_argument('--ti2-distortion-common',type=Path,help='private native 48 kHz common distortion resource')
     parser.add_argument('--ti2-character',type=Path,help='private complete native TI2 Character resource')
     parser.add_argument('--ti2-phaser',type=Path,help='private extracted v2/48 kHz Phaser resource')

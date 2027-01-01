@@ -13,7 +13,9 @@ int main(int argc,char** argv) {
  try {
   if(argc!=4&&argc!=5)return 2;
   const bool primaryStream=argc==5&&std::string(argv[4])=="--primary-stream";
-  if(argc==5&&!primaryStream)return 2;
+  const bool lightGraph=argc==5&&std::string(argv[4])=="--light-graph";
+  const bool primaryDry=argc==5&&std::string(argv[4])=="--primary-dry";
+  if(argc==5&&!primaryStream&&!lightGraph&&!primaryDry)return 2;
   DefaultMemoryValidator validator;Peripherals56362 px;Peripherals56367 py;Memory memory(validator,0x100000,0x100000,0x20000);DSP dsp(memory,&px,&py);
   std::ifstream f(argv[1]);unsigned area,at,w;while(f>>std::hex>>area>>at>>w)memory.set(EMemArea(area),at,w);if(!f.eof())return 2;
   const auto put=[&](EMemArea a,unsigned p,int x){memory.set(a,p,unsigned(x)&0xffffff);};
@@ -27,7 +29,14 @@ int main(int argc,char** argv) {
   std::ifstream r(argv[2],std::ios::binary);std::vector<unsigned char> bytes((std::istreambuf_iterator<char>(r)),{});const auto resources=c::Resources::parse(bytes.data(),bytes.size());if(!resources)throw std::runtime_error("resource parse");
   std::ifstream cr(argv[3],std::ios::binary);std::vector<unsigned char> controlBytes((std::istreambuf_iterator<char>(cr)),{});const auto controlResources=c::ControlResources::parse(controlBytes.data(),controlBytes.size());if(!controlResources)throw std::runtime_error("control resource parse");
   constexpr std::array<unsigned,4> centers{{0x4555b,0x4575d,0x4595f,0x45b61}};
-  for(unsigned row=0;row<4;++row)for(unsigned i=0;i<1026;++i)if(resources->initialized[row][i])put(MemArea_X,centers[row]-512+i,resources->curve[row][i]);
+  for(unsigned row=0;row<4;++row)for(unsigned i=0;i<1026;++i)if(resources->initialized[row][i]) {
+   const auto address=centers[row]-512+i;
+   if(lightGraph||primaryDry) {
+    // Independent original fresh MMU + ordered loader only. The new native
+    // startup-owned cells must match it; never feed them back into the oracle.
+    if(get(MemArea_X,address)!=resources->curve[row][i])throw std::runtime_error("independent original loader/Light allocation differs");
+   } else put(MemArea_X,address,resources->curve[row][i]);
+  }
   std::mt19937 rng(670067);const auto word=[&](){return int(rng()&0xffffff)-8388608;};
   const auto check=[&](const char* name,int actual,int expected,unsigned test,unsigned i){if(actual==expected)return;std::cerr<<"FAIL "<<name<<" test="<<test<<" i="<<i<<" actual="<<actual<<" expected="<<expected<<'\n';throw std::runtime_error(name);};
   unsigned audio=0,control=0,histories=0,unavailable=0,nullWords=0;
@@ -54,10 +63,12 @@ int main(int argc,char** argv) {
    for(unsigned i=0;i<128;++i){check("null",get(MemArea_X,0x72000+i),source[i],test,i);++nullWords;}
   }
   unsigned graphWords=0,graphStates=0,producerWords=0,fractional=0;
-  bool complete=true;for(unsigned row=0;row<4;++row)if(!primaryStream||row==1||row==2)for(auto w:resources->initialized[row])complete=complete&&w;
+  bool complete=true;for(unsigned row=0;row<4;++row)if(primaryDry?row<3:lightGraph?row==0:(!primaryStream||row==1||row==2))for(auto w:resources->initialized[row])complete=complete&&w;
   if(complete){
    c::Graph graph;if(!graph.construct(primaryStream?2:1))return 2;
-   c::PrimaryStream stream;if(primaryStream&&!stream.construct(2))return 2;
+   c::PrimaryStream stream;if((primaryStream||lightGraph)&&!stream.construct(lightGraph?1:2))return 2;
+   c::PrimaryStream dryStream;const c::Resources unused{};
+   if(primaryDry&&!dryStream.construct(1))return 2;
    std::array<std::array<int,2>,2> trebleHistory{};
    std::array<std::array<int,4>,2> highcutHistory{};
    std::array<int,2> dryHistory{{-8388608,-8388608}},wetHistory=dryHistory;
@@ -84,13 +95,20 @@ int main(int argc,char** argv) {
      at=0x38;for(auto value:{hc->b0,hc->b1,hc->b2,hc->f1,hc->f2}){check("highcut producer",get(MemArea_Y,at),value,test,at);++at;++producerWords;}
    };
    for(unsigned test=0;test<8192;++test){
-    c::GraphVisit visit;visit.mix=test%13==0?0x7fffff:test%17==0?0:word();visit.treble=test%7<3?int(rng()&0x7fffff):0;visit.highcut=test%11<5?int(rng()&0x7fffff):0;visit.unity=0x7fffff;visit.reload=test%19==0?0:128;visit.legacySelector=primaryStream?(test%17?2+test%2:0):test%5;if(test%29==0)visit.reload=-visit.treble;if(test%31==0)visit.mix=0x7fffef;if(test%37==0)visit.mix=0x7ffff0;
+    c::GraphVisit visit;visit.mix=test%13==0?0x7fffff:test%17==0?0:word();visit.treble=test%7<3?int(rng()&0x7fffff):0;visit.highcut=test%11<5?int(rng()&0x7fffff):0;visit.unity=0x7fffff;visit.reload=test%19==0?0:128;visit.legacySelector=lightGraph?(test%17?1:0):primaryStream?(test%17?2+test%2:0):test%5;if(test%29==0)visit.reload=-visit.treble;if(test%31==0)visit.mix=0x7fffef;if(test%37==0)visit.mix=0x7ffff0;
+    if(primaryDry){visit.mix=0;visit.legacySelector=1+test%3;}
     visit.legacy={word(),int(rng()&0x7fffff)};visit.trebleCoefficients=virion::ti2::character::FirstOrderCoefficients{word(),word(),word()};visit.highcutCoefficients=virion::ti2::character::BiquadCoefficients{word(),word(),word(),word(),word()};
     visit.rate=controlResources->firstOrder.rateWords[(test/2)%2];if(test%2)produce(visit,test);
     std::array<std::array<int,64>,2> expected{};for(unsigned ch=0;ch<2;++ch)for(unsigned i=0;i<66;++i){const int value=test%23?word():0;put(MemArea_X,0x72000+ch*512+i,value);if(i<64)expected[ch][i]=value;}
     const auto input=expected;
     if(!graph.process(*resources,visit,expected))throw std::runtime_error("native graph");
-    if(primaryStream){
+    if(primaryDry){
+     auto eliminated=visit;eliminated.treble=eliminated.highcut=eliminated.reload=0;eliminated.legacySelector=0;
+     if(!dryStream.begin(unused,eliminated))throw std::runtime_error("eliminated dry begin");
+     for(unsigned i=0;i<64;++i){const auto actual=dryStream.step(unused,{input[0][i],input[1][i]});if(!actual)throw std::runtime_error("eliminated dry sample");for(unsigned ch=0;ch<2;++ch)check("eliminated dry audio",(*actual)[ch],expected[ch][i],test,i);}
+     for(unsigned ch=0;ch<2;++ch){check("eliminated dry gain",dryStream.dryHistory()[ch].previousTarget,graph.dryHistory()[ch].previousTarget,test,ch);check("eliminated wet gain",dryStream.wetHistory()[ch].previousTarget,graph.wetHistory()[ch].previousTarget,test,ch);}
+    }
+    if(primaryStream||lightGraph){
      if(!stream.begin(*resources,visit))throw std::runtime_error("primary stream begin");
      for(unsigned i=0;i<64;++i){const auto actual=stream.step(*resources,{input[0][i],input[1][i]});if(!actual)throw std::runtime_error("primary stream sample");for(unsigned ch=0;ch<2;++ch)check("primary stream audio",(*actual)[ch],expected[ch][i],test,i);}
      check("primary stream treble countdown",stream.trebleCountdown(),graph.trebleCountdown(),test,0);
@@ -135,6 +153,8 @@ int main(int argc,char** argv) {
    }
 
   }
+  if(lightGraph)std::cout<<"PASS startup-owned Light graph/stream1 vectors=8192 graphAudioWords="<<graphWords<<" graphStateWords="<<graphStates<<" maxError=0; independently initialized original memory, no native curve feedback\n";
+  if(primaryDry)std::cout<<"PASS never-wet primary dry endpoint vectors=8192 graphAudioWords="<<graphWords<<" maxError=0; no initialized lookup cells in eliminated stream, full original wet branch retained in independent oracle; wet histories intentionally not equivalent\n";
   if(primaryStream)std::cout<<"PASS scoped Soft/Medium stream2/3 vectors=8192 graphAudioWords="<<graphWords<<" graphStateWords="<<graphStates<<" maxError=0; no unavailable curve words consumed\n";
   std::cout<<"PASS original P506DE primary distortion contexts=16384 audioWords="<<audio<<" controlWords="<<control<<" retainedHistoryWords="<<histories<<" nullWords="<<nullWords<<" unavailableAudioVectors="<<unavailable<<" graphAudioWords="<<graphWords<<" graphStateWords="<<graphStates<<" producerWords="<<producerWords<<" highFractionContexts="<<fractional<<" maxError=0\n";
  }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}return 0;

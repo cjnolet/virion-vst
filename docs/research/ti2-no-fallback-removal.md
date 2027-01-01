@@ -38,8 +38,14 @@ original graph arithmetic, PART publication and64-frame controls. The legacy
 and portable2/3 substitutes are deleted.
 The [native Wave Shaper playback](ti2-native-wave-shaper-playback.md) also
 replaces6 using the existing decoded sine/Drive/gain owner and native graph
-controls. Its fitted bus/High Cut and portable transfers are deleted. Remaining
-distortion substitutes are Light1 and Hard4; wider engine gaps remain open.
+controls. Its fitted bus/High Cut and portable transfers are deleted.
+The [native Light playback](ti2-native-light-playback.md) additionally replaces1
+with the actual native startup-owned neighborhood, graph and PART controls.
+Its v2 primary resource retains v1 Soft/Medium compatibility. The original
+never-wet Mix0 endpoint is separately qualified without curve data. Hard4
+remains approximate; its valid Drive/full signed24 input domain reaches live
+physical voice-template memory, requiring the actual runtime owner rather than
+a frozen table. Wider engine gaps remain open.
 
 The [native graph construction](ti2-native-graph-construction.md),
 [copied-code FX dispatch](ti2-native-relocated-fx.md) and
