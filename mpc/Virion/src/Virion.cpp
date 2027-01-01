@@ -2099,6 +2099,7 @@ public:
         savedSharedChoiceOpen_=false;
         savedSharedChoiceOwner_=-1;
         savedSharedChoiceCursor_=0;
+        savedSharedChoiceRow_=0;
         stateRestoreThread_.store(std::this_thread::get_id(),std::memory_order_release);
         const bool restored=mpc::Plugin::internalLoadState(data,size);
         if(restored) {
@@ -2195,7 +2196,7 @@ public:
             // Matrix saves the chosen original ordinal in the field cursor.
             // Search text and the rank in its result list are temporary.
             const int cursor=matrixSearchPanel(savedSharedChoiceOwner_)?getInt(binding.cursor):savedSharedChoiceCursor_;
-            openSharedChoice(savedSharedChoiceOwner_,cursor);
+            openSharedChoice(savedSharedChoiceOwner_,cursor,savedSharedChoiceRow_);
         }
         if(restored)singleProgramLoadEvents_.fetch_add(1,std::memory_order_release);
         tiMatrixEditSequence_.fetch_add(1,std::memory_order_release);
@@ -3771,15 +3772,16 @@ private:
     static void projectTIMatrixRouteEdit(virion_ti_matrix::Address target,Read read,Write write) {
         const auto& slot=kTIMatrixSlots[target.slot];
         const auto& raw=kTIRawMatrixSlots[target.slot];
+        // The other receiver's UI mirror may still await publication.
         if(target.field==virion_ti_matrix::Field::source) {
             const auto selected=size_t(std::lround(read(slot.source.input)));
             write(raw.source,float(kTIMatrixSourceCodes[selected]));
-        } else {
+        } else if(target.field==virion_ti_matrix::Field::destination) {
             const auto leg=target.leg;
             const auto selected=size_t(std::lround(read(slot.destinations[leg].input)));
             write(raw.destinations[leg],float(kTIMatrixDestinationCodes[selected]));
-            write(raw.amounts[leg],read(slot.amounts[leg]));
-        }
+        } else if(target.field==virion_ti_matrix::Field::amount)
+            write(raw.amounts[target.leg],read(slot.amounts[target.leg]));
     }
     static_assert(kChoicePanelBindings.size()<256,"shared picker row tokens must fit in sixteen bits");
     static_assert([] {
@@ -3914,7 +3916,7 @@ private:
         }
         writeChoiceUI(kSharedChoiceOpen,sharedList);
     }
-    void openSharedChoice(int panel,int restoredCursor=-1) {
+    void openSharedChoice(int panel,int restoredCursor=-1,int restoredRow=0) {
         const auto& binding=kChoicePanelBindings[size_t(panel)];
         const bool searchable=matrixSearchPanel(panel);
         const auto address=virion_ti_matrix::addresses[size_t(binding.target)];
@@ -3940,7 +3942,7 @@ private:
         if(searchable) {
             closeSoftDestinationPicker();
             matrixChoiceSearch_.open(param(binding.cursor).choices,
-                                     restoredCursor>=0?restoredCursor:choiceCursorForTarget(binding));
+                                     restoredCursor>=0?restoredCursor:choiceCursorForTarget(binding),restoredRow);
             for(auto& delivered:matrixSearchRowsDelivered_)delivered.store(0,std::memory_order_release);
             writeChoiceUI(kSharedChoiceTitle,float(kChoicePanelStableTitles[size_t(panel)]));
             publishDestinationSearchText({},address.field==virion_ti_matrix::Field::source);
@@ -3970,6 +3972,7 @@ private:
                 if(index==kSharedChoiceOpen)savedSharedChoiceOpen_=plain>=.5f;
                 else if(index==kSharedChoiceTitle)savedSharedChoiceOwner_=sharedChoicePanelForTitle(plain);
                 else if(index==kSharedChoiceCursor)savedSharedChoiceCursor_=int(plain);
+                else if(index==kSharedChoicePage)savedSharedChoiceRow_=int(plain);
             }
             if(hostProxyEcho(index) || choiceRestoreInProgress() || owner<0 || !std::isfinite(plain)) {
                 values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),
@@ -7613,7 +7616,7 @@ private:
     std::atomic<bool> tiMatrixReadbacksDirty_{false};
     std::atomic<std::thread::id> stateRestoreThread_{};
     bool savedSharedChoiceOpen_=false;
-    int savedSharedChoiceOwner_=-1,savedSharedChoiceCursor_=0;
+    int savedSharedChoiceOwner_=-1,savedSharedChoiceCursor_=0,savedSharedChoiceRow_=0;
     const bool nativeTabs_;
     const bool automaticGraphs_;
     std::thread visualThread_;

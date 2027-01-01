@@ -102,3 +102,21 @@ comparisons and production processing did not change. The failure, diagnostic
 and exact reconstruction patches remain private. Thirty-eight superseded
 program-note/queue prototype files were removed after maintained promotion,
 with hashes and a reconstruction patch; active jobs use maintained code.
+
+The [post-main integration receipt](../validation/ti2-native-note-queue-main-merge.json)
+records 320 native build/test targets and refreshed optimized/sanitized original
+MIDI/program and retained-parent comparisons after the native-coordinate merge.
+The SDK exposed a shared-picker viewport recall defect: the selected ordinal
+survived, but reconstruction moved its highlight to the bottom row. Restoration
+now retains the saved visible row. The original seed1234 host check restores all
+2,094 parameters and re-saves an identical 84,321-byte chunk.
+
+Additional profile-correct wrapper checks exposed a separate matrix edit defect:
+amount edits copied a deferred destination mirror and could replace the current
+route with Off; destination edits also copied the amount mirror. Each edit now
+updates its own raw field. Both stale-field directions, all seven viewport row
+positions, legacy popup concurrency and the existing TI-only playback assertion
+pass under production optimization. The receipt retains the original failures
+and the initial invalid compact/legacy fixture assignment. The SDK result above
+precedes the independent-field correction; final combined qualification remains
+separate from this focused checkpoint.
