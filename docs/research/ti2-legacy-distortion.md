@@ -1,5 +1,14 @@
 # TI2 legacy distortion
 
+This is a historical report for the approximate implementation measured below.
+Digital5/Rectifier7 and ordinary selectors8–25 have since been replaced by native
+[Digital/Rectifier](ti2-native-digital-rectifier-playback.md),
+[old reducer/filter](ti2-native-legacy-reducer-playback.md),
+[common](ti2-native-common-distortion-playback.md),
+[modern reducer](ti2-native-modern-reducer-playback.md) and
+[spice](ti2-native-spice-distortion-playback.md) playback. Its fitted curves,
+scales and measurements are not qualification of those replacements.
+
 The TI import path now models Light, Soft, Medium, Hard, Digital, Rectifier,
 Old Bit Reducer, Old Rate Reducer, Low Pass, High Pass and Wide. These selectors
 cover 99 of the 145 EDM programs with active authored distortion. The models

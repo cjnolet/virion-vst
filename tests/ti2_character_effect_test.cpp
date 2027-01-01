@@ -1,4 +1,5 @@
 #include "ti2_character_effect_fixture.hpp"
+#include "ti2_distortion_spice_fixture.hpp"
 #include "virion/effects.hpp"
 #include "virion/engine.hpp"
 #include "allocation_probe.hpp"
@@ -88,6 +89,7 @@ int main(int argc,char** argv) {
     for(unsigned selector:{1u,2u,4u,5u,6u,7u,8u})for(bool reverb:{false,true}) {
         auto wet=std::make_unique<virion::Effects>();auto before=std::make_unique<virion::Effects>();
         wet->prepare(48000.);before->prepare(48000.);assert(wet->setTI2CharacterResource(resource));
+        const auto spice=distortion_native_fixture::spiceTables();assert(wet->setTI2SpiceDistortionTables(&spice)&&before->setTI2SpiceDistortionTables(&spice));
         c::Effect reference;assert(reference.setResource(resource));reference.prepare(48000.);
         virion::EffectsSettings s;s.characterType=selector;s.characterAmount=.6;
         s.characterTuneHz=237.;s.chorusMix=.3;s.delayMix=.25;s.delaySeconds=.002;

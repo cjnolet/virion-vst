@@ -1,0 +1,638 @@
+{
+  "schema": "virion-ti2-native-wave-shaper-playback-v1",
+  "base_commit": "8a99fb9",
+  "dsp_lab_commit": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "ordinary_selectors_replaced": [
+    6
+  ],
+  "remaining_distortion_substitutes": [
+    1,
+    4
+  ],
+  "engine_fallback_removal_complete": false,
+  "policy": {
+    "engine_rate": 48000,
+    "vector_frames": 64,
+    "sine_cells": 129,
+    "resource_owner": "Existing decoded FilterTables sine/Drive/gain plus primary graph coefficient controls; no broad wave-RAM certification",
+    "added_buffering_frames": 0,
+    "added_latency_frames": 0,
+    "processing_allocations": 0,
+    "fitted_gain": false,
+    "fitted_delay": false
+  },
+  "source_sha256": {
+    "Makefile": "df0e97b2266874ab3c058cbb2e87d03b73d4f3cc902a95357b7eee79adc71694",
+    "comparison/reference/distortion_common_word_check.cpp": "4c5b1dc6d95b69786b3e0e504f30379af0bf8a86254c62e4648d11ce07e5f54c",
+    "include/virion/effects.hpp": "48f1dadbd82a19997100f4137eb0a91a5fcaef5288a6e26a2b41f18e821b1ced",
+    "include/virion/engine.hpp": "0cecce8dc45037a2f17cbc1c2b208c74124eb62ed3315b275cfb370dcc7e9bc4",
+    "include/virion/extended_effects.hpp": "4422c0aaf32323370b0328ae6cf9c1ee496b8cc37423ab42b185fe882d1c60d9",
+    "include/virion/ti2_distortion.hpp": "0238abdb22ba847bca98b0b50f9420b88281a4e759f85974a1c1d5f38dfb2936",
+    "include/virion/ti2_distortion_legacy_common_stream.hpp": "cb7ca5058309c644fda30f8a7eac84974eb782a7e554d1c615cd7cb7ce0cfd88",
+    "include/virion/ti2_distortion_wave_resource.hpp": "b61caedaa35f1ee073991ff16af7660c79435064867ca059e824aeb1723510fe",
+    "include/virion/ti2_distortion_wave_runtime.hpp": "fb00836b14b2a41d1e2f146b3b42813d3fe0047f3b9e19d2193067e832146a06",
+    "include/virion/virus_import.hpp": "af19f0dcb148047d73cd3e707367d1c3a48fecaa03d935e55d49089ba6f57e44",
+    "mpc/Virion/src/Virion.cpp": "5b779e514a7dcee3d0d449d689df7a9ab68019954a7841778a1e7a6393b0d875",
+    "research/check_distortion_common_word.py": "39a0de389f1ce577ec2afc697649c141cca55191e523ed9bf2a4612284686ae9",
+    "research/check_remaining_distortion.cpp": "022294ecbcc6bb7f3c4f5fcd6eee1b1ef4373afb6d99399d43714d405e6fe422",
+    "research/qualify_distortion_wave_resource.py": "c6181c02f213cbf14e65ba592d3756a8a2718a9e573d7186742afa489245e0a1",
+    "tests/effects_test.cpp": "16e2a4c363b8c8fa8e1a536710a0cf99925ce5a96bb0e6a652375cf6b192c9b0",
+    "tests/mpc_common_distortion_test.cpp": "68c614677afadd0f358b521449ee49108651543cbc514d77783f5490b5ed50be",
+    "tests/ti2_distortion_wave_fixture.hpp": "f3ce83de60c5592ac3aef2de2d79f693872291c69a5fa1d977ab56ae1afd7601",
+    "tests/ti2_distortion_wave_runtime_test.cpp": "c847872c37334ab7821a87a7e712217f9a6f4fb5d7620974adbd8026cefcfae8",
+    "tests/ti2_distortion_wave_stream_test.cpp": "9565d8504d6133cf9ca8529ed2f275af93d9ebd4e07e4aaa87166bc6e001df3f",
+    "tests/ti2_effect_wave_shaper_test.cpp": "bf7b5e864dfa57740a96894087b9cf86f2fe7c0f24a7fb7de3e50802e678bcb6",
+    "tests/ti2_fallback_mix_consumer_test.cpp": "49d74c67e525070d57e185cd1f41f84e14cc183fed724d9d56c25bb6358d4146",
+    "tests/virus_import_test.cpp": "c0ac137234ad8975f01282c7d316059194aba7ad282cce2ea8d969d06be624a4"
+  },
+  "qualification": [
+    {
+      "receipt": "wave-playback-final-01-o2",
+      "receipt_sha256": "924a90d3c6bec58017f00fa8a3d5fdbd199640a8e87f67934890f35ab0fdc23d",
+      "scope": "Wave6 exact original graph/sample stream and decoded-atlas Effects/Engine runtime; full-preset parity not claimed",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "original-test",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS scoped Wave Shaper6 stream vectors=8192 maxError=0; only the129-word supplied sine-atlas epoch consumed\nPASS common continuous graph audioWords=1048576 stateWords=180224 producerWords=32768 maxError=0\nPASS additional common selectors12\u201317 contexts=32768 controlWords=65536 audioWords=2097152 maxError=0\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "5ea0bbd85c687681e5374a26023de4f1b24d27a7068efe37fea39b5c41a932f3",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "ti2_distortion_wave_stream-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_wave_stream-test",
+          "exit": 0,
+          "stdout": "PASS Wave Shaper sample stream6:2048 retained vectors,262144 exact output words and histories, explicit PART controls, copy/reset/retry and zero allocations; explicit original resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_wave_runtime-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_wave_runtime-test",
+          "exit": 0,
+          "stdout": "PASS Wave Shaper runtime6: all128 controls/matrix endpoints,256 retained vectors, mid-vector edits, Effects/Engine/Desktop,copy/admission and zero processing allocations; existing decoded original resource owners\n",
+          "stderr": ""
+        }
+      ],
+      "binary_sha256": "f3d740f9698bb7027e344691d55e98199da20c8aa84dd4169a7740f25503af08",
+      "reference_backend": "matching_FORCE_INTERPRETER",
+      "reference_cache_sha256": "a279305f387fd7d8d4f9b6a85ddeed7efb646e8206a53427a089cec8b780ca2d",
+      "cohort": "scoped-wave6-decoded-atlas-v1",
+      "cohort_policy": {
+        "seed": 700070,
+        "frames": 64,
+        "selectors": [
+          6
+        ],
+        "retained_vectors_per_selector": 8192,
+        "exact_words": true,
+        "fitted_gain": false,
+        "fitted_delay": false,
+        "broad_rng_unchanged": false,
+        "mutable_wave_required": false
+      },
+      "common_recipe": {
+        "selectors": [
+          5,
+          6,
+          7,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "common_body": 355200,
+        "wave_aperture": [
+          262210,
+          262467
+        ],
+        "folding_aperture": [
+          376660,
+          377177
+        ],
+        "wave_scope": "129 reachable cells of the existing decoded FilterTables sine-atlas epoch; no wider wave-memory certification",
+        "static_scope": "Firmware folding and rectifier tables; actual live observations checked separately",
+        "context_sha256": "0a849cd2634750e4ae4b6fbc15a47c9dddaaf26e9c3ebe2b0a7bc89df3ee3515",
+        "filter_owner_sha256": "d4cb94c7b97b1733798b8b44091b6e795ac453714e68085693275a2baad068bc",
+        "live_cases": 18,
+        "cores": 2
+      },
+      "wave_sources_sha256": {
+        "include/virion/ti2_distortion_wave_runtime.hpp": "fb00836b14b2a41d1e2f146b3b42813d3fe0047f3b9e19d2193067e832146a06",
+        "include/virion/ti2_distortion_wave_resource.hpp": "b61caedaa35f1ee073991ff16af7660c79435064867ca059e824aeb1723510fe",
+        "include/virion/ti2_distortion_legacy_common_stream.hpp": "cb7ca5058309c644fda30f8a7eac84974eb782a7e554d1c615cd7cb7ce0cfd88",
+        "research/qualify_distortion_wave_resource.py": "c6181c02f213cbf14e65ba592d3756a8a2718a9e573d7186742afa489245e0a1"
+      }
+    },
+    {
+      "receipt": "wave-playback-final-01-ubsan",
+      "receipt_sha256": "3f0bff02fbb223321bce118087ac666855ff02cd599e3fdbde43b900c8fde103",
+      "scope": "Wave6 exact original graph/sample stream and decoded-atlas Effects/Engine runtime; full-preset parity not claimed",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "original-test",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS scoped Wave Shaper6 stream vectors=8192 maxError=0; only the129-word supplied sine-atlas epoch consumed\nPASS common continuous graph audioWords=1048576 stateWords=180224 producerWords=32768 maxError=0\nPASS additional common selectors12\u201317 contexts=32768 controlWords=65536 audioWords=2097152 maxError=0\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "5ea0bbd85c687681e5374a26023de4f1b24d27a7068efe37fea39b5c41a932f3",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "ti2_distortion_wave_stream-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_wave_stream-test",
+          "exit": 0,
+          "stdout": "PASS Wave Shaper sample stream6:2048 retained vectors,262144 exact output words and histories, explicit PART controls, copy/reset/retry and zero allocations; explicit original resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_wave_runtime-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_wave_runtime-test",
+          "exit": 0,
+          "stdout": "PASS Wave Shaper runtime6: all128 controls/matrix endpoints,256 retained vectors, mid-vector edits, Effects/Engine/Desktop,copy/admission and zero processing allocations; existing decoded original resource owners\n",
+          "stderr": ""
+        }
+      ],
+      "binary_sha256": "99d2792e4b3d1a1ade9436a4159e5b71ef038e7131e3a551bc7c38137c4b2acf",
+      "reference_backend": "matching_FORCE_INTERPRETER",
+      "reference_cache_sha256": "a279305f387fd7d8d4f9b6a85ddeed7efb646e8206a53427a089cec8b780ca2d",
+      "cohort": "scoped-wave6-decoded-atlas-v1",
+      "cohort_policy": {
+        "seed": 700070,
+        "frames": 64,
+        "selectors": [
+          6
+        ],
+        "retained_vectors_per_selector": 8192,
+        "exact_words": true,
+        "fitted_gain": false,
+        "fitted_delay": false,
+        "broad_rng_unchanged": false,
+        "mutable_wave_required": false
+      },
+      "common_recipe": {
+        "selectors": [
+          5,
+          6,
+          7,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "common_body": 355200,
+        "wave_aperture": [
+          262210,
+          262467
+        ],
+        "folding_aperture": [
+          376660,
+          377177
+        ],
+        "wave_scope": "129 reachable cells of the existing decoded FilterTables sine-atlas epoch; no wider wave-memory certification",
+        "static_scope": "Firmware folding and rectifier tables; actual live observations checked separately",
+        "context_sha256": "0a849cd2634750e4ae4b6fbc15a47c9dddaaf26e9c3ebe2b0a7bc89df3ee3515",
+        "filter_owner_sha256": "d4cb94c7b97b1733798b8b44091b6e795ac453714e68085693275a2baad068bc",
+        "live_cases": 18,
+        "cores": 2
+      },
+      "wave_sources_sha256": {
+        "include/virion/ti2_distortion_wave_runtime.hpp": "fb00836b14b2a41d1e2f146b3b42813d3fe0047f3b9e19d2193067e832146a06",
+        "include/virion/ti2_distortion_wave_resource.hpp": "b61caedaa35f1ee073991ff16af7660c79435064867ca059e824aeb1723510fe",
+        "include/virion/ti2_distortion_legacy_common_stream.hpp": "cb7ca5058309c644fda30f8a7eac84974eb782a7e554d1c615cd7cb7ce0cfd88",
+        "research/qualify_distortion_wave_resource.py": "c6181c02f213cbf14e65ba592d3756a8a2718a9e573d7186742afa489245e0a1"
+      }
+    },
+    {
+      "receipt": "wave-integrated-02-asan-ubsan",
+      "receipt_sha256": "d99915b4c8b4d6389947d62a230684fe7013467a28bf2e8d306148e31a303b0b",
+      "scope": "Native Wave6 integrated Effects/Engine/Desktop, synthetic and actual decoded owner; existing5/7 and broad effect/import/mix contracts; no full-preset parity claim",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "ti2_distortion_wave_runtime-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_wave_runtime-synthetic",
+          "exit": 0,
+          "stdout": "PASS Wave Shaper runtime6: all128 controls/matrix endpoints,256 retained vectors, mid-vector edits, Effects/Engine/Desktop,copy/admission and zero processing allocations; synthetic contract resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_wave_runtime-actual",
+          "exit": 0,
+          "stdout": "PASS Wave Shaper runtime6: all128 controls/matrix endpoints,256 retained vectors, mid-vector edits, Effects/Engine/Desktop,copy/admission and zero processing allocations; existing decoded original resource owners\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_effect_wave_shaper-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_effect_wave_shaper-test",
+          "exit": 0,
+          "stdout": "PASS: native TI2 Wave Shaper transfer, original High Cut histories/reset, EQ order, resource/rate/profile guards and deleted legacy transfer\n",
+          "stderr": ""
+        },
+        {
+          "name": "effects-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "effects-test",
+          "exit": 0,
+          "stdout": "PASS: 173 native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations\n",
+          "stderr": ""
+        }
+      ],
+      "note": "Only the passing integrated runtime, High Cut/EQ and173-effect prefix is qualified here; failed imported-bank admission is retained below and replaced by a fresh focused pass."
+    },
+    {
+      "receipt": "wave-import-mix-regression-01-asan-ubsan",
+      "receipt_sha256": "a80255b7e7c80eb34f1082a52ec81ada1fbe303ab846f431c1031921f9c196d8",
+      "scope": "Wave6 all256 imports and2520 Mix streams plus unchanged5/7 sample regression; retains admission assertions",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "virus_import-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "virus_import-test",
+          "exit": 0,
+          "stdout": "PASS: TI wave/arp/unison/sync/ring/third/sub mappings and all 256 native imports; sound parity not established\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_fallback_mix_consumer-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_fallback_mix_consumer-test",
+          "exit": 0,
+          "stdout": "PASS 2520 fallback/supported/native/research/expanded/rate/reset/tail/allocation streams\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_legacy_common_stream-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_legacy_common_stream-test",
+          "exit": 0,
+          "stdout": "PASS Digital/Rectifier sample stream5/7:2048 retained vectors,262144 exact output words and histories, explicit PART controls, copy/reset/retry and zero allocations; synthetic contract resources\n",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "receipt": "wave-mpc-native-01-o2",
+      "receipt_sha256": "aa535421a628a0491359c7f2168ce429803ffe1a14444712981bae0136847caa",
+      "scope": "Actual MPC class-wrapper Wave6 with existing primary-controls/filter-atlas resource owners, rate/MIDI/state/allocation cohort; original reference not run",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "mpc-common-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "mpc-common-test",
+          "exit": 0,
+          "stdout": "PASS MPC Wave Shaper6 private resource loading,48k Engine at44.1/48/96k hosts, MIDI audibility, selector state restoration and no processing allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "mpc-common-missing-test",
+          "exit": 0,
+          "stdout": "PASS MPC Wave Shaper6 missing resource rejects with PATCH RESOURCE ERROR and no substitute audio at48k\n",
+          "stderr": ""
+        },
+        {
+          "name": "mpc-wave-missing-atlas",
+          "exit": 0,
+          "stdout": "PASS MPC Wave Shaper6 missing resource rejects with PATCH RESOURCE ERROR and no substitute audio at48k\n",
+          "stderr": ""
+        },
+        {
+          "name": "mpc-wave-missing-controls",
+          "exit": 0,
+          "stdout": "PASS MPC Wave Shaper6 missing resource rejects with PATCH RESOURCE ERROR and no substitute audio at48k\n",
+          "stderr": ""
+        }
+      ],
+      "mpc_binary_sha256": "8170a5ff0e5f612708820db344472676bfd676f18d827fa18a939876e65e1486",
+      "reference_backend": "not_run",
+      "reference_cache_sha256": "a279305f387fd7d8d4f9b6a85ddeed7efb646e8206a53427a089cec8b780ca2d",
+      "cohort": "mpc-wave6-playback-native-v1",
+      "cohort_policy": {
+        "native_only": true,
+        "original_vectors_run": 0,
+        "selectors": [
+          6
+        ]
+      },
+      "mpc_policy": {
+        "host_rates": [
+          44100,
+          48000,
+          96000
+        ],
+        "missing_resource_host_rates": [
+          48000
+        ],
+        "isolated_missing_resource_host_rate": 48000,
+        "block": 128,
+        "retained_blocks": 24,
+        "selectors": [
+          6
+        ],
+        "note": 60,
+        "velocity": 100,
+        "no_gain_or_delay_fit": true
+      },
+      "common_recipe": {
+        "selectors": [
+          5,
+          6,
+          7,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "common_body": 355200,
+        "wave_aperture": [
+          262210,
+          262467
+        ],
+        "folding_aperture": [
+          376660,
+          377177
+        ],
+        "wave_scope": "Unavailable without actual memory epoch",
+        "static_scope": "Firmware folding and rectifier tables; actual live observations checked separately"
+      },
+      "wave_filter_owner_sha256": "d4cb94c7b97b1733798b8b44091b6e795ac453714e68085693275a2baad068bc"
+    },
+    {
+      "receipt": "wave-remaining-legacy-preservation-01",
+      "receipt_sha256": "5940e36b3feed10b2ab8a7feb13419f5eaf3730347fd1a6b66b712cf006e8a76",
+      "scope": "Preserve remaining approximate Light1/Hard4 DSP exactly while removing Wave6; no TI2 fidelity claim",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "-O2-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "-O2-test",
+          "exit": 0,
+          "stdout": "PASS remaining Light1/Hard4 baseline preservation: 32768 bit-exact stereo frames, four rates, Drive/HighCut automation, reset, nonfinite containment and signed zero; no TI2 fidelity claim\n",
+          "stderr": ""
+        },
+        {
+          "name": "-O3-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "-O3-test",
+          "exit": 0,
+          "stdout": "PASS remaining Light1/Hard4 baseline preservation: 32768 bit-exact stereo frames, four rates, Drive/HighCut automation, reset, nonfinite containment and signed zero; no TI2 fidelity claim\n",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "receipt": "wave-combined-full-native-01",
+      "receipt_sha256": "946bc603ea36e34a86838d8575a5e1168261305c819f5ce9698ddd227182f6b8",
+      "scope": "Fresh full all/test gate including native Wave6 and existing2/3/5/7/8..25; no complete-engine TI2 parity claim",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "make-all-test",
+          "exit": 0,
+          "stdout_tail": "00,\"resources\":false,\"mode\":22,\"edits\":true,\"peak\":0.00037113606077471978,\"early_tail\":0.00037113606077471978,\"last_tail\":9.7033161761432877e-13,\"reset_null\":true,\"pass\":true}\n{\"legacy_bridge\":true,\"rate\":48000,\"resources\":false,\"peak\":0.00037113606077471913,\"early_tail\":0.00037113606077471913,\"last_tail\":2.8319687898833846e-12,\"pass\":true}\n./build/unison-efficiency-test\nPASS: unison filter/wave rounding, word bridge, bounded sampling, histories and prepared controls\n./build/unison-audio-sharing-test\nPASS: 96 Unison Classic audio, held edits, modulation, sync/FM, partitions, retirement and no-allocation cases\n./build/cpu-spike-efficiency-test\nPASS: cross-call Unison, modulation, analog injection and effect setup contracts\n./build/ti2-effect-send-test\nPASS: Send signed endpoints, continuous controls, Room and Feedback reverb Send weights, excluded modes and setup guards\n./build/ti2-classic-test\nPASS: native classic reset, fractional control ramp, output compensation and continuation\n./build/ti2-oscillator-engine-test\nPASS: native decoded-wave/HyperSaw audio, ownership, blocks, allocations, import, presets and rate guards\n./build/ti2-filter-test\nPASS: recovered filter impulse, engine audio, resources, metadata, blocks, allocation and rates\n./build/ti2-envelope-engine-test\nPASS: live AMP and filter stage/ramp/slope updates, terminal states, two-rate audio, matrix cadence and mode resets\nPASS: audible TI2 stages, slopes, retrigger, lifecycle, preset controls, blocks, allocation and rates\n./build/ti2-kernel-test\nPASS: recovered kernel ties, saturation, histories, fractional state and target advancement; controlled DSP modes only\n./build/ti2-envelope-tables-test\nPASS: private envelope resource parsing, integer interpolation and signed conversion ordering\n./build/wavetable-test\nPASS: 100-slot resources, frame/mip interpolation, harmonic limits, atomic parsing and zero-allocation native rendering\n./build/arpeggiator-test\nPASS: arp modes, user patterns/rests, hold, octaves, swing, velocity, 18 clocks, resource checks, native voices and live matrix timing\n./build/virus-bank-test\nPASS: all 256 factory presets, MIDI running status/split SysEx, both checksums and atomic malformed-input rejection\n./build/oscillator-stack-test\nPASS: section mixer volume, oscillator 3, transpose, ring/FM sidebands, sync, stereo unison, full polyphony and legacy presets\n./build/triangle-test\nPASS: triangle tuning/harmonics, DC, high frequencies and preset storage\n./build/key-mode-test\nPASS: key modes, legato, glide, pitch bend, shared bank history, stack, sustain, presets, import, allocation\n./build/engine-test\nPASS: tuning, envelopes, sustain, voices, blocks, filter, rates, invalid inputs\n./build/features-test\nPASS: filter modes, modulation, events, stereo effects, tails, realtime allocation, rates\n./build/preset-test\nPASS: native preset round-trips, versions, malformed input, atomic load\n./build/sysex-test\nPASS: Virus checksums, exact round trips, banks, MIDI, corruption, conversion, rendering\n./build/virus-import-test\nPASS: TI wave/arp/unison/sync/ring/third/sub mappings and all 256 native imports; sound parity not established\n\"<repo>/private/voice-controls/environment-6250403/bin/python\" tests/cli_test.py\nAnalog Boost full-chain profile diagnostic: dry_equal=False\nPASS: sparse native CLI presets, SysEx/MIDI lossless extraction, conversion/render equivalence, output guards\n\"<repo>/private/voice-controls/environment-6250403/bin/python\" tests/effect_extraction_test.py\n",
+          "stderr": "cases=12 failures=0\n....\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nOK\n",
+          "seconds": 585.0087326249923,
+          "compiler_invocations": 251,
+          "log_sha256": "5f2db88908df103437f4068f7a78671de18c764abc1fb46870b42e96639267d3"
+        }
+      ]
+    },
+    {
+      "receipt": "wave-sdk-host-sim-01",
+      "receipt_sha256": "8690d00781bf36f7f45cfdf8ca4bb2e15bf048d4535db290f223ce30648bf129",
+      "scope": "Fresh native SDK/compact ABI/state smoke for Wave6 and prior native distortion families; selected-mode audio qualified separately; no ARM/device/CPU claim",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "fields-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 1.9538527500117198
+        },
+        {
+          "name": "fields-dump",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 0.2629379580030218
+        },
+        {
+          "name": "catalog-dump",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 0.013699333998374641
+        },
+        {
+          "name": "configure",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 0.951287499978207
+        },
+        {
+          "name": "preview-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 102.4538919160259
+        },
+        {
+          "name": "preview-values",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 2.5879491670057178
+        },
+        {
+          "name": "native-skin",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 12.502947708999272
+        },
+        {
+          "name": "compact-profile",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 1.0508895000093617
+        },
+        {
+          "name": "sdk-native-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 111.2453798330389
+        },
+        {
+          "name": "host-sim-test",
+          "exit": 0,
+          "stdout": "PASS  load: library opened and VSTPluginMain found\nPASS  AEffect: magic 'VstP', resvd2 == 0, object != NULL\nPASS  MPC load sequence: \"Virion\" by \"FreqHeads\", instrument, 256 program(s), first program \"Acid / 303Friends\"\nPASS  prepare: speaker arrangement, sample rate 44100, block size 128, resume, parameter-0 toggle quirk, start\nPASS  instrument produced sound in response to MIDI notes\nPASS  main pass: no NaN/Inf in the output\nPASS  block size 32 (told 128): 690 blocks ok, peak -21.27 dBFS\nPASS  block size 512 (told 512): 44 blocks ok, peak -21.26 dBFS\nPASS  parameter sweep: 200 random setParameter calls round-trip through getParameter (some values quantised by the plugin, text unchanged - fine)\nPASS  parameter sweep: audio stayed finite while parameters changed\nINFO  state chunk is 84972 bytes\nPASS  state round-trip: all 2084 parameters restored from the chunk (discrete values quantised, text identical)\nPASS  state round-trip: re-saved chunk is byte-identical\nPASS  effSetChunk tolerated invalid data without crashing (returned 0)\nPASS  instrument went quiet after all-notes-off (peak -200.0 dBFS in the last 100 ms)\nPASS  no NaN/Inf anywhere in the main pass\nPASS  no clipping in the main pass (peak -20.97 dBFS)\nPASS  no denormals in the main pass\nPASS  timing: average 5.14% CPU per block\nPASS  effStopProcess, effMainsChanged(0), effClose\nResult: PASS  (19 passed, 0 warnings, 0 failures)",
+          "stderr": "",
+          "seconds": 1.0092902079923078
+        },
+        {
+          "name": "virion-state-probe-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 3.2426719589857385
+        },
+        {
+          "name": "virion-state-probe-1",
+          "exit": 0,
+          "stdout": "PASS  load: library opened and VSTPluginMain found\nPASS  AEffect: magic 'VstP', resvd2 == 0, object != NULL\nPASS  MPC load sequence: \"Virion\" by \"FreqHeads\", instrument, 256 program(s), first program \"Acid / 303Friends\"\nPASS  prepare: speaker arrangement, sample rate 44100, block size 128, resume, parameter-0 toggle quirk, start\nPASS  instrument produced sound in response to MIDI notes\nPASS  main pass: no NaN/Inf in the output\nPASS  block size 32 (told 128): 690 blocks ok, peak -21.27 dBFS\nPASS  block size 512 (told 512): 44 blocks ok, peak -21.26 dBFS\nPASS  parameter sweep: 200 random setParameter calls round-trip through getParameter (some values quantised by the plugin, text unchanged - fine)\nPASS  parameter sweep: audio stayed finite while parameters changed\nINFO  state chunk is 84972 bytes\nPASS  state round-trip: all 2084 parameters restored from the chunk (discrete values quantised, text identical)\nVIRION_STATE_EXTRA 0 byteEqual=1\nPASS  state round-trip: re-saved chunk is byte-identical\nPASS  effSetChunk tolerated invalid data without crashing (returned 0)\nPASS  instrument went quiet after all-notes-off (peak -200.0 dBFS in the last 100 ms)\nPASS  no NaN/Inf anywhere in the main pass\nPASS  no clipping in the main pass (peak -20.97 dBFS)\nPASS  no denormals in the main pass\nPASS  timing: average 4.08% CPU per block\nPASS  effStopProcess, effMainsChanged(0), effClose\nResult: PASS  (19 passed, 0 warnings, 0 failures)",
+          "stderr": "",
+          "seconds": 1.3396232500090264
+        },
+        {
+          "name": "virion-state-probe-2",
+          "exit": 0,
+          "stdout": "PASS  load: library opened and VSTPluginMain found\nPASS  AEffect: magic 'VstP', resvd2 == 0, object != NULL\nPASS  MPC load sequence: \"Virion\" by \"FreqHeads\", instrument, 256 program(s), first program \"Acid / 303Friends\"\nPASS  prepare: speaker arrangement, sample rate 44100, block size 128, resume, parameter-0 toggle quirk, start\nPASS  instrument produced sound in response to MIDI notes\nPASS  main pass: no NaN/Inf in the output\nPASS  block size 32 (told 128): 690 blocks ok, peak -21.27 dBFS\nPASS  block size 512 (told 512): 44 blocks ok, peak -21.26 dBFS\nPASS  parameter sweep: 200 random setParameter calls round-trip through getParameter (some values quantised by the plugin, text unchanged - fine)\nPASS  parameter sweep: audio stayed finite while parameters changed\nINFO  state chunk is 84972 bytes\nPASS  state round-trip: all 2084 parameters restored from the chunk (discrete values quantised, text identical)\nVIRION_STATE_EXTRA 0 byteEqual=1\nPASS  state round-trip: re-saved chunk is byte-identical\nPASS  effSetChunk tolerated invalid data without crashing (returned 0)\nPASS  instrument went quiet after all-notes-off (peak -200.0 dBFS in the last 100 ms)\nPASS  no NaN/Inf anywhere in the main pass\nPASS  no clipping in the main pass (peak -20.97 dBFS)\nPASS  no denormals in the main pass\nPASS  timing: average 3.55% CPU per block\nPASS  effStopProcess, effMainsChanged(0), effClose\nResult: PASS  (19 passed, 0 warnings, 0 failures)",
+          "stderr": "",
+          "seconds": 1.05662183300592
+        },
+        {
+          "name": "virion-state-probe-3",
+          "exit": 0,
+          "stdout": "PASS  load: library opened and VSTPluginMain found\nPASS  AEffect: magic 'VstP', resvd2 == 0, object != NULL\nPASS  MPC load sequence: \"Virion\" by \"FreqHeads\", instrument, 256 program(s), first program \"Acid / 303Friends\"\nPASS  prepare: speaker arrangement, sample rate 44100, block size 128, resume, parameter-0 toggle quirk, start\nPASS  instrument produced sound in response to MIDI notes\nPASS  main pass: no NaN/Inf in the output\nPASS  block size 32 (told 128): 690 blocks ok, peak -21.27 dBFS\nPASS  block size 512 (told 512): 44 blocks ok, peak -21.26 dBFS\nPASS  parameter sweep: 200 random setParameter calls round-trip through getParameter (some values quantised by the plugin, text unchanged - fine)\nPASS  parameter sweep: audio stayed finite while parameters changed\nINFO  state chunk is 84972 bytes\nPASS  state round-trip: all 2084 parameters restored from the chunk (discrete values quantised, text identical)\nVIRION_STATE_EXTRA 0 byteEqual=1\nPASS  state round-trip: re-saved chunk is byte-identical\nPASS  effSetChunk tolerated invalid data without crashing (returned 0)\nPASS  instrument went quiet after all-notes-off (peak -200.0 dBFS in the last 100 ms)\nPASS  no NaN/Inf anywhere in the main pass\nPASS  no clipping in the main pass (peak -20.97 dBFS)\nPASS  no denormals in the main pass\nPASS  timing: average 4.09% CPU per block\nPASS  effStopProcess, effMainsChanged(0), effClose\nResult: PASS  (19 passed, 0 warnings, 0 failures)",
+          "stderr": "",
+          "seconds": 0.979956666007638
+        },
+        {
+          "name": "virion-state-probe-4",
+          "exit": 0,
+          "stdout": "PASS  load: library opened and VSTPluginMain found\nPASS  AEffect: magic 'VstP', resvd2 == 0, object != NULL\nPASS  MPC load sequence: \"Virion\" by \"FreqHeads\", instrument, 256 program(s), first program \"Acid / 303Friends\"\nPASS  prepare: speaker arrangement, sample rate 44100, block size 128, resume, parameter-0 toggle quirk, start\nPASS  instrument produced sound in response to MIDI notes\nPASS  main pass: no NaN/Inf in the output\nPASS  block size 32 (told 128): 690 blocks ok, peak -21.27 dBFS\nPASS  block size 512 (told 512): 44 blocks ok, peak -21.26 dBFS\nPASS  parameter sweep: 200 random setParameter calls round-trip through getParameter (some values quantised by the plugin, text unchanged - fine)\nPASS  parameter sweep: audio stayed finite while parameters changed\nINFO  state chunk is 84972 bytes\nPASS  state round-trip: all 2084 parameters restored from the chunk (discrete values quantised, text identical)\nVIRION_STATE_EXTRA 0 byteEqual=1\nPASS  state round-trip: re-saved chunk is byte-identical\nPASS  effSetChunk tolerated invalid data without crashing (returned 0)\nPASS  instrument went quiet after all-notes-off (peak -200.0 dBFS in the last 100 ms)\nPASS  no NaN/Inf anywhere in the main pass\nPASS  no clipping in the main pass (peak -20.97 dBFS)\nPASS  no denormals in the main pass\nPASS  timing: average 3.56% CPU per block\nPASS  effStopProcess, effMainsChanged(0), effClose\nResult: PASS  (19 passed, 0 warnings, 0 failures)",
+          "stderr": "",
+          "seconds": 0.988984833995346
+        },
+        {
+          "name": "virion-state-probe-5",
+          "exit": 0,
+          "stdout": "PASS  load: library opened and VSTPluginMain found\nPASS  AEffect: magic 'VstP', resvd2 == 0, object != NULL\nPASS  MPC load sequence: \"Virion\" by \"FreqHeads\", instrument, 256 program(s), first program \"Acid / 303Friends\"\nPASS  prepare: speaker arrangement, sample rate 44100, block size 128, resume, parameter-0 toggle quirk, start\nPASS  instrument produced sound in response to MIDI notes\nPASS  main pass: no NaN/Inf in the output\nPASS  block size 32 (told 128): 690 blocks ok, peak -21.27 dBFS\nPASS  block size 512 (told 512): 44 blocks ok, peak -21.26 dBFS\nPASS  parameter sweep: 200 random setParameter calls round-trip through getParameter (some values quantised by the plugin, text unchanged - fine)\nPASS  parameter sweep: audio stayed finite while parameters changed\nINFO  state chunk is 84972 bytes\nPASS  state round-trip: all 2084 parameters restored from the chunk (discrete values quantised, text identical)\nVIRION_STATE_EXTRA 0 byteEqual=1\nPASS  state round-trip: re-saved chunk is byte-identical\nPASS  effSetChunk tolerated invalid data without crashing (returned 0)\nPASS  instrument went quiet after all-notes-off (peak -200.0 dBFS in the last 100 ms)\nPASS  no NaN/Inf anywhere in the main pass\nPASS  no clipping in the main pass (peak -20.97 dBFS)\nPASS  no denormals in the main pass\nPASS  timing: average 4.15% CPU per block\nPASS  effStopProcess, effMainsChanged(0), effClose\nResult: PASS  (19 passed, 0 warnings, 0 failures)",
+          "stderr": "",
+          "seconds": 0.98568066599546
+        }
+      ],
+      "binary_sha256": "0bff677eda12a54275638a5eddc336182a723391db0a05765dfac1a5b4ec6e1d",
+      "profile_header": "VIRION_MPC_PARAMETERS_3 6516 2084",
+      "profile_sha256": "b40492bd724588c812a2f7a400701473f03b772be0ea780579c8fc621bd95f9c"
+    }
+  ],
+  "retained_initial_failures": [
+    {
+      "receipt": "wave-stream-prototype-01-asan-ubsan",
+      "result": "Stream checks passed; standalone runtime compile exposed misuse of the existing bool/output FilterTables loader API. Fixed without a DSP threshold change.",
+      "receipt_sha256": "d1c484b5fa5fd66ea487a4066496e8f9585f603ff239e3fdd2519de4f62be5a1",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "wave-integrated-01-asan-ubsan",
+      "result": "Compile caught the new atlas guard inserted into the envelope setter. Guard moved to the actual filter setter; no audio claim from this attempt.",
+      "receipt_sha256": "1a4de7ddedf7485c951e0a73f5c7503164c71b7a2304272bc1f2f708402ed025",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "wave-integrated-02-asan-ubsan",
+      "result": "Runtime/HighCut/EQ/effect checks passed; imported-bank admission failed during the atlas-fixture update. A fresh explicit fixture build passes all256 with the original admission assertion retained.",
+      "receipt_sha256": "d99915b4c8b4d6389947d62a230684fe7013467a28bf2e8d306148e31a303b0b",
+      "scratch_removed": true
+    }
+  ],
+  "prior_sdk_state_warning": "The earlier Soft/Medium SDK run had one unlocalized state-byte warning. This fresh Wave SDK build and five additional diagnostic runs each pass19 checks with no warnings and byte-identical chunks; the earlier warning remains retained, not retrospectively resolved.",
+  "validated_runtime_and_test_snapshot_hashes_match": true,
+  "limitations": [
+    "Light1 and Hard4 remain approximate; wider ordinary canonical source/voice/filter/FX scheduling is incomplete",
+    "Resource binding represents one decoded atlas epoch; complete original pool/fade/supervisor/event lifetime remains open",
+    "No full-preset sonic/listening, complete VST3 bundle, ARM, physical MPC or CPU qualification"
+  ]
+}

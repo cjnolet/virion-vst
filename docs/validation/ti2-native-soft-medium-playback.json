@@ -1,0 +1,632 @@
+{
+  "schema": "virion-ti2-native-soft-medium-playback-v1",
+  "base_commit": "534c26300e39ac7fcb39cd768cc9a77a155449df",
+  "dsp_lab_commit": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "ordinary_selectors_replaced": [
+    2,
+    3
+  ],
+  "remaining_distortion_substitutes": [
+    1,
+    4,
+    6
+  ],
+  "engine_fallback_removal_complete": false,
+  "policy": {
+    "engine_rate": 48000,
+    "vector_frames": 64,
+    "added_buffering_frames": 0,
+    "added_latency_frames": 0,
+    "processing_allocations": 0,
+    "fitted_gain": false,
+    "fitted_delay": false,
+    "scope": "Actual graph arithmetic and explicit adapter lifetime; complete original pool/supervisor/ordinary canonical source scheduling remains unqualified"
+  },
+  "resource_sha256": "58817b7e16c696a3adc53dc910d47b48dd0f9c5cd5050850936de225fb65bfbd",
+  "source_sha256": {
+    "Makefile": "ff1e70418d62ea37ad69aa7b2e5f2c83d658fddc6ab561cce5299c4f942dbdf5",
+    "comparison/reference/distortion_classic_word_check.cpp": "c477f2a36bc7607b756e9ea15c9374f3cef39a2109454c3e6714ebf038adc8b2",
+    "desktop/CMakeLists.txt": "8fcb2c0828c97af796ea0e9da7e50e29c99db497d08d1eefb402d5e899c9ebcf",
+    "desktop/DesktopContent.hpp": "e1792b604ef9ec7cc6d88cc73affd84a3bd0522c6f22db7a07406630aad38096",
+    "include/virion/effects.hpp": "cf6d782a2718b9fc5cfb42a62b7d05c00cf4abe6cb764bb6ff6ba2c19f81aa0b",
+    "include/virion/engine.hpp": "ead9cc87624e79f69b768e44ce438ea40426de8a1c71b7c9a96fb165d0762f09",
+    "include/virion/extended_effects.hpp": "acd22ac2c2de2a185cc605639a55b4071f48f461db75fb0499816e3d639ecc8e",
+    "include/virion/ti2_distortion.hpp": "99c590422fb9fb5c1189a78b313cf26ce78e8874235291755d16c0b0b6cbb6e2",
+    "include/virion/ti2_distortion_primary_resource.hpp": "e28700790c1e5f25bb3b4ff56e3eee581a5e3174e368ff73dd723dbd3e719244",
+    "include/virion/ti2_distortion_primary_runtime.hpp": "fb60b153f969443dbd1aaecb54910c817c5d7ed56910cdafdbc92fb4c001efa4",
+    "include/virion/ti2_distortion_primary_stream.hpp": "18d9336f67d4537a9abff62444df1b5098370e276273cfec3545c25c763cb277",
+    "include/virion/virus_import.hpp": "0dac8924fa64ca35c4d0a6dce7b2790d4c52c8f140fa2a04fab7f380c6d6bd69",
+    "mpc/Virion/src/Virion.cpp": "af763e4ee5f38cd3b9dd12dc60798aa08df0b88673350660c83ea9695669e1c2",
+    "research/check_distortion_classic_word.py": "badee3cf93b34e01f88e84eeeda79a4e724e09c513944fa1281d636f3200df36",
+    "research/check_distortion_common_word.py": "de9566954c1c3fd858d22cc6aa66d9f78da858a9f81ab6aa92daf29ab134b0cc",
+    "research/check_remaining_distortion.cpp": "70028e0d79ae3927bcc63850b16791329721930cb539ca63a3f2f25b7979766c",
+    "research/extract_distortion_primary_resource.py": "f6dc6b8a41176ea53c32dd1695fa30c46783a657d6e65fff02fcca993868abc1",
+    "scripts/build_mpc.py": "b987ee6115affca0b0f957d7a79ce096ee44bbbea45037dfc7e85fe0ceea2d4d",
+    "scripts/render_sequence.cpp": "f6a56c096103cf0a83a5474d861b4b7493e56ec206910e8f2b48e2fcc6385cfc",
+    "tests/effects_test.cpp": "b04e439804c109fb5718dd216db6168b2585f7cdf2db26c042cfb52a201a858d",
+    "tests/mpc_common_distortion_test.cpp": "77cbd8cf26eea27e37dd3add86ed2b10a1962405bb5732912a294383b8e6ea7e",
+    "tests/ti2_distortion_primary_fixture.hpp": "a1cb0105a11b9763d448143591694a3942583181cef9add45357678aa3a25b27",
+    "tests/ti2_distortion_primary_runtime_test.cpp": "d7efa1c99b9b445d60f2400b36439cd0a388b31f5e8b6d2fabe055fed1bfc058",
+    "tests/ti2_distortion_primary_stream_test.cpp": "d12ad7e6579844269cf62266e6ab80a615f232dfbedbccc6b314aab5070c3074",
+    "tests/ti2_fallback_mix_consumer_test.cpp": "61b239d4f2036896aa5440365be565366789e7ce777ee8d9961140029d8be88d",
+    "tests/virus_import_test.cpp": "3a41a3277ed2219057de8d48ba331b008245fe1bf271e71e4869066a2a574908"
+  },
+  "qualification": [
+    {
+      "receipt": "primary-playback-final-01-o2",
+      "receipt_sha256": "d3e5a06726488c31ddeae92cee957d0f8c92d95cda8813fa8e9404389a253efa",
+      "scope": "Soft2/Medium3 original graph/sample stream and ordinary native Effects/Engine runtime; other primary scalar masked-resource cohort retained separately; no full-preset parity claim",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "original-test",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS scoped Soft/Medium stream2/3 vectors=8192 graphAudioWords=1048576 graphStateWords=147456 maxError=0; no unavailable curve words consumed\nPASS original P506DE primary distortion contexts=16384 audioWords=1273292 controlWords=32768 retainedHistoryWords=65536 nullWords=131072 unavailableAudioVectors=1324 graphAudioWords=1048576 graphStateWords=147456 producerWords=2129888 highFractionContexts=262140 maxError=0\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "54ca0dd95441a3b2efff7a3ae124c1aad7b982eef67b3da13a07be89f5a64d29",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "ti2_distortion_primary_stream-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_primary_stream-synthetic",
+          "exit": 0,
+          "stdout": "PASS Soft/Medium sample stream2/3:2048 retained vectors,262144 exact output words and histories, explicit PART controls, copy/reset/retry and zero allocations; synthetic contract resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_primary_stream-actual",
+          "exit": 0,
+          "stdout": "PASS Soft/Medium sample stream2/3:2048 retained vectors,262144 exact output words and histories, explicit PART controls, copy/reset/retry and zero allocations; explicit original resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-synthetic",
+          "exit": 0,
+          "stdout": "PASS Soft/Medium runtime2/3: exact legacy Drive/Mix/PART carriers, matrix endpoints, 512 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop, reset/copy/admission and zero processing allocations; synthetic contract resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-actual",
+          "exit": 0,
+          "stdout": "PASS Soft/Medium runtime2/3: exact legacy Drive/Mix/PART carriers, matrix endpoints, 512 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop, reset/copy/admission and zero processing allocations; explicit original resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "native-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "native-test",
+          "exit": 0,
+          "stdout": "Explicit original resource: PASS primary distortion loader/validity, exact resource-copy replay, missing-word/invalid-input rollback and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_classic_graph-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_classic_graph-test",
+          "exit": 0,
+          "stdout": "Explicit original resources: PASS primary distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_word_output-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_word_output-test",
+          "exit": 0,
+          "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_analog_boost_word-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_analog_boost_word-test",
+          "exit": 0,
+          "stdout": "PASS Analog Boost continuous controls, retained guard/history, atomic runtime admission and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_character_cabinet-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_character_cabinet-test",
+          "exit": 0,
+          "stdout": "PASS Speaker Cabinet controls, retained parallel histories, runtime rollback/copy and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_character_widener-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_character_widener-test",
+          "exit": 0,
+          "stdout": "PASS Stereo Widener resource, control, reset/copy/retained history, invalid input, output late rollback and zero allocations\n",
+          "stderr": ""
+        }
+      ],
+      "binary_sha256": "e67a5cfeabaf63f9898261ff192874c679e70b57110c75d606c459bd655d9fa8",
+      "bus_resource_sha256": "58817b7e16c696a3adc53dc910d47b48dd0f9c5cd5050850936de225fb65bfbd",
+      "reference_backend": "matching_FORCE_INTERPRETER",
+      "reference_cache_sha256": "a279305f387fd7d8d4f9b6a85ddeed7efb646e8206a53427a089cec8b780ca2d",
+      "primary_headers_sha256": {
+        "include/virion/ti2_distortion_primary_stream.hpp": "18d9336f67d4537a9abff62444df1b5098370e276273cfec3545c25c763cb277",
+        "include/virion/ti2_distortion_primary_resource.hpp": "e28700790c1e5f25bb3b4ff56e3eee581a5e3174e368ff73dd723dbd3e719244",
+        "include/virion/ti2_distortion_primary_runtime.hpp": "fb60b153f969443dbd1aaecb54910c817c5d7ed56910cdafdbc92fb4c001efa4"
+      },
+      "primary_sources_sha256": {
+        "tests/ti2_distortion_primary_stream_test.cpp": "d12ad7e6579844269cf62266e6ab80a615f232dfbedbccc6b314aab5070c3074",
+        "tests/ti2_distortion_primary_runtime_test.cpp": "d7efa1c99b9b445d60f2400b36439cd0a388b31f5e8b6d2fabe055fed1bfc058"
+      }
+    },
+    {
+      "receipt": "primary-playback-final-01-ubsan",
+      "receipt_sha256": "847c1b2d037e3a4d70df6187c1ce99bb8e94c869bdcf6785c32479325c4f953e",
+      "scope": "Soft2/Medium3 original graph/sample stream and ordinary native Effects/Engine runtime; other primary scalar masked-resource cohort retained separately; no full-preset parity claim",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "original-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "original-test",
+          "exit": 0,
+          "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS scoped Soft/Medium stream2/3 vectors=8192 graphAudioWords=1048576 graphStateWords=147456 maxError=0; no unavailable curve words consumed\nPASS original P506DE primary distortion contexts=16384 audioWords=1273292 controlWords=32768 retainedHistoryWords=65536 nullWords=131072 unavailableAudioVectors=1324 graphAudioWords=1048576 graphStateWords=147456 producerWords=2129888 highFractionContexts=262140 maxError=0\n",
+          "stderr": "",
+          "diagnostics": {
+            "sha256": "54ca0dd95441a3b2efff7a3ae124c1aad7b982eef67b3da13a07be89f5a64d29",
+            "emulator_faults": 0,
+            "mmu_mappings": 1
+          }
+        },
+        {
+          "name": "ti2_distortion_primary_stream-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_primary_stream-synthetic",
+          "exit": 0,
+          "stdout": "PASS Soft/Medium sample stream2/3:2048 retained vectors,262144 exact output words and histories, explicit PART controls, copy/reset/retry and zero allocations; synthetic contract resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_primary_stream-actual",
+          "exit": 0,
+          "stdout": "PASS Soft/Medium sample stream2/3:2048 retained vectors,262144 exact output words and histories, explicit PART controls, copy/reset/retry and zero allocations; explicit original resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-synthetic",
+          "exit": 0,
+          "stdout": "PASS Soft/Medium runtime2/3: exact legacy Drive/Mix/PART carriers, matrix endpoints, 512 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop, reset/copy/admission and zero processing allocations; synthetic contract resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-actual",
+          "exit": 0,
+          "stdout": "PASS Soft/Medium runtime2/3: exact legacy Drive/Mix/PART carriers, matrix endpoints, 512 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop, reset/copy/admission and zero processing allocations; explicit original resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "native-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "native-test",
+          "exit": 0,
+          "stdout": "Explicit original resource: PASS primary distortion loader/validity, exact resource-copy replay, missing-word/invalid-input rollback and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_classic_graph-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_classic_graph-test",
+          "exit": 0,
+          "stdout": "Explicit original resources: PASS primary distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_word_output-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_word_output-test",
+          "exit": 0,
+          "stdout": "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_analog_boost_word-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_analog_boost_word-test",
+          "exit": 0,
+          "stdout": "PASS Analog Boost continuous controls, retained guard/history, atomic runtime admission and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_character_cabinet-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_character_cabinet-test",
+          "exit": 0,
+          "stdout": "PASS Speaker Cabinet controls, retained parallel histories, runtime rollback/copy and zero allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_character_widener-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_character_widener-test",
+          "exit": 0,
+          "stdout": "PASS Stereo Widener resource, control, reset/copy/retained history, invalid input, output late rollback and zero allocations\n",
+          "stderr": ""
+        }
+      ],
+      "binary_sha256": "a98e587dcaba8623c9c19e71a3925fd7e6cb229cb8ac2ea511e8936657df7d97",
+      "bus_resource_sha256": "58817b7e16c696a3adc53dc910d47b48dd0f9c5cd5050850936de225fb65bfbd",
+      "reference_backend": "matching_FORCE_INTERPRETER",
+      "reference_cache_sha256": "a279305f387fd7d8d4f9b6a85ddeed7efb646e8206a53427a089cec8b780ca2d",
+      "primary_headers_sha256": {
+        "include/virion/ti2_distortion_primary_stream.hpp": "18d9336f67d4537a9abff62444df1b5098370e276273cfec3545c25c763cb277",
+        "include/virion/ti2_distortion_primary_resource.hpp": "e28700790c1e5f25bb3b4ff56e3eee581a5e3174e368ff73dd723dbd3e719244",
+        "include/virion/ti2_distortion_primary_runtime.hpp": "fb60b153f969443dbd1aaecb54910c817c5d7ed56910cdafdbc92fb4c001efa4"
+      },
+      "primary_sources_sha256": {
+        "tests/ti2_distortion_primary_stream_test.cpp": "d12ad7e6579844269cf62266e6ab80a615f232dfbedbccc6b314aab5070c3074",
+        "tests/ti2_distortion_primary_runtime_test.cpp": "d7efa1c99b9b445d60f2400b36439cd0a388b31f5e8b6d2fabe055fed1bfc058"
+      }
+    },
+    {
+      "receipt": "primary-integrated-01-asan-ubsan",
+      "receipt_sha256": "2c46532d03c96a9b4d8e68a7d024de357198b3cf3b383887ff19a204233a2f69",
+      "scope": "Soft2/Medium3 actual native Effects/Engine/Desktop integration; synthetic and authenticated firmware bundle; exact native graph comparison, no full-preset parity claim",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "ti2_distortion_primary_runtime-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-synthetic",
+          "exit": 0,
+          "stdout": "PASS Soft/Medium runtime2/3: exact legacy Drive/Mix/PART carriers, matrix endpoints, 512 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop, reset/copy/admission and zero processing allocations; synthetic contract resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_distortion_primary_runtime-actual",
+          "exit": 0,
+          "stdout": "PASS Soft/Medium runtime2/3: exact legacy Drive/Mix/PART carriers, matrix endpoints, 512 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop, reset/copy/admission and zero processing allocations; explicit original resources\n",
+          "stderr": ""
+        },
+        {
+          "name": "effects-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "effects-test",
+          "exit": 0,
+          "stdout": "PASS: 173 native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "virus_import-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "virus_import-test",
+          "exit": 0,
+          "stdout": "PASS: TI wave/arp/unison/sync/ring/third/sub mappings and all 256 native imports; sound parity not established\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_fallback_mix_consumer-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_fallback_mix_consumer-verify",
+          "exit": 0,
+          "stdout": "PASS 2520 fallback/supported/native/research/expanded/rate/reset/tail/allocation streams\n",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "receipt": "primary-mpc-native-01-o2",
+      "receipt_sha256": "88322244d39e059320458343a6c406f899663b1278a8f0bd8b131003bec67e28",
+      "scope": "Actual MPC class-wrapper Soft2/Medium3 resource/rate/MIDI/state/allocation cohort; original reference not run",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "mpc-common-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "mpc-common-test",
+          "exit": 0,
+          "stdout": "PASS MPC Soft2/Medium3 private resource loading,48k Engine at44.1/48/96k hosts, MIDI audibility, selector state restoration and no processing allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "mpc-common-missing-test",
+          "exit": 0,
+          "stdout": "PASS MPC Soft2/Medium3 missing resource rejects with PATCH RESOURCE ERROR and no substitute audio at48k\n",
+          "stderr": ""
+        }
+      ],
+      "mpc_binary_sha256": "e637c41b8232b66f08c500d0e7747622c515e16def872418e497ec7290b58dcd",
+      "bus_resource_sha256": "58817b7e16c696a3adc53dc910d47b48dd0f9c5cd5050850936de225fb65bfbd",
+      "reference_backend": "not_run",
+      "reference_cache_sha256": "a279305f387fd7d8d4f9b6a85ddeed7efb646e8206a53427a089cec8b780ca2d",
+      "cohort_policy": {
+        "native_only": true,
+        "original_vectors_run": 0,
+        "selectors": [
+          2,
+          3
+        ]
+      },
+      "mpc_policy": {
+        "host_rates": [
+          44100,
+          48000,
+          96000
+        ],
+        "missing_resource_host_rates": [
+          48000
+        ],
+        "isolated_missing_resource_host_rate": 48000,
+        "block": 128,
+        "retained_blocks": 24,
+        "selectors": [
+          2,
+          3
+        ],
+        "note": 60,
+        "velocity": 100,
+        "no_gain_or_delay_fit": true
+      }
+    },
+    {
+      "receipt": "primary-remaining-legacy-preservation-01",
+      "receipt_sha256": "40098e7d543fd2c98e38fc134c689021bb70663d6f8d4a356a5ea446edcb01d1",
+      "scope": "Preserve the remaining approximate1/4/6 DSP while removing2/3; separate from original fidelity",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "-O2-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "-O2-test",
+          "exit": 0,
+          "stdout": "PASS remaining Light1/Hard4/WaveShaper6 baseline preservation: 36864 bit-exact stereo frames, four rates, Drive/HighCut automation, reset, nonfinite containment and signed zero; no TI2 fidelity claim\n",
+          "stderr": ""
+        },
+        {
+          "name": "-O3-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "name": "-O3-test",
+          "exit": 0,
+          "stdout": "PASS remaining Light1/Hard4/WaveShaper6 baseline preservation: 36864 bit-exact stereo frames, four rates, Drive/HighCut automation, reset, nonfinite containment and signed zero; no TI2 fidelity claim\n",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "receipt": "primary-combined-full-native-01",
+      "receipt_sha256": "8495bae3d2a16077e2c8cfe8687ef00a0a7100ad90ac545f2407652f49aa5bfe",
+      "scope": "Fresh full all/test gate including native Soft2/Medium3 and prior5/7/8..25; no full-preset TI2 parity claim",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "make-all-test",
+          "exit": 0,
+          "stdout_tail": "FO tail, forwarding, Engine binding, rollback/retry and zero allocations\nPASS third-source skip/slave/saw/spectral, allocation-free processing and atomic missing/code/capacity failures\nentry=56430 ordered_stores=8282 final_stores=2109\nentry=5643a ordered_stores=8281 final_stores=2108\nentry=56465 ordered_stores=8281 final_stores=2108\nPASS 512-frame graph audio RAM image versus complete ordered stores, prefix/alias forwarding, atomic rollback and zero allocations\nPASS secondary voice replay snapshots, active signed ramps, callback stores, gates, forwarding, rollback and zero allocations\nPASS receiver registry complete families, noalloc, nested pending forwarding, active flush, reached-only stack/strict nested rejection, entry/flush actual stack transport, bounded depth and missing/capacity rollback\nPASS full-State CB4 concrete Hold release bank, unknown/capacity outer rollback and zero allocations\nPASS staged native cold default catalogs/prototypes, actual sentinel/register outputs, atomic missing/capacity/budget rollback and zero allocations\nPASS native control ingress explicit program input, ordered base/queue/receiver stores, modes0..5, missing/capacity/context rollback and zero allocations\nPASS native input mixer retained RAM, active gain ramp, atomic missing/capacity/entry rollback and zero allocations\nPASS full564CB actualcomposition, returnedcontext, patchedbody rejection, latecapacity/typedchild/missingcontext/overflow rollback, zeroallocations and authenticated nestedSSH/LA\nPASS supervisor idle and actual graph-end paths, explicit frame/queued/node dependency rejection, private policy rollback, late missing/capacity/register/journal rollback and no allocation\nPASS staged native work prefix/ring-meter return, explicit voice continuation, RAM publication, ordered writes, atomic rejection/capacity/budget rollback and zero allocations\nPASS canonical first/first-add/second/scaled filter records, live coefficient/history mapping, exact in-place buffers, missing/capacity/overlap/address rollback and zero allocations\nPASS native coefficient/coordinate records, live table views, actual ordered overwrite events, discarded-row presence, missing/callback/capacity rollback and zero allocations\nPASS compiled fixed Character invocation, filter to gain forwarding, late missing/manifest/capacity rollback, addressing rejection and zero allocations\nPASS nonzero64samplemix and real supervisor prefix/node/ring-meter return; unknownnext/missingword/capacity/budget rollback and zeroallocation\nPASS actual563C6stereopostmix/nonzero64wordlanes/retirement, unknowncallback/missingroute/capacity rollback and noallocations\nPASS fused sharedLFO all7waves/noalloc, real CB4, exact known Y1/R5, missing/late/capacity/actual-mode rollback and explicit external-input exclusion\nPASS nativeEQ full5638E/all6stages/all7waves/authenticallocation/noalloc, completeState and missing/late/capacity/mode/metadata rollback, live51161gate/external-input exclusion maxWrites=2584\nPASS native563AF modes/waves/profiles/allocation/null cells=168 noalloc/missing/capacity/mode/metadata/stack/unsupported rollback budget+disabled gates maxWrites=1366\nPASS native joined graph cells=168 noalloc/five-nodes/missing/mode/context/capacity/budget/unknown-node+descriptor+receiver/late rollback maxWrites=3618\nPASS actual graph allocation/compiler/relocation/shrink composition, ordered independentP/X stores, owner checks, fulltransaction rollback and zero allocations\nPASS94 constructors and58 wrappers; actual Y17 required/preserved; noalloc, late/capacity rollback, mixed source/effect frames, unknown wrapper, conditional regions and optional endpoint validity/rollback\nPASS copied-code native scalar graph, real signal forwarding/null endpoint, noalloc, mapped return PCs, binding admission and late epoch/capacity/budget rollback\nPASS real construction-to-native gain binding, pending P/X publication, authenticated-body equality, owner/manifest/code rejection, atomic metadata and zero allocations\nPASS native E04/E65 supervisor prefix/geometry/compiled FX/return, forwarded actual input, late and epoch rollback, mode/stack/capacity admission and zero allocations\nPASS common stream selectors12..17: 12288 retained vectors, 1572864 exact output words, exact histories, copy/reset/retry and zero allocations; synthetic contract resources\nPASS common distortion native playback: exact control carriers, matrix endpoints, 1536 retained vectors, ordinary/expanded before-HP composition, Engine guards/bank resources and no processing allocations; synthetic contract resources\nPASS modern reducer stream18/19: 4096 retained vectors, 524288 exact output words, original vector phase boundary, histories/copy/reset/retry and zero allocations; synthetic contract resources\nPASS modern reducer runtime: exact Drive/Mix/Quality carriers, matrix endpoints, 512 retained vectors, mid-vector controls/selector, Effects ordering, Engine guards/bank, reset/copy/admission and zero processing allocations; synthetic contract resources\nPASS legacy reducer/filter stream8..11:4096 retained vectors,524288 exact output words, explicit shared PART histories, original wide phase boundary, copy/reset/retry and zero allocations; synthetic contract resources\nPASS legacy reducer/filter runtime: exact legacy Drive/Mix/PART carriers, matrix endpoints, 1024 retained vectors, mid-vector controls/selector, Effects ordering, Engine guards/bank, reset/copy/admission and zero processing allocations; synthetic contract resources\nPASS Digital/Rectifier sample stream5/7:2048 retained vectors,262144 exact output words and histories, explicit PART controls, copy/reset/retry and zero allocations; synthetic contract resources\nPASS Digital/Rectifier runtime5/7: exact legacy Drive/Mix/PART carriers, matrix endpoints, 512 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop admission, reset/copy/admission and zero processing allocations; synthetic contract resources\nPASS Soft/Medium sample stream2/3:2048 retained vectors,262144 exact output words and histories, explicit PART controls, copy/reset/retry and zero allocations; synthetic contract resources\nPASS Soft/Medium runtime2/3: exact legacy Drive/Mix/PART carriers, matrix endpoints, 512 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop, reset/copy/admission and zero processing allocations; synthetic contract resources\nPASS spice20..25 sample stream: 3072 retained vectors,393216 exact output words, all filter/band/gain/countdown histories, copy/reset/retry and zero allocations; synthetic contract resources\nPASS spice runtime20..25: exact Drive/Mix/Tone/HighCut carriers, matrix endpoints,1536 retained vectors, mid-vector controls/selector, Effects ordering, Engine guards/bank, reset/copy/admission and zero allocations; synthetic contract resources\nPASS ordinary four-envelope descriptors against canonical P29B state/output, two native rate words, all eight shifts, cross-part shared bank, live retarget, admitted repeated release and allocation-free 20x128 receiver sweep\nPASS native Analog Boost parameters/state, retained word owner, both rates, resource/profile rejection and zero allocations\nPASS original EQ streaming cascade: 1024 retained-state vectors, all seven raw axes, enable transitions, fractional edits, exact audio/PART/scratch and zero processing allocations\nPASS native EQ lossless896 input coordinates/state, original word-DSP runtime, 1024 retained vectors/fractional edits, Engine bus/reference equality, callback splits, worker resources and atomic admission\n./build/ti-velocity-controls-test\nPASS: velocity import/state/cache contracts and original stereo response\n./build/ti2-phaser-words-test\n2404 vector outputs/states and 600 HP guard/state cases exact\n./build/ti2-phaser-tables-test\nsynthetic resource/coefficient/control/immutable publication/allocation checks passed\n./build/ti2-phaser-control-words-test\n5376 synthetic boundaries; 4x10000 independent ticks; zero allocations\n./build/ti2-phaser-test\nPASS caller-admitted word composition, split/rate/profile/reset/allocation/HP-retention; importer128 axes; frequency unique=126/128 (raw snapshot required)\n./build/ti2-phaser-runtime-test\nPASS: original control metadata, all Phaser axes, aggregate bus, cadence, Mix0 lifecycle, profiles and zero allocations\n./build/ti-unison-lfo-phase-test\nPASS: linked phase words, per-lane modulation/envelopes, mono/poly clocks, shapes, native state, lifecycle and zero allocations\n./build/ti-initial-phase-modulation-test\nPASS: initial phase receiver, static compatibility, note-on latch and callback partition\n./build/legacy-parameter-upgrade-test\nPASS: 128 boundary cases, idempotence, source/export, modern authority, diagnostics; 0 retained live512 pairs\n./build/legacy-ring-import-test\nPASS: 200 legacy topology/selector/analog combinations, modern explicit values/Off and lossless sources\n./build/ti2-equalizer-controls-test\nPASS: EQ gain modulation/static dependency, TI shelf modes, native generic path and profile restore at both rates\n./build/ti2-classic-delay-test\nPASS: imported Classic mono send, 2:1 timing, Q7 feedback, shared send curve, profile nulls and allocation-free held edits\n./build/ti2-routed-delay-test\nPASS: imported selective Classic bandwidth nulls; rates, modulation, reset, allocations and Tape/native-authored/research exclusions\n./build/static-classic-fm-test\nPASS: fixed OSC2 pitch, pulse width and FM controls, held edits, rates/partitions, state and allocation checks\n./build/ti2-noise-curve-test\nPASS: Noise Volume shared curve at resource-native48k; Serial/Parallel/Split, Unison1/4, block partitions, missing-resource fallback and allocation checks\n./build/independent-filter2-test\ncontrol 0 4739683955739025727\ncontrol 1 10480191921549906595\ncontrol 2 2143118503094026903\ncontrol 3 4739683955739025727\ncontrol 4 4739683955739025727\nchecks 959789 errors 0\n./build/static-equalizer-test\nPASS: static EQ, per-band bypass and display, modulation, state, order and allocation\n./build/ti-mix-gain-test\nPASS: TI additive ingress, source section law, single-lane Panorama, Classic LFO depth, fixed-phase import, portable unison sum/taper, partitions and realtime allocations\n./build/ti2-osc3-pwm-test\n{\"renders\":1600,\"routing_checks\":16,\"routing_errors\":0,\"native_first_width_checks\":48,\"native_first_width_errors\":0,\"partition_checks\":800,\"partition_errors\":0,\"muted_source3_wave_checks\":320,\"muted_source3_errors\":0,\"allocation_errors\":0,\"nonfinite_errors\":0,\"level_errors\":0,\"maximum_peak\":0.0095613794401288033,\"excluded_fingerprint\":17818937871953341603,\"errors\":0,\"resource_files\":0,\"pcm_output_files\":0,\"paired_preference_fallback_only\":true}\n./build/ti2-osc3-transition-test\n{\"renders\":3872,\"checks\":4365,\"routing_checks\":768,\"partition_checks\":960,\"held_voice_checks\":960,\"roundtrip_checks\":960,\"transition_runs\":96,\"transition_partition_checks\":192,\"transition_routing_checks\":112,\"transition_voice_checks\":384,\"fresh_pulse_classic_endpoint_checks\":16,\"allocation_checks\":3895,\"bounds_checks\":3872,\"allocation_errors\":0,\"bounds_errors\":0,\"nonfinite_errors\":0,\"level_errors\":0,\"maximum_render_allocations\":0,\"maximum_control_set_patch_allocations\":0,\"maximum_peak\":0.0095797739923000336,\"errors\":0,\"frames_per_capture\":1024,\"held_preroll_frames\":512,\"sample_rate\":48000,\"resource_files\":0,\"pcm_output_files\":0,\"portable_classic_primary_fixture\":false,\"original_reference_claim\":false,\"paired_preference_fallback_only\":true}\n./build/ti2-osc3-transition-test --portable-classic\n{\"renders\":3872,\"checks\":4352,\"routing_checks\":768,\"partition_checks\":960,\"held_voice_checks\":960,\"roundtrip_checks\":960,\"transition_runs\":96,\"transition_partition_checks\":192,\"transition_routing_checks\":112,\"transition_voice_checks\":384,\"fresh_pulse_classic_endpoint_checks\":16,\"allocation_checks\":3872,\"bounds_checks\":3872,\"allocation_errors\":0,\"bounds_errors\":0,\"nonfinite_errors\":0,\"level_errors\":0,\"maximum_render_allocations\":0,\"maximum_control_set_patch_allocations\":0,\"maximum_peak\":0.0095038050785660744,\"errors\":0,\"frames_per_capture\":1024,\"held_preroll_frames\":512,\"sample_rate\":48000,\"resource_files\":0,\"pcm_output_files\":0,\"portable_classic_primary_fixture\":true,\"original_reference_claim\":false,\"paired_preference_fallback_only\":true}\n./build/paired-filter-test\nPASS: paired/scalar Cascade histories, literal rounding/saturation, 128 ordinary + 264 shared + 40 imported serial Engine cases and noalloc (AArch64 NEON Unison-lane, shared-stereo and independent-note admission exercised)\n./build/polyphony-budget-test\nPASS: six exact one-bank external Chord PCM cases, source offsets, releases and phase-order control\nPASS: inverse-capacity score, note/Unison accounting and voice-steal events\n./build/vital-wavetable-default-test\nPASS: default scalar-only lookup bounds, event/block consistency, zero allocations, setup guards and preset isolation\n./build/ti2-classic-cycle-test\nPASS: explicit SOURCE1 reset-cycle mean and guarded stored-word wrapper\n./build/ti2-fine-runtime-test\nPASS 16534 retained fine runtime checks\n./build/ti2-source-history-test\nsource-history component checks passed\n./build/ti2-classic-cycle-shapes-test\nPASS: default-OFF classic cycle shape extension\n./build/ti2-classic-cycle-engine-test\nPASS: default-OFF SOURCE1 cycle profile prerequisites\n./build/classic-shape-test\nPASS: Classic spectral/saw/pulse audio, continuous blends, fitted display ranges, silent pulse, all 64 visual wave selections, and scoped free-running phase\n./build/ti2-fine-state-test\nfine-state/base component checks passed\n./build/ti2-classic-pitch-test\nclassic source-local base pitch checks passed\n./build/classic-keyfollow-test\nPASS: primary source keyfollow isolation, physical pitch, guards, serialization and allocation-free partitions\n./build/native-output-rate-test\nNative output rate: legacy/integer clocks, block/event cadence, fallback, passband, reset and allocation checks pass\n./build/ti2-section-gain-test\nPASS: optional recovered section gain, source routing, callback invariance and allocation guards\n./build/ti2-oscillator-volume-modulation-test\nPASS: routed section volume, independent static controls, scalar/paired-lane/paired-note/shared/split paths, source groups, depth/LFO writers, nulls, reset, block and allocation\n./build/patch-update-test\nPASS: 1062 serialized field comparisons, allocation-free no-op updates and live edit controls\n./build/legacy-unison-import-test\nPASS: legacy v9/v10 Unison and Ring Mod, modern precedence, source export and native preset state\n./build/serial-filter-balance-test\nPASS: serial balance0 F2-invariance, audible F1, center positive control, allocation-free rendering\n./build/effects-test\nPASS: 173 native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations\n./build/ti2-equalizer-order-test\n16384 stereo frames: imported EQ before high-pass, native order preserved; moving controls/history pass\n./build/mono-lfo-clock-test\nPASS TI clocked, free mono and free envelope clocks ignore Key Follow; free poly retains it\n./build/ti2-rectifier-equalizer-order-test\n98304 stereo frames: native Rectifier and Triangle Fold feed EQ then HP, including flat EQ/zero Drive/partial Mix\n./build/ti2-room-reverb-test\nPASS missing room resource contract; actual-resource lifecycle requires effects/filter/envelope arguments\n./build/assignable-lfo-endpoint-test\nPASS: assignable LFO endpoints, Noise exception, active receivers, zero writers, partitions and allocations\n./build/ti2-fallback-mix-consumer-test --verify /dev/null\nPASS 2520 fallback/supported/native/research/expanded/rate/reset/tail/allocation streams\n./build/static-classic-chorus-dispatch-test\nPASS 768 profiles/rates/selectors/waveforms/resources/module masks, feedback/delay controls, held/reset/reactivation/tails/silence/allocation\n./build/static-phaser-admission-test\nPASS: static imported phaser admission, callback, masks, zero/disabled work, reset/tail lifecycle, rates and allocation\n./build/imported-classic-chorus-test\nPASS 576 Classic Chorus secondary-tap pairs and recovered sine/triangle delays\n./build/effect-bypass-test\nPASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, neutral imported Fold, Classic Chorus, research routing and persistence\n./build/ti2-effect-wave-shaper-test\nPASS: TI2 FX Wave Shaper transfer, High Cut lifecycle and resource/rate/profile guards\n./build/rhythm-delay-stability-test\n{\"rate\":44100,\"resources\":false,\"mode\":7,\"edits\":false,\"peak\":0.00023964954549981167,\"early_tail\":0.00023964954549981167,\"last_tail\":3.4939571240934518e-12,\"reset_null\":true,\"pass\":true}\n{\"rate\":44100,\"resources\":false,\"mode\":10,\"edits\":false,\"peak\":0.00053696799548888009,\"early_tail\":0.00053696799548888009,\"last_tail\":3.7456537691821423e-16,\"reset_null\":true,\"pass\":true}\n{\"rate\":44100,\"resources\":false,\"mode\":14,\"edits\":false,\"peak\":0.00026013193405858702,\"early_tail\":0.00026013193405858702,\"last_tail\":1.2653053306948024e-11,\"reset_null\":true,\"pass\":true}\n{\"rate\":44100,\"resources\":false,\"mode\":22,\"edits\":false,\"peak\":0.00036565242086057708,\"early_tail\":0.00036565242086057708,\"last_tail\":2.8319687898833677e-12,\"reset_null\":true,\"pass\":true}\n{\"rate\":44100,\"resources\":false,\"mode\":22,\"edits\":true,\"peak\":0.00036565242086057729,\"early_tail\":0.00036565242086057729,\"last_tail\":9.7033161761432433e-13,\"reset_null\":true,\"pass\":true}\n{\"legacy_bridge\":true,\"rate\":44100,\"resources\":false,\"peak\":0.00036565242086057708,\"early_tail\":0.00036565242086057708,\"last_tail\":2.8319687898833713e-12,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":7,\"edits\":false,\"peak\":0.00024996470927023308,\"early_tail\":0.00024996470927023308,\"last_tail\":3.4939574150170002e-12,\"reset_null\":true,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":10,\"edits\":false,\"peak\":0.00054149017125349787,\"early_tail\":0.00054149017125349787,\"last_tail\":3.7456537691821063e-16,\"reset_null\":true,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":14,\"edits\":false,\"peak\":0.00026604252914541241,\"early_tail\":0.00026604252914541241,\"last_tail\":1.2653053306948157e-11,\"reset_null\":true,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":22,\"edits\":false,\"peak\":0.00037113606077471913,\"early_tail\":0.00037113606077471913,\"last_tail\":2.8319687898833875e-12,\"reset_null\":true,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":22,\"edits\":true,\"peak\":0.00037113606077471978,\"early_tail\":0.00037113606077471978,\"last_tail\":9.7033161761432877e-13,\"reset_null\":true,\"pass\":true}\n{\"legacy_bridge\":true,\"rate\":48000,\"resources\":false,\"peak\":0.00037113606077471913,\"early_tail\":0.00037113606077471913,\"last_tail\":2.8319687898833846e-12,\"pass\":true}\n./build/unison-efficiency-test\nPASS: unison filter/wave rounding, word bridge, bounded sampling, histories and prepared controls\n./build/unison-audio-sharing-test\nPASS: 96 Unison Classic audio, held edits, modulation, sync/FM, partitions, retirement and no-allocation cases\n./build/cpu-spike-efficiency-test\nPASS: cross-call Unison, modulation, analog injection and effect setup contracts\n./build/ti2-effect-send-test\nPASS: Send signed endpoints, continuous controls, Room and Feedback reverb Send weights, excluded modes and setup guards\n./build/ti2-classic-test\nPASS: native classic reset, fractional control ramp, output compensation and continuation\n./build/ti2-oscillator-engine-test\nPASS: native decoded-wave/HyperSaw audio, ownership, blocks, allocations, import, presets and rate guards\n./build/ti2-filter-test\nPASS: recovered filter impulse, engine audio, resources, metadata, blocks, allocation and rates\n./build/ti2-envelope-engine-test\nPASS: live AMP and filter stage/ramp/slope updates, terminal states, two-rate audio, matrix cadence and mode resets\nPASS: audible TI2 stages, slopes, retrigger, lifecycle, preset controls, blocks, allocation and rates\n./build/ti2-kernel-test\nPASS: recovered kernel ties, saturation, histories, fractional state and target advancement; controlled DSP modes only\n./build/ti2-envelope-tables-test\nPASS: private envelope resource parsing, integer interpolation and signed conversion ordering\n./build/wavetable-test\nPASS: 100-slot resources, frame/mip interpolation, harmonic limits, atomic parsing and zero-allocation native rendering\n./build/arpeggiator-test\nPASS: arp modes, user patterns/rests, hold, octaves, swing, velocity, 18 clocks, resource checks, native voices and live matrix timing\n./build/virus-bank-test\nPASS: all 256 factory presets, MIDI running status/split SysEx, both checksums and atomic malformed-input rejection\n./build/oscillator-stack-test\nPASS: section mixer volume, oscillator 3, transpose, ring/FM sidebands, sync, stereo unison, full polyphony and legacy presets\n./build/triangle-test\nPASS: triangle tuning/harmonics, DC, high frequencies and preset storage\n./build/key-mode-test\nPASS: key modes, legato, glide, pitch bend, shared bank history, stack, sustain, presets, import, allocation\n./build/engine-test\nPASS: tuning, envelopes, sustain, voices, blocks, filter, rates, invalid inputs\n./build/features-test\nPASS: filter modes, modulation, events, stereo effects, tails, realtime allocation, rates\n./build/preset-test\nPASS: native preset round-trips, versions, malformed input, atomic load\n./build/sysex-test\nPASS: Virus checksums, exact round trips, banks, MIDI, corruption, conversion, rendering\n./build/virus-import-test\nPASS: TI wave/arp/unison/sync/ring/third/sub mappings and all 256 native imports; sound parity not established\n\"/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/bin/python\" tests/cli_test.py\nAnalog Boost full-chain profile diagnostic: dry_equal=False\nPASS: sparse native CLI presets, SysEx/MIDI lossless extraction, conversion/render equivalence, output guards\n\"/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/environment-6250403/bin/python\" tests/effect_extraction_test.py\n",
+          "stderr": "cases=12 failures=0\n....\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nOK\n",
+          "seconds": 949.0692413339857,
+          "compiler_invocations": 249,
+          "log_sha256": "d8a1801257e24f551e5b5536d2ac016d1a97fb297f8142b9d80a96e04ba60ad0"
+        }
+      ]
+    },
+    {
+      "receipt": "primary-sdk-host-sim-02",
+      "receipt_sha256": "1a1014e8797d2b27bfdb14a45cbe70410333d344f01970922bc33127fcdbde6f",
+      "scope": "Fresh native SDK/compact ABI/state smoke; actual state-warning diagnosis retained separately; no ARM/device/CPU claim",
+      "scratch_removed": true,
+      "runs": [
+        {
+          "name": "fields-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 3.068698457966093
+        },
+        {
+          "name": "fields-dump",
+          "exit": 0,
+          "stdout": "arget0.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix0.target1.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix0.target1.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix0.target2.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix0.target2.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix1.source\",\"default\":0,\"kind\":\"choice\",\"choices\":\"Off|LFO 1|LFO 2|Filter Env|Mod Env 1|Mod Env 2|Velocity|Key|Mod Wheel|Aftertouch|Amp Env|Arp Input\"},\n{\"field\":\"matrix1.target0.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix1.target0.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix1.target1.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix1.target1.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix1.target2.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix1.target2.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix2.source\",\"default\":0,\"kind\":\"choice\",\"choices\":\"Off|LFO 1|LFO 2|Filter Env|Mod Env 1|Mod Env 2|Velocity|Key|Mod Wheel|Aftertouch|Amp Env|Arp Input\"},\n{\"field\":\"matrix2.target0.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix2.target0.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix2.target1.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix2.target1.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix2.target2.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix2.target2.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix3.source\",\"default\":0,\"kind\":\"choice\",\"choices\":\"Off|LFO 1|LFO 2|Filter Env|Mod Env 1|Mod Env 2|Velocity|Key|Mod Wheel|Aftertouch|Amp Env|Arp Input\"},\n{\"field\":\"matrix3.target0.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix3.target0.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix3.target1.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix3.target1.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix3.target2.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix3.target2.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix4.source\",\"default\":0,\"kind\":\"choice\",\"choices\":\"Off|LFO 1|LFO 2|Filter Env|Mod Env 1|Mod Env 2|Velocity|Key|Mod Wheel|Aftertouch|Amp Env|Arp Input\"},\n{\"field\":\"matrix4.target0.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix4.target0.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix4.target1.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix4.target1.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix4.target2.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix4.target2.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix5.source\",\"default\":0,\"kind\":\"choice\",\"choices\":\"Off|LFO 1|LFO 2|Filter Env|Mod Env 1|Mod Env 2|Velocity|Key|Mod Wheel|Aftertouch|Amp Env|Arp Input\"},\n{\"field\":\"matrix5.target0.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix5.target0.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix5.target1.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix5.target1.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrix5.target2.destination\",\"default\":13,\"kind\":\"choice\",\"choices\":\"Pitch|Cutoff 1|Cutoff 2|Pulse Width (legacy)|Osc Mix|Amplitude|Pan|WT Position 1|WT Position 2|Off|Classic Shape 1|Classic Shape 2|Off|Off\",\"menuValues\":[0,1,2,4,5,6,7,8,10,11,13]},\n{\"field\":\"matrix5.target2.amount\",\"default\":0,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"matrixMode\",\"default\":0,\"kind\":\"choice\",\"choices\":\"Automatic|TI|Native\"},\n{\"field\":\"tiModulation.enabled\",\"default\":0,\"kind\":\"bool\",\"choices\":\"\"},\n{\"field\":\"tiModulation.portableFixedLfo\",\"default\":0,\"kind\":\"bool\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot0.source\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot0.destination0\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot0.amount0\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot0.destination1\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot0.amount1\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot0.destination2\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot0.amount2\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot1.source\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot1.destination0\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot1.amount0\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot1.destination1\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot1.amount1\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot1.destination2\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot1.amount2\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot2.source\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot2.destination0\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot2.amount0\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot2.destination1\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot2.amount1\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot2.destination2\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot2.amount2\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot3.source\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot3.destination0\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot3.amount0\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot3.destination1\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot3.amount1\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot3.destination2\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot3.amount2\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot4.source\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot4.destination0\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot4.amount0\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot4.destination1\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot4.amount1\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot4.destination2\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot4.amount2\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot5.source\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot5.destination0\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot5.amount0\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot5.destination1\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot5.amount1\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot5.destination2\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.slot5.amount2\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo0.envelope\",\"default\":0,\"kind\":\"bool\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo0.mono\",\"default\":0,\"kind\":\"bool\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo0.contour\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo0.keyFollow\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo0.trigger\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo0.fade\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo0.destination\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo0.amount\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo0.extraWave\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo1.envelope\",\"default\":0,\"kind\":\"bool\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo1.mono\",\"default\":0,\"kind\":\"bool\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo1.contour\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo1.keyFollow\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo1.trigger\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo1.fade\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo1.destination\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo1.amount\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo1.extraWave\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo2.envelope\",\"default\":0,\"kind\":\"bool\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo2.mono\",\"default\":0,\"kind\":\"bool\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo2.contour\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo2.keyFollow\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo2.trigger\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo2.fade\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo2.destination\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo2.amount\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo1Depth0\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo2Depth0\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo1Depth1\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo2Depth1\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo1Depth2\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo2Depth2\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo1Depth3\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo2Depth3\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo1Depth4\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo2Depth4\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.softDestination0\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.softName0\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.softDestination1\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.softName1\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.softDestination2\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.softName2\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.portamento\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.noiseColor\",\"default\":64,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.bendUp\",\"default\":66,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.bendDown\",\"default\":62,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.benderScale\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.classicFmSource\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.classicFmAmount\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.filterFmDepth\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.filterOsc2PitchDepth\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.pulseWidthVelocity\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.velocityFmDepth\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.punch\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.shapeVelocity0\",\"default\":64,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.shapeVelocity1\",\"default\":64,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.panoramaVelocity\",\"default\":64,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.unisonLfoPhase\",\"default\":64,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo3Rate\",\"default\":0.01,\"kind\":\"float\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo3Wave\",\"default\":0,\"kind\":\"int\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo3Sync\",\"default\":0,\"kind\":\"bool\",\"choices\":\"\"},\n{\"field\":\"tiModulation.lfo3Beats\",\"default\":1,\"kind\":\"float\",\"choices\":\"\"}\n]\n",
+          "stderr": "",
+          "seconds": 0.27715712500503287
+        },
+        {
+          "name": "catalog-dump",
+          "exit": 0,
+          "stdout": "[{\"name\":\"1:001 Cut KS\",\"categories\":[9,21]},{\"name\":\"1:002 DirtyBitKS\",\"categories\":[8,0]},{\"name\":\"1:003 Plugged KS\",\"categories\":[5,4]},{\"name\":\"1:004 ES Groovy\",\"categories\":[2,0]},{\"name\":\"1:005 Modern UXS\",\"categories\":[1,1]},{\"name\":\"1:006 Squashy\",\"categories\":[8,0]},{\"name\":\"1:007 BaliaRp BB\",\"categories\":[8,5]},{\"name\":\"1:008 Disco KS\",\"categories\":[2,0]},{\"name\":\"1:009 Elevate\",\"categories\":[8,0]},{\"name\":\"1:010 Milano KS\",\"categories\":[8,2]},{\"name\":\"1:011 Membrane\",\"categories\":[8,2]},{\"name\":\"1:012 MwaveLd BB\",\"categories\":[1,0]},{\"name\":\"1:013 Console KS\",\"categories\":[3,2]},{\"name\":\"1:014 ELEFO KS\",\"categories\":[2,0]},{\"name\":\"1:015 ES Polar\",\"categories\":[2,0]},{\"name\":\"1:016 HappyLd BB\",\"categories\":[1,0]},{\"name\":\"1:017 PlukSwl1BC\",\"categories\":[5,9]},{\"name\":\"1:018 PlukSwl2BC\",\"categories\":[5,9]},{\"name\":\"1:019 Pacific KS\",\"categories\":[8,1]},{\"name\":\"1:020 StcatoBsBC\",\"categories\":[2,0]},{\"name\":\"1:021 DirtyLd BC\",\"categories\":[1,21]},{\"name\":\"1:022 ES Perc Ar\",\"categories\":[11,10]},{\"name\":\"1:023 ElectricKS\",\"categories\":[2,0]},{\"name\":\"1:024 DarksideKS\",\"categories\":[8,2]},{\"name\":\"1:025 Kill KS\",\"categories\":[9,0]},{\"name\":\"1:026 Time KS\",\"categories\":[2,4]},{\"name\":\"1:027 Legacy KS\",\"categories\":[8,2]},{\"name\":\"1:028 ES LoVerb\",\"categories\":[0,0]},{\"name\":\"1:029 Dogwood HS\",\"categories\":[2,1]},{\"name\":\"1:030 FatAnn  BC\",\"categories\":[7,2]},{\"name\":\"1:031 Cherie KS\",\"categories\":[1,2]},{\"name\":\"1:032 WhinePadBB\",\"categories\":[0,0]},{\"name\":\"1:033 Offline KS\",\"categories\":[2,9]},{\"name\":\"1:034 Padza   BB\",\"categories\":[3,0]},{\"name\":\"1:035 Wobble KS\",\"categories\":[8,2]},{\"name\":\"1:036 E-Bass11BB\",\"categories\":[2,0]},{\"name\":\"1:037 Uno2SoftBB\",\"categories\":[1,0]},{\"name\":\"1:038 BassLeadBB\",\"categories\":[2,1]},{\"name\":\"1:039 HousemenKS\",\"categories\":[2,0]},{\"name\":\"1:040 DarksideKS\",\"categories\":[8,2]},{\"name\":\"1:041 Terminated\",\"categories\":[9,0]},{\"name\":\"1:042 Beam KS\",\"categories\":[9,0]},{\"name\":\"1:043 MiniLeadBC\",\"categories\":[7,1]},{\"name\":\"1:044 PD Bass BC\",\"categories\":[21,2]},{\"name\":\"1:045 Pensive KS\",\"categories\":[5,1]},{\"name\":\"1:046 DanceFloor\",\"categories\":[1,0]},{\"name\":\"1:047 Chippy7 BC\",\"categories\":[9,0]},{\"name\":\"1:048 Opener1 BB\",\"categories\":[0,0]},{\"name\":\"1:049 Killer KS\",\"categories\":[2,0]},{\"name\":\"1:050 DreamnPdBB\",\"categories\":[3,1]},{\"name\":\"1:051 ES MoogWar\",\"categories\":[2,7]},{\"name\":\"1:052 GaceBs  BB\",\"categories\":[2,0]},{\"name\":\"1:053 Beam KS\",\"categories\":[9,0]},{\"name\":\"1:054 UltimateKS\",\"categories\":[1,0]},{\"name\":\"1:055 Landing BB\",\"categories\":[0,0]},{\"name\":\"1:056 AerosyncBC\",\"categories\":[9,3]},{\"name\":\"1:057 PressureKS\",\"categories\":[2,1]},{\"name\":\"1:058 Polytix HS\",\"categories\":[7,1]},{\"name\":\"1:059 Chief KS\",\"categories\":[1,2]},{\"name\":\"1:060 AhJo KS\",\"categories\":[3,21]},{\"name\":\"1:061 EleasticKS\",\"categories\":[2,21]},{\"name\":\"1:062 Dee Pad BC\",\"categories\":[2,0]},{\"name\":\"1:063 Kiss Me KS\",\"categories\":[1,0]},{\"name\":\"1:064 VeloRingBC\",\"categories\":[10,11]},{\"name\":\"1:065 FrmCmp1 BB\",\"categories\":[3,0]},{\"name\":\"1:066 AlarmingBC\",\"categories\":[9,20]},{\"name\":\"1:067 FMLikeBsBB\",\"categories\":[2,20]},{\"name\":\"1:068 Tron KS\",\"categories\":[1,2]},{\"name\":\"1:069 RotationKS\",\"categories\":[2,0]},{\"name\":\"1:070 E-Bass  BB\",\"categories\":[2,0]},{\"name\":\"1:071 Phloid  HS\",\"categories\":[18,9]},{\"name\":\"1:072 Freaks KS\",\"categories\":[5,4]},{\"name\":\"1:073 Rollin' BC\",\"categories\":[8,2]},{\"name\":\"1:074 FibocadeBC\",\"categories\":[21,4]},{\"name\":\"1:075 Beatbox KS\",\"categories\":[2,4]},{\"name\":\"1:076 Yesman\",\"categories\":[8,0]},{\"name\":\"1:077 AquarionKS\",\"categories\":[8,5]},{\"name\":\"1:078 TekSlap BC\",\"categories\":[2,7]},{\"name\":\"1:079 Skull KS\",\"categories\":[2,0]},{\"name\":\"1:080 FmPrcKt2BC\",\"categories\":[10,11]},{\"name\":\"1:081 SurPad  BB\",\"categories\":[0,0]},{\"name\":\"1:082 Quarry\",\"categories\":[8,0]},{\"name\":\"1:083 HypnoDrnBC\",\"categories\":[6,0]},{\"name\":\"1:084 Pine\",\"categories\":[8,0]},{\"name\":\"1:085 Clubing KS\",\"categories\":[2,4]},{\"name\":\"1:086 PhatBassBB\",\"categories\":[2,0]},{\"name\":\"1:087 FutrHeliBB\",\"categories\":[0,0]},{\"name\":\"1:088 ES Bass Up\",\"categories\":[8,0]},{\"name\":\"1:089 Werkish2\",\"categories\":[3,0]},{\"name\":\"1:090 Opener3 BB\",\"categories\":[0,0]},{\"name\":\"1:091 NghtTme JL\",\"categories\":[5,4]},{\"name\":\"1:092 Modern KS\",\"categories\":[8,2]},{\"name\":\"1:093 FutzLd  BB\",\"categories\":[1,0]},{\"name\":\"1:094 BadWasp  b\",\"categories\":[3,0]},{\"name\":\"1:095 MutasticBC\",\"categories\":[5,4]},{\"name\":\"1:096 Padder  BB\",\"categories\":[3,9]},{\"name\":\"1:097 FM-SEQ\",\"categories\":[8,2]},{\"name\":\"1:098 Voxid   BC\",\"categories\":[1,0]},{\"name\":\"1:099 Flood\",\"categories\":[8,2]},{\"name\":\"1:100 Smasher\",\"categories\":[8,2]},{\"name\":\"1:101 SomeCordKS\",\"categories\":[0,0]},{\"name\":\"1:102 Werkish1\",\"categories\":[8,0]},{\"name\":\"1:103 Uhm     BB\",\"categories\":[0,0]},{\"name\":\"1:104 Callip\",\"categories\":[8,0]},{\"name\":\"1:105 DgtlPlk BC\",\"categories\":[5,4]},{\"name\":\"1:106 Oddity KS\",\"categories\":[2,0]},{\"name\":\"1:107 Cream\",\"categories\":[8,0]},{\"name\":\"1:108 SinSquarBB\",\"categories\":[1,0]},{\"name\":\"1:109 Hemmend JS\",\"categories\":[17,1]},{\"name\":\"1:110 Basssss\",\"categories\":[8,2]},{\"name\":\"1:111 SizeMtrsBC\",\"categories\":[1,2]},{\"name\":\"1:112 Bassic\",\"categories\":[8,2]},{\"name\":\"1:113 Arabia\",\"categories\":[8,0]},{\"name\":\"1:114 Aiyn\",\"categories\":[3,0]},{\"name\":\"1:115 Windown BC\",\"categories\":[9,0]},{\"name\":\"1:116 Pheonix\",\"categories\":[9,0]},{\"name\":\"1:117 Theory\",\"categories\":[8,0]},{\"name\":\"1:118 ES Very Lo\",\"categories\":[2,7]},{\"name\":\"1:119 UnoSixtyBB\",\"categories\":[2,8]},{\"name\":\"1:120 DystanceBE\",\"categories\":[15,6]},{\"name\":\"1:121 PressureKS\",\"categories\":[2,1]},{\"name\":\"1:122 BassdrumBB\",\"categories\":[10,0]},{\"name\":\"1:123 Crash   BB\",\"categories\":[11,10]},{\"name\":\"1:124 WoodblckBB\",\"categories\":[11,10]},{\"name\":\"1:125 KiKk    BC\",\"categories\":[10,11]},{\"name\":\"1:126 Clap    BB\",\"categories\":[10,0]},{\"name\":\"1:127 Clap$(- BC\",\"categories\":[11,10]},{\"name\":\"1:128 FunkyhatBC\",\"categories\":[8,10]},{\"name\":\"2:001 ES Clasynt\",\"categories\":[0,0]},{\"name\":\"2:002 ChampionKS\",\"categories\":[2,0]},{\"name\":\"2:003 Chip KS\",\"categories\":[8,2]},{\"name\":\"2:004 ES Highpas\",\"categories\":[3,0]},{\"name\":\"2:005 303Friends\",\"categories\":[6,8]},{\"name\":\"2:006 Airwave\",\"categories\":[8,3]},{\"name\":\"2:007 Clubing KS\",\"categories\":[2,4]},{\"name\":\"2:008 Overtones\",\"categories\":[21,0]},{\"name\":\"2:009 Android\",\"categories\":[1,9]},{\"name\":\"2:010 Sadness\",\"categories\":[8,0]},{\"name\":\"2:011 Heave   HS\",\"categories\":[8,10]},{\"name\":\"2:012 RETRO XM\",\"categories\":[0,0]},{\"name\":\"2:013 BASE 06 XM\",\"categories\":[0,0]},{\"name\":\"2:014 BsDo3Notes\",\"categories\":[2,8]},{\"name\":\"2:015 IcefieldMH\",\"categories\":[3,4]},{\"name\":\"2:016 T-X BassMH\",\"categories\":[2,0]},{\"name\":\"2:017 ES DTheate\",\"categories\":[8,2]},{\"name\":\"2:018 Zen     QR\",\"categories\":[1,0]},{\"name\":\"2:019 Thalium\",\"categories\":[2,20]},{\"name\":\"2:020 SEBTRANCXM\",\"categories\":[0,0]},{\"name\":\"2:021 HyperLd QR\",\"categories\":[1,0]},{\"name\":\"2:022 Nik'Robots\",\"categories\":[8,0]},{\"name\":\"2:023 VerbPad BC\",\"categories\":[0,0]},{\"name\":\"2:024 PVDChordQR\",\"categories\":[8,0]},{\"name\":\"2:025 LA BASS4FZ\",\"categories\":[0,0]},{\"name\":\"2:026 DisasterMH\",\"categories\":[21,4]},{\"name\":\"2:027 Frippz  MH\",\"categories\":[8,0]},{\"name\":\"2:028 Wedding\",\"categories\":[3,17]},{\"name\":\"2:029 PVDLead QR\",\"categories\":[1,0]},{\"name\":\"2:030 ESQbass MH\",\"categories\":[2,0]},{\"name\":\"2:031 TriChordQR\",\"categories\":[8,0]},{\"name\":\"2:032 bsDamnHot@\",\"categories\":[2,8]},{\"name\":\"2:033 Shaven\",\"categories\":[2,21]},{\"name\":\"2:034 BASE 15 XM\",\"categories\":[0,0]},{\"name\":\"2:035 Scream Att\",\"categories\":[1,21]},{\"name\":\"2:036 ES Emotion\",\"categories\":[1,0]},{\"name\":\"2:037 DigiForm\",\"categories\":[2,21]},{\"name\":\"2:038 Leader\",\"categories\":[0,0]},{\"name\":\"2:039 Plastio\",\"categories\":[2,0]},{\"name\":\"2:040 StarWind\",\"categories\":[3,0]},{\"name\":\"2:041 BloopChat\",\"categories\":[2,0]},{\"name\":\"2:042 KM Bass2\",\"categories\":[2,0]},{\"name\":\"2:043 Droplet\",\"categories\":[9,0]},{\"name\":\"2:044 Heligo\",\"categories\":[3,5]},{\"name\":\"2:045 DayZero TU\",\"categories\":[1,0]},{\"name\":\"2:046 Paradigm\",\"categories\":[9,0]},{\"name\":\"2:047 KM Plk2\",\"categories\":[8,0]},{\"name\":\"2:048 BUILD UP 2\",\"categories\":[1,0]},{\"name\":\"2:049 7th Sin QR\",\"categories\":[3,0]},{\"name\":\"2:050 Blub\",\"categories\":[2,0]},{\"name\":\"2:051 SkyObserve\",\"categories\":[3,0]},{\"name\":\"2:052 BASSLINE9\",\"categories\":[2,0]},{\"name\":\"2:053 SimmFill @\",\"categories\":[10,0]},{\"name\":\"2:054 BodyROX\",\"categories\":[2,0]},{\"name\":\"2:055 SEAPAD3 FZ\",\"categories\":[0,0]},{\"name\":\"2:056 EZPluck dt\",\"categories\":[5,0]},{\"name\":\"2:057 StrNewW@ve\",\"categories\":[1,0]},{\"name\":\"2:058 ChillEP dt\",\"categories\":[18,5]},{\"name\":\"2:059 Hymn\",\"categories\":[8,0]},{\"name\":\"2:060 JB TriLead\",\"categories\":[1,0]},{\"name\":\"2:061 SW_HseChrd\",\"categories\":[0,0]},{\"name\":\"2:062 Gr@ceWheel\",\"categories\":[3,0]},{\"name\":\"2:063 E-GUIT. FZ\",\"categories\":[0,0]},{\"name\":\"2:064 Arkhis UXS\",\"categories\":[21,0]},{\"name\":\"2:065 MachineUXS\",\"categories\":[5,8]},{\"name\":\"2:066 ExoDecay\",\"categories\":[1,9]},{\"name\":\"2:067 NoiseArpQR\",\"categories\":[8,0]},{\"name\":\"2:068 Time   UXS\",\"categories\":[5,0]},{\"name\":\"2:069 ED209\",\"categories\":[2,0]},{\"name\":\"2:070 E.D.M  UXS\",\"categories\":[1,0]},{\"name\":\"2:071 The Matrix\",\"categories\":[8,21]},{\"name\":\"2:072 Brutal UXS\",\"categories\":[2,0]},{\"name\":\"2:073 Atom\",\"categories\":[2,21]},{\"name\":\"2:074 OblivioUXS\",\"categories\":[1,0]},{\"name\":\"2:075 SpaceLift\",\"categories\":[3,9]},{\"name\":\"2:076 A-Bass UXS\",\"categories\":[2,0]},{\"name\":\"2:077 Energy UXS\",\"categories\":[1,0]},{\"name\":\"2:078 OverdrveQR\",\"categories\":[1,0]},{\"name\":\"2:079 Arnold UXS\",\"categories\":[2,0]},{\"name\":\"2:080 NuMoog UXS\",\"categories\":[2,0]},{\"name\":\"2:081 Zeno Space\",\"categories\":[3,0]},{\"name\":\"2:082 DLAY SAW\",\"categories\":[1,0]},{\"name\":\"2:083 HERE I AM\",\"categories\":[8,0]},{\"name\":\"2:084 Paradigm\",\"categories\":[9,0]},{\"name\":\"2:085 CHUNK O'\",\"categories\":[2,2]},{\"name\":\"2:086 CYCLE\",\"categories\":[3,0]},{\"name\":\"2:087 Tech   UXS\",\"categories\":[1,0]},{\"name\":\"2:088 SPOON  UXS\",\"categories\":[2,0]},{\"name\":\"2:089 Thelepathy\",\"categories\":[3,0]},{\"name\":\"2:090 BoomBA UXS\",\"categories\":[2,0]},{\"name\":\"2:091 Trance UXS\",\"categories\":[5,1]},{\"name\":\"2:092 3RD RUMBLE\",\"categories\":[1,0]},{\"name\":\"2:093 Indonesia\",\"categories\":[9,0]},{\"name\":\"2:094 Mini   UXS\",\"categories\":[5,0]},{\"name\":\"2:095 Hard 1 UXS\",\"categories\":[1,8]},{\"name\":\"2:096 Mafia  UXS\",\"categories\":[1,0]},{\"name\":\"2:097 ME LOW\",\"categories\":[2,3]},{\"name\":\"2:098 Spacious 1\",\"categories\":[3,0]},{\"name\":\"2:099 Lift   UXS\",\"categories\":[5,0]},{\"name\":\"2:100 Minoris LD\",\"categories\":[1,0]},{\"name\":\"2:101 EUROlead\",\"categories\":[1,7]},{\"name\":\"2:102 Vortex\",\"categories\":[16,9]},{\"name\":\"2:103 CXS JP900\",\"categories\":[1,0]},{\"name\":\"2:104 Kraft  UXS\",\"categories\":[5,0]},{\"name\":\"2:105 CXS Blure\",\"categories\":[1,0]},{\"name\":\"2:106 CXS Vintag\",\"categories\":[1,0]},{\"name\":\"2:107 Beuford\",\"categories\":[2,0]},{\"name\":\"2:108 Titan  UXS\",\"categories\":[1,8]},{\"name\":\"2:109 CLASSICARP\",\"categories\":[2,0]},{\"name\":\"2:110 <(\\\" \\\")>UXS\",\"categories\":[8,1]},{\"name\":\"2:111 FullonTB\",\"categories\":[6,0]},{\"name\":\"2:112 Osyth   MI\",\"categories\":[1,0]},{\"name\":\"2:113 CXS BASS11\",\"categories\":[2,0]},{\"name\":\"2:114 Diva   UXS\",\"categories\":[1,0]},{\"name\":\"2:115 CXS Narrow\",\"categories\":[2,0]},{\"name\":\"2:116 HousemenKS\",\"categories\":[2,0]},{\"name\":\"2:117 CXS SQ2\",\"categories\":[1,0]},{\"name\":\"2:118 Pheonix\",\"categories\":[9,0]},{\"name\":\"2:119 DRY DRUM\",\"categories\":[10,0]},{\"name\":\"2:120 HARD DRUM\",\"categories\":[10,0]},{\"name\":\"2:121 HAT1\",\"categories\":[10,10]},{\"name\":\"2:122 HAT2\",\"categories\":[10,10]},{\"name\":\"2:123 TrncHat QR\",\"categories\":[9,0]},{\"name\":\"2:124 TrncKickQR\",\"categories\":[9,0]},{\"name\":\"2:125 KICK 01 XM\",\"categories\":[0,0]},{\"name\":\"2:126 KICK 02 XM\",\"categories\":[0,0]},{\"name\":\"2:127 KICK 03 XM\",\"categories\":[0,0]},{\"name\":\"2:128 ELHIHAT XM\",\"categories\":[0,0]}]\n",
+          "stderr": "",
+          "seconds": 0.051616790995467454
+        },
+        {
+          "name": "configure",
+          "exit": 0,
+          "stdout": "1062 native fields, 6516 total parameters; every native field bound.\n",
+          "stderr": "",
+          "seconds": 2.1653789170086384
+        },
+        {
+          "name": "preview-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 114.69510416698176
+        },
+        {
+          "name": "preview-values",
+          "exit": 0,
+          "stdout": "5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,0.5079365373,1,62.9210701,0.5712691545,1,20,0.5712691545,6.8031497,6.8031497,1,1,50,50,36,1,-44,25,25,1.5625,1.5625,64,10,0,0,0,0,0,0,0,0,0,0,1,1,0,107,97,13,0,0,0,1,64,20,0,1,52,0,19,64,96,76,96,1,1,1,0,1,1,0,0,0,95,1,72,0,4,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0,0,0,1,1,1,40,0,100,0,20,3,0,36,112,48,64,127,0,40,32,82,58,104,85,51,77,85,1,100,20,-20000,0,0,0,98.4375,98.4375,10.32677174,100,6,20,0,-100,4,0,1,3,4,2,0.009999999776,0,1,20,0,3,3,110.2362213,0,0.25,0,11.875,1,100,1.000000119,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,50,76.37794495,1,50,50,1,0,76.37794495,0,0.5275588036,0,0.9523809552,0,0,0,32,0,32,0,4,5,7,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,-44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.5,0.5,0.1761252433,0.5,0.5,0.06066536158,0.5009784698,1,0,5.960465188e-08,5.960465188e-08,5.960465188e-08,0,0.025390625,0.02734375,0.029296875,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.5799999833,3,0.5493749976,0,3,0.53125,0,4,0.53125,0.4375,1,0.544921875,0.5799999833,1,0.6743749976,0,1,0.65625,0,1,0.65625,0,1,0.65625,0,4,0.65625,0,4,0.65625,0.5,6,0.671875,0.5,4,0.671875,0,0,0,0,0,0,0,0,0,0.5799999833,2,0.9243749976,0,2,0.90625,0,3,0.90625,0,3,0.90625,0,5,0.90625,0.4375,4,0.919921875,0.3425196707,2,0.9169537425,0,0,0,0.1574803144,2,0.1611712575,0,0,0,0,0,0,0,1,0.4657534361,0.3365949094,0.5,0.5,0.4677103758,0.3816047013,0.5,0.5,0.4677103758,0.4266144931,0.5,0.5,0.4677103758,0.4677103758,0.5,0.5,0.4696673155,0.4853228927,0.5,0.5,0.4696673155,0.4579256475,0.5,0.5,0.4618395269,0.4129158556,0.5,0.5,0.4187867045,0.3679060638,0.5,0.5,0.3385518491,0.3228962719,0.5,0.5,0.2485322952,0.2778865099,0.5,0.5,0.1604696661,0.2348336577,0.5,0.5,0.07045009732,0.1898238808,0.5,0.5,0,0.1467710435,0.5,0.5,0,0.1037181988,0.5,0.5,0,0.05870841444,0.5,0.5,0,0.01369863003,0.5,0.5,0,0,0.5,0.5,0,0,0.5,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.4794520438,0.4696673155,0.4735812247,0.4383561611,0.4774951041,0.4481408894,0.4540117383,0.4324853122,0.4774951041,0.4579256475,0.4774951041,0.4481408894,0.4716242552,0.4422700703,0.4598825872,0.4305283725,0.4696673155,0.4657534361,0.4853228927,0.4403131008,0.4677103758,0.4500978589,0.4579256475,0.4266144931,0.4794520438,1,0,0.5,0.4677103758,0.5029354095,0.5009784698,0.4637964666,0.4383561611,0.4363992214,0.4618395269,0.4794520438,0.4794520438,0.4403131008,0.416829735,0.4129158556,0.4677103758,0.5029354095,0.5009784698,0.4637964666,0.4383561611,0.4363992214,0.4618395269,0.4794520438,0.4794520438,0.4403131008,0.416829735,0.4129158556,0.4677103758,1,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0,0,1,1,1,5,5,25,25,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13,0,13,0,13,0,0,13,0,13,0,13,0,0,13,0,13,0,13,0,0,13,0,13,0,13,0,0,13,0,13,0,13,0,0,13,0,13,0,13,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,3,0,0,0,0,5,1,24,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,27,-0,-0,7,1,24,0,0,0,0,1,1,1,0,0,0,0,5,1,24,0,0,0,0,0,1,0,0,0,0,0,23,12,-0,21,1,13,0,0,0,0,90,1,90,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,35,-0,-0,22,1,14,0,0,0,0,6,1,25,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,-18,-0,-0,23,1,15,0,0,0,0,60,1,60,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,63,-0,-0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,-0,-0,-0,0,0,0,0,1,3,24,27,0,-0,0,-0,24,1,23,24,12,0,-0,13,90,35,0,-0,0,-0,14,25,-18,0,-0,0,-0,15,60,63,0,-0,0,-0,0,0,-0,0,-0,0,-0,0,0,-0,0,0,0,0,3,0,0,0,-2,0,127,0,118,63,0,0,0,-0,0,0,0,1,0,-0,-0,-0,-0,-0,-0,-3,-0,-0,32,5.282228947,1,0,1,1,0,0,0,0,0,0,0,0,0,11,74,12,12,13,71,0,64,66,62,0,0,-0,-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,92,1,1,1,1,1,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,6.01777792,16.61742973,7,3,0,0,1,0,0,0,0,2,0,1,0,0,0,0,5.960465188e-08,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5.960465188e-08,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5.960465188e-08,0,0,0,0,0,0,0,0,0,0,0,41,3,2,0,0,0,0,-0,0,0,0,0,0,0,0.5799999833,0,0,0,0,0.05050504953,0.5799999833,0,0,0,0,0,0.2525252402,0,0,0.9523809552,0.3425196707,0.4375,0,0,0.44094491,0,0,0.503937006,1,0,0.2834645808,0.7142857313,0,0.503937006,0,0,0,65,63,64,62.92107391,0,0,0,0,0,0,0,0,64,0,0,0,0,1,48,112,127,36,0,64,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,648056,247536,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,127,1,1,100,1,12,0,4,108,0,0,0,0,0,0,64,0,0,0,0,0,0,64,67,0,64,96,64,0,0,76,0,0,0,105,64,96,0,64,113,1,65,37,0,64,21,20,11,11,108,108,80,80,64,10,17,0,2,0,0,107,97,64,13,0,97,85,64,13,0,0,0,48,1,0,0,64,0,0,64,64,64,61,64,54,0,0,0,62,0,127,64,64,64,64,96,100,0,52,0,0,0,0,0,0,0,0,0,1,127,0,69,16,127,64,1,0,1,0,0,0,0,0,1,64,0,0,0,1,0,0,0,0,0,0,2,1,0,64,0,96,1,0,0,1,0,0,0,0,37,4,17,17,3,0,0,0,0,1,66,62,1,0,1,1,1,36,0,95,0,0,0,0,0,64,56,64,40,58,85,65,63,64,64,74,12,71,80,80,65,65,0,0,72,64,11,12,3,24,91,24,1,87,24,76,13,90,99,0,64,0,64,0,67,118,127,0,3,0,36,112,48,64,127,0,104,85,51,82,77,40,32,0,6,36,0,14,25,46,15,60,127,0,0,64,67,117,116,32,75,83,32,32,32,32,2,9,21,0,0,0,0,3,0,3,57,30,64,28,0,72,0,0,3,4,2,0,0,0,0,0,127,0,64,127,127,64,0,0,13,0,0,0,0,0,0,0,0,0,0,0,0,0,64,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,64,0,0,0,0,0,0,0,0,0,127,127,0,0,0,0,0,0,20,70,0,64,70,20,70,0,64,70,0,64,0,64,0,64,0,64,0,64,0,64,0,64,0,64,0,64,0,0,0,4,0,0,0,0,1,1,0,0,0,0,1,1,5,0,0,0,64,100,1,64,100,0,64,100,1,64,100,0,64,100,1,64,100,0,64,100,1,64,100,0,64,100,1,64,100,0,64,100,1,64,100,0,64,100,1,64,100,0,64,100,1,64,100,0,64,100,1,64,100,0,64,100,1,64,100,0,64,100,1,64,100,0,64,100,1,64,100,0,64,100,1,64,100,0,64,100,1,64,100,0,64,100,1,64,100,0,64,100,1,64,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,19,20,64,0,1,0,0,0.561668992,0.5611359477,0.5604423285,0.5595466495,0.5584014058,0.5569554567,0.5551587343,0.552970171,0.5503684878,0.5473652482,0.5440179706,0.5404378772,0.536790669,0.5332860351,0.530159235,0.527649045,0.5259780288,0.5253404379,0.5258975029,0.5277783275,0.5310806036,0.5358685255,0.5421664119,0.5499497056,0.5591353774,0.5695725679,0.581030786,0.5931792259,0.6055499315,0.6174829602,0.6280781031,0.6362200975,0.6407834888,0.6410335302,0.6369915605,0.629434526,0.6195290685,0.6084318161,0.5970849395,0.5861880779,0.5762405992,0.5675863028,0.5604367256,0.5548775792,0.5508703589,0.5482593775,0.5467926264,0.5461546183,0.5460059643,0,0,4,1,82,58,104,85,51,77,85,1,40,32,0,1,1,1,0,0,0,0,0,0,0,0,0]}\n",
+          "stderr": "",
+          "seconds": 2.2416327919927426
+        },
+        {
+          "name": "native-skin",
+          "exit": 0,
+          "stdout": "Built 19 pages, 10 sections, 6516 bound parameters and 62 shared dropdowns at 1280 x 628.\n",
+          "stderr": "",
+          "seconds": 6.839194374973886
+        },
+        {
+          "name": "compact-profile",
+          "exit": 0,
+          "stdout": "MPC parameters: 2084 advertised slots, 2084 bound, from 6516 internal values.\n",
+          "stderr": "",
+          "seconds": 1.1395608329912648
+        },
+        {
+          "name": "sdk-native-build",
+          "exit": 0,
+          "stdout": "Building Virion by FreqHeads  (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-rvfd1dbw/virion/mpc/Virion)\n  MPC Plugin SDK 1.1\n  toolchain: gcc   target: native   release\n\n[1/2] Native build (for host_sim and testing on this computer)\n  [native] compiling 1 source file -> build/native/virion.dylib\n  [native] ok (4.8 MB, 92.5s)\n\n[2/2] Parameter dump (host_sim) -> build/params.json\n  host_sim dump -> build/params.json\n\nNative build only: /private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-rvfd1dbw/virion/mpc/Virion/build/native/virion.dylib\nTry it:  \"/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/.sdk-tools/host_sim\" /private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-rvfd1dbw/virion/mpc/Virion/build/native/virion.dylib test --notes 60,64,67 --wav out.wav\n",
+          "stderr": "",
+          "seconds": 93.73548262496479
+        },
+        {
+          "name": "host-sim-test",
+          "exit": 0,
+          "stdout": "host_sim: testing /private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-rvfd1dbw/virion/mpc/Virion/build/native/virion.dylib\n          0.50 s at 44100 Hz, process block 128 frames, notes 60, transport stopped\n\n== Load (MPC sequence) ==\nPASS  load: library opened and VSTPluginMain found\nPASS  AEffect: magic 'VstP', resvd2 == 0, object != NULL\nINFO  uid 'FhVr' (1181242994)  version 144  flags 0x130  instrument  0 in / 2 out  2084 params  256 programs  chunks\nPASS  MPC load sequence: \"Virion\" by \"FreqHeads\", instrument, 256 program(s), first program \"Acid / 303Friends\"\n\n== Prepare ==\nPASS  prepare: speaker arrangement, sample rate 44100, block size 128, resume, parameter-0 toggle quirk, start\nINFO  initialDelay changed during prepare: 0 -> 120 samples\nINFO  latency: 120 samples\n\n== Render ==\nINFO  main pass: 173 blocks, peak -20.97 dBFS, rms -31.04 dBFS\nPASS  instrument produced sound in response to MIDI notes\nPASS  main pass: no NaN/Inf in the output\n\n== Check 1: block sizes 32 and 512 (re-prepare like the MPC) ==\nPASS  block size 32 (told 128): 690 blocks ok, peak -21.27 dBFS\nPASS  block size 512 (told 512): 44 blocks ok, peak -21.26 dBFS\n\n== Check 2: random parameter sweep (200 setParameter calls between blocks) ==\nPASS  parameter sweep: 200 random setParameter calls round-trip through getParameter (some values quantised by the plugin, text unchanged - fine)\nINFO  147 parameter(s) hold a quantised value after the sweep\nPASS  parameter sweep: audio stayed finite while parameters changed\n\n== Check 3: state round-trip (effGetChunk -> randomise -> effSetChunk) ==\nINFO  state chunk is 84972 bytes\nPASS  state round-trip: all 2084 parameters restored from the chunk (discrete values quantised, text identical)\nPASS  state round-trip: re-saved chunk is byte-identical\nPASS  effSetChunk tolerated invalid data without crashing (returned 0)\n\n== Check 4: all-notes-off and 0.5 s of silence ==\nPASS  instrument went quiet after all-notes-off (peak -200.0 dBFS in the last 100 ms)\n\n== Check 5: output sanity (all passes) ==\nPASS  no NaN/Inf anywhere in the main pass\nPASS  no clipping in the main pass (peak -20.97 dBFS)\nPASS  no denormals in the main pass\n\n== Check 6: timing ==\nINFO  block of 128 frames = 2.90 ms; processReplacing took on average 3.52% of that, worst block 14.87% (desktop CPU, for orientation only)\nPASS  timing: average 3.52% CPU per block\n\n== Host callbacks seen ==\nINFO  audioMasterGetTime 1291, Automate 144, UpdateDisplay 0, IOChanged 1, ProcessEvents 0 calls (0 MIDI events out)\n\n== Teardown ==\nPASS  effStopProcess, effMainsChanged(0), effClose\n\nResult: PASS  (19 passed, 0 warnings, 0 failures)\n",
+          "stderr": "",
+          "seconds": 0.9548060420202091
+        },
+        {
+          "name": "virion-state-probe-build",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "seconds": 1.5152857080101967
+        },
+        {
+          "name": "virion-state-probe-current",
+          "exit": 0,
+          "stdout": "host_sim: testing /private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-rvfd1dbw/virion/mpc/Virion/build/native/virion.dylib\n          0.50 s at 44100 Hz, process block 128 frames, notes 60, transport stopped\n\n== Load (MPC sequence) ==\nPASS  load: library opened and VSTPluginMain found\nPASS  AEffect: magic 'VstP', resvd2 == 0, object != NULL\nINFO  uid 'FhVr' (1181242994)  version 144  flags 0x130  instrument  0 in / 2 out  2084 params  256 programs  chunks\nPASS  MPC load sequence: \"Virion\" by \"FreqHeads\", instrument, 256 program(s), first program \"Acid / 303Friends\"\n\n== Prepare ==\nPASS  prepare: speaker arrangement, sample rate 44100, block size 128, resume, parameter-0 toggle quirk, start\nINFO  initialDelay changed during prepare: 0 -> 120 samples\nINFO  latency: 120 samples\n\n== Render ==\nINFO  main pass: 173 blocks, peak -20.97 dBFS, rms -31.04 dBFS\nPASS  instrument produced sound in response to MIDI notes\nPASS  main pass: no NaN/Inf in the output\n\n== Check 1: block sizes 32 and 512 (re-prepare like the MPC) ==\nPASS  block size 32 (told 128): 690 blocks ok, peak -21.27 dBFS\nPASS  block size 512 (told 512): 44 blocks ok, peak -21.26 dBFS\n\n== Check 2: random parameter sweep (200 setParameter calls between blocks) ==\nPASS  parameter sweep: 200 random setParameter calls round-trip through getParameter (some values quantised by the plugin, text unchanged - fine)\nINFO  147 parameter(s) hold a quantised value after the sweep\nPASS  parameter sweep: audio stayed finite while parameters changed\n\n== Check 3: state round-trip (effGetChunk -> randomise -> effSetChunk) ==\nINFO  state chunk is 84972 bytes\nPASS  state round-trip: all 2084 parameters restored from the chunk (discrete values quantised, text identical)\nVIRION_STATE_EXTRA 0 byteEqual=1\nPASS  state round-trip: re-saved chunk is byte-identical\nPASS  effSetChunk tolerated invalid data without crashing (returned 0)\n\n== Check 4: all-notes-off and 0.5 s of silence ==\nPASS  instrument went quiet after all-notes-off (peak -200.0 dBFS in the last 100 ms)\n\n== Check 5: output sanity (all passes) ==\nPASS  no NaN/Inf anywhere in the main pass\nPASS  no clipping in the main pass (peak -20.97 dBFS)\nPASS  no denormals in the main pass\n\n== Check 6: timing ==\nINFO  block of 128 frames = 2.90 ms; processReplacing took on average 3.51% of that, worst block 9.11% (desktop CPU, for orientation only)\nPASS  timing: average 3.51% CPU per block\n\n== Host callbacks seen ==\nINFO  audioMasterGetTime 1291, Automate 80, UpdateDisplay 0, IOChanged 1, ProcessEvents 0 calls (0 MIDI events out)\n\n== Teardown ==\nPASS  effStopProcess, effMainsChanged(0), effClose\n\nResult: PASS  (19 passed, 0 warnings, 0 failures)\n",
+          "stderr": "",
+          "seconds": 0.9552533340174705
+        }
+      ],
+      "binary_sha256": "252bd6351c8f8535dcfe1096c81c697a369b3c690bf1b51e64fc6d4c8e4eb452",
+      "profile_header": "VIRION_MPC_PARAMETERS_3 6516 2084",
+      "profile_sha256": "b40492bd724588c812a2f7a400701473f03b772be0ea780579c8fc621bd95f9c",
+      "prepared_parameter_source_sha256": "59501474d8e39839d12a06100b5d84306ec938961c6a4a2d79cf1b9c90a6605a"
+    }
+  ],
+  "retained_intermediate_results": [
+    {
+      "receipt": "primary-integrated-interrupted-00",
+      "status": "accidental outer command timeout before any completed check; cleanup verified; no DSP claim"
+    },
+    {
+      "receipt": "primary-sdk-host-sim-01",
+      "status": "18 passes,1 state re-save byte warning,0 test failures; final metadata path typo caused runner failure; cleanup verified. All2084 parameters restored. Intermittent byte warning not reproduced in the fresh final build or diagnostic host; cause unlocalized."
+    }
+  ],
+  "validated_production_and_test_snapshot_hashes_match": true,
+  "limitations": [
+    "Light1/Hard4/WaveShaper6 still approximate",
+    "Wider ordinary source/voice/filter/FX scheduler and original pool lifetime remain incomplete",
+    "Original masked1\u20134 scalar prefix retains1324 unavailable audio vectors, separate from complete2/3 scoped graph",
+    "First SDK state-byte warning remains retained and unlocalized despite two exact final runs",
+    "No complete VST3 bundle, ARM, physical MPC, CPU or full-preset sonic/listening qualification"
+  ]
+}

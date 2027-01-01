@@ -5,6 +5,8 @@
 #include "allocation_probe.hpp"
 #include "ti2_equalizer_fixture.hpp"
 #include "ti2_distortion_common_fixture.hpp"
+#include "ti2_distortion_legacy_rate_fixture.hpp"
+#include "ti2_distortion_legacy_common_fixture.hpp"
 #include "../desktop/DesktopParameters.hpp"
 #include "../mpc/Virion/src/EqResponse.hpp"
 #include <cassert>
@@ -152,6 +154,8 @@ static void displayResponse(const e::Tables& tables){
 static void masterBypass(const e::Tables& tables){
     constexpr auto eqWork=unsigned(virion::EffectModule::equalizer);
     const auto common=distortion_native_fixture::commonTables();
+    const auto legacy=distortion_native_fixture::legacyRateTables();
+    const auto legacyCommon=distortion_native_fixture::legacyCommonTables();
     for(bool expanded:{false,true})for(unsigned type:{0u,7u,9u,14u,16u}) {
         auto fx=settings();
         fx.expanded=expanded;
@@ -171,6 +175,8 @@ static void masterBypass(const e::Tables& tables){
             effects->prepare(48000);
             assert(effects->setTI2EqualizerTables(&tables));
             assert(effects->setTI2CommonDistortionTables(&common));
+            assert(effects->setTI2LegacyReducerTables(&legacy));
+            assert(effects->setTI2LegacyCommonDistortionTables(&legacyCommon));
             effects->setTILegacyModules(virion::Effects::tiLegacyModuleForMatrixDestination(117));
             effects->setSettings(fx,120,true,true);
             effects->setTIMatrixModulation(offsets);

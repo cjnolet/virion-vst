@@ -196,7 +196,6 @@ public:
             (usesTICarrierFilterBank() && (next.filterBankMix!=settings_.filterBankMix ||
                 next.frequencyShiftHz!=settings_.frequencyShiftHz || next.filterBankShapeL!=settings_.filterBankShapeL ||
                 next.filterBankShapeR!=settings_.filterBankShapeR));
-        const bool driveChanged = next.drive != settings_.drive;
         updateEqualizerActivity(next);
         settings_ = next;
         if (midEqChanged && next.eqMidEnabled)
@@ -206,7 +205,6 @@ public:
         if (decayChanged) configureReverbGain();
         if (predelayChanged) configureReverbPredelay();
         if (filterBankChanged) configureFilterBank();
-        if (driveChanged) configureDistortionDrive();
     }
     Stereo processTIEqualizer(Stereo input) {
         return {equalize(input.left,0),equalize(input.right,1)};
@@ -303,7 +301,7 @@ public:
             break;
         case EffectModule::equalizer:for(auto& c:eq_)for(auto& f:c)f.reset();break;
         case EffectModule::distortion:
-            low_={};distLow_={};distPrevious_={};rateHeld_={};rateCounter_={};
+            low_={};distPrevious_={};
             for(auto& f:distTone_)f.reset();break;
         case EffectModule::filterBank:
             for(auto& d:comb_)d.reset();bankLow_={};bankBand_={};bankPole_={};hilbertHistory_={};ringPhase_=0;sample_=0;
@@ -372,14 +370,14 @@ public:
         for(auto& b:delayTone_)b.reset();
         for(auto& b:distTone_)b.reset();
         for(auto& channel:cabinet_)for(auto& filter:channel)filter.reset();
-        low_={};distLow_={};chorusLow_={};delayLow_={};characterLow_={};distPrevious_={};rateHeld_={};rateCounter_={};chorusFeedback_={};phaserState_={};phaserPrevious_={};bankLow_={};bankBand_={};bankPole_={};hilbertHistory_={};reverbDamp_={};reverbLast_={};delayPrevious_={delayL_,delayR_};atomizerWrites_=atomizerStart_=0;atomizerPhase_=0;atomizerAnchored_=false;phase_=delayPhase_=ringPhase_=phaserPhase_=0;sample_=0;noise_=0x68127531;activeModules_=0;
+        low_={};chorusLow_={};delayLow_={};characterLow_={};distPrevious_={};chorusFeedback_={};phaserState_={};phaserPrevious_={};bankLow_={};bankBand_={};bankPole_={};hilbertHistory_={};reverbDamp_={};reverbLast_={};delayPrevious_={delayL_,delayR_};atomizerWrites_=atomizerStart_=0;atomizerPhase_=0;atomizerAnchored_=false;phase_=delayPhase_=ringPhase_=phaserPhase_=0;sample_=0;noise_=0x68127531;activeModules_=0;
     }
     std::optional<Stereo> processDistortion(Stereo input,bool usePortableTransfer=true) {
         const auto& s=settings_;
-        // These selectors belong to CommonRuntime, including its Mix0 visits.
+        // These selectors belong to native graph owners, including Mix0 visits.
         // A standalone portable caller must supply that owner rather than
         // selecting a different transfer or treating the request as bypass.
-        if(usePortableTransfer&&s.distortionEnabled&&s.distortionType>=12&&s.distortionType<=17) {
+        if(usePortableTransfer&&s.distortionEnabled&&((s.distortionType==2||s.distortionType==3)||(s.distortionType>=5&&s.distortionType<=25))) {
             admit(EffectModule::distortion,false);
             return std::nullopt;
         }
@@ -390,7 +388,7 @@ public:
             const double dry=x[c];
             double wet=0;
             const unsigned quality=s.distortionQuality;
-            for(unsigned n=0;n<quality;++n)wet+=distort(distPrevious_[c]+(dry-distPrevious_[c])*(n+1)/quality,c);
+            for(unsigned n=0;n<quality;++n)wet+=distort(distPrevious_[c]+(dry-distPrevious_[c])*(n+1)/quality);
             distPrevious_[c]=dry;wet/=quality;
             low_[c]+=.05*(dry-low_[c]);wet+=s.distortionTreble*(dry-low_[c]);
             x[c]=blend(dry,distTone_[c].process(wet),s.distortionMix);
@@ -565,16 +563,12 @@ private:
     }
     double wave(unsigned shape,double phase){const double p=fract(phase);
         switch(shape){case 1:return 1-4*std::abs(p-.5);case 2:return 2*p-1;case 3:return p<.5?1:-1;case 4:case 5:{const auto cell=std::uint32_t(std::floor(phase*16));const auto hash=[](std::uint32_t n){n^=n>>16;n*=0x7feb352d;n^=n>>15;n*=0x846ca68b;n^=n>>16;return n/2147483648.-1;};const double a=hash(cell+noise_),b=hash(cell+noise_+1);return shape==4?a:blend(a,b,fract(phase*16));}default:return std::sin(2*pi*p);}}
-    double distort(double input,unsigned channel){
+    double distort(double input){
         const auto& s=settings_;const double v=input*s.drive;double y=v;
         switch(s.distortionType){
-        case 1:y=std::tanh(v);break;case 2:y=v/(1+std::abs(v));break;case 3:y=std::atan(v)*2/pi;break;case 4:y=std::clamp(v,-1.,1.);break;
-        case 5:y=std::clamp(v,-.7,.7)/.7;break;case 6:y=std::sin(v);break;case 7:y=std::abs(v);break;
-        case 8:case 19:{const double steps=bitSteps_;y=std::round(input*steps)/steps;break;}
-        case 9:case 18:{const auto period=1u+unsigned((s.drive-1)*3);if(rateCounter_[channel]++%period==0)rateHeld_[channel]=input;y=rateHeld_[channel];break;}
-        case 10:distLow_[channel]+=distortionPole_*(input-distLow_[channel]);y=distLow_[channel];break;
-        case 11:distLow_[channel]+=distortionPole_*(input-distLow_[channel]);y=input-distLow_[channel];break;
-        default:{const double bias=distortionBias_;const double k=distortionK_;y=(std::tanh(v*k+bias)-distortionBiasTanh_)/distortionBiasDenominator_+.03*(s.distortionType-20)*std::sin(v);break;}}
+        case 1:y=std::tanh(v);break;case 4:y=std::clamp(v,-1.,1.);break;
+
+        }
         return y*(1+.25*s.distortionTone);
     }
     std::array<double,2> filterBank(std::array<double,2> x){
@@ -688,11 +682,6 @@ private:
         }
         chorusPole_=1-std::exp(-2*pi*std::min(s.chorusCrossoverHz,rate_*.4)/rate_);
         configureFilterBank();
-        configureDistortionDrive();
-        distortionBias_=(int(s.distortionType)-22)*.065+s.distortionTone*.1;
-        distortionK_=1+.18*(s.distortionType-20);
-        distortionBiasTanh_=std::tanh(distortionBias_);
-        distortionBiasDenominator_=1+std::abs(distortionBias_);
         atomizerLength_=std::clamp(rate_*60*s.atomizerBeats/tempo_*std::exp2(-(s.atomizerMode-1)/4.),16.,rate_*8.);
         atomizerStep_=std::exp2(s.atomizerTranspose/12);
         configureSendWeights();
@@ -755,10 +744,6 @@ private:
         const double frequency=16.3515978313*std::exp2(s.combNote/12);combAge_=rate_/frequency;
         combFeedback_=std::clamp((s.filterBankResonanceQ-.5)/20,0.,.95);
         bankFeedback_=std::clamp((s.filterBankResonanceQ-.5)/20,0.,.9);
-    }
-    void configureDistortionDrive() {
-        bitSteps_=std::exp2(2+12*(20-settings_.drive)/19);
-        distortionPole_=.01+.4/settings_.drive;
     }
     void configureSendWeights(){
         if(!hasSendCurve_)return;
@@ -838,7 +823,6 @@ private:
     EffectsSettings settings_{};ti2::EffectPresets presets_{};bool hasPresets_=false,atomizerAnchored_=false;
     double rate_=48000,tempo_=120,phase_=0,delayPhase_=0,ringPhase_=0,phaserPhase_=0,delayTime_=.375,delayL_=.375,delayR_=.375,reverbGain_=.8,predelaySeconds_=.02;
     double characterPole_=0,chorusPole_=0,bankPoleCoefficient_=0,combAge_=0,combFeedback_=0,bankFeedback_=0;
-    double bitSteps_=0,distortionPole_=0,distortionBias_=0,distortionK_=0,distortionBiasTanh_=0,distortionBiasDenominator_=1;
     double atomizerLength_=0,atomizerStep_=1;
     bool tiVariSlopeProfile_=false;
     std::array<std::array<FilterStage,3>,2> variSlopeBandpass_{};
@@ -857,8 +841,8 @@ private:
     std::array<DelayLine,2> chorus_,delay_,comb_,predelay_,atomizer_;
     std::array<std::array<DelayLine,4>,2> reverb_,diffuser_;
     std::array<std::array<Biquad,3>,2> eq_{};std::array<Biquad,2> delayTone_{},distTone_{};
-    std::array<double,2> low_{},characterLow_{},distLow_{},distPrevious_{},rateHeld_{},chorusFeedback_{},chorusLow_{},delayLow_{},phaserPrevious_{},reverbLast_{},delayPrevious_{};
-    std::array<unsigned,2> rateCounter_{};std::array<std::array<double,6>,2> phaserState_{},bankPole_{};
+    std::array<double,2> low_{},characterLow_{},distPrevious_{},chorusFeedback_{},chorusLow_{},delayLow_{},phaserPrevious_{},reverbLast_{},delayPrevious_{};
+    std::array<std::array<double,6>,2> phaserState_{},bankPole_{};
     std::array<std::array<double,3>,2> bankLow_{},bankBand_{};
     std::array<std::array<double,63>,2> hilbertHistory_{};std::array<double,63> hilbert_{};
     double carrierHz_=0.;

@@ -13,6 +13,34 @@ the private resource; unsupported configurations reject selection. Original
 program-pool lifetime, wider graph activation and complete-engine fidelity
 remain open.
 
+The [native modern reducer playback](ti2-native-modern-reducer-playback.md)
+also replaces selectors18/19 in ordinary and expanded playback, using the
+original coefficient producers, rate/bit arithmetic, Mix ramps, cooldown and
+64-frame control clock. Their legacy and duplicate portable algorithms are
+deleted.
+
+The [native spice playback](ti2-native-spice-distortion-playback.md) replaces
+Mint/Curry/Saffron/Onion/Pepper/Chili20–25 in ordinary and expanded playback.
+The six original nested topologies, controls, ramps and histories now run
+natively; legacy and portable spice substitutes are deleted.
+
+The [native old reducer/filter playback](ti2-native-legacy-reducer-playback.md)
+replaces selectors8–11 in ordinary and expanded playback, with actual PART
+Drive/gain/history publication, native quantization/filter/rate arithmetic and
+the observed48kHz globals. Its legacy and portable substitutes are deleted.
+The [native Digital/Rectifier playback](ti2-native-digital-rectifier-playback.md)
+also replaces selectors5/7, with original nested arithmetic, Treble/High Cut,
+ramps and actual PART control/history publication. Their legacy and portable
+substitutes are deleted.
+The [native Soft/Medium playback](ti2-native-soft-medium-playback.md) now
+replaces selectors2/3 with the complete immutable primary neighborhoods,
+original graph arithmetic, PART publication and64-frame controls. The legacy
+and portable2/3 substitutes are deleted.
+The [native Wave Shaper playback](ti2-native-wave-shaper-playback.md) also
+replaces6 using the existing decoded sine/Drive/gain owner and native graph
+controls. Its fitted bus/High Cut and portable transfers are deleted. Remaining
+distortion substitutes are Light1 and Hard4; wider engine gaps remain open.
+
 The [native graph construction](ti2-native-graph-construction.md),
 [copied-code FX dispatch](ti2-native-relocated-fx.md) and
 [retained compiler admission](ti2-native-compiled-fx.md) now connect actual

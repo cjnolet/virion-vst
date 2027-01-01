@@ -53,9 +53,15 @@ Run these commands from the repository root.
 .venv/bin/python -m pip install Pillow
 .venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk \
   --target native --ti2-envelopes /path/to/ti2-envelope.tables \
+  --ti2-filters /path/to/ti2-filter-v8.tables \
   --ti2-phaser /path/to/ti2-phaser.bin \
   --ti2-equalizer /path/to/ti2-equalizer.bin \
   --ti2-distortion-common /path/to/ti2-distortion-common.bin \
+  --ti2-distortion-rate /path/to/ti2-distortion-rate.bin \
+  --ti2-distortion-legacy-rate /path/to/ti2-distortion-legacy-rate.bin \
+  --ti2-distortion-legacy-common /path/to/ti2-distortion-legacy-common.bin \
+  --ti2-distortion-primary /path/to/ti2-distortion-primary.bin \
+  --ti2-distortion-spice /path/to/ti2-distortion-spice.bin \
   --ti2-character /path/to/ti2-character.bin
 ```
 
@@ -72,6 +78,49 @@ conversion when needed. Missing data rejects these selectors instead of using
 an approximation. Extract it locally with
 `research/extract_distortion_common_resource.py`; see the
 [native playback contract](research/ti2-native-common-distortion-playback.md).
+
+Modern Rate Reducer and Bit Reducer require the private
+`ti2-distortion-rate.bin` resource at a48kHz Engine rate. Extract it using
+`research/extract_distortion_rate_resource.py`; the CLI and MPC builder accept
+`--ti2-distortion-rate FILE`. Both wrappers load the same Content filename and
+use host-rate conversion as needed. Missing data rejects these selectors. See
+the [modern reducer contract](research/ti2-native-modern-reducer-playback.md).
+
+Mint, Curry, Saffron, Onion, Pepper and Chili require the private
+`ti2-distortion-spice.bin` resource at a48kHz Engine rate. Extract it using
+`research/extract_distortion_spice_resource.py`; the CLI and MPC builder accept
+`--ti2-distortion-spice FILE`. Both wrappers load that Content filename and
+use host-rate conversion as needed. Missing data rejects these selectors. See
+the [native spice contract](research/ti2-native-spice-distortion-playback.md).
+
+Old Bit Reducer, Old Rate Reducer, Low Pass and High Pass require
+`ti2-distortion-legacy-rate.bin` at a48kHz Engine rate. The extractor
+`research/extract_distortion_legacy_rate_resource.py` also requires the
+qualified original48kHz rate-global context; loader defaults are insufficient.
+The CLI and MPC builder accept `--ti2-distortion-legacy-rate FILE`. Both
+wrappers load that Content filename and reject unavailable configurations.
+See the [old reducer/filter contract](research/ti2-native-legacy-reducer-playback.md).
+
+Digital and Rectifier require `ti2-distortion-legacy-common.bin` at a48kHz
+Engine rate. Extract it with
+`research/extract_distortion_legacy_common_resource.py`, supplying the same
+qualified original48kHz context. The CLI and MPC builder accept
+`--ti2-distortion-legacy-common FILE`; both wrappers load that Content filename.
+This bundle does not enable the still-mutable Wave Shaper or primary curves.
+See the [Digital/Rectifier contract](research/ti2-native-digital-rectifier-playback.md).
+
+Soft and Medium require `ti2-distortion-primary.bin` at a48kHz Engine rate.
+Extract the complete immutable neighborhoods with
+`research/extract_distortion_primary_resource.py`. The CLI and MPC builder
+accept `--ti2-distortion-primary FILE`; both wrappers load that Content filename.
+Light and Hard remain separate recovery work. See the
+[Soft/Medium contract](research/ti2-native-soft-medium-playback.md).
+
+Wave Shaper requires the existing `ti2-filter.tables` shaper/Drive/gain owner
+(version5 or later) and `ti2-distortion-primary.bin` graph controls at a48kHz
+Engine rate. Both wrappers load those files. The CLI and MPC builder use
+`--ti2-filters FILE --ti2-distortion-primary FILE`; missing either resource
+rejects selection. See the [Wave Shaper contract](research/ti2-native-wave-shaper-playback.md).
 
 Native Phaser editors use original raw212–218. Wet Phaser playback and possible
 Mix receivers require the private v2 Phaser resource at a 48 kHz engine rate;
@@ -105,6 +154,11 @@ Missing resources, unsupported rates and the research profile reject playback.
 Original selector/program ownership and scheduling remain unqualified. See the
 [Character contract](research/ti2-character-integration.md) and the earlier
 [Analog Boost contract](research/ti2-analog-boost-integration.md).
+`research/extract_character_runtime.py` accepts either its existing authenticated
+decoded command words or `--firmware /private/path/TI.bin`, with the same
+`--fixed-44100` and `--fixed-48000` original coefficient banks. Both input paths
+produce the same complete bundle; the firmware route avoids retaining a decoded
+command dump solely for packaging.
 
 ```sh
 .venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk \

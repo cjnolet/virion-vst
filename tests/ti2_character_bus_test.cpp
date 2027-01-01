@@ -146,6 +146,10 @@ static void engines(const c::Tables& tables) {
         patch.effects=settings(selector);patch.effects.expanded=expanded;
         patch.effects.chorusMix=patch.effects.delayMix=patch.effects.reverbMix=patch.effects.distortionMix=0;
         patch.ti2OriginalParameters.present=true;assert(c::setSelector(patch,selector));
+        // Keep the mirrored envelope bytes coherent before the Character
+        // preset round-trip; saving reconciles these unrelated UI controls.
+        for(unsigned envelope=0;envelope<patch.modulationEnvelopeSlopes.size();++envelope)
+            assert(virion::ti2::setModulationEnvelopeSlope(patch,envelope,patch.modulationEnvelopeSlopes[envelope]));
         const auto stable=engine->patch();
         assert(!engine->setPatch(patch)&&virion::samePatch(stable,engine->patch()));
         assert(engine->setTI2CharacterTables(&tables)&&engine->supportsTI2Character(patch)&&engine->setPatch(patch));

@@ -34,8 +34,15 @@ bus. Other selected algorithms keep their separate fidelity limits.
 The loader's X1FA8 is not modern MAIN's executing value. A calibrated read-only
 capture observed different active/idle DSP values while default/observed PCM
 remained exactly equal to the untouched reference. The template56533 copies
-its source56521 to X1FA8 through5B8A5. The playback oracle executes that original
-copy node before checking the graph with its resulting control context.
+its source56521 to X1FA8 through descriptor5B8A5, whose executable body starts
+at5B8AB. The playback oracle executes that body before checking the graph with
+its resulting control context.
+
+The initial527d2791 reference driver incorrectly entered the descriptor itself.
+It reached the copy body after interpreting descriptor words and logging a
+DEBUG opcode. Its copy-producer qualification is superseded by the corrected
+body-entry cohort in the scalar receipt; native/wrapper contracts are separate.
+The corrected gate rejects DEBUG-mode execution as well as emulator faults.
 
 The private resource authenticates the control/transfer tables and standard
 modern MAIN globals. Countdown reload is the actual original word, also

@@ -1,6 +1,12 @@
 #include "virion/effects.hpp"
 #include "allocation_probe.hpp"
 #include "ti2_distortion_common_fixture.hpp"
+#include "ti2_distortion_rate_fixture.hpp"
+#include "ti2_distortion_legacy_rate_fixture.hpp"
+#include "ti2_distortion_legacy_common_fixture.hpp"
+#include "ti2_distortion_primary_fixture.hpp"
+#include "ti2_distortion_wave_fixture.hpp"
+#include "ti2_distortion_spice_fixture.hpp"
 #include <array>
 #include <cstdlib>
 #include <cstring>
@@ -31,6 +37,12 @@ std::vector<Stereo> render(unsigned kind, unsigned type, unsigned rawMix,
     fx.prepare(rate);
     fx.setTI2ResearchModels(kind == 2);
     const auto common=distortion_native_fixture::commonTables();check(fx.setTI2CommonDistortionTables(&common),"common resource rejected");
+    const auto reducers=distortion_native_fixture::modernTables();check(fx.setTI2ModernReducerTables(&reducers),"reducer resource rejected");
+    const auto spices=distortion_native_fixture::spiceTables();check(fx.setTI2SpiceDistortionTables(&spices),"spice resource rejected");
+    const auto old=distortion_native_fixture::legacyRateTables();check(fx.setTI2LegacyReducerTables(&old),"legacy reducer resource rejected");
+    const auto legacyCommon=distortion_native_fixture::legacyCommonTables();check(fx.setTI2LegacyCommonDistortionTables(&legacyCommon),"Digital/Rectifier resource rejected");
+    const auto primary=distortion_native_fixture::primaryTables();check(fx.setTI2PrimaryDistortionTables(&primary),"Soft/Medium resource rejected");
+    check(fx.setTI2WaveShaperTables(distortion_native_fixture::waveAtlas()),"Wave Shaper atlas rejected");
     auto s = settings(kind, type, rawMix);
     fx.setSettings(s, 120., true, kind != 1);
     std::vector<Stereo> result(1024);
@@ -54,46 +66,20 @@ std::vector<Stereo> render(unsigned kind, unsigned type, unsigned rawMix,
 }
 
 void verifyStaticLaw() {
-    // Integer-controller ratios are independent of the retained normalized
-    // carrier. Main now selects the native Rate Reducer at 48 kHz using its
-    // default Quality coordinate. The other declared cases still exercise
-    // the generic fallback. Compare the consumer with the selected wet body.
-    for (double rate : {44100., 48000., 96000.})
-    for (unsigned type : {6u, 18u})
-    for (unsigned raw : {0u, 1u, 64u, 76u, 126u, 127u}) {
-        Effects fx;
-        fx.prepare(rate);
-        auto s = settings(0, type, raw);
-        fx.setSettings(s, 120., true, true);
-        ti2::LegacyDistortion selected;
-        selected.prepare(rate);
-        selected.configure(type, s.distortionHighCutHz, true,
-                           s.distortionTone, s.distortionTreble, s.ti2DistortionQualityRaw);
-        const bool nativeRate = type == 18 && rate == 48000.;
-        check(selected.enabled() == nativeRate, "unexpected distortion reference admission");
-        const double weight = raw == 127 ? 1. : raw / 128.;
-        for (unsigned i = 0; i < 257; ++i) {
-            const double x = .2 * std::sin(2 * pi * 347 * i / rate);
-            const auto out = fx.process({x, -.7 * x});
-            const std::array<double, 2> input{{x, -.7 * x}};
-            auto wet = input;
-            if (nativeRate) {
-                if (raw) wet = selected.process(input, s.drive);
-            } else {
-                for (auto& sample : wet) sample = std::tanh(5. * sample) / std::tanh(5.);
-            }
-            const auto expected = [&](unsigned channel) {
-                return (1. - weight) * input[channel] + weight * wet[channel];
-            };
-            check(std::abs(out.left - expected(0)) < 1e-14 &&
-                  std::abs(out.right - expected(1)) < 1e-14,
-                  "ordinary imported distortion does not consume the selected wet transfer and TI dry/wet ratio");
-            if (nativeRate && raw == 64 && i == 1) {
-                const double fallback = (1. - weight) * x +
-                    weight * std::tanh(5. * x) / std::tanh(5.);
-                check(std::abs(out.left - fallback) > .001,
-                      "native Rate Reducer control unexpectedly matches the generic fallback");
-            }
+    const auto tables=distortion_native_fixture::modernTables();
+    const auto primary=distortion_native_fixture::primaryTables();const auto atlas=distortion_native_fixture::waveAtlas();
+    const auto waveTables=distortion_native_fixture::waveTables();
+    for(double rate:{44100.,48000.,96000.})for(unsigned type:{6u,18u})
+    for(unsigned raw:{0u,1u,64u,76u,126u,127u}) {
+        Effects fx;fx.prepare(rate);check(fx.setTI2ModernReducerTables(&tables)&&fx.setTI2PrimaryDistortionTables(&primary)&&fx.setTI2WaveShaperTables(atlas),"native distortion resources bind");
+        auto s=settings(0,type,raw);fx.setSettings(s,120.,true,true);
+        ti2::distortion_rate_word::ModernRuntime reducer;reducer.prepare(rate);check(reducer.setTables(&tables),"native reducer reference binds");reducer.setBase(s,false);
+        ti2::distortion_classic_word::WaveShaperRuntime wave;wave.prepare(rate);check(wave.setTables(&waveTables),"native Wave Shaper reference binds");wave.setBase(s,false);
+        for(unsigned i=0;i<257;++i) {
+            const double x=.2*std::sin(2*pi*347*i/rate);const Stereo input{x,-.7*x};const auto out=fx.process(input);
+            const auto expected=type==6?wave.process(input):reducer.process(input);
+            if(rate!=48000.) {check(!expected&&out.left==0&&out.right==0,"unavailable native distortion cannot choose a substitute");continue;}
+            check(expected&&out.left==expected->left&&out.right==expected->right,"ordinary distortion consumes its full native Mix graph");
         }
     }
 }

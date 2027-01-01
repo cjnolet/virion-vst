@@ -451,8 +451,20 @@ template<bool Diagnostics> inline VirusImport projectVirusSingle(const VirusSing
     if (fx.delayMix > 0.0) VIRION_TI_IMPORT_WARNING("Ordinary imported Classic Simple/2:1 delay has recovered static mono routing, ratio, feedback and resource-backed send controls; other algorithms, color, modulation and full-chain parity remain approximate.");
     fx.drive = 1.0 + 19.0 * normal(get(229));
     fx.distortionMix = source.parameterCount == 512 ? normal(get(328)) : 1.0;
-    if(get(228)>=12 && get(228)<=17) {
+    if(get(228)==6) {
+        VIRION_TI_IMPORT_WARNING("Wave Shaper requires the native TI2 graph controls, decoded filter/sine resource and a 48 kHz engine.");
+    } else if(get(228)==2||get(228)==3) {
+        VIRION_TI_IMPORT_WARNING("This distortion requires the native TI2 Soft/Medium resource and a 48 kHz engine.");
+    } else if(get(228)==5||get(228)==7) {
+        VIRION_TI_IMPORT_WARNING("This distortion requires the native TI2 Digital/Rectifier resource and a 48 kHz engine.");
+    } else if(get(228)>=8 && get(228)<=11) {
+        VIRION_TI_IMPORT_WARNING("This distortion requires the native TI2 old reducer/filter resource and a 48 kHz engine.");
+    } else if(get(228)>=12 && get(228)<=17) {
         VIRION_TI_IMPORT_WARNING("This distortion requires the native TI2 common distortion resource and a 48 kHz engine.");
+    } else if(get(228)==18||get(228)==19) {
+        VIRION_TI_IMPORT_WARNING("This distortion requires the native TI2 modern reducer resource and a 48 kHz engine.");
+    } else if(get(228)>=20&&get(228)<=25) {
+        VIRION_TI_IMPORT_WARNING("This distortion requires the native TI2 spice distortion resource and a 48 kHz engine.");
     } else if (get(228)) {
         VIRION_TI_IMPORT_WARNING("Virus distortion playback uses native approximations.");
     }

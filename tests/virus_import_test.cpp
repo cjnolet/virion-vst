@@ -3,6 +3,11 @@
 #include "ti2_equalizer_fixture.hpp"
 #include "ti2_character_fixture.hpp"
 #include "ti2_distortion_common_fixture.hpp"
+#include "ti2_distortion_rate_fixture.hpp"
+#include "ti2_distortion_legacy_rate_fixture.hpp"
+#include "ti2_distortion_legacy_common_fixture.hpp"
+#include "ti2_distortion_wave_fixture.hpp"
+#include "ti2_distortion_spice_fixture.hpp"
 #include "virion/preset_io.hpp"
 #include "virion/virus_import.hpp"
 #include <cstdlib>
@@ -823,10 +828,15 @@ int main() {
     for(auto& table:waves.tables) check(table.prepare({sine}),"synthetic wavetable prepares");
     for(auto& table:classic.tables) check(table.prepare({sine}),"synthetic classic wave prepares");
     for(unsigned i=1;i<64;++i) patterns.patterns[i].push_back({32768,65536,100});
-    ti2::FilterTables filterTables;filterTables.hasAnalog=true;filterTables.exponential.fill(0x7fffff);
+    auto filterTables=distortion_native_fixture::waveEngineAtlas();filterTables.hasAnalog=true;filterTables.exponential.fill(0x7fffff);
     const auto phaser=virion::test::phaserFixture();check(bool(phaser),"synthetic Phaser resource validates for bank plumbing");
     Engine engine;check(engine.setTI2PhaserTables(&*phaser),"synthetic Phaser resource installs for bank plumbing");check(engine.setTI2FilterTables(filterTables),"synthetic analog resources install for bank integration");engine.setWavetables(&waves);engine.setClassicWaveforms(&classic);engine.setArpPatterns(&patterns);
     const auto common=distortion_native_fixture::commonTables();check(engine.setTI2CommonDistortionTables(&common),"synthetic native common distortion installs for bank plumbing");
+    const auto reducers=distortion_native_fixture::modernTables();check(engine.setTI2ModernReducerTables(&reducers),"synthetic native reducers install for bank plumbing");
+    const auto spices=distortion_native_fixture::spiceTables();check(engine.setTI2SpiceDistortionTables(&spices),"synthetic native spice installs for bank plumbing");
+    const auto old=distortion_native_fixture::legacyRateTables();check(engine.setTI2LegacyReducerTables(&old),"synthetic legacy reducers install for bank plumbing");
+    const auto legacyCommon=distortion_native_fixture::legacyCommonTables();check(engine.setTI2LegacyCommonDistortionTables(&legacyCommon),"synthetic Digital/Rectifier installs for bank plumbing");
+    const auto primary=distortion_native_fixture::primaryTables();check(engine.setTI2PrimaryDistortionTables(&primary),"synthetic Soft/Medium installs for bank plumbing");
     const auto eq=virion::test::equalizerFixture();check(engine.setTI2EqualizerTables(&eq),"synthetic original-EQ resource installs for bank plumbing");
     ti2::analog_boost_word::Resources boost;boost.filter.curve.fill(0x100000);
     boost.filter.rateWords={1,2};boost.tuneLow=0x10000;boost.tuneHigh=0x20000;
@@ -883,7 +893,11 @@ int main() {
                     activeRoutes+=slot.source && slot.destinations[leg] && slot.amounts[leg];
                 }
             }
-            engine.panic();check(engine.setPatch(loaded),"all 256 imported patches bind resources");
+            engine.panic();const bool admitted=engine.setPatch(loaded);
+            if(!admitted)std::cerr<<"Bank resource rejection index="<<count<<" selector="<<unsigned(loaded.effects.distortionType)
+                                 <<" wave="<<engine.supportsTI2WaveShaperDistortion(loaded)<<" primary="<<engine.supportsTI2PrimaryDistortion(loaded)
+                                 <<" rate="<<engine.sampleRate()<<'\n';
+            check(admitted,"all 256 imported patches bind resources");
             engine.prepare(48000);engine.setTempo(converted.tempo);engine.noteOn(60,100);engine.render(left.data(),right.data(),left.size());
             for(unsigned i=0;i<left.size();++i) check(std::isfinite(left[i])&&std::isfinite(right[i]),"imported bank patch renders finite audio");
             ++count;
