@@ -1,4 +1,5 @@
 #include "virion/ti2_distortion_common_stream.hpp"
+#include "virion/ti2_distortion_legacy_common_stream.hpp"
 #include "dsp56kEmu/dsp.h"
 #include <fstream>
 #include <iostream>
@@ -11,7 +12,8 @@ namespace c=virion::ti2::distortion_classic_word;
 int main(int argc,char** argv){try{
  if(argc!=4&&argc!=5)return 2;
  const bool playback=argc==5&&std::string(argv[4])=="--ordinary-playback";
- const bool streamOnly=playback||(argc==5&&std::string(argv[4])=="--common-stream");if(argc==5&&!streamOnly)return 2;
+ const bool legacyStreamOnly=argc==5&&std::string(argv[4])=="--legacy-common-stream";
+ const bool streamOnly=legacyStreamOnly||playback||(argc==5&&std::string(argv[4])=="--common-stream");if(argc==5&&!streamOnly)return 2;
  DefaultMemoryValidator validator;Peripherals56362 px;Peripherals56367 py;Memory memory(validator,0x100000,0x100000,0x20000);DSP dsp(memory,&px,&py);
  std::ifstream seed(argv[1]);unsigned area,at,w;while(seed>>std::hex>>area>>at>>w)memory.set(EMemArea(area),at,w);if(!seed.eof())return 2;
  const auto put=[&](EMemArea a,unsigned p,int x){memory.set(a,p,unsigned(x)&0xffffff);};
@@ -67,8 +69,9 @@ int main(int argc,char** argv){try{
  if(!streamOnly)std::cout<<"PASS legacy nullWords="<<nullWords<<" actual resetWords="<<resetWords<<" maxError=0\n";
  unsigned graphWords=0,graphStates=0,producerWords=0;
  for(unsigned selector:std::array<unsigned,9>{{5,6,7,12,13,14,15,16,17}}){
-   if(streamOnly&&selector<12)continue;
-   c::CommonStream stream;if(streamOnly&&!stream.construct(selector))throw std::runtime_error("stream construct");
+   if(legacyStreamOnly?!c::LegacyCommonStream::supports(selector):(streamOnly&&selector<12))continue;
+   c::CommonStream stream;if(streamOnly&&!legacyStreamOnly&&!stream.construct(selector))throw std::runtime_error("stream construct");
+   c::LegacyCommonStream legacyStream;if(legacyStreamOnly&&!legacyStream.construct(selector))throw std::runtime_error("legacy stream construct");
    c::Graph graph;if(!graph.construct(selector))throw std::runtime_error("graph construct");
    c::CommonLegacyState legacyHistory;int innerHistory=0;
    std::array<std::array<int,2>,2> trebleHistory{};
@@ -104,7 +107,23 @@ int main(int argc,char** argv){try{
     visit.commonCoefficients=c::commonControls(*controls,resources,selector,visit.commonDrive,visit.controlOffset,visit.controlCoordinate);
     const auto input=expected;
     if(!graph.process(classic,visit,expected,&resources))throw std::runtime_error("native graph");
-    if(streamOnly){
+    if(legacyStreamOnly){
+     if(!legacyStream.begin(classic,resources,visit))throw std::runtime_error("legacy stream begin");
+     for(unsigned i=0;i<64;++i){const auto actual=legacyStream.step({input[0][i],input[1][i]});if(!actual)throw std::runtime_error("legacy stream sample");for(unsigned ch=0;ch<2;++ch)check("legacy stream audio",(*actual)[ch],expected[ch][i],test,i);}
+     check("legacy stream treble countdown",legacyStream.trebleCountdown(),graph.trebleCountdown(),test,0);
+     check("legacy stream highcut countdown",legacyStream.highcutCountdown(),graph.highcutCountdown(),test,0);
+     for(unsigned ch=0;ch<2;++ch){
+      for(unsigned field=0;field<2;++field)check("legacy stream PART",legacyStream.legacyHistory().history[ch][field],graph.legacyHistory().history[ch][field],test,ch);
+      check("legacy stream dry",legacyStream.dryHistory()[ch].previousTarget,graph.dryHistory()[ch].previousTarget,test,ch);
+      check("legacy stream wet",legacyStream.wetHistory()[ch].previousTarget,graph.wetHistory()[ch].previousTarget,test,ch);
+      check("legacy stream treble input",legacyStream.trebleHistory()[ch].previousInput,graph.trebleHistory()[ch].previousInput,test,ch);
+      check("legacy stream treble output",legacyStream.trebleHistory()[ch].previousOutput,graph.trebleHistory()[ch].previousOutput,test,ch);
+      const auto a=legacyStream.highcutHistory()[ch],b=graph.highcutHistory()[ch];
+      check("legacy stream highcut input1",a.input1,b.input1,test,ch);check("legacy stream highcut input2",a.input2,b.input2,test,ch);
+      check("legacy stream highcut output1",a.output1,b.output1,test,ch);check("legacy stream highcut output2",a.output2,b.output2,test,ch);
+     }
+    }
+    if(streamOnly&&!legacyStreamOnly){
      if(!stream.begin(resources,visit))throw std::runtime_error("stream begin");
      for(unsigned i=0;i<64;++i){const auto actual=stream.step(resources,{input[0][i],input[1][i]});if(!actual)throw std::runtime_error("stream sample");for(unsigned ch=0;ch<2;++ch)check("stream audio",(*actual)[ch],expected[ch][i],test,i);}
      check("stream inner history",stream.innerHistory(),graph.innerHistory(),test,0);
@@ -159,7 +178,8 @@ int main(int argc,char** argv){try{
    }
  }
  if(playback)std::cout<<"PASS modern MAIN56533 offset producer and ordinary playback control context maxError=0\n";
- if(streamOnly)std::cout<<"PASS scoped common stream selectors12..17 vectors=49152 maxError=0; no mutable wave resources consumed\n";
+ if(legacyStreamOnly)std::cout<<"PASS scoped Digital/Rectifier stream5/7 vectors=16384 maxError=0; no mutable wave resources consumed\n";
+ else if(streamOnly)std::cout<<"PASS scoped common stream selectors12..17 vectors=49152 maxError=0; no mutable wave resources consumed\n";
  std::cout<<"PASS common continuous graph audioWords="<<graphWords<<" stateWords="<<graphStates<<" producerWords="<<producerWords<<" maxError=0\n";
  if(!streamOnly)std::cout<<"PASS legacy selectors5–7 contexts=16384 audioWords="<<legacyWords<<" stateWords="<<legacyStates<<" controlWords="<<legacyControl<<" unavailableVectors="<<unavailable<<" maxError=0\n";
  std::cout<<"PASS additional common selectors12–17 contexts=32768 controlWords="<<controlWords<<" audioWords="<<audioWords<<" maxError=0\n";

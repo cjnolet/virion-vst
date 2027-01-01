@@ -3,6 +3,7 @@
 #include "virion/patch_equal.hpp"
 #include "virion/preset_io.hpp"
 #include "allocation_probe.hpp"
+#include "ti2_distortion_legacy_rate_fixture.hpp"
 #include <cstdlib>
 #include <iostream>
 #include <sstream>
@@ -195,37 +196,52 @@ void lifecycle() {
     check(allocation_probe::allocations==0,"live static EQ gain and bypass changes allocate nothing");
 }
 void reducerOrder() {
-    Effects subject;subject.prepare(48000);subject.setTI2ResearchModels(true);
+    const auto tables=distortion_native_fixture::legacyRateTables();
+    Effects subject;subject.prepare(48000);check(subject.setTI2LegacyReducerTables(&tables),"native reducer resource binds");
     auto s=dry();s.distortionType=9;s.distortionMix=.5;s.eqLowGainDb=12;
     subject.setSettings(s,120,true,true);
-    Stereo observed{};
-    subject.process({.25,-.125},[&](Stereo x){observed=x;return x;});
-    check(observed.left==.25&&observed.right==-.125,"active static EQ keeps Old Rate Reducer after the bus and EQ");
+    ti2::distortion_rate_word::LegacyRuntime reducer;reducer.prepare(48000);
+    check(reducer.setTables(&tables),"independent native reducer binds");reducer.setBase(s,false);
+    ExtendedEffects eq;eq.prepare(48000);eq.setTIEqualizerProfile(true);eq.setSettings(s,120.);
+    for(unsigned i=0;i<512;++i) {
+        const auto in=input(i,48000);const auto reduced=reducer.process(in);check(bool(reduced),"native reducer runs");
+        const auto expected=eq.processTIEqualizer(*reduced);Stereo observed{};
+        const auto actual=subject.process(in,[&](Stereo x){observed=x;return x;});
+        check(observed.left==expected.left&&observed.right==expected.right&&actual.left==expected.left&&actual.right==expected.right,
+              "native Old Rate Reducer feeds static EQ then the output high pass");
+    }
+    Effects research;research.prepare(48000);check(research.setTI2LegacyReducerTables(&tables),"research rejection control binds");
+    research.setTI2ResearchModels(true);research.setSettings(s,120,true,true);
+    check(!research.supportsTI2LegacyReducers(s),"research profile rejects native reducer without selecting an approximation");
 }
 void neutralReducerAssignment() {
-    Effects routed, plain;
-    routed.prepare(48000);plain.prepare(48000);
-    auto s=dry();
-    s.distortionType=9;
-    s.distortionMix=1.;
-    s.drive=1.+19.*96./127.;
-    routed.setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(117));
-    routed.setSettings(s,120,true,true);
-    plain.setSettings(s,120,true,true);
+    const auto tables=distortion_native_fixture::legacyRateTables();
+    Effects routed,plain,eqOnly;
+    routed.prepare(48000);plain.prepare(48000);eqOnly.prepare(48000);
+    check(routed.setTI2LegacyReducerTables(&tables)&&plain.setTI2LegacyReducerTables(&tables),"native reducer order resources bind");
+    auto s=dry();s.distortionType=9;s.distortionMix=1.;s.drive=1.+19.*96./127.;
+    const auto module=Effects::tiLegacyModuleForMatrixDestination(117);
+    routed.setTILegacyModules(module);routed.setSettings(s,120,true,true);plain.setSettings(s,120,true,true);
+    auto eqSettings=s;eqSettings.distortionEnabled=false;eqSettings.distortionType=0;eqSettings.distortionMix=0.;
+    eqOnly.setTILegacyModules(module);eqOnly.setSettings(eqSettings,120,true,true);
+    ti2::distortion_rate_word::LegacyRuntime reducer;reducer.prepare(48000);
+    check(reducer.setTables(&tables),"native reducer assignment reference binds");reducer.setBase(s,false);
     const auto bus=[](Stereo x){return Stereo{x.left+.03125,x.right-.03125};};
-    for (unsigned i=0;i<512;++i) {
-        const auto in=input(i,48000);
+    for(unsigned i=0;i<512;++i) {
+        const auto in=input(i,48000);const auto reduced=reducer.process(in);check(bool(reduced),"native reference runs");
+        const auto expected=eqOnly.process(*reduced,bus);
         const auto a=routed.process(in,bus),b=plain.process(in,bus);
-        check(a.left==b.left && a.right==b.right,"neutral imported EQ assignment preserves Old Rate Reducer order");
+        check(a.left==b.left&&a.right==b.right&&a.left==expected.left&&a.right==expected.right,
+              "neutral imported EQ assignment preserves native reducer then EQ/high-pass order");
     }
-    std::array<double,128> offsets{};
-    offsets[117]=.25;
-    routed.setTIMatrixModulation(offsets);
-    Stereo observed{};
-    routed.process({.25,-.125},[&](Stereo x){observed=x;return x;});
-    check(observed.left==.25 && observed.right==-.125,
-          "moving the imported EQ assignment puts Old Rate Reducer after active EQ");
+    std::array<double,128> offsets{};offsets[117]=.25;routed.setTIMatrixModulation(offsets);eqOnly.setTIMatrixModulation(offsets);
+    Stereo observed{},expectedObserved{};const auto reduced=reducer.process({.25,-.125});check(bool(reduced),"modulated native reference runs");
+    const auto expected=eqOnly.process(*reduced,[&](Stereo x){expectedObserved=x;return bus(x);});
+    const auto actual=routed.process({.25,-.125},[&](Stereo x){observed=x;return bus(x);});
+    check(observed.left==expectedObserved.left&&observed.right==expectedObserved.right&&actual.left==expected.left&&actual.right==expected.right,
+          "moving imported EQ assignment preserves native reducer then modulated EQ/high-pass order");
 }
+
 }
 int main() {
     staticResponse();perBandBypass();bandBypassModulation();bandBypassPersistence();

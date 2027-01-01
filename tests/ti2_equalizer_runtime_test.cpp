@@ -5,6 +5,8 @@
 #include "allocation_probe.hpp"
 #include "ti2_equalizer_fixture.hpp"
 #include "ti2_distortion_common_fixture.hpp"
+#include "ti2_distortion_legacy_rate_fixture.hpp"
+#include "ti2_distortion_legacy_common_fixture.hpp"
 #include "../desktop/DesktopParameters.hpp"
 #include "../mpc/Virion/src/EqResponse.hpp"
 #include <cassert>
@@ -159,6 +161,10 @@ static void nonlinearBypassMetadata(const e::Tables& tables){
             assert(effects[variant].setTI2EqualizerTables(&tables));
             const auto common=distortion_native_fixture::commonTables();
             assert(effects[variant].setTI2CommonDistortionTables(&common));
+            const auto legacy=distortion_native_fixture::legacyRateTables();
+            assert(effects[variant].setTI2LegacyReducerTables(&legacy));
+            const auto legacyCommon=distortion_native_fixture::legacyCommonTables();
+            assert(effects[variant].setTI2LegacyCommonDistortionTables(&legacyCommon));
             auto fx=settings();fx.eqEnabled=variant==0;
             fx.distortionEnabled=true;fx.distortionType=std::uint8_t(type);
             fx.distortionMix=1;fx.drive=type==14?1.:3.;

@@ -56,6 +56,8 @@ TI2_COMPLETION_SOURCES += tests/ti2_canonical_program_fx_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_distortion_common_stream_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_distortion_common_runtime_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_distortion_rate_stream_test.cpp tests/ti2_distortion_rate_runtime_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_distortion_legacy_rate_stream_test.cpp tests/ti2_distortion_legacy_rate_runtime_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_distortion_legacy_common_stream_test.cpp tests/ti2_distortion_legacy_common_runtime_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_distortion_spice_stream_test.cpp tests/ti2_distortion_spice_runtime_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_ordinary_envelope_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_analog_boost_runtime_test.cpp tests/ti2_equalizer_stream_test.cpp tests/ti2_equalizer_runtime_test.cpp
@@ -74,6 +76,11 @@ build/ti2_distortion_common_stream-test: tests/ti2_distortion_native_fixture.hpp
 build/ti2_distortion_common_runtime-test: tests/ti2_distortion_common_fixture.hpp tests/ti2_distortion_native_fixture.hpp
 build/ti2_distortion_rate_runtime-test: desktop/DesktopContent.hpp tests/ti2_distortion_rate_fixture.hpp tests/ti2_distortion_native_fixture.hpp
 build/ti2_distortion_rate_stream-test: tests/ti2_distortion_native_fixture.hpp
+build/ti2_distortion_legacy_rate_stream-test: tests/ti2_distortion_native_fixture.hpp
+build/ti2_distortion_legacy_rate_runtime-test: desktop/DesktopContent.hpp tests/ti2_distortion_legacy_rate_fixture.hpp tests/ti2_distortion_native_fixture.hpp
+build/ti2_distortion_legacy_common_stream-test: tests/ti2_distortion_native_fixture.hpp tests/ti2_distortion_common_fixture.hpp
+build/ti2_distortion_legacy_common_runtime-test: desktop/DesktopContent.hpp tests/ti2_distortion_native_fixture.hpp tests/ti2_distortion_legacy_common_fixture.hpp
+build/ti2_equalizer_runtime-test: tests/ti2_equalizer_fixture.hpp tests/ti2_distortion_common_fixture.hpp tests/ti2_distortion_legacy_rate_fixture.hpp tests/ti2_distortion_legacy_common_fixture.hpp
 build/ti2_distortion_spice_stream-test: tests/ti2_distortion_native_fixture.hpp
 build/ti2_distortion_spice_runtime-test: desktop/DesktopContent.hpp tests/ti2_distortion_native_fixture.hpp tests/ti2_distortion_spice_fixture.hpp
 build/ti2_control_varislope-test build/ti2_control_tape_delay-test build/ti2_control_modern_chorus-test: tests/ti2_distortion_native_fixture.hpp
@@ -127,7 +134,7 @@ build/ti2-equalizer-controls-test: tests/ti2_equalizer_controls_test.cpp $(HEADE
 build/unison-audio-sharing-test: tests/unison_audio_sharing_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
-build/static-equalizer-test: tests/static_equalizer_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+build/static-equalizer-test: tests/static_equalizer_test.cpp tests/ti2_distortion_legacy_rate_fixture.hpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/ti2-osc3-transition-test: tests/ti2_osc3_transition_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build

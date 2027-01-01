@@ -1,4 +1,7 @@
 #include "virion/ti2_distortion_rate_stream.hpp"
+#include "virion/ti2_distortion_legacy_rate_stream.hpp"
+#include "virion/ti2_distortion_legacy_part.hpp"
+#include "virion/ti2_distortion_legacy_rate_resource.hpp"
 #include "dsp56kEmu/dsp.h"
 #include <fstream>
 #include <iostream>
@@ -8,9 +11,13 @@ using namespace dsp56k;
 namespace c=virion::ti2::distortion_classic_word;
 namespace r=virion::ti2::distortion_rate_word;
 int main(int argc,char** argv){try{
- if(argc!=4&&argc!=5)return 2;
+ if(argc!=4&&argc!=5&&argc!=6)return 2;
  const bool modernMain=argc==5&&std::string(argv[4])=="--modern-main";
+ const bool legacyMain=argc==6&&std::string(argv[4])=="--legacy-main";
  if(argc==5&&!modernMain)return 2;
+ if(argc==6&&!legacyMain)return 2;
+ std::optional<r::LegacyTables> legacyTables;
+ if(legacyMain){std::ifstream file(argv[5],std::ios::binary);legacyTables=r::loadLegacyTables(file);if(!legacyTables)throw std::runtime_error("legacy bus resource");}
  DefaultMemoryValidator validator;Peripherals56362 px;Peripherals56367 py;Memory memory(validator,0x100000,0x100000,0x20000);DSP dsp(memory,&px,&py);
  std::ifstream f(argv[1]);unsigned area,at,w;while(f>>std::hex>>area>>at>>w)memory.set(EMemArea(area),at,w);if(!f.eof())return 2;
  const auto put=[&](EMemArea a,unsigned p,int x){memory.set(a,p,unsigned(x)&0xffffff);};
@@ -75,16 +82,26 @@ int main(int argc,char** argv){try{
  for(unsigned i=0;i<6;++i)if(!graphs[i].construct(selectors[i]))return 2;
  std::array<r::ModernStream,2> streams{};
  for(unsigned i=0;i<2;++i)if(!streams[i].construct(18+i))return 2;
+ std::array<r::LegacyStream,4> legacyStreams{};
+ for(unsigned i=0;i<4;++i)if(!legacyStreams[i].construct(8+i))return 2;
+ unsigned legacyStreamWords=0,legacyStreamStates=0;
  unsigned streamWords=0,streamStates=0;
  std::array<std::array<int,2>,6> dryHistory{},wetHistory{};for(auto& row:dryHistory)row.fill(-8388608);wetHistory=dryHistory;
  std::array<std::array<r::RateState,2>,6> rateHistory{};std::array<int,6> countdown{};c::CommonLegacyState actual;
  c::Resources primary;unsigned graphWords=0,graphStates=0;
  unsigned initialGraphWords=0,initialGraphStates=0,initialStreamWords=0,initialStreamStates=0,mainProducerWords=0;
- for(unsigned test=0;test<(modernMain?8192u:6144u);++test){
+ for(unsigned test=0;test<(legacyMain?10240u:modernMain?8192u:6144u);++test){
   if(test==6144){initialGraphWords=graphWords;initialGraphStates=graphStates;initialStreamWords=streamWords;initialStreamStates=streamStates;}
-  const unsigned which=test<6144?test%6:4+test%2,sel=selectors[which];auto& graph=graphs[which];
+  const unsigned which=test<6144?test%6:legacyMain?(test-6144)%4:4+test%2,sel=selectors[which];auto& graph=graphs[which];
   r::GraphVisit visit;visit.mix=test%13==0?0x7fffff:test%17==0?0:word();visit.unity=0x7fffff;visit.legacySelector=sel<18?(test%7?8+(test/6)%4:0):0;visit.legacy={word(),int(rng()&0x7fffff)};visit.legacyRateScale=0x7fffff;visit.actualLegacyHistory=actual;visit.drive=test%11?0x400000:0;visit.reload=test%19?128:0;visit.bitLimit=0x7fffff;visit.bitUnity=0x7fffff;visit.produced=r::ModernControls{int(rng()&0x7fffff),int(rng()&0x7fffff)};
-  if(test>=6144){
+  if(test>=6144&&legacyMain){
+   const unsigned rawDrive=(test/4)%128,rawMix=(test*13)%128;
+   visit.unity=legacyTables->unity;visit.legacySelector=sel;
+   c::LegacyPart receiver;if(!receiver.select(sel)||!receiver.drive(int(rawDrive*65536)))throw std::runtime_error("legacy MAIN receiver");
+   visit.legacy=receiver.controls();visit.legacyRateScale=legacyTables->rateScale;visit.legacyRateOffset=legacyTables->rateOffset;
+   visit.mix=rawMix==127?0x7fffff:int(rawMix*65536);
+  }
+  if(test>=6144&&modernMain){
    const auto expanded=[](unsigned raw){return raw==127?0x7fffff:int(raw*65536);};
    visit.unity=mainUnity;visit.reload=mainReload;visit.bitUnity=mainBitUnity;visit.tableOffset=mainTableOffset;
    visit.rate=controlResources->firstOrder.rateWords[1];visit.cutoffHigh=mainHigh;
@@ -109,6 +126,10 @@ int main(int argc,char** argv){try{
    for(unsigned i=0;i<64;++i){const auto output=stream.step(*controlResources,{streamInput[0][i],streamInput[1][i]});if(!output)throw std::runtime_error("native stream step");for(unsigned ch=0;ch<2;++ch){check("stream graph output",(*output)[ch],expected[ch][i],test,i);++streamWords;}}
    check("stream countdown",stream.countdown(),graph.countdown(),test,0);++streamStates;
    for(unsigned ch=0;ch<2;++ch){check("stream dry history",stream.dryHistory()[ch].previousTarget,graph.dryHistory()[ch].previousTarget,test,ch);check("stream wet history",stream.wetHistory()[ch].previousTarget,graph.wetHistory()[ch].previousTarget,test,ch);const auto a=stream.rateHistory()[ch],b=graph.rateHistory()[ch];check("stream rate phase",a.phase,b.phase,test,ch);check("stream rate current",a.current,b.current,test,ch);check("stream rate previous",a.previous,b.previous,test,ch);streamStates+=5;}
+  }else {
+   auto& stream=legacyStreams[which];if(!stream.begin(*resources,visit))throw std::runtime_error("legacy stream begin");
+   for(unsigned i=0;i<64;++i){const auto output=stream.step({streamInput[0][i],streamInput[1][i]});if(!output)throw std::runtime_error("legacy stream step");for(unsigned ch=0;ch<2;++ch){check("legacy stream output",(*output)[ch],expected[ch][i],test,i);++legacyStreamWords;}}
+   for(unsigned ch=0;ch<2;++ch){check("legacy stream dry",stream.dryHistory()[ch].previousTarget,graph.dryHistory()[ch].previousTarget,test,ch);check("legacy stream wet",stream.wetHistory()[ch].previousTarget,graph.wetHistory()[ch].previousTarget,test,ch);for(unsigned field=0;field<2;++field)check("legacy stream PART",stream.legacyHistory()->history[ch][field],graph.legacyHistory()->history[ch][field],test,ch);legacyStreamStates+=4;}
   }
   put(MemArea_Y,0x22,64);put(MemArea_Y,0x26,31);put(MemArea_Y,0x27,0);put(MemArea_Y,0x24,63);put(MemArea_Y,0x20,6);
   const bool mixed=visit.mix<0x7ffff0;
@@ -134,9 +155,36 @@ int main(int argc,char** argv){try{
   std::cout<<"PASS modern MAIN appendedVectors=2048 audioWords="<<graphWords-initialGraphWords<<" graphStateWords="<<graphStates-initialGraphStates<<" streamStateWords="<<streamStates-initialStreamStates<<" producerWords="<<mainProducerWords<<" maxError=0\n";
   graphWords=initialGraphWords;graphStates=initialGraphStates;streamWords=initialStreamWords;streamStates=initialStreamStates;
  }
+ if(legacyMain){
+  std::cout<<"PASS legacy MAIN appendedVectors=4096 audioWords="<<graphWords-initialGraphWords<<" graphStateWords="<<graphStates-initialGraphStates<<" rateScale="<<legacyTables->rateScale<<" rateOffset="<<legacyTables->rateOffset<<" maxError=0\n";
+  graphWords=initialGraphWords;graphStates=initialGraphStates;
+ }
  std::cout<<"PASS completeGraphAudioWords="<<graphWords<<" completeGraphStateWords="<<graphStates<<"\n";
  std::cout<<"PASS modern stream retainedVectors=2048 audioWords="<<streamWords<<" stateWords="<<streamStates<<" maxError=0\n";
+ std::cout<<"PASS legacy stream retainedVectors="<<(legacyMain?8192:4096)<<" audioWords="<<legacyStreamWords<<" stateWords="<<legacyStreamStates<<" maxError=0\n";
  std::cout<<"PASS modernProducerWords="<<producerWords<<"\n";
  std::cout<<"PASS modernAudioWords="<<modernAudio<<" modernStateWords="<<modernState<<"\n";
  std::cout<<"PASS original56C52 contexts=4096 audioWords="<<audio<<" stateWords="<<state<<" controlWords="<<controls<<" maxError=0\n";
+ // Separate receiver cohort, after the unchanged audio/RNG recipe. The actual
+ // no-program PART context avoids executing a guessed rebuild or supervisor.
+ const auto receive=[&](unsigned entry){
+  wr(Reg_SR,0);wr(Reg_SP,0);wr(Reg_SC,0);for(unsigned i=0;i<8;++i)wr(EReg(Reg_M0+i),0xffffff);
+  wr(Reg_R1,0x1000);wr(Reg_R4,0x1000);put(MemArea_P,0x1ef0,0x0bf080);put(MemArea_P,0x1ef1,int(entry));dsp.setPC(0x1ef0);unsigned steps=0;
+  while(dsp.getPC().var!=0x1ef2&&steps++<20000)dsp.execInterpreter();if(dsp.getPC().var!=0x1ef2)throw std::runtime_error("receiver timeout");
+ };
+ put(MemArea_X,0x1126,0);put(MemArea_X,0x54132,0);put(MemArea_X,0x54133,0);put(MemArea_X,0x27,0);
+ for(unsigned field:{0x28u,0x29u,0x2au}){put(MemArea_X,0x1000+field,0x400000);put(MemArea_Y,0x1000+field,0x400000);}put(MemArea_X,0x102e,0);
+ c::LegacyPart part;unsigned receiverWords=0;
+ const std::array<int,12> records{{0,0x1453e4,0x1453e8,0x1453ec,0x1453f0,0x3453f4,0x7453f8,0x453fc,0x345400,0x45404,0x4540c,0x45414}};
+ for(unsigned test=0;test<4096;++test){
+  const unsigned selected=(test/3)%26;
+  c::CommonLegacyState injected;for(auto& row:injected.history)for(auto& value:row)value=word();if(!part.publish(injected))throw std::runtime_error("PART injection");
+  put(MemArea_X,0x1033,records[part.selected()]);for(unsigned ch=0;ch<2;++ch){put(MemArea_X,0x1035+ch,injected.history[ch][0]);put(MemArea_Y,0x1035+ch,injected.history[ch][1]);}
+  put(MemArea_X,0x1034,part.controls().x34);wr(Reg_Y0,selected*65536);receive(0x50751);
+  if(!part.select(selected))throw std::runtime_error("PART select");check("receiver X33",get(MemArea_X,0x1033),records[part.selected()],test,0);check("receiver X34",get(MemArea_X,0x1034),part.controls().x34,test,0);
+  for(unsigned ch=0;ch<2;++ch){check("receiver X history",get(MemArea_X,0x1035+ch),part.history().history[ch][0],test,ch);check("receiver Y history",get(MemArea_Y,0x1035+ch),part.history().history[ch][1],test,ch);}
+  const int drive=test<128?int(test*65536):int(rng()&0x7fffff);wr(Reg_Y0,unsigned(drive));receive(0x50766);
+  if(!part.drive(drive))throw std::runtime_error("PART drive");check("receiver Y34",get(MemArea_Y,0x1034),part.controls().y34,test,0);check("receiver modern drive",get(MemArea_X,0x566a0),drive,test,0);receiverWords+=8;
+ }
+ std::cout<<"PASS legacy PART receiver contexts=4096 controlHistoryWords="<<receiverWords<<" maxError=0; no-program receiver context, full rebuild/supervisor excluded\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}return 0;}

@@ -10,21 +10,14 @@
 #include "ti2_analog.hpp"
 
 namespace virion::ti2 {
-// Remaining legacy approximations. Selectors12..25 have no implementation
+// Remaining legacy approximations: selectors1..4 and Wave Shaper6.
+// Digital5, Rectifier7 and selectors8..25 have no implementation
 // here: Effects routes them exclusively to recovered native graphs.
 // Coefficients and shaper nodes are generated here from their control laws.
 class LegacyDistortion {
 public:
     void prepare(double rate) {
         rate_ = rate;
-        for (unsigned i = 0; i < low_.size(); ++i) {
-            const auto hz = std::min(0.49 * rate, 32.0 * std::exp2((double(i) - 2.0) / 3.0));
-            const auto warped = std::tan(3.14159265358979323846 * hz / rate);
-            low_[i] = warped / (1.0 + warped);
-        }
-        for (unsigned i = 0; i < 21; ++i) rateNodes_[i] = std::exp2(i / 4.0) / 128.0;
-        rateNodes_[21] = std::sqrt(.125);
-        rateNodes_[22] = 65.0 / 128.0;
         for (auto& delay : wetDelay_) delay.prepare(static_cast<unsigned>(std::ceil(13.2 * rate / 48000.0)) + 3);
         configureHighCut(highCutHz_);
         (void)curveBank();
@@ -45,7 +38,7 @@ public:
     void configure(unsigned type, double highCutHz, bool ordinaryImported = false, double /*tone*/ = 0.0, double /*treble*/ = 0.0, double /*rawQuality*/ = -1.0) {
         const bool waveShaper = type == 6 && ordinaryImported && waveShaperLoaded_ &&
             rate_ == 48000.0;
-        const auto next = (type >= 1 && type <= 5) || (type >= 7 && type <= 11) ||
+        const auto next = (type >= 1 && type <= 4) ||
             waveShaper ? type : 0;
         const bool changedType = next != type_;
         if (changedType) reset();
@@ -54,11 +47,7 @@ public:
     }
 
     bool enabled() const { return type_ != 0; }
-    bool oldRateReducer() const { return type_ == 9; }
     bool waveShaper() const noexcept { return type_ == 6; }
-    // MAIN ordering for the recovered inserts belongs to Effects. None of
-    // this remaining legacy group uses its before-highpass insert hook.
-    bool precedesOutputHighpass() const noexcept { return false; }
     // Patch Volume follows the nonlinear insert for Light/Soft/Medium too.
     bool volumeFollowsShaper() const noexcept { return type_ >= 1 && type_ <= 4; }
 
@@ -70,11 +59,7 @@ public:
     }
 
     void reset() {
-        previousInput_ = {};
-        previousOutput_ = {};
         cutState_ = {};
-        held_ = {};
-        phase_ = 0;
         for (auto& delay : wetDelay_) delay.reset();
         lastDrive_ = -1.0;
     }
@@ -85,15 +70,6 @@ public:
             const auto raw = (drive - 1.0) * (127.0 / 19.0);
             update(raw);
             lastDrive_ = drive;
-        }
-        if (type_ == 9) {
-            const auto out = held_;
-            phase_ += step_;
-            if (phase_ >= cycle_) {
-                phase_ -= cycle_;
-                held_ = input;
-            }
-            return out;
         }
         std::array<double, 2> out{};
         for (unsigned channel = 0; channel < out.size(); ++channel) {
@@ -113,20 +89,8 @@ public:
                 const auto bottom = std::min(255u, unsigned(coordinate));
                 const auto magnitude = curve[bottom] + (coordinate - bottom) * (curve[bottom + 1] - curve[bottom]);
                 out[channel] = std::copysign(postGain_ * magnitude, value);
-            } else if (type_ == 5) {
-                out[channel] = postGain_ * std::clamp(preGain_ * value, -1.0, 1.0);
-            } else if (type_ == 8) {
-                const auto u = std::clamp(bitReducerInputScale_ * value, -1.0, 1.0);
-                out[channel] = std::nearbyint(u * preGain_) * postGain_;
-            } else {
-                if (type_ == 7) value *= value <= 0.0 ? rectifierLow_ : rectifierHigh_;
-                out[channel] = dsp_lab::runtime::biquadValue<dsp_lab::runtime::BiquadArithmetic::sequential>(
-                    value, b0_, b1_, 0.0, a1_, 0.0, previousInput_[channel], 0.0,
-                    previousOutput_[channel], 0.0);
-                previousInput_[channel] = value;
-                previousOutput_[channel] = std::abs(out[channel]) < 1e-30 ? 0.0 : out[channel];
             }
-            if (type_ <= 5 || type_ == 7) {
+            if (type_ <= 4) {
                 const auto wet = out[channel];
                 auto& delay = wetDelay_[channel];
                 if (shaperDelay_ >= 1.0) out[channel] = delay.read(shaperDelay_);
@@ -195,7 +159,7 @@ private:
         return curves;
     }
 
-    using GainBank = std::array<std::array<double, 9>, 6>;
+    using GainBank = std::array<std::array<double, 9>, 5>;
     static const GainBank& gainBank() {
         static const auto gains = [] {
             // The four voicing curves express attenuation in dB at the
@@ -212,8 +176,7 @@ private:
                     const auto& c = profile[curve];
                     result[curve + 1][i] = std::pow(10.0, t * (c[0] + t * (c[1] + t * c[2])) / 20.0);
                 }
-                const double digitalDb = t * (6.825543 + t * (-71.786791 + t * (108.456235 - 47.295701 * t)));
-                result[5][i] = (3.0 / 128.0) * std::pow(10.0, digitalDb / 20.0);
+
             }
             return result;
         }();
@@ -233,72 +196,35 @@ private:
             waveShaperPostWord_=int32_t(std::floor(.5*interpolate(waveShaperPostGain_)));
             return;
         }
-        if (type_ <= 5 || type_ == 8) {
+        if (type_ <= 4) {
             const double position = 8.0 * q;
             const auto node = std::min(7u, unsigned(position));
             const auto interpolate = [node, position](const auto& knots) {
                 return knots[node] + (position - node) * (knots[node + 1] - knots[node]);
             };
-            if (type_ == 8) {
-                constexpr std::array<double, 9> steps{{512,256,128,64,128.0/3.0,32,64.0/3.0,16,8}};
-                preGain_ = interpolate(steps);
-                postGain_ = 1.0 / (preGain_ * bitReducerInputScale_);
-            } else {
-                const auto& gains = gainBank();
-                const auto input = interpolate(gains[0]);
-                const auto output = interpolate(gains[type_]);
-                if (type_ == 5) {
-                    preGain_ = 2048.0 * input * input * digitalInputScale_;
-                    postGain_ = 2.0 * output / digitalInputScale_;
-                } else {
-                    // Shared physical scale from controlled tone probes of
-                    // the four voicings, across Drive and oscillator levels.
-                    preGain_ = 153.0 * input;
-                    postGain_ = 1.61 * output;
-                }
-            }
+            const auto& gains = gainBank();
+            const auto input = interpolate(gains[0]);
+            const auto output = interpolate(gains[type_]);
+            // Shared physical scale from controlled tone probes of
+            // the four voicings, across Drive and oscillator levels.
+            preGain_ = 153.0 * input;
+            postGain_ = 1.61 * output;
             return;
         }
-        if (type_ == 9) {
-            const auto position = 22.0 * std::min(1.0, (1.0 - q) * (1.0 + 129.0 / 16384.0));
-            const auto bottom = std::min(21u, unsigned(position));
-            const auto increment = rateNodes_[bottom] +
-                (position - bottom) * (rateNodes_[bottom + 1] - rateNodes_[bottom]);
-            step_ = increment >= .5 ? cycle_ :
-                static_cast<std::uint32_t>(std::llround(std::min(1.0, increment * 46875.0 / rate_) * cycle_));
-            return;
-        }
-        constexpr auto cutoffAdjustment = -26908.0 / 65536.0;
-        const auto position = type_ == 7 ? 0.0 :
-            std::clamp(((type_ == 11 ? raw : 128.0 - raw) + cutoffAdjustment) * (31.0 / 128.0), 0.0, 31.0);
-        const auto bottom = std::min(30u, unsigned(position));
-        const auto low = low_[bottom] + (position - bottom) * (low_[bottom + 1] - low_[bottom]);
-        const bool highPass = type_ != 10;
-        b0_ = highPass ? 1.0 - low : low;
-        b1_ = highPass ? -b0_ : b0_;
-        a1_ = 2.0 * low - 1.0;
-        rectifierLow_ = 1.0 + q;
-        rectifierHigh_ = rectifierLow_ * (1.0 - 2.0 * q);
+
     }
 
-    std::array<double, 32> low_{};
     std::array<int32_t,130> waveShaperCurve_{};
     std::array<int32_t,9> waveShaperPreGain_{},waveShaperPostGain_{};
     int32_t waveShaperPreWord_=0,waveShaperPostWord_=0;
     bool waveShaperLoaded_=false;
-    std::array<double, 23> rateNodes_{};
-    std::array<double, 2> previousInput_{}, previousOutput_{}, held_{};
     std::array<std::array<double,2>,2> cutState_{};
     std::array<dsp_lab::runtime::DelayLine<double>, 2> wetDelay_;
-    static constexpr std::uint32_t cycle_ = 1u << 23;
     // Remaining fitted Wave Shaper boundary, pending its native replacement.
     static constexpr double waveShaperBusScale_ = .30545;
-    static constexpr double digitalInputScale_ = .28;
-    static constexpr double bitReducerInputScale_ = 2.0 * digitalInputScale_;
-    std::uint32_t phase_ = 0, step_ = cycle_;
     unsigned type_ = 0;
-    double rate_ = 48000.0, highCutHz_ = 20.0, shaperDelay_ = 0.0, rectifierLow_ = 1.0, rectifierHigh_ = 1.0;
-    double lastDrive_ = -1.0, b0_ = 0.0, b1_ = 0.0, a1_ = 0.0;
+    double rate_ = 48000.0, highCutHz_ = 20.0, shaperDelay_ = 0.0;
+    double lastDrive_ = -1.0;
     double preGain_ = 1.0, postGain_ = 1.0;
     bool cutActive_ = false;
     double cutB0_ = 0.0, cutA1_ = 0.0, cutA2_ = 0.0;

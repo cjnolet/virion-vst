@@ -1222,3 +1222,26 @@ latency or processing allocations are added. Immutable private tables are
 bound at setup and propagated into voice banks; unsupported configurations
 reject instead of choosing the removed legacy/portable spice code. See the
 [native spice qualification](research/ti2-native-spice-distortion-playback.md).
+
+`distortion_rate_word::LegacyStream` and `LegacyRuntime` bind56BD5's old
+reducer/filter selectors8–11 to ordinary/expanded Effects. They reuse the same
+pinned DSP Lab integer transfer/interpolation and original gain-ramp primitives
+as their qualified vector graph. Virion owns quantization/filter/rate topology,
+coefficient design/tables, narrow PART selector/Drive/history publication,
+64-frame phase/control cadence and48kHz adapter lifecycle. The original wide
+rate phase is transferred only at vector end; PART histories publish then.
+The private bundle contains the qualified live48kHz rate globals, rather than
+loader defaults. No fitted gain, buffering, latency or processing allocations
+are added. Missing/unsupported resources reject selection. See the
+[old reducer/filter qualification](research/ti2-native-legacy-reducer-playback.md).
+
+`distortion_classic_word::LegacyCommonStream` and `LegacyCommonRuntime` bind
+Digital5/Rectifier7's56B80 graph to ordinary/expanded Effects. The same pinned
+DSP Lab signed24 interpolation/transfer, shifted first-order filters, biquads
+and original gain-ramp primitives serve both vector and sample schedules.
+Virion owns the staged Digital multiplies, asymmetric Rectifier transfer,
+coefficient design/tables, PART publication,64-frame controls/cooldown and
+48kHz adapter lifetime. The private bundle supplies static Drive/common data
+and qualified globals, with no primary curves or mutable Wave Shaper epoch.
+Processing adds no fitted gain, buffering, latency or allocation. See the
+[Digital/Rectifier qualification](research/ti2-native-digital-rectifier-playback.md).

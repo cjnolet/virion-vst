@@ -57,6 +57,8 @@ Run these commands from the repository root.
   --ti2-equalizer /path/to/ti2-equalizer.bin \
   --ti2-distortion-common /path/to/ti2-distortion-common.bin \
   --ti2-distortion-rate /path/to/ti2-distortion-rate.bin \
+  --ti2-distortion-legacy-rate /path/to/ti2-distortion-legacy-rate.bin \
+  --ti2-distortion-legacy-common /path/to/ti2-distortion-legacy-common.bin \
   --ti2-distortion-spice /path/to/ti2-distortion-spice.bin \
   --ti2-character /path/to/ti2-character.bin
 ```
@@ -88,6 +90,22 @@ Mint, Curry, Saffron, Onion, Pepper and Chili require the private
 `--ti2-distortion-spice FILE`. Both wrappers load that Content filename and
 use host-rate conversion as needed. Missing data rejects these selectors. See
 the [native spice contract](research/ti2-native-spice-distortion-playback.md).
+
+Old Bit Reducer, Old Rate Reducer, Low Pass and High Pass require
+`ti2-distortion-legacy-rate.bin` at a48kHz Engine rate. The extractor
+`research/extract_distortion_legacy_rate_resource.py` also requires the
+qualified original48kHz rate-global context; loader defaults are insufficient.
+The CLI and MPC builder accept `--ti2-distortion-legacy-rate FILE`. Both
+wrappers load that Content filename and reject unavailable configurations.
+See the [old reducer/filter contract](research/ti2-native-legacy-reducer-playback.md).
+
+Digital and Rectifier require `ti2-distortion-legacy-common.bin` at a48kHz
+Engine rate. Extract it with
+`research/extract_distortion_legacy_common_resource.py`, supplying the same
+qualified original48kHz context. The CLI and MPC builder accept
+`--ti2-distortion-legacy-common FILE`; both wrappers load that Content filename.
+This bundle does not enable the still-mutable Wave Shaper or primary curves.
+See the [Digital/Rectifier contract](research/ti2-native-digital-rectifier-playback.md).
 
 Native Phaser editors use original raw212–218. Wet Phaser playback and possible
 Mix receivers require the private v2 Phaser resource at a 48 kHz engine rate;

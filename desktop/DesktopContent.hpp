@@ -55,7 +55,7 @@ public:
         // The native oscillator backend requires 48 kHz. Envelope and
         // filter tables also preclude running directly at arbitrary DAW rates.
         return resources_.oscillators || resources_.envelopes || resources_.filters ||
-               resources_.analogBoost || resources_.analogBoostWord || resources_.character || resources_.phaser || resources_.equalizer || resources_.commonDistortion || resources_.modernReducers || resources_.spiceDistortion ||
+               resources_.analogBoost || resources_.analogBoostWord || resources_.character || resources_.phaser || resources_.equalizer || resources_.commonDistortion || resources_.legacyCommonDistortion || resources_.legacyReducers || resources_.modernReducers || resources_.spiceDistortion ||
                (resources_.effects && resources_.effects->hasRoomRuntime);
     }
 
@@ -86,11 +86,13 @@ private:
         std::optional<ti2::character::LoadedResources> character;
         std::optional<ti2::distortion_classic_word::CommonTables> commonDistortion;
         std::optional<ti2::distortion_rate_word::ModernTables> modernReducers;
+        std::optional<ti2::distortion_rate_word::LegacyTables> legacyReducers;
+        std::optional<ti2::distortion_classic_word::LegacyCommonTables> legacyCommonDistortion;
         std::optional<ti2::distortion_spice_word::Tables> spiceDistortion;
 
         bool any() const noexcept {
             return effects || filters || wavetables || classic || arpeggiator ||
-                   envelopes || oscillators || analogBoost || analogBoostWord || character || phaser || equalizer || commonDistortion || modernReducers || spiceDistortion;
+                   envelopes || oscillators || analogBoost || analogBoostWord || character || phaser || equalizer || commonDistortion || legacyCommonDistortion || legacyReducers || modernReducers || spiceDistortion;
         }
 
         bool readyForEdm() const noexcept {
@@ -98,7 +100,7 @@ private:
                    filters && filters->hasAnalog && filters->hasFullVoiceSaturation &&
                    envelopes && envelopes->hasSustainSlope && envelopes->hasLfoKeyfollow &&
                    oscillators && oscillators->hasRawPitch && oscillators->hasOutputHighpass &&
-                   effects && effects->hasRoomRuntime && effects->hasRoomClock && character && commonDistortion && modernReducers && spiceDistortion;
+                   effects && effects->hasRoomRuntime && effects->hasRoomClock && character && commonDistortion && legacyCommonDistortion && legacyReducers && modernReducers && spiceDistortion;
         }
 
         bool bind(Engine& engine) const {
@@ -108,6 +110,8 @@ private:
                    (!character || character->bind(engine)) &&
                    (!commonDistortion || engine.setTI2CommonDistortionTables(&*commonDistortion)) &&
                    (!modernReducers || engine.setTI2ModernReducerTables(&*modernReducers)) &&
+                   (!legacyReducers || engine.setTI2LegacyReducerTables(&*legacyReducers)) &&
+                   (!legacyCommonDistortion || engine.setTI2LegacyCommonDistortionTables(&*legacyCommonDistortion)) &&
                    (!spiceDistortion || engine.setTI2SpiceDistortionTables(&*spiceDistortion)) &&
                    (!phaser || engine.setTI2PhaserTables(&*phaser)) &&
                    (!equalizer || engine.setTI2EqualizerTables(&*equalizer)) &&
@@ -156,6 +160,10 @@ private:
             result.commonDistortion = ti2::distortion_classic_word::loadCommonTables(input);
         if (std::ifstream input(contentFolder / "ti2-distortion-rate.bin", std::ios::binary); input)
             result.modernReducers = ti2::distortion_rate_word::loadModernTables(input);
+        if (std::ifstream input(contentFolder / "ti2-distortion-legacy-rate.bin", std::ios::binary); input)
+            result.legacyReducers = ti2::distortion_rate_word::loadLegacyTables(input);
+        if (std::ifstream input(contentFolder / "ti2-distortion-legacy-common.bin", std::ios::binary); input)
+            result.legacyCommonDistortion = ti2::distortion_classic_word::loadLegacyCommonTables(input);
         if (std::ifstream input(contentFolder / "ti2-distortion-spice.bin", std::ios::binary); input)
             result.spiceDistortion = ti2::distortion_spice_word::loadTables(input);
         if (std::ifstream input(contentFolder / "ti2-character.bin", std::ios::binary); input)

@@ -22,8 +22,17 @@ deleted.
 The [native spice playback](ti2-native-spice-distortion-playback.md) replaces
 Mint/Curry/Saffron/Onion/Pepper/Chili20–25 in ordinary and expanded playback.
 The six original nested topologies, controls, ramps and histories now run
-natively; legacy and portable spice substitutes are deleted. Distortion1–11
-and the wider engine still use substitutes.
+natively; legacy and portable spice substitutes are deleted.
+
+The [native old reducer/filter playback](ti2-native-legacy-reducer-playback.md)
+replaces selectors8–11 in ordinary and expanded playback, with actual PART
+Drive/gain/history publication, native quantization/filter/rate arithmetic and
+the observed48kHz globals. Its legacy and portable substitutes are deleted.
+The [native Digital/Rectifier playback](ti2-native-digital-rectifier-playback.md)
+also replaces selectors5/7, with original nested arithmetic, Treble/High Cut,
+ramps and actual PART control/history publication. Their legacy and portable
+substitutes are deleted. Remaining distortion substitutes are1–4 and6;
+wider engine gaps remain open.
 
 The [native graph construction](ti2-native-graph-construction.md),
 [copied-code FX dispatch](ti2-native-relocated-fx.md) and

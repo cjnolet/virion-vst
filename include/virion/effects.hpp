@@ -9,6 +9,8 @@
 #include "ti2_distortion.hpp"
 #include "ti2_distortion_common_runtime.hpp"
 #include "ti2_distortion_rate_runtime.hpp"
+#include "ti2_distortion_legacy_rate_runtime.hpp"
+#include "ti2_distortion_legacy_common_runtime.hpp"
 #include "ti2_distortion_spice_runtime.hpp"
 #include "ti2_equalizer_controls.hpp"
 #include "ti2_phaser_runtime.hpp"
@@ -82,6 +84,26 @@ public:
         return nativeModernReducers_.supports(settings,researchModels_);
     }
     bool ti2ModernReducersStarted()const noexcept{return nativeModernReducers_.started();}
+    bool setTI2LegacyReducerTables(const ti2::distortion_rate_word::LegacyTables* tables) {
+        return nativeLegacyReducers_.setTables(tables);
+    }
+    const ti2::distortion_rate_word::LegacyTables* ti2LegacyReducerTables()const noexcept {
+        return nativeLegacyReducers_.tables();
+    }
+    bool supportsTI2LegacyReducers(const EffectsSettings& settings)const noexcept {
+        return nativeLegacyReducers_.supports(settings,researchModels_);
+    }
+    bool ti2LegacyReducersStarted()const noexcept{return nativeLegacyReducers_.started();}
+    bool setTI2LegacyCommonDistortionTables(const ti2::distortion_classic_word::LegacyCommonTables* tables) {
+        return nativeLegacyCommonDistortion_.setTables(tables);
+    }
+    const ti2::distortion_classic_word::LegacyCommonTables* ti2LegacyCommonDistortionTables()const noexcept {
+        return nativeLegacyCommonDistortion_.tables();
+    }
+    bool supportsTI2LegacyCommonDistortion(const EffectsSettings& settings)const noexcept {
+        return nativeLegacyCommonDistortion_.supports(settings,researchModels_);
+    }
+    bool ti2LegacyCommonDistortionStarted()const noexcept{return nativeLegacyCommonDistortion_.started();}
     bool setTI2SpiceDistortionTables(const ti2::distortion_spice_word::Tables* tables) {
         return nativeSpiceDistortion_.setTables(tables);
     }
@@ -191,6 +213,8 @@ public:
         tiDistortion_.prepare(rate_);
         nativeCommonDistortion_.prepare(rate_);
         nativeModernReducers_.prepare(rate_);
+        nativeLegacyReducers_.prepare(rate_);
+        nativeLegacyCommonDistortion_.prepare(rate_);
         nativeSpiceDistortion_.prepare(rate_);
         phaser_.prepare(rate_);
         equalizer_.prepare(rate_);
@@ -252,7 +276,11 @@ public:
         nativeCommonDistortion_.setBase(baseSettings_,researchModels_);
         nativeCommonDistortion_.setMatrix(matrixOffsets_);
         nativeModernReducers_.setBase(baseSettings_,researchModels_);
+        nativeLegacyReducers_.setBase(baseSettings_,researchModels_);
+        nativeLegacyCommonDistortion_.setBase(baseSettings_,researchModels_);
         nativeModernReducers_.setMatrix(matrixOffsets_);
+        nativeLegacyReducers_.setMatrix(matrixOffsets_);
+        nativeLegacyCommonDistortion_.setMatrix(matrixOffsets_);
         nativeSpiceDistortion_.setBase(baseSettings_,researchModels_);
         nativeSpiceDistortion_.setMatrix(matrixOffsets_);
         phaser_.setBase(baseSettings_,expanded_,researchModels_);
@@ -398,6 +426,8 @@ public:
         tiDistortion_.reset();
         nativeCommonDistortion_.reset();
         nativeModernReducers_.reset();
+        nativeLegacyReducers_.reset();
+        nativeLegacyCommonDistortion_.reset();
         nativeSpiceDistortion_.reset();
         phaser_.reset();
         equalizer_.reset();
@@ -457,6 +487,8 @@ private:
         const auto effective = modulatedSettings();
         nativeCommonDistortion_.setMatrix(matrixOffsets_);
         nativeModernReducers_.setMatrix(matrixOffsets_);
+        nativeLegacyReducers_.setMatrix(matrixOffsets_);
+        nativeLegacyCommonDistortion_.setMatrix(matrixOffsets_);
         nativeSpiceDistortion_.setMatrix(matrixOffsets_);
         phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0);
         equalizer_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & eqModule)!=0);
@@ -567,6 +599,8 @@ private:
            !nativeCharacter_.supports(baseSettings_))return {};
         if(!nativeCommonDistortion_.supports(baseSettings_,researchModels_))return {};
         if(!nativeModernReducers_.supports(baseSettings_,researchModels_))return {};
+        if(!nativeLegacyReducers_.supports(baseSettings_,researchModels_))return {};
+        if(!nativeLegacyCommonDistortion_.supports(baseSettings_,researchModels_))return {};
         if(!nativeSpiceDistortion_.supports(baseSettings_,researchModels_))return {};
         if(expanded_) {
             const bool originalInserts=importedTI_&&!researchModels_;
@@ -594,26 +628,11 @@ private:
         const bool distortion = admit(EffectModule::distortion,nativeDistortion || (baseSettings_.distortionEnabled &&
             distortionType && c[distortionMix] > 0.0));
         const bool equalizer=equalizerAdmitted();
-        const bool activeEqualizer=baseSettings_.ti2EqualizerRawValid?
-            equalizer_.hasWetControls():extended_.hasActiveEqualizer();
         const bool carrierBank=extended_.usesTICarrierFilterBank();
         const bool wetCarrierBank=carrierBank && baseSettings_.filterBankEnabled && baseSettings_.filterBankMix>0;
         const bool equalizerAfterCarrier=equalizer && wetCarrierBank;
         // Wave Shaper generates harmonics before the EQ bands.
         const bool equalizerAfterShaper=equalizer && distortion && tiDistortion_.waveShaper() && !equalizerAfterCarrier;
-        // Original Rectifier and Triangle Fold are processed at EQ ingress; their
-        // boosted EQ output then reaches the common signed-word high-pass.
-        // Keep the established flat-EQ transfer and deferred carrier path.
-        const bool equalizerAfterNonlinearInsert=importedTI_ && !researchModels_ && rate_==48000. && distortion &&
-            (baseSettings_.distortionType == 7 || baseSettings_.distortionType == 16) &&
-            activeEqualizer && !equalizerAfterCarrier;
-        // Original static shifter and reducer work with or without a route
-        // assignment. Their combined output reaches EQ after both inserts.
-        const bool shifterBeforeOldRate = distortion && tiDistortion_.oldRateReducer() &&
-            wetCarrierBank && baseSettings_.filterBankType==2;
-        const bool rateBeforeHighpass = distortion&&tiDistortion_.oldRateReducer() && !shifterBeforeOldRate &&
-            !staticEqualizer_ && (!equalizerRouted() ||
-                                  (importedTI_ && !researchModels_ && !activeEqualizer));
         if(distortion&&!nativeDistortion)recordWetWork(EffectModule::distortion);
         Stereo result;
         if(nativeDistortion) {
@@ -628,23 +647,19 @@ private:
             if(equalizer)result=processEqualizer(result);
             result=busHighpass(result);
         } else {
-            if (rateBeforeHighpass) input = processTIDistortion(input, c[drive], c[distortionMix]);
-            const bool overdriveBeforeHighpass=distortion && tiDistortion_.precedesOutputHighpass();
             // Qualified ordinary imported path: original EQ completes before the
             // output high-pass. Keep nonlinear/alternate routing cases separate.
             const bool eqBeforeHighpass=importedTI_ && !researchModels_ && equalizer &&
                 !distortion && !equalizerAfterCarrier && !equalizerAfterShaper;
-            if(!overdriveBeforeHighpass && !eqBeforeHighpass && !equalizerAfterNonlinearInsert)input = busHighpass(input);
+            if(!eqBeforeHighpass)input = busHighpass(input);
             result=researchModels_?extended_.processTICharacter(input):input;
-            if(equalizer && !equalizerAfterCarrier && !equalizerAfterShaper && !equalizerAfterNonlinearInsert)result=processEqualizer(result);
+            if(equalizer && !equalizerAfterCarrier && !equalizerAfterShaper)result=processEqualizer(result);
             if(eqBeforeHighpass)result=busHighpass(result);
             if (distortion&&tiDistortion_.enabled()) {
-                if (!rateBeforeHighpass && !shifterBeforeOldRate) result = processTIDistortion(result, c[drive], c[distortionMix]);
+                result = processTIDistortion(result, c[drive], c[distortionMix]);
             } else if (distortion) {
                 result=processFallbackDistortion(result,c[drive],c[distortionMix],distortionType);
             }
-            if(overdriveBeforeHighpass)result=busHighpass(result);
-            if(equalizerAfterNonlinearInsert)result=busHighpass(processEqualizer(result));
             if(equalizerAfterShaper)result=processEqualizer(result);
         }
         if(!baseSettings_.ti2CharacterRawValid)result=analogBoost_.process(result);
@@ -654,7 +669,6 @@ private:
         }
         if(!nativeDistortion && (carrierBank || extended_.usesTIVariSlope() || researchModels_ || (legacyModules_ & filterBankModule)))
             result=extended_.processTIFilterBank(result);
-        if (shifterBeforeOldRate) result = processTIDistortion(result, c[drive], c[distortionMix]);
         if(!nativeDistortion && equalizerAfterCarrier)result=processEqualizer(result);
 #ifdef VIRION_PRESET_FEATURE_AUDIT
         if(result.left!=0.0 || result.right!=0.0)++presetChorusNonzeroInputs_;
@@ -837,12 +851,22 @@ private:
         return output?*output:Stereo{};
     }
     bool nativeDistortionSelected()const noexcept {
-        return nativeCommonDistortion_.selected()||nativeModernReducers_.selected()||nativeSpiceDistortion_.selected();
+        return nativeLegacyCommonDistortion_.selected()||nativeLegacyReducers_.selected()||nativeCommonDistortion_.selected()||nativeModernReducers_.selected()||nativeSpiceDistortion_.selected();
     }
     std::optional<Stereo> processNativeDistortion(Stereo input) {
         if(nativeSpiceDistortion_.selected()) {
             const auto result=nativeSpiceDistortion_.process(input);
             if(result&&nativeSpiceDistortion_.wetWork())recordWetWork(EffectModule::distortion);
+            return result;
+        }
+        if(nativeLegacyCommonDistortion_.selected()) {
+            const auto result=nativeLegacyCommonDistortion_.process(input);
+            if(result&&nativeLegacyCommonDistortion_.wetWork())recordWetWork(EffectModule::distortion);
+            return result;
+        }
+        if(nativeLegacyReducers_.selected()) {
+            const auto result=nativeLegacyReducers_.process(input);
+            if(result&&nativeLegacyReducers_.wetWork())recordWetWork(EffectModule::distortion);
             return result;
         }
         if(nativeModernReducers_.selected()) {
@@ -881,20 +905,16 @@ private:
             fx.distortionEnabled&&fx.distortionType&&fx.distortionMix>0);
         const bool recovered=distortion&&hasTITransfer;
         const bool nativeEq=baseSettings_.ti2EqualizerRawValid && ti2::equalizer::enabledBands(baseSettings_);
-        const bool nonlinearEqIngress=originalInserts&&recovered&&(fx.distortionType==7||fx.distortionType==16)&&
-            nativeEq&&equalizer_.hasWetControls();
-        const bool distortionBeforeHighpass=originalInserts&&recovered&&tiDistortion_.precedesOutputHighpass();
-        const bool eqBeforeHighpass=originalInserts&&nativeEq&&(!distortion||nonlinearEqIngress);
+        const bool eqBeforeHighpass=originalInserts&&nativeEq&&!distortion;
         if(distortion)recordWetWork(EffectModule::distortion);
-        if(nonlinearEqIngress)input=processTIDistortion(input,fx.drive,fx.distortionMix);
-        if(originalInserts&&!eqBeforeHighpass&&!distortionBeforeHighpass)input=busHighpass(input);
+        if(originalInserts&&!eqBeforeHighpass)input=busHighpass(input);
         auto signal=nativeEq?processRecoveredEqualizer(input):std::optional<Stereo>{extended_.processTIEqualizer(input)};
         if(!signal)return {};
-        if(distortion&&!nonlinearEqIngress) {
+        if(distortion) {
             *signal=recovered?processTIDistortion(*signal,fx.drive,fx.distortionMix):
                 processFallbackDistortion(*signal,fx.drive,fx.distortionMix,fx.distortionType);
         }
-        if(eqBeforeHighpass||distortionBeforeHighpass)*signal=busHighpass(*signal);
+        if(eqBeforeHighpass)*signal=busHighpass(*signal);
         if(!originalInserts)signal=extended_.processDistortion(*signal,!hasTITransfer);
         return signal;
     }
@@ -977,6 +997,8 @@ private:
     ti2::LegacyDistortion tiDistortion_;
     ti2::distortion_classic_word::CommonRuntime nativeCommonDistortion_;
     ti2::distortion_rate_word::ModernRuntime nativeModernReducers_;
+    ti2::distortion_rate_word::LegacyRuntime nativeLegacyReducers_;
+    ti2::distortion_classic_word::LegacyCommonRuntime nativeLegacyCommonDistortion_;
     ti2::distortion_spice_word::Runtime nativeSpiceDistortion_;
     ti2::AnalogBoost analogBoost_;
     ti2::character::Bus nativeCharacter_;
