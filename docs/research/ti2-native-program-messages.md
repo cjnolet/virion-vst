@@ -61,7 +61,7 @@ scene. It compares every represented R/N/M, data and accumulator output and
 tracked physical X/Y/P memory, with original stack/loop balance and no pending
 interrupts. It performs no audio fitting or reconstructed reference callbacks.
 
-The704 scenes include direct controller/value/allocation entries, current and
+The initial promoted704 scenes include direct controller/value/allocation entries, current and
 loaded program aliases, both descriptor-search directions and gaps, selected
 and unselected dispatch, real allocation and existing circular records,
 stationary/in-progress/equal-target retargeting, both code-word branches,
@@ -110,3 +110,9 @@ This is not complete general receiver qualification, full SR/interrupt/event
 ownership, full-preset fidelity or desktop/ARM/device/CPU qualification. Normal
 Classic/OSC3/source-cache and Hard/Tape Delay approximations, among other
 retained-runtime work, still prevent a fallback-free engine.
+
+The subsequent [key-scaling join](ti2-native-key-scale.md) preserves that cohort
+and adds128 actual53319 receiver scenes. The current maintained checker runs
+832 scenes; the original704-scene promotion receipt remains unchanged, with
+the additional optimized/sanitized caller proof recorded by the key-scale
+validation. This adds a qualified global receiver, not complete note streaming.

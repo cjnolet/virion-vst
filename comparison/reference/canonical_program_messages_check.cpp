@@ -18,7 +18,7 @@ namespace s=virion::ti2::canonical_startup;
 struct Calls {
  unsigned count=0,zeroReceivers=0;
  template<class Read,class Writes>c::Status operator()(unsigned entry,c::Registers&r,const Read&read,Writes&writes,const c::ReturnStack*stack=nullptr,std::optional<unsigned>la=std::nullopt)noexcept {
-  ++count;if(entry==0x50eec){if(!stack)return c::Status::unsupportedCall;v::canonical_boot_defaults::Cursor cursor;v::canonical_boot_defaults::detail::Machine<Read,Writes> owner{read,writes,r,cursor,*stack,la};if(!owner.system(entry,*stack)||owner.status()!=v::canonical_boot_defaults::Status::applied)return c::Status::unsupportedCall;++zeroReceivers;return c::Status::applied;}
+  ++count;if(entry==0x50eec||entry==0x53319){if(!stack)return c::Status::unsupportedCall;v::canonical_boot_defaults::Cursor cursor;v::canonical_boot_defaults::detail::Machine<Read,Writes> owner{read,writes,r,cursor,*stack,la};if(!owner.system(entry,*stack)||owner.status()!=v::canonical_boot_defaults::Status::applied)return c::Status::unsupportedCall;++zeroReceivers;return c::Status::applied;}
   if(entry!=0x519b2)return c::Status::unsupportedCall;const auto status=v::canonical_frame_service::process(entry,r,read,writes);return status==v::canonical_frame_service::Status::applied?c::Status::applied:status==v::canonical_frame_service::Status::capacity?c::Status::capacity:status==v::canonical_frame_service::Status::missingWord?c::Status::missingWord:c::Status::invalidInput;
  }
 };
@@ -55,10 +55,10 @@ int main(int argc,char** argv){try {
     const auto reg=[&](EReg which){TReg24 value;dsp.readReg(which,value);return unsigned(value.var);};
     const auto acc=[&](EReg which){TReg56 value;dsp.readReg(which,value);return dsp_lab::sign_extend(std::uint64_t(value.var)&0xffffffffffffffULL,56);};
     std::mt19937 random(55991550);const auto word=[&](){return s::rc::pointer(random()&0xffffffu);};
-    auto writes=std::make_unique<c::Journal>();std::uint64_t checked=0;unsigned visits=0,maximumWrites=0,created=0,retargeted=0,receivers=0,stateMessages=0,routerFrames=0,routerMessages=0,zeroReceivers=0;
+    auto writes=std::make_unique<c::Journal>();std::uint64_t checked=0;unsigned visits=0,maximumWrites=0,created=0,retargeted=0,receivers=0,stateMessages=0,routerFrames=0,routerMessages=0,zeroReceivers=0,originalKeyScale=0;
     std::array<unsigned,3> positives{};
     constexpr std::array<c::Entry,3> entries{{c::Entry::controller54FF0,c::Entry::value55991,c::Entry::allocate55AA5}};
-    for(unsigned scene=0;scene<704;++scene){
+    for(unsigned scene=0;scene<832;++scene){
         const auto entry=scene>=576?c::Entry::value55991:scene>=384?c::Entry(0x5231d):entries[scene%3];constexpr unsigned program=0x79000,table=0x74000,buffer=0x7c000;
         const bool loaded=bool(scene&8),selected=bool(scene&4);const unsigned parameter=std::array<unsigned,8>{{0,7,15,16,63,64,71,80}}[scene/3%8];
         for(unsigned i=0;i<0x3f;++i)fixture(cm::Area::x,program+i,0);
@@ -84,6 +84,11 @@ int main(int argc,char** argv){try {
             fixture(cm::Area::x,program+0x2a,0);fixture(cm::Area::x,0x1f62,0);
             for(unsigned segment=0;segment<2;++segment)for(unsigned i=0;i<16;++i)fixture(cm::Area::x,table+34*segment+3+2*i,0x50eec);
         }
+        if(scene>=704){
+            for(unsigned segment=0;segment<2;++segment)for(unsigned i=0;i<16;++i)fixture(cm::Area::x,table+34*segment+3+2*i,0x53319);
+            fixture(cm::Area::x,0x485a4,scene&1?1:0);fixture(cm::Area::x,0x485a6,scene&2?0x555:0);
+            for(unsigned i=0;i<12;++i){fixture(cm::Area::x,0x49b50+i,word());fixture(cm::Area::x,0x49b32+i,word());}
+        }
         c::Registers initial;initial.m.fill(0xffffff);for(unsigned i=0;i<8;++i){initial.r[i]=random()&0xffffffu;initial.n[i]=random()&0xffffffu;}
         initial.r[1]=loaded?0x1f38:program;initial.x0=word();initial.x1=word();initial.y0=word();initial.y1=int(parameter);initial.a=123;initial.b=-456;Calls calls;
         const auto read=[&](c::Space area,unsigned at){return native.read(area,at);};const auto code=[&](unsigned at){return native.read(cm::Area::p,at);};
@@ -96,7 +101,7 @@ int main(int argc,char** argv){try {
             for(unsigned i=0;i<4;++i)wr(EReg(Reg_X0+i),unsigned(std::array<int,4>{{initial.x0,initial.x1,initial.y0,initial.y1}}[i]));
             dsp.writeReg(Reg_A,TReg56(std::uint64_t(initial.a)&0xffffffffffffffULL));dsp.writeReg(Reg_B,TReg56(std::uint64_t(initial.b)&0xffffffffffffffULL));
             original.set(MemArea_P,0x1ef0,0xbf080);original.set(MemArea_P,0x1ef1,unsigned(entry));original.set(MemArea_P,0x1ef2,0xc1ef2);dsp.setPC(0x1ef0);
-            unsigned steps=0;while(unsigned(dsp.getPC().var)!=0x1ef2&&steps++<100000){for(unsigned i=0;i<entries.size();++i)positives[i]+=unsigned(dsp.getPC().var)==unsigned(entries[i]);dsp.execInterpreter();}if(unsigned(dsp.getPC().var)!=0x1ef2)throw std::runtime_error("original watchdog");
+            unsigned steps=0;while(unsigned(dsp.getPC().var)!=0x1ef2&&steps++<100000){for(unsigned i=0;i<entries.size();++i)positives[i]+=unsigned(dsp.getPC().var)==unsigned(entries[i]);originalKeyScale+=unsigned(dsp.getPC().var)==0x53319;dsp.execInterpreter();}if(unsigned(dsp.getPC().var)!=0x1ef2)throw std::runtime_error("original watchdog");
             auto result=initial;writes->clear();c::ReturnStack stack;stack.size=1;stack.top[0]=0x1ef2;c::Result output;
             auto status=c::Status::applied;
             if(scene>=384&&scene<576){v::midi_router::State state{result,0x40};const auto beforeMessages=route.messages;route.result={};const auto routed=v::midi_router::process(v::midi_router::Entry::mirror5231D,state,read,*writes,route,4096);if(routed!=v::midi_router::Status::applied){std::cerr<<"router scene="<<scene<<" tick="<<tick<<" status="<<unsigned(routed)<<'\n';return 1;}result=state.registers;output=route.result;routerMessages+=route.messages-beforeMessages;++routerFrames;}
@@ -121,6 +126,6 @@ int main(int argc,char** argv){try {
         }
     }
     for(auto count:positives)if(!count)throw std::runtime_error("missing actual program-message entry");
-    if(!created||!retargeted||!receivers||!stateMessages||!routerFrames||!routerMessages||!zeroReceivers)throw std::runtime_error("missing program-message positives");
-    std::cout<<"PASS native program messages scenes=704 retainedVisits="<<visits<<" routerFrames="<<routerFrames<<" routerMessages="<<routerMessages<<" created="<<created<<" retargeted="<<retargeted<<" receivers="<<receivers<<" stateMessages="<<stateMessages<<" checks="<<checked<<" maximumWrites="<<maximumWrites<<" zeroReceivers="<<zeroReceivers<<" maxError=0; independent physical RAM and complete represented State, real descriptor search, existing/new smoothing records and allocator; actual519B2 and native50EEC receivers in this cohort\n";
+    if(!created||!retargeted||!receivers||!stateMessages||!routerFrames||!routerMessages||!zeroReceivers||!originalKeyScale)throw std::runtime_error("missing program-message positives");
+    std::cout<<"PASS native program messages scenes=832 retainedVisits="<<visits<<" routerFrames="<<routerFrames<<" routerMessages="<<routerMessages<<" created="<<created<<" retargeted="<<retargeted<<" receivers="<<receivers<<" stateMessages="<<stateMessages<<" checks="<<checked<<" maximumWrites="<<maximumWrites<<" originalKeyScale="<<originalKeyScale<<" zeroReceivers="<<zeroReceivers<<" maxError=0; independent physical RAM and complete represented State, real descriptor search, existing/new smoothing records and allocator; actual519B2, native50EEC and native53319 key-scale receivers in this cohort\n";
 }catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}return 0;}

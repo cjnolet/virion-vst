@@ -7,7 +7,7 @@
 #include <iostream>
 #include <cassert>
 namespace c=virion::ti2::canonical_program_messages;
-struct Calls {unsigned count=0;bool accept=true;template<class Read,class Writes>c::Status operator()(unsigned entry,c::Registers&r,const Read&read,Writes&writes,const c::ReturnStack*stack=nullptr,std::optional<unsigned>la=std::nullopt)noexcept{++count;if(!accept){writes.stage(0x48001,123);return c::Status::unsupportedCall;}if(entry==0x50eec){if(!stack)return c::Status::unsupportedCall;namespace b=virion::ti2::canonical_boot_defaults;b::Cursor cursor;b::detail::Machine<Read,Writes> owner{read,writes,r,cursor,*stack,la};return owner.system(entry,*stack)&&owner.status()==b::Status::applied?c::Status::applied:c::Status::unsupportedCall;}if(entry!=0x519b2)return c::Status::unsupportedCall;const auto status=virion::ti2::canonical_frame_service::process(entry,r,read,writes);return status==virion::ti2::canonical_frame_service::Status::applied?c::Status::applied:c::Status::missingWord;}};
+struct Calls {unsigned count=0;bool accept=true;template<class Read,class Writes>c::Status operator()(unsigned entry,c::Registers&r,const Read&read,Writes&writes,const c::ReturnStack*stack=nullptr,std::optional<unsigned>la=std::nullopt)noexcept{++count;if(!accept){writes.stage(0x48001,123);return c::Status::unsupportedCall;}if(entry==0x50eec||entry==0x53319){if(!stack)return c::Status::unsupportedCall;namespace b=virion::ti2::canonical_boot_defaults;b::Cursor cursor;b::detail::Machine<Read,Writes> owner{read,writes,r,cursor,*stack,la};return owner.system(entry,*stack)&&owner.status()==b::Status::applied?c::Status::applied:c::Status::unsupportedCall;}if(entry!=0x519b2)return c::Status::unsupportedCall;const auto status=virion::ti2::canonical_frame_service::process(entry,r,read,writes);return status==virion::ti2::canonical_frame_service::Status::applied?c::Status::applied:c::Status::missingWord;}};
 static bool same(const c::Registers&a,const c::Registers&b){return a.r==b.r&&a.m==b.m&&a.n==b.n&&a.x0==b.x0&&a.x1==b.x1&&a.y0==b.y0&&a.y1==b.y1&&a.a==b.a&&a.b==b.b;}
 int main(){
  std::map<unsigned,int>memory;const auto read=[&](c::Space s,unsigned at)->std::optional<int>{const auto key=virion::ti2::canonical_bus::key(s,at);if(!key)return {};const auto found=memory.find(*key);return found==memory.end()?std::nullopt:std::optional<int>{found->second};};const auto program=[](unsigned)->std::optional<int>{return {};};
@@ -72,5 +72,9 @@ int main(){
  r=initial;assert(c::process(c::Entry::value55991,r,read,zeroCode,*writes,calls,result,&actual,0x12345)==c::Status::applied&&writes->latest(0x46d91)==0x30&&writes->latest(buffer+0x20)==0x30);
  writes->clear();r=initial;memory[0x54148]=0x200000;
  assert(c::process(c::Entry::value55991,r,read,zeroCode,*writes,calls,result,&actual,0x12345)==c::Status::applied&&writes->latest(0x46d91)==0x30&&!result.created&&result.receivers==1);
+ writes->clear();r=initial;memory[table+17]=0x53319;memory[0x485a4]=0;memory[0x485a6]=0;
+ for(unsigned i=0;i<12;++i){memory[0x49b50+i]=0;memory[0x49b32+i]=100+int(i);}
+ const auto keyCode=[](unsigned at)->std::optional<int>{return at==0x53319?std::optional<int>{0}:std::nullopt;};
+ assert(c::process(c::Entry::value55991,r,read,keyCode,*writes,calls,result,&actual,0x12345)==c::Status::applied&&writes->latest(0x485a4)==96&&writes->latest(0x49b3d)==111&&result.receivers==1);
  std::cout<<"PASS native program-message controller and record literals, pending RAM, real allocation, retarget/equality, actual store receiver, early/late/downstream/capacity/missing-code/context/budget rollback and zero allocation\n";
 }

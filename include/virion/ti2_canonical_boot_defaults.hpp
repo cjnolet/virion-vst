@@ -3,6 +3,7 @@
 #include "ti2_canonical_midi_dump.hpp"
 #include "ti2_canonical_control_ingress.hpp"
 #include "ti2_canonical_input_mixer.hpp"
+#include "ti2_canonical_key_scale.hpp"
 
 namespace virion::ti2::canonical_boot_defaults {
 using Word=wave_cache::Word;using I=std::int64_t;using Space=wave_cache::Space;
@@ -170,11 +171,10 @@ template<class Read,class Writes>struct Machine {
    r.x0=get(Space::x,0x48354);{const bool same=r.a==I(r.x0)*unit;put(Space::x,0x48354,wave_cache::transfer(r.a));if(!same)issue=Status::unsupportedCallback;}return true;
   case 0x52d94:
    r.x0=0x400000;r.a=canonical_clock::detail::shift(r.a-I(r.x0)*unit,1);r.a=canonical_clock::detail::half(r.a);r.b=I(get(Space::x,0x48354))*unit;put(Space::x,0x48355,wave_cache::transfer(r.a));if(r.b){const auto reset=canonical_key_reset::process(canonical_key_reset::Entry::allStop5360A,r,read,writes);if(reset!=canonical_key_reset::Status::applied)issue=Status::unsupportedCallback;else allNotesOff();}return true;
-  case 0x53319:
-   r.x0=-0x800000;r.a=canonical_clock::detail::shift(-(r.a+I(r.x0)*unit),1);put(Space::x,0x485a5,wave_cache::transfer(r.a));r.a=canonical_clock::detail::shift(I(r.y0)*unit,1);r.b=I(get(Space::x,0x485a4))*unit;r.x0=1;if(r.b)r.a+=unit;put(Space::x,0x485a4,wave_cache::transfer(r.a));
-   if(!r.a){for(unsigned base:{0x49b3eu,0x49b50u}){r.a=0;r.r[0]=base;for(unsigned i=0;i<12&&status()==Status::applied;++i){put(Space::x,r.r[0],0);move(0,1);}}put(Space::x,0x485a6,0);return true;}
-   r.r[5]=0x49b50;r.r[2]=0x49b32;r.b=I(get(Space::x,0x485a6))*unit;r.x1=get(Space::x,0x485a4);
-   for(unsigned i=0;i<12&&status()==Status::applied;++i){r.y0=get(Space::x,r.r[5]);move(5,1);r.a=canonical_clock::detail::shift(2*I(r.x1)*r.y0,16);r.x0=0x51eb85;r.y0=wave_cache::transfer(r.a);r.a=dsp_lab::runtime::detail::floorShiftI64<6>(2*I(r.y0)*r.x0);r.x0=get(Space::x,r.r[2]);if(!(bits(canonical_clock::detail::high(r.b))&1u))r.a=I(r.x0)*unit;r.b=canonical_clock::detail::half(r.b);put(Space::x,r.r[2],wave_cache::transfer(r.a));move(2,1);}return true;
+  case 0x53319:{
+   const auto applied=canonical_key_scale::process(canonical_key_scale::Entry::control53319,r,read,writes);using S=canonical_key_scale::Status;
+   if(applied!=S::applied)issue=applied==S::missingWord?Status::missingWord:applied==S::capacity?Status::capacity:applied==S::unsupportedAddressing?Status::unsupportedAddressing:applied==S::invalidAddress?Status::invalidAddress:applied==S::budgetExceeded?Status::budgetExceeded:Status::invalidInput;return true;
+  }
   case 0x523f0:case 0x523f4:
    r.y1=get(Space::x,entry==0x523f0?0x48137:0x48139);r.a=I(get(Space::y,0x481a8))*unit;if(!r.a)return true;r.b=I(-0x500000)*unit;r.y0=get(Space::y,0x482ea);issue=Status::unsupportedCallback;return true;
   case 0x4fb97:

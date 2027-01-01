@@ -283,8 +283,8 @@ The [global reset/state service](ti2-native-global-reset.md) now supplies the
 actual counter, sixteen-channel replay, physical/key/program cleanup, protocol
 output and front-panel reset entries. The MIDI router exposes its real5231D
 entry with initialized visit budgets. Native dependencies and stock receiver PC
-positives pass independent original comparisons. Ordinary streaming, matching
-program message handlers, full heap lifetimes and the remaining source/effect
+positives pass independent original comparisons. Ordinary streaming, complete downstream program-message receivers, full heap
+lifetimes and the remaining source/effect
 approximations still require completion.
 
 The [selected LFO/input/load/pulse timing service](ti2-native-selected-lfo-timing.md)
@@ -334,3 +334,10 @@ matching-program MIDI router/fan-out is independently qualified with native
 519B2 and50EEC receivers; other downstream receivers and complete ordinary
 activation remain explicit. This closes that callable program-message gap,
 not the remaining normal source/effect substitutions or complete streaming.
+
+The [native key-scaling owner](ti2-native-key-scale.md) now supplies the full
+represented53285/53292/532AF/53301/53319 bodies, all128 note-on/off pitches,
+actual family/interval resources and duplicate/release histories. The cold
+catalog's duplicate53319 body is removed in favor of this owner; actual program
+message dispatch into it is independently qualified. Full physical note/voice
+activation and the remaining ordinary source/effect replacements remain open.
