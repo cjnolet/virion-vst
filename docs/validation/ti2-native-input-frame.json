@@ -1,0 +1,56 @@
+{
+  "scope": "Native original input-frame two-buffer composition and55435 descriptor, declared entry fixtures; not ordinary Engine/main-loop/hardware activation",
+  "base_commit": "c6f9c14d358b24054279c5c23def71ca9fe61a2d",
+  "compiler_version": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+  "dsp_lab_header_pin": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "command_words_sha256": "1fd456eb3d3f6f9ec3048a68886a84ac1f98a4ef68a9beabbccb36af06f3ae13",
+  "reference_provenance_sha256": "535054987904c8f0d3f8bca107728c869701fc142cf2017e6ac4f02dddbef81f",
+  "source_sha256": {
+    "include/virion/ti2_canonical_input_frame.hpp": "18513db45fe64f6c3e9bca9694062f0769df5cf898f74b2fd8792002dad9a83c",
+    "include/virion/ti2_canonical_input_mixer.hpp": "a884953626e58a562cfe21eca2e0a727c64a343e8e91921258650ab6f4f359bc",
+    "include/virion/ti2_canonical_postmix.hpp": "f8d22cb6f7d8828401a303e3d52fcad70bd396e9e0335648ddb32447cdb2cc44",
+    "tests/ti2_canonical_input_frame_test.cpp": "437356814d6304c4e7b6acc4e32483554699f4da5613f229187d16d7435d40d8",
+    "tests/ti2_canonical_input_mixer_test.cpp": "5aef8b46add19dec37082fa68e2b4c9fd9e7da8d3008167182779b9f7444a7e0",
+    "tests/ti2_canonical_postmix_test.cpp": "15aee6226d0ebbbecea8370d61b98408bbec1c7c20023ce93f5c62f791890f5c",
+    "comparison/reference/canonical_input_frame_check.cpp": "dadb206be026acd574ec8dead4cc720110fdbc701ef2cf5b849249c9461083c2"
+  },
+  "ubsan": true,
+  "reference": {
+    "scenarios": 768,
+    "exact_checks": 805329408,
+    "differences": 0,
+    "active_frames": 274,
+    "excluded_frames": 55,
+    "disabled_frames": 55,
+    "constant_channels": 151,
+    "ramp_channels": 397,
+    "nonzero_output_stores": 16417,
+    "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native input-frame P5213E two-buffer mixer/retained histories and P55435 descriptor, actual callbacks/resources and caller modifiers; full physical P/X/Y and R/N/M/data/accumulators scenarios=768 active=274 excluded=55 disabled=55 constant_channels=151 ramp_channels=397 nonzero_output_stores=16417 checks=805329408 max_error=0\n"
+  },
+  "native_contracts": [
+    {
+      "name": "ti2_canonical_input_mixer",
+      "stdout": "PASS native input mixer retained RAM, active gain ramp, atomic missing/capacity/entry rollback and zero allocations\n"
+    },
+    {
+      "name": "ti2_canonical_input_frame",
+      "stdout": "PASS native input frame actual two-buffer mixer/history/descriptor composition, M6 restoration, zero allocations, late/unsupported/capacity rollback and modulo descriptor addressing\n"
+    },
+    {
+      "name": "ti2_canonical_postmix",
+      "stdout": "PASS actual563C6stereopostmix/nonzero64wordlanes/retirement, unknowncallback/missingroute/capacity rollback and noallocations\n"
+    }
+  ],
+  "private_receipts_sha256": {
+    "input-frame-coverage-r1.json": "e8f132d8c058c604c7945516ad9da19e70810077d1978bdbf5b180dc9e52f984",
+    "input-integration-final.json": "25afe5b39c7dfb228246bfb38312f0fb690c1542f5f247b9d4cb02967ab6936b",
+    "input-frame-first.json": "d463b0f6e0e1335e0323930f7f2a51aa0771210cb16adc45df3a7a7b6f214785"
+  },
+  "all_validation_workspaces_removed": true,
+  "complete_mapping_gate_passed": false,
+  "limits": [
+    "Declared native component cohort, not ordinary Engine playback or complete main-loop composition.",
+    "No full SR, external-input hardware, installed wrapper, timing or preset-audio qualification.",
+    "Frontend controls, ranges, parameter IDs and alias assignments do not change."
+  ]
+}

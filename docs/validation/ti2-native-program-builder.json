@@ -1,0 +1,45 @@
+{
+  "base_commit": "c6f9c14d358b24054279c5c23def71ca9fe61a2d",
+  "compiler_version": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+  "command_words_sha256": "1fd456eb3d3f6f9ec3048a68886a84ac1f98a4ef68a9beabbccb36af06f3ae13",
+  "reference_provenance_sha256": "535054987904c8f0d3f8bca107728c869701fc142cf2017e6ac4f02dddbef81f",
+  "dsp_lab_header_pin": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "scope": "Staged original550AA builder composition over declared synthetic caller/control fixtures and actual eight source templates/code relocation, held IRQs and actual R7; not full main-loop or Engine activation",
+  "source_sha256": {
+    "include/virion/engine.hpp": "19d501be71739395dddbd40b46b80fcc4d913b6d5d17a9f528f3115dee705837",
+    "include/virion/ti2_canonical_program_builder.hpp": "6f7d34416274bb0c6dcfceb67a209760883e77364dbc5a1383f8d03d81cc3dee",
+    "tests/ti2_canonical_program_builder_test.cpp": "0c6e616ce605644abf23c51b7a4320bfcc5f832f8ffef4fac137e601a1c45356",
+    "comparison/reference/canonical_program_builder_check.cpp": "1b51a32a822de95414be922eb273828f1a9ba7aa09f390116f64f4fa6da1edcb"
+  },
+  "ubsan": true,
+  "reference": {
+    "scenarios": 48,
+    "complete_builder_visits": 24,
+    "published_boundaries": 672,
+    "dma_issues": 24,
+    "code_stores": 11438,
+    "source_models": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "exact_checks": 704665920,
+    "differences": 0,
+    "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native staged550AA builder budget/scan/context/all graph construction/storage/activation/queued release through real caller boundaries; IRQs held, no event admitted; scenarios=48 builds=24 boundaries=672 DMA_issues=24 code_stores=11438 models=4,2,4,2,4,2,4,2, exact_checks=704665920 native_allocations=0 max_error=0\n"
+  },
+  "native_contract": "PASS native staged builder budget/selection/context/rearm/idle-release composition, absent graph/unknown phase/late-word rollback, real boundaries and zero allocations\n",
+  "private_receipt_sha256": "ea16f4cb17ea34ae7184beef037e479626698906a0bdcd692629569aa49a730b",
+  "all_validation_workspaces_removed": true,
+  "complete_mapping_gate_passed": false,
+  "limits": [
+    "Declared caller/control fixtures with real oscillator templates; not full authored preset, active MIDI voices or complete modern MAIN graph.",
+    "Original IRQs are held at published CPU boundaries; no event, R7 clock or processing-cost observation is invented. Genuine release IRQ qualification is separate.",
+    "All returned ownership/command/manifest/code/RAM views publish together.",
+    "Engine explicit canonical API qualified; ordinary Engine streaming ownership and frontend control qualification remain unfinished."
+  ]
+}

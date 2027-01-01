@@ -31,7 +31,8 @@ template<class Read,class Writes>struct Machine {
  }
  bool setup(unsigned entry)noexcept{
   if(entry==0x55435){
-   r.a=I(get(Space::x,r.r[1]+1))*unit;r.y0=get(Space::y,0x16);r.b=I(r.y0)*unit;r.x0=get(Space::y,0x27);r.b=shift(r.b,1);r.n[4]=bits(r.y0);r.a=wrap(r.a+I(r.x0)*unit);r.n[6]=bits(r.y0);put(Space::y,0x34,transfer(r.b));r.r[4]=r.r[6]=bits(transfer(r.a));r.y0=0x40;return io.status==Status::applied;
+   const auto argument=dsp_lab::runtime::advanceDsp56300Address24(r.r[1],1,r.m[1],dsp_lab::runtime::AddressDirection::add);if(!argument){io.status=Status::invalidAddress;return false;}
+   r.a=I(get(Space::x,*argument))*unit;r.y0=get(Space::y,0x16);r.b=I(r.y0)*unit;r.x0=get(Space::y,0x27);r.b=shift(r.b,1);r.n[4]=bits(r.y0);r.a=wrap(r.a+I(r.x0)*unit);r.n[6]=bits(r.y0);put(Space::y,0x34,transfer(r.b));r.r[4]=r.r[6]=bits(transfer(r.a));r.y0=0x40;return io.status==Status::applied;
   }
   if(entry!=0x55440){io.status=Status::unsupportedCall;return false;}
   r.x1=get(Space::x,r.r[1]+1);r.y0=0x20;r.y1=get(Space::y,0x55247);r.b=I(r.y0)*unit;r.x0=get(Space::y,0x16);r.b=shift(r.b,1);r.n[4]=bits(r.y0);r.a=2*I(r.x0)*r.y1;
@@ -87,6 +88,7 @@ template<class Read,class Writes>struct Machine {
   put(Space::y,r.r[4],transfer(r.b));return io.status==Status::applied;
  }
  bool run(unsigned entry)noexcept{
+  if(entry==0x55435)return setup(entry);
   if(entry==0x55395){unsigned next=entry;for(unsigned i=0;i<64&&next==0x55395&&io.status==Status::applied;++i){if(!mixer())return false;next=r.r[5];}if(next!=0x101){io.status=Status::unsupportedCall;return false;}return io.status==Status::applied;}
   if(entry!=0x55948){io.status=Status::unsupportedEntry;return false;}
   if(r.a>=I(0x7e0000)*unit){r.x0=r.a==I(0x7e0000)*unit?0x101:0x5596a;put(Space::x,0x5595e,r.x0);return io.status==Status::applied;}

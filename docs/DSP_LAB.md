@@ -30,17 +30,24 @@ signed24 interpolation, retained-state non-restoring raw56 division and checked
 bit-reversed address stepping used by the TI2 word processors and waveform FFT.
 It also includes full DSP56300 R/N/M address composition, including actual
 reverse-carry, single-correction and multiple-mask policies, at immutable commit
-`6250403bde67f4715bdb65bd2812be23cd615b2d`. The pin also provides
+`a5805e7b7645f9d62a6ecd4030991bab52bf9edf`. The pin also provides
 plain-RAM `LatestWriteJournal` transactions for the canonical voice graph
 audio stage and `IndexedWriteJournal` lookup for the complete ordered
 receiver/queue event stream. This revision retains the preceding journal
-implementation byte-for-byte while adding the maintained pure raw56
+semantics alongside the maintained pure raw56
 accumulator classification, explicit-status arithmetic and variable-shift
 conditions required by the native shared-LFO frame. Complete copied status
 words remain distinct from those pure conditions. These are build-time
 header dependencies. The consumer still owns coefficient tables, topology,
 control mappings and original state/cadence qualification. Installing an older
 DSP Lab revision cannot build those processors; use the full pinned revision.
+
+The current pin also provides the maintained `FixedEventClock` used by the
+native X/Y ESAI clock, DAX and IRQ FIFO. The [audio-peripheral integration](research/ti2-native-audio-peripherals.md)
+reuses these mechanisms without copying them into Virion. A fresh noneditable
+remote install and exact old/new-header renderer comparison pass. Component
+counter inputs, original CPU timing, whole-board execution and TI2 sonic parity
+remain separate claims.
 
 ## Existing commands
 

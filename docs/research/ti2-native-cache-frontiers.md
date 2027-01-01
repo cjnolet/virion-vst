@@ -69,8 +69,10 @@ register return. The new API explicitly requires coherent canonical allocator
 and queue RAM; existing callers providing only a valid resource manager are
 not silently reinterpreted as canonical callers.
 
-This composition is not connected to ordinary Engine playback or the executing
-supervisor tail. No original DMA event, service epoch, register default or
+This composition is not connected to ordinary Engine playback or a complete
+executing supervisor owner. The retained-program tail after the cache and buffer
+calls now has a [native CPU implementation](ti2-native-retained-tail.md).
+No original DMA event, service epoch, register default or
 successful external callback is manufactured to bridge those remaining gaps.
 
 Run the focused original comparison using the pinned DSP Lab headers and

@@ -1,0 +1,18 @@
+#include "virion/ti2_canonical_esai_full_clock.hpp"
+#include "allocation_probe.hpp"
+#include <cassert>
+#include <iostream>
+namespace p=virion::ti2::canonical_esai_full_clock;namespace c=p::clock;namespace port=p::port;namespace irq=p::irq;
+int main(){
+ std::array<port::Interface,2>ports;port::DMA dma;dma.prepared=true;for(unsigned i=0;i<2;++i){assert(ports[i].prepareActualReset(i?port::Bank::y:port::Bank::x,false,true,true)==port::Status::applied);assert(ports[i].writeTCR(-4194303,false,dma,{true,true}).status==port::Status::applied);ports[i].writeRCR(1);}
+ c::Snapshot s;s.prepared=s.phaseKnown=s.ratioKnown=s.enabled=true;s.fixedPeriod=4;s.externalHz=12000000;s.speedPercent=100;s.interfaceCount=2;for(auto&i:s.interfaces)i.transmit=i.receive=true;s.instructionsPerCycle=32768;c::Clock clock;assert(clock.prepareActualRestart(s,{0,0,true,false})==c::Status::ready);
+ irq::Arbiter<8,irq::PeripheralSources>arbiter;irq::Context context{4,{0,3,irq::Processing::ordinary,false},true,true};assert(arbiter.prepareActual(context,nullptr,0,true)==irq::Status::ready);p::Input input;input.dma=dma;input.output={port::OutputCapacity{true,true},port::OutputCapacity{true,true}};
+ allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+ auto result=p::service(clock,ports,arbiter,{4,4,true,false},context,input);assert(result.status==p::Status::interface&&result.interfaceStatus==port::Status::blockedInput&&clock.snapshot().lastClock==0&&ports[0].snapshot().txFrames==0&&arbiter.pendingCount()==0);
+ port::RxFrame frame;frame.count=frame.known=1;frame.slots[0]={1,2,3,4};input.receive={&frame,&frame};input.output[1].available=false;result=p::service(clock,ports,arbiter,{4,4,true,false},context,input);assert(result.status==p::Status::interface&&result.interfaceStatus==port::Status::blockedOutput&&ports[0].snapshot().txFrames==0&&clock.snapshot().lastClock==0);
+ input.output[1].available=true;auto enabledDMA=input;enabledDMA.dma.control[0]=-8366080;result=p::service(clock,ports,arbiter,{4,4,true,false},context,enabledDMA);assert(result.status==p::Status::interface&&result.interfaceStatus==port::Status::unknownDMA&&!arbiter.pendingCount());
+ irq::Arbiter<1,irq::PeripheralSources>limited;assert(limited.prepareActual(context,nullptr,0,true)==irq::Status::ready);result=p::service(clock,ports,limited,{4,4,true,false},context,input);assert(result.status==p::Status::arbitration&&clock.snapshot().lastClock==0&&ports[0].snapshot().txFrames==0&&!limited.pendingCount());
+ result=p::service(clock,ports,arbiter,{4,4,true,false},context,input);assert(result.status==p::Status::applied&&result.clockResult.tick&&result.publicationCount==4&&result.publications[0].bank==0&&result.publications[0].transmit&&result.publications[1].bank==1&&result.publications[1].transmit&&result.publications[2].bank==0&&!result.publications[2].transmit&&result.publications[3].bank==1&&!result.publications[3].transmit&&result.requestCount==4&&result.requests[0]==0x3e&&result.requests[1]==0x38&&result.requests[2]==0x7e&&result.requests[3]==0x78&&arbiter.pendingCount()==4&&clock.snapshot().lastClock==4&&ports[0].snapshot().rx[0]==1);
+ context.instructions=5;context.mode.mask=0;result=p::service(clock,ports,arbiter,{5,5,true,false},context,input);assert(result.status==p::Status::notScheduled&&result.decision.vector==0x3e&&clock.snapshot().lastClock==4);allocation_probe::trackAllocations=false;assert(!allocation_probe::allocations);
+ std::cout<<"PASS fullXYclock/bothTXbeforebothRX/requestorder+maskedFIFO/lateinput+output+capacityrollback/unknownDMAstop/actualIRQadmissionrequired/noallocation\n";
+}

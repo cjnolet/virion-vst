@@ -27,15 +27,44 @@ def main():
                                  help='Check joined cache preparation, restore, budget and aging frontiers')
     component_group.add_argument('--cache-service', action='store_true',
                                  help='Check staged cache CPU/resource/FFT composition and genuine DMA events')
+    component_group.add_argument('--quality', action='store_true',
+                                 help='Check native quality/profile bodies and supervisor dispatch with actual code cells')
+    component_group.add_argument('--retained-tail', action='store_true',
+                                 help='Check retained-program tail, extra work and joined physical initialization')
+    component_group.add_argument('--program-cleanup', action='store_true',
+                                 help='Check cleanup CPU bodies, synchronous small frees and inactive DMA-stop commands')
+    component_group.add_argument('--input-frame', action='store_true',
+                                 help='Check original two-buffer input mixer composition and descriptor addressing')
+    component_group.add_argument('--builder-budget', action='store_true',
+                                 help='Check native builder countdown/budget prefixes through actual phase dispatch')
+    component_group.add_argument('--builder-workspace', action='store_true',
+                                 help='Check original builder pool initialization/reset and actual high allocations')
+    component_group.add_argument('--builder-release', action='store_true',
+                                 help='Check staged builder pool release with genuine DMA events and CPU reclamation')
+    component_group.add_argument('--graph-storage', action='store_true',
+                                 help='Check full graph-storage CPU bodies and four builder storage phases')
+    component_group.add_argument('--program-builder', action='store_true',
+                                 help='Check staged builder phase composition, actual source construction and queued release')
+    component_group.add_argument('--output-frame', action='store_true',
+                                 help='Check original descriptor output epoch, limited transfers and nonlinear/double paths')
+    component_group.add_argument('--wait-epoch', action='store_true',
+                                 help='Check staged output/wait/retire/reader CPU flow with explicit peripheral observations')
+    component_group.add_argument('--esai-irq', action='store_true',
+                                 help='Check native ESAI handler CPU bodies against concrete RX/TX/DAX devices and actual RTI frames')
+    component_group.add_argument('--audio-peripherals', action='store_true',
+                                 help='Check combined native ESAI/DAX clock, frame and request order plus retained X-sync IRQ return')
     args = parser.parse_args()
+    if (args.esai_irq or args.audio_peripherals) and not args.force_interpreter:
+        parser.error('--esai-irq/--audio-peripherals require the provenance-verified --force-interpreter build')
     if args.output.exists():
         raise RuntimeError('Use a fresh receipt')
     root = Path(__file__).resolve().parents[1]
     spec = importlib.util.spec_from_file_location('virion_reference_diagnostics', root / 'comparison/reference_diagnostics.py')
     diagnostics = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(diagnostics)
-    component = ('cache_service' if args.cache_service else 'cache_workspace' if args.cache_workspace else 'buffer_owner' if args.buffer_owner
+    component = ('audio_peripherals' if args.audio_peripherals else 'esai_irq' if args.esai_irq else 'wait_epoch' if args.wait_epoch else 'output_frame' if args.output_frame else 'program_builder' if args.program_builder else 'graph_storage' if args.graph_storage else 'builder_release' if args.builder_release else 'builder_workspace' if args.builder_workspace else 'builder_budget' if args.builder_budget else 'input_frame' if args.input_frame else 'program_cleanup' if args.program_cleanup else 'retained_tail' if args.retained_tail else 'quality' if args.quality else 'cache_service' if args.cache_service else 'cache_workspace' if args.cache_workspace else 'buffer_owner' if args.buffer_owner
                  else 'special_audio' if args.special_audio else 'program_supervisor')
+    native_component = 'builder_workspace' if args.builder_release else component
     frozen = [root / p for p in (
         'include/virion/ti2_canonical_program_supervisor.hpp',
         'include/virion/ti2_canonical_special_audio.hpp',
@@ -44,6 +73,7 @@ def main():
         'include/virion/ti2_canonical_cache_workspace.hpp',
         'include/virion/ti2_canonical_cache_resources.hpp',
         'include/virion/ti2_canonical_cache_service.hpp',
+        'include/virion/ti2_canonical_quality.hpp',
         'include/virion/ti2_canonical_resources.hpp',
         'include/virion/ti2_wave_cache_service.hpp',
         'include/virion/ti2_wave_cache_producer.hpp',
@@ -76,16 +106,30 @@ def main():
         'tests/allocation_probe.cpp',
         'tests/allocation_probe.hpp',
         'research/check_canonical_program_supervisor.py')]
-    if args.special_audio or args.buffer_owner or args.cache_workspace or args.cache_service:
+    if component != 'program_supervisor':
         frozen += [root / ('comparison/reference/canonical_' + component + '_check.cpp'),
-                   root / ('tests/ti2_canonical_' + component + '_test.cpp')]
+                   root / ('tests/ti2_canonical_' + native_component + '_test.cpp')]
+    frozen += sorted((root / 'include/virion').glob('*.hpp'))
     before = {str(p.relative_to(root)): sha256(p) for p in frozen}
-    scope = ('Staged native5FBAB CPU/resource/FFT composition in declared ordinary-mode fixtures, full physical memory/registers, actual R7 observations and genuine DMA events; not ordinary Engine activation or complete control mapping'
+    scope = ('Native joined ESAI/DAX audio section versus concrete original peripherals with explicit component counter histories, real frame words/callback/request order and one actual retained X-sync IRQ through RTI; not ordinary CPU timing, complete main loop, two-DSP board or automatic Engine streaming'
+             if args.audio_peripherals else 'Native ESAI handler CPU bodies with declared concrete RX snapshots, actual ESAI/DAX TX capture, ordered peripheral writes and actual caller/RTI frame; not clock/event/IRQ admission or ordinary Engine activation'
+             if args.esai_irq else 'Native55257/55259/55253 CPU composition with declared ESAI status samples and retained-peak interventions; not an SSI clock/IRQ owner, full main loop or ordinary Engine activation'
+             if args.wait_epoch else 'Native552AF descriptor output epoch in ordinary unscaled56 mode with actual limited-transfer decision, nonlinear/double paths and ring addressing; not full main loop or ordinary Engine activation'
+             if args.output_frame else 'Native staged550AA builder composition in declared caller/control fixtures with all eight actual source templates and code relocation, held IRQs and actual R7; not full main-loop or ordinary Engine activation'
+             if args.program_builder else 'Native graph census/physical/global CPU bodies and four builder storage phases with actual canonical handlers/resources; not complete builder or ordinary Engine activation'
+             if args.graph_storage else 'Native builder initialization and staged55222 release with actual DMA IRQs and complementary journal/manager CPU reclamation; not complete builder or ordinary Engine activation'
+             if args.builder_release else 'Native builder workspace initialization/reset with actual high allocations and full CPU/RAM comparison; not complete builder or ordinary Engine activation'
+             if args.builder_workspace else 'Native builder countdown/budget CPU prefixes through sharedRTS or selectedJMP boundary; not phase execution, complete550AA or ordinary Engine activation'
+             if args.builder_budget else 'Native original two-buffer input-frame mixer and55435 descriptor with caller modifiers and actual retained resources/histories; not complete main-loop or ordinary Engine activation'
+             if args.input_frame else 'Native cleanup CPU bodies and supervisor dispatch with small synchronous list frees, empty deferred chains and inactive DMA-control commands; not complete asynchronous ownership or Engine activation'
+             if args.program_cleanup else 'Native retained-program tail, extra-work allocation/scheduling and joined physical initialization with actual caller SSH/LA, full physical P/X/Y and registers in declared ordinary-mode fixtures; not complete supervisor or Engine activation'
+             if args.retained_tail else 'Native quality/profile/oscillator bodies and supervisor dispatch in declared ordinary-mode fixtures, full physical P/X/Y and registers with actual code-source words; not complete supervisor or Engine activation'
+             if args.quality else 'Staged native5FBAB CPU/resource/FFT composition in declared ordinary-mode fixtures, full physical memory/registers, actual R7 observations and genuine DMA events; not ordinary Engine activation or complete control mapping'
              if args.cache_service else 'Uncut P53E34/P53E14 and E65 special audio dispatch, full physical RAM and register comparison; no full frame, ordinary streaming or hardware timing claim'
              if args.special_audio else 'Uncut P5CC42/P5CC9F source-buffer selection, ownership and copies, full physical RAM and register comparison; no full frame or hardware timing claim'
              if args.buffer_owner else 'Original P5FDFB/P5FDB1, joined P5FC2A preparation, restore-to-resource, entry/frame budget and aging through authentic continuations, full physical RAM and registers; not complete5FBAB or ordinary streaming'
              if args.cache_workspace else 'Uncut supervisor helpers including work transitions, linked graph allocation, alternate voice scheduling, pending activation and actual empty graphs; DE0body declared stop at53859 before tail, no full frame/dynamic node or async timing claim')
-    report = dict(scope=scope,
+    report = dict(scope=scope, compiler_version=subprocess.check_output(['c++', '--version'], text=True),
                   source_sha256=before, runs=[], ubsan=args.ubsan)
     try:
         with audio_workspace() as scratch:
@@ -100,6 +144,14 @@ def main():
                     for address, value in memory[name].items():
                         stream.write(f'{area:x} {address:x} {value:x}\n')
             report['seed_sha256'] = sha256(seed)
+            original_args = [seed]
+            if args.program_builder:
+                from extract_source_bindings import recover
+                resource, metadata = recover(memory)
+                bindings = scratch / 'bindings'
+                bindings.write_bytes(resource)
+                report['source_binding_resource'] = metadata
+                original_args.append(bindings)
             cpu = args.original_source / 'source/cpu/dsp56300/source'
             libs = args.original_build / 'dsp'
             libraries = [libs / p for p in ('dsp56kEmu/libdsp56kEmu.a',
@@ -129,15 +181,15 @@ def main():
                 flags += ['-DDSP56K_FORCE_INTERPRETER']
             original, native = scratch / 'original', scratch / 'native'
             original_sources = [root / ('comparison/reference/canonical_' + component + '_check.cpp')]
-            if args.cache_service:
+            if args.cache_service or args.retained_tail or args.builder_release or args.graph_storage or args.program_builder or args.output_frame or args.wait_epoch or args.esai_irq:
                 original_sources.append(root / 'tests/allocation_probe.cpp')
             commands = [
                 ('original-build', ['c++', *flags, '-DDSP56300_DEBUGGER=0', '-DASMJIT_STATIC',
                                     '-isystem', cpu, '-isystem', cpu / 'asmjit/src',
                                     *original_sources,
                                     *libraries, '-lpthread', '-o', original]),
-                ('original', [original, seed]),
-                ('native-build', ['c++', *flags, root / ('tests/ti2_canonical_' + component + '_test.cpp'),
+                ('original', [original, *original_args]),
+                ('native-build', ['c++', *flags, root / ('tests/ti2_canonical_' + native_component + '_test.cpp'),
                                   root / 'tests/allocation_probe.cpp', '-o', native]),
                 ('native', [native])]
             if component == 'program_supervisor':
@@ -180,8 +232,13 @@ def main():
                     log = scratch / 'original.log'
                     log.write_text(result.stdout + result.stderr)
                     report['reference_diagnostics'] = diagnostics.check_reference_log(log)
-                    if result.stdout.count('MMU based DSP memory setup successful') != 1 or 'fallback' in result.stdout.lower() or 'set_m@' in result.stdout or 'Configured multiple' in result.stdout:
+                    # The joined audio cohort deliberately constructs sixteen
+                    # independent original devices, one per fixture. Every
+                    # construction must report its genuine MMU mapping.
+                    expected_mmu_mappings = 16 if args.audio_peripherals else 1
+                    if result.stdout.count('MMU based DSP memory setup successful') != expected_mmu_mappings or 'fallback' in result.stdout.lower() or 'set_m@' in result.stdout or 'Configured multiple' in result.stdout:
                         raise RuntimeError('Genuine MMU mapping required')
+                    report['reference_mmu_mappings'] = expected_mmu_mappings
             report['source_stable'] = before == {str(p.relative_to(root)): sha256(p) for p in frozen}
             if not report['source_stable']:
                 raise RuntimeError('Source changed')

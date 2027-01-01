@@ -36,7 +36,7 @@ all test: build/ti2-lfo-triangle-envelope-test build/ti2-classic-multitap-send-t
 dsp_lab_empty :=
 dsp_lab_space := $(dsp_lab_empty) $(dsp_lab_empty)
 dsp_lab_dependency_dir := $(subst $(dsp_lab_space),\$(dsp_lab_space),$(DSP_LAB_INCLUDE))/dsp_lab
-DSP_LAB_RUNTIME_HEADERS := words.hpp runtime_integer.hpp runtime_clock.hpp runtime_addressing.hpp runtime_memory.hpp runtime_accumulator_flags.hpp runtime_division.hpp runtime.hpp runtime_delay.hpp runtime_dynamics.hpp runtime_fft.hpp runtime_filters.hpp runtime_fixed_filters.hpp runtime_fixed_interpolation.hpp runtime_limiter.hpp runtime_smoothing.hpp
+DSP_LAB_RUNTIME_HEADERS := words.hpp runtime_integer.hpp runtime_clock.hpp runtime_event_clock.hpp runtime_addressing.hpp runtime_memory.hpp runtime_accumulator_flags.hpp runtime_division.hpp runtime.hpp runtime_delay.hpp runtime_dynamics.hpp runtime_fft.hpp runtime_filters.hpp runtime_fixed_filters.hpp runtime_fixed_interpolation.hpp runtime_limiter.hpp runtime_smoothing.hpp
 HEADERS := $(wildcard include/virion/*.hpp) $(addprefix $(dsp_lab_dependency_dir)/,$(DSP_LAB_RUNTIME_HEADERS))
 # Original-behavior components stay in the ordinary native regression gate.
 # Firmware/interpreter qualification is a separate, private-resource cohort.
@@ -54,6 +54,17 @@ TI2_COMPLETION_SOURCES += tests/ti2_canonical_buffer_owner_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_cache_workspace_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_cache_resources_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_cache_service_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_quality_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_retained_tail_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_program_cleanup_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_input_frame_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_builder_budget_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_builder_workspace_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_graph_storage_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_program_builder_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_output_frame_test.cpp tests/ti2_canonical_wait_epoch_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_esai_irq_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_audio_peripherals_test.cpp tests/ti2_canonical_esai_clock_test.cpp tests/ti2_canonical_esai_interface_test.cpp tests/ti2_canonical_esai_interrupt_test.cpp tests/ti2_canonical_esai_full_clock_test.cpp tests/ti2_canonical_esai_irq_dispatch_test.cpp tests/ti2_canonical_dax_test.cpp tests/ti2_canonical_irq_arbitration_test.cpp tests/ti2_canonical_serial_sync_test.cpp tests/ti2_canonical_resource_dma_test.cpp tests/ti2_canonical_resource_dma_interrupt_test.cpp tests/ti2_canonical_resource_execution_test.cpp tests/ti2_canonical_serial_producer_test.cpp tests/ti2_canonical_serial_resource_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_fixed_filter_nodes_test.cpp tests/ti2_canonical_filter_coefficient_nodes_test.cpp tests/ti2_canonical_fixed_character_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_graph_nodes_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_postmix_test.cpp

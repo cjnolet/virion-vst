@@ -7,22 +7,44 @@
 #include "ti2_canonical_frame_service.hpp"
 #include "ti2_canonical_pending_activation.hpp"
 #include "ti2_canonical_buffer_owner.hpp"
+#include "ti2_canonical_quality.hpp"
+#include "ti2_canonical_full_voice_initialization.hpp"
+#include "ti2_canonical_receiver_services.hpp"
+#include "ti2_canonical_program_lifecycle.hpp"
+#include "ti2_canonical_program_cleanup.hpp"
 
 namespace virion::ti2::canonical_program_supervisor {
 using Word=wave_cache::Word;using I=wave_cache::I;using Registers=canonical_registers::State;using Space=wave_cache::Space;using Journal=program_context::Journal;
-enum class Status {applied,invalidInput,missingWord,invalidAddress,unsupportedAddressing,capacity,unsupportedEntry,unsupportedCall,unsupportedGraph,invalidSequence};
+enum class Status {applied,invalidInput,missingWord,invalidAddress,unsupportedAddressing,capacity,unsupportedEntry,unsupportedCall,unsupportedGraph,invalidSequence,missingContext};
 struct Result {Status status=Status::applied;unsigned endpoint=0,nextEntry=0;explicit operator bool()const noexcept{return status==Status::applied;}};
 struct Reject {
  template<class Read,class Writes>Status operator()(unsigned,Registers&,const Read&,Writes&)const noexcept{return Status::unsupportedCall;}
  template<class Read,class Writes>Status graph(unsigned,unsigned,Registers&,const Read&,Writes&)const noexcept{return Status::unsupportedGraph;}
  template<class Read,class Writes>Status segment(unsigned,unsigned,Registers&,const Read&,Writes&)const noexcept{return Status::unsupportedCall;}
 };
+namespace detail {
+template<class Calls,class Read,class Writes>
+auto graph(Calls& calls,unsigned entry,unsigned stop,Registers& r,const Read& read,Writes& writes,const canonical_registers::ReturnStack* stack,std::optional<unsigned> la,int)noexcept
+ ->decltype(calls.graph(entry,stop,r,read,writes,stack,la)){return calls.graph(entry,stop,r,read,writes,stack,la);}
+template<class Calls,class Read,class Writes>
+auto graph(Calls& calls,unsigned entry,unsigned stop,Registers& r,const Read& read,Writes& writes,const canonical_registers::ReturnStack*,std::optional<unsigned>,long)noexcept
+ ->decltype(calls.graph(entry,stop,r,read,writes)){return calls.graph(entry,stop,r,read,writes);}
+}
 template<class Read,class Writes,class Calls>class Machine:public canonical_activation::Machine<Read,Writes> {
  using Base=canonical_activation::Machine<Read,Writes>;
 public:
  using Base::r;using Base::get;using Base::put;using Base::y;using Base::sy;using Base::at;using Base::step;using Base::bits;using Base::stored;using Base::wrap;using Base::low;using Base::q;
- Calls& calls;Result issue{};
+ using ReturnStack=canonical_registers::ReturnStack;using LoopAddress=std::optional<unsigned>;
+ Calls& calls;Result issue{};ReturnStack actualStack{};bool stackKnown=false;LoopAddress actualLoopAddress;
  Machine(const Read& read,Writes& writes,Registers& registers,Calls& dependencies):Base{read,writes,registers},calls(dependencies){}
+ void setContext(const ReturnStack* stack,LoopAddress la)noexcept {
+  if((stack&&!stack->valid())||(la&&*la>0xffffffu)){issue={Status::invalidInput};return;}if(stack){actualStack=*stack;stackKnown=true;}actualLoopAddress=la;
+ }
+ template<class Function>bool within(unsigned returned,Function&& function)noexcept {
+  if(!good())return false;if(!stackKnown)return function();if(actualStack.size==63){issue={Status::invalidInput,returned};return false;}
+  for(unsigned i=actualStack.size;i>0;--i)actualStack.top[i]=actualStack.top[i-1];actualStack.top[0]=returned;++actualStack.size;
+  const bool accepted=function();--actualStack.size;for(unsigned i=0;i<actualStack.size;++i)actualStack.top[i]=actualStack.top[i+1];return accepted;
+ }
  Result result()const noexcept {
   using S=linked_shrink::Status;const auto s=this->status;
   if(s==S::applied)return issue;return {s==S::missingWord?Status::missingWord:s==S::invalidAddress?Status::invalidAddress:s==S::capacity?Status::capacity:s==S::unsupportedAddressing?Status::unsupportedAddressing:Status::invalidInput};
@@ -33,12 +55,36 @@ public:
  void leftA(unsigned count)noexcept {r.a=wrap(I(std::uint64_t(r.a)<<(count&63u)));}
  bool external(unsigned entry)noexcept {
   if(!good())return false;const auto read=reader();
+  switch(entry){
+   case 0x51acd:case 0x56261:case 0x55add:case 0x548be:case 0x54691:case 0x5c85e:case 0x5c867:case 0x55132:case 0x542eb:case 0x54bfc:case 0x54bfd:case 0x542b8:{
+    const auto result=canonical_program_cleanup::process(entry,r,read,this->writes);using S=canonical_program_cleanup::Status;
+    if(!result)issue={result.status==S::missingWord?Status::missingWord:result.status==S::capacity?Status::capacity:result.status==S::invalidAddress?Status::invalidAddress:result.status==S::unsupportedAddressing?Status::unsupportedAddressing:result.status==S::unsupportedCall?Status::unsupportedCall:result.status==S::invalidChain?Status::invalidSequence:Status::invalidInput,result.endpoint?result.endpoint:entry};return good();
+   }
+   default:break;
+  }
+  if(entry==0x56006){
+   if(!stackKnown||!actualLoopAddress){issue={Status::missingContext,entry};return false;}
+   auto receivers=canonical_receiver_services::detail::VoiceCalls<decltype(read)>{{&read,0}};
+   const auto result=canonical_full_voice_initialization::process(entry,r,read,this->writes,receivers,&actualStack,actualLoopAddress);using S=canonical_full_voice_initialization::Status;
+   if(!result)issue={result.status==S::missingWord?Status::missingWord:result.status==S::capacity?Status::capacity:result.status==S::invalidAddress?Status::invalidAddress:result.status==S::unsupportedAddressing?Status::unsupportedAddressing:result.status==S::missingContext?Status::missingContext:result.status==S::unsupportedCall?Status::unsupportedCall:Status::invalidInput,result.endpoint?result.endpoint:entry};return good();
+  }
+  if(entry==0x541fe){
+   const auto result=canonical_program_lifecycle::process(canonical_program_lifecycle::Entry::stop541FE,r,read,this->writes,canonical_receiver_services::ReceiverCalls{},stackKnown?&actualStack:nullptr,actualLoopAddress);using S=canonical_program_lifecycle::Status;
+   if(!result)issue={result.status==S::missingWord?Status::missingWord:result.status==S::capacity?Status::capacity:result.status==S::invalidAddress?Status::invalidAddress:result.status==S::unsupportedAddressing?Status::unsupportedAddressing:result.status==S::missingStack?Status::missingContext:result.status==S::unsupportedCall?Status::unsupportedCall:Status::invalidInput,result.missingEntry?result.missingEntry:entry};return good();
+  }
+  switch(entry){
+   case 0x54a35:case 0x54a39:case 0x54a59:case 0x54ab6:case 0x54adb:case 0x54ae2:case 0x54b0c:case 0x54b1e:case 0x56268:case 0x56274:case 0x4f8bb:case 0x4f8cb:case 0x4f8e2:case 0x4f8f4:case 0x4f90d:{
+    const auto result=canonical_quality::process(entry,r,read,this->writes);using S=canonical_quality::Status;
+    if(!result)issue={result.status==S::missingWord?Status::missingWord:result.status==S::capacity?Status::capacity:result.status==S::invalidAddress?Status::invalidAddress:result.status==S::unsupportedAddressing?Status::unsupportedAddressing:result.status==S::unsupportedHandler?Status::unsupportedCall:Status::invalidInput,result.missingEntry?result.missingEntry:entry};return good();
+   }
+   default:break;
+  }
   if(entry==0x5cc42||entry==0x5cc9f){
    const auto status=canonical_buffer_owner::process(entry==0x5cc42?canonical_buffer_owner::Entry::service5CC42:canonical_buffer_owner::Entry::clear5CC9F,r,read,this->writes);using S=canonical_buffer_owner::Status;
    if(status!=S::applied)issue={status==S::missingWord?Status::missingWord:status==S::capacity?Status::capacity:status==S::invalidAddress?Status::invalidAddress:status==S::unsupportedAddressing?Status::unsupportedAddressing:Status::invalidInput,entry};return good();
   }
-  if(entry==0x54419||entry==0x54426||entry==0x5457d){
-   const auto target=entry==0x54419?canonical_retirement::Entry::load54419:entry==0x54426?canonical_retirement::Entry::save54426:canonical_retirement::Entry::retire5457D;
+  if(entry==0x54419||entry==0x5441b||entry==0x54426||entry==0x5457d){
+   const auto target=entry==0x54419?canonical_retirement::Entry::load54419:entry==0x5441b?canonical_retirement::Entry::load5441B:entry==0x54426?canonical_retirement::Entry::save54426:canonical_retirement::Entry::retire5457D;
    const auto status=canonical_retirement::process(target,r,read,this->writes);using S=canonical_retirement::Status;
    if(status!=S::applied)issue={status==S::missingWord?Status::missingWord:status==S::capacity?Status::capacity:status==S::invalidAddress?Status::invalidAddress:status==S::unsupportedAddressing?Status::unsupportedAddressing:Status::invalidInput,entry};return good();
   }
@@ -46,10 +92,10 @@ public:
    const auto status=canonical_frame_service::process(entry,r,read,this->writes);using S=canonical_frame_service::Status;
    if(status!=S::applied)issue={status==S::missingWord?Status::missingWord:status==S::capacity?Status::capacity:status==S::invalidAddress?Status::invalidAddress:Status::invalidInput,entry};return good();
   }
-  const auto status=calls(entry,r,read,this->writes);if(status!=Status::applied)issue={status,entry};return good();
+  const auto status=canonical_registers::callReceiver(calls,entry,r,read,this->writes,stackKnown?&actualStack:nullptr,actualLoopAddress);if(status!=Status::applied)issue={status,entry};return good();
  }
  bool graph(unsigned continuation)noexcept {
-  if(!good())return false;if(r.r[5]==continuation)return true;const auto read=reader();const auto status=calls.graph(r.r[5],continuation,r,read,this->writes);if(status!=Status::applied)issue={status,r.r[5]};return good();
+  if(!good())return false;if(r.r[5]==continuation)return true;const auto read=reader();const auto status=detail::graph(calls,r.r[5],continuation,r,read,this->writes,stackKnown?&actualStack:nullptr,actualLoopAddress,0);if(status!=Status::applied)issue={status,r.r[5]};return good();
  }
  bool context()noexcept {
   if(!good())return false;const auto status=canonical_program_context::process(canonical_program_context::Entry::load5430B,r,this->original,this->writes);using S=canonical_program_context::Status;
@@ -163,14 +209,58 @@ public:
   }
   if(good())issue={Status::invalidSequence,0xe8e};
  }
- void tail()noexcept {if(!external(0x5fbab)||!external(0x5cc42))return;const auto read=reader();const auto status=calls.segment(0x545fe,0x5385f,r,read,this->writes);if(status!=Status::applied)issue={status,0x545fe};else issue.nextEntry=0x5385f;}
+ bool allocateWork()noexcept {
+  r.a=0;r.r[0]=0x1f77;
+  for(unsigned i=0;i<0x15&&good();++i){put(r.r[0],wave_cache::transfer(r.a));step(0,1);}
+  r.y0=0x15;r.r[6]=0x1f8a;if(!good())return false;const auto read=reader();
+  const auto status=canonical_allocation::process(canonical_allocation::Entry::linked53B71,r,read,this->writes);using S=canonical_allocation::Status;
+  if(status!=S::applied){issue={status==S::missingWord?Status::missingWord:status==S::capacity?Status::capacity:status==S::invalidAddress?Status::invalidAddress:status==S::unsupportedAddressing?Status::unsupportedAddressing:Status::invalidInput,0x53b71};return false;}
+  put(0x54135,r.y1);return good();
+ }
+ void initializeExtra()noexcept {
+  if(!allocateWork())return;
+  r.x0=get(0x54132);put(0x1f77,r.x0);r.y1=0x540000;put(0x1f80,r.y1);r.y0=0x7f0000;put(0x1f81,r.y0);
+  r.x0=0x40000;put(0x1f7e,r.x0);r.x0=0x50000;put(0x1f7f,r.x0);r.a=I(get(0x1f83))*q;r.a=wrap(r.a+q);put(0x1f83,wave_cache::transfer(r.a));
+  r.b=0;r.x0=-1;put(0x1f87,r.x0);put(0x1f86,wave_cache::transfer(r.b));r.x0=get(0x54135);put(0x1f45,r.x0);
+  r.a=I(get(0x1f3a))*q;if(r.a>=I(0x100000)*q&&!within(0x5468f,[&](){return external(0x56006);}))return;external(0x54426);
+ }
+ void retainedAudio()noexcept {
+  r.a=I(get(0x1f3b))*q;r.x0=0x60000;if(!good())return;
+  if(r.a<I(r.x0)*q){if(!within(0x54620,[&](){audio();return good();}))return;within(0x54622,[&](){account();return good();});}
+  if(good())issue.nextEntry=0x5385f;
+ }
+ void extra()noexcept {
+  // Original P54624 uses the actual ring meter and retained work owner.
+  r.b=I(get(0x5412e))*q;r.a=-I(0x800000)*q;if(r.b&&!leaf(0x55267))return;
+  r.x0=get(0x1f5b);r.a=wrap(r.a+I(r.x0)*q);r.x0=get(0x1f57);r.a=wrap(r.a+I(r.x0)*q);r.x0=0x400000;
+  if(!good())return;if(r.a>I(r.x0)*q){retainedAudio();return;}
+  r.a=I(get(0x54144))*q;if(!good())return;if(r.a){retainedAudio();return;}
+  r.a=I(get(0x1f39))*q;r.x0=get(0x54131);if(!r.a)r.a=I(r.x0)*q;put(0x545fb,wave_cache::transfer(r.a));
+  r.a=I(get(0x1f6f))*q;if(!good())return;if(r.a){retainedAudio();return;}
+  r.a=I(get(0x1f45))*q;if(!r.a&&!within(0x54644,[&](){initializeExtra();return good();}))return;
+  r.a=I(0x400000)*q;put(0x545fd,wave_cache::transfer(r.a));if(!external(0x54a39))return;
+  r.r[6]=0x1f5a;beginCost();r.y0=y(0x2b);if(!geometry())return;r.r[0]=bits(get(0x1f45));if(!external(0x5441b))return;if(!within(0x54655,[&](){workGraph();return good();})||!external(0x54426))return;
+  r.r[6]=0x1f5a;endCost(true);r.x0=get(0x1f5b);put(0x545fc,r.x0);r.a=I(get(0x548d4))*q;if(!external(0x54a35))return;r.x0=0;put(0x545fd,r.x0);if(good())retainedAudio();
+ }
+ void retained()noexcept {
+  r.a=I(get(0x545fb))*q;r.x0=0;put(0x545fc,r.x0);if(!good())return;
+  if(r.a<0){issue.nextEntry=0x5385f;return;}
+  // TEQ changes A without replacing the preceding TST flags. The JEQ
+  // therefore skips this frame even when the default pointer is nonzero.
+  const bool empty=r.a==0;r.x0=get(0x54131);if(empty)r.a=I(r.x0)*q;put(0x545fb,wave_cache::transfer(r.a));if(!good())return;
+  if(empty){issue.nextEntry=0x5385f;return;}
+  r.r[1]=bits(wave_cache::transfer(r.a));if(!context())return;r.b=I(get(0x1f3b))*q;r.x0=0x80000;if(!good())return;
+  if(r.b>=I(r.x0)*q){issue.nextEntry=0x5385f;return;}
+  if(!within(0x54617,[&](){control();return good();})||!within(0x54618,[&](){voice();return good();}))return;extra();
+ }
+ void tail()noexcept {if(!external(0x5fbab)||!external(0x5cc42))return;retained();}
  void supervisor()noexcept {
   r.r[1]=0;bool fetch=true;
   for(unsigned visits=0;visits<32768&&good();++visits){
    if(fetch)this->next();fetch=true;if(!good())return;if(!r.a){tail();return;}r.a=I(get(at(1,3)))*q;r.x0=0x70000;r.x1=0x50000;if(r.a>=I(r.x0)*q)continue;bool deadline=r.a==I(r.x1)*q;
    if(!deadline){
     r.a=I(get(at(1,3)))*q;r.x0=0x60000;const bool suspended=r.a==I(r.x0)*q;r.x0=0x40000;
-    if(suspended){r.b=I(get(at(1,0x11)))*q;r.x0=0x40;r.b=wrap(r.b-I(r.x0)*q);if(r.b<=0)r.b=0;put(at(1,0x11),wave_cache::transfer(r.b));if(r.b>0)continue;r.x0=get(at(1,1));put(0x54138,r.x0);if(!external(0x541fe))return;r.r[1]=bits(get(0x54138));this->select();fetch=false;continue;}
+    if(suspended){r.b=I(get(at(1,0x11)))*q;r.x0=0x40;r.b=wrap(r.b-I(r.x0)*q);if(r.b<=0)r.b=0;put(at(1,0x11),wave_cache::transfer(r.b));if(r.b>0)continue;r.x0=get(at(1,1));put(0x54138,r.x0);if(!within(0x54180,[&](){return external(0x541fe);}))return;r.r[1]=bits(get(0x54138));this->select();fetch=false;continue;}
     if(r.a==I(r.x0)*q)deadline=true;
     else {r.x0=0x30000;if(r.a==I(r.x0)*q){r.a=I(get(at(1,4)))*q;if(r.a<=0){r.a=I(get(0x54130))*q;r.a=wrap(r.a+q);r.x0=0x20000;put(at(1,3),r.x0);put(0x54130,wave_cache::transfer(r.a));r.x0=y(0x17);put(at(1,0x13),r.x0);r.x0=0x89d;put(at(1,0x11),r.x0);}}else {r.x0=0x10000;if(r.a==I(r.x0)*q){if(!external(0x542b8))return;r.r[1]=0x1f38;continue;}}deadline=true;}
    }
@@ -183,15 +273,15 @@ public:
   if(good())issue={Status::invalidSequence,0xde0};
  }
  void execute(unsigned entry)noexcept {
-  switch(entry){case 0xde0:supervisor();return;case 0xe04:control();return;case 0xe27:phase();return;case 0xe53:common();return;case 0xe65:audio();return;case 0xe8e:voice();return;case 0x5443d:alternateVoice();return;case 0xf31:voiceTail();return;case 0xf51:workGraph();return;case 0xf59:workBody();return;case 0x543d0:workTransition();return;case 0xf66:beginCost();return;case 0xf69:endCost(true);return;case 0xf6a:endCost(false);return;case 0x549f9:account();return;case 0x53859:tail();return;case 0x5cc42:case 0x5cc9f:external(entry);return;case 0x53e14:case 0x53e34:case 0x54714:leaf(entry);return;default:issue={Status::unsupportedEntry,entry};return;}
+  switch(entry){case 0xde0:supervisor();return;case 0xe04:control();return;case 0xe27:phase();return;case 0xe53:common();return;case 0xe65:audio();return;case 0xe8e:voice();return;case 0x5443d:alternateVoice();return;case 0xf31:voiceTail();return;case 0xf51:workGraph();return;case 0xf59:workBody();return;case 0x543d0:workTransition();return;case 0xf66:beginCost();return;case 0xf69:endCost(true);return;case 0xf6a:endCost(false);return;case 0x549f9:account();return;case 0x53859:tail();return;case 0x545fe:retained();return;case 0x54619:retainedAudio();return;case 0x54624:extra();return;case 0x54667:initializeExtra();return;case 0x5442f:allocateWork();return;case 0x51acd:case 0x56261:case 0x55add:case 0x548be:case 0x54691:case 0x5c85e:case 0x5c867:case 0x55132:case 0x542eb:case 0x54bfc:case 0x54bfd:case 0x542b8:case 0x541fe:case 0x56006:case 0x54a35:case 0x54a39:case 0x54a59:case 0x54ab6:case 0x54adb:case 0x54ae2:case 0x54b0c:case 0x54b1e:case 0x56268:case 0x56274:case 0x4f8bb:case 0x4f8cb:case 0x4f8e2:case 0x4f8f4:case 0x4f90d:case 0x5cc42:case 0x5cc9f:external(entry);return;case 0x53e14:case 0x53e34:case 0x54714:leaf(entry);return;default:issue={Status::unsupportedEntry,entry};return;}
  }
 };
 // Actual call bodies with whole-State/journal/dependency-state rollback. The
 // graph policy executes real native nodes until the declared original return
 // entry, and reports rejection when its node or context is unavailable.
-template<class Read,class Calls,class Writes=Journal>Result process(unsigned entry,Registers& registers,const Read& read,Writes& writes,Calls& calls)noexcept {
+template<class Read,class Calls,class Writes=Journal>Result process(unsigned entry,Registers& registers,const Read& read,Writes& writes,Calls& calls,const canonical_registers::ReturnStack* stack=nullptr,std::optional<unsigned> la=std::nullopt)noexcept {
  for(unsigned i=0;i<8;++i)if(registers.r[i]>0xffffffu||registers.n[i]>0xffffffu||registers.m[i]>0xffffffu)return {Status::invalidInput};
  if(!wave_cache::word(registers.x0)||!wave_cache::word(registers.x1)||!wave_cache::word(registers.y0)||!wave_cache::word(registers.y1)||registers.a<-(I(1)<<55)||registers.a>=(I(1)<<55)||registers.b<-(I(1)<<55)||registers.b>=(I(1)<<55))return {Status::invalidInput};
- auto returned=registers;auto pending=writes;auto dependencies=calls;Machine<Read,Writes,Calls> machine{read,pending,returned,dependencies};machine.execute(entry);const auto result=machine.result();if(!result)return result;registers=returned;writes=pending;calls=dependencies;return result;
+ auto returned=registers;auto pending=writes;auto dependencies=calls;Machine<Read,Writes,Calls> machine{read,pending,returned,dependencies};machine.setContext(stack,la);if(machine.good())machine.execute(entry);const auto result=machine.result();if(!result)return result;registers=returned;writes=pending;calls=dependencies;return result;
 }
 } // namespace virion::ti2::canonical_program_supervisor

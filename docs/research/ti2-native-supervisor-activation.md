@@ -76,8 +76,15 @@ undefined-behavior checks. Genuine MMU mapping is required; a sandbox
 `shm_open` failure does not qualify as an arithmetic comparison. The native
 contracts also check capacity/missing-word rollback and allocation-free calls.
 
+The [quality/profile and retained-program tail follow-up](ti2-native-retained-tail.md)
+adds P545FE through P5385F, actual extra-work allocation/initialization and native
+P541FE/P56006 bindings with caller context. The
+[program-cleanup follow-up](ti2-native-program-cleanup.md) adds P542B8 and its
+native CPU dependencies. Complete cache/cleanup publication and event ownership
+remain open.
+
 This closes concrete activation dependencies, not ordinary streaming
-activation. Full DE0 tail services and program lifecycle
+activation. Remaining DE0/main-loop services and program lifecycle
 call contexts, retained MIDI/event ownership, remaining selected modern graph bodies
 and frontend coverage are still incomplete. Ordinary `Engine::render` still
 contains approximations. Envelope3/4, original post-effects Patch Volume and

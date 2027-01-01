@@ -1,0 +1,33 @@
+{
+  "base_commit": "c6f9c14d358b24054279c5c23def71ca9fe61a2d",
+  "compiler_version": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+  "command_words_sha256": "1fd456eb3d3f6f9ec3048a68886a84ac1f98a4ef68a9beabbccb36af06f3ae13",
+  "reference_provenance_sha256": "535054987904c8f0d3f8bca107728c869701fc142cf2017e6ac4f02dddbef81f",
+  "dsp_lab_header_pin": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "scope": "Native55257/55259/55253 CPU composition with declared ESAI status samples, actual controlled R7 and retained-peak intervention; not an SSI clock/IRQ owner, full main loop or Engine activation",
+  "source_sha256": {
+    "include/virion/engine.hpp": "19d501be71739395dddbd40b46b80fcc4d913b6d5d17a9f528f3115dee705837",
+    "include/virion/ti2_canonical_wait_epoch.hpp": "2316140a79ca1a1d162296c4e9543bf3d6adc39f83c5ee5785e0c9124a19395a",
+    "tests/ti2_canonical_wait_epoch_test.cpp": "a4b529792be4a3213cf05fe5dcecd6240a61b14ce17ce71c105aae782481fce8",
+    "comparison/reference/canonical_wait_epoch_check.cpp": "2937c0b3e58cd92d56671a879faf5be41b634f7c599f621326c8aed4bab24a5a"
+  },
+  "ubsan": true,
+  "reference": {
+    "scenarios": 96,
+    "published_boundaries": 768,
+    "poll_samples": 256,
+    "exact_checks": 805332480,
+    "differences": 0,
+    "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native55257/55259/55253 output/wait/poll/retire/reader CPU composition with declared status samples and retained-peak intervention; no SSI clock/IRQ owner claimed; full physical RAM/registers scenarios=96 boundaries=768 poll_samples=256 exact_checks=805332480 native_allocations=0 max_error=0\n"
+  },
+  "native_contract": "PASS native wait epoch actual low/high edge states without clock/event advancement, output/budget/retire/wrapped reader composition and missing-I/O rollback\n",
+  "private_receipt_sha256": "3301bdfdf78f1b1b6bb4b90aa50bd2f3375edd5cb3de563b1994c59fc80aacd2",
+  "all_validation_workspaces_removed": true,
+  "complete_mapping_gate_passed": false,
+  "limits": [
+    "Controlled ESAI status samples and retained-peak interventions qualify CPU control flow only. They are not a genuine SSI clock/IRQ/event owner or live epoch.",
+    "Pending low/high polls remain pending without a real supplied edge; no producer advance is inferred.",
+    "The final boundary is original JMP53840, not an invented returned callback.",
+    "Engine explicit canonical API qualified; ordinary Engine streaming ownership and frontend control qualification remain unfinished."
+  ]
+}

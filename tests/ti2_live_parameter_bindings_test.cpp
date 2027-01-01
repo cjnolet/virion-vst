@@ -37,6 +37,8 @@ double plain(const virion::Patch& p,std::string_view id){
  if(id=="ti2FilterEnvelope2")return double(p.ti2FilterEnvelopeControls[2]);
  if(id=="ti2FilterEnvelope4")return double(p.ti2FilterEnvelopeControls[4]);
  if(id=="filterEnvelopeSlope")return double(p.filterEnvelopeSlope);
+ if(id=="modEnvelope0.slope")return double(p.modulationEnvelopeSlopes[0]);
+ if(id=="modEnvelope1.slope")return double(p.modulationEnvelopeSlopes[1]);
  if(id=="ti2PanRaw")return double(p.ti2PanRaw);
  if(id=="ti2UnisonSpreadRaw")return double(p.ti2UnisonSpreadRaw);
  if(id=="ti2TransposeRaw")return double(p.ti2TransposeRaw);
@@ -83,6 +85,7 @@ double plain(const virion::Patch& p,std::string_view id){
  if(id=="effects.ti2PhaserStageRaw")return double(p.effects.ti2PhaserStageRaw);
  if(id=="ti2ControlSmoothMode")return double(p.ti2ControlSmoothMode);
  if(id=="ti2PatchVolumeRaw")return double(p.ti2PatchVolumeRaw);
+ std::cerr<<"FAIL test readback has no native parameter binding for "<<id<<"\n";
  std::abort();
 }
 int main(){

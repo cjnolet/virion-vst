@@ -1235,3 +1235,26 @@ Resources are immutable setup-time copies propagated into voice banks; rendering
 allocates no memory. Its48kHz/64-frame control clock and selector/reset policy
 are explicit adapter contracts, separate from full TI2 owner/pool scheduling.
 See the [playback qualification](research/ti2-native-common-distortion-playback.md).
+
+## Native TI2 audio peripheral section
+
+The [audio-peripheral contract](research/ti2-native-audio-peripherals.md) binds
+DSP Lab's `FixedEventClock<unsigned, Capacity>` to TI2 ESAI/DAX clock and request
+ownership. The current immutable dependency is
+`a5805e7b7645f9d62a6ecd4030991bab52bf9edf`; its journal policies retain the
+existing ordered receiver events and latest-value audio image semantics.
+Clock-domain selection, dividers, FIFO eligibility, concrete interfaces, word
+processing, IRQ handling and acceptance remain Virion-owned.
+
+`Engine::serviceTI2CanonicalAudioPeripherals` receives a retained device state,
+actual instruction/model-cycle counters, the actual CPU/request context and
+bounded RX/TX sink facts. It adds no sample latency or processing allocations.
+Late failures preserve every owner. Its returned effects publish only on
+success, and its deadline covers the audio section rather than the complete
+peripheral set. `Engine::dispatchTI2CanonicalAudioInterrupt` shares that same
+state and requires an authenticated caller/code epoch. Neither API invents
+startup, a CPU instruction, mode, missing frame or completed board event.
+
+The new dependency and final Engine source preserve the five-rate ordinary
+renderer probe exactly. This section's native and original-device checks do
+not activate or qualify the complete ordinary canonical renderer.
