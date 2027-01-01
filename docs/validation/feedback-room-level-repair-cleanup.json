@@ -1,0 +1,117 @@
+{
+  "scope": "Only explicitly owned repair2 binaries, copied header overlays and isolated Python environment. Sources, scalar evidence, original inputs, shared reference libraries, releases and other worktrees preserved. No device action.",
+  "removed": [
+    {
+      "path": "build/render-sequence",
+      "bytes": 1411408,
+      "sha256": "430811b2f0875a41f8ec8292fd7597678303c27c5a1dfc3f2feff5717916f4c0"
+    },
+    {
+      "path": "build/render-repair2-before-mode2",
+      "bytes": 1394560,
+      "sha256": "95af7ca2bc7a4c7cd1d21408b9170d842ebd0ae3eb44561d543db3bc81e11aec"
+    },
+    {
+      "path": "build/render-repair2-before-feedback2",
+      "bytes": 1394560,
+      "sha256": "6073544c4d0709fe8439c98558cdfaf8035f9ec2c2c435d5e995c5e5a93a0976"
+    },
+    {
+      "path": "build/repair2-feedback2-guard",
+      "bytes": 57256,
+      "sha256": "ca19c34213f33eb036b8e98e0d7a4ee3fab84969231959a01b4baa77378679bb"
+    },
+    {
+      "path": "build/repair2-room-core-check",
+      "bytes": 57864,
+      "sha256": "2bfdadcada3268313558c56b7a48b2beb7ef28e666e0718757f25c511c8de7f0"
+    },
+    {
+      "path": "build/repair2-room-feedback2-joint-check",
+      "bytes": 79776,
+      "sha256": "776d28b57afa97a829a848015b051262e79a04e45567527b91260973709b35be"
+    },
+    {
+      "path": "build/repair2-room-joint-check",
+      "bytes": 79736,
+      "sha256": "020d6008d166ee2c9ef6a295b674f261951b71b710ab7058cbcad199a6f25978"
+    },
+    {
+      "path": "build/imported-room-send-test",
+      "bytes": 308632,
+      "sha256": "092ab8fb0efb89dec58e82098ce8b084894c957d5c3ed69c6ee606af2b12ee29"
+    },
+    {
+      "path": "build/ti2-room-reverb-test",
+      "bytes": 373096,
+      "sha256": "066f2d0b7b856fc6a1e15368cbf90c5741a932e10c069f76f511755bfd657a0b"
+    },
+    {
+      "path": "build/ti2-room-feedback2-graph-test",
+      "bytes": 97200,
+      "sha256": "f0ac226a9abc661bc71d209ed63eb509f5cb0e7ead70fce350e3ecd12c78715b"
+    },
+    {
+      "path": "build/effects-test",
+      "bytes": 1531056,
+      "sha256": "a99d0a0293424fa039db325384075e93e136c85f15c32bdb58488059fa6354e0"
+    },
+    {
+      "path": "build/effect-bypass-test",
+      "bytes": 890720,
+      "sha256": "6f0df6f5ea337acc68bd18d7a0a738dc0fa533ed01a93566b7ba0276678ac14c"
+    },
+    {
+      "path": "build/imported-expanded-fx-chain-test",
+      "bytes": 338432,
+      "sha256": "59aedfe7f8dfd48bbd612759e8380e95655b2a8320f4bd2c8462311380f679f3"
+    },
+    {
+      "path": "build/rhythm-delay-stability-test",
+      "bytes": 312248,
+      "sha256": "3128e311e58678230affd8471decfb354568441284e5821ba2074b3b3ed24dad"
+    },
+    {
+      "path": "build/imported-room-send-sanitizer.dSYM",
+      "bytes": 2141437
+    },
+    {
+      "path": "private/repair2-reference/reference",
+      "bytes": 2330808,
+      "sha256": "e7b867e616170b1396f7ed65198a12d65b88112673fa716298cdb4187811a344"
+    },
+    {
+      "path": "private/repair2-effects-before-mode2.hpp",
+      "bytes": 71092,
+      "sha256": "ffc8cec0aa41b4a0b7177d3ceb84a2f588e2329476de4f6f12172f5d9931f011"
+    },
+    {
+      "path": "private/repair2-effects-before-feedback2.hpp",
+      "bytes": 71320,
+      "sha256": "214e25843a777a8b3b59a61bd8de5b9e5c0ca479b2a12fe66739f0c734093d00"
+    },
+    {
+      "path": "private/repair2-room-before-feedback2.hpp",
+      "bytes": 15522,
+      "sha256": "194f82277119f0982fa1104c4a4eb9b35d75b284fc7ba6f5162f280f123b6856"
+    },
+    {
+      "path": "private/repair2-env",
+      "bytes": 109407933
+    }
+  ],
+  "absent": [],
+  "input_hash_checks": 325,
+  "inputs_unchanged_before_cleanup": true,
+  "source_patch_sha256": "9af68e6bc93a9cdb48b16214679862336e263a220a319272e12f0c3f21ca1ae3",
+  "baseline_patch_sha256": {
+    "repair2-before-mode2.patch": "4291710ca4d88cabb3290490020c13c6c121785ad0c3eb925c006ebf69f8ea1c",
+    "repair2-before-feedback2.patch": "1fa426c417b0cf11fea03a9d5d864462745e40019eb1c6d872fc00a7a5ee1092"
+  },
+  "per_case_audio_workspaces": "DSP Lab contexts removed each complete native/reference case and temporary phase build; individual receipts retained.",
+  "process_check_limit": "sandbox denied ps; all current batch tool calls and run_case children had already returned, with no new process or timing reservation pending.",
+  "removed_bytes": 122364656,
+  "inputs_unchanged_after_cleanup": true,
+  "all_explicit_targets_absent": true,
+  "retained": "Maintained source/tests/research/scalars, small private recipes and baseline/final patches, reference manifest/source; all original presets/resources, shared reference libraries and historical/release assets."
+}

@@ -408,6 +408,7 @@ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2
 	./build/mono-lfo-clock-test
 	./build/ti2-rectifier-equalizer-order-test
 	./build/ti2-room-reverb-test
+	./build/ti2-room-feedback2-graph-test
 	./build/assignable-lfo-endpoint-test
 	./build/ti2-fallback-mix-consumer-test --verify /dev/null
 	./build/static-classic-chorus-dispatch-test
@@ -618,3 +619,8 @@ build/ti2-room-reverb-test: tests/ti2_room_reverb_test.cpp tests/allocation_prob
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/ti2_character_effect-test build/effects-test: tests/ti2_character_effect_fixture.hpp
+
+all test: build/ti2-room-feedback2-graph-test
+
+build/ti2-room-feedback2-graph-test: tests/ti2_room_feedback2_graph_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@

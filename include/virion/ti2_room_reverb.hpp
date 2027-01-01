@@ -21,67 +21,104 @@ struct RoomCore {
  static int32_t h(int64_t a){return filterWord(a);}
  static int64_t mul(int32_t a,int32_t b){return 2*int64_t(a)*b;}
  static int64_t rnd(int64_t a){return int64_t(dsp_lab::runtime::roundShiftEvenClampI64x2<24,32>({a,a})[0])*16777216;}
- std::array<int32_t,2> step(){
+ template<bool ObserveIngress=false>
+ std::array<int32_t,2> step(std::array<int,3> ingress={{-1,-1,-1}},bool* touched=nullptr){
+  const auto cell=[&](int address)->int32_t& {
+   if constexpr(ObserveIngress) {
+    const auto behind=[&](int anchor){return at(anchor,-address);};
+    if(behind(ingress[0])<32 || behind(ingress[1])<32 ||
+       (ingress[2]>=0 && behind(ingress[2])<33))*touched=true;
+   }
+   return words[address];
+  };
   unsigned gp=0,cp=0;
   const auto g=[&](){auto v=geometry[gp];gp=(gp+1)%38;return v;};
   const auto c=[&](){auto v=coefficients[cp];cp=(cp+1)%9;return v;};
   auto n2=g(),n3=g(),n4=g(),n5=g();
-  int32_t x0=words[p3],y1=c(),y0=words[p4],x1=0;
+  int32_t x0=cell(p3),y1=c(),y0=cell(p4),x1=0;
   int64_t a=mul(x0,y1),b=mul(y1,y0);
-  x1=c();auto old=h(a);a=mul(x1,x0);words[p3]=old;p3=at(p3,n3);
-  old=h(b);b=mul(x1,y0);words[p4]=old;p4=at(p4,n4);
-  n3=g();n4=g();x0=words[p2];p2=at(p2,n2);y0=words[p5];p5=at(p5,n5);
+  x1=c();auto old=h(a);a=mul(x1,x0);cell(p3)=old;p3=at(p3,n3);
+  old=h(b);b=mul(x1,y0);cell(p4)=old;p4=at(p4,n4);
+  n3=g();n4=g();x0=cell(p2);p2=at(p2,n2);y0=cell(p5);p5=at(p5,n5);
   a-=mul(x1,y0);n5=g();b-=mul(x1,x0);n2=g();
-  x0=words[p3];p3=at(p3,n3);y0=words[p4];p4=at(p4,n4);
+  x0=cell(p3);p3=at(p3,n3);y0=cell(p4);p4=at(p4,n4);
   a+=mul(x1,x0);n3=g();b+=mul(x1,y0);n4=g();
-  x0=words[p2];p2=at(p2,n2);y0=words[p5];p5=at(p5,n5);
+  x0=cell(p2);p2=at(p2,n2);y0=cell(p5);p5=at(p5,n5);
   a+=mul(x1,y0);n5=g();b+=mul(x1,x0);n2=g();
-  x0=words[p3];p3=at(p3,n3);y0=words[p4];p4=at(p4,n4);
+  x0=cell(p3);p3=at(p3,n3);y0=cell(p4);p4=at(p4,n4);
   a-=mul(x1,x0);n3=g();b-=mul(x1,y0);n4=g();
-  x0=words[p2];p2=at(p2,n2);y0=words[p5];p5=at(p5,n5);
+  x0=cell(p2);p2=at(p2,n2);y0=cell(p5);p5=at(p5,n5);
   a-=mul(x1,y0);n5=g();b-=mul(x1,x0);n2=g();
-  x0=words[p3];p3=at(p3,n3);y0=words[p4];p4=at(p4,n4);
+  x0=cell(p3);p3=at(p3,n3);y0=cell(p4);p4=at(p4,n4);
   a=rnd(a+mul(x1,x0));n3=g();b=rnd(b+mul(x1,y0));n4=g();
   std::array<int32_t,2> output{};output[0]=h(a);
-  x1=words[p2];y0=words[p5];p5=at(p5,n5);a=data(x1);n5=g();
-  a=rnd(a+mul(y1,y0));x0=words[p3];old=h(b);b=data(x1);output[1]=old;
-  old=h(a);b=rnd(b+mul(x0,y1));words[p2]=old;p2=at(p2,n2);y0=c();
-  n2=g();y1=c();words[p3]=h(b);p3=at(p3,n3);
-  x1=words[p4];p4=at(p4,1);a=mul(x1,y0);x1=words[p4];p4=at(p4,-1);
+  x1=cell(p2);y0=cell(p5);p5=at(p5,n5);a=data(x1);n5=g();
+  a=rnd(a+mul(y1,y0));x0=cell(p3);old=h(b);b=data(x1);output[1]=old;
+  old=h(a);b=rnd(b+mul(x0,y1));cell(p2)=old;p2=at(p2,n2);y0=c();
+  n2=g();y1=c();cell(p3)=h(b);p3=at(p3,n3);
+  x1=cell(p4);p4=at(p4,1);a=mul(x1,y0);x1=cell(p4);p4=at(p4,-1);
   a=rnd(a+mul(y1,x1));n3=g();
-  x1=words[p5];p5=at(p5,1);b=data(words[p2]);p2=at(p2,n2);old=h(a);a=mul(x1,y0);words[p4]=old;p4=at(p4,n4);
-  x1=words[p5];p5=at(p5,-1);a=rnd(a+mul(y1,x1));n4=g();
-  x1=words[p3];y0=c();old=h(a);b=rnd(b-mul(x1,y0));words[p5]=old;p5=at(p5,n5);
-  n5=g();old=h(b);b=data(x1);x1=old;a=data(words[p4]);p4=at(p4,n4);
-  b=rnd(b+mul(x1,y0));n2=g();old=h(b);a=rnd(a+mul(x1,y0));words[p3]=old;p3=at(p3,n3);
-  n3=g();old=h(a);a=data(x1);b=data(words[p2]);p2=at(p2,n2);y1=old;
-  a=rnd(a-mul(y1,y0));n4=g();old=h(a);b=rnd(b-mul(y1,y0));words[p5]=old;p5=at(p5,n5);
-  n5=g();old=h(b);b=data(y1);x1=old;a=data(words[p4]);
-  b=rnd(b+mul(x1,y0));n2=g();y0=c();old=h(b);a=rnd(a+mul(x1,y0));words[p3]=old;p3=at(p3,n3);
-  n3=g();old=h(a);a=data(x1);x1=old;words[p4]=old;p4=at(p4,n4);
-  a=rnd(a-mul(x1,y0));n4=g();b=data(words[p2]);x1=words[p3];old=h(a);words[p5]=old;p5=at(p5,n5);
-  b=rnd(b-mul(x1,y0));n5=g();a=data(words[p4]);old=h(b);b=data(x1);words[p2]=old;p2=at(p2,n2);y1=old;
-  b=rnd(b+mul(y1,y0));n2=g();x1=words[p5];old=h(b);a=rnd(a-mul(x1,y0));words[p3]=old;p3=at(p3,n3);
-  n3=g();old=h(a);a=data(x1);x1=old;words[p4]=old;p4=at(p4,n4);
-  a=rnd(a+mul(x1,y0));n4=g();b=data(words[p2]);y0=c();x1=words[p3];old=h(a);words[p5]=old;p5=at(p5,n5);
+  x1=cell(p5);p5=at(p5,1);b=data(cell(p2));p2=at(p2,n2);old=h(a);a=mul(x1,y0);cell(p4)=old;p4=at(p4,n4);
+  x1=cell(p5);p5=at(p5,-1);a=rnd(a+mul(y1,x1));n4=g();
+  x1=cell(p3);y0=c();old=h(a);b=rnd(b-mul(x1,y0));cell(p5)=old;p5=at(p5,n5);
+  n5=g();old=h(b);b=data(x1);x1=old;a=data(cell(p4));p4=at(p4,n4);
+  b=rnd(b+mul(x1,y0));n2=g();old=h(b);a=rnd(a+mul(x1,y0));cell(p3)=old;p3=at(p3,n3);
+  n3=g();old=h(a);a=data(x1);b=data(cell(p2));p2=at(p2,n2);y1=old;
+  a=rnd(a-mul(y1,y0));n4=g();old=h(a);b=rnd(b-mul(y1,y0));cell(p5)=old;p5=at(p5,n5);
+  n5=g();old=h(b);b=data(y1);x1=old;a=data(cell(p4));
+  b=rnd(b+mul(x1,y0));n2=g();y0=c();old=h(b);a=rnd(a+mul(x1,y0));cell(p3)=old;p3=at(p3,n3);
+  n3=g();old=h(a);a=data(x1);x1=old;cell(p4)=old;p4=at(p4,n4);
+  a=rnd(a-mul(x1,y0));n4=g();b=data(cell(p2));x1=cell(p3);old=h(a);cell(p5)=old;p5=at(p5,n5);
+  b=rnd(b-mul(x1,y0));n5=g();a=data(cell(p4));old=h(b);b=data(x1);cell(p2)=old;p2=at(p2,n2);y1=old;
+  b=rnd(b+mul(y1,y0));n2=g();x1=cell(p5);old=h(b);a=rnd(a-mul(x1,y0));cell(p3)=old;p3=at(p3,n3);
+  n3=g();old=h(a);a=data(x1);x1=old;cell(p4)=old;p4=at(p4,n4);
+  a=rnd(a+mul(x1,y0));n4=g();b=data(cell(p2));y0=c();x1=cell(p3);old=h(a);cell(p5)=old;p5=at(p5,n5);
   b=rnd(b+mul(x1,y0));n5=g();x0=geometry[gp];a=data(c());a+=data(x0);
-  old=h(b);b=data(x1);words[p2]=old;p2=at(p2,n2);y1=old;
+  old=h(b);b=data(x1);cell(p2)=old;p2=at(p2,n2);y1=old;
   geometry[gp]=dsp_lab::sign_extend((uint64_t(a)>>24)&0xffffffu,24);gp=(gp+1)%38;
   if(a<0)a=-a;
-  x1=words[p5];old=h(b);b=rnd(b-mul(y1,y0));x0=h(a);a=data(words[p4]);
-  old=h(b);a=rnd(a+mul(x1,y0));words[p3]=old;p3=at(p3,n3);y1=c();
-  b=mul(x0,y1);old=h(a);a=data(x1);x1=old;words[p4]=old;p4=at(p4,n4);
+  x1=cell(p5);old=h(b);b=rnd(b-mul(y1,y0));x0=h(a);a=data(cell(p4));
+  old=h(b);a=rnd(a+mul(x1,y0));cell(p3)=old;p3=at(p3,n3);y1=c();
+  b=mul(x0,y1);old=h(a);a=data(x1);x1=old;cell(p4)=old;p4=at(p4,n4);
   auto fraction=(uint32_t(b)&0xffffffu)>>1;const auto interpolationSteps=h(b);
   a=rnd(a-mul(x1,y0));y0=interpolationSteps;n4=y0;
-  words[p5]=h(a);p5=at(p5,n5);n5=y0;
-  p4=at(p4,-n4);a=data(words[p4]);p4=at(p4,1);y0=words[p4];p4=at(p4,n4);
-  a-=data(y0);p5=at(p5,-n5);b=data(words[p5]);p5=at(p5,1);
-  old=h(a);a=data(y0);x1=old;y1=words[p5];p5=at(p5,n5);b-=data(y1);n4=g();
+  cell(p5)=h(a);p5=at(p5,n5);n5=y0;
+  p4=at(p4,-n4);a=data(cell(p4));p4=at(p4,1);y0=cell(p4);p4=at(p4,n4);
+  a-=data(y0);p5=at(p5,-n5);b=data(cell(p5));p5=at(p5,1);
+  old=h(a);a=data(y0);x1=old;y1=cell(p5);p5=at(p5,n5);b-=data(y1);n4=g();
   a=rnd(a+mul(x1,int32_t(fraction)));n5=g();old=h(b);b=data(y1);x1=old;
-  n2=g();b=rnd(b+mul(x1,int32_t(fraction)));n3=g();words[p4]=h(a);p4=at(p4,n4);
-  n4=g();words[p5]=h(b);p5=at(p5,n5);n5=g();
+  n2=g();b=rnd(b+mul(x1,int32_t(fraction)));n3=g();cell(p4)=h(a);p4=at(p4,n4);
+  n4=g();cell(p5)=h(b);p5=at(p5,n5);n5=g();
   return output;
  }
+ // The original visit completes32 predelay words before32 network steps.
+ // Keep the network out of the next32 cursor/head writes and the33-word
+ // predelay read strip, so full-rate pair finalization and streamed visits cannot
+ // observe reordered writes. Check its footprint and one-word ring stride at
+ // setup. Audio does not affect addresses; the phase-dependent integer
+ // displacement is exhaustively represented by the small coefficient range.
+ static bool supportsDeferredIngress(const std::array<int32_t,43>& geometry,
+                                     const std::array<int32_t,9>& coefficients,std::optional<int32_t> time={}) {
+  if(time && (*time<0 || *time>8388607))return false;
+  if(geometry[42]<0 || geometry[42]>=size || coefficients[8]<-64 || coefficients[8]>64)return false;
+  RoomCore probe;const auto head=geometry[42];
+  const int magnitude=std::abs(coefficients[8]);
+  for(int k=0;k<=magnitude+1;++k) {
+   const auto coordinate=k==magnitude+1?8388607:int32_t(int64_t(k)*8388608/(magnitude+1));
+   const auto phase=int64_t(coordinate)-coefficients[7];
+   if(phase< -8388608 || phase>8388607)return false;
+   probe.geometry=geometry;probe.geometry[35]=int32_t(phase);probe.coefficients=coefficients;
+   probe.p3=at(head,geometry[38]);probe.p4=at(head,geometry[39]);
+   probe.p5=at(head,geometry[40]);probe.p2=at(head,geometry[41]);
+   const std::array<int,4> before{{probe.p2,probe.p3,probe.p4,probe.p5}};
+   const auto delayed=time?at(0,-int((8388608LL-*time)/512-2)):-1;
+   bool touched=false;(void)probe.step<true>({{0,head,delayed}},&touched);
+   if(touched || probe.p2!=at(before[0],-1) || probe.p3!=at(before[1],-1) ||
+      probe.p4!=at(before[2],-1) || probe.p5!=at(before[3],-1))return false;
+  }
+  return true;
+ }
+
 };
 }
 namespace virion::ti2::room {
@@ -130,7 +167,7 @@ inline std::array<int32_t,3> roomColor(const std::array<int32_t,66>& table,unsig
 }
 }
 namespace virion::ti2::room {
-// Reverb and Feedback 1 share the retained predelay and room ring.
+// Reverb and both Feedback modes share the retained predelay and room ring.
 // The original-frame stream is qualified separately from whole-synth parity.
 struct RoomStream {
  RoomCore core{};
@@ -141,6 +178,10 @@ struct RoomStream {
  unsigned halfFrame=0;bool positionInitialized=false;
  static int64_t wrap56(int64_t v){return dsp_lab::sign_extend(uint64_t(v)&0xffffffffffffffULL,56);}
  int32_t lastInput=0,lastOutput=0,feedbackWord=0;
+ bool feedbackInside=false,pendingInside=false;
+ int pendingHead=0;
+ int32_t pendingDelayed=0,pendingInput=0,pendingOutput=0,pendingFeedback=0;
+ std::array<int32_t,3> pendingColor{};
  void initialize(const std::array<int32_t,43>& geometry,const std::array<int32_t,9>& coefficients,
                  const std::array<int32_t,3>& filter){
   *this=RoomStream{};core.geometry=geometry;core.coefficients=coefficients;color=filter;
@@ -167,11 +208,29 @@ struct RoomStream {
   const auto first=core.at(cursor,-displacement);
   const auto delayed=core.h(core.data(core.words[first])+core.mul(fraction,core.words[core.at(first,-1)]-core.words[first]));
   position=wrap56(position+increment);cursor=core.at(cursor,-1);halfFrame=(halfFrame+1)%32;
+  pendingInside=feedbackInside;
+  if(feedbackInside) {
+   // P50F7E Mode -3 filters the current send minus its delayed feedback.
+   // The full-rate adapter finalizes its stereo-pair average below. Retain
+   // the old filter state so that finalization is one visit, not a second
+   // filter advance, and publish both original ring writes consistently.
+   pendingHead=inputHead;pendingDelayed=delayed;
+   pendingInput=lastInput;pendingOutput=lastOutput;
+   pendingFeedback=feedbackWord;pendingColor=color;
+   finishIngress(mono);inputHead=core.at(inputHead,-1);return;
+  }
   const auto filtered=core.h(core.mul(color[0],lastOutput)+core.mul(color[1],lastInput)+core.mul(color[2],delayed));
   lastInput=delayed;lastOutput=filtered;finishIngress(mono);
   core.words[inputHead]=filtered;inputHead=core.at(inputHead,-1);
  }
  void finishIngress(int32_t mono) noexcept {
+  if(pendingInside) {
+   const auto input=core.h(core.data(mono)-core.mul(pendingDelayed,pendingFeedback));
+   const auto filtered=core.h(core.mul(pendingColor[0],pendingOutput)+core.mul(pendingColor[1],pendingInput)+core.mul(pendingColor[2],input));
+   lastInput=input;lastOutput=filtered;
+   core.words[cursor]=core.words[pendingHead]=filtered;
+   return;
+  }
   core.words[cursor]=feedbackWord ? core.h(core.data(mono)-core.mul(lastOutput,feedbackWord)) : mono;
  }
  std::array<int32_t,2> step(int32_t mono){ingress(mono);return core.step();}
@@ -182,15 +241,20 @@ class Runtime {
 public:
  void setPresets(const EffectPresets& resources) {
   resources_=resources;
+  for(unsigned profile=0;profile<4;++profile)
+   feedbackInsideReady_[profile]=resources.hasRoomRuntime && RoomCore::supportsDeferredIngress(resources.reverb[profile].geometry,resources.roomSeed);
   if(resources.hasRoomRuntime)stream_.resize(1);else stream_.clear();
-  configured_=false;active_=false;odd_=false;firstMono_=0;lastWet_={};wet_={};
+  configured_=false;active_=false;odd_=false;firstMono_=0;lastWet_={};wet_={};feedbackInsideEditRejected_=false;
  }
  void setFilterTables(const FilterTables& tables)noexcept {
   colorRateValid_=tables.hasFullVoiceSaturation;
-  colorRate_=tables.voiceSaturationRateCompensation[1];controlRate_=tables.voiceSaturationRateCompensation[0];configured_=false;odd_=false;firstMono_=0;lastWet_={};wet_={};
+  colorRate_=tables.voiceSaturationRateCompensation[1];controlRate_=tables.voiceSaturationRateCompensation[0];configured_=false;active_=false;odd_=false;firstMono_=0;lastWet_={};wet_={};feedbackInsideEditRejected_=false;
  }
  bool available()const noexcept {return !stream_.empty()&&colorRateValid_;}
  bool running()const noexcept {return active_;}
+ bool supportsFeedbackInside(unsigned profile)const noexcept {
+  return profile<feedbackInsideReady_.size() && feedbackInsideReady_[profile];
+ }
  std::optional<int32_t> target(unsigned selected,unsigned rawTime,bool sync,double beats,double tempo)const noexcept {
   const auto maximum=int64_t(resources_.reverb[std::min(selected,3u)].geometry[42])*512;
   int64_t a=0;
@@ -209,11 +273,21 @@ public:
   }
   return int32_t(std::clamp(a,int64_t{0},std::min(maximum,int64_t{8388607})));
  }
- void configure(unsigned room,unsigned decay,unsigned damping,unsigned color,int32_t time=0,unsigned feedbackRaw=0)noexcept {
-  if(!available())return;
+ bool configure(unsigned room,unsigned decay,unsigned damping,unsigned color,int32_t time=0,unsigned feedbackRaw=0,bool feedbackInside=false)noexcept {
+  if(!available() || (feedbackInside && !supportsFeedbackInside(std::min(room,3u))))return false;
+  // The zero-latency Feedback2 join is qualified at a fixed delay. A live
+  // time/profile edit leaves that domain for the existing portable owner;
+  // remain there until explicit reset or another mode, rather than toggling
+  // algorithms on the next sample after a rejected edit.
+  if(feedbackInside && configured_ && feedbackInside_ && active_ && (time_!=time || room_!=std::min(room,3u)))
+   feedbackInsideEditRejected_=true;
+  if(feedbackInside && feedbackInsideEditRejected_)return false;
+  if(feedbackInside && (!configured_ || !feedbackInside_ || time_!=time || room_!=std::min(room,3u)) &&
+     !RoomCore::supportsDeferredIngress(resources_.reverb[std::min(room,3u)].geometry,resources_.roomSeed,time))return false;
+  if(!feedbackInside)feedbackInsideEditRejected_=false;
   room=std::min(room,3u);decay=std::min(decay,127u);damping=std::min(damping,127u);color=std::min(color,127u);
   const auto feedback=static_cast<int32_t>(std::min(feedbackRaw,127u)*65536u);
-  if(configured_&&room_==room&&decay_==decay&&damping_==damping&&color_==color&&time_==time&&feedback_==feedback)return;
+  if(configured_&&room_==room&&decay_==decay&&damping_==damping&&color_==color&&time_==time&&feedback_==feedback&&feedbackInside_==feedbackInside)return true;
   auto& s=stream_[0];
   const auto coefficients=RoomControls::design(resources_.reverb[room].decayCurve,
       resources_.roomDampingMap,resources_.roomSeed,decay,damping);
@@ -230,17 +304,18 @@ public:
     s.core.p5=s.core.at(s.inputHead,s.core.geometry[40]);s.core.p2=s.core.at(s.inputHead,s.core.geometry[41]);
    }
   }
-  s.targetTime=time;s.controlRate=controlRate_;s.feedbackWord=feedback;
-  time_=time;feedback_=feedback;configured_=true;room_=room;decay_=decay;damping_=damping;color_=color;
+  s.targetTime=time;s.controlRate=controlRate_;s.feedbackWord=feedback;s.feedbackInside=feedbackInside;
+  time_=time;feedback_=feedback;feedbackInside_=feedbackInside;configured_=true;room_=room;decay_=decay;damping_=damping;color_=color;return true;
  }
- void reset()noexcept {
+ void reset(bool clearRejectedEdit=true)noexcept {
+  if(clearRejectedEdit)feedbackInsideEditRejected_=false;
   if(configured_)stream_[0].initialize(resources_.reverb[room_].geometry,
       RoomControls::design(resources_.reverb[room_].decayCurve,resources_.roomDampingMap,resources_.roomSeed,decay_,damping_),
       roomColor(resources_.roomColorCurve,color_,colorRate_));
-  if(configured_){stream_[0].time=time_;stream_[0].targetTime=time_;stream_[0].controlRate=controlRate_;stream_[0].feedbackWord=feedback_;}
+  if(configured_){stream_[0].time=time_;stream_[0].targetTime=time_;stream_[0].controlRate=controlRate_;stream_[0].feedbackWord=feedback_;stream_[0].feedbackInside=feedbackInside_;}
   odd_=false;firstMono_=0;lastWet_={};wet_={};active_=false;
  }
- void deactivate()noexcept {if(active_)reset();}
+ void deactivate()noexcept {if(active_)reset(false);}
  std::array<double,2> process(std::array<double,2> input,const std::array<double,2>& weights)noexcept {
   if(!configured_ || stream_.empty())return input;
   active_=true;const auto toWord=[](double v){return int32_t(std::llround(std::clamp(std::isfinite(v)?v:0.,-1.,8388607./8388608.)*8388608.));};
@@ -264,6 +339,7 @@ private:
  EffectPresets resources_{};std::vector<RoomStream> stream_;
  int32_t colorRate_=0,controlRate_=0,firstMono_=0,time_=0,feedback_=0;std::array<int32_t,2> lastWet_{},wet_{};
  unsigned room_=0,decay_=0,damping_=0,color_=64;
- bool colorRateValid_=false,configured_=false,active_=false,odd_=false;
+ std::array<bool,4> feedbackInsideReady_{};
+ bool colorRateValid_=false,configured_=false,active_=false,odd_=false,feedbackInside_=false,feedbackInsideEditRejected_=false;
 };
 }
