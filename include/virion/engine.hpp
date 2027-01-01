@@ -53,6 +53,7 @@
 #include "ti2_canonical_program_builder.hpp"
 #include "ti2_canonical_load_governor.hpp"
 #include "ti2_canonical_global_frame.hpp"
+#include "ti2_canonical_program_messages.hpp"
 #include "ti2_canonical_wait_epoch.hpp"
 #include "ti2_canonical_esai_irq.hpp"
 #include "ti2_canonical_audio_peripherals.hpp"
@@ -1576,6 +1577,21 @@ public:
             ti2::canonical_registers::State& context,const Read& read,Writes& writes,
             ti2::canonical_load_governor::Frontier& frontier,unsigned maximumSteals=1024)const noexcept {
         return ti2::canonical_load_governor::process(entry,context,read,writes,frontier,maximumSteals);
+    }
+    // Actual matching-program controller/parameter service and scratch-record
+    // allocation. Memory/code, native receivers and real entry context belong
+    // to the retained caller; this does not manufacture an incoming MIDI epoch.
+    template<class Read,class Program,class Writes,class Calls>
+    ti2::canonical_program_messages::Status processTI2CanonicalProgramMessage(
+            ti2::canonical_program_messages::Entry entry,
+            ti2::canonical_registers::State& context,const Read& read,
+            const Program& program,Writes& writes,Calls& calls,
+            ti2::canonical_program_messages::Result& result,
+            const ti2::canonical_registers::ReturnStack* actualEntryStack=nullptr,
+            std::optional<unsigned> actualLoopAddress=std::nullopt,
+            unsigned maximumVisits=4096)const noexcept {
+        return ti2::canonical_program_messages::process(entry,context,read,program,
+            writes,calls,result,actualEntryStack,actualLoopAddress,maximumVisits);
     }
     // Prepare the actual global services through PC5633F. The caller owns
     // retained memory, downstream policies and the subsequent serial epoch.

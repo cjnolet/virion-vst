@@ -325,3 +325,12 @@ arpeggiation, pending releases, MIDI dump and input/timing processing. This
 closes that explicit global-service join; serial events, complete ordinary
 streaming and the normal source/FX substitutes remain open. The engine must
 still not be described as fallback-free.
+
+The [native matching-program message owner](ti2-native-program-messages.md)
+now implements54FF0/55991/55AA5, including actual controller/data-entry laws,
+descriptor search, immediate quantization/receiver calls, smoothing-record
+insertion/retargeting and real scratch/free-list ownership. The original
+matching-program MIDI router/fan-out is independently qualified with native
+519B2 and50EEC receivers; other downstream receivers and complete ordinary
+activation remain explicit. This closes that callable program-message gap,
+not the remaining normal source/effect substitutions or complete streaming.
