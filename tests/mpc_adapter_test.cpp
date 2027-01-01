@@ -206,7 +206,14 @@ struct CachedHost {
             }
         return true;
     }
-    struct FilterEvent {int index;float value;uint64_t tick;int visible;bool complete;};
+    struct FilterEvent {
+        int index;
+        float value;
+        uint64_t tick;
+        int visible;
+        bool complete;
+        std::chrono::steady_clock::time_point at;
+    };
     std::atomic<bool> captureFilterEvents{false},pauseNextFilterCallback{false},filterCallbackPaused{false},resumeFilterCallback{false};
     std::atomic<int> pauseFilterParameter{-1};
     mutable std::mutex filterEventMutex;
@@ -325,7 +332,7 @@ struct CachedHost {
                             complete=complete && host.values[size_t(parameter)].load()==plugin->getNormalised(parameter);
                         }
                     }
-                    host.filterEvents.push_back({index,value,tick,visible,complete});
+                    host.filterEvents.push_back({index,value,tick,visible,complete,std::chrono::steady_clock::now()});
                 }
                 int expected=index;
                 const bool pause=filterGraphParameters[size_t(index)] &&
@@ -1789,6 +1796,7 @@ void testNativeFilterLatestFrame() {
     }
     const auto saved=plugin->internalSaveState();
     const auto motionBegin=frames().size();
+    const auto motionEventsBegin=host.recordedFilterEvents(true).size();
     for(int edit=0;edit<12;++edit) {
         const auto before=frames().size();host.filterCallbackPaused.store(false);host.resumeFilterCallback.store(false);
         host.pauseNextFilterCallback.store(true);
@@ -1808,6 +1816,11 @@ void testNativeFilterLatestFrame() {
         check(target>0 && (previous==0 || target!=previous),"continuous motion alternates coherent A/B snapshots without revealing unfinished Detail");
         previous=target;
     }
+    const auto motionEvents=host.recordedFilterEvents(true);
+    for(size_t position=motionEventsBegin+1;position<motionEvents.size();++position)
+        if(motionEvents[position-1].index==kNativeFilterFrameIndex)
+            check(motionEvents[position].at-motionEvents[position-1].at>=std::chrono::milliseconds(80),
+                  "moving filters leave time for control updates after each completed preview");
     plain(kFilterBaseCutoffParameters[0],1600);process();finalDetail();
     // Create a visible A snapshot, then cancel while B is still hidden. The
     // stored selector is deliberately different from the host's visible A.

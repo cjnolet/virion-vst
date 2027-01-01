@@ -5657,6 +5657,8 @@ private:
         constexpr size_t voiceLimitValue=firstComplexityValue+4;
         constexpr size_t firstFilterResponseValue=voiceLimitValue+1;
         constexpr size_t valueCount=firstFilterResponseValue+kFilterResponseParameters.size();
+        constexpr unsigned interactivePlots=((1u<<3)-1u)|virion_native_graph::nativeFilterMask;
+        constexpr auto plotRefreshGap=std::chrono::milliseconds(80);
         std::array<float,valueCount> notified{};notified.fill(std::numeric_limits<float>::quiet_NaN());
         std::array<int,valueCount> queue{};
         std::array<virion_native_graph::Inputs,virion_native_graph::graphCount> cachedInputs{};
@@ -5666,6 +5668,7 @@ private:
         size_t cursor=0,count=0;
         uint64_t observedEpoch=visualEpoch_.load(std::memory_order_acquire),frameEpoch=observedEpoch,frameRevision=0;
         uint64_t observedFilterRevision=~uint64_t(0);
+        uint64_t refreshRevision=visualRevision_.load(std::memory_order_acquire);
         auto nextFrame=Clock::now()+std::chrono::milliseconds(50);
         auto filterDetailDue=Clock::time_point{};
         auto automaticPlotsDue=Clock::time_point{};
@@ -5688,6 +5691,7 @@ private:
         uint64_t observedPresetRevision=presetVisualRevision_.load(std::memory_order_acquire);
         unsigned observedNativeDemand=0;
         bool pending=false,filterFrame=false,previewFrame=false,preferFilter=true;
+        bool interactivePlotFrame=false;
         const auto parameterFor=[](size_t value) {
             if(value<pointCount)return virion_native_graph::parameters()[value];
             if(value<pointCount+3)return kScopeWindowParameters[value-pointCount];
@@ -5759,6 +5763,7 @@ private:
             }
             if(automaticGraphs_ && nativeDemand!=observedNativeDemand) {
                 observedNativeDemand=nativeDemand;
+                refreshRevision=visualRevision_.load(std::memory_order_acquire);
                 if(pending)cachedGraphs&=~workGraphs;
                 pending=false;cursor=count=0;
                 visualDirty_.store(true,std::memory_order_release);
@@ -5769,6 +5774,7 @@ private:
                 if(automaticGraphs_ && pending)cachedGraphs&=~workGraphs;
                 observedEpoch=epoch;pending=false;cursor=count=0;
                 observedFilterRevision=~uint64_t(0);
+                refreshRevision=visualRevision_.load(std::memory_order_acquire);
                 if(nativeTabs_ && !automaticGraphs_)notified.fill(std::numeric_limits<float>::quiet_NaN());
                 nextFrame=now+std::chrono::milliseconds(filterRequested?0:50);
                 visualDirty_.store(true,std::memory_order_release);
@@ -6018,6 +6024,7 @@ private:
                     // Encode active and selected worker counts so either change
                     // refreshes the label. The hard limit applies in both modes.
                     stage(voiceLimitValue,float(VirionVoiceWorkers::maxBanks*(banks-1)+selectedWorkers));
+                    const size_t firstPlotUpdate=count;
                     if(filterFrame) {
                         const auto& preview=virion_native_graph::nativeFilterPreviewPoints;
                         const auto& detail=virion_native_graph::nativeFilterPoints;
@@ -6108,6 +6115,10 @@ private:
                             cachedGraphs|=graphs;
                             cachedNativeRequired=(cachedNativeRequired&~graphs)|(nativeRequired&graphs);
                         }
+                        // Cold start, preset refresh and tab activation populate
+                        // the existing graph set before applying the edit cadence.
+                        interactivePlotFrame=nativeTabs_ && frameRevision!=refreshRevision &&
+                            (workGraphs&interactivePlots) && count>firstPlotUpdate;
                         pending=true;visualTransferState_.store(1,std::memory_order_release);
                         nextFrame=now+std::chrono::milliseconds(filterFrame?16:40);
                     } else {
@@ -6153,6 +6164,10 @@ private:
                         visualPublishedRevision_.store(frameRevision,std::memory_order_release);
                     }
                     pending=false;
+                    // A plot can use several worker ticks. Leave time for ordinary
+                    // knob updates after its last callback, then sample the latest
+                    // edit instead of delivering each intermediate knob position.
+                    if(interactivePlotFrame)nextFrame=Clock::now()+plotRefreshGap;
                     if(frameEpoch!=visualEpoch_.load(std::memory_order_acquire) || frameRevision!=visualRevision_.load(std::memory_order_acquire))visualDirty_.store(true,std::memory_order_release);
                     visualTransferState_.store(0,std::memory_order_release);
                 }
