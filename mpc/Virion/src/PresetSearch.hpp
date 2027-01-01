@@ -27,7 +27,10 @@ public:
         titles_.reserve(library.entries.size());
         for(const auto& entry:library.entries)titles_.push_back(VirionPresetLibrary::searchTitle(entry));
         order_=library.categories[0];
-        std::stable_sort(order_.begin(),order_.end(),[&](int a,int b){return titles_[size_t(a)]<titles_[size_t(b)];});
+        std::stable_sort(order_.begin(),order_.end(),[&](int a,int b){
+            if(library.entries[size_t(a)].init!=library.entries[size_t(b)].init)return library.entries[size_t(a)].init;
+            return titles_[size_t(a)]<titles_[size_t(b)];
+        });
         categoryMasks_.assign(library.entries.size(),0);
         favorites_.assign(library.entries.size(),false);
         for(unsigned category=1;category<library.categories.size();++category)
@@ -151,8 +154,8 @@ public:
             categories_=selected;
             favoritesSelected_=favoritesSelected;
             matches_.clear();
-            // List order uses the title alone; the MPC host catalogue retains
-            // its category-prefixed names and original program identities.
+            // After Init, sort by title. The MPC host catalogue groups the
+            // other presets by their category-prefixed names.
             for(const auto program:order_)
                 if(includesCategory(program) && includesTitle(program))matches_.push_back(program);
         }

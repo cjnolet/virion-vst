@@ -153,18 +153,21 @@ int main() {
     };
     VirionPresetLibrary reference;reference.load();
     auto order=reference.categories[0];
-    std::stable_sort(order.begin(),order.end(),[&](int a,int b) {
+    constexpr int factoryCount=int(VirionPresetLibrary::factoryCount);
+    check(order.size()==size_t(factoryCount) && reference.entries[size_t(order.front())].init,
+          "the factory browser contains Init and all EDM presets");
+    std::stable_sort(order.begin()+1,order.end(),[&](int a,int b) {
         return VirionPresetLibrary::searchTitle(reference.entries[size_t(a)])<
                VirionPresetLibrary::searchTitle(reference.entries[size_t(b)]);
     });
     const int active=plugin->currentProgram();
     const auto rank=size_t(std::find(order.begin(),order.end(),active)-order.begin());
-    check(rank<order.size(),"the active preset is in the factory catalogue");
+    check(rank==0,"Init is active and appears first in the factory catalogue");
     constexpr size_t visible=VirionPresetSearch::visibleRows;
     const auto first=rank<visible?size_t(0):rank-visible+1;
     plugin->set(kUIBrowserOpenIndex,1);
     check(pump([&]{
-        if(plugin->getInt(kBrowserCountIndex)!=256 ||
+        if(plugin->getInt(kBrowserCountIndex)!=factoryCount ||
            plugin->getInt(kBrowserSelectionRowIndex)!=int(rank-first+1))return false;
         for(size_t row=0;row<kBrowserRows.size();++row) {
             const auto index=first+row;
@@ -172,10 +175,12 @@ int main() {
         }
         return true;
     }),
-          "the list opens in alphabetical order with the active preset highlighted");
-    check(plugin->displayText(kBrowserCountIndex)=="256 presets","total preset count is visible");
+          "the list opens with Init first and highlighted, then the remaining presets in alphabetical order");
+    check(plugin->displayText(kBrowserRows[0])=="Init","the first row shows Init");
+    check(plugin->displayText(kBrowserCountIndex)==std::to_string(factoryCount)+" presets","total preset count is visible");
     std::string previous;
     for(const auto index:kBrowserRows) {
+        if(index==kBrowserRows[0])continue;
         if(plugin->getInt(index)==0)break;
         const auto title=lower(plugin->displayText(index));
         check(previous<=title,"preset names sort alphabetically, independently of category/bank prefixes");previous=title;
@@ -184,7 +189,7 @@ int main() {
     const auto& names=plugin->param(kBrowserCategoryIndex).choices;
     const int lead=int(std::find(names.begin(),names.end(),"Lead")-names.begin());
     const int bass=int(std::find(names.begin(),names.end(),"Bass")-names.begin());
-    std::array<bool,256> included{};
+    std::array<bool,factoryCount> included{};
     for(const int category:{lead,bass})for(const int program:reference.categories[size_t(category)])included[size_t(program)]=true;
     const auto unionCount=int(std::count(included.begin(),included.end(),true));
     const int marked=order[0],unmarked=order[1];
@@ -200,7 +205,7 @@ int main() {
     check(pump([&]{return plugin->getBool(kBrowserFavoriteIndex);}),"the marked current preset shows its filled star");
     const auto favoriteProject=plugin->internalSaveState();
     toggle(0);
-    check(pump([&]{return !plugin->getBool(kBrowserFavoritesFilterIndex) && plugin->getInt(kBrowserCountIndex)==256;}),
+    check(pump([&]{return !plugin->getBool(kBrowserFavoritesFilterIndex) && plugin->getInt(kBrowserCountIndex)==factoryCount;}),
           "All / Clear removes the Favorites filter without removing the mark");
     check(plugin->internalLoadState(favoriteProject.data(),favoriteProject.size()),"the project restores the Favorites filter");
     check(pump([&]{return plugin->getBool(kBrowserFavoritesFilterIndex) && plugin->getInt(kBrowserCountIndex)==1;}),
@@ -209,7 +214,7 @@ int main() {
     check(pump([&]{return !plugin->getBool(kBrowserFavoriteIndex) && plugin->getInt(kBrowserCountIndex)==0;}),
           "tapping the filled star removes the mark and clears the only result");
     toggle(0);
-    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==256;}),"clearing Favorites restores the catalogue");
+    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==factoryCount;}),"clearing Favorites restores the catalogue");
     toggle(lead);toggle(bass);
     const auto mask=(1u<<(lead-1))|(1u<<(bass-1));
     check(pump([&]{return plugin->getInt(kBrowserCountIndex)==unionCount;}),"Lead and Bass can be selected together");
@@ -223,7 +228,7 @@ int main() {
     plugin->set(kBrowserCategoriesIndex,16777215.f);
     check(plugin->getInt(kBrowserCategoriesIndex)==16777215,"all24category bits retain exact values through normalized VST storage");
     toggle(0);
-    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==256;}),"All clears the category selection");
+    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==factoryCount;}),"All clears the category selection");
     const auto key=[&](unsigned value) {
         plugin->set(kBrowserSearchCommandIndex,float(value));
         check(plugin->getInt(kBrowserSearchCommandIndex)==0,"keyboard command rearms for repeated keys");
@@ -235,7 +240,7 @@ int main() {
     for(const auto ch:std::string("hYpErLd"))key(unsigned(ch));
     check(pump([&]{return plugin->getInt(kBrowserCountIndex)==1 && plugin->displayText(kBrowserRows[0])=="HyperLd QR";}),
           "case-insensitive substring search finds the original HyperLd preset");
-    check(plugin->displayText(kBrowserCountIndex)=="1 of 256 presets","filtered and total counts are visible");
+    check(plugin->displayText(kBrowserCountIndex)=="1 of "+std::to_string(factoryCount)+" presets","filtered and total counts are visible");
     check(plugin->displayText(kBrowserSearchTextIndex)=="hYpErLd","search box displays entered text");
     key('~');
     check(pump([&]{return plugin->getInt(kBrowserCountIndex)==0 && plugin->getInt(kBrowserRows[0])==0;}),
@@ -243,7 +248,7 @@ int main() {
     key(8);
     check(pump([&]{return plugin->getInt(kBrowserCountIndex)==1;}),"Backspace restores matches");
     key(127);
-    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==256;}),"Clear restores the complete list");
+    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==factoryCount;}),"Clear restores the complete list");
     plugin->set(kBrowserSearchOpenIndex,0);
     plugin->set(kBrowserScrollIndex,1);
     check(pump([&]{return plugin->getInt(kBrowserRows[6])>0 && plugin->getInt(kBrowserRows[7])==0;}),
@@ -263,7 +268,7 @@ int main() {
     key(127);plugin->set(kBrowserSearchOpenIndex,0);plugin->set(kBrowserCategoryIndex,1);
     check(pump([&]{return plugin->getInt(kBrowserCountIndex)==0;}),"empty user category has zero presets");
     plugin->set(kBrowserCategoryIndex,0);plugin->set(kBrowserScrollIndex,0);
-    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==256 && plugin->getInt(kBrowserRows[7])>0 &&
+    check(pump([&]{return plugin->getInt(kBrowserCountIndex)==factoryCount && plugin->getInt(kBrowserRows[7])>0 &&
                         plugin->displayText(kBrowserSearchTextIndex)=="Search presets...";}),
           "the complete list is restored after clearing the filter");
     std::cout<<"PASS: alphabetical scroll, query/edit/clear/repeat, empty/category counts, displayed selection, no audio allocations\n";

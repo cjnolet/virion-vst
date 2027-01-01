@@ -116,16 +116,17 @@ int main(int argc,char** argv) {
         if(entry.name=="USER: My patch")restoredNative=patch.cutoffHz==1234 && !patch.effects.expanded;
         else check(patch.effects.expanded,"factory and newly imported Virus patches default to the expanded effects chain");
     });
-    check(library.entries.size()==515 && visits==515,"factory plus two 128-patch banks, two singles and one native patch");
+    const auto total=VirionPresetLibrary::factoryCount+259;
+    check(library.entries.size()==total && visits==total,"factory plus two 128-patch banks, two singles and one native patch");
     check(library.userCount==259 && library.categories[1].size()==259,"all extracted bank patches belong to User");
-    check(library.categories[0].size()==515,"all imported patches are individually browsable");
+    check(library.categories[0].size()==total,"all imported patches are individually browsable");
     check(library.rejectedFiles==3,"valid excluded banks are skipped without being counted as malformed files");
     check(library.categories[14].empty() && library.categories[15].empty(),"Input and Vocoder categories contain no browsable presets");
     for(const auto& entry:library.entries)
         check(!VirionPresetLibrary::isExternalAudioCategory(entry.categories[0]) &&
               !VirionPresetLibrary::isExternalAudioCategory(entry.categories[1]),"external categories never reach the loaded list");
     check(restoredNative,"native patch settings survive recursive import");
-    for(const int index:library.categories[1])check(index>=256 && library.entries[size_t(index)].user,"User excludes factory programs");
+    for(const int index:library.categories[1])check(size_t(index)>=VirionPresetLibrary::factoryCount && library.entries[size_t(index)].user,"User excludes factory programs");
     std::vector<std::string> names;
     for(const auto& entry:library.entries)names.push_back(entry.name);
     // Repeat with roots in another order; aliases and repeated drives must not duplicate patches.
@@ -137,7 +138,7 @@ int main(int argc,char** argv) {
     check(VirionPresetLibrary::isMpcDriveMount("/nvme"),"MPC internal NVMe mount");
     check(!VirionPresetLibrary::isMpcDriveMount("/") && !VirionPresetLibrary::isMpcDriveMount("/media-other"),"ignore system mounts");
     library.loadFromDrives({root/"Missing"},[](size_t,const VirionPresetEntry&,const virion::Patch&){});
-    check(library.entries.size()==256 && library.userCount==0,"absent patch folders leave factory library intact");
+    check(library.entries.size()==VirionPresetLibrary::factoryCount && library.userCount==0,"absent patch folders leave factory library intact");
     check(!fs::exists(root/"Missing"),"startup scan does not create folders");
     const auto discovered=VirionPresetLibrary::driveRoots();
     check(std::find(discovered.begin(),discovered.end(),usb)!=discovered.end(),"startup discovers the installation drive");

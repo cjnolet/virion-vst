@@ -1,5 +1,6 @@
 #include "mpc_plugin.h"
 #include "virion/virus_import.hpp"
+#include "virion/patch_equal.hpp"
 #include "../mpc/Virion/src/PresetLibrary.hpp"
 #include <iostream>
 
@@ -45,17 +46,38 @@ int main() {
     check(fixture.categories[1]==std::vector<int>({3,2}),"user-file categories sort by the same name rule");
     check(fixture.entries[0].name=="1:001 zeta" && fixture.entries[1].name=="2:002 alpha",
           "alphabetical browsing leaves stored names and program indices unchanged");
-    VirionPresetLibrary actual;actual.loadFromDrives({},[](size_t,const VirionPresetEntry&,const virion::Patch&){});
-    check(actual.entries.size()==256,"the original two EDM banks remain complete");
+    auto expected=virion::presets::make("init");
+    std::ifstream init(mpc::contentPath("Presets/Init.syx"),std::ios::binary);
+    const bool hasDump=bool(init);
+    if(hasDump) {
+        virion::VirusBank dump;
+        check(virion::loadVirusBank(init,dump) && dump.patches.size()==1,"the local Init dump is a valid Virus Single");
+        expected=virion::importVirusSingle(dump.patches.front()).patch;
+    }
+    expected.effects.expanded=true;
+    VirionPresetLibrary actual;
+    size_t initEntries=0;
+    actual.loadFromDrives({},[&](size_t,const VirionPresetEntry& entry,const virion::Patch& patch){
+        if(!entry.init)return;
+        ++initEntries;
+        check(virion::samePatch(patch,expected),"Init uses the source import or the native Init fallback");
+    });
+    check(actual.entries.size()==VirionPresetLibrary::factoryCount,"Init and the original two EDM banks are complete");
+    check(initEntries==1 && actual.entries[size_t(actual.categories[0].front())].init,
+          "there is one factory Init and it appears first");
     for(const auto& group:actual.categories) {
         std::string previous;
         for(const auto program:group) {
             const auto& entry=actual.entries[size_t(program)];
+            if(entry.init) {
+                check(previous.empty() && VirionPresetLibrary::hostName(entry)=="Init","Init precedes alphabetical entries");
+                continue;
+            }
             check(!VirionPresetLibrary::isExternalAudioCategory(entry.categories[0]) &&
                   !VirionPresetLibrary::isExternalAudioCategory(entry.categories[1]),"no external-audio category in factory catalogue");
             const auto title=lower(VirionPresetLibrary::hostName(actual.entries[size_t(program)]));
             check(previous<=title,"every actual preset category is alphabetical");previous=title;
         }
     }
-    std::cout<<"PASS: 256 EDM presets, all categories, mixed case, user names, stable duplicates and unchanged program indices\n";
+    std::cout<<"PASS: "<<(hasDump?"Imported":"Native")<<" Init first, plus 256 sorted EDM presets\n";
 }

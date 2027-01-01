@@ -256,6 +256,10 @@ def main():
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_adapter_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-adapter-test'])
     fixture=ROOT/'build/mpc-test-fixture';(fixture/'Content/Presets').mkdir(parents=True,exist_ok=True)
     for bank in (PROJECT/'Content/Presets').glob('*.mid'):shutil.copy2(bank,fixture/'Content/Presets'/bank.name)
+    init=PROJECT/'Content/Presets/Init.syx'
+    fixture_init=fixture/'Content/Presets/Init.syx'
+    if init.is_file():shutil.copy2(init,fixture_init)
+    else:fixture_init.unlink(missing_ok=True)
     for resource, flag in (('ti2-envelope.tables','--ti2-envelopes'),('ti2-phaser.bin','--ti2-phaser'),
                            ('ti2-analog-boost-word.bin','--ti2-analog-boost-word'),
                            ('ti2-distortion-common.bin','--ti2-distortion-common'),
@@ -401,8 +405,9 @@ def main():
             compact_params=ROOT/'build/mpc-compact-params.json'
             with compact_params.open('w') as file:
                 subprocess.run([host,native,'dump'],env=compact_env,stdout=file,check=True)
-            if json.loads(compact_params.read_text())['numPrograms']!=FACTORY_PROGRAMS:
-                raise ValueError(f'The default MPC bundle must expose its {FACTORY_PROGRAMS} built-in factory presets')
+            catalogue=json.loads(compact_params.read_text())
+            if catalogue['numPrograms']!=FACTORY_PROGRAMS+1 or catalogue['programs'][:1]!=['Init']:
+                raise ValueError(f'The default MPC bundle must expose Init followed by {FACTORY_PROGRAMS} EDM presets')
             run([sys.executable,sdk/'tools/validate.py',folder,'--params',compact_params])
             offline_compact_env=dict(compact_env,VIRION_SYNC_HOST_TEST='1')
             run([host,native,'test','--seconds','3','--wav',ROOT/'build/virion-mpc-compact-host.wav'],
@@ -419,6 +424,10 @@ def main():
             run([sys.executable,sdk/'tools/package.py',PROJECT,'--out',staging])
             archive=Path(staging)/f'virion-{version}-mpc.zip'
             verify_packaged_skin(archive,folder.name,sdk_validation.walk)
+            if init.is_file():
+                with ZipFile(archive) as package:
+                    if package.read(f'{folder.name}/Content/Presets/Init.syx')!=init.read_bytes():
+                        raise ValueError('The packaged Init preset differs from Content/Presets/Init.syx')
             release=archive.replace(dist/archive.name)
         print(f'Validated native skin assets in {release}')
         exporter=ROOT/'build/export-mpc-presets';states=ROOT/'build/mpc-preset-states'

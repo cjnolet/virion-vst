@@ -1,5 +1,6 @@
 #pragma once
 #include "../../../include/virion/preset_io.hpp"
+#include "../../../include/virion/presets.hpp"
 #include "../../../include/virion/virus_import.hpp"
 #include <fstream>
 #include <cstdio>
@@ -16,11 +17,13 @@ struct VirionPresetEntry {
     bool user=false;
     virion::VirusPerformance performance{};
     std::string favoriteKey{};
+    bool init=false;
 };
 struct VirionPresetLibrary {
     inline static constexpr size_t maxPresets=8192;
     inline static constexpr size_t patchesPerFactoryBank=128;
-    inline static constexpr size_t factoryCount=2*patchesPerFactoryBank;
+    inline static constexpr size_t edmCount=2*patchesPerFactoryBank;
+    inline static constexpr size_t factoryCount=edmCount+1;
     std::vector<VirionPresetEntry> entries;
     std::array<std::vector<int>,25> categories;
     size_t rejectedFiles=0,userCount=0;
@@ -56,6 +59,7 @@ struct VirionPresetLibrary {
         return text;
     }
     static std::string title(const VirionPresetEntry& entry) {
+        if(entry.init)return entry.name;
         const auto start=entry.user && entry.name.rfind("USER: ",0)!=0?entry.name.rfind(": ")+2:6;
         return entry.name.substr(std::min(start,entry.name.size()));
     }
@@ -81,10 +85,12 @@ struct VirionPresetLibrary {
             names.push_back(std::move(name));
         }
         for(auto& group:categories)std::stable_sort(group.begin(),group.end(),[&](int a,int b){
+            if(entries[size_t(a)].init!=entries[size_t(b)].init)return entries[size_t(a)].init;
             return names[size_t(a)]<names[size_t(b)];
         });
     }
     static std::string hostName(const VirionPresetEntry& entry) {
+        if(entry.init)return entry.name;
         const auto category=categoryCode(entry);
         const auto start=entry.user && entry.name.rfind("USER: ",0)!=0?entry.name.rfind(": ")+2:6;
         return std::string(category?categoryNames[category]:"Other")+" / "+entry.name.substr(start);
@@ -120,6 +126,7 @@ struct VirionPresetLibrary {
             const auto path=mpc::contentPath("Presets/EDM-Soundbank-"+std::to_string(bank)+".mid");
             if(!loadFile(path,false,bank,visit))throw std::runtime_error("Missing or invalid EDM bank: "+path);
         }
+        loadInit(visit);
         namespace fs=std::filesystem;
         std::vector<fs::path> directories,files;
         for(const auto& root:roots) {
@@ -157,6 +164,23 @@ struct VirionPresetLibrary {
         sortCategories();
     }
 private:
+    template<class Visitor> void loadInit(Visitor& visit) {
+        VirionPresetEntry entry{"Init",{},false,{},"factory:init",true};
+        auto patch=virion::presets::make("init");
+        std::ifstream input(mpc::contentPath("Presets/Init.syx"),std::ios::binary);
+        virion::VirusBank data;
+        if(input && virion::loadVirusBank(input,data) && data.patches.size()==1 &&
+           !isExternalAudioPreset(data.patches.front())) {
+            const auto& source=data.patches.front();
+            auto imported=virion::importVirusSingle(source);
+            entry.categories={{source.parameters[251],source.parameters[252]}};
+            entry.performance=imported.performance;
+            patch=std::move(imported.patch);
+        }
+        patch.effects.expanded=true;
+        addEntry(std::move(entry),patch,visit);
+    }
+
     static std::string userFavoriteKey(const std::filesystem::path& file,size_t record) {
         // The scan starts at a canonical Patches directory and skips symlinks.
         return "user:"+std::to_string(record)+':'+file.generic_u8string();
