@@ -2596,6 +2596,11 @@ class MpcSkinTests(unittest.TestCase):
             bindings={row['key']:row['value'] for row in placement['handle remapping']['map']}
             slope=bindings['EnvelopeSlope'];slopes[int(slope.split()[-1])]+=1
             hold,fall,rise=children
+            hold_data=hold['componentData']['data']
+            self.assertEqual(hold_data['attackShapeHandle'],mpc_native_curves.fixed(.5))
+            self.assertEqual((hold_data['decayShapeHandle'],hold_data['releaseShapeHandle']),('Invalid','Invalid'))
+            self.assertTrue(hold_data['forceHideShapeHandles'])
+            self.assertEqual(hold_data['curveType'],'Quadratic')
             gates=[child['bounds']['additionalInvalidatingHandles'][-1] for child in children]
             self.assertEqual(gates,[f'IndexedEnabling/64/128/{slope}',
                                     f'RangedEnabling/0/63/128/{slope}',f'RangedEnabling/65/127/128/{slope}'])
@@ -2606,6 +2611,8 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertEqual(data['envelopeType'],'ADSR' if raw==64 else 'Pitch')
             for child,end in ((fall,0),(rise,1)):
                 data=child['componentData']['data']
+                self.assertEqual(data['pitchEnvelopeLevel1Handle'],mpc_native_curves.fixed(0))
+                self.assertEqual(data['pitchEnvelopeLevel2Handle'],mpc_native_curves.fixed(1))
                 self.assertEqual(data['pitchEnvelopeLevel3Handle'],bindings['EnvelopeSustain'])
                 self.assertEqual(data['pitchEnvelopeDelayHandle'],bindings['EnvelopeAttack'])
                 self.assertEqual(data['pitchEnvelopeAttackHandle'],bindings['EnvelopeDecay'])

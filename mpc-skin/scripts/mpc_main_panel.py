@@ -104,7 +104,9 @@ def envelope_data(ui, handles, *, read_only=False):
         ('handleArrowLineColourOnPressed', 'ffffffff'), ('handleArrowFillColourOnPressed', 'ffed2443'))
     for stage, handle in handles.items():
         env.append((stage + 'Handle', handle))
-    for stage in ('attack', 'decay', 'release'):
+    # The midpoint shape puts the quadratic attack control point on the ramp.
+    env.append(('attackShapeHandle', mpc_native_curves.fixed(.5)))
+    for stage in ('decay', 'release'):
         env.append((stage + 'ShapeHandle', 'Invalid'))
     env.extend([('forceHideShapeHandles', True), ('forceCurveShape', .5), ('curveType', 'Quadratic')])
     return env
