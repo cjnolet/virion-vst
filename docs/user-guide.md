@@ -55,12 +55,12 @@ The **PRESET** field on **MAIN** shows the loaded patch name on the left and its
 
 1. Tap **PRESET** on **MAIN**. The list highlights and scrolls to the current preset when it matches the filters. Scroll with the wheel or scrollbar, or tap the search field and type part of a name. The result count tracks the filtered list.
 2. Tap once to highlight a sound. Tap **Select**, double-tap the row, or press the data wheel or center navigation button to load it. The **‹** and **›** buttons beside the preset field step through the matching sounds.
-3. Open **CATEGORIES** and tap names to toggle their **Selected** state. You can scroll with the wheel or scrollbar and toggle the focused category with a wheel press or center button. Tap the **×** in the top right to close the category picker. Presets match any selected category and must also match the search text. **All / Clear** clears the category and Favorites filters and becomes the sole selected row. Selecting a category deselects **All / Clear**. Use the keyboard’s **Clear** key to clear search text.
+3. Open **CATEGORIES** and tap names to toggle their **Selected** state. A divider separates **All / Clear**, **Favorites**, and **User** from the alphabetical categories, including **Uncategorized**. You can scroll with the wheel or scrollbar and toggle the focused category with a wheel press or center button. Tap **Done** at the bottom to close the category picker. Presets match any selected category and must also match the search text. **All / Clear** clears the category and Favorites filters and becomes the sole selected row. Selecting a category deselects **All / Clear**. Use the keyboard’s **Clear** key to clear search text.
 4. Tap the star beside the current preset to toggle its favorite status. A filled star means it is saved as a favorite. Use the **Favorites** category for those presets. Favorites are stored on the drive where Virion is installed.
 
 A new Virion instance opens on **Init**, the first entry in both preset lists. When you load a preset from **MAIN**, Virion shows its name immediately. The MPC preset field picks up the name on its next normal refresh. MAIN’s first three Q-Links stay assigned to Soft Knobs 1–3.
 
-Use **SETTINGS → CATEGORY 1** or **CATEGORY 2** to change a preset’s tags. Scroll with the wheel or scrollbar. Tap a row to highlight it, then tap it again, press the wheel or center button, or choose **Select**. To create a tag, choose **Add Category**, type its name, and save. The new tag is highlighted in the list for you to select. Tap **×** to close the category list. To delete an unused tag, select it in **Manage Categories** and confirm **Delete**. [MPC presets guide](../mpc/Virion/README.md#presets-and-user-files)
+The category list comes from the patches in the library. **SETTINGS** shows the current patch’s two stored categories. Each slot can be empty or use one of the TI2’s built-in categories. To change a tag for use on a TI2, edit the patch in Virus Control or on the hardware and save it as Virus SysEx. Replace the file in `Virion/Patches/` and reopen Virion to rescan the library.
 
 ## Desktop VST3
 
@@ -389,7 +389,7 @@ Tap the name above the knob to open the keyboard with its current name filled in
 | **Glide** | Sets the portamento time. **Off** gives immediate pitch changes. Higher settings give a longer transition. The selected **Key Mode / Legato** determines when glide applies. |
 | **Bend Up** and **Bend Down** | Set the signed semitone offset reached at either end of a MIDI pitch wheel's travel, from −64 to +63 semitones. For a two-semitone wheel in both directions, set **+2** and **−2**. |
 | **Bender Scale** | **Linear** distributes the pitch range evenly across the wheel. **Exponential** gives finer control near the middle and more change toward the ends. |
-| **Category 1 / Category 2** | Sets the two browser tags for the active preset. **Manage Categories** adds a tag or deletes an unused tag after confirmation. |
+| **Category 1 / Category 2** | Shows the category tags stored in the current preset. |
 
 ### Key mode and glide
 

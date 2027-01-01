@@ -255,9 +255,6 @@ def main():
     run([sys.executable,'-m','dsp_lab','run','--',ROOT/'build/mpc-user-patches-test','{audio_dir}'])
     run([compiler,*flags,ROOT/'tests/preset_favorites_store_test.cpp','-o',ROOT/'build/preset-favorites-store-test'])
     run([sys.executable,'-m','dsp_lab','run','--',ROOT/'build/preset-favorites-store-test','{audio_dir}'])
-    run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/preset_categories_test.cpp',
-         '-o',ROOT/'build/preset-categories-test'])
-    run([sys.executable,'-m','dsp_lab','run','--',ROOT/'build/preset-categories-test','{audio_dir}'])
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_adapter_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-adapter-test'])
     fixture=ROOT/'build/mpc-test-fixture';(fixture/'Content/Presets').mkdir(parents=True,exist_ok=True)
     for bank in (PROJECT/'Content/Presets').glob('*.mid'):shutil.copy2(bank,fixture/'Content/Presets'/bank.name)
@@ -290,7 +287,7 @@ def main():
     run([ROOT/'build/mpc-adapter-test','--cold-oscillator-plots-test'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test','--native-eq-response-test'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test','--preset-feature-state-test'],environment=testenv)
-    run([ROOT/'build/mpc-adapter-test','--preset-category-editor-test'],environment=testenv)
+    run([ROOT/'build/mpc-adapter-test','--patch-category-readouts-test'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test','--soft-destination-picker-test'],environment=testenv)
     run([compiler,*flags,ROOT/'tests/soft_destination_picker_test.cpp','-o',ROOT/'build/soft-destination-picker-test'])
     run([ROOT/'build/soft-destination-picker-test'])

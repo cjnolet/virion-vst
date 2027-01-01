@@ -3772,191 +3772,51 @@ void testHostedPickerUndo() {
     std::cout<<"PASS: MPC preset and Matrix pickers send one edit each; simulated Undo and Redo restore presets and TI routes\n";
 }
 
-void testPresetCategoryEditor() {
-    using Editor=VirionPresetCategoryEditor;
+void testPatchCategoryReadouts() {
     CachedHost host;
     AEffect effect{};effect.user=&host;effect.dispatcher=&virionDispatcher;
     effect.setParameter=&virionSetParameter;effect.getParameter=&virionGetParameter;
     auto plugin=std::make_unique<Virion>(true,false);
     effect.object=plugin.get();plugin->effect_=&effect;plugin->host_=&CachedHost::callback;
     plugin->prepare(48000,32);
-    const auto command=plugin->hostParameter(kPresetCategoryEditorCommand);
-    check(command>=0 && !virionDispatcher(&effect,effCanBeAutomated,command,0,nullptr,0),
-          "category editor input is reachable and excluded from automation");
-    const auto text=[&](int canonical) {
-        const auto physical=plugin->hostParameter(canonical);
-        check(physical>=0,"category editor readout is available");
-        char value[32]{};
-        virionDispatcher(&effect,effGetParamDisplay,physical,0,value,0);
-        return std::string(value);
-    };
-    const auto key=[&](int code) {
-        virionSetParameter(&effect,command,plugin->param(kPresetCategoryEditorCommand).toNormalised(float(code)));
-    };
-    const auto write=[&](int index,float value) {
+    VirionPresetLibrary library;library.load();
+    const auto display=[&](int index) {
         const int physical=plugin->hostParameter(index);
-        check(physical>=0 && !virionDispatcher(&effect,effCanBeAutomated,physical,0,nullptr,0),
-              "Settings category navigation uses transient non-automatable host controls");
-        effect.setParameter(&effect,physical,plugin->param(index).toNormalised(value));
+        check(physical>=0 && !effect.dispatcher(&effect,effCanBeAutomated,physical,0,nullptr,0),
+              "patch category readouts are excluded from automation");
+        char text[32]{};
+        effect.dispatcher(&effect,effGetParamDisplay,physical,0,text,0);
+        return std::string(text);
     };
-    const auto wait=[&](const auto& condition) {
-        for(int tick=0;tick<1000;++tick) {
-            if(condition())return true;
-            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    const auto verify=[&](int program) {
+        plugin->setProgram(program);
+        const auto& entry=library.entries[size_t(program)];
+        check(display(kBrowserCurrentCategoriesIndex)==VirionPresetLibrary::categoryText(entry),
+              "MAIN uses the loaded patch categories");
+        for(size_t slot=0;slot<entry.categories.size();++slot) {
+            const auto code=entry.categories[slot];
+            const auto& names=VirionPresetLibrary::categoryNames;
+            check(display(kPresetCategoryEditorSlots[slot])==names[code<names.size()?code:0],
+                  "Settings shows each category in its original slot");
         }
-        return false;
     };
-    const auto mode=[&](int value) {return wait([&]{return plugin->getInt(kPresetCategoryEditorMode)==value;});};
-    const auto status=[&](std::string_view expected) {
-        return wait([&]{return text(kPresetCategoryEditorStatus)==expected;});
-    };
-    const auto highlighted=[&] {
-        const int row=plugin->getInt(kPresetCategoryEditorSelectionRow)-1;
-        return row>=0 && size_t(row)<kPresetCategoryEditorRows.size()?text(kPresetCategoryEditorRows[size_t(row)]):std::string{};
-    };
-    const auto select=[&](const std::string& label,bool secondTap=true) {
-        int row=-1;
-        const auto opened=plugin->visualWorkerTick();
-        if(!wait([&]{
-            if(plugin->visualWorkerTick()<opened+2)return false;
-            for(size_t i=0;i<kPresetCategoryEditorRows.size();++i) {
-                const int index=kPresetCategoryEditorRows[i];
-                if(host.values[size_t(index)].load()==plugin->getNormalised(index) && text(index)==label) {
-                    row=int(i);return true;
-                }
-            }
-            return false;
-        }))return false;
-        key(Editor::firstRow+row);
-        if(secondTap)key(Editor::firstRow+row);
-        return true;
-    };
-    const int thumb=plugin->hostParameter(kPresetCategoryEditorScroll);
-    check(thumb>=0,"Settings category scrollbar is mapped");
-    const std::string label="A TEST CHORDS";
-    const int program=plugin->currentProgram();
-    const int headerCategories=plugin->hostParameter(kBrowserCurrentCategoriesIndex);
-    check(headerCategories>=0 && !virionDispatcher(&effect,effCanBeAutomated,headerCategories,0,nullptr,0),
-          "the MAIN category header is a transient display excluded from automation");
-    const auto menuName=plugin->presetName(program);
-    const auto categorySeparator=menuName.find(" / ");
-    check(categorySeparator!=std::string::npos,"the native preset menu retains its category prefix");
-    const auto bareTitle=menuName.substr(categorySeparator+3,31);
-    check(wait([&]{return text(kBrowserCurrentIndex)==bareTitle &&
-                          text(kBrowserCurrentCategoriesIndex)==plugin->browserCategoryText(program);}),
-          "MAIN shows the bare preset title and the same category labels as the preset list");
-    const auto originalFirst=text(kPresetCategoryEditorSlots[0]);
-    const auto originalSecond=text(kPresetCategoryEditorSlots[1]);
-    check(!originalFirst.empty() && !originalSecond.empty(),
-          "Settings reads both active category labels");
-    key(Editor::openFirst);
-    check(mode(Editor::first) && wait([&]{return highlighted()==originalFirst &&
-          plugin->getInt(kPresetCategoryEditorCount)>int(Editor::rowCount);}),
-          "the assignment list opens with the current category scrolled into view and highlighted");
-    const auto ready=plugin->visualWorkerTick();
-    check(wait([&]{return plugin->visualWorkerTick()>=ready+2;}),"the open rows have been delivered to the host");
-    plugin->deferHostUpdatesForTest(true);
-    write(kPresetCategoryEditorScroll,0);
-    check(wait([&]{return effect.getParameter(&effect,thumb)==0.f;}),"the scrollbar reaches the last category viewport");
-    const auto atBottom=highlighted();
-    key(Editor::firstRow);key(Editor::firstRow);
-    const auto stale=plugin->visualWorkerTick();
-    check(wait([&]{return plugin->visualWorkerTick()>=stale+2;}) && highlighted()==atBottom &&
-          plugin->getInt(kPresetCategoryEditorMode)==Editor::first,
-          "a tap on a row from the previously delivered viewport cannot assign a newly scrolled row");
-    plugin->deferHostUpdatesForTest(false);
-    write(kPresetCategoryEditorCursor,0);
-    check(wait([&]{return effect.getParameter(&effect,thumb)==1.f && highlighted()=="Uncategorized";}),
-          "turning the wheel to the first category reveals it and synchronizes the scrollbar");
-    key(Editor::openAdd);check(mode(Editor::add),"Add opens the name keyboard from a category slot");
-    key('X');key(Editor::cancel);
-    check(mode(Editor::first) && highlighted()=="Uncategorized","Cancel returns to the same list and position");
-    key(Editor::openAdd);check(mode(Editor::add),"Add can reopen the name keyboard");
-    for(const unsigned char ch:label)key(ch);
-    check(wait([&]{return text(kPresetCategoryEditorDraft)==label;}),"the keyboard's repeated commands produce a live draft");
-    key(Editor::save);
-    check(mode(Editor::first) && wait([&]{return highlighted()==label;}) && text(kPresetCategoryEditorSlots[0])==originalFirst,
-          "Save creates and highlights the category in the originating list without assigning it");
-    check(select(label,false),"the created name accepts a first tap");
-    const auto afterTap=plugin->visualWorkerTick();
-    check(wait([&]{return plugin->visualWorkerTick()>=afterTap+3;}) &&
-          plugin->getInt(kPresetCategoryEditorMode)==Editor::first && text(kPresetCategoryEditorSlots[0])==originalFirst,
-          "the first tap only selects even when the category was pre-highlighted");
-    const auto priorHeaderTags=text(kBrowserCurrentCategoriesIndex);
-    const auto priorHeaderValue=plugin->hostParameterValue(kBrowserCurrentCategoriesIndex);
-    const auto priorHeaderCallbacks=host.parameterCallbacks[size_t(kBrowserCurrentCategoriesIndex)].load();
-    check(select(label,false),"the second tap confirms the highlighted category");
-    check(mode(0) && text(kPresetCategoryEditorSlots[0])==label &&
-          text(kPresetCategoryEditorSlots[1])==originalSecond && plugin->currentProgram()==program,
-          "selecting a category changes only the chosen slot on the original preset");
-    check(wait([&]{
-        const auto tags=plugin->browserCategoryText(program);
-        const float current=plugin->hostParameterValue(kBrowserCurrentCategoriesIndex);
-        return tags!=priorHeaderTags && tags.find(label)!=std::string::npos &&
-            text(kBrowserCurrentCategoriesIndex)==tags && text(kBrowserCurrentIndex)==bareTitle &&
-            current!=priorHeaderValue && host.values[size_t(kBrowserCurrentCategoriesIndex)].load()==current &&
-            host.parameterCallbacks[size_t(kBrowserCurrentCategoriesIndex)].load()>priorHeaderCallbacks;
-    }),"editing category metadata invalidates the cached MAIN tags without renaming or loading the preset");
-    key(Editor::openSecond);check(mode(Editor::second),"category 2 uses the same available list");
-    write(kPresetCategoryEditorCursor,1);
-    check(wait([&]{return highlighted()==label;}),"the wheel highlights the new category alphabetically");
-    write(kPresetCategoryEditorConfirm,1);
-    check(mode(0) && text(kPresetCategoryEditorSlots[1])==label,"either preset category slot can be edited");
-    check(wait([&]{return plugin->browserCategoryText(program).find("A TEST")!=std::string::npos &&
-                          text(kBrowserCurrentCategoriesIndex)==plugin->browserCategoryText(program);}),
-          "the MAIN and browser row tags match after either category is edited");
-    const auto saved=plugin->internalSaveState();
-    const auto& headerID=plugin->param(kBrowserCurrentCategoriesIndex).id;
-    check(std::search(saved.begin(),saved.end(),headerID.begin(),headerID.end())==saved.end(),
-          "the derived MAIN header categories are absent from saved projects");
-
-    const auto browserWrite=[&](int index,float plain) {
-        const int physical=plugin->hostParameter(index);
-        check(physical>=0,"the MAIN category list control is available");
-        effect.setParameter(&effect,physical,plugin->param(index).toNormalised(plain));
-    };
-    browserWrite(kBrowserCategoriesOpenIndex,1);
-    constexpr size_t firstAlphabetical=4;
-    const int row=kBrowserCategoryRows[firstAlphabetical];
-    check(wait([&]{return text(row)==label && host.parameterCallbacks[size_t(row)].load()>0 &&
-                          host.values[size_t(row)].load()==plugin->getNormalised(row);}),
-          "a custom category appears alphabetically with the built-in categories in MAIN");
-    browserWrite(kBrowserCategorySelectIndex,float(firstAlphabetical+1));
-    check(wait([&]{return plugin->getInt(kBrowserCountIndex)==1 &&
-                         host.values[size_t(kBrowserCategoryCheckedRows[firstAlphabetical])].load()==1.f;}),
-          "tapping a custom category filters the browser to its assigned preset and shows its checkmark");
-    browserWrite(kBrowserCategoriesOpenIndex,0);
-    check(plugin->getInt(kBrowserCountIndex)==1,"Done preserves the custom category selection");
-    const int all=kBrowserCategoryRows.front();
-    const float previousAll=plugin->getNormalised(all);
-    browserWrite(kBrowserCategoriesOpenIndex,1);
-    check(wait([&]{return text(all)=="All / Clear" && plugin->getNormalised(all)!=previousAll &&
-                         host.values[size_t(all)].load()==plugin->getNormalised(all);}),
-          "the category list can be reopened with a custom filter active");
-    browserWrite(kBrowserCategorySelectIndex,1);
-    check(wait([&]{
-        if(plugin->getInt(kBrowserCountIndex)!=plugin->presetCount())return false;
-        for(size_t i=0;i<kBrowserCategoryCheckedRows.size();++i)
-            if(host.values[size_t(kBrowserCategoryCheckedRows[i])].load()!=(i==0?1.f:0.f))return false;
-        return true;
-    }),"All / Clear removes the custom filter and marks only the clear row");
-    browserWrite(kBrowserCategoriesOpenIndex,0);
-
-    key(Editor::openManage);check(mode(Editor::manage) && select(label),"manage opens the category protection check");
-    check(status("Category is in use") && mode(3),"an assigned category cannot reach delete confirmation");
-    key(24);key(27);check(mode(0),"a raw Delete command outside confirmation cannot remove a category");
-
-    for(int slot=0;slot<2;++slot) {
-        key(slot+1);
-        check(mode(slot+1) && select("Uncategorized") && mode(0),"clear each slot through the category list");
-    }
-    key(3);check(mode(3) && select(label) && mode(5) && status(label),
-                 "deleting an empty category names the target and requests confirmation");
-    key(27);check(mode(3) && select(label) && mode(5),"Cancel keeps the category available");
-    key(24);check(mode(3),"explicitly confirming deletes the unassigned category");
-    check(wait([&]{return highlighted()!=label;}) && !select(label) && text(kPresetCategoryEditorSlots[0])=="Uncategorized" &&
-          text(kPresetCategoryEditorSlots[1])=="Uncategorized","deletion removes the option and leaves both slots cleared");
-    std::cout<<"PASS: Settings category list, scrollbar, wheel, two-tap and button confirm, name entry, browser filters and protected deletion\n";
+    verify(plugin->currentProgram());
+    const auto dual=std::find_if(library.entries.begin(),library.entries.end(),[](const auto& entry) {
+        return entry.categories[0] && entry.categories[1] && entry.categories[0]!=entry.categories[1];
+    });
+    check(dual!=library.entries.end(),"the factory fixture has a patch with two distinct categories");
+    const int program=int(dual-library.entries.begin());
+    verify(program);
+    // A former Manage Categories command must not open a panel, even in a
+    // host profile that still exposes its numeric slot.
+    const int command=plugin->hostParameter(kPresetCategoryEditorCommand);
+    check(command>=0,"the retired editor keeps its prior host slot");
+    effect.setParameter(&effect,command,plugin->param(kPresetCategoryEditorCommand).toNormalised(3.f));
+    check(effect.getParameter(&effect,command)==0.f &&
+          effect.getParameter(&effect,plugin->hostParameter(kSettingsViewIndex))==0.f,
+          "writes to the retired category editor are inert");
+    verify(program);
+    std::cout<<"PASS: patch-owned category readouts and inert Settings category commands\n";
 }
 
 void testSoftKnobDestinationPicker() {
@@ -8038,8 +7898,9 @@ void testCompactPresetCategories(bool requireUserPreset=false) {
     constexpr size_t visibleRows=7;
     const auto& categoryNames=plugin.param(kBrowserCategoryIndex).choices;
     std::vector<std::string> categoryOrder{"All / Clear","Favorites","User","Uncategorized"};
-    categoryOrder.insert(categoryOrder.end(),categoryNames.begin()+3,categoryNames.end());
-    std::sort(categoryOrder.begin()+4,categoryOrder.end(),[](const auto& left,const auto& right) {
+    for(size_t code=1;code<VirionPresetLibrary::categoryNames.size();++code)
+        if(!library.categories[code+2].empty())categoryOrder.emplace_back(VirionPresetLibrary::categoryNames[code]);
+    std::sort(categoryOrder.begin()+3,categoryOrder.end(),[](const auto& left,const auto& right) {
         return std::lexicographical_compare(left.begin(),left.end(),right.begin(),right.end(),
             [](char a,char b) {
                 const auto lowercase=[](char ch) {return ch>='A' && ch<='Z'?ch-'A'+'a':int(ch);};
@@ -8070,8 +7931,13 @@ void testCompactPresetCategories(bool requireUserPreset=false) {
         return std::string(label);
     };
     const auto categoryViewportMatches=[&](size_t top) {
-        for(size_t row=0;row<kBrowserCategoryRows.size();++row)
-            if(showCategory(row)!=categoryOrder[top+row])return false;
+        for(size_t row=0;row<kBrowserCategoryRows.size();++row) {
+            const auto label=showCategory(row);
+            if(label!=categoryOrder[top+row])return false;
+            // The skin shows the divider for the upper row-value band only.
+            const float value=categoryValue(kBrowserCategoryRows[row]);
+            if(label=="User"?value<.75f:value>=.25f)return false;
+        }
         return true;
     };
     const auto focusedCategory=[&] {
@@ -8317,6 +8183,8 @@ void testCompactPresetCategories(bool requireUserPreset=false) {
     check(wait([&]{return categoryViewportMatches(categoryBottom);}) &&
           effect->getParameter(effect,categoryScrollbar)==0.f,
           "dragging the category scrollbar reaches the final alphabetical rows");
+    effect->setParameter(effect,categoryScrollbar,1.f-1.f/float(categoryBottom));
+    check(wait([&]{return categoryViewportMatches(1);}),"the divider follows User when the list scrolls one row");
     effect->setParameter(effect,categoryScrollbar,1.f);
     check(wait([&]{return categoryViewportMatches(0);}),"dragging the category scrollbar back reaches the special rows");
     tapCategory("User");
@@ -8508,8 +8376,9 @@ void testCompactPresetCategories(bool requireUserPreset=false) {
             check(transientAbsent(index),"category list readbacks and taps are transient");
 
     restore(1,preset);
+    const auto reopenedTick=plugin.visualWorkerTick();
     write(kUIBrowserOpenIndex,1);
-    check(wait([&]{return uint32_t(plugin.getInt(kBrowserCategoriesIndex))==mask &&
+    check(wait([&]{return plugin.visualWorkerTick()>=reopenedTick+3 &&
                           selectionMatches(mask) && plugin.get(kBrowserScrollIndex)==1.f && viewMatches(combined,last);}),
           "recalling a preset preserves the project's multi-category filter and scroll position");
     write(kBrowserCategoriesOpenIndex,1);
@@ -9230,11 +9099,10 @@ void testSettingsView() {
     };
     const auto rename=[&](int key){write(kSoftKnobNameCommandIndex,key);};
     const auto destinations=[&](int key){write(kSoftDestinationPickerCommand,key);};
-    const auto categories=[&](int key){write(kPresetCategoryEditorCommand,key);};
 
     staleReadouts();
     rename(1);destinations(2);destinations(4);
-    categories(VirionPresetCategoryEditor::openManage);categories(VirionPresetCategoryEditor::openAdd);
+    write(kPresetCategoryEditorCommand,3);
     const auto coldTick=plugin.visualWorkerTick();
     check(wait([&]{return plugin.visualWorkerTick()>=coldTick+3;}) &&
           effect->getParameter(effect,view)==0.f,
@@ -9271,10 +9139,8 @@ void testSettingsView() {
     destinations(4);expectView(3,"tapping search opens only the destination keyboard");
     destinations(13);expectView(2,"Done returns to the destination results");
     destinations(5);expectView(0,"closing the destination list restores the Settings controls");
-    categories(VirionPresetCategoryEditor::openManage);expectView(6,"the category manager displays its list");
-    categories(VirionPresetCategoryEditor::openAdd);expectView(7,"adding a category opens only its name keyboard");
-    categories(VirionPresetCategoryEditor::cancel);expectView(6,"canceling the name returns to the category list");
-    categories(VirionPresetCategoryEditor::cancel);expectView(0,"closing categories restores the Settings controls");
+    write(kPresetCategoryEditorCommand,3);
+    expectView(0,"the retired category manager command leaves Settings visible");
 
     destinations(3);expectView(2,"prepare the open-list reset case");
     plugin.reset();expectView(0,"reset closes the Settings editor");
@@ -9291,8 +9157,8 @@ void testSettingsView() {
     };
     staleRecord(kSoftKnobNameCommandIndex,3);staleRecord(kSoftKnobNameDraftIndex,1048575);
     staleRecord(kSoftDestinationPickerCommand,2);staleRecord(kSoftDestinationPickerMode,2);
-    staleRecord(kPresetCategoryEditorCommand,VirionPresetCategoryEditor::openManage);
-    staleRecord(kPresetCategoryEditorMode,VirionPresetCategoryEditor::add);staleRecord(kSettingsViewIndex,7);
+    staleRecord(kPresetCategoryEditorCommand,3);
+    staleRecord(kPresetCategoryEditorMode,4);staleRecord(kSettingsViewIndex,7);
     rename(3);expectView(1,"prepare the open-keyboard project recall case");
     check(effect->dispatcher(effect,effSetChunk,0,VstIntPtr(saved.size()),saved.data(),0)==1,
           "the MPC restores a legacy project with stale Settings fields");
@@ -9666,7 +9532,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--native-parameter-alias-test"){testNativeParameterAliases();return 0;}
     if(argc==2 && std::string(argv[1])=="--soft-knob-settings-test"){testSoftKnobSettings();return 0;}
     if(argc==2 && std::string(argv[1])=="--soft-destination-picker-test"){testSoftKnobDestinationPicker();return 0;}
-    if(argc==2 && std::string(argv[1])=="--preset-category-editor-test"){testPresetCategoryEditor();return 0;}
+    if(argc==2 && std::string(argv[1])=="--patch-category-readouts-test"){testPatchCategoryReadouts();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-soft-knob-test"){testNativeSoftKnobs();return 0;}
     if(argc==2 && std::string(argv[1])=="--shared-knob-test"){testSharedKnobs();return 0;}
     if(argc==2 && std::string(argv[1])=="--filter-balance-display-test"){testFilterBalanceDisplay();return 0;}

@@ -83,9 +83,12 @@ A filled star marks a favorite. Choose **Favorites** in **CATEGORIES** to see
 those sounds. Other selected categories and the search still apply. Virion
 saves favorites on the installation drive.
 
-In **SETTINGS**, tap **CATEGORY 1** or **CATEGORY 2** to change the active
-preset's tags. Use **MANAGE CATEGORIES** to add a category or delete an unused
-one. Deleting a category requires confirmation.
+**SETTINGS** shows the two category tags stored in the current patch. The
+**CATEGORIES** picker lists the tags found in the loaded library. Each tag is
+one of the TI2's built-in categories. To change a tag for use on a TI2, update
+the patch in Virus Control or on the hardware, save it as Virus SysEx, and
+replace the file in `Virion/Patches/`. Reopen Virion to rescan the library.
+Presets without tags appear under **Uncategorized**.
 
 Put personal `.virion`, `.syx`, `.sysex`, `.mid`, or `.midi` files in
 `Virion/Patches/` at the root of a mounted MPC drive. Virion also checks

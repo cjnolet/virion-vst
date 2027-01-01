@@ -37,7 +37,6 @@
 #include <utility>
 #include "PresetLibrary.hpp"
 #include "PresetFavorites.hpp"
-#include "PresetCategoryEditor.hpp"
 #include "PresetSearch.hpp"
 #include "../../../include/virion/ti2_phaser_resource.hpp"
 #include "TISoftControls.hpp"
@@ -63,7 +62,6 @@ public:
         for(auto& segment:eqPaths_)segment.store(0,std::memory_order_relaxed);
         for(auto& pending:pendingHostUpdates_)pending.store(false);
         for(auto& pending:pendingFavoriteToggles_)pending.store(0,std::memory_order_relaxed);
-        for(auto& delivered:categoryEditorDeliveredRows_)delivered.store(0,std::memory_order_relaxed);
         clearSoftControllerGestures();
         for(auto& selected:pendingWavetableSelection_)selected.store(false);
         for(auto& requested:pendingOscillatorType_)requested.store(-1);
@@ -99,11 +97,10 @@ public:
         compactPrograms_.shrink_to_fit();programOverrides_.shrink_to_fit();
         presetSearch_.prepare(presetLibrary_);
         presetFavorites_=VirionPresetFavorites::open(mpc::pluginFolder());
-        presetCategories_=VirionPresetCategories::open(mpc::pluginFolder());
+        prepareBrowserCategoryPicker();
         setProgram(presetProgramAtHostSlot(0));
         reset();
         updatePresetFavorites();
-        updatePresetCategories();
         syncSharedKnobs(false);
         visualThread_=std::thread([this]{visualWorker();});
     }
@@ -227,7 +224,7 @@ public:
                   int(kEnvelopeFadeBindings.size()));
     bool handleNativeGraphParameter(int index,float normal) {
         if(softNameWordSlot(index)>=0 || softNameEditorSlot(index)>=0)return true;
-        if(index==kSoftKnobNameDraftIndex || categoryEditorReadout(index))return true;
+        if(index==kSoftKnobNameDraftIndex || retiredCategoryEditorParameter(index))return true;
         if(index==kBrowserCurrentCategoriesIndex || browserCategoryRow(index)>=0 || browserCategoryPickerReadout(index))return true;
         if(runtimeSettingsReadout(index))return true;
         if(isEQResponse(index) || isEQPath(index) || envelopeFadeSlot(index)>=0)return true;
@@ -377,29 +374,9 @@ public:
 #endif
             return;
         }
-        if(categoryEditorParameter(index)) {
-            const bool command=index==kPresetCategoryEditorCommand;
-            const bool confirm=index==kPresetCategoryEditorConfirm;
-            const bool cursor=index==kPresetCategoryEditorCursor,scroll=index==kPresetCategoryEditorScroll;
-            const auto previous=visualObserved_[size_t(index)].load(std::memory_order_acquire);
-            values_[size_t(index)]->store(command || confirm?0.f:previous,std::memory_order_relaxed);
-            if(nativeTabs_ && std::isfinite(plain) &&
-               hostReady_.load(std::memory_order_acquire) && !hostProxyEcho(index) &&
-               !choiceRestoreInProgress()) {
-                const auto mode=presetCategoryEditor_.mode();
-                const bool listOpen=mode>=VirionPresetCategoryEditor::first && mode<=VirionPresetCategoryEditor::manage;
-                int key=0;
-                if(command && plain>0)key=int(std::lround(plain));
-                else if(listOpen && confirm && plain>=.5f)key=VirionPresetCategoryEditor::confirmSelection;
-                else if(listOpen && (cursor || scroll) && param(index).toNormalised(plain)!=previous)
-                    key=cursor?VirionPresetCategoryEditor::moveCursor:VirionPresetCategoryEditor::scrollTo;
-                const int row=key-VirionPresetCategoryEditor::firstRow;
-                const bool hostRow=row>=0 && size_t(row)<kPresetCategoryEditorRows.size() && host_ && effect_ &&
-                    hostParameter(kPresetCategoryEditorRows[size_t(row)])>=0;
-                const auto generation=hostRow?categoryEditorDeliveredRows_[size_t(row)].load(std::memory_order_acquire):
-                    presetCategoryEditor_.rowGeneration();
-                if(key && presetCategoryEditor_.post(key,currentProgram(),plain,generation))queueHostUpdate(index);
-            }
+        if(retiredCategoryEditorParameter(index)) {
+            // These handles keep their host positions but cannot edit patch metadata.
+            values_[size_t(index)]->store(0.f,std::memory_order_relaxed);
 #ifdef VIRION_ADAPTER_TEST
             if(parameterObserver_)parameterObserver_(index);
 #endif
@@ -1616,8 +1593,10 @@ public:
             return param(index).toNormalised(float(softNameDraftRevision_.load(std::memory_order_acquire)));
         if(index==kSettingsViewIndex)
             return param(index).toNormalised(float(settingsView()));
+        if(const int slot=presetCategorySlot(index);slot>=0)
+            return float(currentPresetCategory(size_t(slot)))/32.f;
         // The native vertical scrollbar draws its maximum at the top.
-        if(index==kBrowserScrollIndex || index==kBrowserCategoryScrollIndex || index==kPresetCategoryEditorScroll)
+        if(index==kBrowserScrollIndex || index==kBrowserCategoryScrollIndex)
             return 1.f-getNormalised(index);
         if(index==kSoftDestinationPickerScroll && !matrixSearchActive() &&
            getInt(kSoftDestinationPickerMode)==VirionSoftDestinationPicker::closed)return 1.f;
@@ -1626,8 +1605,7 @@ public:
             const int preset=current?kBrowserCurrentIndex:kBrowserRows[size_t(row)];
             const auto normal=getNormalised(preset);
             const int program=current?currentProgram():int(param(preset).toPlain(normal))-1;
-            const auto token=categoryBrowserToken_.load(std::memory_order_acquire);
-            const float refresh=std::fmod(normal+token,1.f);
+            const float refresh=std::fmod(normal,1.f);
             const bool user=isUserPreset(program);
             if(current)return (user?.75f:0.f)+.25f*refresh;
             const bool favorite=program>=0 &&
@@ -1954,7 +1932,7 @@ public:
         return program>=0 && program<presetCount() && presetLibrary_.entries[size_t(program)].user;
     }
     std::string browserCategoryText(int program) const {
-        return program>=0 && program<presetCount()?presetCategoryEditor_.categoryText(presetLibrary_.entries[size_t(program)]):"";
+        return program>=0 && program<presetCount()?VirionPresetLibrary::categoryText(presetLibrary_.entries[size_t(program)]):"";
     }
 #ifdef VIRION_ADAPTER_TEST
     std::vector<bool> previewPresetFavorites() const {
@@ -2136,9 +2114,8 @@ public:
                 publishParameter(index,initial);
             }
             closeBrowserSubpanels();
-            categoryFilterEditedWhileClosed_.store(false,std::memory_order_release);
-            presetCategoryEditor_.clearFilter();
-            storeBrowserValue(kBrowserCategoriesIndex,get(kBrowserCategoriesIndex));
+            preserveBrowserFilterOnOpen_.store(false,std::memory_order_release);
+            storeBrowserValue(kBrowserCategoriesIndex,float(uint32_t(getInt(kBrowserCategoriesIndex))&categoryBuiltinMask_));
             storeBrowserValue(kBrowserFavoritesFilterIndex,get(kBrowserFavoritesFilterIndex));
             queueHostUpdate(kBrowserCategoriesIndex);
             queueHostUpdate(kBrowserFavoritesFilterIndex);
@@ -2157,6 +2134,9 @@ public:
             committedProgram_.store(std::clamp(getInt(kBrowserCurrentIndex),0,presetCount()-1),std::memory_order_release);
             if(nativeTabs_)publishParameter(kUIBrowserOpenIndex,0);
             resetBrowserNavigation();
+            // A preset recall leaves the project's browsing filters intact,
+            // including when the recalled preset falls outside those filters.
+            if(!project)preserveBrowserFilterOnOpen_.store(true,std::memory_order_release);
             if(getBool(kUIBrowserOpenIndex))requestBrowserView();
         }
         if(!restored) {
@@ -2319,9 +2299,8 @@ public:
             out=token?virion::virusSoftKnobDestinationLabel((token-1)%128):"";
             return true;
         }
-        if(index>=kPresetCategoryEditorDraft && index<=kPresetCategoryEditorRows.back()) {
-            const std::lock_guard<std::mutex> lock(categoryEditorLabelsMutex_);
-            out=categoryEditorLabels_[size_t(index-kPresetCategoryEditorDraft)];
+        if(const int slot=presetCategorySlot(index);slot>=0) {
+            out=VirionPresetLibrary::categoryNames[currentPresetCategory(size_t(slot))];
             return true;
         }
         if(const int slot=softNameEditorSlot(index);slot>=0) {formatSoftKnobCaption(slot,out);return true;}
@@ -2537,16 +2516,6 @@ public:
             const auto mask=uint32_t(getInt(kBrowserCategoriesIndex));unsigned count=0;out.clear();
             for(unsigned category=1;category<=24;++category)if(mask&(1u<<(category-1))) {
                 ++count;if(!out.empty())out+=" + ";out+=param(kBrowserCategoryIndex).choices[category];
-            }
-            if(const auto custom=presetCategoryEditor_.customFilter()) {
-                const auto names=presetCategoryEditor_.filterNames(custom);
-                if(!names.empty()) {
-                    count+=names.size();
-                    for(const auto& name:names) {
-                        if(!out.empty())out+=" + ";
-                        out+=name;
-                    }
-                }
             }
             if(!count)out="All categories";
             else if(index==kBrowserCategoriesIndex && count>1)out=std::to_string(count)+" selected";
@@ -3160,16 +3129,10 @@ private:
         }
     }
     enum SettingsView {
-        settingsControls, settingsRename, settingsDestinations, settingsDestinationSearch,
-        settingsCategoryOffset=settingsDestinationSearch,
-        settingsCategoryDelete=settingsCategoryOffset+VirionPresetCategoryEditor::confirm
+        settingsControls, settingsRename, settingsDestinations, settingsDestinationSearch
     };
     int settingsView() const {
         if(choiceRestoreInProgress())return settingsControls;
-        const int category=int(param(kPresetCategoryEditorMode).toPlain(
-            visualObserved_[kPresetCategoryEditorMode].load(std::memory_order_acquire)));
-        if(category>=VirionPresetCategoryEditor::first && category<=VirionPresetCategoryEditor::confirm)
-            return settingsCategoryOffset+category;
         const int destination=int(param(kSoftDestinationPickerMode).toPlain(
             visualObserved_[kSoftDestinationPickerMode].load(std::memory_order_acquire)));
         if(destination==VirionSoftDestinationPicker::search)return settingsDestinationSearch;
@@ -3179,8 +3142,6 @@ private:
     void closeSettingsEditors() {
         closeSoftKnobNameDraft();
         closeSoftDestinationPicker();
-        presetCategoryEditor_.close();
-        writeBrowserValue(kPresetCategoryEditorMode,VirionPresetCategoryEditor::closed);
     }
     void closeSoftDestinationPicker() {
         if(getInt(kSoftDestinationPickerMode)==VirionSoftDestinationPicker::closed)return;
@@ -3233,7 +3194,6 @@ private:
                 closeSharedChoice();
                 closeBrowserCategoryPicker();
                 if(getBool(kUIBrowserOpenIndex))publishParameter(kUIBrowserOpenIndex,0);
-                if(presetCategoryEditor_.mode()==VirionPresetCategoryEditor::filter)presetCategoryEditor_.close();
                 closeSoftKnobNameDraft();
                 for(auto& delivered:softDestinationRowsDelivered_)delivered.store(0,std::memory_order_release);
                 const auto slot=size_t(key-1);
@@ -3280,9 +3240,6 @@ private:
         values_[size_t(kSoftKnobNameCommandIndex)]->store(0,std::memory_order_relaxed);
         if(!nativeTabs_ || !hostReady_.load(std::memory_order_acquire) || !std::isfinite(plain) ||
            plain<=0 || hostProxyEcho(kSoftKnobNameCommandIndex) || choiceRestoreInProgress())return;
-        const auto categoryMode=presetCategoryEditor_.mode();
-        if(categoryMode!=VirionPresetCategoryEditor::closed && categoryMode!=VirionPresetCategoryEditor::filter)return;
-        if(categoryMode==VirionPresetCategoryEditor::filter && plain<=3)presetCategoryEditor_.close();
         queueHostUpdate(kSoftKnobNameCommandIndex);
         if(choiceRestoreInProgress() || choiceCommandGate_.test_and_set(std::memory_order_acquire))return;
         if(!choiceRestoreInProgress())applySoftKnobNameKey(int(std::lround(plain)));
@@ -4552,16 +4509,10 @@ private:
                     hostUpdateCursor_=index;
                     break;
                 }
-                const auto view=index==kSettingsViewIndex?settingsView():settingsControls;
-                int viewText=-1;
-                if(view==settingsRename)viewText=kSoftKnobNameDraftIndex;
-                else if(view==settingsCategoryDelete ||
-                        (index==kPresetCategoryEditorMode && getInt(index)==VirionPresetCategoryEditor::confirm))
-                    viewText=kPresetCategoryEditorStatus;
-                if(viewText>=0) {
-                    // Deliver the draft or deletion target before showing its dialog.
-                    const int textHost=hostParameter(viewText);
-                    auto& pending=pendingHostUpdates_[size_t(viewText)];
+                if(index==kSettingsViewIndex && settingsView()==settingsRename) {
+                    // Deliver the draft before showing the rename keyboard.
+                    const int textHost=hostParameter(kSoftKnobNameDraftIndex);
+                    auto& pending=pendingHostUpdates_[kSoftKnobNameDraftIndex];
                     if(textHost>=0 && pending.load(std::memory_order_acquire)) {
                         if(sent+1==budget) {
                             pendingHostUpdates_[size_t(index)].store(true,std::memory_order_release);
@@ -4569,7 +4520,7 @@ private:
                             break;
                         }
                         if(pending.exchange(false,std::memory_order_acq_rel)) {
-                            host_(effect_,audioMasterAutomate,textHost,0,nullptr,hostParameterValue(viewText));
+                            host_(effect_,audioMasterAutomate,textHost,0,nullptr,hostParameterValue(kSoftKnobNameDraftIndex));
                             ++sent;
                         }
                     }
@@ -4583,7 +4534,6 @@ private:
                     index==kBrowserCurrentIndex || index==kBrowserCursorIndex || index==kBrowserScrollIndex || softDestinationPickerParameter(index) ||
                     index==kBrowserCategoryCursorIndex || index==kBrowserCategoryScrollIndex ||
                     index==kBrowserCategoryConfirmIndex || index==kBrowserCategorySelectIndex || index==kBrowserCategoriesOpenIndex ||
-                    categoryEditorParameter(index) ||
                     isMirroredTIControl(index) ||
                     virion_ti_matrix::addresses[size_t(index)].field!=virion_ti_matrix::Field::none ||
                     std::find(kUIQLinkParameters.begin(),kUIQLinkParameters.end(),index)!=kUIQLinkParameters.end();
@@ -4599,9 +4549,6 @@ private:
                 if(index>=kSharedChoiceRows.front() && index<kSharedChoiceRows.front()+VirionMatrixChoiceSearch::visibleRows)
                     matrixSearchRowsDelivered_[size_t(index-kSharedChoiceRows.front())].store(
                         unsigned(param(index).toPlain(delivered)),std::memory_order_release);
-                if(index>=kPresetCategoryEditorRows.front() && index<=kPresetCategoryEditorRows.back())
-                    categoryEditorDeliveredRows_[size_t(index-kPresetCategoryEditorRows.front())].store(
-                        categoryEditorPublishedGeneration_,std::memory_order_release);
                 host_(effect_,audioMasterAutomate,hostParameter(index),0,nullptr,delivered);++sent;
                 if(softSlot>=0) {
                     auto& dial=softDialPublication_[size_t(softSlot)];
@@ -4656,8 +4603,7 @@ private:
     }
     bool browserNavigationActive() const {
         return getBool(kUIBrowserOpenIndex) && !getBool(kBrowserSearchOpenIndex) &&
-            !getBool(kBrowserCategoriesOpenIndex) &&
-            presetCategoryEditor_.mode()!=VirionPresetCategoryEditor::filter;
+            !getBool(kBrowserCategoriesOpenIndex);
     }
     void updateBrowserSelectionRow() {
         const int program=browserSelectedProgram_.load(std::memory_order_acquire);
@@ -4668,6 +4614,7 @@ private:
         writeBrowserValue(kBrowserSelectionRowIndex,float(highlight));
     }
     void writeBrowserCategories(uint32_t mask,bool favoritesSelected) {
+        mask&=categoryBuiltinMask_;
         int single=0;
         if(mask && !(mask&(mask-1)))
             for(int i=1;i<=24;++i)if(mask==(1u<<(i-1)))single=i;
@@ -4691,7 +4638,9 @@ private:
     };
     static constexpr size_t browserCategoryListRows=kBrowserCategoryRows.size();
     static constexpr unsigned browserCategoryTokenStride=64;
-    static constexpr unsigned browserCategoryMaxItem=VirionPresetCategories::maxCode+categoryUncategorized;
+    // The upper quarter of the row value marks the User divider for the skin.
+    static constexpr unsigned browserCategoryDisplayVersions=4096;
+    static constexpr unsigned browserCategoryMaxItem=VirionPresetLibrary::categoryNames.size()-1+categoryUncategorized;
     static_assert(browserCategoryMaxItem<browserCategoryTokenStride);
     static_assert([] {
         if(kBrowserCategoryCheckedRows.size()!=browserCategoryListRows)return false;
@@ -4712,8 +4661,7 @@ private:
             (index>=kLegacyBrowserCategorySelected.front() && index<=kLegacyBrowserCategorySelected.back());
     }
     bool browserCategoryPickerActive()const {
-        return getBool(kBrowserCategoriesOpenIndex) && !getBool(kBrowserSearchOpenIndex) &&
-            presetCategoryEditor_.mode()==VirionPresetCategoryEditor::closed;
+        return getBool(kBrowserCategoriesOpenIndex) && !getBool(kBrowserSearchOpenIndex);
     }
     void closeBrowserCategoryPicker() {
         if(getBool(kBrowserCategoriesOpenIndex)) {
@@ -4728,37 +4676,31 @@ private:
             case categoryFavorites:return "Favorites";
             case categoryUser:return "User";
             case categoryUncategorized:return "Uncategorized";
-            default:return presetCategoryEditor_.categoryName(item-categoryUncategorized);
+            default:return item<=browserCategoryMaxItem?VirionPresetLibrary::categoryNames[item-categoryUncategorized]:"";
         }
     }
     static uint32_t browserCategoryBit(unsigned item) {
-        // User and Uncategorized are the low two bits. Original catalogue
-        // codes follow them, while custom categories have a separate mask.
+        // User and Uncategorized are the low two bits, followed by the TI category codes.
         return 1u<<(item-categoryUser);
     }
     bool browserCategoryChecked(unsigned item)const {
         const auto mask=uint32_t(getInt(kBrowserCategoriesIndex));
         const bool favorites=getBool(kBrowserFavoritesFilterIndex);
-        if(item==categoryClear)return !mask && !favorites && !presetCategoryEditor_.customFilter();
+        if(item==categoryClear)return !mask && !favorites;
         if(item==categoryFavorites)return favorites;
-        if(item>=VirionPresetCategories::firstCustom+categoryUncategorized)
-            return (presetCategoryEditor_.customFilter()&(1u<<(item-categoryUncategorized-VirionPresetCategories::firstCustom)))!=0;
-        return item && (mask&browserCategoryBit(item));
+        return item>=categoryUser && item<=browserCategoryMaxItem && (mask&browserCategoryBit(item));
     }
     void toggleBrowserCategory(unsigned item) {
         if(!item)return;
         if(!getBool(kUIBrowserOpenIndex))
-            categoryFilterEditedWhileClosed_.store(true,std::memory_order_release);
+            preserveBrowserFilterOnOpen_.store(true,std::memory_order_release);
         const auto mask=uint32_t(getInt(kBrowserCategoriesIndex));
         const bool favorites=getBool(kBrowserFavoritesFilterIndex);
         if(item==categoryClear) {
-            presetCategoryEditor_.clearFilter();
             setBrowserCategories(0,false);
         } else if(item==categoryFavorites) {
             setBrowserCategories(mask,!favorites);
-        } else if(item>=VirionPresetCategories::firstCustom+categoryUncategorized) {
-            presetCategoryEditor_.toggleFilter(item-categoryUncategorized);
-        } else if(categoryBuiltinMask_.load(std::memory_order_acquire)&browserCategoryBit(item)) {
+        } else if(categoryBuiltinMask_&browserCategoryBit(item)) {
             setBrowserCategories(mask^browserCategoryBit(item),favorites);
         }
     }
@@ -4784,7 +4726,7 @@ private:
             // The persistent Categories field can be opened with Enter.
             // That action never toggles a row or takes over another editor.
             if(confirm && plain>=1.f && !getBool(kBrowserCategoriesOpenIndex) &&
-               !getBool(kBrowserSearchOpenIndex) && presetCategoryEditor_.mode()==VirionPresetCategoryEditor::closed)
+               !getBool(kBrowserSearchOpenIndex))
                 publishParameter(kBrowserCategoriesOpenIndex,1);
             return true;
         }
@@ -4807,16 +4749,22 @@ private:
         }
         return true;
     }
-    void rebuildBrowserCategoryPicker(const VirionPresetCategories::Snapshot& metadata) {
-        browserCategoryItems_={categoryClear,categoryFavorites,categoryUser,categoryUncategorized};
-        browserCategoryCount_=categoryUncategorized;
-        for(unsigned code=1;code<=VirionPresetCategories::maxCode;++code)
-            if(!metadata.names[code].empty())browserCategoryItems_[browserCategoryCount_++]=code+categoryUncategorized;
+    void prepareBrowserCategoryPicker() {
+        constexpr std::array special{categoryClear,categoryFavorites,categoryUser};
+        std::copy(special.begin(),special.end(),browserCategoryItems_.begin());
+        browserCategoryCount_=special.size();
+        browserCategoryItems_[browserCategoryCount_++]=categoryUncategorized;
+        for(unsigned code=1;code<VirionPresetLibrary::categoryNames.size();++code) {
+            if(presetLibrary_.categories[code+2].empty())continue;
+            const auto item=code+categoryUncategorized;
+            categoryBuiltinMask_|=browserCategoryBit(item);
+            browserCategoryItems_[browserCategoryCount_++]=item;
+        }
         const auto fold=[](unsigned char c){return c>='A' && c<='Z'?c+('a'-'A'):c;};
-        std::sort(browserCategoryItems_.begin()+categoryUncategorized,browserCategoryItems_.begin()+browserCategoryCount_,
+        std::sort(browserCategoryItems_.begin()+special.size(),browserCategoryItems_.begin()+browserCategoryCount_,
             [&](unsigned a,unsigned b) {
-                const auto& left=metadata.names[a-categoryUncategorized];
-                const auto& right=metadata.names[b-categoryUncategorized];
+                const std::string_view left=VirionPresetLibrary::categoryNames[a-categoryUncategorized];
+                const std::string_view right=VirionPresetLibrary::categoryNames[b-categoryUncategorized];
                 return std::lexicographical_compare(left.begin(),left.end(),right.begin(),right.end(),
                     [&](unsigned char x,unsigned char y){return fold(x)<fold(y);});
             });
@@ -4824,25 +4772,18 @@ private:
     unsigned browserCategoryPickerToken(unsigned item)const {
         // Keep the category ID in the low bits and space out numerical
         // changes so the MPC refreshes cached labels during small scrolls.
-        const unsigned displayVersion=(browserCategoryLabelVersion_*1013+item*257)%16384;
-        return item?browserCategoryTokenStride*displayVersion+item:0;
+        const unsigned displayVersion=(browserCategoryLabelVersion_*1013+item*257)%browserCategoryDisplayVersions;
+        const unsigned dividerBand=item==categoryUser?3*browserCategoryDisplayVersions:0;
+        return item?browserCategoryTokenStride*(dividerBand+displayVersion)+item:0;
     }
     void updateBrowserCategoryPicker() {
         if(choiceRestoreInProgress())return;
         const bool active=browserCategoryPickerActive();
         const auto epoch=browserCategoryPickerEpoch_.load(std::memory_order_acquire);
-        const auto& metadata=presetCategoryEditor_.metadata();
-        if(active) {
-            if(metadata.revision!=browserCategoryPickerRevision_) {
-                rebuildBrowserCategoryPicker(metadata);
-                browserCategoryPickerRevision_=metadata.revision;
-                browserCategoryLabelVersion_=(browserCategoryLabelVersion_+1)%16384;
-            }
-            if(browserCategoryPickerSession_!=epoch) {
-                browserCategoryPickerSession_=epoch;
-                browserCategoryTop_=browserCategoryFocus_=0;
-                browserCategoryLabelVersion_=(browserCategoryLabelVersion_+1)%16384;
-            }
+        if(active && browserCategoryPickerSession_!=epoch) {
+            browserCategoryPickerSession_=epoch;
+            browserCategoryTop_=browserCategoryFocus_=0;
+            browserCategoryLabelVersion_=(browserCategoryLabelVersion_+1)%browserCategoryDisplayVersions;
         }
         const size_t lastTop=browserCategoryCount_>browserCategoryListRows?browserCategoryCount_-browserCategoryListRows:0;
         if(active) {
@@ -4894,68 +4835,7 @@ private:
         writeBrowserValue(kBrowserCategoryScrollIndex,lastTop?float(browserCategoryTop_)/float(lastTop):0.f);
     }
     float browserCategorySummaryValue() const {
-        const auto custom=presetCategoryEditor_.customFilter();
-        const auto builtin=uint32_t(getInt(kBrowserCategoriesIndex));
-        return custom?float(((builtin+custom*1013904223u)&0xffffffu)|1u):float(builtin);
-    }
-    void updatePresetCategories() {
-        VirionPresetCategoryEditor::Display display;
-        if(presetCategoryEditor_.poll(*presetCategories_,presetLibrary_,currentProgram(),display)) {
-            if(display.mode!=VirionPresetCategoryEditor::closed && display.mode!=VirionPresetCategoryEditor::filter)
-                closeSoftKnobNameDraft();
-            std::array<std::string,11> labels;
-            labels[0]=std::move(display.draft);labels[1]=std::move(display.status);
-            for(size_t slot=0;slot<display.slots.size();++slot)labels[2+slot]=std::move(display.slots[slot]);
-            for(size_t row=0;row<display.rows.size();++row)labels[4+row]=std::move(display.rows[row]);
-            {
-                const std::lock_guard<std::mutex> lock(categoryEditorLabelsMutex_);
-                for(size_t i=0;i<labels.size();++i)if(labels[i]!=categoryEditorLabels_[i]) {
-                    categoryEditorLabels_[i].swap(labels[i]);
-                    categoryLabelRevision_=(categoryLabelRevision_+648055u)%1048575u;
-                    writeBrowserValue(kPresetCategoryEditorDraft+int(i),
-                        categoryEditorLabels_[i].empty()?0.f:float(categoryLabelRevision_+1));
-                }
-            }
-            if(display.generation!=categoryEditorPublishedGeneration_) {
-                categoryEditorPublishedGeneration_=display.generation;
-                for(const int row:kPresetCategoryEditorRows)queueHostUpdate(row);
-            }
-            writeBrowserValue(kPresetCategoryEditorCursor,float(display.cursor));
-            writeBrowserValue(kPresetCategoryEditorScroll,display.scroll);
-            writeBrowserValue(kPresetCategoryEditorCount,float(display.count));
-            writeBrowserValue(kPresetCategoryEditorSelectionRow,float(display.selectionRow));
-            writeBrowserValue(kPresetCategoryEditorMode,float(display.mode));
-        }
-        const auto& metadata=presetCategoryEditor_.metadata();
-        if(metadata.revision!=publishedCategoryRevision_) {
-            const bool initial=publishedCategoryRevision_==~uint64_t(0);
-            publishedCategoryRevision_=metadata.revision;
-            // Normalize filters after category removal without changing the
-            // host's original native program ordering or existing mask bits.
-            uint32_t available=3u; // User and Uncategorized remain special filters.
-            for(unsigned code=1;code<VirionPresetCategories::firstCustom;++code)
-                if(!metadata.names[code].empty())available|=1u<<(code+1);
-            categoryBuiltinMask_.store(available,std::memory_order_release);
-            const uint32_t mask=uint32_t(getInt(kBrowserCategoriesIndex));
-            if(mask&~available)setBrowserCategories(mask&available,getBool(kBrowserFavoritesFilterIndex));
-            presetSearch_.replaceCategories(presetLibrary_,[&](const auto& entry) {
-                return metadata.effective(entry.favoriteKey,entry.categories);
-            });
-            if(!initial || metadata.revision) {
-                const auto next=std::fmod(categoryBrowserToken_.load()+.618034f,1.f);
-                categoryBrowserToken_.store(next,std::memory_order_release);
-                queueHostUpdate(kBrowserCurrentCategoriesIndex);
-                for(const int index:kBrowserRowCategories)queueHostUpdate(index);
-                requestBrowserView();
-            }
-        }
-        const auto custom=presetCategoryEditor_.customFilter();
-        if(custom!=publishedCustomCategoryMask_) {
-            publishedCustomCategoryMask_=custom;
-            writeBrowserValue(kBrowserCategorySummaryIndex,browserCategorySummaryValue());
-            writeBrowserValue(kBrowserScrollIndex,0);
-            requestBrowserView();
-        }
+        return float(getInt(kBrowserCategoriesIndex));
     }
     void requestFavoriteToggle() noexcept {
         const int program=currentProgram();
@@ -5075,10 +4955,8 @@ private:
                 const bool favoritesSelected=getBool(kBrowserFavoritesFilterIndex);
                 if(command==VirionPresetSearch::favoritesCategoryCommand)
                     setBrowserCategories(mask,!favoritesSelected);
-                else if(command==1) {
-                    presetCategoryEditor_.clearFilter();
-                    setBrowserCategories(0,false);
-                } else if(command>=2 && command<=25 && (categoryBuiltinMask_.load()&(1u<<(command-2))))
+                else if(command==1)setBrowserCategories(0,false);
+                else if(command>=2 && command<=25 && (categoryBuiltinMask_&(1u<<(command-2))))
                     setBrowserCategories(mask^(1u<<(command-2)),favoritesSelected);
             }
             queueHostUpdate(index);
@@ -5237,7 +5115,7 @@ private:
         const float scroll=get(kBrowserScrollIndex);
         const auto updateView=[&](bool reset) {
             return presetSearch_.update(uint32_t(getInt(kBrowserCategoriesIndex)),scroll,true,reset,
-                                        getBool(kBrowserFavoritesFilterIndex),presetCategoryEditor_.customFilter());
+                                        getBool(kBrowserFavoritesFilterIndex));
         };
         auto view=updateView(browserSearchReset_.exchange(false,std::memory_order_acq_rel));
         if(!browserSearchActive_.load(std::memory_order_acquire) || choiceRestoreInProgress() ||
@@ -5246,15 +5124,11 @@ private:
         const bool reveal=viewChanged && revealActivePresetOnOpen_.exchange(false,std::memory_order_acq_rel) &&
             browserNavigationActive();
         const int active=reveal?currentProgram():-1;
-        const bool preserveFilter=reveal && categoryFilterEditedWhileClosed_.exchange(false,std::memory_order_acq_rel);
+        const bool preserveFilter=reveal && preserveBrowserFilterOnOpen_.exchange(false,std::memory_order_acq_rel);
         if(reveal && !preserveFilter && presetSearch_.positionOf(active)<0) {
             // Keep any constraints that already include the active preset.
             const bool clearQuery=!presetSearch_.includesTitle(active);
-            if(!presetSearch_.includesCategory(active)) {
-                presetCategoryEditor_.clearFilter();
-                publishedCustomCategoryMask_=0;
-                writeBrowserCategories(0,false);
-            }
+            if(!presetSearch_.includesCategory(active))writeBrowserCategories(0,false);
             view=updateView(clearQuery);
         }
         const auto showPosition=[&](int position) {
@@ -5845,11 +5719,15 @@ private:
         while(!stopVisuals_.load(std::memory_order_relaxed)) {
             provisionSelectedVoiceBanks();
             updatePresetFavorites();
-            if(!choiceRestoreInProgress())updatePresetCategories();
             if(nativeTabs_) {
                 const float view=param(kSettingsViewIndex).toNormalised(float(settingsView()));
                 if(visualObserved_[kSettingsViewIndex].exchange(view,std::memory_order_acq_rel)!=view)
                     queueHostUpdate(kSettingsViewIndex);
+                for(const int index:kPresetCategoryEditorSlots) {
+                    const float category=hostParameterValue(index);
+                    if(visualObserved_[size_t(index)].exchange(category,std::memory_order_acq_rel)!=category)
+                        queueHostUpdate(index);
+                }
             }
             updateBrowserCategoryPicker();
             updatePresetBrowser();
@@ -7263,17 +7141,7 @@ private:
     int browserCategory_=0,browserPage_=0;
     VirionPresetSearch presetSearch_;
     std::shared_ptr<VirionPresetFavorites> presetFavorites_;
-    std::shared_ptr<VirionPresetCategories> presetCategories_;
-    VirionPresetCategoryEditor presetCategoryEditor_;
-    std::array<std::atomic<unsigned>,kPresetCategoryEditorRows.size()> categoryEditorDeliveredRows_{};
-    unsigned categoryEditorPublishedGeneration_=0;
-    std::mutex categoryEditorLabelsMutex_;
-    std::array<std::string,11> categoryEditorLabels_{};
-    uint64_t publishedCategoryRevision_=~uint64_t(0);
-    uint32_t publishedCustomCategoryMask_=0;
-    unsigned categoryLabelRevision_=0;
-    std::atomic<float> categoryBrowserToken_{0};
-    std::atomic<uint32_t> categoryBuiltinMask_{(1u<<24)-1};
+    uint32_t categoryBuiltinMask_=3u;
     std::array<std::atomic<uint64_t>,(VirionPresetLibrary::maxPresets+63)/64> pendingFavoriteToggles_{};
     std::atomic<bool> favoriteTogglesPending_{false};
     // Store the displayed program plus one, or zero for an empty/unstarred row.
@@ -7284,7 +7152,6 @@ private:
     unsigned publishedBrowserRevision_=0;
     std::array<unsigned,browserCategoryMaxItem> browserCategoryItems_{};
     size_t browserCategoryCount_=0,browserCategoryTop_=0,browserCategoryFocus_=0;
-    uint64_t browserCategoryPickerRevision_=~uint64_t(0);
     unsigned browserCategoryPickerSession_=0,browserCategoryLabelVersion_=0;
     std::atomic<unsigned> browserCategoryPickerEpoch_{1};
     std::atomic_flag browserCategoryPickerProducer_=ATOMIC_FLAG_INIT;
@@ -7294,14 +7161,21 @@ private:
     // result position minus one. Zero means no pending navigation.
     std::atomic<int> pendingBrowserNavigation_{0},browserSelectedProgram_{-1};
     std::atomic<bool> pendingBrowserConfirmation_{false},browserSelectionReset_{true},revealActivePresetOnOpen_{false};
-    std::atomic<bool> categoryFilterEditedWhileClosed_{false};
-    static constexpr bool categoryEditorParameter(int index) {
+    std::atomic<bool> preserveBrowserFilterOnOpen_{false};
+    static constexpr int presetCategorySlot(int index) {
+        for(size_t slot=0;slot<kPresetCategoryEditorSlots.size();++slot)
+            if(index==kPresetCategoryEditorSlots[slot])return int(slot);
+        return -1;
+    }
+    unsigned currentPresetCategory(size_t slot) const {
+        const int program=currentProgram();
+        if(program<0 || program>=presetCount())return 0;
+        const unsigned code=presetLibrary_.entries[size_t(program)].categories[slot];
+        return code<VirionPresetLibrary::categoryNames.size()?code:0;
+    }
+    static constexpr bool retiredCategoryEditorParameter(int index) {
         return (index>=kPresetCategoryEditorCommand && index<=kPresetCategoryEditorRows.back()) ||
                (index>=kPresetCategoryEditorCursor && index<=kPresetCategoryEditorCount);
-    }
-    static constexpr bool categoryEditorReadout(int index) {
-        return index!=kPresetCategoryEditorCommand && index!=kPresetCategoryEditorConfirm &&
-               index!=kPresetCategoryEditorCursor && index!=kPresetCategoryEditorScroll && categoryEditorParameter(index);
     }
     static int browserCategoryRow(int index) noexcept {
         return index>=kBrowserRowCategories.front() && index<=kBrowserRowCategories.back()?
@@ -7878,7 +7752,7 @@ static void virionSetParameter(AEffect* effect,VstInt32 index,float value) {
     if(!plugin)return;
     index=plugin->canonicalHostParameter(index);
     if(index<0 || plugin->ignoreTIControlEcho(index) || plugin->ignoreFilterEnvelopeEcho(index))return;
-    if(index==kBrowserScrollIndex || index==kBrowserCategoryScrollIndex || index==kPresetCategoryEditorScroll)
+    if(index==kBrowserScrollIndex || index==kBrowserCategoryScrollIndex)
         value=1.f-value;
     if(!plugin->setBrowserProgramFromHost(index,value) &&
        !plugin->handleNativeGraphParameter(index,value) && !plugin->setArpVelocityKnob(index,value) &&

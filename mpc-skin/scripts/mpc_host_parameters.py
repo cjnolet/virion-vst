@@ -194,9 +194,10 @@ def project(ui, tui, qlinks, parameters, *, grouped=False, prior_mapping=()):
     for slot in range(3):
         for suffix in ('confirm', 'cursor', 'open'):
             used.add(physical[f'ui.choice.tiModulation.softDestination{slot}.{suffix}'])
-    # The unified Settings view replaces these two visibility handles. Keep
-    # their existing slots so project Q-Links and automation keep their IDs.
-    used.update(physical[key] for key in ('ui.presetCategories.mode', 'ui.softDestinationPicker.mode'))
+    # Keep the published category editor slots so removing the editor cannot
+    # move unrelated MPC host parameters. Only the two readouts remain live.
+    used.update(index for identity,index in physical.items() if identity.startswith('ui.presetCategories.'))
+    used.add(physical['ui.softDestinationPicker.mode'])
     # Preserve the published picker slots replaced by dedicated filter controls.
     for identity in ('filter1EnvelopePositive','filter2EnvelopePositive','filterEnvelopeSlope','filterCutoffLink'):
         for suffix in ('open','cursor','confirm'):

@@ -25,13 +25,15 @@ struct VirionPresetLibrary {
     inline static constexpr size_t edmCount=2*patchesPerFactoryBank;
     inline static constexpr size_t factoryCount=edmCount+1;
     std::vector<VirionPresetEntry> entries;
-    std::array<std::vector<int>,25> categories;
-    size_t rejectedFiles=0,userCount=0;
-    std::string userDirectory;
+    // TI2 B123 and B124 use the same fixed table, codes 0 (unset) through 22.
+    // OsTIrus parameterDescriptions_TI.json, toText "category".
     inline static constexpr std::array<const char*,23> categoryNames{{
         "Uncategorized","Lead","Bass","Pad","Decay","Pluck","Acid","Classic",
         "Arpeggiator","Effects","Drums","Percussion","Input","Vocoder",
         "Favourite 1","Favourite 2","Favourite 3","Organ","Piano","String","FM","Digital","Atomizer"}};
+    std::array<std::vector<int>,categoryNames.size()+2> categories;
+    size_t rejectedFiles=0,userCount=0;
+    std::string userDirectory;
     static bool isExternalAudioCategory(unsigned code) {return code==12 || code==13;}
     static bool isExternalAudioPreset(const virion::VirusSingle& source) {
         // TI2 B123/B124 categories, B39 Vocoder Mode and D124 Input Mode.
@@ -158,7 +160,12 @@ struct VirionPresetLibrary {
             else if(extension(file)==".virion") {
                 std::ifstream input(file,std::ios::binary);virion::Patch patch;
                 if(entries.size()>=maxPresets || !input || !virion::loadPreset(input,patch))++rejectedFiles;
-                else addEntry({"USER: "+file.stem().string(),{},true,{},userFavoriteKey(file,0)},patch,visit);
+                else {
+                    const auto& source=patch.ti2OriginalParameters;
+                    const std::array<unsigned,2> tags=source.present?
+                        std::array<unsigned,2>{{source.values[251],source.values[252]}}:std::array<unsigned,2>{};
+                    addEntry({"USER: "+file.stem().string(),tags,true,{},userFavoriteKey(file,0)},patch,visit);
+                }
             } else if(!loadFile(file,true,0,visit))++rejectedFiles;
         }
         sortCategories();
@@ -192,19 +199,19 @@ private:
         return ext;
     }
     template<class Visitor> void addEntry(VirionPresetEntry entry,const virion::Patch& patch,Visitor& visit) {
-        // Omit excluded slots before notifying the host or counting categories.
-        if(isPlaceholder(entry) || isExternalAudioCategory(entry.categories[0]) ||
-           isExternalAudioCategory(entry.categories[1]))return;
+        if(isPlaceholder(entry))return;
+        for(auto& code:entry.categories)
+            if(code>=categoryNames.size())code=0;
         const int index=int(entries.size());
         entries.push_back(std::move(entry));
         const auto& preset=entries.back();
         visit(size_t(index),preset,patch);
         categories[0].push_back(index);
         if(preset.user){categories[1].push_back(index);++userCount;}
-        const auto a=preset.categories[0],b=preset.categories[1];bool classified=false;
-        if(a>0 && a<23){categories[a+2].push_back(index);classified=true;}
-        if(b>0 && b<23 && b!=a){categories[b+2].push_back(index);classified=true;}
-        if(!classified)categories[2].push_back(index);
+        const auto a=preset.categories[0],b=preset.categories[1];
+        if(a)categories[a+2].push_back(index);
+        if(b && b!=a)categories[b+2].push_back(index);
+        if(!a && !b)categories[2].push_back(index);
     }
     template<class Visitor> bool loadFile(const std::filesystem::path& path,bool user,int bank,Visitor& visit) {
         std::ifstream input(path,std::ios::binary);virion::VirusBank data;

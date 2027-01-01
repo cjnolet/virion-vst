@@ -68,7 +68,11 @@ PRESET_SELECT_BOUNDS=(1056,390,176,44)
 PRESET_SELECT_CAPTION='Select'
 PRESET_CATEGORY_HEADER='Filter presets'
 PRESET_CATEGORY_HINT='SCROLLBAR OR WHEEL  ·  TAP OR PRESS TO TOGGLE'
+PRESET_CATEGORY_DONE_BOUNDS=(1040,390,176,44)
+PRESET_CATEGORY_DONE_CAPTION='Done'
 PRESET_CATEGORY_SELECTION_FACE='preset-category-selection.png'
+PRESET_CATEGORY_DIVIDER_HEIGHT=3
+PRESET_CATEGORY_DIVIDER_COLOUR='ff777a82'
 
 
 
@@ -536,6 +540,9 @@ def browser(c):
                              gates=[f'IndexedEnabling/{row+1}/{PRESET_LIST_ROWS+1}/{category_focus}']),
             picker.value_label(ui,'Category name',row_handle,'16 0 940 44',23),
             picker.divider(ui,'Category divider',f'16 44 {PRESET_ROW_WIDTH-32} 1'),
+            picker.divider(ui,'Special category divider',
+                           f'16 {PRESET_ROW_HEIGHT-PRESET_CATEGORY_DIVIDER_HEIGHT} {PRESET_ROW_WIDTH-32} {PRESET_CATEGORY_DIVIDER_HEIGHT}',
+                           colour=PRESET_CATEGORY_DIVIDER_COLOUR,gates=[f'IndexedEnabling/1/2/{row_handle}']),
             picker.command_button(ui,'Toggle category row',row+1,row_bounds,category_select,
                                   picker.ROW_TOUCH_FACE,group_size=PRESET_LIST_ROWS+1),
         ],picker.toggle_actions(ui,category_confirm,('Enter Pressed',)),fine_wheel=True)
@@ -545,7 +552,13 @@ def browser(c):
                                            scroll_bounds))
     category_nodes.append(c.label('Category scroll instructions',PRESET_CATEGORY_HINT,
                                   '16 396 830 34',15,'ffb8bac0'))
-    category_nodes.append(picker.list_close(c,'Close preset categories','PresetCategoriesClose',categories_open))
+    x,y,w,h=PRESET_CATEGORY_DONE_BOUNDS
+    c.define('PresetCategoriesDone',[
+        c.label('caption',PRESET_CATEGORY_DONE_CAPTION,f'0 0 {w} {h}',22,'fff4f3ef',
+                align='horizontallyCentred verticallyCentred')],
+        picker.toggle_actions(ui,categories_open,('Mouse Down',)),background='ff303239')
+    category_nodes.append(picker.component(ui,'Done choosing categories','PresetCategoriesDone',
+                                           f'{x} {y} {w} {h}',target=categories_open))
     c.define('PresetCategoriesPicker',category_nodes,[],background='ff141517')
     c.define('PresetListPanel',nodes,[],background='ff141517')
     height=470 if c.page.get('main_overview') else 438

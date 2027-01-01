@@ -442,7 +442,7 @@ def build(sdk, *, native_tabs=False):
     mpc_filter_panels.assets(out,font)
     mpc_extra_panels.assets(out,font)
     mpc_soft_knob_settings.assets(out)
-    mpc_preset_category_settings.assets(out)
+    mpc_ti_matrix.assets(out)
     mpc_source_panels.assets(out,font)
     graphics.make_assets(out)
     if native_tabs:mpc_eq_panel.assets(out)
@@ -923,12 +923,11 @@ def build(sdk, *, native_tabs=False):
                 settings=SimpleNamespace(ui=ui,byid=byid,params=params,draw=d,font=font,
                     children=children,mapping=mapping,define=define,label=label)
                 rename_dialog=mpc_soft_knob_settings.build(settings)
-                category_dialog=mpc_preset_category_settings.build(settings)
+                mpc_preset_category_settings.build(settings)
                 for node in children[body_start:]:
                     mpc_extra_panels.when(node,mpc_settings_view.gate(settings,0),ui)
                 children.append(rename_dialog)
                 mpc_soft_destination_picker.build(settings)
-                children.append(category_dialog)
             else:
                 y,height,width=SETTINGS_ENGINE_ROW
                 for x in (24,440,856):
@@ -1248,7 +1247,7 @@ def build(sdk, *, native_tabs=False):
                                    ('value',arp_detents)) for step in range(32))
         # The MPC takes its hardware step size from the skin. An increment
         # moves down the list in browse order.
-        for identity in ('browser.cursor','ui.presetCategories.cursor','ui.choice.shared.cursor','ui.softDestinationPicker.cursor'):
+        for identity in ('browser.cursor','ui.choice.shared.cursor','ui.softDestinationPicker.cursor'):
             cursor=byid[identity]
             detents=int(params[cursor]['max'])+1
             replacements.append(ui.obj(('key',f'Parameter {cursor}'),
