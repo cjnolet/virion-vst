@@ -1,4 +1,5 @@
 #pragma once
+#include "ti2_distortion_parameters.hpp"
 #include "ti2_distortion_legacy_rate_resource.hpp"
 #include "ti2_distortion_legacy_part.hpp"
 #include "ti2_analog_boost_runtime.hpp"
@@ -23,7 +24,7 @@ public:
     }
     bool selected()const noexcept{return selected(desired_);}
     bool supports(const EffectsSettings& settings,bool research)const noexcept {
-        return !selected(settings)||(rate_==48000.&&!research&&tables_);
+        return distortion_parameters::coordinatesSupported(settings)&&(!selected(settings)||(rate_==48000.&&!research&&tables_));
     }
     void setBase(const EffectsSettings& settings,bool research)noexcept {
         desired_=settings;research_=research;if(!selected())reset();
@@ -40,8 +41,8 @@ public:
             return Word(std::clamp(std::llround(raw*65536.+8388608.*offset),0LL,0x7fffffLL));
         };
         const auto fx=sanitized(desired_);GraphVisit visit;
-        visit.drive=coordinate((fx.drive-1.)*(127./19.),driveOffset_);
-        const auto mix=coordinate(fx.distortionMix*127.,mixOffset_);
+        visit.drive=coordinate(distortion_parameters::coordinate(fx,distortion_parameters::Axis::drive),driveOffset_);
+        const auto mix=coordinate(distortion_parameters::coordinate(fx,distortion_parameters::Axis::mix),mixOffset_);
         visit.mix=Word(std::min<std::int64_t>(0x7fffff,mix<0x7e0000?mix:2*std::int64_t(mix)-0x7e0000));
         auto part=part_;
         if(!part.select(fx.distortionType)||!part.drive(visit.drive))return visit;

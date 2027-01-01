@@ -173,11 +173,36 @@ def check_native_equalizer(bundle, rate):
                 state_round_trip=state_checked)
 
 
+def check_native_phaser(bundle):
+    rate = 48000
+    synth = load_plugin(bundle, plugin_name="Virion")
+    peer = load_plugin(bundle, plugin_name="Virion")
+    mix = hosted_parameter(synth, "FX Phaser Mix")
+    for raw in range(128):
+        setattr(synth, mix, raw)
+        require(float(getattr(synth, mix)) == raw, f"Native Phaser Mix {raw} did not read back")
+    setattr(synth, mix, 0)
+    baseline = render(synth, rate)
+    setattr(synth, mix, 93)
+    reference = render(synth, rate)
+    difference = rms(reference - baseline, rate, 0.20, 0.34)
+    require(difference > 1e-6, "Native Phaser Mix did not affect audio")
+    state_checked = hasattr(type(synth), "raw_state")
+    if state_checked:
+        peer.raw_state = synth.raw_state
+        require(float(getattr(peer, mix)) == 93, "Native Phaser state lost its Mix byte")
+        np.testing.assert_allclose(render(peer, rate), reference, atol=1e-7, rtol=2e-6,
+                                   err_msg="Restored native Phaser state changed audio")
+    return dict(sample_rate=rate, coordinates_checked=128, difference_rms=difference,
+                state_round_trip=state_checked)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bundle", type=Path, help="Path to the built Virion.vst3 bundle")
     parser.add_argument("--edm", action="store_true", help="Test a qualified local EDM resource set")
     parser.add_argument("--native-eq", action="store_true", help="Test native EQ controls/audio/state; requires ti2-equalizer.bin")
+    parser.add_argument("--native-phaser", action="store_true", help="Test native Phaser Mix/audio/state at 48 kHz; requires ti2-phaser.bin")
     args = parser.parse_args()
     bundle = args.bundle.resolve(strict=True)
     require(bundle.suffix.lower() == ".vst3", "Provide an explicit .vst3 bundle")
@@ -193,9 +218,10 @@ def main():
     if args.edm:
         check_edm(bundle)
     equalizer = [check_native_equalizer(bundle, rate) for rate in (44100, 48000, 96000)] if args.native_eq else []
+    phaser = check_native_phaser(bundle) if args.native_phaser else None
     print(json.dumps({"plugins": discovered, "checks": results,
                       "midi_pitch_bend_and_sustain": True, "edm_catalog": args.edm,
-                      "native_equalizer": equalizer}, indent=2))
+                      "native_equalizer": equalizer, "native_phaser": phaser}, indent=2))
 
 
 if __name__ == "__main__":

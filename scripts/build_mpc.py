@@ -280,6 +280,8 @@ def main():
     run([ROOT/'build/mpc-common-distortion-test','--modern-reducers'],environment=testenv)
     run([ROOT/'build/mpc-common-distortion-test','--spice'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test'],environment=testenv)
+    run([ROOT/'build/mpc-adapter-test','--native-pitch-coordinate-test'],environment=testenv)
+    run([ROOT/'build/mpc-adapter-test','--native-distortion-coordinate-test'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test','--cold-oscillator-plots-test'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test','--native-eq-response-test'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test','--preset-feature-state-test'],environment=testenv)

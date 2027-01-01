@@ -215,8 +215,18 @@ class ParameterCatalogTests(unittest.TestCase):
                         names=[host_name(self.parameters[index]).casefold() for index,item in zip(existing,sections)
                                if item==section and index!=0]
                         self.assertEqual(names,sorted(names))
-                self.assertFalse(any(self.parameters[index].get('retired') or
-                                     self.parameters[index].get('hostHidden') for index in bound))
+                from mpc_effects import LEGACY_INSERT_BYPASS_KEYS
+                retained_inserts={by_id[identity] for identity in LEGACY_INSERT_BYPASS_KEYS}
+                hidden={index for index in bound if self.parameters[index].get('retired') or
+                        self.parameters[index].get('hostHidden')}
+                self.assertEqual(hidden,retained_inserts)
+                for index in retained_inserts:
+                    self.assertTrue(self.parameters[index]['readonly'])
+                    self.assertTrue(self.parameters[index]['reserveHostSlot'])
+                # Keeping the exact host slots is independent of exposing a
+                # control: the projected live skin must not bind those slots.
+                live={mapping[slot] for slot in host.bindings(projected)}
+                self.assertFalse(live&retained_inserts)
                 self.assertTrue(set(category_selection)<=set(bound))
                 self.assertTrue(browser_navigation<=set(bound))
                 self.assertTrue(rename_keyboard<=set(bound))
@@ -238,6 +248,12 @@ class ParameterCatalogTests(unittest.TestCase):
                     self.assertIn(by_id[f'wavetable{osc}.sharpness'],bound)
                 handles=host.bindings(projected)
                 self.assertNotIn(mapping.index(by_id['browser.drag']),handles)
+                page=host.get(projected,'pageData')
+                widget_handles=host.bindings(host.get(page,'tabs')) | host.bindings(host.reachable_definitions(page))
+                for suffix in ('open','cursor','confirm'):
+                    retired=by_id[f'ui.choice.effects.distortionQuality.{suffix}']
+                    self.assertIn(retired,bound,'Removing the old Quality menu must preserve published MPC slots')
+                    self.assertFalse(mapping.index(retired) in widget_handles,'The retired Quality menu stays absent from reachable widgets')
                 for handle in handles:self.assertLess(handle,len(mapping))
 
                 page=dict(dict(projected)['pageData'])

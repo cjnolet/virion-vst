@@ -88,6 +88,8 @@ TI2_COMPLETION_SOURCES += tests/ti2_distortion_primary_stream_test.cpp tests/ti2
 TI2_COMPLETION_SOURCES += tests/ti2_distortion_wave_stream_test.cpp tests/ti2_distortion_wave_runtime_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_distortion_spice_stream_test.cpp tests/ti2_distortion_spice_runtime_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_ordinary_envelope_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_pitch_parameters_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_distortion_parameters_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_analog_boost_runtime_test.cpp tests/ti2_equalizer_stream_test.cpp tests/ti2_equalizer_runtime_test.cpp
 TI2_COMPLETION_BINS := $(patsubst tests/%_test.cpp,build/%-test,$(TI2_COMPLETION_SOURCES))
 .PHONY: ti2-completion-test

@@ -2483,8 +2483,13 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
     patch.filter1Mode=patch.filter2Mode=virion::FilterMode::bypass;
     patch.unison=virion::UnisonCount::four;patch.oscillator3Level=0;
     patch.amplitude.release=0.;
-    patch.effects.chorusType=0;patch.effects.chorusMix=0;
+    // Use active legacy selectors with neutral controls, so state migration
+    // does not interpret their original Off ordinals as disabled modules.
+    patch.effects.chorusType=patch.effects.filterBankType=patch.effects.atomizerMode=1;
+    patch.effects.chorusMix=0;
     patch.effects.eqLowGainDb=patch.effects.eqMidGainDb=patch.effects.eqHighGainDb=0;
+    check(virion::ti2_phaser::setParameter(patch,4,0) &&
+          virion::ti2::character::setParameter(patch,0,0),"meter fixture has neutral native insert controls");
 #define VIRION_TEST_DISABLE_EFFECT(type,name,initial,low,high) patch.effects.name=false;
     VIRION_EFFECT_BYPASS_FIELDS(VIRION_TEST_DISABLE_EFFECT)
 #undef VIRION_TEST_DISABLE_EFFECT
@@ -2508,7 +2513,8 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
     }
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
     check(virion::samePatch(audible,plugin->audiblePatch()),"reading or editing the meter cannot alter the sound patch");
-    check(plugin->getInt(kPatchFxIndex)==0,"all FX switches off reports zero enabled");
+    check(plugin->getBool(kTI2EqualizerRawValidIndex) && plugin->getInt(kPatchFxIndex)==0,
+          "neutral native EQ and no legacy effect flags report zero base effects");
     const auto effectEdit=[&](const char* id,float plain,int expected) {
         plugin->set(indexOf(*plugin,id),plain);
         mpc::detail::processReplacing(&effect,nullptr,outputs,32);
@@ -2520,13 +2526,34 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
                         "eqEnabled","chorusEnabled","phaserEnabled",
                         "delayEnabled","reverbEnabled","atomizerEnabled"}) {
         const auto parameter=std::string("effects.")+id;
-        effectEdit(parameter.c_str(),1,++enabled);
+        if(std::string_view(id)!="eqEnabled" && std::string_view(id)!="phaserEnabled" &&
+           std::string_view(id)!="characterEnabled")++enabled;
+        effectEdit(parameter.c_str(),1,enabled);
     }
-    effectEdit("effects.chorusMix",50,9);
-    effectEdit("effects.chorusMix",0,9);
+    effectEdit("effects.chorusMix",50,6);
+    effectEdit("effects.chorusMix",0,6);
+    effectEdit("effects.phaserMix",64,7);
+    effectEdit("effects.characterAmount",64,8);
     effectEdit("effects.eqLowGainDb",88,9);
-    effectEdit("effects.eqEnabled",0,8);
+    effectEdit("effects.eqEnabled",0,9);
     effectEdit("effects.eqEnabled",1,9);
+    for(unsigned mask=0;mask<8;++mask) {
+        size_t bit=0;
+        for(const auto* id:{"effects.phaserEnabled","effects.characterEnabled","effects.eqEnabled"}) {
+            const auto canonical=indexOf(*plugin,id);
+            check(plugin->hostParameter(canonical)<0 && !plugin->param(canonical).automatable,
+                  "retired insert bypasses remain hidden nonautomatable state");
+            effectEdit(id,float((mask>>bit++)&1u),9);
+        }
+    }
+    const auto activeInserts=plugin->internalSaveState();
+    effectEdit("effects.phaserMix",0,8);
+    effectEdit("effects.characterAmount",0,7);
+    effectEdit("effects.eqLowGainDb",64,6);
+    check(plugin->internalLoadState(activeInserts.data(),activeInserts.size()),"recall native insert coordinates");
+    mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+    check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchFxIndex)==9;}),
+          "recall restores native insert activity independently of retained flags");
     plugin->set(kAmpParameters[3],100.f);
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
     check(wait([&]{return plugin->visualsReady() && plugin->get(kPatchComplexityIndex)>shortScore &&
@@ -2557,11 +2584,22 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
         check(program<256,"factory FX count fixture exists");
         plugin->setProgram(program);
         mpc::detail::processReplacing(&effect,nullptr,outputs,32);
-        check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchFxIndex)==7;}) &&
-              plugin->displayText(kPatchFxIndex)=="Global FX: 7 enabled",
-              "factory presets count all seven FX switches, including neutral effects");
+        // Original Low/Mid/High gains distinguish the wet EQ in FullonTB
+        // from DystanceBE's neutral64/64/64; the retired flag is irrelevant.
+        const std::array<int,3> gains=name=="FullonTB"?std::array<int,3>{0,114,78}:std::array<int,3>{64,64,64};
+        for(size_t i=0;i<gains.size();++i)
+            check(plugin->getInt(kRawEqualizerParameters[std::array<size_t,3>{0,2,5}[i]])==gains[i],
+                  "the factory count fixture retains its original three EQ gains");
+        check(plugin->getInt(indexOf(*plugin,"effects.phaserMix"))==(name=="FullonTB"?0:48) &&
+              plugin->getInt(indexOf(*plugin,"effects.characterAmount"))==(name=="FullonTB"?40:63) &&
+              plugin->getInt(indexOf(*plugin,"effects.characterType"))==0,
+              "factory count fixtures retain original Phaser Mix and Analog Boost coordinates");
+        const int expected=6;
+        check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchFxIndex)==expected;}) &&
+              plugin->displayText(kPatchFxIndex)=="Global FX: "+std::to_string(expected)+" enabled",
+              "factory effect counts follow native EQ, Phaser and Character controls alongside legacy module flags");
     }
-    std::cout<<"PASS: Settings complexity, all nine FX switches and seven-effect factory presets\n";
+    std::cout<<"PASS: Settings complexity, native EQ/Phaser/Character base controls and original factory fixtures\n";
 }
 void testPatchComplexityReadbacks() {
     for(const bool automatic:{false,true})testPatchComplexityReadbacksProfile(automatic);
@@ -3041,7 +3079,7 @@ void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
             }
         };
         prepareMode(fx.chorusType,fx.chorusEnabled);
-        prepareMode(fx.distortionType,fx.distortionEnabled);
+        if(!fx.ti2DistortionRawValid)prepareMode(fx.distortionType,fx.distortionEnabled);
         prepareMode(fx.filterBankType,fx.filterBankEnabled);
         prepareMode(fx.delayMode,fx.delayEnabled,fx.delayType==0);
         prepareMode(fx.reverbMode,fx.reverbEnabled);
@@ -3118,6 +3156,7 @@ void testSwitchedEffectModes() {
             plugin->set(fx.mode,0);
             plugin->set(fx.enabled,1);
         }
+        plugin->set(kTI2DistortionRawValidIndex,0); // Historical pre-native selector state.
         legacy=parameterPrefixState(*plugin,kParamCount);
     }
     check(plugin->internalLoadState(legacy.data(),legacy.size()),"legacy FX Off choices load");
@@ -3129,7 +3168,8 @@ void testSwitchedEffectModes() {
         set(fx.enabled,1);
         check(plugin->getInt(fx.mode)==2 && plugin->getBool(fx.enabled),"enabling recalls the chosen type");
         set(fx.mode,0);
-        check(plugin->getInt(fx.mode)==1 && plugin->getBool(fx.enabled),"a legacy zero host detent selects the first mode without bypassing");
+        check(plugin->getInt(fx.mode)==(fx.mode==kDistortionTypeIndex?0:1) && plugin->getBool(fx.enabled),
+              "the native Distortion zero detent stays Off; legacy switched editors keep their first mode");
         set(fx.enabled,0);
         set(fx.mode,2);
     }
@@ -4534,7 +4574,7 @@ void testGroupedHostParameterNames(AEffect& effect,Virion& plugin) {
         {"effects.frequencyShiftHz","FX Filter Bank Frequency Shift"},
         {"effects.combNote","FX Filter Bank Comb Note"},{"effects.vowelMorph","FX Filter Bank Vowel Morph"},
         {"effects.eqMidFrequencyHz","FX EQ Mid Frequency"},{"effects.chorusMix","FX Chorus Mix"},
-        {"effects.phaserEnabled","FX Phaser Enabled"},{"effects.tapeRatio","FX Delay Tape Ratio"},
+        {"effects.phaserMix","FX Phaser Mix"},{"effects.tapeRatio","FX Delay Tape Ratio"},
         {"effects.tapeLeftClock","FX Delay Tape Left Clock"},{"effects.tapeRightClock","FX Delay Tape Right Clock"},
         {"effects.reverbMix","FX Reverb Mix"},{"effects.atomizerEnabled","FX Atomizer Enabled"},
         {"arpeggiator.mode","Arp mode"},{"arpeggiator.pattern","Arp pattern"},
@@ -6026,7 +6066,7 @@ void testOscillatorTypes() {
         {"amplitude.attack",10},{"amplitude.decay",150},{"amplitude.sustain",65},{"amplitude.release",250},
         {"filterEnvelope.attack",5},{"filterEnvelope.decay",250},{"filterEnvelope.sustain",0},{"filterEnvelope.release",200}}};
     unsigned envelopeMigrations=0;
-    unsigned velocityMigrations=0,phaserMigrations=0,equalizerMigrations=0,characterMigrations=0;
+    unsigned velocityMigrations=0,phaserMigrations=0,equalizerMigrations=0,characterMigrations=0,pitchDistortionMigrations=0;
     struct PhaserMigration {const char* id;std::array<float,4> old;float nativeDefault;};
     const std::array<PhaserMigration,7> phaserRanges{{
         {"effects.phaserStages",{1,6,4,1},3},{"effects.phaserMix",{0,100,0,1},0},
@@ -6038,6 +6078,15 @@ void testOscillatorTypes() {
         {"effects.eqMidGainDb",{-24,24,0,1},64},{"effects.eqMidFrequencyHz",{20,20000,1000,1},72},
         {"effects.eqMidQ",{.1f,12,1,1},61},{"effects.eqHighGainDb",{-24,24,0,1},64},
         {"effects.eqHighFrequencyHz",{1000,20000,6000,1},76}}};
+    const std::array<PhaserMigration,14> pitchDistortionRanges{{
+        {"oscillator3Semitones",{-96,96,0,1},64},{"unisonDetuneCents",{0,100,12,1},15},
+        {"unisonStereoSpread",{0,100,70,1},89},{"detuneCents",{-100,100,7,1},9},
+        {"oscillator1Semitones",{-96,96,0,1},64},{"oscillator2Semitones",{-96,96,0,1},64},
+        {"pan",{-100,100,0,1},64},{"ti2TransposeRaw",{0,127,64,1},64},
+        {"effects.drive",{1,20,1,1},0},{"effects.distortionMix",{0,100,0,1},0},
+        {"effects.distortionHighCutHz",{20,20000,20000,1},127},
+        {"effects.distortionTreble",{0,100,0,1},0},{"effects.distortionTone",{-100,100,0,1},64},
+        {"effects.distortionQuality",{1,4,2,1},127}}};
     for(int index=0;index<4351;++index) {
         if(isRetiredLegacyModulationParameter(index))continue;
         const auto& p=plugin->param(index);
@@ -6069,6 +6118,11 @@ void testOscillatorTypes() {
                   "authorized EQ migration exposes original integer coordinates and native default");
             metadata=migration.old;++equalizerMigrations;
         }
+        for(const auto& migration:pitchDistortionRanges)if(p.id==migration.id) {
+            check(p.min==0 && p.max==127 && p.def==migration.nativeDefault && p.skew==1,
+                  "authorized pitch/distortion ranges expose their original native coordinates");
+            metadata=migration.old;++pitchDistortionMigrations;
+        }
         if(p.id=="effects.characterAmount"||p.id=="effects.characterTuneHz") {
             const bool tune=p.id=="effects.characterTuneHz";
             check(p.min==0&&p.max==127&&p.def==(tune?52:0)&&p.skew==1,
@@ -6096,6 +6150,7 @@ void testOscillatorTypes() {
     check(equalizerMigrations==7,"all seven authorized EQ ranges are verified separately");
     check(characterMigrations==2,"both authorized Character ranges are verified separately");
     check(velocityMigrations==1,"native amplitude velocity migration is verified separately");
+    check(pitchDistortionMigrations==14,"all authorized pitch/distortion metadata migrations are verified separately");
     check(fingerprint==0x26c1fba0b684b7bfULL,"surviving original parameter IDs, ranges, defaults and skews remain stable");
     for(int index=4351;index<4363;++index) {
         const auto& p=plugin->param(index);
@@ -8774,6 +8829,9 @@ void testNativeEQResponse() {
     auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
     effect->user=&host;plugin.host_=&CachedHost::callback;
     plugin.prepare(48000,32);
+    if(std::filesystem::exists(mpc::contentPath("virion-mpc-parameters.profile")))
+        check(plugin.publishedParameterCount()>0 && plugin.publishedParameterCount()<=kNativeMpcParameterLimit,
+              "a compact profile retains its EQ holes without rejecting the host permutation");
     const auto set=[&](const char* id,float value) {
         const int canonical=indexOf(plugin,id),physical=plugin.hostParameter(canonical);
         check(physical>=0,"each EQ gesture writes a published sound control");
@@ -8808,7 +8866,6 @@ void testNativeEQResponse() {
             if(host.values[size_t(kFirstEQResponseParameter)+point].load()!=expected[point])return false;
         return response()==expected;
     };
-    set("effects.eqEnabled",1);
     set("effects.eqLowGainDb",112);
     // The former18dB fixture exceeds the original TI2 gain range. Exercise
     // its actual +16dB endpoint, keeping the positive shelf/bell assertions.
@@ -8834,11 +8891,20 @@ void testNativeEQResponse() {
     check(wait([&]{const auto moved=response();return moved!=edited && displayed(moved);}),
           "the frequency and Q controls update the displayed response");
     const auto allBands=response();
-    const auto beforeToggles=parameterPrefixState(plugin,kEQBandEnableParameters.front());
-    constexpr std::array switches{"effects.eqLowEnabled","effects.eqMidEnabled","effects.eqHighEnabled"};
+    constexpr std::array switches{"effects.eqEnabled","effects.eqLowEnabled","effects.eqMidEnabled","effects.eqHighEnabled"};
     constexpr std::array gains{"effects.eqLowGainDb","effects.eqMidGainDb","effects.eqHighGainDb"};
     constexpr std::array frequencies{"effects.eqLowFrequencyHz","effects.eqMidFrequencyHz","effects.eqHighFrequencyHz"};
-    for(size_t band=0;band<switches.size();++band) {
+    for(unsigned mask=0;mask<16;++mask) {
+        const auto tick=plugin.visualWorkerTick();
+        for(size_t flag=0;flag<switches.size();++flag) {
+            const int canonical=indexOf(plugin,switches[flag]);
+            check(plugin.hostParameter(canonical)<0 && !plugin.param(canonical).automatable,
+                  "retained EQ bypass slots cannot become new automation or live controls");
+            plugin.set(canonical,float((mask>>flag)&1u));
+        }
+        check(wait([&]{return plugin.visualWorkerTick()>tick+2 && displayed(allBands);}),
+              "all retained bypass combinations leave the native EQ curve unchanged");
+        const size_t band=mask%gains.size();
         const float gain=plugin.get(indexOf(plugin,gains[band]));
         const int frequency=indexOf(plugin,frequencies[band]);
         const float savedFrequency=plugin.get(frequency);
@@ -8846,27 +8912,15 @@ void testNativeEQResponse() {
         Curve oneFlat{};
         check(wait([&]{oneFlat=response();return oneFlat!=allBands && displayed(oneFlat);}),
                "native neutral gain isolates the response of the other two bands");
-        set(gains[band],gain);
-        check(wait([&]{return displayed(allBands);}),"restoring the band gain restores the combined response");
-        set(switches[band],0);
-        check(wait([&]{return displayed(oneFlat);}),"bypassing one band matches its native neutral-gain response");
-        set(gains[band],4);
-        set(frequencies[band],plugin.param(frequency).min);
-        check(plugin.get(indexOf(plugin,gains[band]))==gain && plugin.get(frequency)==savedFrequency,
-              "disabled band knobs reject native MPC Q-Link edits and retain the saved settings");
-        set(switches[band],1);
-        check(wait([&]{return displayed(allBands);}),"re-enabling the band restores its response");
+        check(plugin.get(indexOf(plugin,gains[band]))==neutralGain,
+              "a retained disabled flag cannot block a native gain gesture");
+        const float movedFrequency=savedFrequency==0?127.f:0.f;
+        set(frequencies[band],movedFrequency);
+        check(plugin.get(frequency)==movedFrequency,"a retained disabled flag cannot block a native frequency gesture");
+        set(frequencies[band],savedFrequency);set(gains[band],gain);
+        check(wait([&]{return displayed(allBands);}),"restoring native coordinates restores the combined response");
     }
-    for(const auto* toggle:switches)set(toggle,0);
     Curve flat;flat.fill(.5f);
-    check(wait([&]{return displayed(flat);}),"all three band switches can be off independently of the master switch");
-    const auto bandsOff=plugin.internalSaveState();
-    check(plugin.internalLoadState(beforeToggles.data(),beforeToggles.size()) &&
-          wait([&]{return displayed(allBands);}),"older projects default to three enabled bands");
-    check(plugin.internalLoadState(bandsOff.data(),bandsOff.size()) &&
-          wait([&]{return displayed(flat);}),"project recall restores the three bypass states");
-    for(const auto* toggle:switches)set(toggle,1);
-    check(wait([&]{return displayed(allBands);}),"project recall retains stored EQ settings even with every band off");
     effect->setParameter(effect,output[0],0);
     check(response().front()>.6f,"host echo cannot overwrite the EQ response");
     const auto saved=plugin.internalSaveState();
@@ -8879,26 +8933,84 @@ void testNativeEQResponse() {
     };
     const auto knobValues=eqValues(kEqualizerParameters);
     const auto rawValues=eqValues(kRawEqualizerParameters);
-    const int master=indexOf(plugin,"effects.eqEnabled");
-    set("effects.eqEnabled",0);
-    check(!plugin.getBool(master) && wait([&]{return displayed(flat);}),
-          "the master switch flattens the native EQ response");
+    for(const auto* toggle:switches)plugin.set(indexOf(plugin,toggle),0);
+    check(wait([&]{return displayed(allBands);}),"retained zero bypass flags cannot flatten native EQ");
     check(knobValues==eqValues(kEqualizerParameters) && rawValues==eqValues(kRawEqualizerParameters),
-          "master bypass keeps the saved EQ controls and their original bytes");
+          "retained flags leave native controls and their original bytes intact");
     const auto bypassed=plugin.internalSaveState();
-    set("effects.eqEnabled",1);
-    check(wait([&]{return displayed(allBands);}),"re-enabling the EQ restores its exact response");
     for(const auto* gain:gains)set(gain,neutralGain);
     check(wait([&]{return displayed(flat);}),"native neutral gains flatten the graph");
-    check(plugin.internalLoadState(bypassed.data(),bypassed.size()) && !plugin.getBool(master) &&
+    check(plugin.internalLoadState(bypassed.data(),bypassed.size()) &&
           knobValues==eqValues(kEqualizerParameters) && rawValues==eqValues(kRawEqualizerParameters) &&
-          wait([&]{return displayed(flat);}),"a bypassed project recalls the switch and stored curve settings");
-    set("effects.eqEnabled",1);
-    check(wait([&]{return displayed(allBands);}),"a recalled bypass restores the exact stored response when enabled");
+          wait([&]{return displayed(allBands);}),"recall with retained zero bypass flags restores the native curve");
+    for(const auto* toggle:switches)check(!plugin.getBool(indexOf(plugin,toggle)),"retired flags remain readable legacy state");
     check(plugin.internalLoadState(saved.data(),saved.size()),"the EQ settings reload");
     check(wait([&]{return displayed(allBands);}),"the graph redraws the exact restored EQ");
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
-    std::cout<<"PASS: EQ response follows audible controls, bypass and chunk restore through native host bindings\n";
+    std::cout<<"PASS: EQ response and native edits ignore all16 retained bypass masks; neutral-gain and chunk restore use native host bindings\n";
+}
+
+void testLegacyOscillator3StateRecall() {
+    auto* effect=createVirionEffect(nullptr);
+    check(effect,"legacy OSC3 recall uses the real host projection");
+    auto& plugin=*static_cast<Virion*>(effect->object);
+    plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    const auto process=[&]{effect->processReplacing(effect,nullptr,outputs,32);};
+    const int level=indexOf(plugin,"oscillator3Level");
+    const auto set=[&](int index,float value) {
+        const int host=plugin.hostParameter(index);check(host>=0,"OSC3 edits use published host controls");
+        effect->setParameter(effect,host,plugin.param(index).toNormalised(value));
+    };
+    const auto fixture=[&] {
+        auto patch=virion::presets::make("init");patch.effects.expanded=true;
+        loadPatchFixture(plugin,valuesForPatch(patch));plugin.reset();process();
+        check(plugin.getInt(kOscillator3RoutingIndex)==0 && plugin.getInt(kOscillator3ModeIndex)==0,
+              "legacy Init starts with zero OSC3 level and an Off editor");
+    };
+    const auto coherent=[&](int mode) {
+        check(plugin.getInt(kOscillator3ModeIndex)==mode && plugin.getInt(kOscillator3RoutingIndex)==0,
+              "derived OSC3 mode follows its live receivers without replacing legacy routing");
+    };
+    const auto roundtrip=[&](int mode) {
+        coherent(mode);
+        std::array<float,kSharedKnobs.size()> mirrors{};
+        for(size_t i=0;i<kSharedKnobs.size();++i)mirrors[i]=plugin.getNormalised(kSharedKnobs[i].knob);
+        const auto saved=plugin.internalSaveState();
+        set(kOscillator3ModeIndex,1);process();
+        check(plugin.internalLoadState(saved.data(),saved.size()),"the legacy OSC3 project reloads");process();
+        coherent(mode);
+        for(size_t i=0;i<kSharedKnobs.size();++i) {
+            const auto& binding=kSharedKnobs[i];
+            if(binding.selector==kOscillator3ModeIndex || binding.requireZero==kOscillator3ModeIndex)
+                check(plugin.getNormalised(binding.knob)==mirrors[i],"OSC3 Q-Link values survive project recall");
+        }
+    };
+    for(const bool audioBeforeSave:{false,true}) {
+        fixture();set(level,37);coherent(2);
+        if(audioBeforeSave)process();
+        roundtrip(2);
+        set(level,0);coherent(0);roundtrip(0);
+    }
+    for(const int destination:kTISoftDestinationParameters) {
+        fixture();plugin.set(destination,89);coherent(2);roundtrip(2);
+        plugin.set(destination,0);coherent(0);
+    }
+    for(const auto& slot:kTIRawMatrixSlots)for(const int destination:slot.destinations) {
+        fixture();plugin.set(slot.source,3);plugin.set(destination,97);coherent(2);roundtrip(2);
+        plugin.set(destination,0);coherent(0);
+    }
+    for(const auto* id:{"tiModulation.lfo0.destination","tiModulation.lfo1.destination"}) {
+        fixture();plugin.set(kTIRawMatrixEnabledIndex,1);plugin.set(indexOf(plugin,id),97);coherent(2);roundtrip(2);
+        plugin.set(indexOf(plugin,id),0);coherent(0);
+    }
+    fixture();set(kOscillator3ModeIndex,2);set(kOscillator3ModeIndex,0);set(level,81);process();
+    check(plugin.getInt(kOscillator3RoutingIndex)==int(virion::Oscillator3Routing::off) &&
+          plugin.getInt(kOscillator3ModeIndex)==0 &&
+          plugin.audiblePatch().oscillator3Routing==virion::Oscillator3Routing::off,
+          "an explicit OSC3 Off selection remains Off when its level is raised");
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+    std::cout<<"PASS legacy OSC3 live level/Soft Knob/LFO/matrix activity, idle/running recall, Q-Link state and explicit Off ownership\n";
 }
 
 void testPresetMenuOrder() {
@@ -9191,17 +9303,177 @@ void testFilterResponseSlope() {
     std::cout<<"PASS: compact MPC plots follow explicit LP/HP slopes, imported routing, and both cutoff extremes\n";
 }
 
+void testNativeDistortionCoordinates() {
+    namespace dp=virion::ti2::distortion_parameters;
+    auto plugin=std::make_unique<Virion>(true,false);
+    resetEditableParameterFixture(*plugin);plugin->prepare(48000,64);
+    std::array<float,64> left{},right{};float* outputs[]{left.data(),right.data()};
+    mpc::ProcessContext context;context.outputs=outputs;context.numOutputs=2;
+    context.numFrames=64;context.sampleRate=48000;
+    plugin->set(kTIOriginalCharacterPresentIndex,1);
+    plugin->set(indexOf(*plugin,"ti2OriginalRaw0"),12);
+    plugin->set(kDistortionTypeIndex,0);
+    unsigned processCalls=0;
+    const auto process=[&]{
+        plugin->process(context);
+        check(plugin->ready(),"native distortion Off fixture admitted");
+        if(plugin->getInt(kDistortionTypeIndex)!=0 || plugin->getInt(kTIOriginalDistortionTypeIndex)!=0)
+            std::cerr<<"Off mismatch call="<<processCalls<<" selector="<<plugin->get(kDistortionTypeIndex)
+                     <<" original="<<plugin->get(kTIOriginalDistortionTypeIndex)<<'\n';
+        check(plugin->getInt(kDistortionTypeIndex)==0 && plugin->getInt(kTIOriginalDistortionTypeIndex)==0,
+              "native Distortion Off remains the original selector through edits and recall");
+        ++processCalls;
+    };
+    process();
+    unsigned checks=0;
+    for(unsigned axis=0;axis<6;++axis)for(unsigned raw=0;raw<128;++raw) {
+        const int editor=kDistortionParameters[axis],alias=kRawDistortionParameters[axis];
+        check(plugin->param(editor).min==0 && plugin->param(editor).max==127,"distortion native seven-bit editor range");
+        plugin->setNormalised(editor,float(raw)/127.f);
+        check(plugin->getInt(editor)==int(raw) && plugin->getInt(alias)==int(raw) &&
+              plugin->getInt(kTIOriginalDistortionParameters[axis])==int(raw),"distortion aliases/original byte update before audio");
+        process();
+        check(dp::parameter(plugin->audiblePatch(),dp::Axis(axis))==raw,"each distortion byte reaches the admitted Patch");
+        if(raw==0 || raw==127) {
+            const auto state=plugin->internalSaveState();
+            plugin->set(editor,float(127-raw));
+            check(plugin->internalLoadState(state.data(),state.size()),"distortion endpoint state restores");
+            process();
+            check(plugin->getInt(editor)==int(raw) && plugin->getInt(alias)==int(raw) &&
+                  dp::parameter(plugin->audiblePatch(),dp::Axis(axis))==raw,"distortion endpoint recall cannot snap back");
+        }
+        ++checks;
+    }
+    const auto active=plugin->audiblePatch();
+    plugin->set(kTIOriginalDistortionTypeIndex,127);plugin->process(context);
+    check(!plugin->ready() && plugin->getInt(kTIOriginalDistortionTypeIndex)==127 &&
+          virion::samePatch(plugin->audiblePatch(),active),"unsupported original Distortion selector rejects without replacing the active Patch");
+    const auto unsupported=plugin->internalSaveState();
+    check(plugin->internalLoadState(unsupported.data(),unsupported.size()),"unsupported Distortion byte survives decoding");
+    plugin->process(context);
+    check(plugin->getInt(kTIOriginalDistortionTypeIndex)==127,"bulk replay cannot normalize an unsupported original selector");
+    plugin->set(kDistortionTypeIndex,0);process();
+    check(plugin->getInt(kTIOriginalDistortionTypeIndex)==0,"actual supported selector gesture replaces the unsupported original byte");
+    plugin->set(kDistortionTypeIndex,2);
+    const auto& selector=kChoicePanelBindings[size_t(kChoicePanelForControl[size_t(kChoiceOpenForParameter[kDistortionTypeIndex])])];
+    check(selector.count==26 && selector.menuValues && selector.menuValues[0]==0,
+          "the native Distortion menu exposes the original Off coordinate");
+    plugin->set(selector.open,1);plugin->set(selector.cursor,0);plugin->set(selector.confirm,1);
+    const auto queuedOff=plugin->internalSaveState();
+    check(plugin->internalLoadState(queuedOff.data(),queuedOff.size()),"queued native Off selection saves before audio");
+    process();
+    AEffect effect{};effect.object=plugin.get();effect.setParameter=&virionSetParameter;
+    plugin->set(kTISoftDestinationParameters[0],87);
+    for(unsigned raw=0;raw<128;++raw) {
+        effect.setParameter(&effect,plugin->hostParameter(virion_ti_soft::knob(0)),float(raw)/127.f);process();
+        check(plugin->getInt(kDistortionParameters[0])==int(raw) &&
+              plugin->getInt(kTIOriginalDistortionParameters[0])==int(raw),"assigned Distortion Drive preserves all native bytes");
+    }
+    const std::array<unsigned,6> authored{{17,29,43,61,79,101}};
+    for(int edited=-2;edited<6;++edited) {
+        {
+            Virion::ChoiceRestoreScope restore(*plugin);
+            for(size_t axis=0;axis<authored.size();++axis) {
+                plugin->set(kTIOriginalDistortionParameters[axis],float(authored[axis]));
+                plugin->set(kDistortionParameters[axis],0);
+            }
+            plugin->set(kRawDistortionParameters[5],float(authored[5]));
+            plugin->set(kDistortionTypeIndex,edited==-2?2.f:0.f);
+            plugin->set(kTIOriginalDistortionTypeIndex,edited==-2?2.f:0.f);
+            plugin->set(kTI2DistortionQualityValidIndex,1);plugin->set(kTI2DistortionRawValidIndex,0);
+        }
+        if(edited==-2) {
+            plugin->set(selector.open,1);plugin->set(selector.cursor,0);plugin->set(selector.confirm,1);
+            const auto pending=plugin->internalSaveState();
+            check(plugin->internalLoadState(pending.data(),pending.size()),"a first queued selector gesture migrates old coordinates before audio");
+        } else plugin->set(edited<0?kDistortionTypeIndex:kDistortionParameters[size_t(edited)],edited<0?0.f:93.f);
+        for(size_t axis=0;axis<authored.size();++axis) {
+            const auto expected=edited==int(axis)?93u:authored[axis];
+            check(plugin->getInt(kDistortionParameters[axis])==int(expected) &&
+                  plugin->getInt(kRawDistortionParameters[axis])==int(expected),
+                  "a first native gesture preserves all other authored distortion coordinates before audio");
+        }
+        process();
+    }
+    {
+        Virion::ChoiceRestoreScope restore(*plugin);
+        plugin->set(kTI2DistortionRawValidIndex,0);plugin->set(kTI2DistortionQualityValidIndex,1);
+        plugin->set(kRawDistortionParameters[5],87);plugin->set(kTIOriginalDistortionParameters[5],101);
+    }
+    plugin->reset();process();
+    check(plugin->getInt(kDistortionParameters[5])==87 &&
+          dp::parameter(plugin->audiblePatch(),dp::Axis::quality)==87,
+          "historical lossless Quality metadata wins over its stale original/display mirrors on first callback");
+    std::cout<<"PASS: "<<checks<<" MPC native distortion coordinates, immediate original/alias state, endpoint recall, unsupported selector preservation and128 assigned Drive positions\n";
+}
+
+void testNativePitchCoordinates() {
+    namespace pp=virion::ti2::pitch_parameters;
+    auto plugin=std::make_unique<Virion>(true,false);
+    resetEditableParameterFixture(*plugin);
+    plugin->prepare(48000,64);
+    std::array<float,64> left{},right{};float* outputs[]{left.data(),right.data()};
+    mpc::ProcessContext context;context.outputs=outputs;context.numOutputs=2;
+    context.numFrames=64;context.sampleRate=48000;
+    plugin->set(kTIOriginalCharacterPresentIndex,1);
+    plugin->set(indexOf(*plugin,"ti2OriginalRaw0"),12);
+    const auto process=[&]{plugin->process(context);check(plugin->ready(),"native pitch fixture admitted");};
+    process();
+    unsigned checks=0;
+    for(unsigned transpose:{0u,64u,127u}) {
+        plugin->set(kTISoftTransposeIndex,float(transpose));process();
+        for(const auto& binding:kTIPitchBindings)for(unsigned raw=0;raw<128;++raw) {
+            const auto axis=pp::Axis(binding.axis);
+            check(plugin->param(binding.editor).min==0 && plugin->param(binding.editor).max==127,
+                  "native pitch editors declare the full seven-bit domain");
+            plugin->setNormalised(binding.editor,float(raw)/127.f);
+            check(plugin->getInt(binding.editor)==int(raw) && plugin->getInt(binding.raw)==int(raw) &&
+                  plugin->getInt(binding.original)==int(raw),"live pitch gesture synchronizes editor, alias and original before audio");
+            process();
+            check(pp::parameter(plugin->audiblePatch(),axis)==raw,"every pitch coordinate reaches the admitted renderer input");
+            if(raw==0 || raw==127) {
+                const auto state=plugin->internalSaveState();
+                plugin->set(binding.editor,float(127-raw));
+                check(plugin->internalLoadState(state.data(),state.size()),"native pitch endpoint state restores");
+                process();
+                check(plugin->getInt(binding.editor)==int(raw) && plugin->getInt(binding.raw)==int(raw) &&
+                      plugin->getInt(binding.original)==int(raw) && pp::parameter(plugin->audiblePatch(),axis)==raw,
+                      "endpoint recall retains the exact native byte without snapping back");
+            }
+            ++checks;
+        }
+    }
+    // Actual MPC/VST Soft Knob ingress, at former limiting coarse endpoints.
+    AEffect effect{};effect.object=plugin.get();effect.setParameter=&virionSetParameter;
+    plugin->set(kTISoftDestinationParameters[0],17);
+    for(unsigned coarse:{0u,127u}) {
+        for(const auto& binding:kTIPitchBindings)if(binding.axis==0 || binding.axis==1 || binding.axis==7)
+            plugin->set(binding.editor,float(coarse));
+        for(unsigned raw=0;raw<128;++raw) {
+            effect.setParameter(&effect,plugin->hostParameter(virion_ti_soft::knob(0)),float(raw)/127.f);
+            process();
+            check(plugin->getInt(kTISoftTransposeIndex)==int(raw),"assigned Transpose reaches all128 positions at coarse extremes");
+            for(const auto& binding:kTIPitchBindings)if(binding.axis==0 || binding.axis==1 || binding.axis==7)
+                check(plugin->getInt(binding.editor)==int(coarse),"Transpose never rewrites an oscillator's coarse coordinate");
+        }
+    }
+    std::cout<<"PASS: "<<checks<<" MPC pitch edits, immediate aliases/original bytes, endpoint recall and all128 assigned Transpose positions at both coarse extremes\n";
+}
+
 int main(int argc,char** argv) {
+    if(argc==2 && std::string(argv[1])=="--native-distortion-coordinate-test"){testNativeDistortionCoordinates();return 0;}
+    if(argc==2 && std::string(argv[1])=="--native-pitch-coordinate-test"){testNativePitchCoordinates();return 0;}
     if(argc==2 && std::string(argv[1])=="--wavetable-control-state-test"){testWavetableControls();return 0;}
     if(argc==2 && std::string(argv[1])=="--patch-volume-state-test"){testPatchVolumeProvenance();return 0;}
     if(argc==2 && std::string(argv[1])=="--oscillator-type-state-test"){testOscillatorTypes();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-eq-response-test"){testNativeEQResponse();return 0;}
     if(argc==2 && std::string(argv[1])=="--preset-menu-order-test"){testPresetMenuOrder();return 0;}
+    if(argc==2 && std::string(argv[1])=="--legacy-osc3-state-test"){testLegacyOscillator3StateRecall();return 0;}
     if(argc==2 && std::string(argv[1])=="--matrix-destination-search-test"){testMatrixDestinationSearchDelivery();return 0;}
     if(argc==2 && std::string(argv[1])=="--picker-undo-test"){testHostedPickerUndo();return 0;}
     if(argc==2 && std::string(argv[1])=="--matrix-row-clear-test"){testMatrixRowClear();return 0;}
     if(argc==2 && std::string(argv[1])=="--cold-oscillator-plots-test"){testColdOscillatorPlotEdits();return 0;}
-    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testColdSoftKnobPresetSteppers();testCompactHostParameters();testCompactPresetCategories();testSoftKnobBrowserRecall();testArpVelocityKnobEcho();testFilterEnvelopeAmountKnobs();testModEnvelopeSlopeState();testMatrixMenuRestore();testEngineProjectSettings();testMatrixDestinationSearchDelivery();testSoftKnobControllerProjectRecall();testSettingsView();testFilterResponseSlope();return 0;}
+    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testLegacyOscillator3StateRecall();testColdSoftKnobPresetSteppers();testCompactHostParameters();testCompactPresetCategories();testSoftKnobBrowserRecall();testArpVelocityKnobEcho();testFilterEnvelopeAmountKnobs();testModEnvelopeSlopeState();testMatrixMenuRestore();testEngineProjectSettings();testMatrixDestinationSearchDelivery();testSoftKnobControllerProjectRecall();testSettingsView();testFilterResponseSlope();return 0;}
     if(argc==2 && std::string(argv[1])=="--filter-envelope-amount-test"){testFilterEnvelopeAmountKnobs();return 0;}
     if(argc==2 && std::string(argv[1])=="--mod-envelope-slope-test"){testModEnvelopeSlopeState();return 0;}
     if(argc==2 && std::string(argv[1])=="--filter-response-slope-test"){testFilterResponseSlope();return 0;}
@@ -9313,6 +9585,12 @@ int main(int argc,char** argv) {
         virion::ti2::equalizer::setParameter(native,axis,virion::ti2::equalizer::parameter(native,axis));
     for(unsigned axis=0;axis<2;++axis)
         virion::ti2::character::setParameter(native,axis,virion::ti2::character::parameter(native.effects,axis));
+    for(unsigned axis=0;axis<virion::ti2::pitch_parameters::ordinals.size();++axis)
+        virion::ti2::pitch_parameters::setParameter(native,virion::ti2::pitch_parameters::Axis(axis),
+            virion::ti2::pitch_parameters::parameter(native,virion::ti2::pitch_parameters::Axis(axis)));
+    for(unsigned axis=0;axis<6;++axis)
+        virion::ti2::distortion_parameters::setParameter(native,virion::ti2::distortion_parameters::Axis(axis),
+            virion::ti2::distortion_parameters::parameter(native,virion::ti2::distortion_parameters::Axis(axis)));
     const auto values=valuesForPatch(native);
     virion::Patch copy;applyNative(copy,[&](int index){return double(values[size_t(index)]);});
     std::vector<double> original;
@@ -9529,6 +9807,7 @@ int main(int argc,char** argv) {
     testLazyGraphPages();testNativeGraphDemand();testNativeFilterLatestFrame();testSharedVisualCurveCache();testPageQLinkProxies();testImportedQLinkMirrorEcho();
     testAutomaticNativeOscillatorPlots();
     testPresetMenuOrder();
+    testLegacyOscillator3StateRecall();
     testPatchComplexityReadbacks();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";
 }

@@ -27,6 +27,8 @@ tui=json.loads((root/'mpc/Virion/skins/TUI.json').read_text())['pageData']
 defs={d['key']:d['value'] for d in tui['componentDefinitions']['localComponentDefinitions']}
 registry={d['id']:d for d in json.loads(args.byte_bindings.read_text())}
 desktop=json.loads(args.desktop_controls.read_text())
+desktop_storage=[p for p in desktop if p.get('legacy_storage_only')]
+desktop=[p for p in desktop if not p.get('legacy_storage_only')]
 uses=collections.defaultdict(list);types=collections.Counter();unresolved=[];unknown_aliases=[]
 input_types={'Knob','Slider','Envelope','Button','XY','XYPad','ToggleButton','ComboBox'}
 
@@ -113,6 +115,8 @@ desktop_legacy.update({identity:'Virion software bypass, not an original TI2 par
 for p in desktop:
     if p['native_enforced_ordinal']>=0:
         p['status']='native_coordinate_and_processor_guard'
+    elif p.get('original_coordinate_ordinal',-1)>=0:
+        p['status']='exact_coordinate_only_backend_not_qualified'
     elif p['id'] in desktop_legacy:
         p['status']='legacy_or_virion_control'
         p['reason']=desktop_legacy[p['id']]
@@ -127,7 +131,7 @@ report=dict(format=1,
     scope='Reachable native-tab Knob/Slider/Envelope/Button-family handles and all published Q-Links; mode target unions included. This is not a certificate for callbacks, dynamic Soft Knob destinations, or unlisted interactive SDK types.',
     unreviewed_surfaces=unreviewed_surfaces,
     component_types=dict(types),unresolved_handles=unresolved,unknown_aliases=unknown_aliases,
-    mpc=rows,desktop=desktop,
+    mpc=rows,desktop=desktop,retained_desktop_storage=desktop_storage,
     summary=dict(mpc_parameter_count=len(rows),mpc_status_counts=dict(collections.Counter(r['status'] for r in rows)),
                  desktop_count=len(desktop),desktop_status_counts=dict(collections.Counter(r['status'] for r in desktop))))
 args.output.write_text(json.dumps(report,indent=2)+'\n')

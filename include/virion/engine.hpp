@@ -701,6 +701,7 @@ public:
         return setPatch(patch,sourcePhaseRoutingMask_);
     }
     bool setPatch(Patch patch,unsigned sourceMask) {
+        if(!ti2::distortion_parameters::selectorSupported(patch))return false;
         if(patch.ti2ControlSmoothMode>20 || !supportsTI2WaveShaperDistortion(patch) || !supportsTI2PrimaryDistortion(patch) || !supportsTI2LegacyCommonDistortion(patch) || !supportsTI2LegacyReducers(patch) || !supportsTI2SpiceDistortion(patch) || !supportsTI2ModernReducers(patch) || !supportsTI2CommonDistortion(patch) || !supportsTI2Phaser(patch) || !supportsTI2Equalizer(patch) || !supportsTI2AnalogBoost(patch) || !supportsTI2Character(patch))return false;
         // An authored TI2 envelope must not silently become a portable ADSR
         // when its original coefficient resource is unavailable.

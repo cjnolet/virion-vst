@@ -132,9 +132,9 @@ outputs are excluded. Callback semantics, dynamic Soft Knob destinations and
 unlisted interactive SDK component types remain unqualified. The command's
 strict mode intentionally fails while this coverage is incomplete.
 
-The current integrated inventory contains 536 reachable MPC parameter identities, including editor commands, navigation and dispatchers; this is not a count of sound knobs. 28 have reviewed native coordinates and processor guards, 10 have exact-coordinate bindings without qualified backend integration, 18 have identified legacy or Virion behavior, and 480 remain unverified. Of 84 desktop descriptors, 12 have reviewed native coordinates and guards, 8 have identified legacy or Virion behavior, and 64 remain unverified. Unverified does not mean nonnative.
+Following the native EQ, Phaser and Character bypass cleanup, the inventory contains529 reachable MPC parameter identities, including editor commands, navigation and dispatchers; this is not a count of sound knobs. 28 have reviewed native coordinates and processor guards,24 have exact-coordinate bindings without qualified backend integration,15 have identified legacy or Virion behavior, and462 remain unverified. Of82 visible desktop descriptors,12 have reviewed native coordinates and guards,8 have exact-coordinate bindings without qualified complete backends,6 have identified legacy or Virion behavior, and56 remain unverified. Desktop IDs92/95 remain separate hidden legacy storage. Unverified does not mean nonnative.
 
-The refreshed strict audit has 0 unknown compact aliases and 7 unresolved local handles. Callback semantics, dynamic Soft Knob destinations and unlisted interactive SDK types remain unqualified. The audit still fails. Its integrated source snapshot and counts are recorded in [the main integration report](../validation/ti2-native-cache-main-latest-integration.json).
+The refreshed strict audit has0 unknown compact aliases and7 unresolved local handles. Callback semantics, dynamic Soft Knob destinations and unlisted interactive SDK types remain unqualified. The audit still fails. The preceding runtime integration is recorded in [the integration report](../validation/ti2-native-pitch-distortion-runtime-main-integration.json); the EQ follow-up records the refreshed surface separately.
 
 ## Phaser controls and admission
 
@@ -173,7 +173,10 @@ mask. An invalid original Phaser vector propagates failure instead of dry audio.
 Engine admission also rejects incompatible profile edits while an original EQ
 or Phaser owner remains running after its gain/Mix returns to neutral. The
 active patch survives rejection; neutral controls do not imply retired owners.
-The visible bypass editors remain a frontend cleanup requirement.
+The retained Phaser bypass record now has no touch, Q-Link or visible desktop
+editor. Its existing canonical ID, compact alias and published MPC host slot
+remain reserved, and desktop ID92 stays hidden and nonautomatable. All seven
+original Phaser controls remain editable while the retained bit is false.
 
 ## EQ controls and admission
 
@@ -185,6 +188,17 @@ Engine effect bus, requires the private v1 resource for wet or possibly
 modulated gain, and rejects unsupported rates/profiles atomically. Existing
 parameter IDs/aliases remain stable; eight new storage-only records consume no
 MPC control slots. Old EQ automation needs remapping.
+
+Native EQ no longer accepts Virion's master or band bypass flags as DSP inputs.
+All seven original receivers remain active; raw gain64 is neutral. Native
+histories, vector timing, modulation, resource admission and response curves
+ignore the four retained flags. MPC removes their switches and editor gates,
+including the host ingress that previously blocked gain/frequency gestures.
+The four existing MPC slots are reserved holes in full/compact host layouts,
+and desktop ID95 is hidden. Their saved bits remain readable for explicit
+legacy state; older native bypass automation needs remapping to original gains.
+The remaining distortion, chorus, delay, reverb, filter-bank and Atomizer
+software bypass controls remain unfinished.
 
 Final optimized/UBSan checks pass, as do actual original-instruction comparisons,
 MPC adapter/skin checks and the hosted universal desktop core/EQ cohort. The
@@ -223,7 +237,74 @@ unqualified. See the [Character integration contract](ti2-character-integration.
 and earlier [Analog Boost evidence](ti2-analog-boost-integration.md).
 Overall native mapping is still incomplete.
 
+The retained Character bypass record now has no touch or Q-Link editor. Its
+canonical state, compact alias and MPC host slot are preserved alongside the
+four retired EQ records and Phaser's record. Profile loading admits only these
+six explicit hidden reservations and rejects duplicates or unrelated hidden
+metadata. Selectors and Amount/Tune remain editable with the bit false and
+retain their native values through project recall.
+
+The Global FX meter now follows native Phaser Mix and Character's native wet
+selection, alongside the existing native EQ gain test. Neutral Analog Boost
+Amount0 and native wire-through selector3 do not count; the other nonneutral
+native selectors do. Explicit legacy data without native coordinates retains
+its old switch-based count. This is a base-control indicator, not a measure of
+running tails, modulation activity, original program ownership or CPU cost.
+See [the insert-control receipt](../validation/ti2-native-insert-bypass-retirement.json).
+
+## Distortion coordinates and original Off selection
+
+Drive, Mix, Treble, High Cut, Tone and Quality now use the original seven-bit
+editor coordinates. All seven recovered runtime adapters read their retained
+raw bases instead of inverting physical display carriers. This corrects the
+High Cut ten-octave/logarithmic mismatch and removes the old Quality1x–4x menu.
+The existing IDs and compact MPC aliases stay fixed; six new fields use hidden
+storage only. Desktop Drive/Mix share the same native coordinate API.
+
+Original Distortion selector0 remains Off through direct gestures, queued menu
+selections, save-before-audio and state recall. Native Off is no longer coerced
+to Light plus a Virion bypass flag. Historical pre-native switched-effect
+state retains its explicit migration. Invalid native words and unsupported
+original selectors reject admission without replacing the audible Patch.
+
+See [the distortion coordinate checkpoint](ti2-native-distortion-coordinates.md)
+for the mapping and remaining processor limits. Hard4 and the software bypass
+are still unqualified. That distortion checkpoint had535 MPC identities
+and84 desktop identities; it still fails the strict completion gate.
+
 ## Remaining implementation blockers
+
+### Independent native pitch editors
+
+OSC1/2/3 Coarse, OSC2 Fine, Transpose, Unison Detune, Panorama and Unison
+Spread now edit integer0–127 TI2 coordinates. The shared editor retains
+ordinals20/25/171/26/93/505/10/506, synchronizes original bytes when present,
+and supplies compatibility carriers to the existing renderer. Desktop exposes
+the same coordinates for its six corresponding controls. Published IDs,
+parameter order and MPC compact aliases are unchanged; old automation needs
+remapping where its former physical range differed.
+
+Assigned Transpose no longer changes each oscillator's coarse editor or stops
+at the former summed-semitone limits. Native coarse-plus-transpose carriers
+retain their full -128 through126 range through sanitization. Explicit legacy
+Patches retain their earlier carrier bounds until entering native coordinate
+mode. Older portable carrier migration cannot establish original provenance.
+
+The focused optimized and UBSan coordinate checks, all128-value MPC edits,
+immediate raw/original mirroring, endpoint recall, assigned Soft Knob endpoint
+travel, 256-program recall cohort, dependent regressions and regenerated skin
+checks pass. See [the scoped receipt](../validation/ti2-native-pitch-coordinates.json).
+These are coordinate and wrapper results: native Classic pitch/fine profiles,
+original event/lifecycle timing and whole-patch sonic parity are not newly
+qualified. The strict frontend gate still fails; these controls remain marked
+as exact coordinates without a qualified complete backend.
+
+The MPC legacy OSC3 mode and its shared Q-Link values now follow level and
+possible Soft Knob/LFO/matrix receivers during live edits, using the same
+activity predicate as project recall. The derived display update retains legacy
+routing; an explicit Off selection still stays Off when its level is raised.
+This fixes the Init-based SDK state regression without changing OSC3 synthesis,
+parameter identities or its original selector's reconstruction status.
 
 The canonical supervisor's special audio owner, work-mode transition,
 alternate voice scheduler, pending activation and source-buffer ownership now
@@ -256,7 +337,8 @@ also has explicit Engine APIs and original-execution qualification. Its polling
 tests use declared ESAI samples and retained-peak interventions; they do not
 establish an executing SSI clock or event owner. Ordinary streaming, full voice
 call context and frontend consumers remain unfinished. A fresh strict audit
-still reports the same 536 MPC and 84 desktop identities and still fails.
+reported536 MPC and84 desktop identities and still failed. The refreshed
+inventory above includes the later pitch, distortion and EQ frontend changes.
 
 The [builder/output integration report](../validation/ti2-native-builder-output-integration.json)
 records 28 passing native UBSan contracts on the combined sources. This includes

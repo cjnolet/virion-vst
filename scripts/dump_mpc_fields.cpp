@@ -41,7 +41,10 @@ int main(int argc,char** argv) {
             if(!first)std::cout<<',';first=false;
             std::cout<<"{\"id\":"<<parameter.id<<",\"name\":"<<std::quoted(parameter.title)
                 <<",\"min\":"<<parameter.minimum<<",\"max\":"<<parameter.maximum<<",\"steps\":"<<parameter.steps
-                <<",\"unit\":"<<std::quoted(parameter.units)<<",\"native_enforced_ordinal\":"<<parameter.ti2OriginalOrdinal<<'}';
+                <<",\"unit\":"<<std::quoted(parameter.units)<<",\"legacy_storage_only\":"<<(parameter.legacyStorageOnly?"true":"false")
+                <<",\"native_enforced_ordinal\":"<<parameter.ti2OriginalOrdinal
+                <<",\"original_coordinate_ordinal\":"<<(parameter.ti2CoordinateOrdinal>=0?
+                    parameter.ti2CoordinateOrdinal:parameter.ti2OriginalOrdinal)<<'}';
         }
         std::cout<<"]\n";return 0;
     }

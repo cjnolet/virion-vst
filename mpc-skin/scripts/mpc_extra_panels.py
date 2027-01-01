@@ -102,9 +102,9 @@ FX_STAGES = [
 for _stage in FX_STAGES:
     for _title,_keys in _stage:
         _keys[:0]=({'REVERB':['reverbEnabled'],'DELAY':['delayEnabled'],
-                   'CHORUS':['chorusEnabled','phaserEnabled'],
-                   'DISTORTION & ANALOG COLORATION':['distortionEnabled','characterEnabled'],
-                   'ATOMIZER':['atomizerEnabled'],'EQ':['eqEnabled']}[_title])
+                   'CHORUS':['chorusEnabled'],
+                   'DISTORTION & ANALOG COLORATION':['distortionEnabled'],
+                   'ATOMIZER':['atomizerEnabled'],'EQ':[]}[_title])
 
 FX_FILTER_BANK=('FILTER BANK', ['filterBankEnabled','filterBankType',*mpc_effects.FILTER_BANK_CONTROLS])
 
@@ -206,7 +206,10 @@ def native_fx_positions(selector, cases, x, width):
     controls = {}
     for mode, items in cases.items():
         options = {}
-        for item in items[1:]:  # The heading owns the independent bypass switch.
+        # Some legacy modules still have a heading switch. Native Phaser and
+        # Character use their original coordinates and have no such control.
+        body = items[1:] if isinstance(items[0],str) and items[0].endswith('Enabled') else items
+        for item in body:
             for key in item if isinstance(item, tuple) else (item,):
                 gates = mpc_effects.field_gates(key, separate=True, mode=mode)
                 options[key] = gates
@@ -246,17 +249,19 @@ def build_native_fx(c, custom, add, mapq):
         heading_font = c.font(23,True)
         d.text((x+14,116),title,font=heading_font,fill=WHITE,anchor='lm')
         selector, cases = mpc_effects.panel_cases(title, separate=True)
-        index = c.byid['effects.'+cases[0][0]]
-        switch_x = x+14+int(heading_font.getlength(title))+14
-        button = ui.entry('toggle','Button',ui.button_data(FX_SWITCH_ON,FX_SWITCH_OFF,1,1),
-                          '0 0 100 48','No','Show','Always')
-        custom(index,title+' On',[button],f'{switch_x} 92 100 48',[
-            ui.action('Mouse Down','Q-Link','Data'),ui.action('Enter Pressed','Toggle Switch','Data')])
-        add(index,switch_x,92,100,48,'fxswitch')
-        mapq(9+group,index)
+        heading_end = x+14+int(heading_font.getlength(title))+14
+        if isinstance(cases[0][0],str) and cases[0][0].endswith('Enabled'):
+            index = c.byid['effects.'+cases[0][0]]
+            button = ui.entry('toggle','Button',ui.button_data(FX_SWITCH_ON,FX_SWITCH_OFF,1,1),
+                              '0 0 100 48','No','Show','Always')
+            custom(index,title+' On',[button],f'{heading_end} 92 100 48',[
+                ui.action('Mouse Down','Q-Link','Data'),ui.action('Enter Pressed','Toggle Switch','Data')])
+            add(index,heading_end,92,100,48,'fxswitch')
+            mapq(9+group,index)
+            heading_end += 110
         if selector:
             index = c.byid['effects.'+selector]
-            left = max(x+width-282, switch_x+110)
+            left = max(x+width-282, heading_end)
             menu_width = x+width-12-left
             size = menu_value_size(c,c.params[index],menu_width-38)
             kids = [c.label('value',None,f'6 0 {menu_width-38} 48',size,'fff4f3ef','Value',align=align),

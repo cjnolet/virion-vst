@@ -8,6 +8,7 @@
 #include "ti2_equalizer_parameters.hpp"
 #include "ti2_character_parameters.hpp"
 #include "ti2_envelope_parameters.hpp"
+#include "ti2_distortion_parameters.hpp"
 
 namespace virion {
 // Filter Bank carrier measurements follow a two-step exponential table.
@@ -537,6 +538,7 @@ template<bool Diagnostics> inline VirusImport projectVirusSingle(const VirusSing
         fx.distortionTreble=normal(get(326));fx.distortionHighCutHz=cutoff(get(327));
         fx.ti2DistortionQualityValid=true;fx.ti2DistortionQualityRaw=static_cast<std::uint8_t>(get(329));
         fx.distortionQuality=static_cast<std::uint8_t>(1+std::min(get(329),3u));fx.distortionTone=bipolar(get(330));
+        ti2::distortion_parameters::setParameters(fx,get(229),get(328),get(326),get(327),get(330),get(329));
         fx.atomizerMode=static_cast<std::uint8_t>(std::min(get(510),16u));
     }
     if(source.parameters[27])VIRION_TI_IMPORT_WARNING(ti2WavetableOscillator(patch,1)?

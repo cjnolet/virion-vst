@@ -16,6 +16,7 @@ from mpc_graphics import NATIVE_MPC_PARAMETER_LIMIT, native_mpc_parameter_aliase
 import mpc_matrix_choice_picker
 from mpc_navigation import NATIVE_FUNCTION_KEYS, get
 from mpc_parameter_catalog import sort_key
+from mpc_effects import LEGACY_INSERT_BYPASS_KEYS
 
 
 PROFILE_NAME = 'virion-mpc-parameters.profile'
@@ -164,6 +165,9 @@ def project(ui, tui, qlinks, parameters, *, grouped=False, prior_mapping=()):
     # Keep the existing diagnostic handle when the visible status line uses
     # the new combined reason/cumulative-count readout.
     used.add(physical['visual.settings.audioIssue'])
+    # Removing the Virion-only insert switches must not shift existing MPC
+    # automation. Keep the old slots as hidden, nonautomatable state carriers.
+    used.update(physical[key] for key in LEGACY_INSERT_BYPASS_KEYS)
     # Retain the retired row-drag slot so it cannot shift the wheel or the
     # later browser bindings in an existing MPC project.
     if 'browser.drag' in physical:
@@ -192,6 +196,10 @@ def project(ui, tui, qlinks, parameters, *, grouped=False, prior_mapping=()):
     for identity in ('filter1EnvelopePositive','filter2EnvelopePositive','filterEnvelopeSlope','filterCutoffLink'):
         for suffix in ('open','cursor','confirm'):
             used.add(physical[f'ui.choice.{identity}.{suffix}'])
+    # Native Quality is a seven-bit knob. Its retired oversampling menu must
+    # keep all three published slots so later MPC bindings retain their IDs.
+    for suffix in ('open','cursor','confirm'):
+        used.add(physical[f'ui.choice.effects.distortionQuality.{suffix}'])
 
     sound = {aliases.get(index, index) for index, parameter in enumerate(parameters)
              if not parameter.get('readonly') and not parameter['id'].startswith(('browser.', 'ui.', 'visual.'))}

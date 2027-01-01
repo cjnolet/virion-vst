@@ -394,10 +394,29 @@ NATIVE_ENVELOPE_COORDINATES={
     for name,stage in (('attack',0),('decay',1),('sustain',2),('release',4))
 }
 
+# Existing host IDs now expose the independently authored TI bytes. The raw
+# alias/original identities stay fixed; no extra compact control slots are used.
+NATIVE_PITCH_COORDINATES={
+    'oscillator1Semitones':(0,'ti2CoarseRaw0',20),
+    'oscillator2Semitones':(1,'ti2CoarseRaw1',25),
+    'detuneCents':(2,'ti2FineRaw',26),
+    'ti2TransposeRaw':(3,'ti2TransposeRaw',93),
+    'unisonDetuneCents':(4,'ti2UnisonDetuneRaw',505),
+    'pan':(5,'ti2PanRaw',10),
+    'unisonStereoSpread':(6,'ti2UnisonSpreadRaw',506),
+    'oscillator3Semitones':(7,'oscillator3Semitones',171),
+}
+
 
 NATIVE_PHASER_COORDINATES={
     'effects.phaser'+name:axis for axis,name in enumerate(
         ('FrequencyHz','Depth','Spread','RateHz','Mix','Feedback','Stages'))
+}
+NATIVE_DISTORTION_NAMES=('Drive','Mix','Treble','HighCut','Tone','Quality')
+NATIVE_DISTORTION_ORDINALS=(229,328,326,327,330,329)
+NATIVE_DISTORTION_COORDINATES={
+    key:axis for axis,key in enumerate(('effects.drive','effects.distortionMix',
+        'effects.distortionTreble','effects.distortionHighCutHz','effects.distortionTone','effects.distortionQuality'))
 }
 NATIVE_CHARACTER_COORDINATES={'effects.characterAmount':0,'effects.characterTuneHz':1}
 NATIVE_EQUALIZER_NAMES=('LowGain','LowFrequency','MidGain','MidFrequency','MidQ','HighGain','HighFrequency')
@@ -409,6 +428,24 @@ NATIVE_EQUALIZER_COORDINATES={
 
 def envelope_host_metadata(parameter,defaults):
     identity=parameter['id']
+    if identity in NATIVE_DISTORTION_COORDINATES:
+        axis=NATIVE_DISTORTION_COORDINATES[identity];value=defaults[identity]
+        raw=((value-1)*127/19 if axis==0 else value*127 if axis in (1,2)
+             else 12.7*math.log2(value/20) if axis==3 else 64+64*value if axis==4
+             else defaults['effects.ti2DistortionQualityRaw'])
+        parameter.update(kind='int',min=0,max=127,default=max(0,min(127,int(raw+.5))),
+                         scale=1,unit='',nativeDistortionAxis=axis,ti2CoordinateOrdinal=NATIVE_DISTORTION_ORDINALS[axis])
+        parameter.pop('skew',None)
+        if axis==5:
+            for name in ('menuChoices','menuValues','menuValueCount'):parameter.pop(name,None)
+    if identity in NATIVE_PITCH_COORDINATES:
+        axis,_,ordinal=NATIVE_PITCH_COORDINATES[identity]
+        value=defaults[identity]
+        raw=(value+64 if axis in (0,1,7) else value*1.27 if axis in (2,4)
+             else 64+64*value if axis==5 else value*127 if axis==6 else value)
+        parameter.update(kind='int',min=0,max=127,default=max(0,min(127,int(raw+.5))),
+                         scale=1,unit='',nativePitchAxis=axis,ti2CoordinateOrdinal=ordinal)
+        parameter.pop('skew',None)
     if identity in NATIVE_CHARACTER_COORDINATES:
         axis=NATIVE_CHARACTER_COORDINATES[identity];v=defaults[identity]
         raw=127*math.log(v/20)/math.log(50) if axis else 127*v
@@ -490,9 +527,14 @@ def extended_effect_descriptor(field):
         choices=mpc_effects.CHOICES.get(name,[str(i) for i in range(int(low),int(high)+1)])
         d['menuChoices']=choices
         if name in mpc_effects.SWITCHED_MODES:
-            d.update(default=max(1,d['default']),menuChoices=choices[1:],
-                     menuValues=list(range(1,len(choices))),menuValueCount=len(choices),
-                     choices=[choices[1],*choices[1:]])
+            if name=='distortionType':
+                # This editor now owns the original selector, including Off0.
+                # Keep the historical bypass field readable as legacy state.
+                d.update(menuValues=list(range(len(choices))),menuValueCount=len(choices),choices=choices.copy())
+            else:
+                d.update(default=max(1,d['default']),menuChoices=choices[1:],
+                         menuValues=list(range(1,len(choices))),menuValueCount=len(choices),
+                         choices=[choices[1],*choices[1:]])
     if name in ('filterBankEnabled','atomizerEnabled'):
         d['default']=0  # Their native default selector is Off.
     return d
@@ -614,8 +656,16 @@ def generate_header(parameters):
     patch_parameters=[i for i,p in enumerate(parameters)
                       if i in editable or 'expression' in p]
     byid={p['id']:i for i,p in enumerate(parameters)}
-    lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>','#include "virion/ti2_envelope_parameters.hpp"','#include "virion/ti2_phaser_parameters.hpp"','#include "virion/ti2_equalizer_parameters.hpp"','#include "virion/ti2_character_parameters.hpp"',f'constexpr int kParamCount={len(parameters)};',
+    oscillator3_mode_inputs=['oscillator3Routing','oscillator3Level','tiModulation.enabled',
+                            *(f'tiModulation.softDestination{slot}' for slot in range(3)),
+                            *(f'tiModulation.lfo{lfo}.destination' for lfo in range(2))]
+    for slot in range(6):
+        oscillator3_mode_inputs += [f'tiModulation.slot{slot}.source',
+                                    *(f'tiModulation.slot{slot}.destination{leg}' for leg in range(3))]
+    lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>','#include "virion/ti2_envelope_parameters.hpp"','#include "virion/ti2_phaser_parameters.hpp"','#include "virion/ti2_equalizer_parameters.hpp"','#include "virion/ti2_character_parameters.hpp"','#include "virion/ti2_pitch_parameters.hpp"','#include "virion/ti2_distortion_parameters.hpp"',f'constexpr int kParamCount={len(parameters)};',
            f'constexpr int kOscillator3ModeIndex={byid["oscillator3Mode"]},kOscillator3RoutingIndex={byid["oscillator3Routing"]};',
+           f'inline constexpr std::array<int,{len(oscillator3_mode_inputs)}> kOscillator3ModeInputs{{'+
+               ','.join(str(byid[key]) for key in oscillator3_mode_inputs)+'};',
            'inline constexpr std::array<int,2> kOscillatorDepthParameters{'+
                ','.join(str(byid[key]) for key in ('tiModulation.filterOsc2PitchDepth',
                    'tiModulation.pulseWidthVelocity'))+'};',
@@ -712,7 +762,18 @@ def generate_header(parameters):
            f'constexpr int kTIOriginalCharacterTypeIndex={byid["ti2OriginalRaw282"]};',
            f'constexpr int kTIOriginalCharacterPresentIndex={byid["ti2OriginalPresent"]};',
            f'constexpr int kTI2CharacterRawValidIndex={byid["effects.ti2CharacterRawValid"]};',
-           'inline constexpr std::array<int,549> kPatchCompatibilityParameters{'+','.join(str(byid[key]) for key in (
+           'struct TIPitchBinding {int editor,raw,original;unsigned axis;};',
+           'inline constexpr std::array<TIPitchBinding,8> kTIPitchBindings{{'+','.join(
+               '{'+','.join(map(str,(byid[key],byid[raw],byid[f'ti2OriginalRaw{ordinal}'],axis)))+'}'
+               for key,(axis,raw,ordinal) in NATIVE_PITCH_COORDINATES.items())+'}};',
+           f'constexpr int kTI2PitchControlsIndex={byid["ti2PitchControls"]},kTI2UnisonMixIndex={byid["ti2UnisonMix"]};',
+           'inline constexpr std::array<int,6> kDistortionParameters{'+','.join(str(byid[key]) for key in NATIVE_DISTORTION_COORDINATES)+'};',
+           'inline constexpr std::array<int,6> kRawDistortionParameters{'+','.join(str(byid['effects.ti2Distortion'+name+'Raw']) for name in NATIVE_DISTORTION_NAMES)+'};',
+           'inline constexpr std::array<int,6> kTIOriginalDistortionParameters{'+','.join(str(byid[f'ti2OriginalRaw{ordinal}']) for ordinal in NATIVE_DISTORTION_ORDINALS)+'};',
+           f'constexpr int kTI2DistortionRawValidIndex={byid["effects.ti2DistortionRawValid"]},kTI2DistortionQualityValidIndex={byid["effects.ti2DistortionQualityValid"]};',
+           f'constexpr int kDistortionTypeIndex={byid["effects.distortionType"]},kTIOriginalDistortionTypeIndex={byid["ti2OriginalRaw228"]};',
+           'inline constexpr std::array<int,555> kPatchCompatibilityParameters{'+','.join(str(byid[key]) for key in (
+               'effects.ti2DistortionRawValid',*(f'effects.ti2Distortion{name}Raw' for name in NATIVE_DISTORTION_NAMES[:5]),
                *MOD_ENVELOPE_SLOPES,
                'effects.ti2CharacterRawValid','effects.ti2CharacterAmountRaw','effects.ti2CharacterTuneRaw',
                'effects.ti2EqualizerRawValid',*(f'effects.ti2Eq{name}Raw' for name in NATIVE_EQUALIZER_NAMES),
@@ -814,7 +875,7 @@ def generate_header(parameters):
     lines += ['}','template<class Read> inline void applyNative(virion::Patch& patch,Read read) {']
     for i,p in enumerate(parameters):
         if 'expression' not in p:continue
-        if 'nativeEnvelopeStage' in p or p.get('nativeAmplitudeVelocity') or 'nativePhaserAxis' in p or 'nativeEqualizerAxis' in p or 'nativeCharacterAxis' in p:continue
+        if 'nativeEnvelopeStage' in p or p.get('nativeAmplitudeVelocity') or 'nativePhaserAxis' in p or 'nativeEqualizerAxis' in p or 'nativeCharacterAxis' in p or 'nativePitchAxis' in p or 'nativeDistortionAxis' in p:continue
         field='patch.'+p['expression']
         lines.append(f'    {field}=static_cast<std::decay_t<decltype({field})>>(read({i})*{p["scale"]});')
     for i,p in enumerate(parameters):
@@ -822,6 +883,10 @@ def generate_header(parameters):
             amplitude=str(p['nativeEnvelopeAmplitude']).lower()
             lines.append(f'    virion::ti2::setEnvelopeParameter(patch,{amplitude},{p["nativeEnvelopeStage"]},unsigned(read({i})));')
     for i,p in enumerate(parameters):
+        if 'nativeDistortionAxis' in p:
+            lines.append(f'    virion::ti2::distortion_parameters::setParameter(patch,virion::ti2::distortion_parameters::Axis({p["nativeDistortionAxis"]}),unsigned(read({i})));')
+        if 'nativePitchAxis' in p:
+            lines.append(f'    virion::ti2::pitch_parameters::setParameter(patch,virion::ti2::pitch_parameters::Axis({p["nativePitchAxis"]}),unsigned(read({i})));')
         if 'nativePhaserAxis' in p:
             lines.append(f'    virion::ti2_phaser::setParameter(patch,{p["nativePhaserAxis"]},unsigned(read({i})));')
         if 'nativeEqualizerAxis' in p:
@@ -845,12 +910,22 @@ def generate_header(parameters):
             '        return virion::oscillator3LevelInUse(editorPatch)?2:0;',
             '    }',
             '    return int(patch.oscillator3Routing)-1;','}',
+            'template<class Read> inline int oscillator3ModeForControls(Read read) {',
+            '    virion::Patch patch;']
+    for identity in oscillator3_mode_inputs:
+        i=byid[identity];p=parameters[i];field='patch.'+p['expression']
+        lines.append(f'    {field}=static_cast<std::decay_t<decltype({field})>>(read({i})*{p["scale"]});')
+    lines+=['    return oscillator3ModeForPatch(patch);','}',
             'inline std::vector<float> valuesForPatch(const virion::Patch& patch) {','    std::vector<float> values(kParamCount);']
     for i,p in enumerate(parameters):
         value=f'float(double(patch.{p["expression"]})/{p["scale"]})' if 'expression' in p else str(p['default'])
         if 'nativeEnvelopeStage' in p:
             amplitude=str(p['nativeEnvelopeAmplitude']).lower()
             value=f'float(virion::ti2::envelopeParameter(patch,{amplitude},{p["nativeEnvelopeStage"]}))'
+        if 'nativePitchAxis' in p:
+            value=f'float(virion::ti2::pitch_parameters::parameter(patch,virion::ti2::pitch_parameters::Axis({p["nativePitchAxis"]})))'
+        if 'nativeDistortionAxis' in p:
+            value=f'float(virion::ti2::distortion_parameters::parameter(patch,virion::ti2::distortion_parameters::Axis({p["nativeDistortionAxis"]})))'
         if 'nativePhaserAxis' in p:
             value=f'float(virion::ti2_phaser::parameter(patch.effects,{p["nativePhaserAxis"]}))'
         if 'nativeEqualizerAxis' in p:
@@ -896,6 +971,10 @@ def generate_header(parameters):
     if eq_points!=list(range(eq_points[0],eq_points[0]+len(eq_points))):
         raise ValueError('EQ response parameters must be consecutive')
     bands=('Low','Mid','High')
+    lines.append('inline constexpr std::array<int,4> kRetainedEQBypassParameters{'+
+                 ','.join(str(byid[identity]) for identity in mpc_effects.LEGACY_EQ_BYPASS_KEYS)+'};')
+    lines.append('inline constexpr std::array<int,6> kRetainedInsertBypassParameters{'+
+                 ','.join(str(byid[identity]) for identity in mpc_effects.LEGACY_INSERT_BYPASS_KEYS)+'};')
     lines.append('inline constexpr std::array<int,3> kEQBandEnableParameters{'+
                  ','.join(str(byid[f'effects.eq{band}Enabled']) for band in bands)+'};')
     eq_controls=[byid[f'effects.eq{band}{axis}'] for band in bands
@@ -1265,7 +1344,7 @@ def main():
     for parameter in parameters:
         if parameter['id']=='filterSlopeOverrides':
             parameter.update(readonly=True,hostHidden=True,nativeStorageOnly=True,max=3)
-        if parameter['id'].startswith('ti2Original') or parameter['id'] in ('effects.ti2DistortionQualityValid','effects.ti2DistortionQualityRaw',
+        if parameter['id'].startswith(('ti2Original','effects.ti2Distortion')) or parameter['id'] in (
                                'ti2ControlSmoothMode','ti2PatchVolumeControls','ti2PatchVolumeRaw'):
             # Imported DSP state needs storage, but no MPC control or native skin alias.
             parameter.update(hostHidden=True,nativeStorageOnly=True)
@@ -1757,6 +1836,8 @@ def main():
     for parameter in parameters:
         if parameter['id'] in graphics.EQ_REPLACED_TABLE_HANDLES:
             parameter.update(hostHidden=True)
+        if parameter['id'] in mpc_effects.LEGACY_INSERT_BYPASS_KEYS:
+            parameter.update(readonly=True,hostHidden=True,reserveHostSlot=True)
     existing={p['id'] for p in parameters}
     for point in range(graphics.EQ_RESPONSE_POINTS):
         identity=f'visual.eq.{point}'

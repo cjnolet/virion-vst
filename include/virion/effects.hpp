@@ -259,6 +259,17 @@ public:
         const bool originalPhaserWasSelected=baseSettings_.ti2PhaserRawValid;
         const bool originalEqualizerWasSelected=baseSettings_.ti2EqualizerRawValid;
         baseSettings_ = sanitized(settings);
+        if(settings.ti2DistortionRawValid) {
+            baseSettings_.distortionType=settings.distortionType;
+            baseSettings_.ti2DistortionDriveRaw=settings.ti2DistortionDriveRaw;
+            baseSettings_.ti2DistortionMixRaw=settings.ti2DistortionMixRaw;
+            baseSettings_.ti2DistortionTrebleRaw=settings.ti2DistortionTrebleRaw;
+            baseSettings_.ti2DistortionHighCutRaw=settings.ti2DistortionHighCutRaw;
+            baseSettings_.ti2DistortionToneRaw=settings.ti2DistortionToneRaw;
+            baseSettings_.ti2DistortionQualityRaw=settings.ti2DistortionQualityRaw;
+        }
+        if(settings.ti2DistortionQualityValid)
+            baseSettings_.ti2DistortionQualityRaw=settings.ti2DistortionQualityRaw;
         if(settings.ti2CharacterRawValid) {
             baseSettings_.characterType=settings.characterType;
             baseSettings_.ti2CharacterAmountRaw=settings.ti2CharacterAmountRaw;
@@ -644,6 +655,7 @@ public:
 private:
     template <typename BusHighpass>
     Stereo processBeforeCharacter(Stereo input, BusHighpass busHighpass, double postDistortionGain) {
+        if(!ti2::distortion_parameters::coordinatesSupported(baseSettings_))return {};
         if(baseSettings_.ti2PhaserRawValid && phaser_.requiresOriginalProcessing() && !phaser_.eligible())return {};
         if(nativeCharacter_.requiresOriginalProcessing() &&
            !nativeCharacter_.supports(baseSettings_))return {};

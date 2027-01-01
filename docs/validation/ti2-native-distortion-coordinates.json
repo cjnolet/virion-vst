@@ -1,0 +1,190 @@
+{
+  "scope": "Native TI2 distortion coordinates, actual wrappers/state migration and runtime receiver inputs; incomplete full TI2 mapping and DSP qualification",
+  "base_commit": "731364c04c879cd2b5ab23d4b2d662baf6b26fe2",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "complete_native_mapping": false,
+  "controls": {
+    "effects.drive": 229,
+    "effects.distortionMix": 328,
+    "effects.distortionTreble": 326,
+    "effects.distortionHighCutHz": 327,
+    "effects.distortionTone": 330,
+    "effects.distortionQuality": 329,
+    "effects.distortionType": 228
+  },
+  "numeric_domain": {
+    "minimum": 0,
+    "maximum": 127,
+    "integer": true
+  },
+  "selector_domain": {
+    "minimum": 0,
+    "maximum": 25,
+    "zero": "Original Off"
+  },
+  "runtime_adapters": [
+    "primary",
+    "common",
+    "legacy_common",
+    "wave",
+    "legacy_rate",
+    "rate",
+    "spice"
+  ],
+  "schema": {
+    "native_fields": 1070,
+    "parameters_before": 6522,
+    "parameters_after": 6528,
+    "new_fields": [
+      "effects.ti2DistortionRawValid",
+      "effects.ti2DistortionDriveRaw",
+      "effects.ti2DistortionMixRaw",
+      "effects.ti2DistortionTrebleRaw",
+      "effects.ti2DistortionHighCutRaw",
+      "effects.ti2DistortionToneRaw"
+    ],
+    "new_fields_storage_only": true,
+    "published_ids_order_and_compact_aliases_unchanged": true,
+    "published_host_profile_permutations": {
+      "grouped": {
+        "baseline_slots": 2090,
+        "candidate_slots": 2090,
+        "equal": true,
+        "baseline_sha256": "545150215e2c09e1322e52e9d88f4a7d4efea5ad4d7b5624106df7728bc5f18e",
+        "candidate_sha256": "545150215e2c09e1322e52e9d88f4a7d4efea5ad4d7b5624106df7728bc5f18e",
+        "first_differences": []
+      },
+      "legacy": {
+        "baseline_slots": 4009,
+        "candidate_slots": 4009,
+        "equal": true,
+        "baseline_sha256": "b7649c0ac7c8ed5e9d6e0baf05dfe283bc6938c7842e2e6cbb2585d366dace19",
+        "candidate_sha256": "b7649c0ac7c8ed5e9d6e0baf05dfe283bc6938c7842e2e6cbb2585d366dace19",
+        "first_differences": []
+      }
+    }
+  },
+  "checks": {
+    "optimized_and_ubsan_cases_per_profile": 1946,
+    "byte_binding_inverse_checks": 13141,
+    "actual_mpc_coordinate_edits_per_host_profile": 768,
+    "actual_mpc_assigned_drive_positions_per_host_profile": 128,
+    "actual_mpc_host_profiles": [
+      "full",
+      "production compact"
+    ],
+    "before_audio_migration_gestures": 8,
+    "historical_quality_only_state": true,
+    "queued_selector_save_before_audio": true,
+    "unsupported_original_selector_retained_and_rejected": true,
+    "factory_programs": 256,
+    "factory_scope": "Exact state/Patch/note-on equivalence within the current engine; not firmware audio parity",
+    "native_all_build_and_test": true,
+    "native_compiler_invocations": 294,
+    "native_test_stack": "32 MiB Mach-O executable reservation for the known Features fixture stack requirement; production flags unchanged",
+    "desktop_syntax_architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "mpc_sdk": {
+      "optimization": "O2",
+      "passed": 19,
+      "warnings": 0,
+      "failures": 0,
+      "advertised_parameters": 2090,
+      "state_bytes": 84345,
+      "state_resave_byte_identical": true,
+      "scope": "SDK load, state, MIDI and finite-output smoke with the declared partial resource fixture; not TI2 wet-audio or hardware qualification"
+    },
+    "native_skin_tests": 50,
+    "static_panel_tests": 9,
+    "parameter_catalog_tests": 10,
+    "alias_allocation_tests": 5,
+    "build_resource_tests": 7
+  },
+  "legacy_renderer": {
+    "baseline": "731364c",
+    "equal": true,
+    "bytes_per_variant": 15360480,
+    "output_sha256": "b5bcefeb85b7334b6a03d0a7010e556bf0579afd61db9945fa31a90d2a746342",
+    "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+    "scope": "Explicitly legacy renderer cohort; does not qualify Hard4 against TI2"
+  },
+  "frontend_audit": {
+    "mapping_complete": false,
+    "summary": {
+      "mpc_parameter_count": 535,
+      "mpc_status_counts": {
+        "legacy_or_virion_control": 18,
+        "native_coordinate_and_processor_guard": 28,
+        "unverified": 465,
+        "exact_coordinate_only_backend_not_qualified": 24
+      },
+      "desktop_count": 84,
+      "desktop_status_counts": {
+        "legacy_or_virion_control": 8,
+        "exact_coordinate_only_backend_not_qualified": 8,
+        "unverified": 56,
+        "native_coordinate_and_processor_guard": 12
+      }
+    },
+    "unresolved_handles": 7,
+    "unreviewed_surfaces": [
+      "Callback semantics",
+      "Dynamic Soft Knob destinations",
+      "Interactive SDK component types outside the declared input set"
+    ]
+  },
+  "retained_failures": [
+    "High Cut compatibility carrier20480 exceeded the existing preset-format maximum; capped only the legacy carrier while preserving authoritative raw127.",
+    "Native Distortion Off was coerced into Light on live input and recall; original Off0 now survives both.",
+    "Queued selector saves omitted the updated original byte; canonical save projection now includes native distortion metadata.",
+    "A first gesture before audio could overwrite untouched original coordinates with stale display carriers; migration now uses retained bytes and historical lossless Quality.",
+    "The independent factory oracle still normalized native Off as legacy switched state; it now preserves the original native selector.",
+    "Removing the Quality menu dropped three published host slots; both complete production permutations now match the frozen baseline exactly.",
+    "An unprofiled SDK fixture exposed transient internal values; the final production compact fixture passes unchanged SDK checks without exemptions.",
+    "A legacy name-catalogue test addressed controls absent from the compact profile; it remains tested in the full host, while assigned Drive is checked in both profiles.",
+    "The first dormant-menu test counted replacement strings as widgets; the final test follows actual tabs and reachable definitions."
+  ],
+  "remaining": [
+    "Hard4 legacy approximation and mutable physical voice-template context.",
+    "Virion software effect bypasses and other controls without a direct TI2 counterpart.",
+    "Ordinary Engine integration of Envelope3/4, original post-effects Patch Volume, and the canonical startup/MIDI/voice/scheduler owner.",
+    "Remaining oscillator, filter, LFO, chorus, delay and reverb frontend domains and unqualified consumers.",
+    "Complete firmware audio parity, rebuilt desktop VST3 runtime validation, ARM/device and hardware performance qualification."
+  ],
+  "cleanup": {
+    "all_completed_test_scratch_removed": true,
+    "private_sources_preserved": true,
+    "audio_and_binaries_retained": false
+  },
+  "source_sha256": {
+    "Makefile": "c63e9b441fe89eac1ff1ccc7b8a81a8ef77ce2bf132999c023f251d9e3bb0910",
+    "desktop/DesktopParameters.hpp": "13b3083ce54db853293a8aa55fa8abd2fef7d3faac64f60d54b010e973e49f9f",
+    "include/virion/effects.hpp": "4c6a4e8fde6821b250936b69d6c28169f8201607fe1bb56aad62e1668593295e",
+    "include/virion/engine.hpp": "279ddfe06b99d45d2d2f2a9009bf118be876ed1b6b93cc0e6c7725df4377bdb8",
+    "include/virion/preset_io.hpp": "61a906d55537ba7b051a64631410c19829da307e099d0ac97cc7166f96da0af1",
+    "include/virion/ti2_distortion_common_runtime.hpp": "43489cf2eedae51a725fe562542877bdabefe60243718479ba0994352f62f8f8",
+    "include/virion/ti2_distortion_legacy_common_runtime.hpp": "9a547b8796696b8b71f11c5366ca2219d67abcec8f6211fe83c4bcbab15a7298",
+    "include/virion/ti2_distortion_legacy_rate_runtime.hpp": "7c68f2303e6b930db2e4621af081ce345a78111574b8e0a221eeac63830d03b0",
+    "include/virion/ti2_distortion_parameters.hpp": "da639bb6765d9bda44bce30729a910d9fbd371b3c8106bb494c38fd9e93192e8",
+    "include/virion/ti2_distortion_primary_runtime.hpp": "a053b9ef88fab1efd1167f14d2e22ce2c894ecec2c4a984fd20f86c6bff60e54",
+    "include/virion/ti2_distortion_rate_runtime.hpp": "63bb59bc85bec0e67f7738b0222772d64b263e44d706b5049003e490981d1bd9",
+    "include/virion/ti2_distortion_settings.hpp": "7375a6edc787f7034c80bd14024f87af06d4def13719c3ea796da894c9771e93",
+    "include/virion/ti2_distortion_spice_runtime.hpp": "67022e91e3e07331873f17c7a9c259d4e7bc63931d68efceb487c2267ab9f9ee",
+    "include/virion/ti2_distortion_wave_runtime.hpp": "a5cb5efac19581fce62b88e37f3f0adf180099b20c68f40570c354e178c6a8b4",
+    "include/virion/ti2_live_parameter_bindings.hpp": "3c37cba59cbc8a6ad876d0ebb8aea3ef31f45a9430fde7b900ebce909b120ec5",
+    "include/virion/virus_import.hpp": "18c15283a1efd013ea6a3f52d37881b269aa0e4e3809650ea5a7dd6a2a5d1951",
+    "mpc-skin/scripts/build_mpc_skin.py": "301534492fbfff414ea38f3b7d84606a0e1f2acc424791fc556d980b6040c872",
+    "mpc-skin/scripts/mpc_host_parameters.py": "32625f05980ed38868c07b15835cef4a7b45464cb9ac66899466357112c01f33",
+    "mpc-skin/tests/mpc_parameter_catalog_test.py": "c94b935da0670ee033662567d9aabf15084af924679e3859e1f51eae9353aaa2",
+    "mpc-skin/tests/mpc_skin_test.py": "86995de2a0cf48c87c2c9ecdd9b79fc2564a4a611d6efbedd4739c8932f7b9cb",
+    "mpc/Virion/src/Parameters.hpp": "04680581a8c8b76baa27a30a1b24da826d11ea9bea1a9429ba7a9772434fef5d",
+    "mpc/Virion/src/Virion.cpp": "ddf996c76e96189df06d1f37361980aa01ec350c06cb7e9cb0044af621ec8789",
+    "scripts/build_mpc.py": "bf2b6ea70635efc80d8b7e9e426dae6178a399ec0e78787e4357d7acf6674775",
+    "scripts/configure_mpc.py": "55e8f1bf1f8b293c59e76f4ba57070e6372c02f4793d5889fd35ac434bcc67d0",
+    "tests/mpc_adapter_test.cpp": "7bb70fc45a48cb5d24c4e9b748034fda13a53bf8e263399ca9f5b67849b58190",
+    "tests/ti2_distortion_parameters_test.cpp": "cdfa00af95300fae84f910ad789bd41adb85113d8064bee4c4cc7340797b86bb",
+    "tests/ti2_live_parameter_bindings_test.cpp": "50a61913b5e0c13623c8beadc7359fb3c8712daa4fefcdad1f5022184c2fe864"
+  }
+}

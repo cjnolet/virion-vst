@@ -1,0 +1,125 @@
+{
+  "format": 1,
+  "scope": "Qualified published runtime integration with native pitch/distortion coordinates; validation precedes the separate EQ bypass follow-up. Complete native mapping and ordinary canonical streaming remain unfinished.",
+  "parents": [
+    "253e6cfec8749ecef4a330801c19fc2b21415da9",
+    "a940d7d719fae017ecad6ca1150037f9b3ad538a"
+  ],
+  "validated_staged_tree": "25436728c7940794f9682a041590f1e77dcb5a71",
+  "dsp_lab_commit": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "checks": {
+    "distortion_optimized_and_ubsan": {
+      "cases_each": 1946,
+      "passed": true
+    },
+    "native_binding_inverses": 13141,
+    "skin_tests": 49,
+    "static_panel_tests": 9,
+    "parameter_catalog_tests": 10,
+    "alias_tests": 5,
+    "resource_build_tests": 7,
+    "mpc_coordinate_edits": {
+      "pitch": 3072,
+      "distortion": 768,
+      "full_and_compact": true
+    },
+    "mpc_factory_programs": 256,
+    "actual_release_O2_mpc_sdk": {
+      "passed": 19,
+      "warnings": 0,
+      "failures": 0,
+      "host_parameters_restored": 2090,
+      "state_byte_identical": true,
+      "authenticated_release_archive_sha256": "9ae7c05ee721a7088767e044ad5d772bcd0ad113c2e0f1cb611ef33d49982d30"
+    },
+    "desktop_syntax_architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "full_native_make_all_and_test": true,
+    "compiler_invocations": 310,
+    "explicit_legacy_renderer": {
+      "baseline": "a940d7d7",
+      "equal": true,
+      "variants": [
+        {
+          "variant": "reference",
+          "bytes": 15360480,
+          "sha256": "b5bcefeb85b7334b6a03d0a7010e556bf0579afd61db9945fa31a90d2a746342"
+        },
+        {
+          "variant": "candidate",
+          "bytes": 15360480,
+          "sha256": "b5bcefeb85b7334b6a03d0a7010e556bf0579afd61db9945fa31a90d2a746342"
+        }
+      ]
+    },
+    "host_slot_permutations": {
+      "grouped": {
+        "baseline_slots": 2090,
+        "candidate_slots": 2090,
+        "equal": true,
+        "baseline_sha256": "545150215e2c09e1322e52e9d88f4a7d4efea5ad4d7b5624106df7728bc5f18e",
+        "candidate_sha256": "545150215e2c09e1322e52e9d88f4a7d4efea5ad4d7b5624106df7728bc5f18e",
+        "first_differences": []
+      },
+      "legacy": {
+        "baseline_slots": 4009,
+        "candidate_slots": 4009,
+        "equal": true,
+        "baseline_sha256": "b7649c0ac7c8ed5e9d6e0baf05dfe283bc6938c7842e2e6cbb2585d366dace19",
+        "candidate_sha256": "b7649c0ac7c8ed5e9d6e0baf05dfe283bc6938c7842e2e6cbb2585d366dace19",
+        "first_differences": []
+      }
+    }
+  },
+  "strict_frontend_audit": {
+    "mapping_complete": false,
+    "mpc_parameter_count": 535,
+    "mpc_status_counts": {
+      "legacy_or_virion_control": 18,
+      "native_coordinate_and_processor_guard": 28,
+      "unverified": 465,
+      "exact_coordinate_only_backend_not_qualified": 24
+    },
+    "desktop_count": 84,
+    "desktop_status_counts": {
+      "legacy_or_virion_control": 8,
+      "exact_coordinate_only_backend_not_qualified": 8,
+      "unverified": 56,
+      "native_coordinate_and_processor_guard": 12
+    },
+    "unresolved_handles": 7
+  },
+  "evidence": [
+    {
+      "path": "private/native-control-completion/pitch-merged-main-r1-gate.json",
+      "sha256": "4234bddf2975d5eae02707a175b25844a77809ec004e37411cae425499a7946c"
+    },
+    {
+      "path": "private/native-control-completion/pitch-skin-merged-main-r1.json",
+      "sha256": "93f9f127a12aa5f3fc6ede81a477092d3eaaabfe1db0a2444e33139b33621df1"
+    },
+    {
+      "path": "private/native-control-completion/pitch-wrappers-merged-main-sdk-r1.json",
+      "sha256": "142e500814528a0b1af37d5c75070b11108bf9cf5e8a3e27810d716e55c7dec5"
+    },
+    {
+      "path": "private/native-control-completion/pitch-wrappers-merged-main-native-r1.json",
+      "sha256": "a5edd243b9fc2c947a52fad63d52ead969a1500c83050780bcb39069da10a1a0"
+    },
+    {
+      "path": "private/native-control-completion/distortion-profile-merged-main-r1.json",
+      "sha256": "32877d43a7a7c93c557bcefb190170c5b9f0a66dc6f53646c57e192cbc610b4c"
+    }
+  ],
+  "cleanup": {
+    "all_five_owned_workspaces_removed": true,
+    "root_build_link_absent": true,
+    "mpc_build_link_absent": true
+  },
+  "limitations": [
+    "No complete native-control, sonic-parity, hardware or CPU-performance claim.",
+    "Original voice/FX scheduler ownership, Envelope3/4, calibrated Patch Volume and remaining frontend domains are still incomplete."
+  ]
+}

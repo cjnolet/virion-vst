@@ -144,7 +144,10 @@ Phaser with no Mix receiver needs no tables. Desktop content loading already
 selects the 48 kHz engine and host-rate converter when this resource is present.
 Older normalized Phaser automation needs remapping to the new native ranges.
 Native Phaser ignores the legacy software bypass flag; use original Mix0
-for dry output.
+for dry output. The old MPC switch and desktop ID92 remain hidden state only;
+their existing host indices stay reserved. Character's old MPC switch is also
+hidden. Its native selector and Amount/Tune remain active independently of that
+record. Use Analog Boost with Amount0 for a neutral Character insert.
 
 The seven EQ editors use original 0–127 coordinates, with gain neutral at 64.
 Native wet EQ and possible Mid Gain receivers require `ti2-equalizer.bin` v1

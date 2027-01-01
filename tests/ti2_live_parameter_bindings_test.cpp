@@ -2,11 +2,22 @@
 #include "virion/ti2_envelope_parameters.hpp"
 #include "virion/ti2_phaser_parameters.hpp"
 #include "virion/ti2_equalizer_parameters.hpp"
+#include "virion/ti2_pitch_parameters.hpp"
 #include <cstdlib>
 #include <iostream>
 #include <string>
 namespace lc=virion::ti2::live_controls;
 double plain(const virion::Patch& p,std::string_view id){
+ constexpr std::string_view distortionIds[]{"effects.drive","effects.distortionMix","effects.distortionTreble",
+     "effects.distortionHighCutHz","effects.distortionTone","effects.distortionQuality","effects.distortionType"};
+ constexpr std::string_view distortionRawIds[]{"effects.ti2DistortionDriveRaw","effects.ti2DistortionMixRaw",
+     "effects.ti2DistortionTrebleRaw","effects.ti2DistortionHighCutRaw","effects.ti2DistortionToneRaw","effects.ti2DistortionQualityRaw"};
+ for(unsigned axis=0;axis<7;++axis)if(id==distortionIds[axis] || (axis<6 && id==distortionRawIds[axis]))
+  return virion::ti2::distortion_parameters::parameter(p,virion::ti2::distortion_parameters::Axis(axis));
+ constexpr std::string_view pitchIds[]{"oscillator1Semitones","oscillator2Semitones","detuneCents",
+     "ti2TransposeRaw","unisonDetuneCents","pan","unisonStereoSpread","oscillator3Semitones"};
+ for(unsigned axis=0;axis<8;++axis)if(id==pitchIds[axis])
+  return virion::ti2::pitch_parameters::parameter(p,virion::ti2::pitch_parameters::Axis(axis));
  if(id=="effects.characterType")return p.effects.characterType;
  if(id=="effects.characterAmount"||id=="effects.ti2CharacterAmountRaw")return virion::ti2::character::parameter(p.effects,0);
  if(id=="effects.characterTuneHz"||id=="effects.ti2CharacterTuneRaw")return virion::ti2::character::parameter(p.effects,1);

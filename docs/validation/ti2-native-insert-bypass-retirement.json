@@ -1,0 +1,406 @@
+{
+  "format": 1,
+  "base_commit": "998163e665f953febcb8e31ba2590eeb641939a7",
+  "scope": "Retire non-TI2 Phaser/Character bypass editors while preserving state and host ABI. Their native processors already ignored these bits. Complete native mapping and ordinary TI2 runtime reconstruction remain incomplete.",
+  "dsp_lab_commit": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "contract": {
+    "newly_retired": [
+      "effects.phaserEnabled",
+      "effects.characterEnabled"
+    ],
+    "all_retained_native_insert_flags": [
+      "effects.eqEnabled",
+      "effects.eqLowEnabled",
+      "effects.eqMidEnabled",
+      "effects.eqHighEnabled",
+      "effects.phaserEnabled",
+      "effects.characterEnabled"
+    ],
+    "phaser_ordinals": [
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218
+    ],
+    "character_ordinals": [
+      225,
+      226,
+      282
+    ],
+    "canonical_parameters": 6532,
+    "canonical_IDs_order_and_compact_aliases_unchanged": true,
+    "native_fields": 1070,
+    "desktop_hidden_storage_ids": [
+      92,
+      95
+    ],
+    "native_activity_uses_original_base_controls": true,
+    "explicit_legacy_data_keeps_switch_based_meter": true,
+    "meter_excludes_modulation_running_tails_and_original_program_ownership": true
+  },
+  "checks": {
+    "native_runtime_optimized_and_ubsan": {
+      "passed": true,
+      "contracts": [
+        "polyphony_budget",
+        "ti2_phaser_runtime",
+        "ti2_character_bus"
+      ],
+      "phaser_and_character_synthetic_and_extracted_resources": true,
+      "allocation_checks": true
+    },
+    "equalizer_optimized_and_ubsan": true,
+    "binding_inverses": 13141,
+    "full_and_compact_adapter": {
+      "passed": true,
+      "phaser_coordinates_each": 774,
+      "character_selectors_each": 9,
+      "character_rates": [
+        44100,
+        48000
+      ],
+      "retained_flags_hidden_and_off": true,
+      "endpoints_and_state_recall": true,
+      "all8_native_meter_flag_masks": true,
+      "explicit_legacy_meter_masks": true
+    },
+    "skin": {
+      "native": 49,
+      "static_panels": 9,
+      "catalog": 10,
+      "aliases": 5,
+      "resource_build": 7
+    },
+    "MPC_factory_program_equivalence": {
+      "programs": 256,
+      "scope": "State, Patch and note-on audio equivalence within the current engine; not a TI2 firmware comparison."
+    },
+    "host_permutations": {
+      "grouped": {
+        "baseline_slots": 2094,
+        "candidate_slots": 2094,
+        "equal": true,
+        "baseline_sha256": "3e73ad964fe65e50fc157f02057e0a3ff6837e18beb6a8cc7d082cc96fe9c0c6",
+        "candidate_sha256": "3e73ad964fe65e50fc157f02057e0a3ff6837e18beb6a8cc7d082cc96fe9c0c6",
+        "first_differences": []
+      },
+      "legacy": {
+        "baseline_slots": 4009,
+        "candidate_slots": 4009,
+        "equal": true,
+        "baseline_sha256": "cea702c7cf6ab4e8fc4bfdc7b568787159d0320145616122b0a6d8118229aa47",
+        "candidate_sha256": "cea702c7cf6ab4e8fc4bfdc7b568787159d0320145616122b0a6d8118229aa47",
+        "first_differences": []
+      }
+    },
+    "MPC_release_O2": {
+      "binary_sha256": "67f44ad75bf4176c003b0acbab1c744e14c200844d418988a29390897fb0469a",
+      "passed": 19,
+      "failures": 0,
+      "expected_empty_reserved_slot_warnings": [
+        "WARN  parameter 412 has an empty name",
+        "WARN  parameter 451 has an empty name",
+        "WARN  parameter 473 has an empty name",
+        "WARN  parameter 2072 has an empty name",
+        "WARN  parameter 2073 has an empty name",
+        "WARN  parameter 2074 has an empty name"
+      ],
+      "all_2094_parameters_restored": true,
+      "state_byte_identical": true,
+      "reserved_slots": [
+        {
+          "host_index": 451,
+          "name": "",
+          "automatable": false
+        },
+        {
+          "host_index": 2073,
+          "name": "",
+          "automatable": false
+        },
+        {
+          "host_index": 2074,
+          "name": "",
+          "automatable": false
+        },
+        {
+          "host_index": 2072,
+          "name": "",
+          "automatable": false
+        },
+        {
+          "host_index": 473,
+          "name": "",
+          "automatable": false
+        },
+        {
+          "host_index": 412,
+          "name": "",
+          "automatable": false
+        }
+      ]
+    },
+    "reserved_profile_tests": [
+      {
+        "name": "valid-profile",
+        "exit": 0
+      },
+      {
+        "name": "duplicate-effects.eqEnabled",
+        "exit": 1
+      },
+      {
+        "name": "duplicate-effects.eqLowEnabled",
+        "exit": 1
+      },
+      {
+        "name": "duplicate-effects.eqMidEnabled",
+        "exit": 1
+      },
+      {
+        "name": "duplicate-effects.eqHighEnabled",
+        "exit": 1
+      },
+      {
+        "name": "duplicate-effects.phaserEnabled",
+        "exit": 1
+      },
+      {
+        "name": "duplicate-effects.characterEnabled",
+        "exit": 1
+      },
+      {
+        "name": "unrelated-hidden-metadata",
+        "exit": 1
+      },
+      {
+        "name": "duplicate-live-control",
+        "exit": 1
+      },
+      {
+        "name": "restored-profile",
+        "exit": 0
+      }
+    ],
+    "desktop": {
+      "binary_sha256": "dd9ee81d963037d4ca5e513c0a1a23a7bbe3238eeb60a32c55fbf8c7eac2beab",
+      "universal_build": [
+        "arm64",
+        "x86_64"
+      ],
+      "Steinberg_CTest": true,
+      "actual_host_architecture": "arm64",
+      "core_rates": [
+        44100,
+        48000,
+        96000
+      ],
+      "native_equalizer": [
+        {
+          "sample_rate": 44100,
+          "coordinates_checked": 384,
+          "band_difference_rms": [
+            0.013498894366433605,
+            0.02862876116180792,
+            0.0059122792524830756
+          ],
+          "state_round_trip": true
+        },
+        {
+          "sample_rate": 48000,
+          "coordinates_checked": 384,
+          "band_difference_rms": [
+            0.01330739472745696,
+            0.02820596566536612,
+            0.005865918031028699
+          ],
+          "state_round_trip": true
+        },
+        {
+          "sample_rate": 96000,
+          "coordinates_checked": 384,
+          "band_difference_rms": [
+            0.013494648264105501,
+            0.028628469468902816,
+            0.0059122746528263844
+          ],
+          "state_round_trip": true
+        }
+      ],
+      "native_phaser": {
+        "sample_rate": 48000,
+        "coordinates_checked": 128,
+        "difference_rms": 0.028212102499934694,
+        "state_round_trip": true
+      },
+      "source_stable": true,
+      "warnings": "Existing SDK codecvt deprecations and CMake probes. Bundle, validator and hosted checks passed."
+    },
+    "strict_audit": {
+      "passed": false,
+      "mapping_complete": false,
+      "expected_exit": 1,
+      "summary": {
+        "mpc_parameter_count": 529,
+        "mpc_status_counts": {
+          "legacy_or_virion_control": 15,
+          "native_coordinate_and_processor_guard": 28,
+          "unverified": 462,
+          "exact_coordinate_only_backend_not_qualified": 24
+        },
+        "desktop_count": 82,
+        "desktop_status_counts": {
+          "legacy_or_virion_control": 6,
+          "exact_coordinate_only_backend_not_qualified": 8,
+          "unverified": 56,
+          "native_coordinate_and_processor_guard": 12
+        }
+      },
+      "unresolved_handles": 7,
+      "unknown_aliases": 0,
+      "retained_desktop_ids": [
+        92,
+        95
+      ]
+    }
+  },
+  "remaining_blockers": [
+    "Hard distortion4 still uses LegacyDistortion. Its reachable mutable voice-template cells need the original live owner; no frozen replacement is qualified.",
+    "Ordinary Envelope3/4 still use portable envelopes; actual retained-part identities, descriptors, visit timing and admitted release decisions are not connected.",
+    "Patch Volume still uses calibrated gain and insert normalization rather than the complete original post-effects consumer.",
+    "Ordinary source, event/cache/voice/FX streaming and several filter/LFO/chorus/delay/reverb consumers remain unfinished.",
+    "Virion-only controls and other software bypasses remain; callbacks, dynamic Soft Knobs and interactive-type audit coverage are incomplete."
+  ],
+  "limitations": [
+    "No fresh complete Makefile suite or firmware comparison is claimed for this UI/meter change. The named native, adapter, SDK and hosted checks ran on the final code.",
+    "No MPC hardware, ARM MPC binary, physical performance, full desktop EDM or whole-engine TI2 fidelity qualification.",
+    "No plugin installation, deployment or modification of the active recovery checkout."
+  ],
+  "failed_attempts": [
+    {
+      "receipt": "pitch-inserts-native-r1-gate.json",
+      "sha256": "98d332006d2d419326e5a03fb7c39f3488c10a40880b13f6b10a111cccc46bc4",
+      "phase": "failed",
+      "reason": "Sandbox DNS prevented the dependency fetch; rerun with approved network access passed.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "pitch-skin-inserts-native-r1.json",
+      "sha256": "26ec13e1edff538bbfe6481eea5226e70a0e870236d3cd928d72a0972e285434",
+      "phase": "failed",
+      "reason": "Two assertions still expected the retired Character switch; expectations were updated to require its absence.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "pitch-wrappers-inserts-native-fixture-r1.json",
+      "sha256": "7e084bf30765853670ae52592c824faa2576c89b48fd5a9335950f688181f1c0",
+      "phase": "failed",
+      "reason": "The recall fixture combined enabled legacy switches with Off selectors. Existing state migration correctly disabled those modules.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "pitch-wrappers-inserts-native-fixture-r2.json",
+      "sha256": "19a1f69ec82982b7291bf864fcec7f42b938bfd9ffb00249336dfcfa5da151c9",
+      "phase": "failed",
+      "reason": "Diagnostic rerun confirmed native controls restored; the legacy fixture selectors were corrected without production state changes.",
+      "scratch_removed": true
+    }
+  ],
+  "evidence_receipts": {
+    "runtime": {
+      "path": "private/native-control-completion/pitch-inserts-native-final-r1-gate.json",
+      "sha256": "5f8fcfbc46547c45b81824794adf41e11ac79f8b8d1a5c604a05e69567d649c3"
+    },
+    "eq": {
+      "path": "private/native-control-completion/pitch-inserts-native-r2-gate.json",
+      "sha256": "8c411186d68d9038bcb602cdb07e252f77f33eefb3663526c22544b2b9ce4c4c"
+    },
+    "skin": {
+      "path": "private/native-control-completion/pitch-skin-inserts-native-r2.json",
+      "sha256": "8c536ad4f7688896bdcd180a44d3b8632068e063bf5d84b1a2e72d7003fc9f62"
+    },
+    "profiles": {
+      "path": "private/native-control-completion/distortion-profile-inserts-native-r1.json",
+      "sha256": "e92f7ab40d14b6d10db02a5de91abbece5ae11003b5317f984107640668d59c3"
+    },
+    "adapter": {
+      "path": "private/native-control-completion/pitch-wrappers-inserts-native-fixture-r3.json",
+      "sha256": "7dbdf92a15a7bb9da2388ac318b5c30247416013d55b477ed2904bac5d5c0559"
+    },
+    "sdk": {
+      "path": "private/native-control-completion/pitch-wrappers-inserts-native-sdk-r1.json",
+      "sha256": "eb2caea3606b83c31b63bf3cca7c52df6ac863a8b44863218de4409b3adeb451"
+    },
+    "reserved": {
+      "path": "private/native-control-completion/eq-reserved-profile-inserts-native-sdk-r1.json",
+      "sha256": "4259deadcb85f93a6208dce1af559947fd6bb1c7ad904f3a70ca5936049850eb"
+    },
+    "desktop": {
+      "path": "private/native-control-completion/eq-desktop-inserts-native-r1.json",
+      "sha256": "d48cd419de99e3af152724162a5518104e934a5fa8ac8bd92439638afc8773d4"
+    },
+    "audit": {
+      "path": "private/native-control-completion/pitch-inserts-native-final-r1-frontend-audit.json",
+      "sha256": "62a598d0ee47bbd5be8561711d85af1bc9566d45e0ec97899453f6c58dca7141"
+    }
+  },
+  "source_sha256": {
+    "desktop/DesktopParameters.hpp": "3b1372a2bb5bb323925ba2ce43dfebf8c21839778c61dbd6921f9ddbf3bce642",
+    "desktop/tests/test_host.py": "f8789604281a1ace3736465a0663b66c0e4519932ff5fefa0a0e6bd9e8b8638e",
+    "mpc-skin/scripts/mpc_effects.py": "55efb235a8dffdd4d578aeecee374289fc83bfd9f18811814f1a37deec8d0cce",
+    "mpc-skin/scripts/mpc_extra_panels.py": "79d5a831544b1cd7d2dd21481c4e25cc719392ee404325a42b6a21f4bfd4ee14",
+    "mpc-skin/scripts/mpc_host_parameters.py": "261956f9ff464b53cd657deb602625f9487936bb76c86747d6bdf5c0d7b3d6c3",
+    "mpc-skin/tests/mpc_parameter_catalog_test.py": "f2d63c4a30b2aef612b0aad1fd8b298fd63b90b4e7309db5e8c2f4eaaa7dbbe4",
+    "mpc-skin/tests/mpc_skin_test.py": "f11f7afa4c5fec7dff3b014716fc809f061acb36b3af29a155f107c0d147cd7c",
+    "mpc/Virion/parameters.json": "2b0e18f17e5dba1bb35c3d11a4eb7c598608dff596282eb0c7e6b9c5698276b4",
+    "mpc/Virion/skin-layout.json": "0106befaf1fb9db9127a46dd224684fc8076760e72512809fa73a8dd1ec58058",
+    "mpc/Virion/skins/Q-Links.json": "a478ea07310ee7c5e4bc59342b7c9fb5ed8a36106f5cd7738df10b1d5edf957e",
+    "mpc/Virion/skins/TUI.json": "0de8b39afed6424af3772b1f3ce7dc0e4de15a8f60122b7cff243c973b164e36",
+    "mpc/Virion/src/Parameters.hpp": "7d706f2580f6963d3a8ddcaaebd8131c6dd1b7aa91c73259c22b42536ea1ad8d",
+    "mpc/Virion/src/PatchComplexity.hpp": "2fdbd379eac22c8e6ae7fa2bff62c700746b45bfa006f78fe4ade403cc761151",
+    "mpc/Virion/src/Virion.cpp": "cf5bf0e799ac02a02c3afe7eb975b6f9d43328ff6777a6f0f4a4d3bb721715d5",
+    "scripts/configure_mpc.py": "31d55257934b61d52e512c0d194db6d0d974d90f2e471932989e8c16df363a96",
+    "tests/mpc_adapter_test.cpp": "caed750a33ea7b65589d6bd277b67b6c8d271779c583f743bbe8cde5e7aad3be",
+    "tests/mpc_character_skin_test.cpp": "c71a2abec5dc47011307d6741052d6f49c6e02c20cfb855b0def41ce808c3b81",
+    "tests/polyphony_budget_test.cpp": "77ea10855d6b2bc912e82d2114a113e0b553e4bf4c14a3fc775476d9674270c4"
+  },
+  "cleanup": {
+    "all_successful_and_failed_owned_scratch_removed": true,
+    "temporary_binaries_audio_build_caches_and_environments_removed": true,
+    "private_original_resources_preserved": true
+  },
+  "resource_sha256": {
+    "ti2_phaser_runtime_resource_sha256": "229a1cb621341fcb94b3498e796673f8a29aa7bce7b1de1b3c60130be4dde87b",
+    "ti2_character_bus_resource_sha256": "4ee48217c3731a43ba843e864ac1c36bfa05e28e1610afd86e71c49145b151be",
+    "equalizer_resource_sha256": "a65b4c60c4867f9a29fabf63fb85ac0d5003f053434a14c4df0402bcfdba6391"
+  },
+  "original_factory_meter_fixtures": [
+    {
+      "preset": "FullonTB",
+      "bank_sha256": "350de0ff6132babfcc68e1bf63820db38ccb455d0de254b1d574905493911052",
+      "raw": {
+        "213": 0,
+        "223": 0,
+        "220": 114,
+        "224": 78,
+        "225": 40,
+        "282": 0
+      }
+    },
+    {
+      "preset": "DystanceBE",
+      "bank_sha256": "1a0897577b8a41bee1b59feecce6694cf8da8f18885a738e076c5434f4bedbf7",
+      "raw": {
+        "213": 48,
+        "223": 64,
+        "220": 64,
+        "224": 64,
+        "225": 63,
+        "282": 0
+      }
+    }
+  ]
+}

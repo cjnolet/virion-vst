@@ -1,0 +1,123 @@
+{
+  "scope": "Independent TI2 pitch-coordinate editors and actual wrapper/state integration; incomplete full native mapping and DSP qualification",
+  "base_commit": "c9796ee4a19b4b756d2ac28840a2218274b53fea",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "complete_native_mapping": false,
+  "controls": {
+    "oscillator1Semitones": 20,
+    "oscillator2Semitones": 25,
+    "oscillator3Semitones": 171,
+    "detuneCents": 26,
+    "ti2TransposeRaw": 93,
+    "unisonDetuneCents": 505,
+    "pan": 10,
+    "unisonStereoSpread": 506
+  },
+  "domain": {
+    "minimum": 0,
+    "maximum": 127,
+    "integer": true
+  },
+  "published_mpc_parameter_count": 6522,
+  "published_ids_order_and_compact_aliases_unchanged": true,
+  "checks": {
+    "optimized_and_ubsan_checks_per_profile": 1052416,
+    "original_byte_binding_inverse_checks": 11579,
+    "mpc_coordinate_edits": 3072,
+    "assigned_transpose_positions_at_each_coarse_extreme": 128,
+    "mpc_endpoint_immediate_save_and_recall": true,
+    "factory_programs": 256,
+    "desktop_syntax_architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "native_skin_checks": 49,
+    "static_panel_checks": 9,
+    "parameter_catalog_checks": 10,
+    "alias_allocation_checks": 5,
+    "dependent_regressions": [
+      "preset",
+      "virus-import",
+      "patch-update",
+      "ti2-classic-pitch",
+      "ti2-fine-state",
+      "ti2-oscillator-engine"
+    ],
+    "existing_mpc_cohorts": [
+      "filter-pitch-state",
+      "native-soft-knob",
+      "shared-knob",
+      "canonical-ui-state",
+      "patch-volume-state"
+    ]
+  },
+  "frontend_audit": {
+    "summary": {
+      "mpc_parameter_count": 536,
+      "mpc_status_counts": {
+        "legacy_or_virion_control": 18,
+        "native_coordinate_and_processor_guard": 28,
+        "unverified": 473,
+        "exact_coordinate_only_backend_not_qualified": 17
+      },
+      "desktop_count": 84,
+      "desktop_status_counts": {
+        "legacy_or_virion_control": 8,
+        "exact_coordinate_only_backend_not_qualified": 6,
+        "unverified": 58,
+        "native_coordinate_and_processor_guard": 12
+      }
+    },
+    "mapping_complete": false,
+    "strict_exit": 1,
+    "scope": "Coordinate-only additions; no native backend guards inferred from metadata."
+  },
+  "failures_retained": [
+    {
+      "receipt": "pitch-first-gate.json",
+      "finding": "The initial synthetic serialization fixture disagreed with the existing authoritative Mod Envelope slope fields. Initialize original339/344 consistently with those explicit fields; no production behavior or threshold changed."
+    },
+    {
+      "receipt": "pitch-skin-first.json",
+      "finding": "Native nonnegative Panorama coordinates lost their centered graphic. Preserve centered styling for native tuning/transpose/pan axes without changing the byte range."
+    },
+    {
+      "receipt": "pitch-skin-r2.json",
+      "finding": "Catalog tests require MPC_PLUGIN_SDK in their environment; set it to the SDK already selected for this run. Native skin and static checks had passed."
+    }
+  ],
+  "source_sha256": {
+    "include/virion/ti2_pitch_parameters.hpp": "905d24f3e7f20077034af2993464bc953176f0b6e4a26cb08865e0ef983c270a",
+    "include/virion/patch.hpp": "11c0ef15ac3b8ea767fe2c618578864219ad52eb219d08d60cb92838cdb78c32",
+    "include/virion/ti2_live_parameter_bindings.hpp": "ca7d2164ae75c6c10f63fc6c78cfb9b53c2bbc5b3fcc3cf852d69cd7987680e8",
+    "desktop/DesktopParameters.hpp": "d8466bdd11dd0cf921c42922595f41771e4ae31fe542e5324d2ad85d05bdc489",
+    "scripts/configure_mpc.py": "9551a720bdde8e4ed941351fc90c5eccb9c43dc8d6defddd4fcfcb39abd6a600",
+    "mpc/Virion/parameters.json": "be8409706e2b3d28634ab8ecc4ea2ad2a6d97cca378d9f515f1b8fdd0e165e04",
+    "mpc/Virion/src/Parameters.hpp": "1afc7bedd41077ffd9ad7166b83c18e98cd618a5685630f192949970066a49ce",
+    "mpc/Virion/src/Virion.cpp": "915cf663afb59141f33c9626442706ad8507837216373d1464c860260e685c8c",
+    "mpc/Virion/skins/TUI.json": "6c6747191903507de7774c1e40b910eb32e68767b37d5400d1df95a74ac88938",
+    "mpc-skin/scripts/build_mpc_skin.py": "5bfb132b3c48cb1cf1e0537f89ae883fb1323d2747eb0f3273926a6211818a59",
+    "tests/ti2_pitch_parameters_test.cpp": "5ff3fece82fd3835688842f5cbc1e28e41ff22790d04336aa34637b49a81b0cf",
+    "tests/mpc_adapter_test.cpp": "ec595681d0153962e0b1ab4cfbd770ff6624d0bb937e32e63e4fb12091395023"
+  },
+  "private_receipts_sha256": {
+    "pitch-first-gate.json": "606d464cd778e15f0beff2a1c19194098805f3e9e653cabd458e1997af826c5b",
+    "pitch-r2-frontend-audit.json": "44abdc5c693b702888ff00547dc59ea3d3a34d82265f80e20ed281b2cbdb9fde",
+    "pitch-skin-r3.json": "47ea0ec995f8cfa05415ee80168b862ff7f9f4695f2c1beaa3c0db87abe9cf5b",
+    "pitch-skin-r2.json": "1c2df3e5b59dde8dea5154984492f5820bec69cc94faec10beb227326e40466b",
+    "pitch-wrappers-first.json": "2cc04917ce6d15edbb84bc7d0b79771f1c4f529052b581e79e33585d93b9e013",
+    "pitch-r2-gate.json": "a60052fd3062c9b4a7c351e6f2c0123dc861e8f398fd52f97f0c53418d660adf",
+    "pitch-skin-first.json": "469f960992346d5f3ab17f079d1d0accc1740216d6c3c6ffd940e1b08c5d6d3a"
+  },
+  "limits": [
+    "Original instruction/audio qualification of complete pitch/fine processing is not established by these coordinate tests.",
+    "Default-OFF original pitch/fine research profiles remain unchanged.",
+    "Ordinary canonical streaming, Envelope3/4, original post-effects Patch Volume and remaining frontend/native processor integration remain incomplete.",
+    "No linked desktop validator/host, MPC ARM or hardware performance claim."
+  ],
+  "cleanup": {
+    "owned_validation_workspaces_removed": true,
+    "owned_environments_binaries_and_previews_removed": true,
+    "private_resources_published": false
+  }
+}

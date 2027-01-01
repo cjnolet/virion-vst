@@ -21,6 +21,24 @@ Desktop IDs84/85/86 edit the Low/Mid/High gain coordinates. Gain neutral is64.
 The existing IDs retain their spelling and position; their old physical-unit
 ranges change, so older automation needs remapping.
 
+Native EQ now ignores the retained Virion master and three band bypass flags.
+Its seven original receiver coordinates own processing, gain modulation,
+resource admission and the displayed response. Toggling an obsolete flag cannot
+clear original histories, restart the vector clock, suppress a gain gesture or
+make a wet native EQ admissible without its resource. Set the three gain
+coordinates to64 for a neutral EQ; an already running owner retains its histories
+and resource requirement at neutral gain.
+
+MPC removes the four switches and their enable predicates from the EQ page.
+Their existing canonical IDs and host slots remain hidden, nonautomatable state
+carriers. Band selection, all seven knobs, and the frequency/gain drag controls
+remain available. Desktop ID95 is likewise retained as hidden legacy state;
+IDs84–86 remain the visible native gain editors. Old native-state bypass flags
+no longer silence the EQ: remap that automation to the original gain controls.
+Explicit legacy EffectsSettings without native raw coordinates retain their
+former bypass behavior. This change does not retire the other effect modules'
+software bypass controls or establish complete native control coverage.
+
 The native raw fields are authoritative. Physical fields remain display and
 legacy migration carriers. Distinct odd/even Low Frequency coordinates survive
 the paired Hz labels; high Mid Frequency coordinates survive the capped Hz
