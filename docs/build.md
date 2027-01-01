@@ -65,6 +65,15 @@ Run these commands from the repository root.
   --ti2-character /path/to/ti2-character.bin
 ```
 
+To use the original TI2 startup sound, extract ROM A slot 128 from your local
+bank before building. The extractor takes a zero-based slot.
+
+```sh
+build/preset-tool extract-virus "/path/to/Virus TI2 Rom A.mid" 127 mpc/Virion/Content/Presets/Init.syx
+```
+
+Keep that dump local. Builds without it use Virion’s built-in Init.
+
 The native target checks the MPC wrapper on your computer. Native amplitude
 and filter envelope controls require the extracted envelope resource. Native
 amplitude velocity also requires its version-3-or-later lookup guard; validation

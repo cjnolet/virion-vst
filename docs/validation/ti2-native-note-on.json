@@ -1,0 +1,357 @@
+{
+  "scope": "Native TI2 physical preparation/onset with built-in arp processing and actual caller context; CPU-body and ordered-command qualification, not real DMA/timer/IRQ execution or ordinary fallback-free playback",
+  "base_commit": "3efd73e64bc0a6203fe928e24002f9189fceb416",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "Makefile": "a94be7de861ec334b4f5d3a445851dbf42c4d438d9e15015da182653eede4a0b",
+    "include/virion/ti2_canonical_note_preparation.hpp": "f5a64e0a57c4afaad35681728e5ba6969bafa9a4a03d7ffe80016e6b8f04fa04",
+    "include/virion/ti2_canonical_note_on.hpp": "b9e99dc7024e52236e30daec9a806815fbf5ff890ca9f6657db2058cb708b351",
+    "include/virion/ti2_canonical_arpeggiator.hpp": "ef8430287851ace0c603305361a4756099bec70d891650ceae7bc084ce5e2454",
+    "include/virion/ti2_canonical_global_frame.hpp": "b55ea81554f674526f4f1a16077c6fce7efcee12a7c39c52ef0b6911354349da",
+    "comparison/reference/canonical_note_preparation_check.cpp": "2d0b17587ba698c4c3fe39f72d3abed18315378e24ebc606cea69f8654d10817",
+    "comparison/reference/canonical_note_on_check.cpp": "a8f5dda7657200f2587454a7e60fe692483e1017dbb180e2eecbc3f16de7e9aa",
+    "research/check_canonical_note_preparation.py": "e121f59636879fb38f28c873d46d6bc7f1973f6c72075056b84920a52951ccb2",
+    "research/check_canonical_note_on.py": "a5c7009dfaa2366dcae7f63c9d7ee9abd702a16e2413ca9a0dd98ac9c31f87df",
+    "tests/ti2_canonical_note_preparation_test.cpp": "e1806193960740eabc907c936607407c17d5c8a0859e9a22234ea090aacbe498",
+    "tests/ti2_canonical_note_on_test.cpp": "ea100f12b2d0b223bcd8b9ba2390067f6e30cefe1ae34de36a4a49c7547feff1",
+    "tests/ti2_canonical_arpeggiator_test.cpp": "d5ee403facae836d30e4e44a24bb14ad5dade64f747b7ce20bc9841dd8a5e223"
+  },
+  "reference": [
+    {
+      "private_receipt": "note_preparation-maintained-01-optimized.json",
+      "sha256": "ebde266924b5f1f01a468e76b8eb4d1461f68c96da206d3261ed76c11ef5c70f",
+      "cohort": "note_preparation",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 640,
+        "retainedVisits": 1920,
+        "phaseHits": 96,
+        "phaseMisses": 96,
+        "immediate": 41,
+        "delayed": 108,
+        "pending": 427,
+        "checks": 2013317760,
+        "maximumWrites": 86,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true,
+      "peripherals": "original fixture peripherals"
+    },
+    {
+      "private_receipt": "note_preparation-maintained-01-sanitized.json",
+      "sha256": "321897120f4869fd58e5931c708f44eb034b5e7c747e56c5ac964b466136cb15",
+      "cohort": "note_preparation",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 640,
+        "retainedVisits": 1920,
+        "phaseHits": 96,
+        "phaseMisses": 96,
+        "immediate": 41,
+        "delayed": 108,
+        "pending": 427,
+        "checks": 2013317760,
+        "maximumWrites": 86,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true,
+      "peripherals": "original fixture peripherals"
+    },
+    {
+      "private_receipt": "note_on-maintained-02-optimized.json",
+      "sha256": "18dd3e8b546cb07496e903919686e850f98ba2af7a82bfca9b468745d393d28f",
+      "cohort": "note_on",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 1152,
+        "retainedVisits": 3456,
+        "allocations": 3342,
+        "initialized": 4183,
+        "queued": 53,
+        "skipped": 168,
+        "arpOns": 806,
+        "contextWitnesses": 806,
+        "contextKinds": 31,
+        "commandWords": 336,
+        "checks": 3623960384,
+        "maximumWrites": 1344,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true,
+      "peripherals": "PeripheralsNop CPU-body with ordered DMA command observations"
+    },
+    {
+      "private_receipt": "note_on-maintained-02-sanitized.json",
+      "sha256": "afba9cae374738976dfba487825496e474b6a3515ec1f2d8d717b4cb5e738e19",
+      "cohort": "note_on",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 1152,
+        "retainedVisits": 3456,
+        "allocations": 3342,
+        "initialized": 4183,
+        "queued": 53,
+        "skipped": 168,
+        "arpOns": 806,
+        "contextWitnesses": 806,
+        "contextKinds": 31,
+        "commandWords": 336,
+        "checks": 3623960384,
+        "maximumWrites": 1344,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true,
+      "peripherals": "PeripheralsNop CPU-body with ordered DMA command observations"
+    },
+    {
+      "private_receipt": "arpeggiator-maintained-01-optimized.json",
+      "sha256": "560b324e71fc044eecc7cb8b6229f4f572970a0c09e8f490b8025210476e97fd",
+      "cohort": "arpeggiator",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 880,
+        "retainedVisits": 2640,
+        "pulses": 371,
+        "programVisits": 186,
+        "compilerVisits": 341,
+        "userVisits": 116,
+        "chordOnVisits": 128,
+        "typeSkipVisits": 102,
+        "checks": 2768311920,
+        "maximumWrites": 822,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true,
+      "peripherals": "original fixture peripherals"
+    },
+    {
+      "private_receipt": "arpeggiator-maintained-01-sanitized.json",
+      "sha256": "0b044352d9f282aba9a445e9073284e2ae4db158edaef2d2552f25311dbc0103",
+      "cohort": "arpeggiator",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 880,
+        "retainedVisits": 2640,
+        "pulses": 371,
+        "programVisits": 186,
+        "compilerVisits": 341,
+        "userVisits": 116,
+        "chordOnVisits": 128,
+        "typeSkipVisits": 102,
+        "checks": 2768311920,
+        "maximumWrites": 822,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true,
+      "peripherals": "original fixture peripherals"
+    },
+    {
+      "private_receipt": "global_frame-maintained-01-optimized.json",
+      "sha256": "63ae9e348f1ec2f2fc42a1346970a66880d2b4d08a7d6c0c1a2f414066b6318c",
+      "cohort": "global_frame",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "visits": 396,
+        "outerObservedPC": 53045,
+        "scenes": 528,
+        "retainedVisits": 1584,
+        "callbacks": 8384,
+        "saturationChanges": 294,
+        "selectedCalls": 396,
+        "arpPrograms": 396,
+        "pendingReleases": 132,
+        "resetMessages": 12672,
+        "inputWrites": 348,
+        "checks": 1660988736,
+        "maximumWrites": 6924,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true,
+      "peripherals": "original fixture peripherals"
+    },
+    {
+      "private_receipt": "global_frame-maintained-01-sanitized.json",
+      "sha256": "5675b699565178c830468870a36494c7196ac2664015675da9109b380e37aa4a",
+      "cohort": "global_frame",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "visits": 396,
+        "outerObservedPC": 53045,
+        "scenes": 528,
+        "retainedVisits": 1584,
+        "callbacks": 8384,
+        "saturationChanges": 294,
+        "selectedCalls": 396,
+        "arpPrograms": 396,
+        "pendingReleases": 132,
+        "resetMessages": 12672,
+        "inputWrites": 348,
+        "checks": 1660988736,
+        "maximumWrites": 6924,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true,
+      "peripherals": "original fixture peripherals"
+    }
+  ],
+  "full_native_gate": {
+    "private_receipt": "combined-full-native-08-note-on-resumed.json",
+    "sha256": "531254d6adba1935d7dfd1e509f6e4ce68fe1eed36e9252c3e0687f505388eea",
+    "compiler_invocations_in_resume": 5,
+    "preexisting_binaries": 305,
+    "final_binary_count": 310,
+    "resumed_after_outer_command_timeout": true,
+    "previous_scratch_removed": true,
+    "all_tests_passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true
+  },
+  "mpc_native_host": {
+    "private_receipt": "sdk-host-08-note-on-current-main.json",
+    "sha256": "4b1f634d2f49bda875c7b81b1646b0d9c60ed2265054dc48c28edeb965369386",
+    "result": "19 passed, 0 warnings, 0 failures",
+    "focused_adapter_tests": [
+      "matrix-row-clear-test",
+      "soft-knob-browser-recall-test"
+    ],
+    "all_adapter_checks_passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "resource_hashes_stable": true,
+    "hardware_or_cpu_performance_qualification": false
+  },
+  "processing_allocations": 0,
+  "legacy_arp_onset_policy_invocations": 0,
+  "ordinary_canonical_streaming_active": false,
+  "real_onset_dma_irq_lifecycle_qualified": false,
+  "complete_fallback_removal": false,
+  "limits": [
+    "Ordinary unscaled/convergent arithmetic and caller-owned actual RAM/register/return-stack/loop context",
+    "Native resource-DMA exists but onset parent instruction epochs and shared peripheral preludes remain unjoined; command equality is not real DMA completion/IRQ qualification",
+    "Incoming MIDI/special-keyboard frontends, retained continuous runtime and ordinary source/effect substitutions remain open",
+    "No full-preset sonic, desktop VST3, ARM/device or CPU-performance qualification"
+  ],
+  "earlier_runs": [
+    {
+      "private_receipt": "note-on-01-candidate-ubsan.json",
+      "sha256": "0bf459466e57cf33bce3c54c3197f0d7b95f1985ae6de3dee9ad5d088be1be20",
+      "meaning": "Real DMA command publication failed: peripheral ports cannot be published as RAM"
+    },
+    {
+      "private_receipt": "note-on-02-publication-diagnostic-ubsan.json",
+      "sha256": "44d16f71e88362503f460e6cfc3ac248462609d0cfa4dbdb186f0b6cc6a43f67",
+      "meaning": "Retained original DMA-port diagnostic"
+    },
+    {
+      "private_receipt": "note-on-03-legato-trace-ubsan.json",
+      "sha256": "153ce794a5c094209f7607ea35c11952f7a46a0e1630aac9357bfba2eb6af4e4",
+      "meaning": "Actual legato-retirement DMA trace"
+    },
+    {
+      "private_receipt": "note-on-04-dma-command-join-ubsan.json",
+      "sha256": "fb321386d4ee61f7efd1fb723d9684929feedb8a9128246e2b96c3a263952d90",
+      "meaning": "Ordered commands agree but real DMA post-write peripheral state differs"
+    },
+    {
+      "private_receipt": "note-on-05-dma-readback-diagnostic-ubsan.json",
+      "sha256": "22279306068df2607f7e24931bbd9693b18806c0aacbac2f5dade645cfcc2b6c",
+      "meaning": "Real destination advances80002->80017 and control changesD802C1->5802C1; full native parent instruction scheduling remains unresolved"
+    },
+    {
+      "private_receipt": "note-on-06-paused-peripheral-cpu-ubsan.json",
+      "sha256": "5d75d54284323c7b34108ed3b8300be2264ceb136a3e96058f84f19f7ba2a704",
+      "meaning": "PeripheralsNop original CPU-body pass; native fixture failed ASan on invalid low-Y vector setup. External Y aliases X; fixture corrected"
+    },
+    {
+      "private_receipt": "note-on-08-context-witness-ubsan.json",
+      "sha256": "f3b8fa1f6d1fb6c84ff45691392eeb710b74fd0d025d3328aa4db28e0d23dbfe",
+      "meaning": "All compared states/commands/observed contexts agree; positive coverage assertion failed because original program clock stayed zero"
+    },
+    {
+      "private_receipt": "note-on-09-context-coverage-diagnostic-ubsan.json",
+      "sha256": "221c6c7babef9fc6ba3b4e1c5e9fa17b45e7b9ec1f53898bcc89d219b13c0f86",
+      "meaning": "Diagnostic confirmed contextKinds6: no program-clock onset. Added authored local program phase; kept exact comparison/coverage thresholds"
+    },
+    {
+      "private_receipt": "note-on-10-program-context-ubsan.json",
+      "sha256": "e5660d53e2da84fd5a8c8dec6cd430f23a43f5d4d31c25c732ab10742721757e",
+      "meaning": "1024-scene private original/native contract pass, preceding maintained promotion"
+    }
+  ],
+  "promotion_cleanup": {
+    "private_receipt": "note-on-promotion-cleanup.json",
+    "sha256": "5e4839b015b05fc6317344766a455bdfa569b23285ea6977b7def5c92933357a",
+    "owned_superseded_sources_removed": 10,
+    "temporary_fixture_generators_archived_and_removed": 2,
+    "reconstruction_patch_retained_privately": true
+  },
+  "preceding_mpc_native_host": {
+    "private_receipt": "sdk-host-07-note-on.json",
+    "sha256": "6e3457628ec7919694d300ad396a988c7f506a0098dc98f27df42c8a40f637fc",
+    "result": "19 passed, 0 warnings, 0 failures",
+    "source_stable": true,
+    "scratch_removed": true,
+    "resource_hashes_stable": true,
+    "hardware_or_cpu_performance_qualification": false
+  },
+  "post_main_integration": {
+    "main_commit": "7c7675d84f5e8532bfe02491f29adec2b4a3a0da",
+    "upstream_changed_paths": [
+      "mpc-skin/scripts/mpc_extra_panels.py",
+      "mpc-skin/scripts/mpc_ti_matrix.py",
+      "mpc-skin/tests/mpc_skin_test.py",
+      "mpc/Virion/skins/TUI.json",
+      "mpc/Virion/src/Virion.cpp",
+      "tests/mpc_adapter_test.cpp"
+    ],
+    "shared_dsp_headers_changed": false,
+    "full_native_gate_precedes_upstream_ui_merge": true,
+    "affected_wrapper_and_adapter_checks_repeated": true,
+    "source_sha256": {
+      "mpc/Virion/src/Virion.cpp": "c313a9c4907495a66d6eb496768e7eb410484023eb6b6a89c0206e4791e37f53",
+      "tests/mpc_adapter_test.cpp": "659ac39f031bac95c35425c6cf3ac03d4d4d9d1173292b183c21d9ee62cad195"
+    }
+  }
+}

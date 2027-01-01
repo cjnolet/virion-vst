@@ -1,5 +1,11 @@
 # Native arpeggiator State and global program iteration
 
+The subsequent [native note-on join](ti2-native-note-on.md) replaces the external
+53379/5348D onset/legato calls with built-in native processing. Its independent
+1152-scene cohort exercises real onset and actual stack/loop context. The
+880-scene cohort described below retains its original suppressed-onset scope;
+it remains a regression for the earlier arpeggiator bodies.
+
 `ti2_canonical_arpeggiator.hpp` supplies23 actual entry bodies around5148C,
 including560A6 global iteration, original musical-clock/history arithmetic,
 lookahead smoothing, factory/user pattern compilation, transport alignment,
@@ -10,17 +16,18 @@ physical release and4FE7E shared noise owners. It executes native C++ and reads
 current memory; it does not run a firmware interpreter or invent patterns,
 notes, PRNG state, musical phase or elapsed CPU time.
 
-`process(Entry, Registers&, Read, Writes&, Calls&, Result&, maximumVisits=4096)`
+`process(Entry, Registers&, Read, Writes&, Calls&, Result&, maximumVisits=4096,
+actualEntryStack=nullptr, actualLoopAddress=std::nullopt)`
 is allocation-free. It commits represented registers, journal, value-owned
 Calls and Result together. Missing words, invalid inputs/addresses/addressing,
 capacity, loop/callback budget exhaustion or rejected downstream processing
 preserve all four outputs. The visit budget is not an instruction/CPU count.
 Actual ordinary arithmetic, valid physical/key bounds and original caller
 registers are required. Calls must be an allocation-free value policy.
-Downstream note/legato/off/echo operations must be real
-native policies using the same provisional epoch. They cannot become no-ops.
-Complete copied status, stack context and peripheral scheduling are not supplied
-by this carrier.
+Onset/legato, release and echo operations now use native owners in the same
+provisional epoch. The legacy Calls policy is retained for API compatibility
+and is never invoked. Actual caller stack/loop context is propagated; complete
+copied status and peripheral scheduling still need their composing owners.
 
 The original comparison retains independent RAM and every represented register
 through880 scenes and2,640 visits. Required positives cover all23 entry PCs,
@@ -41,8 +48,8 @@ Optimized and ASan/UBSan runs each pass2,768,311,920 exact physical-memory/State
 checks with zero error and maximum822 ordered writes. Native contracts check
 literal user/compiled streams, empty-key physical release, duplicate/octave/
 compaction results, pending pulse/compiler inputs, late missing/capacity/budget
-rollback and zero allocations. Only the contract's explicit callback probe
-checks downstream policy transaction behavior. See the
+rollback and zero allocations. The updated native contract also rejects missing onset memory atomically even
+when an accepting legacy callback is supplied; that policy remains untouched. See the
 [scalar receipt](../validation/ti2-native-arpeggiator-state.json).
 
 Two invalid fixtures are preserved. Direct5148C was initially given mode7,

@@ -358,3 +358,15 @@ smoothing, phase reset/restart and112-word history clear. Both540D6 clock
 continuations are independently qualified against unmodified firmware. This
 closes that receiver body while incoming note/legato, ordinary activation and
 the remaining normal synthesis/effect substitutes remain open.
+
+
+The [native physical preparation and note-on owners](ti2-native-note-on.md) now
+replace the arpeggiator's remaining external onset/legato callbacks. They retain
+actual phase/RNG selection, allocation and work links, three admission
+placements, paired onset, legato source initialization, deferred packet creation
+and the firmware's stack-dependent allocation skip. Global-frame preparation
+supplies the actual56330 caller context. Independent CPU-body checks include
+real program/chord return frames and ordered DMA commands. Real DMA/timer/IRQ
+parent timing, incoming MIDI/special-keyboard frontends, ordinary retained
+activation and normal source/effect substitutes remain open. Complete fallback
+removal remains unfulfilled.

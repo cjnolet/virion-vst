@@ -9,6 +9,7 @@
 #include "virion/ti2_distortion_parameters.hpp"
 constexpr int kParamCount=6532;
 constexpr int kOscillator3ModeIndex=5781,kOscillator3RoutingIndex=5780;
+inline constexpr std::array<int,32> kOscillator3ModeInputs{5780,33,5491,5584,5586,5588,5540,5549,5492,5493,5495,5497,5499,5500,5502,5504,5506,5507,5509,5511,5513,5514,5516,5518,5520,5521,5523,5525,5527,5528,5530,5532};
 inline constexpr std::array<int,2> kOscillatorDepthParameters{5779,5786};
 inline constexpr std::array<int,7> kOscillatorCommonEditorParameters{4187,5779,5786,5595,5594,5596,5597};
 constexpr int kKeyModeIndex=5706,kMonoSwitchIndex=5707,kLastMonoModeIndex=5708;
@@ -8223,6 +8224,42 @@ inline int oscillator3ModeForPatch(const virion::Patch& patch) {
         return virion::oscillator3LevelInUse(editorPatch)?2:0;
     }
     return int(patch.oscillator3Routing)-1;
+}
+template<class Read> inline int oscillator3ModeForControls(Read read) {
+    virion::Patch patch;
+    patch.oscillator3Routing=static_cast<std::decay_t<decltype(patch.oscillator3Routing)>>(read(5780)*1);
+    patch.oscillator3Level=static_cast<std::decay_t<decltype(patch.oscillator3Level)>>(read(33)*0.01);
+    patch.tiModulation.enabled=static_cast<std::decay_t<decltype(patch.tiModulation.enabled)>>(read(5491)*1);
+    patch.tiModulation.softDestinations[0]=static_cast<std::decay_t<decltype(patch.tiModulation.softDestinations[0])>>(read(5584)*1);
+    patch.tiModulation.softDestinations[1]=static_cast<std::decay_t<decltype(patch.tiModulation.softDestinations[1])>>(read(5586)*1);
+    patch.tiModulation.softDestinations[2]=static_cast<std::decay_t<decltype(patch.tiModulation.softDestinations[2])>>(read(5588)*1);
+    patch.tiModulation.lfos[0].destination=static_cast<std::decay_t<decltype(patch.tiModulation.lfos[0].destination)>>(read(5540)*1);
+    patch.tiModulation.lfos[1].destination=static_cast<std::decay_t<decltype(patch.tiModulation.lfos[1].destination)>>(read(5549)*1);
+    patch.tiModulation.slots[0].source=static_cast<std::decay_t<decltype(patch.tiModulation.slots[0].source)>>(read(5492)*1);
+    patch.tiModulation.slots[0].destinations[0]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[0].destinations[0])>>(read(5493)*1);
+    patch.tiModulation.slots[0].destinations[1]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[0].destinations[1])>>(read(5495)*1);
+    patch.tiModulation.slots[0].destinations[2]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[0].destinations[2])>>(read(5497)*1);
+    patch.tiModulation.slots[1].source=static_cast<std::decay_t<decltype(patch.tiModulation.slots[1].source)>>(read(5499)*1);
+    patch.tiModulation.slots[1].destinations[0]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[1].destinations[0])>>(read(5500)*1);
+    patch.tiModulation.slots[1].destinations[1]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[1].destinations[1])>>(read(5502)*1);
+    patch.tiModulation.slots[1].destinations[2]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[1].destinations[2])>>(read(5504)*1);
+    patch.tiModulation.slots[2].source=static_cast<std::decay_t<decltype(patch.tiModulation.slots[2].source)>>(read(5506)*1);
+    patch.tiModulation.slots[2].destinations[0]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[2].destinations[0])>>(read(5507)*1);
+    patch.tiModulation.slots[2].destinations[1]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[2].destinations[1])>>(read(5509)*1);
+    patch.tiModulation.slots[2].destinations[2]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[2].destinations[2])>>(read(5511)*1);
+    patch.tiModulation.slots[3].source=static_cast<std::decay_t<decltype(patch.tiModulation.slots[3].source)>>(read(5513)*1);
+    patch.tiModulation.slots[3].destinations[0]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[3].destinations[0])>>(read(5514)*1);
+    patch.tiModulation.slots[3].destinations[1]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[3].destinations[1])>>(read(5516)*1);
+    patch.tiModulation.slots[3].destinations[2]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[3].destinations[2])>>(read(5518)*1);
+    patch.tiModulation.slots[4].source=static_cast<std::decay_t<decltype(patch.tiModulation.slots[4].source)>>(read(5520)*1);
+    patch.tiModulation.slots[4].destinations[0]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[4].destinations[0])>>(read(5521)*1);
+    patch.tiModulation.slots[4].destinations[1]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[4].destinations[1])>>(read(5523)*1);
+    patch.tiModulation.slots[4].destinations[2]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[4].destinations[2])>>(read(5525)*1);
+    patch.tiModulation.slots[5].source=static_cast<std::decay_t<decltype(patch.tiModulation.slots[5].source)>>(read(5527)*1);
+    patch.tiModulation.slots[5].destinations[0]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[5].destinations[0])>>(read(5528)*1);
+    patch.tiModulation.slots[5].destinations[1]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[5].destinations[1])>>(read(5530)*1);
+    patch.tiModulation.slots[5].destinations[2]=static_cast<std::decay_t<decltype(patch.tiModulation.slots[5].destinations[2])>>(read(5532)*1);
+    return oscillator3ModeForPatch(patch);
 }
 inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     std::vector<float> values(kParamCount);

@@ -299,6 +299,13 @@ original event/lifecycle timing and whole-patch sonic parity are not newly
 qualified. The strict frontend gate still fails; these controls remain marked
 as exact coordinates without a qualified complete backend.
 
+The MPC legacy OSC3 mode and its shared Q-Link values now follow level and
+possible Soft Knob/LFO/matrix receivers during live edits, using the same
+activity predicate as project recall. The derived display update retains legacy
+routing; an explicit Off selection still stays Off when its level is raised.
+This fixes the Init-based SDK state regression without changing OSC3 synthesis,
+parameter identities or its original selector's reconstruction status.
+
 The canonical supervisor's special audio owner, work-mode transition,
 alternate voice scheduler, pending activation and source-buffer ownership now
 have native implementations. Its recovered work load/save/retirement and

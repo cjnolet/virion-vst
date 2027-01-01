@@ -2902,7 +2902,7 @@ void testMasterVolume() {
 
 void testFactoryArpRestore(bool withResources=false) {
     auto* effect=createVirionEffect(nullptr);
-    check(effect && effect->numPrograms==256,"Arp regression opens the built-in factory program catalogue");
+    check(effect && size_t(effect->numPrograms)==VirionPresetLibrary::factoryCount,"Arp regression opens the built-in factory program catalogue");
     auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
     const int mode=indexOf(plugin,"arpeggiator.mode");
     plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(256);plugin.internalResume();
@@ -3063,6 +3063,7 @@ void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
     unsigned totalWrites=0,maxWrites=0;
     VirionPresetLibrary library;
     library.load([&](size_t program,const VirionPresetEntry& entry,const virion::Patch& patch) {
+        if(filePreset && entry.init)return; // The 256 portable references address the EDM banks.
         // Check the new editor form against the original imported sound.
         loadPatchFixture(*legacyAudio,valuesForPatch(patch));
         legacyAudio->reset();legacyAudio->process(legacyContext);
@@ -3113,7 +3114,7 @@ void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
         allocation_probe::trackAllocations=false;
         check(!allocation_probe::allocations,"factory apply and first sound block remain allocation-free");
         check(subject->currentProgram()==int(program) && virion::samePatch(subject->audiblePatch(),reference->audiblePatch()),
-              "all 256 optimized factory programs retain the full-setter native patch");
+              "each optimized factory program retains the full-setter native patch");
         const bool playable=subject->getInt(kResourceStatusIndex)==0;
         check(!requireResources || playable,"resource-backed factory program is playable");
         if(playable)
@@ -3122,21 +3123,22 @@ void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
         if(sl!=rl || sr!=rr || sl!=legacyLeft || sr!=legacyRight)
             std::cerr<<entry.name<<": dense match "<<(sl==rl && sr==rr)
                      <<", legacy FX match "<<(sl==legacyLeft && sr==legacyRight)<<'\n';
-        check(sl==rl && sr==rr,"all 256 factory programs retain exact note-on audio outcomes");
+        check(sl==rl && sr==rr,"each factory program retains exact note-on audio outcomes");
         check(sl==legacyLeft && sr==legacyRight,"moving legacy FX bypass to the switches preserves factory note-on audio");
         for(int index=0;index<kParamCount;++index) {
             if(!transient[size_t(index)])check(subject->getNormalised(index)==reference->getNormalised(index),"factory apply preserves every persistent/native/UI alias including optional metadata");
         }
-        check(state(*subject)==state(*reference),"all 256 factory saved states differ only in explicitly transient graph displays");
+        check(state(*subject)==state(*reference),"factory saved states differ only in explicitly transient graph displays");
     });
     const size_t count=library.entries.size();
     check(count==size_t(filePreset?subject->presetCount():subject->numPrograms()),"independent bank covers every exposed preset");
     const size_t denseBytes=count*kParamCount*sizeof(float);
     check(subject->presetValueStorage()<denseBytes/4,"compact program records use less than one quarter of the old value storage");
     std::cout<<"Preset value storage: "<<subject->presetValueStorage()<<" bytes for "<<count<<" programs (previously "<<denseBytes<<" bytes)\n";
-    std::cout<<"Program setter calls: "<<retained<<" -> "<<double(totalWrites)/count
+    const size_t exercised=count-(filePreset?1:0);
+    std::cout<<"Program setter calls: "<<retained<<" -> "<<double(totalWrites)/exercised
              <<" average, "<<maxWrites<<" maximum\n";
-    std::cout<<"PASS: all "<<count<<" programs match full-setter persistent states, native patches and note-on audio; transient graphs retained, no allocations\n";
+    std::cout<<"PASS: "<<exercised<<" programs match full-setter persistent states, native patches and note-on audio; transient graphs retained, no allocations\n";
 }
 void testSwitchedEffectModes() {
     auto plugin=std::make_unique<Virion>(true,false);
@@ -3207,7 +3209,7 @@ void testFactoryPresetFiles() {
         dispatch(effGetProgramName,0,0,name);
         check(name==expected,"the unindexed program name also matches the portable factory title");
     };
-    checkIndexedTitle("Cut KS");
+    checkIndexedTitle("Init");
     const auto load=[&](auto& chunk){return dispatch(effSetChunk,1,VstIntPtr(chunk.size()),chunk.data());};
     auto chosen=factoryPresetReference(211);
     check(load(chosen)==1 && plugin.currentProgram()==211 && dispatch(effGetProgram)==0,"loading an XPL changes the Virion preset while the VST slot stays zero");
@@ -3339,8 +3341,8 @@ void testNativePresetHeaderRefresh() {
         };
         const auto displayName=plugin->presetName(program);
         const auto separator=displayName.find(" / ");
-        return separator!=std::string::npos &&
-            read(kBrowserCurrentIndex)==displayName.substr(separator+3,31) &&
+        const auto bare=separator==std::string::npos?displayName:displayName.substr(separator+3,31);
+        return read(kBrowserCurrentIndex)==bare &&
             read(kBrowserCurrentCategoriesIndex)==plugin->browserCategoryText(program);
     };
     const auto noRefresh=[&](int count,const char* message) {
@@ -3353,7 +3355,8 @@ void testNativePresetHeaderRefresh() {
     };
     process();check(wait([&]{return plugin->visualsReady();}),"native preset header probe starts settled");
     host.queryHeader(&effect);
-    check(host.header()==expected(plugin->currentProgram()),"initial host header reads the committed native program");
+    check(host.header()==std::make_pair(0,std::string("Init")) &&
+          host.header()==expected(plugin->currentProgram()),"initial native host title is Init");
     check(wait([&]{return localHeaderMatches(plugin->currentProgram());}),
           "the initial MAIN header shows the bare preset title and its category tags");
     check(host.rebuilds.load()==0,"native startup needs no preset-header invalidation");
@@ -3390,34 +3393,33 @@ void testNativePresetHeaderRefresh() {
         check(plugin->currentProgram()==programs[i] && plugin->getInt(kBrowserCurrentIndex)==programs[i] &&
               metadata()==expected(programs[i]),"every in-skin selection commits both native metadata opcodes and the local preset label");
     }
-    const auto staleUntil=std::chrono::steady_clock::now()+std::chrono::milliseconds(250);
-    check(wait([&]{return std::chrono::steady_clock::now()>=staleUntil;}) && host.rebuilds.load()==0,
-          "the native header does not refresh while the host is still holding the old MAIN Q-Link readouts");
+    check(host.headerQueries.load()==beforeQueries && host.header()==std::make_pair(0,std::string("Init")),
+          "the cached header remains unchanged before the host queries it");
     plugin->deferHostUpdatesForTest(false);
-    check(wait([&]{return host.rebuilds.load()>0;}),"committed in-skin preset changes eventually invalidate the native host header");
-    check(host.rebuilds.load()==1 && host.headerQueries.load()==beforeQueries+1 &&
-          host.header()==expected(programs.back()),"one coalesced synchronous host re-query receives the latest program index and title");
+    noRefresh(0,"committed in-skin presets do not invalidate the host display");
+    host.queryHeader(&effect);
+    check(host.headerQueries.load()==beforeQueries+1 && host.header()==expected(programs.back()),
+          "the next host query receives the latest program index and title");
     check(wait([&]{return host.values[kBrowserCurrentIndex].load()==plugin->getNormalised(kBrowserCurrentIndex) &&
                           host.values[kBrowserCurrentCategoriesIndex].load()==plugin->hostParameterValue(kBrowserCurrentCategoriesIndex) &&
                           localHeaderMatches(programs.back());}),
           "the local cached title and category tags reach the same final browser selection");
-    noRefresh(1,"the settled in-skin burst produces no second broad refresh");
     check(browserRowCallbacks()==originalRowCallbacks,
           "switching presets without browsing preserves the derived rows without resending them");
-    select(rows.back());noRefresh(1,"reselecting the same native preset identity schedules no broad refresh");
+    select(rows.back());noRefresh(0,"reselecting the same native preset identity schedules no broad refresh");
     selectFromHost(programs.front());
     check(metadata()==expected(programs.front()),"host-originated program selection publishes its committed metadata");
     check(wait([&]{return localHeaderMatches(programs.front()) &&
                           host.values[kBrowserCurrentCategoriesIndex].load()==plugin->hostParameterValue(kBrowserCurrentCategoriesIndex);}),
           "the MAIN title and category tags also follow a host-originated preset change");
-    noRefresh(1,"host-originated native program selection schedules no redundant broad refresh");
+    noRefresh(0,"host-originated native program selection schedules no redundant broad refresh");
     check(browserRowCallbacks()==originalRowCallbacks,
           "the host's preset selector cannot trigger a redundant browser row refresh");
     const auto state=plugin->internalSaveState();
     select(rows[1]);
     check(plugin->currentProgram()==programs[1],"host cancellation probe first commits a distinct in-skin selection");
     selectFromHost(programs.front());
-    noRefresh(1,"host-originated program selection cancels a pending in-skin header refresh");
+    noRefresh(0,"an in-skin selection followed by a host selection requests no broad refresh");
     select(rows[2]);
     check(effect.dispatcher(&effect,effSetChunk,1,VstIntPtr(state.size()),const_cast<uint8_t*>(state.data()),0)==1,
           "native header probe restores an actual saved VST chunk");
@@ -3427,12 +3429,12 @@ void testNativePresetHeaderRefresh() {
     check(wait([&]{return localHeaderMatches(programs.front()) &&
                           host.values[kBrowserCurrentCategoriesIndex].load()==plugin->hostParameterValue(kBrowserCurrentCategoriesIndex);}),
           "chunk restoration derives the bare MAIN title and category tags from the saved preset identity");
-    noRefresh(1,"host-originated chunk restoration cancels a pending in-skin header refresh");
+    noRefresh(0,"an in-skin selection followed by a chunk restore requests no broad refresh");
     check(host.headerDuringRestore.load()==0 && host.audioCallbacks.load()==0,
           "native header callbacks run after restoration gates release and outside the audio thread");
     check(host.highParameterCallbacks.load()==0,"native preset operations deliver no parameter callback above the MPC limit");
     std::cout<<"PASS: native preset header "<<(fileCatalogue?"indexed XPL":"program")<<
-        " metadata, committed burst coalescing, same-identity suppression and host/chunk cancellation off audio\n";
+        " metadata on the next host query, without a forced display refresh\n";
 }
 
 void testPresetCategoryEditor() {
@@ -5819,7 +5821,7 @@ void testOscillatorTypes() {
         {"amplitude.attack",10},{"amplitude.decay",150},{"amplitude.sustain",65},{"amplitude.release",250},
         {"filterEnvelope.attack",5},{"filterEnvelope.decay",250},{"filterEnvelope.sustain",0},{"filterEnvelope.release",200}}};
     unsigned envelopeMigrations=0;
-    unsigned velocityMigrations=0,phaserMigrations=0,equalizerMigrations=0,characterMigrations=0;
+    unsigned velocityMigrations=0,phaserMigrations=0,equalizerMigrations=0,characterMigrations=0,pitchDistortionMigrations=0;
     struct PhaserMigration {const char* id;std::array<float,4> old;float nativeDefault;};
     const std::array<PhaserMigration,7> phaserRanges{{
         {"effects.phaserStages",{1,6,4,1},3},{"effects.phaserMix",{0,100,0,1},0},
@@ -5831,6 +5833,15 @@ void testOscillatorTypes() {
         {"effects.eqMidGainDb",{-24,24,0,1},64},{"effects.eqMidFrequencyHz",{20,20000,1000,1},72},
         {"effects.eqMidQ",{.1f,12,1,1},61},{"effects.eqHighGainDb",{-24,24,0,1},64},
         {"effects.eqHighFrequencyHz",{1000,20000,6000,1},76}}};
+    const std::array<PhaserMigration,14> pitchDistortionRanges{{
+        {"oscillator3Semitones",{-96,96,0,1},64},{"unisonDetuneCents",{0,100,12,1},15},
+        {"unisonStereoSpread",{0,100,70,1},89},{"detuneCents",{-100,100,7,1},9},
+        {"oscillator1Semitones",{-96,96,0,1},64},{"oscillator2Semitones",{-96,96,0,1},64},
+        {"pan",{-100,100,0,1},64},{"ti2TransposeRaw",{0,127,64,1},64},
+        {"effects.drive",{1,20,1,1},0},{"effects.distortionMix",{0,100,0,1},0},
+        {"effects.distortionHighCutHz",{20,20000,20000,1},127},
+        {"effects.distortionTreble",{0,100,0,1},0},{"effects.distortionTone",{-100,100,0,1},64},
+        {"effects.distortionQuality",{1,4,2,1},127}}};
     for(int index=0;index<4351;++index) {
         if(isRetiredLegacyModulationParameter(index))continue;
         const auto& p=plugin->param(index);
@@ -5862,6 +5873,11 @@ void testOscillatorTypes() {
                   "authorized EQ migration exposes original integer coordinates and native default");
             metadata=migration.old;++equalizerMigrations;
         }
+        for(const auto& migration:pitchDistortionRanges)if(p.id==migration.id) {
+            check(p.min==0 && p.max==127 && p.def==migration.nativeDefault && p.skew==1,
+                  "authorized pitch/distortion ranges expose their original native coordinates");
+            metadata=migration.old;++pitchDistortionMigrations;
+        }
         if(p.id=="effects.characterAmount"||p.id=="effects.characterTuneHz") {
             const bool tune=p.id=="effects.characterTuneHz";
             check(p.min==0&&p.max==127&&p.def==(tune?52:0)&&p.skew==1,
@@ -5889,6 +5905,7 @@ void testOscillatorTypes() {
     check(equalizerMigrations==7,"all seven authorized EQ ranges are verified separately");
     check(characterMigrations==2,"both authorized Character ranges are verified separately");
     check(velocityMigrations==1,"native amplitude velocity migration is verified separately");
+    check(pitchDistortionMigrations==14,"all authorized pitch/distortion metadata migrations are verified separately");
     check(fingerprint==0x26c1fba0b684b7bfULL,"surviving original parameter IDs, ranges, defaults and skews remain stable");
     for(int index=4351;index<4363;++index) {
         const auto& p=plugin->param(index);
@@ -7073,12 +7090,15 @@ void testColdSoftKnobPresetSteppers() {
     VirionPresetLibrary library;library.load();
     auto order=library.categories[0];
     std::stable_sort(order.begin(),order.end(),[&](int left,int right) {
+        if(library.entries[size_t(left)].init!=library.entries[size_t(right)].init)
+            return library.entries[size_t(left)].init;
         return VirionPresetLibrary::searchTitle(library.entries[size_t(left)])<
                VirionPresetLibrary::searchTitle(library.entries[size_t(right)]);
     });
     const int initial=plugin.currentProgram();
     const auto starting=std::find(order.begin(),order.end(),initial);
-    check(order.size()>=3 && starting!=order.end(),"the cold preset belongs to a sortable factory list");
+    check(order.size()>=3 && starting==order.begin() && plugin.presetName(initial)=="Init",
+          "a cold instance starts from Init at the top of the browser");
     const std::array slopes{indexOf(plugin,"ti2Amplitude3"),indexOf(plugin,"filterEnvelopeSlope")};
     for(const int slope:slopes)
         host.values[size_t(slope)].store(effect->getParameter(effect,plugin.hostParameter(slope)));
@@ -7150,16 +7170,17 @@ void testColdSoftKnobPresetSteppers() {
               "the visual worker settles after the preset step");
         check(host.rebuilds.load()==priorRefreshes && host.audioCallbacks.load()==0 &&
               host.maxTickNotifications.load()<=int(Virion::visualHostUpdateBudget),
-              "a preset step stays within the scalar budget and does not rebuild the Screen Q-Links");
+              "a preset step stays within the notification budget and leaves Screen Q-Links loaded");
         host.queryHeader(effect);
-        check(host.header()==expected,"the native indexed name query sees the newly committed preset");
+        check(host.header()==expected,"the next host refresh reads the newly committed preset name");
         char title[64]{};
         effect->dispatcher(effect,effGetProgramName,0,0,title,0);
         check(std::string_view(title)==expected.second,"the direct native name query reads the same preset");
         const auto displayName=plugin.presetName(program);
         const auto separator=displayName.find(" / ");
         effect->dispatcher(effect,effGetParamDisplay,plugin.hostParameter(kBrowserCurrentIndex),0,title,0);
-        check(separator!=std::string::npos && std::string_view(title)==displayName.substr(separator+3,31),
+        const auto bare=separator==std::string::npos?displayName:displayName.substr(separator+3,31);
+        check(std::string_view(title)==bare,
               "Virion's MAIN title agrees with the committed preset");
         check(wait(cachedFilterModesMatch),"the two MAIN filter type labels receive the loaded preset's modes");
         check(wait(cachedSlopesMatch),"the MAIN slope knobs receive the preset's slopes");
@@ -7248,6 +7269,7 @@ void testColdSoftKnobPresetSteppers() {
     step(kBrowserNextIndex,1,true);
 
     const int confirmed=stageRow();
+    const int refreshesBeforeConfirm=host.rebuilds.load();
     const auto callbacksBeforePickerConfirm=otherPageLinkCallbacks();
     write(kBrowserConfirmIndex,1);
     check(wait([&]{return plugin.currentProgram()==confirmed &&
@@ -7255,8 +7277,9 @@ void testColdSoftKnobPresetSteppers() {
                          host.cachedSoftKnobsMatch(effect,plugin);}),
           "list confirmation publishes the same local title and Soft Knob updates as Previous and Next");
     const auto confirmedUntil=std::chrono::steady_clock::now()+std::chrono::milliseconds(250);
-    check(wait([&]{return std::chrono::steady_clock::now()>=confirmedUntil;}) && host.rebuilds.load()==refreshes,
-          "list confirmation also keeps the Screen Q-Links loaded");
+    check(wait([&]{return std::chrono::steady_clock::now()>=confirmedUntil;}) &&
+          host.rebuilds.load()==refreshesBeforeConfirm,
+          "list confirmation also leaves the Screen Q-Link bank loaded");
     host.queryHeader(effect);
     check(host.header()==std::make_pair(plugin.presetHostSlot(confirmed),
                                        plugin.presetName(confirmed).substr(0,kVstMaxProgNameLen)),
@@ -7265,7 +7288,7 @@ void testColdSoftKnobPresetSteppers() {
           "confirming a preset on MAIN leaves other tabs' Q-Link notifications alone");
     checkMain();
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
-    std::cout<<"PASS: MAIN step and list loads publish the title and Soft Knob assignments without a global rebuild\n";
+    std::cout<<"PASS: MAIN starts at Init; steps and list loads publish the title on the next host query without changing Q-Link banks\n";
 }
 
 void testSoftKnobBrowserRecall() {
@@ -7275,6 +7298,9 @@ void testSoftKnobBrowserRecall() {
     auto* effect=createVirionEffect(nullptr);
     check(effect,"the browser recall test creates a native MPC plugin");
     auto& plugin=*static_cast<Virion*>(effect->object);
+    // Isolate preset refreshes from callback overrun warnings in this
+    // unpaced host fixture. Engine health has separate deadline tests.
+    plugin.setHostCallbackDurationForTest(std::chrono::nanoseconds(0));
     effect->user=&host;plugin.host_=&CachedHost::callback;
     for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin.getNormalised(index));
     plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
@@ -7389,7 +7415,6 @@ void testSoftKnobBrowserRecall() {
         check(wait([&]{return plugin.currentProgram()==program && !plugin.getBool(kUIBrowserOpenIndex);}),
               "the skin confirms the staged preset and returns to MAIN");
     };
-    const bool compact=effect->numParams<kParamCount && !plugin.usesFactoryPresetFiles();
     const auto checkRecallPublication=[&](int program,int previousRebuilds) {
         check(wait([&]{return plugin.currentProgram()==program && !plugin.getBool(kUIBrowserOpenIndex) &&
                              host.values[kUIBrowserOpenIndex].load()==0 &&
@@ -7399,10 +7424,9 @@ void testSoftKnobBrowserRecall() {
         const auto settled=std::chrono::steady_clock::now()+std::chrono::milliseconds(250);
         const auto tick=plugin.visualWorkerTick();
         check(wait([&]{return std::chrono::steady_clock::now()>=settled && plugin.visualWorkerTick()>=tick+8;}),
-              "the visual worker has time to send a delayed display refresh");
-        check(host.rebuilds.load()==previousRebuilds+(compact?0:1) && host.headerWithStaleMainBindings.load()==0,
-              "compact recall preserves Screen Q-Links and other profiles still refresh after MAIN is ready");
-        if(compact)host.queryHeader(effect);
+              "the visual worker settles after picker recall");
+        check(host.rebuilds.load()==previousRebuilds,"preset recall does not force a global display refresh");
+        host.queryHeader(effect);
         const auto title=host.headerUsesIndexedName?plugin.filePresetTitle(program):plugin.presetName(program);
         check(host.header()==std::make_pair(host.headerUsesIndexedName?0:plugin.presetHostSlot(program),
                                            title.substr(0,kVstMaxProgNameLen)),
@@ -7608,7 +7632,8 @@ void testCompactPresetCategories(bool requireUserPreset=false) {
     for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin.getNormalised(index));
     VirionPresetLibrary library;library.load();
     auto ordered=library.categories[0];
-    std::stable_sort(ordered.begin(),ordered.end(),[&](int a,int b) {
+    check(!ordered.empty() && library.entries[size_t(ordered.front())].init,"Init is first in the compact browser");
+    std::stable_sort(ordered.begin()+1,ordered.end(),[&](int a,int b) {
         return VirionPresetLibrary::searchTitle(library.entries[size_t(a)])<
                VirionPresetLibrary::searchTitle(library.entries[size_t(b)]);
     });
@@ -8421,6 +8446,9 @@ void testCompactHostParameters() {
 
     const int osc3Mode=plugin.hostParameter(kOscillator3ModeIndex);
     check(osc3Mode>=0,"OSC3 mode has a compact touch and Q-Link handle");
+    // Start on Classic so setting Off is a gesture, even for an Init patch
+    // whose OSC3 already displays Off using the imported legacy routing.
+    effect->setParameter(effect,osc3Mode,1);
     for(int selection=0;selection<3;++selection) {
         effect->setParameter(effect,osc3Mode,plugin.param(kOscillator3ModeIndex).toNormalised(float(selection)));
         check(plugin.getInt(kOscillator3ModeIndex)==selection &&
@@ -8473,7 +8501,7 @@ void testCompactHostParameters() {
     for(const int index:kOscillatorDepthParameters)
         check(plugin.getInt(index)==0,"projects saved before the Common depths get the neutral values");
 
-    for(uint32_t slot=0;slot<VirionPresetLibrary::factoryCount;++slot) {
+    for(uint32_t slot=0;slot<VirionPresetLibrary::edmCount;++slot) {
         const auto preset=factoryPresetReference(slot);
         check(effect->dispatcher(effect,effSetChunk,1,VstIntPtr(preset.size()),const_cast<uint8_t*>(preset.data()),0)==1 &&
               plugin.currentProgram()==int(slot),"each existing portable factory reference reaches its original program");
@@ -8677,19 +8705,91 @@ void testNativeEQResponse() {
     std::cout<<"PASS: EQ response and native edits ignore all16 retained bypass masks; neutral-gain and chunk restore use native host bindings\n";
 }
 
+void testLegacyOscillator3StateRecall() {
+    auto* effect=createVirionEffect(nullptr);
+    check(effect,"legacy OSC3 recall uses the real host projection");
+    auto& plugin=*static_cast<Virion*>(effect->object);
+    plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    const auto process=[&]{effect->processReplacing(effect,nullptr,outputs,32);};
+    const int level=indexOf(plugin,"oscillator3Level");
+    const auto set=[&](int index,float value) {
+        const int host=plugin.hostParameter(index);check(host>=0,"OSC3 edits use published host controls");
+        effect->setParameter(effect,host,plugin.param(index).toNormalised(value));
+    };
+    const auto fixture=[&] {
+        auto patch=virion::presets::make("init");patch.effects.expanded=true;
+        loadPatchFixture(plugin,valuesForPatch(patch));plugin.reset();process();
+        check(plugin.getInt(kOscillator3RoutingIndex)==0 && plugin.getInt(kOscillator3ModeIndex)==0,
+              "legacy Init starts with zero OSC3 level and an Off editor");
+    };
+    const auto coherent=[&](int mode) {
+        check(plugin.getInt(kOscillator3ModeIndex)==mode && plugin.getInt(kOscillator3RoutingIndex)==0,
+              "derived OSC3 mode follows its live receivers without replacing legacy routing");
+    };
+    const auto roundtrip=[&](int mode) {
+        coherent(mode);
+        std::array<float,kSharedKnobs.size()> mirrors{};
+        for(size_t i=0;i<kSharedKnobs.size();++i)mirrors[i]=plugin.getNormalised(kSharedKnobs[i].knob);
+        const auto saved=plugin.internalSaveState();
+        set(kOscillator3ModeIndex,1);process();
+        check(plugin.internalLoadState(saved.data(),saved.size()),"the legacy OSC3 project reloads");process();
+        coherent(mode);
+        for(size_t i=0;i<kSharedKnobs.size();++i) {
+            const auto& binding=kSharedKnobs[i];
+            if(binding.selector==kOscillator3ModeIndex || binding.requireZero==kOscillator3ModeIndex)
+                check(plugin.getNormalised(binding.knob)==mirrors[i],"OSC3 Q-Link values survive project recall");
+        }
+    };
+    for(const bool audioBeforeSave:{false,true}) {
+        fixture();set(level,37);coherent(2);
+        if(audioBeforeSave)process();
+        roundtrip(2);
+        set(level,0);coherent(0);roundtrip(0);
+    }
+    for(const int destination:kTISoftDestinationParameters) {
+        fixture();plugin.set(destination,89);coherent(2);roundtrip(2);
+        plugin.set(destination,0);coherent(0);
+    }
+    for(const auto& slot:kTIRawMatrixSlots)for(const int destination:slot.destinations) {
+        fixture();plugin.set(slot.source,3);plugin.set(destination,97);coherent(2);roundtrip(2);
+        plugin.set(destination,0);coherent(0);
+    }
+    for(const auto* id:{"tiModulation.lfo0.destination","tiModulation.lfo1.destination"}) {
+        fixture();plugin.set(kTIRawMatrixEnabledIndex,1);plugin.set(indexOf(plugin,id),97);coherent(2);roundtrip(2);
+        plugin.set(indexOf(plugin,id),0);coherent(0);
+    }
+    fixture();set(kOscillator3ModeIndex,2);set(kOscillator3ModeIndex,0);set(level,81);process();
+    check(plugin.getInt(kOscillator3RoutingIndex)==int(virion::Oscillator3Routing::off) &&
+          plugin.getInt(kOscillator3ModeIndex)==0 &&
+          plugin.audiblePatch().oscillator3Routing==virion::Oscillator3Routing::off,
+          "an explicit OSC3 Off selection remains Off when its level is raised");
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+    std::cout<<"PASS legacy OSC3 live level/Soft Knob/LFO/matrix activity, idle/running recall, Q-Link state and explicit Off ownership\n";
+}
+
 void testPresetMenuOrder() {
     auto* effect=createVirionEffect(nullptr);
+    check(effect,"the host opens the built-in preset catalogue");
     auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
-    check(!plugin.usesFactoryPresetFiles() && effect->numPrograms==256,"test uses all 256 built-in factory presets");
+    constexpr int count=int(VirionPresetLibrary::factoryCount);
+    check(!plugin.usesFactoryPresetFiles() && effect->numPrograms==count,"the host exposes Init and all 256 EDM presets");
+    const int init=plugin.currentProgram();
+    check(plugin.presetName(init)=="Init" && plugin.presetProgramAtHostSlot(0)==init &&
+          effect->dispatcher(effect,effGetProgram,0,0,nullptr,0)==0,
+          "cold startup and host slot zero identify the same Init patch");
     std::string previous;
-    std::array<bool,256> seen{};
+    std::array<bool,count> seen{};
     for(int slot=0;slot<effect->numPrograms;++slot) {
         const int canonical=plugin.presetProgramAtHostSlot(slot);
-        check(canonical>=0 && canonical<256 && !seen[size_t(canonical)],"sorted host slots form a complete bank permutation");
+        check(canonical>=0 && canonical<count && !seen[size_t(canonical)],"sorted host slots form a complete bank permutation");
         seen[size_t(canonical)]=true;
         auto title=plugin.presetName(canonical);
         for(auto& ch:title)if(ch>='A' && ch<='Z')ch=char(ch-'A'+'a');
-        check(previous<=title,"all final Category / Name titles are alphabetical");previous=title;
+        if(slot>0) {
+            check(previous<=title,"Category / Name titles following Init are alphabetical");
+            previous=title;
+        }
         char indexed[64]{},current[64]{};
         check(effect->dispatcher(effect,effGetProgramNameIndexed,slot,0,indexed,0)==1 &&
               std::string(indexed)==plugin.presetName(canonical).substr(0,kVstMaxProgNameLen),
@@ -8697,7 +8797,7 @@ void testPresetMenuOrder() {
         plugin.setProgram(canonical);
         std::array<float,kParamCount> expected{};
         for(const int parameter:kPatchParameters)expected[size_t(parameter)]=plugin.get(parameter);
-        plugin.setProgram((canonical+1)%256);
+        plugin.setProgram((canonical+1)%count);
         effect->dispatcher(effect,effSetProgram,0,slot,nullptr,0);
         check(plugin.currentProgram()==canonical && plugin.getInt(kBrowserCurrentIndex)==canonical &&
               effect->dispatcher(effect,effGetProgram,0,0,nullptr,0)==slot,
@@ -8707,9 +8807,10 @@ void testPresetMenuOrder() {
         effect->dispatcher(effect,effGetProgramName,0,0,current,0);
         check(std::string(current)==indexed,"active and indexed host names agree");
     }
+    effect->dispatcher(effect,effSetProgram,0,0,nullptr,0);
     const int canonical=plugin.currentProgram(),slot=plugin.presetHostSlot(canonical);
     const auto saved=plugin.internalSaveState();
-    effect->dispatcher(effect,effSetProgram,0,(slot+1)%256,nullptr,0);
+    effect->dispatcher(effect,effSetProgram,0,(slot+1)%count,nullptr,0);
     check(plugin.internalLoadState(saved.data(),saved.size()),"canonical project chunk restores after sorted selection");
     // The SDK applies a loaded chunk's pending reset at the next process boundary.
     plugin.reset();
@@ -8717,12 +8818,12 @@ void testPresetMenuOrder() {
           "restored canonical bank ID maps back to the correct host menu slot");
     char ignored[64]{};
     check(!effect->dispatcher(effect,effGetProgramNameIndexed,-1,0,ignored,0) &&
-          !effect->dispatcher(effect,effGetProgramNameIndexed,256,0,ignored,0),"out-of-range host names are rejected");
+          !effect->dispatcher(effect,effGetProgramNameIndexed,count,0,ignored,0),"out-of-range host names are rejected");
     effect->dispatcher(effect,effSetProgram,0,-1,nullptr,0);
-    effect->dispatcher(effect,effSetProgram,0,256,nullptr,0);
+    effect->dispatcher(effect,effSetProgram,0,count,nullptr,0);
     check(plugin.currentProgram()==canonical,"invalid menu selections leave the current patch intact");
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
-    std::cout<<"PASS: all256 final category-prefixed host names sorted, exact patch fields, menu readback, state and bounds\n";
+    std::cout<<"PASS: native slot zero loads Init; all 256 EDM presets sort and load, and Init saves and recalls\n";
 }
 
 void testSettingsView() {
@@ -9122,10 +9223,11 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--oscillator-type-state-test"){testOscillatorTypes();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-eq-response-test"){testNativeEQResponse();return 0;}
     if(argc==2 && std::string(argv[1])=="--preset-menu-order-test"){testPresetMenuOrder();return 0;}
+    if(argc==2 && std::string(argv[1])=="--legacy-osc3-state-test"){testLegacyOscillator3StateRecall();return 0;}
     if(argc==2 && std::string(argv[1])=="--matrix-destination-search-test"){testMatrixDestinationSearchDelivery();return 0;}
     if(argc==2 && std::string(argv[1])=="--matrix-row-clear-test"){testMatrixRowClear();return 0;}
     if(argc==2 && std::string(argv[1])=="--cold-oscillator-plots-test"){testColdOscillatorPlotEdits();return 0;}
-    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testColdSoftKnobPresetSteppers();testCompactHostParameters();testCompactPresetCategories();testSoftKnobBrowserRecall();testArpVelocityKnobEcho();testFilterEnvelopeAmountKnobs();testModEnvelopeSlopeState();testMatrixMenuRestore();testEngineProjectSettings();testMatrixDestinationSearchDelivery();testSoftKnobControllerProjectRecall();testSettingsView();testFilterResponseSlope();return 0;}
+    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testLegacyOscillator3StateRecall();testColdSoftKnobPresetSteppers();testCompactHostParameters();testCompactPresetCategories();testSoftKnobBrowserRecall();testArpVelocityKnobEcho();testFilterEnvelopeAmountKnobs();testModEnvelopeSlopeState();testMatrixMenuRestore();testEngineProjectSettings();testMatrixDestinationSearchDelivery();testSoftKnobControllerProjectRecall();testSettingsView();testFilterResponseSlope();return 0;}
     if(argc==2 && std::string(argv[1])=="--filter-envelope-amount-test"){testFilterEnvelopeAmountKnobs();return 0;}
     if(argc==2 && std::string(argv[1])=="--mod-envelope-slope-test"){testModEnvelopeSlopeState();return 0;}
     if(argc==2 && std::string(argv[1])=="--filter-response-slope-test"){testFilterResponseSlope();return 0;}
@@ -9137,16 +9239,18 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--soft-knob-browser-recall-test"){testSoftKnobBrowserRecall();return 0;}
     if(argc==2 && std::string(argv[1])=="--mixed-preset-bank-test") {
         auto plugin=std::make_unique<Virion>();
-        check(plugin->numPrograms()==386,"factory, user MIDI, sparse native and legacy native programs coexist");
-        check(std::string(plugin->programName(384))=="Other / Compact" && std::string(plugin->programName(385))=="Other / Legacy",
+        constexpr int firstUser=int(VirionPresetLibrary::factoryCount);
+        constexpr int firstNative=firstUser+128;
+        check(plugin->numPrograms()==firstNative+2,"factory, user MIDI, sparse native and legacy native programs coexist");
+        check(std::string(plugin->programName(firstNative))=="Other / Compact" && std::string(plugin->programName(firstNative+1))=="Other / Legacy",
               "native presets use the file names in the browser");
-        plugin->setProgram(384);
+        plugin->setProgram(firstNative);
         check(std::abs(plugin->get(0)-31)<1e-4,
               "sparse native program applies its saved gain");
-        plugin->setProgram(385);
+        plugin->setProgram(firstNative+1);
         check(std::abs(plugin->get(0)-47)<1e-4,"legacy native program still applies its saved gain");
         VirionPresetLibrary library;library.load();
-        check(library.entries[256].name.rfind("USER User bank: ",0)==0,"native preset files leave earlier MIDI program slots in place");
+        check(library.entries[firstUser].name.rfind("USER User bank: ",0)==0,"native preset files follow user MIDI program slots");
         check(library.userCount==130 && library.rejectedFiles==1 && library.categories[1].size()==130,
               "invalid native file is rejected and valid native files appear in User Files");
         std::cout<<"PASS: mixed MPC preset library and stable program indices\n";
@@ -9210,7 +9314,8 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--filter-pitch-state-test"){testFixedOsc2PitchState();testFilterReadoutsAndOffset();testRecoveredFilterReadouts();return 0;}
     if(argc==2 && std::string(argv[1])=="--missing-native-wave"){testPartialNativeSelection();return 0;}
     auto plugin=std::make_unique<Virion>();
-    check(plugin->numParams()==kParamCount && plugin->numPrograms()==256,"stable parameters and all 256 EDM programs");
+    check(plugin->numParams()==kParamCount && size_t(plugin->numPrograms())==VirionPresetLibrary::factoryCount,
+          "stable parameters, Init, and all 256 EDM programs");
     const auto init=[](Virion& p){resetEditableParameterFixture(p);for(const int i:kSourceTypeParameters)p.set(i,0);p.reset();};
     check(plugin->param(0).id=="gain","parameter 0 is the existing Patch gain");
     // All native fields survive direct bindings; float host storage has float precision.
@@ -9455,6 +9560,7 @@ int main(int argc,char** argv) {
     testLazyGraphPages();testNativeGraphDemand();testNativeFilterLatestFrame();testSharedVisualCurveCache();testPageQLinkProxies();testImportedQLinkMirrorEcho();
     testAutomaticNativeOscillatorPlots();
     testPresetMenuOrder();
+    testLegacyOscillator3StateRecall();
     testPatchComplexityReadbacks();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";
 }

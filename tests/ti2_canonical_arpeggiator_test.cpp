@@ -37,8 +37,9 @@ int main(){
  writes->clear();registers=initial;sx(0x97,base+2);set(c::Space::x,base+1,0x400000);set(c::Space::y,base+1+0x169,-0x10000);set(c::Space::y,base+2+0x169,0x640000);set(c::Space::x,base+3,0);set(c::Space::y,base+3+0x169,0);
  assert(c::process(c::Entry::compact517DD,registers,read,*writes,calls,result)==c::Status::applied&&writes->latest(base+1)==0x480000&&writes->latest(partY+0x97)==int(base+2)&&writes->latest(part+0x97)==int(base+1));
  writes->clear();registers=initial;sx(0x95,0x51608);set(c::Space::x,0x48113,0);
- assert(c::process(c::Entry::on515A3,registers,read,*writes,calls,result)==c::Status::unsupportedCall&&same(registers,initial)&&!writes->size()&&!calls.count);
- calls.accept=true;assert(c::process(c::Entry::on515A3,registers,read,*writes,calls,result)==c::Status::applied&&calls.count==1&&calls.entry==0x53379&&writes->latest(0x48000)==123&&registers.x1==0x12345&&result.noteOns==1);calls={};sx(0x95,0x51607);
+ assert(c::process(c::Entry::on515A3,registers,read,*writes,calls,result)==c::Status::missingWord&&same(registers,initial)&&!writes->size()&&!calls.count);
+ // An accepting legacy callback cannot replace missing native onset inputs.
+ calls.accept=true;assert(c::process(c::Entry::on515A3,registers,read,*writes,calls,result)==c::Status::missingWord&&same(registers,initial)&&!writes->size()&&!calls.count&&calls.accept);calls={};sx(0x95,0x51607);
  writes->clear();registers=initial;registers.y1=0;sy(0x9c,1536);sy(0x9f,0x400000);sx(0xa0,0x400000);sy(0xa0,0x400000);sx(0x9e,12);sy(0x9d,0);
  set(c::Space::x,pattern+0x81,0x10000);set(c::Space::x,pattern+0x82,0x10000);set(c::Space::x,pattern+0x83,0x640000);set(c::Space::x,pattern+0x84,-0x10000);
  assert(c::process(c::Entry::compile5186A,registers,read,*writes,calls,result)==c::Status::applied&&writes->latest(pattern)==0x64000c&&writes->latest(pattern+1)==0&&writes->latest(pattern+2)==-0x10000&&writes->latest(part+0x9c)==12&&writes->latest(part+0x9e)==12);
@@ -55,5 +56,5 @@ int main(){
  set(c::Space::x,0x54131,0x79000);set(c::Space::x,0x54133,0);set(c::Space::x,1,0);set(c::Space::x,0x79001,0x79000);set(c::Space::x,0x79003,0x60000);
  assert(c::process(c::Entry::programs560A6,registers,read,*writes,calls,result,8)==c::Status::budgetExceeded&&same(registers,initial)&&!writes->size());
  assert(c::process(c::Entry(0),registers,read,*writes,calls,result)==c::Status::invalidInput&&same(registers,initial)&&!writes->size());
- std::cout<<"PASS native arp exact clock/release, pending pulse/compiler data, note words, stable duplicate selection/octaves/compaction, literal pattern/user streams, downstream/capacity/missing/budget/input rollback and zero allocation; note callback is an explicit contract probe\n";
+ std::cout<<"PASS native arp exact clock/release, pending pulse/compiler data, note words, stable duplicate selection/octaves/compaction, literal pattern/user streams, downstream/capacity/missing/budget/input rollback and zero allocation; onset is built in and the legacy policy is never invoked\n";
 }

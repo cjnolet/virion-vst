@@ -656,8 +656,16 @@ def generate_header(parameters):
     patch_parameters=[i for i,p in enumerate(parameters)
                       if i in editable or 'expression' in p]
     byid={p['id']:i for i,p in enumerate(parameters)}
+    oscillator3_mode_inputs=['oscillator3Routing','oscillator3Level','tiModulation.enabled',
+                            *(f'tiModulation.softDestination{slot}' for slot in range(3)),
+                            *(f'tiModulation.lfo{lfo}.destination' for lfo in range(2))]
+    for slot in range(6):
+        oscillator3_mode_inputs += [f'tiModulation.slot{slot}.source',
+                                    *(f'tiModulation.slot{slot}.destination{leg}' for leg in range(3))]
     lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>','#include "virion/ti2_envelope_parameters.hpp"','#include "virion/ti2_phaser_parameters.hpp"','#include "virion/ti2_equalizer_parameters.hpp"','#include "virion/ti2_character_parameters.hpp"','#include "virion/ti2_pitch_parameters.hpp"','#include "virion/ti2_distortion_parameters.hpp"',f'constexpr int kParamCount={len(parameters)};',
            f'constexpr int kOscillator3ModeIndex={byid["oscillator3Mode"]},kOscillator3RoutingIndex={byid["oscillator3Routing"]};',
+           f'inline constexpr std::array<int,{len(oscillator3_mode_inputs)}> kOscillator3ModeInputs{{'+
+               ','.join(str(byid[key]) for key in oscillator3_mode_inputs)+'};',
            'inline constexpr std::array<int,2> kOscillatorDepthParameters{'+
                ','.join(str(byid[key]) for key in ('tiModulation.filterOsc2PitchDepth',
                    'tiModulation.pulseWidthVelocity'))+'};',
@@ -902,6 +910,12 @@ def generate_header(parameters):
             '        return virion::oscillator3LevelInUse(editorPatch)?2:0;',
             '    }',
             '    return int(patch.oscillator3Routing)-1;','}',
+            'template<class Read> inline int oscillator3ModeForControls(Read read) {',
+            '    virion::Patch patch;']
+    for identity in oscillator3_mode_inputs:
+        i=byid[identity];p=parameters[i];field='patch.'+p['expression']
+        lines.append(f'    {field}=static_cast<std::decay_t<decltype({field})>>(read({i})*{p["scale"]});')
+    lines+=['    return oscillator3ModeForPatch(patch);','}',
             'inline std::vector<float> valuesForPatch(const virion::Patch& patch) {','    std::vector<float> values(kParamCount);']
     for i,p in enumerate(parameters):
         value=f'float(double(patch.{p["expression"]})/{p["scale"]})' if 'expression' in p else str(p['default'])

@@ -61,7 +61,8 @@ Result prepare(Registers&registers,const Read&read,const Program&program,Writes&
  reached.top[0]=0x5632e;
  const auto selected=canonical_global_programs::process(canonical_global_programs::Entry::selected560D8,next,read,pending,dependencies.graphs,&reached,loopAddress);
  if(!accept(selected.endpoint?selected.endpoint:0x560d8,selected.status))return result;
- if(!accept(0x560a6,canonical_arpeggiator::process(canonical_arpeggiator::Entry::programs560A6,next,read,pending,dependencies.notes,result.arpeggiator,budgets.arpeggiatorVisits)))return result;
+ reached.top[0]=0x56330;
+ if(!accept(0x560a6,canonical_arpeggiator::process(canonical_arpeggiator::Entry::programs560A6,next,read,pending,dependencies.notes,result.arpeggiator,budgets.arpeggiatorVisits,&reached,loopAddress)))return result;
  if(!accept(0x53632,canonical_pending_release::process(canonical_pending_release::Entry::service53632,next,read,pending,result.pendingRelease,budgets.pendingReleases)))return result;
  next.a=I(io.get(Space::x,0x482e3))*q;
  if(!accept(0x523cd,io.status))return result;

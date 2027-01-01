@@ -97,7 +97,7 @@ public:
         presetSearch_.prepare(presetLibrary_);
         presetFavorites_=VirionPresetFavorites::open(mpc::pluginFolder());
         presetCategories_=VirionPresetCategories::open(mpc::pluginFolder());
-        loadingBrowser_=true;setProgram(0);loadingBrowser_=false;
+        setProgram(presetProgramAtHostSlot(0));
         reset();
         updatePresetFavorites();
         updatePresetCategories();
@@ -695,7 +695,8 @@ public:
                 queueHostUpdate(open);
                 releaseMatrixChoice(kChoicePanelForControl[size_t(open)]);
             }
-            if(index==kOscillator3ModeIndex && !choiceRestoreInProgress()) {
+            if(index==kOscillator3ModeIndex && !choiceRestoreInProgress() &&
+               index!=publishingParameter_.load(std::memory_order_acquire)) {
                 const auto mode=std::clamp(int(std::lround(plain)),0,2);
                 const bool confirmed=applyingChoiceThread_.load(std::memory_order_acquire)==std::this_thread::get_id() &&
                     applyingChoiceTarget_.load(std::memory_order_relaxed)==index;
@@ -854,6 +855,14 @@ public:
            !(pairedControlEditSequence_.load(std::memory_order_acquire)&1u))
             if(const int filter=filterEnvelopeAmountSource(index);filter>=0)
                 syncFilterEnvelopeAmount(size_t(filter));
+        if(changed && !loadingBrowser_ && !choiceRestoreInProgress() &&
+           std::find(kOscillator3ModeInputs.begin(),kOscillator3ModeInputs.end(),index)!=kOscillator3ModeInputs.end()) {
+            // Legacy OSC3 follows its level and possible original receivers.
+            // Publish that derived mode before any Q-Link/state snapshot; an
+            // internal mode publication must not become an explicit selection.
+            const int mode=oscillator3ModeForControls([this](int parameter){return double(get(parameter));});
+            if(getInt(kOscillator3ModeIndex)!=mode)publishParameter(kOscillator3ModeIndex,float(mode));
+        }
         if(changed && kSharedKnobInputs[size_t(index)] && !loadingBrowser_ && !choiceRestoreInProgress())syncSharedKnobs(!nativeTabs_);
         const bool browserChanged=nativeTabs_ && index==kUIBrowserOpenIndex && changed;
         const bool browserOpened=browserChanged && getBool(index);
@@ -1922,7 +1931,7 @@ public:
         return factoryPresetFiles_?VirionPresetLibrary::hostName(presetLibrary_.entries[size_t(program)]):programName(program);
     }
     std::string filePresetTitle(int program)const {
-        if(size_t(program)>=VirionPresetLibrary::factoryCount)return presetName(program);
+        if(size_t(program)>=VirionPresetLibrary::edmCount)return presetName(program);
         // Match the name stored in the portable factory preset's <preset> field.
         const auto& name=presetLibrary_.entries[size_t(program)].name;
         const auto start=name.find_first_not_of(' ',6);
@@ -1959,7 +1968,7 @@ public:
             if(size!=28 || stateWord(data+4)!=2 || stateWord(data+8)!=0 || stateWord(data+12)!=12 ||
                std::memcmp(data+16,"VRFP",4)!=0 || stateWord(data+20)!=1)return false;
             const uint32_t program=stateWord(data+24);
-            if(program>=VirionPresetLibrary::factoryCount)return false;
+            if(program>=VirionPresetLibrary::edmCount)return false;
             return applyFactoryProgram(int(program),false);
         }
         const auto settings=projectStateRecords(data,size);
@@ -2135,11 +2144,7 @@ public:
             setNormalised(kKeyModeIndex,priorKeyMode);
             setNormalised(kOscillator3RoutingIndex,priorOscillator3Routing);
         }
-        virion::Patch oscillator3Patch;
-        oscillator3Patch.oscillator3Routing=virion::Oscillator3Routing(getInt(kOscillator3RoutingIndex));
-        if(oscillator3Patch.oscillator3Routing==virion::Oscillator3Routing::legacy)
-            applyNative(oscillator3Patch,[this](int index){return double(get(index));});
-        const int oscillator3Mode=oscillator3ModeForPatch(oscillator3Patch);
+        const int oscillator3Mode=oscillator3ModeForControls([this](int index){return double(get(index));});
         if(getInt(kOscillator3ModeIndex)!=oscillator3Mode)
             publishParameter(kOscillator3ModeIndex,float(oscillator3Mode));
         if(!restored)for(size_t i=0;i<priorBend.size();++i)
@@ -2805,7 +2810,6 @@ private:
         closeMatrixChoice();
         writeChoiceUI(kTIMatrixClearPending,0);
         nativeGraphDemand_.store(0,std::memory_order_release);
-        pendingPresetHeader_.store(0,std::memory_order_release);
         visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
     }
     void endChoiceRestore(bool publishOtherPageLinks=true) {
@@ -2851,9 +2855,9 @@ private:
         } else beginChoiceRestore();
         const bool loading=loadingBrowser_.exchange(true,std::memory_order_acq_rel);
         // The skin receives the new preset and visible controls individually.
-        // Host program queries read the committed program below.
+        // The MPC's next normal refresh reads the committed program. A
+        // global display update can rebuild the current Screen Q-Link bank.
         const bool localRefresh=nativeTabs_ || (fromAudio && uiPage()==0);
-        const bool programChanged=currentProgram()!=program;
         const auto& values=compactPrograms_[size_t(program)];
         size_t overrideIndex=values.firstOverride;
         for(size_t slot=0;slot<kFactoryProgramParameters.size();++slot) {
@@ -2883,18 +2887,12 @@ private:
         committedProgram_.store(program,std::memory_order_release);
         tiMatrixReadbacksDirty_.store(false,std::memory_order_release);
         refreshTIMatrix();
-        const auto revision=presetVisualRevision_.fetch_add(1,std::memory_order_acq_rel)+1;
-        const bool preserveMainBank=fromAudio && usesCompactBuiltInPrograms();
-        // A global display update makes the MPC rebuild its Screen Q-Links.
-        // Publish the skin title locally and answer native name queries with
-        // the committed program when the host next asks for it.
-        if(fromAudio && nativeTabs_ && programChanged && !preserveMainBank)
-            pendingPresetHeader_.store(revision,std::memory_order_release);
+        presetVisualRevision_.fetch_add(1,std::memory_order_acq_rel);
         loadingBrowser_.store(loading,std::memory_order_release);
         // An in-skin preset recall starts on MAIN. Keep the other editors'
         // mirrors current for host reads without advertising their banks
         // while restoring the MAIN controls.
-        endChoiceRestore(!preserveMainBank);return true;
+        endChoiceRestore(!(fromAudio && nativeTabs_));return true;
     }
     inline static constexpr auto kMatrixQLinkForTarget=[] {
         std::array<int,kParamCount> result{};
@@ -5613,7 +5611,6 @@ private:
         uint64_t observedFilterRevision=~uint64_t(0);
         auto nextFrame=Clock::now()+std::chrono::milliseconds(50);
         auto filterDetailDue=Clock::time_point{};
-        auto presetHeaderDue=Clock::time_point{};
         auto automaticPlotsDue=Clock::time_point{};
         auto nextVoiceOccupancy=Clock::time_point{};
         auto nextCallbackCount=Clock::time_point{};
@@ -5629,7 +5626,6 @@ private:
         bool displayedVoiceSteal=false;
         unsigned displayedOccupancy=0;
         UsableNotesReadout notifiedUsableNotes{};
-        uint64_t observedPresetHeader=0;
         int filterLayer=0,editorFilterLayer=0;
         int observedProgram=currentProgram();
         uint64_t observedPresetRevision=presetVisualRevision_.load(std::memory_order_acquire);
@@ -5800,23 +5796,6 @@ private:
             // an incident can expire without the host ever seeing its warning.
             budget-=flushHostUpdates(budget);
             if(browserDisplayDirty_.exchange(false) && hostReady_.load(std::memory_order_acquire))requestDisplayUpdate();
-            auto presetHeader=pendingPresetHeader_.load(std::memory_order_acquire);
-            if(presetHeader!=observedPresetHeader) {
-                observedPresetHeader=presetHeader;
-                presetHeaderDue=now+std::chrono::milliseconds(120);
-            }
-            // Rescanning the host preset header can also rebuild its Q-Link
-            // view. Finish the browser close and MAIN control publications first.
-            if(presetHeader && now>=presetHeaderDue &&
-               hostReady_.load(std::memory_order_acquire) && !browserOverlayOpen() &&
-               !pendingHostUpdates_[kUIBrowserOpenIndex].load(std::memory_order_acquire) &&
-               !pendingHostUpdates_[kBrowserCategoriesOpenIndex].load(std::memory_order_acquire) &&
-               mainSoftKnobsDelivered() && !choiceRestoreInProgress() &&
-               !pendingBrowserSteps_.load(std::memory_order_acquire) &&
-               pendingBrowserRequest_.load(std::memory_order_acquire)<0 &&
-               pendingPresetHeader_.compare_exchange_strong(presetHeader,0,std::memory_order_acq_rel)) {
-                requestDisplayUpdate();
-            }
             const auto revision=visualRevision_.load(std::memory_order_acquire);
             if(filterRequested && observedFilterRevision!=revision) {
                 observedFilterRevision=revision;
@@ -7083,7 +7062,6 @@ private:
     std::atomic<int> publishingParameter_{-1};
     std::atomic<int> pendingBrowserRequest_{-1},pendingBrowserDelta_{0},pendingBrowserSteps_{0};
     std::atomic<int> committedProgram_{0};
-    std::atomic<uint64_t> pendingPresetHeader_{0};
     std::atomic<bool> loadingBrowser_{false},browserDisplayDirty_{false};
     int browserCategory_=0,browserPage_=0;
     VirionPresetSearch presetSearch_;
