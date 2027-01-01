@@ -82,8 +82,7 @@ inline bool setParameter(Patch& patch,unsigned axis,unsigned raw)noexcept {
 }
 inline constexpr unsigned lowBand=1u,midBand=2u,highBand=4u;
 inline unsigned enabledBands(const EffectsSettings& fx)noexcept {
-    // The recovered EQ follows its native gain words and per-band switches.
-    // The portable processor owns the separate legacy EQ master switch.
+    if(!fx.eqEnabled)return 0;
     return (fx.eqLowEnabled?lowBand:0u)|(fx.eqMidEnabled?midBand:0u)|(fx.eqHighEnabled?highBand:0u);
 }
 inline unsigned processingParameter(const EffectsSettings& fx,unsigned axis)noexcept {

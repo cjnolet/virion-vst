@@ -12,33 +12,44 @@ from mpc_parameter_catalog import MOD_ENVELOPE_SLOPES
 
 
 FILTER_POINTS = range(0, graphics.FILTER_POINTS + 1, 12)
+PANEL_Y = 342
+PANEL_BOTTOM = 623
 PLOT_WIDTH = 241
 PLOT_HEIGHT = 56
 FILTER_LINE_WIDTH = 2
-PLOT_Y = 466
-FILTER_X = (356, 626)
+PLOT_Y = PANEL_Y + 40
+FILTER_X = (416, 686)
 FILTER_TYPE_RIGHT = 252
 FILTER_TYPE_WIDTH = 127
 FILTER_TYPE_SIZE = 16
+KNOB_LABEL_HEIGHT = 36
+KNOB_LABEL_SIZE = 28
+KNOB_DIAMETER = 108
+KNOB_VALUE_Y = KNOB_LABEL_HEIGHT + KNOB_DIAMETER + 4
+KNOB_VALUE_HEIGHT = 32
+KNOB_VALUE_SIZE = 28
 FILTER_CONTROL_Y = PLOT_Y + PLOT_HEIGHT + 2
 FILTER_CONTROL_WIDTH = 130
-FILTER_CONTROL_HEIGHT = 96
-ENV_X = 896
-ENV_WIDTH = 360
-PANEL_Y = 433
-PANEL_BOTTOM = 619
-ENV_PANEL_STEP = 96
-ENV_PLOT_INSET = 36
-ENV_PLOT_HEIGHT = 50
-SOFT_NAME_Y = 466
-SOFT_DIAL_Y = 501
-SOFT_VALUE_Y = 578
-SOFT_LABEL_WIDTH = 102
-SOFT_NAME_SIZE = 18
-SOFT_VALUE_SIZE = 21
+FILTER_CONTROL_HEIGHT = KNOB_VALUE_Y + KNOB_VALUE_HEIGHT
+ENV_X = 956
+ENV_WIDTH = 300
+ENV_PANEL_STEP = 142
+ENV_PLOT_INSET = 42
+ENV_PLOT_HEIGHT = 86
+SOFT_X = 24
+SOFT_WIDTH = 382
+SOFT_LABEL_WIDTH = 120
+SOFT_NAME_Y = FILTER_CONTROL_Y - 6
+SOFT_DIAL_Y = FILTER_CONTROL_Y + KNOB_LABEL_HEIGHT
+SOFT_VALUE_Y = FILTER_CONTROL_Y + KNOB_VALUE_Y
+SOFT_NAME_SIZE = 22
 ENVELOPE_SLOPES = {'amplitude': 'ti2Amplitude3', 'filterEnvelope': 'filterEnvelopeSlope',
                    **{key.split('.')[0]:key for key in MOD_ENVELOPE_SLOPES}}
 SUSTAIN_PREVIEW_COLOUR = '#ff9aab'
+
+
+def soft_knob_x(slot):
+    return SOFT_X+(SOFT_WIDTH-3*SOFT_LABEL_WIDTH)//2+SOFT_LABEL_WIDTH*slot
 
 
 def sustain_preview_levels(params, byid, prefix, sustain):
@@ -118,7 +129,7 @@ def build(c, *, native_tabs):
         d.rounded_rectangle((x, PANEL_Y, x + width, PANEL_BOTTOM), radius=6, fill='#212225')
         d.text((x + 12, PANEL_Y + 16), title, font=c.font(22, True), fill='#f4f3ef', anchor='lm')
 
-    panel(24, 322, 'SOFT KNOBS')
+    panel(SOFT_X, SOFT_WIDTH, 'SOFT KNOBS')
     first_soft_qlink = 1 if native_tabs else 9
     soft_dials = []
     for slot in range(3):
@@ -126,25 +137,25 @@ def build(c, *, native_tabs):
         caption = b[f'ui.qlink.{slot}']
         key = f'TISoftKnob{slot}'
         # Reuse the old page-proxy handles for the dial, caption and readout.
-        x = 32 + SOFT_LABEL_WIDTH * slot
-        d.rounded_rectangle((x + 1, SOFT_NAME_Y, x + SOFT_LABEL_WIDTH - 2, SOFT_NAME_Y + 31),
+        x = soft_knob_x(slot)
+        d.rounded_rectangle((x + 1, SOFT_NAME_Y, x + SOFT_LABEL_WIDTH - 2, SOFT_NAME_Y + KNOB_LABEL_HEIGHT - 1),
                             radius=3, fill='#2b2d32')
         caption_style=dict(kind='Value',align='horizontallyCentred verticallyCentred')
-        name = c.label('Soft knob assignment', None, f'0 0 {SOFT_LABEL_WIDTH} 32',
+        name = c.label('Soft knob assignment', None, f'0 0 {SOFT_LABEL_WIDTH} {KNOB_LABEL_HEIGHT}',
                        SOFT_NAME_SIZE, 'fff4f3ef', **caption_style)
         data = next(value for field, value in next(v for k, v in name if k == 'componentData') if field == 'data')
         data[:] = ui.Obj([(field, f'Parameter {caption}' if field == 'handleName' else value)
                           for field, value in data])
         c.children.append(ui.entry(f'Soft Knob {slot + 1} label','Label',deepcopy(data),
-                                   f'{x} {SOFT_NAME_Y} {SOFT_LABEL_WIDTH} 32','No','Show','Always'))
-        rotary = ui.entry('Soft knob', 'Knob', ui.knob_filmstrip_data('knob-64-uni.png', 127),
-                          '19 3 64 64', 'No', 'Show', 'Always')
-        readout = c.label('Soft knob value', None, f'{x} {SOFT_VALUE_Y} {SOFT_LABEL_WIDTH} 34', SOFT_VALUE_SIZE,
+                                   f'{x} {SOFT_NAME_Y} {SOFT_LABEL_WIDTH} {KNOB_LABEL_HEIGHT}','No','Show','Always'))
+        rotary = ui.entry('Soft knob', 'Knob', ui.knob_filmstrip_data('knob-112-uni.png', 127),
+                          f'{(SOFT_LABEL_WIDTH-KNOB_DIAMETER)//2} 0 {KNOB_DIAMETER} {KNOB_DIAMETER}', 'No', 'Show', 'Always')
+        readout = c.label('Soft knob value', None, f'{x} {SOFT_VALUE_Y} {SOFT_LABEL_WIDTH} {KNOB_VALUE_HEIGHT}', KNOB_VALUE_SIZE,
                           'fff4f3ef', **caption_style, value_parameter=b[f'ui.qlink.{4 + slot}'])
         c.define(key, [rotary], ui.control_actions('knob overlay'))
         c.children.append(readout)
         dial_entry = ui.entry(f'Soft Knob {slot + 1}', key, ui.obj(('version', 1), ('handleName', 'Data')),
-            f'{x} {SOFT_DIAL_Y} {SOFT_LABEL_WIDTH} 73', 'Yes', 'Hide', 'Always', remap=[('Data', f'Parameter {dial}')])
+            f'{x} {SOFT_DIAL_Y} {SOFT_LABEL_WIDTH} {KNOB_DIAMETER}', 'Yes', 'Hide', 'Always', remap=[('Data', f'Parameter {dial}')])
         c.children.append(dial_entry)
         soft_dials.append(dial_entry)
         c.mapping[f'Q-Link {first_soft_qlink + slot}'] = dial
@@ -181,7 +192,7 @@ def build(c, *, native_tabs):
                               f'IndexedEnabling/{layer}/3/Parameter {b["visual.filter.frame"]}']))
         for col, (identity, title) in enumerate((
             ('cutoff2Hz' if f else 'cutoffHz', 'CUTOFF'),
-            ('resonance2Q' if f else 'resonanceQ', 'RESONANCE'),
+            ('resonance2Q' if f else 'resonanceQ', 'RES'),
         )):
             index = b[identity]
             xx = x + FILTER_CONTROL_WIDTH * col
@@ -260,13 +271,13 @@ def render(c):
     for slot in range(3):
         assignment = c.actual.get('soft_knobs', [])
         current = assignment[slot] if slot < len(assignment) else {}
-        x = 32 + SOFT_LABEL_WIDTH * slot + SOFT_LABEL_WIDTH // 2
+        x = soft_knob_x(slot) + SOFT_LABEL_WIDTH//2
         name_font = c.font(SOFT_NAME_SIZE)
         name = current.get('label', 'Off')
         while c.draw.textlength(name, font=name_font) > SOFT_LABEL_WIDTH - 4:
             name = name[:-2] + '…'
-        c.draw.text((x, SOFT_NAME_Y + 16), name, font=name_font, fill='#f4f3ef', anchor='mm')
-        c.paste(c.image, 'knob-64-uni.png', x - 32, SOFT_DIAL_Y + 3,
+        c.draw.text((x, SOFT_NAME_Y + KNOB_LABEL_HEIGHT/2), name, font=name_font, fill='#f4f3ef', anchor='mm')
+        c.paste(c.image, f'knob-{KNOB_DIAMETER}-uni.png', x - KNOB_DIAMETER//2, SOFT_DIAL_Y,
                 current.get('normal', 0) if current.get('available') else 0)
-        c.draw.text((x, SOFT_VALUE_Y + 17), current.get('value', ''), font=c.font(SOFT_VALUE_SIZE),
+        c.draw.text((x, SOFT_VALUE_Y + KNOB_VALUE_HEIGHT/2), current.get('value', ''), font=c.font(KNOB_VALUE_SIZE),
                     fill='#f4f3ef', anchor='mm')

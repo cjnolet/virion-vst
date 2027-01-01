@@ -75,16 +75,17 @@ def osc3_keys():
 def source_controls(osc,algorithm):
     """Return shaping controls followed by the common tuning controls."""
     controls=[(key,title,style) for key,title,style,_,_ in source_control_layout(osc,algorithm)]
-    return ([control for control in controls if control[1] not in ('SEMITONE','DETUNE')],
-            [control for control in controls if control[1] in ('SEMITONE','DETUNE')])
+    tuning=mpc_source_grid.tuning_keys(osc)
+    return ([control for control in controls if control[0] not in tuning],
+            [control for control in controls if control[0] in tuning])
 
 
 def source_control_layout(osc,algorithm,*,combined=False):
     if not combined:
         return mpc_source_grid.layout(osc,algorithm)
     positions=iter((x,y) for y in (150,254) for x in (532,628,724))
-    tuning={'SEMITONE':(170,374),'DETUNE':(286,374)}
-    return [(key,title,style,*(tuning[title] if title in tuning else next(positions)))
+    tuning=dict(zip(mpc_source_grid.tuning_keys(osc),((170,374),(286,374))))
+    return [(key,title,style,*(tuning[key] if key in tuning else next(positions)))
             for key,title,style in mpc_source_grid.controls(osc,algorithm)]
 
 
@@ -92,8 +93,8 @@ def native_source_control_layout(osc,algorithm,*,compact=False):
     if compact:
         return source_control_layout(osc,algorithm,combined=True)
     positions=iter((x,y) for y in (142,260,378) for x in (948,1096))
-    tuning={'SEMITONE':(948,496),'DETUNE':(1096,496)}
-    return [(key,title,style,*(tuning[title] if title in tuning else next(positions)))
+    tuning=dict(zip(mpc_source_grid.tuning_keys(osc),((948,496),(1096,496))))
+    return [(key,title,style,*(tuning[key] if key in tuning else next(positions)))
             for key,title,style in mpc_source_grid.controls(osc,algorithm) if style!='sourceFMMode']
 
 

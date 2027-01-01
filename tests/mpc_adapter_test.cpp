@@ -4156,10 +4156,10 @@ void testNativeSoftKnobs() {
 void testGroupedHostParameterNames(AEffect& effect,Virion& plugin) {
     constexpr std::pair<const char*,const char*> controls[]={
         {"pan","Patch Pan"},
-        {"cutoffHz","Filter 1 Cutoff"},{"resonanceQ","Filter 1 Resonance"},
+        {"cutoffHz","Filter 1 Cutoff"},{"resonanceQ","Filter 1 Res"},
         {"filter1Mode","Filter 1 Mode"},{"filter1EnvelopePositive","Filter 1 Envelope Polarity"},
-        {"cutoff2Hz","Filter 2 Cutoff"},{"resonance2Q","Filter 2 Resonance"},
-        {"filter2Mode","Filter 2 Mode"},{"filter2VelocityResonance","Filter 2 Velocity to Resonance"},
+        {"cutoff2Hz","Filter 2 Cutoff"},{"resonance2Q","Filter 2 Res"},
+        {"filter2Mode","Filter 2 Mode"},{"filter2VelocityResonance","Filter 2 Velocity to Res"},
         {"filterRouting","Filter Routing"},{"filterBalance","Filter Balance"},
         {"filterCutoffLink","Filter Cutoff Link"},{"filter1.graph.offset","Filter 2 Linked Offset"},
         {"filterKeytrackBase","Filter Key Tracking Base"},{"filterSaturation","Saturation Curve"},
@@ -4555,6 +4555,49 @@ bool testHeldAmpEnvelopeEdits(bool reportOnly=false) {
     if(!reportOnly)check(all,"held envelope controls and macros preserve active sounding voices without allocations");
     std::cout<<"AMP-HELD cases="<<cases<<", native_resource="<<hasTables<<'\n';
     return all;
+}
+
+void testFilterBalanceDisplay() {
+    auto plugin=std::make_unique<Virion>(true,false);
+    AEffect effect{};effect.object=plugin.get();
+    const int balance=plugin->hostParameter(indexOf(*plugin,"filterBalance"));
+    check(balance>=0,"Filter Balance keeps its published host parameter");
+    const auto display=[&] {
+        char value[64]{};
+        virionDispatcher(&effect,effGetParamDisplay,balance,0,value,0);
+        return std::string(value);
+    };
+    const auto verify=[&](float normal,int signedValue) {
+        virionSetParameter(&effect,balance,normal);
+        const std::string expected=(signedValue>0?"+":"")+std::to_string(signedValue);
+        check(display()==expected,"Filter Balance displays its signed TI2 value");
+        check(std::abs(virionGetParameter(&effect,balance)-normal)<1e-6f,
+              "Filter Balance retains the existing normalized host value");
+    };
+    for(int raw=0;raw<=127;++raw) {
+        const auto normal=float(raw)/127.f;
+        verify(normal,raw-64);
+        auto text=display();
+        virionSetParameter(&effect,balance,0.f);
+        check(virionDispatcher(&effect,effString2Parameter,balance,0,text.data(),0)==1 &&
+              std::abs(virionGetParameter(&effect,balance)-normal)<1e-6f,
+              "Filter Balance text entry round-trips the signed value");
+    }
+    char percent[]="50%";
+    check(virionDispatcher(&effect,effString2Parameter,balance,0,percent,0)==1 &&
+          virionGetParameter(&effect,balance)==.5f && display()=="0",
+          "Filter Balance text entry also accepts explicit percent values");
+    char outside[]="+64";
+    check(!virionDispatcher(&effect,effString2Parameter,balance,0,outside,0) &&
+          virionGetParameter(&effect,balance)==.5f,"Filter Balance rejects out-of-range text");
+    verify(.5f,0);
+    verify(37.f/127.f,-27);
+    const auto state=plugin->internalSaveState();
+    verify(1.f,63);
+    check(plugin->internalLoadState(state.data(),state.size()),"Filter Balance project state restores");
+    check(display()=="-27" && std::abs(virionGetParameter(&effect,balance)-37.f/127.f)<1e-6f,
+          "Filter Balance state retains the previous normalized value and its signed display");
+    std::cout<<"PASS: Filter Balance signed TI2 readouts and normalized project state\n";
 }
 
 void testNativePageQLinks() {
@@ -8224,13 +8267,29 @@ void testNativeEQResponse() {
     const auto saved=plugin.internalSaveState();
     const std::string_view chunk(reinterpret_cast<const char*>(saved.data()),saved.size());
     check(chunk.find("visual.eq.")==std::string_view::npos,"EQ points stay out of the project chunk");
-    const auto beforeMasterToggle=plugin.visualWorkerTick();
+    const auto eqValues=[&](const auto& indices) {
+        std::array<float,kEqualizerParameters.size()> values{};
+        for(size_t axis=0;axis<indices.size();++axis)values[axis]=plugin.get(indices[axis]);
+        return values;
+    };
+    const auto knobValues=eqValues(kEqualizerParameters);
+    const auto rawValues=eqValues(kRawEqualizerParameters);
+    const int master=indexOf(plugin,"effects.eqEnabled");
     set("effects.eqEnabled",0);
-    check(!plugin.getBool(indexOf(plugin,"effects.eqEnabled")) &&
-          wait([&]{return plugin.visualWorkerTick()>=beforeMasterToggle+8 && displayed(allBands);}),
-          "the legacy master switch preserves the native EQ response");
+    check(!plugin.getBool(master) && wait([&]{return displayed(flat);}),
+          "the master switch flattens the native EQ response");
+    check(knobValues==eqValues(kEqualizerParameters) && rawValues==eqValues(kRawEqualizerParameters),
+          "master bypass keeps the saved EQ controls and their original bytes");
+    const auto bypassed=plugin.internalSaveState();
+    set("effects.eqEnabled",1);
+    check(wait([&]{return displayed(allBands);}),"re-enabling the EQ restores its exact response");
     for(const auto* gain:gains)set(gain,neutralGain);
     check(wait([&]{return displayed(flat);}),"native neutral gains flatten the graph");
+    check(plugin.internalLoadState(bypassed.data(),bypassed.size()) && !plugin.getBool(master) &&
+          knobValues==eqValues(kEqualizerParameters) && rawValues==eqValues(kRawEqualizerParameters) &&
+          wait([&]{return displayed(flat);}),"a bypassed project recalls the switch and stored curve settings");
+    set("effects.eqEnabled",1);
+    check(wait([&]{return displayed(allBands);}),"a recalled bypass restores the exact stored response when enabled");
     check(plugin.internalLoadState(saved.data(),saved.size()),"the EQ settings reload");
     check(wait([&]{return displayed(allBands);}),"the graph redraws the exact restored EQ");
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
@@ -8596,6 +8655,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--preset-category-editor-test"){testPresetCategoryEditor();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-soft-knob-test"){testNativeSoftKnobs();return 0;}
     if(argc==2 && std::string(argv[1])=="--shared-knob-test"){testSharedKnobs();return 0;}
+    if(argc==2 && std::string(argv[1])=="--filter-balance-display-test"){testFilterBalanceDisplay();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-page-qlink-test"){testNativePageQLinks();return 0;}
     if(argc==2 && std::string(argv[1])=="--amp-envelope-live-edit-test"){testHeldAmpEnvelopeEdits();return 0;}
     if(argc==2 && std::string(argv[1])=="--amp-envelope-live-edit-probe")return testHeldAmpEnvelopeEdits(true)?0:1;
@@ -8842,7 +8902,7 @@ int main(int argc,char** argv) {
     testSourceLayoutAliases();
     testNativeGraphScalars();testGraphInputDirtyGating();
     testCachedHostRefresh();
-    testMasterVolume();testEngineProjectSettings();testPatchComplexityReadbacks();testFactoryArpRestore();testFactoryPresetApply();testSwitchedEffectModes();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testNativeSoftKnobs();testSoftKnobSettings();testSharedKnobs();testHeldAmpEnvelopeEdits();
+    testFilterBalanceDisplay();testMasterVolume();testEngineProjectSettings();testPatchComplexityReadbacks();testFactoryArpRestore();testFactoryPresetApply();testSwitchedEffectModes();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testNativeSoftKnobs();testSoftKnobSettings();testSharedKnobs();testHeldAmpEnvelopeEdits();
     testSoftKnobBrowserRecall();
     testLazyGraphPages();testNativeGraphDemand();testNativeFilterLatestFrame();testSharedVisualCurveCache();testPageQLinkProxies();testImportedQLinkMirrorEcho();
     testAutomaticNativeOscillatorPlots();

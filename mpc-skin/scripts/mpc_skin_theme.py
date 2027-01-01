@@ -210,7 +210,7 @@ def title(p):
     key=p['id']
     names={'pulseWidth':'PULSE WIDTH','pulseWidth2':'PULSE WIDTH','detuneCents':'OSC 2 DETUNE',
            'oscillator3DetuneCents':'OSC 3 DETUNE','oscillator3Level':'LEVEL','cutoffHz':'CUTOFF',
-           'cutoff2Hz':'CUTOFF','resonanceQ':'RESONANCE','resonance2Q':'RESONANCE'}
+           'cutoff2Hz':'CUTOFF','resonanceQ':'RES','resonance2Q':'RES'}
     if key in names:return names[key]
     if key.startswith('oscillator') and key.endswith('Semitones'):return 'SEMITONE'
     if key.startswith('wavetable'):return 'TABLE' if key.endswith('.id') else 'POSITION' if key.endswith('.position') else 'INTERPOLATE'

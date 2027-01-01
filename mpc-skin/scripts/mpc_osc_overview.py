@@ -21,7 +21,9 @@ def assets(out):
 
 def _layout(page):
     if page.get('main_overview'):
-        return 152,154,184,215,427,mpc_native_table_surface.MAIN_OVERVIEW
+        projection=mpc_native_table_surface.MAIN_OVERVIEW
+        plot_top=215
+        return 152,154,184,plot_top,plot_top+projection.height+4,projection
     return 88,98,128,154,476,mpc_native_table_surface.OVERVIEW
 
 

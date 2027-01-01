@@ -48,7 +48,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=144;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=145;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -2314,6 +2314,11 @@ public:
             out=text;return true;
         }
         const auto& id=param(index).id;
+        if(id=="filterBalance") {
+            const int balance=int(std::lround(double(plain)*127.0/100.0))-64;
+            out=(balance>0?"+":"")+std::to_string(balance);
+            return true;
+        }
         for(const int follow:kClassicKeyFollowParameters)if(index==follow) {
             const double displayed=plain;
             out=std::abs(displayed-32)<=1.00005?"Norm":std::to_string(int(std::lround(displayed)));
@@ -7216,6 +7221,20 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
     }
     if(effect && effect->object && opcode==effString2Parameter) {
         auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
+        if(plugin.param(index).id=="filterBalance") {
+            const auto* text=static_cast<const char*>(ptr);
+            if(!text)return 0;
+            char* end=nullptr;
+            const double balance=std::strtod(text,&end);
+            if(end==text || !std::isfinite(balance))return 0;
+            if(std::strcmp(end,"%")==0 && balance>=0 && balance<=100) {
+                plugin.set(index,float(balance));
+                return 1;
+            }
+            if(*end || balance< -64 || balance>63 || std::trunc(balance)!=balance)return 0;
+            plugin.setNormalised(index,float((balance+64)/127.0));
+            return 1;
+        }
         const auto name=plugin.setSoftKnobNameText(index,static_cast<const char*>(ptr));
         if(name>=0)return name;
         if(index==kSoftKnobNameCommandIndex || index==kSoftKnobNameDraftIndex ||

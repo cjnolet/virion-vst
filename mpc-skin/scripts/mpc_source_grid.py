@@ -15,6 +15,13 @@ def mode_id(osc):
     return OSC3_MODE_ID if osc==2 else f'source{osc}.algorithm'
 
 
+def tuning_keys(osc):
+    semitones = f'oscillator{osc+1}Semitones'
+    if osc==1:return semitones,'detuneCents'
+    if osc==2:return semitones,'oscillator3DetuneCents'
+    return (semitones,)
+
+
 def controls(osc,algorithm):
     def knob(key,caption):return (key,caption,'sourceRow')
     if algorithm==0:
@@ -25,16 +32,19 @@ def controls(osc,algorithm):
         result=[knob(f'hyper{osc}.{key}',caption) for key,caption in
                 [('density','DENSITY'),('spread','SPREAD'),('sync','SYNC')]]
     else:
-        result=[knob(f'wavetable{osc}.position','POSITION'),knob(f'wavetable{osc}.sharpness','INTERPOLATION')]
+        result=[knob(f'wavetable{osc}.position','POSITION'),knob(f'wavetable{osc}.sharpness','INTERP')]
         if algorithm==3:
-            result.extend([knob(f'wavePWM{osc}.width','PULSE WIDTH'),knob(f'wavePWM{osc}.detune','TABLE DETUNE')])
+            result.extend([knob(f'wavePWM{osc}.width','PULSE WIDTH'),knob(f'wavePWM{osc}.detune','DETUNE')])
         if algorithm>=4:result.append(knob(f'grain{osc}.shift','FORMANT'))
         if algorithm in (5,7):
-            result.extend([knob(f'grain{osc}.spread','SPREAD'),knob(f'grain{osc}.detune','TABLE DETUNE')])
+            result.extend([knob(f'grain{osc}.spread','SPREAD'),knob(f'grain{osc}.detune','DETUNE')])
         if osc==1:
             result.extend([knob('ti2WaveFmAmount','FM AMOUNT'),('source1.wavetable.fmMode','FM MODE','sourceFMMode')])
-    result.append(knob(f'oscillator{osc+1}Semitones','SEMITONE'))
-    if osc:result.append(knob('detuneCents' if osc==1 else 'oscillator3DetuneCents','DETUNE'))
+    tuning=tuning_keys(osc)
+    result.append(knob(tuning[0],'SEMITONE'))
+    if osc:
+        caption='FINE TUNE' if any(title=='DETUNE' for _,title,_ in result) else 'DETUNE'
+        result.append(knob(tuning[1],caption))
     return result
 
 

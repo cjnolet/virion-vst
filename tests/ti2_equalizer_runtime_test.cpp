@@ -114,8 +114,6 @@ static void displayResponse(const e::Tables& tables){
                         std::array<unsigned,7>{48,64,48,64,64,48,64}}) {
         virion::Patch patch;assert(e::setParameters(patch.effects,raw));
         const auto curve=virion_visual::equalizerResponse(patch,48000,&tables);
-        patch.effects.eqEnabled=false;
-        assert(curve==virion_visual::equalizerResponse(patch,48000,&tables));
         patch.effects.expanded=true;
         assert(curve==virion_visual::equalizerResponse(patch,48000,&tables));
         c::State state;state.X(0x37)=state.Y(0x37)=state.Y(0x3d)=0x400000;
@@ -151,27 +149,68 @@ static void displayResponse(const e::Tables& tables){
     std::cout<<"Native EQ display/original impulse maximum error dB="<<maximumError<<'\n';
     assert(maximumError<.5);
 }
-static void nonlinearBypassMetadata(const e::Tables& tables){
-    for(unsigned type:{7u,9u,14u,16u}) {
-        std::array<virion::Effects,2> effects;
-        for(unsigned variant=0;variant<effects.size();++variant) {
-            effects[variant].prepare(48000);
-            assert(effects[variant].setTI2EqualizerTables(&tables));
-            const auto common=distortion_native_fixture::commonTables();
-            assert(effects[variant].setTI2CommonDistortionTables(&common));
-            auto fx=settings();fx.eqEnabled=variant==0;
-            fx.distortionEnabled=true;fx.distortionType=std::uint8_t(type);
-            fx.distortionMix=1;fx.drive=type==14?1.:3.;
-            fx.chorusEnabled=fx.phaserEnabled=fx.delayEnabled=fx.reverbEnabled=false;
-            effects[variant].setSettings(fx,120,true,true);
+static void masterBypass(const e::Tables& tables){
+    constexpr auto eqWork=unsigned(virion::EffectModule::equalizer);
+    const auto common=distortion_native_fixture::commonTables();
+    for(bool expanded:{false,true})for(unsigned type:{0u,7u,9u,14u,16u}) {
+        auto fx=settings();
+        fx.expanded=expanded;
+        fx.distortionEnabled=type!=0;
+        fx.distortionType=std::uint8_t(type);
+        fx.distortionMix=1;fx.drive=type==14?1.:3.;
+        fx.chorusEnabled=fx.phaserEnabled=fx.delayEnabled=fx.reverbEnabled=false;
+        // This case has no stored gain boost. Only the Mid Gain route can make it wet.
+        if(!type)assert(e::setParameters(fx,{64,64,64,64,64,64,64}));
+        auto off=fx;off.eqEnabled=false;
+        auto bandsOff=fx;
+        bandsOff.eqLowEnabled=bandsOff.eqMidEnabled=bandsOff.eqHighEnabled=false;
+        std::array<double,128> offsets{};
+        offsets[117]=.125;
+        virion::Effects subject,reference;
+        for(auto* effects:{&subject,&reference}) {
+            effects->prepare(48000);
+            assert(effects->setTI2EqualizerTables(&tables));
+            assert(effects->setTI2CommonDistortionTables(&common));
+            effects->setTILegacyModules(virion::Effects::tiLegacyModuleForMatrixDestination(117));
+            effects->setSettings(fx,120,true,true);
+            effects->setTIMatrixModulation(offsets);
         }
-        bool active=false;
-        for(unsigned frame=0;frame<2048;++frame) {
-            const auto a=effects[0].process(input(frame)),b=effects[1].process(input(frame));
-            assert(a.left==b.left&&a.right==b.right);
-            active|=a.left!=0||a.right!=0;
+        for(unsigned frame=0;frame<128;++frame) {
+            const auto sample=input(frame);
+            const auto wet=subject.process(sample),expected=reference.process(sample);
+            assert(wet.left==expected.left&&wet.right==expected.right);
         }
-        assert(active);
+        const auto wetWork=subject.wetWorkCounts()[eqWork];
+        assert(wetWork>0);
+        subject.setSettings(off,120,true,true);
+        reference.setSettings(bandsOff,120,true,true);
+        // An update to the route while bypassed must not restore wet processing.
+        offsets[117]=.25;
+        subject.setTIMatrixModulation(offsets);
+        reference.setTIMatrixModulation(offsets);
+        for(unsigned frame=128;frame<256;++frame) {
+            const auto sample=input(frame);
+            const auto bypassed=subject.process(sample),expected=reference.process(sample);
+            assert(bypassed.left==expected.left&&bypassed.right==expected.right);
+            if(!type)assert(bypassed.left==sample.left&&bypassed.right==sample.right);
+        }
+        assert(subject.wetWorkCounts()[eqWork]==wetWork);
+        subject.setSettings(fx,120,true,true);
+        reference.setSettings(fx,120,true,true);
+        for(unsigned frame=256;frame<384;++frame) {
+            const auto sample=input(frame);
+            const auto restored=subject.process(sample),expected=reference.process(sample);
+            assert(restored.left==expected.left&&restored.right==expected.right);
+        }
+        assert(subject.wetWorkCounts()[eqWork]>wetWork);
+
+        virion::Patch patch;patch.effects=fx;
+        const auto response=virion_visual::equalizerResponse(patch,48000,&tables);
+        patch.effects=off;
+        const auto flat=virion_visual::equalizerResponse(patch,48000,&tables);
+        for(const auto point:flat)assert(point==.5f);
+        patch.effects.eqEnabled=true;
+        assert(response==virion_visual::equalizerResponse(patch,48000,&tables));
     }
 }
 static void aggregate(const e::Tables& tables){
@@ -204,6 +243,13 @@ static void aggregate(const e::Tables& tables){
     assert(dry.setPatch(neutral));
     neutral.tiModulation.enabled=true;neutral.tiModulation.softDestinations[0]=112;
     assert(!dry.setPatch(neutral));neutral.tiModulation.softDestinations[0]=113;assert(dry.setPatch(neutral));
+    auto bypassed=patch;
+    bypassed.tiModulation.enabled=true;bypassed.tiModulation.softDestinations[0]=112;
+    assert(e::required(bypassed));
+    bypassed.effects.eqEnabled=false;
+    assert(!e::required(bypassed)&&dry.setPatch(bypassed)&&virion::samePatch(dry.patch(),bypassed));
+    auto reenabled=bypassed;reenabled.effects.eqEnabled=true;
+    assert(!dry.setPatch(reenabled)&&virion::samePatch(dry.patch(),bypassed));
     virion::Effects direct;direct.prepare(48000);assert(direct.setTI2EqualizerTables(&tables));
     auto expanded=patch.effects;expanded.expanded=true;direct.setSettings(expanded,120,true);
     virion::Effects unavailable;unavailable.prepare(48000);unavailable.setSettings(expanded,120,true);
@@ -242,7 +288,7 @@ int main(int argc,char** argv){
             auto corrupt=bytes;corrupt[at]^=1;assert(!e::Tables::parse(corrupt.data(),corrupt.size()));
         }
     }
-    parameterState();runtime(tables);aggregate(tables);nonlinearBypassMetadata(tables);
+    parameterState();runtime(tables);aggregate(tables);masterBypass(tables);
     if(argc==2)displayResponse(tables);
-    std::cout<<"PASS native EQ lossless896 input coordinates/state, original word-DSP runtime, 1024 retained vectors/fractional edits, Engine bus/reference equality, callback splits, worker resources and atomic admission\n";
+    std::cout<<"PASS native EQ lossless coordinates/state, original word-DSP runtime, Engine bus/reference equality, master bypass/restore, callback splits, worker resources and atomic admission\n";
 }

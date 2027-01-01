@@ -337,11 +337,12 @@ private:
     void applyTIMatrixValues(ValueAt valueAt,std::optional<std::int32_t> arpPhaserDeltaQ16) {
         bool changed = arpPhaserFrequencyDeltaQ16_!=arpPhaserDeltaQ16;
         arpPhaserFrequencyDeltaQ16_=arpPhaserDeltaQ16;
+        const bool midEqualizerEnabled=ti2::equalizer::enabledBands(baseSettings_) & ti2::equalizer::midBand;
         for (std::size_t slot=0;slot<matrixDestinations_.size();++slot) {
             const auto id=matrixDestinations_[slot];
             const double value = bounded(valueAt(slot), -1.0, 1.0, 0.0);
             changed |= matrixOffsets_[id] != value && supportsTIMatrixDestination(id, expanded_, legacyModules_) &&
-                (baseSettings_.eqMidEnabled || tiLegacyModuleForMatrixDestination(id)!=eqModule);
+                (midEqualizerEnabled || tiLegacyModuleForMatrixDestination(id)!=eqModule);
             matrixOffsets_[id] = value;
         }
         if (!changed) return;
@@ -513,7 +514,7 @@ private:
             linear(106, s.phaserFeedback, 1.9, -.95, .95);
             linear(107, s.phaserSpread, 1, 0, 1);
         }
-        if (s.eqMidEnabled && (expanded_ || (legacyModules_ & eqModule))) {
+        if ((ti2::equalizer::enabledBands(s) & ti2::equalizer::midBand) && (expanded_ || (legacyModules_ & eqModule))) {
             // The TI receiver spans -16..+16 dB. Reusing the native EQ's
             // -24..+24 dB carrier made an imported modulation depth 50% too
             // large. Keep the native/research range and the other EQ axes.
@@ -878,7 +879,7 @@ private:
             (baseSettings_.ti2EqualizerRawValid || staticEqualizer_ || researchModels_ || equalizerRouted());
     }
     bool equalizerRouted()const {
-        return baseSettings_.eqMidEnabled && (legacyModules_ & eqModule);
+        return (ti2::equalizer::enabledBands(baseSettings_) & ti2::equalizer::midBand) && (legacyModules_ & eqModule);
     }
     static constexpr unsigned bit(EffectModule module){return 1u<<static_cast<unsigned>(module);}
     bool admit(EffectModule module,bool enabled){

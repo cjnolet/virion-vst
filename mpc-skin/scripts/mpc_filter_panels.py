@@ -11,6 +11,12 @@ DETAIL_PLOT_HEIGHT = 192
 DETAIL_LINE_WIDTH = 4
 NATIVE_PANEL_WIDTH = 500
 NATIVE_PLOT_WIDTH = FILTER_POINTS * 3 // 2 + 2
+NATIVE_PLOT_HEIGHT = 112
+NATIVE_READOUT_TOP = 260
+NATIVE_KNOB_TOP, NATIVE_KNOB_BOTTOM = 298, 608
+BYPASS = 6
+ACTIVE_MODES = tuple(range(BYPASS))
+ANALOG_MODES = tuple(range(7, 11))
 COMMON_PANEL = (536, 88, 208, 528)
 RESPONSE_COLOURS = ('#ff304a', '#d5d8dc')
 # In FilterVisualResponse.hpp order: ordinary shapes and Analog taps,
@@ -38,7 +44,7 @@ def filter_panel_x(channel, *, native_tabs):
 def detail_plot_bounds(channel, *, native_tabs):
     x=filter_panel_x(channel,native_tabs=native_tabs)
     if native_tabs:
-        return x+(NATIVE_PANEL_WIDTH-NATIVE_PLOT_WIDTH)//2,144,NATIVE_PLOT_WIDTH,DETAIL_PLOT_HEIGHT
+        return x+(NATIVE_PANEL_WIDTH-NATIVE_PLOT_WIDTH)//2,144,NATIVE_PLOT_WIDTH,NATIVE_PLOT_HEIGHT
     return x+14,144,DETAIL_PLOT_WIDTH,DETAIL_PLOT_HEIGHT
 
 
@@ -61,6 +67,67 @@ def render_response(image, x, y, width, height, samples, colour, line_width):
     image.paste(trace, (x, y), trace)
 
 
+def detail_readout_bounds(channel, *, native_tabs):
+    x=filter_panel_x(channel,native_tabs=native_tabs)
+    if native_tabs:
+        return ((x+24,NATIVE_READOUT_TOP,156,32),(x+192,NATIVE_READOUT_TOP,108,32))
+    return ((x+104,356,230,24),(x+394,356,170,24))
+
+
+def dial_geometry(width,height):
+    diameter=min(156,width-8,height-52)
+    top=(height-diameter-52)//2
+    return top,top+25,diameter,top+26+diameter
+
+
+def native_row(channel,count,top,height):
+    left=filter_panel_x(channel,native_tabs=True)+14
+    width=NATIVE_PANEL_WIDTH-28
+    edges=[left+width*i//count for i in range(count+1)]
+    return [(start+4,top,end-start-8,height) for start,end in zip(edges,edges[1:])]
+
+
+def native_mode_groups(channel):
+    return (ACTIVE_MODES,) if channel else (ACTIVE_MODES,ANALOG_MODES)
+
+
+def native_controls(channel):
+    number=channel+1
+    cutoff=('cutoff2Hz' if channel else 'cutoffHz','CUTOFF')
+    pitch_row=(cutoff,('resonance2Q' if channel else 'resonanceQ','RES'),
+               (FILTER_ENVELOPE_AMOUNT_CONTROLS[channel],'ENV AMOUNT'))
+    modulation_row=((f'filter{number}KeyTracking','KEYFOLLOW'),
+                    (f'filter{number}VelocityEnvelope','VEL > ENV'),
+                    (f'filter{number}VelocityResonance','VEL > RES'))
+    height=(NATIVE_KNOB_BOTTOM-NATIVE_KNOB_TOP-6)//2
+    for modes in native_mode_groups(channel):
+        row=pitch_row if modes==ACTIVE_MODES else (*pitch_row,('oscillatorSectionGain','OSC VOLUME'))
+        for controls,top in ((row,NATIVE_KNOB_TOP),(modulation_row,NATIVE_KNOB_TOP+height+6)):
+            for (identity,title),bounds in zip(controls,native_row(channel,len(controls),top,height),strict=True):
+                slot=dict(identity=identity,title=title,bounds=bounds,filter_modes=modes)
+                if channel and identity==cutoff[0]:
+                    yield dict(slot,link_state=0)
+                    yield dict(slot,identity='filter1.graph.offset',title='OFFSET',link_state=1,
+                               targets=('filter2OffsetSemitones',))
+                else:
+                    yield slot
+    if channel:
+        x=filter_panel_x(channel,native_tabs=True)
+        yield dict(identity='filterCutoffLink',title='CUTOFF LINK',bounds=(x+312,NATIVE_READOUT_TOP,172,32),
+                   filter_modes=ACTIVE_MODES,style='filterLink')
+    else:
+        bounds,=native_row(channel,1,NATIVE_KNOB_TOP,NATIVE_KNOB_BOTTOM-NATIVE_KNOB_TOP)
+        yield dict(identity=cutoff[0],title=cutoff[1],bounds=bounds,filter_modes=(BYPASS,),link_state=1,
+                   linked_driver=True)
+
+
+def mode_gate(channel,modes,byid):
+    handle=byid[f'filter{channel+1}Mode']
+    choices=7 if channel else 11
+    if len(modes)==1:return f'IndexedEnabling/{modes[0]}/{choices}/Parameter {handle}'
+    return f'RangedEnabling/{modes[0]}/{modes[-1]}/{choices}/Parameter {handle}'
+
+
 GROUPS=[
     [('filter1EnvelopePositive','F1 ENV POLARITY'),('filter1VelocityEnvelope','F1 VEL > ENV'),('filter1VelocityResonance','F1 VEL > RES'),None,
      ('filter2EnvelopePositive','F2 ENV POLARITY'),('filter2VelocityEnvelope','F2 VEL > ENV'),('filter2VelocityResonance','F2 VEL > RES'),None],
@@ -71,10 +138,10 @@ GROUPS=[
 ]
 
 COMMON_CONTROLS=(
-    ('filterBalance','Balance',138,'sourceRow',11),
-    ('filterSaturation','Saturation',260,'compact',None),
-    ('filterRouting','Routing',356,'compact',None),
-    ('filterKeytrackBase','Keyfollow Base',452,'sourceRow',12),
+    ('filterBalance','Balance',134,'filterDetail',11),
+    ('filterSaturation','Saturation',269,'filterChoice',None),
+    ('filterRouting','Routing',358,'filterChoice',None),
+    ('filterKeytrackBase','Keyfollow Base',455,'filterDetail',12),
 )
 
 
@@ -122,7 +189,7 @@ def build_common(draw,font,byid,control,children,slots,mapping):
     for identity,title,top,style,qlink in COMMON_CONTROLS:
         index=byid[identity]
         left,inner_width=x+12,width-24
-        control_height=110 if style=='sourceRow' else 84
+        control_height=132 if style=='filterDetail' else 84
         children.append(control(index,left,top,inner_width,control_height,style,title,screen_link=qlink is not None))
         slots.append(dict(index=index,x=left,y=top,w=inner_width,h=control_height,style=style,caption=title))
         if qlink is not None:

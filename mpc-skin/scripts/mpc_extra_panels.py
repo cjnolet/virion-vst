@@ -17,6 +17,29 @@ from itertools import product
 from math import cos, pi, sin
 
 WHITE='#f4f3ef';MUTED='#aeb0b7';RED='#ed2443';PANEL='#212225';EDGE='#393b40'
+ARP_HEADER_WIDTHS=(154,140,126,120,152,134,152,186)
+ARP_HEADER_GAP=8
+ARP_HEADER_Y=88
+ARP_HEADER_HEIGHT=128
+ARP_HEADER_CAPTION_HEIGHT=36
+ARP_HEADER_CAPTION_SIZE=24
+ARP_HEADER_VALUE_Y=42
+ARP_HEADER_VALUE_HEIGHT=32
+ARP_HEADER_VALUE_SIZE=25
+ARP_HEADER_FADER_Y=78
+ARP_STEP_TOP=268
+ARP_STEP_TOUCH_IMAGE='arp-step-touch.png'
+LFO_CONTROL_Y=356
+LFO_CAPTION_HEIGHT=34
+LFO_CAPTION_SIZE=22
+LFO_DIAL_SIZE=132
+LFO_VALUE_Y=LFO_CAPTION_HEIGHT+LFO_DIAL_SIZE+4
+LFO_VALUE_HEIGHT=32
+LFO_VALUE_SIZE=25
+LFO_CONTROL_HEIGHT=LFO_VALUE_Y+LFO_VALUE_HEIGHT
+LFO_SWITCH_SIZE=(148,60)
+LFO_SWITCH_Y=LFO_CAPTION_HEIGHT+(LFO_DIAL_SIZE-LFO_SWITCH_SIZE[1])//2
+LFO_SWITCH_FACES={False:'lfo-sync-off.png',True:'lfo-sync-on.png'}
 PRESET_STEPPERS=(('Previous preset',1,328,-1),('Next preset',2,1200,1))
 PRESET_HEADER_Y=86
 PRESET_HEADER_HEIGHT=60
@@ -61,7 +84,11 @@ def arp_step_geometry(page):
     start,stop=page.get('arp_steps',(0,32))
     banked='arp_steps' in page
     for step in range(start,stop):
-        yield step,28+76*(step%16),208 if banked else 208+194*(step//16),256 if banked else 112
+        yield step,28+76*(step%16),ARP_STEP_TOP if banked else 208+194*(step//16),256 if banked else 112
+
+
+def arp_header_caption(parameter):
+    return parameter['name'].split(' ',1)[1].title()
 
 # Legacy single-root FX pages.
 FX_STAGES = [
@@ -112,12 +139,215 @@ def effect_control_uses_menu(parameter):
 def fx_caption(key):
     if key.endswith('Enabled'):
         return {'filterBank':'FILTER BANK','character':'COLORATION','eq':'EQ'}.get(key[:-7],key[:-7].upper())+' ON'
+    if key=='filterBankResonanceQ':return 'RES'
     aliases={'reverbType':'ROOM PRESET','chorusType':'ALGORITHM','delayType':'ALGORITHM','delayMode':'MODE / PATTERN','characterType':'COLORATION','distortionType':'ALGORITHM','drive':'DRIVE','distortionMix':'MIX','delaySeconds':'TIME','chorusRateHz':'RATE','chorusDepthMs':'DEPTH','chorusMix':'MIX','reverbSize':'SIZE','reverbDamping':'DAMPING','reverbMix':'MIX'}
     if key in aliases:return aliases[key]
     import re
     key=re.sub(r'^(reverb|chorus|delay|distortion|atomizer|eq)', '', key)
     key=re.sub(r'(Hz|Ms|Db)$','',key)
     return re.sub(r'([a-z])([A-Z])',r'\1 \2',key).upper()
+
+
+FX_CAPTION_HEIGHT = 30
+FX_CAPTION_SIZE = 21
+FX_VALUE_HEIGHT = 30
+FX_VALUE_SIZE = 23
+FX_WIDE_MENUS = {'reverbMode','delayMode','chorusWaveform','delayWaveform'}
+
+def fx_grid(keys, x, panel_width):
+    if not keys:
+        return
+    rows = 2 if len(keys)==4 else (len(keys)+3)//4
+    cols, extra = divmod(len(keys), rows)
+    gap = 8
+    height = min(194, (444-gap*(rows-1))//rows)
+    top = 156+(444-rows*height-gap*(rows-1))//2
+    start = 0
+    for row in range(rows):
+        count = cols+(row<extra)
+        row_keys = keys[start:start+count]
+        allowance = [32 if count==4 and key in FX_WIDE_MENUS else 0 for key in row_keys]
+        ordinary = min(242,(panel_width-24-gap*(count-1)-sum(allowance))//count)
+        widths = [ordinary+extra_width for extra_width in allowance]
+        left = x+(panel_width-sum(widths)-gap*(count-1))//2
+        for key, width in zip(row_keys,widths):
+            yield key, (left, top+row*(height+gap), width, height)
+            left += width+gap
+        start += count
+
+
+def fx_knob_geometry(width, height):
+    diameter = min(132, width-16, height-FX_CAPTION_HEIGHT-FX_VALUE_HEIGHT-4)
+    top = (height-FX_CAPTION_HEIGHT-diameter-FX_VALUE_HEIGHT-4)//2
+    return top, diameter, top+FX_CAPTION_HEIGHT+diameter+4
+
+
+def fx_layout_gates(axes, active):
+    if not active:
+        return ()
+    if not axes:
+        return ((),)
+    (axis, count), *remaining = axes
+    groups = {}
+    for value in range(count):
+        tail = fx_layout_gates(remaining, {state[1:] for state in active if state[0]==value})
+        if tail:
+            groups.setdefault(tail, []).append(value)
+    return tuple(
+        gate+suffix
+        for tail, values in groups.items()
+        for gate in ([()] if len(values)==count else
+                     [((axis, tuple(allowed), count),) for allowed in mpc_effects.mode_ranges(values)])
+        for suffix in tail)
+
+
+def native_fx_positions(selector, cases, x, width):
+    axes = {selector: len(cases)} if selector else {}
+    controls = {}
+    for mode, items in cases.items():
+        options = {}
+        for item in items[1:]:  # The heading owns the independent bypass switch.
+            for key in item if isinstance(item, tuple) else (item,):
+                gates = mpc_effects.field_gates(key, separate=True, mode=mode)
+                options[key] = gates
+                for axis, _, count in gates:
+                    axes[axis] = count
+        controls[mode] = options
+    axes = tuple(axes.items())
+    placements = {}
+    for values in product(*(range(count) for _, count in axes)):
+        state = {axis:value for (axis, _), value in zip(axes, values)}
+        options = controls[state[selector] if selector else 0]
+        keys = [key for key, gates in options.items() if all(state[axis] in allowed for axis, allowed, _ in gates)]
+        for key, bounds in fx_grid(keys, x, width):
+            placements.setdefault((key, bounds), set()).add(values)
+    for (key, bounds), active in placements.items():
+        for gates in fx_layout_gates(axes, active):
+            yield key, bounds, gates
+
+
+def menu_value_size(c, parameter, width, maximum=24):
+    options = parameter.get('menuChoices', parameter.get('choices', []))
+    for size in range(maximum, 13, -1):
+        if max((c.font(size).getlength(text) for text in options), default=0)<=width-6:
+            return size
+    return 13
+
+
+def build_native_fx(c, custom, add, mapq):
+    ui = c.ui
+    d = c.draw
+    definitions = set()
+    align = 'horizontallyCentred verticallyCentred'
+    for group, title in enumerate(c.page['fx_groups']):
+        x, width = 24+628*group, 604
+        d.rounded_rectangle((x,88,x+width,608),radius=8,fill=PANEL,outline=EDGE)
+        d.line((x+12,148,x+width-12,148),fill='#5b5d5f')
+        heading_font = c.font(23,True)
+        d.text((x+14,116),title,font=heading_font,fill=WHITE,anchor='lm')
+        selector, cases = mpc_effects.panel_cases(title, separate=True)
+        index = c.byid['effects.'+cases[0][0]]
+        switch_x = x+14+int(heading_font.getlength(title))+14
+        button = ui.entry('toggle','Button',ui.button_data(FX_SWITCH_ON,FX_SWITCH_OFF,1,1),
+                          '0 0 100 48','No','Show','Always')
+        custom(index,title+' On',[button],f'{switch_x} 92 100 48',[
+            ui.action('Mouse Down','Q-Link','Data'),ui.action('Enter Pressed','Toggle Switch','Data')])
+        add(index,switch_x,92,100,48,'fxswitch')
+        mapq(9+group,index)
+        if selector:
+            index = c.byid['effects.'+selector]
+            left = max(x+width-282, switch_x+110)
+            menu_width = x+width-12-left
+            size = menu_value_size(c,c.params[index],menu_width-38)
+            kids = [c.label('value',None,f'6 0 {menu_width-38} 48',size,'fff4f3ef','Value',align=align),
+                    c.label('arrow','v',f'{menu_width-28} 0 24 48',22,'fff4f3ef',align=align)]
+            bounds = f'{left} 92 {menu_width} 48'
+            custom(index,title+' type',kids,bounds,[ui.action('Mouse Down','Show Overlay','Data','menu overlay'),
+                                                     ui.action('Enter Pressed','Show Overlay','Data','menu overlay')])
+            add(index,left,92,menu_width,48,'fxheader')
+            c.slots[-1]['value_size'] = size
+            mapq(13+group,index)
+            c.rects.append(bounds)
+        for key, (left, top, cell, height), gates in native_fx_positions(selector,cases,x,width):
+            index = c.byid['effects.'+key]
+            p = c.params[index]
+            caption = fx_caption(key)
+            for prefix in ('FILTER BANK ','PHASER ','CHARACTER '):
+                caption = caption.removeprefix(prefix)
+            # Short captions leave space for readable type in the tightest grids.
+            caption = {'FREQUENCY SHIFT':'SHIFT','MODE / PATTERN':'PATTERN',
+                       'TAPE LEFT CLOCK':'LEFT CLOCK','TAPE RIGHT CLOCK':'RIGHT CLOCK'}.get(caption,caption)
+            definition = f'EffectControl-{index}-{cell}x{height}'
+            if definition not in definitions:
+                kids = []
+                choice = effect_control_uses_menu(p)
+                label_y, diameter, value_y = fx_knob_geometry(cell,height)
+                dial_y = label_y+FX_CAPTION_HEIGHT
+                if p['kind']=='bool':
+                    kids.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),
+                                         f'{(cell-100)//2} {dial_y+(diameter-48)//2} 100 48','Yes','Show','Always'))
+                elif choice:
+                    menu_y = dial_y+(diameter-54)//2
+                    menu_width = cell-36
+                    kids.extend([
+                        c.label('value',None,f'4 {menu_y} {menu_width} 54',
+                                menu_value_size(c,p,menu_width),'fff4f3ef','Value',align=align),
+                        c.label('arrow','v',f'{cell-26} {menu_y} 22 54',21,'fff4f3ef',align=align)])
+                else:
+                    polarity = 'bi' if p['min']<0 else 'uni'
+                    kids.extend([
+                        ui.entry('knob','Knob',ui.knob_filmstrip_data(f'knob-80-{polarity}.png',127),
+                                 f'{(cell-diameter)//2} {dial_y} {diameter} {diameter}','No','Show','Always'),
+                        c.label('value',None,f'0 {value_y} {cell} {FX_VALUE_HEIGHT}',FX_VALUE_SIZE,
+                                'fff4f3ef','Value',align=align,unit=p['unit'],value_parameter=index)])
+                kids.insert(0,c.label('name',caption,f'0 {label_y} {cell} {FX_CAPTION_HEIGHT}',FX_CAPTION_SIZE,'fff4f3ef',align=align))
+                actions = [ui.action('Mouse Down','Show Overlay','Data','menu overlay')] if choice else ui.control_actions('knob bipolar' if p['min']<0 else 'knob overlay')
+                c.define(definition,kids,actions)
+                definitions.add(definition)
+            node = ui.entry(f'Effect control {len(c.slots)}',definition,ui.obj(('version',1),('handleName','Data')),
+                            f'{left} {top} {cell} {height}','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')])
+            for gate, values, count in gates:
+                when(node,mpc_effects.visibility_handle(gate,values,count,c.byid),ui)
+            c.children.append(node)
+            add(index,left,top,cell,height,'fxmini')
+            c.slots[-1].update(caption=caption,fx_conditions=list(gates))
+            if key=='phaserStages':
+                mapq(13+group,index)
+
+
+def build_arp_header(c, custom, add, mapq, *, define_here):
+    align = 'horizontallyCentred verticallyCentred'
+    total_width = sum(ARP_HEADER_WIDTHS)+ARP_HEADER_GAP*(len(ARP_HEADER_WIDTHS)-1)
+    x = (1280-total_width)//2
+    y = ARP_HEADER_Y
+    ui = c.ui
+    for position, (key, width) in enumerate(zip(ARP_SETTINGS, ARP_HEADER_WIDTHS, strict=True)):
+        index = c.byid[key]
+        parameter = c.params[index]
+        caption = arp_header_caption(parameter)
+        kids = [c.label('name',caption,f'0 0 {width} {ARP_HEADER_CAPTION_HEIGHT}',ARP_HEADER_CAPTION_SIZE,
+                        'fff4f3ef',align=align)]
+        if parameter['kind']=='choice' or parameter.get('menuChoices'):
+            size = menu_value_size(c,parameter,width-34,maximum=ARP_HEADER_VALUE_SIZE)
+            kids.extend([
+                c.label('value',None,f'4 37 {width-34} 76',size,'fff4f3ef','Value',align=align),
+                c.label('arrow','v',f'{width-25} 37 22 76',22,'fff4f3ef',align=align)])
+            actions = [ui.action('Mouse Down','Show Overlay','Data','menu overlay')]
+        else:
+            kids.append(c.label('value',None,f'0 {ARP_HEADER_VALUE_Y} {width} {ARP_HEADER_VALUE_HEIGHT}',
+                                ARP_HEADER_VALUE_SIZE,'fff4f3ef','Value',align=align,unit=parameter['unit']))
+            if parameter['kind']=='bool':
+                kids.append(ui.entry('toggle','Button',ui.button_data(FX_SWITCH_ON,FX_SWITCH_OFF,1,1),
+                    f'{(width-100)//2} {ARP_HEADER_FADER_Y-4} 100 48','Yes','Show','Always'))
+            else:
+                kids.append(ui.entry('fader','Knob',ui.knob_filmstrip_data('fader-128.png',127,'Horizontal'),
+                    f'{(width-128)//2} {ARP_HEADER_FADER_Y} 128 40','No','Show','Always'))
+            actions = ui.control_actions('knob overlay')
+        c.draw.rounded_rectangle((x,y,x+width-1,y+ARP_HEADER_HEIGHT-1),radius=6,fill=PANEL,outline=EDGE)
+        custom(index,'Arp setting',kids,f'{x} {y} {width} {ARP_HEADER_HEIGHT}',actions,define_here=define_here)
+        add(index,x,y,width,ARP_HEADER_HEIGHT,'arpSetting')
+        mapq(13+position%4-4*(position//4),index)
+        x += width+ARP_HEADER_GAP
 
 
 
@@ -328,6 +558,9 @@ def browser(c):
 
 
 def assets(out,font):
+    # The XY pad needs an image for its handle geometry. The velocity bar
+    # and length/velocity readouts already show the values.
+    Image.new('RGBA',(24,24)).save(out/ARP_STEP_TOUCH_IMAGE,optimize=True)
     selected_rows=Image.new('RGBA',(PRESET_ROW_WIDTH,2*PRESET_ROW_HEIGHT))
     rows_draw=ImageDraw.Draw(selected_rows)
     rows_draw.rectangle((0,PRESET_ROW_HEIGHT,PRESET_ROW_WIDTH-1,2*PRESET_ROW_HEIGHT-3),fill='#48361f')
@@ -394,6 +627,10 @@ def assets(out,font):
         switch.save(out/(FX_SWITCH_ON if on else FX_SWITCH_OFF))
         im=theme.switch_art((100,48),on);d=ImageDraw.Draw(im)
         d.text((50,24),'ON' if on else 'OFF',font=font(16,True),fill=WHITE,anchor='mm');im.save(out/f'chip-{"on" if on else "off"}.png')
+        w,h=LFO_SWITCH_SIZE
+        im=theme.switch_art(LFO_SWITCH_SIZE,on)
+        ImageDraw.Draw(im).text((w//2,h//2),'ON' if on else 'OFF',font=font(24,True),fill=WHITE,anchor='mm')
+        im.save(out/LFO_SWITCH_FACES[on])
         for step in range(32):
             im=theme.switch_art((72,48),on);d=ImageDraw.Draw(im)
             d.text((36,24),f'{step+1:02d}',font=font(20,True),fill=WHITE if on else MUTED,anchor='mm');im.save(out/f'step-{step+1:02d}-{"on" if on else "off"}.png')
@@ -422,7 +659,11 @@ def build(c):
         for channel in range(2):
             x=24+628*channel;d.rounded_rectangle((x,88,x+604,584),radius=8,fill=PANEL,outline=EDGE)
             shape=byid[f'ui.lfo{channel}.waveform'];rate=byid[f'lfo{channel}.rateHz'];sync=byid[f'lfo{channel}.tempoSync'];cycle=byid[f'lfo{channel}.beatsPerCycle']
-            custom(shape,'LFO shape',[c.label('name',f'LFO {channel+1}   >','8 0 170 44',21,'fff4f3ef'),c.label('value',None,'192 0 380 44',21,'fff4f3ef','Value')],f'{x+6} 92 592 48',[ui.action('Mouse Down','Show Overlay','Data','menu overlay')])
+            custom(shape,'LFO shape',[
+                c.label('name',f'LFO {channel+1}','12 0 140 48',30,'fff4f3ef',align='left verticallyCentred'),
+                c.label('value',None,'170 0 364 48',30,'fff4f3ef','Value',align='left verticallyCentred'),
+                c.label('arrow','v','550 0 30 48',26,'fff4f3ef',align='horizontallyCentred verticallyCentred')],
+                f'{x+6} 92 592 48',[ui.action('Mouse Down','Show Overlay','Data','menu overlay')])
             add(shape,x+6,92,592,48,'mode');mapq(13+channel,shape)
             d.rounded_rectangle((x+12,140,x+592,336),radius=4,fill='#18191d')
             d.rounded_rectangle((x+6,92,x+598,140),radius=4,fill='#18191d')
@@ -430,105 +671,77 @@ def build(c):
             for point in range(96):c.children.extend(c.line_segment(f'LFO {channel+1} line {point}','lfo-line.png',x+14+point*6,142,6,192,'lfo',channel,point))
             c.children.append(c.graph_shield(f'LFO {channel+1} readonly graph',f'{x+13} 142 577 192'))
             for col,(index,caption,q) in enumerate(((rate,'RATE',9),(sync,'TEMPO SYNC',5),
-                                                   (cycle,'BEATS PER CYCLE',1))):
+                                                   (cycle,'BEATS / CYCLE',1))):
                 xx=x+12+196*col
-                c.children.append(c.control(index,xx,382,188,124,'sourceRow',caption,flat_readout=True))
-                add(index,xx,382,188,124,'sourceRow')
+                c.children.append(c.control(index,xx,LFO_CONTROL_Y,188,LFO_CONTROL_HEIGHT,'lfoControl',caption))
+                add(index,xx,LFO_CONTROL_Y,188,LFO_CONTROL_HEIGHT,'lfoControl')
                 c.slots[-1]['caption']=caption
                 mapq(q+channel,index)
-            c.rects.append(f'{x-4} 84 612 430')
+            c.rects.append(f'{x-4} 84 612 {LFO_CONTROL_Y+LFO_CONTROL_HEIGHT+8-84}')
+        return True
+    if page.get('fx_groups'):
+        build_native_fx(c,custom,add,mapq)
         return True
     if kind in ('effectpanels','effectbank'):
-        native_groups=page.get('fx_groups')
-        if native_groups:
-            titles=native_groups
-        else:
-            legacy_groups=FX_STAGES[page['fx_stage']] if kind=='effectpanels' else [FX_FILTER_BANK]
-            titles=[title for title,_ in legacy_groups]
+        groups=FX_STAGES[page['fx_stage']] if kind=='effectpanels' else [FX_FILTER_BANK]
+        panel_width=400 if kind=='effectpanels' else 1232
         serial=0;effect_definitions=set()
-        for group,title in enumerate(titles):
-            panel_width=(604 if len(titles)==2 else 1232) if native_groups else (400 if kind=='effectpanels' else 1232)
-            gap=24 if native_groups else 16
-            x=24+(panel_width+gap)*group
-            d.rounded_rectangle((x,88,x+panel_width,608 if native_groups else 584),
-                                radius=8,fill=PANEL,outline=EDGE)
-            selector,cases=mpc_effects.panel_cases(title,separate=bool(native_groups))
-            if native_groups:
-                heading_font=c.font(21,True)
-                d.text((x+14,116),title,font=heading_font,fill=WHITE,anchor='lm')
-                enabled=cases[0][0]
-                index=byid['effects.'+enabled]
-                switch_x=x+14+int(heading_font.getlength(title))+18
-                button=ui.entry('toggle','Button',ui.button_data(FX_SWITCH_ON,FX_SWITCH_OFF,1,1),
-                                '0 0 100 48','No','Show','Always')
-                custom(index,title+' On',[button],f'{switch_x} 92 100 48',[
-                    ui.action('Mouse Down','Q-Link','Data'),ui.action('Enter Pressed','Toggle Switch','Data')])
-                add(index,switch_x,92,100,48,'fxswitch')
-                mapq(1 if title=='EQ' else 9+group,index)
-            elif title=='DISTORTION & ANALOG COLORATION':
+        for group,(title,_) in enumerate(groups):
+            x=24+(panel_width+16)*group
+            d.rounded_rectangle((x,88,x+panel_width,584),radius=8,fill=PANEL,outline=EDGE)
+            selector,cases=mpc_effects.panel_cases(title)
+            if title=='DISTORTION & ANALOG COLORATION':
                 d.text((x+12,98),'DISTORTION &',font=c.font(12,True),fill=WHITE)
                 d.text((x+12,115),'ANALOG COLORATION',font=c.font(12,True),fill=WHITE)
             else:d.text((x+12,104),title,font=c.font(19,True),fill=WHITE)
-            divider=148 if native_groups else 142
-            d.line((x+12,divider,x+panel_width-12,divider),fill='#5b5d5f')
+            d.line((x+12,142,x+panel_width-12,142),fill='#5b5d5f')
             if selector:
                 index=byid['effects.'+selector]
-                inset,y,height=(max(panel_width-240,switch_x-x+112),92,48) if native_groups else (160,91,48)
-                xx=x+inset;width=panel_width-inset-12
-                d.rounded_rectangle((xx,y+3,xx+width,y+height-3),radius=5,fill='#18191d',outline=EDGE)
+                xx=x+160;width=panel_width-172
+                d.rounded_rectangle((xx,94,xx+width,136),radius=5,fill='#18191d',outline=EDGE)
                 options=c.params[index].get('menuChoices',c.params[index].get('choices',[]))
                 size=min(17,max(12,int((width-30)/max(map(len,options))/.6)))
-                kids=[c.label('value',None,f'8 0 {width-34} {height}',size,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred'),c.label('arrow','v',f'{width-25} 0 20 {height}',16,'fff4f3ef')]
-                bounds=f'{xx} {y} {width} {height}'
-                name=title+' type' if native_groups else 'Effect type'
-                custom(index,name,kids,bounds,[ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')])
-                add(index,xx,y,width,height,'fxheader');c.slots[-1]['value_size']=size
+                kids=[c.label('value',None,f'8 0 {width-34} 48',size,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred'),
+                      c.label('arrow','v',f'{width-25} 0 20 48',16,'fff4f3ef')]
+                bounds=f'{xx} 91 {width} 48'
+                custom(index,'Effect type',kids,bounds,[ui.action('Mouse Down','Show Overlay','Data','menu overlay'),
+                                                       ui.action('Enter Pressed','Show Overlay','Data','menu overlay')])
+                add(index,xx,91,width,48,'fxheader');c.slots[-1]['value_size']=size
                 mapq(13+group,index)
                 c.rects.append(bounds)
-            elif not native_groups:d.text((x+panel_width-18,112),'3-BAND',font=c.font(16),fill=MUTED,anchor='rm')
-            columns=3 if native_groups or title in ('CHORUS','FILTER BANK') else 2
-            cell_width=(panel_width-16)//columns
+            else:d.text((x+panel_width-18,112),'3-BAND',font=c.font(16),fill=MUTED,anchor='rm')
+            columns=3 if title in ('CHORUS','FILTER BANK') else 2
+            cell=(panel_width-16)//columns
             positions={}
             for state,items in cases.items():
-                for position,item in enumerate(items[1:] if native_groups else items):
+                for position,item in enumerate(items):
                     for key in item if isinstance(item,tuple) else [item]:
                         positions.setdefault((position,key),[]).append(state)
             for (i,key),states in positions.items():
                 index=byid['effects.'+key];p=c.params[index]
                 row,col=divmod(i,columns)
-                if native_groups and title=='EQ':
-                    col,row=((0,0),(0,1),(1,0),(1,1),(1,2),(2,0),(2,1))[i]
-                cell=cell_width-10 if native_groups else cell_width
-                height=106 if native_groups else 72
-                xx=x+(13 if native_groups else 8)+col*cell_width
-                yy=(160 if native_groups else 150)+row*height
+                xx=x+8+col*cell
+                yy=150+row*72
                 caption=fx_caption(key);options=p.get('menuChoices',p.get('choices',[]))
-                if native_groups:
-                    for prefix in ('FILTER BANK ','PHASER ','CHARACTER '):
-                        caption=caption.removeprefix(prefix)
                 size=min(16,max(10,int((cell-16)/max(1,max(map(len,options),default=1))/.6)))
                 # The three-column chorus field must fit Random Glide beside its arrow.
-                if key=='chorusWaveform' and not native_groups:
+                if key=='chorusWaveform':
                     size=min(size,12)
-                kids=[c.label('name',caption,f'0 0 {cell} {22 if native_groups else 15}',
-                              16 if native_groups else 11,'ffb8bac0',align='horizontallyCentred verticallyCentred')]
+                align='horizontallyCentred verticallyCentred'
+                kids=[c.label('name',caption,f'0 0 {cell} 15',11,'ffb8bac0',align=align)]
                 choice=effect_control_uses_menu(p)
-                if p['kind']=='bool':kids.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(cell-100)//2} {30 if native_groups else 20} 100 48','Yes','Show','Always'))
+                if p['kind']=='bool':
+                    kids.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),
+                                         f'{(cell-100)//2} 20 100 48','Yes','Show','Always'))
                 elif choice:
-                    top=22 if native_groups else 20
-                    choice_height=height-top if native_groups else 48
-                    kids.extend([c.label('value',None,f'4 {top} {cell-25} {choice_height}',size,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred'),c.label('arrow','v',f'{cell-20} {top} 16 {choice_height}',12,'fff4f3ef')])
+                    kids.extend([c.label('value',None,f'4 20 {cell-25} 48',size,'fff4f3ef','Value',align=align),
+                                 c.label('arrow','v',f'{cell-20} 20 16 48',12,'fff4f3ef')])
                 else:
-                    diameter,knob_y,value_y,value_h=(58,22,82,24) if native_groups else (48,13,58,14)
-                    strip=f'knob-{64 if native_groups else 48}-{"bi" if p["min"]<0 else "uni"}.png'
+                    strip=f'knob-48-{"bi" if p["min"]<0 else "uni"}.png'
                     kids.extend([ui.entry('knob','Knob',ui.knob_filmstrip_data(strip,127),
-                                          f'{(cell-diameter)//2} {knob_y} {diameter} {diameter}','No','Show','Always'),
-                                 c.label('value',None,f'0 {value_y} {cell} {value_h}',16 if native_groups else 11,
-                                         'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',
-                                         unit=p['unit'],value_parameter=index if native_groups else None)])
+                                          f'{(cell-48)//2} 13 48 48','No','Show','Always'),
+                                 c.label('value',None,f'0 58 {cell} 14',11,'fff4f3ef','Value',align=align,unit=p['unit'])])
                 conditions=([(selector,states,len(cases))] if selector else [])+mpc_effects.field_gates(key)
-                # Reuse one widget for contiguous mode ranges. Separate
-                # widgets are needed only for disjoint alternatives.
                 choices=[[(gate,allowed,count) for allowed in mpc_effects.mode_ranges(values)]
                          for gate,values,count in conditions if len(set(values))<count]
                 for gates in product(*choices):
@@ -536,21 +749,19 @@ def build(c):
                     definition=f'EffectControl-{index}-{cell}'
                     if definition not in effect_definitions:
                         c.define(definition,kids,actions);effect_definitions.add(definition)
-                    c.children.append(ui.entry(f'Effect control {serial}',definition,ui.obj(('version',1),('handleName','Data')),f'{xx} {yy} {cell} {height}','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')]))
+                    c.children.append(ui.entry(f'Effect control {serial}',definition,ui.obj(('version',1),('handleName','Data')),f'{xx} {yy} {cell} 72','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')]))
                     serial+=1
                     for gate,values,count in gates:when(c.children[-1],mpc_effects.visibility_handle(gate,values,count,byid),ui)
-                    add(index,xx,yy,cell,height,'fxmini');c.slots[-1].update(caption=caption,value_size=size,fx_conditions=list(gates))
-                if native_groups and title=='EQ':
-                    mapq(2+i,index)
-                elif native_groups and key=='phaserStages':
-                    mapq(13+group,index)
-                elif not native_groups and not selector and i<3:
+                    add(index,xx,yy,cell,72,'fxmini');c.slots[-1].update(caption=caption,value_size=size,fx_conditions=list(gates))
+                if not selector and i<3:
                     mapq(1+i,index);c.rects.append(f'{xx} {yy} {cell} 72')
         return True
     if kind=='arpgrid':
         start,stop=page.get('arp_steps',(0,32))
         banked='arp_steps' in page
-        for n,index in enumerate(page['params'][:len(ARP_SETTINGS)]):
+        if banked:
+            build_arp_header(c,custom,add,mapq,define_here=start==0)
+        for n,index in enumerate(() if banked else page['params'][:len(ARP_SETTINGS)]):
             p=c.params[index];x=28+122*n;y=90;caption=theme.title(p).replace('ARP ','').upper()
             kids=[c.label('name',caption,'4 0 104 20',12)]
             if p['kind']=='choice' or p.get('menuChoices'):
@@ -565,18 +776,20 @@ def build(c):
             d.rounded_rectangle((x-2,y-2,x+114,y+74),radius=5,fill=PANEL,outline=EDGE)
         if banked:
             hint=f'STEPS {start+1}-{stop}   /   TAP A STEP: ON/OFF   /   DRAG RIGHT: LENGTH   /   DRAG UP: VELOCITY'
+            d.text((30,242),hint,font=c.font(15),fill=MUTED,anchor='lm')
+            d.text((1250,242),'TEMPO: HOST',font=c.font(17,True),fill=MUTED,anchor='rm')
         else:
             for group_start in range(0,len(ARP_SETTINGS),4):
                 count=min(4,len(ARP_SETTINGS)-group_start)
                 c.rects.append(f'{24+122*group_start} 86 {122*(count-1)+120} 80')
             hint='32 USER STEPS   /   TAP NUMBER: ON/OFF   /   DRAG RIGHT: LONGER   /   DRAG UP: LOUDER'
-        d.text((1020,126),'TEMPO: HOST',font=c.font(16),fill=MUTED,anchor='lm')
-        d.text((28,180),hint,font=c.font(14),fill=MUTED)
+            d.text((1020,126),'TEMPO: HOST',font=c.font(16),fill=MUTED,anchor='lm')
+            d.text((28,180),hint,font=c.font(14),fill=MUTED)
         editor='ArpStepEditor'
         if start==0:
             height=256 if banked else 112
             axes=ui.obj(('version',1),('xPositionHandle','StepLength'),
-                        ('yPositionHandle','StepVelocity' if banked else 'Data'),('image','puck-red.png'))
+                        ('yPositionHandle','StepVelocity' if banked else 'Data'),('image',ARP_STEP_TOUCH_IMAGE))
             readout=ui.label_data('Value','ffb8bac0',15 if banked else 18,'horizontallyCentred verticallyCentred')
             readout=ui.Obj([(key,'WithPrefix[L ]/StepLength' if key=='handleName' else value) for key,value in readout])
             actions=[ui.action('Mouse Down','Q-Link','Data')] if banked else []
@@ -606,10 +819,10 @@ def build(c):
         if banked:
             for row in range(4):
                 x=26+304*row
-                c.rects.append(f'{x} 206 304 {48+height+22}')
+                c.rects.append(f'{x} {ARP_STEP_TOP-2} 304 {48+height+22}')
                 first=1+4*row
-                d.text((x+152,552),f'VELOCITY  /  Q-LINKS {first}-{first+3}',
-                       font=c.font(14),fill=MUTED,anchor='mm')
+                d.text((x+152,610),f'VELOCITY  /  Q-LINKS {first}-{first+3}',
+                       font=c.font(16),fill=MUTED,anchor='mm')
         return True
     return False
 
@@ -620,7 +833,7 @@ def render(c):
         d.text((38,90),'CATEGORY',font=c.font(12),fill=MUTED);d.text((38,112),c.value(params[byid['browser.category']]),font=c.font(22),fill=WHITE);d.text((274,112),'v',font=c.font(19),fill=WHITE)
     if page['kind']=='lfopanels':
         for channel in range(2):
-            x=24+628*channel;d.text((x+14,98),f'LFO {channel+1}  >',font=c.font(21),fill=WHITE);d.text((x+200,98),c.value(params[byid[f'ui.lfo{channel}.waveform']]),font=c.font(21),fill=WHITE)
+            x=24+628*channel
             for point in range(96):c.line_preview(im,'lfo-line.png',x+14+point*6,142,192,'lfo',channel,point)
     for slot in page['slots']:
         p=params[slot['index']];x=slot['x'];y=slot['y'];w=slot['w'];style=slot['style']
@@ -635,17 +848,48 @@ def render(c):
         elif style=='fxmini':
             if not mpc_effects.visible(slot,params,byid):continue
             choice=effect_control_uses_menu(p)
-            if native_fx and choice and p['kind']!='bool':continue
-            caption_font=c.font(16 if native_fx else 11)
-            d.text((x+w/2,y+(11 if native_fx else 7)),slot['caption'],font=caption_font,fill=MUTED,anchor='mm')
-            if p['kind']=='bool':paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+(w-100)//2,y+(30 if native_fx else 20))
+            if native_fx and choice:continue  # Shared dropdown renderer also draws its caption.
+            if native_fx:
+                top,diameter,value_y=fx_knob_geometry(w,slot['h'])
+                if p['kind']=='bool':
+                    paste(im,'chip-on.png' if p['default'] else 'chip-off.png',
+                          x+(w-100)//2,y+top+FX_CAPTION_HEIGHT+(diameter-48)//2)
+                else:
+                    paste(im,f'knob-{diameter}-{"bi" if p["min"]<0 else "uni"}.png',
+                          x+(w-diameter)//2,y+top+FX_CAPTION_HEIGHT,c.norm(p))
+                    value_font=c.font_exact(min(c.font(FX_VALUE_SIZE).size,FX_VALUE_HEIGHT-4))
+                    d.text((x+w/2,y+value_y+FX_VALUE_HEIGHT/2),c.value(p),font=value_font,fill=WHITE,anchor='mm')
+                size=c.font(FX_CAPTION_SIZE,True).size
+                caption=slot['caption']
+                while size>10 and c.font_exact(size,True).getlength(caption)>w-4:
+                    size-=1
+                d.text((x+w/2,y+top+FX_CAPTION_HEIGHT/2),caption,
+                       font=c.font_exact(size,True),fill=WHITE,anchor='mm')
+                continue
+            caption_font=c.font(11)
+            d.text((x+w/2,y+7),slot['caption'],font=caption_font,fill=MUTED,anchor='mm')
+            if p['kind']=='bool':paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+(w-100)//2,y+20)
             elif choice:
                 d.text((x+(w-20)/2,y+44),c.value(p),font=c.font(slot['value_size']),fill=WHITE,anchor='mm');d.text((x+w-12,y+44),'v',font=c.font(12),fill=WHITE,anchor='mm')
             else:
-                diameter=64 if native_fx else 48
+                diameter=48
                 strip=f'knob-{diameter}-{"bi" if p["min"]<0 else "uni"}.png'
-                paste(im,strip,x+(w-diameter)//2,y+(20 if native_fx else 13),c.norm(p))
-                d.text((x+w/2,y+(94 if native_fx else 66)),c.value(p),font=caption_font,fill=WHITE,anchor='mm')
+                paste(im,strip,x+(w-diameter)//2,y+13,c.norm(p))
+                d.text((x+w/2,y+66),c.value(p),font=caption_font,fill=WHITE,anchor='mm')
+        elif style=='arpSetting':
+            if p['kind']=='choice' or p.get('menuChoices'):continue  # Native dropdown renderer.
+            caption=arp_header_caption(p)
+            size=c.font(ARP_HEADER_CAPTION_SIZE,True).size
+            while size>10 and c.font_exact(size,True).getlength(caption)>w-4:
+                size-=1
+            d.text((x+w/2,y+ARP_HEADER_CAPTION_HEIGHT/2),caption,
+                   font=c.font_exact(size,True),fill=WHITE,anchor='mm')
+            d.text((x+w/2,y+ARP_HEADER_VALUE_Y+ARP_HEADER_VALUE_HEIGHT/2),c.value(p),
+                   font=c.font(ARP_HEADER_VALUE_SIZE),fill=WHITE,anchor='mm')
+            if p['kind']=='bool':
+                paste(im,FX_SWITCH_ON if p['default'] else FX_SWITCH_OFF,x+(w-100)//2,y+ARP_HEADER_FADER_Y-4)
+            else:
+                paste(im,'fader-128.png',x+(w-128)//2,y+ARP_HEADER_FADER_Y,c.norm(p))
         elif style=='chip':
             d.text((x+4,y),theme.title(p).replace('ARP ','').upper(),font=c.font(12),fill=MUTED)
             if p['kind']=='choice' or p.get('menuChoices'):d.text((x+4,y+28),c.value(p),font=c.font(17),fill=WHITE);d.text((x+96,y+28),'v',font=c.font(16),fill=WHITE)
@@ -658,7 +902,6 @@ def render(c):
             state='on' if on else 'off'
             paste(im,f'step-{step+1:02d}-{state}.png',x,y)
             paste(im,f'step-velocity-{state}.png',x,y+48,c.norm(velocity),height,128)
-            paste(im,'puck-red.png',x+round(c.norm(length)*48),y+48+round((1-c.norm(velocity))*(height-24)))
             banked='arp_steps' in page
             d.text((x+(18 if banked else 36),y+height+57),'L '+c.value(length),
                    font=c.font_exact(11) if banked else c.font(11),fill=MUTED,anchor='mm')

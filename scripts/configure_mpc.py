@@ -252,10 +252,10 @@ ENVELOPE_STORED_FIELDS={
 
 SOURCE_FILTER_NAMES={
     'cutoffHz':'Filter 1 Cutoff',
-    'resonanceQ':'Filter 1 Resonance',
+    'resonanceQ':'Filter 1 Res',
     'analogDriveRaw':'Filter 1 Analog Drive',
     'cutoff2Hz':'Filter 2 Cutoff',
-    'resonance2Q':'Filter 2 Resonance',
+    'resonance2Q':'Filter 2 Res',
     'filter2OffsetSemitones':'Filter 2 Offset',
     'ui.filter2.cutoffOrOffset':'Filter 2 Cutoff / Offset',
     'filterRouting':'Filter Routing',
@@ -311,7 +311,7 @@ SOURCE_FILTER_NAMES.update({
     for suffix,name in (
         ('Mode','Mode'),('EnvelopeOctaves','Envelope Amount'),
         ('EnvelopePositive','Envelope Polarity'),('KeyTracking','Key Tracking'),
-        ('VelocityEnvelope','Velocity to Envelope'),('VelocityResonance','Velocity to Resonance'),
+        ('VelocityEnvelope','Velocity to Envelope'),('VelocityResonance','Velocity to Res'),
     )
 })
 SOURCE_FILTER_NAMES.update({
@@ -351,7 +351,7 @@ LFO_CONTROL_NAMES={
 LFO_CONTROL_NAMES.update({
     f'tiModulation.lfo{channel}Depth{index}':f'LFO {channel} {target} Depth'
     for channel,targets in enumerate((
-        ('Osc 1 Pitch','Osc 2 Pitch','Pulse Width','Filter Resonance','Filter Env Gain'),
+        ('Osc 1 Pitch','Osc 2 Pitch','Pulse Width','Filter Res','Filter Env Gain'),
         ('Osc Shape','FM Amount','Filter 1 Cutoff','Filter 2 Cutoff','Pan'),
     ),start=1)
     for index,target in enumerate(targets)
@@ -376,7 +376,7 @@ def fx_parameter_name(key):
     # The separate unit metadata already supplies Hz, ms, and dB.
     field=re.sub(r'(Hz|Ms|Db)$','',field)
     name=re.sub(r'([a-z])([A-Z])',r'\1 \2',field).title()
-    return 'FX '+name.replace('Eq ','EQ ',1)
+    return 'FX '+name.replace('Eq ','EQ ',1).replace('Resonance','Res')
 
 
 def arp_parameter_name(key,name):
@@ -476,6 +476,7 @@ def extended_effect_descriptor(field):
     if not match:return None
     native_type,_,low,high=match.groups();low=float(low);high=float(high)
     d=dict(id=field['field'],name=human(field['field']),field=field['field'],expression=field['field'],kind=field['kind'],default=field['default'],min=low,max=high,scale=1,unit='')
+    if name=='filterBankResonanceQ':d['name']='Filter Bank Res Q'
     if name=='expanded':
         d['default']=1
     if name.endswith('Hz'):d.update(kind='log',unit='Hz') if low>0 else d.update(unit='Hz')
@@ -1322,6 +1323,8 @@ def main():
             order=[0,2,1,3]
             parameter.update(choices=labels,max=3,menuChoices=[labels[v] for v in order],
                              menuValues=order,menuValueCount=len(labels))
+        if key=='filterBalance':
+            parameter['unit']=''
         if key in ('filter1EnvelopePositive','filter2EnvelopePositive'):parameter['menuChoices']=['Negative','Positive']
         if key=='filterSaturation':parameter['menuChoices']=['Off','Light','Soft','Middle','Hard','Digital','Wave Shaper','Rectifier','Bit Reducer','Rate Reducer','Rate+Follow','Low Pass','Low+Follow','High Pass','High+Follow']
         if key in ('filterEnvelopeSlope',*MOD_ENVELOPE_SLOPES):parameter['menuChoices']=['Fall '+str(64-n) for n in range(64)]+['Hold']+['Rise '+str(n-64) for n in range(65,128)]

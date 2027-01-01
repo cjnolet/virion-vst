@@ -102,8 +102,9 @@ The native MPC **OSC** tab has three pages, in this order.
 
 - **Oscillators 1 + 2** shows the two primary sources side by side. Each
   panel shows its own waveform and controls for the selected type.
-  Table-based types offer Interpolation, and Classic places Pulse Width beside
-  Shape where applicable.
+  Table-based types offer Interp. Wavetable PWM and complex table types also
+  offer Detune, with Oscillator 2’s overall pitch offset labeled Fine Tune.
+  Classic places Pulse Width beside Shape where applicable.
 - **Common / FM / Mixer** groups sync, Filter Env, Phase Init, pulse-width
   velocity and Portamento. Its FM section
   shows the controls for OSC2's current type and includes filter and velocity
@@ -140,15 +141,16 @@ oscillator pages and varies the plot width with the active controls.
 Analytic oscillator traces fit their sampled minimum and maximum to the plot
 height. Silent or constant traces remain centered.
 
-Each filter panel has a read-only response graph and two rows of controls.
-The response curves use logarithmic frequency and a linear dB scale.
+Each filter panel has a short read-only response graph above its mode-dependent
+knob rows. The curves use logarithmic frequency and a linear dB scale.
 Use the knobs and switches to tune the filters. The separate Offset alias
 respects the DSP range without renumbering or narrowing the
 legacy saved parameter. Curves and readouts include settled macro/link clamps.
-Each filter has Mode, Cutoff, Resonance, a bipolar Envelope Amount knob,
-Keyfollow and two velocity depths. The knob edits the saved amount and polarity
-together and preserves polarity at zero. Filter 1 also has four Analog modes.
-Turn on Cutoff Link in Filter 2 to display its signed Offset.
+Active filters show Cutoff, Res, a bipolar Envelope Amount knob, Keyfollow, and
+two velocity depths. The envelope knob edits the saved amount and polarity
+together and preserves polarity at zero. Filter 1’s Analog modes add Osc Volume.
+Bypass hides that filter’s dials. Filter 1 Cutoff stays visible if Filter 2 is
+active and linked, and Filter 2 then displays its signed Offset.
 The **COMMON** panel between the filters contains Balance, Saturation, Routing,
 and Keyfollow Base. **Patch Settings** places **Pan** beside Patch Gain.
 The shared header holds **Master** with a dB readout on every native page.
