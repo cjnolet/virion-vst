@@ -1,5 +1,6 @@
 """The six TI modulation matrix slots."""
 
+from mpc_choice_panels import button_art
 from mpc_extra_panels import EDGE, MUTED, PANEL, WHITE
 from mpc_navigation import put
 from mpc_static_panels import STATIC_TEXT_HANDLE
@@ -24,6 +25,16 @@ CLEAR_OFF_FACE = 'choice-close-off.png'
 CLEAR_ON_FACE = 'choice-close-on.png'
 CLEAR_STEPS = 9
 PENDING_STEPS = 7
+
+
+def confirmation_face(warning):
+    suffix = '-warning' if warning else ''
+    return f'preset-category-194-48{suffix}.png'
+
+
+def assets(out):
+    for warning in (False, True):
+        button_art((194, 48), warning).save(out / confirmation_face(warning))
 
 
 def rect_text(rect):
@@ -152,11 +163,10 @@ def build(c):
     for text, token, left, warning in (('Cancel',7,92,False),('Clear row',8,314,True)):
         rect=(left,156,194,48)
         name=f'{text} matrix confirmation'
-        suffix='-warning' if warning else ''
         card.extend([
             caption(name+' caption',text,rect,24,'ffff96a6' if warning else 'fff4f3ef'),
             picker.command_button(ui,name,token,rect_text(rect),command,
-                                  f'preset-category-194-48{suffix}.png',group_size=CLEAR_STEPS,
+                                  confirmation_face(warning),group_size=CLEAR_STEPS,
                                   gates=[confirming]),
         ])
     c.define('MatrixClearCard',card,[],background='ff212225')

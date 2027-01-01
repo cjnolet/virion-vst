@@ -1,10 +1,9 @@
 """Render the preset browser and its category list."""
 from PIL import Image,ImageDraw
 
-from mpc_picker_primitives import (
-    PICKER_CLOSE_BOUNDS, PICKER_CLOSE_CAPTION, PICKER_CLOSE_FILL, PICKER_CLOSE_FONT,
-)
-from mpc_extra_panels import (PRESET_CATEGORY_HEADER, PRESET_CATEGORY_HINT,
+from mpc_extra_panels import (PRESET_CATEGORY_DIVIDER_COLOUR, PRESET_CATEGORY_DIVIDER_HEIGHT,
+                              PRESET_CATEGORY_DONE_BOUNDS, PRESET_CATEGORY_DONE_CAPTION,
+                              PRESET_CATEGORY_HEADER, PRESET_CATEGORY_HINT,
                               PRESET_CATEGORY_SELECTION_FACE,
                               PRESET_FAVORITE_TINT, PRESET_HEADER_HEIGHT, PRESET_HEADER_TITLE_HEIGHT,
                               PRESET_HEADER_Y, PRESET_LIST_ROWS, PRESET_LIST_TOP,
@@ -52,8 +51,8 @@ def _scrollbar(image,draw,skins,scroll):
                                   list_y+round((PRESET_SCROLL_HEIGHT-thumb.height)*scroll)))
 
 
-def _footer_button(draw,font,caption):
-    x,y,width,height=PRESET_SELECT_BOUNDS
+def _footer_button(draw,font,caption,bounds=PRESET_SELECT_BOUNDS):
+    x,y,width,height=bounds
     x+=24
     y+=150
     draw.rectangle((x,y,x+width-1,y+height-1),fill='#303239')
@@ -71,7 +70,7 @@ def _save_view(image,out,name):
 
 
 def _category_list(image,draw,skins,out,font,choices,favorites,selected):
-    choices=['All / Clear','Favorites',*choices[1:3],*sorted(choices[3:],key=str.casefold)]
+    choices=['All / Clear','Favorites',choices[1],*sorted(choices[2:],key=str.casefold)]
     _category_trigger(draw,font,favorites,selected)
     draw.rectangle((24,150,1255,619),fill='#141517')
     draw.text((40,178),PRESET_CATEGORY_HEADER,font=font(27),fill='#f4f3ef',anchor='lm')
@@ -85,14 +84,14 @@ def _category_list(image,draw,skins,out,font,choices,favorites,selected):
             draw.rectangle((29,y+9,31,y+34),fill='#9a9ca3')
         draw.text((40,y+22),name,font=font(23),fill='#f4f3ef',anchor='lm')
         draw.line((40,y+44,24+PRESET_ROW_WIDTH-16,y+44),fill='#303236',width=1)
-    _scrollbar(image,draw,skins,0)
+        if name=='User':
+            bottom=y+PRESET_ROW_HEIGHT
+            draw.rectangle((40,bottom-PRESET_CATEGORY_DIVIDER_HEIGHT,24+PRESET_ROW_WIDTH-17,bottom-1),
+                           fill='#'+PRESET_CATEGORY_DIVIDER_COLOUR[2:])
+    if len(choices)>PRESET_LIST_ROWS:
+        _scrollbar(image,draw,skins,0)
     draw.text((40,563),PRESET_CATEGORY_HINT,font=font(15),fill='#aeb0b7',anchor='lm')
-    x,y,width,height=PICKER_CLOSE_BOUNDS
-    x+=24
-    y+=150
-    draw.rectangle((x,y,x+width-1,y+height-1),fill=PICKER_CLOSE_FILL)
-    draw.text((x+width//2,y+height//2),PICKER_CLOSE_CAPTION,
-              font=font(PICKER_CLOSE_FONT),fill='#f4f3ef',anchor='mm')
+    _footer_button(draw,font,PRESET_CATEGORY_DONE_CAPTION,PRESET_CATEGORY_DONE_BOUNDS)
     return _save_view(image,out,'categories')
 
 
@@ -161,5 +160,8 @@ def render(skins,out,params,actual,font):
     draw.text((640,563),actual['browser_count'],font=font(18),fill='#aeb0b7',anchor='mm')
 
     preset_path=_save_view(image,out,'presets')
+    if program_categories:
+        tags={tag for category in program_categories for tag in category.split(' / ')}
+        choices=[*choices[:3],*(name for name in choices[3:] if name in tags)]
     category_path=_category_list(image,draw,skins,out,font,choices,favorites,selected)
     return preset_path,category_path

@@ -148,8 +148,9 @@ def source_control_bounds(osc, algorithm, controls, *, paired, combined, native)
         left, plot_top, width, plot_height = paired_plot(osc)
         top = plot_top + plot_height + 4
         if algorithm>=2 or len(controls)>4:
-            # Wavetable modes put the pitch controls in a centered row of their own.
-            first_row = (len(controls)-len(mpc_source_grid.tuning_keys(osc))
+            # Match PWM's four upper cells in the complex modes. Their extra
+            # Detune control sits with the other tuning controls below.
+            first_row = (min(4,len(controls)-len(mpc_source_grid.tuning_keys(osc)))
                          if algorithm>=2 else (len(controls)+1)//2)
             gap = 2
             height = (PAIRED_CONTROL_BOTTOM-top-gap)//2

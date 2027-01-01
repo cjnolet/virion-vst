@@ -15,7 +15,6 @@ public:
     static constexpr size_t visibleRows=7, rowBindings=21, maxText=48;
     static constexpr int previousPreset=1, nextPreset=2, toggleFavorite=3;
     static constexpr int favoritesCategoryCommand=26;
-    static constexpr unsigned firstCustomCategory=23, customCategoryCount=24;
     static constexpr uint32_t categorySelectionMask=(1u<<24)-1;
     struct View {
         std::array<int,rowBindings> rows{};
@@ -34,31 +33,9 @@ public:
         categoryMasks_.assign(library.entries.size(),0);
         favorites_.assign(library.entries.size(),false);
         for(unsigned category=1;category<library.categories.size();++category)
-            for(const auto program:library.categories[category])categoryMasks_[size_t(program)]|=uint64_t{1}<<(category-1);
+            for(const auto program:library.categories[category])categoryMasks_[size_t(program)]|=1u<<(category-1);
         matches_.reserve(library.entries.size());
-        categoryMembershipDirty_=true;
-    }
-    // Reindex category assignments on the display worker. The original
-    // catalogue and its program numbers remain immutable for the audio path.
-    template<class Lookup> bool replaceCategories(const VirionPresetLibrary& library,Lookup&& lookup) {
-        bool changed=false;
-        for(size_t program=0;program<categoryMasks_.size();++program) {
-            const auto& entry=library.entries[program];
-            uint64_t mask=entry.user?1:0;
-            bool classified=false;
-            for(const unsigned code:lookup(entry)) {
-                if(code==0 || code>=firstCustomCategory+customCategoryCount)continue;
-                mask|=uint64_t{1}<<(code+1);
-                classified=true;
-            }
-            if(!classified)mask|=uint64_t{1}<<1;
-            if(categoryMasks_[program]!=mask) {
-                categoryMasks_[program]=mask;
-                changed=true;
-            }
-        }
-        categoryMembershipDirty_|=changed;
-        return changed;
+        initialized_=false;
     }
     // UI command only: ASCII 32..126, Backspace=8, Clear=127. Commands are
     // not automated or replayed from chunks. A bounded queue never blocks.
@@ -124,7 +101,7 @@ public:
         return matches_[size_t(target<0?target+size:target)];
     }
     std::optional<View> update(uint32_t categories,float scroll,bool force=false,bool reset=false,
-                               bool favoritesSelected=false,uint32_t customCategories=0) {
+                               bool favoritesSelected=false) {
         bool edited=reset && !query_.empty();
         if(reset)query_.clear();
         while(const auto* command=commands_.tryPeek()) {
@@ -134,12 +111,8 @@ public:
             else if(value==8) {if(!query_.empty()){query_.pop_back();edited=true;}}
             else if(query_.size()<maxText){query_+=char(value);edited=true;}
         }
-        // The first 24 bits retain the existing project's category encoding.
-        // Custom slots occupy a separate 24-bit selection in the editor.
-        const uint64_t selected=(categories&categorySelectionMask) |
-            (uint64_t(customCategories&categorySelectionMask)<<24);
-        const bool membershipChanged=std::exchange(categoryMembershipDirty_,false);
-        const bool categoryChanged=selected!=categories_ || favoritesSelected!=favoritesSelected_ || membershipChanged;
+        const uint32_t selected=categories&categorySelectionMask;
+        const bool categoryChanged=!initialized_ || selected!=categories_ || favoritesSelected!=favoritesSelected_;
         const bool favoritesChanged=std::exchange(favoritesDirty_,false) && favoritesSelected;
         if(edited) {
             needle_=query_;
@@ -167,14 +140,14 @@ public:
 private:
     dsp_lab::rt::SpscQueue<unsigned,256> commands_;
     std::vector<std::string> titles_;
-    std::vector<uint64_t> categoryMasks_;
+    std::vector<uint32_t> categoryMasks_;
     std::vector<bool> favorites_;
     std::vector<int> order_,matches_;
     std::string query_,needle_;
     mutable std::mutex textMutex_;
     std::string displayText_;
-    uint64_t categories_=0;
+    uint32_t categories_=0;
     unsigned textRevision_=0;
     float scroll_=-1;
-    bool initialized_=false,favoritesSelected_=false,favoritesDirty_=false,categoryMembershipDirty_=false;
+    bool initialized_=false,favoritesSelected_=false,favoritesDirty_=false;
 };

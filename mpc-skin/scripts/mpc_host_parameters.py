@@ -168,6 +168,8 @@ def project(ui, tui, qlinks, parameters, *, grouped=False, prior_mapping=()):
     # The native Fade uses the sustain-slope control directly. Keep the
     # former level readbacks in their published positions.
     used.update(physical[f'visual.envelope.{prefix}.fade'] for prefix in ENVELOPE_SLOPES)
+    # Keep the old EQ response slots when the skin uses adaptive Paths.
+    used.update(index for identity,index in physical.items() if identity.startswith('visual.eq.'))
     # Removing the Virion-only insert switches must not shift existing MPC
     # automation. Keep the old slots as hidden, nonautomatable state carriers.
     used.update(physical[key] for key in LEGACY_INSERT_BYPASS_KEYS)
@@ -192,9 +194,10 @@ def project(ui, tui, qlinks, parameters, *, grouped=False, prior_mapping=()):
     for slot in range(3):
         for suffix in ('confirm', 'cursor', 'open'):
             used.add(physical[f'ui.choice.tiModulation.softDestination{slot}.{suffix}'])
-    # The unified Settings view replaces these two visibility handles. Keep
-    # their existing slots so project Q-Links and automation keep their IDs.
-    used.update(physical[key] for key in ('ui.presetCategories.mode', 'ui.softDestinationPicker.mode'))
+    # Keep the published category editor slots so removing the editor cannot
+    # move unrelated MPC host parameters. Only the two readouts remain live.
+    used.update(index for identity,index in physical.items() if identity.startswith('ui.presetCategories.'))
+    used.add(physical['ui.softDestinationPicker.mode'])
     # Preserve the published picker slots replaced by dedicated filter controls.
     for identity in ('filter1EnvelopePositive','filter2EnvelopePositive','filterEnvelopeSlope','filterCutoffLink'):
         for suffix in ('open','cursor','confirm'):
@@ -228,9 +231,13 @@ def project(ui, tui, qlinks, parameters, *, grouped=False, prior_mapping=()):
         browser_commands = {aliases.get(index, index) for index, parameter in enumerate(parameters)
                             if parameter['id'] in ('browser.previous', 'browser.next') or
                             parameter['id'].startswith('browser.load.')}
-        remap = {index: index for index in published if index < count}
+        # Allocate the new plot carriers after the existing overflow handles,
+        # too. A free native alias can already be an occupied legacy host slot.
+        eq_paths = {index for identity,index in physical.items()
+                    if identity.startswith('visual.eqPath.') and index in used}
+        remap = {index: index for index in published - eq_paths if index < count}
         free = (index for index in range(count) if index not in remap and index not in reserved and index not in browser_commands)
-        for index in sorted(used - remap.keys()):
+        for index in sorted(used - remap.keys() - eq_paths) + sorted(eq_paths):
             slot = next(free, None)
             if slot is None:
                 raise ValueError('No spare MPC handle for the remaining editor controls')

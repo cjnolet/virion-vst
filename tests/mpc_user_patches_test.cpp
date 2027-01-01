@@ -36,10 +36,12 @@ int main(int argc,char** argv) {
     copyFixture(bank,usb/"Virion/Patches/Ignore.txt");
     fs::create_directories(nvme/"Virion/Patches/Native");
     virion::Patch native;native.cutoffHz=1234;
-    {
-        std::ofstream output(nvme/"Virion/Patches/Native/My patch.VIRION");
-        check(virion::saveSparsePreset(output,native),"write native fixture");
-    }
+    const auto nativeFile=nvme/"Virion/Patches/Native/My patch.VIRION";
+    const auto saveNative=[&](const virion::Patch& patch) {
+        std::ofstream output(nativeFile);
+        check(virion::saveSparsePreset(output,patch),"write native fixture");
+    };
+    saveNative(native);
     virion::VirusBank parsed;
     {std::ifstream input(bank,std::ios::binary);check(virion::loadVirusBank(input,parsed),"read source MIDI bank");}
     for(unsigned version:{9u,10u,11u,12u}) {
@@ -126,6 +128,17 @@ int main(int argc,char** argv) {
         check(!VirionPresetLibrary::isExternalAudioCategory(entry.categories[0]) &&
               !VirionPresetLibrary::isExternalAudioCategory(entry.categories[1]),"external categories never reach the loaded list");
     check(restoredNative,"native patch settings survive recursive import");
+    const auto findNative=[&] {
+        const auto result=std::find_if(library.entries.begin(),library.entries.end(),
+                                       [](const auto& entry){return entry.name=="USER: My patch";});
+        check(result!=library.entries.end(),"the native patch is present after each scan");
+        return int(result-library.entries.begin());
+    };
+    const auto contains=[&](size_t group,int program) {
+        const auto& programs=library.categories[group];
+        return std::find(programs.begin(),programs.end(),program)!=programs.end();
+    };
+    check(contains(2,findNative()),"an untagged native patch is indexed under Uncategorized");
     for(const int index:library.categories[1])check(size_t(index)>=VirionPresetLibrary::factoryCount && library.entries[size_t(index)].user,"User excludes factory programs");
     std::vector<std::string> names;
     for(const auto& entry:library.entries)names.push_back(entry.name);
@@ -137,6 +150,24 @@ int main(int argc,char** argv) {
     check(VirionPresetLibrary::isMpcDriveMount("/media/Samsung USB"),"MPC removable mount with spaces");
     check(VirionPresetLibrary::isMpcDriveMount("/nvme"),"MPC internal NVMe mount");
     check(!VirionPresetLibrary::isMpcDriveMount("/") && !VirionPresetLibrary::isMpcDriveMount("/media-other"),"ignore system mounts");
+    auto tagged=native;
+    tagged.ti2OriginalParameters.present=true;
+    tagged.ti2OriginalParameters.values[251]=3;
+    tagged.ti2OriginalParameters.values[252]=21;
+    saveNative(tagged);
+    library.loadFromDrives(drives,[](size_t,const VirionPresetEntry&,const virion::Patch&){});
+    const int taggedProgram=findNative();
+    check(VirionPresetLibrary::categoryText(library.entries[size_t(taggedProgram)])=="Pad / Digital" &&
+          contains(1,taggedProgram) && contains(5,taggedProgram) && contains(23,taggedProgram) &&
+          !contains(2,taggedProgram),"reopening reads both stored native tags and updates filter membership");
+    tagged.ti2OriginalParameters.values[251]=127;
+    tagged.ti2OriginalParameters.values[252]=2;
+    saveNative(tagged);
+    library.loadFromDrives(drives,[](size_t,const VirionPresetEntry&,const virion::Patch&){});
+    const int editedProgram=findNative();
+    check(VirionPresetLibrary::categoryText(library.entries[size_t(editedProgram)])=="Bass" &&
+          contains(4,editedProgram) && !contains(5,editedProgram) && !contains(23,editedProgram),
+          "the next scan reads the edited tags and rejects an out-of-range TI2 category code");
     library.loadFromDrives({root/"Missing"},[](size_t,const VirionPresetEntry&,const virion::Patch&){});
     check(library.entries.size()==VirionPresetLibrary::factoryCount && library.userCount==0,"absent patch folders leave factory library intact");
     check(!fs::exists(root/"Missing"),"startup scan does not create folders");

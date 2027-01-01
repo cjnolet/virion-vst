@@ -36,7 +36,7 @@ int main(int argc,char** argv){try {
     const auto reg=[&](EReg which){TReg24 value;dsp.readReg(which,value);return unsigned(value.var);};
     const auto acc=[&](EReg which){TReg56 value;dsp.readReg(which,value);return dsp_lab::sign_extend(std::uint64_t(value.var)&0xffffffffffffffULL,56);};
     std::mt19937 random(5295231);const auto word=[&](){return s::rc::pointer(random()&0xffffffu);};
-    auto writes=std::make_unique<c::Journal>();std::uint64_t checked=0;unsigned visits=0,maximumWrites=0,resets=0,outputs=0,callbacks=0,panics=0,allStops=0;
+    auto writes=std::make_unique<c::Journal>();std::uint64_t checked=0;unsigned visits=0,maximumWrites=0,resets=0,outputs=0,nativeHandlers=0,panics=0,allStops=0;
     std::array<unsigned,5> stockVisits{};constexpr std::array<unsigned,5> stockEntries{{0x519b5,0x4fbb7,0x5049a,0x504a5,0x535a3}};
     const std::array<unsigned,6> descriptors{{0x47b4d,0x47b4f,0x47b53,0x47b5f,0x47b67,0x47bd1}};
     std::array<int,6> authentic{};for(unsigned i=0;i<6;++i)authentic[i]=*native.read(cm::Area::x,descriptors[i]+1);
@@ -91,10 +91,10 @@ int main(int argc,char** argv){try {
         if(reg(Reg_SP)!=(0u)||unsigned(stackCount.var)!=(0u)||reg(Reg_LA)!=0x12345||reg(Reg_LC)!=7||dsp.hasPendingInterrupts())throw std::runtime_error("stack/loop/IRQ boundary mismatch");
             initial=result;++visits;
         }
-        callbacks+=dependencies.callbacks;panics+=dependencies.panics;allStops+=dependencies.allStops;
+        if(dependencies.callbacks)throw std::runtime_error("native reset controller escaped to terminal policy");nativeHandlers+=dependencies.nativeHandlers;panics+=dependencies.panics;allStops+=dependencies.allStops;
     }
     for(auto count:stockVisits)if(!count)throw std::runtime_error("missing real stock receiver visit");
     std::cout<<"stockReceiverVisits=";for(auto count:stockVisits)std::cout<<count<<",";std::cout<<"\n";
-    if(!resets||!outputs||!callbacks||!panics||!allStops)throw std::runtime_error("missing reset controls");
-    std::cout<<"PASS native global reset scenes=288 retainedVisits="<<visits<<" resetMessages="<<resets<<" outputMessages="<<outputs<<" callbacks="<<callbacks<<" panics="<<panics<<" allStops="<<allStops<<" checks="<<checked<<" maximumWrites="<<maximumWrites<<" maxError=0; independently retained physical RAM and complete State, actual mirror/controller/key/lifecycle/output dependencies; no ordinary playback or timing claim\n";
+    if(!resets||!outputs||!nativeHandlers||!panics||!allStops)throw std::runtime_error("missing reset controls");
+    std::cout<<"PASS native global reset scenes=288 retainedVisits="<<visits<<" resetMessages="<<resets<<" outputMessages="<<outputs<<" nativeHandlers="<<nativeHandlers<<" externalCallbacks=0"<<" panics="<<panics<<" allStops="<<allStops<<" checks="<<checked<<" maximumWrites="<<maximumWrites<<" maxError=0; independently retained physical RAM and complete State, actual mirror/controller/key/lifecycle/output dependencies; no ordinary playback or timing claim\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}return 0;}

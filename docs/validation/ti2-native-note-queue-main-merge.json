@@ -1,0 +1,184 @@
+{
+  "scope": "Post-main native retained note-queue integration and MPC picker viewport/independent matrix-field corrections; component and wrapper checks, not fallback-free ordinary rendering or TI2 sonic parity",
+  "base_commit": "a68c1434",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "fixed_source_sha256": {
+    "mpc/Virion/src/MatrixChoiceSearch.hpp": "824e351e841999942da39ebd7156f0a27f95b7e0b556615ffaab3604e621236e",
+    "mpc/Virion/src/Virion.cpp": "515a29068159e536660f815a9e802e17c7ed12547813c3a0abfb7ccf771e0c09",
+    "tests/mpc_adapter_test.cpp": "90c768fbfc93fb2cbaa51eb202f53e81badd8b968478a222efd91fe5e0fc74bc"
+  },
+  "native_before_wrapper_fixes": {
+    "private_receipt": "combined-full-native-12-note-queue-main339ed1e4.json",
+    "sha256": "28f820abbd6dd31d146866c6fafec5014cd1ec8547844eaec23aae1a78d5d364",
+    "exit": 0,
+    "compiler_invocations": 320,
+    "sources_stable": true,
+    "scratch_removed": true
+  },
+  "sdk_after_viewport_fix_before_independent_field_fix": {
+    "private_receipt": "sdk-host-18-note-queue-picker-viewport.json",
+    "sha256": "c66f450456be56ca29bde029e212bc8126813d59fa94c1fc59ebcada5cd10b1b",
+    "host_exit": 0,
+    "host_parameters_restored": 2094,
+    "chunk_bytes": 84321,
+    "chunk_byte_identical": true,
+    "host_checks_passed": 19,
+    "host_warnings": 6,
+    "host_failures": 0,
+    "warning_scope": "Empty parameter names; no CPU-performance claim",
+    "overall_gate_passed": false,
+    "overall_failure": "Additional legacy independent-popup concurrency fixture was incorrectly assigned to compact profile; corrected profile verification is separate below",
+    "sources_stable": true,
+    "scratch_removed": true
+  },
+  "final_focused_wrapper": {
+    "private_receipt": "adapter-viewport-22-independent-fields.json",
+    "sha256": "8967f8b6355d69039abb88bc53f3d4c72bc46d075ec22348b248d6d030fa064a",
+    "optimization": "-O2",
+    "all_commands_passed": true,
+    "compact_viewport_positions_checked": 7,
+    "stale_field_cases": [
+      "destination edit preserves unpublished raw amount",
+      "amount edit preserves unpublished raw source/destination"
+    ],
+    "legacy_popup_concurrency": true,
+    "original_ti_only_playback_assertion_retained": true,
+    "source_stable": true,
+    "scratch_removed": true
+  },
+  "retained_failures": [
+    {
+      "private_receipt": "sdk-host-17-note-queue-main339ed1e4.json",
+      "sha256": "73652235aacdb0e8c9c31d517380bbf0bd86c4b201e8e6ca0da7833a0f36f668",
+      "cause": "Original host failure:8 picker values changed and re-saved chunk differed",
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "sdk-host-18-note-queue-picker-viewport.json",
+      "sha256": "c66f450456be56ca29bde029e212bc8126813d59fa94c1fc59ebcada5cd10b1b",
+      "cause": "Host passes; newly added legacy popup fixture assigned to wrong compact profile",
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "adapter-viewport-19-profile-corrected.json",
+      "sha256": "284edfa2f4393b7bdd908d3828f3fa9e5a9a5c65f0de40e499037cb725362fef",
+      "cause": "Profiles corrected; existing TI-only playback assertion exposed stale destination overwrite",
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "adapter-viewport-20-route-diagnostic.json",
+      "sha256": "55aa9088307f9d8a361c2601c13b7b5ea08549cbdf73b321533c0e6ecba0d93b",
+      "cause": "Diagnostic streamed signed byte as character; UTF8 decoding failed before result capture",
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "adapter-viewport-21-numeric-route-diagnostic.json",
+      "sha256": "89c84caff2cb229ee56cc9da6f6332b30d2194b0f0d7d635afd9847cb043ff5a",
+      "cause": "Numeric diagnostic confirms source7/destination0/amount-24 in UI and Engine after amount edit; no threshold changes",
+      "scratch_removed": true
+    }
+  ],
+  "original_references": [
+    {
+      "private_receipt": "midi_program_notes-maintained-main339ed1e4-01-optimized.json",
+      "sha256": "a0e2d57ba45779378fcf8b3d534d771db52641ea698bbc5bfc5242c7261057b4",
+      "cohort": "midi_program_notes",
+      "build": "optimized",
+      "counts": {
+        "noteCalls": 4679,
+        "allocations": 804,
+        "initialized": 804,
+        "echoes": 84,
+        "contextKinds": 7,
+        "programCalls": 1761,
+        "programCreates": 216,
+        "programQueued": 0,
+        "scenes": 1024,
+        "retainedVisits": 3072,
+        "onsets": 804,
+        "checks": 3221310360,
+        "maximumWrites": 924,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "sources_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "midi_program_notes-maintained-main339ed1e4-01-sanitized.json",
+      "sha256": "e4c9936b621616cf9527f21123b40d83a37ec7d7de755d3367b8ff9b0d65cb86",
+      "cohort": "midi_program_notes",
+      "build": "sanitized",
+      "counts": {
+        "noteCalls": 4679,
+        "allocations": 804,
+        "initialized": 804,
+        "echoes": 84,
+        "contextKinds": 7,
+        "programCalls": 1761,
+        "programCreates": 216,
+        "programQueued": 0,
+        "scenes": 1024,
+        "retainedVisits": 3072,
+        "onsets": 804,
+        "checks": 3221310360,
+        "maximumWrites": 924,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "sources_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "note_queue_parent-maintained-main339ed1e4-01-optimized.json",
+      "sha256": "c6def4c73838fb61d168e85cfdb47139371df95e84f61ee6980e69c2101b6b88",
+      "cohort": "note_queue_parent",
+      "build": "optimized",
+      "counts": {
+        "noteCalls": 8827,
+        "allocations": 1620,
+        "initialized": 1620,
+        "echoes": 168,
+        "contextKinds": 7,
+        "programCalls": 2879,
+        "programCreates": 384,
+        "programQueued": 0,
+        "scenes": 2048,
+        "retainedVisits": 6144,
+        "onsets": 1620,
+        "checks": 6442627466,
+        "maximumWrites": 1663,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "sources_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "note_queue_parent-maintained-main339ed1e4-01-sanitized.json",
+      "sha256": "2d206a6e5e268e57f8f3cdaedb2592a893da5f6ce566927a459663a0ae45d19a",
+      "cohort": "note_queue_parent",
+      "build": "sanitized",
+      "counts": {
+        "noteCalls": 8827,
+        "allocations": 1620,
+        "initialized": 1620,
+        "echoes": 168,
+        "contextKinds": 7,
+        "programCalls": 2879,
+        "programCreates": 384,
+        "programQueued": 0,
+        "scenes": 2048,
+        "retainedVisits": 6144,
+        "onsets": 1620,
+        "checks": 6442627466,
+        "maximumWrites": 1663,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "sources_stable": true,
+      "scratch_removed": true
+    }
+  ],
+  "remaining": "Merge/retest current startup/source main and native controller work before publication. Ordinary retained activation, remaining synthesis/effect substitutes, complete-preset comparison, desktop/ARM/device and CPU performance remain open."
+}

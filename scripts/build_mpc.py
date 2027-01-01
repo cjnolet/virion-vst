@@ -172,6 +172,11 @@ def main():
     (ROOT/'build/mpc-presets.json').write_text(catalog)
     run([sys.executable,ROOT/'scripts/configure_mpc.py',ROOT/'build/mpc-fields.json'])
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'mpc-skin/scripts/render_mpc_preview.cpp','-o',ROOT/'build/render-mpc-preview'])
+    stored_wave_plots=PROJECT/'Content/virion-wave-plots.bin'
+    staged_wave_plots=ROOT/'build/virion-wave-plots.bin'
+    staged_wave_plots.unlink(missing_ok=True)
+    run([ROOT/'build/render-mpc-preview','--stored-wave-plots',staged_wave_plots])
+    staged_wave_plots.replace(stored_wave_plots)
     preview=subprocess.check_output([str(ROOT/'build/render-mpc-preview')],env=env,text=True)
     (PROJECT/'build/preview-values.json').write_text(preview)
     run([sys.executable,ROOT/'mpc-skin/scripts/build_mpc_skin.py','--sdk',sdk,'--native-tabs'])
@@ -250,9 +255,6 @@ def main():
     run([sys.executable,'-m','dsp_lab','run','--',ROOT/'build/mpc-user-patches-test','{audio_dir}'])
     run([compiler,*flags,ROOT/'tests/preset_favorites_store_test.cpp','-o',ROOT/'build/preset-favorites-store-test'])
     run([sys.executable,'-m','dsp_lab','run','--',ROOT/'build/preset-favorites-store-test','{audio_dir}'])
-    run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/preset_categories_test.cpp',
-         '-o',ROOT/'build/preset-categories-test'])
-    run([sys.executable,'-m','dsp_lab','run','--',ROOT/'build/preset-categories-test','{audio_dir}'])
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_adapter_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-adapter-test'])
     fixture=ROOT/'build/mpc-test-fixture';(fixture/'Content/Presets').mkdir(parents=True,exist_ok=True)
     for bank in (PROJECT/'Content/Presets').glob('*.mid'):shutil.copy2(bank,fixture/'Content/Presets'/bank.name)
@@ -285,7 +287,7 @@ def main():
     run([ROOT/'build/mpc-adapter-test','--cold-oscillator-plots-test'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test','--native-eq-response-test'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test','--preset-feature-state-test'],environment=testenv)
-    run([ROOT/'build/mpc-adapter-test','--preset-category-editor-test'],environment=testenv)
+    run([ROOT/'build/mpc-adapter-test','--patch-category-readouts-test'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test','--soft-destination-picker-test'],environment=testenv)
     run([compiler,*flags,ROOT/'tests/soft_destination_picker_test.cpp','-o',ROOT/'build/soft-destination-picker-test'])
     run([ROOT/'build/soft-destination-picker-test'])
@@ -343,6 +345,8 @@ def main():
         run([ROOT/'build/mpc-native-resources-test'],environment=native_env)
         run([ROOT/'build/mpc-engine-thread-test','--actual-resources'],environment=native_env)
         run([ROOT/'build/mpc-adapter-test','--factory-preset-resources-test'],environment=native_env)
+        if (PROJECT/'Content/ti2-filter.tables').is_file():
+            run([ROOT/'build/mpc-adapter-test','--stored-plots-test'],environment=native_env)
         for test in ('--held-wavetable-position-test','--native-wavetable-surface-test'):
             run([ROOT/'build/mpc-adapter-test',test],environment=native_env)
         if table_paths and not args.compact_editor_paths:
@@ -398,6 +402,8 @@ def main():
         environment=dict(env,MPC_PLUGIN_FOLDER=str(presentation_folder)))
     if args.target=='all':
         folder=PROJECT/'build/FreqHeads - VST - Virion'
+        if (folder/'Content'/stored_wave_plots.name).read_bytes()!=stored_wave_plots.read_bytes():
+            raise ValueError('The MPC bundle does not contain the generated waveform samples')
         if (folder/'Content'/PROFILE_FILE).exists() or (folder/'Presets').exists():
             raise ValueError('The default MPC bundle must use the built-in factory catalogue')
         if compact_runtime:
@@ -427,10 +433,11 @@ def main():
             run([sys.executable,sdk/'tools/package.py',PROJECT,'--out',staging])
             archive=Path(staging)/f'virion-{version}-mpc.zip'
             verify_packaged_skin(archive,folder.name,sdk_validation.walk)
-            if init.is_file():
-                with ZipFile(archive) as package:
-                    if package.read(f'{folder.name}/Content/Presets/Init.syx')!=init.read_bytes():
-                        raise ValueError('The packaged Init preset differs from Content/Presets/Init.syx')
+            with ZipFile(archive) as package:
+                if package.read(f'{folder.name}/Content/{stored_wave_plots.name}')!=stored_wave_plots.read_bytes():
+                    raise ValueError('The MPC archive does not contain the generated waveform samples')
+                if init.is_file() and package.read(f'{folder.name}/Content/Presets/Init.syx')!=init.read_bytes():
+                    raise ValueError('The packaged Init preset differs from Content/Presets/Init.syx')
             release=archive.replace(dist/archive.name)
         print(f'Validated native skin assets in {release}')
         exporter=ROOT/'build/export-mpc-presets';states=ROOT/'build/mpc-preset-states'

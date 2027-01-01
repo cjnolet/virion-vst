@@ -181,7 +181,7 @@ int main(int argc,char** argv){try {
             // every represented register and physical RAM word independently.
             if(status.controls.callbacks&&previousSaturation&&original.get(MemArea_Y,partY+0x24)!=(unsigned(*previousSaturation)&0xffffffu))++saturationChanges;
             if(status.continuation!=0x5633f)throw std::runtime_error("wrong native boundary");
-            maximumWrites=std::max(maximumWrites,unsigned(writes->size()));controls+=status.controls.callbacks;copies+=writes->latest(0x4c200).has_value();resets+=status.reset.resetMessages;selected+=writes->latest(0x1f55).has_value();arpPrograms+=status.arpeggiator.programs;releases+=status.pendingRelease.releases;
+            if(dependencies.reset.callbacks)throw std::runtime_error("native frame/reset controller escaped to terminal policy");maximumWrites=std::max(maximumWrites,unsigned(writes->size()));controls+=status.controls.callbacks;copies+=writes->latest(0x4c200).has_value();resets+=status.reset.resetMessages;selected+=writes->latest(0x1f55).has_value();arpPrograms+=status.arpeggiator.programs;releases+=status.pendingRelease.releases;
         if(bus::publish(native,peripherals,*writes)!=bus::Status::applied)throw std::runtime_error("publication");
         for(unsigned i=0;i<8;++i)for(unsigned bank=0;bank<3;++bank){
             const auto expected=bank==0?result.r[i]:bank==1?result.m[i]:result.n[i];const auto actual=reg(EReg((bank==0?Reg_R0:bank==1?Reg_M0:Reg_N0)+i));++checked;

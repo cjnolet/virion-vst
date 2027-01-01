@@ -90,44 +90,26 @@ int main() {
         VirionPresetSearch search;
         search.prepare(library);
         const auto lead=1u<<2, bass=1u<<3, user=1u, uncategorized=1u<<1;
-        const auto firstCustom=1u, lastCustom=1u<<23;
         const auto original=search.update(lead,0);
         check(original && original->count==1 && original->rows[0]==1,"initial imported category matches");
-        std::map<std::string,std::array<unsigned,2>> assigned{
-            {"alpha",{{23,23}}},{"zulu",{{46,2}}},
-        };
-        const auto effective=[&](const VirionPresetEntry& entry) {
-            const auto found=assigned.find(entry.favoriteKey);
-            return found==assigned.end()?entry.categories:found->second;
-        };
-        check(search.replaceCategories(library,effective),"changed assignments reindex the open browser");
-        check(!search.replaceCategories(library,effective),"unchanged metadata requires no second reindex");
-        const auto changed=search.update(lead,0);
-        check(changed && changed->count==0 && changed->rows[0]==0,"live filter removes the reassigned preset");
-        const auto combined=search.update(bass,0,false,false,false,firstCustom|lastCustom);
+        const auto combined=search.update(lead|bass,0);
         check(combined && combined->count==3 && combined->rows[0]==1 && combined->rows[1]==2 && combined->rows[2]==4,
-              "both custom mask boundaries union with built-in filters without duplicates");
+              "the union of stored categories returns each matching patch once");
         check(search.replaceFavorites(library,{"gamma"}),"favorite metadata remains separate from categories");
-        const auto mixed=search.update(bass,0,false,false,true,firstCustom|lastCustom);
-        check(mixed && mixed->count==4 && mixed->rows[2]==3,"favorites join the custom and built-in category union");
-        check(search.type('z'),"custom category filtering retains search");
-        const auto query=search.update(0,0,false,false,false,lastCustom);
-        check(query && query->count==1 && query->rows[0]==4,"query narrows custom category results");
-        assigned["alpha"]={{0,0}};
-        check(search.replaceCategories(library,effective),"clearing both assignments updates the filter index");
-        const auto emptied=search.update(0,0,false,true,false,firstCustom);
-        check(emptied && emptied->count==0,"clearing an assignment removes it from its custom category");
-        const auto noTags=search.update(uncategorized,0);
-        check(noTags && noTags->count==2 && noTags->rows[0]==1 && noTags->rows[1]==3,
-              "presets with no assigned categories appear in Uncategorized");
+        const auto mixed=search.update(lead|bass,0,false,false,true);
+        check(mixed && mixed->count==4 && mixed->rows[2]==3,"favorites join the category union");
+        check(search.type('z'),"category filtering retains search");
+        const auto query=search.update(bass,0);
+        check(query && query->count==1 && query->rows[0]==4,"query narrows category results");
+        const auto noTags=search.update(uncategorized,0,false,true);
+        check(noTags && noTags->count==1 && noTags->rows[0]==3,
+              "an untagged patch appears in Uncategorized");
         const auto personal=search.update(user,0);
         check(personal && personal->count==2 && personal->rows[0]==2 && personal->rows[1]==3,
-              "category editing preserves the independent User filter");
+              "User stays independent of stored category tags");
         const auto lastBuiltIn=search.update(1u<<23,0);
         check(lastBuiltIn && lastBuiltIn->count==1 && lastBuiltIn->rows[0]==2,
               "the last built-in category retains its saved mask bit");
-        check(library.entries[0].categories[0]==1 && library.entries[3].categories[0]==2,
-              "category reindexing leaves the imported catalogue untouched");
     }
     AEffect effect{};
     auto plugin=std::make_unique<Virion>(false,false);
@@ -225,8 +207,12 @@ int main() {
     check(uint32_t(plugin->getInt(kBrowserCategoriesIndex))==mask,"multiple categories survive project recall");
     check(uint32_t(plugin->getInt(kBrowserCategorySummaryIndex))==mask,
           "the category summary reflects the restored selection before the first display tick");
-    plugin->set(kBrowserCategoriesIndex,16777215.f);
-    check(plugin->getInt(kBrowserCategoriesIndex)==16777215,"all24category bits retain exact values through normalized VST storage");
+    uint32_t available=3u;
+    for(size_t group=3;group<reference.categories.size();++group)
+        if(!reference.categories[group].empty())available|=1u<<(group-1);
+    plugin->set(kBrowserCategoriesIndex,float(VirionPresetSearch::categorySelectionMask));
+    check(uint32_t(plugin->getInt(kBrowserCategoriesIndex))==available,
+          "mask writes keep the special filters and actual patch tags only");
     toggle(0);
     check(pump([&]{return plugin->getInt(kBrowserCountIndex)==factoryCount;}),"All clears the category selection");
     const auto key=[&](unsigned value) {

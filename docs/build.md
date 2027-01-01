@@ -74,6 +74,13 @@ build/preset-tool extract-virus "/path/to/Virus TI2 Rom A.mid" 127 mpc/Virion/Co
 
 Keep that dump local. Builds without it use Virion’s built-in Init.
 
+The MPC build generates `Content/virion-wave-plots.bin` from the local
+oscillator resources. It stores the display samples as flat 16-bit rows.
+Rebuild the MPC package after replacing those resources so the plots use
+the matching samples. HyperSaw selects the nearest stored display trace.
+The filter plot combines its precomputed frequency basis with the current
+filter coefficients, so the curves stay live as Cutoff and Res change.
+
 The native target checks the MPC wrapper on your computer. Native amplitude
 and filter envelope controls require the extracted envelope resource. Native
 amplitude velocity also requires its version-3-or-later lookup guard; validation

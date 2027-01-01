@@ -4,8 +4,7 @@ from mpc_picker_primitives import component
 
 IDENTITY = 'visual.settings.view'
 VIEWS = ('Settings', 'Rename Soft Knob', 'Destination List', 'Destination Search',
-         'Category 1', 'Category 2', 'Manage Categories', 'New Category', 'Delete Category')
-CATEGORY_OFFSET = 3
+         'Category 1', 'Category 2', 'Manage Categories', 'New Category', 'Delete Category')  # Reserved values 4–8.
 
 
 def handle(c):
