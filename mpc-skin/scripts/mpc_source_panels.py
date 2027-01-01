@@ -24,7 +24,6 @@ COMMON_CONTROLS = (
     ('tiModulation.filterOsc2PitchDepth','FILTER ENV',9),
     ('ti2OscInitPhase','PHASE INIT',11),
     ('tiModulation.pulseWidthVelocity','PW VEL',12),
-    ('tiModulation.portamento','PORTA',13),
 )
 FM_DEPTHS = (('tiModulation.filterFmDepth','FM FILT ENV',14),('tiModulation.velocityFmDepth','FM VEL',15))
 FM_VARIANTS = (
@@ -505,7 +504,7 @@ def build_common(c):
     c.draw.rounded_rectangle((720,90,1256,412),radius=7,fill='#212225',outline='#515966')
     for left,title in ((24,'OSCILLATOR COMMON'),(720,'FM')):
         c.draw.text((left+16,105),title,font=c.font(22,True),fill='#f4f3ef')
-    positions=row_bounds(36,656,144,130,3)+row_bounds(36,656,277,130,2)
+    positions=row_bounds(36,656,144,130,2)+row_bounds(36,656,277,130,2)
     for (key,caption,link),bounds in zip(COMMON_CONTROLS,positions,strict=True):
         panel_control(c,key,caption,link,*bounds)
     fm_upper=row_bounds(732,512,144,130,2)

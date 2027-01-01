@@ -2906,7 +2906,11 @@ class MpcSkinTests(unittest.TestCase):
         self.assertIn(f'ChoicePanel{byid["keyMode"]}',self.defs)
         self.assertEqual(self.params[byid['keyMode']]['choices'],
                          ['Poly','Mono 1','Mono 2','Mono 3 (Legato)','Mono 4 (Legato)','Hold'])
-        glide=self.params[byid['tiModulation.portamento']]
+        glide_index=byid['tiModulation.portamento']
+        glide_pages=[entry['title'] for entry in self.layout
+                     for slot in entry['slots'] if slot['index']==glide_index]
+        self.assertEqual(glide_pages,[page['title']])
+        glide=self.params[glide_index]
         self.assertFalse(glide.get('readonly',False))
         self.assertEqual((glide['min'],glide['max'],glide['menuChoices'][0]),(0,127,'Off'))
         definition=self._control_definition(page,slots['tiModulation.portamento'])
@@ -3447,7 +3451,7 @@ class MpcSkinTests(unittest.TestCase):
                       4:'subLevel',6:'oscillatorSectionGain',8:'ringModLevel',
                       9:'tiModulation.filterOsc2PitchDepth',10:'oscillatorSync',
                       11:'ti2OscInitPhase',12:'tiModulation.pulseWidthVelocity',
-                      13:'tiModulation.portamento',14:'tiModulation.filterFmDepth',
+                      14:'tiModulation.filterFmDepth',
                       15:'tiModulation.velocityFmDepth'}
         secondary={'subWaveform','tiModulation.classicFmAmount',
                    'tiModulation.classicFmSource','ti2WaveFmAmount','source1.wavetable.fmMode',

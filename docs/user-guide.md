@@ -174,7 +174,6 @@ Oscillator 2 also has **FM Amount** and **FM Mode** in the six table-based types
 | **Filter Env** | Applies the filter envelope to Oscillator 2 pitch. Positive and negative amounts sweep in opposite directions. |
 | **Phase Init** | Sets the oscillator starting-phase relationship when a voice starts. Zero leaves the normal free-running behavior. A nonzero value sets phase offsets for Oscillators 2 and 3 relative to Oscillator 1. |
 | **PW Vel** | Makes key velocity change pulse width. At zero, velocity has no effect on width. The sign chooses the direction. |
-| **Porta** | Portamento, also called **Glide** on Settings. **Off** gives discrete pitch changes. Values 1–127 increase glide, and **Key Mode** determines when notes glide. |
 | **FM** and **FM Mode** | With Classic Oscillator 2, these set modulation depth and source. **Pos Triangle**, **Triangle**, **Wave**, and **Noise** are usable internal sources. The external-input choices **In L**, **In L+R**, and **In R** remain inactive in Virion. With a table-based Oscillator 2, the choices are **Frequency** and **Phase**. A low amount can add edge and a high amount can produce strong sidebands. |
 | **X-Sync** | The FM panel presents Cross-Sync when Oscillator 2 is Hypersaw. These common depths can also operate on Oscillator 1 Hypersaw with **Osc 1 + 2 Sync** active. |
 | **FM Filt Env** and **FM Vel** | Signed depths from the filter envelope and key velocity to FM or the active Cross-Sync path. |
