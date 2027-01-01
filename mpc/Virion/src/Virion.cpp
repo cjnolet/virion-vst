@@ -1462,9 +1462,29 @@ public:
         }
         return true;
     }
+    bool isNativeEnvelopeSlope(int index) const {
+        return nativeTabs_ && std::find(kEnvelopeSlopeParameters.begin(),kEnvelopeSlopeParameters.end(),index)!=
+                              kEnvelopeSlopeParameters.end();
+    }
+    static constexpr float envelopeSlopeHostValue(int raw) {
+        // TI stores Hold at 64/127. Native ADSFR draws it flat at exactly 0.5.
+        // Map each half separately so the original detents and endpoints survive.
+        return raw<=64?float(raw)/128.f:.5f+float(raw-64)/126.f;
+    }
+    bool setEnvelopeSlopeFromHost(int index,float normal) {
+        if(!isNativeEnvelopeSlope(index))return false;
+        if(!std::isfinite(normal))return true;
+        const float value=std::clamp(normal,0.f,1.f);
+        const int raw=int(std::lround(value<=.5f?value*128.f:64.f+(value-.5f)*126.f));
+        const bool changed=raw!=getInt(index);
+        if(changed)set(index,float(raw));
+        if(changed || value!=envelopeSlopeHostValue(raw))queueHostUpdate(index);
+        return true;
+    }
     float hostParameterValue(int index) const {
         if(const int filter=filterEnvelopeKnobSlot(index);filter>=0)
             return filterEnvelopeAmountNormal(size_t(filter));
+        if(isNativeEnvelopeSlope(index))return envelopeSlopeHostValue(getInt(index));
         if(const int panel=filterModeQLinkPanel(index);panel>=0)
             return param(index).toNormalised(float(choiceCursorForTarget(kChoicePanelBindings[size_t(panel)])));
         if(index==kSoftKnobNameDraftIndex)
@@ -2749,15 +2769,17 @@ private:
         tiMatrixReadbacksDirty_.store(false,std::memory_order_release);
         refreshTIMatrix();
         const auto revision=presetVisualRevision_.fetch_add(1,std::memory_order_acq_rel)+1;
-        // The host must requery the name whether the UI used an arrow or the
-        // preset list. Host-initiated loads already own the native selection.
-        if(fromAudio && nativeTabs_ && programChanged)
+        const bool preserveMainBank=fromAudio && usesCompactBuiltInPrograms();
+        // A global display update makes the MPC rebuild its Screen Q-Links.
+        // Publish the skin title locally and answer native name queries with
+        // the committed program when the host next asks for it.
+        if(fromAudio && nativeTabs_ && programChanged && !preserveMainBank)
             pendingPresetHeader_.store(revision,std::memory_order_release);
         loadingBrowser_.store(loading,std::memory_order_release);
         // An in-skin preset recall starts on MAIN. Keep the other editors'
         // mirrors current for host reads without advertising their banks
-        // during the native preset-name refresh.
-        endChoiceRestore(!(fromAudio && usesCompactBuiltInPrograms()));return true;
+        // while restoring the MAIN controls.
+        endChoiceRestore(!preserveMainBank);return true;
     }
     inline static constexpr auto kMatrixQLinkForTarget=[] {
         std::array<int,kParamCount> result{};
@@ -5678,14 +5700,6 @@ private:
                pendingBrowserRequest_.load(std::memory_order_acquire)<0 &&
                pendingPresetHeader_.compare_exchange_strong(presetHeader,0,std::memory_order_acq_rel)) {
                 requestDisplayUpdate();
-                // A page rebuild can recreate these cached readouts. Publish
-                // the current values again at the same host indices.
-                if(usesCompactBuiltInPrograms()) {
-                    using namespace virion_ti_soft;
-                    for(int slot=0;slot<virion_ti_soft::count;++slot)
-                        for(const int index:{knob(slot),caption(slot),readout(slot),enabled(slot)})
-                            queueHostUpdate(index);
-                }
             }
             const auto revision=visualRevision_.load(std::memory_order_acquire);
             if(filterRequested && observedFilterRevision!=revision) {
@@ -7572,7 +7586,7 @@ static void virionSetParameter(AEffect* effect,VstInt32 index,float value) {
         value=1.f-value;
     if(!plugin->handleNativeGraphParameter(index,value) && !plugin->setArpVelocityKnob(index,value) &&
        !plugin->setMatrixQLink(index,value) && !plugin->setFilterModeQLink(index,value) &&
-       !plugin->setFilterEnvelopeAmount(index,value) &&
+       !plugin->setFilterEnvelopeAmount(index,value) && !plugin->setEnvelopeSlopeFromHost(index,value) &&
        !plugin->setSoftKnob(index,value) && !plugin->setSharedKnob(index,value))
         mpc::detail::setParameter(effect,index,value);
 }

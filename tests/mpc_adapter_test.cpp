@@ -194,7 +194,6 @@ struct CachedHost {
     std::array<std::atomic<unsigned>,6> choiceEchoTicks{};
     std::atomic<unsigned> headerQueries{0},headerDuringRestore{0};
     std::atomic<bool> checkMainBindingsOnHeader{false};
-    std::atomic<bool> clearMainReadoutsOnHeader{false};
     std::atomic<bool> checkRenameDraftOnShow{false};
     std::atomic<unsigned> headerWithStaleMainBindings{0};
     std::atomic<unsigned> browserCloses{0},closeWithStaleMainBindings{0};
@@ -396,12 +395,6 @@ struct CachedHost {
                 if(!ready)host.headerWithStaleMainBindings.fetch_add(1);
             }
             host.queryHeader(effect);
-            if(host.clearMainReadoutsOnHeader.load()) {
-                using namespace virion_ti_soft;
-                for(int slot=0;slot<count;++slot)
-                    for(const int parameter:{knob(slot),caption(slot),readout(slot),enabled(slot)})
-                        host.values[size_t(parameter)].store(std::numeric_limits<float>::quiet_NaN());
-            }
             host.rebuilds.fetch_add(1);
         }
         return 1;
@@ -4328,8 +4321,10 @@ void testEnvelopeHostParameters(AEffect& effect,Virion& plugin,bool identity) {
         const auto& parameter=plugin.param(canonical);
         const float prior=effect.getParameter(&effect,physical);
         const float gesture=parameter.toNormalised(parameter.toPlain(prior<.5f?.75f:.25f));
+        const float readback=plugin.isNativeEnvelopeSlope(canonical)?
+            Virion::envelopeSlopeHostValue(int(parameter.toPlain(gesture))):gesture;
         effect.setParameter(&effect,physical,gesture);
-        check(std::abs(effect.getParameter(&effect,physical)-gesture)<1.e-5f &&
+        check(std::abs(effect.getParameter(&effect,physical)-readback)<1.e-5f &&
               std::abs(plugin.getNormalised(canonical)-gesture)<1.e-5f,
               (std::string("turning an envelope Q-Link updates its own control and host readback: ")+id).c_str());
         effect.setParameter(&effect,physical,prior);
@@ -4399,6 +4394,23 @@ void testModEnvelopeSlopeState() {
         effect->setParameter(effect,host,plugin.param(parameter).toNormalised(float(plain)));
         check(plugin.getInt(parameter)==plain,"the MPC knob reaches its own slope");
     };
+    for(const int parameter:kEnvelopeSlopeParameters) {
+        const int physical=plugin.hostParameter(parameter);
+        float previous=-1.f;
+        for(int raw=0;raw<=127;++raw) {
+            set(parameter,raw);
+            const float position=effect->getParameter(effect,physical);
+            check(position>previous && (raw<64?position<.5f:raw==64?position==.5f:position>.5f),
+                  "every slope step stays ordered and only Hold draws at the exact native midpoint");
+            if(raw==0 || raw==127)
+                check(position==float(raw)/127.f,"both endpoints still reach the full native fade span");
+            plugin.set(parameter,raw==0?127.f:0.f);
+            effect->setParameter(effect,physical,position);
+            check(plugin.getNormalised(parameter)==plugin.param(parameter).toNormalised(float(raw)),
+                  "editing the native fade preserves the original raw slope and chunk encoding");
+            previous=position;
+        }
+    }
     const auto expect=[&](int mod1,int mod2) {
         check(plugin.getInt(first.slope)==mod1 && plugin.getInt(second.slope)==mod2,
               "state restore preserves the two independent slopes");
@@ -4424,8 +4436,24 @@ void testModEnvelopeSlopeState() {
         restore(noProvenance);expect(64,64);
         restore(saved);expect(0,127);
     }
+    CachedHost host;
+    effect->user=&host;plugin.host_=&CachedHost::callback;
+    plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
+    for(const int parameter:kEnvelopeSlopeParameters) {
+        const float legacy=plugin.param(parameter).toNormalised(64);
+        plugin.set(parameter,64);
+        host.values[size_t(parameter)].store(legacy);
+        effect->setParameter(effect,plugin.hostParameter(parameter),legacy);
+    }
+    const auto delivered=[&] {
+        for(const int parameter:kEnvelopeSlopeParameters)
+            if(host.values[size_t(parameter)].load()!=.5f)return false;
+        return true;
+    };
+    for(int tick=0;tick<1000 && !delivered();++tick)std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    check(delivered(),"a legacy Hold write refreshes all four native fade handles at exactly 0.5");
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
-    std::cout<<"PASS: editable Mod 1/2 slopes, project and preset recall, and original-byte migration\n";
+    std::cout<<"PASS: flat Hold in all four native envelopes, all slope detents, and Mod 1/2 recall\n";
 }
 
 void testNativeParameterAliases() {
@@ -6903,7 +6931,6 @@ void testColdSoftKnobPresetSteppers() {
     host.headerUsesIndexedName=true;
     for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin.getNormalised(index));
     host.checkMainBindingsOnHeader.store(true);
-    host.clearMainReadoutsOnHeader.store(true);
     plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
 
     std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
@@ -6944,10 +6971,12 @@ void testColdSoftKnobPresetSteppers() {
     const auto starting=std::find(order.begin(),order.end(),initial);
     check(order.size()>=3 && starting!=order.end(),"the cold preset belongs to a sortable factory list");
     const std::array slopes{indexOf(plugin,"ti2Amplitude3"),indexOf(plugin,"filterEnvelopeSlope")};
+    for(const int slope:slopes)
+        host.values[size_t(slope)].store(effect->getParameter(effect,plugin.hostParameter(slope)));
     const std::array initialSlopes{plugin.getInt(slopes[0]),plugin.getInt(slopes[1])};
     const auto cachedSlopesMatch=[&] {
         return std::all_of(slopes.begin(),slopes.end(),[&](int slope){
-            return host.values[size_t(slope)].load()==plugin.getNormalised(slope);
+            return host.values[size_t(slope)].load()==effect->getParameter(effect,plugin.hostParameter(slope));
         });
     };
     const auto filterModes=[&] {
@@ -6993,21 +7022,20 @@ void testColdSoftKnobPresetSteppers() {
         }
         if(!wait([&]{return plugin.currentProgram()==program &&
                             host.values[kBrowserCurrentIndex].load()==plugin.getNormalised(kBrowserCurrentIndex) &&
-                            host.rebuilds.load()>priorRefreshes &&
                             host.cachedSoftKnobsMatch(effect,plugin);})) {
             std::cerr<<"Preset step "<<delta<<": expected program "<<program<<", got "<<plugin.currentProgram()
                      <<'\n';
-            check(false,"one step updates the MPC preset title and republishes the MAIN Soft Knobs");
+            check(false,"one step updates the skin title and publishes the MAIN Soft Knobs");
         }
         const auto settled=std::chrono::steady_clock::now()+std::chrono::milliseconds(250);
         const auto tick=plugin.visualWorkerTick();
         check(wait([&]{return std::chrono::steady_clock::now()>=settled && plugin.visualWorkerTick()>=tick+8;}),
               "the visual worker settles after the preset step");
-        check(host.rebuilds.load()==priorRefreshes+1 && host.headerWithStaleMainBindings.load()==0 &&
-              host.headerDuringRestore.load()==0 && host.audioCallbacks.load()==0 &&
+        check(host.rebuilds.load()==priorRefreshes && host.audioCallbacks.load()==0 &&
               host.maxTickNotifications.load()<=int(Virion::visualHostUpdateBudget),
-              "a preset step refreshes the native header once, after MAIN is ready, within the scalar budget");
-        check(host.header()==expected,"the host received the newly committed preset without a manual name query");
+              "a preset step stays within the scalar budget and does not rebuild the Screen Q-Links");
+        host.queryHeader(effect);
+        check(host.header()==expected,"the native indexed name query sees the newly committed preset");
         char title[64]{};
         effect->dispatcher(effect,effGetProgramName,0,0,title,0);
         check(std::string_view(title)==expected.second,"the direct native name query reads the same preset");
@@ -7015,7 +7043,7 @@ void testColdSoftKnobPresetSteppers() {
         const auto separator=displayName.find(" / ");
         effect->dispatcher(effect,effGetParamDisplay,plugin.hostParameter(kBrowserCurrentIndex),0,title,0);
         check(separator!=std::string::npos && std::string_view(title)==displayName.substr(separator+3,31),
-              "Virion's MAIN title agrees with the native preset after refresh");
+              "Virion's MAIN title agrees with the committed preset");
         check(wait(cachedFilterModesMatch),"the two MAIN filter type labels receive the loaded preset's modes");
         check(wait(cachedSlopesMatch),"the MAIN envelope plots receive both sustain slopes after the preset change");
         checkMain();
@@ -7095,7 +7123,7 @@ void testColdSoftKnobPresetSteppers() {
     plugin.deferHostUpdatesForTest(true);
     write(kBrowserConfirmIndex,1);
     check(wait([&]{return plugin.currentProgram()==queued && !plugin.getBool(kUIBrowserOpenIndex);}) &&
-          host.rebuilds.load()==refreshes,"the confirmed preset has a refresh queued behind the browser close");
+          host.rebuilds.load()==refreshes,"the confirmed preset commits while the browser close is queued");
     const auto queuedPosition=std::find(order.begin(),order.end(),queued);
     check(queuedPosition!=order.end(),"the confirmed preset is in the stepper order");
     position=int(queuedPosition-order.begin());
@@ -7104,17 +7132,22 @@ void testColdSoftKnobPresetSteppers() {
     const int confirmed=stageRow();
     const auto callbacksBeforePickerConfirm=otherPageLinkCallbacks();
     write(kBrowserConfirmIndex,1);
-    check(wait([&]{return plugin.currentProgram()==confirmed && host.rebuilds.load()==refreshes+2 &&
+    check(wait([&]{return plugin.currentProgram()==confirmed &&
+                         host.values[kBrowserCurrentIndex].load()==plugin.getNormalised(kBrowserCurrentIndex) &&
                          host.cachedSoftKnobsMatch(effect,plugin);}),
-          "list confirmation follows the same refresh and Soft Knob publication as Previous and Next");
+          "list confirmation publishes the same local title and Soft Knob updates as Previous and Next");
+    const auto confirmedUntil=std::chrono::steady_clock::now()+std::chrono::milliseconds(250);
+    check(wait([&]{return std::chrono::steady_clock::now()>=confirmedUntil;}) && host.rebuilds.load()==refreshes,
+          "list confirmation also keeps the Screen Q-Links loaded");
+    host.queryHeader(effect);
     check(host.header()==std::make_pair(plugin.presetHostSlot(confirmed),
                                        plugin.presetName(confirmed).substr(0,kVstMaxProgNameLen)),
-          "the host title also follows the confirmed list selection");
+          "the native title query also follows the confirmed list selection");
     check(otherPageLinkCallbacks()==callbacksBeforePickerConfirm,
           "confirming a preset on MAIN leaves other tabs' Q-Link notifications alone");
     checkMain();
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
-    std::cout<<"PASS: MAIN step and list loads refresh the native title and preserve all three Soft Knob assignments\n";
+    std::cout<<"PASS: MAIN step and list loads publish the title and Soft Knob assignments without a global rebuild\n";
 }
 
 void testSoftKnobBrowserRecall() {
@@ -7231,11 +7264,28 @@ void testSoftKnobBrowserRecall() {
         check(wait([&]{return plugin.currentProgram()==program && !plugin.getBool(kUIBrowserOpenIndex);}),
               "the skin confirms the staged preset and returns to MAIN");
     };
+    const bool compact=effect->numParams<kParamCount && !plugin.usesFactoryPresetFiles();
+    const auto checkRecallPublication=[&](int program,int previousRebuilds) {
+        check(wait([&]{return plugin.currentProgram()==program && !plugin.getBool(kUIBrowserOpenIndex) &&
+                             host.values[kUIBrowserOpenIndex].load()==0 &&
+                             host.values[kBrowserCurrentIndex].load()==plugin.getNormalised(kBrowserCurrentIndex) &&
+                             host.cachedSoftKnobsMatch(effect,plugin);}),
+              "the preset title and all three Soft Knobs reach the host when the picker closes");
+        const auto settled=std::chrono::steady_clock::now()+std::chrono::milliseconds(250);
+        const auto tick=plugin.visualWorkerTick();
+        check(wait([&]{return std::chrono::steady_clock::now()>=settled && plugin.visualWorkerTick()>=tick+8;}),
+              "the visual worker has time to send a delayed display refresh");
+        check(host.rebuilds.load()==previousRebuilds+(compact?0:1) && host.headerWithStaleMainBindings.load()==0,
+              "compact recall preserves Screen Q-Links and other profiles still refresh after MAIN is ready");
+        if(compact)host.queryHeader(effect);
+        const auto title=host.headerUsesIndexedName?plugin.filePresetTitle(program):plugin.presetName(program);
+        check(host.header()==std::make_pair(host.headerUsesIndexedName?0:plugin.presetHostSlot(program),
+                                           title.substr(0,kVstMaxProgNameLen)),
+              "the native title query returns the newly selected preset");
+    };
     stage(bassdrum,"BASSDRUMBB");
     const int refreshesBeforeRecall=host.rebuilds.load();
-    const bool compact=effect->numParams<kParamCount && !plugin.usesFactoryPresetFiles();
     host.checkMainBindingsOnHeader.store(true);
-    host.clearMainReadoutsOnHeader.store(compact);
     plugin.deferHostUpdatesForTest(true);
     const auto readoutsBeforeRecall=host.parameterCallbacks[size_t(readoutIndex)].load();
     confirm(bassdrum);
@@ -7264,14 +7314,7 @@ void testSoftKnobBrowserRecall() {
           "the delayed host readout and synchronous dial echo preserve the user's edit");
     check(wait([&]{return host.browserCloses.load()==1;}) && host.closeWithStaleMainBindings.load()==0,
           "the browser closes only after the MPC has all three current Soft Knob bindings");
-    const auto title=host.headerUsesIndexedName?plugin.filePresetTitle(bassdrum):plugin.presetName(bassdrum);
-    const auto expected=std::make_pair(host.headerUsesIndexedName?0:plugin.presetHostSlot(bassdrum),
-                                       title.substr(0,kVstMaxProgNameLen));
-    check(wait([&]{return host.rebuilds.load()>refreshesBeforeRecall && host.header()==expected &&
-                          (!compact || host.cachedSoftKnobsMatch(effect,plugin));}) &&
-          host.rebuilds.load()==refreshesBeforeRecall+1 && host.headerWithStaleMainBindings.load()==0,
-          "confirming a preset refreshes the native name after the browser close and restores the MAIN readouts");
-    host.clearMainReadoutsOnHeader.store(false);
+    checkRecallPublication(bassdrum,refreshesBeforeRecall);
     host.checkMainBindingsOnHeader.store(false);
     const auto publicationTick=plugin.visualWorkerTick();
     check(wait([&]{return plugin.visualWorkerTick()>publicationTick;}),"the dial publication completes");
@@ -7370,6 +7413,7 @@ void testSoftKnobBrowserRecall() {
     check(airwave>=0,"Airwave is a factory preset with Soft Knob 1 unassigned");
     stage(airwave,"AIRWAVE");
     const auto closesBefore=host.browserCloses.load();
+    const int refreshesBeforeAirwave=host.rebuilds.load();
     host.checkMainBindingsOnHeader.store(true);
     plugin.deferHostUpdatesForTest(true);
     confirm(airwave);
@@ -7378,19 +7422,14 @@ void testSoftKnobBrowserRecall() {
     check(wait([&]{return host.browserCloses.load()>closesBefore;}) && host.closeWithStaleMainBindings.load()==0,
           "an unassigned first Soft Knob still delivers the complete bank before the browser closes");
     checkQLinkNames();
-    check(wait([&]{return host.header().first==plugin.presetHostSlot(airwave);}),
-          "the native preset name settles before the next picker opens");
+    checkRecallPublication(airwave,refreshesBeforeAirwave);
     stage(bassdrum,"BASSDRUMBB");
     const int rebuildsBeforeDoubleTap=host.rebuilds.load();
-    host.clearMainReadoutsOnHeader.store(compact);
     write(kBrowserLoads[0],1);
-    check(wait([&]{return plugin.currentProgram()==bassdrum && !plugin.getBool(kUIBrowserOpenIndex) &&
-                          host.rebuilds.load()==rebuildsBeforeDoubleTap+1 && host.header()==expected &&
-                          host.cachedSoftKnobsMatch(effect,plugin);}),
-          "double-tapping a row updates the native preset and restores the MAIN Q-Link readouts");
+    checkRecallPublication(bassdrum,rebuildsBeforeDoubleTap);
     turnBassdrumQLinks();
     check(host.closeWithStaleMainBindings.load()==0 && host.headerWithStaleMainBindings.load()==0,
-          "both picker confirm gestures deliver the MAIN Soft Knobs before closing and refreshing");
+          "both picker confirm gestures deliver the MAIN Soft Knobs before closing");
     std::cout<<"PASS: browser, native menu and chunk Soft Knob recall, first Q-Link move, stale echoes, and equal-value route change ("
              <<effect->numParams<<" host slots, readout "<<plugin.hostParameter(readoutIndex)<<")\n";
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
@@ -8770,7 +8809,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--matrix-destination-search-test"){testMatrixDestinationSearchDelivery();return 0;}
     if(argc==2 && std::string(argv[1])=="--matrix-row-clear-test"){testMatrixRowClear();return 0;}
     if(argc==2 && std::string(argv[1])=="--cold-oscillator-plots-test"){testColdOscillatorPlotEdits();return 0;}
-    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testColdSoftKnobPresetSteppers();testCompactHostParameters();testCompactPresetCategories();testSoftKnobBrowserRecall();testArpVelocityKnobEcho();testFilterEnvelopeAmountKnobs();testMatrixMenuRestore();testEngineProjectSettings();testMatrixDestinationSearchDelivery();testSoftKnobControllerProjectRecall();testSettingsView();testFilterResponseSlope();return 0;}
+    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testColdSoftKnobPresetSteppers();testCompactHostParameters();testCompactPresetCategories();testSoftKnobBrowserRecall();testArpVelocityKnobEcho();testFilterEnvelopeAmountKnobs();testModEnvelopeSlopeState();testMatrixMenuRestore();testEngineProjectSettings();testMatrixDestinationSearchDelivery();testSoftKnobControllerProjectRecall();testSettingsView();testFilterResponseSlope();return 0;}
     if(argc==2 && std::string(argv[1])=="--filter-envelope-amount-test"){testFilterEnvelopeAmountKnobs();return 0;}
     if(argc==2 && std::string(argv[1])=="--mod-envelope-slope-test"){testModEnvelopeSlopeState();return 0;}
     if(argc==2 && std::string(argv[1])=="--filter-response-slope-test"){testFilterResponseSlope();return 0;}

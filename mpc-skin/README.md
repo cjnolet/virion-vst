@@ -53,14 +53,10 @@ readonly y samples; its native hold/release region is outside the clip.
 Explicit size-one transparent handles avoid zero-means-AUTO layout. All time
 stages use native Fixed constants; the retained VST timing carrier is legacy
 state only. Waveform cells redraw one full shared interval across clipped stroke
-ends; filter and LFO cells share an endpoint handle and one pixel column. The existing four ADSR
-editors remain independent native controls. All four envelopes use slope-aware
-drawings on ENV; Amp and Filter also show read-only summaries on Main. Raw slope
-0–63 falls, 64 holds, and 65–127 rises. Hold uses native ADSR; the two moving
-sustain views use native Pitch's extra level before release. Exclusive handle
-gates select the view directly from the existing slope parameter; no audio
-processing or parameter IDs change. Normalized stage widths are schematic,
-not recovered TI2 timing.
+ends; filter and LFO cells share an endpoint handle and one pixel column. The four
+editable envelope plots and the two read-only MAIN summaries use one native ADSFR
+drawing per envelope. The fade stage reads the existing Sustain Slope parameter
+across its full range. Plot widths use the MPC's schematic scale.
 
 The display worker publishes changed source, filter and LFO scalar points
 automatically through bounded host callbacks, including while audio is idle.
