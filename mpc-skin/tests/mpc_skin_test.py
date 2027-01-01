@@ -1408,7 +1408,7 @@ class MpcSkinTests(unittest.TestCase):
                           if row['key']==f'Parameter {cursor}'],
                          [[str(rank) for rank in range(1,cursor_steps+1)]])
         confirm=f'Parameter {byid["browser.confirm"]}'
-        soft_bank=f'Parameter {byid["ui.qlink.8"]}'
+        soft_bank='PageIndex 1, 1'
         selection=f'Parameter {byid["visual.browserSelectionRow"]}'
         list_gates=[f'IndexedEnabling/0/2/{search}']
         self.assertEqual(self.params[byid['browser.count']]['max'],32767)
@@ -2708,14 +2708,14 @@ class MpcSkinTests(unittest.TestCase):
                          [('Double Click','Show Overlay','Data'),('Enter Pressed','Show Overlay','Data')])
         for tab in self.logical_pages:
             with self.subTest(tab=tab['tabName']):
-                artwork,header,*body=tab['componentDefinition']['componentsData']
+                artwork,*body=tab['componentDefinition']['componentsData']
                 self.assertEqual(artwork['componentData']['name'],'Tab artwork')
-                self.assertEqual(header['componentData']['type'],'NativeHeaderMaster')
+                header,=[node for node in body if node['componentData']['type']=='NativeHeaderMaster']
+                self.assertEqual(body.index(header),3 if tab['tabName']=='MAIN' else 0)
                 self.assertEqual(header['bounds']['bounds'],'868 4 192 64')
                 self.assertEqual(header['bounds']['acceptsHWFocus'],'Yes')
                 self.assertEqual(header['handle remapping']['map'],
                                  [{'key':'Data','value':f'Parameter {master_index}'}])
-                self.assertFalse(any(node['componentData']['type']=='NativeHeaderMaster' for node in body))
                 self.assertNotIn(master_index,self._native_screen_qlinks(tab).values())
 
         for kind,heading in (('settings','Patch Settings'),('settingsadvanced','Global Settings')):
@@ -3238,6 +3238,9 @@ class MpcSkinTests(unittest.TestCase):
         tab=self._page_tab(page)
         self.assertEqual((tab['fnKeyIndex'],tab['fnKeySubIndex']),(0,0))
         children=tab['componentDefinition']['componentsData']
+        self.assertEqual([node['componentData']['name'] for node in children
+                          if node['bounds']['acceptsHWFocus']=='Yes'][:3],
+                         ['Soft Knob 1','Soft Knob 2','Soft Knob 3'])
         self.assertEqual({n['componentData']['name'] for n in children
                           if n['componentData']['name'].endswith('wavetable surface')},
                          {f'Overview source {osc} wavetable surface' for osc in (1,2)})
@@ -4746,17 +4749,18 @@ class MpcSkinTests(unittest.TestCase):
                        ('BrowserCurrent','Enter Pressed','browser.confirm'),
                        ('PresetSelect','Mouse Down','browser.confirm'),
                        ('PresetSelect','Enter Pressed','browser.confirm')]
+        for control,direction in (('Previous preset','previous'),('Next preset','next')):
+            confirmations.extend((control,event,f'browser.{direction}') for event in ('Mouse Down','Enter Pressed'))
         for row in range(7):
             confirmations.extend(((f'BrowserRow{row}','Double Click',f'browser.load.{row}'),
                                   (f'BrowserRow{row}','Enter Pressed','browser.confirm')))
         compact_1by4=json.loads(ui.dump_json(four_knob_links(json.loads(json.dumps(new_links),object_pairs_hook=ui.Obj))))
         for links in (new_links,compact_1by4):
             main,=[row for row in links['Screen Mode Q-Links']['map'] if (row['Tab'],row['SubTab'])==(1,1)]
-            soft_bank=f"Parameter {main['Q-Links']['Q-Link 1']}"
             for component,event,command in confirmations:
                 actions=[(action['handler'],action['handleName'])
                          for action in projected_defs[component]['actions'] if action['onAction']==event]
-                self.assertEqual(actions,[('Q-Link',soft_bank),('Toggle Switch',physical[command])],
+                self.assertEqual(actions,[('Q-Link','PageIndex 1, 1'),('Toggle Switch',physical[command])],
                                  (component,event))
             for slot in range(1,4):
                 screen=main['Q-Links'][f'Q-Link {slot}']

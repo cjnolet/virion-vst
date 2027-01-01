@@ -6951,21 +6951,21 @@ void testColdSoftKnobPresetSteppers() {
         }
         if(!wait([&]{return plugin.currentProgram()==program &&
                             host.values[kBrowserCurrentIndex].load()==plugin.getNormalised(kBrowserCurrentIndex) &&
+                            host.rebuilds.load()>priorRefreshes &&
                             host.cachedSoftKnobsMatch(effect,plugin);})) {
             std::cerr<<"Preset step "<<delta<<": expected program "<<program<<", got "<<plugin.currentProgram()
                      <<'\n';
-            check(false,"one step loads the adjacent preset and delivers the local title and Soft Knob readouts");
+            check(false,"one step updates the MPC preset title and republishes the MAIN Soft Knobs");
         }
         const auto settled=std::chrono::steady_clock::now()+std::chrono::milliseconds(250);
         const auto tick=plugin.visualWorkerTick();
         check(wait([&]{return std::chrono::steady_clock::now()>=settled && plugin.visualWorkerTick()>=tick+8;}),
               "the visual worker settles after the preset step");
-        check(host.rebuilds.load()==priorRefreshes && host.headerWithStaleMainBindings.load()==0 &&
+        check(host.rebuilds.load()==priorRefreshes+1 && host.headerWithStaleMainBindings.load()==0 &&
               host.headerDuringRestore.load()==0 && host.audioCallbacks.load()==0 &&
               host.maxTickNotifications.load()<=int(Virion::visualHostUpdateBudget),
-              "a compact MAIN preset step never rebuilds the MPC page or exceeds the scalar notification budget");
-        host.queryHeader(effect);
-        check(host.header()==expected,"an explicit host query reads the newly committed preset");
+              "a preset step refreshes the native header once, after MAIN is ready, within the scalar budget");
+        check(host.header()==expected,"the host received the newly committed preset without a manual name query");
         char title[64]{};
         effect->dispatcher(effect,effGetProgramName,0,0,title,0);
         check(std::string_view(title)==expected.second,"the direct native name query reads the same preset");
@@ -6973,13 +6973,24 @@ void testColdSoftKnobPresetSteppers() {
         const auto separator=displayName.find(" / ");
         effect->dispatcher(effect,effGetParamDisplay,plugin.hostParameter(kBrowserCurrentIndex),0,title,0);
         check(separator!=std::string::npos && std::string_view(title)==displayName.substr(separator+3,31),
-              "Virion's MAIN title changes without a host rebuild");
+              "Virion's MAIN title agrees with the native preset after refresh");
         check(wait(cachedFilterModesMatch),"the two MAIN filter type labels receive the loaded preset's modes");
-        check(wait(cachedSlopesMatch),"the MAIN envelope plots receive both sustain slopes without a page rebuild");
+        check(wait(cachedSlopesMatch),"the MAIN envelope plots receive both sustain slopes after the preset change");
         checkMain();
     };
+    const auto otherPageLinkCallbacks=[&] {
+        unsigned callbacks=0;
+        for(const auto& binding:kSharedKnobs)
+            if(plugin.isNativePageQLink(binding.knob) && binding.knob!=kTIMainFilter2QLinkIndex)
+                callbacks+=host.parameterCallbacks[size_t(binding.knob)].load();
+        return callbacks;
+    };
     // Send the first tap before processing audio or switching tabs.
-    step(kBrowserNextIndex,1);step(kBrowserNextIndex,1);
+    step(kBrowserNextIndex,1);
+    const auto callbacksBeforeSecondNext=otherPageLinkCallbacks();
+    step(kBrowserNextIndex,1);
+    check(otherPageLinkCallbacks()==callbacksBeforeSecondNext,
+          "stepping on MAIN leaves other tabs' Q-Link notifications alone");
     step(kBrowserPreviousIndex,-1);step(kBrowserPreviousIndex,-1);
     editFilterModes();
     for(const int slope:slopes) {
@@ -7049,12 +7060,19 @@ void testColdSoftKnobPresetSteppers() {
     step(kBrowserNextIndex,1,true);
 
     const int confirmed=stageRow();
+    const auto callbacksBeforePickerConfirm=otherPageLinkCallbacks();
     write(kBrowserConfirmIndex,1);
-    check(wait([&]{return plugin.currentProgram()==confirmed && host.rebuilds.load()==refreshes+1 &&
+    check(wait([&]{return plugin.currentProgram()==confirmed && host.rebuilds.load()==refreshes+2 &&
                          host.cachedSoftKnobsMatch(effect,plugin);}),
-          "a later explicit list confirmation still refreshes the native preset header");
+          "list confirmation follows the same refresh and Soft Knob publication as Previous and Next");
+    check(host.header()==std::make_pair(plugin.presetHostSlot(confirmed),
+                                       plugin.presetName(confirmed).substr(0,kVstMaxProgNameLen)),
+          "the host title also follows the confirmed list selection");
+    check(otherPageLinkCallbacks()==callbacksBeforePickerConfirm,
+          "confirming a preset on MAIN leaves other tabs' Q-Link notifications alone");
+    checkMain();
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
-    std::cout<<"PASS: cold MAIN preset steppers update the title and Soft Knobs without rebuilding the MPC page\n";
+    std::cout<<"PASS: MAIN step and list loads refresh the native title and preserve all three Soft Knob assignments\n";
 }
 
 void testSoftKnobBrowserRecall() {
@@ -7115,6 +7133,27 @@ void testSoftKnobBrowserRecall() {
     const int delay=indexOf(plugin,"effects.delayMix"),resonance=indexOf(plugin,"resonanceQ");
     const int squashy=findProgram("Squashy"),bassdrum=findProgram("BassdrumBB");
     check(squashy>=0 && bassdrum>=0 && squashy!=bassdrum,"both factory presets offer different Soft Knob 2 routes");
+    const auto turnBassdrumQLinks=[&] {
+        checkQLinkNames();
+        check(plugin.getInt(kUIPageIndex)==0 && !plugin.getBool(kUIBrowserOpenIndex),
+              "all three Q-Links are tested on MAIN immediately after leaving the selector");
+        const std::array destinations{indexOf(plugin,"filter1EnvelopeOctaves"),resonance,
+                                      indexOf(plugin,"effects.drive")};
+        for(int dial=0;dial<count;++dial) {
+            std::array<float,count> values{};
+            for(int other=0;other<count;++other)
+                values[size_t(other)]=plugin.getNormalised(destinations[size_t(other)]);
+            const auto& target=plugin.param(destinations[size_t(dial)]);
+            const float requested=values[size_t(dial)]==.25f?.75f:.25f;
+            const float expected=target.toNormalised(target.toPlain(requested));
+            check(expected!=values[size_t(dial)],"the first turn changes the test destination");
+            values[size_t(dial)]=expected;
+            effect->setParameter(effect,plugin.hostParameter(knob(dial)),requested);
+            for(int other=0;other<count;++other)
+                check(std::abs(plugin.getNormalised(destinations[size_t(other)])-values[size_t(other)])<1.e-6f,
+                      "each MAIN Q-Link edits only its assigned Soft Knob destination after picker confirmation");
+        }
+    };
     effect->dispatcher(effect,effSetProgram,0,plugin.presetHostSlot(squashy),nullptr,0);
     check(wait([&]{return plugin.currentProgram()==squashy && softCaption()=="Simple Delay" &&
                          host.parameterCallbacks[size_t(readoutIndex)].load()>0 &&
@@ -7194,9 +7233,9 @@ void testSoftKnobBrowserRecall() {
     host.checkMainBindingsOnHeader.store(false);
     const auto publicationTick=plugin.visualWorkerTick();
     check(wait([&]{return plugin.visualWorkerTick()>publicationTick;}),"the dial publication completes");
-    turn(.25f);
+    turnBassdrumQLinks();
     check(plugin.getNormalised(resonance)==.25f && plugin.getNormalised(delay)==recalledDelay,
-          "after publication, a real turn can reach the former dial value on the new destination");
+          "after publication, Q-Link 2 accepts the former dial value on its new destination");
 
     plugin.setNormalised(resonance,squashyDelay);
     check(wait([&]{return plugin.getNormalised(resonance)==squashyDelay &&
@@ -7297,6 +7336,19 @@ void testSoftKnobBrowserRecall() {
     check(wait([&]{return host.browserCloses.load()>closesBefore;}) && host.closeWithStaleMainBindings.load()==0,
           "an unassigned first Soft Knob still delivers the complete bank before the browser closes");
     checkQLinkNames();
+    check(wait([&]{return host.header().first==plugin.presetHostSlot(airwave);}),
+          "the native preset name settles before the next picker opens");
+    stage(bassdrum,"BASSDRUMBB");
+    const int rebuildsBeforeDoubleTap=host.rebuilds.load();
+    host.clearMainReadoutsOnHeader.store(compact);
+    write(kBrowserLoads[0],1);
+    check(wait([&]{return plugin.currentProgram()==bassdrum && !plugin.getBool(kUIBrowserOpenIndex) &&
+                          host.rebuilds.load()==rebuildsBeforeDoubleTap+1 && host.header()==expected &&
+                          host.cachedSoftKnobsMatch(effect,plugin);}),
+          "double-tapping a row updates the native preset and restores the MAIN Q-Link readouts");
+    turnBassdrumQLinks();
+    check(host.closeWithStaleMainBindings.load()==0 && host.headerWithStaleMainBindings.load()==0,
+          "both picker confirm gestures deliver the MAIN Soft Knobs before closing and refreshing");
     std::cout<<"PASS: browser, native menu and chunk Soft Knob recall, first Q-Link move, stale echoes, and equal-value route change ("
              <<effect->numParams<<" host slots, readout "<<plugin.hostParameter(readoutIndex)<<")\n";
     effect->dispatcher(effect,effClose,0,0,nullptr,0);

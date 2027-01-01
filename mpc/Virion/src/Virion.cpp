@@ -48,7 +48,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=145;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=146;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -2657,7 +2657,7 @@ private:
         pendingPresetHeader_.store(0,std::memory_order_release);
         visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
     }
-    void endChoiceRestore() {
+    void endChoiceRestore(bool publishOtherPageLinks=true) {
         uiBindingGeneration_.fetch_add(1,std::memory_order_acq_rel);
         for(auto& command:pendingChoiceCommands_)command.store(0,std::memory_order_release);
         pendingChoiceCommandsAny_.store(false,std::memory_order_release);
@@ -2672,7 +2672,7 @@ private:
                 restoreTIFM();
             }
             refreshTIMatrixOptionRows();
-            syncSharedKnobs(!nativeTabs_);
+            syncSharedKnobs(!nativeTabs_,publishOtherPageLinks);
             for(size_t filter=0;filter<kFilterEnvelopeAmountBindings.size();++filter)
                 syncFilterEnvelopeAmount(filter);
         }
@@ -2680,16 +2680,11 @@ private:
     bool usesCompactBuiltInPrograms() const noexcept {
         return nativeTabs_ && !projectedHostParameters_.empty() && !factoryPresetFiles_;
     }
-    // Keep the MAIN stepper origin in the same atomic request as the program.
-    // A row confirmation or state restore can replace a queued request.
-    static constexpr int browserStepperOffset=int(VirionPresetLibrary::maxPresets);
-    bool applyFactoryProgram(int request,bool fromAudio) {
-        const bool compactStepper=fromAudio && request>=browserStepperOffset;
-        const int program=compactStepper?request-browserStepperOffset:request;
+    bool applyFactoryProgram(int program,bool fromAudio) {
         if(program<0 || program>=int(compactPrograms_.size()))return false;
         if(fromAudio) {
             if(choiceRestoreInProgress() || choiceCommandGate_.test_and_set(std::memory_order_acquire))return false;
-            if(choiceRestoreInProgress() || pendingBrowserRequest_.load(std::memory_order_acquire)!=request) {
+            if(choiceRestoreInProgress() || pendingBrowserRequest_.load(std::memory_order_acquire)!=program) {
                 choiceCommandGate_.clear(std::memory_order_release);
                 return false;
             }
@@ -2738,13 +2733,15 @@ private:
         tiMatrixReadbacksDirty_.store(false,std::memory_order_release);
         refreshTIMatrix();
         const auto revision=presetVisualRevision_.fetch_add(1,std::memory_order_acq_rel)+1;
-        // VST2 exposes the committed program immediately. A compact MAIN
-        // step already selected the Soft Knob bank. Rebuilding the MPC page
-        // here would discard that selection.
-        if(fromAudio && nativeTabs_ && programChanged && !compactStepper)
+        // The host must requery the name whether the UI used an arrow or the
+        // preset list. Host-initiated loads already own the native selection.
+        if(fromAudio && nativeTabs_ && programChanged)
             pendingPresetHeader_.store(revision,std::memory_order_release);
         loadingBrowser_.store(loading,std::memory_order_release);
-        endChoiceRestore();return true;
+        // An in-skin preset recall starts on MAIN. Keep the other editors'
+        // mirrors current for host reads without advertising their banks
+        // during the native preset-name refresh.
+        endChoiceRestore(!(fromAudio && usesCompactBuiltInPrograms()));return true;
     }
     inline static constexpr auto kMatrixQLinkForTarget=[] {
         std::array<int,kParamCount> result{};
@@ -3349,10 +3346,14 @@ private:
             if(isNativePageQLink(binding.knob))queueHostUpdate(binding.knob);
         }
     }
-    void syncSharedKnobs(bool notify) {
+    void syncSharedKnobs(bool notify,bool publishOtherPageLinks=true) {
         const auto generation=uiBindingGeneration_.load(std::memory_order_acquire);
-        for(size_t slot=0;slot<kSharedKnobs.size();++slot)
-            syncSharedKnob(slot,generation,notify || isNativePageQLink(kSharedKnobs[slot].knob));
+        for(size_t slot=0;slot<kSharedKnobs.size();++slot) {
+            const int knob=kSharedKnobs[slot].knob;
+            const bool publishPageLink=isNativePageQLink(knob) &&
+                (publishOtherPageLinks || knob==kTIMainFilter2QLinkIndex);
+            syncSharedKnob(slot,generation,notify || publishPageLink);
+        }
     }
     void armSharedKnob(int slot,int index,float delivered,int sentMode) {
         if(slot<0)return;
@@ -4982,12 +4983,8 @@ private:
                 const int delta=pendingBrowserSteps_.exchange(0,std::memory_order_acq_rel);
                 const int current=currentProgram();
                 const int program=presetSearch_.step(current,delta);
-                if(program>=0 && program!=current) {
-                    const bool compact=usesCompactBuiltInPrograms();
-                    const int request=compact?program+browserStepperOffset:program;
-                    if(pendingBrowserRequest_.compare_exchange_strong(idle,request,std::memory_order_acq_rel) && compact)
-                        pendingPresetHeader_.store(0,std::memory_order_release);
-                }
+                if(program>=0 && program!=current)
+                    pendingBrowserRequest_.compare_exchange_strong(idle,program,std::memory_order_acq_rel);
             }
             choiceCommandGate_.clear(std::memory_order_release);
         }
@@ -5654,7 +5651,8 @@ private:
                !pendingHostUpdates_[kUIBrowserOpenIndex].load(std::memory_order_acquire) &&
                !pendingHostUpdates_[kBrowserCategoriesOpenIndex].load(std::memory_order_acquire) &&
                mainSoftKnobsDelivered() && !choiceRestoreInProgress() &&
-               !(usesCompactBuiltInPrograms() && pendingBrowserSteps_.load(std::memory_order_acquire)) &&
+               !pendingBrowserSteps_.load(std::memory_order_acquire) &&
+               pendingBrowserRequest_.load(std::memory_order_acquire)<0 &&
                pendingPresetHeader_.compare_exchange_strong(presetHeader,0,std::memory_order_acq_rel)) {
                 requestDisplayUpdate();
                 // A page rebuild can recreate these cached readouts. Publish

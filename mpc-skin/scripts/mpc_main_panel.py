@@ -277,6 +277,12 @@ def build(c, *, native_tabs):
         if node not in soft_dials:
             for overlay in overlays:
                 mpc_extra_panels.when(node,f'IndexedEnabling/0/2/Parameter {b[overlay]}',ui)
+    if native_tabs:
+        # Start MAIN's hardware focus order with its fixed Q-Link controls,
+        # including when the host recreates the page after a preset refresh.
+        for dial in soft_dials:
+            c.children.remove(dial)
+        c.children[:0] = soft_dials
     mpc_extra_panels.browser(c)
 
 

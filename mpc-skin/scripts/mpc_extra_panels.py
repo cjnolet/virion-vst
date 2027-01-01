@@ -376,7 +376,7 @@ def browser(c):
     keyboard_gate='IndexedEnabling/1/2/'+search_open
 
     def bank_and_toggle(event,handle):
-        actions=[ui.action(event,'Q-Link',f"Parameter {b['ui.qlink.8']}")] if c.page.get('main_overview') else []
+        actions=[ui.action(event,'Q-Link','PageIndex 1, 1')] if c.page.get('main_overview') else []
         return [*actions,ui.action(event,'Toggle Switch',handle)]
 
     def entry(index,key,kids,bounds,actions,*,background='00000000',background_image=''):
