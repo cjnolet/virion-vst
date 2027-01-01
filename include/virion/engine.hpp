@@ -57,6 +57,7 @@
 #include "ti2_canonical_global_frame.hpp"
 #include "ti2_canonical_program_messages.hpp"
 #include "ti2_canonical_midi_router.hpp"
+#include "ti2_canonical_note_queue.hpp"
 #include "ti2_canonical_wait_epoch.hpp"
 #include "ti2_canonical_esai_irq.hpp"
 #include "ti2_canonical_audio_peripherals.hpp"
@@ -1611,7 +1612,7 @@ public:
         return ti2::canonical_program_messages::process(entry,context,read,program,
             writes,calls,result,actualEntryStack,actualLoopAddress,maximumVisits);
     }
-    // Native part-note routing uses the actual incoming registers, canonical
+    // Native program/part-note routing uses actual incoming registers, canonical
     // RAM, transmit-control word and caller context. Other indirect handlers
     // remain explicit native policies in the same transaction. This callable
     // endpoint does not create a serial/IRQ epoch or activate ordinary playback.
@@ -1624,6 +1625,21 @@ public:
             unsigned maximumVisits=4096,unsigned maximumNoteVisits=4096)const noexcept {
         return ti2::midi_router::process(entry,context,read,writes,calls,
             maximumVisits,actualEntryStack,actualLoopAddress,maximumNoteVisits);
+    }
+    // Actual retained queue parent and packet consumers. This endpoint uses
+    // supplied canonical state and actual caller frames; continuous global
+    // scheduling and serial/DMA/IRQ instruction epochs remain separate owners.
+    template<class Read,class Calls>
+    ti2::canonical_note_queue::Status processTI2CanonicalNoteQueue(
+            ti2::canonical_note_queue::Entry entry,ti2::canonical_note_queue::State& context,
+            const Read& read,ti2::canonical_note_queue::Journal& writes,Calls& calls,
+            ti2::canonical_note_queue::Result& result,
+            const ti2::canonical_registers::ReturnStack* actualEntryStack=nullptr,
+            std::optional<unsigned> actualLoopAddress=std::nullopt,
+            unsigned maximumVisits=4096,unsigned maximumDescriptors=4096,
+            unsigned maximumNoteVisits=4096)const noexcept {
+        return ti2::canonical_note_queue::process(entry,context,read,writes,calls,
+            result,maximumVisits,actualEntryStack,actualLoopAddress,maximumDescriptors,maximumNoteVisits);
     }
     // Prepare the actual global services through PC5633F. The caller owns
     // retained memory, downstream policies and the subsequent serial epoch.

@@ -12,7 +12,7 @@ public:
     static constexpr size_t maxQuery=VirionSoftDestinationPicker::maxQuery;
     static constexpr size_t maxOptions=128;
 
-    void open(const std::vector<std::string>& labels,int selected) {
+    void open(const std::vector<std::string>& labels,int selected,int cursorRow=0) {
         length_=0;
         for(size_t option=0;option<labels.size();++option)order_[option]=int(option);
         std::sort(order_.begin(),order_.begin()+labels.size(),[&](int left,int right) {
@@ -25,6 +25,8 @@ public:
         const auto end=matches_.begin()+count_;
         const auto match=std::find(matches_.begin(),end,selected);
         move(match==end?0:int(match-matches_.begin()));
+        if(cursorRow>=1 && cursorRow<=visibleRows)
+            top_=std::clamp(cursor_-cursorRow+1,0,lastTop());
     }
 
     std::string_view query()const noexcept {return {query_.data(),length_};}

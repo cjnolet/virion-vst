@@ -502,10 +502,20 @@ void testMatrixMenuRestore() {
     const int nativeAmount=indexOf(plugin,"matrix0.target0.amount");
     plugin.set(kMatrixModeIndex,float(virion::MatrixMode::native));
     plugin.set(kTIRawMatrixEnabledIndex,0); // The other TI synth modules keep their own provenance.
+    // Raw input can precede its deferred UI mirror. Editing the other field
+    // must preserve that input rather than replaying the stale mirror.
+    plugin.set(raw.amounts.front(),17);
+    write(kTIMatrixSlots.front().destinations.front().input,1);
+    check(plugin.getInt(raw.destinations.front())==1 && plugin.getInt(raw.amounts.front())==17,
+          "a destination edit preserves the current raw amount before UI readback");
+    write(kTIMatrixSlots.front().destinations.front().input,0);
     plugin.set(raw.source,7);
     plugin.set(raw.destinations.front(),1);
     plugin.set(nativeAmount,-.75f);
     write(kTIMatrixSlots.front().amounts.front(),-24);
+    check(plugin.getInt(raw.source)==7 && plugin.getInt(raw.destinations.front())==1 &&
+          plugin.getInt(raw.amounts.front())==-24,
+          "an amount edit preserves the current raw source and destination before UI readback");
     process();
     check(plugin.getInt(raw.amounts.front())==-24,"the TI amount is editable on a patch saved in Native mode");
 
@@ -538,12 +548,46 @@ void testMatrixMenuRestore() {
               "the restored destination is highlighted in the visible list");
     } else check(plugin.getInt(last.page)==cursor/kChoicePanelPageSize,"the restored matrix page matches its highlight");
     check(virion::samePatch(before,plugin.audiblePatch()),"restoring a browsed menu never applies its pending value");
+    if(compact) {
+        // The selected ordinal alone does not determine the scrolled viewport.
+        // Keep the highlight on each visible row while recalling the same menu.
+        check(last.count>40,"destination recall covers a scrollable menu");
+        for(int row=1;row<=VirionMatrixChoiceSearch::visibleRows;++row) {
+            write(kSharedChoiceCursor,40);
+            write(kSoftDestinationPickerScroll,1.f-float(41-row)/float(last.count-VirionMatrixChoiceSearch::visibleRows));
+            check(plugin.getInt(kSharedChoicePage)==row,"recall fixture positions the highlighted row explicitly");
+            std::vector<std::pair<int,float>> viewport;
+            for(const int index:{kSharedChoiceOpen,kSharedChoiceTitle,kSharedChoicePage,kSharedChoiceCount,
+                                 kSharedChoiceCursor,kSoftDestinationPickerScroll,last.cursor})
+                viewport.emplace_back(index,plugin.getNormalised(index));
+            for(const int index:kSharedChoiceRows)viewport.emplace_back(index,plugin.getNormalised(index));
+            const auto snapshot=plugin.internalSaveState();
+            write(last.open,0);
+            check(plugin.internalLoadState(snapshot.data(),snapshot.size()),"scrolled matrix menu reloads its project state");
+            process();
+            for(const auto& value:viewport)
+                check(plugin.getNormalised(value.first)==value.second,
+                      "matrix recall preserves the viewport, highlight, row identities and scrollbar exactly");
+            check(virion::samePatch(before,plugin.audiblePatch()),"viewport recall keeps its pending selection inaudible");
+        }
+    }
     write(first.open,0);write(last.open,0);
     check(!plugin.getBool(kTIRawMatrixEnabledIndex) && plugin.getInt(raw.amounts.front())==-24 &&
           std::abs(plugin.get(nativeAmount)+.75f)<1e-4f,
           "chunk recall keeps raw TI routing and the original synth provenance");
     if(plugin.getInt(kResourceStatusIndex)==0) {
         const auto& patch=plugin.audiblePatch();
+        if(!virion::usesTIMatrix(patch) || patch.tiModulation.slots.front().amounts.front()!=-24 ||
+           patch.modulationMatrix.front().targets.front().amount!=0)
+            std::cerr<<"matrix recall witness: mode="<<int(patch.matrixMode)
+                     <<" enabled="<<patch.tiModulation.enabled
+                     <<" source="<<int(patch.tiModulation.slots.front().source)
+                     <<" destination="<<int(patch.tiModulation.slots.front().destinations.front())
+                     <<" TI amount="<<int(patch.tiModulation.slots.front().amounts.front())
+                     <<" native amount="<<patch.modulationMatrix.front().targets.front().amount
+                     <<" rate="<<plugin.audibleSampleRate()
+                     <<" UI source="<<plugin.getInt(raw.source)
+                     <<" UI destination="<<plugin.getInt(raw.destinations.front())<<'\n';
         check(virion::usesTIMatrix(patch) && patch.tiModulation.slots.front().amounts.front()==-24 &&
               patch.modulationMatrix.front().targets.front().amount==0,
               "the render engine applies the TI slot exclusively even when an old chunk selected Native");
@@ -9507,6 +9551,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--held-wavetable-position-test"){testHeldWavetablePosition(true);return 0;}
     if(argc==2 && (std::string(argv[1])=="--runtime-graph-test" || std::string(argv[1])=="--native-graph-test")){testNativeGraphScalars();testGraphInputDirtyGating();testCachedHostRefresh();return 0;}
     if(argc==2 && std::string(argv[1])=="--choice-restore-test"){testChoiceRestoreDuringAudio();testMatrixMenuRestore();return 0;}
+    if(argc==2 && std::string(argv[1])=="--matrix-menu-restore-test"){testMatrixMenuRestore();return 0;}
     if(argc==2 && std::string(argv[1])=="--matrix-menu-restore-test"){testMatrixMenuRestore();return 0;}
     if(argc==2 && std::string(argv[1])=="--choice-wheel-test"){testChoiceWheel();return 0;}
     if(argc==2 && std::string(argv[1])=="--page-proxy-test"){testLazyGraphPages();testPageQLinkProxies();return 0;}
