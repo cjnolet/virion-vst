@@ -341,3 +341,12 @@ actual family/interval resources and duplicate/release histories. The cold
 catalog's duplicate53319 body is removed in favor of this owner; actual program
 message dispatch into it is independently qualified. Full physical note/voice
 activation and the remaining ordinary source/effect replacements remain open.
+
+
+The [native note-release and MIDI-echo owners](ti2-native-note-release-midi-echo.md)
+now replace the arpeggiator's external53569 release and523EB/523ED echo calls,
+and the cold-default catalog's unsupported controller-feedback branch. They
+preserve actual pool/key ownership, deferred queue selection/backpressure,
+transmit queue words and peripheral state. Incoming note dispatch, physical
+onset/legato, ordinary continuous scheduling and remaining normal source/FX
+substitutes are still open; complete fallback removal remains unfulfilled.

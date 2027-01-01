@@ -4,6 +4,7 @@
 #include "ti2_canonical_control_ingress.hpp"
 #include "ti2_canonical_input_mixer.hpp"
 #include "ti2_canonical_key_scale.hpp"
+#include "ti2_canonical_midi_echo.hpp"
 
 namespace virion::ti2::canonical_boot_defaults {
 using Word=wave_cache::Word;using I=std::int64_t;using Space=wave_cache::Space;
@@ -175,8 +176,9 @@ template<class Read,class Writes>struct Machine {
    const auto applied=canonical_key_scale::process(canonical_key_scale::Entry::control53319,r,read,writes);using S=canonical_key_scale::Status;
    if(applied!=S::applied)issue=applied==S::missingWord?Status::missingWord:applied==S::capacity?Status::capacity:applied==S::unsupportedAddressing?Status::unsupportedAddressing:applied==S::invalidAddress?Status::invalidAddress:applied==S::budgetExceeded?Status::budgetExceeded:Status::invalidInput;return true;
   }
-  case 0x523f0:case 0x523f4:
-   r.y1=get(Space::x,entry==0x523f0?0x48137:0x48139);r.a=I(get(Space::y,0x481a8))*unit;if(!r.a)return true;r.b=I(-0x500000)*unit;r.y0=get(Space::y,0x482ea);issue=Status::unsupportedCallback;return true;
+  case 0x523f0:case 0x523f4:{
+   const auto applied=canonical_midi_echo::process(canonical_midi_echo::Entry(entry),r,read,writes);if(applied!=canonical_clock::Status::applied)issue=convert(applied);return true;
+  }
   case 0x4fb97:
    if(clock(0x1b4))put(Space::y,0x46a75,wave_cache::transfer(r.a));return true;
   case 0x4f33a:

@@ -3,12 +3,14 @@
 #include <virion/ti2_canonical_remaining_controls.hpp>
 #include <virion/ti2_canonical_frame_service.hpp>
 #include <virion/ti2_canonical_voice_initialization.hpp>
+#include <virion/ti2_canonical_note_release.hpp>
+#include <virion/ti2_canonical_midi_echo.hpp>
 #include <utility>
 namespace virion::ti2::canonical_arpeggiator {
 using Registers=canonical_registers::State;using Word=wave_cache::Word;using I=wave_cache::I;using Space=wave_cache::Space;using Journal=program_context::Journal;
 enum class Status {applied,invalidInput,missingWord,invalidAddress,unsupportedAddressing,capacity,unsupportedCall,budgetExceeded};
 enum class Entry:unsigned {service5148C=0x5148c,pulse514FD=0x514fd,noteWords51569=0x51569,retrigger51585=0x51585,align51597=0x51597,on5159F=0x5159f,on515A3=0x515a3,off515BF=0x515bf,played515CB=0x515cb,random515E6=0x515e6,chord51600=0x51600,direction51601=0x51601,up51607=0x51607,up51608=0x51608,findUp51610=0x51610,down51622=0x51622,findDown5162A=0x5162a,wrapUp5163B=0x5163b,wrapDown5166F=0x5166f,compact517DD=0x517dd,compile5186A=0x5186a,user5191F=0x5191f,programs560A6=0x560a6};
-struct Result {unsigned pulses=0,noteOns=0,noteOffs=0,callbacks=0,programs=0;};
+struct Result {unsigned pulses=0,noteOns=0,noteOffs=0,callbacks=0,programs=0,echoes=0;canonical_note_release::Result released{};};
 namespace detail {
 template<class Read,class Writes,class Calls>struct Machine {
  Registers&r;canonical_clock::detail::IO<Read,Writes>io;Calls&calls;unsigned remaining;Result result{};Status issue=Status::applied;
@@ -53,13 +55,19 @@ template<class Read,class Writes,class Calls>struct Machine {
   r.r[2]=bits(px(0x97));if(!primitive(0x1df))return false;r.x1=py(0x96);r.x0=0xc0000;r.a=wrap(2*I(r.x1)*r.x0);r.y1=get(Space::x,r.r[2]);r.a=right<1>(r.a);r.y0=get(Space::y,at(2,int(r.n[2])));r.a=I(low(r.a))*q;r.a=wrap(r.a+I(r.y1)*q);r.x0=0x10000;r.y1=transfer(r.a);r.b=I(get(Space::x,0x46eb0))*q;
   const bool less=r.b<I(r.x0)*q;r.x1=r.y0;if(less)r.b=0;r.y0=transfer(r.b);if(less||!good())return good();r.b=wrap(r.b+I(r.x1)*q);r.x0=0x10000;r.b=wrap(r.b-I(0x640000)*q);if(r.b<=0)r.b=I(r.x0)*q;r.y0=transfer(r.b);return good();
  }
+ bool echo(bool onset)noexcept {
+  if(!spend())return false;const auto status=canonical_midi_echo::process(onset?canonical_midi_echo::Entry::on523EB:canonical_midi_echo::Entry::off523ED,r,io.original,io.writes);if(status!=canonical_clock::Status::applied)io.status=status;else ++result.echoes;return good();
+ }
  bool on(bool conditional)noexcept {
   if(conditional){r.x0=px(0x9f);if(bits(r.x0)&4u)return good();}
-  r.a=I(r.y0)*q;if(!r.a||!good())return good();r.x0=get(Space::x,0x46eb0);sy(0x9a,r.x0);r.a=I(px(0x95))*q;if(r.a==I(0x51607)*q)return good();r.a=I(get(Space::x,0x48113))*q;if(r.a&&!external(0x523eb))return false;
+  r.a=I(r.y0)*q;if(!r.a||!good())return good();r.x0=get(Space::x,0x46eb0);sy(0x9a,r.x0);r.a=I(px(0x95))*q;if(r.a==I(0x51607)*q)return good();r.a=I(get(Space::x,0x48113))*q;if(r.a&&!echo(true))return false;
   r.a=I(py(0x118))*q;r.x0=0x50000;++result.noteOns;return external(!r.a||r.a==I(r.x0)*q?0x53379:0x5348d);
  }
  bool off()noexcept {
-  r.a=I(px(0x95))*q;if(r.a==I(0x51607)*q||!good())return good();r.a=I(get(Space::x,0x48113))*q;if(r.a&&!external(0x523ed))return false;++result.noteOffs;return external(0x53569);
+  r.a=I(px(0x95))*q;if(r.a==I(0x51607)*q||!good())return good();r.a=I(get(Space::x,0x48113))*q;if(r.a&&!echo(false))return false;++result.noteOffs;
+  if(!spend())return false;canonical_note_release::Result released;const auto status=canonical_note_release::process(canonical_note_release::Entry::queued53569,r,io.original,io.writes,released);using S=canonical_note_release::Status;
+  if(status!=S::applied){issue=status==S::missingWord?Status::missingWord:status==S::capacity?Status::capacity:status==S::unsupportedAddressing?Status::unsupportedAddressing:status==S::invalidAddress?Status::invalidAddress:status==S::budgetExceeded?Status::budgetExceeded:Status::invalidInput;return false;}
+  result.released.releases+=released.releases;result.released.transients+=released.transients;result.released.queued=result.released.queued||released.queued;result.released.physical=result.released.physical||released.physical;return good();
  }
  bool compact()noexcept {
   for(;;){if(!spend())return false;r.b=I(get(Space::x,0x46eae))*q;r.a=I(py(0x97))*q-q;r.r[2]=bits(transfer(r.b));if(r.b>r.a)return good();r.y0=transfer(r.a);if(!primitive(0x1df))return false;r.n[5]=r.n[2];bool removed=false;
