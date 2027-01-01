@@ -493,7 +493,7 @@ def build(sdk, *, native_tabs=False):
         if not exists:
             defined.add(key)
             title=caption or theme.title(p)
-            bipolar=p['min']<0 or p.get('nativePitchAxis') in (0,1,3,5,7) or p['id']=='filterBalance' or p['id'] in BIPOLAR_ENVELOPE_SLOPES or p['id'] in mpc_pitch_bend_settings.RANGES or (
+            bipolar=p['min']<0 or p.get('nativePitchAxis') in (0,1,3,5,7) or p.get('nativeDistortionAxis')==4 or p['id']=='filterBalance' or p['id'] in BIPOLAR_ENVELOPE_SLOPES or p['id'] in mpc_pitch_bend_settings.RANGES or (
                 style in ('sourceRow','mixer','mixerMain') and p['id'] in ('oscillatorMix','tiModulation.noiseColor','tiModulation.unisonLfoPhase'))
             has_options=(p['kind']=='choice' or p.get('menuChoices')) and p['id']!='tiModulation.portamento'
             opens_menu=has_options and style!='envmini' and p['id'] not in (
@@ -1424,7 +1424,7 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
                     face=mpc_extra_panels.FX_SWITCH_ON if p['default'] else mpc_extra_panels.FX_SWITCH_OFF
                     paste(im,face,x+(w-100)//2,y+26)
                 else:
-                    bipolar=p['min']<0 or p.get('nativePitchAxis') in (0,1,3,5,7) or p['id'] in ('oscillatorMix','tiModulation.noiseColor','tiModulation.unisonLfoPhase')
+                    bipolar=p['min']<0 or p.get('nativePitchAxis') in (0,1,3,5,7) or p.get('nativeDistortionAxis')==4 or p['id'] in ('oscillatorMix','tiModulation.noiseColor','tiModulation.unisonLfoPhase')
                     paste(im,f'knob-{diameter}-{"bi" if bipolar else "uni"}.png',
                           x+(w-diameter)//2,y+dial_y,norm(p))
                     size=min(readable_size(mpc_source_panels.OSC_VALUE_SIZE),value_height-4)
@@ -1522,7 +1522,7 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
             elif style in ('mixer','mixerMain'):
                 caption=slot['caption'];caption_size=18 if style=='mixerMain' else 16
                 d.text((x+w/2,y+13),caption,font=font_at_size(label_size(caption_size,w,26,caption)),fill=WHITE,anchor='mm')
-                bipolar=p['min']<0 or p.get('nativePitchAxis') in (0,1,3,5,7) or p['id']=='oscillatorMix' or p['id'] in mpc_pitch_bend_settings.RANGES
+                bipolar=p['min']<0 or p.get('nativePitchAxis') in (0,1,3,5,7) or p.get('nativeDistortionAxis')==4 or p['id']=='oscillatorMix' or p['id'] in mpc_pitch_bend_settings.RANGES
                 paste(im,f'knob-80-{"bi" if bipolar else "uni"}.png',x+(w-80)//2,y+26,norm(p))
                 d.text((x+w/2,y+slot['h']-11),value(p),font=font(20 if style=='mixerMain' else 18),fill=WHITE,anchor='mm')
             elif style=='settingsWorkers':

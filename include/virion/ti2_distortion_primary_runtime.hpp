@@ -1,4 +1,5 @@
 #pragma once
+#include "ti2_distortion_parameters.hpp"
 #include "ti2_distortion_primary_resource.hpp"
 #include "ti2_distortion_legacy_part.hpp"
 #include "ti2_analog_boost_runtime.hpp"
@@ -29,7 +30,7 @@ public:
     // sentinel. No wet history can become audible before a table rebind/reset.
     // Eliminate that unobservable branch, never substitute a different shaper.
     bool canRunDryWithoutCurves(const EffectsSettings& settings)const noexcept {
-        return selected(settings)&&sanitized(settings).distortionMix==0.&&mixOffset_<=0.&&(!started_||eliminated_);
+        return selected(settings)&&distortion_parameters::coordinate(sanitized(settings),distortion_parameters::Axis::mix)==0.&&mixOffset_<=0.&&(!started_||eliminated_);
     }
     static bool hasMixReceiver(const Patch& patch)noexcept {
         if(patch.tiModulation.enabled)for(unsigned lane=0;lane<2;++lane)
@@ -39,7 +40,7 @@ public:
         return false;
     }
     bool supports(const EffectsSettings& settings,bool research)const noexcept {
-        return !selected(settings)||usableTables(settings,research)||canRunDryWithoutCurves(settings);
+        return distortion_parameters::coordinatesSupported(settings)&&(!selected(settings)||usableTables(settings,research)||canRunDryWithoutCurves(settings));
     }
     bool eliminatedWetBranch()const noexcept{return eliminated_;}
     void setBase(const EffectsSettings& settings,bool research)noexcept {
@@ -57,11 +58,11 @@ public:
             return Word(std::clamp(std::llround(raw*65536.+8388608.*offset),0LL,0x7fffffLL));
         };
         const auto fx=sanitized(desired_);GraphVisit visit;
-        visit.commonDrive=coordinate((fx.drive-1.)*(127./19.),driveOffset_);
-        const auto mix=coordinate(fx.distortionMix*127.,mixOffset_);
+        visit.commonDrive=coordinate(distortion_parameters::coordinate(fx,distortion_parameters::Axis::drive),driveOffset_);
+        const auto mix=coordinate(distortion_parameters::coordinate(fx,distortion_parameters::Axis::mix),mixOffset_);
         visit.mix=Word(std::min<std::int64_t>(0x7fffff,mix<0x7e0000?mix:2*std::int64_t(mix)-0x7e0000));
-        visit.treble=coordinate(fx.distortionTreble*127.);
-        visit.highcut=coordinate(127.*std::log(fx.distortionHighCutHz/20.)/std::log(1000.));
+        visit.treble=coordinate(distortion_parameters::coordinate(fx,distortion_parameters::Axis::treble));
+        visit.highcut=coordinate(distortion_parameters::coordinate(fx,distortion_parameters::Axis::highCut));
         auto part=part_;
         if(!part.select(fx.distortionType)||!part.drive(visit.commonDrive))return visit;
         visit.legacySelector=part.selected();visit.legacy=part.controls();visit.legacyHistory=part.history();

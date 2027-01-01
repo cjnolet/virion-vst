@@ -223,6 +223,26 @@ unqualified. See the [Character integration contract](ti2-character-integration.
 and earlier [Analog Boost evidence](ti2-analog-boost-integration.md).
 Overall native mapping is still incomplete.
 
+## Distortion coordinates and original Off selection
+
+Drive, Mix, Treble, High Cut, Tone and Quality now use the original seven-bit
+editor coordinates. All seven recovered runtime adapters read their retained
+raw bases instead of inverting physical display carriers. This corrects the
+High Cut ten-octave/logarithmic mismatch and removes the old Quality1x–4x menu.
+The existing IDs and compact MPC aliases stay fixed; six new fields use hidden
+storage only. Desktop Drive/Mix share the same native coordinate API.
+
+Original Distortion selector0 remains Off through direct gestures, queued menu
+selections, save-before-audio and state recall. Native Off is no longer coerced
+to Light plus a Virion bypass flag. Historical pre-native switched-effect
+state retains its explicit migration. Invalid native words and unsupported
+original selectors reject admission without replacing the audible Patch.
+
+See [the distortion coordinate checkpoint](ti2-native-distortion-coordinates.md)
+for the mapping and remaining processor limits. Hard4 and the software bypass
+are still unqualified. The refreshed frontend inventory has535 MPC identities
+and84 desktop identities; it still fails the strict completion gate.
+
 ## Remaining implementation blockers
 
 ### Independent native pitch editors

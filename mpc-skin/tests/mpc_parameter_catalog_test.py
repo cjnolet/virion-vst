@@ -236,6 +236,12 @@ class ParameterCatalogTests(unittest.TestCase):
                     self.assertIn(by_id[f'wavetable{osc}.sharpness'],bound)
                 handles=host.bindings(projected)
                 self.assertNotIn(mapping.index(by_id['browser.drag']),handles)
+                page=host.get(projected,'pageData')
+                widget_handles=host.bindings(host.get(page,'tabs')) | host.bindings(host.reachable_definitions(page))
+                for suffix in ('open','cursor','confirm'):
+                    retired=by_id[f'ui.choice.effects.distortionQuality.{suffix}']
+                    self.assertIn(retired,bound,'Removing the old Quality menu must preserve published MPC slots')
+                    self.assertFalse(mapping.index(retired) in widget_handles,'The retired Quality menu stays absent from reachable widgets')
                 for handle in handles:self.assertLess(handle,len(mapping))
 
                 page=dict(dict(projected)['pageData'])

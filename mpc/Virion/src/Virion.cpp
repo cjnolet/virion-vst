@@ -338,9 +338,9 @@ public:
                (index>=kSoftDestinationPickerCursor && index<=kSoftDestinationPickerCount);
     }
     void parameterChanged(int index,float plain) override {
-        // Q-Links and automation can still reach the old zero detent. Keep
-        // the first audible algorithm selected without using it as bypass.
-        if(plain==0 && !choiceRestoreInProgress() && isSwitchedEffectMode(index)) {
+        // Legacy switched editors retain their first audible algorithm.
+        // Distortion now exposes the original coordinate, including Off0.
+        if(plain==0 && index!=kDistortionTypeIndex && !choiceRestoreInProgress() && isSwitchedEffectMode(index)) {
             plain=1;
             writeChoiceUI(index,plain);
             queueHostUpdate(index);
@@ -738,6 +738,22 @@ public:
         // Live editors mirror raw aliases immediately. Bulk replay owns its
         // saved metadata; queued choices have a separate save-time projection.
         if(numParams()==kParamCount && !loadingBrowser_ && !choiceRestoreInProgress()) {
+            if(index==kDistortionTypeIndex) {
+                migrateDistortionEditors([this](int parameter){return get(parameter);},
+                    [this](int parameter,float value){writeChoiceUI(parameter,value);});
+                publishParameter(kTI2DistortionRawValidIndex,1);publishParameter(kTI2DistortionQualityValidIndex,1);
+                if(getBool(kTIOriginalCharacterPresentIndex))
+                    publishParameter(kTIOriginalDistortionTypeIndex,float(std::round(plain)));
+            }
+            for(size_t axis=0;axis<kDistortionParameters.size();++axis)if(index==kDistortionParameters[axis]) {
+                migrateDistortionEditors([this](int parameter){return get(parameter);},
+                    [this](int parameter,float value){writeChoiceUI(parameter,value);},int(axis));
+                publishParameter(kRawDistortionParameters[axis],float(std::round(plain)));
+                if(getBool(kTIOriginalCharacterPresentIndex))
+                    publishParameter(kTIOriginalDistortionParameters[axis],float(std::round(plain)));
+                publishParameter(kTI2DistortionRawValidIndex,1);publishParameter(kTI2DistortionQualityValidIndex,1);
+                break;
+            }
             for(const auto& binding:kTIPitchBindings)if(index==binding.editor) {
                 if(!getBool(kTI2PitchControlsIndex))
                     for(const auto& other:kTIPitchBindings)
@@ -1271,8 +1287,22 @@ public:
                     publishParameter(index,byte);snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
                 }
             }
+            for(size_t axis=0;axis<kDistortionParameters.size();++axis) {
+                const int normal=kDistortionParameters[axis],raw=kRawDistortionParameters[axis];
+                const bool restored=!std::isfinite(last_[size_t(raw)]);
+                const bool rawChanged=std::isfinite(last_[size_t(raw)]) && normalized_[size_t(raw)]!=last_[size_t(raw)];
+                const bool native=snapshot_[size_t(kTI2DistortionRawValidIndex)]>=.5f;
+                const bool originalLegacy=restored && !native && snapshot_[size_t(kTIOriginalCharacterPresentIndex)]>=.5f &&
+                    !(axis==5 && snapshot_[size_t(kTI2DistortionQualityValidIndex)]>=.5f);
+                const bool useRaw=(restored || rawChanged) && (native || (axis==5 && snapshot_[size_t(kTI2DistortionQualityValidIndex)]>=.5f));
+                const int selected=originalLegacy ? kTIOriginalDistortionParameters[axis] : useRaw ? raw : normal;
+                const float byte=float(std::clamp(std::round(double(snapshot_[size_t(selected)])),0.,127.));
+                for(const int index:{normal,raw})if(snapshot_[size_t(index)]!=byte) {
+                    publishParameter(index,byte);snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
+                }
+            }
             const auto patch=makePatch(snapshot_);
-            for(const int index:{kTI2AmplitudeIndex,kTI2FilterEnvelopeIndex,kTI2AmplitudeVelocityIndex,kTI2PitchControlsIndex,kTI2UnisonMixIndex})if(snapshot_[size_t(index)]<.5f) {
+            for(const int index:{kTI2AmplitudeIndex,kTI2FilterEnvelopeIndex,kTI2AmplitudeVelocityIndex,kTI2PitchControlsIndex,kTI2UnisonMixIndex,kTI2DistortionRawValidIndex,kTI2DistortionQualityValidIndex})if(snapshot_[size_t(index)]<.5f) {
                 publishParameter(index,1.f);
                 snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
             }
@@ -1294,6 +1324,13 @@ public:
             if(patch.ti2OriginalParameters.present)for(const auto& binding:kTIPitchBindings) {
                 const int index=binding.original;
                 const float byte=patch.ti2OriginalParameters.values[virion::ti2::pitch_parameters::ordinals[binding.axis]];
+                if(snapshot_[size_t(index)]!=byte) {
+                    publishParameter(index,byte);snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
+                }
+            }
+            if(patch.ti2OriginalParameters.present)for(size_t axis=0;axis<kTIOriginalDistortionParameters.size();++axis) {
+                const int index=kTIOriginalDistortionParameters[axis];
+                const float byte=patch.ti2OriginalParameters.values[virion::ti2::distortion_parameters::ordinals[axis]];
                 if(snapshot_[size_t(index)]!=byte) {
                     publishParameter(index,byte);snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
                 }
@@ -2520,8 +2557,32 @@ private:
         return false;
     }
     template<class Read,class Write>
+    static void migrateDistortionEditors(Read read,Write write,int editedAxis=-1) {
+        if(read(kTI2DistortionRawValidIndex)>=.5f)return;
+        // Old chunks can reach an editor before their first audio callback.
+        // Read the retained coordinates before changing any aliases; a new
+        // gesture owns only its axis, not the other legacy display carriers.
+        std::array<float,6> coordinates{};
+        const bool original=read(kTIOriginalCharacterPresentIndex)>=.5f;
+        for(size_t axis=0;axis<coordinates.size();++axis) {
+            const int source=int(axis)==editedAxis ? kDistortionParameters[axis] :
+                axis==5 && read(kTI2DistortionQualityValidIndex)>=.5f ? kRawDistortionParameters[axis] :
+                original ? kTIOriginalDistortionParameters[axis] : kDistortionParameters[axis];
+            coordinates[axis]=float(std::clamp(std::round(double(read(source))),0.,127.));
+        }
+        for(size_t axis=0;axis<coordinates.size();++axis) {
+            write(kRawDistortionParameters[axis],coordinates[axis]);
+            if(int(axis)!=editedAxis)write(kDistortionParameters[axis],coordinates[axis]);
+        }
+        write(kTI2DistortionRawValidIndex,1);write(kTI2DistortionQualityValidIndex,1);
+    }
+    template<class Read,class Write>
     static void normalizeLegacyEffectModes(Read read,Write write) {
         for(const auto& effect:kSwitchedEffectModes) {
+            // Original Distortion0 is Off. Native state must not turn it into
+            // Light1 plus a Virion bypass flag during recall: later control
+            // edits would then select a different original processor.
+            if(effect.mode==kDistortionTypeIndex && read(kTI2DistortionRawValidIndex)>=.5f)continue;
             if(read(effect.mode)!=0)continue;
             // Tape algorithms use their own type and can have a latent
             // Classic mode of zero while the delay is already active.
@@ -4009,6 +4070,10 @@ private:
         if(isLfoWaveParameter(index) || index==kOscillator3RoutingIndex ||
            index==kFilterSlopeOverridesIndex || index==kLegacyFilterSerial6Index)return true;
         if(index==kTI2PhaserRawValidIndex || index==kPhaserFrequencyEditedIndex)return true;
+        if(index==kTI2DistortionRawValidIndex || index==kTI2DistortionQualityValidIndex ||
+           index==kTIOriginalDistortionTypeIndex)return true;
+        for(const auto* group:{&kDistortionParameters,&kRawDistortionParameters,&kTIOriginalDistortionParameters})
+            if(std::find(group->begin(),group->end(),index)!=group->end())return true;
         for(const auto* group:{&kRawPhaserParameters,&kTIOriginalPhaserParameters})
             if(std::find(group->begin(),group->end(),index)!=group->end())return true;
         if(index==kTI2CharacterRawValidIndex || index==kTIOriginalCharacterTypeIndex)return true;
@@ -5143,6 +5208,12 @@ private:
             assign(binding.open,0);
             if(target==kCharacterTypeIndex && values[size_t(kTIOriginalCharacterPresentIndex)]>=.5f)
                 assign(kTIOriginalCharacterTypeIndex,float(integer(target)));
+            if(target==kDistortionTypeIndex) {
+                migrateDistortionEditors([&](int parameter){return values[size_t(parameter)];},assign);
+                assign(kTI2DistortionRawValidIndex,1);assign(kTI2DistortionQualityValidIndex,1);
+                if(values[size_t(kTIOriginalCharacterPresentIndex)]>=.5f)
+                    assign(kTIOriginalDistortionTypeIndex,float(integer(target)));
+            }
             if(target==kOscillator3ModeIndex)assign(kOscillator3RoutingIndex,float(integer(target)+1));
             if(std::find(kCharacterParameters.begin(),kCharacterParameters.end(),target)!=kCharacterParameters.end()) {
                 const auto projected=makePatch(values);

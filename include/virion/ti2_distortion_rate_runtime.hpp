@@ -1,4 +1,5 @@
 #pragma once
+#include "ti2_distortion_parameters.hpp"
 #include "ti2_distortion_rate_resource.hpp"
 #include "ti2_analog_boost_runtime.hpp"
 #include <memory>
@@ -21,7 +22,7 @@ public:
     }
     bool selected()const noexcept{return selected(desired_);}
     bool supports(const EffectsSettings& settings,bool research)const noexcept {
-        return !selected(settings)||(rate_==48000.&&!research&&tables_);
+        return distortion_parameters::coordinatesSupported(settings)&&(!selected(settings)||(rate_==48000.&&!research&&tables_));
     }
     void setBase(const EffectsSettings& settings,bool research)noexcept {
         desired_=settings;research_=research;if(!selected())reset();
@@ -40,8 +41,8 @@ public:
             return Word(std::min<std::int64_t>(0x7fffff,word<0x7e0000?word:2*std::int64_t(word)-0x7e0000));
         };
         const auto fx=sanitized(desired_);GraphVisit visit;
-        visit.drive=coordinate((fx.drive-1.)*(127./19.),driveOffset_);
-        visit.mix=expanded(coordinate(fx.distortionMix*127.,mixOffset_));
+        visit.drive=coordinate(distortion_parameters::coordinate(fx,distortion_parameters::Axis::drive),driveOffset_);
+        visit.mix=expanded(coordinate(distortion_parameters::coordinate(fx,distortion_parameters::Axis::mix),mixOffset_));
         //56CA5 owns the lossless TI Quality coordinate. The portable1..4
         // oversampling selector has no role in this original graph.
         visit.smoothing=expanded(coordinate(fx.ti2DistortionQualityValid?fx.ti2DistortionQualityRaw:127));

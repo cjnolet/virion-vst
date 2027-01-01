@@ -30,6 +30,26 @@ import mpc_native_table_surface
 
 
 class MpcSkinTests(unittest.TestCase):
+    def test_native_tab_distortion_coordinates_and_quality(self):
+        expected={'effects.drive':(0,229),'effects.distortionMix':(1,328),
+                  'effects.distortionTreble':(2,326),'effects.distortionHighCutHz':(3,327),
+                  'effects.distortionTone':(4,330),'effects.distortionQuality':(5,329)}
+        components=self._components()
+        for index,parameter in enumerate(self.params):
+            if parameter['id'] not in expected:continue
+            axis,ordinal=expected[parameter['id']]
+            self.assertEqual((parameter['kind'],parameter['min'],parameter['max'],parameter['unit']),('int',0,127,''))
+            self.assertEqual((parameter['nativeDistortionAxis'],parameter['ti2CoordinateOrdinal']),(axis,ordinal))
+            if axis==5:self.assertNotIn('menuChoices',parameter,'Original Quality is not a1x..4x oversampling control')
+            for node in components:
+                handle=node['componentData'].get('data',{}).get('handleName','')
+                if re.search(r'\bParameter '+str(index)+r'\b',handle):self.assertNotIn('WithSuffix[',handle)
+        metadata=[p for p in self.params if p['id'].startswith('effects.ti2Distortion')]
+        self.assertEqual(len(metadata),8)
+        for parameter in metadata:
+            self.assertTrue(parameter['readonly'] and parameter['hostHidden'] and parameter['nativeStorageOnly'])
+            self.assertNotIn('nativeMpcAlias',parameter)
+
     def test_native_tab_pitch_coordinates_and_readout_units(self):
         expected={'oscillator1Semitones':(0,20),'oscillator2Semitones':(1,25),
                   'detuneCents':(2,26),'ti2TransposeRaw':(3,93),
@@ -785,7 +805,7 @@ class MpcSkinTests(unittest.TestCase):
         params={p['id']:p for p in self.params}
         for name,choices in CHOICES.items():
             parameter=params['effects.'+name];spec=specifications()[name]
-            if name in SWITCHED_MODES:
+            if name in SWITCHED_MODES and name!='distortionType':
                 self.assertEqual(parameter['menuChoices'],choices[1:],name)
                 self.assertEqual(parameter['menuValues'],list(range(1,len(choices))),name)
                 self.assertEqual(parameter['choices'],[choices[1],*choices[1:]],name)
@@ -793,6 +813,9 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertEqual(parameter['default'],1,name)
             else:
                 self.assertEqual(parameter.get('menuChoices',parameter.get('choices')),choices,name)
+                if name=='distortionType':
+                    self.assertEqual(parameter['menuValues'],list(range(26)))
+                    self.assertEqual(parameter['choices'],choices)
             self.assertEqual(len(choices),int(spec['high']-spec['low'])+1,name)
             self.assertEqual(parameter['min'],spec['low'],name)
             self.assertEqual(parameter['max'],spec['high'],name)

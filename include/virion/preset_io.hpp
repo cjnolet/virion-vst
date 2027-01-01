@@ -529,7 +529,10 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
         VIRION_TI_DISTORTION_FIELDS(VIRION_COUNT_TI_DISTORTION)
 #undef VIRION_COUNT_TI_DISTORTION
         if(!distortionFields)expected-=ti2DistortionFieldCount;
-        else if(distortionFields!=ti2DistortionFieldCount)return fail("Incomplete original distortion Quality controls");
+        else if(distortionFields==ti2DistortionLegacyFieldCount &&
+                seen.count("effects.ti2DistortionQualityValid") && seen.count("effects.ti2DistortionQualityRaw"))
+            expected-=ti2DistortionFieldCount-ti2DistortionLegacyFieldCount;
+        else if(distortionFields!=ti2DistortionFieldCount)return fail("Incomplete original distortion controls");
         unsigned phaserFields=0;
 #define VIRION_COUNT_TI_PHASER(type,name,value,low,high) phaserFields+=seen.count("effects." #name)!=0;
         VIRION_TI_PHASER_FIELDS(VIRION_COUNT_TI_PHASER)

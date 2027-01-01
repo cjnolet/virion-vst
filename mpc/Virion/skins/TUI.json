@@ -91305,7 +91305,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ x]/Parameter 173"
+                    "handleName": "Parameter 173"
                   }
                 },
                 "handle remapping": {
@@ -91480,7 +91480,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ %]/Parameter 174"
+                    "handleName": "Parameter 174"
                   }
                 },
                 "handle remapping": {
@@ -91655,7 +91655,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ Hz]/Parameter 2105"
+                    "handleName": "Parameter 2105"
                   }
                 },
                 "handle remapping": {
@@ -91830,7 +91830,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ %]/Parameter 2106"
+                    "handleName": "Parameter 2106"
                   }
                 },
                 "handle remapping": {
@@ -91866,14 +91866,14 @@
                 "onAction": "Double Click",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               },
               {
                 "version": 1,
                 "onAction": "Enter Pressed",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               }
             ],
             "backgroundData": {
@@ -91966,7 +91966,7 @@
                   "data": {
                     "version": 5,
                     "knobType": "GenericNoLabel",
-                    "polarity": "BiPolar",
+                    "polarity": "UniPolar",
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
                   }
@@ -92005,7 +92005,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ %]/Parameter 2107"
+                    "handleName": "Parameter 2107"
                   }
                 },
                 "handle remapping": {
@@ -92032,21 +92032,35 @@
               {
                 "version": 1,
                 "onAction": "Mouse Down",
-                "handler": "Toggle Switch",
-                "handleName": "Parameter 2147",
+                "handler": "Q-Link",
+                "handleName": "Data",
                 "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Double Click",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              },
+              {
+                "version": 1,
+                "onAction": "Enter Pressed",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
               }
             ],
             "backgroundData": {
               "version": 1,
               "focussed": {
                 "version": 1,
-                "colour": "ff212225",
+                "colour": "00000000",
                 "image": ""
               },
               "unfocussed": {
                 "version": 1,
-                "colour": "ff212225",
+                "colour": "00000000",
                 "image": ""
               }
             },
@@ -92057,11 +92071,14 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "dropdown body",
-                  "type": "NativeDropdownBody",
+                  "name": "focus",
+                  "type": "Focus",
                   "data": {
                     "version": 1,
-                    "handleName": "Data"
+                    "backgroundColour": "00000000",
+                    "outlineColour": "fff4f3ef",
+                    "backgroundInset": 4.0,
+                    "outlineThickness": 2.0
                   }
                 },
                 "handle remapping": {
@@ -92072,9 +92089,9 @@
                   "version": 1,
                   "acceptsHWFocus": "No",
                   "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 66 188 128"
+                  "whenVisible": "WhenFocussed",
+                  "boundsType": "Proportional",
+                  "bounds": "0 0 1 1"
                 }
               },
               {
@@ -92119,23 +92136,13 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "value",
-                  "type": "Label",
+                  "name": "knob",
+                  "type": "Knob",
                   "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 28.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Value",
+                    "version": 5,
+                    "knobType": "GenericNoLabel",
+                    "polarity": "UniPolar",
+                    "dragOrientation": "Vertical",
                     "handleName": "Data"
                   }
                 },
@@ -92149,14 +92156,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "4 68 148 54"
+                  "bounds": "29 30 130 130"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "arrow",
+                  "name": "value",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -92166,15 +92173,14 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 25.0
+                        "height": 26.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
                       "case": "Original"
                     },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "v"
+                    "type": "Value",
+                    "handleName": "Parameter 2108"
                   }
                 },
                 "handle remapping": {
@@ -92187,7 +92193,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "162 68 22 54"
+                  "bounds": "0 164 188 30"
                 }
               }
             ]
@@ -92349,7 +92355,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ x]/Parameter 173"
+                    "handleName": "Parameter 173"
                   }
                 },
                 "handle remapping": {
@@ -92524,7 +92530,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ %]/Parameter 174"
+                    "handleName": "Parameter 174"
                   }
                 },
                 "handle remapping": {
@@ -92699,7 +92705,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ Hz]/Parameter 2105"
+                    "handleName": "Parameter 2105"
                   }
                 },
                 "handle remapping": {
@@ -92874,7 +92880,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ %]/Parameter 2106"
+                    "handleName": "Parameter 2106"
                   }
                 },
                 "handle remapping": {
@@ -92910,14 +92916,14 @@
                 "onAction": "Double Click",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               },
               {
                 "version": 1,
                 "onAction": "Enter Pressed",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               }
             ],
             "backgroundData": {
@@ -93010,7 +93016,7 @@
                   "data": {
                     "version": 5,
                     "knobType": "GenericNoLabel",
-                    "polarity": "BiPolar",
+                    "polarity": "UniPolar",
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
                   }
@@ -93049,7 +93055,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "WithSuffix[ %]/Parameter 2107"
+                    "handleName": "Parameter 2107"
                   }
                 },
                 "handle remapping": {
@@ -132696,515 +132702,7 @@
           }
         },
         {
-          "key": "WheelOriginal56--NativeDropdownBody",
-          "value": {
-            "version": 2,
-            "actions": [],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "ff18191d",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "ff18191d",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": true,
-            "disableCoarseDataWheel": false,
-            "componentsData": []
-          }
-        },
-        {
-          "key": "WheelOriginal57--EffectControl-4266-188x194",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Toggle Switch",
-                "handleName": "Parameter 2147",
-                "additionalData": ""
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "ff212225",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "ff212225",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "dropdown body",
-                  "type": "WheelOriginal56--NativeDropdownBody",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 66 188 128"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "name",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 25.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "QUALITY"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 188 30"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "value",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 28.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Value",
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "4 68 148 54"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "arrow",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 25.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "v"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "162 68 22 54"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "WheelSelector58",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Toggle Switch",
-                "handleName": "Parameter 2526",
-                "additionalData": ""
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": true,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Effect control 24",
-                  "type": "WheelOriginal57--EffectControl-4266-188x194",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 2108"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 2,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 188 194",
-                  "additionalInvalidatingHandles": []
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "wheel focus edge",
-                  "type": "NativeWheelFocusEdge",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 188 2"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "wheel focus edge",
-                  "type": "NativeWheelFocusEdge",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 192 188 2"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "wheel focus edge",
-                  "type": "NativeWheelFocusEdge",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 2 2 190"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "wheel focus edge",
-                  "type": "NativeWheelFocusEdge",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "186 2 2 190"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "WheelSelector59",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Toggle Switch",
-                "handleName": "Parameter 2526",
-                "additionalData": ""
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": true,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Effect control 25",
-                  "type": "WheelOriginal57--EffectControl-4266-188x194",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 2108"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 2,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 188 194",
-                  "additionalInvalidatingHandles": []
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "wheel focus edge",
-                  "type": "NativeWheelFocusEdge",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 188 2"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "wheel focus edge",
-                  "type": "NativeWheelFocusEdge",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 192 188 2"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "wheel focus edge",
-                  "type": "NativeWheelFocusEdge",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 2 2 190"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "wheel focus edge",
-                  "type": "NativeWheelFocusEdge",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "186 2 2 190"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "WheelOriginal60--Extra-ANALOG COLORIZER type-4241",
+          "key": "WheelOriginal56--Extra-ANALOG COLORIZER type-4241",
           "value": {
             "version": 2,
             "actions": [
@@ -133325,7 +132823,7 @@
           }
         },
         {
-          "key": "WheelSelector61",
+          "key": "WheelSelector57",
           "value": {
             "version": 2,
             "actions": [
@@ -133358,7 +132856,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "ANALOG COLORIZER type",
-                  "type": "WheelOriginal60--Extra-ANALOG COLORIZER type-4241",
+                  "type": "WheelOriginal56--Extra-ANALOG COLORIZER type-4241",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -133482,7 +132980,7 @@
           }
         },
         {
-          "key": "WheelOriginal62--NativeDropdownBody",
+          "key": "WheelOriginal58--NativeDropdownBody",
           "value": {
             "version": 2,
             "actions": [],
@@ -133505,7 +133003,7 @@
           }
         },
         {
-          "key": "WheelOriginal63--Extra-Arp setting-41",
+          "key": "WheelOriginal59--Extra-Arp setting-41",
           "value": {
             "version": 2,
             "actions": [
@@ -133538,7 +133036,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "dropdown body",
-                  "type": "WheelOriginal62--NativeDropdownBody",
+                  "type": "WheelOriginal58--NativeDropdownBody",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -133674,7 +133172,7 @@
           }
         },
         {
-          "key": "WheelSelector64",
+          "key": "WheelSelector60",
           "value": {
             "version": 2,
             "actions": [
@@ -133707,7 +133205,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "Arp setting",
-                  "type": "WheelOriginal63--Extra-Arp setting-41",
+                  "type": "WheelOriginal59--Extra-Arp setting-41",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -133831,7 +133329,7 @@
           }
         },
         {
-          "key": "WheelOriginal65--NativeDropdownBody",
+          "key": "WheelOriginal61--NativeDropdownBody",
           "value": {
             "version": 2,
             "actions": [],
@@ -133854,7 +133352,7 @@
           }
         },
         {
-          "key": "WheelOriginal66--Extra-Arp setting-44",
+          "key": "WheelOriginal62--Extra-Arp setting-44",
           "value": {
             "version": 2,
             "actions": [
@@ -133887,7 +133385,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "dropdown body",
-                  "type": "WheelOriginal65--NativeDropdownBody",
+                  "type": "WheelOriginal61--NativeDropdownBody",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -134023,7 +133521,7 @@
           }
         },
         {
-          "key": "WheelSelector67",
+          "key": "WheelSelector63",
           "value": {
             "version": 2,
             "actions": [
@@ -134056,7 +133554,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "Arp setting",
-                  "type": "WheelOriginal66--Extra-Arp setting-44",
+                  "type": "WheelOriginal62--Extra-Arp setting-44",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -134180,7 +133678,7 @@
           }
         },
         {
-          "key": "WheelOriginal68--NativeDropdownBody",
+          "key": "WheelOriginal64--NativeDropdownBody",
           "value": {
             "version": 2,
             "actions": [],
@@ -134203,7 +133701,7 @@
           }
         },
         {
-          "key": "WheelOriginal69--Extra-Arp setting-43",
+          "key": "WheelOriginal65--Extra-Arp setting-43",
           "value": {
             "version": 2,
             "actions": [
@@ -134236,7 +133734,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "dropdown body",
-                  "type": "WheelOriginal68--NativeDropdownBody",
+                  "type": "WheelOriginal64--NativeDropdownBody",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -134372,7 +133870,7 @@
           }
         },
         {
-          "key": "WheelSelector70",
+          "key": "WheelSelector66",
           "value": {
             "version": 2,
             "actions": [
@@ -134405,7 +133903,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "Arp setting",
-                  "type": "WheelOriginal69--Extra-Arp setting-43",
+                  "type": "WheelOriginal65--Extra-Arp setting-43",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -134529,7 +134027,7 @@
           }
         },
         {
-          "key": "WheelOriginal71--NativeDropdownBody",
+          "key": "WheelOriginal67--NativeDropdownBody",
           "value": {
             "version": 2,
             "actions": [],
@@ -134552,7 +134050,7 @@
           }
         },
         {
-          "key": "WheelOriginal72--Extra-Arp setting-42",
+          "key": "WheelOriginal68--Extra-Arp setting-42",
           "value": {
             "version": 2,
             "actions": [
@@ -134585,7 +134083,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "dropdown body",
-                  "type": "WheelOriginal71--NativeDropdownBody",
+                  "type": "WheelOriginal67--NativeDropdownBody",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -134721,7 +134219,7 @@
           }
         },
         {
-          "key": "WheelSelector73",
+          "key": "WheelSelector69",
           "value": {
             "version": 2,
             "actions": [
@@ -134754,7 +134252,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "Arp setting",
-                  "type": "WheelOriginal72--Extra-Arp setting-42",
+                  "type": "WheelOriginal68--Extra-Arp setting-42",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -134878,7 +134376,7 @@
           }
         },
         {
-          "key": "WheelOriginal74--NativeDropdownBody",
+          "key": "WheelOriginal70--NativeDropdownBody",
           "value": {
             "version": 2,
             "actions": [],
@@ -134901,7 +134399,7 @@
           }
         },
         {
-          "key": "WheelOriginal75--p5706-voice",
+          "key": "WheelOriginal71--p5706-voice",
           "value": {
             "version": 2,
             "actions": [
@@ -134948,7 +134446,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "dropdown body",
-                  "type": "WheelOriginal74--NativeDropdownBody",
+                  "type": "WheelOriginal70--NativeDropdownBody",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -135111,7 +134609,7 @@
           }
         },
         {
-          "key": "WheelSelector76",
+          "key": "WheelSelector72",
           "value": {
             "version": 2,
             "actions": [
@@ -135144,7 +134642,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "KEY MODE / LEGATO",
-                  "type": "WheelOriginal75--p5706-voice",
+                  "type": "WheelOriginal71--p5706-voice",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -135269,7 +134767,7 @@
           }
         },
         {
-          "key": "WheelOriginal77--Extra-ATOMIZER type-4284",
+          "key": "WheelOriginal73--Extra-ATOMIZER type-4284",
           "value": {
             "version": 2,
             "actions": [
@@ -135390,7 +134888,7 @@
           }
         },
         {
-          "key": "WheelSelector78",
+          "key": "WheelSelector74",
           "value": {
             "version": 2,
             "actions": [
@@ -135423,7 +134921,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "ATOMIZER type",
-                  "type": "WheelOriginal77--Extra-ATOMIZER type-4284",
+                  "type": "WheelOriginal73--Extra-ATOMIZER type-4284",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -135547,7 +135045,7 @@
           }
         },
         {
-          "key": "WheelOriginal79--Extra-FILTER BANK type-4251",
+          "key": "WheelOriginal75--Extra-FILTER BANK type-4251",
           "value": {
             "version": 2,
             "actions": [
@@ -135668,7 +135166,7 @@
           }
         },
         {
-          "key": "WheelSelector80",
+          "key": "WheelSelector76",
           "value": {
             "version": 2,
             "actions": [
@@ -135701,7 +135199,7 @@
                 "componentData": {
                   "version": 1,
                   "name": "FILTER BANK type",
-                  "type": "WheelOriginal79--Extra-FILTER BANK type-4251",
+                  "type": "WheelOriginal75--Extra-FILTER BANK type-4251",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -194136,7 +193634,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 0 | Light browse highlight",
+                  "name": "Option 0 | Off browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -194161,7 +193659,7 @@
                   "bounds": "32 136 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/0/25/Parameter 2523"
+                    "IndexedEnabling/0/26/Parameter 2523"
                   ]
                 }
               },
@@ -194169,7 +193667,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 0 | Light browse marker",
+                  "name": "Option 0 | Off browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -194190,7 +193688,7 @@
                   "bounds": "36 142 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/0/25/Parameter 2523"
+                    "IndexedEnabling/0/26/Parameter 2523"
                   ]
                 }
               },
@@ -194198,8 +193696,8 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 0 | Light caption",
-                  "type": "ChoiceCaption3dbe809a7ddd535c",
+                  "name": "Option 0 | Off caption",
+                  "type": "ChoiceCaptionfe6de1f5858ef180",
                   "data": {
                     "version": 1,
                     "handleName": "Data"
@@ -194225,7 +193723,133 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 0 | Light",
+                  "name": "Option 0 | Off",
+                  "type": "Button",
+                  "data": {
+                    "version": 2,
+                    "onImage": "choice-row-on.png",
+                    "offImage": "choice-row-off.png",
+                    "buttonId": 0,
+                    "numButtonsInGroup": 26,
+                    "handleName": "Data",
+                    "gestureBehaviour": "Instant"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 2104"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "32 136 592 72",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/3/Parameter 2146"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Option 1 | Light browse highlight",
+                  "type": "ChoiceBrowseHighlight",
+                  "data": {
+                    "version": 1,
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": [
+                    {
+                      "key": "Data",
+                      "value": "Parameter 2523"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "32 218 592 72",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/3/Parameter 2146",
+                    "IndexedEnabling/1/26/Parameter 2523"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Option 1 | Light browse marker",
+                  "type": "Separator",
+                  "data": {
+                    "version": 1,
+                    "colour": "fff4f3ef",
+                    "separatorType": 0
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "36 224 3 60",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/3/Parameter 2146",
+                    "IndexedEnabling/1/26/Parameter 2523"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Option 1 | Light caption",
+                  "type": "ChoiceCaption3dbe809a7ddd535c",
+                  "data": {
+                    "version": 1,
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "32 218 592 72",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/3/Parameter 2146"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Option 1 | Light",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -194252,7 +193876,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 136 592 72",
+                  "bounds": "32 218 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -194262,7 +193886,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 1 | Soft browse highlight",
+                  "name": "Option 2 | Soft browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -194284,10 +193908,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 218 592 72",
+                  "bounds": "32 300 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/1/25/Parameter 2523"
+                    "IndexedEnabling/2/26/Parameter 2523"
                   ]
                 }
               },
@@ -194295,7 +193919,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 1 | Soft browse marker",
+                  "name": "Option 2 | Soft browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -194313,10 +193937,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "36 224 3 60",
+                  "bounds": "36 306 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/1/25/Parameter 2523"
+                    "IndexedEnabling/2/26/Parameter 2523"
                   ]
                 }
               },
@@ -194324,7 +193948,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 1 | Soft caption",
+                  "name": "Option 2 | Soft caption",
                   "type": "ChoiceCaption0093eed57553b39b",
                   "data": {
                     "version": 1,
@@ -194341,7 +193965,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 218 592 72",
+                  "bounds": "32 300 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -194351,7 +193975,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 1 | Soft",
+                  "name": "Option 2 | Soft",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -194378,7 +194002,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 218 592 72",
+                  "bounds": "32 300 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -194388,7 +194012,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 2 | Medium browse highlight",
+                  "name": "Option 3 | Medium browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -194410,10 +194034,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 300 592 72",
+                  "bounds": "32 382 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/2/25/Parameter 2523"
+                    "IndexedEnabling/3/26/Parameter 2523"
                   ]
                 }
               },
@@ -194421,7 +194045,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 2 | Medium browse marker",
+                  "name": "Option 3 | Medium browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -194439,10 +194063,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "36 306 3 60",
+                  "bounds": "36 388 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/2/25/Parameter 2523"
+                    "IndexedEnabling/3/26/Parameter 2523"
                   ]
                 }
               },
@@ -194450,7 +194074,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 2 | Medium caption",
+                  "name": "Option 3 | Medium caption",
                   "type": "ChoiceCaptioncbc91fd41977c576",
                   "data": {
                     "version": 1,
@@ -194467,7 +194091,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 300 592 72",
+                  "bounds": "32 382 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -194477,7 +194101,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 2 | Medium",
+                  "name": "Option 3 | Medium",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -194504,7 +194128,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 300 592 72",
+                  "bounds": "32 382 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -194514,7 +194138,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 3 | Hard browse highlight",
+                  "name": "Option 4 | Hard browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -194536,10 +194160,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 382 592 72",
+                  "bounds": "32 464 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/3/25/Parameter 2523"
+                    "IndexedEnabling/4/26/Parameter 2523"
                   ]
                 }
               },
@@ -194547,7 +194171,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 3 | Hard browse marker",
+                  "name": "Option 4 | Hard browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -194565,10 +194189,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "36 388 3 60",
+                  "bounds": "36 470 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/3/25/Parameter 2523"
+                    "IndexedEnabling/4/26/Parameter 2523"
                   ]
                 }
               },
@@ -194576,7 +194200,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 3 | Hard caption",
+                  "name": "Option 4 | Hard caption",
                   "type": "ChoiceCaption616bc014022ff5ea",
                   "data": {
                     "version": 1,
@@ -194593,7 +194217,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 382 592 72",
+                  "bounds": "32 464 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -194603,7 +194227,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 3 | Hard",
+                  "name": "Option 4 | Hard",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -194630,7 +194254,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 382 592 72",
+                  "bounds": "32 464 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -194640,7 +194264,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 4 | Digital browse highlight",
+                  "name": "Option 5 | Digital browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -194662,10 +194286,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 464 592 72",
+                  "bounds": "656 136 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/4/25/Parameter 2523"
+                    "IndexedEnabling/5/26/Parameter 2523"
                   ]
                 }
               },
@@ -194673,7 +194297,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 4 | Digital browse marker",
+                  "name": "Option 5 | Digital browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -194691,10 +194315,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "36 470 3 60",
+                  "bounds": "660 142 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/4/25/Parameter 2523"
+                    "IndexedEnabling/5/26/Parameter 2523"
                   ]
                 }
               },
@@ -194702,7 +194326,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 4 | Digital caption",
+                  "name": "Option 5 | Digital caption",
                   "type": "ChoiceCaption4b1972b9dd825bc4",
                   "data": {
                     "version": 1,
@@ -194719,7 +194343,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 464 592 72",
+                  "bounds": "656 136 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -194729,7 +194353,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 4 | Digital",
+                  "name": "Option 5 | Digital",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -194756,7 +194380,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 464 592 72",
+                  "bounds": "656 136 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -194766,7 +194390,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 5 | Wave Shaper browse highlight",
+                  "name": "Option 6 | Wave Shaper browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -194788,10 +194412,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 136 592 72",
+                  "bounds": "656 218 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/5/25/Parameter 2523"
+                    "IndexedEnabling/6/26/Parameter 2523"
                   ]
                 }
               },
@@ -194799,7 +194423,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 5 | Wave Shaper browse marker",
+                  "name": "Option 6 | Wave Shaper browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -194817,10 +194441,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "660 142 3 60",
+                  "bounds": "660 224 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/5/25/Parameter 2523"
+                    "IndexedEnabling/6/26/Parameter 2523"
                   ]
                 }
               },
@@ -194828,7 +194452,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 5 | Wave Shaper caption",
+                  "name": "Option 6 | Wave Shaper caption",
                   "type": "ChoiceCaptionb51ad4ffa5e5db35",
                   "data": {
                     "version": 1,
@@ -194845,7 +194469,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 136 592 72",
+                  "bounds": "656 218 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -194855,7 +194479,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 5 | Wave Shaper",
+                  "name": "Option 6 | Wave Shaper",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -194882,7 +194506,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 136 592 72",
+                  "bounds": "656 218 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -194892,7 +194516,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 6 | Rectifier browse highlight",
+                  "name": "Option 7 | Rectifier browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -194914,10 +194538,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 218 592 72",
+                  "bounds": "656 300 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/6/25/Parameter 2523"
+                    "IndexedEnabling/7/26/Parameter 2523"
                   ]
                 }
               },
@@ -194925,7 +194549,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 6 | Rectifier browse marker",
+                  "name": "Option 7 | Rectifier browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -194943,10 +194567,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "660 224 3 60",
+                  "bounds": "660 306 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/6/25/Parameter 2523"
+                    "IndexedEnabling/7/26/Parameter 2523"
                   ]
                 }
               },
@@ -194954,7 +194578,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 6 | Rectifier caption",
+                  "name": "Option 7 | Rectifier caption",
                   "type": "ChoiceCaptionf367fc3a87a6dede",
                   "data": {
                     "version": 1,
@@ -194971,7 +194595,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 218 592 72",
+                  "bounds": "656 300 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -194981,7 +194605,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 6 | Rectifier",
+                  "name": "Option 7 | Rectifier",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -195008,7 +194632,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 218 592 72",
+                  "bounds": "656 300 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -195018,7 +194642,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 7 | Bit Reducer Old browse highlight",
+                  "name": "Option 8 | Bit Reducer Old browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -195040,10 +194664,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 300 592 72",
+                  "bounds": "656 382 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/7/25/Parameter 2523"
+                    "IndexedEnabling/8/26/Parameter 2523"
                   ]
                 }
               },
@@ -195051,7 +194675,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 7 | Bit Reducer Old browse marker",
+                  "name": "Option 8 | Bit Reducer Old browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -195069,10 +194693,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "660 306 3 60",
+                  "bounds": "660 388 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/7/25/Parameter 2523"
+                    "IndexedEnabling/8/26/Parameter 2523"
                   ]
                 }
               },
@@ -195080,7 +194704,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 7 | Bit Reducer Old caption",
+                  "name": "Option 8 | Bit Reducer Old caption",
                   "type": "ChoiceCaption87f4358e7b075f25",
                   "data": {
                     "version": 1,
@@ -195097,7 +194721,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 300 592 72",
+                  "bounds": "656 382 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -195107,7 +194731,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 7 | Bit Reducer Old",
+                  "name": "Option 8 | Bit Reducer Old",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -195134,7 +194758,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 300 592 72",
+                  "bounds": "656 382 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -195144,7 +194768,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 8 | Rate Reducer Old browse highlight",
+                  "name": "Option 9 | Rate Reducer Old browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -195166,10 +194790,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 382 592 72",
+                  "bounds": "656 464 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/8/25/Parameter 2523"
+                    "IndexedEnabling/9/26/Parameter 2523"
                   ]
                 }
               },
@@ -195177,7 +194801,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 8 | Rate Reducer Old browse marker",
+                  "name": "Option 9 | Rate Reducer Old browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -195195,10 +194819,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "660 388 3 60",
+                  "bounds": "660 470 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/8/25/Parameter 2523"
+                    "IndexedEnabling/9/26/Parameter 2523"
                   ]
                 }
               },
@@ -195206,7 +194830,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 8 | Rate Reducer Old caption",
+                  "name": "Option 9 | Rate Reducer Old caption",
                   "type": "ChoiceCaption85e5a301e8028116",
                   "data": {
                     "version": 1,
@@ -195223,7 +194847,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 382 592 72",
+                  "bounds": "656 464 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -195233,7 +194857,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 8 | Rate Reducer Old",
+                  "name": "Option 9 | Rate Reducer Old",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -195260,7 +194884,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 382 592 72",
+                  "bounds": "656 464 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/0/3/Parameter 2146"
                   ]
@@ -195270,7 +194894,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 9 | Low Pass browse highlight",
+                  "name": "Option 10 | Low Pass browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -195292,10 +194916,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 464 592 72",
+                  "bounds": "32 136 592 72",
                   "additionalInvalidatingHandles": [
-                    "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/9/25/Parameter 2523"
+                    "IndexedEnabling/1/3/Parameter 2146",
+                    "IndexedEnabling/10/26/Parameter 2523"
                   ]
                 }
               },
@@ -195303,7 +194927,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 9 | Low Pass browse marker",
+                  "name": "Option 10 | Low Pass browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -195321,10 +194945,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "660 470 3 60",
+                  "bounds": "36 142 3 60",
                   "additionalInvalidatingHandles": [
-                    "IndexedEnabling/0/3/Parameter 2146",
-                    "IndexedEnabling/9/25/Parameter 2523"
+                    "IndexedEnabling/1/3/Parameter 2146",
+                    "IndexedEnabling/10/26/Parameter 2523"
                   ]
                 }
               },
@@ -195332,7 +194956,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 9 | Low Pass caption",
+                  "name": "Option 10 | Low Pass caption",
                   "type": "ChoiceCaptionb1b83aa0ee296090",
                   "data": {
                     "version": 1,
@@ -195349,9 +194973,9 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 464 592 72",
+                  "bounds": "32 136 592 72",
                   "additionalInvalidatingHandles": [
-                    "IndexedEnabling/0/3/Parameter 2146"
+                    "IndexedEnabling/1/3/Parameter 2146"
                   ]
                 }
               },
@@ -195359,7 +194983,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 9 | Low Pass",
+                  "name": "Option 10 | Low Pass",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -195386,9 +195010,9 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 464 592 72",
+                  "bounds": "32 136 592 72",
                   "additionalInvalidatingHandles": [
-                    "IndexedEnabling/0/3/Parameter 2146"
+                    "IndexedEnabling/1/3/Parameter 2146"
                   ]
                 }
               },
@@ -195396,7 +195020,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 10 | High Pass browse highlight",
+                  "name": "Option 11 | High Pass browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -195418,10 +195042,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 136 592 72",
+                  "bounds": "32 218 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/10/25/Parameter 2523"
+                    "IndexedEnabling/11/26/Parameter 2523"
                   ]
                 }
               },
@@ -195429,7 +195053,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 10 | High Pass browse marker",
+                  "name": "Option 11 | High Pass browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -195447,10 +195071,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "36 142 3 60",
+                  "bounds": "36 224 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/10/25/Parameter 2523"
+                    "IndexedEnabling/11/26/Parameter 2523"
                   ]
                 }
               },
@@ -195458,7 +195082,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 10 | High Pass caption",
+                  "name": "Option 11 | High Pass caption",
                   "type": "ChoiceCaptiond0115751c96dac0d",
                   "data": {
                     "version": 1,
@@ -195475,7 +195099,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 136 592 72",
+                  "bounds": "32 218 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -195485,7 +195109,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 10 | High Pass",
+                  "name": "Option 11 | High Pass",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -195512,7 +195136,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 136 592 72",
+                  "bounds": "32 218 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -195522,7 +195146,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 11 | Wide browse highlight",
+                  "name": "Option 12 | Wide browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -195544,10 +195168,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 218 592 72",
+                  "bounds": "32 300 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/11/25/Parameter 2523"
+                    "IndexedEnabling/12/26/Parameter 2523"
                   ]
                 }
               },
@@ -195555,7 +195179,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 11 | Wide browse marker",
+                  "name": "Option 12 | Wide browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -195573,10 +195197,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "36 224 3 60",
+                  "bounds": "36 306 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/11/25/Parameter 2523"
+                    "IndexedEnabling/12/26/Parameter 2523"
                   ]
                 }
               },
@@ -195584,7 +195208,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 11 | Wide caption",
+                  "name": "Option 12 | Wide caption",
                   "type": "ChoiceCaptiondcbdf6caf2f9775d",
                   "data": {
                     "version": 1,
@@ -195601,7 +195225,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 218 592 72",
+                  "bounds": "32 300 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -195611,7 +195235,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 11 | Wide",
+                  "name": "Option 12 | Wide",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -195638,7 +195262,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 218 592 72",
+                  "bounds": "32 300 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -195648,7 +195272,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 12 | Soft Bounce browse highlight",
+                  "name": "Option 13 | Soft Bounce browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -195670,10 +195294,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 300 592 72",
+                  "bounds": "32 382 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/12/25/Parameter 2523"
+                    "IndexedEnabling/13/26/Parameter 2523"
                   ]
                 }
               },
@@ -195681,7 +195305,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 12 | Soft Bounce browse marker",
+                  "name": "Option 13 | Soft Bounce browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -195699,10 +195323,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "36 306 3 60",
+                  "bounds": "36 388 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/12/25/Parameter 2523"
+                    "IndexedEnabling/13/26/Parameter 2523"
                   ]
                 }
               },
@@ -195710,7 +195334,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 12 | Soft Bounce caption",
+                  "name": "Option 13 | Soft Bounce caption",
                   "type": "ChoiceCaption699789bc32c10045",
                   "data": {
                     "version": 1,
@@ -195727,7 +195351,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 300 592 72",
+                  "bounds": "32 382 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -195737,7 +195361,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 12 | Soft Bounce",
+                  "name": "Option 13 | Soft Bounce",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -195764,7 +195388,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 300 592 72",
+                  "bounds": "32 382 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -195774,7 +195398,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 13 | Hard Bounce browse highlight",
+                  "name": "Option 14 | Hard Bounce browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -195796,10 +195420,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 382 592 72",
+                  "bounds": "32 464 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/13/25/Parameter 2523"
+                    "IndexedEnabling/14/26/Parameter 2523"
                   ]
                 }
               },
@@ -195807,7 +195431,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 13 | Hard Bounce browse marker",
+                  "name": "Option 14 | Hard Bounce browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -195825,10 +195449,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "36 388 3 60",
+                  "bounds": "36 470 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/13/25/Parameter 2523"
+                    "IndexedEnabling/14/26/Parameter 2523"
                   ]
                 }
               },
@@ -195836,7 +195460,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 13 | Hard Bounce caption",
+                  "name": "Option 14 | Hard Bounce caption",
                   "type": "ChoiceCaption5abc8241f2ef8916",
                   "data": {
                     "version": 1,
@@ -195853,7 +195477,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 382 592 72",
+                  "bounds": "32 464 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -195863,7 +195487,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 13 | Hard Bounce",
+                  "name": "Option 14 | Hard Bounce",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -195890,7 +195514,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 382 592 72",
+                  "bounds": "32 464 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -195900,7 +195524,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 14 | Sine Fold browse highlight",
+                  "name": "Option 15 | Sine Fold browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -195922,10 +195546,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 464 592 72",
+                  "bounds": "656 136 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/14/25/Parameter 2523"
+                    "IndexedEnabling/15/26/Parameter 2523"
                   ]
                 }
               },
@@ -195933,7 +195557,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 14 | Sine Fold browse marker",
+                  "name": "Option 15 | Sine Fold browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -195951,10 +195575,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "36 470 3 60",
+                  "bounds": "660 142 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/14/25/Parameter 2523"
+                    "IndexedEnabling/15/26/Parameter 2523"
                   ]
                 }
               },
@@ -195962,7 +195586,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 14 | Sine Fold caption",
+                  "name": "Option 15 | Sine Fold caption",
                   "type": "ChoiceCaption4481c7fad0106edf",
                   "data": {
                     "version": 1,
@@ -195979,7 +195603,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 464 592 72",
+                  "bounds": "656 136 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -195989,7 +195613,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 14 | Sine Fold",
+                  "name": "Option 15 | Sine Fold",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -196016,7 +195640,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 464 592 72",
+                  "bounds": "656 136 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -196026,7 +195650,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 15 | Triangle Fold browse highlight",
+                  "name": "Option 16 | Triangle Fold browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -196048,10 +195672,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 136 592 72",
+                  "bounds": "656 218 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/15/25/Parameter 2523"
+                    "IndexedEnabling/16/26/Parameter 2523"
                   ]
                 }
               },
@@ -196059,7 +195683,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 15 | Triangle Fold browse marker",
+                  "name": "Option 16 | Triangle Fold browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -196077,10 +195701,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "660 142 3 60",
+                  "bounds": "660 224 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/15/25/Parameter 2523"
+                    "IndexedEnabling/16/26/Parameter 2523"
                   ]
                 }
               },
@@ -196088,7 +195712,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 15 | Triangle Fold caption",
+                  "name": "Option 16 | Triangle Fold caption",
                   "type": "ChoiceCaption5a025038db2cab7a",
                   "data": {
                     "version": 1,
@@ -196105,7 +195729,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 136 592 72",
+                  "bounds": "656 218 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -196115,7 +195739,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 15 | Triangle Fold",
+                  "name": "Option 16 | Triangle Fold",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -196142,7 +195766,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 136 592 72",
+                  "bounds": "656 218 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -196152,7 +195776,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 16 | Sawtooth Fold browse highlight",
+                  "name": "Option 17 | Sawtooth Fold browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -196174,10 +195798,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 218 592 72",
+                  "bounds": "656 300 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/16/25/Parameter 2523"
+                    "IndexedEnabling/17/26/Parameter 2523"
                   ]
                 }
               },
@@ -196185,7 +195809,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 16 | Sawtooth Fold browse marker",
+                  "name": "Option 17 | Sawtooth Fold browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -196203,10 +195827,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "660 224 3 60",
+                  "bounds": "660 306 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/16/25/Parameter 2523"
+                    "IndexedEnabling/17/26/Parameter 2523"
                   ]
                 }
               },
@@ -196214,7 +195838,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 16 | Sawtooth Fold caption",
+                  "name": "Option 17 | Sawtooth Fold caption",
                   "type": "ChoiceCaptionf0f47fffcfb76392",
                   "data": {
                     "version": 1,
@@ -196231,7 +195855,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 218 592 72",
+                  "bounds": "656 300 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -196241,7 +195865,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 16 | Sawtooth Fold",
+                  "name": "Option 17 | Sawtooth Fold",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -196268,7 +195892,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 218 592 72",
+                  "bounds": "656 300 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -196278,7 +195902,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 17 | Rate Reducer browse highlight",
+                  "name": "Option 18 | Rate Reducer browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -196300,10 +195924,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 300 592 72",
+                  "bounds": "656 382 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/17/25/Parameter 2523"
+                    "IndexedEnabling/18/26/Parameter 2523"
                   ]
                 }
               },
@@ -196311,7 +195935,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 17 | Rate Reducer browse marker",
+                  "name": "Option 18 | Rate Reducer browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -196329,10 +195953,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "660 306 3 60",
+                  "bounds": "660 388 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/17/25/Parameter 2523"
+                    "IndexedEnabling/18/26/Parameter 2523"
                   ]
                 }
               },
@@ -196340,7 +195964,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 17 | Rate Reducer caption",
+                  "name": "Option 18 | Rate Reducer caption",
                   "type": "ChoiceCaption311edc21b85c32f8",
                   "data": {
                     "version": 1,
@@ -196357,7 +195981,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 300 592 72",
+                  "bounds": "656 382 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -196367,7 +195991,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 17 | Rate Reducer",
+                  "name": "Option 18 | Rate Reducer",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -196394,7 +196018,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 300 592 72",
+                  "bounds": "656 382 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -196404,7 +196028,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 18 | Bit Reducer browse highlight",
+                  "name": "Option 19 | Bit Reducer browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -196426,10 +196050,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 382 592 72",
+                  "bounds": "656 464 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/18/25/Parameter 2523"
+                    "IndexedEnabling/19/26/Parameter 2523"
                   ]
                 }
               },
@@ -196437,7 +196061,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 18 | Bit Reducer browse marker",
+                  "name": "Option 19 | Bit Reducer browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -196455,10 +196079,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "660 388 3 60",
+                  "bounds": "660 470 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/18/25/Parameter 2523"
+                    "IndexedEnabling/19/26/Parameter 2523"
                   ]
                 }
               },
@@ -196466,7 +196090,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 18 | Bit Reducer caption",
+                  "name": "Option 19 | Bit Reducer caption",
                   "type": "ChoiceCaption3610fad791f1c295",
                   "data": {
                     "version": 1,
@@ -196483,7 +196107,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 382 592 72",
+                  "bounds": "656 464 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -196493,7 +196117,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 18 | Bit Reducer",
+                  "name": "Option 19 | Bit Reducer",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -196520,7 +196144,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 382 592 72",
+                  "bounds": "656 464 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/1/3/Parameter 2146"
                   ]
@@ -196530,7 +196154,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 19 | Mint Overdrive browse highlight",
+                  "name": "Option 20 | Mint Overdrive browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -196552,10 +196176,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 464 592 72",
+                  "bounds": "32 136 592 72",
                   "additionalInvalidatingHandles": [
-                    "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/19/25/Parameter 2523"
+                    "IndexedEnabling/2/3/Parameter 2146",
+                    "IndexedEnabling/20/26/Parameter 2523"
                   ]
                 }
               },
@@ -196563,7 +196187,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 19 | Mint Overdrive browse marker",
+                  "name": "Option 20 | Mint Overdrive browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -196581,10 +196205,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "660 470 3 60",
+                  "bounds": "36 142 3 60",
                   "additionalInvalidatingHandles": [
-                    "IndexedEnabling/1/3/Parameter 2146",
-                    "IndexedEnabling/19/25/Parameter 2523"
+                    "IndexedEnabling/2/3/Parameter 2146",
+                    "IndexedEnabling/20/26/Parameter 2523"
                   ]
                 }
               },
@@ -196592,7 +196216,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 19 | Mint Overdrive caption",
+                  "name": "Option 20 | Mint Overdrive caption",
                   "type": "ChoiceCaption4a9ed01fb1fc57d8",
                   "data": {
                     "version": 1,
@@ -196609,9 +196233,9 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 464 592 72",
+                  "bounds": "32 136 592 72",
                   "additionalInvalidatingHandles": [
-                    "IndexedEnabling/1/3/Parameter 2146"
+                    "IndexedEnabling/2/3/Parameter 2146"
                   ]
                 }
               },
@@ -196619,7 +196243,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 19 | Mint Overdrive",
+                  "name": "Option 20 | Mint Overdrive",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -196646,9 +196270,9 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "656 464 592 72",
+                  "bounds": "32 136 592 72",
                   "additionalInvalidatingHandles": [
-                    "IndexedEnabling/1/3/Parameter 2146"
+                    "IndexedEnabling/2/3/Parameter 2146"
                   ]
                 }
               },
@@ -196656,7 +196280,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 20 | Curry Overdrive browse highlight",
+                  "name": "Option 21 | Curry Overdrive browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -196678,10 +196302,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 136 592 72",
+                  "bounds": "32 218 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146",
-                    "IndexedEnabling/20/25/Parameter 2523"
+                    "IndexedEnabling/21/26/Parameter 2523"
                   ]
                 }
               },
@@ -196689,7 +196313,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 20 | Curry Overdrive browse marker",
+                  "name": "Option 21 | Curry Overdrive browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -196707,10 +196331,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "36 142 3 60",
+                  "bounds": "36 224 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146",
-                    "IndexedEnabling/20/25/Parameter 2523"
+                    "IndexedEnabling/21/26/Parameter 2523"
                   ]
                 }
               },
@@ -196718,7 +196342,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 20 | Curry Overdrive caption",
+                  "name": "Option 21 | Curry Overdrive caption",
                   "type": "ChoiceCaption3863bb787cf4b027",
                   "data": {
                     "version": 1,
@@ -196735,7 +196359,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 136 592 72",
+                  "bounds": "32 218 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146"
                   ]
@@ -196745,7 +196369,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 20 | Curry Overdrive",
+                  "name": "Option 21 | Curry Overdrive",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -196772,7 +196396,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 136 592 72",
+                  "bounds": "32 218 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146"
                   ]
@@ -196782,7 +196406,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 21 | Saffron Overdrive browse highlight",
+                  "name": "Option 22 | Saffron Overdrive browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -196804,10 +196428,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 218 592 72",
+                  "bounds": "32 300 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146",
-                    "IndexedEnabling/21/25/Parameter 2523"
+                    "IndexedEnabling/22/26/Parameter 2523"
                   ]
                 }
               },
@@ -196815,7 +196439,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 21 | Saffron Overdrive browse marker",
+                  "name": "Option 22 | Saffron Overdrive browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -196833,10 +196457,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "36 224 3 60",
+                  "bounds": "36 306 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146",
-                    "IndexedEnabling/21/25/Parameter 2523"
+                    "IndexedEnabling/22/26/Parameter 2523"
                   ]
                 }
               },
@@ -196844,7 +196468,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 21 | Saffron Overdrive caption",
+                  "name": "Option 22 | Saffron Overdrive caption",
                   "type": "ChoiceCaption4370807a415e83d0",
                   "data": {
                     "version": 1,
@@ -196861,7 +196485,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 218 592 72",
+                  "bounds": "32 300 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146"
                   ]
@@ -196871,7 +196495,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 21 | Saffron Overdrive",
+                  "name": "Option 22 | Saffron Overdrive",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -196898,7 +196522,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 218 592 72",
+                  "bounds": "32 300 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146"
                   ]
@@ -196908,7 +196532,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 22 | Onion Overdrive browse highlight",
+                  "name": "Option 23 | Onion Overdrive browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -196930,10 +196554,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 300 592 72",
+                  "bounds": "32 382 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146",
-                    "IndexedEnabling/22/25/Parameter 2523"
+                    "IndexedEnabling/23/26/Parameter 2523"
                   ]
                 }
               },
@@ -196941,7 +196565,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 22 | Onion Overdrive browse marker",
+                  "name": "Option 23 | Onion Overdrive browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -196959,10 +196583,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "36 306 3 60",
+                  "bounds": "36 388 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146",
-                    "IndexedEnabling/22/25/Parameter 2523"
+                    "IndexedEnabling/23/26/Parameter 2523"
                   ]
                 }
               },
@@ -196970,7 +196594,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 22 | Onion Overdrive caption",
+                  "name": "Option 23 | Onion Overdrive caption",
                   "type": "ChoiceCaption1e231d4e6280d2fa",
                   "data": {
                     "version": 1,
@@ -196987,7 +196611,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 300 592 72",
+                  "bounds": "32 382 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146"
                   ]
@@ -196997,7 +196621,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 22 | Onion Overdrive",
+                  "name": "Option 23 | Onion Overdrive",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -197024,7 +196648,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 300 592 72",
+                  "bounds": "32 382 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146"
                   ]
@@ -197034,7 +196658,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 23 | Pepper Overdrive browse highlight",
+                  "name": "Option 24 | Pepper Overdrive browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -197056,10 +196680,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 382 592 72",
+                  "bounds": "32 464 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146",
-                    "IndexedEnabling/23/25/Parameter 2523"
+                    "IndexedEnabling/24/26/Parameter 2523"
                   ]
                 }
               },
@@ -197067,7 +196691,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 23 | Pepper Overdrive browse marker",
+                  "name": "Option 24 | Pepper Overdrive browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -197085,10 +196709,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "36 388 3 60",
+                  "bounds": "36 470 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146",
-                    "IndexedEnabling/23/25/Parameter 2523"
+                    "IndexedEnabling/24/26/Parameter 2523"
                   ]
                 }
               },
@@ -197096,7 +196720,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 23 | Pepper Overdrive caption",
+                  "name": "Option 24 | Pepper Overdrive caption",
                   "type": "ChoiceCaption43853949c9403ba4",
                   "data": {
                     "version": 1,
@@ -197113,7 +196737,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 382 592 72",
+                  "bounds": "32 464 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146"
                   ]
@@ -197123,7 +196747,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 23 | Pepper Overdrive",
+                  "name": "Option 24 | Pepper Overdrive",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -197150,7 +196774,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 382 592 72",
+                  "bounds": "32 464 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146"
                   ]
@@ -197160,7 +196784,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 24 | Chili Overdrive browse highlight",
+                  "name": "Option 25 | Chili Overdrive browse highlight",
                   "type": "ChoiceBrowseHighlight",
                   "data": {
                     "version": 1,
@@ -197182,10 +196806,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 464 592 72",
+                  "bounds": "656 136 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146",
-                    "IndexedEnabling/24/25/Parameter 2523"
+                    "IndexedEnabling/25/26/Parameter 2523"
                   ]
                 }
               },
@@ -197193,7 +196817,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 24 | Chili Overdrive browse marker",
+                  "name": "Option 25 | Chili Overdrive browse marker",
                   "type": "Separator",
                   "data": {
                     "version": 1,
@@ -197211,10 +196835,10 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "36 470 3 60",
+                  "bounds": "660 142 3 60",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146",
-                    "IndexedEnabling/24/25/Parameter 2523"
+                    "IndexedEnabling/25/26/Parameter 2523"
                   ]
                 }
               },
@@ -197222,7 +196846,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 24 | Chili Overdrive caption",
+                  "name": "Option 25 | Chili Overdrive caption",
                   "type": "ChoiceCaption1b04e1f18c50a141",
                   "data": {
                     "version": 1,
@@ -197239,7 +196863,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 464 592 72",
+                  "bounds": "656 136 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146"
                   ]
@@ -197249,7 +196873,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Option 24 | Chili Overdrive",
+                  "name": "Option 25 | Chili Overdrive",
                   "type": "Button",
                   "data": {
                     "version": 2,
@@ -197276,7 +196900,7 @@
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "32 464 592 72",
+                  "bounds": "656 136 592 72",
                   "additionalInvalidatingHandles": [
                     "IndexedEnabling/2/3/Parameter 2146"
                   ]
@@ -197454,892 +197078,6 @@
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
                   "bounds": "264 560 100 48"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "ChoiceCaptionea839b9262cbcd0a",
-          "value": {
-            "version": 2,
-            "actions": [],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": true,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 27.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "1x"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "18 0 556 72"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "ChoiceCaptionb75780aa7e43425e",
-          "value": {
-            "version": 2,
-            "actions": [],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": true,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 27.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "2x"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "18 0 556 72"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "ChoiceCaption45640e1cc266b621",
-          "value": {
-            "version": 2,
-            "actions": [],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": true,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 27.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "3x"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "18 0 556 72"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "ChoiceCaption9b198bc6b0f9718e",
-          "value": {
-            "version": 2,
-            "actions": [],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": true,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Bold",
-                        "height": 27.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "4x"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "18 0 556 72"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "ChoicePanel4266",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Toggle Switch",
-                "handleName": "Parameter 2526",
-                "additionalData": ""
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "ff141517",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "ff141517",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": true,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "title",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 25.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "DISTORTION QUALITY"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "38 16 920 48"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "instruction",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "ffb8bac0",
-                      "justification": "left",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "TURN WHEEL TO BROWSE · PRESS TO APPLY · TAP AN OPTION TO APPLY"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "40 94 1192 30"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Close caption",
-                  "type": "ChoiceCaption58ba4bdab142ed39",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1176 12 64 64"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Close",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "choice-close-on.png",
-                    "offImage": "choice-close-off.png",
-                    "buttonId": 1,
-                    "numButtonsInGroup": 1,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 2147"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "1176 12 64 64"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Option 0 | 1x browse highlight",
-                  "type": "ChoiceBrowseHighlight",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 2525"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 2,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "32 136 592 72",
-                  "additionalInvalidatingHandles": [
-                    "IndexedEnabling/0/4/Parameter 2525"
-                  ]
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Option 0 | 1x browse marker",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "fff4f3ef",
-                    "separatorType": 0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 2,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "36 142 3 60",
-                  "additionalInvalidatingHandles": [
-                    "IndexedEnabling/0/4/Parameter 2525"
-                  ]
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Option 0 | 1x caption",
-                  "type": "ChoiceCaptionea839b9262cbcd0a",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "32 136 592 72"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Option 0 | 1x",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "choice-row-on.png",
-                    "offImage": "choice-row-off.png",
-                    "buttonId": 0,
-                    "numButtonsInGroup": 4,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 2108"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "32 136 592 72"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Option 1 | 2x browse highlight",
-                  "type": "ChoiceBrowseHighlight",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 2525"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 2,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "32 218 592 72",
-                  "additionalInvalidatingHandles": [
-                    "IndexedEnabling/1/4/Parameter 2525"
-                  ]
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Option 1 | 2x browse marker",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "fff4f3ef",
-                    "separatorType": 0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 2,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "36 224 3 60",
-                  "additionalInvalidatingHandles": [
-                    "IndexedEnabling/1/4/Parameter 2525"
-                  ]
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Option 1 | 2x caption",
-                  "type": "ChoiceCaptionb75780aa7e43425e",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "32 218 592 72"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Option 1 | 2x",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "choice-row-on.png",
-                    "offImage": "choice-row-off.png",
-                    "buttonId": 1,
-                    "numButtonsInGroup": 4,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 2108"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "32 218 592 72"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Option 2 | 3x browse highlight",
-                  "type": "ChoiceBrowseHighlight",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 2525"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 2,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "32 300 592 72",
-                  "additionalInvalidatingHandles": [
-                    "IndexedEnabling/2/4/Parameter 2525"
-                  ]
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Option 2 | 3x browse marker",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "fff4f3ef",
-                    "separatorType": 0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 2,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "36 306 3 60",
-                  "additionalInvalidatingHandles": [
-                    "IndexedEnabling/2/4/Parameter 2525"
-                  ]
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Option 2 | 3x caption",
-                  "type": "ChoiceCaption45640e1cc266b621",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "32 300 592 72"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Option 2 | 3x",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "choice-row-on.png",
-                    "offImage": "choice-row-off.png",
-                    "buttonId": 2,
-                    "numButtonsInGroup": 4,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 2108"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "32 300 592 72"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Option 3 | 4x browse highlight",
-                  "type": "ChoiceBrowseHighlight",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 2525"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 2,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "32 382 592 72",
-                  "additionalInvalidatingHandles": [
-                    "IndexedEnabling/3/4/Parameter 2525"
-                  ]
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Option 3 | 4x browse marker",
-                  "type": "Separator",
-                  "data": {
-                    "version": 1,
-                    "colour": "fff4f3ef",
-                    "separatorType": 0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 2,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "36 388 3 60",
-                  "additionalInvalidatingHandles": [
-                    "IndexedEnabling/3/4/Parameter 2525"
-                  ]
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Option 3 | 4x caption",
-                  "type": "ChoiceCaption9b198bc6b0f9718e",
-                  "data": {
-                    "version": 1,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "32 382 592 72"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "Option 3 | 4x",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "choice-row-on.png",
-                    "offImage": "choice-row-off.png",
-                    "buttonId": 3,
-                    "numButtonsInGroup": 4,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": [
-                    {
-                      "key": "Data",
-                      "value": "Parameter 2108"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "32 382 592 72"
                 }
               }
             ]
@@ -325871,7 +324609,7 @@
       {
         "key": "Parameter 2104",
         "value": [
-          "Light",
+          "Off",
           "Light",
           "Soft",
           "Medium",
@@ -325897,15 +324635,6 @@
           "Onion Overdrive",
           "Pepper Overdrive",
           "Chili Overdrive"
-        ]
-      },
-      {
-        "key": "Parameter 2108",
-        "value": [
-          "1x",
-          "2x",
-          "3x",
-          "4x"
         ]
       },
       {
@@ -329283,6 +328012,7 @@
       {
         "key": "Parameter 2523",
         "value": [
+          "Off",
           "Light",
           "Soft",
           "Medium",
@@ -383409,8 +382139,8 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Wheel selector: Effect control 24",
-                "type": "WheelSelector58",
+                "name": "Effect control 24",
+                "type": "EffectControl-4266-188x194",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -383421,7 +382151,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 2525"
+                    "value": "Parameter 2108"
                   }
                 ]
               },
@@ -383441,8 +382171,8 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Wheel selector: Effect control 25",
-                "type": "WheelSelector59",
+                "name": "Effect control 25",
+                "type": "EffectControl-4266-188x194",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -383453,7 +382183,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 2525"
+                    "value": "Parameter 2108"
                   }
                 ]
               },
@@ -383951,7 +382681,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Wheel selector: ANALOG COLORIZER type",
-                "type": "WheelSelector61",
+                "type": "WheelSelector57",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -384166,38 +382896,6 @@
                   "IndexedEnabling/1/2/Parameter 2145"
                 ]
               }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Selection options",
-                "type": "ChoicePanel4266",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2525"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "0 0 1280 628",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/1/2/Parameter 2147"
-                ]
-              }
             }
           ]
         },
@@ -384314,7 +383012,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Wheel selector: ATOMIZER type",
-                "type": "WheelSelector78",
+                "type": "WheelSelector74",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -384546,7 +383244,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Wheel selector: FILTER BANK type",
-                "type": "WheelSelector80",
+                "type": "WheelSelector76",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -387384,7 +386082,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Wheel selector: Arp setting",
-                "type": "WheelSelector64",
+                "type": "WheelSelector60",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -387413,7 +386111,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Wheel selector: Arp setting",
-                "type": "WheelSelector67",
+                "type": "WheelSelector63",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -387442,7 +386140,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Wheel selector: Arp setting",
-                "type": "WheelSelector70",
+                "type": "WheelSelector66",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -387587,7 +386285,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Wheel selector: Arp setting",
-                "type": "WheelSelector73",
+                "type": "WheelSelector69",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -390022,7 +388720,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Wheel selector: Arp setting",
-                "type": "WheelSelector64",
+                "type": "WheelSelector60",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -390051,7 +388749,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Wheel selector: Arp setting",
-                "type": "WheelSelector67",
+                "type": "WheelSelector63",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -390080,7 +388778,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Wheel selector: Arp setting",
-                "type": "WheelSelector70",
+                "type": "WheelSelector66",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -390225,7 +388923,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Wheel selector: Arp setting",
-                "type": "WheelSelector73",
+                "type": "WheelSelector69",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -397423,7 +396121,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Wheel selector: KEY MODE / LEGATO",
-                "type": "WheelSelector76",
+                "type": "WheelSelector72",
                 "data": {
                   "version": 1,
                   "handleName": "Data"

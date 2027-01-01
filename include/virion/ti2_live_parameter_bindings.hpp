@@ -63,6 +63,13 @@ inline constexpr ParameterBinding parameterBindings[]{
  {"effects.ti2EqMidQRaw",222,0,127,0},{"effects.ti2EqHighGainRaw",224,0,127,0},
  {"effects.ti2EqHighFrequencyRaw",174,0,127,0},
  {"effects.characterType",282,0,8,0},
+ {"effects.drive",229,0,127,0},{"effects.distortionMix",328,0,127,0},
+ {"effects.distortionTreble",326,0,127,0},{"effects.distortionHighCutHz",327,0,127,0},
+ {"effects.distortionTone",330,0,127,0},{"effects.distortionQuality",329,0,127,0},
+ {"effects.distortionType",228,0,25,0},
+ {"effects.ti2DistortionDriveRaw",229,0,127,0},{"effects.ti2DistortionMixRaw",328,0,127,0},
+ {"effects.ti2DistortionTrebleRaw",326,0,127,0},{"effects.ti2DistortionHighCutRaw",327,0,127,0},
+ {"effects.ti2DistortionToneRaw",330,0,127,0},{"effects.ti2DistortionQualityRaw",329,0,127,0},
  {"effects.characterAmount",225,0,127,0},{"effects.characterTuneHz",226,0,127,0},
  {"effects.ti2CharacterAmountRaw",225,0,127,0},{"effects.ti2CharacterTuneRaw",226,0,127,0},
  {"ti2ControlSmoothMode",153,0,20,0},{"ti2PatchVolumeRaw",91,0,127,0}

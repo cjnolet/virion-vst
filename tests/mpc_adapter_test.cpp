@@ -3028,7 +3028,7 @@ void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
             }
         };
         prepareMode(fx.chorusType,fx.chorusEnabled);
-        prepareMode(fx.distortionType,fx.distortionEnabled);
+        if(!fx.ti2DistortionRawValid)prepareMode(fx.distortionType,fx.distortionEnabled);
         prepareMode(fx.filterBankType,fx.filterBankEnabled);
         prepareMode(fx.delayMode,fx.delayEnabled,fx.delayType==0);
         prepareMode(fx.reverbMode,fx.reverbEnabled);
@@ -3104,6 +3104,7 @@ void testSwitchedEffectModes() {
             plugin->set(fx.mode,0);
             plugin->set(fx.enabled,1);
         }
+        plugin->set(kTI2DistortionRawValidIndex,0); // Historical pre-native selector state.
         legacy=parameterPrefixState(*plugin,kParamCount);
     }
     check(plugin->internalLoadState(legacy.data(),legacy.size()),"legacy FX Off choices load");
@@ -3115,7 +3116,8 @@ void testSwitchedEffectModes() {
         set(fx.enabled,1);
         check(plugin->getInt(fx.mode)==2 && plugin->getBool(fx.enabled),"enabling recalls the chosen type");
         set(fx.mode,0);
-        check(plugin->getInt(fx.mode)==1 && plugin->getBool(fx.enabled),"a legacy zero host detent selects the first mode without bypassing");
+        check(plugin->getInt(fx.mode)==(fx.mode==kDistortionTypeIndex?0:1) && plugin->getBool(fx.enabled),
+              "the native Distortion zero detent stays Off; legacy switched editors keep their first mode");
         set(fx.enabled,0);
         set(fx.mode,2);
     }
@@ -8719,6 +8721,110 @@ void testFilterResponseSlope() {
     std::cout<<"PASS: compact MPC plots follow explicit LP/HP slopes, imported routing, and both cutoff extremes\n";
 }
 
+void testNativeDistortionCoordinates() {
+    namespace dp=virion::ti2::distortion_parameters;
+    auto plugin=std::make_unique<Virion>(true,false);
+    resetEditableParameterFixture(*plugin);plugin->prepare(48000,64);
+    std::array<float,64> left{},right{};float* outputs[]{left.data(),right.data()};
+    mpc::ProcessContext context;context.outputs=outputs;context.numOutputs=2;
+    context.numFrames=64;context.sampleRate=48000;
+    plugin->set(kTIOriginalCharacterPresentIndex,1);
+    plugin->set(indexOf(*plugin,"ti2OriginalRaw0"),12);
+    plugin->set(kDistortionTypeIndex,0);
+    unsigned processCalls=0;
+    const auto process=[&]{
+        plugin->process(context);
+        check(plugin->ready(),"native distortion Off fixture admitted");
+        if(plugin->getInt(kDistortionTypeIndex)!=0 || plugin->getInt(kTIOriginalDistortionTypeIndex)!=0)
+            std::cerr<<"Off mismatch call="<<processCalls<<" selector="<<plugin->get(kDistortionTypeIndex)
+                     <<" original="<<plugin->get(kTIOriginalDistortionTypeIndex)<<'\n';
+        check(plugin->getInt(kDistortionTypeIndex)==0 && plugin->getInt(kTIOriginalDistortionTypeIndex)==0,
+              "native Distortion Off remains the original selector through edits and recall");
+        ++processCalls;
+    };
+    process();
+    unsigned checks=0;
+    for(unsigned axis=0;axis<6;++axis)for(unsigned raw=0;raw<128;++raw) {
+        const int editor=kDistortionParameters[axis],alias=kRawDistortionParameters[axis];
+        check(plugin->param(editor).min==0 && plugin->param(editor).max==127,"distortion native seven-bit editor range");
+        plugin->setNormalised(editor,float(raw)/127.f);
+        check(plugin->getInt(editor)==int(raw) && plugin->getInt(alias)==int(raw) &&
+              plugin->getInt(kTIOriginalDistortionParameters[axis])==int(raw),"distortion aliases/original byte update before audio");
+        process();
+        check(dp::parameter(plugin->audiblePatch(),dp::Axis(axis))==raw,"each distortion byte reaches the admitted Patch");
+        if(raw==0 || raw==127) {
+            const auto state=plugin->internalSaveState();
+            plugin->set(editor,float(127-raw));
+            check(plugin->internalLoadState(state.data(),state.size()),"distortion endpoint state restores");
+            process();
+            check(plugin->getInt(editor)==int(raw) && plugin->getInt(alias)==int(raw) &&
+                  dp::parameter(plugin->audiblePatch(),dp::Axis(axis))==raw,"distortion endpoint recall cannot snap back");
+        }
+        ++checks;
+    }
+    const auto active=plugin->audiblePatch();
+    plugin->set(kTIOriginalDistortionTypeIndex,127);plugin->process(context);
+    check(!plugin->ready() && plugin->getInt(kTIOriginalDistortionTypeIndex)==127 &&
+          virion::samePatch(plugin->audiblePatch(),active),"unsupported original Distortion selector rejects without replacing the active Patch");
+    const auto unsupported=plugin->internalSaveState();
+    check(plugin->internalLoadState(unsupported.data(),unsupported.size()),"unsupported Distortion byte survives decoding");
+    plugin->process(context);
+    check(plugin->getInt(kTIOriginalDistortionTypeIndex)==127,"bulk replay cannot normalize an unsupported original selector");
+    plugin->set(kDistortionTypeIndex,0);process();
+    check(plugin->getInt(kTIOriginalDistortionTypeIndex)==0,"actual supported selector gesture replaces the unsupported original byte");
+    plugin->set(kDistortionTypeIndex,2);
+    const auto& selector=kChoicePanelBindings[size_t(kChoicePanelForControl[size_t(kChoiceOpenForParameter[kDistortionTypeIndex])])];
+    check(selector.count==26 && selector.menuValues && selector.menuValues[0]==0,
+          "the native Distortion menu exposes the original Off coordinate");
+    plugin->set(selector.open,1);plugin->set(selector.cursor,0);plugin->set(selector.confirm,1);
+    const auto queuedOff=plugin->internalSaveState();
+    check(plugin->internalLoadState(queuedOff.data(),queuedOff.size()),"queued native Off selection saves before audio");
+    process();
+    AEffect effect{};effect.object=plugin.get();effect.setParameter=&virionSetParameter;
+    plugin->set(kTISoftDestinationParameters[0],87);
+    for(unsigned raw=0;raw<128;++raw) {
+        effect.setParameter(&effect,plugin->hostParameter(virion_ti_soft::knob(0)),float(raw)/127.f);process();
+        check(plugin->getInt(kDistortionParameters[0])==int(raw) &&
+              plugin->getInt(kTIOriginalDistortionParameters[0])==int(raw),"assigned Distortion Drive preserves all native bytes");
+    }
+    const std::array<unsigned,6> authored{{17,29,43,61,79,101}};
+    for(int edited=-2;edited<6;++edited) {
+        {
+            Virion::ChoiceRestoreScope restore(*plugin);
+            for(size_t axis=0;axis<authored.size();++axis) {
+                plugin->set(kTIOriginalDistortionParameters[axis],float(authored[axis]));
+                plugin->set(kDistortionParameters[axis],0);
+            }
+            plugin->set(kRawDistortionParameters[5],float(authored[5]));
+            plugin->set(kDistortionTypeIndex,edited==-2?2.f:0.f);
+            plugin->set(kTIOriginalDistortionTypeIndex,edited==-2?2.f:0.f);
+            plugin->set(kTI2DistortionQualityValidIndex,1);plugin->set(kTI2DistortionRawValidIndex,0);
+        }
+        if(edited==-2) {
+            plugin->set(selector.open,1);plugin->set(selector.cursor,0);plugin->set(selector.confirm,1);
+            const auto pending=plugin->internalSaveState();
+            check(plugin->internalLoadState(pending.data(),pending.size()),"a first queued selector gesture migrates old coordinates before audio");
+        } else plugin->set(edited<0?kDistortionTypeIndex:kDistortionParameters[size_t(edited)],edited<0?0.f:93.f);
+        for(size_t axis=0;axis<authored.size();++axis) {
+            const auto expected=edited==int(axis)?93u:authored[axis];
+            check(plugin->getInt(kDistortionParameters[axis])==int(expected) &&
+                  plugin->getInt(kRawDistortionParameters[axis])==int(expected),
+                  "a first native gesture preserves all other authored distortion coordinates before audio");
+        }
+        process();
+    }
+    {
+        Virion::ChoiceRestoreScope restore(*plugin);
+        plugin->set(kTI2DistortionRawValidIndex,0);plugin->set(kTI2DistortionQualityValidIndex,1);
+        plugin->set(kRawDistortionParameters[5],87);plugin->set(kTIOriginalDistortionParameters[5],101);
+    }
+    plugin->reset();process();
+    check(plugin->getInt(kDistortionParameters[5])==87 &&
+          dp::parameter(plugin->audiblePatch(),dp::Axis::quality)==87,
+          "historical lossless Quality metadata wins over its stale original/display mirrors on first callback");
+    std::cout<<"PASS: "<<checks<<" MPC native distortion coordinates, immediate original/alias state, endpoint recall, unsupported selector preservation and128 assigned Drive positions\n";
+}
+
 void testNativePitchCoordinates() {
     namespace pp=virion::ti2::pitch_parameters;
     auto plugin=std::make_unique<Virion>(true,false);
@@ -8773,6 +8879,7 @@ void testNativePitchCoordinates() {
 }
 
 int main(int argc,char** argv) {
+    if(argc==2 && std::string(argv[1])=="--native-distortion-coordinate-test"){testNativeDistortionCoordinates();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-pitch-coordinate-test"){testNativePitchCoordinates();return 0;}
     if(argc==2 && std::string(argv[1])=="--wavetable-control-state-test"){testWavetableControls();return 0;}
     if(argc==2 && std::string(argv[1])=="--patch-volume-state-test"){testPatchVolumeProvenance();return 0;}
@@ -8893,6 +9000,9 @@ int main(int argc,char** argv) {
     for(unsigned axis=0;axis<virion::ti2::pitch_parameters::ordinals.size();++axis)
         virion::ti2::pitch_parameters::setParameter(native,virion::ti2::pitch_parameters::Axis(axis),
             virion::ti2::pitch_parameters::parameter(native,virion::ti2::pitch_parameters::Axis(axis)));
+    for(unsigned axis=0;axis<6;++axis)
+        virion::ti2::distortion_parameters::setParameter(native,virion::ti2::distortion_parameters::Axis(axis),
+            virion::ti2::distortion_parameters::parameter(native,virion::ti2::distortion_parameters::Axis(axis)));
     const auto values=valuesForPatch(native);
     virion::Patch copy;applyNative(copy,[&](int index){return double(values[size_t(index)]);});
     std::vector<double> original;

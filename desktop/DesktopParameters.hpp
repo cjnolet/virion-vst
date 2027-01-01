@@ -5,6 +5,7 @@
 #include "virion/ti2_phaser_parameters.hpp"
 #include "virion/ti2_equalizer_parameters.hpp"
 #include "virion/ti2_pitch_parameters.hpp"
+#include "virion/ti2_distortion_parameters.hpp"
 
 #include <algorithm>
 #include <array>
@@ -205,6 +206,14 @@ constexpr Parameter pitch(std::uint32_t id,const char* title) {
             -1,std::int16_t(ti2::pitch_parameters::ordinals[unsigned(Axis)])};
 }
 
+template<ti2::distortion_parameters::Axis Axis>
+constexpr Parameter distortion(std::uint32_t id,const char* title) {
+    return {id,title,"",127,0.,127.,Mapping::linear,nullptr,
+            [](const Patch& patch) noexcept {return double(ti2::distortion_parameters::parameter(patch,Axis));},
+            [](Patch& patch,double plain) noexcept {ti2::distortion_parameters::setParameter(patch,Axis,unsigned(plain));},
+            -1,std::int16_t(ti2::distortion_parameters::ordinals[unsigned(Axis)])};
+}
+
 constexpr Parameter chorusMix() {
     return {72, "FX Chorus or Rotary Mix", "%", 0, 0., 100., Mapping::linear, nullptr,
             [](const Patch& patch) noexcept {
@@ -293,8 +302,8 @@ inline constexpr auto parameters = [] {
         grouped<&Patch::arpeggiator, &ArpSettings::octaves>(66, "Arp Octaves", "", 1., 4., Mapping::linear, 3),
         grouped<&Patch::arpeggiator, &ArpSettings::hold>(67, "Arp Hold", "", 0., 1., Mapping::linear, 1, switches),
         grouped<&Patch::arpeggiator, &ArpSettings::pattern>(68, "Arp Pattern", "", 0., 63., Mapping::linear, 63),
-        grouped<&Patch::effects, &EffectsSettings::distortionMix, 100>(70, "FX Distortion Mix", "%", 0., 100.),
-        grouped<&Patch::effects, &EffectsSettings::drive>(71, "FX Distortion Drive", "", 1., 20.),
+        distortion<ti2::distortion_parameters::Axis::mix>(70,"FX Distortion Mix"),
+        distortion<ti2::distortion_parameters::Axis::drive>(71,"FX Distortion Drive"),
         chorusMix(),
         grouped<&Patch::effects, &EffectsSettings::chorusRateHz>(73, "FX Chorus Rate", "Hz", .01, 10., Mapping::logarithmic),
         grouped<&Patch::effects, &EffectsSettings::chorusDepthMs>(74, "FX Chorus Depth", "ms", 0., 8.),

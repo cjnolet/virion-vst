@@ -192,6 +192,10 @@ def project(ui, tui, qlinks, parameters, *, grouped=False):
     for identity in ('filter1EnvelopePositive','filter2EnvelopePositive','filterEnvelopeSlope','filterCutoffLink'):
         for suffix in ('open','cursor','confirm'):
             used.add(physical[f'ui.choice.{identity}.{suffix}'])
+    # Native Quality is a seven-bit knob. Its retired oversampling menu must
+    # keep all three published slots so later MPC bindings retain their IDs.
+    for suffix in ('open','cursor','confirm'):
+        used.add(physical[f'ui.choice.effects.distortionQuality.{suffix}'])
 
     sound = {aliases.get(index, index) for index, parameter in enumerate(parameters)
              if not parameter.get('readonly') and not parameter['id'].startswith(('browser.', 'ui.', 'visual.'))}

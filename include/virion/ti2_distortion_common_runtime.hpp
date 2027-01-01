@@ -1,4 +1,5 @@
 #pragma once
+#include "ti2_distortion_parameters.hpp"
 #include "ti2_distortion_common_resource.hpp"
 #include "ti2_analog_boost_runtime.hpp"
 #include <memory>
@@ -22,7 +23,7 @@ public:
         return settings.distortionEnabled&&CommonStream::supports(settings.distortionType);
     }
     bool supports(const EffectsSettings& settings,bool research)const noexcept {
-        return !selected(settings)||(rate_==48000.&&!research&&tables_);
+        return distortion_parameters::coordinatesSupported(settings)&&(!selected(settings)||(rate_==48000.&&!research&&tables_));
     }
     void setBase(const EffectsSettings& settings,bool research)noexcept {
         desired_=settings;research_=research;
@@ -41,14 +42,14 @@ public:
             return Word(std::clamp(std::llround(raw*65536.+8388608.*offset),0LL,0x7fffffLL));
         };
         const auto fx=sanitized(desired_);GraphVisit v;
-        // Invert the established display carriers; all128 imported bytes
-        // round-trip exactly. Fractional matrix publication stays unexpanded
-        // for Drive/Treble/HighCut; only Mix uses callback56C90's endpoint law.
-        v.commonDrive=coordinate((fx.drive-1.)*(127./19.),driveOffset_);
-        const auto mix=coordinate(fx.distortionMix*127.,mixOffset_);
+        // Native receiver coordinates never pass through a physical display.
+        // Fractional matrix publication stays unexpanded for Drive/Treble/
+        // HighCut; only Mix uses callback56C90's endpoint law.
+        v.commonDrive=coordinate(distortion_parameters::coordinate(fx,distortion_parameters::Axis::drive),driveOffset_);
+        const auto mix=coordinate(distortion_parameters::coordinate(fx,distortion_parameters::Axis::mix),mixOffset_);
         v.mix=Word(std::min<std::int64_t>(0x7fffff,mix<0x7e0000?mix:2*std::int64_t(mix)-0x7e0000));
-        v.treble=coordinate(fx.distortionTreble*127.);
-        v.highcut=coordinate(127.*std::log(fx.distortionHighCutHz/20.)/std::log(1000.));
+        v.treble=coordinate(distortion_parameters::coordinate(fx,distortion_parameters::Axis::treble));
+        v.highcut=coordinate(distortion_parameters::coordinate(fx,distortion_parameters::Axis::highCut));
         if(tables_) {
             v.unity=tables_->unity;v.controlOffset=tables_->offset;
             v.controlCoordinate=tables_->coordinate;v.reload=tables_->reload;
