@@ -1,0 +1,68 @@
+--- a/include/virion/effects.hpp
++++ b/include/virion/effects.hpp
+@@ -388,6 +388,12 @@
+         equalizer_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & eqModule)!=0);
+         extended_.setModulatedSettings(equalizerSettings(effective,rate_,importedTI_&&!expanded_));
+         if (!expanded_ || tracksClassicChorusCarriers()) setLegacyControls(effective, immediate);
++        else if (tracksRoomSendCarrier()) {
++            // Refresh only this newly shared consumer. Other legacy targets
++            // keep their existing Expanded matrix-update policy.
++            if (immediate) controls_[reverbMix].reset(effective.reverbMix);
++            else controls_[reverbMix].target(effective.reverbMix);
++        }
+     }
+     static EffectsSettings equalizerSettings(EffectsSettings settings,double rate,bool tiEqualizer) {
+         if(tiEqualizer&&!settings.ti2EqualizerRawValid) {
+@@ -489,6 +495,9 @@
+             std::array<double,3> classicControls{};
+             if(tracksClassicChorusCarriers())
+                 classicControls={{controls_[chorusRate].next(),controls_[chorusDepth].next(),controls_[chorusMix].next()}};
++            // Match ordinary Send history even while Room is disabled or its
++            // resource/mode/matrix guard selects the portable fallback.
++            const double roomMix=tracksRoomSendCarrier()?controls_[reverbMix].next():0.;
+             const bool originalInserts=importedTI_&&!researchModels_;
+             const bool type5Family=originalInserts&&extended_.settings().distortionType==5;
+             const bool deferOutputHP=type5Family || (originalInserts&&recoveredClassicChorus_);
+@@ -513,7 +522,7 @@
+                 [this,&classicControls](Stereo signal)->std::optional<Stereo>{
+                     return processExpandedClassicChorusStage(signal,classicControls);
+                 },originalInserts&&recoveredClassicChorus_,
+-                [this](Stereo signal)->std::optional<Stereo>{return processExpandedRoom(signal);});
++                [this,roomMix](Stereo signal)->std::optional<Stereo>{return processExpandedRoom(signal,roomMix);});
+         }
+ 
+         std::array<double, controlCount> c{};
+@@ -793,7 +802,7 @@
+     }
+     // Private candidate: same ordinary Room domain at the existing expanded
+     // reverb slot. The ordinary path above is intentionally left unchanged.
+-    std::optional<Stereo> processExpandedRoom(Stereo input) {
++    std::optional<Stereo> processExpandedRoom(Stereo input,double mix) {
+         const auto& s=extended_.settings();
+         const bool originalRoom=importedTI_ && !researchModels_ && rate_==48000. &&
+             legacySendCurve_ && room_.available() && s.reverbMode==1 &&
+@@ -806,12 +815,12 @@
+         if(!time) {room_.deactivate();return std::nullopt;}
+         // Call before portable mix-zero admission: an already-running Room
+         // retains its original tail while zero Mix stops only the new send.
+-        if(!admit(EffectModule::reverb,s.reverbEnabled&&s.reverbMode&&(s.reverbMix>0 || room_.running())))
++        if(!admit(EffectModule::reverb,s.reverbEnabled&&s.reverbMode&&(mix>0 || room_.running())))
+             return input;
+         recordWetWork(EffectModule::reverb);
+         room_.configure(s.reverbType,raw(s.reverbSize*127.),raw(s.reverbDamping*(127./.95)),
+             raw(s.reverbColor*64.+64.),*time);
+-        const auto output=room_.process({input.left,input.right},extended_.tiReverbSendWeights(s.reverbMix));
++        const auto output=room_.process({input.left,input.right},extended_.tiReverbSendWeights(mix));
+         return Stereo{output[0],output[1]};
+     }
+     void configureAnalogBoost() noexcept {
+@@ -847,6 +856,9 @@
+     }
+     bool tracksClassicChorusCarriers() const noexcept {
+         return importedTI_ && !researchModels_ && baseSettings_.chorusType==1;
++    }
++    bool tracksRoomSendCarrier() const noexcept {
++        return importedTI_ && !researchModels_;
+     }
+     std::optional<Stereo> processExpandedClassicChorusStage(Stereo input,const std::array<double,3>& controls) {
+         // An empty result preserves Expanded's existing portable Chorus path.

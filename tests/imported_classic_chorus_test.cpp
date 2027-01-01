@@ -6,7 +6,7 @@
 using namespace virion;
 
 namespace {
-enum class Profile { imported, native, research, expanded };
+enum class Profile { imported, native, research, expanded, expandedResearch };
 
 void check(bool pass, const char* message) {
     if (!pass) {
@@ -19,7 +19,7 @@ std::vector<Stereo> render(Profile profile, unsigned type, unsigned waveform,
                            double secondaryMix, bool loadedRateTable, double rate) {
     Effects effects;
     effects.prepare(rate);
-    effects.setTI2ResearchModels(profile == Profile::research);
+    effects.setTI2ResearchModels((profile == Profile::research || profile == Profile::expandedResearch));
     effects.setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(65));
     if (loadedRateTable) {
         std::array<std::int32_t, 37> curve{};
@@ -28,7 +28,7 @@ std::vector<Stereo> render(Profile profile, unsigned type, unsigned waveform,
     }
 
     EffectsSettings settings;
-    settings.expanded = profile == Profile::expanded;
+    settings.expanded = profile == Profile::expanded || profile == Profile::expandedResearch;
     settings.chorusType = type;
     settings.chorusWaveform = waveform;
     settings.chorusMix = .6;
@@ -63,6 +63,35 @@ std::vector<Stereo> render(Profile profile, unsigned type, unsigned waveform,
     return output;
 }
 
+
+void verifyLiveExpandedClassicSecondaryNull() {
+    Effects edited, unchanged;
+    edited.prepare(48000);unchanged.prepare(48000);
+    EffectsSettings settings;
+    settings.expanded=true;settings.chorusType=1;settings.chorusMix=.6;
+    settings.chorusRateHz=.35;settings.chorusDepthMs=2;settings.chorusDelayMs=7;
+    settings.chorusFeedback=.35;settings.chorusSecondaryMix=0;
+    settings.delayMix=settings.reverbMix=settings.distortionMix=0;
+    edited.setSettings(settings,120,true,true);unchanged.setSettings(settings,120,true,true);
+    double tailEnergy=0;unsigned differsFromInput=0;
+    for(unsigned frame=0;frame<8192;++frame) {
+        if(frame==512||frame==4096) {
+            auto update=settings;update.chorusSecondaryMix=frame==512?1.:.25;
+            edited.setSettings(update,120,true,true);
+            unchanged.setSettings(settings,120,true,true);
+        }
+        if(frame==3072){edited.reset();unchanged.reset();}
+        const double input=frame<6144?.11*std::sin(2*pi*347*frame/48000)+.05*std::sin(2*pi*1879*frame/48000):0.;
+        const auto actual=edited.process({input,.7*input});
+        const auto expected=unchanged.process({input,.7*input});
+        check(actual.left==expected.left&&actual.right==expected.right,
+              "Expanded imported Classic A104 live edits must preserve audio and histories");
+        if(actual.left!=input||actual.right!=.7*input)++differsFromInput;
+        if(frame>=6144)tailEnergy+=std::abs(actual.left)+std::abs(actual.right);
+    }
+    check(differsFromInput>100&&tailEnergy>0,"Expanded Classic null must retain audible processing and tail");
+}
+
 unsigned firstClassicReturn(unsigned waveform) {
     Effects effects;
     effects.prepare(48000);
@@ -87,9 +116,10 @@ unsigned firstClassicReturn(unsigned waveform) {
 }
 
 int main() {
+    verifyLiveExpandedClassicSecondaryNull();
     unsigned pairs = 0;
     for (double rate : {44100.0, 48000.0})
-        for (auto profile : {Profile::imported, Profile::native, Profile::research, Profile::expanded})
+        for (auto profile : {Profile::imported, Profile::native, Profile::research, Profile::expanded, Profile::expandedResearch})
             for (unsigned type = 1; type <= 6; ++type)
                 for (unsigned waveform = 0; waveform < 6; ++waveform)
                     for (bool loadedRateTable : {false, true}) {
@@ -97,7 +127,7 @@ int main() {
                         const auto wetTap = render(profile, type, waveform, 1, loadedRateTable, rate);
                         const bool same = std::equal(dryTap.begin(), dryTap.end(), wetTap.begin(),
                             [](Stereo a, Stereo b) { return a.left == b.left && a.right == b.right; });
-                        const bool expectNull = profile == Profile::imported && type == 1;
+                        const bool expectNull = (profile == Profile::imported || profile == Profile::expanded) && type == 1;
                         check(same == expectNull, "Classic chorus secondary-tap contract failed");
                         ++pairs;
                     }

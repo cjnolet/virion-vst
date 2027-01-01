@@ -1,0 +1,495 @@
+{
+  "format": 1,
+  "created_utc": "2027-01-01T21:14:17.211881+00:00",
+  "scope": "Imported effect ordering, running histories and bounded native receiver corrections; not a complete sonic-parity or release qualification",
+  "research_base": "2d37b5705e8335e630a694e38a746ac51b24e56e",
+  "main_parent": "0322c7d42d7b0b9dbf8343f005e9f77ca1f16bfe",
+  "runtime_tests_compiled_on_parent": "fec1aa5fddb4f627a8f9b8175efa73614cd8a2e2",
+  "dependency": {
+    "dsp_lab": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+    "mpc_sdk": "c2a720c87dd68cec2d95fe0382099f9b279c3707",
+    "vst3_sdk": "3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96"
+  },
+  "native": {
+    "passed": 27,
+    "cases": [
+      {
+        "test": "build/imported-classic-chorus-history-test",
+        "exit": 0,
+        "output": "PASS 8 imported Classic Chorus running-Mix-zero, cold and bypass histories plus 8 continuous phase/feedback pairs\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/imported-expanded-bp-test",
+        "exit": 0,
+        "output": "PASS existing BP11 composition checks=49177\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/imported-expanded-fx-chain-test",
+        "exit": 0,
+        "output": "PASS 16 imported Expanded Phaser/Classic Chorus/post-Chorus compositions\nPASS 8 late Cabinet public compositions\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/imported-room-send-test",
+        "exit": 0,
+        "output": "PASS 8 authored native Room Send/carrier cases\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/ti2-arp-phaser-fractional-test",
+        "exit": 0,
+        "output": "PASS canonical_prefix=36864 integer_sidecar=16384 static_no_word=16384 fractional_runtime=2560 held_clear_reset_silence_noalloc rounded_API_preserved\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/ti2-classic-bandwidth-test",
+        "exit": 0,
+        "output": "PASS publictails cases=736 nulls=96 positiveControls=640 observedOldFailures=0 processingAllocations=0 outsideChangeGroupFNV=13113604484698782400 originalCalls=0 fullPatchAudio=0\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/ti2-digital-highpass-order-test",
+        "exit": 0,
+        "output": "PASS Digital MAIN HP after inserts/Chorus; frames=98304 nonlinear=98304 chorus=49152; Drive/Mix/automation/reset/allocation controls\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/ti2-lfo-saw-test",
+        "exit": 0,
+        "output": "PASS optional Saw V6 resource-free API/old-version/null/bounds/pure-value invariants checks=29\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/ti2-triangle-equalizer-frequency-test",
+        "exit": 0,
+        "output": "{\"kind\":\"summary\",\"Engine_given_word_cases\":6912,\"fresh_word_cases\":884736,\"retained_source_cases\":884736,\"max_offset_error\":0,\"fresh_nonexact\":0,\"fresh_min\":0,\"fresh_max\":0,\"history_nonexact\":256,\"history_min\":-1,\"history_max\":0}\nPASS actualEngine6912 Runtimefresh884736 retainedsource884736 outside6912 noaudio/nooriginal\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/ti2-triangle-fixed-cutoff-test",
+        "exit": 0,
+        "output": "{\"kind\":\"summary\",\"Engine_cases\":18432,\"stage_words\":165888,\"max_offset_error\":0,\"stage_nonexact\":0,\"stage_min\":0,\"stage_max\":0}\nPASS8classicalprofiles Engine18432 stage165888 outside6912; givenrawbase/rate-26908 zeroenv/key joins only; noaudio/original\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/ti2-triangle-wavetable-index-test",
+        "exit": 0,
+        "output": "PASS5376 authored resource-free Engine wavetable-index receiver cases\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/engine-test",
+        "exit": 0,
+        "output": "PASS: tuning, envelopes, sustain, voices, blocks, filter, rates, invalid inputs\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/features-test",
+        "exit": 0,
+        "output": "PASS: filter modes, modulation, events, stereo effects, tails, realtime allocation, rates\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/patch-update-test",
+        "exit": 0,
+        "output": "PASS: 1070 serialized field comparisons, allocation-free no-op updates and live edit controls\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/effects-test",
+        "exit": 0,
+        "output": "PASS: 173 native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/effect-bypass-test",
+        "exit": 0,
+        "output": "PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, neutral imported Fold, Classic Chorus, research routing and persistence\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/virus-import-test",
+        "exit": 0,
+        "output": "PASS: TI wave/arp/unison/sync/ring/third/sub mappings and all 256 native imports; sound parity not established\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/imported-classic-chorus-test",
+        "exit": 0,
+        "output": "PASS 720 Classic Chorus secondary-tap pairs and recovered sine/triangle delays\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/ti2-fallback-mix-consumer-test",
+        "exit": 0,
+        "output": "PASS 2520 fallback/supported/native/research/expanded/rate/reset/tail/allocation streams\n",
+        "cwd": "repository root",
+        "original_invocation_exit": 1,
+        "original_invocation_output": "expected observe/verify and stream path\n",
+        "argv": [
+          "build/ti2-fallback-mix-consumer-test",
+          "--verify",
+          "/dev/null"
+        ]
+      },
+      {
+        "test": "build/ti2_distortion_common_runtime-test",
+        "exit": 0,
+        "output": "PASS common distortion native playback: exact control carriers, matrix endpoints, 1536 retained vectors, ordinary/expanded before-HP composition, Engine guards/bank resources and no processing allocations; synthetic contract resources\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/ti2_distortion_primary_runtime-test",
+        "exit": 0,
+        "output": "PASS primary runtime firstSelector=1: exact legacy Drive/Mix/PART carriers, matrix endpoints, 768 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop, reset/copy/admission and zero processing allocations; synthetic contract resources\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/ti2_distortion_legacy_common_runtime-test",
+        "exit": 0,
+        "output": "PASS Digital/Rectifier runtime5/7: exact legacy Drive/Mix/PART carriers, matrix endpoints, 512 retained vectors, mid-vector controls/selector, Effects/Engine/Desktop admission, reset/copy/admission and zero processing allocations; synthetic contract resources\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/ti2_character_bus-test",
+        "exit": 0,
+        "output": "PASS all9 Character word processors, two rates, raw axes, retained histories, vector-boundary changes, exact empty/dry guards, atomic resource rejection and zero allocations\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/ti2-room-reverb-test",
+        "exit": 0,
+        "output": "PASS missing room resource contract; actual-resource lifecycle requires effects/filter/envelope arguments\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/ti2_pitch_parameters-test",
+        "exit": 0,
+        "output": "PASS TI2 pitch coordinates, independent transpose, original-byte isolation, desktop endpoints, state and no allocations: 1052416 checks\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/ti2_distortion_parameters-test",
+        "exit": 0,
+        "output": "PASS native distortion coordinates, original bytes, seven runtime receiver-word paths, desktop endpoints, state, invalid inputs and allocations: 1946 cases\n",
+        "cwd": "repository root"
+      },
+      {
+        "test": "build/ti2_equalizer_runtime-test",
+        "exit": 0,
+        "output": "Native EQ retained-flag invariance: 3104 samples, all16 masks, ordinary/expanded audio, histories, clocks, modulation, curves and no allocations\nPASS native EQ lossless coordinates/state, original word-DSP runtime, Engine bus/reference equality, legacy bypass migration, native retained-flag invariance, callback splits, worker resources and atomic admission\n",
+        "cwd": "repository root"
+      }
+    ],
+    "room_scope": "Missing-resource contract plus authored Room Send/lifetime cases; not a new full original Room capture"
+  },
+  "desktop": {
+    "architecture": "arm64",
+    "build_exit": 0,
+    "ctest_passed": 1,
+    "ctest_failed": 0,
+    "host": {
+      "plugins": [
+        "Virion"
+      ],
+      "checks": [
+        {
+          "sample_rate": 44100,
+          "frames": 55125,
+          "held_rms": 0.04086736164064798,
+          "reduced_volume_rms": 0.0181632714114582,
+          "cutoff_difference_rms": 0.010771643819576774,
+          "state_round_trip": true
+        },
+        {
+          "sample_rate": 48000,
+          "frames": 60000,
+          "held_rms": 0.040617939183020105,
+          "reduced_volume_rms": 0.018052416992322604,
+          "cutoff_difference_rms": 0.01062648279343749,
+          "state_round_trip": true
+        },
+        {
+          "sample_rate": 96000,
+          "frames": 120000,
+          "held_rms": 0.04085380017769979,
+          "reduced_volume_rms": 0.018157244098964086,
+          "cutoff_difference_rms": 0.010771590687681949,
+          "state_round_trip": true
+        }
+      ],
+      "midi_pitch_bend_and_sustain": true,
+      "edm_catalog": true,
+      "native_equalizer": [
+        {
+          "sample_rate": 44100,
+          "coordinates_checked": 384,
+          "band_difference_rms": [
+            0.013498894366433605,
+            0.02862876116180792,
+            0.0059122792524830756
+          ],
+          "state_round_trip": true
+        },
+        {
+          "sample_rate": 48000,
+          "coordinates_checked": 384,
+          "band_difference_rms": [
+            0.01330739472745696,
+            0.02820596566536612,
+            0.005865918031028699
+          ],
+          "state_round_trip": true
+        },
+        {
+          "sample_rate": 96000,
+          "coordinates_checked": 384,
+          "band_difference_rms": [
+            0.013494648264105501,
+            0.028628469468902816,
+            0.0059122746528263844
+          ],
+          "state_round_trip": true
+        }
+      ],
+      "native_phaser": {
+        "sample_rate": 48000,
+        "coordinates_checked": 128,
+        "difference_rms": 0.028212102499934694,
+        "state_round_trip": true
+      }
+    },
+    "edm_scope": "262 program entries (six native plus 256 EDM); first EDM playback at 44.1/48/96 kHz, not audio qualification of every EDM entry"
+  },
+  "mpc": {
+    "native_zig_build_exit": 0,
+    "native_binary_sha256": "179179a6be4e7de1550b4641315060c4655e1af7427c127083f96966ebe5a6f5",
+    "private_resource_count": 18,
+    "resources": {
+      "ti2-character.bin": {
+        "sha256": "4ee48217c3731a43ba843e864ac1c36bfa05e28e1610afd86e71c49145b151be",
+        "size": 22773
+      },
+      "ti2-oscillators.tables": {
+        "sha256": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+        "size": 191668
+      },
+      "ti2-distortion-rate.bin": {
+        "sha256": "64458c01c1f93cef7deb03ffd64bca630f2bd2ef15e92204cd8ea7d0dcc62227",
+        "size": 12058
+      },
+      "ti2-distortion-common.bin": {
+        "sha256": "12e57fa5a2eeff5e5b571b99e312c329b2e1fd29e5ddca58c9c669e5ab3fc50f",
+        "size": 15036
+      },
+      "classic-waveforms.vcw": {
+        "sha256": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+        "size": 524564
+      },
+      "ti2-equalizer.bin": {
+        "sha256": "a65b4c60c4867f9a29fabf63fb85ac0d5003f053434a14c4df0402bcfdba6391",
+        "size": 1981
+      },
+      "ti2-filter.tables": {
+        "sha256": "d4cb94c7b97b1733798b8b44091b6e795ac453714e68085693275a2baad068bc",
+        "size": 23318
+      },
+      "ti2-effect-presets.tables": {
+        "sha256": "b0467d437d7439241c8153dd25f5942a7a256f77177723499926e913f8205ef2",
+        "size": 2974
+      },
+      "ti2-arpeggiator.patterns": {
+        "sha256": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+        "size": 16777
+      },
+      "ti2-envelope.tables": {
+        "sha256": "5a8218f78ad033138790bd4ba5b5219a0a33a24c1ac5788b6ece6e25982eea7b",
+        "size": 839
+      },
+      "ti2-distortion-spice.bin": {
+        "sha256": "bef4a0b63a717c7ed3b1dfada85e69fd54803b48849746014af8829f7fbba24a",
+        "size": 14092
+      },
+      "ti2-waves.t2w": {
+        "sha256": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+        "size": 6884016
+      },
+      "ti2-analog-boost-word.bin": {
+        "sha256": "543232ac1d3119b1668ac28bced8e37fea18d402bb9e394438a889a269b1a3ca",
+        "size": 1051
+      },
+      "ti-wavetables.vwt": {
+        "sha256": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
+        "size": 8282532
+      },
+      "ti2-phaser.bin": {
+        "sha256": "229a1cb621341fcb94b3498e796673f8a29aa7bce7b1de1b3c60130be4dde87b",
+        "size": 1994
+      },
+      "ti2-distortion-primary.bin": {
+        "sha256": "dd34750db0115d7d228fe50d5632b7c47dd6a27a42971dda5fa93275a10977e7",
+        "size": 28177
+      },
+      "ti2-distortion-legacy-rate.bin": {
+        "sha256": "cdb0cf043c9bf7f88efb75d50c37ef941c042b3cac3d1a4fd95faea5a795dc70",
+        "size": 493
+      },
+      "ti2-distortion-legacy-common.bin": {
+        "sha256": "08d8fabe712321cd5dc9067414f7d30a6257fabaf1cd1bf8b25e044a5734a5cb",
+        "size": 15060
+      }
+    },
+    "shipping_profile": {
+      "profile": "grouped standalone",
+      "advertised_slots": 2094,
+      "host_passed": 19,
+      "host_failures": 0,
+      "host_warnings": 6,
+      "warning_scope": "Unnamed parameter slots; full log retained privately"
+    },
+    "full_internal_view": {
+      "host_passed": 16,
+      "host_failures": 8,
+      "warnings": 1357,
+      "state_parameter_mismatches": 211,
+      "scope": "Full internal UI/readback view is not the shipping profile; no passing full-view claim"
+    },
+    "broad_adapter_passed": false,
+    "engine_thread_suite_passed": false,
+    "choice_wheel_comparison": [
+      {
+        "label": "baseline",
+        "baseline": "514497cdd037a5fe93cfe627eef5764903d3e6c0",
+        "exit": 1,
+        "output": "wheel saved mismatch target=oscillatorSectionGain field=analogDriveRaw loaded=0.503937 reference=0\nFAIL: every generated queued-confirm snapshot matches normal processed canonical state\n"
+      },
+      {
+        "label": "candidate",
+        "baseline": "514497cdd037a5fe93cfe627eef5764903d3e6c0",
+        "exit": 1,
+        "output": "wheel saved mismatch target=oscillatorSectionGain field=analogDriveRaw loaded=0.503937 reference=0\nFAIL: every generated queued-confirm snapshot matches normal processed canonical state\n"
+      }
+    ],
+    "worker_q16_comparison": [
+      {
+        "label": "baseline",
+        "compile_exit": 0,
+        "baseline": "514497cdd037a5fe93cfe627eef5764903d3e6c0",
+        "test_exit": 1,
+        "output": "FAIL: actual VoiceWorkers preserve Arp105 Q16 words, clears and held UI base edits\n"
+      },
+      {
+        "label": "candidate",
+        "compile_exit": 0,
+        "baseline": "514497cdd037a5fe93cfe627eef5764903d3e6c0",
+        "test_exit": 1,
+        "output": "ARP105 mismatch span=0 frame=3 count=32 step=100 expected=-0.12568545341491699,-0.12552022933959961 actual=-0.12568557262420654,-0.12552034854888916\nFAIL: actual VoiceWorkers preserve Arp105 Q16 words, clears and held UI base edits\n"
+      }
+    ],
+    "worker_limit": "Same assertion fails on clean main and candidate. Baseline per-sample deltas were not captured; this is not proof of cross-version PCM equivalence.",
+    "strict_test_correction": "Held Detune edit now checks native raw fine byte37 and exact cents projection100*37/127; no audio threshold changed",
+    "initial_unresolved_observation": "First optimized broad adapter attempt failed amplitude-velocity renderer readback. Later O0/O2 diagnostic runs passed that point and reached the legacy Detune assertion. Retained, not claimed independently resolved.",
+    "wrapper_complete": false,
+    "hardware_tested": false,
+    "arm_cross_builds_performed": false
+  },
+  "skin_checks": {
+    "mpc_skin": 0,
+    "static_panels": 0,
+    "parameter_catalog": 0,
+    "alias_allocation": 0,
+    "catalog_initial_setup_failure": "MPC_PLUGIN_SDK was absent; original failure retained, exact test rerun with SDK environment"
+  },
+  "other_retained_setup_failures": [
+    "Initial Digital HP fixture lacked required authored native selector5 tables; bound validated synthetic tables without changing its98,304-frame assertions",
+    "Initial import run used the wrong cwd; repository-root run validates all256imports",
+    "First desktop build lacked libc++ includes for C++/Objective-C++; corrected local build flags only",
+    "First MPC wrapper attempt lacked private tables and stopped at Cut KS resource rejection"
+  ],
+  "historical_sound_limits": {
+    "frozen_bank_rerun_on_this_main": false,
+    "r1_raw_rails_before": 154441,
+    "r1_raw_rails_after": 134154,
+    "r1_rail_presets_before": 59,
+    "r1_rail_presets_after": 66,
+    "very_quiet_presets": 6,
+    "r2_byte_identical_presets": 299,
+    "r2_total_presets": 300,
+    "r2_matrix_tail_absolute_error_increase_db": 1.020485,
+    "patch_volume_multi_writer_consumer_implemented": false
+  },
+  "unapplied_candidates": [
+    "Saw Engine notification",
+    "S1 output store",
+    "velocity/Patch Volume owner",
+    "other archived candidate patches"
+  ],
+  "source_sha256": {
+    "desktop/DesktopParameters.hpp": "3b1372a2bb5bb323925ba2ce43dfebf8c21839778c61dbd6921f9ddbf3bce642",
+    "desktop/VirionVST3.cpp": "6025d4f3e09866791810703d5262fad2ea592d9484fda54809d05d976de3ace5",
+    "include/virion/effects.hpp": "d8b947af09dfc1773520b5d3c2d74a6ed494f711a9e0549681853ef55ce2308f",
+    "include/virion/engine.hpp": "10750e8faa8766d1b534b8b120f747f54eaf78453a55a50ce57e3aefaf689bd5",
+    "include/virion/extended_effects.hpp": "e11c1d6c9450da43285dbe0c6b03a7f9c36aa861cc3385ac49618cc0617c7574",
+    "include/virion/ti2_envelope_tables.hpp": "067dd6925b34a7ea52a9ffec44a9dd99d5127b6e6a71d3451b7e60c3cfea7d35",
+    "include/virion/ti2_lfo_saw_adapter.hpp": "3670eacd9245013c14d5aef6e8d78c735a3e710e41c3cce3995ba54cbbad0043",
+    "include/virion/ti2_lfo_word_source.hpp": "a2479992c6908fcb2a27dfbd7358ebae17ff78f9fb18c24e9b825e5bc2fedb0d",
+    "include/virion/ti2_phaser_runtime.hpp": "d0b0dfb5f6422ddad47520759dadbd596f286387583250d3da96fb3771c959b2",
+    "mpc-skin/scripts/mpc_host_parameters.py": "0e7fb67afe70e84a8389e23fc034a199a87ff2de22b92de277ce6de867b48f71",
+    "mpc/Virion/skins/TUI.json": "007a21071790a7a383f86ed3a01f2d2e2fcc6e191dea08d08c446e4dbc5d59ba",
+    "mpc/Virion/src/Parameters.hpp": "ed14bca4d3aa7b4bc880982e2fc19ab4ebdcd6062e99a02a4e37306b13d198ec",
+    "mpc/Virion/src/Virion.cpp": "b0c0d3a747e252a24743fc678abc75075a66668b960c2e6fb18160cde21f67a5",
+    "research/candidates/lfo-saw-engine-fixture.cpp": "3fdd8e0e67e16556979bba3a95f294e39aac5279d7a9ebf7ad6e6344772c3a17",
+    "tests/imported_classic_chorus_history_test.cpp": "5f37cfabd52e913d9a91ce0734c19ce6e28996bbd09b9b3ab0e6eb77ba6f74dc",
+    "tests/imported_classic_chorus_test.cpp": "3889a84020a48287f7f77e9b41164e62a3fd2c258f0dd4e83dad0843085726b1",
+    "tests/imported_expanded_bp_test.cpp": "50dd3d10ac883497464989688f357cddd547623fe28b27cae6976cf5fb9a264c",
+    "tests/imported_expanded_fx_chain_test.cpp": "6ec533f112ca84ad1fee4c3f11e0468a872f93b2ac52dc2b013954475f0ac850",
+    "tests/imported_room_send_test.cpp": "0c8bfc7f8acdaa05b3cda8fa23243f14c594f0a3fdf8a72524f8d4a20207bd59",
+    "tests/mpc_adapter_test.cpp": "74aa597157caca47112522ed5ecde1f5ec10bdd18b69cdf57e9c00e25f6086d9",
+    "tests/ti2_arp_phaser_fractional_test.cpp": "e0b5ae2757617fb2a94bdd7de058aab9255a638a9dcea1499dd5b0e0128a9f11",
+    "tests/ti2_classic_bandwidth_test.cpp": "0bbc97e592f2e82091350219f410a3ea8fd6fe39c71b1ad88c1e3b76a65cebc9",
+    "tests/ti2_digital_highpass_order_test.cpp": "8fcbc1fbb489590a264114a737a2ef92d9fe0e1d752b43cf3a84cf0f18df4cde",
+    "tests/ti2_lfo_saw_test.cpp": "0fcfd4aa3d52c4fa97a405d974b7bd6e06a0e11b42f4f9fc2bfda230547d6cdb",
+    "tests/ti2_room_reverb_test.cpp": "7bbf43a0a40a9288098add7b2030dc544d1876c6283f04c772740c741e3711a6",
+    "tests/ti2_triangle_equalizer_frequency_test.cpp": "5c586ce10fcc5ffcf84c5a05e5cb23c545ede0a4cf2c9982a37432b938803f70",
+    "tests/ti2_triangle_fixed_cutoff_test.cpp": "481ab06617d93f0ffb438b7549f6b9aad15cba5cb20210c59900a77a5b13d381",
+    "tests/ti2_triangle_wavetable_index_test.cpp": "89f8443171c0341452fd5b05a64d096d894dec28b2109d951f382f2b116c2dfc"
+  },
+  "device_install_or_restart": false,
+  "full_mpc_qualification_passed": false,
+  "subsequent_main_changes": [
+    "514497cd changes four skin/profile files only; preserved and checked with final skin/profile tests; runtime C++ unchanged",
+    "0322c7d4 canonical research/startup continuation changes: no changed header is in the actual Desktop or MPC production compile closure"
+  ],
+  "final_upstream_dependency_audit": {
+    "changed_files": [
+      "comparison/reference/canonical_cold_serial_call_check.cpp",
+      "comparison/reference/canonical_compiled_work_check.cpp",
+      "comparison/reference/canonical_midi_note_voice_check.cpp",
+      "comparison/reference/canonical_tempo_frame_check.cpp",
+      "comparison/reference/canonical_tempo_publication_check.cpp",
+      "docs/research/ti2-native-cold-calibration.md",
+      "docs/research/ti2-native-midi-note-release.md",
+      "docs/research/ti2-native-source-frame-boundaries.md",
+      "include/virion/ti2_boot_ram.hpp",
+      "include/virion/ti2_canonical_cold_catalog_entry.hpp",
+      "include/virion/ti2_canonical_cold_control_defaults.hpp",
+      "include/virion/ti2_canonical_cold_matrix_setup.hpp",
+      "include/virion/ti2_canonical_cold_part_address.hpp",
+      "include/virion/ti2_canonical_cold_part_defaults.hpp",
+      "include/virion/ti2_canonical_cold_prototype.hpp",
+      "include/virion/ti2_canonical_startup.hpp",
+      "include/virion/ti2_canonical_tempo_frame.hpp",
+      "include/virion/ti2_canonical_tempo_publication.hpp",
+      "research/check_boot_ram.py",
+      "research/check_canonical_compiled_work.py",
+      "research/check_canonical_midi_router.py",
+      "research/check_canonical_tempo_publication.py",
+      "tests/ti2_canonical_source_clock_frame_test.cpp"
+    ],
+    "desktop_dependency_file_count": 1,
+    "changed_headers_in_production_dependency_closure": [],
+    "changed_headers_in_mpc_dependency_closure": []
+  }
+}

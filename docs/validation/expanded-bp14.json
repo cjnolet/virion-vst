@@ -1,0 +1,149 @@
+{
+  "status": "LOCAL_EXPANDED_BP_INSERT_APPLIED_TARGETED_QUALIFICATION_PASS_CASCADES_OPEN",
+  "mechanism": "Expanded imported nonresearch BP11 now selects and invokes the existing ordinary imported BP insert, independent of stored Mix. No changed coefficients, gain compensation, resource or Patch/parameter fields.",
+  "not_claimed": "The reused measured BP approximation is not the original WordGraph. No universal parity, original spectrum/waveform match, hardware deadline, main or installed release claim.",
+  "cohort": {
+    "baseline_then_candidate_native_captures": 14,
+    "affected_occurrences": [
+      146,
+      160,
+      166,
+      170,
+      200
+    ],
+    "unaffected_controls": [
+      244,
+      150
+    ],
+    "all_seven_H600_baseline_anchors_exact_first": true,
+    "two_control_WAV_raw_FULL18_nulls_exact": true,
+    "BP_presets_with_near_rails_before": 0,
+    "BP_presets_with_near_rails_after": 0,
+    "source_resource_geometry": "Same H600 48kHz/262144frames/block256, V6 resources and per-preset tempo; baseline/candidate authored controls identical."
+  },
+  "original_relative_full_level_gap_db": [
+    {
+      "occurrence": "146",
+      "name": "Thalium",
+      "baseline_pcm_gap_db": "1.7073014525408574",
+      "candidate_pcm_gap_db": "-3.750282720981101",
+      "original_pcm_rail_samples": "0",
+      "baseline_pcm_rail_samples": "0",
+      "candidate_pcm_rail_samples": "0"
+    },
+    {
+      "occurrence": "160",
+      "name": "Shaven",
+      "baseline_pcm_gap_db": "-18.454333177481093",
+      "candidate_pcm_gap_db": "-5.443327622631482",
+      "original_pcm_rail_samples": "0",
+      "baseline_pcm_rail_samples": "0",
+      "candidate_pcm_rail_samples": "0"
+    },
+    {
+      "occurrence": "166",
+      "name": "Plastio",
+      "baseline_pcm_gap_db": "-17.56494906336139",
+      "candidate_pcm_gap_db": "-4.671904360999861",
+      "original_pcm_rail_samples": "0",
+      "baseline_pcm_rail_samples": "0",
+      "candidate_pcm_rail_samples": "0"
+    },
+    {
+      "occurrence": "170",
+      "name": "Droplet",
+      "baseline_pcm_gap_db": "-14.1863121464202",
+      "candidate_pcm_gap_db": "-7.492171259109455",
+      "original_pcm_rail_samples": "0",
+      "baseline_pcm_rail_samples": "0",
+      "candidate_pcm_rail_samples": "0"
+    },
+    {
+      "occurrence": "200",
+      "name": "Atom",
+      "baseline_pcm_gap_db": "-17.33664254608762",
+      "candidate_pcm_gap_db": "-9.96673337597785",
+      "original_pcm_rail_samples": "0",
+      "baseline_pcm_rail_samples": "0",
+      "candidate_pcm_rail_samples": "0"
+    },
+    {
+      "occurrence": "244",
+      "name": "CXS SQ2",
+      "baseline_pcm_gap_db": "0.13545302788959468",
+      "candidate_pcm_gap_db": "0.13545302788959468",
+      "original_pcm_rail_samples": "26",
+      "baseline_pcm_rail_samples": "310",
+      "candidate_pcm_rail_samples": "310"
+    },
+    {
+      "occurrence": "150",
+      "name": "VerbPad BC",
+      "baseline_pcm_gap_db": "-16.535814990625155",
+      "candidate_pcm_gap_db": "-16.535814990625155",
+      "original_pcm_rail_samples": "0",
+      "baseline_pcm_rail_samples": "0",
+      "candidate_pcm_rail_samples": "0"
+    }
+  ],
+  "evidence_sha256": {
+    "targeted_result": "882c27848fe8c53655b606c74c6dce2d45f32b377b80fd6d494ddcdd29d8b723",
+    "quick_independent_quality": "b8641a57d724a144529243ea6f00174928979c5df19ae7269032230f5b3d7eed",
+    "public_CSV": "fb5d779e10746b262ba4c41c96d546e1c2fcde7443f3442a3d4547ea3934c89f",
+    "matrix_and_lifecycle_units": "60c2183ae1e007928cc895572c6aa5c2239acabfef58113b7772b3a27e7f8e9a",
+    "actual_local_make_tests": "5ecd949ccc17185f40172e7dc33fe0b1b6a6438157864e3d92daca549f2aecb3"
+  },
+  "local_source_sha256": {
+    "effects.hpp": "16e3b28927be26500773b57239efdc5b11cee448236b1b1d20fca7cad9f1a0e7",
+    "extended_effects.hpp": "59d7f9143af556adb95f7c212ba658df23ca2c201b68470d4264caefa1fb2452"
+  },
+  "tests": {
+    "unit_checks_per_optimized_and_sanitizer_candidate": 49177,
+    "old_source_reproduces_composition_failure": true,
+    "compatibility": "Eight unrelated/unsupported profiles exact against old O2 and candidate O2/SAN bit patterns.",
+    "actual_T_make_targets": [
+      "imported-expanded-bp-test",
+      "imported-classic-chorus-test",
+      "effects-test"
+    ],
+    "classic_pairs": 720,
+    "native_effect_variants": 173,
+    "lifecycle": "live stored and matrix96/78/81 updates/removal, two rates, Mix0/.2/1, enable/disable, reset, nonvacuous tails and zero tracked realtime allocation"
+  },
+  "remaining": [
+    "Thalium full absolute level error worsens1.707\u21923.750dB; held1.686\u21923.602dB. All regions retained; insert admission kept while approximation/control/history dependencies are investigated.",
+    "Affected quiet patches still have reference deficits of approximately4.7\u201310.0dB in the full window.",
+    "Chorus clipping cascades and Cabinet boundary/clock qualification remain separate."
+  ],
+  "cleanup": "All14caseworkspaces/audio, two renderers and three final Makefile test binaries removed; immutable inputs stable. Prior1000ms outer launcher interruption retained separately, with zero authored launches.",
+  "combined_300_compatibility": {
+    "status": "PASS_ALL300_CURRENT_COMBINED_EXACT_ANCHORS",
+    "native_calls": 300,
+    "compilers": 1,
+    "anchor_counts": {
+      "H600_nonBP": 295,
+      "BP14": 5
+    },
+    "current_result_sha256": "273e313881ebc245a203320ed66ada819707f0130948e6b23119e68cf7cfc437",
+    "independent_final_audit_sha256": "a07f9aa39e5fbd819f508eb267fb3d7085527a42e0574fd1405277650371165d",
+    "PCM24_regional_summary": {
+      "full": {
+        "quiet_gap_below_minus12dB": 7,
+        "near_rail_occurrences": 59,
+        "near_rail_samples": 154439,
+        "original_near_rail_occurrences": 28,
+        "original_near_rail_samples": 33356,
+        "native_rail_occurrences_original_railfree": 39
+      },
+      "held": {
+        "quiet_gap_below_minus12dB": 20,
+        "near_rail_occurrences": 35,
+        "near_rail_samples": 108419,
+        "original_near_rail_occurrences": 13,
+        "original_near_rail_samples": 14807,
+        "native_rail_occurrences_original_railfree": 26
+      }
+    },
+    "cleanup": "All300caseworkspaces,900WAV/raw/eventfiles andoneownedrenderer absent; all868nonbinaryinputs stable."
+  }
+}

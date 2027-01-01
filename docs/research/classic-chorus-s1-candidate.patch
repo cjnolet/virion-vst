@@ -1,0 +1,21 @@
+--- a/include/virion/effects.hpp
++++ b/include/virion/effects.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include <dsp_lab/runtime_normalized_word.hpp>
+ #include "patch.hpp"
+ #include "ti2_analog_boost.hpp"
+ #include "ti2_analog_boost_runtime.hpp"
+@@ -840,6 +841,12 @@
+             phase_ += rate / rate_;
+             if (phase_ >= 1.0) phase_ -= 1.0;
+         }
++        // Original Chorus publishes a signed24 output word independently of
++        // the feedback-ring write. This factor changes only that consumer
++        // boundary; the helper's unbounded output remains available above.
++        if (expanded_ && importedTI_ && !researchModels_ && recoveredClassicChorus_)
++            return Stereo{dsp_lab::runtime::normalizedToWordFloor<24>(output.left)/8388608.,
++                          dsp_lab::runtime::normalizedToWordFloor<24>(output.right)/8388608.};
+         return output;
+     }
+     Stereo processClassicChorus(Stereo input, double depthMs, double mix) {

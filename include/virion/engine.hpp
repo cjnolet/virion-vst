@@ -393,6 +393,9 @@ public:
         if((tables.hasLfoKeyfollow&&(!valid(tables.lfoKeyfollow,true)||tables.lfoKeyfollow[16]!=0x80000))||
            (tables.hasLfoExponential&&std::any_of(tables.lfoExponential.begin(),tables.lfoExponential.end(),
                 [](auto word){return word< -8388608 || word>8388607;}))||
+           (tables.hasLfoSawInverse&&(!tables.hasLfoExponential||
+                std::any_of(tables.lfoSawInverse.begin(),tables.lfoSawInverse.end(),
+                    [](auto word){return word< -8388608 || word>8388607;})))||
            (tables.hasVelocityGuard&&(tables.velocityGuard< -8388608||tables.velocityGuard>8388607))||
            !tables.hasSustainSlope || !valid(tables.attack,false) ||
            !valid(tables.decay,false) || !valid(tables.sustain,true))return false;
@@ -938,6 +941,13 @@ public:
     }
     double presetLaneLfoPhaseForAudit(size_t voice,size_t lane,size_t lfo)const {
         return lane?voices_[voice].linked[lane-1].tiLfo[lfo].phase():voices_[voice].tiLfo[lfo].phase();
+    }
+    // Test-only read-only given-source receiver observation; no audio or state mutation.
+    auto presetTIMatrixForAudit(const std::array<double,3>& lfoOutput,double previousContour=0.,unsigned contourLane=1) const {
+        Voice voice;voice.lfoOutput=lfoOutput;voice.tiOffsets[contourLane?51:44]=previousContour;
+        std::array<double,controlCount> controls{};
+        evaluateTIMatrix(voice,1.,0.,{{0.,0.}},controls,0.,false);
+        return voice.tiOffsets;
     }
     auto presetChorusNonzeroInputsForAudit()const {return effects_.presetChorusNonzeroInputsForAudit();}
     const EffectsSettings& presetEffectSettingsForAudit()const {return effects_.presetBaseSettingsForAudit();}
@@ -4665,6 +4675,30 @@ private:
             patch_.tiModulation.lfos[i].envelope && tiLfoWave(i)==LfoWave::triangle &&
             voice.tiOffsets[i?51:44]==0.;
     }
+    bool exactTriangleEnvelopeIndex73Value(unsigned i,const Voice& voice) const noexcept {
+        return exactTriangleEnvelopeValue(i,voice) && sampleRate_==48000. &&
+            patch_.oscillator1==Waveform::wavetable && !patch_.ti2WavePWM[0] &&
+            !patch_.ti2GrainMode[0] && !patch_.ti2HyperSaw[0] &&
+            nativeWavePhase(0,patch_.oscillator1);
+    }
+    bool exactTriangleEnvelopeEq118Value(unsigned i,const Voice& voice) const noexcept {
+        return exactTriangleEnvelopeValue(i,voice) && sampleRate_==48000. &&
+            patch_.effects.ti2EqualizerRawValid && !effects_.ti2ResearchModels();
+    }
+    bool singleEq118Writer() const noexcept {
+        unsigned writers=0;
+        for(unsigned route=0;route<tiMatrixRouteCount_;++route) {
+            const auto address=tiMatrixRoutes_[route];
+            writers+=patch_.tiModulation.slots[address/3].destinations[address%3]==118;
+        }
+        for(unsigned i=0;i<2;++i)writers+=patch_.tiModulation.lfos[i].destination==118;
+        return writers==1;
+    }
+    static double eq118WordOffset(double source,int amount,bool alias) noexcept {
+        const auto word=std::int32_t(std::llround(source*(alias?8388608.:4194304.)));
+        const auto product=std::int64_t(word)*ti2::matrixDepthWord(amount);
+        return dsp_lab::runtime::floorShiftClampI64x2<23,24>({product,0})[0]/8388608.;
+    }
     double tiLfoNotifiedValue(unsigned i,const Voice& voice,bool alias=false) const noexcept {
         const auto value=voice.lfoOutput[i];
         if(!exactTriangleEnvelopeValue(i,voice))return alias?(1+value)*.5:value;
@@ -4857,7 +4891,15 @@ private:
             const bool triangleSection=sectionModulation && destination==22 &&
                 (((slot.source==21 || slot.source==29) && exactTriangleEnvelopeValue(0,voice)) ||
                  ((slot.source==22 || slot.source==30) && exactTriangleEnvelopeValue(1,voice)));
-            const double baseDepth=amount==63 && (fullPitchDepth || triangleSection) ? 8388607./8388608. :
+            const int indexSource=slot.source>=21 && slot.source<=22 ? int(slot.source-21) :
+                slot.source>=29 && slot.source<=30 ? int(slot.source-29) : -1;
+            const bool triangleIndex=destination==73 && indexSource>=0 &&
+                exactTriangleEnvelopeIndex73Value(unsigned(indexSource),voice);
+            const int eqSource=slot.source>=21 && slot.source<=22 ? int(slot.source-21) :
+                slot.source>=29 && slot.source<=30 ? int(slot.source-29) : -1;
+            const bool triangleEq=destination==118 && eqSource>=0 &&
+                exactTriangleEnvelopeEq118Value(unsigned(eqSource),voice);
+            const double baseDepth=amount==63 && (fullPitchDepth || triangleSection || triangleIndex || triangleEq) ? 8388607./8388608. :
                 amount==63 && (fullSyncPressure || fullNoiseLfo || fullSplitSpreadWheel) ? 1. : amount/64.;
             const auto depth=std::clamp(baseDepth+amountOffsets[address],-1.,1.);
             auto source=sources[row];
@@ -4887,6 +4929,16 @@ private:
                 // LFO 2 and Arp Input contribute one A36 step per signed
                 // depth unit. The pressure writer contributes two.
                 offsets[destination]+=contribution*.5;
+            } else if(triangleIndex) {
+                // Original Q16 target moves128rawsteps per Q23 source/depth;
+                // native wavetable position has127rawsteps per normalizedunit.
+                offsets[destination]+=contribution*(slot.source>=29 ? 128./127. : 64./127.);
+            } else if(triangleEq) {
+                // The raw EQ receiver consumes Q16 words, not normalized Hz.
+                // Main envelopes carry 2B; aliases already carry masked Q23 B.
+                offsets[destination]+=singleEq118Writer() && amountOffsets[address]==0. ?
+                    eq118WordOffset(source,amount,slot.source>=29) :
+                    contribution*(slot.source>=29 ? 1. : .5);
             } else {
                 offsets[destination]+=rawCutoff?contribution*cutoffCoordinateScale:contribution;
             }
@@ -4932,6 +4984,10 @@ private:
                 if(sectionModulation && destination==22 &&
                     (i==1 || (i==0 && exactTriangleEnvelopeValue(0,voice)))) {
                     receiverScale=.5;
+                } else if(destination==118 && exactTriangleEnvelopeEq118Value(i,voice)) {
+                    receiverScale=.5;
+                } else if(destination==73 && exactTriangleEnvelopeIndex73Value(i,voice)) {
+                    receiverScale=64./127.;
                 } else if(recoveredControls && i==1 && (destination==24 || destination==25)) {
                     if(!lfo.envelope) {
                         const auto wave=tiLfoWave(1);
@@ -4950,7 +5006,9 @@ private:
                             !patch_.lfos[1].tempoSync && tiLfoWave(1)==LfoWave::saw)
                         receiverScale=2.*cutoffCoordinateScale;
                 }
-                lateContributions[i]=contribution*receiverScale;
+                lateContributions[i]=destination==118 && exactTriangleEnvelopeEq118Value(i,voice) &&
+                    singleEq118Writer() && offsets[100+i]==0. ?
+                    eq118WordOffset(tiLfoNotifiedValue(i,voice),lfo.amount,false) : contribution*receiverScale;
             }
         }
         const auto depth = [&](unsigned i, unsigned n, unsigned id) {
@@ -5003,16 +5061,26 @@ private:
         const bool measuredFixedCutoff = tiLfoWave(1)==LfoWave::triangle && lfo2.trigger==2 &&
             !lfo2.envelope && !lfo2.keyFollow && !patch_.lfos[1].tempoSync;
         const double cutoffLfo2 = measuredFixedCutoff ? l2*.5 : l2;
+        const bool triangleFixedCutoff=recoveredControls && sampleRate_==48000. &&
+            exactTriangleEnvelopeValue(1,voice) && !analogFilterMode(patch_.filter1Mode) &&
+            voiceSaturationMode(patch_)!=7;
+        const auto triangleFixedCutoffContribution=[&](unsigned n) {
+            const auto raw=std::int32_t((int(setup.lfo2Depths[n])+64)*65536);
+            return l2*ti2::filterSignedOffset(raw)*(80./(127.*8388608.));
+        };
         // These destinations write the shared cutoff controls. The
         // dedicated cutoff LFO depths enter each filter later.
         voice.tiCutoffDestinations={{offsets[24],offsets[25]}};
-        offsets[24] += cutoffLfo2 * depth(1,2,54);
+        offsets[24] += triangleFixedCutoff && offsets[54]==0. ?
+            triangleFixedCutoffContribution(2) : cutoffLfo2 * depth(1,2,54);
         // Fixed LFO2 depth for the recovered Serial 4 Rectifier route is
         // 32 raw cutoff steps. The generic receiver represents 8 octaves.
         constexpr double fixedFilter2Depth=32.*10./(127.*8.);
         const bool recoveredRectifier=patch_.filterRouting==FilterRouting::serial &&
             !patch_.ti2Serial6 && voiceSaturationMode(patch_)==7;
-        offsets[25] += cutoffLfo2 * depth(1,3,55) * (recoveredRectifier?fixedFilter2Depth:1.);
+        offsets[25] += triangleFixedCutoff && offsets[55]==0. ?
+            triangleFixedCutoffContribution(3) :
+            cutoffLfo2 * depth(1,3,55) * (recoveredRectifier?fixedFilter2Depth:1.);
         offsets[3] += l2 * std::clamp(tiLfo2PanDepth_ + offsets[56], -1., 1.);
         for (unsigned i = 0; i < 2; ++i) {
             const auto destination=lateDestinations[i];

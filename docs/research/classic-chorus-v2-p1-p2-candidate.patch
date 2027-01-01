@@ -1,0 +1,158 @@
+--- a/include/virion/effects.hpp
++++ b/include/virion/effects.hpp
+@@ -306,7 +306,7 @@
+     void setTI2ClassicChorusRateCurve(const std::array<std::int32_t, 37>& decay) {
+         classicChorusRateCurve_ = decay;
+         classicChorusRateCurveLoaded_ = true;
+-        if (importedTI_ && !expanded_) setLegacyControls(modulatedSettings(), false);
++        if (importedTI_) setLegacyControls(modulatedSettings(), false);
+     }
+     void setTI2SendCurve(const std::array<std::int32_t,33>* sustain,
+                          bool legacy = true, bool expanded = true){
+@@ -356,7 +356,7 @@
+             }
+             delayTime=bounded(delayTime,.001,2.,.375);
+         }
+-        const bool classicChorus = classicChorusRateCurveLoaded_ && importedTI_ && !expanded_ &&
++        const bool classicChorus = classicChorusRateCurveLoaded_ && importedTI_ &&
+             !researchModels_ && settings.chorusType == 1 && settings.chorusWaveform <= 1;
+         if (classicChorus != recoveredClassicChorus_ ||
+             (classicChorus && settings.chorusWaveform != classicChorusWaveform_)) {
+@@ -387,7 +387,7 @@
+         phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0,arpPhaserFrequencyDeltaQ16_);
+         equalizer_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & eqModule)!=0);
+         extended_.setModulatedSettings(equalizerSettings(effective,rate_,importedTI_&&!expanded_));
+-        if (!expanded_) setLegacyControls(effective, immediate);
++        if (!expanded_ || tracksClassicChorusCarriers()) setLegacyControls(effective, immediate);
+     }
+     static EffectsSettings equalizerSettings(EffectsSettings settings,double rate,bool tiEqualizer) {
+         if(tiEqualizer&&!settings.ti2EqualizerRawValid) {
+@@ -482,9 +482,16 @@
+         if(nativeAnalogBoost_.requiresOriginalProcessing() &&
+            (!nativeAnalogBoost_.eligible()||!nativeAnalogBoost_.resource()))return {};
+         if(expanded_) {
++            // Track the ordinary Classic control carriers even while its
++            // waveform/resource guard leaves the portable audio path active.
++            // This prepares future eligibility without advancing the recovered
++            // ring, admission or phase while that audio consumer is dormant.
++            std::array<double,3> classicControls{};
++            if(tracksClassicChorusCarriers())
++                classicControls={{controls_[chorusRate].next(),controls_[chorusDepth].next(),controls_[chorusMix].next()}};
+             const bool originalInserts=importedTI_&&!researchModels_;
+             const bool type5Family=originalInserts&&extended_.settings().distortionType==5;
+-            const bool deferType5HP=type5Family;
++            const bool deferOutputHP=type5Family || (originalInserts&&recoveredClassicChorus_);
+             return extended_.process(originalInserts?input:busHighpass(input),
+                 [this,&busHighpass,originalInserts](Stereo signal) {
+                     return processExpandedInserts(signal,busHighpass,originalInserts);
+@@ -499,10 +506,13 @@
+                     return processRecoveredPhaser(signal);
+                 },originalInserts,originalInserts&&legacySendCurve_,
+                 [this](Stereo signal){return processNativeAnalogBoost(signal);},
+-                [&busHighpass,deferType5HP](Stereo signal){
+-                    if(!deferType5HP)return signal;
++                [&busHighpass,deferOutputHP](Stereo signal){
++                    if(!deferOutputHP)return signal;
+                     return busHighpass(signal);
+-                });
++                },
++                [this,&classicControls](Stereo signal)->std::optional<Stereo>{
++                    return processExpandedClassicChorusStage(signal,classicControls);
++                },originalInserts&&recoveredClassicChorus_);
+         }
+ 
+         std::array<double, controlCount> c{};
+@@ -761,10 +771,10 @@
+         const bool distortionBeforeHighpass=originalInserts&&recovered&&tiDistortion_.precedesOutputHighpass();
+         const bool eqBeforeHighpass=originalInserts&&nativeEq&&(!distortion||nonlinearEqIngress);
+         const bool type5Family=originalInserts&&fx.distortionType==5;
+-        const bool deferType5HP=type5Family;
++        const bool deferOutputHP=type5Family || (originalInserts&&recoveredClassicChorus_);
+         if(distortion)recordWetWork(EffectModule::distortion);
+         if(nonlinearEqIngress)input=processTIDistortion(input,fx.drive,fx.distortionMix);
+-        if(!deferType5HP&&originalInserts&&!eqBeforeHighpass&&!distortionBeforeHighpass){
++        if(!deferOutputHP&&originalInserts&&!eqBeforeHighpass&&!distortionBeforeHighpass){
+             input=busHighpass(input);
+         }
+         auto signal=nativeEq?processRecoveredEqualizer(input):std::optional<Stereo>{extended_.processTIEqualizer(input)};
+@@ -773,7 +783,7 @@
+             *signal=recovered?processTIDistortion(*signal,fx.drive,fx.distortionMix):
+                 processFallbackDistortion(*signal,fx.drive,fx.distortionMix,fx.distortionType);
+         }
+-        if(!deferType5HP&&(eqBeforeHighpass||distortionBeforeHighpass)){
++        if(!deferOutputHP&&(eqBeforeHighpass||distortionBeforeHighpass)){
+             *signal=busHighpass(*signal);
+         }
+         if(!originalInserts)*signal=extended_.processDistortion(*signal,!hasTITransfer&&!neutralFold&&
+@@ -810,6 +820,27 @@
+         for (auto& line : chorus_) line.reset();
+         phase_ = 0.0;
+         classicChorusStarted_ = false;
++    }
++    bool tracksClassicChorusCarriers() const noexcept {
++        return importedTI_ && !researchModels_ && baseSettings_.chorusType==1;
++    }
++    std::optional<Stereo> processExpandedClassicChorusStage(Stereo input,const std::array<double,3>& controls) {
++        // An empty result preserves Expanded's existing portable Chorus path.
++        if (!recoveredClassicChorus_) return {};
++        const double rate = controls[0];
++        const double depth = controls[1];
++        const double mix = controls[2];
++        const bool enabled = admit(EffectModule::chorus, baseSettings_.chorusEnabled &&
++            baseSettings_.chorusType && mix > 0.0);
++        if (!enabled) return input;
++        const auto output = processClassicChorus(input, depth, mix);
++        // Match the ordinary consumer: silence before the first input does
++        // not advance this ring's modulation phase.
++        if (classicChorusStarted_) {
++            phase_ += rate / rate_;
++            if (phase_ >= 1.0) phase_ -= 1.0;
++        }
++        return output;
+     }
+     Stereo processClassicChorus(Stereo input, double depthMs, double mix) {
+         if (!classicChorusStarted_) {
+--- a/include/virion/extended_effects.hpp
++++ b/include/virion/extended_effects.hpp
+@@ -392,6 +392,14 @@
+     template<class InsertStage,class PostInsertStage,class PhaserStage,class CharacterStage,class PostChorusStage>
+     Stereo process(Stereo input,InsertStage inserts,PostInsertStage postInsert,PhaserStage phaserStage,
+                    bool imported,bool importedSend,CharacterStage characterStage,PostChorusStage postChorusStage){
++        return process(input,inserts,postInsert,phaserStage,imported,importedSend,
++                       characterStage,postChorusStage,
++                       [](Stereo)->std::optional<Stereo>{return {};});
++    }
++    template<class InsertStage,class PostInsertStage,class PhaserStage,class CharacterStage,class PostChorusStage,class ChorusStage>
++    Stereo process(Stereo input,InsertStage inserts,PostInsertStage postInsert,PhaserStage phaserStage,
++                   bool imported,bool importedSend,CharacterStage characterStage,PostChorusStage postChorusStage,
++                   ChorusStage chorusStage,bool phaserBeforeChorus=false){
+         // Native and portable inserts share the expanded time effects.
+         delayStateDirty_=true;
+         const auto& s=settings_;std::array<double,2> x{{input.left,input.right}};
+@@ -408,11 +416,22 @@
+         const auto post=postInsert({x[0],x[1]});
+         x={post.left,post.right};
+         const auto bank=processTIFilterBank({x[0],x[1]});x={bank.left,bank.right};
+-        x=chorus(x,chorus_,phase_,s.chorusDepthMs,s.chorusMix,imported&&s.chorusType==1?ChorusProfile::importedClassic:ChorusProfile::native);
++        // The same optional Phaser consumer executes exactly once. Its empty
++        // result is a hard failure, not a request for portable Chorus fallback.
++        if(phaserBeforeChorus){
++            const auto phased=phaserStage({x[0],x[1]});
++            if(!phased)return {};
++            x={phased->left,phased->right};
++        }
++        const auto recoveredChorus=chorusStage({x[0],x[1]});
++        if(recoveredChorus)x={recoveredChorus->left,recoveredChorus->right};
++        else x=chorus(x,chorus_,phase_,s.chorusDepthMs,s.chorusMix,imported&&s.chorusType==1?ChorusProfile::importedClassic:ChorusProfile::native);
+         const auto afterChorus=postChorusStage({x[0],x[1]});x={afterChorus.left,afterChorus.right};
+-        const auto phased=phaserStage({x[0],x[1]});
+-        if(!phased)return {};
+-        x={phased->left,phased->right};
++        if(!phaserBeforeChorus){
++            const auto phased=phaserStage({x[0],x[1]});
++            if(!phased)return {};
++            x={phased->left,phased->right};
++        }
+         const bool classicDelay=s.delayMode>=1&&s.delayMode<=22;
+         // All positive Classic records share receiver113 / the Send preamble.
+         // Keep bandwidth admission separate from the shared Send policy.

@@ -1,0 +1,34 @@
+--- a/include/virion/extended_effects.hpp
++++ b/include/virion/extended_effects.hpp
+@@ -398,13 +398,15 @@
+         // Native Character0 runs through the final part-stage callback below.
+         const bool color=admit(EffectModule::character,characterActive()&&!((tiCharacterProfile_||s.ti2CharacterRawValid)&&s.characterType==0));
+         const bool cabinet=color&&tiCabinetProfile_;
++        // Effects supplies imported only for its nonresearch imported path.
++        const bool lateCabinet=cabinet&&imported&&s.expanded&&s.characterType==8;
+         if(color)recordWetWork(EffectModule::character);
+         if(color&&!cabinet)for(unsigned c=0;c<2;++c)x[c]=character(x[c],c);
+         const auto inserted=inserts({x[0],x[1]});
+         if(!inserted)return {};
+         x={inserted->left,inserted->right};
+-        if(cabinet)for(unsigned c=0;c<2;++c)x[c]=character(x[c],c);
+-        if(color)widen(x);
++        if(cabinet&&!lateCabinet)for(unsigned c=0;c<2;++c)x[c]=character(x[c],c);
++        if(color&&!lateCabinet)widen(x);
+         const auto post=postInsert({x[0],x[1]});
+         x={post.left,post.right};
+         const auto bank=processTIFilterBank({x[0],x[1]});x={bank.left,bank.right};
+@@ -420,6 +422,13 @@
+         const bool classicDelaySend=sendCurve_||(importedSend&&classicSendFamily);
+         x=delay(x,delay_,classicDelaySend,delayTime_,s.delayFeedback,s.delayMix,imported&&classicDelay,imported);
+         x=reverb(x,importedSend);
++        // Placement-only candidate: MAIN's common Character ports follow the
++        // Classic Reverb caller. Keep the existing Cabinet transfer/history;
++        // its original word clock and bus bridge remain separate questions.
++        if(lateCabinet) {
++            for(unsigned c=0;c<2;++c)x[c]=character(x[c],c);
++            widen(x);
++        }
+         const auto characterized=characterStage({x[0],x[1]});
+         x={characterized.left,characterized.right};
+         x=atomizer(x);

@@ -5928,7 +5928,8 @@ void testHeldNoteLiveEdits(bool requireNative=false) {
             case 3:mapped=std::abs(audible.cutoffHz-600)<.01;break;
             case 4:mapped=std::abs(audible.resonanceQ-5)<1e-6;break;
             case 5:mapped=std::abs(audible.oscillatorMix-.8)<1e-6;break;
-            case 6:mapped=std::abs(audible.detuneCents-37)<1e-6;break;
+            case 6:mapped=audible.ti2PitchControls && audible.ti2FineRaw==37 &&
+                std::abs(audible.detuneCents-100.*37/127.)<1e-6;break;
             case 7:mapped=audible.oscillator1==Waveform::saw && audible.ti2HyperSaw[0] && !edited->getBool(sourceChoice->open);break;
             default:mapped=audible.ti2WaveFmMode==1 && (edited->sourcePhaseRoutingMask()&2u)!=0;break;
         }
@@ -9721,6 +9722,10 @@ int main(int argc,char** argv) {
         check(plugin->getInt(kAmplitudeVelocityParameter)==int(raw) && plugin->getInt(kRawAmplitudeVelocityParameter)==int(raw) &&
               plugin->getInt(kTIOriginalAmplitudeVelocityParameter)==int(raw),
               "each amplitude velocity coordinate reaches the native input, alias and retained raw188 byte");
+        if(!plugin->audiblePatch().ti2AmplitudeVelocity || plugin->audiblePatch().ti2AmplitudeVelocityDepth!=raw)
+            std::cerr<<"amplitude velocity: requested="<<raw<<" actual="
+                     <<unsigned(plugin->audiblePatch().ti2AmplitudeVelocityDepth)
+                     <<" enabled="<<plugin->audiblePatch().ti2AmplitudeVelocity<<" ready="<<plugin->ready()<<'\n';
         check(plugin->audiblePatch().ti2AmplitudeVelocity && plugin->audiblePatch().ti2AmplitudeVelocityDepth==raw,
               "amplitude velocity edits reach the actual native renderer input");
     }

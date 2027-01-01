@@ -1,2 +1,5 @@
 # Unified patches encode an empty context line as one literal space.
 research/candidates/level-cascade-dsp.patch whitespace=-blank-at-eol
+docs/research/*-candidate.patch whitespace=-blank-at-eol
+# Retain the exact measured CSV bytes, including their standard CRLF endings.
+docs/validation/*.csv whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

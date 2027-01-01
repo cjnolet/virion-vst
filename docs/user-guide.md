@@ -147,6 +147,13 @@ flowchart LR
 
 **Levels.** Oscillator Volume sets the source section level and can drive filter saturation. Oscillator Volume modulation keeps that destination with Expanded FX enabled. Patch Gain is saved with the sound. Some patch algorithms apply that gain at different points in the signal path, so changing it can change the response of effects as well as the output level. On MPC, **Master** in every page header trims the instance’s stereo output. **0 dB** is unity, the lowest position mutes, and the top of the range is **+12 dB**. On desktop, use the DAW’s track fader for session balance. A percentage on the Patch Gain control represents that gain setting. The actual output also depends on the source, how many notes are playing, and the effects.
 
+Some imported presets still differ from the TI2 in level, including clipping
+or unusually quiet output. These are known signal-chain compatibility issues;
+Virion does not automatically normalize presets. Digital FX distortion's DC
+removal follows Chorus in the corrected imported Expanded FX path. This
+path also places Phaser before supported Classic Chorus, and Speaker Cabinet
+after Reverb. These corrections do not resolve every preset's level mismatch.
+
 **Timing.** The arpeggiator and effects with sync enabled follow the host tempo. Set the tempo in the MPC project or DAW. Virion handles any sample-rate conversion needed by the loaded TI2 resources.
 
 ## Oscillators and mixer
@@ -363,6 +370,11 @@ Use **Filter Bank On** to bypass or enable the selected algorithm. Every mode of
 | **Comb Filter** | **Comb Note** tunes the spacing of its regularly repeated peaks. **Res** changes their emphasis. |
 | **1 Pole XFade**, **2 Pole XFade**, **4 Pole XFade**, **6 Pole XFade** | **Frequency** and **Res** set the filter response. **Shape L** and **Shape R** morph the response separately in each stereo channel. The selected pole count changes the filter slope. |
 | **LP VariSlope**, **HP VariSlope**, **BP VariSlope** | Choose low-pass, high-pass, or band-pass. **Frequency** and **Res** set the response. **Slope** changes how sharply it falls away. **Shape L** adjusts bandwidth for the TI band-pass response. |
+
+Imported TI **BP VariSlope** runs as an insert in both the ordinary and Expanded
+FX paths: its stored **Mix** value does not bypass it. Use the Filter Bank enable
+control to disable the insert. Its current native response is an approximation;
+some presets still differ in level and tone from the TI2.
 
 ## Soft Knobs and patch settings
 

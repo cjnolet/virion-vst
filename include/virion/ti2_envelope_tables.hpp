@@ -17,11 +17,14 @@ struct EnvelopeTables {
     // Optional version5 exact original LFO curve, never oscillator65.
     std::array<std::int32_t,110> lfoExponential{};
     bool hasLfoExponential=false;
+    // Optional version6 original inverse5 for the negative-contour Saw callback.
+    std::array<std::int32_t,5> lfoSawInverse{};
+    bool hasLfoSawInverse=false;
 };
 inline bool loadEnvelopeTables(std::istream& input,EnvelopeTables& destination,std::string* error=nullptr) {
     const auto fail=[&](const char* message){if(error)*error=message;return false;};
     std::string magic;unsigned version=0,count=0;
-    if(!(input>>magic>>version>>count)||magic!="VirionEnvelopeTables"||!((version==1&&count==33)||((version==2||version==3||version==4||version==5)&&count==37)))
+    if(!(input>>magic>>version>>count)||magic!="VirionEnvelopeTables"||!((version==1&&count==33)||((version==2||version==3||version==4||version==5||version==6)&&count==37)))
         return fail("Invalid TI2 envelope table header");
     EnvelopeTables candidate;
     const auto section=[&](const char* label,auto& table,unsigned size,bool ascending) {
@@ -57,6 +60,15 @@ inline bool loadEnvelopeTables(std::istream& input,EnvelopeTables& destination,s
             word=static_cast<std::int32_t>(value);
         }
         candidate.hasLfoExponential=true;
+    }
+    if(version>=6) {
+        std::string label;if(!(input>>label)||label!="lfoSawInverse")return fail("Invalid LFO Saw inverse section");
+        for(auto& word:candidate.lfoSawInverse) {
+            std::int64_t value=0;
+            if(!(input>>value)||value< -8388608||value>8388607)return fail("Invalid LFO Saw inverse word");
+            word=static_cast<std::int32_t>(value);
+        }
+        candidate.hasLfoSawInverse=true;
     }
     std::string extra;if(input>>extra||input.bad())return fail("Trailing or unreadable envelope data");
     destination=candidate;if(error)error->clear();return true;

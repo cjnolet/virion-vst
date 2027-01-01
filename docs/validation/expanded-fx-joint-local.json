@@ -1,0 +1,20 @@
+{
+  "status": "LOCAL_V2_P1_P2_CABINET_INTEGRATED_FINAL_BANK_PENDING",
+  "headers": {
+    "effects.hpp": "155a82f20604bfbd8074a7deb4b7172c2fda7dfcafe244c72ca8e5a501f67997",
+    "extended_effects.hpp": "2b3184b0be4a98ce990127dd99898ef9755c6dc9ebc35067c64cec9a8a41508f"
+  },
+  "maintained_test_sha256": "6ec533f112ca84ad1fee4c3f11e0468a872f93b2ac52dc2b013954475f0ac850",
+  "actual_makefile_checks": [
+    "173 native effect variants",
+    "720 Classic secondary-tap pairs",
+    "49177 existing BP composition checks",
+    "16 Phaser/Classic/post-Chorus +8 late Cabinet public compositions under O2 and sanitized joint build"
+  ],
+  "old_source_negative": "Earlier P2-only public chain test fails on old current-T at44.1k/Mix0/Phaser.45/frame0; P2 O2/SAN pass.",
+  "shared_headers": "Current T pin remains225; test build uses225-identical existing runtime headers from the qualified development wheel. New floor header is not consumed by T yet.",
+  "S1": "Separate isolated candidate, fixed20 diagnostic capture in progress; no pin/source activation.",
+  "retained_regressions": "P2 CXS tail/rails and Thalium level, Cabinet Heave rail and Shaven full/held; no gain fit or preset exceptions.",
+  "cleanup": "Owned test binaries and DSP Lab workspaces removed.",
+  "scope": "Local source integration, no main merge/push, plugin installation, device restart or hardware/timing claim."
+}

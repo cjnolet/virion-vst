@@ -1,0 +1,219 @@
+--- a/include/virion/engine.hpp
++++ b/include/virion/engine.hpp
+@@ -10,6 +10,7 @@
+ #include "ti2_canonical_voice_controls.hpp"
+ #include "ti2_canonical_primary_frontend.hpp"
+ #include "ti2_matrix_target.hpp"
++#include "ti2_part_note_volume.hpp"
+ #include "ti2_arp_phaser_frequency.hpp"
+ #include "polyphony_budget.hpp"
+ #include "arpeggiator.hpp"
+@@ -312,6 +313,7 @@
+         ti2Tables_=tables;ti2TablesLoaded_=true;refreshTI2Envelope();
+         tiLfo2PatchVolumeReference_=ti2::channelVolumeWord(tables,123);
+         setChannelVolume(channelVolumeInput_);
++        refreshTI2PatchVolumeTarget();
+         effects_.setTI2ClassicChorusRateCurve(tables.decay);
+         refreshTI2EffectSends();
+         if(ti2SectionGain_ || patch_.ti2OscillatorMix || tiLfo3ClassicPitchDepth_!=0. || patch_.tiModulation.enabled)setTargets(false);
+@@ -784,6 +786,14 @@
+         return patch_.ti2PatchVolumeControls?tiPatchVolumeTarget_.coordinate():std::nullopt;
+     }
+     std::int64_t ti2PatchVolumeRetainedForAudit() const noexcept {return tiPatchVolumeTarget_.retained();}
++    const ti2::part_note_volume::Owner& ti2PartNoteVolume() const noexcept {return tiPartNoteVolume_;}
++    // Primary render owner only, once AFTER an accepted bank start. Bank0 is
++    // this engine too; bank starts deliberately suppress their local publication.
++    bool publishAcceptedPartNote(int note,int velocity) noexcept {
++        if(note<0||note>127||velocity<=0||velocity>127)return false;
++        tiPartNoteVolume_.noteOn(unsigned(velocity));
++        refreshTI2PatchVolumeTarget(tiPartNoteVolumeSourceMask());return true;
++    }
+ #ifdef VIRION_PRESET_FEATURE_AUDIT
+     struct PresetFeatureState {
+         unsigned matrixRoutes=0,legacyEffectModules=0;
+@@ -980,9 +990,10 @@
+         });
+     }
+     void startVoice(int note, int velocity, std::uint64_t bankOrder=0,
+-                    std::optional<double> bankPreviousPitch=std::nullopt) {
++                    std::optional<double> bankPreviousPitch=std::nullopt,bool publishPartNote=true) {
+         if (note < 0 || note > 127 || velocity < 0 || velocity > 127) return;
+         if (velocity == 0) { stopVoice(note); return; }
++        if(publishPartNote)publishAcceptedPartNote(note,velocity);
+         if(controlRuntime_.configured() && !ti2ControlExternal_ && sampleRate_==48000.)controlRuntime_.noteOn();
+         const bool connected = !heldKeys_.empty();
+         const bool mono = monophonic(patch_.keyMode);
+@@ -1164,6 +1175,7 @@
+         lfos_ = {}; heldKeys_.clear(); seedPreviousNotePitch(-1.); effects_.reset(effectsProcessed_); effectsProcessed_=false; arpeggiator_.reset(); sustain_ = false; serial_ = 0;
+         controls_[bend].reset(0.0); controls_[wheel].reset(0.0); controls_[pressure].reset(0.0); controls_[channelGain].reset(1.0);
+         channelVolumeInput_=1.;
++        tiPartNoteVolume_.reset();refreshTI2PatchVolumeTarget(tiPartNoteVolumeSourceMask());
+         midiBendValue_ = 0.; controls_[bendWheel].reset(0.);
+         resetFineDriftLifetime();
+     }
+@@ -1556,6 +1568,7 @@
+         settledControls_=primary.settledControls_;
+         tiControllerSlots_=primary.tiControllerSlots_;
+         tiPatchVolumeTarget_=primary.tiPatchVolumeTarget_;
++        tiPartNoteVolume_=primary.tiPartNoteVolume_;
+         midiBendValue_=primary.midiBendValue_;
+         sustain_=primary.sustain_;
+         lfos_=primary.lfos_;
+@@ -1579,7 +1592,7 @@
+     // The shared order ranks victims across banks without changing local RNG seeds.
+     void noteOnInVoiceBank(int note,int velocity,std::uint64_t order,
+                            std::optional<double> previousPitch=std::nullopt) {
+-        startVoice(note,velocity,order,previousPitch);
++        startVoice(note,velocity,order,previousPitch,false);
+     }
+     // Render owner only, with helpers joined. Like single-bank startVoice,
+     // retain the last voice's pitch after release, even when its AMP is idle.
+@@ -1751,7 +1764,16 @@
+         };
+         // Effects owns the selector-specific ordering. In particular, Old
+         // Rate Reducer precedes this bus only when the EQ path is inactive.
+-        if (!usesTILfo2PatchVolume()) return effects_.process(ingress,highpass,postDistortionGain);
++        if (!usesTILfo2PatchVolume()) {
++            const auto output=effects_.process(ingress,highpass,postDistortionGain);
++            const double factor=tiPartNoteVolume_.factor();
++            // A relative recovered PV-target/base coefficient only. Static
++            // calibrated gain, reference123 and every ingress/FX bus stay put.
++            // Publication is an immediate native event boundary, NOT a claim
++            // that the original 64-word ramp equals64 host frames.
++            if(factor==1.)return output;
++            return {output.left*factor,output.right*factor};
++        }
+         const auto output=effects_.process(ingress,highpass);
+         const double current=tiLfo2PatchVolumeGain_;
+         if (tiLfo2PatchVolumeRampRemaining_) {
+@@ -3903,8 +3925,17 @@
+         }
+         return mask;
+     }
++    unsigned tiPartNoteVolumeSourceMask()const noexcept {
++        unsigned mask=0;
++        for(unsigned i=0;i<patch_.tiModulation.slots.size();++i)
++            if(patch_.tiModulation.slots[i].source==24)mask|=1u<<i;
++        return mask;
++    }
+     void refreshTI2PatchVolumeTarget(unsigned sourceNotifications=0) noexcept {
+-        if(!patch_.ti2PatchVolumeControls) {tiPatchVolumeTarget_.reset();return;}
++        if(!patch_.ti2PatchVolumeControls) {
++            tiPatchVolumeTarget_.reset();
++            tiPartNoteVolume_.refresh(patch_,std::nullopt,ti2TablesLoaded_?&ti2Tables_:nullptr);return;
++        }
+         std::array<ti2::PatchVolumeMatrixRoute,18> routes{};
+         bool supported=true;
+         for(unsigned row=0;row<patch_.tiModulation.slots.size();++row) {
+@@ -3915,6 +3946,7 @@
+                 const auto controller=tiControllerSlots_.slot(row);
+                 if(slot.source==0)route.source=0;
+                 else if(controller && controller->sourceId==slot.source)route.source=controller->word;
++                else if(slot.source==24)route.source=tiPartNoteVolume_.source();
+                 else supported=false;
+                 // Modulating an amount needs the actual original producer and
+                 // receiver clock. Do not quantize an interim floating source.
+@@ -3928,6 +3960,7 @@
+         for(unsigned i=0;i<2;++i)
+             if(patch_.tiModulation.enabled && patch_.tiModulation.lfos[i].destination==1)supported=false;
+         tiPatchVolumeTarget_.update(patch_.ti2PatchVolumeRaw,routes,supported,sourceNotifications);
++        tiPartNoteVolume_.refresh(patch_,tiPatchVolumeTarget_.coordinate(),ti2TablesLoaded_?&ti2Tables_:nullptr);
+     }
+ 
+     void refreshTIModulation() {
+@@ -5532,6 +5565,7 @@
+     std::array<Lfo, 3> lfos_{};
+     ti2::PerformanceMatrixSlots tiControllerSlots_{{}};
+     ti2::PatchVolumeMatrixTarget tiPatchVolumeTarget_{};
++    ti2::part_note_volume::Owner tiPartNoteVolume_{};
+     std::int32_t tiLfo2PatchVolumeDepth_=0,tiLfo2PatchVolumeReference_=0;
+     unsigned tiLfo2PatchVolumeRampRemaining_=0;
+     double tiLfo2PatchVolumeGain_=0.,tiLfo2PatchVolumeTarget_=0.,tiLfo2PatchVolumeGainStep_=0.;
+--- /dev/null
++++ b/include/virion/ti2_part_note_volume.hpp
+@@ -0,0 +1,75 @@
++#pragma once
++#include "patch.hpp"
++#include "ti2_voice_control.hpp"
++#include "ti2_channel_volume.hpp"
++#include "ti2_matrix_target.hpp"
++#include <cstdint>
++#include <optional>
++
++namespace virion::ti2::part_note_volume {
++// Part-owned raw-TI source24 (Velocity), not canonical supplier24 (LFO2).
++// Original supplier26 consumes the expanded physical X(voice+2F) word; its
++// publication cache clears nine low bits. Retain the last accepted note event,
++// including after that voice releases. No active-voice selection occurs here.
++enum class Status : unsigned {inactive,waitingForNote,applied,unsupportedGraph,missingResource,unavailableTarget,zeroBase};
++enum Failure : unsigned {provenance=1,multipleWriters=2,depthWriter=4,assignedPV=8,input=16};
++class Owner final {
++public:
++    bool noteOn(unsigned velocity) noexcept {
++        if(!velocity||velocity>127)return false;
++        physical_=voice_control::expanded(std::int32_t(velocity*65536u));
++        source_=std::int32_t(std::uint32_t(physical_)&0xfffe00u);
++        raw_=velocity;published_=true;++notifications_;return true;
++    }
++    void reset() noexcept {*this=Owner{};}
++    void refresh(const Patch& p,std::optional<std::int32_t> coordinate,
++                 const EnvelopeTables* tables) noexcept {
++        factor_=1.;failures_=0;status_=Status::inactive;
++        unsigned writers=0,velocityWriters=0,route=18;
++        for(unsigned row=0;row<p.tiModulation.slots.size();++row)
++            for(unsigned leg=0;leg<3;++leg)if(p.tiModulation.slots[row].destinations[leg]==1) {
++                ++writers;
++                if(p.tiModulation.slots[row].source==24){++velocityWriters;route=row*3+leg;}
++            }
++        if(!velocityWriters)return; // Preserve every existing non-PV/CC path.
++        if(!p.ti2PatchVolumeControls||!p.tiModulation.enabled||!usesTIMatrix(p)||
++           !p.ti2OriginalParameters.present||p.ti2OriginalParameters.read(0)!=12||
++           p.ti2OriginalParameters.read(91)!=p.ti2PatchVolumeRaw)failures_|=provenance;
++        if(writers!=1||velocityWriters!=1)failures_|=multipleWriters;
++        if(p.ti2OriginalParameters.read(508)!=0)failures_|=input;
++        if(route<18) {
++            for(const auto& slot:p.tiModulation.slots)
++                for(auto destination:slot.destinations)
++                    if(tiMatrixDepthLeg(destination)==int(route))failures_|=depthWriter;
++            // LFO3 uses a different fixed-target catalogue (1 is pitch).
++            for(unsigned i=0;i<2;++i) {
++                const auto destination=p.tiModulation.lfos[i].destination;
++                if(destination==1)failures_|=assignedPV;
++                if(tiMatrixDepthLeg(destination)==int(route))failures_|=depthWriter;
++            }
++        }
++        if(failures_){status_=Status::unsupportedGraph;return;}
++        if(!published_){status_=Status::waitingForNote;return;}
++        if(!tables){status_=Status::missingResource;return;}
++        if(!coordinate){status_=Status::unavailableTarget;return;}
++        const auto base=channelVolumeWordAtControl(*tables,std::int32_t(p.ti2PatchVolumeRaw)*65536);
++        const auto modulated=channelVolumeWordAtControl(*tables,*coordinate);
++        if(!base||!modulated){status_=Status::missingResource;return;}
++        if(*base<=0){status_=Status::zeroBase;return;}
++        factor_=double(*modulated)/double(*base);status_=Status::applied;
++    }
++    std::int32_t source()const noexcept{return source_;}
++    std::int32_t physicalWord()const noexcept{return physical_;}
++    unsigned rawVelocity()const noexcept{return raw_;}
++    bool published()const noexcept{return published_;}
++    std::uint64_t notifications()const noexcept{return notifications_;}
++    double factor()const noexcept{return factor_;}
++    Status status()const noexcept{return status_;}
++    unsigned failures()const noexcept{return failures_;}
++private:
++    std::int32_t physical_=0,source_=0;
++    unsigned raw_=0,failures_=0;
++    std::uint64_t notifications_=0;
++    double factor_=1.;Status status_=Status::inactive;bool published_=false;
++};
++} // namespace virion::ti2::part_note_volume
+--- a/mpc/Virion/src/Virion.cpp
++++ b/mpc/Virion/src/Virion.cpp
+@@ -5855,6 +5855,7 @@
+         // second note at this exact MIDI offset and a partly completed glide.
+         const double previousPitch=previousRenderNotePitch();
+         workers.bank(selected).noteOnInVoiceBank(note,velocity,++audio->noteOrder,previousPitch);
++        engine_.publishAcceptedPartNote(note,velocity);
+         audio->previousNoteBank=selected;
+     }
+     void noteOffRender(int note,int velocity) {

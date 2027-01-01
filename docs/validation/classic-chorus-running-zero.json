@@ -1,0 +1,110 @@
+{
+  "scope": "Narrow imported recovered Classic Chorus running-zero-Mix history; no first-nonzero startup change",
+  "baseline_effects_sha256": "5065ff85c4ea3818dcd86cb8444c2450dcd62085bf984582eac1dae5159eebe3",
+  "corrected_effects_sha256": "b00fae9af23421e72c0a9cd07ea17bd2649bc89f1e6689472076c6a6003df586",
+  "specific_negative": {
+    "exit": 1,
+    "message": "running Classic Chorus must retain input written during zero Mix"
+  },
+  "optimized_profiles": 8,
+  "sanitizer_profiles": 8,
+  "integrated_roles": [
+    {
+      "role": "O2",
+      "suite": "effects",
+      "compile_exit": 0,
+      "test_exit": 0,
+      "output": "PASS: 173 native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations"
+    },
+    {
+      "role": "O2",
+      "suite": "effect_bypass",
+      "compile_exit": 0,
+      "test_exit": 0,
+      "output": "PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, neutral imported Fold, Classic Chorus, research routing and persistence"
+    },
+    {
+      "role": "O2",
+      "suite": "imported_classic_chorus",
+      "compile_exit": 0,
+      "test_exit": 0,
+      "output": "PASS 720 Classic Chorus secondary-tap pairs and recovered sine/triangle delays"
+    },
+    {
+      "role": "O2",
+      "suite": "imported_expanded_fx_chain",
+      "compile_exit": 0,
+      "test_exit": 0,
+      "output": "PASS 16 imported Expanded Phaser/Classic Chorus/post-Chorus compositions\nPASS 8 late Cabinet public compositions"
+    },
+    {
+      "role": "O2",
+      "suite": "imported_expanded_bp",
+      "compile_exit": 0,
+      "test_exit": 0,
+      "output": "PASS existing BP11 composition checks=49177"
+    },
+    {
+      "role": "O2",
+      "suite": "imported_room_send",
+      "compile_exit": 0,
+      "test_exit": 0,
+      "output": "PASS 8 authored native Room Send/carrier cases"
+    },
+    {
+      "role": "O2",
+      "suite": "imported_classic_chorus_history",
+      "compile_exit": 0,
+      "test_exit": 0,
+      "output": "PASS 8 imported Classic Chorus running-Mix-zero, cold and bypass histories"
+    },
+    {
+      "role": "SAN",
+      "suite": "effect_bypass",
+      "compile_exit": 0,
+      "test_exit": 0,
+      "output": "PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, neutral imported Fold, Classic Chorus, research routing and persistence"
+    },
+    {
+      "role": "SAN",
+      "suite": "imported_expanded_fx_chain",
+      "compile_exit": 0,
+      "test_exit": 0,
+      "output": "PASS 16 imported Expanded Phaser/Classic Chorus/post-Chorus compositions\nPASS 8 late Cabinet public compositions"
+    },
+    {
+      "role": "SAN",
+      "suite": "imported_classic_chorus_history",
+      "compile_exit": 0,
+      "test_exit": 0,
+      "output": "PASS 8 imported Classic Chorus running-Mix-zero, cold and bypass histories"
+    }
+  ],
+  "original_scope": "Audited allocated-cursor gate and Mix-only receiver; native cold/prenote MAIN lifetime remains open",
+  "static_preset_cure_claim": false,
+  "hardware_or_cpu_qualification": false,
+  "test_workspaces_removed": true,
+  "initial_fixture_sha256": "0c861d211a04954192e46e8a47feb59569bf8ca770d8671c903b59c2646f191f",
+  "current_test_source_sha256": "5f37cfabd52e913d9a91ce0734c19ce6e28996bbd09b9b3ab0e6eb77ba6f74dc",
+  "additional_phase_feedback_pairs_per_build": 8,
+  "phase_specific_negative": {
+    "exit": 1,
+    "output": "wet re-entry must preserve continuous phase and feedback history"
+  },
+  "phase_v2_actual_qualifications": [
+    {
+      "role": "actual_O2",
+      "compile_exit": 0,
+      "test_exit": 0,
+      "output": "PASS 8 imported Classic Chorus running-Mix-zero, cold and bypass histories plus 8 continuous phase/feedback pairs"
+    },
+    {
+      "role": "actual_SAN",
+      "compile_exit": 0,
+      "test_exit": 0,
+      "output": "PASS 8 imported Classic Chorus running-Mix-zero, cold and bypass histories plus 8 continuous phase/feedback pairs"
+    }
+  ],
+  "earlier_fixture_preserved": true,
+  "candidate_patch_sha256": "2434c1601c3104079b6056bb8ec65dd4d4cd6496db241b6402cf18b2b6ee49a3"
+}
