@@ -140,3 +140,13 @@ records removal of this continuation's binaries/environment and preservation
 of original inputs, shared reference libraries and historical/release assets.
 No main push, installation, wrapper-release qualification, device timing or
 hardware listening acceptance is claimed.
+
+## Main integration
+
+The user-requested integration preserves public main `93952c54` and the
+original research records above. The merged source passes nine native gates,
+actual-resource reverb lifecycle and graph checks, ASan/UBSan, and all 18
+retained suspect/control renderer recipes byte-for-byte. The
+[main-integration record](../validation/feedback-room-main-merge.json) identifies
+the tested merge and confirms artifact cleanup. This integration does not
+resolve the listed clipping/phase defects or establish device qualification.

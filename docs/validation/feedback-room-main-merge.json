@@ -1,0 +1,271 @@
+{
+  "status": "complete",
+  "source": "945f24670c017d2c010095702d9fb2adf994a11d",
+  "public_main_parent": "93952c5485758046f2584c181fb05f51ab1585af",
+  "recipe_sha256": "04f1ae82ea01298af64d8ae3c0370cb8d66c0ad2d257b28b8ccc2dd8fc10cd93",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "tests": [
+    {
+      "test": "imported_room_send_test",
+      "source_sha256": "b093762f9c4fa2767d484151360abd6fd07b41552bb077f9290ddea9aa3b9b04",
+      "build_exit": 0,
+      "build_stderr": "",
+      "binary_sha256": "b4247170dd2a7dd13721a9264f68ea806da0fb513a71f15d42f8cec0a6dcfd4e",
+      "exit": 0,
+      "stdout": "PASS 8 authored native Room Send/carrier cases\n",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_room_reverb_test",
+      "source_sha256": "1d2acd7b15bd619e73bae4bd3bc755ad9d932cb7c3c63d166477ce330caade87",
+      "build_exit": 0,
+      "build_stderr": "",
+      "binary_sha256": "7c334a5f7d15a0b87e79bf3d54a59f6ebd416766bd87fffe5b63e66725d9c325",
+      "exit": 0,
+      "stdout": "PASS actual-resource room clocks, reset, odd-frame deep copies, independent edits, tails and zero process allocations\n",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_room_feedback2_graph_test",
+      "source_sha256": "94c03a77f491f22f412181f6e8af1f0916d8e41363e70bb3b4294840f90d0f3e",
+      "build_exit": 0,
+      "build_stderr": "",
+      "binary_sha256": "34c5c71cfb04b16a49a1267a43be94d8d6139140bffeeafcdb182ac04657a09c",
+      "exit": 0,
+      "stdout": "PASS accepted=1536 declined=1536 exact samples=12582912\n",
+      "stderr": ""
+    },
+    {
+      "test": "effects_test",
+      "source_sha256": "5108ff769f5faa5622ecb5deb73aa7374cf59b0a71d4830a11e242846d2f7753",
+      "build_exit": 0,
+      "build_stderr": "",
+      "binary_sha256": "2c27324417fa87a8d94f797f6c633d68d5b29730f4598d4afd9546729e4e44ae",
+      "exit": 0,
+      "stdout": "PASS: 173 native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations\n",
+      "stderr": ""
+    },
+    {
+      "test": "effect_bypass_test",
+      "source_sha256": "3182e608770b625098b696193e175919436791aead303bcc47ef83144eaf21c1",
+      "build_exit": 0,
+      "build_stderr": "",
+      "binary_sha256": "407112ae1a265948eb07b5c8fbff4e9e3b49f9e538a4bfd5e83b2b25f06043d1",
+      "exit": 0,
+      "stdout": "PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, neutral imported Fold, Classic Chorus, research routing and persistence\n",
+      "stderr": ""
+    },
+    {
+      "test": "imported_expanded_fx_chain_test",
+      "source_sha256": "6ec533f112ca84ad1fee4c3f11e0468a872f93b2ac52dc2b013954475f0ac850",
+      "build_exit": 0,
+      "build_stderr": "",
+      "binary_sha256": "5218fda23d3b0e265a92b548eebd50221f6106dfe7785504449dd91b2ff8eaee",
+      "exit": 0,
+      "stdout": "PASS 16 imported Expanded Phaser/Classic Chorus/post-Chorus compositions\nPASS 8 late Cabinet public compositions\n",
+      "stderr": ""
+    },
+    {
+      "test": "rhythm_delay_stability_test",
+      "source_sha256": "6176bcd1dfc2a2c34277931a5569d158959b5e878e9e8f77431a6408b81a76a5",
+      "build_exit": 0,
+      "build_stderr": "",
+      "binary_sha256": "e15972403f512d57353c28f9af8cad3cb18edd1faa57ffdc52e8f1916f986b10",
+      "exit": 0,
+      "stdout": "{\"rate\":44100,\"resources\":false,\"mode\":7,\"edits\":false,\"peak\":0.00023964954549981167,\"early_tail\":0.00023964954549981167,\"last_tail\":3.4939571240934518e-12,\"reset_null\":true,\"pass\":true}\n{\"rate\":44100,\"resources\":false,\"mode\":10,\"edits\":false,\"peak\":0.00053696799548888009,\"early_tail\":0.00053696799548888009,\"last_tail\":3.7456537691821423e-16,\"reset_null\":true,\"pass\":true}\n{\"rate\":44100,\"resources\":false,\"mode\":14,\"edits\":false,\"peak\":0.00026013193405858702,\"early_tail\":0.00026013193405858702,\"last_tail\":1.2653053306948024e-11,\"reset_null\":true,\"pass\":true}\n{\"rate\":44100,\"resources\":false,\"mode\":22,\"edits\":false,\"peak\":0.00036565242086057708,\"early_tail\":0.00036565242086057708,\"last_tail\":2.8319687898833677e-12,\"reset_null\":true,\"pass\":true}\n{\"rate\":44100,\"resources\":false,\"mode\":22,\"edits\":true,\"peak\":0.00036565242086057729,\"early_tail\":0.00036565242086057729,\"last_tail\":9.7033161761432433e-13,\"reset_null\":true,\"pass\":true}\n{\"legacy_bridge\":true,\"rate\":44100,\"resources\":false,\"peak\":0.00036571309697869329,\"early_tail\":0.00036571309697869329,\"last_tail\":2.8324387248899325e-12,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":7,\"edits\":false,\"peak\":0.00024996470927023308,\"early_tail\":0.00024996470927023308,\"last_tail\":3.4939574150170002e-12,\"reset_null\":true,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":10,\"edits\":false,\"peak\":0.00054149017125349787,\"early_tail\":0.00054149017125349787,\"last_tail\":3.7456537691821063e-16,\"reset_null\":true,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":14,\"edits\":false,\"peak\":0.00026604252914541241,\"early_tail\":0.00026604252914541241,\"last_tail\":1.2653053306948157e-11,\"reset_null\":true,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":22,\"edits\":false,\"peak\":0.00037113606077471913,\"early_tail\":0.00037113606077471913,\"last_tail\":2.8319687898833875e-12,\"reset_null\":true,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":22,\"edits\":true,\"peak\":0.00037113606077471978,\"early_tail\":0.00037113606077471978,\"last_tail\":9.7033161761432877e-13,\"reset_null\":true,\"pass\":true}\n{\"legacy_bridge\":true,\"rate\":48000,\"resources\":false,\"peak\":0.00037119764684437443,\"early_tail\":0.00037119764684437443,\"last_tail\":2.8324387248899422e-12,\"pass\":true}\n",
+      "stderr": "cases=12 failures=0\n"
+    },
+    {
+      "test": "engine_test",
+      "source_sha256": "f092e1cc5bd207793642fcf2a43cd4140d51139ad731674213689d0a9cb22989",
+      "build_exit": 0,
+      "build_stderr": "",
+      "binary_sha256": "e6aef6d12c55f30241e6a556737dd02e53bf2208cc43e1464c47d47eaaa2fdf1",
+      "exit": 0,
+      "stdout": "PASS: tuning, envelopes, sustain, voices, blocks, filter, rates, invalid inputs\n",
+      "stderr": ""
+    },
+    {
+      "test": "ti2_canonical_midi_program_notes_test",
+      "source_sha256": "9b3dda7a50c06f9bf7c57cf3da1db5efd9bedbcb28e75cc737846927ae4ea811",
+      "build_exit": 0,
+      "build_stderr": "",
+      "binary_sha256": "5b906106d40dd5048fae9f0b7ef941af60c809c42bb1a21fd5d8018efd39a63b",
+      "exit": 0,
+      "stdout": "PASS built-in MIDI program and part notes, actual56061/56078/52D38 and nested51726 source frames, native echo/control shadow, no legacy fallback even with an accepting policy, full late source/memory/peripheral/context/budget/capacity/input rollback and zero allocations\n",
+      "stderr": ""
+    }
+  ],
+  "PCM": [
+    {
+      "occurrence": 46,
+      "name": "Chippy7 BC",
+      "wav_sha256": "f4bea907df8b1d790c6ec407112e082eef5c5d5ddeb3ac11bd5b539fde9437bc",
+      "expected_sha256": "f4bea907df8b1d790c6ec407112e082eef5c5d5ddeb3ac11bd5b539fde9437bc",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 137,
+      "name": "Sadness",
+      "wav_sha256": "3552d980836550b4a8cce3851153a028c433eb3559037b792bfaa13b67c7e226",
+      "expected_sha256": "3552d980836550b4a8cce3851153a028c433eb3559037b792bfaa13b67c7e226",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 168,
+      "name": "BloopChat",
+      "wav_sha256": "c590f608b2089ef027d7fc8f4f988a1d05309875ecd1fc18eaa0b1edda981515",
+      "expected_sha256": "c590f608b2089ef027d7fc8f4f988a1d05309875ecd1fc18eaa0b1edda981515",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 176,
+      "name": "7th Sin QR",
+      "wav_sha256": "d7658a6984064812648a3284ee3c71dcacab7c48c28a06179d1a886963472b36",
+      "expected_sha256": "d7658a6984064812648a3284ee3c71dcacab7c48c28a06179d1a886963472b36",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 226,
+      "name": "Lift   UXS",
+      "wav_sha256": "0d18c5fb8ba17a74ed447033f013da9e7aac11ce3daf93ffc6dc531439d0d3f1",
+      "expected_sha256": "0d18c5fb8ba17a74ed447033f013da9e7aac11ce3daf93ffc6dc531439d0d3f1",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 236,
+      "name": "CLASSICARP",
+      "wav_sha256": "de7064512a85aa5c2be505e11f6d31b65d2717f7c8e7f3f4da88909d3c45eae7",
+      "expected_sha256": "de7064512a85aa5c2be505e11f6d31b65d2717f7c8e7f3f4da88909d3c45eae7",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 22,
+      "name": "ElectricKS",
+      "wav_sha256": "6b1d491eb4bd8cc052b69c67bd446efe6fbd17f7b08cafdeac9ca42c8c732477",
+      "expected_sha256": "6b1d491eb4bd8cc052b69c67bd446efe6fbd17f7b08cafdeac9ca42c8c732477",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 74,
+      "name": "Beatbox KS",
+      "wav_sha256": "32a30fcd05327d95a2382a407277cfe012ac06dc06fbb60785376443942cb80f",
+      "expected_sha256": "32a30fcd05327d95a2382a407277cfe012ac06dc06fbb60785376443942cb80f",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 152,
+      "name": "LA BASS4FZ",
+      "wav_sha256": "bf98de0cfe0119a760299d333858121c4548c36b2c5c26ad0069442fa67aa49a",
+      "expected_sha256": "bf98de0cfe0119a760299d333858121c4548c36b2c5c26ad0069442fa67aa49a",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 41,
+      "name": "Beam KS",
+      "wav_sha256": "11926f4e3578ae49beeb761277e5ca9f389caa44c625b9871b1bb5f31ab4f213",
+      "expected_sha256": "11926f4e3578ae49beeb761277e5ca9f389caa44c625b9871b1bb5f31ab4f213",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 52,
+      "name": "Beam KS",
+      "wav_sha256": "11926f4e3578ae49beeb761277e5ca9f389caa44c625b9871b1bb5f31ab4f213",
+      "expected_sha256": "11926f4e3578ae49beeb761277e5ca9f389caa44c625b9871b1bb5f31ab4f213",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 150,
+      "name": "VerbPad BC",
+      "wav_sha256": "1aae6e772697a4b5f939e931f6f2e384c4ac68c81cca8c47d40df5927897b3fd",
+      "expected_sha256": "1aae6e772697a4b5f939e931f6f2e384c4ac68c81cca8c47d40df5927897b3fd",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 163,
+      "name": "ES Emotion",
+      "wav_sha256": "85fa07418627547365991183fc3c5d93d5084ad9f9dc56f006163f30ba97dd65",
+      "expected_sha256": "85fa07418627547365991183fc3c5d93d5084ad9f9dc56f006163f30ba97dd65",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 244,
+      "name": "CXS SQ2",
+      "wav_sha256": "8d804ca16952a559f8a7a69745db4ff2c701f2a15d4cb309a80edc46d6816d47",
+      "expected_sha256": "8d804ca16952a559f8a7a69745db4ff2c701f2a15d4cb309a80edc46d6816d47",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 181,
+      "name": "BodyROX",
+      "wav_sha256": "435b70336ec90407c8a79bf12304097a31f70fa2f478f1fc0815431d17ea75bd",
+      "expected_sha256": "435b70336ec90407c8a79bf12304097a31f70fa2f478f1fc0815431d17ea75bd",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 160,
+      "name": "Shaven",
+      "wav_sha256": "5fafc1f7f84354c499a027a9177baab3aef1a6443d67de789a3222fd9b500994",
+      "expected_sha256": "5fafc1f7f84354c499a027a9177baab3aef1a6443d67de789a3222fd9b500994",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 197,
+      "name": "E.D.M  UXS",
+      "wav_sha256": "6255dc6ddf9beae17f8ef886cd5209de1991328df05614772c4d7ca4c8f35295",
+      "expected_sha256": "6255dc6ddf9beae17f8ef886cd5209de1991328df05614772c4d7ca4c8f35295",
+      "exact": true,
+      "workspace_removed": true
+    },
+    {
+      "occurrence": 84,
+      "name": "Clubing KS",
+      "wav_sha256": "1d9deb9b3e6a0b7d5c8853b18c0ac1de0d305fab77197782a8f4447c267d5890",
+      "expected_sha256": "1d9deb9b3e6a0b7d5c8853b18c0ac1de0d305fab77197782a8f4447c267d5890",
+      "exact": true,
+      "workspace_removed": true
+    }
+  ],
+  "device_calls": 0,
+  "CPU_claim": false,
+  "full_bank_prior_source": "300 presets were previously compared; this integration verifies the 18 retained suspect/control recipes byte-exactly",
+  "normalization": "none",
+  "offset_frames": 0,
+  "sanitizers": {
+    "exit": 0,
+    "stdout": "PASS actual-resource room clocks, reset, odd-frame deep copies, independent edits, tails and zero process allocations\n",
+    "stderr": ""
+  },
+  "renderer_sha256": "430811b2f0875a41f8ec8292fd7597678303c27c5a1dfc3f2feff5717916f4c0",
+  "workspace_removed": true,
+  "input_resources_unchanged": true,
+  "production_source_sha256": {
+    "include/virion/effects.hpp": "bb86990afed808b4a3e77fa8cf97ec22c89b37d414feb4b2a1190df18b28c140",
+    "include/virion/ti2_room_reverb.hpp": "c309fa8912cbeafaabfdd26de9d728be53cf4edb66cbf069b5cd5e51b2e11f88",
+    "include/virion/engine.hpp": "400b603ad07e9c450685071a566ac50d345a32ed09662c4c57ca754ac5d719fe"
+  },
+  "build_recipe": "C++17, -O2, -Wall -Wextra -Werror -pedantic; macOS CommandLineTools SDK and libc++ headers; exact pinned DSP Lab. Sanitizer: -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer.",
+  "scope": "User-requested main integration of Room/free-Predelay and Feedback1/Feedback2 corrections, preserving newer main UI and canonical MIDI work. Prior 300-preset evidence remains tied to its original source; these 18 merged-source outputs match it exactly. Remaining clipping and phase defects remain documented; no device install, restart or release-package qualification.",
+  "environment_cleanup": {
+    "path": "private/merge-feedback-env",
+    "removed": true,
+    "bytes": 147058404
+  },
+  "test_artifacts_removed": true
+}
