@@ -64,7 +64,9 @@ Q-Link editor. Fresh projects use the current factory assignments.
 
 ## Presets and user files
 
-Virion includes 256 EDM presets. Tap **PRESET** on **MAIN** to open the list.
+Virion opens on **Init** and includes 256 EDM presets. **Init** appears first
+in both the MPC and Virion lists. The MPC title follows a Virion preset change
+on the MPC’s next normal screen refresh. Tap **PRESET** on **MAIN** to open the list.
 The current preset is highlighted when it appears in the results. Use the
 wheel or scrollbar to browse, or type part of a name in the search box. Tap
 a result to highlight it, then tap **Select** or press the wheel or center
