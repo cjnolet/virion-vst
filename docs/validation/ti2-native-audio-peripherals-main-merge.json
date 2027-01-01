@@ -1,0 +1,129 @@
+{
+  "scope": "Combined current-main/native-program-and-audio merge qualification; full native Make gate, exact main-renderer preservation, MPC ABI/state cohorts and desktop syntax only. No complete TI2 playback or hardware claim.",
+  "recorded_utc": "2027-01-01T03:31:00.643710+00:00",
+  "main_parent": "8f293dd106c37025eea051054673985638475ba3",
+  "native_parent": "4577984063bba502364bb924f4caf23e8365fae9",
+  "merge_conflict_resolution": "Documentation only: preserve current-main distortion sections and append the native audio-peripheral section in docs/RUNTIME_DSP.md. Code merged automatically.",
+  "passed": true,
+  "complete_native_mapping": false,
+  "ordinary_canonical_streaming_active": false,
+  "platform": {
+    "system": "Darwin",
+    "machine": "arm64",
+    "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)"
+  },
+  "dependency": {
+    "pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+    "fresh_noneditable_remote_install_verified": true,
+    "installation": {
+      "url": "https://github.com/freqheads/dsp-lab.git",
+      "vcs_info": {
+        "commit_id": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+        "requested_revision": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+        "vcs": "git"
+      }
+    }
+  },
+  "full_native_gate": {
+    "command_template": "make -j4 all test PYTHON=<isolated-python> DSP_LAB_INCLUDE=<pinned-package-include> CXXFLAGS=\"-O2 -std=c++17 -Wall -Wextra -Werror -pedantic -isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1\"",
+    "exit": 0,
+    "compiled_executable_count": 292,
+    "elapsed_seconds": 609.3500486250268,
+    "log_sha256": "79183b25bdfec04293486db8ce1cc9676fb0954fc1aea9fc50e76fde911c0f23",
+    "log_bytes": 173910
+  },
+  "ordinary_renderer_preservation": {
+    "probe": "tests/runtime_reuse_probe.cpp",
+    "probe_sha256": "7e85ab3f80c3fe71e09d6b01391e692b9600611d79f43cc0738b3272ec41b133",
+    "comparison_api": "dsp_lab.cpp.compare_programs",
+    "reference_headers_commit": "8f293dd106c37025eea051054673985638475ba3",
+    "reference_dependency_pin": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+    "candidate_dependency_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+    "flags": [
+      "-std=c++17",
+      "-O2",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1"
+    ],
+    "cohort": "Five rates, four block sizes, both effects paths, live edits, release and panic; exact unfitted same-platform preservation.",
+    "equal": true,
+    "first_differing_byte": null,
+    "bytes_per_variant": 15360480,
+    "output_sha256": "b5bcefeb85b7334b6a03d0a7010e556bf0579afd61db9945fa31a90d2a746342",
+    "binary_sha256": {
+      "reference": "6900095791e38a9156cb00f55ada0c1ebdc6e0c83e3efe5ad61f528260d70e18",
+      "candidate": "236d88148e98e0240f37b605b13df453611bb43cadb3966994c5a069fa6b29a3"
+    }
+  },
+  "wrapper_checks": {
+    "native_mpc_library_built": true,
+    "native_mpc_binary_sha256": "2c59dead3bc69727cc72b77620f9fbc87bf87aba3208a7354b31f557410971b5",
+    "sdk_host_dump_passed": true,
+    "host_dump_summary": {
+      "name": "Virion",
+      "vendor": "FreqHeads",
+      "uid": "FhVr",
+      "uidInt": 1181242994,
+      "version": 145,
+      "isInstrument": true,
+      "numInputs": 0,
+      "numOutputs": 2,
+      "numPrograms": 256,
+      "programs": 256,
+      "params": 6522
+    },
+    "mpc_adapter_cohorts": {
+      "mpc--patch-volume-state-test": {
+        "exit": 0,
+        "output": ""
+      },
+      "mpc--canonical-ui-state-test": {
+        "exit": 0,
+        "output": ""
+      },
+      "mpc--shared-knob-test": {
+        "exit": 0,
+        "output": "PASS: 123 active and 61 inactive source shared-knob routes, all 8 modes, canonical filter routing, dynamic captions, equal-position units and synchronous stale VST echo"
+      },
+      "mpc--native-soft-knob-test": {
+        "exit": 0,
+        "output": "PASS: TI Soft Knob effect captions, controller routes, direct edits and saved canonical value"
+      },
+      "mpc--mod-envelope-slope-test": {
+        "exit": 0,
+        "output": "PASS: editable Mod 1/2 slopes, project and preset recall, and original-byte migration"
+      }
+    },
+    "desktop_syntax": {
+      "arm64": 0,
+      "x86_64": 0
+    },
+    "desktop_linked_host_validation": false,
+    "mpc_arm_or_hardware_qualification": false
+  },
+  "source_stable_through_validation": true,
+  "source_sha256": {
+    "Makefile": "25aaffc0e380b61774b90d7739f7f646f989bace8f56cea3b189be03c39a67c2",
+    "requirements-dsp-lab.txt": "9f1f4dd4e7414924928f52425b5d16d7660029591c2a4694637ac849a30ac476",
+    "include/virion/engine.hpp": "9a2a2bab33cecd2c42584b75f56f566a72946727ec5c1f6af1e0bb5c86fc7e42",
+    "include/virion/ti2_canonical_program_builder.hpp": "6f7d34416274bb0c6dcfceb67a209760883e77364dbc5a1383f8d03d81cc3dee",
+    "include/virion/ti2_canonical_audio_peripherals.hpp": "951db5e7487901f2c6f6a5a4312bf1a4449f73317892396bdf1f08fce8ac55d0",
+    "tests/runtime_reuse_probe.cpp": "7e85ab3f80c3fe71e09d6b01391e692b9600611d79f43cc0738b3272ec41b133",
+    "mpc/Virion/src/Virion.cpp": "853831c7a6c19bf26b2efdc13c43d7b526f3f1191a4b681d8a9fa671ed386c89",
+    "desktop/VirionVST3.cpp": "50db0c825dcda2dba24bde8c4d0e006a45a5668778dd250105d23220a3d78ddc"
+  },
+  "private_gate_receipt_sha256": "7f9ab154d4e316166b0dbc8ea9907d0cb1949948f9fc76a605af5bff790b16bb",
+  "cleanup": {
+    "owned_build_link_removed": true,
+    "owned_dsp_lab_workspace_removed": true,
+    "temporary_environments_binaries_and_captures_removed": true,
+    "private_resources_published": false,
+    "retained_evidence": "Concise private gate JSON, make log and this public receipt; component/original-reference receipts remain historical evidence."
+  },
+  "limits": [
+    "Complete native startup/program/MIDI/voice/main-loop ownership and ordinary canonical playback activation remain unfinished.",
+    "Remaining frontend consumers include ordinary Envelope 3/4 and original post-effects Patch Volume; the strict completion audit remains incomplete.",
+    "This merge gate preserves the ordinary renderer; it does not establish full TI2 sonic parity, linked desktop-host validation, ARM binaries, hardware performance or listening acceptance."
+  ],
+  "component_validation_receipt": "docs/validation/ti2-native-audio-peripherals.json"
+}

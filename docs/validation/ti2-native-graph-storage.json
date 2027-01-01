@@ -1,0 +1,30 @@
+{
+  "base_commit": "c6f9c14d358b24054279c5c23def71ca9fe61a2d",
+  "compiler_version": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+  "command_words_sha256": "1fd456eb3d3f6f9ec3048a68886a84ac1f98a4ef68a9beabbccb36af06f3ae13",
+  "reference_provenance_sha256": "535054987904c8f0d3f8bca107728c869701fc142cf2017e6ac4f02dddbef81f",
+  "dsp_lab_header_pin": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "scope": "Native graph storage CPU bodies and four builder phases with actual canonical handlers/resources; not complete builder or Engine activation",
+  "source_sha256": {
+    "include/virion/ti2_canonical_graph_storage.hpp": "7f8e39ecd319fde8dc82a58c68c2a14d0562588014e67855c9dc2952ff5c59b9",
+    "include/virion/ti2_canonical_builder_workspace.hpp": "008dd553013287b517c9014cd64b165709be515271d2f2e5456a6cc863108245",
+    "tests/ti2_canonical_graph_storage_test.cpp": "30f5282c19fe8f5e68eac1ab6e0596b3318aecf60b3c77eddbb69b22b054b11f",
+    "comparison/reference/canonical_graph_storage_check.cpp": "c339473b61f9da4e16c78755ce8fd165f0040967b0b1f72a1eb45134ebc56015"
+  },
+  "ubsan": true,
+  "reference": {
+    "scenarios": 546,
+    "exact_checks": 572541060,
+    "differences": 0,
+    "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native graph census/physical/global CPU registers and four builder storage phases; all eight handler classes, conditional/reuse/reference/global cases, actual linked allocation and full physical P/X/Y scenarios=546 exact_checks=572541060 native_allocations=0 max_error=0\n"
+  },
+  "native_contract": "PASS native graph storage handler authentication, definition/reference/global publication, missing/capacity rollback and zero processing allocations\n",
+  "private_receipt_sha256": "5308f6f8c8308c0698660d8f3c9154a5559e9b0f8e9ac7c50ebd898d95f63afe",
+  "all_validation_workspaces_removed": true,
+  "complete_mapping_gate_passed": false,
+  "limits": [
+    "Ordinary-mode CPU/RAM/register comparison. No full SR, event owner, main loop or hardware qualification.",
+    "Covers all eight handler classes, all13 geometry shifts, conditional scalar allocation, physical reuse, references, globals and zero-count allocation/publication.",
+    "Composed program builder and ordinary Engine integration remain separate."
+  ]
+}

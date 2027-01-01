@@ -237,9 +237,42 @@ The [cache CPU/resource frontiers](ti2-native-cache-frontiers.md) now include
 joined pending preparation, workspace restoration, original budget/aging
 decisions and a composed resource release with full register and DMA ownership
 checks. The staged5FBAB CPU/resource/FFT composition now passes its complete
-declared original-execution cohort. The executing supervisor tail and ordinary
-streaming remain unconnected, so these components do
+declared original-execution cohort. The [retained-program tail](ti2-native-retained-tail.md)
+now executes natively through P5385F, including quality profiles and extra work.
+The [program-cleanup CPU composition](ti2-native-program-cleanup.md) now also
+executes directly, including two actual supervisor cleanup branches. The
+executing cache/cleanup publication and event owners and
+ordinary streaming remain unconnected, so these components do
 not change the frontend inventory or make the strict completion gate pass.
+
+The [native input-frame service](ti2-native-input-frame.md) now composes its
+two original mixer visits with actual descriptors and histories. It remains
+separate from the unfinished ordinary Engine owner.
+
+The [staged native program builder](ti2-native-program-builder.md) now joins
+the real budget/scan/context, workspace, graph-construction/storage, activation
+and queued-release phases. The [output/wait CPU composition](ti2-native-output-wait.md)
+also has explicit Engine APIs and original-execution qualification. Its polling
+tests use declared ESAI samples and retained-peak interventions; they do not
+establish an executing SSI clock or event owner. Ordinary streaming, full voice
+call context and frontend consumers remain unfinished. A fresh strict audit
+still reports the same 536 MPC and 84 desktop identities and still fails.
+
+The [builder/output integration report](../validation/ti2-native-builder-output-integration.json)
+records 28 passing native UBSan contracts on the combined sources. This includes
+10,683 parameter-inverse checks. The prior test abort came from missing
+test-only readback cases for the already registered original Envelope3/4 slope
+coordinates339/344; those cases now participate in the full sweep. The earlier
+failure is retained, and no production mapping or test threshold changed for it.
+
+The subsequent [native audio-peripheral join](ti2-native-audio-peripherals.md)
+now connects the original ESAI clocks/interfaces, DAX, FIFO and concrete IRQs
+through shared Engine APIs. The final sources pass 31 dependent UBSan contracts
+and 14 audio/resource ASan/UBSan contracts; both original-device builds pass
+853,137 exact checks. This closes an audio-device integration boundary, not the
+ordinary renderer or frontend gate. It does not change the inventory counts
+above. Real CPU timing, startup/board/MIDI/voice ownership and the remaining
+control consumers are still required.
 
 - Complete the frontend audit's unresolved callback and dynamic-control
   semantics. `skin-layout.json` alone does not enumerate every control;

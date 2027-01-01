@@ -1,0 +1,39 @@
+{
+  "base_commit": "c6f9c14d358b24054279c5c23def71ca9fe61a2d",
+  "compiler_version": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+  "dsp_lab_header_pin": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "command_words_sha256": "1fd456eb3d3f6f9ec3048a68886a84ac1f98a4ef68a9beabbccb36af06f3ae13",
+  "reference_provenance_sha256": "535054987904c8f0d3f8bca107728c869701fc142cf2017e6ac4f02dddbef81f",
+  "scope": "Native builder initialization/reset and staged workspace release with genuine DMA IRQs and CPU reclamation; not complete builder or Engine activation",
+  "source_sha256": {
+    "include/virion/ti2_canonical_builder_workspace.hpp": "008dd553013287b517c9014cd64b165709be515271d2f2e5456a6cc863108245",
+    "tests/ti2_canonical_builder_workspace_test.cpp": "dbb433adcf703ecb475dbe987aa16a9a7d4cbcf25a0e247dc8aa03ec517b0fc3",
+    "comparison/reference/canonical_builder_workspace_check.cpp": "974df6402d058656c23c8cf96eff911e52ce425bd5645982f4ba28ceebc7253a",
+    "comparison/reference/canonical_builder_release_check.cpp": "bbb9db1804ab1f70768ecad1ec7ad846aaea84bd81f99465e3f93d279340c440"
+  },
+  "ubsan": true,
+  "runs": [
+    {
+      "receipt_sha256": "8ae26161051da7066d9eb18b3d71abeef53f8ad7c4d38afb89ded053239abb29",
+      "reference_stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native builder workspace551CC/5520D real high allocations, fragmented free-table selection, pool cursors and full returned scratch; full physical P/X/Y and R/N/M/data/accumulators scenarios=512 allocating_calls=171 reset_calls=341 checks=536886272 max_error=0\n",
+      "native_contract": "PASS native builder workspace real high allocations/reset, no allocations, late/capacity rollback and staged five-resource CPU return retaining genuine queued DMA ownership without IRQ admission\n",
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "receipt_sha256": "a20490a78d39478e3241291355945652656250b11fd99803e1bbe5c4301b0505",
+      "reference_stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical builder workspace initialization and staged55222 release through genuine DMA IRQs, independent RAM/resource/CPU/register publications allocating_calls=24 release_calls=24 idle_calls=24 genuine_irqs=120 cpu_services=24 native_prefixes=144 native_allocations=0 exact_checks=327165552 max_error=0\n",
+      "native_contract": "PASS native builder workspace real high allocations/reset, no allocations, late/capacity rollback and staged five-resource CPU return retaining genuine queued DMA ownership without IRQ admission\n",
+      "source_stable": true,
+      "scratch_removed": true
+    }
+  ],
+  "all_validation_workspaces_removed": true,
+  "complete_mapping_gate_passed": false,
+  "limits": [
+    "Actual ordinary-mode CPU/resource fixtures; no full SR, SSI clock or hardware qualification.",
+    "CPU return does not complete pending DMA. Original vector18 events are observed, never injected.",
+    "Journal and manager free-table publication are complementary. Earlier incomplete-publication harness failure is retained privately.",
+    "Full builder/event/Engine activation and frontend qualification remain unfinished."
+  ]
+}

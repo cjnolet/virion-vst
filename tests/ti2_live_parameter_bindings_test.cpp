@@ -85,6 +85,7 @@ double plain(const virion::Patch& p,std::string_view id){
  if(id=="effects.ti2PhaserStageRaw")return double(p.effects.ti2PhaserStageRaw);
  if(id=="ti2ControlSmoothMode")return double(p.ti2ControlSmoothMode);
  if(id=="ti2PatchVolumeRaw")return double(p.ti2PatchVolumeRaw);
+ std::cerr<<"FAIL test readback has no native parameter binding for "<<id<<"\n";
  std::abort();
 }
 int main(){

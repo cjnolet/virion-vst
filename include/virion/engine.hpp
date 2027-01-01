@@ -49,6 +49,10 @@
 #include "ti2_canonical_graph_construction.hpp"
 #include "ti2_canonical_compiled_fx.hpp"
 #include "ti2_canonical_program_fx.hpp"
+#include "ti2_canonical_program_builder.hpp"
+#include "ti2_canonical_wait_epoch.hpp"
+#include "ti2_canonical_esai_irq.hpp"
+#include "ti2_canonical_audio_peripherals.hpp"
 #include <cstring>
 #include <memory>
 #include <new>
@@ -1492,6 +1496,70 @@ public:
             Writes& writes)const noexcept {
         return ti2::canonical_graph_construction::process(phase,sources,plan,context,programs,
             read,writable,programWritable,writes);
+    }
+    // Staged original builder on the executing bank. All returned ownership,
+    // code, manifest, RAM and command views publish together; the caller owns
+    // genuine peripheral events and actual R7 observations between steps.
+    template<class Read,class Writable,class PWritable>
+    ti2::canonical_program_builder::Issue stepTI2CanonicalProgramBuilder(
+            const ti2::canonical_program_builder::Cursor& cursor,
+            const ti2::resource_completion::State& manager,
+            const ti2::source_bindings::Resources& sources,
+            const ti2::canonical_graph_construction::Plan* actualGraph,
+            const ti2::program_code::Programs& programs,
+            const Read& read,const Writable& writable,const PWritable& programWritable,
+            ti2::canonical_program_builder::Scratch& scratch,
+            ti2::canonical_program_builder::Output& output)const noexcept {
+        return ti2::canonical_program_builder::step(cursor,manager,sources,actualGraph,programs,
+            read,writable,programWritable,scratch,output);
+    }
+    template<class Read,class Writes>
+    ti2::canonical_program_supervisor::Result processTI2CanonicalOutputFrame(
+            ti2::canonical_registers::State& context,const Read& read,Writes& writes,
+            ti2::canonical_output_frame::Statistics& statistics)const noexcept {
+        return ti2::canonical_output_frame::process(context,read,writes,statistics);
+    }
+    // A pending poll is a real state. Completion names the original JMP into
+    // the next main epoch; neither a host clock nor a successful RTS is inferred.
+    template<class Read,class Writes>
+    ti2::canonical_program_supervisor::Result stepTI2CanonicalWaitEpoch(
+            const ti2::canonical_wait_epoch::Cursor& cursor,const Read& read,Writes& writes,
+            ti2::canonical_wait_epoch::Cursor& output)const noexcept {
+        return ti2::canonical_wait_epoch::step(cursor,read,writes,output);
+    }
+    // Native CPU body of an already admitted ESAI interrupt. The executing
+    // owner supplies its actual RAM/I/O snapshot and SSH/SSL return frame;
+    // ordered peripheral commands publish with the returned register state.
+    // This endpoint does not create a clock tick or admit an interrupt.
+    template<class Read,class Writes>
+    ti2::canonical_esai_irq::Status processTI2CanonicalEsaiInterrupt(
+            unsigned entry,ti2::canonical_registers::State& context,
+            const Read& read,Writes& writes,
+            const ti2::canonical_registers::ReturnStack* actualEntryStack,
+            std::optional<unsigned> actualSavedStatus,
+            ti2::canonical_esai_irq::Return& returned)const noexcept {
+        return ti2::canonical_esai_irq::process(entry,context,read,writes,
+            actualEntryStack,actualSavedStatus,returned);
+    }
+    template<std::size_t Capacity>
+    ti2::canonical_audio_peripherals::Result serviceTI2CanonicalAudioPeripherals(
+            ti2::canonical_audio_peripherals::State<Capacity>& state,
+            const ti2::canonical_esai_clock::Counters& counters,
+            const ti2::canonical_irq_arbitration::Context& context,
+            const ti2::canonical_audio_peripherals::Input& input)const noexcept {
+        return ti2::canonical_audio_peripherals::service(state,counters,context,input);
+    }
+    template<std::size_t Capacity,class Read,class ReadP,class Writes>
+    ti2::canonical_esai_irq_dispatch::Result dispatchTI2CanonicalAudioInterrupt(
+            ti2::canonical_audio_peripherals::State<Capacity>& state,
+            ti2::canonical_registers::State& registers,
+            const ti2::canonical_esai_clock::Counters& counters,
+            const ti2::canonical_irq_arbitration::Context& context,
+            const ti2::canonical_esai_irq_dispatch::Caller& caller,
+            const Read& read,const ReadP& code,Writes& writes,
+            std::uint64_t maximumInstructions)const noexcept {
+        return ti2::canonical_audio_peripherals::interrupt(state,registers,counters,
+            context,caller,read,code,writes,maximumInstructions);
     }
     // Admit this retained compiler manifest against its actual records and
     // code copies. The immutable original reader belongs to its resource epoch.

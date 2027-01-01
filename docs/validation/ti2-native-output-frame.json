@@ -1,0 +1,40 @@
+{
+  "base_commit": "c6f9c14d358b24054279c5c23def71ca9fe61a2d",
+  "compiler_version": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+  "command_words_sha256": "1fd456eb3d3f6f9ec3048a68886a84ac1f98a4ef68a9beabbccb36af06f3ae13",
+  "reference_provenance_sha256": "535054987904c8f0d3f8bca107728c869701fc142cf2017e6ac4f02dddbef81f",
+  "dsp_lab_header_pin": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "scope": "Native552AF output descriptor epoch in ordinary unscaled56 mode, real retained buffers and actual sticky-L decision; not full main loop or Engine activation",
+  "source_sha256": {
+    "include/virion/engine.hpp": "19d501be71739395dddbd40b46b80fcc4d913b6d5d17a9f528f3115dee705837",
+    "include/virion/ti2_canonical_output_frame.hpp": "0d1eb719f04c3deb6c661e76b1f65db24d527b86be648e35aea18c54ff4be2dd",
+    "tests/ti2_canonical_output_frame_test.cpp": "0e95f1ab830d868d0108912a9f9ddf9770d9c0cc81fb0ef360288af60c49ef10",
+    "comparison/reference/canonical_output_frame_check.cpp": "80a79e42cfdc05f5f8038750d97d0c02e4d977b1e7c02a79445d0c612c91ea6c"
+  },
+  "ubsan": true,
+  "reference": {
+    "scenarios": 360,
+    "active_descriptors": 540,
+    "limited": 324,
+    "doubled": 216,
+    "architectural_branch_checks": 108,
+    "descriptor_visits": [
+      180,
+      180,
+      180
+    ],
+    "exact_checks": 377500536,
+    "differences": 0,
+    "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native552AF output descriptor epoch, actual sticky-L probe decision, nonlinear/double paths, ring modifiers and full physical P/X/Y/registers scenarios=360 active=540 limited=324 doubled=216 architectural_branch_checks=108 descriptors=180,180,180 exact_checks=377500536 native_allocations=0 max_error=0\n"
+  },
+  "native_contract": "PASS native output epoch exact double/nonlinear law, real descriptor admission, inactive rows, late/capacity rollback and allocation-free processing\n",
+  "private_receipt_sha256": "d47d445d35790cd5d5de0b2d84da7b345feb6334d93dfb9314324ef954250658",
+  "all_validation_workspaces_removed": true,
+  "complete_mapping_gate_passed": false,
+  "limits": [
+    "Ordinary unscaled56 arithmetic with explicit canonical buffer/descriptor/ring state; no complete returned SR claim.",
+    "Full memory/register comparison remains uncut. Single-active-row architectural N6 identifies actual original path where external DO-loop PC sampling cannot.",
+    "Original limited parallel transfer is preserved for full-scale accumulator values.",
+    "Engine explicit canonical API qualified; ordinary Engine streaming ownership and frontend control qualification remain unfinished."
+  ]
+}

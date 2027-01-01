@@ -1,0 +1,181 @@
+{
+  "scope": "Native canonical quality/profile, retained-program tail and program-cleanup CPU composition, original comparisons and dependent native regression; incomplete asynchronous ownership and ordinary Engine/frontend mapping",
+  "base_commit": "c6f9c14d358b24054279c5c23def71ca9fe61a2d",
+  "dsp_lab_header_pin": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "command_words_sha256": "1fd456eb3d3f6f9ec3048a68886a84ac1f98a4ef68a9beabbccb36af06f3ae13",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "Makefile": "2daeab8ad75c42636f2ce8844cb46490b76b778dd2eda86d4c48aea1bf9a2afc",
+    "include/virion/ti2_canonical_quality.hpp": "17a1b09d0ca216c712003a4d4b9d5246dc30f04a38cfc6da8ae3500b2c36cad9",
+    "include/virion/ti2_canonical_program_supervisor.hpp": "b84dce2c5ae3c2e84cca56caa93ad205b8facce44c9c3262d55368040604520c",
+    "tests/ti2_canonical_quality_test.cpp": "c8b63485a94b899dd630a6c798a67990cc4b87ab92d837e5256de9e592ded3a6",
+    "tests/ti2_canonical_retained_tail_test.cpp": "c78e547713848264e92d09f46b3c0657d7162a631b290e30b06cdb34672bb0bc",
+    "comparison/reference/canonical_quality_check.cpp": "e4f0853cf865e9813ed2965465355c0878aa05aedff2d7dec66c7eae6d93e5c5",
+    "comparison/reference/canonical_retained_tail_check.cpp": "70c69339f672c54eda7030d9db7e4e01d2e3fa6b6d6fb6ede3b1f21c09c27393",
+    "research/check_canonical_program_supervisor.py": "3e8a443f3dca6daa0d723d34c5f939ac670daf791b6fe90d18d6bbc737719ae0",
+    "include/virion/ti2_canonical_program_cleanup.hpp": "8f9f7fc95fad6c85107b62a9e201fd4f6769fa7adcf9ad11eb6329ff85f97e10",
+    "tests/ti2_canonical_program_cleanup_test.cpp": "b6ccd3c0d3d784383530194f14721923c06842af37350f1bcd837bc95b2f5128",
+    "comparison/reference/canonical_program_cleanup_check.cpp": "8e00a6858eb045aa6822eeec05e5675ab9dbb0162ff0bee2cd977c02201e07c3",
+    "comparison/reference/canonical_program_supervisor_check.cpp": "1a8d154c9eebe5845cf56a2a728fedc7f6dc969adbbcaee3c879b1751450b9a4"
+  },
+  "ubsan": true,
+  "receipts": {
+    "quality-final-ubsan": "0b76b87e70f31cb2dd09fc905d266e8a91dbf391c7b93912cd79bc61ff9cee81",
+    "retained-final-ubsan": "f1bcd304581cbf93755567576f4efe07dec7b37b79235d6fb74cb9380e2e4147",
+    "supervisor-final-ubsan": "1970629a1f6021cba4665b8499ab2a4ac4476a4a083cb66b6b6a44644747f38d",
+    "integration-final-ubsan": "fdd35af54496e484796df874834a108e70685440325b9d3f86b0fda4a0abcb5f",
+    "frontend-audit-receipt": "0e9166d61fc5c8a438c24f3b6a2eed266237b8b46b8d85173f623b1be22f0bda",
+    "quality-cleanup-final": "ef363e5d805f14e462ad0cff35603e233bfc838bda950814b516f924b2ba02cc",
+    "retained-cleanup-final": "7b8f94c3b78e346e3a1d4068c87329160b715dff8acc7c55b94ae3e4c4f35445",
+    "cleanup-addressing-r1": "1671e8f4677240e25a09ac87210545477bbb8c79b1d0a99dbe8f3090bac2332c",
+    "supervisor-cleanup-r1": "1a8cbfa7314007161f7a85e2f1c49309892b72e11f6a8959ceaf68776ec5fb74",
+    "integration-cleanup-final": "58d59d25a00a6847682de8866b1ba04ba629df7649ef31a48a999b1810cf9e73"
+  },
+  "reference_cohorts": [
+    {
+      "name": "quality-cleanup-final",
+      "scenarios": 960,
+      "exact_checks": 1006661760,
+      "max_error": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS canonical load/quality profiles, graph span/cooldown/target, maximum work, actual oscillator code publication and physical refresh; full physical P/X/Y and R/N/M/data/accumulators scenarios=960 checks=1006661760 max_error=0\n"
+    },
+    {
+      "name": "retained-cleanup-final",
+      "scenarios": 768,
+      "exact_checks": 805329408,
+      "max_error": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native retained program tail, extra-work allocation/initialization/scheduling and profile binding through authentic5385F; full physical P/X/Y and R/N/M/data/accumulators scenarios=768 physical_initializations=51 joined_physical=3 extra_work=26 native_allocations=0 checks=805329408 max_error=0\n"
+    },
+    {
+      "name": "cleanup-addressing-r1",
+      "scenarios": 768,
+      "exact_checks": 805330176,
+      "max_error": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS native cleanup CPU bodies, part matrix clear, small synchronous list frees, inactive DMA-control write, empty deferred chains and program unlink; full physical P/X/Y and R/N/M/data/accumulators scenarios=768 checks=805330176 max_error=0\n"
+    },
+    {
+      "name": "supervisor-cleanup-r1",
+      "scenarios": 4864,
+      "exact_checks": 5100419584,
+      "max_error": 0,
+      "stdout": "MemoryBuffer@213: MMU based DSP memory setup successful\nJit@154: No profiler detected\nPASS uncut supervisor helpers including work transitions, linked graph copies, alternate voice scheduling and pending activation-to-work visits, actualemptygraphs/cost/phase/voiceidle, real192executed/budgetskipped/retiredvoiceloops+DE0bodyincluding512cleanupvisitswith declaredstopat53859beforefirsttailcall wholeP/X/Y/fullregisters scenarios=4864 checks=5100419584 max_error=0\n"
+    }
+  ],
+  "compiler_version": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+  "reference_provenance_sha256": "535054987904c8f0d3f8bca107728c869701fc142cf2017e6ac4f02dddbef81f",
+  "native_contracts": [
+    {
+      "name": "ti2_canonical_program_supervisor",
+      "stdout": "PASS supervisor idle and actual graph-end paths, explicit frame/queued/node dependency rejection, private policy rollback, late missing/capacity/register/journal rollback and no allocation\n"
+    },
+    {
+      "name": "ti2_canonical_work_transition",
+      "stdout": "PASS native work transitions, linked graph allocation, real work dispatch, geometry restoration, atomic rollback and zero allocation\n"
+    },
+    {
+      "name": "ti2_canonical_alternate_voice",
+      "stdout": "PASS native alternate voice work/load/save/tail composition, zero-work path, atomic late failure and zero allocations\n"
+    },
+    {
+      "name": "ti2_canonical_special_audio",
+      "stdout": "PASS native special audio owner, counter branches, stereo transfer, source clearing, ordinary-mode zero-count behavior, supervisor dispatch, atomic rollback and zero allocation\n"
+    },
+    {
+      "name": "ti2_canonical_work_voice_graph",
+      "stdout": "PASS staged native work prefix/ring-meter return, explicit voice continuation, RAM publication, ordered writes, atomic rejection/capacity/budget rollback and zero allocations\n"
+    },
+    {
+      "name": "ti2_canonical_program_fx",
+      "stdout": "PASS native E04/E65 supervisor prefix/geometry/compiled FX/return and special audio dispatch, forwarded actual input, late and epoch rollback, mode/stack/capacity admission and zero allocations\n"
+    },
+    {
+      "name": "ti2_canonical_compiled_fx",
+      "stdout": "PASS real construction-to-native gain binding, pending P/X publication, authenticated-body equality, owner/manifest/code rejection, atomic metadata and zero allocations\n"
+    },
+    {
+      "name": "ti2_canonical_threaded_fx_graph",
+      "stdout": "PASS native joined graph cells=168 noalloc/five-nodes/missing/mode/context/capacity/budget/unknown-node+descriptor+receiver/late rollback maxWrites=3618\n"
+    },
+    {
+      "name": "ti2_canonical_graph_construction",
+      "stdout": "PASS actual graph allocation/compiler/relocation/shrink composition, ordered independentP/X stores, owner checks, fulltransaction rollback and zero allocations\n"
+    },
+    {
+      "name": "ti2_canonical_input_mixer",
+      "stdout": "PASS native input mixer retained RAM, active gain ramp, atomic missing/capacity/entry rollback and zero allocations\n"
+    },
+    {
+      "name": "ti2_canonical_voice_graph",
+      "stdout": "entry=56430 ordered_stores=8282 final_stores=2109\nentry=5643a ordered_stores=8281 final_stores=2108\nentry=56465 ordered_stores=8281 final_stores=2108\nPASS 512-frame graph audio RAM image versus complete ordered stores, prefix/alias forwarding, atomic rollback and zero allocations\n"
+    }
+  ],
+  "frontend_audit": {
+    "summary": {
+      "mpc_parameter_count": 536,
+      "mpc_status_counts": {
+        "legacy_or_virion_control": 18,
+        "native_coordinate_and_processor_guard": 28,
+        "unverified": 480,
+        "exact_coordinate_only_backend_not_qualified": 10
+      },
+      "desktop_count": 84,
+      "desktop_status_counts": {
+        "legacy_or_virion_control": 8,
+        "unverified": 64,
+        "native_coordinate_and_processor_guard": 12
+      }
+    },
+    "mapping_complete": false,
+    "strict_gate_exit": 1,
+    "unresolved_handles": 7,
+    "unknown_aliases": 0,
+    "audit_sha256": "817ccd9539805ed06379d1d00b57064b31f02926a45796f237b73da3bfb65934"
+  },
+  "retained_failures": [
+    {
+      "receipt": "quality-first.json",
+      "sha256": "350f1bd0056b7a3314350e523e4a70a6902db0477133a6e1fb771981c569097a",
+      "finding": "Bad unit fixture requested the existing exponent while asserting a decrease; corrected the fixture, without changing processing."
+    },
+    {
+      "receipt": "quality-r2.json",
+      "sha256": "077e63b769213d6576588e9b29a930463b8c530da996071a80e3945d5308576e",
+      "finding": "Sandbox shm_open failure invalidated reference execution; the run was rejected and repeated with genuine MMU access."
+    },
+    {
+      "receipt": "retained-first.json",
+      "sha256": "92481142f0b977f7926b3f66efaee185b902e3bf02412ac78cb628c7e482f248",
+      "finding": "Synthetic saved-program snapshot lacked its declared graph context; corrected the fixture."
+    },
+    {
+      "receipt": "retained-r2.json",
+      "sha256": "a79038db06fd435eda36db701f357a9eaa3ef19bec2dd437d1620bee5c874bc9",
+      "finding": "Native zero-pointer branch incorrectly retested A after TEQ; preserved original TST flags and added regression coverage."
+    },
+    {
+      "receipt": "inspect_cleanup_leaves.json",
+      "sha256": "ec8f409644e5c9fd8db9fb8ac14bda02baf0420f171b70bb65a1ad4ed0c09f82",
+      "finding": "Static inspection used external RAM for an internal-P range; no runtime arithmetic claim follows from this failed inspection."
+    },
+    {
+      "receipt": "cleanup-first.json",
+      "sha256": "d35efd53f4b5f2ece686ccda8ae752123239da84c43a9e6d388599b1699610d1",
+      "finding": "Reference comparator used a private memory-read API; switched to its public DMA-register accessor. No processing behavior changed."
+    }
+  ],
+  "cleanup": {
+    "all_validation_workspaces_removed": true,
+    "retained_private_material": "Small receipts and recipes plus original firmware/reference resources; no rendered audio or temporary binaries retained"
+  },
+  "complete_mapping_gate_passed": false,
+  "limits": [
+    "Declared ordinary-mode component fixtures, not full SR, hardware timing or preset audio.",
+    "Complete cache/cleanup resource-peripheral publication/event ownership, main-loop input/build/wait services and ordinary Engine activation remain unfinished.",
+    "Cleanup comparison uses synchronous small frees, inactive DMA control and empty deferred chains; active shutdown and nonempty-chain event ownership are unqualified.",
+    "Nonphysical P541FE fixtures qualify the new stop binding; not every physical stop/flush path.",
+    "Frontend strict gate remains failing; no parameter IDs, control ranges or installed wrappers changed."
+  ],
+  "exact_checks_total": 7717740928,
+  "reference_scenarios_total": 7360,
+  "maintained_cli_flags_and_syntax": "passed; component executions use the retained private pinned-header recipes"
+}
