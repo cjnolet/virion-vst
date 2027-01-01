@@ -1315,33 +1315,30 @@ public:
             }
             publishParameter(kFilterGraphOffsetIndex,float(displayPatch.filter2OffsetSemitones));
             int status=0;
-            bool missingNative=false;
-            const bool legacyThird=patch.oscillator3Routing==virion::Oscillator3Routing::legacy && patch.oscillator3Level>0;
-            for(size_t osc=0;osc<3;++osc)if((osc<2 || legacyThird) && getBool(kOscillatorNativeRequiredParameters[osc])) {
-                const int type=nativeOscillatorType(osc);
-                if(type>=1) {
-                    missingNative=missingNative || !oscillatorsReady_ ||
-                        (type>=2 && !nativeWaveAvailable_[patch.wavetableIds[osc]]) ||
-                        (type>=4 && (!oscillatorVisualTables_ || !oscillatorVisualTables_->hasGrain)) ||
-                        (type==1 && virion::hyperSawNeedsPitchWarp(patch,unsigned(osc)) &&
-                         (!oscillatorVisualTables_ || !oscillatorVisualTables_->hasPitchWarp));
-                }
-            }
-            nativeResourcesMissing_.store(missingNative,std::memory_order_relaxed);
+            const bool legacyThird=patch.oscillator3Routing==virion::Oscillator3Routing::legacy;
             unsigned sourceMask=0;
             for(size_t osc=0;osc<3;++osc)if((osc<2 || legacyThird) && getBool(kOscillatorNativeRequiredParameters[osc]) && nativeOscillatorType(osc)>=2)sourceMask|=1u<<osc;
-            const bool independentThird=virion::independentOscillator3(patch) && patch.oscillator3Level>0;
-            const auto uses=[&](virion::Waveform wave){return patch.oscillator1==wave || patch.oscillator2==wave || (independentThird && patch.oscillator3==wave);};
-            if(((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !envelopeReady_) ||
+            const bool independentThird=virion::independentOscillator3(patch);
+            const auto missingTable=[&](virion::Waveform waveform,unsigned source) {
+                return waveform==virion::Waveform::wavetable && tableSource(patch.wavetableIds[source],false).frames()==0;
+            };
+            using WaveResourceStatus=virion::ti2::WaveResourceStatus;
+            const auto waveStatus=virion::ti2::waveResourceStatus(patch,oscillatorVisualTables_.get(),engine_.ti2WaveLibrary(),sourceMask);
+            if(waveStatus==WaveResourceStatus::oscillatorTables || !virion::Engine::supportsTI2HyperSawResources(patch,oscillatorVisualTables_.get()))
+                status=6;
+            else if(waveStatus==WaveResourceStatus::waveIdentity)status=7;
+            else if(waveStatus==WaveResourceStatus::grainKernel)status=8;
+            else if(!virion::Engine::supportsTI2ClassicAtlas(patch,oscillatorVisualTables_.get()))status=9;
+            else if(((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !envelopeReady_) ||
                 (patch.ti2AmplitudeVelocity && !engine_.hasTI2AmplitudeVelocityResource()))status=1;
             else if(!engine_.supportsTI2WaveShaperDistortion(patch) || !engine_.supportsTI2SpiceDistortion(patch) || !engine_.supportsTI2PrimaryDistortion(patch) || !engine_.supportsTI2LegacyCommonDistortion(patch) || !engine_.supportsTI2LegacyReducers(patch) || !engine_.supportsTI2ModernReducers(patch) || !engine_.supportsTI2CommonDistortion(patch) || !engine_.supportsTI2Phaser(patch) || !engine_.supportsTI2Equalizer(patch) || !engine_.supportsTI2AnalogBoost(patch) || !engine_.supportsTI2Character(patch))status=5;
-            else if(uses(virion::Waveform::wavetable) && !wavesReady_ && !oscillatorsReady_)status=2;
+            else if(missingTable(patch.oscillator1,0) || missingTable(patch.oscillator2,1) ||
+                (independentThird && missingTable(patch.oscillator3,2)))status=2;
             else if(!classicReady_ && !oscillatorsReady_ &&
                 ((patch.oscillator1==virion::Waveform::classic&&patch.classicWaveIds[0]>=2)||
                  (patch.oscillator2==virion::Waveform::classic&&patch.classicWaveIds[1]>=2)||
                  (independentThird&&patch.oscillator3==virion::Waveform::classic&&patch.classicWaveIds[2]>=2)))status=3;
             else if(patch.arpeggiator.mode!=virion::ArpMode::off && patch.arpeggiator.pattern && !arpReady_)status=4;
-            else if(missingNative)status=5;
             audioPatch_=patch;
             audioSettings_.patchStatus=status;
             audioSettings_.sourceMask=sourceMask;
@@ -1371,7 +1368,10 @@ public:
             renderAudio(ctx.outputs[0],ctx.outputs[1],ctx.numFrames,ctx.midi,ctx.numMidiEvents,audioSettings_,true);
         }
         const int status=resourceStatus_.load(std::memory_order_acquire);
-        if(status!=getInt(kResourceStatusIndex))publishParameter(kResourceStatusIndex,float(status));
+        const bool missing=status!=0;
+        if(missing!=getBool(kResourceStatusIndex))publishParameter(kResourceStatusIndex,missing?1.f:0.f);
+        else if(status!=reportedResourceStatus_)queueHostUpdate(kResourceStatusIndex);
+        reportedResourceStatus_=status;
         for(auto& pending:pendingWavetableOptInState_)pending.store(false);
     }
     void processHostAudio(float** inputs,float** outputs,int frames) {
@@ -2394,13 +2394,21 @@ public:
             return true;
         }
         if(id=="resource.status") {
-            if(resourceStatus_.load(std::memory_order_relaxed)==5 && nativeResourcesMissing_.load(std::memory_order_relaxed)){out="MISSING NATIVE OSCILLATOR TABLES";return true;}
-            static constexpr const char* names[]{"READY","MISSING ENVELOPE TABLES","MISSING WAVETABLE LIBRARY","MISSING CLASSIC WAVE LIBRARY","MISSING ARP PATTERN LIBRARY","PATCH RESOURCE ERROR"};
+            static constexpr const char* names[]{"READY","MISSING ENVELOPE TABLES","MISSING WAVETABLE LIBRARY","MISSING CLASSIC WAVE LIBRARY",
+                "MISSING ARP PATTERN LIBRARY","PATCH RESOURCE ERROR","MISSING NATIVE OSCILLATOR TABLES","MISSING NATIVE WAVETABLE",
+                "MISSING NATIVE GRAIN TABLES","MISSING NATIVE CLASSIC ATLAS"};
             out=names[resourceStatus_.load(std::memory_order_relaxed)];return true;
         }
-        if((id=="oscillator1" || id=="oscillator2" || id=="oscillator3") &&
-           ((std::lround(plain)==4 && !wavesReady_ && !oscillatorsReady_) || (std::lround(plain)==5 && !classicReady_ && !oscillatorsReady_))) {
-            out=std::lround(plain)==4?"WT: load library":"Classic: load library";return true;
+        if(id=="oscillator1" || id=="oscillator2" || id=="oscillator3") {
+            const auto source=size_t(id.back()-'1');
+            if(std::lround(plain)==4 && tableSource(unsigned(getInt(kWavetableIdParameters[source])),false).frames()==0) {
+                out="WT: load library";
+                return true;
+            }
+            if(std::lround(plain)==5 && !classicReady_ && !oscillatorsReady_) {
+                out="Classic: load library";
+                return true;
+            }
         }
         if(id=="arpeggiator.pattern" && plain>=.5f && !arpReady_) {
             out="Load pattern library";return true;
@@ -4100,7 +4108,7 @@ private:
         const int previous=nativeOscillatorType(osc);
         const bool retainedNative=type==2 && (getBool(kWavetableNativeOptInParameters[osc]) ||
             (previous==2 && getBool(kOscillatorNativeRequiredParameters[osc])));
-        const bool nativeRequired=type!=2 || retainedNative;
+        const bool nativeRequired=type!=2 || retainedNative || explicitType;
         if(previous>=2 && type==1)rememberWavetableChoice(osc);
         if(explicitType && previous<2 && type>=2 && getInt(kWavetableIdParameters[osc])==0 &&
             !getBool(kWavetableChosenParameters[osc]) && !pendingWavetableChoice_[osc].load()) {
@@ -4113,6 +4121,7 @@ private:
         publishParameter(kGrainModeParameters[osc],type>=4?float(type):0.f);
         publishParameter(kOscillatorModeParameters[osc],type==1?1.f:4.f);
         publishParameter(kOscillatorNativeRequiredParameters[osc],nativeRequired?1.f:0.f);
+        if(type==2 && explicitType)publishParameter(kWavetableNativeOptInParameters[osc],1);
         publishOscillatorType(osc,type);
         const int legacy=type==1?0:type>=4?(type%2?3:2):1;
         publishParameter(kSourceTypeParameters[osc],float(legacy));
@@ -5238,7 +5247,7 @@ private:
             const int previous=native(osc);
             const bool retained=type==2 && (values[size_t(kWavetableNativeOptInParameters[osc])]>=.5f ||
                 (previous==2 && values[size_t(kOscillatorNativeRequiredParameters[osc])]>=.5f));
-            const bool nativeRequired=type!=2 || retained;
+            const bool nativeRequired=type!=2 || retained || explicitType;
             if(previous>=2 && type==1)assign(kWavetableChosenParameters[osc],1);
             if(explicitType && previous<2 && type>=2 && integer(kWavetableIdParameters[osc])==0 &&
                 values[size_t(kWavetableChosenParameters[osc])]<.5f) {
@@ -5248,6 +5257,7 @@ private:
             assign(kHyperEnabledParameters[osc],type==1?1.f:0.f);assign(kWavePWMEnabledParameters[osc],type==3?1.f:0.f);
             assign(kGrainModeParameters[osc],type>=4?float(type):0.f);assign(kOscillatorModeParameters[osc],type==1?1.f:4.f);
             assign(kOscillatorNativeRequiredParameters[osc],nativeRequired?1.f:0.f);assign(kOscillatorTypeParameters[osc],float(type));
+            if(type==2 && explicitType)assign(kWavetableNativeOptInParameters[osc],1);
             assign(kSourceTypeParameters[osc],float(type==1?0:type>=4?(type%2?3:2):1));
             if(type==1)assign(kSourceShapeParameters[osc],1);
             remember(osc);
@@ -5306,10 +5316,12 @@ private:
         if(arpChoiceChanged)assign(kArpPatternIndex,0);
     }
     virion_native_graph::TableSource tableSource(unsigned id,bool nativeOnly) const {
+        if(id>=waves_.tables.size())return {};
         const auto* decoded=engine_.ti2WaveLibrary();
         const bool hasDecoded=decoded && decoded->has(id);
-        const auto* sampled=(!nativeOnly && waves_.tables[id].ready())?&waves_.tables[id]:nullptr;
-        return {hasDecoded && (!nativeOnly || oscillatorsReady_)?decoded:nullptr,sampled,id};
+        if(nativeOnly)return {hasDecoded && oscillatorsReady_?decoded:nullptr,nullptr,id};
+        const auto* sampled=wavesReady_ && waves_.tables[id].ready()?&waves_.tables[id]:nullptr;
+        return {hasDecoded && (oscillatorsReady_ || !sampled)?decoded:nullptr,sampled,id};
     }
     void computeVisualFrame(const virion::Patch& patch,unsigned graphs,double rate,unsigned nativeRequired,bool previewFilter) {
 #ifdef VIRION_ADAPTER_TEST
@@ -5362,7 +5374,9 @@ private:
                 }
             }
             auto* output=visualBuffer_.data()+virion_native_graph::offset(osc);
-            if(muted) {
+            const bool missingAtlas=virion::Engine::requiresTI2ClassicAtlas(patch,unsigned(oscillator)) &&
+                (!oscillatorVisualTables_ || !oscillatorVisualTables_->hasClassic);
+            if(muted || missingAtlas) {
                 virion_native_graph::curve(output,96,[](int,int){return 0.;},true,true);
                 continue;
             }
@@ -5373,8 +5387,7 @@ private:
             }
             virion_native_graph::curve(output,96,[&](int point,int count){
                 const double phase=std::fmod(double(point)/count*cycles,1.0);
-                if(tableMode && (automaticGraphs_ || oscillator!=osc))
-                    return table.sample(patch,size_t(oscillator),phase,position);
+                if(tableMode)return table.sample(patch,size_t(oscillator),phase,position);
                 return virion_visual::wave(patch,oscillator,phase,waves_,classic_,oscillatorVisualTables_.get());
             },true,true);
         }
@@ -5716,8 +5729,10 @@ private:
                     envelopeReady_?&envelopeVisualTables_:nullptr,rate);
                 unsigned recalculate=graphs,nativeRequired=0;
                 if(graphs) {
-                    for(size_t osc=0;osc<3;++osc)
-                        if(values[size_t(kOscillatorNativeRequiredParameters[osc])]!=0)nativeRequired|=1u<<osc;
+                    for(unsigned osc=0;osc<3;++osc) {
+                        const unsigned explicitMask=values[size_t(kOscillatorNativeRequiredParameters[osc])]!=0?1u<<osc:0;
+                        if(virion::ti2WavetableOscillator(patch,osc,explicitMask))nativeRequired|=1u<<osc;
+                    }
                     if(nativeTabs_) {
                         for(int graph=0;graph<virion_native_graph::graphCount;++graph)if(graphs&(1u<<graph)) {
                             frameInputs[size_t(graph)]=(virion_native_graph::nativeFilterMask&(1u<<graph))?
@@ -6089,21 +6104,18 @@ private:
             envelopeReady_=input && virion::ti2::loadEnvelopeTables(input,envelopeVisualTables_) &&
                 engine_.setTI2EnvelopeTables(envelopeVisualTables_);
         }
-        // Private, optional pair. Setup happens at the engine's initial 48 kHz;
-        // prepare() retains that backend rate and converts only its output.
-        std::ifstream waveInput(mpc::contentPath("ti2-waves.t2w"));
-        std::ifstream oscillatorInput(mpc::contentPath("ti2-oscillators.tables"));
-        if(waveInput && oscillatorInput) {
-            auto waves=std::make_unique<virion::ti2::WaveLibrary>();
+        // Setup happens at the engine's initial 48 kHz. A Classic or
+        // HyperSaw patch can use its tables without the decoded wavetable library.
+        if(std::ifstream input(mpc::contentPath("ti2-oscillators.tables"));input) {
             auto tables=std::make_unique<virion::ti2::OscillatorTables>();
-            if(virion::ti2::loadWaveLibrary(waveInput,*waves) &&
-               virion::ti2::loadOscillatorTables(oscillatorInput,*tables))
-                {
-                oscillatorsReady_=engine_.setTI2Waves(*waves) && engine_.setTI2OscillatorTables(*tables);
-                if(oscillatorsReady_) {
-                    for(unsigned identity=0;identity<nativeWaveAvailable_.size();++identity)nativeWaveAvailable_[identity]=waves->has(identity);
-                    oscillatorVisualTables_=std::move(tables);
-                }
+            oscillatorsReady_=virion::ti2::loadOscillatorTables(input,*tables) && engine_.setTI2OscillatorTables(*tables);
+            if(oscillatorsReady_)oscillatorVisualTables_=std::move(tables);
+        }
+        if(std::ifstream input(mpc::contentPath("ti2-waves.t2w"));input) {
+            auto waves=std::make_unique<virion::ti2::WaveLibrary>();
+            if(virion::ti2::loadWaveLibrary(input,*waves) && engine_.setTI2Waves(*waves)) {
+                for(unsigned identity=0;identity<nativeWaveAvailable_.size();++identity)
+                    nativeWaveAvailable_[identity]=waves->has(identity);
             }
         }
     }
@@ -6342,7 +6354,6 @@ private:
     }
     void resetRenderState(double width) {
         panicRenderBanks();
-        forEachRenderBank([](virion::Engine& bank){bank.setSourcePhaseRoutingMask(0);});
         outputRate_.reset();
         width_=width;
         renderTempo_=-1;
@@ -6400,9 +6411,8 @@ private:
             int status=settings.patchStatus;
             bool nextReady=status==0;
             forEachRenderBank([&](virion::Engine& bank) {
-                bank.setSourcePhaseRoutingMask(settings.sourceMask);
                 if(status==0 && !(settings.singleProgramLoadEvent!=renderSingleProgramLoadEvent_?
-                    bank.loadSingleProgram(*patch):bank.setPatch(*patch)))nextReady=false;
+                    bank.loadSingleProgram(*patch,settings.sourceMask):bank.setPatch(*patch,settings.sourceMask)))nextReady=false;
             });
             if(nextReady)renderSingleProgramLoadEvent_=settings.singleProgramLoadEvent;
             if(!nextReady && status==0)status=5;
@@ -6941,7 +6951,6 @@ private:
     }();
     std::atomic<bool> syncingClassic_{false};
     std::atomic<int> publishingParameter_{-1};
-    std::atomic<bool> nativeResourcesMissing_{false};
     std::atomic<int> pendingBrowserRequest_{-1},pendingBrowserDelta_{0},pendingBrowserSteps_{0};
     std::atomic<int> committedProgram_{0};
     std::atomic<uint64_t> pendingPresetHeader_{0};
@@ -7320,6 +7329,7 @@ private:
     int hostUpdateCursor_=0;
     std::atomic<bool> hostReady_{false};
     std::atomic<int> resourceStatus_{0};
+    int reportedResourceStatus_=0;
     std::array<float,virion_native_graph::pointCount> visualBuffer_{};
     std::array<std::array<float,virion_native_graph::nativeFilterPreviewPoints.size()>,2> filterPreviewValues_{};
     struct FilterVisualCache {

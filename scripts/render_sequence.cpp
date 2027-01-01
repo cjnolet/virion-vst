@@ -314,6 +314,18 @@ int main(int argc, char** argv) {
             throw std::runtime_error("Static OSC2 fine base requires classic pitch, keytracking, 48k raw tables and inactive voices; it omits evolving fine state");
         if(highFineOverride>=0&&!engine.setTI2HighFinePitch(highFineOverride!=0))throw std::runtime_error("High-fine profile requires 48k raw oscillator tables, keyfollow enabled, and inactive voices");
         if(residentWaveOverride>=0&&!engine.setTI2ResidentWave(residentWaveOverride!=0))throw std::runtime_error("Resident-wave profile requires installed TI2 wave identity 0 and inactive voices");
+        using WaveResourceStatus = virion::ti2::WaveResourceStatus;
+        switch (engine.ti2WaveResourceStatus(patch)) {
+        case WaveResourceStatus::ready: break;
+        case WaveResourceStatus::oscillatorTables:
+            throw std::runtime_error("TI2 wavetable source requires --ti2-oscillators ti2-oscillators.tables");
+        case WaveResourceStatus::waveIdentity:
+            throw std::runtime_error("TI2 wavetable identity is missing from --ti2-waves ti2-waves.t2w");
+        case WaveResourceStatus::grainKernel:
+            throw std::runtime_error("TI2 grain/formant source requires --ti2-oscillators ti2-oscillators.tables with grain data");
+        }
+        if (!engine.supportsTI2ClassicAtlas(patch))
+            throw std::runtime_error("TI2 Classic spectral source requires --ti2-oscillators ti2-oscillators.tables with the original wave atlas");
         if (!engine.setPatch(patch)) throw std::runtime_error("Required native oscillator/arp/filter/envelope/effect resources are missing or incompatible");
         engine.setTempo(explicitTempo?requestedTempo:tempo);
         engine.prepare(static_cast<double>(rate));

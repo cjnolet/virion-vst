@@ -76,7 +76,13 @@ checks. Normal streaming activation and engine-wide fallback removal remain open
 The latest [source pipeline checkpoint](ti2-native-source-pipeline.md) connects
 cached-source replay, native envelope/LFO/matrix production, P72F preparation
 and canonical P430 source-vector execution in one Engine transaction, including
-shared-noise FM. Ordinary streaming activation remains incomplete.
+shared-noise FM. The same control frontend now publishes exact P566C6
+control words for mixed and dual advanced source pairs. Native wrapper
+admission requires the decoded wave identity and oscillator tables for TI
+wavetable, PWM, Grain and Formant, and the paired-gain/Sub and applicable
+pitch-warp tables for HyperSaw. The normal renderer still has Classic
+Saw/Pulse, OSC3/Slave, pitch/phase and wavetable cache approximations.
+Continuous source scheduling remains open.
 
 This checkout preserves a maintained-source snapshot of the existing
 `virion-ti2-completion-100` recovery candidate (base

@@ -233,7 +233,7 @@ public:
     tresult PLUGIN_API setState(IBStream* input) override {
         try {
             auto restored = readState(input);
-            if (!restored) return kResultFalse;
+            if (!restored || !desktopContent().supportsSource(restored->patch)) return kResultFalse;
             const std::lock_guard<std::mutex> lock(stateMutex_);
             pending_ = *restored;
             snapshot_ = *restored;
@@ -545,7 +545,7 @@ public:
     tresult PLUGIN_API setComponentState(IBStream* stream) override {
         try {
             const auto state = readState(stream);
-            if (!state) return kResultFalse;
+            if (!state || !desktopContent().supportsSource(state->patch)) return kResultFalse;
             const auto count = desktopContent().programs().size();
             EditControllerEx1::setParamNormalized(programParameterId,
                 state->program < count ? double(state->program) / double(count - 1) : 0.);

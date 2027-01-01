@@ -67,6 +67,13 @@ public:
             throw std::runtime_error("Could not bind Virion desktop resources");
     }
 
+    bool supportsSource(const Patch& patch) const noexcept {
+        return ti2::waveResourceStatus(patch, resources_.oscillators.get(), resources_.nativeWaves.get()) ==
+                   ti2::WaveResourceStatus::ready &&
+               Engine::supportsTI2HyperSawResources(patch, resources_.oscillators.get()) &&
+               Engine::supportsTI2ClassicAtlas(patch, resources_.oscillators.get());
+    }
+
     const std::vector<Program>& programs() const noexcept { return programs_; }
 
 private:
@@ -93,11 +100,11 @@ private:
 
         bool any() const noexcept {
             return effects || filters || wavetables || classic || arpeggiator ||
-                   envelopes || oscillators || analogBoost || analogBoostWord || character || phaser || equalizer || commonDistortion || primaryDistortion || legacyCommonDistortion || legacyReducers || modernReducers || spiceDistortion;
+                   envelopes || nativeWaves || oscillators || analogBoost || analogBoostWord || character || phaser || equalizer || commonDistortion || primaryDistortion || legacyCommonDistortion || legacyReducers || modernReducers || spiceDistortion;
         }
 
         bool readyForEdm() const noexcept {
-            return wavetables && classic && arpeggiator && nativeWaves &&
+            return arpeggiator && nativeWaves &&
                    filters && filters->hasAnalog && filters->hasFullVoiceSaturation &&
                    envelopes && envelopes->hasSustainSlope && envelopes->hasLfoKeyfollow &&
                    oscillators && oscillators->hasRawPitch && oscillators->hasOutputHighpass &&
@@ -122,8 +129,8 @@ private:
                    (!classic || engine.setClassicWaveforms(classic.get())) &&
                    (!arpeggiator || engine.setArpPatterns(arpeggiator.get())) &&
                    (!envelopes || engine.setTI2EnvelopeTables(*envelopes)) &&
-                   (!oscillators || (engine.setTI2Waves(*nativeWaves) &&
-                                      engine.setTI2OscillatorTables(*oscillators)));
+                   (!oscillators || engine.setTI2OscillatorTables(*oscillators)) &&
+                   (!nativeWaves || engine.setTI2Waves(*nativeWaves));
         }
     };
 
@@ -146,12 +153,8 @@ private:
         result.arpeggiator = read(contentFolder / "ti2-arpeggiator.patterns", loadArpPatterns);
         result.envelopes = read(contentFolder / "ti2-envelope.tables", ti2::loadEnvelopeTables);
 
-        auto waves = read(contentFolder / "ti2-waves.t2w", ti2::loadWaveLibrary);
-        auto oscillators = read(contentFolder / "ti2-oscillators.tables", ti2::loadOscillatorTables);
-        if (waves && oscillators) {
-            result.nativeWaves = std::move(waves);
-            result.oscillators = std::move(oscillators);
-        }
+        result.nativeWaves = read(contentFolder / "ti2-waves.t2w", ti2::loadWaveLibrary);
+        result.oscillators = read(contentFolder / "ti2-oscillators.tables", ti2::loadOscillatorTables);
         if (std::ifstream input(contentFolder / "ti2-analog-boost.bin", std::ios::binary); input) {
             auto tables = std::make_shared<ti2::AnalogBoostTables>();
             if (tables->load(input)) result.analogBoost = std::move(tables);

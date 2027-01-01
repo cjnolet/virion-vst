@@ -4143,6 +4143,10 @@ void testNativeSoftKnobs() {
     const bool nativeTables=plugin->nativeOscillatorsReady() && oscillatorResource &&
         virion::ti2::loadOscillatorTables(oscillatorResource,*oscillatorTables);
     const bool nativeCrossSync=nativeTables && oscillatorTables->hasPitchWarp;
+    std::ifstream waveResource(mpc::contentPath("ti2-waves.t2w"));
+    const auto waveLibrary=std::make_unique<virion::ti2::WaveLibrary>();
+    const bool nativeWave=nativeTables && waveResource &&
+        virion::ti2::loadWaveLibrary(waveResource,*waveLibrary) && waveLibrary->has(1);
     const auto fmUnavailable=[&]{return host.values[enabled(2)].load()==0.f &&
         text(readout(2),effGetParamDisplay)=="Unavailable";};
     const auto checkNativeFm=[&](bool available,unsigned previous,const char* caption,int depth,float gesture) {
@@ -4185,6 +4189,7 @@ void testNativeSoftKnobs() {
     edit(2,.75f);
     check(plugin->get(velocityFmDepth)==plugin->param(velocityFmDepth).toPlain(.75f),
           "the Classic Soft Knob updates the velocity FM depth");
+    prior=host.parameterCallbacks[readout(2)].load();
     plugin->set(velocityFmDepth,-27.f);
     plugin->set(kOscillatorSyncIndex,0.f);
     plugin->set(kTI2WavePhaseIndex,0.f);
@@ -4192,8 +4197,9 @@ void testNativeSoftKnobs() {
     plugin->set(kOscillatorTypeParameters[1],2.f);
     plugin->set(kWavetableIdParameters[1],1.f);
     process();
-    check(wait(fmUnavailable),"unsynced OSC1 HyperSaw and portable OSC2 Wavetable leave the FM Soft Knob unavailable");
+    checkNativeFm(nativeWave,prior,"FM",velocityFmDepth,.625f);
     prior=host.parameterCallbacks[readout(2)].load();
+    plugin->set(velocityFmDepth,-29.f);
     plugin->set(kOscillatorSyncIndex,1.f);
     process();
     checkNativeFm(nativeCrossSync,prior,"FM",velocityFmDepth,.625f);
@@ -4202,10 +4208,6 @@ void testNativeSoftKnobs() {
     plugin->set(kOscillatorTypeParameters[1],0.f);
     process();
     checkNativeFm(nativeCrossSync,prior,"FM",velocityFmDepth,.625f);
-    std::ifstream waveResource(mpc::contentPath("ti2-waves.t2w"));
-    const auto waveLibrary=std::make_unique<virion::ti2::WaveLibrary>();
-    const bool nativeWave=nativeTables && waveResource &&
-        virion::ti2::loadWaveLibrary(waveResource,*waveLibrary) && waveLibrary->has(1);
     plugin->set(kOscillatorSyncIndex,0.f);
     plugin->set(kOscillatorTypeParameters[0],0.f);
     for(int type=2;type<=7;++type) {
@@ -5805,18 +5807,19 @@ void testOscillatorTypes() {
         check(modeOf(changed,osc)==(type==0?Waveform::classic:type==1?Waveform::saw:Waveform::wavetable),"all eight type choices select their real native waveform engine");
         check(changed.ti2HyperSaw[osc]==(type==1) && changed.ti2WavePWM[osc]==(type==3) && changed.ti2GrainMode[osc]==(type>=4?type:0),"explicit type selection clears conflicting source algorithms");
         check(plugin->getInt(kOscillatorTypeParameters[osc])==type,"selected algorithm remains stable after internal alias publication");
-        check(plugin->getBool(kOscillatorNativeRequiredParameters[osc])==(type==1 || type>=3),"explicit native resource requirement is saved per source");
-        const unsigned mask=type>=3?1u<<osc:0;
-        check(plugin->sourcePhaseRoutingMask()==mask,"new native phase routing is scoped to the selected PWM/grain source");
+        check(plugin->getBool(kOscillatorNativeRequiredParameters[osc])==(type!=0),"explicit native resource requirement is saved per source");
+        const unsigned mask=type>=2?1u<<osc:0;
+        if(plugin->ready())check(plugin->sourcePhaseRoutingMask()==mask,"new native phase routing is scoped to the selected PWM/grain source");
         check(!changed.ti2WavePhase && !changed.ti2WaveBootstrap,"type selection preserves both global phase and bootstrap policies");
         for(size_t other=0;other<3;++other)if(other!=osc)
             check(modeOf(changed,other)==modeOf(before,other) && changed.ti2HyperSaw[other]==before.ti2HyperSaw[other] && changed.ti2WavePWM[other]==before.ti2WavePWM[other] && changed.ti2GrainMode[other]==before.ti2GrainMode[other],"type selection preserves the other sources' native algorithms");
-        if(!plugin->nativeOscillatorsReady() && (type==1 || type>=3))check(!plugin->ready(),"explicit native algorithms require resources instead of silently using a fallback");
+        if(!plugin->nativeOscillatorsReady() && type!=0)check(!plugin->ready(),"explicit native algorithms require resources instead of silently using a fallback");
         if(plugin->ready())check(modeOf(plugin->audiblePatch(),osc)==modeOf(changed,osc),"accepted type choice reaches the audible native engine");
         const auto saved=plugin->internalSaveState();
         check(plugin->internalLoadState(saved.data(),saved.size()),"eight-type source state reloads");plugin->reset();plugin->process(ctx);
         check(samePatch(changed,requested()) && plugin->getInt(kOscillatorTypeParameters[osc])==type,"source algorithm and native metadata survive state restoration");
-        check(plugin->sourcePhaseRoutingMask()==mask && plugin->getBool(kOscillatorNativeRequiredParameters[osc])==(type==1 || type>=3),"restored source state retains its scoped native routing requirement");
+        check(plugin->getBool(kOscillatorNativeRequiredParameters[osc])==(type!=0),"restored source state retains its scoped native routing requirement");
+        if(plugin->ready())check(plugin->sourcePhaseRoutingMask()==mask,"the scoped routing reaches the accepted restored source");
     }
     // Canonical advanced controls use the existing serialized fields directly.
     load(base);
@@ -5862,6 +5865,14 @@ void testWavetableControls() {
         for(const int index:kPatchParameters)values[size_t(index)]=plugin->get(index);
         return Virion::makePatch(values);
     };
+    const auto routingMatches=[&](unsigned expected) {
+        unsigned mask=0;
+        for(unsigned source=0;source<3;++source)
+            if(plugin->getBool(kOscillatorNativeRequiredParameters[source]) && plugin->getInt(kOscillatorTypeParameters[source])>=2)
+                mask|=1u<<source;
+        // Only a resource-backed patch can replace the running engine mask.
+        return mask==expected && (!plugin->ready() || plugin->sourcePhaseRoutingMask()==expected);
+    };
     Patch base;base.oscillator1=base.oscillator2=base.oscillator3=Waveform::wavetable;base.oscillator3Level=.1;
     base.filter1Mode=base.filter2Mode=FilterMode::bypass;base.wavetableSharpness={17,38,79};base.ti2WaveFmMode=76;
     base.wavetableInterpolation={false,true,false};
@@ -5880,12 +5891,12 @@ void testWavetableControls() {
     check(plugin->param(kTI2WaveFMModeIndex).min==0 && plugin->param(kTI2WaveFMModeIndex).max==127,"legacy raw FM mode keeps its complete stored range");
     check(plugin->getInt(kWavetableFMModeUIIndex)==1 && plugin->getInt(kTI2WaveFMModeIndex)==76,"loaded raw FM metadata derives a Phase label without canonical rewrites");
     const auto before=requested();plugin->process(ctx);plugin->process(ctx);
-    check(samePatch(before,requested()) && plugin->sourcePhaseRoutingMask()==0,"loaded Interpolation/FM values retain the existing wavetable backend");
+    check(samePatch(before,requested()) && routingMatches(0),"loaded Interpolation/FM values retain the existing wavetable backend");
     for(size_t osc=0;osc<3;++osc)check(!plugin->getBool(kOscillatorNativeRequiredParameters[osc]),"derived native control displays do not opt loaded sources into native playback");
     for(size_t osc=0;osc<3;++osc) {
         load();plugin->set(kWavetableSharpnessParameters[osc],83);plugin->process(ctx);
         check(requested().wavetableSharpness[osc]==83,"Interpolation edits reach the canonical native index sharpness field");
-        check(plugin->sourcePhaseRoutingMask()==(1u<<osc),"Interpolation enables only its ordinary wavetable source's native phase path");
+        check(routingMatches(1u<<osc),"Interpolation selects only its ordinary wavetable source's native phase path");
         for(size_t other=0;other<3;++other)check(plugin->getBool(kOscillatorNativeRequiredParameters[other])==(other==osc),"Interpolation preserves every other source's backend policy");
         check(!requested().ti2WavePhase && !requested().ti2WaveBootstrap,"Interpolation does not change global phase/bootstrap flags");
         plugin->set(kOscillatorTypeParameters[osc],2);plugin->process(ctx);
@@ -5894,7 +5905,7 @@ void testWavetableControls() {
             plugin->set(kOscillatorTypeParameters[osc],float(away));plugin->process(ctx);
             check(requested().wavetableSharpness[osc]==83,"inactive wavetable Interpolation retains its stored value");
             plugin->set(kOscillatorTypeParameters[osc],2);plugin->process(ctx);
-            check(plugin->getBool(kOscillatorNativeRequiredParameters[osc]) && plugin->sourcePhaseRoutingMask()==(1u<<osc),"returning from Classic/HyperSaw restores the edited wavetable's native control behavior");
+            check(routingMatches(1u<<osc),"returning from Classic/HyperSaw restores the edited wavetable's native control behavior");
         }
         plugin->set(kOscillatorTypeParameters[osc],0);plugin->process(ctx);
         plugin->setNormalised(kWavetableNativeOptInParameters[osc],.8f);plugin->process(ctx);
@@ -5903,34 +5914,34 @@ void testWavetableControls() {
         check(plugin->internalLoadState(inactive.data(),inactive.size()),"inactive wavetable opt-in state reloads");plugin->reset();plugin->process(ctx);
         check(plugin->getNormalised(kWavetableNativeOptInParameters[osc])==optInNormal && !plugin->getBool(kOscillatorNativeRequiredParameters[osc]),"inactive saved opt-in preserves exact normalized bits without enabling the current Classic source");
         plugin->set(kOscillatorTypeParameters[osc],2);plugin->process(ctx);
-        check(plugin->getBool(kOscillatorNativeRequiredParameters[osc]) && plugin->sourcePhaseRoutingMask()==(1u<<osc),"restoring an inactive wavetable opt-in re-enables its native controls when selected");
+        check(routingMatches(1u<<osc),"restoring an inactive wavetable opt-in re-enables its native controls when selected");
         const auto saved=plugin->internalSaveState();const auto edited=requested();
         check(plugin->internalLoadState(saved.data(),saved.size()),"edited Interpolation state reloads");plugin->reset();plugin->process(ctx);
-        check(samePatch(edited,requested()) && plugin->sourcePhaseRoutingMask()==(1u<<osc),"state restore preserves an explicitly edited wavetable's native routing");
+        check(samePatch(edited,requested()) && routingMatches(1u<<osc),"state restore preserves an explicitly edited wavetable's native routing");
     }
     load();plugin->set(kTI2WaveFMAmountIndex,91);plugin->process(ctx);
-    check(requested().ti2WaveFmAmount==91 && plugin->getBool(kOscillatorNativeRequiredParameters[1]) && plugin->sourcePhaseRoutingMask()==2,"FM Amount reaches its native field and enables only OSC2's native phase path");
+    check(requested().ti2WaveFmAmount==91 && routingMatches(2),"FM Amount reaches its native field and enables only OSC2's native phase path");
     check(!plugin->getBool(kOscillatorNativeRequiredParameters[0]) && !plugin->getBool(kOscillatorNativeRequiredParameters[2]),"OSC2 FM does not enable the other source backends");
     plugin->set(kOscillatorTypeParameters[1],0);plugin->process(ctx);
     plugin->set(kOscillatorTypeParameters[1],2);plugin->process(ctx);
-    check(requested().ti2WaveFmAmount==91 && plugin->sourcePhaseRoutingMask()==2,"returning to wavetable restores the saved native FM Amount behavior");
+    check(requested().ti2WaveFmAmount==91 && routingMatches(2),"returning to wavetable restores the saved native FM Amount behavior");
     load();plugin->setNormalised(kWavetableFMModeUIIndex,.8f);plugin->process(ctx);
-    check(requested().ti2WaveFmMode==1 && plugin->sourcePhaseRoutingMask()==2,"Phase mode selects native raw mode1 and enables OSC2");
+    check(requested().ti2WaveFmMode==1 && routingMatches(2),"Phase mode selects native raw mode1 and enables OSC2");
     const float modeNormal=plugin->getNormalised(kWavetableFMModeUIIndex);const auto phaseState=plugin->internalSaveState();
     check(plugin->internalLoadState(phaseState.data(),phaseState.size()),"FM mode state reloads");plugin->reset();plugin->process(ctx);
-    check(plugin->getNormalised(kWavetableFMModeUIIndex)==modeNormal && plugin->sourcePhaseRoutingMask()==2,"valid noncanonical FM mode normalization and native routing restore exactly");
+    check(plugin->getNormalised(kWavetableFMModeUIIndex)==modeNormal && routingMatches(2),"valid noncanonical FM mode normalization and native routing restore exactly");
     plugin->set(kWavetableFMModeUIIndex,0);plugin->process(ctx);
     check(requested().ti2WaveFmMode==0,"Frequency mode selects native raw mode0");
     plugin->set(kOscillatorTypeParameters[1],1);plugin->process(ctx);
     plugin->set(kOscillatorTypeParameters[1],2);plugin->process(ctx);
-    check(requested().ti2WaveFmMode==0 && plugin->sourcePhaseRoutingMask()==2,"returning from HyperSaw retains native FM mode behavior");
+    check(requested().ti2WaveFmMode==0 && routingMatches(2),"returning from HyperSaw retains native FM mode behavior");
     load();plugin->set(kTI2WaveFMModeIndex,127);plugin->process(ctx);
-    check(plugin->getInt(kWavetableFMModeUIIndex)==1 && plugin->getInt(kTI2WaveFMModeIndex)==127 && plugin->sourcePhaseRoutingMask()==0,"legacy raw FM clients retain their metadata/backend policy while the display derives Phase");
+    check(plugin->getInt(kWavetableFMModeUIIndex)==1 && plugin->getInt(kTI2WaveFMModeIndex)==127 && routingMatches(0),"legacy raw FM clients retain their metadata/backend policy while the display derives Phase");
     load();plugin->set(kOscillatorTypeParameters[1],3);plugin->process(ctx);
     plugin->set(kTI2WaveFMAmountIndex,91);plugin->process(ctx);
     plugin->set(kOscillatorTypeParameters[1],0);plugin->process(ctx);
     plugin->set(kOscillatorTypeParameters[1],2);plugin->process(ctx);
-    check(plugin->getBool(kWavetableNativeOptInParameters[1]) && plugin->sourcePhaseRoutingMask()==2,"shared native table controls edited in PWM remain audible when returning to ordinary wavetable");
+    check(plugin->getBool(kWavetableNativeOptInParameters[1]) && routingMatches(2),"shared native table controls edited in PWM remain active when returning to ordinary wavetable");
     for(const int count:{4363,4366}) {
         load();plugin->set(kWavetableSharpnessParameters[0],83);plugin->process(ctx);
         // This prefix predates the searchable browser/scroll state. Capture
@@ -5965,13 +5976,10 @@ void testWavetableControls() {
                 std::cerr<<"Legacy native wavetable state changed "<<id<<'\n';
             check(plugin->getNormalised(index)==normals[size_t(index)],"old 4363/4366 chunks retain stored control values during opt-in migration");
         }
-        if(!plugin->getBool(kWavetableNativeOptInParameters[0]) || plugin->sourcePhaseRoutingMask()!=1)
-            std::cerr<<"Legacy native opt-in mismatch: count="<<count<<" optIn="
-                     <<plugin->getBool(kWavetableNativeOptInParameters[0])<<" mask="<<plugin->sourcePhaseRoutingMask()<<'\n';
-        check(plugin->getBool(kWavetableNativeOptInParameters[0]) && plugin->sourcePhaseRoutingMask()==1,"old active native wavetable requirement migrates into its saved opt-in");
+        check(plugin->getBool(kWavetableNativeOptInParameters[0]) && routingMatches(1),"old active native wavetable requirement migrates into its saved opt-in");
         plugin->set(kOscillatorTypeParameters[0],0);plugin->process(ctx);
         plugin->set(kOscillatorTypeParameters[0],2);plugin->process(ctx);
-        check(plugin->sourcePhaseRoutingMask()==1,"migrated native wavetable controls survive a later type switch");
+        check(routingMatches(1),"migrated native wavetable controls survive a later type switch");
         for(const int oldType:{0,1,3}) {
             load();plugin->set(kOscillatorTypeParameters[0],float(oldType));plugin->process(ctx);
             const auto oldOther=parameterPrefixState(*plugin,count);
@@ -5981,7 +5989,7 @@ void testWavetableControls() {
             check(plugin->internalLoadState(oldOther.data(),oldOther.size()),"old non-wavetable chunk reloads");plugin->reset();plugin->process(ctx);
             check(!plugin->getBool(kWavetableNativeOptInParameters[0]),"old other-source chunks clear newer stale wavetable opt-in history");
             plugin->set(kOscillatorTypeParameters[0],2);plugin->process(ctx);
-            check(!plugin->getBool(kOscillatorNativeRequiredParameters[0]) && plugin->sourcePhaseRoutingMask()==0,"fresh wavetable selection after old other-source chunks retains its original fallback policy");
+            check(plugin->getBool(kWavetableNativeOptInParameters[0]) && routingMatches(1),"an explicit wavetable selection requests the native backend after old other-source chunks");
         }
     }
 }
@@ -6253,43 +6261,77 @@ void testPartialNativeSelection() {
     check(ti2::loadWaveLibrary(input,*library),"partial native-wave fixture loads");
     unsigned missing=0;while(missing<100 && library->has(missing))++missing;
     check(missing<100,"partial native-wave fixture omits at least one identity");
+    unsigned available=0;while(available<100 && !library->has(available))++available;
+    check(available<100,"partial native-wave fixture contains at least one decoded identity");
     auto plugin=std::make_unique<Virion>();check(plugin->nativeOscillatorsReady(),"partial but valid native resource pair installs");
     std::array<float,128> left{},right{};float* output[]{left.data(),right.data()};
     mpc::ProcessContext ctx;ctx.outputs=output;ctx.numOutputs=2;ctx.numFrames=128;ctx.sampleRate=48000;
     for(size_t osc=0;osc<3;++osc) {
         Patch p;p.filter1Mode=p.filter2Mode=FilterMode::bypass;p.oscillator3Level=.1;
         p.wavetableIds[osc]=uint8_t(missing);
-        const auto values=valuesForPatch(p);
-        loadPatchFixture(*plugin,values);
-        plugin->prepare(48000,128);plugin->process(ctx);
-        plugin->set(kOscillatorTypeParameters[osc],2);plugin->process(ctx);
-        check(plugin->ready(),"ordinary wavetable may use the fixture's sampled fallback for a missing decoded identity");
+        auto beforeSelection=valuesForPatch(p);
+        beforeSelection[size_t(kWavetableChosenParameters[osc])]=1;
+        const std::array<Waveform*,3> waveforms{&p.oscillator1,&p.oscillator2,&p.oscillator3};
+        *waveforms[osc]=Waveform::wavetable;
+        const auto portable=valuesForPatch(p);
+        const auto loadPortable=[&] {
+            loadPatchFixture(*plugin,portable);
+            plugin->reset();plugin->prepare(48000,128);plugin->process(ctx);
+            check(plugin->ready() && !plugin->getBool(kOscillatorNativeRequiredParameters[osc]),"an old portable wavetable state retains its authored sample library");
+        };
         const auto checkMissing=[&] {
-            check(!plugin->ready(),"editing native wavetable controls rejects a missing decoded identity instead of ignoring the edit");
-            std::string text;check(plugin->formatValue(kResourceStatusIndex,plugin->get(kResourceStatusIndex),text) && text=="MISSING NATIVE OSCILLATOR TABLES","edited wavetable identifies its missing native resource honestly");
+            check(!plugin->ready(),"a native wavetable selection rejects a missing decoded identity");
+            check(plugin->sourcePhaseRoutingMask()==0,"rejected native wavetable cannot change the active source routing mask");
+            std::string text;check(plugin->formatValue(kResourceStatusIndex,plugin->get(kResourceStatusIndex),text) && text=="MISSING NATIVE WAVETABLE","edited wavetable identifies its missing native identity");
         };
-        const auto fallback=[&] {
-            loadPatchFixture(*plugin,values);
-            plugin->prepare(48000,128);plugin->process(ctx);
-            plugin->set(kOscillatorTypeParameters[osc],2);plugin->process(ctx);
-            check(plugin->ready() && !plugin->getBool(kOscillatorNativeRequiredParameters[osc]),"fresh ordinary wavetable selection retains the sampled fallback policy");
-        };
+        loadPatchFixture(*plugin,beforeSelection);
+        plugin->reset();plugin->prepare(48000,128);plugin->process(ctx);
+        plugin->set(kOscillatorTypeParameters[osc],2);plugin->process(ctx);
+        check(plugin->getBool(kWavetableNativeOptInParameters[osc]),"a fresh explicit wavetable type selection records native intent");
+        checkMissing();
+        loadPortable();
         plugin->set(kWavetableSharpnessParameters[osc],83);plugin->process(ctx);checkMissing();
         plugin->set(kOscillatorTypeParameters[osc],0);plugin->process(ctx);
         plugin->set(kOscillatorTypeParameters[osc],2);plugin->process(ctx);checkMissing();
-        fallback();
+        loadPortable();
         if(osc==1) {
-            plugin->set(kTI2WaveFMAmountIndex,73);plugin->process(ctx);checkMissing();fallback();
-            plugin->set(kWavetableFMModeUIIndex,1);plugin->process(ctx);checkMissing();fallback();
+            plugin->set(kTI2WaveFMAmountIndex,73);plugin->process(ctx);checkMissing();loadPortable();
+            plugin->set(kWavetableFMModeUIIndex,1);plugin->process(ctx);checkMissing();loadPortable();
         }
         for(int type=3;type<8;++type) {
             plugin->set(kOscillatorTypeParameters[osc],float(type));plugin->process(ctx);
             check(!plugin->ready(),"explicit PWM/grain/formant rejects missing decoded identity even with sampled fallback");
             // resource.status keeps its original stored 0..1 range; the
             // formatter reads the actual internal error code.
-            std::string text;check(plugin->formatValue(kResourceStatusIndex,plugin->get(kResourceStatusIndex),text) && text=="MISSING NATIVE OSCILLATOR TABLES","missing decoded native identity is identified honestly");
+            std::string text;check(plugin->formatValue(kResourceStatusIndex,plugin->get(kResourceStatusIndex),text) && text=="MISSING NATIVE WAVETABLE","missing decoded native identity is identified honestly");
         }
     }
+
+    Patch imported;
+    imported.filter1Mode=imported.filter2Mode=FilterMode::bypass;
+    imported.oscillator1=Waveform::wavetable;
+    imported.ti2OriginalParameters.present=true;
+    imported.ti2OriginalParameters.values[0]=12;
+    imported.ti2OriginalParameters.values[286]=2;
+    imported.ti2OriginalParameters.values[19]=uint8_t(available);
+    imported.wavetableIds[0]=uint8_t(available);
+    // Simulate older project state that retains the original record but lacks
+    // the per-source native option and the global phase compatibility flag.
+    loadPatchFixture(*plugin,valuesForPatch(imported));
+    plugin->reset();plugin->prepare(48000,128);plugin->process(ctx);
+    check(plugin->ready() && !plugin->getBool(kOscillatorNativeRequiredParameters[0]),"a retained TI wavetable uses the decoded library without a UI opt-in");
+    plugin->set(kWavetableSharpnessParameters[0],83);plugin->process(ctx);
+    check(plugin->ready() && plugin->sourcePhaseRoutingMask()==1,"the last successful preset has a nonzero committed routing mask");
+    imported.ti2OriginalParameters.values[19]=uint8_t(missing);
+    imported.wavetableIds[0]=uint8_t(missing);
+    loadPatchFixture(*plugin,valuesForPatch(imported));
+    plugin->reset();plugin->process(ctx);
+    check(plugin->getInt(kWavetableIdParameters[0])==int(missing),"the restored wavetable identity survives host state loading");
+    check(!plugin->getBool(kOscillatorNativeRequiredParameters[0]),"the retained wavetable fixture keeps its legacy resource flags");
+    check(!plugin->ready(),"a retained TI wavetable rejects the missing decoded identity despite sampled data");
+    check(plugin->sourcePhaseRoutingMask()==1,"a rejected preset restore leaves the last committed routing mask intact");
+    std::string description;
+    check(plugin->formatValue(kResourceStatusIndex,plugin->get(kResourceStatusIndex),description) && description=="MISSING NATIVE WAVETABLE","a retained TI wavetable reports the missing identity");
 }
 
 void testCompactChoicePicker(AEffect& effect,Virion& plugin) {

@@ -22,6 +22,7 @@
 #include "wavetable.hpp"
 #include "ti2_waves.hpp"
 #include "ti2_oscillators.hpp"
+#include "ti2_wave_resources.hpp"
 #include "ti2_classic_voice.hpp"
 #include "ti2_pitch_controls.hpp"
 #include "ti2_unison.hpp"
@@ -631,12 +632,35 @@ public:
     bool configureStaticFilter(Filter& filter,const Patch& patch,int which,double rate) const {
         return configureStaticFilter(filter,staticFilterDisplay(patch,unsigned(which),rate));
     }
+    static bool supportsTI2HyperSawResources(const Patch& patch,const ti2::OscillatorTables* tables) noexcept {
+        const std::array<Waveform,3> waves{patch.oscillator1,patch.oscillator2,patch.oscillator3};
+        const unsigned sourceCount=independentOscillator3(patch)?3:2;
+        for(unsigned source=0;source<sourceCount;++source) {
+            if(!patch.ti2HyperSaw[source] || waves[source]!=Waveform::saw)continue;
+            if(!tables || !tables->hasSubMix ||
+               (hyperSawNeedsPitchWarp(patch,source) && !tables->hasPitchWarp))return false;
+        }
+        return true;
+    }
+    static bool requiresTI2ClassicAtlas(const Patch& patch,unsigned source) noexcept {
+        const std::array<Waveform,3> waves{patch.oscillator1,patch.oscillator2,patch.oscillator3};
+        if(source>=waves.size() || (source==2 && !independentOscillator3(patch)))return false;
+        return patch.ti2OriginalParameters.present && patch.ti2ClassicSourceGain &&
+            (waves[source]==Waveform::sine || waves[source]==Waveform::classic);
+    }
+    static bool supportsTI2ClassicAtlas(const Patch& patch,const ti2::OscillatorTables* tables) noexcept {
+        return (tables && tables->hasClassic) || (!requiresTI2ClassicAtlas(patch,0) &&
+            !requiresTI2ClassicAtlas(patch,1) && !requiresTI2ClassicAtlas(patch,2));
+    }
+    bool supportsTI2ClassicAtlas(const Patch& patch) const noexcept {
+        return supportsTI2ClassicAtlas(patch,ti2OscillatorsLoaded_?&ti2Oscillators_:nullptr);
+    }
     // Setup only. Copy the resource so host lifetime cannot affect rendering.
     bool setTI2OscillatorTables(const ti2::OscillatorTables& tables) {
         if(ti2FineDrift_||activeVoices()||sampleRate_!=48000||(ti2ClassicPitch_&&!tables.hasRawPitch)||
            (ti2ClassicCycleShapes_&&(!tables.hasClassic||!tables.hasClassicPitch))||!tables.valid()||
-            !oscillatorResourcesReady(patch_,tables)||
-            !waveResourcesReady(patch_,wavetables_,classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr,tables.hasClassic))return false;
+            !oscillatorResourcesReady(patch_,&tables)||
+            !waveResourcesReady(patch_,wavetables_,classicWaves_,ti2WaveLibrary(),&tables,sourcePhaseRoutingMask_))return false;
         std::vector<ti2::ClassicSpectralVoice> classicVoices;
         if(tables.hasClassicPitch)classicVoices.resize(voiceCount*8);
         std::vector<HyperSawLaneCoefficients> hyperSawCoefficients(voiceCount*8);
@@ -648,23 +672,30 @@ public:
         return true;
     }
     bool setTI2Waves(const ti2::WaveLibrary& library) {
-        if(activeVoices() || !library.valid() || (ti2ResidentWave_&&!library.has(0)) || !waveResourcesReady(patch_,wavetables_,classicWaves_,&library,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic))return false;
+        if(activeVoices() || !library.valid() || (ti2ResidentWave_&&!library.has(0)) ||
+           !waveResourcesReady(patch_,wavetables_,classicWaves_,&library,ti2WaveOscillators(),sourcePhaseRoutingMask_))return false;
         ti2Waves_=library;ti2WavesLoaded_=true;waveWarmupFrames_={};waveReadThisFrame_={};wavePendingCount_=0;return true;
     }
     const ti2::WaveLibrary* ti2WaveLibrary() const {return ti2WavesLoaded_?&ti2Waves_:nullptr;}
+    ti2::WaveResourceStatus ti2WaveResourceStatus(const Patch& patch,unsigned sourceMask=0) const noexcept {
+        return ti2::waveResourceStatus(patch,ti2WaveOscillators(),ti2WaveLibrary(),sourceMask);
+    }
     bool setWavetables(const WavetableLibrary* library) {
-        if (!waveResourcesReady(patch_, library, classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)) return false;
+        if(!waveResourcesReady(patch_,library,classicWaves_,ti2WaveLibrary(),ti2WaveOscillators(),sourcePhaseRoutingMask_))return false;
         wavetables_ = library; return true;
     }
     bool setClassicWaveforms(const ClassicWaveLibrary* library) {
-        if (!waveResourcesReady(patch_, wavetables_, library,ti2WavesLoaded_?&ti2Waves_:nullptr,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)) return false;
+        if(!waveResourcesReady(patch_,wavetables_,library,ti2WaveLibrary(),ti2WaveOscillators(),sourcePhaseRoutingMask_))return false;
         classicWaves_ = library; return true;
     }
     bool setArpPatterns(const ArpPatternLibrary* patterns) {
         if (!arpeggiator_.configure(patch_.arpeggiator, patterns, patch_.tiModulation.enabled)) return false;
         arpPatterns_ = patterns; return true;
     }
-    bool setPatch(Patch patch) {
+    bool setPatch(const Patch& patch) {
+        return setPatch(patch,sourcePhaseRoutingMask_);
+    }
+    bool setPatch(Patch patch,unsigned sourceMask) {
         if(patch.ti2ControlSmoothMode>20 || !supportsTI2WaveShaperDistortion(patch) || !supportsTI2PrimaryDistortion(patch) || !supportsTI2LegacyCommonDistortion(patch) || !supportsTI2LegacyReducers(patch) || !supportsTI2SpiceDistortion(patch) || !supportsTI2ModernReducers(patch) || !supportsTI2CommonDistortion(patch) || !supportsTI2Phaser(patch) || !supportsTI2Equalizer(patch) || !supportsTI2AnalogBoost(patch) || !supportsTI2Character(patch))return false;
         // An authored TI2 envelope must not silently become a portable ADSR
         // when its original coefficient resource is unavailable.
@@ -691,12 +722,16 @@ public:
             patch.ti2WaveFmMode>1 || patch.oscillator1Semitones!=0 || patch.oscillator2Semitones!=0 ||
             patch.detuneCents!=0 || (!spectralSource&&!endpointSource) ||
             std::abs(patch.classicShapes[0]-coupledShape/127.0)>1e-12))return false;
-        if(ti2OscillatorsLoaded_&&!oscillatorResourcesReady(patch,ti2Oscillators_))return false;
-        if (!waveResourcesReady(patch, wavetables_, classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)) return false;
-        if(samePatch(patch,patch_))return true;
+        if(!oscillatorResourcesReady(patch,ti2OscillatorsLoaded_?&ti2Oscillators_:nullptr))return false;
+        if(!waveResourcesReady(patch,wavetables_,classicWaves_,ti2WaveLibrary(),ti2WaveOscillators(),sourceMask))return false;
+        if(samePatch(patch,patch_)) {
+            applySourcePhaseRouting(sourceMask);
+            return true;
+        }
         const auto nextSmoothMode=patch.ti2ControlSmoothMode;
         patch.ti2ControlSmoothMode=patch_.ti2ControlSmoothMode;
         if(samePatch(patch,patch_)) {
+            applySourcePhaseRouting(sourceMask);
             setTI2ControlSmoothMode(nextSmoothMode);
             return true;
         }
@@ -706,6 +741,7 @@ public:
         const auto nextLfoPhase=patch.tiModulation.unisonLfoPhase;
         patch.tiModulation.unisonLfoPhase=patch_.tiModulation.unisonLfoPhase;
         if(samePatch(patch,patch_)) {
+            applySourcePhaseRouting(sourceMask);
             patch_.tiModulation.unisonLfoPhase=nextLfoPhase;
             refreshPatchComplexity();
             return true;
@@ -803,6 +839,7 @@ public:
                 matrixSourceSelections|=1u<<row;
             }
         patch_ = patch;
+        applySourcePhaseRouting(sourceMask);
         refreshTI2PatchVolumeTarget(matrixSourceSelections);
         if(smoothModeChanged)controlRuntime_.setMode(patch_.ti2ControlSmoothMode);
         for(auto& voice:voices_)voice.linkedCount=std::min(voice.linkedCount,unsigned(patch_.unison));
@@ -857,8 +894,11 @@ public:
     // A complete Single load replays every descriptor (P:$561AA/$52F75),
     // including all six matrix source receivers even when bytes are unchanged.
     // setPatch remains the incremental/snapshot API and does not imply this event.
-    bool loadSingleProgram(Patch patch) {
-        if(!setPatch(patch))return false;
+    bool loadSingleProgram(const Patch& patch) {
+        return loadSingleProgram(patch,sourcePhaseRoutingMask_);
+    }
+    bool loadSingleProgram(const Patch& patch,unsigned sourceMask) {
+        if(!setPatch(patch,sourceMask))return false;
         for(unsigned row=0;row<patch_.tiModulation.slots.size();++row)
             tiControllerSlots_.bindSource(row,patch_.tiModulation.slots[row].source);
         tiPatchVolumeTarget_.reset();refreshTI2PatchVolumeTarget();
@@ -902,7 +942,11 @@ public:
 
     double sampleRate() const { return sampleRate_; }
     // Host routing augments the retained global policy; zero preserves it.
-    void setSourcePhaseRoutingMask(unsigned mask) {sourcePhaseRoutingMask_=mask&7u;}
+    bool setSourcePhaseRoutingMask(unsigned mask) {
+        if(ti2WaveResourceStatus(patch_,mask)!=ti2::WaveResourceStatus::ready)return false;
+        applySourcePhaseRouting(mask);
+        return true;
+    }
     unsigned sourcePhaseRoutingMask() const {return sourcePhaseRoutingMask_;}
     void setTempo(double bpm) {
         tempo_ = bounded(bpm, 20.0, 300.0, 120.0); setTargets(false);
@@ -1474,6 +1518,15 @@ public:
         auto pending=writes;TI2CanonicalPrimaryVector next;
         const auto prepared=prepareTI2CanonicalPrimarySource(input,code,read,pending,next.preparation,advance);
         if(prepared!=Status::applied)return prepared;
+        const auto& primary=next.preparation.primary;
+        // P72F returns before P430 for a fully compiled pair. Mixed sources
+        // execute P430 for the ordinary contribution before the compiled
+        // graph nodes. The mixed alternate/Split code epochs have not been
+        // qualified by the source-vector comparison.
+        if(!primary.ordinarySources ||
+           (primary.ordinarySources==1 &&
+            (primary.visit.splitSources||primary.visit.qualityCode!=ti2::quality_owner::OscillatorCode::ordinary)))
+            return Status::vectorUnavailable;
         const auto canonical=[&](ti2::canonical_memory::Area area,unsigned at)->std::optional<std::int32_t>{
             if(area==ti2::canonical_memory::Area::p)return readCode(at);
             return read(area==ti2::canonical_memory::Area::x?ti2::wave_cache::Space::x:ti2::wave_cache::Space::y,at);
@@ -1869,9 +1922,8 @@ public:
     // Preserve the primary's control cadence, free-running phases and pedal
     // state. Existing effects histories remain on the primary.
     bool syncIdleVoiceBankFrom(const Engine& primary) {
-        if(!setPatch(primary.patch_))return false;
+        if(!setPatch(primary.patch_,primary.sourcePhaseRoutingMask_))return false;
         setTempo(primary.tempo_);
-        setSourcePhaseRoutingMask(primary.sourcePhaseRoutingMask_);
         controls_=primary.controls_;
         channelVolumeInput_=primary.channelVolumeInput_;
         controlsSettled_=primary.controlsSettled_;
@@ -2282,10 +2334,9 @@ private:
 #endif
         // Routing may change between event segments, never within this call.
         const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
-        const bool acceptsHardSync=oscillator2AcceptsHardSync(patch_) && !nativeSecondPhase;
+        const bool acceptsHardSync=!nativeSecondPhase && oscillator2AcceptsHardSync(patch_);
         const bool hardSync=patch_.oscillatorSync && acceptsHardSync;
-        const bool wavetableSecondFm = !hyperSaw1ReceivesCommonSync(patch_) &&
-            (nativeSecondPhase || (patch_.oscillator2 == Waveform::wavetable && patch_.fmMode == FmMode::off));
+        const bool wavetableSecondFm = !hyperSaw1ReceivesCommonSync(patch_) && nativeSecondPhase;
         const auto sourceLevels=prepareSourceLevels();
         const bool slaveThird=patch_.oscillator3Routing==Oscillator3Routing::slave;
         const bool independentThird=independentOscillator3(patch_);
@@ -2312,9 +2363,8 @@ private:
         // routing and saturation selectors.
         const bool recoveredClassicSub=recoveredNoiseAux && patch_.ti2ClassicSourceGain &&
             !patch_.ti2ClassicCoupled && !patch_.ti2HyperSaw[0] && patch_.oscillator1!=Waveform::wavetable;
-        const bool hyperSubReady=ti2OscillatorsLoaded_ && ti2Oscillators_.hasSubMix;
-        const bool nativeHyperSub=hyperSubReady && patch_.ti2HyperSaw[0] && patch_.oscillator1==Waveform::saw;
-        const bool nativeHyperSub2=hyperSubReady && patch_.ti2HyperSaw[1] && patch_.oscillator2==Waveform::saw;
+        const bool nativeHyperSub=patch_.ti2HyperSaw[0] && patch_.oscillator1==Waveform::saw;
+        const bool nativeHyperSub2=patch_.ti2HyperSaw[1] && patch_.oscillator2==Waveform::saw;
         const bool separateSub=!(nativeHyperSub || ti2WavetableOscillator(patch_,0) ||
                                   nativeWavePhase(0,patch_.oscillator1));
         const bool balanceClassicSub=nativeHyperSub2 || ti2WavetableOscillator(patch_,1) || nativeSecondPhase;
@@ -2782,10 +2832,9 @@ private:
         // Routing may change between event segments, never within this call.
         const bool retireQuietAmpRelease = !tiEffectRoutes_ && !tiArpRoutes_;
         const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
-        const bool acceptsHardSync=oscillator2AcceptsHardSync(patch_) && !nativeSecondPhase;
+        const bool acceptsHardSync=!nativeSecondPhase && oscillator2AcceptsHardSync(patch_);
         const bool hardSync=patch_.oscillatorSync && acceptsHardSync;
-        const bool wavetableSecondFm = !hyperSaw1ReceivesCommonSync(patch_) &&
-            (nativeSecondPhase || (patch_.oscillator2 == Waveform::wavetable && patch_.fmMode == FmMode::off));
+        const bool wavetableSecondFm = !hyperSaw1ReceivesCommonSync(patch_) && nativeSecondPhase;
         const auto sourceLevels=prepareSourceLevels();
         const bool slaveThird=patch_.oscillator3Routing==Oscillator3Routing::slave;
         const bool independentThird=independentOscillator3(patch_);
@@ -2812,9 +2861,8 @@ private:
         // routing and saturation selectors.
         const bool recoveredClassicSub=recoveredNoiseAux && patch_.ti2ClassicSourceGain &&
             !patch_.ti2ClassicCoupled && !patch_.ti2HyperSaw[0] && patch_.oscillator1!=Waveform::wavetable;
-        const bool hyperSubReady=ti2OscillatorsLoaded_ && ti2Oscillators_.hasSubMix;
-        const bool nativeHyperSub=hyperSubReady && patch_.ti2HyperSaw[0] && patch_.oscillator1==Waveform::saw;
-        const bool nativeHyperSub2=hyperSubReady && patch_.ti2HyperSaw[1] && patch_.oscillator2==Waveform::saw;
+        const bool nativeHyperSub=patch_.ti2HyperSaw[0] && patch_.oscillator1==Waveform::saw;
+        const bool nativeHyperSub2=patch_.ti2HyperSaw[1] && patch_.oscillator2==Waveform::saw;
         const bool separateSub=!(nativeHyperSub || ti2WavetableOscillator(patch_,0) ||
                                   nativeWavePhase(0,patch_.oscillator1));
         const bool balanceClassicSub=nativeHyperSub2 || ti2WavetableOscillator(patch_,1) || nativeSecondPhase;
@@ -3584,23 +3632,30 @@ private:
         double cents=std::numeric_limits<double>::quiet_NaN();
         std::array<double,8> ratios{};
     };
-    static bool oscillatorResourcesReady(const Patch& patch,const ti2::OscillatorTables& tables) {
+    static bool oscillatorResourcesReady(const Patch& patch,const ti2::OscillatorTables* resource) {
+        if(!supportsTI2HyperSawResources(patch,resource) || !supportsTI2ClassicAtlas(patch,resource))return false;
+        if(!resource)return true;
+        const auto& tables=*resource;
         if(patch.ti2ClassicCoupled&&(patch.classicKeyFollowOverride[0]||patch.classicKeyFollowOverride[1]||!tables.hasClassicPitch||std::any_of(patch.classicWaveBlends.begin(),patch.classicWaveBlends.end(),[](double v){return v!=0;})))return false;
         if(patch.ti2UnisonMix&&!patch.ti2PitchControls)return false;
         if(tables.hasRawPitch&&patch.ti2PitchControls&&(!ti2::rawPitchProfileSupports(tables,0)||!ti2::rawPitchProfileSupports(tables,127)))return false;
         if(patch.ti2OscillatorMix&&!tables.hasMix)return false;
-        const unsigned sourceCount=independentOscillator3(patch)?3:2;
-        for(unsigned i=0;i<sourceCount;++i) {
-            if(patch.ti2GrainMode[i]&&!tables.hasGrain)return false;
-            if(patch.ti2HyperSaw[i]&&hyperSawNeedsPitchWarp(patch,i)&&!tables.hasPitchWarp)return false;
-        }
         return true;
     }
-    static bool waveResourcesReady(const Patch& patch, const WavetableLibrary* library, const ClassicWaveLibrary* classic,const ti2::WaveLibrary* original=nullptr,bool originalClassic=false) {
+    const ti2::OscillatorTables* ti2WaveOscillators() const noexcept {
+        return ti2OscillatorsLoaded_?&ti2Oscillators_:nullptr;
+    }
+    static bool waveResourcesReady(const Patch& patch,const WavetableLibrary* library,
+                                   const ClassicWaveLibrary* classic,const ti2::WaveLibrary* original,
+                                   const ti2::OscillatorTables* oscillators,unsigned sourceMask) {
+        if(ti2::waveResourceStatus(patch,oscillators,original,sourceMask)!=ti2::WaveResourceStatus::ready)
+            return false;
         const std::array<Waveform, 3> waves{{patch.oscillator1, patch.oscillator2, patch.oscillator3}};
         const auto sourceCount=independentOscillator3(patch)?waves.size():waves.size()-1;
+        const bool originalClassic=oscillators && oscillators->hasClassic;
         for (std::size_t i = 0; i < sourceCount; ++i) {
-            if (waves[i] == Waveform::wavetable && !(original && original->has(patch.wavetableIds[i])) && (!library || !library->tables[patch.wavetableIds[i]].ready())) return false;
+            if (waves[i]==Waveform::wavetable && !(original && original->has(patch.wavetableIds[i])) &&
+                (!library || !library->tables[patch.wavetableIds[i]].ready())) return false;
             if(waves[i]==Waveform::classic && !originalClassic && patch.classicWaveBlends[i]>0 && patch.classicWaveIds[i]>=1 && patch.classicWaveIds[i]<63 &&
                (!classic || !classic->tables[patch.classicWaveIds[i]+1].ready()))return false;
             if (waves[i] == Waveform::classic && !originalClassic && patch.classicWaveIds[i] >= 2 &&
@@ -3791,10 +3846,15 @@ private:
             return Waveform::classic;
         return wave;
     }
+    bool usesDecodedWave(std::size_t index) const noexcept {
+        const auto identity=patch_.wavetableIds[index];
+        return ti2WavesLoaded_ && ti2Waves_.has(identity) &&
+            (ti2OscillatorsLoaded_ || !wavetables_ || !wavetables_->tables[identity].ready());
+    }
     double oscillatorAt(Waveform wave, double phase, double increment, double width, std::size_t index,
                         const std::array<double, controlCount>& controls, const Modulation* mod = nullptr,
                         DecodedWaveLookup* lookup=nullptr,ClassicComponents* classic=nullptr) const {
-        if(wave==Waveform::wavetable && ti2WavesLoaded_ && ti2Waves_.has(patch_.wavetableIds[index])) {
+        if(wave==Waveform::wavetable && usesDecodedWave(index)) {
             const unsigned id=patch_.wavetableIds[index],sharpness=waveSharpness(index,mod);
             const auto& table=ti2Waves_.waves[id];
             const double position=std::clamp(controls[tablePosition1+index]+(mod?mod->wavetable[index]:0.0),0.0,1.0);
@@ -3813,22 +3873,13 @@ private:
             phase-=std::floor(phase);
             const auto bits=uint32_t(phase*16777216.0);
             const auto signedPhase=bits&0x800000u?int32_t(bits)-0x1000000:int32_t(bits);
-            const auto first=ti2::waveSampleBounded(table,signedPhase,c);
-            if(patch_.ti2WavePWM[index]) {
-                const auto offset=ti2::wavePWMWidth(waveWidthWord(index,mod),0);
-                return ti2::wavePWMMix(first,ti2::waveSampleBounded(table,ti2::OscillatorRandom::wrap(int64_t(signedPhase)+offset),c))/8388608.0;
-            }
-            return first/8388608.0;
+            return ti2::waveSampleBounded(table,signedPhase,c)/8388608.0;
         }
         if (wave == Waveform::wavetable) {
-            const auto read=[&](double p){return wavetables_->tables[patch_.wavetableIds[index]].sample(p,increment,
+            return wavetables_->tables[patch_.wavetableIds[index]].sample(phase,increment,
                 controls[tablePosition1+index]+(mod?mod->wavetable[index]:0.0),
                 index < 2 && mod && mod->ti(index ? 19 : 2) != 0. ? waveSharpness(index,mod) < 64 :
-                    patch_.wavetableInterpolation[index],wavetableBackend_);};
-            const auto first=read(phase);
-            if(!patch_.ti2WavePWM[index])return first;
-            const auto offset=ti2::wavePWMWidth(waveWidthWord(index,mod),0);
-            return std::clamp(first-read(phase+offset/16777216.0),-1.0,1.0)*0.7071067811865476;
+                    patch_.wavetableInterpolation[index],wavetableBackend_);
         }
         if(wave==Waveform::sine&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)
             return ti2::classicSpectralSample(ti2Oscillators_,0,ti2::oscillatorPhaseWord(phase))/8388608.0;
@@ -3859,9 +3910,14 @@ private:
         }
         return Oscillator::raw(wave, phase, width);
     }
+    void applySourcePhaseRouting(unsigned mask) noexcept {
+        sourcePhaseRoutingMask_=mask&7u;
+        nativeWavePhaseMask_=0;
+        for(unsigned source=0;source<3;++source)
+            if(ti2WavetableOscillator(patch_,source,sourcePhaseRoutingMask_))nativeWavePhaseMask_|=1u<<source;
+    }
     bool nativeWavePhase(std::size_t index,Waveform wave) const {
-        return (patch_.ti2WavePhase || (sourcePhaseRoutingMask_&(1u<<index)))&&wave==Waveform::wavetable&&ti2WavesLoaded_&&
-            ti2Waves_.has(patch_.wavetableIds[index])&&ti2OscillatorsLoaded_;
+        return wave==Waveform::wavetable && (nativeWavePhaseMask_&(1u<<index));
     }
     // Patch/type/resource admission is constant within a render segment. Keep
     // the per-sample Classic morph on its original path, and hoist only the
@@ -4079,11 +4135,11 @@ private:
             const auto first=originalWaveSample(patch_.wavetableIds[index],phase,waveControl);
             return (patch_.ti2WavePWM[index]?ti2::wavePWMMix(first,originalWaveSample(patch_.wavetableIds[index],pwm.shift.sample(phase),waveControl)):first)/8388608.0;
         }
-        if(ti2OscillatorsLoaded_ && patch_.ti2HyperSaw[index] && wave==Waveform::saw) {
+        if(patch_.ti2HyperSaw[index] && wave==Waveform::saw) {
             oscillator.advance(increment);
             const auto density = index < 2 ? rawModulated(patch_.hyperDensity[index],mod,index ? 11 : 6) :
                 patch_.hyperDensity[index];
-            const auto subLevelRaw=index<2 && ti2Oscillators_.hasSubMix?
+            const auto subLevelRaw=index<2?
                 unsigned(std::clamp(std::llround(controls[subLevel]*127+(mod?64.*mod->ti(21):0.)),0LL,127LL)):0;
             auto* coefficients=hyperCache?&(*hyperCache)[index]:nullptr;
             if(hyperSyncControl>=0)
@@ -4110,24 +4166,7 @@ private:
                 return value;
             }
         }
-        const bool decoded = wave==Waveform::wavetable && ti2WavesLoaded_ && ti2Waves_.has(patch_.wavetableIds[index]);
-        if (wave == Waveform::wavetable && index == 1 && fmInput != 0 && patch_.fmMode == FmMode::off) {
-            const auto amount = ti2::wavetableFMAmount(waveFmAmount(index,mod));
-            if (amount != 0) {
-                // Use the TI phase kernel's gain scales at the fallback
-                // oscillator's own cadence, with its established phase origin.
-                const double depth = (fmInput / 8388608.0) * (amount / 8388608.0);
-                const auto step = patch_.ti2WaveFmMode == 0 ? increment * (1. + 128.*depth) : increment;
-                const auto offset = patch_.ti2WaveFmMode == 1 ? 8.*depth : 0.;
-                if (decoded) {
-                    oscillator.advance24(step);
-                    return oscillatorAt(wave,oscillator.phase()+offset,increment,width,index,controls,mod,&decodedWave);
-                }
-                const auto sample = oscillatorAt(wave,oscillator.phase()+offset,increment,width,index,controls,mod);
-                oscillator.advance(step);
-                return sample;
-            }
-        }
+        const bool decoded = wave==Waveform::wavetable && usesDecodedWave(index);
         if(decoded) {
             oscillator.advance24(increment);
             return oscillatorAt(wave,oscillator.phase(),increment,width,index,controls,mod,&decodedWave);
@@ -4331,7 +4370,7 @@ private:
                 tiNoiseColor_ |= id == 83;
                 routedPunch |= id == 81;
                 routedFilterGain |= id == 53;
-                routedFm |= id == 39 || id == 65;
+                routedFm |= ti2WaveFmSoftDestination(id);
             }
             for (unsigned i = 0; i < 2; ++i)
                 tiLegacyEffectModules_ |= Effects::tiLegacyModuleForMatrixDestination(settings.lfos[i].destination);
@@ -4352,7 +4391,7 @@ private:
             tiNoiseColor_ |= id == 91;
             routedPunch |= id == 89;
             routedFilterGain |= id == 49;
-            routedFm |= id == 16 || id == 18 || id == 53;
+            routedFm |= ti2WaveFmDestination(id);
             tiFilterEnvTargets_ |= id >= 33 && id <= 37;
             tiAmpTargets_ |= id >= 38 && id <= 42;
             if (id >= 43 && id <= 49) tiLfoNeeded_[0] = true;
@@ -5844,7 +5883,7 @@ private:
     std::array<Smoother, controlCount> controls_{};
     std::array<double, controlCount> settledControls_{};
     bool controlsSettled_=false;
-    unsigned sourcePhaseRoutingMask_=0;
+    unsigned sourcePhaseRoutingMask_=0,nativeWavePhaseMask_=0;
     Effects effects_;
     // Engine owns every effect process call; setters cannot mutate delay rings.
     bool effectsProcessed_=false;
